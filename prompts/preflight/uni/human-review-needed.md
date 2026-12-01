@@ -70,11 +70,11 @@ If this release includes an Android WebView wrapper build (android-wrapper/), co
 
 # **7\. Final Go / No-Go Release Sign-Off**
 
-This is your final human checkpoint before merging to production and publishing the version tag.
+This is your final human checkpoint before merging to production and dispatching the release.
 
 1. **Confirm Launcher Banners:** Verify that Phase A printed `PHASE_A_COMPLETE` in AI Studio and Phase B printed `COMPLETE` in Anti-Gravity with zero unresolved `STEP_BLOCKED` or `STALE_BLOCKED` errors.  
 2. **Review The Final File Diff Summary:** Run `git diff --stat <release-branch>..<dev-branch>` and skim the list of changed files. Confirm every file belongs in this release and matches the **For This Version** section of `ROADMAP.md` (with zero scratch files, localhost links, or test data dumps).  
-3. **Approve Merge And Publish Tag:** Merge `<dev-branch>` into `<release-branch>`, push the `<version-tag>` Git tag, and publish the GitHub Release notes using the entries from `CHANGELOG.md`.  
+3. **Approve Merge And Publish The Release:** Merge `<dev-branch>` into `<release-branch>`, then press **Actions → Release PWA & Android Bundle → Run workflow** on `<release-branch>`, put the `<version-tag>` in **Version tag/label**, tick **Also create an official GitHub Release & tag**, and paste the release notes from `CHANGELOG.md`. Do not push the tag yourself: the run creates it, and a pushed `v*` tag would start a release you did not dispatch.  
 4. **Run One Final Post-Deploy Smoke Check:** Wait for the GitHub Pages deployment workflow (`deploy-pages.yml`) to turn green, then open `<live-url>` in a fresh private/incognito browser window. Confirm the new version number appears, zero 404 or console errors appear, and offline reload works cleanly.
 
 *How to know it passed:* The live site serves the new version cleanly in an incognito window with zero console errors, and the GitHub Release tag is live.

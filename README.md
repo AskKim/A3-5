@@ -120,7 +120,7 @@ All automated checks, builds, website deployments, Android APKs, and codebase ex
 - **Extract Android Wrapper (`unzip.yml`)** *(Manual)* — Unpacks a root `.zip` into `android-wrapper/` and cleans up the archive.
 - **Repo Guardrails & Workflow Validation (`guardrails.yml`)** *(Automatic on push/PR or manual)* — Validates all workflow files, keeps `import/`, `export/`, `upload/`, `old/`, and `master_system_prompt.md` safe, and blocks accidental `/import/` or `/old/` bundling.
 - **Security & Dependency Hygiene Audit (`security-audit.yml`)** *(Weekly / dependency edits / manual)* — Checks for leaked secrets/keystores, enforces Android minimal-dependency rules, and runs an advisory `npm audit`.
-- **Release PWA & Android Bundle (`release.yml`)** *(Version tags `v*.*.*` or manual)* — Verifies cross-file version sync, packages the built PWA `.zip` and thin Android WebView `.apk` files with `.sha256` checksums, and attaches both to the GitHub Release on tags.
+- **Release PWA & Android Bundle (`release.yml`)** *(Manual dispatch only — never push a `v*` tag)* — Verifies cross-file version sync, packages the built PWA `.zip` and thin Android WebView `.apk` files with `.sha256` checksums, and attaches both to the GitHub Release that the dispatch creates.
 - **Preflight CI (`preflight.yml`)** *(Automatic on push/PR or manual)* — Validates the preflight manifest schema, regenerates wiring/TOC helpers, and executes the preflight context runner.
 
 ### License

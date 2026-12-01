@@ -363,9 +363,9 @@ export function HomeSpeciesScreen({
               100% local app ownership — offline-first with zero cloud lock-in.
             </p>
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-balance pt-1">
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-balance pt-1">
             {snapshot.settings.workspaceName || 'My Workspace'}
-          </h1>
+          </h2>
           <div
             role="note"
             className="flex items-start gap-2 px-3 py-2 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/70 text-xs text-[var(--workspace-ink)]"
@@ -417,10 +417,10 @@ export function HomeSpeciesScreen({
             <button
               type="button"
               onClick={onHideSummaryGrid}
-              className="self-end sm:self-center text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
-            >
-              Hide strip
-            </button>
+                              className="self-end sm:self-center inline-flex items-center min-h-[24px] px-1 -mx-1 text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
+              >
+                Hide strip
+              </button>
           </div>
         )}
       </section>
@@ -541,7 +541,7 @@ export function HomeSpeciesScreen({
                             onClick={() => onToggleTaskCompleted(item.task!)}
                             aria-label={`Complete task ${item.title}`}
                             title="Mark task completed"
-                            className="w-5 h-5 mt-0.5 rounded border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] flex items-center justify-center shrink-0"
+                            className="w-6 h-6 mt-0.5 rounded border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] flex items-center justify-center shrink-0"
                           />
                         ) : (
                           <Baby
@@ -678,7 +678,7 @@ export function HomeSpeciesScreen({
                           type="button"
                           onClick={() => onOpenSpecies(sp.name, 'dashboard')}
                           aria-label={`Open ${sp.name} hub`}
-                          className="rounded text-left text-inherit font-inherit truncate max-w-full hover:opacity-80 focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] cursor-pointer"
+                          className="rounded text-left text-inherit font-inherit truncate max-w-full min-w-[24px] min-h-[24px] px-1 -mx-1 inline-flex items-center hover:opacity-80 focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] cursor-pointer"
                         >
                           {sp.name}
                         </button>

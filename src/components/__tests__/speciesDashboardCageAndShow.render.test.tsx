@@ -1,0 +1,453 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Two of the riskiest things a breeder does on the species hub are now proven:
+ * putting one more animal into a pen that is already full asks first instead of silently
+ * over-crowding it, and logging a show tells you when an animal is still inside a medication
+ * withdrawal window on the show date instead of letting the entry go out quietly.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Cage assignment and show-editor behaviour (`src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`).
+ *
+ * The hub is mounted with the same real component and handler surface as
+ * `speciesDashboardHub.render.test.tsx`, with the cage and show data swapped in:
+ *   - `handleQuickAssignSelect` over capacity → the confirm panel, Cancel then Assign Anyway;
+ *   - `handleUnassignFromCage` through the row's remove control;
+ *   - a new show saved with one entered animal and no empty result rows;
+ *   - `submitShow`'s withdrawal conflict, then Adjust Selection and Save Show Anyway;
+ *   - `openEditShowEditor` prefill plus an award toggle reaching `onSaveShow`.
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Mock } from 'vitest';
+import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+import type {
+  CageLocation,
+  CareLog,
+  ShowAnimalResult,
+  ShowEvent,
+  WorkspaceSnapshot,
+} from '../../domain/models';
+import { todayDateIso } from '../../domain/models';
+import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+
+Object.defineProperty(Element.prototype, 'scrollIntoView', {
+  configurable: true,
+  value: vi.fn(),
+});
+
+const snapshot = buildFullPredefinedSampleSnapshot();
+const species = snapshot.speciesProfiles[0];
+const timestamps = { createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' };
+
+function activeDataFrom(snapshot: WorkspaceSnapshot, speciesName: string): ActiveSpeciesData {
+  const speciesProfile =
+    snapshot.speciesProfiles.find((profile) => profile.name === speciesName) ??
+    snapshot.speciesProfiles[0];
+  const animals = snapshot.animals.filter((animal) => animal.species === speciesProfile.name);
+  return {
+    speciesProfile,
+    animals,
+    activeAnimals: animals.filter((animal) => animal.status !== 'Archived'),
+    archivedAnimals: animals.filter((animal) => animal.status === 'Archived'),
+    animalPhotos: snapshot.animalPhotos,
+    photosByAnimalId: new Map(),
+    primaryPhotoByAnimalId: new Map(),
+    herdById: new Map(animals.map((animal) => [animal.id, animal])),
+    conflictsByAnimalId: new Map(),
+    conflictedAnimalCount: 0,
+    activeConflictAnimalCount: 0,
+    coiByAnimalId: new Map(),
+    cages: snapshot.cages.filter((cage) => cage.species === speciesProfile.name),
+    breedings: snapshot.breedings.filter((breeding) => breeding.species === speciesProfile.name),
+    tasks: snapshot.tasks.filter((task) => task.species === speciesProfile.name),
+    careLogs: snapshot.careLogs.filter((log) => log.species === speciesProfile.name),
+    shows: snapshot.shows.filter((show) => show.species === speciesProfile.name),
+    feedBatches: snapshot.feedBatches,
+    feedAllocations: snapshot.feedAllocations,
+    ledgerEntries: snapshot.ledgerEntries ?? [],
+    processingLogs: snapshot.processingLogs ?? [],
+    youthProjectBooks: snapshot.youthProjectBooks ?? [],
+    clientContacts: snapshot.clientContacts ?? [],
+    waitlistEntries: snapshot.waitlistEntries ?? [],
+    animalReservations: snapshot.animalReservations ?? [],
+    woolHarvests: snapshot.woolHarvests ?? [],
+    mileageLogs: snapshot.mileageLogs ?? [],
+    journalEntries: snapshot.journalEntries ?? [],
+    judgeClubs: snapshot.judgeClubs ?? [],
+    judgeAssignments: snapshot.judgeAssignments ?? [],
+    judgeExpenses: snapshot.judgeExpenses ?? [],
+    testingRecordCount: 0,
+    nonTestingRecordCount: animals.length,
+    totalRecordCount: animals.length,
+  };
+}
+
+const baseActiveData = activeDataFrom(snapshot, species.name);
+
+function cageFixture(label: string, capacity: number): CageLocation {
+  return {
+    id: `cage-${label.replace(/\s+/g, '-').toLowerCase()}`,
+    species: species.name,
+    label,
+    section: 'Barn',
+    capacity,
+    notes: '',
+    ...timestamps,
+  };
+}
+
+type HerdAnimal = ActiveSpeciesData['animals'][number];
+
+function animalFixture(id: string, name: string, cageLocation: string): HerdAnimal {
+  return {
+    ...baseActiveData.animals[0],
+    id,
+    name,
+    cageLocation,
+    tattoo: id.toUpperCase(),
+    status: 'Active',
+    archived: false,
+    offloadedArchiveKey: undefined,
+  };
+}
+
+function showFixture(overrides: Partial<ShowEvent> & Pick<ShowEvent, 'id' | 'name'>): ShowEvent {
+  return {
+    species: species.name,
+    location: 'Fairgrounds',
+    sanctioningBody: 'ARBA',
+    eventDateIso: '2026-12-05',
+    entryDeadlineIso: '',
+    enteredAnimalIds: [],
+    notes: '',
+    ...timestamps,
+    ...overrides,
+  };
+}
+
+function resultFixture(animalId: string, overrides?: Partial<ShowAnimalResult>): ShowAnimalResult {
+  return {
+    animalId,
+    classPlacement: '',
+    awards: [],
+    judgeName: '',
+    judgeNotes: '',
+    legsEarned: 0,
+    legCertificateNumber: '',
+    eLegAttachments: [],
+    ...overrides,
+  };
+}
+
+function withdrawLog(animalId: string): CareLog {
+  return {
+    id: `care-withdrawal-${animalId}`,
+    species: species.name,
+    animalId,
+    dateIso: todayDateIso(),
+    type: 'Health / Vet',
+    title: 'Antibiotic course',
+    weightGrams: 0,
+    showLegEarned: false,
+    medicationName: 'Baytril',
+    withdrawalDays: 30,
+    notes: '',
+    ...timestamps,
+  };
+}
+
+const cagesFirstSettings: WorkspaceSnapshot['settings'] = {
+  ...snapshot.settings,
+  speciesHubBlockOrder: {
+    [species.name.trim().toLowerCase()]: ['cages', 'shows', 'tasks', 'breedings', 'feed'],
+  },
+};
+
+type AssignCageFn = (animalId: string, nextCageLabel: string) => void | Promise<void | boolean>;
+type SaveShowFn = (
+  draft: Omit<ShowEvent, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+) => void | Promise<void | boolean>;
+
+function renderHub(options?: {
+  activeData?: ActiveSpeciesData;
+  settings?: WorkspaceSnapshot['settings'];
+  onAssignAnimalToCage?: Mock<AssignCageFn>;
+  onSaveShow?: Mock<SaveShowFn>;
+}) {
+  const handlers = {
+    onNavigate: vi.fn(),
+    onOpenAnimal: vi.fn(),
+    onToggleTask: vi.fn(),
+    onCompleteBreedingTask: vi.fn(),
+    onRecalculatePostBirthTasks: vi.fn(),
+    onSaveTask: vi.fn(),
+    onDeleteTask: vi.fn(),
+    onMoveHubBlock: vi.fn(),
+    onReorderHubBlocks: vi.fn(),
+    onExportTaskToCalendar: vi.fn(),
+    onCopyTaskAppLink: vi.fn(),
+    onClearHighlightedTask: vi.fn(),
+    onSeedSpeciesSample: vi.fn(),
+  };
+  const onAssignAnimalToCage =
+    options?.onAssignAnimalToCage ?? vi.fn<AssignCageFn>(async () => undefined);
+  const onSaveShow = options?.onSaveShow ?? vi.fn<SaveShowFn>(async () => true);
+  render(
+    <SpeciesDashboardScreen
+      snapshot={snapshot}
+      activeData={options?.activeData ?? baseActiveData}
+      settings={options?.settings ?? snapshot.settings}
+      isPinned={false}
+      existingSpeciesNames={snapshot.speciesProfiles.map((profile) => profile.name)}
+      deviceId="test-device"
+      highlightedTaskId={null}
+      onNavigate={handlers.onNavigate}
+      onOpenAnimal={handlers.onOpenAnimal}
+      onToggleTask={handlers.onToggleTask}
+      onCompleteBreedingTask={handlers.onCompleteBreedingTask}
+      onRecalculatePostBirthTasks={handlers.onRecalculatePostBirthTasks}
+      onSaveTask={handlers.onSaveTask}
+      onDeleteTask={handlers.onDeleteTask}
+      onSaveCage={vi.fn()}
+      onDeleteCage={vi.fn()}
+      onAssignAnimalToCage={onAssignAnimalToCage}
+      onSaveShow={onSaveShow}
+      onDeleteShow={vi.fn()}
+      onSeedSpeciesSample={handlers.onSeedSpeciesSample}
+      onTogglePinSpecies={vi.fn()}
+      onSaveSpecies={vi.fn()}
+      onDeleteSpecies={vi.fn()}
+      onDeleteSpeciesTestingData={vi.fn()}
+      onDeleteSpeciesNonTestingData={vi.fn()}
+      onDeleteAllSpeciesRecords={vi.fn()}
+      onDownloadTimestampedSpeciesBackup={vi.fn()}
+      onMigrateAnimalsSpecies={vi.fn()}
+      onMoveHubBlock={handlers.onMoveHubBlock}
+      onReorderHubBlocks={handlers.onReorderHubBlocks}
+      onExportTaskToCalendar={handlers.onExportTaskToCalendar}
+      onCopyTaskAppLink={handlers.onCopyTaskAppLink}
+      onClearHighlightedTask={handlers.onClearHighlightedTask}
+      onClearHighlightedCage={vi.fn()}
+      onHideSummaryGrid={vi.fn()}
+      onLocateConflicts={vi.fn()}
+      onOpenSettings={vi.fn()}
+      onOpenImportExportHub={vi.fn()}
+      onHydrateSnapshotForExport={vi.fn(async () => snapshot)}
+      onRescheduleTask={vi.fn()}
+      onApplySmartEscalations={vi.fn()}
+      onReconcileOutboxOps={vi.fn()}
+      onResolveSyncConflict={vi.fn()}
+      onDismissSyncConflict={vi.fn()}
+      onBuildLocalDeltaJson={vi.fn(() => ({ filename: 'delta.json', content: '{}' }))}
+      onOpenHealthReference={vi.fn()}
+    />
+  );
+  return { onAssignAnimalToCage, onSaveShow };
+}
+
+function switchToCageList(): void {
+  const mode = screen.getByRole('group', { name: 'Housing view mode' });
+  fireEvent.click(within(mode).getByRole('button', { name: 'List' }));
+}
+
+function tickAnimalCheckbox(animalName: string): void {
+  const label = screen.getByText(animalName).closest('label');
+  if (!label) throw new Error(`No checkbox label for ${animalName}`);
+  fireEvent.click(within(label).getByRole('checkbox'));
+}
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+describe('SpeciesDashboardScreen cage assignment', () => {
+  it('asks before filling a cage that is already at capacity and only assigns on confirm', async () => {
+    const occupant = animalFixture('animal-occupant', 'Barn Doe', 'Cage A');
+    const candidate = animalFixture('animal-candidate', 'Spare Buck', '');
+    const cage = cageFixture('Cage A', 1);
+    const activeData: ActiveSpeciesData = {
+      ...baseActiveData,
+      animals: [occupant, candidate],
+      activeAnimals: [occupant, candidate],
+      herdById: new Map([
+        [occupant.id, occupant],
+        [candidate.id, candidate],
+      ]),
+      cages: [cage],
+    };
+    const { onAssignAnimalToCage } = renderHub({
+      activeData,
+      settings: cagesFirstSettings,
+    });
+
+    switchToCageList();
+    const picker = screen.getByLabelText('Assign animal to Cage A');
+    fireEvent.change(picker, { target: { value: candidate.id } });
+
+    const prompt = screen.getByRole('alert');
+    expect(prompt.textContent).toContain('Cage A');
+    fireEvent.click(within(prompt).getByRole('button', { name: 'Cancel' }));
+    expect(onAssignAnimalToCage).not.toHaveBeenCalled();
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    fireEvent.change(picker, { target: { value: candidate.id } });
+    fireEvent.click(
+      within(screen.getByRole('alert')).getByRole('button', { name: 'Assign Anyway' })
+    );
+    await waitFor(() =>
+      expect(onAssignAnimalToCage).toHaveBeenCalledWith(candidate.id, 'Cage A')
+    );
+  });
+
+  it('assigns straight through when the cage has room and removes an occupant on request', async () => {
+    const occupant = animalFixture('animal-occupant', 'Barn Doe', 'Cage B');
+    const candidate = animalFixture('animal-candidate', 'Spare Buck', '');
+    const cage = cageFixture('Cage B', 3);
+    const activeData: ActiveSpeciesData = {
+      ...baseActiveData,
+      animals: [occupant, candidate],
+      activeAnimals: [occupant, candidate],
+      herdById: new Map([
+        [occupant.id, occupant],
+        [candidate.id, candidate],
+      ]),
+      cages: [cage],
+    };
+    const { onAssignAnimalToCage } = renderHub({
+      activeData,
+      settings: cagesFirstSettings,
+    });
+
+    switchToCageList();
+    fireEvent.change(screen.getByLabelText('Assign animal to Cage B'), {
+      target: { value: candidate.id },
+    });
+    await waitFor(() =>
+      expect(onAssignAnimalToCage).toHaveBeenCalledWith(candidate.id, 'Cage B')
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Barn Doe from Cage B' }));
+    await waitFor(() => expect(onAssignAnimalToCage).toHaveBeenCalledWith(occupant.id, ''));
+  });
+});
+
+describe('SpeciesDashboardScreen show editor', () => {
+  it('saves a new show with one entered animal and no empty result rows', async () => {
+    const animal = animalFixture('animal-show-one', 'Rosie', '');
+    const activeData: ActiveSpeciesData = {
+      ...baseActiveData,
+      animals: [animal],
+      activeAnimals: [animal],
+      herdById: new Map([[animal.id, animal]]),
+      shows: [],
+    };
+    const { onSaveShow } = renderHub({ activeData });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+    fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
+      target: { value: '  Spring Classic  ' },
+    });
+    tickAnimalCheckbox('Rosie');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+
+    await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+    const payload = onSaveShow.mock.calls[0][0] as {
+      name: string;
+      species: string;
+      enteredAnimalIds: string[];
+      results?: ShowAnimalResult[];
+    };
+    expect(payload.name).toBe('Spring Classic');
+    expect(payload.species).toBe(species.name);
+    expect(payload.enteredAnimalIds).toEqual([animal.id]);
+    expect(payload.results).toBeUndefined();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('warns when a withdrawal hold overlaps the show date and saves anyway on confirmation', async () => {
+    const animal = animalFixture('animal-withdrawal', 'Hazel', '');
+    const activeData: ActiveSpeciesData = {
+      ...baseActiveData,
+      animals: [animal],
+      activeAnimals: [animal],
+      herdById: new Map([[animal.id, animal]]),
+      shows: [],
+      careLogs: [withdrawLog(animal.id)],
+    };
+    const { onSaveShow } = renderHub({ activeData });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+    fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
+      target: { value: 'Fall Double Open' },
+    });
+    tickAnimalCheckbox('Hazel');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+
+    const warning = await screen.findByRole('alert');
+    expect(warning.textContent).toContain('Medication Withdrawal Overlaps Show Date');
+    expect(warning.textContent).toContain('Baytril');
+    expect(onSaveShow).not.toHaveBeenCalled();
+
+    fireEvent.click(within(warning).getByRole('button', { name: 'Adjust Selection' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(onSaveShow).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+    fireEvent.click(
+      within(await screen.findByRole('alert')).getByRole('button', { name: 'Save Show Anyway' })
+    );
+    await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+  });
+
+  it('opens the stored show for editing with its results and saves a toggled award', async () => {
+    const animal = animalFixture('animal-results', 'Willow', '');
+    const storedShow = showFixture({
+      id: 'show-results',
+      name: 'Heartland Classic',
+      enteredAnimalIds: [animal.id],
+      results: [resultFixture(animal.id, { classPlacement: '1st Sr. Doe', awards: ['BOB'] })],
+    });
+    const activeData: ActiveSpeciesData = {
+      ...baseActiveData,
+      animals: [animal],
+      activeAnimals: [animal],
+      herdById: new Map([[animal.id, animal]]),
+      shows: [storedShow],
+    };
+    const { onSaveShow } = renderHub({ activeData });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Results' }));
+    const dialog = screen.getByRole('dialog', { name: 'Edit Show & Results' });
+    expect((within(dialog).getByLabelText('Show Name *') as HTMLInputElement).value).toBe(
+      'Heartland Classic'
+    );
+    expect(
+      (within(dialog).getByLabelText(`Class placement for ${animal.name}`) as HTMLInputElement)
+        .value
+    ).toBe('1st Sr. Doe');
+    expect(within(dialog).getByRole('button', { name: 'BOB' }).getAttribute('aria-pressed')).toBe(
+      'true'
+    );
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'BOS' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show & Results' }));
+
+    await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+    const payload = onSaveShow.mock.calls[0][0] as {
+      id?: string;
+      results?: ShowAnimalResult[];
+    };
+    expect(payload.id).toBe('show-results');
+    expect(payload.results?.[0].awards).toEqual(['BOB', 'BOS']);
+    expect(payload.results?.[0].classPlacement).toBe('1st Sr. Doe');
+  });
+});

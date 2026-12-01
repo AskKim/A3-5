@@ -61,8 +61,14 @@ export interface ImprovementEntry {
   category: ImprovementCategory;
   release?: ImprovementRelease;
   source: 'session' | 'github-preserved';
-  summary: string;
-  userIntent: string;
+  /**
+   * Prose is optional: S2 of `handoff-registry-prose-split` moved the per-file entries' prose into
+   * `improvements/prose/`, and `loadImprovementsProse()` resolves it. Frozen legacy parts still carry
+   * it inline until their own slice moves it, so every render reads `prose?.[entry.id] ?? entry`
+   * rather than assuming either side is present.
+   */
+  summary?: string;
+  userIntent?: string;
   files: string[];
   /**
    * The `token` of the `improvements/claims/IMP-NNN.json` claim this id was allocated against.
@@ -71,7 +77,8 @@ export interface ImprovementEntry {
    */
   claimToken?: string;
   invariants: ImprovementInvariant[];
-  restorePlaybook: string[];
+  /** Lazy since S2; see `summary` above. */
+  restorePlaybook?: string[];
   /**
    * Append-only ledger contract (`src/domain/ledgerContract.ts`). Setting `decidedOn` opts the entry
    * into the contract shape (`## YYYY-MM-DD — title` plus Why/Changed/Rejected/Status) instead of the

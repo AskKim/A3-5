@@ -46,3 +46,42 @@ export const NON_SPECIES_ROUTES = new Set<WorkspaceRoute>([
   'admin',
   'modules',
 ]);
+
+/**
+ * Human-readable page name per route, used for `document.title` and the page-level `<h1>`.
+ * Kept next to the vocabulary itself so a new route cannot be added without a name.
+ */
+export const ROUTE_TITLES: Readonly<Record<WorkspaceRoute, string>> = {
+  home: 'Dashboard',
+  dashboard: 'Species Workspace Hub',
+  herd: 'Herd',
+  bench: 'Bench Mode',
+  breeding: 'Breeding',
+  pedigree: 'Pedigree',
+  feed: 'Feed Ledger',
+  economics: 'Economics',
+  crm: 'Client CRM',
+  reports: 'Reports',
+  memo: 'Memos',
+  journal: 'Personal Journal',
+  judge: "Judge's Notebook",
+  importExport: 'Import / Export Hub',
+  settings: 'Settings',
+  development: 'Development',
+  prompts: 'Prompts Directory',
+  suggestions: 'Suggestions Backlog',
+  admin: 'Admin',
+  modules: 'Module Reference',
+};
+
+/**
+ * Routes whose screen renders no page-level heading of its own, so the app shell supplies the
+ * single `<h1>` for them. Every other route owns exactly one visible `<h1>`.
+ */
+export const SHELL_HEADING_ROUTES: ReadonlySet<WorkspaceRoute> = new Set<WorkspaceRoute>([
+  'home',
+  'dashboard',
+  'herd',
+  'breeding',
+  'pedigree',
+]);
