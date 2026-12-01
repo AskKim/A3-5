@@ -365,8 +365,13 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: [
           'HealthReferenceModal',
           'vetDocsReminder.showBanner',
-          'onOpenHealthReference',
+          'openHealthReference',
+          'buildSpeciesDashboardScreenProps',
         ],
+      },
+      {
+        filePath: 'src/components/speciesDashboardStoreProps.ts',
+        requiredSubstrings: ['onOpenHealthReference'],
       },
       {
         filePath: 'src/components/SpeciesDashboardScreen.tsx',

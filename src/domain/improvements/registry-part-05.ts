@@ -271,8 +271,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'src/App.tsx',
         requiredSubstrings: [
           'returnRouteFromPrompts',
-          'onOpenAdmin',
+          'buildSettingsScreenProps',
         ],
+      },
+      {
+        filePath: 'src/components/settingsScreenStoreProps.ts',
+        requiredSubstrings: ['onOpenAdmin'],
       },
     ],
   },
