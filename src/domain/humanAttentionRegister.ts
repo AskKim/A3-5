@@ -87,6 +87,7 @@ export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-01';
 export const HUMAN_REGISTER_OWNER_CHECKS: readonly HumanOwnerCheck[] = Object.freeze([
   { id: 'HUM-1', label: 'Post-merge smoke: fresh incognito load of the live URL, version string visible, zero console errors.' },
   { id: 'HUM-2', label: 'Offline reload: load the app once online, then reload in airplane mode and confirm it opens from cache.' },
+  { id: 'HUM-11', label: 'Crawl verification: in Google Search Console and Bing Webmaster Tools, verify the live property (DNS, or the `google-site-verification` / `msvalidate.01` tag the build emits from secrets), submit the 12-URL sitemap to each, read the submitted-sitemap status back as Success, then record the URL count each property discovered and the verification date in `prompts/preflight/uni/reports/crawl-audit.md`.' },
   { id: 'HUM-3', label: 'Real-device install and smoke test: touch targets, offline reload in airplane mode, backup export/import, print/PDF output.' },
   { id: 'HUM-4', label: 'GitHub About box, branch protection rules, and stale branch cleanup.' },
   { id: 'HUM-7', label: 'Rulesets, strict only on the live repo: AskKim/Pedigree → "Main" (refs/heads/main) with Restrict deletions, Block force pushes, Require a pull request (1 approval) and Require status checks → "Test, Typecheck & Build", Bypass → Repository admin; Pedigree "Release" and all three AskKim/A3-5 rulesets keep deletion and force-push protection only, because GitHub Actions cannot be a bypass actor and dev chats must land directly. Done when the rulesets match that split.' },
@@ -100,7 +101,6 @@ export const HUMAN_REGISTER_OWNER_CHECKS: readonly HumanOwnerCheck[] = Object.fr
 
 const RELEASE_PLAN = 'docs/plans/handoff-v3-pin-readiness.yaml';
 const DEVICE_PLAN = 'docs/plans/handoff-platform-device-verification.yaml';
-const CRAWL_PLAN = 'docs/plans/handoff-crawl-100.yaml';
 
 export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.freeze([
   {
@@ -227,29 +227,30 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         title: 'Verify the site in Google Search Console',
         summary:
           'The crawl audit scores verification and monitoring at 2 out of 10, and no amount of code moves that number: the property has to be claimed by you.',
-        action: 'Verify the live property, submit the sitemap, and read the status back as Success.',
+        action:
+          'Verify the live property with DNS or the meta tag the build emits from `GOOGLE_SITE_VERIFICATION`, submit the 12-URL sitemap, and read the status back as Success.',
         doneWhen: 'Search Console shows the property verified and the sitemap status Success.',
-        evidence: [{ path: 'prompts/preflight/uni/reports/crawl-audit.md', contains: 'Search Console' }],
-        plan: CRAWL_PLAN,
+        evidence: [{ path: 'docs/HUMAN_ACK.md', contains: 'HUM-11' }],
       },
       {
         id: 'account-bing',
         title: 'Verify the site in Bing Webmaster Tools',
         summary: 'The same crawl dimension counts Bing as well as Google; an unverified property is 2 out of 10 for both.',
-        action: 'Verify the property and submit the same sitemap.',
+        action:
+          'Verify the property with DNS, `msvalidate.01` or `BingSiteAuth.xml`, and submit the same 12-URL sitemap.',
         doneWhen: 'Bing reports the property verified and the sitemap accepted.',
-        evidence: [{ path: 'prompts/preflight/uni/reports/crawl-audit.md', contains: 'Bing' }],
-        plan: CRAWL_PLAN,
+        evidence: [{ path: 'docs/HUMAN_ACK.md', contains: 'HUM-11' }],
       },
       {
         id: 'account-verification-strings',
         title: 'Supply the search-engine verification strings',
         summary:
-          'The planned indexability gate injects the Google and Bing verification tags, the Bing auth file and the IndexNow key from repository secrets, so the values never live in the tree.',
-        action: 'Keep the two verification values ready as secrets once that slice lands; do not commit them.',
-        doneWhen: 'The gate runs with the tags present and no value committed.',
-        evidence: [{ path: CRAWL_PLAN, contains: 'verify:indexability' }],
-        plan: CRAWL_PLAN,
+          'The indexability gate injects the Google and Bing verification tags, writes the Bing auth file and the IndexNow key file, all from repository secrets at build time, so no value ever lives in the tree.',
+        action:
+          'Add `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` and `INDEXNOW_KEY` under repository Settings → Secrets and variables → Actions, then rebuild. Never commit the values or paste them into a chat.',
+        doneWhen:
+          'A build with the secrets present carries both meta tags and the Bing auth file, and `npm run verify:indexability` stays green.',
+        evidence: [{ path: 'scripts/verify-indexability.ts', contains: 'GOOGLE_SITE_VERIFICATION' }],
       },
     ],
   },
@@ -354,15 +355,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen: 'The plan closes with a lower ratchet.',
         evidence: [{ path: 'docs/plans/handoff-structural-debt.yaml', contains: 'opfsTempStream' }],
         plan: 'docs/plans/handoff-structural-debt.yaml',
-      },
-      {
-        id: 'agents-crawl-surface',
-        title: 'Search surface — per-screen URLs and the indexability gate',
-        summary: 'One indexable URL still stands in for eleven screens; the site scores 74 out of 100 until the per-URL surface lands.',
-        action: 'Nothing for you except the verification rows above.',
-        doneWhen: 'The crawl plan’s code slices close and the site is re-scored.',
-        evidence: [{ path: CRAWL_PLAN, contains: 'verify:indexability' }],
-        plan: CRAWL_PLAN,
       },
       {
         id: 'agents-click-through',
