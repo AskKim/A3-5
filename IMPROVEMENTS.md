@@ -6495,7 +6495,7 @@ Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/d
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIO`, `registrySourceBytes`, `dataCeilingKiB` — *The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.*
+- `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIOS`, `typescriptSourceBytes`, `dataChunkCeilings` — *The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"dataChunks": [` — *The chunk is still named and its last measurement still recorded, so a reader can see what the ceiling was derived against; the number is no longer what the gate enforces.*
 - `scripts/README.md` must contain `derived from the registry source size` — *The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.*
 
