@@ -12,5 +12,5 @@ constraints:
   - "An entry's id must be above the last frozen part id and cannot be reused; `verify:entries` owns both rules and `--fix-ids` is the only renumbering tool"
   - "Never touch `release`, `deploy-pages.yml` or `release.yml`; `ci.yml` is the development gate and may gain a step"
 decisions: "Rendered outputs are owned by their generator plus a post-merge hook, not by a merge driver that runs before the source files it reads have merged. The per-entry modules and their naming already landed with IMP-310; this change takes the hand-edited index off the write path instead of re-splitting the files."
-verified: tsc=pass | test=fail (pre-existing diagnostics-panel deep-render case) | build=pass, chunks=pass, hidden-omission=pass
+verified: tsc=pass | test=pass (IMP-376 gave the lazy registry load the test timeout budget) | build=pass, chunks=pass, hidden-omission=pass
 next_action: "Split the route table out of boot-locked `src/App.tsx`: one module per route under `src/components/routes/` plus a route index App.tsx renders from, so a new screen edits its own module and the index instead of App.tsx. `scripts/hidden-omission-plan.ts` parses App.tsx's route table, `lazyNamedRoute` consts and route-to-screen JSX, so it must learn the new location in the same slice; re-pin the boot SHA with `npm run relock:boot -- --write`."

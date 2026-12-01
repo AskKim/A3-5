@@ -945,8 +945,11 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     const { snapshot } = renderPanel();
 
     fireEvent.click(screen.getByRole('button', { name: /View Tracked Improvements/i }));
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: /^All \(\d+\)$/ })).toBeTruthy()
+    // The panel lazy-imports the 200+ kB registry chunk on demand, so the first load can outlast
+    // the 1 s waitFor default under a full coverage run.
+    await waitFor(
+      () => expect(screen.getByRole('button', { name: /^All \(\d+\)$/ })).toBeTruthy(),
+      { timeout: 15000 }
     );
     const milestoneRow = screen.getByText(/Milestone:/i).parentElement;
     expect(milestoneRow).toBeTruthy();

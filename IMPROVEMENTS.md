@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (362)
+## Logged Improvements (363)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6328,3 +6328,15 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. Derive, do not re-pin: the ceiling is `registry source KiB × 0.95`, so a failure means prose or code grew out of proportion to `src/domain/improvements/`, not that the number needs raising.
 2. Run the gate against a fresh `npm run build`; `verify:chunks` can only measure a `dist/` that exists and warns when it is older than `src/`.
+
+## 2026-12-01 — The Lazy Registry Load Gets The Test Timeout Budget
+Why:        `npm run verify:coverage` was red on `diagnosticsAndSupportPanel.deep.render.test.tsx` → `loads the improvements log, filters by milestone and exports it`: after the "View Tracked Improvements" click the milestone row was reported missing.…
+Changed:    `src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx`, `src/domain/improvements/entries/imp-376.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx` must contain `View Tracked Improvements`, `timeout: 15000` — *The generous timeout belongs to the lazy-chunk wait and nowhere else; dropping it back to the default restores the red gate, and widening other waits would hide a real stall.*
+
+**Restoration Playbook if Overwritten:**
+1. Measure before moving a number: `npx vitest run src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx -t "loads the improvements log"` takes about 2.5 s on a clear machine, which is the cold import of the `improvementRegistry` chunk, not a missing element.
+2. Keep the lazy import in `DiagnosticsAndSupportPanel.tsx` (IMP-063) and keep this wait at the file `testTimeout`; the fix is the wait, never eager-loading the registry into every screen that mounts diagnostics.
