@@ -8,7 +8,7 @@
     "improvement-registry",
     "ledger-prose"
   ],
-  "dataChunkKiB": 1257,
+  "dataChunkKiB": 1263,
   "dataPrecacheKiB": 0,
   "boot": {
     "maxChunks": 32,
@@ -19,6 +19,7 @@
       "csvCells",
       "deviceCapability",
       "deviceCapabilityDetector",
+      "deviceCapabilityProfile",
       "domain-foundations",
       "encryptedExport",
       "es2018Shims",
