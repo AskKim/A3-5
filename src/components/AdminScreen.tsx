@@ -12,6 +12,10 @@
  *   reference, each an existing screen opened as its own route so their back behaviour and lazy
  *   chunks are unchanged. They follow the `admin` module (`MODULE_OWNERS`), so this page is only a
  *   list of doors.
+ * - The human attention register opens in place (`HumanAttentionRegisterPage`) rather than as a
+ *   fourth route: it is owner-only, hidden with `admin`, and a route would cost a module id, a
+ *   lazy chunk and a chunk-budget re-pin for a page no adopter ever opens. It has its own
+ *   "Back to Admin" so it still reads as a page.
  * - The module chart itself lives on `ModuleReferenceScreen`, which keeps this page short enough
  *   to read as a tool list.
  *
@@ -19,13 +23,14 @@
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
  */
 
-import { ArrowLeft, BookOpen, FileCode2, Layers, LayoutGrid, Lightbulb, ScrollText, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, ClipboardCheck, FileCode2, Layers, LayoutGrid, Lightbulb, ScrollText, ShieldCheck, X } from 'lucide-react';
 import React, { useState } from 'react';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
 // fail the build or move the prose into a shared chunk.
 import AGENT_EXPECTATIONS_MARKDOWN from '../app/adminDocs/AGENT_EXPECTATIONS.md?raw';
 import PRE_RELEASE_VERIFICATION_MARKDOWN from '../app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md?raw';
+import { HumanAttentionRegisterPage } from './HumanAttentionRegisterPage';
 import { MarkdownLite } from './MarkdownLite';
 
 interface AdminScreenProps {
@@ -69,7 +74,12 @@ export function AdminScreen({
   onOpenModules,
 }: AdminScreenProps) {
   const [openDoc, setOpenDoc] = useState<OperatorDocId | null>(null);
+  const [showAttentionRegister, setShowAttentionRegister] = useState(false);
   const openDocContent = OPERATOR_DOCS.find((doc) => doc.id === openDoc) ?? null;
+
+  if (showAttentionRegister) {
+    return <HumanAttentionRegisterPage onBackToAdmin={() => setShowAttentionRegister(false)} />;
+  }
 
   return (
     <section className="space-y-5" aria-labelledby="admin-screen-title">
@@ -164,6 +174,23 @@ export function AdminScreen({
             <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
               Every framework and content module in this build, what hiding each one actually
               removes, and the suite that drives it.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowAttentionRegister(true)}
+            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+          >
+            <div className="flex items-center gap-2">
+              <ClipboardCheck className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
+                Human attention
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              Everything that waits on a person — release checks, owner decisions, accounts and
+              device proofs — with a tick list kept on this device.
             </p>
           </button>
         </div>

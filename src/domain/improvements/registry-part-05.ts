@@ -261,6 +261,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'src/components/settingsScreenStoreProps.ts',
         requiredSubstrings: ['onOpenAdmin'],
+        rationale:
+          'The Admin entry point moved from the shell\'s settings block into the builder (IMP-393); the prop-level pin follows it so a builder that forgets it cannot compile as if Admin were reached from somewhere else.',
       },
       {
         filePath: 'src/components/AboutModal.tsx',
@@ -1676,10 +1678,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'Retention is a policy decision, not a storage detail; it has to stay a pure, testable function.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        filePath: 'src/hooks/workspaceStore/useSyncOutbox.ts',
         requiredSubstrings: ['planSyncOperationRetention', 'replaceSyncOperationsWithRetention'],
         rationale:
-          'Without the prune on the rewrite path the outbox silently returns to unbounded growth, which is exactly the regression this entry exists to prevent — and the policy must stay in the store, not the storage chunk.',
+          'Without the prune on the rewrite path the outbox silently returns to unbounded growth, which is exactly the regression this entry exists to prevent — and the policy stays in the hooks chunk, never the storage chunk.',
       },
     ],
   },
@@ -3057,7 +3059,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ['createStoreNoticeActions', 'useReservationSale'],
+        requiredSubstrings: ['createStoreNoticeActions', 'completeReservationSale'],
         rationale:
           'The notice closures and the sale workflow must stay in their slices; recreating them inline would put the `return {` literal back in the business of building behaviour.',
       },
