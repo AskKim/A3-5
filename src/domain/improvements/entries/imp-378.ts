@@ -4,13 +4,13 @@
  *
  * PART 1 — FOR HUMANS: The six things that made the app hard to read or follow for low-vision,
  * keyboard and screen-reader users are fixed, and the measurements that proved them are re-run.
- * PART 2 — FOR AI / DEVELOPERS: IMP-377. Registered through `./index.ts`, which is generated.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-378. Registered through `./index.ts`, which is generated.
  */
 
 import type { ImprovementEntry } from '../types';
 
-export const IMP_377: ImprovementEntry = {
-  id: 'IMP-377',
+export const IMP_378: ImprovementEntry = {
+  id: 'IMP-378',
   claimToken: 'bdef26a2-e2e1-480c-ba0c-135b2f4c543b',
   title: 'WCAG 2.2 AA Remediation — Measured Contrast, One Heading Per Route, Live Route Titles',
   category: 'workflow-polish',
