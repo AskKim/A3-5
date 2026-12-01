@@ -17,7 +17,9 @@
  *   - `handleUnassignFromCage` through the row's remove control;
  *   - a new show saved with one entered animal and no empty result rows;
  *   - `submitShow`'s withdrawal conflict, then Adjust Selection and Save Show Anyway;
- *   - `openEditShowEditor` prefill plus an award toggle reaching `onSaveShow`.
+ *   - `openEditShowEditor` prefill plus an award toggle reaching `onSaveShow`;
+ *   - the cage location editor: a new location with its feed/maintenance links, a refused
+ *     save keeping the form, an in-place edit of label/section/capacity, and the row delete.
  */
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -177,12 +179,18 @@ type AssignCageFn = (animalId: string, nextCageLabel: string) => void | Promise<
 type SaveShowFn = (
   draft: Omit<ShowEvent, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
 ) => void | Promise<void | boolean>;
+type SaveCageFn = (
+  draft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+) => void | Promise<void | boolean>;
+type DeleteCageFn = (id: string) => void;
 
 function renderHub(options?: {
   activeData?: ActiveSpeciesData;
   settings?: WorkspaceSnapshot['settings'];
   onAssignAnimalToCage?: Mock<AssignCageFn>;
   onSaveShow?: Mock<SaveShowFn>;
+  onSaveCage?: Mock<SaveCageFn>;
+  onDeleteCage?: Mock<DeleteCageFn>;
 }) {
   const handlers = {
     onNavigate: vi.fn(),
@@ -202,6 +210,8 @@ function renderHub(options?: {
   const onAssignAnimalToCage =
     options?.onAssignAnimalToCage ?? vi.fn<AssignCageFn>(async () => undefined);
   const onSaveShow = options?.onSaveShow ?? vi.fn<SaveShowFn>(async () => true);
+  const onSaveCage = options?.onSaveCage ?? vi.fn<SaveCageFn>(async () => true);
+  const onDeleteCage = options?.onDeleteCage ?? vi.fn<DeleteCageFn>();
   render(
     <SpeciesDashboardScreen
       snapshot={snapshot}
@@ -218,8 +228,8 @@ function renderHub(options?: {
       onRecalculatePostBirthTasks={handlers.onRecalculatePostBirthTasks}
       onSaveTask={handlers.onSaveTask}
       onDeleteTask={handlers.onDeleteTask}
-      onSaveCage={vi.fn()}
-      onDeleteCage={vi.fn()}
+      onSaveCage={onSaveCage}
+      onDeleteCage={onDeleteCage}
       onAssignAnimalToCage={onAssignAnimalToCage}
       onSaveShow={onSaveShow}
       onDeleteShow={vi.fn()}
@@ -252,7 +262,7 @@ function renderHub(options?: {
       onOpenHealthReference={vi.fn()}
     />
   );
-  return { onAssignAnimalToCage, onSaveShow };
+  return { onAssignAnimalToCage, onSaveShow, onSaveCage, onDeleteCage };
 }
 
 function switchToCageList(): void {
@@ -614,5 +624,146 @@ describe('SpeciesDashboardScreen E-Leg certificate vault', () => {
     expect(
       (screen.getByRole('button', { name: 'Save Show' }) as HTMLButtonElement).disabled
     ).toBe(false);
+  });
+});
+
+describe('SpeciesDashboardScreen cage location editor', () => {
+  it('saves a new location with trimmed fields, a clamped capacity and its feed and maintenance links', async () => {
+    const { onSaveCage } = renderHub({ settings: cagesFirstSettings });
+    switchToCageList();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Location' }));
+    fireEvent.change(screen.getByLabelText('Cage or pen label'), {
+      target: { value: '  Hutch R-09  ' },
+    });
+    fireEvent.change(screen.getByLabelText('Cage capacity'), { target: { value: '0' } });
+    fireEvent.change(screen.getByLabelText('Row or section'), {
+      target: { value: '  Row B  ' },
+    });
+    fireEvent.change(screen.getByLabelText('Housing unit type'), { target: { value: 'hutch' } });
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: '+ Link Feedlot Inventory & Recurring Maintenance (Optional)',
+      })
+    );
+    fireEvent.change(screen.getByLabelText('Feedlot or feed bin name'), {
+      target: { value: '16% Pellet Bin' },
+    });
+    fireEvent.change(screen.getByLabelText('Daily ration note'), {
+      target: { value: '4 oz/head' },
+    });
+    fireEvent.change(screen.getByLabelText('Feed stock remaining'), {
+      target: { value: '12.5' },
+    });
+    fireEvent.change(screen.getByLabelText('Feed stock unit'), { target: { value: ' bales ' } });
+    fireEvent.change(screen.getByLabelText('Low feed warning threshold'), {
+      target: { value: '3' },
+    });
+    fireEvent.change(screen.getByLabelText('Recurring maintenance task label'), {
+      target: { value: 'Sanitize & bedding' },
+    });
+    fireEvent.change(screen.getByLabelText('Maintenance interval in days'), {
+      target: { value: '400' },
+    });
+
+    // The capacity and interval boxes are below/above their own min/max, so the browser would
+    // refuse the click; the submit handler's clamps are what this case is about.
+    const form = screen.getByLabelText('Cage or pen label').closest('form');
+    if (!form) throw new Error('No location form rendered');
+    fireEvent.submit(form);
+
+    await waitFor(() => expect(onSaveCage).toHaveBeenCalledTimes(1));
+    const draft = onSaveCage.mock.calls[0][0];
+    expect(draft).toMatchObject({
+      species: species.name,
+      label: 'Hutch R-09',
+      section: 'Row B',
+      capacity: 1,
+      notes: '',
+      unitType: 'hutch',
+      feedLotName: '16% Pellet Bin',
+      feedStockRemaining: 12.5,
+      feedStockUnit: 'bales',
+      feedLowThreshold: 3,
+      dailyRationNote: '4 oz/head',
+      maintenanceTaskLabel: 'Sanitize & bedding',
+      maintenanceIntervalDays: 365,
+    });
+    expect(draft).not.toHaveProperty('id');
+    await waitFor(() => expect(screen.queryByLabelText('Cage or pen label')).toBeNull());
+  });
+
+  it('keeps the location form and the typed label when the save is refused', async () => {
+    const onSaveCage = vi.fn<SaveCageFn>(async () => false);
+    renderHub({ settings: cagesFirstSettings, onSaveCage });
+    switchToCageList();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Location' }));
+    fireEvent.change(screen.getByLabelText('Cage or pen label'), {
+      target: { value: 'Hutch Z-1' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Location' }));
+
+    await waitFor(() => expect(onSaveCage).toHaveBeenCalledTimes(1));
+    expect((screen.getByLabelText('Cage or pen label') as HTMLInputElement).value).toBe(
+      'Hutch Z-1'
+    );
+  });
+
+  it('edits a stored location in place and saves its new label, section and capacity', async () => {
+    const cage = cageFixture('Cage C', 2);
+    const { onSaveCage } = renderHub({
+      activeData: { ...baseActiveData, cages: [cage] },
+      settings: cagesFirstSettings,
+    });
+    switchToCageList();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Cage C capacity or section' }));
+    const labelInput = screen.getByLabelText('Edit label for Cage C');
+    fireEvent.change(labelInput, { target: { value: '   ' } });
+    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(
+      true
+    );
+    expect(onSaveCage).not.toHaveBeenCalled();
+
+    fireEvent.change(labelInput, { target: { value: 'Cage C-2' } });
+    fireEvent.change(screen.getByLabelText('Edit section for Cage C'), {
+      target: { value: 'North Wall' },
+    });
+    fireEvent.change(screen.getByLabelText('Edit capacity for Cage C'), {
+      target: { value: '4' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(onSaveCage).toHaveBeenCalledTimes(1));
+    expect(onSaveCage.mock.calls[0][0]).toMatchObject({
+      id: cage.id,
+      species: species.name,
+      label: 'Cage C-2',
+      section: 'North Wall',
+      capacity: 4,
+      notes: '',
+    });
+    await waitFor(() =>
+      expect(screen.queryByLabelText('Edit label for Cage C')).toBeNull()
+    );
+  });
+
+  it('removes a location from its row and closes the open editor with it', async () => {
+    const cage = cageFixture('Cage D', 1);
+    const { onDeleteCage } = renderHub({
+      activeData: { ...baseActiveData, cages: [cage] },
+      settings: cagesFirstSettings,
+    });
+    switchToCageList();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Cage D capacity or section' }));
+    expect(screen.getByLabelText('Edit label for Cage D')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove location Cage D' }));
+
+    expect(onDeleteCage).toHaveBeenCalledWith(cage.id);
+    expect(screen.queryByLabelText('Edit label for Cage D')).toBeNull();
   });
 });
