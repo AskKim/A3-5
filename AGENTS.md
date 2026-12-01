@@ -194,7 +194,8 @@ commit the result (amend the rebased commit). `npm run verify` still fails if th
 merge as separate files, so one side can come from another chat. `scripts/post-git-merge.sh` runs
 both reconcilers: `plans:claim reconcile` rewrites the marker from the claim (the claim wins),
 `improvements:id reconcile` rewrites the claim from the landed entry (the entry wins). Both gates
-name the command on a disagreeing pair.
+name the command on a disagreeing pair. A claim that never became an entry is swept after a day, by
+`claim` itself as well as `prune`; one whose entry landed is never swept.
 
 - **New entries are new files.** Write `src/domain/improvements/entries/imp-<NNN>.ts` exporting
 `IMP_<NNN>`, then `npm run regen:entries` (also part of `regen:ledgers`) rewrites `entries/index.ts`

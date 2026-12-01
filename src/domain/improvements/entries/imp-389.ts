@@ -32,6 +32,7 @@ export const IMP_389: ImprovementEntry = {
     'scripts/post-git-merge.sh',
     'AGENTS.md',
     'GEMINI.md',
+    'src/domain/improvements/claims/README.md',
     'src/domain/improvements/claims/IMP-389.json',
     'src/domain/improvements/entries/imp-389.ts',
     'src/domain/improvements/prose/imp-389.ts',
@@ -64,15 +65,20 @@ export const IMP_389: ImprovementEntry = {
     },
     {
       filePath: 'src/domain/improvementClaims.ts',
-      requiredSubstrings: ['claimTokenRepair', 'claimReconcilePlan'],
+      requiredSubstrings: [
+        'claimTokenRepair',
+        'claimReconcilePlan',
+        'claimPrunePlan',
+        'CLAIM_PRUNE_GRACE_MS',
+      ],
       rationale:
-        'The second pair this entry covers: an id claim and its entry repeat the same token in two files, so the rule that only a mismatch writes — and that the entry wins — has to stay one tested function.',
+        'The second pair this entry covers: an id claim and its entry repeat the same token in two files, so the rule that only a mismatch writes — and that the entry wins — has to stay one tested function. Pruning deletes files, so it is the same shape: a claim whose entry landed, or whose reservation is still fresh, is kept — the `newestEntry` comparison it replaced deleted a live reservation.',
     },
     {
       filePath: 'scripts/improvement-id.ts',
-      requiredSubstrings: ["case 'reconcile'", 'claimReconcilePlan'],
+      requiredSubstrings: ["case 'reconcile'", 'claimReconcilePlan', 'sweepAbandonedClaims'],
       rationale:
-        "Without the command the only cure for a drifted token is a hand edit of a claim file, and `verify:entries` names a repair nobody can run.",
+        "Without the command the only cure for a drifted token is a hand edit of a claim file, and `verify:entries` names a repair nobody can run. The sweep has to run inside `claim`, or dead reservations are only ever cleared by hand.",
     },
   ],
 };

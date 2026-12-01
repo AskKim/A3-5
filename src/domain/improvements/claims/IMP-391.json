@@ -1,9 +1,0 @@
-{
-  "id": "IMP-391",
-  "token": "d4c73fc7-b3ae-4ef6-bbff-79247746b8ed",
-  "branch": "freebuff/7c02a85f943b2eca212bd705",
-  "claimedAt": "2026-12-01T16:18:17.751Z",
-  "baseRef": "FETCH_HEAD",
-  "baseSha": "d3524f9c3c810a66230700bcef7ba477c8fa4953",
-  "note": "Token restored to match the IMP-391 entry on main."
-}
