@@ -2,41 +2,64 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A green local run on one Node version used to say nothing about the one CI
- * installs; the hygiene gate now says so out loud when the two differ.
- * PART 2 — FOR AI / DEVELOPERS: IMP-376. `verify:sweep-hygiene` already compared `.nvmrc` with
- * `engines.node`, but both are strings, so a run on Node 24 printed PASS for a Node 26 tree. The gate
- * now reads `process.versions.node` and warns — never fails — when its own major disagrees with
- * `.nvmrc`. Registered through `./index.ts`; never move it into a `registry-part-0N.ts`.
+ * PART 1 — FOR HUMANS: The owner publishes every release by pressing Run workflow themselves. Several
+ * guides still told a reader that pushing a `v*` tag releases the build, which is the one thing that
+ * can start a release without that press. They all say the same thing now.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-376, allocated from `claims/IMP-376.json` (claimToken below).
+ * Registered through the generated `./index.ts`; do not move this entry into a `registry-part-0N.ts`
+ * file. Documentation, prompt copy and one plan row only — no workflow, script, gate or runtime
+ * behaviour changed.
  */
+
 import type { ImprovementEntry } from '../types';
 
 export const IMP_376: ImprovementEntry = {
   id: 'IMP-376',
-  claimToken: 'a0e67626-635e-4879-8523-3e2df8900c31',
-  title: 'Sweep Hygiene Says When the Running Node Major Is Not the One .nvmrc Names',
-  category: 'ci-tooling',
-  release: 'post-alpha.3',
+  claimToken: '3447c4ed-d6c0-4291-a3e0-7d59459ee46c',
+  title: 'A Release Is A Manual Dispatch, Not A Pushed Tag',
+  category: 'workflow-polish',
+  release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-12-01',
-  summary:
-    '`scripts/verify-sweep-hygiene.ts` compares `process.versions.node` with the major in `.nvmrc` and prints `[verify:sweep-hygiene] WARN — this run is on Node <running> but .nvmrc names <pinned> — CI installs <pinned>.x, so a green local run is not the runtime that ships`. The warning is printed where it is detected and never added to the failure list, so the gate exits 0 and the line stays green while the mismatch is visible. Measured before the change: the full `verify` chain and `verify:coverage` were run on Node 26.14.0 and Node 24.22.1 against the same tree, and the coverage totals matched to within 0.01 (76.62/65.69/68.95/78.53 on 26 against 76.63/65.70/68.95/78.53 on 24).',
+  status: 'active',
   userIntent:
-    'A local sweep reported PASS on Node 24 for a tree whose `.nvmrc` and `engines.node` both say 26, because the two files CI and the package compare are text and neither was compared with the interpreter doing the work. Warn instead of fail: an AI Studio boot, an agent sandbox or a bare host can be a major behind, and failing there would block every local sweep on a runtime the tree does not control.',
-  files: ['scripts/verify-sweep-hygiene.ts', 'scripts/README.md'],
+    'The owner releases by opening Actions → Release PWA & Android Bundle → Run workflow and filling the form. Four documents and two preflight prompts still described a release as something that happens when a `v*.*.*` tag is pushed, and the Alpha 3 pin handoff told whoever ran it to tag the commit — a step that would start `release.yml` outside the owner\'s press.',
+  summary:
+    '`docs/HOW_TO_CREATE_A_RELEASE.md` now opens with the owner decision that every release is a manual dispatch, attributes the verification, packaging, tag creation and publish to the Run workflow press, and retires its "Option C: trigger via Git Tag" (`git tag` + `git push origin`) in favour of a warning that a pushed tag starts the run with none of the form\'s inputs. `.github/WORKFLOWS_GUIDE.md` and `README.md` list the workflow as manual dispatch only and say never to push a `v*` tag; `docs/WORKFLOW_DEPLOYMENT.md` gained the same line for `release.yml` and stopped claiming that pushing or merging to `release` executes the Pages deployment. The two preflight prompts (`human-review-needed.md` sign-off step 3 and `run/release-plan.md` cut plan) now tell the human to press Run workflow with **Also create an official GitHub Release & tag** ticked instead of pushing a tag. The open Alpha 3 pin row carries the same wording, so the tag it describes is created by the owner\'s dispatch rather than by an agent. `release.yml` still lists `push: tags: v*.*.*`; removing that trigger is a live-workflow edit that needs the owner\'s own go-ahead, so the copy states the risk instead of changing the pipeline.',
+  files: [
+    'docs/HOW_TO_CREATE_A_RELEASE.md',
+    '.github/WORKFLOWS_GUIDE.md',
+    'README.md',
+    'docs/WORKFLOW_DEPLOYMENT.md',
+    'prompts/preflight/uni/human-review-needed.md',
+    'prompts/preflight/uni/run/release-plan.md',
+    'docs/plans/handoff-v3-pin-readiness.yaml',
+    'EXTRACTION_INVENTORY.md',
+    'IMPROVEMENTS.md',
+  ],
   invariants: [
     {
-      filePath: 'scripts/verify-sweep-hygiene.ts',
-      requiredSubstrings: ['process.versions.node', 'WARN', 'mkdtemp'],
+      filePath: 'docs/HOW_TO_CREATE_A_RELEASE.md',
+      requiredSubstrings: ['every release is a manual dispatch', 'Never push a `v*.*.*` tag'],
       rationale:
-        'The warning is only real while the gate reads the running runtime; keeping it out of `problems` is what makes it a warn rather than a fail.',
+        'This is the guide a future reader opens first; without the owner decision at the top it drifts back into describing a tag push as the way to release.',
+    },
+    {
+      filePath: 'README.md',
+      requiredSubstrings: ['Manual dispatch only — never push a `v*` tag'],
+      rationale:
+        'The workflow table is what most readers see before they ever open the release guide, and it used to name the tag trigger as a supported path.',
+    },
+    {
+      filePath: 'prompts/preflight/uni/human-review-needed.md',
+      requiredSubstrings: ['Do not push the tag yourself'],
+      rationale:
+        'The sign-off step is the last instruction a human follows before releasing; an instruction to push the tag there is the one place the mistake would actually be made.',
     },
   ],
   restorePlaybook: [
-    'On a mismatch, install the `.nvmrc` major (this tree used Node 26.14.0 LTS into a scratch prefix, never the repo) and re-run the chain before trusting a green result.',
-    'Keep the running-major line a warning: promoting it to a failure blocks every sweep on a host the tree does not control, which is the reason AI Studio boots still work.',
-    '`.nvmrc` stays a bare major; `verify:sweep-hygiene` compares majors only, so a patch bump needs no edit.',
+    'Keep the release path described as one manual press: `workflow_dispatch` with the version in the form, never a local `git tag` + `git push`.',
+    'If the tag trigger is ever removed from `release.yml`, drop the "never push a tag" warnings in the same change — a warning about a trigger that no longer exists becomes noise.',
+    'Do not describe the release as automatic in any surface: the owner dispatches it, and `docs/HUMAN_ACK.md` rows are ticked at that same press.',
   ],
-  rejected:
-    'Failing the gate on a running-major mismatch: it would turn an AI Studio or sandbox boot on another major into a red chain with no way to pass locally, and the mismatch is advisory information rather than repo drift.',
 };
