@@ -25,6 +25,7 @@ import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds';
 import {
   hiddenContentModulesWithoutRoute,
   hiddenRouteIdsFor,
+  loadRouteSources,
   parseRouteScreens,
   planHiddenOmission,
 } from './hidden-omission-plan';
@@ -63,8 +64,7 @@ if (!manifest) {
 } else if (!budget) {
   fail('scripts/chunk-budget.json could not be read, so the precache count has no baseline.');
 } else {
-  const appSource = fs.readFileSync(path.resolve('src/App.tsx'), 'utf8');
-  const parsed = parseRouteScreens(appSource);
+  const parsed = parseRouteScreens(loadRouteSources(process.cwd()));
   const expected = planHiddenOmission(
     parsed,
     hiddenRouteIdsFor(parsed.routeIds, HIDDEN_MODULE_IDS)

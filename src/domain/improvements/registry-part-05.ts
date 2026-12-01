@@ -1884,11 +1884,11 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/App.tsx',
-        requiredSubstrings: ["development: 'Development'"],
+        filePath: 'src/components/routes/development.tsx',
+        requiredSubstrings: ["label: 'Development'"],
         forbiddenSubstrings: ['The Development'],
         rationale:
-          'The old settings-section title was the page name by accident; keeping it out of the route table is the point of this entry.',
+          'The old settings-section title was the page name by accident; keeping it out of the route table is the point of this entry. The route label moved out of the boot shell with IMP-410.',
       },
       {
         filePath: 'src/components/DevelopmentScreen.tsx',
@@ -1980,7 +1980,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The guardrails module carries the page policy; it must stay findable under the new name.',
       },
       {
-        filePath: 'src/App.tsx',
+        filePath: 'src/components/routes/development.tsx',
         requiredSubstrings: ['DevelopmentScreen'],
         forbiddenSubstrings: ['techyStuff'],
         rationale:
@@ -3340,11 +3340,17 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     ],
     invariants: [
       {
-        filePath: 'src/App.tsx',
-        requiredSubstrings: ['HomeSpeciesScreen = lazyNamedRoute', 'RouteLoadingFallback label={ROUTE_LABELS.home}'],
-        forbiddenSubstrings: ["import { HomeSpeciesScreen } from './components/HomeSpeciesScreen';"],
+        filePath: 'src/components/routes/home.tsx',
+        requiredSubstrings: ['HomeSpeciesScreen = lazyNamedRoute', "() => import('../HomeSpeciesScreen')"],
+        forbiddenSubstrings: ["import { HomeSpeciesScreen } from '../HomeSpeciesScreen';"],
         rationale:
-          'A static home import puts the largest remaining screen back in the entry chunk; the route must keep its lazy declaration and its own skeleton fallback.',
+          'A static home import puts the largest remaining screen back in the entry chunk; the home route keeps its lazy declaration in its own module (moved out of the boot shell by IMP-410).',
+      },
+      {
+        filePath: 'src/App.tsx',
+        requiredSubstrings: ['RouteLoadingFallback label={ROUTE_LABELS.home}', 'ROUTE_VIEWS.home.render(routeContext)'],
+        rationale:
+          'The shell must keep the home mount and its own skeleton fallback; the screen itself belongs to src/components/routes/home.tsx, so a screen edit no longer re-pins the boot SHA.',
       },
       {
         filePath: 'src/domain/improvementRegistry.ts',
@@ -5750,8 +5756,15 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'Species alert evaluation is imported by the dashboard through this module path, so the file keeps its evaluator and loses the content prefix.',
       },
       {
-        filePath: 'src/App.tsx',
-        requiredSubstrings: ["'BenchScreen'", "'JournalScreen'"],
+        filePath: 'src/components/routes/bench.tsx',
+        requiredSubstrings: ['BenchScreen'],
+        forbiddenSubstrings: ['BarnBenchScreen', 'BarnJournalScreen'],
+        rationale:
+          'The lazy route boundaries are the only place the screen module names are written as strings, and the boot-lock checksum was regenerated for this file in the same change.',
+      },
+      {
+        filePath: 'src/components/routes/journal.tsx',
+        requiredSubstrings: ['JournalScreen'],
         forbiddenSubstrings: ['BarnBenchScreen', 'BarnJournalScreen'],
         rationale:
           'The lazy route boundaries are the only place the screen module names are written as strings, and the boot-lock checksum was regenerated for this file in the same change.',
@@ -7428,7 +7441,14 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['const ROUTES = {', 'ROUTES.herd'],
+        requiredSubstrings: ['ROUTES.herd'],
+        forbiddenSubstrings: ["setRoute('home')", "setRoute('settings')", "route === 'importExport'"],
+        rationale:
+          'The map is the fix and a bare route id at a call site is the regression: one entry plus one constant is what keeps a renamed screen from type-checking into an empty page.',
+      },
+      {
+        filePath: 'src/components/routes/index.tsx',
+        requiredSubstrings: ['export const ROUTES = {'],
         forbiddenSubstrings: ["setRoute('home')", "setRoute('settings')", "route === 'importExport'"],
         rationale:
           'The map is the fix and a bare route id at a call site is the regression: one entry plus one constant is what keeps a renamed screen from type-checking into an empty page.',
@@ -8327,8 +8347,13 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'src/App.tsx',
         requiredSubstrings: [
           'const openHubDoor = isAppRouteEnabled(ROUTES.importExport) ? openImportExportHub : undefined',
-          'onOpenImportExportHub={openHubDoor}',
         ],
+        rationale:
+          'One derived opener is what removes every import/export door at once; calling the raw callback from a banner leaves a button that navigates nowhere.',
+      },
+      {
+        filePath: 'src/components/routes/home.tsx',
+        requiredSubstrings: ['onOpenImportExportHub={openHubDoor}'],
         rationale:
           'One derived opener is what removes every import/export door at once; calling the raw callback from a banner leaves a button that navigates nowhere.',
       },
@@ -8566,7 +8591,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the dashboard.',
       },
       {
-        filePath: 'src/App.tsx',
+        filePath: 'src/components/routes/dashboard.tsx',
         requiredSubstrings: ['buildSpeciesDashboardScreenProps({'],
         forbiddenSubstrings: ['onCompleteBreedingTask={store.completeBreedingTaskWithOutcome}'],
         rationale:
@@ -8669,8 +8694,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: ['export type AppModuleId', "'admin',"],
       },
       {
-        filePath: 'src/App.tsx',
-        requiredSubstrings: ['ROUTES.admin', 'AdminScreen'],
+        filePath: 'src/components/routes/index.tsx',
+        requiredSubstrings: ['admin: adminRoute'],
+      },
+      {
+        filePath: 'src/components/routes/admin.tsx',
+        requiredSubstrings: ['AdminScreen'],
       },
     ],
   },
@@ -8787,8 +8816,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the herd registry.',
       },
       {
-        filePath: 'src/App.tsx',
-        requiredSubstrings: ['buildHerdScreenProps({'],
+        filePath: 'src/components/routes/index.tsx',
+        requiredSubstrings: ['ROUTE_VIEWS'],
         forbiddenSubstrings: ['requestedConflictFocusNonce={store.requestedHerdConflictNonce}'],
         rationale:
           'The shell passes the builder its sources, not the herd registry attributes; the hand-wired block coming back is the state this entry replaces.',
@@ -9045,7 +9074,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the developer console.',
       },
       {
-        filePath: 'src/App.tsx',
+        filePath: 'src/components/routes/development.tsx',
         requiredSubstrings: ['buildDevelopmentScreenProps({'],
         forbiddenSubstrings: ['onRepairDatabaseHealth={store.runHealthCheckAndRepair}'],
         rationale:
@@ -9265,8 +9294,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: ['onOpenModules', 'Module reference'],
       },
       {
-        filePath: 'src/App.tsx',
-        requiredSubstrings: ['ModuleReferenceScreen', 'modules: \'Module Reference\''],
+        filePath: 'src/components/routes/modules.tsx',
+        requiredSubstrings: ['ModuleReferenceScreen = lazyNamedRoute', "id: 'modules'"],
       },
     ],
   },

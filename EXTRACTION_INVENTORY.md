@@ -14,7 +14,7 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `9a10ab65c8732f8b5a9ef8bcc33dddf46cf5f375fbe5d19b18db50eb7da297b9`
+- `src/App.tsx` — SHA-256: `75f9789798206aff7aaa297f60b09452a2c5af703336b8164d25db6b08311fcf`
 - `index.html` — SHA-256: `6a5f279d2177ecc7e8dbbb642db4b8f7b3ca17eef6c8d65f53919bfef69b5d2c`
 
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
@@ -70,11 +70,13 @@ The following startup/entry files are locked during the modularity pass to prese
 - `src/engine/codecs/textFormats.ts` — `extractable-engine` — Shared RFC-4180 CSV cell escaping and RFC-5545 iCalendar text/alarm encoders used by both `@features/*` and domain facades.
 - `src/engine/render/htmlDocument.ts` — `extractable-engine` — The single printable-document shell (`<!DOCTYPE html>` / head / meta lines / title / style / body) that all 21 export builders render through; styles and body are inserted verbatim so each exporter keeps its bespoke CSS without re-typing the wrapper.
 
-### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 21 files)
+### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 23 files)
 
 - `src/domain/improvements/entries/imp-392.ts` — `pedigree-domain` — The full suite runs two to four workers so the coverage half fits a five-minute shell: 275s to 168s measured.
+- `src/domain/improvements/entries/imp-410.ts` — `pedigree-domain` — One module per route outside the boot-locked shell, so a new screen no longer edits `src/App.tsx`.
 - `src/domain/humanAttentionRegister.ts` — `pedigree-domain` — The owner's attention register: 24 rows in six sections, each anchored to the file and substring that make it true. Consumed by `HumanAttentionRegisterPage` and gated by `scripts/verify-human-register.ts`.
 - `src/domain/improvements/prose/imp-392.ts` — `pedigree-domain` — Lazily loaded prose for IMP-392: why the worker cap is two-to-four and why the pool stays forks.
+- `src/domain/improvements/prose/imp-410.ts` — `pedigree-domain` — Lazily loaded prose for IMP-410: why the route table left the boot shell and how a new screen stays out of it.
 
 These files preserve 100% of Alpha 2 public exports and domain defaults while delegating engine algorithms to `@engine/primitives/*`:
 - `src/domain/archiveInspector.ts` — `pedigree-domain` — Delegates set impact math to `@engine/primitives/genericSync`.
