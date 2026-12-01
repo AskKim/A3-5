@@ -63,6 +63,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `backupStatus.ts` | Last-backup tracking and the next reminder. |
 | `archiveInspector.ts` | Dry-run inspection of a backup before a restore. |
 | `encryptedExport.ts` | Password-protected export envelopes. |
+| `importedAnimalCompleteness.ts` | Whether a record arriving from a file says who the animal is before it joins the herd. |
 | `syncAndExports.ts` | Multi-device merging and the export formats. |
 | `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
 | `syncConflictExpiry.ts` | When old sync conflicts leave the review log. |
