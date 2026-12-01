@@ -1,6 +1,7 @@
 {
   "plan": "handoff-v3-pin-readiness",
-  "label": "c9361e0",
-  "claimedAt": "2026-12-01T14:34:55Z",
-  "heartbeatAt": "2026-12-01T15:56:23Z"
+  "label": "ce8e58a",
+  "claimedAt": "2026-12-01T23:56:35Z",
+  "heartbeatAt": "2026-12-01T23:56:35Z",
+  "baseSha": "def05d08474b82ebb8a3559008039fea2b1b1792"
 }
