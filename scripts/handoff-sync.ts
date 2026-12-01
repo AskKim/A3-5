@@ -1,0 +1,145 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: run `npm run handoff:sync` when you start a handoff and again after each
+ * top-level block of it. It tells you the two things that cost this project the most wasted work:
+ * whether `origin/main` has moved past your branch (someone else already changed the code you are
+ * about to touch), and whether you are carrying commits that never landed (another chat will solve
+ * the same thing from scratch because it cannot see them).
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Read-only sync report (`scripts/handoff-sync.ts`). No file is written, nothing is pushed.
+ *
+ *   - `behind` (`HEAD..origin/main`) is a FAILURE: merge `origin/main` before the next block, or the
+ *     block is written against a tree main no longer has.
+ *   - `ahead` (`origin/main..HEAD`) is a WARNING at a block boundary and a FAILURE under `--strict`
+ *     (handoff start): unlanded commits are invisible to every other chat, so `AGENTS.md` §8 makes
+ *     landing them the first step rather than the last.
+ *   - a live plan claim whose `baseSha` is no longer an ancestor of `origin/main` is reported as a
+ *     stale hold — that plan was measured against a tree main has moved past.
+ *
+ * `npm run plans:claim -- claim` runs the same `behind` check and refuses a claim on a stale tree.
+ * Exit codes: 0 green, 1 sync needed, 2 origin unreachable (a skip is not a pass).
+ */
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { parsePlanClaim } from '../src/domain/planClaims';
+
+const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
+const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
+const BASE_REF = 'origin/main';
+
+const args = process.argv.slice(2);
+const STRICT = args.includes('--strict');
+
+function git(argv: string[]): string {
+  return execFileSync('git', argv, { encoding: 'utf8' }).trim();
+}
+
+function tryGit(argv: string[]): string | undefined {
+  try {
+    return git(argv);
+  } catch {
+    return undefined;
+  }
+}
+
+function count(range: string): number {
+  const raw = tryGit(['rev-list', '--count', range]);
+  return raw === undefined ? 0 : Number.parseInt(raw, 10);
+}
+
+const branch = tryGit(['rev-parse', '--abbrev-ref', 'HEAD']) ?? 'detached';
+const fetched = tryGit(['fetch', '--quiet', 'origin', 'main']) !== undefined;
+if (!fetched) {
+  console.error(
+    `[handoff:sync] FAIL — cannot reach ${BASE_REF}; a skipped sync check is not a green one. Re-run with network access before the next block.`
+  );
+  process.exit(2);
+}
+
+const head = git(['rev-parse', '--short', 'HEAD']);
+const base = git(['rev-parse', '--short', BASE_REF]);
+const behind = count(`HEAD..${BASE_REF}`);
+const ahead = count(`${BASE_REF}..HEAD`);
+const dirty = (tryGit(['status', '--porcelain']) ?? '')
+  .split('\n')
+  .filter((line) => line.trim().length > 0).length;
+
+const problems: string[] = [];
+const warnings: string[] = [];
+
+if (behind > 0) {
+  const sample = git(['log', '--oneline', `HEAD..${BASE_REF}`])
+    .split('\n')
+    .slice(0, 3)
+    .join('; ');
+  problems.push(
+    `${BASE_REF} is ${behind} commit(s) past this branch (${sample}) — merge it in before the next block, or the block is written against a tree main no longer has`
+  );
+}
+if (ahead > 0) {
+  const sample = git(['log', '--oneline', `${BASE_REF}..HEAD`])
+    .split('\n')
+    .slice(0, 5)
+    .join('; ');
+  const message = `${ahead} unlanded commit(s) on ${branch} (${sample}) — other chats cannot see them and will solve the same work again`;
+  if (STRICT) problems.push(`${message}; land them now (AGENTS.md §8)`);
+  else warnings.push(`${message}; land this block before opening the next one`);
+}
+
+interface HoldLine {
+  plan: string;
+  label: string;
+  baseBehind: number;
+}
+const holds: HoldLine[] = [];
+if (fs.existsSync(CLAIMS_DIR)) {
+  for (const file of fs.readdirSync(CLAIMS_DIR).filter((name) => name.endsWith('.json')).sort()) {
+    const plan = file.replace(/\.json$/, '');
+    let raw: unknown;
+    try {
+      raw = JSON.parse(fs.readFileSync(path.join(CLAIMS_DIR, file), 'utf8'));
+    } catch {
+      warnings.push(`claims/${file} is not valid JSON — fix or delete it (verify:plans fails on it)`);
+      continue;
+    }
+    const claim = parsePlanClaim(raw, plan);
+    if (typeof claim === 'string') {
+      warnings.push(`claims/${file}: ${claim}`);
+      continue;
+    }
+    const baseSha = claim.baseSha;
+    if (!baseSha) continue;
+    const known = tryGit(['cat-file', '-e', `${baseSha}^{commit}`]) !== undefined;
+    if (!known) {
+      holds.push({ plan, label: claim.label, baseBehind: 0 });
+      continue;
+    }
+    const baseBehind = count(`${baseSha}..${BASE_REF}`);
+    holds.push({ plan, label: claim.label, baseBehind });
+    if (baseBehind > 0) {
+      warnings.push(
+        `claim ${plan} (${claim.label}) was taken on ${baseSha.slice(0, 7)}, ${baseBehind} commit(s) behind ${BASE_REF} — its measurements no longer describe main`
+      );
+    }
+  }
+}
+
+for (const warning of warnings) console.log(`[handoff:sync] WARN — ${warning}`);
+if (problems.length > 0) {
+  console.error(`[handoff:sync] FAIL — ${problems.length} sync problem(s):`);
+  for (const problem of problems) console.error(`  - ${problem}`);
+  console.error(
+    '  - Fix: `git fetch origin main && git merge origin/main`, run the gates, land the green tree, then re-run this check.'
+  );
+  process.exit(1);
+}
+
+const held = holds.length;
+const stale = holds.filter((hold) => hold.baseBehind > 0).length;
+console.log(
+  `[handoff:sync] PASS — ${branch} at ${head} (${base} has ${ahead} unlanded, ${behind} new, ${dirty} uncommitted file(s)); ${held} live claim(s), ${stale} stale.`
+);

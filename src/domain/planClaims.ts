@@ -41,6 +41,12 @@ export interface PlanClaim {
   claimedAt: string;
   heartbeatAt: string;
   branch?: string;
+  /**
+   * `HEAD` at claim time. A claim recorded against a tree main has moved past is the stale handoff
+   * this project keeps paying for: the plan was measured on code that no longer exists, so
+   * `handoff:sync` reports the hold and how many commits behind it is.
+   */
+  baseSha?: string;
   /** The handoff this plan was split out of; the same chat must hold parent and child together. */
   parent?: string;
 }
@@ -79,12 +85,16 @@ export function parsePlanClaim(raw: unknown, expectedPlan: string): PlanClaim | 
     }
     if (claim.parent === expectedPlan) return 'claim names itself as its parent';
   }
+  if (claim.baseSha !== undefined && !/^[0-9a-f]{7,40}$/.test(claim.baseSha)) {
+    return 'claim baseSha is not a short or full commit sha';
+  }
   return {
     plan: expectedPlan,
     label: claim.label,
     claimedAt: claim.claimedAt,
     heartbeatAt,
     ...(claim.branch ? { branch: claim.branch } : {}),
+    ...(claim.baseSha ? { baseSha: claim.baseSha } : {}),
     ...(claim.parent ? { parent: claim.parent } : {}),
   };
 }
