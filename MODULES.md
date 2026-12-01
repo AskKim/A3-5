@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 781
+- **Total Non-Test Source Modules:** 782
 - **Reusable Framework (non-content-specific):** 67 (8.6%)
   - Engine Foundation (`src/engine/`): 35
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 714 (91.4%)
-  - Domain Engines (`src/domain/`): 533
+- **Content-Specific Modules:** 715 (91.4%)
+  - Domain Engines (`src/domain/`): 534
   - App Composition & Configs (`src/app/`): 33
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
@@ -118,9 +118,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (714)
+## 2. Content-Specific Modules (715)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (533)
+### Domain Engines & Compatibility Facades (`src/domain/`) (534)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -636,6 +636,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/promptRegistry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/promptsCatalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/qrCode.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/releaseCopyAudit.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/reportCatalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/reportGenerators.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleData.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
