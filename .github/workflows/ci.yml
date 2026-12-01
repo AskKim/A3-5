@@ -122,6 +122,12 @@ jobs:
       - name: Verify hidden modules are absent from the build
         run: npm run verify:hidden-omission
 
+      - name: Install the headless browser the reflow gate drives
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify every screen reflows at 400% and 200% zoom
+        run: npm run verify:reflow-browser
+
       - name: Verify GitHub Pages subpath build
         env:
           NODE_ENV: production
