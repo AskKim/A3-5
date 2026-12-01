@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (374)
+## Logged Improvements (375)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6110,7 +6110,7 @@ Status:     active
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `reads only peer deltas and writes its own delta plus the master snapshot`, `stops scanning after the peer-file batch limit`, `skips encrypted peers without a passphrase and decrypts them when it matches` — *These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `'pedigree-vault-archive:true'`, `Archive sync file handle does not support createWritable().` — *The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `resumes a persisted folder sync only while permission is granted`, `reason: 'permission_required', folderName: 'Farm Sync'` — *A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The newest entry pins the measured data-chunk ceiling; every older entry carries the shape token, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 510` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
@@ -6349,7 +6349,7 @@ Status:     active
 
 ## 2026-12-01 — A Release Is A Manual Dispatch, Not A Pushed Tag
 Why:        The owner releases by opening Actions → Release PWA & Android Bundle → Run workflow and filling the form. Four documents and two preflight prompts still described a release as something that happens when a `v*.*.*` tag is pushed, and the…
-Changed:    `docs/HOW_TO_CREATE_A_RELEASE.md`, `.github/WORKFLOWS_GUIDE.md`, `README.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `prompts/preflight/uni/human-review-needed.md`, `prompts/preflight/uni/run/release-plan.md`, `prompts/preflight/uni/run/release-check.md`, `prompts/preflight/uni/run/read/release-check-readme.md`, `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md`, `docs/plans/handoff-v3-pin-readiness.yaml`, `scripts/verify-release-copy.ts`, `scripts/README.md`, `package.json`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Changed:    `docs/HOW_TO_CREATE_A_RELEASE.md`, `.github/WORKFLOWS_GUIDE.md`, `README.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `prompts/preflight/uni/human-review-needed.md`, `prompts/preflight/uni/run/release-plan.md`, `prompts/preflight/uni/run/release-check.md`, `prompts/preflight/uni/run/read/release-check-readme.md`, `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md`, `docs/plans/handoff-v3-pin-readiness.yaml`, `src/domain/releaseCopyAudit.ts`, `src/domain/__tests__/releaseCopyAudit.test.ts`, `scripts/audit-docs.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6358,7 +6358,8 @@ Status:     active
 - `prompts/preflight/uni/human-review-needed.md` must contain `Do not push the tag yourself` — *The sign-off step is the last instruction a human follows before releasing; an instruction to push the tag there is the one place the mistake would actually be made.*
 - `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md` must contain `Never pin it with a pushed tag`, `## Phase 5` — *This file is rendered inside Admin → Pre-release verification, so its Phase 5 wording is the release instruction an operator actually reads there;…*
 - `prompts/preflight/uni/run/release-check.md` must contain `created by the release dispatch`, `never push it` — *The tag-mechanics bullet is the prompt an agent follows at release time; without the owner of the tag named there, a passing version check reads as permission to tag the commit…*
-- `scripts/audit-docs.ts` must contain `RELEASE_COPY_SCOPES`, `PUSH_TAG_NEGATION`, `rendered copy telling a reader to push a tag` — *The two scopes are the copies the app renders, the negation rule is what separates a warning from an instruction, and the section title is what puts the finding in the report;…*
+- `src/domain/__tests__/releaseCopyAudit.test.ts` must contain `fails on each way a page can tell a reader to push the tag`, `passes on the warnings this repo keeps`, `finds nothing in the rendered Admin page and prompt corpus on this tree` — *The gate is only as good as the proof it bites: the first two cases are the instruction/warning pair the owner asked for, and the last one fails `npm test` if the real surfaces…*
+- `scripts/audit-docs.ts` must contain `findPushTagInstructions`, `RELEASE_COPY_SCOPES`, `rendered copy telling a reader to push a tag` — *The two scopes are the copies the app renders, the negation rule is what separates a warning from an instruction, and the section title is what puts the finding in the report;…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the release path described as one manual press: `workflow_dispatch` with the version in the form, never a local `git tag` + `git push`.
@@ -6513,6 +6514,24 @@ Status:     active
 1. Restore the rule in `AGENTS.md` first and then the platform copies: a platform file that loses it is the one an agent actually reads.
 2. Keep the gate invariant in step with the wording — `verify:agent-config` fails on a missing needle, so change both together.
 3. Do not re-add an offer to tag to any close-out line, and do not dispatch `release.yml` from an agent run: the owner presses it.
+
+## 2026-12-01 — The Scan Engine Is Ours, And The Preview Cannot Run Script
+Why:        A deep audit of the site found that `createWorker("eng", 1, { logger })` passed no `workerPath`/`corePath`/`langPath`, so tesseract.js used its `cdn.jsdelivr.net` defaults: the scanner downloaded third-party JavaScript and 3 MB of English…
+Changed:    `src/storage/ocrEngineAssets.ts`, `public/ocr/worker.min.js`, `public/ocr/tesseract-core-simd-lstm.wasm.js`, `public/ocr/eng.traineddata.gz`, `src/storage/pedigreeOcrScanner.ts`, `src/storage/feedTagOcr.ts`, `src/storage/__tests__/ocrEngineAssets.test.ts`, `src/components/PrintPreviewModal.tsx`, `src/components/__tests__/printPreview.render.test.tsx`, `src/components/PedigreeOcrScannerPanel.tsx`, `src/sw.ts`, `vite.config.ts`, `scripts/chunk-budget.json`, `.github/workflows/ci.yml`, `.github/workflows/preflight.yml`, `.github/workflows/release.yml`, `.github/dependabot.yml`, `README.md`, `THIRD_PARTY_NOTICES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/ocrEngineAssets.ts` must contain `workerBlobURL: false`, `ocr/` — *The library keeps a jsDelivr default in its own bundle; the explicit paths plus blob-URL off are the only thing that stops a remote worker load.*
+- `src/components/PrintPreviewModal.tsx` must contain `sandbox="allow-same-origin"`, `referrerPolicy="no-referrer"` — *Removing the sandbox puts every generated document back on the app origin with IndexedDB in reach of one escaping miss.*
+- `src/sw.ts` must contain `SHARE_INBOX_MAX_FILE_BYTES`, `ocr-engine` — *The share target is the one path that buffers a body before page code runs, and the engine cache is what makes the second scan work offline.*
+- `.github/workflows/ci.yml` must contain `permissions:` — *A workflow with no permissions block inherits the repository default, and this one runs on fork pull requests.*
+- `.github/dependabot.yml` must contain `package-ecosystem: github-actions` — *Advisory response is not a control while alerts are off and nothing opens a PR; the actions ecosystem is the one that can change what CI executes.*
+
+**Restoration Playbook if Overwritten:**
+1. Restore public/ocr/ (worker, LSTM SIMD core and eng.traineddata.gz) from the tesseract.js and @tesseract.js-data packages named in THIRD_PARTY_NOTICES.md; without them the scanner shows its manual-entry fallback instead of loading a CDN.
+2. Re-apply OCR_ENGINE_PATHS to every createWorker call: a call site that omits it silently restores the jsDelivr default.
+3. Re-add sandbox="allow-same-origin" and referrerPolicy="no-referrer" to the preview iframe; without them any escaping miss executes with the app origin.
+4. Restore the ocr/** globIgnore and the ocr-engine CacheFirst route together: one without the other either bloats the precache or breaks offline scans.
 
 ## 2026-12-01 — A Merged Plan Hold Rebuilds Its Marker From the Claim
 Why:        Two chats can be on different handoffs and both land, and the repo already regenerates its rendered ledgers after a merge for exactly that reason.…

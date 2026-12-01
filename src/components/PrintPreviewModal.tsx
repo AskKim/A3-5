@@ -2031,6 +2031,11 @@ export function PrintPreviewModal({
               ref={iframeRef}
               title={title}
               srcDoc={htmlContent}
+              // Generated documents render here and the rails below read `contentDocument`, so the
+              // frame keeps this origin but never gets `allow-scripts`: an escaping miss in any of the
+              // 21 builders must not become script with the app's IndexedDB in reach.
+              sandbox="allow-same-origin"
+              referrerPolicy="no-referrer"
               onLoad={handleIframeLoad}
               style={{
                 width: `${docSize.width}px`,

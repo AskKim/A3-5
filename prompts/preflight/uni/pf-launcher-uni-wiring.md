@@ -26,8 +26,10 @@
 | ai-baseline | preflight | `run/ai.md` | FIRST_TIME | B | antigravity → freebuff |
 | scripts-lint-setup | preflight | `run/scripts-lint-setup.md` | FIRST_TIME | B | antigravity → freebuff |
 | backup-setup | preflight | `run/backup-setup.md` | FIRST_TIME | B | antigravity → freebuff |
+| security-setup | preflight | `run/security-setup.md` | FIRST_TIME | B | antigravity → freebuff |
 | crawl-guide | preflight | `run/crawl-guide.md` | REUSABLE | B | antigravity → freebuff |
 | backup-check | preflight | `run/backup-check.md` | REUSABLE | B | antigravity → freebuff |
+| security-check | preflight | `run/security-check.md` | REUSABLE | B | antigravity → freebuff |
 | ci-guide | preflight | `run/ci-guide.md` | REUSABLE | B | antigravity → freebuff |
 | release-check-p2 | release | `run/release-check.md` | REUSABLE | B | antigravity → freebuff |
 | release-plan | release | `run/release-plan.md` | REUSABLE | B | antigravity → freebuff |
