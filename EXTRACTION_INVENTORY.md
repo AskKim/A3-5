@@ -639,9 +639,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-393.ts` — `pedigree-domain` — Settings is wired by one builder instead of 32 attributes inside the app.
 - `src/domain/improvements/prose/imp-393.ts` — `pedigree-domain` — The written explanation for IMP-393, kept out of the boot payload.
 
-- `src/domain/importedAnimalCompleteness.ts` — `pedigree-domain` — A record arriving from a file has to say *who* the animal is before it can.
-- `src/domain/improvements/entries/imp-399.ts` — `pedigree-domain` — A JSON record with no name and no tattoo no longer joins the herd; the.
-- `src/domain/improvements/prose/imp-399.ts` — `pedigree-domain` — The written explanation for IMP-399, kept out of the boot payload.
 
 ## 2. `src/features/` File-by-File Inventory (20 Non-Test Files — All `extractable-feature`)
 
