@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (284 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (285 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (383)
+## Logged Improvements (384)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6436,6 +6436,7 @@ Status:     active
 - `src/index.css` must contain `--workspace-control-border`, `forced-colors: active`, `.flex-wrap > *:not([class*='min-w-'])`, `label:has(> input[type='checkbox'])` — *The static pre-hydration values and the forced-colors block are the only places a high-contrast or non-JS paint gets a usable boundary;…*
 - `src/components/RouteHeading.tsx` must contain `SHELL_HEADING_ROUTES`, `useRouteChrome` — *The shell heading is what gives five routes an h1 without each screen inventing one; removing it silently restores the 1.3.1 finding.*
 - `src/utils/useAccessibleDialog.ts` must contain `inertBackground`, `bodyEl.style.overflow = 'hidden'` — *aria-modal alone leaves the page behind reachable by pointer and Tab; the inert sweep and scroll lock are the behavioural half of the dialog contract.*
+- `src/components/BenchScreen.tsx` must contain `flex-1 min-w-0 min-h-[46px]` — *An input cannot shrink below its intrinsic width by default, so dropping min-w-0 pushes the weight shortcut button out of the 320px reflow viewport and the shell clips it;…*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The data chunk is still named and its last measurement recorded, but the ceiling is derived from the registry source size, so this pin is the shape of the budget and not a number…*
 
 **Restoration Playbook if Overwritten:**
@@ -6650,6 +6651,22 @@ Status:     active
 1. Restore `Export ${exp.name} (${exp.formatExtension})` in ImportExportHubScreen so the registry name reaches the button; the extension alone is what merged five exporters into one label.
 2. Keep the `importer.id === 'universal-pedigree'` branch in ExternalImporterPanel. The HerdBoss importer really does accept both a 2-ZIP export and a CSV, so only its ZIP wording was wrong — do not rename its Source Platform.
 3. Keep the newer-copy sentence beside the merge impact counts: the counts describe what is added and matched, not what is overwritten, and the merge only replaces a matched record when the incoming `updatedAt` is later.
+
+## 2026-12-01 — Every Restore Path Refuses A Newer File, From One Guard
+Why:        The alpha.3 hardening pass added forward-schema refusals to JSON restore, SQLite import and vault envelopes, and a fresh review asked what a file from a newer build does everywhere else.…
+Changed:    `src/domain/models.ts`, `src/domain/syncAndExports.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/archiveInspector.ts`, `src/storage/archiveAndImport.worker.ts`, `src/storage/offThreadWorkerClient.ts`, `src/storage/storageAdapter.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/engine/primitives/crypto.ts`, `src/domain/improvements/entries/imp-397.ts`, `src/domain/improvements/prose/imp-397.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`, `src/domain/__tests__/backupVault.test.ts`, `src/domain/__tests__/syncAndExports.test.ts`, `src/domain/__tests__/archiveInspector.test.ts`, `src/engine/__tests__/storageAndCrypto.test.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/models.ts` must contain `export function readDeclaredSchemaVersion(`, `export function assertSchemaNotFromFuture(` — *The guard needs one owner: the archive ZIP path was missed precisely because three surfaces each read the stamp their own way.*
+- `src/domain/backupVault.ts` must contain `function validateArchiveBundleRoot(`, `assertSchemaNotFromFuture(declaredSchemaVersion` — *The synthetic `pedigree-backup` root built from an archive bundle is where a newer bundle used to become a current one.*
+- `src/storage/webSqliteAdapter.ts` must contain `getNewerSchemaNotice(): string | null`, `assertDatabaseNotFromFuture` — *Boot still opens a database from a newer build, so the notice is the only thing standing between the user and editing into a loss.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the guard in `models.ts` the only one: a surface that reads `_schemaVersion` by hand is the surface that will be missed next time.
+2. When a restore path builds a synthetic `pedigree-backup` root, carry the source stamp into it — that is exactly how an archive bundle used to become current.
+3. Never turn the checksum requirement back into "verify when present" for current-schema files: missing and mismatched must fail the same way.
+4. Keep the BOM strip ahead of the size check and `JSON.parse`, and keep the boot notice wired to `useStartupHydration` so an older build warns before it edits.
 
 ## 2026-12-01 — A Hidden Build May Shorten A Cycle, Never Invent One
 Why:        The owner asked for the Module Hider to be stress-tested against real builds. Three flips — an admin cascade, all fifteen content modules, and a route-less framework module — showed `verify:chunks` failing on hidden builds for two reasons…
