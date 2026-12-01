@@ -118,6 +118,15 @@
       "description": "Re-verify the hardening baseline every sweep."
     },
     {
+      "id": "regression-check",
+      "file": "run/regression-check.md",
+      "type": "REUSABLE",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "instruction": "read-only behaviour audit (domain golden values, expectation churn, upgrade from the last shipped schema); writes `reports/regression-audit.md` plus one `_triage.md` line and edits no source",
+      "description": "Domain correctness and upgrade-path regression audit."
+    },
+    {
       "id": "release-check-p1",
       "file": "run/release-check.md",
       "type": "REUSABLE",
