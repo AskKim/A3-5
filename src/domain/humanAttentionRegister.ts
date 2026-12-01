@@ -180,8 +180,8 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'The shared engine is AGPL-3.0-or-later today, and every adopter inherits that. Change it before strangers build on it, not after.',
         action: 'Decide the licence the extracted engine will ship under, and record the decision with the extraction work.',
         doneWhen: 'The extraction milestone starts with the licence already chosen.',
-        evidence: [{ path: 'docs/plans/handoff-engine-extraction.yaml', contains: 'licence' }],
-        plan: 'docs/plans/handoff-engine-extraction.yaml',
+        evidence: [{ path: 'docs/plans/handoff-v4-engine-extraction.yaml', contains: 'licence' }],
+        plan: 'docs/plans/handoff-v4-engine-extraction.yaml',
       },
       {
         id: 'decision-v5-extras',
