@@ -14,3 +14,4 @@ SECURITY: FLAG (0 CRIT, 4 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/
 SECURITY-BASELINE: FLAG (0 CRIT, 3 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-baseline.md
 SECURITY: FLAG (0 CRIT, 3 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-check.md
 CRAWL: PASS (12 URLs, score 92, owner item HUM-11) — 2026-12-01 -> prompts/preflight/uni/reports/crawl-audit.md
+REGRESSION: FLAG (0 CRIT, 0 HIGH) -> prompts/preflight/uni/reports/regression-audit.md
