@@ -20,6 +20,12 @@ import {
   withCrossTabLock,
 } from '../index';
 import { createSha256Stream, sha256HexPure } from '../primitives/crypto';
+import {
+  isGenericEncryptedEnvelope,
+  MAX_GENERIC_PBKDF2_ITERATIONS,
+  type GenericEncryptedEnvelope,
+} from '../primitives/crypto';
+import { bytesToBase64Pure } from '../binaryEncoding';
 
 describe('@engine storage & crypto modules (non-default fixtures)', () => {
   afterEach(() => {
@@ -224,5 +230,27 @@ describe('incremental SHA-256 stream', () => {
       stream.update(bytes.subarray(offset, offset + 97));
     }
     expect(stream.digestHex()).toBe(sha256HexPure(text));
+  });
+
+  it('refuses an encrypted envelope whose iteration count would stall the device', async () => {
+    const envelope: GenericEncryptedEnvelope = {
+      format: 'generic-encrypted-envelope-v1',
+      cipher: 'AES-256-GCM',
+      kdf: 'PBKDF2-SHA256',
+      iterations: MAX_GENERIC_PBKDF2_ITERATIONS + 1,
+      saltBase64: bytesToBase64Pure(new Uint8Array(16).fill(7)),
+      ivBase64: bytesToBase64Pure(new Uint8Array(12).fill(3)),
+      payloadKind: 'backup',
+      createdAtIso: new Date().toISOString(),
+      ciphertextBase64: bytesToBase64Pure(new Uint8Array([1, 2, 3, 4])),
+    };
+
+    expect(isGenericEncryptedEnvelope(envelope)).toBe(false);
+    const started = Date.now();
+    await expect(decryptTextWithPassphraseGeneric(envelope, 'passphrase')).rejects.toThrow(
+      /key-derivation rounds/i
+    );
+    // The rejection happens before Web Crypto derives anything, so it cannot be a stall.
+    expect(Date.now() - started).toBeLessThan(1000);
   });
 });

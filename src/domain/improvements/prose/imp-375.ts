@@ -7,18 +7,15 @@
  *
  * Lazily resolved prose for one entry: `loadImprovementsProse()` dynamic-imports the generated
  * `./index.ts` beside this file, so the ledger renders exactly what this module holds without
- * these strings riding in the data chunk.
+ * these strings riding in the data chunk. Moved here by S2 of `handoff-registry-prose-split`.
  */
 import type { ImprovementProse } from '../types';
 
 export const PROSE_IMP_375: ImprovementProse = {
-  summary:
-    'Moves the three prose fields (`summary`, `userIntent`, `restorePlaybook`) out of the 52 `entries/imp-NNN.ts` modules into one `improvements/prose/imp-NNN.ts` each, behind a generated `prose/index.ts` that `loadImprovementsProse()` dynamic-imports — so the ledger still renders every word while the strings leave the data chunk. `ImprovementEntry` now types all three as optional, `inlineProse()` covers the frozen parts that still carry theirs until S3 and S4, and both Node scripts resolve the same map (`regen-ledgers` and `verify-improvements` pass it to the synchronous renderers). `regen:entries` now also generates and drift-checks the prose index, and `verify:entries` fails on a prose module with no entry behind it or an entry that still keeps a prose field inline. The 52-entry `IMPROVEMENTS.md` render was byte-identical before the entry itself was added; the three consumers (`DiagnosticsAndSupportPanel` download, copy and recovery JSON) read `entry.summary` through the loaded map instead of the entry. Measured on the build: the `improvement-registry` data chunk fell from 1,076 KiB to 999 KiB, paid for by one boot chunk (Vite\'s shared preload helper, boot 1,228 → 1,229 KiB), and the cycle baseline was re-recorded around that helper — which re-pointed IMP-298\'s pinned allowlist row to the surviving cycle shape.',
-  userIntent:
-    'The registry payload grows with every entry because prose is the bulk of it. Establish the seam in S1, then move the per-file entries first so the pattern — and the gate that proves the ledger did not change — is settled before the five frozen legacy parts are codemodded.',
+  summary: 'Renames `prompts/preflight/uni/scripts/README.md` to `readme.md` and repoints the one link that named it, in `docs/README.md`. The linter is not relaxed and the file is not deleted: the documentation the folder gained stays, under a name the tree allows. `preflight:lint` goes from one failure to `PREFLIGHT_LINT_OK`, and `verify:readmes`/`audit:docs` keep passing because both find a readme by case-insensitive name. Probing found that the build regenerates `dist/prompts-manifest.json` from the prompts tree, so the rename reaches the in-app prompts directory with no second edit.',
+  userIntent: '`npm run preflight:lint` failed on `main` with `Uppercase name: prompts/preflight/uni/scripts/README.md`. Every file under `prompts/preflight/` must be lowercase — that tree is copied to other machines and platform prompt fetchers are case-sensitive — so the README that documented the scripts folder broke the rule the moment it was added.',
   restorePlaybook: [
-    'Restore the dynamic import: `loadImprovementsProse()` must read `./improvements/prose`, which is what keeps prose out of the data chunk; a static import there puts it back.',
-    'Re-add the gate rather than the data: `scripts/registry-entries.ts` fails on inline prose and on a stale `prose/index.ts`, so a missing prose module is a failed check, not a silent empty ledger block.',
-    'Keep `ImprovementEntry` prose optional and render through `prose?.[entry.id] ?? inlineProse(entry)`; making the fields required again forces prose back onto every entry module.',
+    'Run `npm run preflight:lint` after adding any file under `prompts/preflight/`: it names the offending path, and the fix is the filename, not an exception in the linter.',
+    'Keep folder documentation in the prompts tree under a lowercase name; `README.md` is fine in `src/`, `docs/` and `scripts/`, which the linter does not scan.',
   ],
 };

@@ -111,7 +111,7 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/storage/README.md`](../src/storage/README.md) — browser storage, SQLite split, workers.
 - [`../src/utils/README.md`](../src/utils/README.md) — the swappable browser-edge helpers.
 - [`../android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/README.md`](../android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/README.md) — the Kotlin bridges.
-- [`../prompts/preflight/uni/scripts/README.md`](../prompts/preflight/uni/scripts/README.md) — the preflight tooling scripts.
+- [`../prompts/preflight/uni/scripts/readme.md`](../prompts/preflight/uni/scripts/readme.md) — the preflight tooling scripts.
 - [`../scripts/README.md`](../scripts/README.md) — what each verification gate does.
 
 ## Archive
