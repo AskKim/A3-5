@@ -451,8 +451,11 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'prompts/start_new_backlog_prompt.md',
-        requiredSubstrings: ['src/domain/improvementRegistry.ts'],
-        forbiddenSubstrings: ['src/core/improvementRegistry.ts'],
+        requiredSubstrings: ['src/domain/improvements/'],
+        forbiddenSubstrings: [
+          'src/core/improvementRegistry.ts',
+          'src/domain/improvementRegistry.ts',
+        ],
       },
     ],
   },
