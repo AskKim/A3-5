@@ -6418,7 +6418,8 @@ Status:     active
 - `src/index.css` must contain `--workspace-control-border`, `forced-colors: active`, `.flex-wrap > *:not([class*='min-w-'])`, `label:has(> input[type='checkbox'])` — *The static pre-hydration values and the forced-colors block are the only places a high-contrast or non-JS paint gets a usable boundary;…*
 - `src/components/RouteHeading.tsx` must contain `SHELL_HEADING_ROUTES`, `useRouteChrome` — *The shell heading is what gives five routes an h1 without each screen inventing one; removing it silently restores the 1.3.1 finding.*
 - `src/utils/useAccessibleDialog.ts` must contain `inertBackground`, `bodyEl.style.overflow = 'hidden'` — *aria-modal alone leaves the page behind reachable by pointer and Tab; the inert sweep and scroll lock are the behavioural half of the dialog contract.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1008` — *This entry is the newest, so it owns the measured data-chunk ceiling the boot closure and the registry prose land in; the next ratchet edits this one place.*
+- `scripts/verify-a11y-targets.ts` must contain `resolveClassExpression`, `statesTargetSize`, `computed className(s) resolved` — *The resolver is what turns a computed className into a checked control: without it 157 of 1,110 controls were skipped, and a conditional `h-[20px]` is exactly the shape that hides…*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1009` — *This entry is the newest, so it owns the measured data-chunk ceiling the boot closure and the registry prose land in; the next ratchet edits this one place.*
 
 **Restoration Playbook if Overwritten:**
 1. Fix contrast at the token: re-run the measured pair list in both themes before touching a component, or the same defect returns on one screen at a time.
