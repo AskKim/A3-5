@@ -54,6 +54,7 @@ export const ALPHA_3_MILESTONES: ReleaseMilestone = {
         'Content modules (15): dashboard, herd, bench, breeding, pedigree, feed, economics, crm, reports, memo, journal, judge, genetics, healthReference, binder — same rule, same table.',
         '`p2p-sync` here means the LAN sync protocol suite, not the unbuilt QR exchange; that feature is the `qr-device-to-device-sync` item below, now targeted at `0.1.0-alpha.4`.',
         'No module on this list has passed human-level testing yet: the automated suites are the only evidence so far.',
+        'Owner decision 2026-12-01: human-level testing is waived for this pin and carried to `0.1.0-alpha.4` — `src/domain/humanAttentionRegister.ts` keeps every owner row and marks it waived, so this release counts the modules as automated-tested only, and the dispatch sets `allow_unacked` to power the same waiver.',
       ],
     },
     {

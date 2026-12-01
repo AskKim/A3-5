@@ -30,6 +30,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  HUMAN_REGISTER_BYPASS,
+  HUMAN_REGISTER_BYPASSED_ROW_IDS,
   HUMAN_REGISTER_ITEMS,
   HUMAN_REGISTER_OWNER_CHECKS,
   HUMAN_REGISTER_REVIEWED_ON,
@@ -160,6 +162,31 @@ for (const section of HUMAN_REGISTER_SECTIONS) {
   }
 }
 
+if (!HUMAN_REGISTER_BYPASS.release || !HUMAN_REGISTER_BYPASS.carriedTo) {
+  problems.push('Bypass: release and carriedTo are both required — a waiver must name where it goes.');
+}
+if (HUMAN_REGISTER_BYPASS.release === HUMAN_REGISTER_BYPASS.carriedTo) {
+  problems.push(
+    `Bypass: release and carriedTo are both ${HUMAN_REGISTER_BYPASS.release}; carrying a waived row forward needs the next version.`
+  );
+}
+if (!DATE_PATTERN.test(HUMAN_REGISTER_BYPASS.decidedOn)) {
+  problems.push(`Bypass: decidedOn is not YYYY-MM-DD: ${HUMAN_REGISTER_BYPASS.decidedOn}`);
+} else if (HUMAN_REGISTER_BYPASS.decidedOn > new Date().toISOString().slice(0, 10)) {
+  problems.push(`Bypass: decidedOn is in the future: ${HUMAN_REGISTER_BYPASS.decidedOn}`);
+}
+if (!HUMAN_REGISTER_BYPASS.reason.trim()) {
+  problems.push('Bypass: reason is empty; a reader must see why the rows were waived.');
+}
+for (const id of HUMAN_REGISTER_BYPASS.except) {
+  if (!tickableIds.has(id)) {
+    problems.push(`Bypass: except names ${id}, which is not a tickable row — it would waive nothing.`);
+  }
+}
+if (HUMAN_REGISTER_BYPASSED_ROW_IDS.length === 0) {
+  problems.push('Bypass: no row is waived, so the entry is dead — name the rows or remove it.');
+}
+
 const declaredChecks = readOwnerChecks();
 for (const check of HUMAN_REGISTER_OWNER_CHECKS) {
   if (!declaredChecks.has(check.id)) {
@@ -189,5 +216,6 @@ if (problems.length > 0) {
 
 console.log(
   `[verify:human-register] PASS — ${HUMAN_REGISTER_ITEMS.length} rows across ${HUMAN_REGISTER_SECTIONS.length} sections, ` +
-    `${evidenceCount} evidence anchors, ${planCount} tracked plans, ${declaredChecks.size} owner checks, reviewed ${HUMAN_REGISTER_REVIEWED_ON}.`
+    `${evidenceCount} evidence anchors, ${planCount} tracked plans, ${declaredChecks.size} owner checks, ` +
+    `${HUMAN_REGISTER_BYPASSED_ROW_IDS.length} waived for ${HUMAN_REGISTER_BYPASS.release}, reviewed ${HUMAN_REGISTER_REVIEWED_ON}.`
 );
