@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 459
-- **Reusable Framework (non-content-specific):** 67 (14.6%)
+- **Total Non-Test Source Modules:** 463
+- **Reusable Framework (non-content-specific):** 67 (14.5%)
   - Engine Foundation (`src/engine/`): 35
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 392 (85.4%)
-  - Domain Engines (`src/domain/`): 213
+- **Content-Specific Modules:** 396 (85.5%)
+  - Domain Engines (`src/domain/`): 215
   - App Composition & Configs (`src/app/`): 33
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 51
-  - UI Screens & Modals (`src/components/`): 60
+  - State Store Hook (`src/hooks/`): 52
+  - UI Screens & Modals (`src/components/`): 61
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -118,9 +118,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (392)
+## 2. Content-Specific Modules (396)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (213)
+### Domain Engines & Compatibility Facades (`src/domain/`) (215)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -226,6 +226,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-377.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-378.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-379.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-380.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/granularity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-310.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -287,6 +288,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/prose/imp-377.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-378.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-379.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-380.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/rationales.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/registry-part-01.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -417,10 +419,11 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (51)
+### Content-Specific State Controller Hook (`src/hooks/`) (52)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
+| `src/hooks/useRouteChrome.ts` | Content-specific application state hook. |
 | `src/hooks/useWorkspaceStore.ts` | Content-specific Zustand/React workspace state store orchestrating species isolation, breeding chore cascades, and persistence. |
 | `src/hooks/workspaceStore/backupImportController.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/backupReminder.ts` | Content-specific application state hook. |
@@ -473,7 +476,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (60)
+### Content-Specific UI Screens & Modals (`src/components/`) (61)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -525,6 +528,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/PromptsDirectoryScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PWAInstallButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ReportsScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/RouteHeading.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SchedulerGantt.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SearchableParentPicker.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SettingsAndSyncScreen.tsx` | Content-specific React screen, panel, or modal component. |

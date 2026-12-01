@@ -99,6 +99,28 @@ export function useAccessibleDialog<T extends HTMLElement = HTMLDivElement>({
     openDialogCount += 1;
     notifyOpenDialogListeners();
 
+    // `aria-modal` tells assistive tech the page behind is inert, but it does nothing for pointer
+    // or Tab users. Lock the page scroll and mark the shell inert while a dialog is open.
+    const bodyEl = document.body;
+    const previousBodyOverflow = bodyEl.style.overflow;
+    if (openDialogCount === 1) bodyEl.style.overflow = 'hidden';
+    const inertElements: HTMLElement[] = [];
+    const inertBackground = () => {
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      let node: HTMLElement = dialog;
+      while (node.parentElement && node.parentElement !== bodyEl) {
+        for (const sibling of Array.from(node.parentElement.children)) {
+          if (sibling === node || !(sibling instanceof HTMLElement)) continue;
+          if (sibling.contains(dialog) || sibling.hasAttribute('inert')) continue;
+          sibling.setAttribute('inert', '');
+          inertElements.push(sibling);
+        }
+        node = node.parentElement;
+      }
+    };
+    inertBackground();
+
     const container = dialogRef.current;
     const previouslyFocused =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -166,6 +188,8 @@ export function useAccessibleDialog<T extends HTMLElement = HTMLDivElement>({
     return () => {
       openDialogCount = Math.max(0, openDialogCount - 1);
       notifyOpenDialogListeners();
+      for (const el of inertElements) el.removeAttribute('inert');
+      if (openDialogCount === 0) bodyEl.style.overflow = previousBodyOverflow;
       window.cancelAnimationFrame(rafId);
       document.removeEventListener('keydown', handleKeyDown);
       if (

@@ -20,8 +20,8 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 - **Prompt:** `prompts/preflight/uni/run/a11y-check.md`
 - **Step ID:** a11y-check - **Type:** REUSABLE - **Phase:** A (ai-studio)
 - **Run it when:** every release, scoped to the changed UI files.
-- **Reads:** `git diff` hunks for components, CSS, and HTML only.
-- **Writes:** nothing unless the step is given an explicit fix scope; a regression is reported, not silently patched.
+- **Reads:** a route sweep of every route in `ROUTES` (title, `<h1>`, names, target sizes, live regions, table scopes), then `git diff` hunks for components, CSS, and HTML.
+- **Writes:** nothing unless the step is given an explicit fix scope; a regression is reported, not silently patched. Compares against `prompts/preflight/uni/reports/a11y-baseline.md`.
 - **Pass signal:** `OK [a11y-check] files=<count>`.
 - **Fail signal:** `STEP_BLOCKED [a11y-check]: ...`.
-- **Notes:** In a sandbox without a live URL, inspect source and defer viewport/zoom checks to Phase B (`release-check-p2`, `release-plan`).
+- **Notes:** Contrast must be measured from computed styles in both themes, not read off the CSS. In a sandbox without a live URL, inspect source, mark contrast/viewport/zoom rows `UNVERIFIED`, and defer them to Phase B (`release-check-p2`, `release-plan`).

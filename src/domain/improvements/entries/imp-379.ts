@@ -56,7 +56,7 @@ export const IMP_379: ImprovementEntry = {
     },
     {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"dataChunkKiB": 1006'],
+      requiredSubstrings: ['"dataChunkKiB":'],
       rationale:
         'The newest entry pins the measured data-chunk ceiling and every older entry carries the shape token, so the next ratchet edits one place rather than history; after this split the prose sits in the lazy `ledger-prose` chunk and only the registry itself is in this number.',
     },
