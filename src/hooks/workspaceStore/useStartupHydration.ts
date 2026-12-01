@@ -71,6 +71,9 @@ interface StartupHydrationDeps {
   setIsLoading: Dispatch<SetStateAction<boolean>>;
   setWipedRecoveryContext: Dispatch<SetStateAction<WipedStorageRecoveryContext | null>>;
   setErrorMessage: Dispatch<SetStateAction<string | null>>;
+  /** The boot-time notice about a database from a newer build; kept apart from real errors so one
+   * dismissal cannot silently swallow the other. */
+  setStartupSchemaNotice: Dispatch<SetStateAction<string | null>>;
   setStatusMessage: Dispatch<SetStateAction<string | null>>;
   setPedigreeGenerations: Dispatch<SetStateAction<PedigreeGenerationDepth>>;
   setActiveSpeciesName: Dispatch<SetStateAction<string>>;
@@ -386,6 +389,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     setIsLoading,
     setWipedRecoveryContext,
     setErrorMessage,
+    setStartupSchemaNotice,
     setStatusMessage,
     setPedigreeGenerations,
     setActiveSpeciesName,
@@ -430,10 +434,13 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       snapshotRef.current = initial;
       setSnapshot(initial);
       setWipedRecoveryContext(result.wiped);
-      const startupNotice =
-        [result.schemaNotice, result.corruptionNotice].filter(Boolean).join(' ') || null;
-      if (startupNotice) {
-        setErrorMessage(startupNotice);
+      // Two channels, not one sentence: the newer-database warning has its own dismissal, and a real
+      // recovery error must not overwrite it out of existence.
+      if (result.schemaNotice) {
+        deps.setStartupSchemaNotice(result.schemaNotice);
+      }
+      if (result.corruptionNotice) {
+        setErrorMessage(result.corruptionNotice);
       }
       setPedigreeGenerations(initial.settings.defaultGenerations);
 
@@ -514,6 +521,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     setIsLoading,
     setWipedRecoveryContext,
     setErrorMessage,
+    setStartupSchemaNotice,
     setStatusMessage,
     setPedigreeGenerations,
     setActiveSpeciesName,
