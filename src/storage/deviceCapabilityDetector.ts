@@ -45,6 +45,55 @@ interface NavigatorWithDeviceMemory extends Navigator {
   deviceMemory?: number;
 }
 
+interface NavigatorWithClientHints extends Navigator {
+  userAgentData?: {
+    brands?: ReadonlyArray<{ brand: string; version: string }>;
+    platform?: string;
+  };
+  brave?: unknown;
+}
+
+function readDisplayModeStandalone(): boolean {
+  try {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(display-mode: standalone)').matches
+    ) {
+      return true;
+    }
+  } catch {
+    // Ignore restricted matchMedia access
+  }
+  try {
+    return (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  } catch {
+    return false;
+  }
+}
+
+function detectNativeShellHint(): boolean {
+  try {
+    if (typeof window === 'undefined') return false;
+    const host = window as unknown as {
+      AndroidBridge?: unknown;
+      pedigreeNative?: unknown;
+      electronAPI?: unknown;
+      __TAURI__?: unknown;
+      webkit?: { messageHandlers?: Record<string, unknown> };
+    };
+    if (host.AndroidBridge || host.pedigreeNative || host.electronAPI || host.__TAURI__) {
+      return true;
+    }
+    const handlers = host.webkit?.messageHandlers;
+    return Boolean(
+      handlers && (handlers.nativeStorage || handlers.pedigreeNative || handlers.appBridge)
+    );
+  } catch {
+    return false;
+  }
+}
+
 let cachedWebpEncodeSupported: boolean | null = null;
 
 /** Probes whether the browser can encode WebP. */
@@ -245,8 +294,16 @@ export function readBrowserFeatureSignals(): BrowserFeatureSignals {
 
   const workerDisabled = isArchiveWorkerDisabled();
 
+  const clientHints = navigator as NavigatorWithClientHints;
+
   return {
     userAgent: navigator.userAgent || '',
+    maxTouchPoints: typeof navigator.maxTouchPoints === 'number' ? navigator.maxTouchPoints : 0,
+    displayModeStandalone: readDisplayModeStandalone(),
+    nativeShell: detectNativeShellHint(),
+    brandHints: clientHints.userAgentData?.brands ?? null,
+    brandPlatform: clientHints.userAgentData?.platform ?? null,
+    braveHint: Boolean(clientHints.brave),
     promiseSupported: typeof Promise === 'function',
     indexedDbSupported,
     wasmSupported,
