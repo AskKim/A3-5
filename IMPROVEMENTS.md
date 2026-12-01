@@ -1270,7 +1270,7 @@ npm run lint && npm run build
 - `src/hooks/useWorkspaceStore.ts` must contain `clearAllVetDocsFolderState` — *Factory reset and sync-state wipe flows must clear stored vet PDF handles and metadata.*
 - `src/components/HealthReferencePanel.tsx` must contain `HealthReferencePanel`, `HealthReferenceModal`, `platformBridge.openExternalUrl`, `URL.revokeObjectURL` — *Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.*
 - `src/App.tsx` must contain `HealthReferenceModal`, `vetDocsReminder.showBanner` — *App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.*
-- `src/components/settingsScreenStoreProps.ts` must contain `onOpenHealthReference`
+- `src/components/settingsScreenStoreProps.ts` must contain `onOpenHealthReference` — *Settings lost its own launcher attribute when the props moved into a builder (IMP-393); without this pin the health library could quietly stop being offered from Settings while…*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `onOpenHealthReference` — *Species Dashboard must expose quick Health Wikis & Vet PDFs launcher.*
 - `src/components/HerdScreen.tsx` must contain `onOpenHealthReference` — *Animal Health Journal must expose contextual Health Wikis & Vet PDFs launcher.*
 - `src/components/SettingsAndSyncScreen.tsx` must contain `onOpenHealthReference` — *Barn Settings must expose Health Reference Wikis & Local Vet PDF Folder launcher.*
@@ -1690,7 +1690,7 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/components/SettingsAndSyncScreen.tsx` must contain `Settings &amp; Preferences`, `onOpenAdmin`, `handleOpenAboutTrigger`, `AboutModal` — *SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.*
-- `src/components/settingsScreenStoreProps.ts` must contain `onOpenAdmin`
+- `src/components/settingsScreenStoreProps.ts` must contain `onOpenAdmin` — *The Admin entry point moved from the shell's settings block into the builder (IMP-393); the prop-level pin follows it so a builder that forgets it cannot compile as if Admin were…*
 - `src/components/AboutModal.tsx` must contain `The Free Pedigree Project`, `100% On-Device`, `Zero Telemetry`, `AGPL-3.0` — *AboutModal must present app details, offline architecture, and AGPL-3.0 license.*
 - `src/App.tsx` must contain `returnRouteFromPrompts` — *App.tsx must wire the Admin entry point and still track return routing for PromptsDirectoryScreen, which now opens from Admin.*
 
