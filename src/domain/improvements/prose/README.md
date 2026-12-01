@@ -409,3 +409,4 @@ move any that come back into a module here, or the data chunk grows again.
 | `imp-406.ts` | `IMP-406` |
 | `imp-407.ts` | `IMP-407` |
 | `imp-408.ts` | `IMP-408` |
+| `imp-409.ts` | `IMP-409` |
