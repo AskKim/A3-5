@@ -2732,7 +2732,9 @@ export function ImportExportHubScreen({
           <div className="space-y-4">
             <div className="px-1">
               <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-terracotta)]">
-                2B · Paper / PDF Pedigree Scanner &amp; External Format Importers
+                {ocrScannerEnabled
+                  ? '2B · Paper / PDF Pedigree Scanner & External Format Importers'
+                  : '2B · External Format Importers'}
               </div>
             </div>
             {ocrScannerEnabled && (
