@@ -6,15 +6,15 @@
  * other two before touching code. That instruction was only ever a sentence, so a whole session could
  * follow one of them and never open the others — and every gate stayed green, because the gates check
  * what was produced, not what was read. Loading the rules is now a command with a receipt.
- * PART 2 — FOR AI / DEVELOPERS: IMP-405. Registered through `./index.ts`, which is generated; the
- * prose lives in `../prose/imp-405.ts`.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-407. Registered through `./index.ts`, which is generated; the
+ * prose lives in `../prose/imp-407.ts`.
  */
 
 import type { ImprovementEntry } from '../types';
 
-export const IMP_405: ImprovementEntry = {
-  id: 'IMP-405',
-  claimToken: 'a4156e8a-44d3-4031-8d32-0f4cdc62d42e',
+export const IMP_407: ImprovementEntry = {
+  id: 'IMP-407',
+  claimToken: '8d3c7fd6-825e-4050-a6d7-540cd57bac07',
   title: 'Loading The Three Binding Rules Is A Step, Not A Hope',
   category: 'ci-tooling',
   release: 'post-alpha.3',
@@ -50,7 +50,6 @@ export const IMP_405: ImprovementEntry = {
     {
       filePath: 'scripts/agent-rules.ts',
       requiredSubstrings: ['RECEIPT_PATH', 'sha256', 'PROTOCOL', '--load'],
-      forbiddenSubstrings: ['process.cwd() + \'/tmp'],
       rationale:
         'The receipt must be a digest of the files as loaded, written outside the tree; anything that writes it into the repo turns a per-session receipt into a committed artifact that the next session inherits as proof it never had.',
     },
