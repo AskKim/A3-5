@@ -6342,5 +6342,5 @@ Status:     active
 
 **Restoration Playbook if Overwritten:**
 1. Keep the release path described as one manual press: `workflow_dispatch` with the version in the form, never a local `git tag` + `git push`.
-2. If the tag trigger is ever removed from `release.yml`, drop the "never push a tag" warnings in the same change — a warning about a trigger that no longer exists becomes noise.
+2. The `push: tags: v*.*.*` trigger stays (owner decision 2026-12-01: leave the workflows exactly as they are), so keep the "never push a tag" warnings as the safeguard; drop them only if the owner later removes the trigger.
 3. Do not describe the release as automatic in any surface: the owner dispatches it, and `docs/HUMAN_ACK.md` rows are ticked at that same press.
