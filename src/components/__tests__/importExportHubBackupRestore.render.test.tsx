@@ -28,6 +28,7 @@ import {
   downloadTempOpfsExport,
   downloadTextChunks,
 } from '../../utils/webFileActions';
+import { encryptTextWithPassphrase } from '../../storage/passphraseCrypto';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
 
 const downloaded: { textChunks: unknown[]; binary: unknown[]; temp: unknown[] } = {
@@ -103,12 +104,17 @@ const inspection: PreRestoreArchiveInspection = {
   },
 };
 
+// One case needs the inspector to describe a photos-only archive; the mock reads this instead of
+// a per-test `mockResolvedValueOnce`, whose return shape would have to fake the worker's `parsed`
+// payload as well.
+let inspectionOverride: PreRestoreArchiveInspection | null = null;
+
 vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../app/ports/offThreadWorkerClient')>();
   return {
     ...actual,
     inspectBackupArchiveOffThread: vi.fn(async (_bytes: Uint8Array, fileName: string) => ({
-      inspection: { ...inspection, fileName },
+      inspection: inspectionOverride ?? { ...inspection, fileName },
     })),
     buildCompleteBackupZipToOpfsTmpOffThread: vi.fn(async () => ({
       bytes: new Uint8Array([1, 2, 3]),
@@ -196,6 +202,7 @@ function firstFileInput(): HTMLInputElement {
 }
 
 beforeEach(() => {
+  inspectionOverride = null;
   downloaded.textChunks.length = 0;
   downloaded.binary.length = 0;
   downloaded.temp.length = 0;
@@ -344,6 +351,95 @@ describe('restore preview and commit', () => {
       );
     }
     expect((await screen.findByRole('status')).textContent).toMatch(/archive "pedigree-archive\.zip"/);
+  });
+
+  it('unlocks an encrypted JSON backup before previewing and commits the plaintext', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const plaintext = '{"animals":[],"settings":{}}';
+    const envelope = await encryptTextWithPassphrase(plaintext, 'correct horse', {
+      payloadKind: 'json_backup',
+      iterations: 1_000,
+    });
+    const file = new File([JSON.stringify(envelope)], 'pedigree-full-backup-encrypted.json', {
+      type: 'application/json',
+    });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+
+    const passphrase = await screen.findByLabelText(/Encrypted Backup Passphrase/i);
+    fireEvent.change(passphrase, { target: { value: 'correct horse' } });
+    fireEvent.click(screen.getByRole('button', { name: /Decrypt & Inspect/i }));
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into Workspace/i }));
+
+    await waitFor(() => expect(onImportJson).toHaveBeenCalledWith(plaintext, 'merge'));
+    expect((await screen.findByRole('status')).textContent).toMatch(/Merged JSON backup/);
+  });
+
+  it('previews a photos-only ZIP as photo hydration and merges it on confirm', async () => {
+    const onImportBackupArchive = vi.fn(async () => undefined);
+    inspectionOverride = {
+      ...inspection,
+      fileName: 'pedigree-photos-2026-11-28.zip',
+      sourceFormat: 'zip',
+      isPhotosOnly: true,
+      animalCount: 0,
+      activeAnimalCount: 0,
+      archivedAnimalCount: 0,
+      photoCount: 24,
+      photoBytes: 900_000,
+      mergeImpact: {
+        newAnimalsToAdd: 0,
+        existingAnimalsMatched: 12,
+        newPhotosToAdd: 18,
+        existingPhotosMatched: 6,
+      },
+    };
+    renderHub({ initialSection: 'imports', onImportBackupArchive });
+
+    const file = new File([new Uint8Array([80, 75, 3, 4])], 'pedigree-photos-2026-11-28.zip', {
+      type: 'application/zip',
+    });
+    fireEvent.change(firstFileInput(), { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/Photos-Only Archive/i);
+    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into Workspace/i }));
+
+    await waitFor(() =>
+      expect(onImportBackupArchive).toHaveBeenCalledWith(
+        expect.any(Uint8Array),
+        'pedigree-photos-2026-11-28.zip',
+        'merge'
+      )
+    );
+  });
+
+  it('previews a raw .SQLITE database and restores it on confirm', async () => {
+    const onImportSqliteBytes = vi.fn(async () => undefined);
+    const onInspectSqliteRestoreBytes = vi.fn(async (_bytes: Uint8Array, fileName?: string) => ({
+      ...inspection,
+      fileName: fileName ?? 'herd.sqlite',
+      sourceFormat: 'sqlite' as const,
+      photoCount: 0,
+      photoBytes: 0,
+    }));
+    renderHub({ initialSection: 'imports', onImportSqliteBytes, onInspectSqliteRestoreBytes });
+
+    const sqliteBytes = new Uint8Array([83, 81, 76, 105, 116, 101, 32, 102, 111, 114, 109, 97, 116, 32, 51]);
+    const file = new File([sqliteBytes], 'herd.sqlite', { type: 'application/vnd.sqlite3' });
+    const sqliteInput = document.querySelector('input[accept=".sqlite,.db,.sqlite3"]');
+    expect(sqliteInput).not.toBeNull();
+    fireEvent.change(sqliteInput as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/herd\.sqlite/);
+    fireEvent.click(within(region).getByRole('button', { name: /Confirm & Replace Workspace Data/i }));
+
+    await waitFor(() => expect(onImportSqliteBytes).toHaveBeenCalledWith(sqliteBytes));
+    expect((await screen.findByRole('status')).textContent).toMatch(/Restored SQLite database/);
   });
 
   it('drops a pending preview when the user cancels it', async () => {
