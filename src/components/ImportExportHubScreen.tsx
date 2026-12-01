@@ -353,6 +353,8 @@ export function ImportExportHubScreen({
   const [importFeedback, setImportFeedback] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
+  // Neutral, non-error status: dismissing a directory picker is a normal choice, not a failure.
+  const [syncNeutral, setSyncNeutral] = useState<string | null>(null);
   const [folderSyncBusy, setFolderSyncBusy] = useState(false);
   const [encryptOutgoingSync, setEncryptOutgoingSync] = useState(false);
   const [syncPassphrase, setSyncPassphrase] = useState('');
@@ -1186,6 +1188,7 @@ export function ImportExportHubScreen({
     await folderSyncLock.runLocked(async () => {
       setSyncError(null);
       setSyncFeedback(null);
+      setSyncNeutral(null);
       setFolderSyncBusy(true);
       try {
         const exportSnapshot =
@@ -1236,7 +1239,11 @@ export function ImportExportHubScreen({
             category: 'lifecycle',
             canOpenDiagnostics: hasSeverity,
           });
-        } else if ((err as { name?: string })?.name !== 'AbortError') {
+        } else if ((err as { name?: string })?.name === 'AbortError') {
+          setSyncNeutral(
+            'Folder not connected — the picker was closed without a choice, so nothing was read or written.'
+          );
+        } else {
           setSyncError(
             err instanceof Error ? err.message : 'Local folder sync could not complete.'
           );
@@ -1531,6 +1538,16 @@ export function ImportExportHubScreen({
               className="p-3.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs sm:text-sm text-[var(--workspace-ink)] font-medium leading-relaxed"
             >
               {syncError}
+            </div>
+          )}
+
+          {syncNeutral && !syncError && !syncFeedback && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="p-3.5 rounded-xl bg-[var(--workspace-surface)]/90 border border-[var(--workspace-border)] text-xs sm:text-sm text-[var(--workspace-muted)] leading-relaxed"
+            >
+              {syncNeutral}
             </div>
           )}
 
@@ -2732,7 +2749,9 @@ export function ImportExportHubScreen({
           <div className="space-y-4">
             <div className="px-1">
               <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-terracotta)]">
-                2B · Paper / PDF Pedigree Scanner &amp; External Format Importers
+                {ocrScannerEnabled
+                  ? '2B · Paper / PDF Pedigree Scanner & External Format Importers'
+                  : '2B · External Format Importers'}
               </div>
             </div>
             {ocrScannerEnabled && (

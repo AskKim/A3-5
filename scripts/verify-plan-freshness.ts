@@ -1,0 +1,310 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Fails when a plan quotes numbers the tree no longer has, or names a file
+ * that is not there. If this gate fires, re-measure with `npm run build && npm run verify:chunks`
+ * and correct the plan; do not edit the gate's expectations.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Plan-freshness gate (`scripts/verify-plan-freshness.ts`).
+ *
+ * Two handoffs were picked up against numbers that had moved: one said 112 chunks / 641 static edges
+ * / 25 allowed cycles and a 1,209 KiB boot budget while the tree measured 117 / 648 / 18 and
+ * 1,236 KiB, and another kept a `[TODO]` for work an improvement had already shipped. A chat reads
+ * a plan before it reads anything else, so a stale plan is not a
+ * cosmetic defect — it is the first instruction being wrong. Nothing compared plans to the tree, so
+ * this gate does, in three layers:
+ *
+ *   1. HARD — a budget token an OPEN row quotes (chunk count, static edges, cycle count, boot
+ *      chunks/KiB, precache entries/KiB, largest code chunk) must equal what
+ *      `scripts/chunk-budget.json` measured, with the cycle count taken from
+ *      `scripts/chunk-cycle-allowlist.json` (the ratchet is the record of allowed cycles, so it is
+ *      the source of truth for that one, not the budget file). Only `[TODO]`/`[WIP]` rows are held
+ *      to this: those are the instructions the next chat acts on, and a number the tree contradicts
+ *      sends it to "fix" a regression that does not exist. A `[DONE]` row is a record of what the
+ *      tree measured when it ran, so its numbers are history and stay as written.
+ *   2. HARD — a `[DONE]` row naming a path that is gone now and was not in the plan's own first
+ *      commit fails: a row cannot have completed work on a file the plan never saw, which means it
+ *      was copied from another plan or edited after the fact.
+ *   3. ADVICE — a `[TODO]` row naming a path that does not exist is reported, not failed, because
+ *      naming the file you are about to create is exactly what such a row should do. The report
+ *      ignores a row that states the creation (`add`, `create`, `new`, `introduce`, `write`) and
+ *      names the missing path otherwise, which is how a truncated or renamed path gets noticed.
+ *   4. ADVICE — a row quoting a test total older than the newest total the repo records is
+ *      reported, not failed. Over a full sweep this repo has moved 2,324 -> 2,331 tests in a day,
+ *      so a stale total is normal drift; a red gate on normal drift is a gate people disable.
+ *
+ * Test totals are the one number with no machine-written home yet: the coverage run prints them and
+ * nothing stores them, so the newest total is read from the plans themselves, which is what a chat
+ * actually compares against. The PASS line names that source so no reader assumes a measurement
+ * this gate did not take.
+ *
+ * Read-only. `--verbose` lists every plan it read and every token it checked.
+ */
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const PLANS_DIR = 'docs/plans';
+const BUDGET_FILE = 'scripts/chunk-budget.json';
+const ALLOWLIST_FILE = 'scripts/chunk-cycle-allowlist.json';
+const PLAN_FILE = /^(?:handoff|plan)(?:-[^/]*)?\.yaml$/;
+const STATUS_ROW = /^\s*-\s*\[(DONE|WIP|TODO)\]\s*(.+)$/;
+const PATH_TOKEN = /\b(?:src|scripts|public|prompts|docs|android-wrapper|\.github)\/[\w./@+-]+/g;
+/** A row that says it will create the file it names is not naming a missing file. */
+const CREATION_VERB = /\b(?:add|adds|create|creates|created|creating|new|introduce|introduces|write|writes|build|builds|ship|ships|deliverable)\b/i;
+
+const args = process.argv.slice(2);
+const VERBOSE = args.includes('--verbose');
+
+const problems: string[] = [];
+const advice: string[] = [];
+const checked: string[] = [];
+let rowsRead = 0;
+
+const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
+const num = (value: string) => Number(value.replace(/,/g, ''));
+
+/* --------------------------------------------------------------- 1. measurements */
+
+interface Budget {
+  chunkCount?: number;
+  staticEdges?: number;
+  boot?: { maxChunks?: number; maxKiB?: number };
+  precacheEntries?: number;
+  precacheKiB?: number;
+  largestChunkKiB?: number;
+}
+
+if (!fs.existsSync(BUDGET_FILE)) {
+  console.error(`[verify:plan-freshness] FAIL — ${BUDGET_FILE} is missing; the measured budgets are the source every plan is held to.`);
+  process.exit(1);
+}
+if (!fs.existsSync(ALLOWLIST_FILE)) {
+  console.error(`[verify:plan-freshness] FAIL — ${ALLOWLIST_FILE} is missing; the cycle count has no source.`);
+  process.exit(1);
+}
+
+const budget = JSON.parse(read(BUDGET_FILE)) as Budget;
+const allowlist = JSON.parse(read(ALLOWLIST_FILE)) as unknown;
+const measuredCycles = Array.isArray(allowlist)
+  ? allowlist.length
+  : Object.keys(allowlist as Record<string, unknown>).length;
+
+/** `name.toLowerCase()` -> measured value, so a token is compared to the number it names. */
+const measurements: Record<string, number | undefined> = {
+  chunks: budget.chunkCount,
+  chunkcount: budget.chunkCount,
+  edges: budget.staticEdges,
+  staticedges: budget.staticEdges,
+  cycles: measuredCycles,
+  bootchunks: budget.boot?.maxChunks,
+  bootkib: budget.boot?.maxKiB,
+  bootmaxkib: budget.boot?.maxKiB,
+  precacheentries: budget.precacheEntries,
+  precachekib: budget.precacheKiB,
+  largestchunkkib: budget.largestChunkKiB,
+};
+
+if (Object.values(measurements).some((value) => value === undefined)) {
+  console.error(
+    `[verify:plan-freshness] FAIL — ${BUDGET_FILE} no longer carries every measured token this gate compares (${Object.entries(measurements)
+      .filter(([, value]) => value === undefined)
+      .map(([name]) => name)
+      .join(', ')}); update the gate in the same change that reshapes the budget.`
+  );
+  process.exit(1);
+}
+
+/* --------------------------------------------------------------- 2. token readers */
+
+/**
+ * A token is `number` + `unit words` in either order, which is how plans actually write them:
+ * "117 chunks", "chunkCount 117", "boot 31 chunks / 1,236 KiB", "precache 134 entries".
+ */
+interface Token {
+  name: string;
+  value: number;
+  quoted: string;
+}
+
+const TOKEN_PATTERNS: { name: string; pattern: RegExp }[] = [
+  { name: 'chunks', pattern: /(\d[\d,]*)\s+chunks\b/gi },
+  { name: 'chunks', pattern: /\bchunkCount\s+(\d[\d,]*)/gi },
+  { name: 'edges', pattern: /(\d[\d,]*)\s+static\s+edges\b/gi },
+  { name: 'edges', pattern: /\bstaticEdges\s+(\d[\d,]*)/gi },
+  { name: 'cycles', pattern: /(\d[\d,]*)\s+(?:distinct\s+)?cycles?\b/gi },
+  { name: 'cycles', pattern: /(\d[\d,]*)\s+allowlisted\b/gi },
+  { name: 'bootChunks', pattern: /\bboot\s+(\d[\d,]*)\s+chunks?\b/gi },
+  { name: 'bootChunks', pattern: /\bboot\.maxChunks\s+(\d[\d,]*)/gi },
+  { name: 'bootKiB', pattern: /\bboot\s+\d[\d,]*\s+chunks?\s*\/\s*([\d,]+)\s*KiB/gi },
+  { name: 'bootKiB', pattern: /\bboot\.maxKiB\s+([\d,]+)/gi },
+  { name: 'precacheEntries', pattern: /\bprecache\s+([\d,]+)\s+entries\b/gi },
+  { name: 'precacheKiB', pattern: /\bprecacheKiB\s+([\d,]+)/gi },
+  { name: 'precacheKiB', pattern: /\bprecache\D{0,20}?([\d,]+)\s+KiB\b/gi },
+  { name: 'largestChunkKiB', pattern: /\blargest(?: code)? chunk\D{0,12}([\d,]+)\s*KiB/gi },
+  { name: 'largestChunkKiB', pattern: /\blargestChunkKiB\s+([\d,]+)/gi },
+];
+
+function tokensIn(row: string): Token[] {
+  const found: Token[] = [];
+  for (const { name, pattern } of TOKEN_PATTERNS) {
+    pattern.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = pattern.exec(row)) !== null) {
+      found.push({ name, value: num(match[1]), quoted: match[0] });
+    }
+  }
+  return found;
+}
+
+/* --------------------------------------------------------------- 3. plan history */
+
+/** The commit that first added this plan, so `[DONE]` rows can be checked against that tree. */
+const firstCommit = (file: string): string | null => {
+  try {
+    const log = execFileSync('git', ['log', '--diff-filter=A', '--format=%H', '--', file], {
+      encoding: 'utf8',
+    }).trim();
+    return log ? log.split('\n').pop() ?? null : null;
+  } catch {
+    return null;
+  }
+};
+
+const treeFiles = (sha: string): Set<string> | null => {
+  try {
+    const listing = execFileSync('git', ['ls-tree', '-r', '--name-only', sha], { encoding: 'utf8' });
+    return new Set(listing.split('\n').filter(Boolean));
+  } catch {
+    return null;
+  }
+};
+
+/* --------------------------------------------------------------- 4. scan */
+
+if (!fs.existsSync(PLANS_DIR)) {
+  console.error(`[verify:plan-freshness] FAIL — ${PLANS_DIR} is missing.`);
+  process.exit(1);
+}
+
+const plans = fs.readdirSync(PLANS_DIR).filter((file) => PLAN_FILE.test(file)).sort();
+
+/** Newest test total any plan records — the only machine-written count the repo has today. */
+const recordedTotals: { file: string; total: number }[] = [];
+for (const file of plans) {
+  const text = read(path.join(PLANS_DIR, file));
+  const pattern = /([\d,]+)\s+tests?\b/gi;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(text)) !== null) recordedTotals.push({ file, total: num(match[1]) });
+}
+const newestTotal =
+  recordedTotals.length > 0
+    ? recordedTotals.reduce((best, entry) => (entry.total > best.total ? entry : best))
+    : null;
+
+for (const file of plans) {
+  const relative = path.posix.join(PLANS_DIR, file);
+  const text = read(relative);
+  const lines = text.split(/\r?\n/);
+  const createdAt = lines.filter((line) => STATUS_ROW.test(line)).length > 0 ? firstCommit(relative) : null;
+  const createdTree = createdAt ? treeFiles(createdAt) : null;
+  if (createdTree === null) {
+    advice.push(`${relative}: cannot read the tree at the plan's first commit — the DONE-path check was skipped`);
+  }
+  checked.push(
+    `${file}: ${lines.filter((line) => STATUS_ROW.test(line)).length} row(s) at ${createdAt?.slice(0, 7) ?? 'unknown'}`
+  );
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const row = STATUS_ROW.exec(lines[index]);
+    if (!row) continue;
+    rowsRead += 1;
+    const state = row[1];
+    const body = row[2];
+    const where = `${relative}:${index + 1}`;
+
+    for (const token of tokensIn(state === 'DONE' ? '' : body)) {
+      const measured = measurements[token.name.toLowerCase()];
+      if (measured === undefined) continue;
+      if (token.value !== measured) {
+        problems.push(
+          `${where} quotes "${token.quoted.trim()}" but the tree measures ${measured} — re-measure (npm run build && npm run verify:chunks) and correct the row, never the gate`
+        );
+      }
+    }
+
+    // Paths are read from the row's label — everything before the first ` | `, which by convention
+    // is the file list the step touches. The body explains the work and may name a file it found
+    // missing, which must not read as a claim to have edited it.
+    const label = body.split(' | ')[0];
+    PATH_TOKEN.lastIndex = 0;
+    let pathMatch: RegExpExecArray | null;
+    const named = new Set<string>();
+    while ((pathMatch = PATH_TOKEN.exec(label)) !== null) {
+      named.add(pathMatch[0].replace(/[.,;:)]+$/, '').replace(/[-*]+$/, ''));
+    }
+    for (const candidate of named) {
+      if (candidate.includes('*')) continue;
+      const existsNow = fs.existsSync(path.join(process.cwd(), candidate));
+      if (state !== 'DONE') {
+        if (!existsNow && !CREATION_VERB.test(body)) {
+          advice.push(
+            `${where} is ${state} and names ${candidate}, which does not exist and the row does not say it will be created — a renamed or truncated path reads exactly like this; confirm the row still names the right file`
+          );
+        }
+        continue;
+      }
+      if (existsNow) continue;
+      if (createdTree?.has(candidate)) continue;
+      problems.push(
+        `${where} is DONE but names ${candidate}, which is gone now and was never in this plan's first commit — a DONE row cannot have completed work on a path the plan never saw; check the row against the commit that did the work`
+      );
+    }
+
+    // Only an open row that makes ONE claim is advised: a DONE row is history, and a row quoting a
+    // series of totals (the coverage plan's milestone table) is a progression, not a stale number.
+    const totals = [...body.matchAll(/([\d,]+)\s+tests?\b/gi)].map((match) => num(match[1]));
+    if (state !== 'DONE' && totals.length === 1 && newestTotal) {
+      const [quoted] = totals;
+      if (quoted < newestTotal.total) {
+        advice.push(
+          `${where} quotes ${quoted.toLocaleString('en-US')} tests; the newest total the repo records is ${newestTotal.total.toLocaleString('en-US')} (${newestTotal.file}) — harmless drift, worth a one-line correction`
+        );
+      }
+    }
+  }
+}
+
+/* --------------------------------------------------------------- 5. report */
+
+if (VERBOSE) {
+  for (const line of checked) console.log(`[verify:plan-freshness] read ${line}`);
+}
+
+// Advice is capped: a plan naming the files it will create is normal, and a wall of notes is how a
+// useful gate gets ignored. The count stays in the last advice line so nothing is hidden.
+const ADVICE_CAP = 12;
+const uniqueAdvice = [...new Set(advice)];
+const shownAdvice = VERBOSE ? uniqueAdvice : uniqueAdvice.slice(0, ADVICE_CAP);
+for (const note of shownAdvice) console.log(`[verify:plan-freshness] ADVICE ${note}`);
+if (uniqueAdvice.length > shownAdvice.length) {
+  console.log(
+    `[verify:plan-freshness] ADVICE … ${uniqueAdvice.length - shownAdvice.length} more note(s) withheld; --verbose shows them all`
+  );
+}
+
+if (problems.length > 0) {
+  console.error(`[verify:plan-freshness] FAIL — ${problems.length} stale plan claim(s):`);
+  for (const problem of problems.slice(0, 40)) console.error(`  - ${problem}`);
+  if (problems.length > 40) console.error(`  … ${problems.length - 40} more`);
+  process.exit(1);
+}
+
+const source = newestTotal
+  ? `test totals compared to ${newestTotal.total.toLocaleString('en-US')} recorded in ${newestTotal.file}`
+  : 'no plan records a test total yet';
+console.log(
+  `[verify:plan-freshness] PASS — ${rowsRead} row(s) in ${plans.length} plan(s) match the measured tree (${budget.chunkCount} chunks, ${budget.staticEdges} static edges, ${measuredCycles} allowed cycles, boot ${budget.boot?.maxChunks} / ${budget.boot?.maxKiB} KiB); ${source}.`
+);

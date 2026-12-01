@@ -115,6 +115,7 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "re-verify `docs/THREAT_MODEL.md` §9 (egress allowlist, no third-party resource load, sink budget, parser inventory, zip-slip, control integrity); writes the report plus one `_triage.md` line and edits no source",
+      "report": "reports/hardening-check.md",
       "description": "Re-verify the hardening baseline every sweep."
     },
     {

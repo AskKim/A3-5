@@ -19,6 +19,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `dataHealthCheck.ts` | Database inspection and the safe subset of repair that never destroys good records. |
 | `importedAnimalCompleteness.ts` | Says whether an imported record names itself, so the backup import counts nameless animals as skipped instead of adding "Unnamed" rows. |
 | `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
+| `improvementClaims.ts` | The rule that reunites an improvement id's two halves: the claim file's token is rewritten from the landed entry's, because the entry is what the gate and the ledger describe. |
 | `namingPolicy.ts` | The retired-brand rule `verify:naming` applies, including its three exemptions; unit-tested so the gate cannot be widened by accident. |
 
 ## Pedigree, genetics and breeding
@@ -89,6 +90,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `shareablePedigreeCard.ts` | A stand-alone pedigree card as one file. |
 | `qrCode.ts` | Offline QR generation and the record-transfer links inside them. |
 | `deepLinkRoutes.ts` | Which workspaces an outside `?route=` link may open, for QR links, app shortcuts and the Android shell. |
+| `routePaths.ts` | The path each deep-linkable screen is prerendered at, and the reverse lookup the boot resolver and the offline worker share. |
 | `shareTargetInbox.ts` | The cache layout where a share-sheet POST parks a file until the import hub collects it. |
 | `breederShowcase.ts` | A stand-alone breeder/for-sale page with no server. |
 | `showDocuments.ts` | Show entry forms and remark cards. |

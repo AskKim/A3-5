@@ -1,0 +1,424 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Proves the built site is indexable before the owner spends a sitting
+ * claiming it in Search Console and Bing: every sitemap URL is a real page, every page names
+ * itself, every page has readable copy and valid structured data, and no big developer file is
+ * sitting in a crawler's path.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Standing Indexability Gate (`npm run verify:indexability`).
+ *
+ * Runs against `dist/` after `npm run build`, so it cannot live inside `npm run verify`. It is the
+ * code half of the crawl rubric's verification dimension: what the owner's console step needs is
+ * proven here first, so a property is never verified against a surface that is still moving.
+ *
+ * Checks, one per crawl-audit dimension:
+ *   1. URL space — the sitemap lists exactly the landing page plus one page per deep-linkable
+ *      screen, each resolving to an emitted `index.html`, with no duplicates.
+ *   2. Canonicals — every page carries one absolute, self-referential canonical, and no canonical
+ *      names a `?route=` alias (the alias canonicalises to the path, it is not a second page).
+ *   3. Crawler-visible content — the prerendered intro region of every page has one `<h1>`, at
+ *      least seven real path anchors and at least 300 characters of text without JavaScript.
+ *   4. Head metadata — title, description, Open Graph and Twitter descriptions agree per page.
+ *   5. Structured data — every JSON-LD block parses, no `@id` repeats within a page, the landing
+ *      page carries exactly one `WebApplication`, and every page carries one `WebPage` (matching
+ *      its canonical) and one `BreadcrumbList`.
+ *   6. Soft-404 control — `404.html` exists with `noindex`; no emitted file stands in for an
+ *      unknown path; the worker knows every screen and answers with the 404 document.
+ *   7. Crawl budget — the prompt corpus is not in the crawlable static root, and no reachable file
+ *      above 100 KB exists outside JS and CSS.
+ *   8. Verification plumbing — the ownership meta tags, `BingSiteAuth.xml` and the IndexNow key
+ *      file are present exactly when their build secrets are set, never as placeholders.
+ *
+ * Usage: `tsx scripts/verify-indexability.ts [--dist=dist] [--base=/Pedigree/]`
+ */
+
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
+import { resolveSiteIdentity } from './siteIdentity';
+
+const INTRO_START = '<!-- PRERENDER_INTRO_START -->';
+const INTRO_END = '<!-- PRERENDER_INTRO_END -->';
+const MIN_TEXT_CHARS = 300;
+const MIN_ANCHORS = 7;
+const MAX_REACHABLE_BYTES = 100 * 1024;
+const EXEMPT_EXTENSIONS = new Set(['.js', '.css', '.map']);
+
+const problems: string[] = [];
+
+function readArg(name: string): string | undefined {
+  const prefix = `--${name}=`;
+  const match = process.argv.slice(2).find((arg) => arg.startsWith(prefix));
+  return match?.slice(prefix.length);
+}
+
+function readText(filePath: string): string {
+  return readFileSync(filePath, 'utf8');
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function introRegion(html: string, page: string): string {
+  const start = html.indexOf(INTRO_START);
+  const end = html.indexOf(INTRO_END);
+  if (start === -1 || end === -1 || end < start) {
+    problems.push(`${page}: the prerendered intro region is missing — the page has no static copy.`);
+    return '';
+  }
+  return html.slice(start + INTRO_START.length, end);
+}
+
+function textWithoutMarkup(html: string): string {
+  return html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z]+;|&#\d+;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+interface JsonLdBlock {
+  type: string;
+  id: string | null;
+  description: string | null;
+  url: string | null;
+  raw: Record<string, unknown>;
+}
+
+function collectJsonLd(html: string, page: string): JsonLdBlock[] {
+  const blocks: JsonLdBlock[] = [];
+  for (const match of html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(match[1]);
+    } catch {
+      problems.push(`${page}: a JSON-LD block does not parse as JSON.`);
+      continue;
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      problems.push(`${page}: a JSON-LD block is not a single object.`);
+      continue;
+    }
+    const record = parsed as Record<string, unknown>;
+    blocks.push({
+      type: typeof record['@type'] === 'string' ? record['@type'] : '(no @type)',
+      id: typeof record['@id'] === 'string' ? record['@id'] : null,
+      description: typeof record.description === 'string' ? record.description : null,
+      url: typeof record.url === 'string' ? record.url : null,
+      raw: record,
+    });
+    if (typeof record['@type'] !== 'string') {
+      problems.push(`${page}: a JSON-LD block has no @type.`);
+    }
+  }
+  return blocks;
+}
+
+/** Every `@id` value in a block, including nested references, so a duplicate cannot hide. */
+function collectIds(value: unknown, into: string[] = []): string[] {
+  if (Array.isArray(value)) {
+    for (const item of value) collectIds(item, into);
+    return into;
+  }
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    if (typeof record['@id'] === 'string') into.push(record['@id']);
+    for (const [key, nested] of Object.entries(record)) {
+      if (key === '@id') continue;
+      collectIds(nested, into);
+    }
+  }
+  return into;
+}
+
+function extractMetaContent(html: string, matcher: RegExp): string | null {
+  return matcher.exec(html)?.[1] ?? null;
+}
+
+function walk(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walk(full));
+    else if (entry.isFile()) out.push(full);
+  }
+  return out;
+}
+
+function main(): void {
+  const distDir = path.resolve(readArg('dist') ?? 'dist');
+  const resolution = resolveSiteIdentity({ base: readArg('base') });
+  const siteUrl = resolution.url.endsWith('/') ? resolution.url : `${resolution.url}/`;
+  const pages: Array<{ file: string; url: string }> = [
+    { file: 'index.html', url: siteUrl },
+    ...DEEP_LINKABLE_ROUTE_NAMES.map((name) => ({
+      file: `${name}/index.html`,
+      url: `${siteUrl}${name}/`,
+    })),
+  ];
+
+  // 1. URL space.
+  const sitemapPath = path.join(distDir, 'sitemap.xml');
+  let sitemapLocations: string[] = [];
+  try {
+    sitemapLocations = [...readText(sitemapPath).matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map(
+      (match) => match[1]
+    );
+  } catch {
+    problems.push('sitemap.xml is missing from dist/.');
+  }
+  const uniqueLocations = new Set(sitemapLocations);
+  if (uniqueLocations.size !== pages.length) {
+    problems.push(
+      `sitemap.xml lists ${uniqueLocations.size} URL(s); the build emits ${pages.length} pages.`
+    );
+  }
+  for (const location of uniqueLocations) {
+    const relative = location.startsWith(siteUrl) ? location.slice(siteUrl.length) : null;
+    const file = relative === null || relative === '' ? 'index.html' : `${relative.replace(/\/+$/, '')}/index.html`;
+    try {
+      statSync(path.join(distDir, file));
+    } catch {
+      problems.push(`sitemap URL ${location} names no emitted page (expected dist/${file}).`);
+    }
+  }
+
+  const pageHtml = new Map<string, string>();
+  const reachable = new Set<string>();
+
+  for (const page of pages) {
+    let html: string;
+    try {
+      html = readText(path.join(distDir, page.file));
+    } catch {
+      problems.push(`${page.file}: page is missing from dist/.`);
+      continue;
+    }
+    pageHtml.set(page.file, html);
+
+    // 2. Canonicals.
+    const canonicals = [
+      ...html.matchAll(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"[^>]*>/gi),
+    ].map((match) => match[1]);
+    if (canonicals.length !== 1) {
+      problems.push(`${page.file}: expected exactly one canonical, found ${canonicals.length}.`);
+    } else if (canonicals[0] !== page.url) {
+      problems.push(
+        `${page.file}: canonical "${canonicals[0]}" is not self-referential (expected "${page.url}").`
+      );
+    }
+    if (canonicals.some((href) => href.includes('?route='))) {
+      problems.push(`${page.file}: a canonical names the ?route= alias — the alias must canonicalise.`);
+    }
+
+    // 3. Crawler-visible content.
+    const intro = introRegion(html, page.file);
+    const text = textWithoutMarkup(intro);
+    if (text.length < MIN_TEXT_CHARS) {
+      problems.push(
+        `${page.file}: the prerendered page has ${text.length} characters of text without JavaScript; the floor is ${MIN_TEXT_CHARS}.`
+      );
+    }
+    const headings = [...intro.matchAll(/<h1\b[^>]*>/gi)].length;
+    if (headings !== 1) {
+      problems.push(`${page.file}: expected one <h1> in the static copy, found ${headings}.`);
+    }
+    const anchors = [
+      ...intro.matchAll(new RegExp(`<a\\b[^>]*href="${escapeRegExp(resolution.base)}[^"]*"`, 'gi')),
+    ].length;
+    if (anchors < MIN_ANCHORS) {
+      problems.push(
+        `${page.file}: ${anchors} static path anchor(s); a crawlable page needs at least ${MIN_ANCHORS}.`
+      );
+    }
+    for (const match of intro.matchAll(/<a\b[^>]*href="([^"]*)"/gi)) {
+      reachable.add(match[1]);
+    }
+    for (const match of html.matchAll(/<(?:script|img|iframe)\b[^>]*src="([^"]*)"/gi)) {
+      reachable.add(match[1]);
+    }
+    for (const match of html.matchAll(/<link\b[^>]*href="([^"]*)"/gi)) {
+      reachable.add(match[1]);
+    }
+
+    // 4. Head metadata.
+    const description = extractMetaContent(html, /<meta name="description" content="([^"]*)"/i);
+    const ogDescription = extractMetaContent(html, /<meta property="og:description" content="([^"]*)"/i);
+    const twitterDescription = extractMetaContent(html, /<meta name="twitter:description" content="([^"]*)"/i);
+    if (!description) {
+      problems.push(`${page.file}: no meta description.`);
+    } else if (description !== ogDescription || description !== twitterDescription) {
+      problems.push(`${page.file}: meta, Open Graph and Twitter descriptions disagree.`);
+    }
+    const title = /<title>([\s\S]*?)<\/title>/i.exec(html)?.[1]?.trim();
+    if (!title) problems.push(`${page.file}: no <title>.`);
+
+    // 5. Structured data.
+    const blocks = collectJsonLd(html, page.file);
+    // Only a block's own `@id` defines a node; a nested `{"@id": …}` is a reference to it, so
+    // counting references would report every legitimate `isPartOf` link as a duplicate.
+    const ids = blocks.map((block) => block.id).filter((id): id is string => id !== null);
+    const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+    if (duplicates.length > 0) {
+      problems.push(`${page.file}: duplicate JSON-LD @id value(s): ${[...new Set(duplicates)].join(', ')}.`);
+    }
+    const webPages = blocks.filter((block) => block.type === 'WebPage');
+    if (webPages.length !== 1) {
+      problems.push(`${page.file}: expected one WebPage node, found ${webPages.length}.`);
+    } else {
+      const webPage = webPages[0];
+      if (webPage.url !== page.url) {
+        problems.push(`${page.file}: WebPage url "${webPage.url}" does not match the page.`);
+      }
+      if (webPage.id !== `${page.url}#webpage`) {
+        problems.push(`${page.file}: WebPage @id "${webPage.id}" is not "${page.url}#webpage".`);
+      }
+      const isPartOf = webPage.raw.isPartOf as { '@id'?: unknown } | undefined;
+      if (isPartOf?.['@id'] !== `${siteUrl}#website`) {
+        problems.push(`${page.file}: WebPage isPartOf does not name ${siteUrl}#website.`);
+      }
+      if (webPage.description !== description) {
+        problems.push(`${page.file}: the WebPage description disagrees with the meta description.`);
+      }
+    }
+    if (blocks.filter((block) => block.type === 'BreadcrumbList').length !== 1) {
+      problems.push(`${page.file}: expected one BreadcrumbList node.`);
+    }
+    const webApplications = blocks.filter((block) => block.type === 'WebApplication');
+    if (page.file === 'index.html' && webApplications.length !== 1) {
+      problems.push(`index.html: expected exactly one WebApplication node, found ${webApplications.length}.`);
+    }
+    if (page.file !== 'index.html' && webApplications.length !== 0) {
+      problems.push(`${page.file}: the WebApplication node belongs on the landing page only.`);
+    }
+  }
+
+  // 6. Soft-404 control.
+  const notFoundPath = path.join(distDir, '404.html');
+  const notFoundHtml = pageHtml.get('404.html') ?? (() => {
+    try {
+      return readText(notFoundPath);
+    } catch {
+      return '';
+    }
+  })();
+  if (!notFoundHtml) {
+    problems.push('404.html is missing from dist/.');
+  } else {
+    if (!/name="robots"[^>]*content="[^"]*noindex/i.test(notFoundHtml)) {
+      problems.push('404.html: no noindex robots meta tag.');
+    }
+    if (!notFoundHtml.includes('location.replace')) {
+      problems.push('404.html: no client-side redirect to the app.');
+    }
+  }
+  let serviceWorker = '';
+  try {
+    serviceWorker = readText(path.join(distDir, 'sw.js'));
+  } catch {
+    problems.push('sw.js is missing from dist/.');
+  }
+  if (serviceWorker) {
+    for (const routeName of DEEP_LINKABLE_ROUTE_NAMES) {
+      if (!serviceWorker.includes(routeName)) {
+        problems.push(`sw.js does not know the "${routeName}" screen, so a warm worker would 404 it.`);
+      }
+    }
+    if (!serviceWorker.includes('404.html')) {
+      problems.push('sw.js does not fall back to 404.html, so an unknown path would get the shell.');
+    }
+  }
+
+  // 7. Crawl budget.
+  const legacyManifest = path.join(distDir, 'prompts-manifest.json');
+  try {
+    statSync(legacyManifest);
+    problems.push('prompts-manifest.json still sits in the crawlable static root.');
+  } catch {
+    // Expected: the corpus lives under assets/.
+  }
+  try {
+    statSync(path.join(distDir, 'assets', 'prompts-manifest.json'));
+  } catch {
+    problems.push('assets/prompts-manifest.json is missing — the Prompts screen has no corpus.');
+  }
+  const normalizedReachable = new Set(
+    [...reachable].map((href) => {
+      const withoutOrigin = href.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]+/i, '');
+      const withoutQuery = withoutOrigin.split(/[?#]/)[0];
+      if (withoutQuery.startsWith(resolution.base)) return withoutQuery.slice(resolution.base.length);
+      return withoutQuery.replace(/^\/+/, '');
+    })
+  );
+  for (const absolute of walk(distDir)) {
+    const relative = path.relative(distDir, absolute).split(path.sep).join('/');
+    const extension = path.extname(relative).toLowerCase();
+    if (EXEMPT_EXTENSIONS.has(extension)) continue;
+    const size = statSync(absolute).size;
+    if (size <= MAX_REACHABLE_BYTES) continue;
+    if (normalizedReachable.has(relative)) {
+      problems.push(
+        `${relative} is ${Math.round(size / 1024)} KB and reachable from a page; keep large artifacts out of the crawl path.`
+      );
+    }
+  }
+
+  // 8. Verification plumbing: present exactly when the secret exists.
+  const landing = pageHtml.get('index.html') ?? '';
+  const google = (process.env.GOOGLE_SITE_VERIFICATION ?? '').trim();
+  const bing = (process.env.BING_SITE_VERIFICATION ?? '').trim();
+  const indexNow = (process.env.INDEXNOW_KEY ?? '').trim();
+  if (google && !landing.includes('name="google-site-verification"')) {
+    problems.push('GOOGLE_SITE_VERIFICATION is set but the build has no google-site-verification meta tag.');
+  }
+  if (!google && landing.includes('name="google-site-verification"')) {
+    problems.push('the build carries a google-site-verification tag but no such secret is set.');
+  }
+  if (bing && !landing.includes('name="msvalidate.01"')) {
+    problems.push('BING_SITE_VERIFICATION is set but the build has no msvalidate.01 meta tag.');
+  }
+  if (!bing && landing.includes('name="msvalidate.01"')) {
+    problems.push('the build carries an msvalidate.01 tag but no such secret is set.');
+  }
+  try {
+    statSync(path.join(distDir, 'BingSiteAuth.xml'));
+    if (!bing) problems.push('BingSiteAuth.xml was emitted without a BING_SITE_VERIFICATION secret.');
+  } catch {
+    if (bing) problems.push('BING_SITE_VERIFICATION is set but BingSiteAuth.xml was not emitted.');
+  }
+  const keyFile = indexNow ? `${indexNow.replace(/[^A-Za-z0-9-]/g, '')}.txt` : null;
+  if (keyFile) {
+    try {
+      const body = readText(path.join(distDir, keyFile)).trim();
+      if (body !== indexNow) problems.push(`${keyFile} does not contain the IndexNow key.`);
+    } catch {
+      problems.push(`INDEXNOW_KEY is set but ${keyFile} was not emitted.`);
+    }
+  } else {
+    // An IndexNow key file is `<hex key>.txt`; `robots.txt`, `llms.txt` and other documents are not.
+    const strayKeys = readdirSync(distDir).filter((entry) => /^[0-9a-f]{8,128}\.txt$/i.test(entry));
+    if (strayKeys.length > 0) {
+      problems.push(`an IndexNow key file exists with no secret set: ${strayKeys.join(', ')}.`);
+    }
+  }
+
+  if (problems.length > 0) {
+    console.error(`[verify:indexability] FAIL — ${problems.length} problem(s) in the crawl surface:`);
+    for (const problem of problems) console.error(`  - ${problem}`);
+    process.exit(1);
+  }
+
+  console.log(
+    `[verify:indexability] PASS — ${pages.length} pages, ${sitemapLocations.length} sitemap URLs, ` +
+      `${MIN_TEXT_CHARS}+ characters and ${MIN_ANCHORS}+ anchors per page, structured data valid, ` +
+      'no reachable artifact above 100 KB outside JS/CSS.'
+  );
+}
+
+main();

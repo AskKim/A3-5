@@ -41,6 +41,11 @@ const SKIP_DIRS = new Set([
   // Vendored tesseract.js assets (minified worker + wasm core) copied into `public/ocr/`; they are
   // third-party bundles, so the PART 1 / PART 2 module header cannot apply to them.
   'ocr',
+  // Build output staged for the Freebuff Sites upload (`npm run sites:stage`). It is gitignored,
+  // regenerated from `dist/`, and holds no source of its own, so it is scanned nowhere else either.
+  'sites/public',
+  // Wrangler's own bundle/dev scratch space (`sites/.wrangler/`), regenerated on every `wrangler dev`.
+  '.wrangler',
 ]);
 /** SHA-256 locked by `BOOT_ENTRY_LOCK_CHECKSUMS`; adding a header would break the lock. */
 const BOOT_LOCKED = new Set(['index.html', 'src/main.tsx', 'src/App.tsx']);

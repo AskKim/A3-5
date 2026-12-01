@@ -25,6 +25,7 @@ import type { WorkspaceStore } from '../useWorkspaceStore';
 // The shapes a screen renders are part of the facade door too: a component that needs them must not
 // import the 2,500-line store module just to name a type.
 export type { ActiveSpeciesData, BreedingTaskCheckoffAction } from '../useWorkspaceStore';
+export type { WorkspaceStore } from '../useWorkspaceStore';
 export type { WorkspaceRoute } from './workspaceRoutes';
 
 /** App shell: identity, loaded snapshot, routing, status and backup banner state. */

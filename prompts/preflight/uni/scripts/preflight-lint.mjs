@@ -225,6 +225,37 @@ if (!existsSync(manifestPath)) {
         errors.push(`Manifest step "${step.id}" is missing mate readme ${matePath}`);
       }
     }
+    // A report on disk is evidence a step actually ran, so the state file has to say so. Three audit
+    // reports sat in the tree with no history entry, and a sweep that trusted history alone would
+    // have re-run them as though they had never happened. The report path is read from the step's own
+    // instruction (`writes `reports/<name>.md``), with an explicit `report` field for a step whose
+    // wording names none, so this can never become a second hand-kept list.
+    let completed = new Set();
+    if (existsSync(handoffPath) && statSync(handoffPath).size <= MAX_FILE_SIZE) {
+      try {
+        const state = JSON.parse(readFileSync(handoffPath, 'utf8'));
+        completed = new Set(
+          (Array.isArray(state.history) ? state.history : [])
+            .filter((h) => h && (h.status === 'completed' || h.status === 'awaiting_human'))
+            .map((h) => h.step_id)
+        );
+      } catch {
+        // The JSON is already reported by the privacy block above; no history means no claim here.
+      }
+    }
+    for (const step of steps) {
+      if (typeof step.id !== 'string' || typeof step.file !== 'string') continue;
+      const report =
+        typeof step.report === 'string'
+          ? step.report
+          : (String(step.instruction ?? '').match(/`(reports\/[a-z0-9-]+\.md)`/) ?? [])[1];
+      if (!report) continue;
+      const reportPath = join(root, report);
+      if (!existsSync(reportPath) || completed.has(step.id)) continue;
+      errors.push(
+        `Manifest step "${step.id}" has its report on disk (${reportPath}) but no completed entry in ${handoffPath}; log the run: node prompts/preflight/uni/scripts/preflight-log.mjs --step ${step.id} --status completed --platform <runner> --files ${reportPath}`
+      );
+    }
   } catch (err) {
     errors.push(`Invalid JSON in ${manifestPath}: ${err instanceof Error ? err.message : String(err)}`);
   }
@@ -247,6 +278,50 @@ try {
   }
 } catch (err) {
   errors.push(`Preflight generator failed: ${err instanceof Error ? err.message : String(err)}`);
+}
+
+// `_triage.md` is the one-line summary every audit step appends, and it reads as current unless each
+// line says when it ran: every line was undated, so a 2026-11-30 measurement of a 335-file tree looked
+// like today's. A line must name its report, a real calendar date, and the report's score when the
+// report states one.
+const triagePath = join(root, 'reports', '_triage.md');
+if (existsSync(triagePath) && statSync(triagePath).size <= MAX_FILE_SIZE) {
+  const triageLines = readFileSync(triagePath, 'utf8').split('\n');
+  triageLines.forEach((line, idx) => {
+    const text = line.trim();
+    if (!text || text.startsWith('#')) return;
+    const where = `_triage.md line ${idx + 1}`;
+    const date = text.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+    if (!date) {
+      errors.push(`${where} carries no run date (expected YYYY-MM-DD): ${text}`);
+    } else {
+      const [year, month, day] = [Number(date[1]), Number(date[2]), Number(date[3])];
+      const asDate = new Date(Date.UTC(year, month - 1, day));
+      if (
+        asDate.getUTCFullYear() !== year ||
+        asDate.getUTCMonth() !== month - 1 ||
+        asDate.getUTCDate() !== day
+      ) {
+        errors.push(`${where} has an impossible date ${date[0]}`);
+      }
+    }
+    const target = text.match(/->\s*(\S+\.md)$/);
+    if (!target) {
+      errors.push(`${where} names no report path (expected \`-> reports/<name>.md\`)`);
+      return;
+    }
+    const reportPath = target[1].startsWith('prompts/') ? target[1] : join(root, target[1]);
+    if (!existsSync(reportPath)) {
+      errors.push(`${where} points at missing report ${target[1]}`);
+      return;
+    }
+    if (statSync(reportPath).size <= MAX_FILE_SIZE) {
+      const scored = /^(?:SCORE|DELTA):/m.test(readFileSync(reportPath, 'utf8'));
+      if (scored && !/score\s+\d+/i.test(text)) {
+        errors.push(`${where} must carry the score its report states (\`score <n>\`)`);
+      }
+    }
+  });
 }
 
 // Static config must be filled in before a run: an angle-bracket placeholder is not a value.

@@ -87,6 +87,7 @@ import { IMP_395 } from './imp-395';
 import { IMP_396 } from './imp-396';
 import { IMP_397 } from './imp-397';
 import { IMP_398 } from './imp-398';
+import { IMP_399 } from './imp-399';
 import { IMP_400 } from './imp-400';
 import { IMP_401 } from './imp-401';
 import { IMP_402 } from './imp-402';
@@ -96,6 +97,15 @@ import { IMP_406 } from './imp-406';
 import { IMP_407 } from './imp-407';
 import { IMP_408 } from './imp-408';
 import { IMP_409 } from './imp-409';
+import { IMP_410 } from './imp-410';
+import { IMP_411 } from './imp-411';
+import { IMP_412 } from './imp-412';
+import { IMP_414 } from './imp-414';
+import { IMP_415 } from './imp-415';
+import { IMP_416 } from './imp-416';
+import { IMP_417 } from './imp-417';
+import { IMP_418 } from './imp-418';
+import { IMP_419 } from './imp-419';
 
 export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_310,
@@ -174,6 +184,7 @@ export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_396,
   IMP_397,
   IMP_398,
+  IMP_399,
   IMP_400,
   IMP_401,
   IMP_402,
@@ -183,4 +194,13 @@ export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_407,
   IMP_408,
   IMP_409,
+  IMP_410,
+  IMP_411,
+  IMP_412,
+  IMP_414,
+  IMP_415,
+  IMP_416,
+  IMP_417,
+  IMP_418,
+  IMP_419,
 ];

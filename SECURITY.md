@@ -20,17 +20,15 @@ The live site is served from a protected branch; a fix reaches it only when the 
 
 ## Reporting a vulnerability
 
-Use **GitHub private vulnerability reporting** on this repository: *Security → Advisories → Report a
-vulnerability*. It keeps the report private, gives us a place to fix it, and lets you be credited.
+Use **GitHub Private vulnerability reporting** on this repository: *Security → Advisories → Report a
+vulnerability* (`https://github.com/AskKim/Pedigree/security/advisories/new`). It keeps the report
+private, gives us a place to fix it, and lets you be credited. Filing needs a GitHub account: the
+button is visible to everyone, but following it signed out sends you to the sign-in page and back to
+the form, which is how GitHub ties a report to a person we can reply to and credit.
 
-> **Owner action required:** private vulnerability reporting is currently **disabled** on this
-> repository (`GET /repos/{owner}/{repo}/private-vulnerability-reporting` → `{"enabled": false}`, read
-> 2026-12-01). Until it is enabled, the advisory form above will not appear. Enable it at
-> *Settings → Code security and analysis → Private vulnerability reporting*.
-
-If the form is unavailable and the issue is not exploitable in public, open an ordinary issue that
-says only "security report — please enable private reporting" and wait for a contact route; never put
-exploit details, a payload or a live credential in a public issue.
+If you cannot or will not use GitHub, open an ordinary issue that says only "security report —
+contact route needed" and wait for one; never put exploit details, a payload or a live credential in a
+public issue.
 
 **Do not** open a public issue containing a working exploit, a private key, an API token or a copy of
 someone's records.

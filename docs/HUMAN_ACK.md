@@ -15,20 +15,21 @@ Tick one:
 npm run human-ack -- sign HUM-1 --note "checked on my phone"
 ```
 
-**Signed off: 0 of 10.**
+**Signed off: 4 of 11.**
 
 ## `release-check-p2` — `prompts/preflight/uni/run/release-check.md`
 
 - [ ] **HUM-1** — Post-merge smoke: fresh incognito load of the live URL, version string visible, zero console errors.
 - [ ] **HUM-2** — Offline reload: load the app once online, then reload in airplane mode and confirm it opens from cache.
+- [ ] **HUM-11** — Crawl verification: in Google Search Console and Bing Webmaster Tools, verify the live property (DNS, or the verification meta elements the build emits from secrets), submit the 12-URL sitemap to each, read the submitted-sitemap status back as Success, then record the URL count each property discovered and the verification date in `prompts/preflight/uni/reports/crawl-audit.md`.
 
 ## `release-plan` — `prompts/preflight/uni/run/release-plan.md`
 
 - [ ] **HUM-3** — Real-device install and smoke test: touch targets, offline reload in airplane mode, backup export/import, print/PDF output.
 - [ ] **HUM-4** — GitHub About box, branch protection rules, and stale branch cleanup.
-- [ ] **HUM-7** — Required checks on main and Release: Settings → Rules → Rulesets → Main → Edit → tick "Require a pull request before merging" (approvals 1, dismiss stale approvals) and "Require status checks to pass" → Add checks → pick "CI" and "Preflight CI" → Save; repeat on the Release ruleset. Done when both rulesets list required_status_checks and pull_request, not just deletion and non_fast_forward.
-- [ ] **HUM-8** — v* tag rule: Settings → Rules → Rulesets → New ruleset → New tag ruleset → Target tags "v*" → Enforcement Active → tick "Restrict deletions" and "Block force pushes" → Create. Done when a published tag is never moved or deleted, which is what makes it immutable.
-- [ ] **HUM-9** — Dependabot alerts and security updates: Settings → Code security and analysis → "Dependabot alerts" → Enable; then "Dependabot security updates" → Enable. Done when GET /repos/{owner}/{repo}/dependabot/alerts answers 200 instead of 403 and .github/dependabot.yml can open its first PR.
-- [ ] **HUM-10** — Private vulnerability reporting: Settings → Code security and analysis → "Private vulnerability reporting" → Enable, then confirm the form appears under Security → Advisories → Report a vulnerability, which is the route SECURITY.md sends a reporter to.
+- [x] **HUM-7** — Rulesets, strict only on the live repo: AskKim/Pedigree → "Main" (refs/heads/main) with Restrict deletions, Block force pushes, Require a pull request (1 approval) and Require status checks → "Test, Typecheck & Build", Bypass → Repository admin; Pedigree "Release" and all three AskKim/A3-5 rulesets keep deletion and force-push protection only, because GitHub Actions cannot be a bypass actor and dev chats must land directly. Done when the rulesets match that split.
+- [x] **HUM-8** — v* tag rule: Settings → Rules → Rulesets → New ruleset → New tag ruleset → Target tags "v*" → Enforcement Active → tick "Restrict deletions" and "Block force pushes" → Create. Done when a published tag is never moved or deleted, which is what makes it immutable.
+- [x] **HUM-9** — Dependabot in both repos: AskKim/A3-5 and AskKim/Pedigree → Settings → Security and quality → Advanced security → "Dependabot alerts" on, then "Dependabot security updates" on; .github/dependabot.yml adds weekly npm, gradle and actions PRs. Done when a dependabot[bot] PR exists — the alerts API answers 403 saying "disabled" only while the feature is off, and "not accessible" once it is on.
+- [x] **HUM-10** — Private vulnerability reporting on the live repo (AskKim/Pedigree): Settings → Security and quality → Advanced security → "Private vulnerability reporting" → Enable. Done when a signed-out visitor sees "Report a vulnerability" on `/security/advisories`, which is the route SECURITY.md sends a reporter to — the owner signed in as admin sees "New draft security advisory" instead, because admins open advisories directly rather than filing reports.
 - [ ] **HUM-5** — Legal/licensing sign-off on `THIRD_PARTY_NOTICES.md`, and Search Console submission when the sitemap changed.
 - [ ] **HUM-6** — Final go/no-go on publishing the GitHub Release and updating the live site.

@@ -1243,6 +1243,36 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '49d25400',
     status: 'active',
   },
+  {
+    id: 'PRM-025',
+    promptFile: 'AGENTS.md',
+    title: 'AGENTS.md Fits Its Budget With Room to Spare',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-01',
+    intent:
+      'Adding the honest-split sentence took `AGENTS.md` to 64 bytes under its 40 KB per-request budget, so the next chat to add one rule would have been blocked by the ceiling rather than by the rule itself — and a budget that forces an emergency rewrite is a budget nobody trusts.',
+    changeSummary:
+      'Compresses wordy prose across §0, §1, §2, §3.1, §4.2, §5.3, §6 and §8 — long synonym lists, repeated qualifiers and scaffolding like “creates a hybrid packaging situation” — with no rule dropped, the same prohibitions kept in place, and every pinned token (`Refraining from pushback`, `never by force-push`, “Releases and tags are the owner\'s own procedures”, the honest-split clause) intact. `AGENTS.md` drops from 40,685 B to 39,992 B, which is 968 B of headroom.',
+    trackedFiles: ['AGENTS.md', 'src/domain/promptRegistry.ts', 'PROMPT_CHANGES.md'],
+    invariants: [
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['Refraining from pushback', 'never by force-push'],
+        rationale:
+          'Compression must not quietly drop a guardrail: these two are the tokens `verify:prompts` and `verify:improvements` match, and they went missing once during this edit.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the prose from git rather than re-deriving it: the compressed wording was chosen against the pinned tokens, not from a style rule.',
+      'Keep every prohibition and limit that was there before the trim; only synonym lists, repeated qualifiers and framing sentences were removed.',
+      'Check the budget after any edit with `npm run verify:agent-config`, which prints the byte count against the 40 KB ceiling.',
+    ],
+    decidedOn: '2026-12-01',
+    version: '2026-12-01d',
+    commitShaOrTag: '9de30982',
+    status: 'active',
+  },
 ];
 
 /**

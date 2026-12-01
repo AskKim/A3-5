@@ -1,0 +1,37 @@
+# Generated files, ids and merges
+
+Moved out of `AGENTS.md` on 2026-12-01 to keep that file inside its 40,960 B per-request budget; the
+rules are unchanged. `AGENTS.md` section 6 still carries the ledger, entry and gate rules that apply
+to every edit - this page holds the merge plumbing, the claim pairing and the id procedure.
+
+## Generated files, ids and merges
+
+Three files are renders, not sources: `IMPROVEMENTS.md`, `PROMPT_CHANGES.md` and `MODULES.md`.
+`.gitattributes` marks all three `merge=ours`, so a merge or rebase keeps the local render instead of
+conflicting on it — that file is inert until the driver exists, and `scripts/install-git-hooks.mjs`
+(run from `npm run prepare`) defines `merge.ours.driver` and `core.hooksPath=.githooks` in the clone.
+`.githooks/post-merge` and `post-rewrite` then call `scripts/post-git-merge.sh`, which re-renders all
+three from the merged registry and sources. **Never hand-resolve a rendered file:** regenerate it, and
+commit the result (amend the rebased commit). `npm run verify` still fails if that render never ran.
+
+- **A claim is a pair, and it self-repairs.** A plan's `held_by:` with
+`docs/plans/claims/<plan>.json`, and an id's `claims/IMP-NNN.json` with its entry's `claimToken`,
+merge as separate files, so one side can come from another chat. `scripts/post-git-merge.sh` runs
+both reconcilers: `plans:claim reconcile` rewrites the marker from the claim (the claim wins),
+`improvements:id reconcile` rewrites the claim from the landed entry (the entry wins). Both gates
+name the command on a disagreeing pair. A claim that never became an entry is swept after a day — by
+`claim` itself as well as `prune` — and one whose entry landed is never swept.
+
+- **New entries are new files.** Write `src/domain/improvements/entries/imp-<NNN>.ts` exporting
+`IMP_<NNN>`, then `npm run regen:entries` (also part of `regen:ledgers`) rewrites `entries/index.ts`
+(`NEW_ENTRIES`, spread after the frozen parts) and the folder README. Never edit `entries/index.ts` by
+hand and never append to `registry-part-05.ts`.
+- **One entry per outcome, not per step.** A slice of a refactor that is already logged (same
+  `category`, overlapping `files`, target still `active`) is folded into that newest entry's `files`
+  and `invariants` and named in its `summary` rather than taking a new id; a day of small fixes is one
+  session entry. `verify:improvements` prints same-series fold-in candidates for the current day as
+  advice and never fails on them — fix it in the entry you are about to write, not in the ledger.
+- **Ids:** take the next free number above the last part id, from the remote rather than the local
+tree. `npm run verify:entries` (inside `npm run verify` and CI) refuses a duplicate or an
+out-of-order id; `npx tsx scripts/registry-entries.ts --fix-ids` renumbers the module and renames it,
+which replaces the manual renumber a rebase used to require.

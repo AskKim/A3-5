@@ -27,6 +27,7 @@ import {
 import type { AppDeepLinkTarget } from '../../domain/qrCode';
 import { parseAppDeepLinkParams } from '../../domain/qrCode';
 import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
+import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
 import { readRememberedRoute } from '../useLastRouteMemory';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import {
@@ -72,6 +73,9 @@ interface StartupHydrationDeps {
   setIsLoading: Dispatch<SetStateAction<boolean>>;
   setWipedRecoveryContext: Dispatch<SetStateAction<WipedStorageRecoveryContext | null>>;
   setErrorMessage: Dispatch<SetStateAction<string | null>>;
+  /** The boot-time notice about a database from a newer build; kept apart from real errors so one
+   * dismissal cannot silently swallow the other. */
+  setStartupSchemaNotice: Dispatch<SetStateAction<string | null>>;
   setStatusMessage: Dispatch<SetStateAction<string | null>>;
   setPedigreeGenerations: Dispatch<SetStateAction<PedigreeGenerationDepth>>;
   setActiveSpeciesName: Dispatch<SetStateAction<string>>;
@@ -387,6 +391,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     setIsLoading,
     setWipedRecoveryContext,
     setErrorMessage,
+    setStartupSchemaNotice,
     setStatusMessage,
     setPedigreeGenerations,
     setActiveSpeciesName,
@@ -431,24 +436,34 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       snapshotRef.current = initial;
       setSnapshot(initial);
       setWipedRecoveryContext(result.wiped);
-      const startupNotice =
-        [result.schemaNotice, result.corruptionNotice].filter(Boolean).join(' ') || null;
-      if (startupNotice) {
-        setErrorMessage(startupNotice);
+      // Two channels, not one sentence: the newer-database warning has its own dismissal, and a real
+      // recovery error must not overwrite it out of existence.
+      if (result.schemaNotice) {
+        deps.setStartupSchemaNotice(result.schemaNotice);
+      }
+      if (result.corruptionNotice) {
+        setErrorMessage(result.corruptionNotice);
       }
       setPedigreeGenerations(initial.settings.defaultGenerations);
 
       const deepTarget: AppDeepLinkTarget = parseAppDeepLinkParams(
         typeof window !== 'undefined' ? window.location.search : ''
       );
-      // `?route=` is only a hint: honour it when it names a workspace this build still ships
-      // (app shortcuts, share targets, QR links), otherwise fall through to the pinned landing
-      // species. Unknown, unsafe or module-hidden names are ignored rather than guessed at.
+      // A prerendered page names its screen in the path (`./herd/`); `?route=` is the permanent
+      // alias QR codes, share targets and the Android wrapper still emit. The path wins when both
+      // are present, because the path is the canonical address. A hint is honoured only when it
+      // names a workspace this build still ships; unknown or module-hidden names are ignored.
+      const pathRouteName =
+        typeof window !== 'undefined'
+          ? routeNameFromPathname(window.location.pathname, import.meta.env.BASE_URL)
+          : null;
+      const aliasRouteName = resolveDeepLinkableRouteName(deepTarget.route, isAppRouteEnabled);
       const requestedRoute: WorkspaceRoute | null =
-        resolveDeepLinkableRouteName(deepTarget.route, isAppRouteEnabled) ??
-        // No route hint in the link: fall back to the screen the user was last on, so a refresh
-        // mid-workflow returns there. A link that names an animal, cage or chore still decides the
-        // screen itself, and an emergency reset never restores anything.
+        pathRouteName ??
+        aliasRouteName ??
+        // No route hint in the link or the path: fall back to the screen the user was last on, so
+        // a refresh mid-workflow returns there. A link that names an animal, cage or chore still
+        // decides the screen itself, and an emergency reset never restores anything.
         (deepTarget.hasDeepLink || deepTarget.emergencyReset ? null : readRememberedRoute());
       const landing = resolveStartupLanding(initial, deepTarget, requestedRoute);
       setActiveSpeciesName(landing.activeSpeciesName);
@@ -466,7 +481,12 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
         deepTarget.hasDeepLink
       ) {
         try {
-          window.history.replaceState({}, '', window.location.pathname);
+          // An alias link canonicalises to the screen's own path, so `?route=herd` and `herd/` are
+          // one indexable URL with one body rather than two. Anything else only loses its query.
+          const canonicalHref = aliasRouteName
+            ? routeHrefFor(aliasRouteName, import.meta.env.BASE_URL)
+            : window.location.pathname;
+          window.history.replaceState({}, '', canonicalHref);
         } catch (historyErr) {
           logDiagnosticEvent({
             level: 'warn',
@@ -517,6 +537,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
     setIsLoading,
     setWipedRecoveryContext,
     setErrorMessage,
+    setStartupSchemaNotice,
     setStatusMessage,
     setPedigreeGenerations,
     setActiveSpeciesName,

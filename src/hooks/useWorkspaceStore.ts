@@ -190,7 +190,6 @@ import {
   acknowledgeCloudCircuitBreakerWarning,
   clearAllCloudSyncState,
   CloudSyncClientState,
-  consumeCloudOAuthPkceCallback,
   getCloudSyncClientState,
   resetPersistedCloudCircuitBreaker,
   runCloudAppFolderSync,
@@ -276,6 +275,7 @@ import { useStorageStatus } from './workspaceStore/useStorageStatus';
 import { useSnapshotReload } from './workspaceStore/useSnapshotReload';
 import { useIdleMaintenance } from './workspaceStore/useIdleMaintenance';
 import { useWorkspaceShellEffects } from './workspaceStore/useWorkspaceShellEffects';
+import { useCloudOAuthCallbackEffect } from './workspaceStore/useCloudOAuthCallbackEffect';
 import { useStartupHydration } from './workspaceStore/useStartupHydration';
 import { usePedigreeLookup } from './workspaceStore/usePedigreeLookup';
 import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
@@ -288,6 +288,7 @@ import {
   createLocateConflictsInHerd,
   createStoreNoticeActions,
 } from './workspaceStore/storeNoticeActions';
+import { resolveBannerMessage } from './workspaceStore/startupSchemaNotice';
 import { useCloudSyncActions } from './workspaceStore/useCloudSyncActions';
 import { useOpfsVaultActions } from './workspaceStore/useOpfsVaultActions';
 import { useSyncConflictDismissal } from './workspaceStore/useSyncConflictDismissal';
@@ -311,7 +312,12 @@ import {
   installImportedSnapshot,
   type BackupImportPorts,
 } from './workspaceStore/backupImportController';
-import { createSliceCorePorts, type SliceCorePorts } from './workspaceStore/slicePorts';
+import {
+  createSliceCorePorts,
+  createSliceRestorePorts,
+  type SliceCorePorts,
+  type SliceRestorePorts,
+} from './workspaceStore/slicePorts';
 
 export type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
 
@@ -417,6 +423,10 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     useState<PendingGoogleCalendarSync | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // The newer-database warning sits beside the error rather than inside it: an unrelated error must not
+  // overwrite it out of existence, and dismissing the warning must not clear a real error.
+  const [startupSchemaNotice, setStartupSchemaNotice] = useState<string | null>(null);
+  const [schemaNoticeDismissed, setSchemaNoticeDismissed] = useState(false);
   const [importConflictAlert, setImportConflictAlert] = useState<{
     message: string;
     speciesNames: string[];
@@ -729,6 +739,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setIsLoading,
     setWipedRecoveryContext,
     setErrorMessage,
+    setStartupSchemaNotice,
     setStatusMessage,
     setPedigreeGenerations,
     setActiveSpeciesName,
@@ -820,6 +831,29 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     activeBridge,
     refreshVaultAndArchives,
   });
+
+  /**
+   * The one restore order both vaults run: safety backup, cache clear, snapshot replace, sync-state
+   * clear, vault refresh. Built once so the rolling and OPFS paths cannot drift apart.
+   */
+  const restorePorts = useMemo<SliceRestorePorts>(
+    () =>
+      createSliceRestorePorts({
+        wipedRecoveryDetected: Boolean(wipedRecoveryContext?.detected),
+        saveSafetyRollingBackup,
+        replaceSnapshot: (snap) => adapterRef.current!.replaceSnapshot(snap),
+        clearPhotoCache: () => clearPhotoCache(photoCacheRef),
+        clearLocalSyncAndBackupReminderState,
+        clearWipedRecoveryContext: () => setWipedRecoveryContext(null),
+        refreshVaultAndArchives,
+      }),
+    [
+      saveSafetyRollingBackup,
+      clearLocalSyncAndBackupReminderState,
+      refreshVaultAndArchives,
+      wipedRecoveryContext,
+    ]
+  );
 
   // =============================================================================================
   // Pedigree neighbourhood lookup
@@ -1226,31 +1260,12 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 
 
 
-  useEffect(() => {
-    void consumeCloudOAuthPkceCallback()
-      .then((res) => {
-        if (!res.handled) return;
-        setCloudSyncState(getCloudSyncClientState());
-        if (res.error) {
-          setErrorMessage(res.error);
-        } else if (res.provider) {
-          notify(
-            `Connected ${
-              res.provider === 'onedrive' ? 'OneDrive AppRoot' : 'Google Drive AppFolder'
-            } (memory-only OAuth token).`
-          );
-        }
-      })
-      .catch(() => {
-        // Non-fatal
-      });
-    return () => {
-      if (cloudBackgroundTimerRef.current !== null) {
-        clearTimeout(cloudBackgroundTimerRef.current);
-        cloudBackgroundTimerRef.current = null;
-      }
-    };
-  }, [notify]);
+  useCloudOAuthCallbackEffect({
+    notify,
+    setCloudSyncState,
+    setErrorMessage,
+    cloudBackgroundTimerRef,
+  });
 
   const {
     updateCloudSyncSettings,
@@ -1262,15 +1277,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 
 
 
-  const { restoreRollingBackupByKey, deleteRollingIdbBackupByKey } = useRollingBackupActions({
+  const { restoreRollingBackupByKey, deleteRollingIdbBackupByKey   } = useRollingBackupActions({
     ...sliceCorePorts,
-    wipedRecoveryDetected: Boolean(wipedRecoveryContext?.detected),
-    saveSafetyRollingBackup,
-    clearPhotoCache: () => clearPhotoCache(photoCacheRef),
-    replaceSnapshot: (snap) => adapterRef.current!.replaceSnapshot(snap),
-    clearLocalSyncAndBackupReminderState,
-    clearWipedRecoveryContext: () => setWipedRecoveryContext(null),
-    refreshVaultAndArchives,
+    ...restorePorts,
     readCommittedSnapshot: () =>
       adapterRef.current!.loadSnapshot({ lightweightPhotos: true }),
   });
@@ -1283,18 +1292,12 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     restoreOpfsVaultBackupUnqueued,
   } = useOpfsVaultActions({
     ...sliceCorePorts,
+    ...restorePorts,
     snapshot,
-    wipedRecoveryDetected: Boolean(wipedRecoveryContext?.detected),
     opfsVaultBackups,
     hydrateSnapshotForExport,
-    saveSafetyRollingBackup,
     mirrorToNativeVault: (snap) => mirrorSnapshotToNativeVaultIfWrapped(snap, 'manual'),
-    replaceSnapshot: (snap) => adapterRef.current!.replaceSnapshot(snap),
-    clearPhotoCache: () => clearPhotoCache(photoCacheRef),
-    clearLocalSyncAndBackupReminderState,
-    clearWipedRecoveryContext: () => setWipedRecoveryContext(null),
     setActiveSpeciesName,
-    refreshVaultAndArchives,
     refreshStorageStatus,
     recordBackupExport,
     readCommittedSnapshot: () =>
@@ -1463,13 +1466,28 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     [snapshot, updateSettings]
   );
 
+  // What the single error/notice banner shows: a live error first, the newer-database warning next,
+  // and nothing once that warning is dismissed for this session.
+  const bannerMessage = resolveBannerMessage({
+    errorMessage,
+    schemaNotice: startupSchemaNotice,
+    schemaNoticeDismissed,
+  });
+
   // =============================================================================================
   // Public surface: the 200-key contract consumed through the store context
   // =============================================================================================
 
   const storeNoticeActions = useMemo(
-    () => createStoreNoticeActions({ setStatusMessage, setErrorMessage, setImportConflictAlert }),
-    [setStatusMessage, setErrorMessage, setImportConflictAlert]
+    () =>
+      createStoreNoticeActions({
+        setStatusMessage,
+        setErrorMessage,
+        setImportConflictAlert,
+        hasVisibleError: Boolean(errorMessage),
+        dismissSchemaNotice: () => setSchemaNoticeDismissed(true),
+      }),
+    [setStatusMessage, setErrorMessage, setImportConflictAlert, errorMessage]
   );
   const locateConflictsInHerd = useMemo(
     () =>
@@ -1504,7 +1522,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setPedigreeGenerations: handleSetPedigreeGenerations,
     statusMessage,
     clearStatusMessage: storeNoticeActions.clearStatusMessage,
-    errorMessage,
+    errorMessage: bannerMessage,
     clearErrorMessage: storeNoticeActions.clearErrorMessage,
     importConflictAlert,
     dismissImportConflictAlert: storeNoticeActions.dismissImportConflictAlert,

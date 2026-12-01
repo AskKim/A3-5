@@ -1,0 +1,71 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Turns a screen name into the address it lives at, and an address back into
+ * the screen name. The app, the prerendered pages and the offline worker all agree through this.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Route Path Vocabulary (`@domain/routePaths.ts`).
+ *
+ * A deep-linkable screen has two addresses: the permanent `?route=<name>` query alias that QR
+ * codes, share targets, app shortcuts and the Android wrapper already emit, and the real path
+ * (`./<name>/`) that the build writes as its own prerendered page. The path is what a crawler
+ * indexes and what a canonical URL names; the alias stays a first-class entry point and is
+ * rewritten to the path after boot, never redirected and never duplicated.
+ *
+ * The functions here are pure and DOM-free, so the same rule is used by `@app` code, by
+ * `scripts/prerender.ts` at build time and by `src/sw.ts` inside the worker. The base path is
+ * always passed in (`import.meta.env.BASE_URL`, a Vite `--base` flag or a Worker scope), because
+ * this layer may not read the environment itself.
+ */
+
+import { DEEP_LINKABLE_ROUTE_NAMES, type DeepLinkableRouteName } from './deepLinkRoutes';
+
+/** The screens the build emits at their own path; the same list the `?route=` alias accepts. */
+export const PRERENDERED_ROUTE_NAMES: readonly DeepLinkableRouteName[] = DEEP_LINKABLE_ROUTE_NAMES;
+
+/** Collapses `/Pedigree`, `/Pedigree/` and `./` into the deployment base form `/Pedigree/`. */
+export function normalizeRouteBase(base: string): string {
+  const trimmed = (base ?? '').trim();
+  if (!trimmed || trimmed === '.' || trimmed === './') return '/';
+  const stripped = trimmed.replace(/^\/+/, '').replace(/\/+$/, '');
+  return stripped ? `/${stripped}/` : '/';
+}
+
+/** Absolute path of a prerendered screen, e.g. `/Pedigree/herd/`. */
+export function routeHrefFor(name: string, base = '/'): string {
+  return `${normalizeRouteBase(base)}${name.replace(/^\/+|\/+$/g, '')}/`;
+}
+
+/**
+ * The screen a path names, or null when it is the landing page or not a prerendered path.
+ *
+ * Only a single trailing segment counts: `/herd/` is the herd page, while `/herd/animal-1` and
+ * `/anything` are not routes the build emits, so the worker answers them with the 404 shell
+ * instead of inventing a page.
+ */
+export function routeNameFromPathname(
+  pathname: string,
+  base = '/'
+): DeepLinkableRouteName | null {
+  const normalizedBase = normalizeRouteBase(base);
+  const path = pathname || '/';
+  if (!path.startsWith(normalizedBase)) return null;
+  const rest = path.slice(normalizedBase.length).replace(/\/+$/, '');
+  if (!rest || rest.includes('/')) return null;
+  let decoded = rest;
+  try {
+    decoded = decodeURIComponent(rest);
+  } catch {
+    return null;
+  }
+  return DEEP_LINKABLE_ROUTE_NAMES.find((candidate) => candidate === decoded) ?? null;
+}
+
+/** True when a path is the deployment root (with or without the trailing slash). */
+export function isRouteLandingPath(pathname: string, base = '/'): boolean {
+  const normalizedBase = normalizeRouteBase(base);
+  const path = pathname || '/';
+  return path === normalizedBase || path === normalizedBase.replace(/\/+$/, '');
+}
