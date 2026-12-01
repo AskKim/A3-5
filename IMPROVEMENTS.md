@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (361)
+## Logged Improvements (362)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5323,7 +5323,7 @@ Status:     active
   - Forbidden regression: `npm run lint && npm test &&`
 - `.github/workflows/ci.yml` must contain `npm run verify:coverage`, `npm run verify:improvements` — *CI still has to run the suite and block a merge on a failing test; the coverage step does both in one execution.*
   - Forbidden regression: `run: npm test`
-- `AGENTS.md` must contain `folded into the coverage step so it runs once` — *The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.*
+- `AGENTS.md` must contain `with the full suite running once inside `verify:coverage`` — *The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.*
 - `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands; the numbers stay shapes so the next entry does not break them.*
 
 **Restoration Playbook if Overwritten:**
@@ -6110,7 +6110,7 @@ Status:     active
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `reads only peer deltas and writes its own delta plus the master snapshot`, `stops scanning after the peer-file batch limit`, `skips encrypted peers without a passphrase and decrypts them when it matches` — *These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `'pedigree-vault-archive:true'`, `Archive sync file handle does not support createWritable().` — *The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `resumes a persisted folder sync only while permission is granted`, `reason: 'permission_required', folderName: 'Farm Sync'` — *A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1079` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The newest entry pins the measured data-chunk ceiling; every older entry carries the shape token, so the next ratchet edits one place rather than history.*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
@@ -6301,6 +6301,21 @@ Status:     active
 2. Keep the ending check prohibitive-aware: `Never end a run with `Complete:`…` is the fix, an imperative `End tasks with only `Complete:` is the defect.
 3. Raise the `AGENTS.md` budget only with a measured size in the entry, and move detail into `docs/` behind a pointer before raising it again.
 
+## 2026-12-01 — The Recovery Path Is Tested, Not Just Written
+Why:        Every breeder-facing promise in `src/storage/opfsStorage.ts` leans on a read-back path that no suite exercised: restore your own backup, open an archived herd after the folder index was lost, and salvage what is left of a database whose…
+Changed:    `src/storage/__tests__/opfsStorageSalvage.test.ts`, `vitest.config.ts`, `scripts/chunk-budget.json`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/opfsStorageSalvage.test.ts` must contain `readOpfsVaultBackupRawJson`, `rebuilds a lost or corrupt archive index`, `dumpIndexedDbDatabaseToOpfs`, `inspectOpfsNamespaces` — *These four cover the promises that only matter after a failure; a suite that drops one of them still passes and still reads as full recovery coverage.*
+- `vitest.config.ts` must contain `'src/storage/**': { statements: 72` — *The storage floor is the number this suite earned; leaving it at 70 lets a later slice remove the recovery suite without the gate noticing.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1083` — *The entry prose is registry data, so the data-chunk ceiling has to move with it; the pin belongs to the newest entry only.*
+
+**Restoration Playbook if Overwritten:**
+1. Restore the read-back cases before the write cases: a delete that reports success and a reader that returns null afterwards is the pair that proves the index and the file both moved.
+2. For the index rebuild, delete `archives-index.json` through the in-memory tree rather than writing a fake: the rebuild path only runs when the index is genuinely absent or unparsable.
+3. Keep the salvage-dump assertions on the parsed JSON, not the metadata alone — a streamed dump that loses a batch still returns a plausible byte size and checksum.
+
 ## 2026-12-01 — One Suite Run Per Sweep, and a Sweep Table the Parity Gate Can Police
 Why:        The owner asked for row 4 of the sweep table to be folded into the aggregate so nobody runs the test suite twice, and for a check that a CI gate cannot go missing from the sweep table again — `verify:hidden-omission` had been one.
 Changed:    `scripts/verify-sweep-parity.ts`, `AGENTS.md`, `scripts/README.md`, `src/domain/improvements/claims/IMP-374.json`
@@ -6308,7 +6323,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `scripts/verify-sweep-parity.ts` must contain `Phase 1`, `SWEEP_ONLY`, `the full-sweep table` — *The third leg is only real while it reads the Phase 1 section, can name the one gate the sweep runs that CI does not, and reports drift in the table rather than in a list nobody…*
-- `AGENTS.md` must contain `| 8c | Hidden modules |`, `folded into the coverage step so it runs once` — *The hidden-module gate needs its own row because no aggregate covers it, and the aggregate row must keep saying that the suite runs once inside `verify:coverage` — that sentence…*
+- `AGENTS.md` must contain `| 8c | Hidden modules |`, `with the full suite running once inside` — *The hidden-module gate needs its own row because no aggregate covers it, and the aggregate row must keep saying that the suite runs once inside `verify:coverage` — that sentence…*
 - `scripts/README.md` must contain `never names a gate CI runs` — *The gate table is where a sweep author learns what the check does; it claimed the sweep-document comparison before the code made it, and now has to keep describing it.*
 
 **Restoration Playbook if Overwritten:**

@@ -37,7 +37,7 @@ export const IMP_374: ImprovementEntry = {
     },
     {
       filePath: 'AGENTS.md',
-      requiredSubstrings: ['| 8c | Hidden modules |', 'folded into the coverage step so it runs once'],
+      requiredSubstrings: ['| 8c | Hidden modules |', 'with the full suite running once inside'],
       rationale:
         'The hidden-module gate needs its own row because no aggregate covers it, and the aggregate row must keep saying that the suite runs once inside `verify:coverage` — that sentence is the instruction the deleted row used to contradict.',
     },
