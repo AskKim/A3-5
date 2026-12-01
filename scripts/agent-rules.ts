@@ -26,8 +26,16 @@
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
-const RECEIPT_PATH = '/tmp/pf-rules-receipt.json';
+/**
+ * The receipt belongs to one sandbox session, and the scratch dir is shared, so the folder carries
+ * this process's uid: two chats (two users) never read each other's session, while a rerun in one
+ * chat finds its own receipt and overwrites it.
+ */
+const RECEIPT_DIR = path.join(os.tmpdir(), `pf-rules-${String(process.getuid?.() ?? 'user')}`);
+const RECEIPT_PATH = path.join(RECEIPT_DIR, 'receipt.json');
 
 /** The binding documents, in the order the master prompt names them. */
 const RULES: readonly { path: string; role: string }[] = [
@@ -77,6 +85,7 @@ function load(): number {
     loadedAtIsoUtc: new Date().toISOString(),
     files: Object.fromEntries(loaded.map((file) => [file.path, sha256(file.text)])),
   };
+  fs.mkdirSync(RECEIPT_DIR, { recursive: true });
   fs.writeFileSync(RECEIPT_PATH, `${JSON.stringify(receipt, null, 2)}\n`, 'utf8');
 
   console.log('[rules:load] Output protocol these documents require, on every coding reply:');

@@ -9,6 +9,7 @@ The one hook the React tree reads barn state through. Screens never touch `src/s
 | --- | --- |
 | `useWorkspaceStore.ts` | The public store: loads the snapshot, keeps it in step, exposes every read and action the screens use (animals, breeding, photos, calendar, husbandry, backups, sync, species, settings) through one flat, contract-frozen surface. |
 | `useRouteChrome.ts` | Sets `document.title` per route and moves focus to the route heading after a navigation, so a screen change is announced (WCAG 2.4.2 / 2.4.3). |
+| `useLastRouteMemory.ts` | Remembers the last visited screen in `localStorage` (`pedigree:lastRoute`) and returns to it on reload, so a mid-workflow refresh does not drop back to All Species; the value goes through the same deep-link allowlist as `?route=`, so a stale key cannot open a screen this build does not ship. |
 
 ## `workspaceStore/` slices
 
