@@ -33,6 +33,9 @@ export const IMP_376: ImprovementEntry = {
     'prompts/preflight/uni/run/read/release-check-readme.md',
     'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
     'docs/plans/handoff-v3-pin-readiness.yaml',
+    'scripts/verify-release-copy.ts',
+    'scripts/README.md',
+    'package.json',
     'EXTRACTION_INVENTORY.md',
     'IMPROVEMENTS.md',
   ],
@@ -66,6 +69,12 @@ export const IMP_376: ImprovementEntry = {
       requiredSubstrings: ['created by the release dispatch', 'never push it'],
       rationale:
         'The tag-mechanics bullet is the prompt an agent follows at release time; without the owner of the tag named there, a passing version check reads as permission to tag the commit itself.',
+    },
+    {
+      filePath: 'scripts/audit-docs.ts',
+      requiredSubstrings: ['RELEASE_COPY_SCOPES', 'PUSH_TAG_NEGATION', 'rendered copy telling a reader to push a tag'],
+      rationale:
+        'The two scopes are the copies the app renders, the negation rule is what separates a warning from an instruction, and the section title is what puts the finding in the report; three pinned sentences cannot cover two whole surfaces, and CI already runs this gate.',
     },
   ],
 };

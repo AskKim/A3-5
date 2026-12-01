@@ -110,4 +110,5 @@ parts still carry their prose inline until their own slice of the handoff moves 
 | `imp-378.ts` | `IMP-378` |
 | `imp-379.ts` | `IMP-379` |
 | `imp-380.ts` | `IMP-380` |
-| `imp-382.ts` | `IMP-382` |
+| `imp-381.ts` | `IMP-381` |
+| `imp-383.ts` | `IMP-383` |
