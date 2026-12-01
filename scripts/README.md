@@ -76,6 +76,7 @@ location is authored once, in `package.json#homepage`, and reaches the build as 
 | Command | File | Prints |
 | --- | --- | --- |
 | `npm run handoff:list` | `handoff-list.ts` | Each open plan's title, next action, last-touching commit and blocker. `plans:claim list` is the hold and heartbeat view beside it. |
+| `npm run handoff:sync` | `handoff-sync.ts` | Run at handoff start and after each top-level block: fails when `origin/main` has moved past the branch (merge it), warns when commits are unlanded (`--strict` fails on them), and reports plan claims whose `baseSha` main has moved past. `plans:claim` refuses a claim taken on a stale tree. |
 | `npm run improvements:id -- claim` | `improvement-id.ts` | The next free `IMP-` id and a claim file; push the claim before writing the entry. |
 
 ## Remote tooling
