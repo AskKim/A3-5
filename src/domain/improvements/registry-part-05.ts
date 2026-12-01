@@ -10970,7 +10970,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'AGENTS.md',
-        requiredSubstrings: ['folded into the coverage step so it runs once'],
+        requiredSubstrings: ['with the full suite running once inside `verify:coverage`'],
         rationale:
           'The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.',
       },
