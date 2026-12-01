@@ -12,7 +12,7 @@ import type { ImprovementEntry } from '../types';
 
 export const IMP_393: ImprovementEntry = {
   id: 'IMP-393',
-  claimToken: 'ec0265a8-55fa-4d26-b319-a4862f25a61a',
+  claimToken: 'd4c73fc7-b3ae-4ef6-bbff-79247746b8ed',
   title: 'Settings Gets A Store-Facade Builder Like The Other Three Screens',
   category: 'workflow-polish',
   release: 'post-alpha.3',
@@ -41,7 +41,7 @@ export const IMP_393: ImprovementEntry = {
         'calendarModuleEnabled ? store.exportTasksToCalendar : undefined',
       ],
       rationale:
-        "The calendar gate is the one decision in this mapping that is not a rename: moving it into the shell would make the screen's launcher depend on who renders it, which is what the seam removes.",
+        'The calendar gate is the one decision in this mapping that is not a rename: moving it into the shell would make the screen\'s launcher depend on who renders it, which is what the seam removes.',
     },
     {
       filePath: 'src/App.tsx',

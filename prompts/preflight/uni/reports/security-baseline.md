@@ -227,7 +227,9 @@ Depth: release. Verdict: **FLAG — 0 CRIT, 4 HIGH, 2 MED, 2 INFO** (was 0 / 7 /
   `run:` blocks are `steps.*` outputs and `runner.*`, not attacker-controlled contexts.
 - §4 Shipped web origin — **OK** on origins: the bundle's remaining `cdn.jsdelivr.net` strings are
   dormant defaults and vendored text (H1 FIXED, `verify:hidden-omission` PASS 131/131).
-  **FIXED this run:** `HealthReferencePanel` PDF frame now carries `sandbox="allow-same-origin"`.
+  **Withdrawn:** the `HealthReferencePanel` PDF frame is deliberately *not* sandboxed — tested in
+  Chrome, a `blob:` PDF renders only in an unsandboxed frame (both sandbox variants show the
+  broken-file icon), so the earlier change was reverted and the frame keeps `referrerPolicy` only.
   **FINDING (HIGH)** no CSP `<meta>` in `index.html` — boot-locked, owner approval.
 - §5 Native shell — **OK** on artefact naming (`…-release-debug-signed.apk`);
   **BLOCKED (JDK 17 + Android SDK)** signing fingerprint; **BLOCKED** APK byte inspection.
