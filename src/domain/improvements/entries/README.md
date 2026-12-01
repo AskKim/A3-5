@@ -90,4 +90,8 @@ renumbered entry needs a fresh claim, and `--fix-ids` never takes a number a liv
 | `imp-382.ts` | `IMP-382` |
 | `imp-383.ts` | `IMP-383` |
 | `imp-384.ts` | `IMP-384` |
-| `imp-390.ts` | `IMP-390` |
+| `imp-385.ts` | `IMP-385` |
+| `imp-387.ts` | `IMP-387` |
+| `imp-388.ts` | `IMP-388` |
+| `imp-389.ts` | `IMP-389` |
+| `imp-391.ts` | `IMP-391` |

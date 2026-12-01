@@ -340,7 +340,9 @@ export function PedigreeOcrScannerPanel({
       : activePage?.engine === 'native-text-detector'
         ? 'On-Device Chromium TextDetector'
         : activePage?.engine === 'tesseract-js'
-          ? 'Tesseract.js Local OCR Worker'
+          // The engine (worker, wasm core and English data) ships with the app origin, so this is
+          // on-device; say so, because a "local" label over a CDN load is the finding it used to be.
+          ? 'On-Device OCR (bundled engine)'
           : 'Manual 3-Generation Entry';
 
   return (
