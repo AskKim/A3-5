@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (391)
+## Logged Improvements (392)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6809,8 +6809,22 @@ Status:     active
 - `package.json` must contain `"rules:load": "tsx scripts/agent-rules.ts --load"` — *The three documents cite `npm run rules:load` by name, and `verify:agent-config` resolves every cited script — so removing the command fails the gate instead of leaving the rule…*
 
 **Restoration Playbook if Overwritten:**
-1. Keep the receipt in `/tmp` and out of git: it describes one sandbox's session, and a committed receipt becomes evidence the next session inherits for a load it never performed.
+1. Keep the receipt in the OS temp directory and out of git: it describes one sandbox's session, and a committed receipt becomes evidence the next session inherits for a load it never performed.
 2. Do not weaken a stale receipt to a warning. The case it exists for is a landed change that moved the rules under a running chat — the session then quotes a retired protocol for the rest of the run, which is exactly how `Complete: [Task Name]` outlived its replacement.
 3. An absent receipt must stay a skip: CI checks out a fresh tree and never runs a session, so failing there would make the gate unrunnable in the one place it must run on every push.
 4. When adding a fourth binding document, add it to `RULES` in `scripts/agent-rules.ts` *and* to `RULES_CHAIN` in `scripts/verify-agent-config.ts`; the gate only checks the pointers it knows, and a document missing from `RULES_CHAIN` is a pointer that can rot silently.
 5. Never raise `AGENTS_BUDGET_BYTES` to fit a sentence: the budget is what keeps the always-loaded file readable in one request. Move detail into `docs/` and leave the pointer.
+
+## 2026-12-01 — A Reload Returns To The Screen You Left
+Why:        A refresh, a phone screen-off, or an OS memory reclaim should not cost the user their place. The audit found the address bar always rewrote to `/`, so a copied URL always pointed at Home and a reload always dropped the workflow;…
+Changed:    `src/hooks/useLastRouteMemory.ts`, `src/components/RouteHeading.tsx`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/__tests__/useLastRouteMemory.test.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/hooks/useLastRouteMemory.ts` must contain `resolveDeepLinkableRouteName`, `pedigree:lastRoute` — *The remembered value goes through the same allowlist as a deep link, so a stale or hand-edited key cannot route the shell to a screen this build does not ship.*
+- `src/hooks/workspaceStore/useStartupHydration.ts` must contain `readRememberedRoute`, `deepTarget.hasDeepLink` — *Restoring must never outrank a link: a share target that names an animal decides the screen, and an emergency reset restores nothing.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the allowlist: `readRememberedRoute` must resolve through `resolveDeepLinkableRouteName`, or a stale key from an older build routes the app to a screen that no longer exists.
+2. Do not let restoration outrank a link. `deepTarget.hasDeepLink` and `deepTarget.emergencyReset` both suppress it; a share target that names an animal, cage or chore picks the screen itself.
+3. Storage failures stay silent by design — private mode and quota errors must leave the app on its normal landing screen, never block boot.
