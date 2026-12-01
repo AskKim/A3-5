@@ -48,6 +48,15 @@
  * growth with no matching source growth can break the ceiling. The `dataChunkKiB` value in
  * `chunk-budget.json` is therefore a record of the last measurement, not the cap. These chunks stay
  * precached on purpose: dropping them broke first-offline-open (IMP-088).
+ *
+ * LAZY PROSE CHUNK (`proseChunks` in the budget): `ledger-prose` is the same kind of data one step
+ * further out — prose that only the diagnostics panel imports, precache-ignored so it never rides in
+ * the boot closure. While it counted as code it *was* the largest chunk, so `largestChunkKiB`
+ * measured prose and a regression in the real entry chunk could hide underneath it. Chunks named
+ * there (base names, hash stripped) are excluded from `largestChunkKiB` and `precacheKiB`, get their
+ * own measured `proseChunkKiB` ceiling, must stay out of the boot closure, and are reported
+ * separately. `proseChunkKiB` is a pin, not a derived ratio: prose bytes have no single source file
+ * shape to derive from, and the chunk changes only when entries are added or rewritten.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -225,6 +234,10 @@ interface ChunkBudget {
   dataChunks?: string[];
   dataChunkKiB?: number;
   dataPrecacheKiB?: number;
+  /** Base names of the lazily imported prose chunk(s); measured separately, never code budgets. */
+  proseChunks?: string[];
+  proseChunkKiB?: number;
+  prosePrecacheKiB?: number;
   boot: { maxChunks: number; maxKiB: number; chunks: string[] };
 }
 
@@ -234,6 +247,10 @@ const budgetBefore = readBudget();
 const dataChunkNames = budgetBefore?.dataChunks ?? [];
 const isDataChunk = (file: string): boolean =>
   dataChunkNames.some((name) => baseName(file).startsWith(name));
+const proseChunkNames = budgetBefore?.proseChunks ?? [];
+const isProseChunk = (file: string): boolean =>
+  proseChunkNames.some((name) => baseName(file).startsWith(name));
+const isDataOrProse = (file: string): boolean => isDataChunk(file) || isProseChunk(file);
 
 const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
 
@@ -273,8 +290,12 @@ for (const file of files) sizes.set(file, fs.statSync(path.join(ASSETS, file)).s
 const dataBytes = [...sizes.entries()]
   .filter(([file]) => isDataChunk(file))
   .reduce((sum, [, bytes]) => sum + bytes, 0);
+const proseBytes = [...sizes.entries()]
+  .filter(([file]) => isProseChunk(file))
+  .reduce((sum, [, bytes]) => sum + bytes, 0);
+/** Code only: data and lazy prose are budgeted on their own, so this tracks what ships as code. */
 const largest = [...sizes.entries()]
-  .filter(([file]) => !isDataChunk(file))
+  .filter(([file]) => !isDataOrProse(file))
   .sort((a, b) => b[1] - a[1])[0] ?? ['none', 0];
 
 /** Everything the entry chunk pulls in statically: the bytes paid before the first paint. */
@@ -336,6 +357,7 @@ const precacheMissing: string[] = [];
 const precacheUrlName = (url: string) => path.basename(url);
 let precacheBytes = 0;
 let dataPrecacheBytes = 0;
+let prosePrecacheBytes = 0;
 for (const url of precacheUrls) {
   const size = resolvePrecacheSize(url);
   if (size === null) {
@@ -343,6 +365,7 @@ for (const url of precacheUrls) {
     continue;
   }
   if (isDataChunk(precacheUrlName(url))) dataPrecacheBytes += size;
+  else if (isProseChunk(precacheUrlName(url))) prosePrecacheBytes += size;
   else precacheBytes += size;
 }
 
@@ -355,6 +378,9 @@ const measured: ChunkBudget = {
   dataChunks: dataChunkNames,
   dataChunkKiB: toKiB(dataBytes),
   dataPrecacheKiB: toKiB(dataPrecacheBytes),
+  proseChunks: proseChunkNames,
+  proseChunkKiB: toKiB(proseBytes),
+  prosePrecacheKiB: toKiB(prosePrecacheBytes),
   boot: { maxChunks: bootChunks.length, maxKiB: toKiB(bootBytes), chunks: bootChunks },
 };
 
@@ -374,6 +400,8 @@ const BUDGET_KEYS: Record<string, number> = {
   // `dataChunkKiB` is absent on purpose: its ceiling is derived (DATA_CHUNK_SOURCE_RATIO), so no
   // registry entry should pin it to a number again.
   dataPrecacheKiB: measured.dataPrecacheKiB ?? 0,
+  proseChunkKiB: measured.proseChunkKiB ?? 0,
+  prosePrecacheKiB: measured.prosePrecacheKiB ?? 0,
   maxChunks: measured.boot.maxChunks,
   maxKiB: measured.boot.maxKiB,
 };
@@ -411,6 +439,9 @@ if (process.argv.includes('--write-budget')) {
   console.log(`[verify:chunks] Wrote the measured budgets to ${path.relative(ROOT, BUDGET)}`);
   console.log(
     `[verify:chunks] Data chunk recorded at ${measured.dataChunkKiB ?? 0} KiB; its ceiling is derived from ${registrySourceKiB} KiB of registry source (${dataCeilingKiB} KiB)`
+  );
+  console.log(
+    `[verify:chunks] Prose chunk recorded at ${measured.proseChunkKiB ?? 0} KiB across ${proseChunkNames.join(', ') || 'none'}`
   );
   reportPinnedDrift();
   process.exit(cycleFailures > 0 ? 1 : 0);
@@ -473,8 +504,27 @@ if (!fs.existsSync(BUDGET)) {
       'no data chunks declared — the registry prose chunk would count as code and every ledger entry would need a budget raise'
     );
   }
+  // The lazy prose chunk is data too: budget it on its own, and never let it stand in for code.
+  if (proseChunkNames.length === 0) {
+    budgetFailures.push(
+      'no prose chunks declared — the lazily loaded ledger prose would be measured as the largest code chunk, hiding growth in the entry chunk'
+    );
+  } else {
+    ceiling('prose chunk size', measured.proseChunkKiB ?? 0, budget.proseChunkKiB ?? 0, 'KiB');
+    if ((measured.prosePrecacheKiB ?? 0) > 0) {
+      ceiling('prose precache size', measured.prosePrecacheKiB ?? 0, budget.prosePrecacheKiB ?? 0, 'KiB');
+    }
+  }
   ceiling('boot closure chunks', measured.boot.maxChunks, budget.boot.maxChunks, '');
   ceiling('boot closure size', measured.boot.maxKiB, budget.boot.maxKiB, 'KiB');
+  const bootProse = measured.boot.chunks.filter((name) =>
+    proseChunkNames.some((proseName) => name.startsWith(proseName))
+  );
+  if (bootProse.length > 0) {
+    budgetFailures.push(
+      `prose chunk(s) reached the boot closure: ${bootProse.join(', ')} — they must stay behind a dynamic import`
+    );
+  }
 
   const declaredBoot = new Set(budget.boot.chunks ?? []);
   const measuredBoot = new Set(measured.boot.chunks);
@@ -512,6 +562,8 @@ console.log(
     `${measured.precacheKiB} KiB, data ${dataChunkNames.join(', ') || 'none'} ` +
     `${measured.dataChunkKiB ?? 0} KiB of a ${dataCeilingKiB} KiB derived ceiling ` +
     `(${registrySourceKiB} KiB source x${DATA_CHUNK_SOURCE_RATIO}) / ${measured.dataPrecacheKiB ?? 0} KiB precached, ` +
+    `prose ${proseChunkNames.join(', ') || 'none'} ${measured.proseChunkKiB ?? 0} KiB (lazy) / ` +
+    `${measured.prosePrecacheKiB ?? 0} KiB precached, ` +
     `boot ${measured.boot.maxChunks} chunks / ${measured.boot.maxKiB} KiB`
 );
 for (const warning of budgetWarnings) console.warn(`[verify:chunks] WARNING — ${warning}`);

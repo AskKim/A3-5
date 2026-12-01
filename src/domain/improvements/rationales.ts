@@ -789,6 +789,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.',
   'IMP-055#src/App.tsx#1':
     'App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.',
+  'IMP-055#src/components/settingsScreenStoreProps.ts#1':
+    'The settings store-props builder is where the health-library launcher is wired now that App.tsx hands the screen a props object; losing the token leaves a launcher that opens nothing.',
   'IMP-055#src/components/SpeciesDashboardScreen.tsx#1':
     'Species Dashboard must expose quick Health Wikis & Vet PDFs launcher.',
   'IMP-055#src/components/HerdScreen.tsx#1':
@@ -1011,6 +1013,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'AboutModal must present app details, offline architecture, and AGPL-3.0 license.',
   'IMP-074#src/App.tsx#1':
     'App.tsx must wire the Admin entry point and still track return routing for PromptsDirectoryScreen, which now opens from Admin.',
+  'IMP-074#src/components/settingsScreenStoreProps.ts#1':
+    'The Admin launcher moved into the settings store-props builder with the settings refactor; this keeps the entry point guarded where it is wired now.',
   'IMP-075#package.json#1':
     'Unused autoprefixer must not be re-introduced under Tailwind CSS v4 (@tailwindcss/vite).',
   'IMP-075#tsconfig.json#1':
