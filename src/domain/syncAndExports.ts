@@ -599,7 +599,7 @@ function buildWorkspaceBackupEnvelopeContext(
 }
 
 /**
- * Serializes the entire database into an open, human-readable JSON backup (`version: 5`)
+ * Serializes the entire database into an open, human-readable JSON backup (schema v6; the legacy `version` stamp stays 5)
  * with summary metadata and deterministic sorting.
  */
 export function exportWorkspaceBackupJson(

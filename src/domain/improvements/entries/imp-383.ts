@@ -71,10 +71,22 @@ export const IMP_383: ImprovementEntry = {
         'The backlog prompts are read as the whole procedure by some runs, so their wrap-up has to land the work and report the SHA rather than hand the landing back.',
     },
     {
+      filePath: 'prompts/resume_backlog_plan_prompt.md',
+      requiredSubstrings: ['Land the work on `main` yourself (§8 Landing Authority)'],
+      rationale:
+        'The resume prompt is the one a second run reads to finish a half-done plan, so it has to land that run too rather than hand the landing back.',
+    },
+    {
       filePath: 'scripts/verify-agent-config.ts',
       requiredSubstrings: ["id: 'landing'", 'Landing Authority'],
       rationale:
         'Eight platform copies are only as good as the gate that reads them; remove this invariant and six of them can quietly go back to asking for permission.',
+    },
+    {
+      filePath: 'scripts/verify-agent-config.ts',
+      requiredSubstrings: ["id: 'landed-row'", 'CLOSEOUT_FILES', 'Prepare the gate row and hand off'],
+      rationale:
+        'The 2026-12-01 sweep fixed the six platform release bullets and both backlog prompts by hand; without the `landed-row` invariant, the `CLOSEOUT_FILES` needles and the retired-wording pattern, the next rewrite can put the unlanded handoff back in all nine places.',
     },
   ],
 };
