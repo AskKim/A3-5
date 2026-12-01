@@ -259,12 +259,13 @@ answer is never mistaken for a finished job.
   not a landing, so land it instead of asking. Never offer, claim or start another handoff while this
   run's work is unlanded.
 - **Sync at each block boundary: start, then every top-level block.** Run `npm run handoff:sync`
-  before a handoff's first step (`--strict` fails on unlanded commits) and after each top-level block
-  (the numbered groupings in its `status:` list). It fails when `origin/main` moved past the branch:
-  merge it in before writing the block, or the block re-solves work another chat already landed. Each
-  block ends its own way — commit, gates, merge `origin/main`, land — since unlanded commits are
-  invisible to other chats. Never carry more than one block unlanded; `plans:claim` refuses a claim
-  from a stale tree; a block with red gates is fixed or reverted, never landed to be fixed later.
+  before a handoff's first step and after each top-level block (the numbered groupings in its
+  `status:` list). Both checks are strict: it fails when `origin/main` moved past the branch —
+  merge it in before writing the block — and when commits of yours are unlanded, since unlanded work
+  is invisible to the other chats and comes back as duplicate work. Each block ends its own way —
+  commit, gates, merge `origin/main`, land — so at a boundary the count is zero; `--allow-unlanded`
+  exists only for a mid-block look and says so in its output. `plans:claim` refuses a claim from a
+  stale tree; a block with red gates is fixed or reverted, never landed to be fixed later.
 - **Check the landing instead of assuming it.** `git fetch origin main` and confirm the run's commit (or
   a merge containing it) is the tip or in `origin/main`'s history, then report that SHA in the closing
   line. A rejected push, a merge left uncommitted, or a "pushed" branch that main does not contain is

@@ -6701,7 +6701,7 @@ Changed:    `scripts/handoff-sync.ts`, `scripts/plan-claim.ts`, `src/domain/plan
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/handoff-sync.ts` must contain `--strict`, `origin/main`, `baseSha` — *The strict mode is what makes an unlanded commit a failure at handoff start, and the baseSha comparison is what names a claim main has moved past;…*
+- `scripts/handoff-sync.ts` must contain `--allow-unlanded`, `origin/main`, `baseSha` — *Unlanded commits are a failure by default at handoff start and at every block boundary, with `--allow-unlanded` as the only named exception, and the baseSha comparison is what…*
 - `scripts/plan-claim.ts` must contain `syncBeforeClaim`, `baseSha` — *A claim is the moment a handoff starts, so the refusal has to live there rather than in prose: without it, a plan is claimed from a stale tree and its steps describe code main…*
 - `AGENTS.md` must contain `Sync at each block boundary`, `npm run handoff:sync`, `block boundary` — *The canonical wording sits beside the landing authority: block-boundary landing is the behaviour, `handoff:sync` is the check every platform copy names.*
 - `scripts/verify-agent-config.ts` must contain `id: 'block-landing'` — *Eight platform copies repeat the rule; the gate is what fails when one of them drops the sync step and starts landing a whole handoff at the end again.*
@@ -6709,4 +6709,4 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. Keep `handoff:sync` read-only: it fetches and reports, and never merges, commits or pushes on its own behalf.
 2. Keep the refusal in `plans:claim` rather than a warning — a claim is the point where a stale tree becomes a stale plan.
-3. Run `npm run handoff:sync -- --strict` at handoff start; at a block boundary the default (warn on unlanded, fail on behind) is the right strictness.
+3. Keep the check strict everywhere: an unlanded commit fails `handoff:sync` at handoff start and at a block boundary alike, and `--allow-unlanded` is only for a mid-block look, never for a boundary.

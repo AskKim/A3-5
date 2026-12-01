@@ -44,9 +44,9 @@ export const IMP_399: ImprovementEntry = {
   invariants: [
     {
       filePath: 'scripts/handoff-sync.ts',
-      requiredSubstrings: ['--strict', 'origin/main', 'baseSha'],
+      requiredSubstrings: ['--allow-unlanded', 'origin/main', 'baseSha'],
       rationale:
-        'The strict mode is what makes an unlanded commit a failure at handoff start, and the baseSha comparison is what names a claim main has moved past; drop either and the check only reports the happy path.',
+        'Unlanded commits are a failure by default at handoff start and at every block boundary, with `--allow-unlanded` as the only named exception, and the baseSha comparison is what names a claim main has moved past; drop either and the check only reports the happy path.',
     },
     {
       filePath: 'scripts/plan-claim.ts',
