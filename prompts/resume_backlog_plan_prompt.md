@@ -37,7 +37,7 @@
      - **Alignment:** Strict compliance with the active plan, backlog entry requirements, and `prompts/master_system_prompt.md`.
      - **Performance Optimization:** Bundle impact, off-thread/lazy execution, and minimal redundant renders or allocations.
    - **If all objectives in the active plan are fully satisfied:**
-     - Log any significant changes (especially anything affecting bootability, loading, storage, or memory) in `src/domain/improvementRegistry.ts` and `IMPROVEMENTS.md` and verify with `npm run verify:improvements`.
+     - Log any significant changes (especially anything affecting bootability, loading, storage, or memory) as an entry under `src/domain/improvements/` (`entries/imp-<NNN>.ts` plus its claim), then `npm run regen:ledgers` and `npm run verify:improvements` — the ledgers are generated, never hand-edited.
      - Delete the active implementation plan file in `docs/plans/`.
      - Remove the corresponding completed item(s) from `docs/plans/suggestions-backlog.md` (updating remaining counts/numbering cleanly).
      - Land the work on `main` yourself (§8 Landing Authority) and confirm it against `origin/main`, then close with the `STATUS:` line and the `Need from you:` last line from `AGENTS.md` §7–§8, reporting the landed SHA — never `Complete: [Task Name]`.
