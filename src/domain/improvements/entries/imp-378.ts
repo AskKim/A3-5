@@ -2,65 +2,38 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A fix entry, in its own file.
- * PART 2 — FOR AI / DEVELOPERS: IMP-378 (S2 of handoff-registry-prose-split, the per-file prose move).
- * Registered through `./index.ts`; its prose lives in `../prose/imp-373.ts`.
+ * PART 1 — FOR HUMANS: When an old local backup rolls off because storage is full, the app has to say
+ * so — once, accurately, and not forever. This proves the warning survives a bad stored row, counts up
+ * while the same problem continues, and that "push my backups to the sync folder" reports the truth
+ * when no folder is connected instead of claiming success.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-378. Registered through `./index.ts`, which is generated; do not
+ * move it back into a `registry-part-0N.ts` file.
  */
+
 import type { ImprovementEntry } from '../types';
 
 export const IMP_378: ImprovementEntry = {
   id: 'IMP-378',
-  title: 'The Per-File Entries Stop Carrying Their Own Prose',
-  category: 'ci-tooling',
+  claimToken: '3732d08b-92e4-4a5f-a945-5202e8b65631',
+  title: 'The Prune Warning and the Flush Result Are Checked',
+  category: 'backup-safety',
   release: 'post-alpha.3',
   source: 'session',
-  files: [
-    'src/domain/improvements/prose/index.ts',
-    'src/domain/improvements/prose/imp-310.ts',
-    'src/domain/improvements/entries/index.ts',
-    'src/domain/improvements/types.ts',
-    'src/domain/improvementRegistry.ts',
-    'scripts/registry-entries.ts',
-    'scripts/regen-ledgers.ts',
-    'scripts/verify-improvements.ts',
-    'src/components/DiagnosticsAndSupportPanel.tsx',
-    'src/domain/__tests__/improvementRegistry.test.ts',
-    'EXTRACTION_INVENTORY.md',
-    'IMPROVEMENTS.md',
-  ],
+  decidedOn: '2026-12-01',
+  status: 'active',
+  files: ['src/storage/__tests__/opfsStoragePruneWarning.test.ts', 'scripts/chunk-budget.json'],
   invariants: [
     {
-      filePath: 'src/domain/improvementRegistry.ts',
-      requiredSubstrings: ["await import('./improvements/prose')", 'IMPROVEMENTS_PROSE[entry.id]'],
+      filePath: 'src/storage/__tests__/opfsStoragePruneWarning.test.ts',
+      requiredSubstrings: ['readOpfsPruneSyncWarning', 'flushOpfsBackupsToSyncFolder', 'manualCap: 1'],
       rationale:
-        'The dynamic import is the whole point of the slice: without it the prose rides in the data chunk again, and without the map lookup `loadImprovementsProse()` returns nothing for a moved entry.',
-    },
-    {
-      filePath: 'scripts/registry-entries.ts',
-      requiredSubstrings: ['INLINE_PROSE', 'renderProseIndex', 'PROSE_INDEX_FILE'],
-      rationale:
-        'These are the three halves of the new gate: it detects a prose field left inline, generates `prose/index.ts`, and fails when that generated index drifts.',
-    },
-    {
-      filePath: 'src/domain/improvements/entries/imp-310.ts',
-      requiredSubstrings: ['export const IMP_310: ImprovementEntry'],
-      forbiddenSubstrings: ['  summary:'],
-      rationale:
-        'A per-file entry never carries prose again; the forbidden token is what catches a hand-written entry that skips the prose module.',
-    },
-    {
-      filePath: 'src/domain/__tests__/improvementRegistry.test.ts',
-      requiredSubstrings: ['renders a byte-identical ledger from the lazily resolved prose map'],
-      rationale:
-        'Re-hydrating the entries from the resolved map must still render the same ledger and recovery bundle, which is the byte-identity proof the later legacy moves rely on.',
+        'The real-prune case is the only one that reaches the writer; a reader-only suite passes while the count-accumulation branch stays dark.',
     },
     {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"dataChunkKiB": 1005'],
+      requiredSubstrings: ['"dataChunkKiB":'],
       rationale:
-        'The newest entry pins the measured data-chunk ceiling and every older entry carries the shape token, so the next ratchet edits one place rather than history; after this split the prose sits in the lazy `ledger-prose` chunk and only the registry itself is in this number.',
+        'The newest entry pins the measured data-chunk ceiling; older entries carry the shape token so the next ratchet edits one place.',
     },
   ],
-  decidedOn: '2026-12-01',
-  claimToken: '9e60ab35-8b4e-46cf-9740-9f6b8f7a7d15',
 };
