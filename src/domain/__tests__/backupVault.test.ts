@@ -4,6 +4,7 @@
  */
 
 import { createHash } from 'node:crypto';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import {
   BACKUP_ENVELOPE_FORMAT_VERSION,
@@ -427,5 +428,62 @@ describe('Archived Herds bundle offload, Pedigree Stub preservation & restore', 
     expect(rebuiltMeta.photoCount).toBe(2);
     expect(rebuiltMeta.careLogCount).toBe(1);
     expect(rebuiltMeta.checksumSha256).toBe(built.indexEntry.checksumSha256);
+  });
+
+  it('refuses an archive bundle stamped for a newer schema', () => {
+    const snap = makeRichSnapshot();
+    const built = buildArchivedAnimalsBundle(snap, ['arch-sire']);
+    const entries = unzipSync(built.zipBytes);
+    const bundle = JSON.parse(strFromU8(entries['archive-bundle.json'])) as Record<string, unknown>;
+    const stamped: Record<string, unknown> = {
+      ...bundle,
+      _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION + 1,
+    };
+    // The checksum covers `_schemaVersion`, so recompute it: the stamp is the thing under test, not
+    // the checksum, and a stale one would refuse the file for the wrong reason.
+    const body = JSON.stringify(
+      {
+        format: stamped.format,
+        package: stamped.package,
+        _schemaVersion: stamped._schemaVersion,
+        archiveKey: stamped.archiveKey,
+        createdAtIso: stamped.createdAtIso,
+        animals: stamped.animals,
+        careLogs: stamped.careLogs ?? [],
+        photoManifest: stamped.photoManifest ?? [],
+      },
+      null,
+      2
+    );
+    const zipBytes = zipSync({
+      ...entries,
+      'archive-bundle.json': strToU8(
+        JSON.stringify({ ...stamped, checksumSha256: sha256HexPure(body) })
+      ),
+    });
+
+    expect(() => unpackArchivedAnimalBundle(zipBytes, snap.settings)).toThrow(
+      /newer version of the app/i
+    );
+    expect(() => extractArchiveIndexMetadataOnly(zipBytes, built.fileName)).toThrow(
+      /newer version of the app/i
+    );
+  });
+
+  it('refuses a current-schema archive bundle with its checksum stripped', () => {
+    const snap = makeRichSnapshot();
+    const built = buildArchivedAnimalsBundle(snap, ['arch-sire']);
+    const entries = unzipSync(built.zipBytes);
+    const bundle = JSON.parse(strFromU8(entries['archive-bundle.json'])) as Record<string, unknown>;
+    const withoutChecksum: Record<string, unknown> = { ...bundle };
+    delete withoutChecksum.checksumSha256;
+    const zipBytes = zipSync({
+      ...entries,
+      'archive-bundle.json': strToU8(JSON.stringify(withoutChecksum)),
+    });
+
+    expect(() => unpackArchivedAnimalBundle(zipBytes, snap.settings)).toThrow(
+      /missing its SHA-256 checksum/i
+    );
   });
 });

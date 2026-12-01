@@ -53,7 +53,7 @@ import {
 import {
   exportWorkspaceBackupJson,
   generateWorkspaceBackupJsonChunks,
-  parseWorkspaceBackupJson,
+  parseWorkspaceBackupJsonWithStamp,
   SpeciesBackupReason,
 } from './syncAndExports';
 
@@ -104,12 +104,16 @@ export type ParsedBackupArchive =
       snapshot: WorkspaceSnapshot;
       photosReconstructed: number;
       sourceFormat: 'json' | 'zip';
+      /** The schema the file declared, so the pre-restore screen can name the file, not this build. */
+      declaredSchemaVersion: number | null;
     }
   | {
       kind: 'photos_only';
       photos: AnimalPhoto[];
       manifestEntries: BackupPhotoManifestEntry[];
       sourceFormat: 'zip';
+      /** A photos-only archive carries no schema stamp. */
+      declaredSchemaVersion: null;
     };
 
 // Base64 & data-URL binary helpers are imported and re-exported from `./binaryEncoding`.
@@ -1045,12 +1049,16 @@ export function parseBackupArchiveInput(
 
   if (!isZip) {
     const jsonText = strFromU8(bytes);
-    const snapshot = parseWorkspaceBackupJson(jsonText, fallbackSettings);
+    const { snapshot, declaredSchemaVersion } = parseWorkspaceBackupJsonWithStamp(
+      jsonText,
+      fallbackSettings
+    );
     return {
       kind: 'full_snapshot',
       snapshot,
       photosReconstructed: snapshot.animalPhotos.length,
       sourceFormat: 'json',
+      declaredSchemaVersion,
     };
   }
 
@@ -1141,7 +1149,10 @@ export function parseBackupArchiveInput(
     if (mainBackupBytes.byteLength > MAX_JSON_BACKUP_BYTES) {
       throw new Error('Backup JSON inside ZIP archive exceeds the rational 150 MB size limit.');
     }
-    const parsedSnap = parseWorkspaceBackupJson(strFromU8(mainBackupBytes), fallbackSettings);
+    const { snapshot: parsedSnap, declaredSchemaVersion } = parseWorkspaceBackupJsonWithStamp(
+      strFromU8(mainBackupBytes),
+      fallbackSettings
+    );
     const mergedPhotos =
       reconstructedPhotos.length > 0 ? reconstructedPhotos : parsedSnap.animalPhotos;
     return {
@@ -1152,6 +1163,7 @@ export function parseBackupArchiveInput(
       },
       photosReconstructed: mergedPhotos.length,
       sourceFormat: 'zip',
+      declaredSchemaVersion,
     };
   }
 
@@ -1161,6 +1173,7 @@ export function parseBackupArchiveInput(
       photos: reconstructedPhotos,
       manifestEntries,
       sourceFormat: 'zip',
+      declaredSchemaVersion: null,
     };
   }
 
