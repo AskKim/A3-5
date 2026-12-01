@@ -114,7 +114,10 @@ Each component remains under its own licence; nothing here relicenses it.
 - **tesseract.js-core** (Apache-2.0) ships the OCR worker and WebAssembly assets, loaded only when
   the user runs text recognition on an image.
 - **lucide-react** (ISC) provides the bundled SVG icon set.
-- The app redistributes no web fonts; it renders with the platform's own font stack.
+- **Fraunces**, **Plus Jakarta Sans** and **JetBrains Mono** — the three brand faces, self-hosted as
+  latin-subset `woff2` files in `public/fonts/` under the **SIL Open Font License 1.1**. The full
+  licence text for all three ships beside them in `public/fonts/OFL.txt`. No font CDN is contacted at
+  runtime; the files are precached and served from the app's own origin.
 
 ## Flagged For Review
 

@@ -240,12 +240,29 @@ describe('IMP-052 — Pure binaryEncoding helpers, dialog counter, and index.htm
     unsubscribe();
   });
 
-  it('keeps indexedDB advisory in index.html preflight and loads Google Fonts asynchronously', () => {
+  it('keeps indexedDB advisory in index.html preflight and self-hosts the brand faces', () => {
     const html = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
     expect(html).toContain('indexedDbAvailable');
     expect(html).not.toMatch(/missingCritical\.push\(['"]IndexedDB['"]\)/);
-    expect(html).toContain('media="print"');
-    expect(html).toContain("this.media='all'");
+    // No font CDN is contacted: the three faces ship in public/fonts/ and are precached.
+    expect(html).not.toMatch(/fonts\.(?:googleapis|gstatic)\.com/);
+    expect(html).not.toContain('media="print"');
+    expect(html).toContain('/fonts/plus-jakarta-sans-latin.woff2');
     expect(fs.existsSync(path.resolve(process.cwd(), '.env.example'))).toBe(true);
+  });
+
+  it('ships every self-hosted brand face with its licence text', () => {
+    const fontDir = path.resolve(process.cwd(), 'public', 'fonts');
+    for (const file of [
+      'fraunces-latin.woff2',
+      'plus-jakarta-sans-latin.woff2',
+      'jetbrains-mono-latin.woff2',
+      'OFL.txt',
+    ]) {
+      expect(fs.existsSync(path.join(fontDir, file))).toBe(true);
+    }
+    const licence = fs.readFileSync(path.join(fontDir, 'OFL.txt'), 'utf8');
+    expect(licence).toContain('SIL Open Font License');
+    expect(licence).toContain('Fraunces');
   });
 });

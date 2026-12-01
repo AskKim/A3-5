@@ -14,7 +14,8 @@
  * 1. the share-target POST handler (registered first, so nothing else can swallow the form body),
  * 2. precache + cleanup of outdated revisions (offline-first; IMP-088 depends on the full chunk set),
  * 3. the navigation fallback with the same denylist as before,
- * 4. the Google Fonts runtime cache.
+ * 4. nothing cross-origin: the brand faces are self-hosted in `public/fonts/` and arrive through the
+ *    precache, so no font CDN is contacted and no runtime font cache is registered.
  *
  * A shared file is parked in the Cache API rather than IndexedDB: a service worker cannot reach the
  * page's database, but both sides can open the same cache. The port reads and deletes those entries,
@@ -26,7 +27,6 @@
  */
 
 import { clientsClaim } from 'workbox-core';
-import { ExpirationPlugin } from 'workbox-expiration';
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { CacheFirst } from 'workbox-strategies';
@@ -139,19 +139,6 @@ registerRoute(
     url.origin === self.location.origin &&
     /\/(?:improvement-registry|rationales)-[\w-]+\.js$/.test(url.pathname),
   new CacheFirst({ cacheName: 'diagnostics-chunks' })
-);
-
-registerRoute(
-  /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
-  new CacheFirst({
-    cacheName: 'google-fonts-cache',
-    plugins: [
-      new ExpirationPlugin({
-        maxEntries: 16,
-        maxAgeSeconds: 60 * 60 * 24 * 365,
-      }),
-    ],
-  })
 );
 
 // Registering with `registerType: 'prompt'` means the page decides when to activate a new worker.

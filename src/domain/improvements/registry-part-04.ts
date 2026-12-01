@@ -56,7 +56,8 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: 'index.html',
-        requiredSubstrings: ['indexedDbAvailable', 'media="print"', "this.media='all'"],
+        requiredSubstrings: ['indexedDbAvailable', 'plus-jakarta-sans-latin.woff2'],
+        forbiddenSubstrings: ['fonts.googleapis.com', 'fonts.gstatic.com'],
       },
       {
         filePath: 'vite.config.ts',

@@ -50,7 +50,7 @@ export const IMP_373: ImprovementEntry = {
     },
     {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"dataChunkKiB": 1080'],
+      requiredSubstrings: ['"dataChunkKiB": 1085'],
       rationale:
         'The entry prose is registry data, so the data-chunk ceiling has to move with it; the pin belongs to the newest entry only.',
     },
