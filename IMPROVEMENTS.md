@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (287 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (288 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (400)
+## Logged Improvements (403)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -508,7 +508,7 @@ npm run lint && npm run build
 - `src/storage/storageProtection.ts` must contain `pedigree_manual_offline_v1`, `probeNetworkConnectivity` — *Connectivity governor combines Manual App Offline Mode with a timed AbortController captive-portal probe.*
 - `public/version.json` must contain `minDirectUpgradeSchema` — *Release version manifest must expose current appVersion, schemaVersion, and minDirectUpgradeSchema floor.*
 - `public/status.json` must contain `revokedVersions` — *Remote killswitch manifest must expose allowUpdates and revokedVersions lists.*
-- `src/sw.ts` must contain `denylist: [/^\/api\//, /\/version\.json$/, /\/status\.json$/]` — *Service worker navigation fallback must never intercept or precache uncached version.json / status.json manifests on root or subpaths.*
+- `src/sw.ts` must contain `NAVIGATION_DENYLIST = [/^\/api\//, /\/version\.json$/, /\/status\.json$/]` — *Service worker navigation fallback must never intercept or precache uncached version.json / status.json manifests on root or subpaths.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `buildPedigreeBranchViewport`, `getGen3BranchIndex`, and `getGen3BranchesWithKnownAncestors` in `src/domain/pedigreeCalculator.ts` wired into `PedigreeScreen.tsx`.
@@ -6038,9 +6038,9 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `index.html` must contain `pedigree-static-intro`, `<h1>The Free Pedigree Project</h1>`, `%SITE_VERSION%`, `"@type": "WebSite"` — *The static intro is the only content a non-rendering crawler can index; losing it puts the indexable URL back to zero characters, and the WebSite node is what separates an app…*
-- `src/App.tsx` must contain `href={`?route=${item.id}`}` — *The anchors are the crawlable link graph; reverting navigation to plain buttons removes every edge a crawler can follow, which is the defect this entry exists to close.*
+- `src/App.tsx` must contain `href={routeHrefFor(item.id, import.meta.env.BASE_URL)}` — *The anchors are the crawlable link graph; reverting navigation to plain buttons removes every edge a crawler can follow, which is the defect this entry exists to close.*
   - Forbidden regression: `onClick={() => handlePrimaryNavClick(item.id)}`
-- `public/robots.txt` must contain `Disallow: %SITE_BASE%prompts-manifest.json`, `Sitemap: %SITE_URL%sitemap.xml`, `User-agent: GPTBot` — *The token form keeps the block correct on a subpath build; a bare `Disallow: /` would de-index the whole app.*
+- `public/robots.txt` must contain `Disallow: %SITE_BASE%assets/prompts-manifest.json`, `Sitemap: %SITE_URL%sitemap.xml`, `User-agent: GPTBot` — *The token form keeps the block correct on a subpath build; a bare `Disallow: /` would de-index the whole app.*
   - Forbidden regression: `Disallow: /`
 - `public/404.html` must contain `<meta name="robots" content="noindex" />`, `%SITE_BASE%` — *Without `noindex` the redirect stub is indexable thin content, and dropping the tokenised redirect breaks the Pages SPA fallback.*
 - `public/llms.txt` must contain `%SITE_URL%`, `AGPL-3.0-or-later` — *The token form is what keeps the summary correct on a subpath build, and the licence line is the one claim a copy of this file must not lose.*
@@ -6975,3 +6975,56 @@ Status:     active
 1. Flip `ocr-parser` back to `active` in `MODULE_STATUS` and rebuild; no other file needs to change, because the launcher gate is already in place.
 2. Do not add it to the omission plugin: it has no route, so a stub would leave the shared pipeline imports unresolved.
 3. Before re-enabling, run the parser against a real pedigree card and a real vet document end to end — the module is registered `tested` for its unit suite, not for field accuracy.
+
+## 2026-12-01 — A Twelve-URL Crawl Surface: Prerendered Path Routes, Real 404s and an Indexability Gate
+Why:        The crawl audit scored the site 74/100 and named the two remaining blocks: one indexable URL for eleven screens, and verification evidence only the owner can supply.…
+Changed:    `index.html`, `src/App.tsx`, `src/domain/routePaths.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/sw.ts`, `src/components/PromptsDirectoryScreen.tsx`, `scripts/prerender.ts`, `scripts/siteIdentity.ts`, `scripts/verify-site-identity.ts`, `scripts/verify-indexability.ts`, `scripts/indexnow.mjs`, `vite.config.ts`, `public/sitemap.xml`, `public/robots.txt`, `.github/workflows/ci.yml`, `AGENTS.md`, `scripts/verify-sweep-parity.ts`, `scripts/chunk-budget.json`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/entries/imp-348.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/prerender.ts` must contain `export async function emitPrerenderedPages`, `'BreadcrumbList'`, `routeHrefFor` — *The prerender emitter is the whole multi-URL surface: losing it leaves one indexable URL and the eleven screens back to query views, and dropping the breadcrumb leaves the…*
+- `index.html` must contain `<!-- PRERENDER_INTRO_START -->`, `<!-- PRERENDER_JSONLD_START -->`, `<!-- PRERENDER_VERIFICATION_START -->` — *The markers are the contract the emitter rewrites: without them a build either fails loudly or ships twelve copies of the landing page, and the verification region is where the…*
+- `public/sitemap.xml` must contain `%SITE_URL%herd/`, `%SITE_URL%importExport/` — *The sitemap is the indexable URL budget; a single `<loc>` is the finding this entry exists to close, so the twelve tokenised entries must stay.*
+- `src/sw.ts` must contain `isAppNavigation`, `routeNameFromPathname`, `status: 404` — *A catch-all navigation fallback answered every unknown path with the shell at status 200, which is the soft-404 the crawl audit recorded;…*
+- `public/robots.txt` must contain `Disallow: %SITE_BASE%assets/prompts-manifest.json` — *The prompt corpus is a developer artifact, not a page: moving it under `assets/` only keeps it out of the crawl path while the block and the on-demand fetch both stay.*
+- `scripts/verify-indexability.ts` must contain `MIN_TEXT_CHARS = 300`, `MAX_REACHABLE_BYTES` — *The gate is the code half of the verification dimension: without its text floor and crawl-budget ceiling a future build could shrink the pages back to a shell and still read as…*
+- `scripts/siteIdentity.ts` must contain `GOOGLE_SITE_VERIFICATION`, `BingSiteAuth.xml`, `INDEXNOW_KEY` — *The ownership proof must come from the build environment, never the tree: a committed verification value is a leaked secret, and a placeholder file is a failed verification the…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the prerender emitter writing one page per `DEEP_LINKABLE_ROUTE_NAMES` entry; collapsing it back to one page returns the site to a single indexable URL and a thin-content penalty.
+2. Keep the `PRERENDER_INTRO_*`, `PRERENDER_JSONLD_*` and `PRERENDER_VERIFICATION_*` markers in `index.html`: the emitter and the verification injection fail loudly without them, and a missing marker is a build failure rather than a silently unprerendered page.
+3. Keep the worker navigation handler per path. A catch-all fallback answers an unknown address with the app shell at 200, which is the soft-404 the audit recorded.
+4. Keep `?route=` working: QR codes, calendar/share links, app shortcuts and the Android wrapper all emit it. It must canonicalise in-process, never redirect, because the wrapper feeds it straight into the WebView.
+5. Re-pin `BOOT_ENTRY_LOCK_CHECKSUMS` whenever `index.html` or `src/App.tsx` changes.
+6. Verification values come from build secrets only. Never commit a `google-site-verification` value, `msvalidate.01` value, `BingSiteAuth.xml` or an IndexNow key; a missing secret must produce no tag and no file rather than a placeholder.
+
+## 2026-12-01 — The Reflow Sweep Measures the Screens It Names
+Why:        The owner could not tell whether this gate worked: CI was green but nothing local had ever seen it green, because this sandbox has no root and Chromium will not start without its system libraries, so every run printed `BLOCKED` and exited…
+Changed:    `scripts/verify-reflow-browser.ts`, `scripts/verify-reflow.ts`, `scripts/README.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-reflow-browser.ts` must contain `DEEP_LINKABLE_ROUTE_NAMES`, `routeTitles`, `firstReadableLine`, `browser process exited`, `ROUTE_TITLES name` — *Measured coverage has to be the coverage a link can reach: `DEEP_LINKABLE_ROUTE_NAMES` narrows the sweep to the screens a fresh profile can open, because `?route=` silently falls…*
+- `scripts/verify-reflow.ts` must contain `SWEPT_ROUTES`, `DEEP_LINKABLE_ROUTE_NAMES`, `link-openable route(s)` — *The pinned sweep list has to agree with what the browser can measure in both directions: a route that becomes deep-linkable and is missing from `SWEPT_ROUTES` fails until it is…*
+- `scripts/README.md` must contain `verify:reflow-browser`, `DEEP_LINKABLE_ROUTE_NAMES` — *A gate whose table row still promises "every route in ROUTE_TITLES" is how the sweep came to be trusted for coverage it never had;…*
+
+**Restoration Playbook if Overwritten:**
+1. Do not widen the route list back to all of `ROUTE_TITLES`. A name no `?route=` link can open is answered with the dashboard, so measuring it measures the dashboard — that is the eight-screen overcount this entry removed. Keep `home` plus `DEEP_LINKABLE_ROUTE_NAMES`, and keep the title assertion that proves which screen answered.
+2. Add a screen by adding it to `ROUTE_TITLES`; add it to `DEEP_LINKABLE_ROUTE_NAMES` only if a link, QR code or app shortcut should open it with nothing preselected; then sweep it and add it to `SWEPT_ROUTES` in `scripts/verify-reflow.ts`. That gate fails until the pinned list and the link-openable set agree, in both directions.
+3. Keep the `ROUTE_TITLES` reader counting its keys. `judge` is written `"Judge's Notebook"` with double quotes, and the single-quote-only reader dropped the route from the sweep without a word; a title in a form the reader does not understand must fail the gate, not shrink it.
+4. Run it locally only after the browser can start. Without root this means downloading the OS packages with `apt-get download` and unpacking them with `dpkg-deb -x` into a prefix, then exporting `LD_LIBRARY_PATH` for that prefix; Chromium also needs fontconfig to see real fonts (`FONTCONFIG_FILE` naming a config whose `<dir>` entries point at the extracted fonts), or it aborts inside Skia on the bench route with `SkFontMgr_FontConfigInterface.cpp ... Not implemented` and the sweep reports a dead browser. CI does the same job with `npx playwright install --with-deps chromium`.
+5. A local `BLOCKED` run is the repo's missing-tool contract and exits 0 — it is not a pass. Never quote a BLOCKED run as evidence that layouts reflow; install the browser, or read the CI job. Under `CI` the gate hard-fails instead, and now says which library is missing rather than only that something was closed.
+6. Keep the crash path failing. A browser that exits mid-sweep must name the route and viewport and the count taken, and the run must not be able to reach its PASS line: `measured !== expected` is the guard that makes an early stop a failure rather than a shorter green sweep.
+
+## 2026-12-01 — A Cancelled Folder Picker Says So Instead Of Looking Untouched
+Why:        A button that does nothing when you dismiss its dialog is indistinguishable from a button that is broken, and the fix must not cry error at someone who simply changed their mind.…
+Changed:    `src/components/ImportExportHubScreen.tsx`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/ImportExportHubScreen.tsx` must contain `syncNeutral`, `'AbortError'` — *Cancelling `showDirectoryPicker()` rejects with `AbortError`, and the handler used to drop that rejection on the floor: no banner, no feedback, and the busy flag already reset, so…*
+
+**Restoration Playbook if Overwritten:**
+1. The three statuses are mutually exclusive by construction: the handler clears `syncError`, `syncFeedback` and `syncNeutral` together at the start of an attempt and sets exactly one of them, so do not add a fourth banner without also clearing it — a stale neutral line beside a fresh error is worse than no line.
+2. Do not fold `AbortError` into the error branch. `syncError` renders `role="alert"` in the terracotta tint, which would tell a person their cancel was a failure; the neutral banner is the classified outcome, not a suppressed error.
+3. The other directory-picker entry points (`configureBackupSyncFolder` / `reauthorizeBackupSyncFolder` through the backup-sync hook) were not part of this row; if one of them is found to swallow `AbortError` the same way, fix it in that hook rather than by widening this component branch.

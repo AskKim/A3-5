@@ -196,6 +196,28 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
     await waitFor(() => expect(screen.getByRole('status').textContent).toBeTruthy());
   });
 
+  it('shows a neutral status, not a silent no-op, when the folder picker is dismissed', async () => {
+    const picker = vi.fn(async () => {
+      throw new DOMException('The user aborted a request.', 'AbortError');
+    });
+    Object.defineProperty(window, 'showDirectoryPicker', {
+      value: picker,
+      configurable: true,
+      writable: true,
+    });
+    try {
+      renderHub({ initialSection: 'sync' });
+      fireEvent.click(screen.getByRole('button', { name: /Sync Local Shared Folder/i }));
+
+      const note = await screen.findByText(/Folder not connected/i);
+      expect(note.closest('[role="status"]')).not.toBeNull();
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(picker).toHaveBeenCalledTimes(1);
+    } finally {
+      delete (window as { showDirectoryPicker?: unknown }).showDirectoryPicker;
+    }
+  });
+
   it('reports the active species and engine it is exporting from', () => {
     renderHub();
     expect(screen.getAllByText(/SQLite WASM \+ IndexedDB/).length).toBeGreaterThan(0);
