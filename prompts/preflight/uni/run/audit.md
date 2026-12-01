@@ -22,7 +22,7 @@
 
 - Regenerate the dependency list from `package-lock.json` (production dependencies at minimum, full tree preferred) and diff it against `THIRD_PARTY_NOTICES.md`. Parse the lockfile directly; use `npm ls --json` only when a shell exists, and never require one.
 - Every new or removed package must appear or disappear in the notices file. Flag anything whose license is not MIT/BSD/ISC/Apache-2.0/CC0/CC-BY/AFL/BlueOak/0BSD/Unlicense/AGPL for human review - do not guess a compatible license.
-- Note the bundled runtime assets that are not npm packages: the sql.js WASM build, Tesseract worker assets, the bundled icon set, and any Google Fonts usage (loaded at runtime, not redistributed).
+- Note the bundled runtime assets that are not npm packages: the sql.js WASM build, Tesseract worker assets, the bundled icon set, and the three self-hosted brand faces in `public/fonts/` (`Fraunces`, `Plus Jakarta Sans`, `JetBrains Mono`; SIL OFL 1.1, **redistributed** — `public/fonts/OFL.txt` must ship beside them and each family must be named in the notices above). No font is loaded from a CDN: a `fonts.googleapis.com` or `fonts.gstatic.com` reference anywhere in the tracked tree is a blocker, not a note.
 - If `public/THIRD_PARTY_NOTICES.txt` exists, keep it byte-identical to the tracked Markdown copy's content minus Markdown syntax.
 
 # 3\. Hygiene And Provenance

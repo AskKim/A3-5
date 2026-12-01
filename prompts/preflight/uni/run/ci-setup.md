@@ -22,6 +22,7 @@
 - Compare CI against `npm run verify`. Gates CI currently does not run: `verify:prompts`, `verify:modules`, `verify:android`, `verify:contract`, `verify:coverage`. Decide per gate: wire it into `ci.yml`, or state in the step report why it is safe to leave out. Do not silently drop one.
 - `verify:chunks` needs a preceding `npm run build`; keep that order.
 - Explain any workflow that cannot succeed in the target repository (for example `deploy-pages.yml` when that repository has no Pages site configured) as a hosting setting, not a code defect, and do not "fix" it by deleting the workflow.
+- **The hardening workflows are outside the parity net.** `security-audit.yml`, `repo-ops.yml` (which calls `reusable-security-data.yml`) and `ci-reusable.yml` (which calls `reusable-pwa-audit.yml`, `reusable-schema-guard.yml` and `reusable-roundtrip-test.yml`) are not part of `npm run verify`, so `verify:sweep-parity` never compares them. Name each one, say which gate it duplicates locally (`hardening-check` for PWA egress, `attribution-audit` for licences, `backup-check` for round trips) and whether it fails or only advises. A workflow that only advises is not enforcement: say so plainly.
 
 # 3\. Secrets And Permissions
 
