@@ -5323,7 +5323,7 @@ Status:     active
   - Forbidden regression: `npm run lint && npm test &&`
 - `.github/workflows/ci.yml` must contain `npm run verify:coverage`, `npm run verify:improvements` — *CI still has to run the suite and block a merge on a failing test; the coverage step does both in one execution.*
   - Forbidden regression: `run: npm test`
-- `AGENTS.md` must contain `folded into the coverage step so it runs once` — *The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.*
+- `AGENTS.md` must contain `with the full suite running once inside `verify:coverage`` — *The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.*
 - `scripts/chunk-budget.json` must contain `"chunkCount"`, `"staticEdges"`, `"largestChunkKiB"`, `"precacheKiB"`, `"maxKiB"`, `"dataChunkKiB"` — *Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands; the numbers stay shapes so the next entry does not break them.*
 
 **Restoration Playbook if Overwritten:**
