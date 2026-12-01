@@ -1022,7 +1022,7 @@ export function ExternalImporterPanel({
         {stagedArchives.length > 0 && (
           <div className="space-y-1.5">
             <div className="text-xs font-medium text-[var(--workspace-muted)]">
-              Staged Export Archives ({stagedArchives.length}):
+              {importer.id === 'universal-pedigree' ? 'Staged Files' : 'Staged Export Archives'} ({stagedArchives.length}):
             </div>
             <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
               {stagedArchives.map((arch, idx) => (
@@ -1036,7 +1036,7 @@ export function ExternalImporterPanel({
                       aria-hidden="true"
                     />
                     <span className="font-mono text-[var(--workspace-muted)] shrink-0">
-                      ZIP #{idx + 1}:
+                      {importer.id === 'universal-pedigree' ? 'File' : 'ZIP'} #{idx + 1}:
                     </span>
                     <span className="font-medium truncate">{arch.fileName}</span>
                     <span className="font-mono text-[11px] text-[var(--workspace-muted)] shrink-0">

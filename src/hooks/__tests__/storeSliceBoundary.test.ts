@@ -18,6 +18,17 @@ const STORE = 'src/hooks/useWorkspaceStore.ts';
 const MAX_INLINE_LINES = 80;
 /** The one block the plan keeps inline: every wiring call spreads it, so it cannot move into a slice. */
 const BOUNDARY_BLOCKS = new Set(['sliceCorePorts']);
+/**
+ * Blocks that must stay in the store (the port bundle and the persistence primitives beside it).
+ * Naming them guards this scanner better than a count: a refactor that moves one of these out has to
+ * say so here, while a broken pattern can no longer pass by measuring nothing.
+ */
+const REQUIRED_INLINE_BLOCKS = [
+  'sliceCorePorts',
+  'enqueueStoreMutation',
+  'recordOutboxOps',
+  'reportPersistenceFailure',
+];
 const HOOK_CALL = /^\s*(?:const\s+(\w+)\s*=\s*)?(useEffect|useMemo|useCallback)\s*(?:<[^<>]*>)?\s*\(/;
 
 interface HookBlock {
@@ -68,7 +79,7 @@ describe('workspace store slice boundary', () => {
   it('keeps every hook body at or under 80 lines, except the slice-core port bundle', () => {
     const blocks = hookBlocks(text);
     // Guard the scanner itself: an empty list would make the ceiling below vacuous.
-    expect(blocks.length).toBeGreaterThanOrEqual(20);
+    expect(blocks.map((block) => block.name)).toEqual(expect.arrayContaining(REQUIRED_INLINE_BLOCKS));
     const oversized = blocks
       .filter((block) => !BOUNDARY_BLOCKS.has(block.name) && block.length > MAX_INLINE_LINES)
       .map((block) => `${block.name} (lines ${block.start}-${block.end}, ${block.length} lines)`);

@@ -10,7 +10,7 @@ when the two disagree.
 
 ## The boundary (the split is closed)
 
-The series ended on 2026-11-30 at 1,790 lines. What is left in `useWorkspaceStore.ts` is the layer, not
+The series ended on 2026-11-30 at 1,790 lines; the sync-outbox slice on 2026-12-01 took it to 1,710. What is left in `useWorkspaceStore.ts` is the layer, not
 work waiting to move: state and its setters, the ports every slice is handed, the wiring calls, and the
 200-key return literal. Three things stay inline on purpose:
 
@@ -104,18 +104,21 @@ store may gain a wiring call and a key, never a body.
 | `useSnapshotReload.ts` | Reload: the full reload that is the slice-core `reloadFromAdapter` port, the silent reload for cross-tab commits and freeze resume, the prior-use sentinel, and the photo/ancestor trim on hide. Selection re-validation is pure (`retainIfPresent`, `reconcileActiveSpecies`, `reconcileReloadSelections`). |
 | `useIdleMaintenance.ts` | Background housekeeping: the monthly OPFS vault backup and the export canary, scheduled on idle, visibility-guarded and pausable. `shouldRunIdleMaintenance` names the four conditions that must all hold. |
 | `useWorkspaceShellEffects.ts` | Shell effects: the diagnostic-route log, the Google Calendar listener (only in `google_calendar` mode), route-gated sync-outbox hydration (`usesSyncOperationsRoute`), theme class and CSS variables, and the five-second status auto-clear. |
+| `useSyncOutbox.ts` | The outbox's own books: the retention bound applied on every full rewrite, the per-entity revision index (rebuild, merge, one-time hydration from IDB) and `nextEntityRev`. Called first, before any slice, so the index is ready when a write asks for the next revision. |
 | `useSyncActions.ts` | Everything that moves a workspace between devices or brings one back: the delta import and P2P outbox reconcile, cloud app-folder sync and its manual/retry controls, pre-upgrade backup, backup-folder connect, the archived herd bundles and the wiped-storage recovery. |
 
 ## What stays in the store
 
 Slicing stops at the contract. `useWorkspaceStore.ts` is finite on purpose: after the last
-sub-hook was extracted it holds 1,790 lines and nothing else, in five groups.
+sub-hook was extracted it holds 1,710 lines and nothing else, in five groups.
 
 1. **Store shell** — refs, routing history, notice and selection state, and the memory-pressure
    effect. The state lives here because the return literal exposes it.
-2. **Persistence primitives** — the max-rev index, `enqueueStoreMutation`, `nextEntityRev`,
-   `recordOutboxOps` with its retention bound, toasts and failure reporting, and the local
-   sync-state reset. Every slice's write depends on their ordering, so they are not a slice.
+2. **Persistence primitives** — `enqueueStoreMutation`, `recordOutboxOps` (which applies the
+   retention bound through `useSyncOutbox`), toasts and failure reporting, and the local sync-state
+   reset. Every slice's write depends on their ordering, so they are not a slice; the max-rev index
+   and `nextEntityRev` that used to sit beside them now live in `useSyncOutbox.ts`, called at the same
+   point in the sequence.
 3. **`sliceCorePorts`** — one memo, built once per render, that every slice is handed. It stays in
    the store because passing it through a slice would make that slice the owner of the bundle's
    order.
