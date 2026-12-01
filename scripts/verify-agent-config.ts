@@ -39,6 +39,7 @@ import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { rulesReceiptPath } from './agent-rules';
 
 interface AgentFile {
   path: string;
@@ -100,6 +101,13 @@ const INVARIANTS: readonly Invariant[] = [
   { id: 'layers', label: 'Layer boundaries', needles: ['@domain/*', '@app/*'] },
   { id: 'type-escape', label: 'No type escapes', needles: ['as any'] },
   { id: 'verify', label: 'Verify command', needles: ['npm run verify'] },
+  {
+    // Owner policy 2026-12-01: `npm run verify` is two halves, and a green half used to read like the
+    // full pass, so every platform file must say out loud which half its command did not run.
+    id: 'honest-split',
+    label: 'Each verify half names the half it did not run',
+    needles: ['names the half it did not run'],
+  },
   { id: 'protocol', label: 'PLANS status protocol', needles: ['PLANS: mine='] },
   { id: 'turn-end', label: 'Turn-end line', needles: ['Need from you:'] },
   {
@@ -163,8 +171,11 @@ const RULES_CHAIN: readonly { path: string; platform: string; needles: readonly 
   },
 ];
 
-/** Where `npm run rules:load` leaves the session receipt, and how it digests a rule file. */
-const RULES_RECEIPT = '/tmp/pf-rules-receipt.json';
+/**
+ * Where `npm run rules:load` leaves the session receipt, and how it digests a rule file. The path is
+ * resolved by the loader itself so the two scripts cannot disagree about it.
+ */
+const RULES_RECEIPT = rulesReceiptPath();
 const ruleDigest = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
 
 /** Retired wording that must not come back: it teaches a protocol or a path the repo moved on from. */
