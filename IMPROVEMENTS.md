@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (283 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (284 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (371)
+## Logged Improvements (372)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6482,3 +6482,19 @@ Status:     active
 1. Remember the ceiling is derived: never re-add a numeric `dataChunkKiB` token to a registry entry, and never raise `scripts/chunk-budget.json` to make one entry pass.
 2. When the gate does fail, it means chunk growth outran registry source growth — split or lazy-load what grew. `DATA_CHUNK_SOURCE_RATIO` is the escape hatch for a deliberate bundler change, and raising it is a script edit with a measured reason in the commit.
 3. The source sum excludes `improvements/prose/` on purpose: after the prose split those strings ship in the separate `ledger-prose` chunk, so counting them would let a prose move inflate a ceiling it no longer feeds.
+
+## 2026-12-01 — Browser Identity, Install Path and the Per-Platform Option Matrix
+Why:        The device tiers told a user exactly how much their hardware could hold, but browser advice stopped at "older browser version" and an iOS-only install dialog.…
+Changed:    `src/engine/primitives/deviceCapabilityProfile.ts`, `src/domain/deviceCapability.ts`, `src/storage/deviceCapabilityDetector.ts`, `src/components/DeviceCapabilityCard.tsx`, `src/engine/__tests__/deviceCapabilityProfile.test.ts`, `EXTRACTION_INVENTORY.md`, `src/engine/README.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/engine/primitives/deviceCapabilityProfile.ts` must contain `buildBrowserRuntimeReport`, `detectBrowserIdentity`, `firefox-android`, `ios-third-party` — *The brand × platform split is the whole change: collapsing it back to one browser name is exactly the defect that made "Firefox" advice wrong on three platforms at once.*
+- `src/domain/deviceCapability.ts` must contain `buildBrowserRuntimeReport`, `BrowserRuntimeReport` — *Components read the guidance through the domain facade; a direct engine import from the card would break the layer rule the extraction gate enforces.*
+- `src/storage/deviceCapabilityDetector.ts` must contain `displayModeStandalone`, `braveHint`, `brandPlatform` — *Identity needs signals a user agent cannot give: whether the app is already installed, Brave’s Chrome-shaped UA, and the client-hint platform that survives UA reduction.*
+- `src/components/DeviceCapabilityCard.tsx` must contain `browserReport`, `This Browser`, `Browser Paths` — *The matrix is the user-facing half: without the current-browser marker and the option list the card is back to a single opaque warning.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep identity separate from compatibility: `assessGenericBrowserCompatibility()` may flag an old engine, but install path and guidance must come from the resolved surface, because the same engine behaves differently on iOS, Android and desktop.
+2. When a browser changes its install flow (Firefox desktop pinning, Safari Add to Dock, Android WebAPK rules), edit the surface profile in `BROWSER_RUNTIME_SURFACES` and its tests together; the card renders that table verbatim.
+3. Never let an installed or native-shell surface offer an install step: `buildBrowserRuntimeReport()` returns `install: null` and an "Already installed" action, and `isInstalled` must include both `display-mode: standalone` and the native bridge probes.
