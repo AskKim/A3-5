@@ -2,10 +2,14 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: run `npm run pre-merge:check` before you merge `origin/main` into your branch.
- * It checks out the fetched main commit in a throwaway worktree and runs every gate against it, so a
- * gate that is already red because another chat landed it red is named *before* the merge instead of
- * showing up afterwards as if your merge broke it. The tree you are working in is never touched.
+ * PART 1 — FOR HUMANS: `npm run handoff:sync` runs this for you whenever `origin/main` is ahead, so
+ * the normal route is to read its report and merge. Run `npm run pre-merge:check` on its own to check
+ * main without syncing. It checks out the fetched main commit in a throwaway worktree and runs every
+ * gate against it, so a gate that is already red because another chat landed it red is named
+ * *before* the merge instead of showing up afterwards as if your merge broke it. A gate that dies on a
+ * dependency the fetched commit declares is reported as a stale local install (exit 2), not as a red
+ * main — your `node_modules` being behind a lockfile is not main's problem. The tree you are working
+ * in is never touched.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Read-only pre-merge gate report (`scripts/pre-merge-check.ts`). No file in the working tree is
@@ -23,13 +27,21 @@
  *     `verify:coverage`, and this check is meant to stay inside one tool call);
  *   - `node_modules` is symlinked from the working tree, so a gate cannot silently pass by finding a
  *     dependency the fetched commit no longer declares — a changed lockfile still runs against the
- *     installed tree, which `--full` disambiguation is left to `npm ci` on a real checkout;
+ *     installed tree, which `--full` disambiguation is left to `npm ci` on a real checkout. The
+ *     symlink is untracked (a `.gitignore` `node_modules/` entry does not match a symlink), which
+ *     `verify:agent-config` reads as uncommitted work, so the gates run with a per-process
+ *     `core.excludesFile` naming it — no shared git config and no repo file is touched;
  *   - the first failing line of each red gate is quoted, because "verify:plans failed" alone does not
- *     tell a reader whether the merge would fix it.
+ *     tell a reader whether the merge would fix it;
+ *   - a gate whose failure is `Cannot find module '<name>'` for a package the fetched `package.json`
+ *     declares and this clone's `node_modules` does not hold is reported as `STALE`, not `FAIL`: the
+ *     fetched commit is not red, the install is behind, and the run closes with exit 2 (unevaluated)
+ *     naming `npm ci` instead of sending the reader to repair a tree that is fine.
  *
  * Exit codes: 0 `origin/main` is green, 1 `origin/main` is already red (the merge will carry it),
  * 2 the check could not be evaluated (fetch failed, no `node_modules`, worktree refused) — a skip is
- * not a pass, and the caller must not read 2 as green.
+ * not a pass, and the caller must not read 2 as green. `handoff:sync` runs this with `--no-fetch`
+ * when a merge is pending and exits 2 itself when this exits 2.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -88,6 +100,57 @@ if (!fs.existsSync(modulesPath)) {
   fail(2, "node_modules is missing — run 'npm ci' first, or the gates cannot run against the fetched tree.");
 }
 
+/**
+ * Package names the fetched commit declares. Read from that commit's own `package.json`, because the
+ * question this answers is exactly the difference between "main declares this dependency" and "this
+ * clone has it": a missing module is only excusable as a stale install when the fetched tree asked
+ * for it.
+ */
+function declaredPackages(file: string): Set<string> {
+  const names = new Set<string>();
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, unknown>;
+  for (const field of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
+    const block = raw[field];
+    if (typeof block !== 'object' || block === null) continue;
+    for (const name of Object.keys(block as Record<string, unknown>)) names.add(name);
+  }
+  return names;
+}
+
+/** The package a module specifier names, or `null` for a relative path, a `node:` builtin or a URL. */
+function packageNameOf(specifier: string): string | null {
+  if (!specifier || specifier.startsWith('.') || specifier.startsWith('/')) return null;
+  if (specifier.includes(':')) return null;
+  const parts = specifier.split('/');
+  if (specifier.startsWith('@')) return parts.length >= 2 ? `${parts[0]}/${parts[1]}` : null;
+  return parts[0] || null;
+}
+
+interface MissingModule {
+  specifier: string;
+  packageName: string;
+}
+
+/**
+ * Every `Cannot find module|package '<specifier>'` in a gate's output, deduplicated by specifier.
+ * The wording varies by resolution mode — TS2307 (`Cannot find module 'x' or its corresponding type
+ * declarations`) and TS2882 (`Cannot find module or type declarations for side-effect import of
+ * 'x'`) are the same fact — so only the prefix and the quoted specifier are matched.
+ */
+function missingModules(output: string): MissingModule[] {
+  const seen = new Map<string, MissingModule>();
+  for (const match of output.matchAll(/Cannot find (?:module|package)[^'"\n]*['"]([^'"]+)['"]/g)) {
+    const specifier = match[1];
+    const name = packageNameOf(specifier);
+    if (name && !seen.has(specifier)) seen.set(specifier, { specifier, packageName: name });
+  }
+  return [...seen.values()];
+}
+
+function isInstalled(name: string): boolean {
+  return fs.existsSync(path.join(modulesPath, ...name.split('/')));
+}
+
 const packageScripts = (
   JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
     scripts: Record<string, string>;
@@ -106,10 +169,13 @@ const gates = gateChain
   .filter((command) => !command.startsWith('verify:gates'));
 
 const worktree = fs.mkdtempSync(path.join(os.tmpdir(), 'pre-merge-'));
+let ignoreDir = '';
 let removed = false;
 function cleanup(): void {
-  if (removed || KEEP) return;
+  if (removed) return;
   removed = true;
+  if (ignoreDir) fs.rmSync(ignoreDir, { recursive: true, force: true });
+  if (KEEP) return;
   git(['worktree', 'remove', '--force', worktree]);
   git(['worktree', 'prune']);
 }
@@ -120,22 +186,62 @@ try {
     fail(2, `could not create a worktree at ${sha}.\n${added.output.trim()}`);
   }
   fs.symlinkSync(modulesPath, path.join(worktree, 'node_modules'), 'dir');
+  // The symlink is untracked and `verify:agent-config` reads an untracked file as work in progress,
+  // which would report the fetched commit red for a reason the commit has nothing to do with. The
+  // excludes file lives outside both the repo and the worktree, so nothing is left behind.
+  ignoreDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pre-merge-ignore-'));
+  const ignoreFile = path.join(ignoreDir, 'exclude');
+  fs.writeFileSync(ignoreFile, 'node_modules\n');
+  const gateEnv = {
+    ...process.env,
+    GIT_CONFIG_COUNT: '1',
+    GIT_CONFIG_KEY_0: 'core.excludesFile',
+    GIT_CONFIG_VALUE_0: ignoreFile,
+  };
 
   process.stdout.write(
     `[pre-merge] checking ${refLabel} ${sha.slice(0, 7)} "${subject}" — ` +
       `${behind} commit(s) ahead of HEAD, ${ahead} local commit(s) to land\n`
   );
 
+  const declared = declaredPackages(path.join(worktree, 'package.json'));
   const failed: { gate: string; detail: string }[] = [];
+  const stale: { gate: string; packages: string[] }[] = [];
   for (const gate of gates) {
     const [command, ...rest] = gate.split(' ');
     const result = spawnSync('npm', ['run', command, ...(rest.length ? ['--', ...rest.filter((t) => t !== '--')] : [])], {
       cwd: worktree,
       encoding: 'utf8',
+      env: gateEnv,
     });
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
     if ((result.status ?? 1) === 0) {
       process.stdout.write(`[pre-merge]   PASS ${gate}\n`);
+      continue;
+    }
+    // A dependency that landed on main but was never installed here fails every gate that touches it
+    // with the same `Cannot find module`. Reading that as "main is red" is wrong on both counts: the
+    // fetched commit is fine and the repair is a local `npm ci`. Only a failure that is entirely
+    // explained by declared-but-uninstalled packages is downgraded — anything else stays a real FAIL.
+    const missing = missingModules(output);
+    const stalePackages = [
+      ...new Set(
+        missing
+          .filter((entry) => declared.has(entry.packageName) && !isInstalled(entry.packageName))
+          .map((entry) => entry.packageName)
+      ),
+    ];
+    const unexplained = missing.filter((entry) => !stalePackages.includes(entry.packageName));
+    const firstFailure =
+      output
+        .split('\n')
+        .map((line) => line.trim())
+        .find((line) => /FAIL|error TS|Error:|✕/.test(line)) ?? '';
+    if (stalePackages.length > 0 && unexplained.length === 0 && /Cannot find (?:module|package)/.test(firstFailure)) {
+      stale.push({ gate, packages: stalePackages });
+      process.stdout.write(
+        `[pre-merge]   STALE ${gate} — ${stalePackages.join(', ')} declared by ${refLabel}, not installed in this clone\n`
+      );
       continue;
     }
     const detail =
@@ -149,7 +255,23 @@ try {
     process.stdout.write(`[pre-merge]   FAIL ${gate}\n`);
   }
 
-  if (failed.length === 0) {
+  const staleOnly = [...new Set(stale.flatMap((entry) => entry.packages))];
+  if (stale.length > 0) {
+    for (const { gate, detail } of failed) {
+      process.stdout.write(`[pre-merge]   ${gate}: ${detail}\n`);
+    }
+    process.stdout.write(
+      `[pre-merge] FAIL — could not evaluate ${refLabel} against this clone: ${staleOnly.join(', ')} ` +
+        `${staleOnly.length === 1 ? 'is' : 'are'} declared by ${refLabel} (${sha.slice(0, 7)}) but missing from this clone's ` +
+        `node_modules, so ${stale.map((entry) => entry.gate).join(', ')} never ran its real check. That is a stale local ` +
+        'install, not a red main: run `npm ci` (or `npm install`) and re-run before merging. ' +
+        (failed.length > 0
+          ? `${failed.length} other gate(s) failed for real and are listed above (${failed.map((entry) => entry.gate).join(', ')}). `
+          : '') +
+        'Exit 2 means unevaluated — it is never a green run.\n'
+    );
+    process.exitCode = 2;
+  } else if (failed.length === 0) {
     process.stdout.write(
       `[pre-merge] PASS — ${refLabel} is green on all ${gates.length} gate(s); anything red after the merge is this branch's.\n`
     );

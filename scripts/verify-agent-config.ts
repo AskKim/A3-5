@@ -39,6 +39,7 @@ import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { rulesReceiptPath } from './agent-rules';
 
 interface AgentFile {
   path: string;
@@ -140,6 +141,14 @@ const INVARIANTS: readonly Invariant[] = [
     label: 'Releases and tags are owner-only',
     needles: ['git tag', 'Run workflow'],
   },
+  {
+    // The load is only a fair rule if the platform's own file teaches it: `verify:agent-config` now
+    // fails a dirty tree that never loaded the rules, so a platform that was never told the command
+    // would be failed by a rule it could not have read.
+    id: 'rules-load',
+    label: 'Rules-load command',
+    needles: ['npm run rules:load'],
+  },
   { id: 'canonical', label: 'Canonical pointer', needles: ['AGENTS.md'] },
 ];
 
@@ -170,8 +179,22 @@ const RULES_CHAIN: readonly { path: string; platform: string; needles: readonly 
   },
 ];
 
-/** Where `npm run rules:load` leaves the session receipt, and how it digests a rule file. */
-const RULES_RECEIPT = '/tmp/pf-rules-receipt.json';
+/**
+ * The folder an agent lands in when it goes looking for the rules. Four files there carry the name
+ * `master_system_prompt`, and the superseded copies are the *larger* ones — so neither the filename nor
+ * a size ordering tells an agent which of them binds it. The index says so in one screen, and this
+ * needle list is what keeps the index saying it.
+ */
+const RULES_INDEX: { path: string; needles: readonly string[] } = {
+  path: 'prompts/README.md',
+  needles: ['master_system_prompt.md', 'AGENTS.md', 'GEMINI.md', 'npm run rules:load', 'not binding'],
+};
+
+/**
+ * Where `npm run rules:load` leaves the session receipt, and how it digests a rule file. The path is
+ * resolved by the loader itself so the two scripts cannot disagree about it.
+ */
+const RULES_RECEIPT = rulesReceiptPath();
 const ruleDigest = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
 
 /** Retired wording that must not come back: it teaches a protocol or a path the repo moved on from. */
@@ -270,6 +293,46 @@ for (const rule of RULES_CHAIN) {
       `${rule.path} — ${rule.platform} no longer loads the other binding documents (${missing.map((m) => `"${m}"`).join(', ')})`
     );
   }
+}
+
+// 1d. The prompts index: the folder must say which of its `master_system_prompt*` files binds.
+const indexText = readIfPresent(RULES_INDEX.path);
+if (indexText === undefined) {
+  problems.push(
+    `${RULES_INDEX.path} is missing — the prompts folder has no index saying which file binds an agent`
+  );
+} else {
+  const missing = RULES_INDEX.needles.filter((needle) => !indexText.includes(needle));
+  if (missing.length > 0) {
+    problems.push(
+      `${RULES_INDEX.path} no longer marks the live binding file (${missing.map((m) => `"${m}"`).join(', ')})`
+    );
+  }
+}
+
+// 1e. One document, not two stapled together. A rule file carrying merge-conflict markers holds both
+// sides of a disagreement no platform can follow — and every needle check above still passes, because
+// the markers arrive with the text they surround. On 2026-12-01 four platform rule files reached
+// `main` with `<<<<<<< HEAD` blocks in them and this gate stayed green, reading them for needles.
+const CONFLICT_MARKER = /^(?:<{7,8}|={7,8}|>{7,8})(?:\s|$)/;
+const conflictScope = new Set<string>([
+  ...files.keys(),
+  ...closeout.keys(),
+  ...RULES_CHAIN.map((rule) => rule.path),
+  RULES_INDEX.path,
+  ...fs
+    .readdirSync(path.join(ROOT, 'prompts'))
+    .filter((name) => name.endsWith('.md'))
+    .map((name) => `prompts/${name}`),
+]);
+for (const filePath of conflictScope) {
+  const text = files.get(filePath) ?? closeout.get(filePath) ?? readIfPresent(filePath);
+  if (text === undefined) continue;
+  const at = text.split('\n').findIndex((line) => CONFLICT_MARKER.test(line));
+  if (at === -1) continue;
+  problems.push(
+    `${filePath}:${at + 1} — unresolved merge-conflict marker; the file is two documents stapled together, so no platform can follow it (resolve the conflict, then re-run)`
+  );
 }
 
 // 1. Invariant coverage: a rule the platform cannot read is a rule that platform will break.

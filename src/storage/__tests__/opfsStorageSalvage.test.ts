@@ -17,15 +17,21 @@
  * `deleteOpfsHerdArchive`, the `archives-index.json` rebuild inside `listOpfsHerdArchives`,
  * `readPriorUseSentinel` / `markPriorUseSentinelFromSnapshot`,
  * `detectReturningUserWipedStorage`'s archive reason, `shouldRunExportCanary`,
- * `dumpIndexedDbDatabaseToOpfs` (snapshot capture, >1 cursor batch, no IndexedDB), `isVersionError`
- * and `inspectOpfsNamespaces`. OPFS itself is the in-memory directory tree; IndexedDB is
- * `fake-indexeddb`, so no browser storage is touched.
+ * `dumpIndexedDbDatabaseToOpfs` (snapshot capture, >1 cursor batch, no IndexedDB, an unreadable
+ * rescue connection), `dumpRawRecordsToOpfsRecoveryBackup`'s unwritable dump, `isVersionError`
+ * and `inspectOpfsNamespaces`, plus the `/backups` vault-index self-heal (lost index, corrupt
+ * index, filename-derived kinds, unusable entries, an empty folder). OPFS itself is the in-memory
+ * directory tree; IndexedDB is `fake-indexeddb`, so no browser storage is touched.
  */
 
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildArchivedAnimalsBundle } from '../../domain/backupVault';
-import type { WorkspaceSnapshot } from '../../domain/models';
+import {
+  APP_SCHEMA_BUILD_TAG,
+  CURRENT_BACKUP_SCHEMA_VERSION,
+  type WorkspaceSnapshot,
+} from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
 import {
@@ -37,6 +43,7 @@ import {
   deleteOpfsVaultBackup,
   detectReturningUserWipedStorage,
   dumpIndexedDbDatabaseToOpfs,
+  dumpRawRecordsToOpfsRecoveryBackup,
   inspectOpfsNamespaces,
   isVersionError,
   listOpfsHerdArchives,
@@ -425,5 +432,189 @@ describe('opfsStorage pre-reset salvage dump and namespace diagnostics', () => {
     expect(unsupported.supported).toBe(false);
     expect(unsupported.totalFiles).toBe(0);
     expect(unsupported.namespaces.every((ns) => ns.exists === false)).toBe(true);
+  });
+
+  it('salvages nothing when the raw-store dump cannot be written', async () => {
+    const mock = createInMemoryOpfsMock({
+      onCreateWritable: () => ({
+        throwOnWrite: new Error('Simulated OPFS disk failure'),
+        spyClose: vi.fn(),
+      }),
+    });
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+
+    const meta = await dumpRawRecordsToOpfsRecoveryBackup({
+      sourceDbName: 'pedigree-disk-failure',
+      reason: 'VersionError on open',
+      stores: { animals: [{ id: 'animal-1' }] },
+    });
+
+    expect(meta).toBeNull();
+    expect(await listOpfsVaultBackups()).toHaveLength(0);
+  });
+
+  it('reports an unreadable rescue connection instead of throwing', async () => {
+    const mock = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+    const openSpy = vi.spyOn(IDBFactory.prototype, 'open').mockImplementation(() => {
+      throw new Error('blocked by another tab');
+    });
+
+    expect(await dumpIndexedDbDatabaseToOpfs('pedigree-blocked', 'open threw')).toBeNull();
+    expect(openSpy).toHaveBeenCalledWith('pedigree-blocked');
+    expect(await listOpfsVaultBackups()).toHaveLength(0);
+  });
+});
+
+describe('opfsStorage vault index self-heal', () => {
+  async function writeBackupFile(
+    mock: ReturnType<typeof createInMemoryOpfsMock>,
+    fileName: string,
+    content: string | Uint8Array
+  ): Promise<void> {
+    const backupsDir = await mock.rootHandle.getDirectoryHandle('backups', { create: true });
+    const handle = await backupsDir.getFileHandle(fileName, { create: true });
+    await writeOpfsFile(handle, content);
+  }
+
+  function backupFiles(mock: ReturnType<typeof createInMemoryOpfsMock>) {
+    const dir = mock.rootNode.dirs.get('backups');
+    if (!dir) throw new Error('No backups directory in the OPFS mock');
+    return dir;
+  }
+
+  it('rebuilds a lost index from the plain and compressed backups on disk', async () => {
+    const mock = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+    const plain = await saveOpfsVaultBackup(SAMPLE_SNAPSHOT, {
+      kind: 'manual',
+      note: 'Plain envelope',
+      policyOverride: { compressVaultBackups: false },
+    });
+    const compressed = await saveOpfsVaultBackup(SAMPLE_SNAPSHOT, {
+      kind: 'pre_upgrade',
+      policyOverride: { compressVaultBackups: true },
+    });
+    expect(plain?.compressed).toBe(false);
+    expect(compressed?.compressed).toBe(true);
+
+    backupFiles(mock).files.delete('vault-index.json');
+    const rebuilt = await listOpfsVaultBackups();
+
+    expect(rebuilt.map((item) => item.fileName).sort()).toEqual(
+      [plain!.fileName, compressed!.fileName].sort()
+    );
+    expect(rebuilt.find((item) => item.fileName === plain!.fileName)).toMatchObject({
+      kind: 'manual',
+      compressed: false,
+      note: 'Plain envelope',
+      workspaceName: SAMPLE_SNAPSHOT.settings.workspaceName || 'My Workspace',
+      animalCount: SAMPLE_SNAPSHOT.animals.length,
+      speciesCount: SAMPLE_SNAPSHOT.speciesProfiles.length,
+    });
+    expect(rebuilt.find((item) => item.fileName === compressed!.fileName)).toMatchObject({
+      kind: 'pre_upgrade',
+      compressed: true,
+    });
+    const indexEntry = backupFiles(mock).files.get('vault-index.json');
+    expect(indexEntry).toBeTruthy();
+    expect(JSON.parse(new TextDecoder().decode(indexEntry!.bytes))).toHaveLength(2);
+  });
+
+  it('derives each rebuilt row from the file it scanned and skips unusable entries', async () => {
+    const mock = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+
+    await writeBackupFile(mock, 'vault-index.json', '{not json');
+    await writeBackupFile(
+      mock,
+      'recovery-pre-reset-20260101.json',
+      JSON.stringify({ animals: [{ id: 'animal-1' }] })
+    );
+    await writeBackupFile(mock, 'monthly-2026-01-0001.json', JSON.stringify({}));
+    await writeBackupFile(
+      mock,
+      'pre-upgrade-0002.json',
+      JSON.stringify({
+        createdAtIso: '2026-02-02T00:00:00.000Z',
+        exportedAtIsoUtc: '2026-01-01T00:00:00.000Z',
+        createdByAppVersion: 'app-x',
+        checksumSha256: 'given-checksum',
+        note: 'kept note',
+      })
+    );
+    await writeBackupFile(
+      mock,
+      'pre-reset-0003.json',
+      JSON.stringify({
+        snapshot: { settings: { workspaceName: 'Hollow Farm' }, speciesProfiles: [{}] },
+      })
+    );
+    await writeBackupFile(
+      mock,
+      'manual-0004.json',
+      JSON.stringify({ exportedAtIsoUtc: '2026-03-03T00:00:00.000Z' })
+    );
+    await writeBackupFile(mock, 'empty.json', new Uint8Array(0));
+    await writeBackupFile(mock, 'broken.json', '{oops');
+    await writeBackupFile(mock, 'list.json', '[]');
+    backupFiles(mock).dirs.set('nested.json', {
+      kind: 'directory',
+      name: 'nested.json',
+      dirs: new Map(),
+      files: new Map(),
+    });
+
+    const rebuilt = await listOpfsVaultBackups();
+    const byName = new Map(rebuilt.map((item) => [item.fileName, item]));
+    expect(rebuilt).toHaveLength(5);
+    expect([...byName.keys()].some((name) => name.startsWith('empty.json'))).toBe(false);
+    expect(byName.has('broken.json')).toBe(false);
+    expect(byName.has('list.json')).toBe(false);
+    expect(byName.has('nested.json')).toBe(false);
+
+    const recovery = byName.get('recovery-pre-reset-20260101.json')!;
+    expect(recovery.kind).toBe('recovery_dump');
+    expect(recovery.animalCount).toBe(1);
+    expect(recovery.photoCount).toBe(0);
+    expect(recovery.speciesCount).toBe(0);
+    expect(recovery.workspaceName).toBe('My Workspace');
+    expect(recovery.schemaVersion).toBe(CURRENT_BACKUP_SCHEMA_VERSION);
+    expect(recovery.createdByAppVersion).toBe(APP_SCHEMA_BUILD_TAG);
+    expect(recovery.createdAtIso).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(recovery.checksumSha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(recovery.note).toBeUndefined();
+    expect(recovery.compressed).toBe(false);
+
+    expect(byName.get('monthly-2026-01-0001.json')!.kind).toBe('monthly');
+    const preUpgrade = byName.get('pre-upgrade-0002.json')!;
+    expect(preUpgrade.kind).toBe('pre_upgrade');
+    expect(preUpgrade.createdAtIso).toBe('2026-02-02T00:00:00.000Z');
+    expect(preUpgrade.createdByAppVersion).toBe('app-x');
+    expect(preUpgrade.checksumSha256).toBe('given-checksum');
+    expect(preUpgrade.note).toBe('kept note');
+
+    const preReset = byName.get('pre-reset-0003.json')!;
+    expect(preReset.kind).toBe('pre_reset');
+    expect(preReset.workspaceName).toBe('Hollow Farm');
+    expect(preReset.speciesCount).toBe(1);
+
+    const manual = byName.get('manual-0004.json')!;
+    expect(manual.kind).toBe('manual');
+    expect(manual.createdAtIso).toBe('2026-03-03T00:00:00.000Z');
+
+    const indexEntry = backupFiles(mock).files.get('vault-index.json');
+    expect(indexEntry).toBeTruthy();
+    expect(JSON.parse(new TextDecoder().decode(indexEntry!.bytes))).toHaveLength(5);
+  });
+
+  it('returns an empty list for a backups folder with no candidate files', async () => {
+    const mock = createInMemoryOpfsMock();
+    setOpfsRootResolverForTest(async () => mock.rootHandle);
+    await writeBackupFile(mock, 'vault-index.json', '{not json');
+    const backupsDir = await mock.rootHandle.getDirectoryHandle('backups', { create: true });
+    await backupsDir.getDirectoryHandle('nested', { create: true });
+
+    expect(await listOpfsVaultBackups()).toEqual([]);
   });
 });

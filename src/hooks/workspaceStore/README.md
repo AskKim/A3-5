@@ -10,7 +10,7 @@ when the two disagree.
 
 ## The boundary (the split is closed)
 
-The series ended on 2026-11-30 at 1,790 lines; the sync-outbox slice on 2026-12-01 took it to 1,710. What is left in `useWorkspaceStore.ts` is the layer, not
+The series ended on 2026-11-30 at 1,790 lines; the 2026-12-01 slices — the sync outbox, the shared port bundles and the OAuth-callback effect — left it at 1,711. What is left in `useWorkspaceStore.ts` is the layer, not
 work waiting to move: state and its setters, the ports every slice is handed, the wiring calls, and the
 200-key return literal. Three things stay inline on purpose:
 
@@ -54,7 +54,7 @@ store may gain a wiring call and a key, never a body.
 | --- | --- |
 | `storeFacades.ts` | Nine `Pick` facades over the store (shell, animal, photo, backup, sync, species, calendar, husbandry, data) plus a compile-time proof that together they cover every key. |
 | `storePorts.ts` | `createStorePorts()` — the React-free bundle of write queue, monotonic revision allocation, logical counter and snapshot ref that the mutation slices and non-component callers share. |
-| `slicePorts.ts` | The bundle every slice is wired with (queue, snapshot ref, device id, revision and counter allocation, clock, outbox, reload, notify, failure reporting), built once per render; `SLICE_CORE_PORT_KEYS` and `slicePorts.test.ts` keep interface, key list and slice deps in step. |
+| `slicePorts.ts` | The bundle every slice is wired with (queue, snapshot ref, device id, revision and counter allocation, clock, outbox, reload, notify, failure reporting), built once per render, plus the restore bundle (safety backup, cache clear, snapshot replace, sync-state clear, vault refresh) the rolling and OPFS restore paths share; `SLICE_CORE_PORT_KEYS` / `SLICE_RESTORE_PORT_KEYS` and `slicePorts.test.ts` keep interfaces, key lists and slice deps in step. |
 
 ### Context slices
 
@@ -74,6 +74,7 @@ store may gain a wiring call and a key, never a body.
 | `useSpeciesProfileActions.ts` | Save a species profile; a rename moves every species-addressed record in one snapshot replace. |
 | `useReservationSale.ts` | Complete a reservation sale: ledger, animal, waitlist and reservation in one slot. |
 | `storeNoticeActions.ts` | Clear/dismiss banner state and locate herd conflicts; the closures behind the return literal. |
+| `startupSchemaNotice.ts` | The one banner slot's precedence rule: a live error wins, the newer-database warning returns when it clears, and one Dismiss press clears only what is on screen. |
 | `useAlertDismissals.ts` | Ignore task ids, clear one species' alert group, dismiss the species memo. |
 | `useSpeciesDataActions.ts` | Whole-snapshot species actions that are not backup or migration: seeding, the three purges, clear-keeping-species and factory reset. |
 | `useTaskCalendarActions.ts` | Chore writes, .ICS export and Google Calendar connect/sync/fallback. |
@@ -104,13 +105,14 @@ store may gain a wiring call and a key, never a body.
 | `useSnapshotReload.ts` | Reload: the full reload that is the slice-core `reloadFromAdapter` port, the silent reload for cross-tab commits and freeze resume, the prior-use sentinel, and the photo/ancestor trim on hide. Selection re-validation is pure (`retainIfPresent`, `reconcileActiveSpecies`, `reconcileReloadSelections`). |
 | `useIdleMaintenance.ts` | Background housekeeping: the monthly OPFS vault backup and the export canary, scheduled on idle, visibility-guarded and pausable. `shouldRunIdleMaintenance` names the four conditions that must all hold. |
 | `useWorkspaceShellEffects.ts` | Shell effects: the diagnostic-route log, the Google Calendar listener (only in `google_calendar` mode), route-gated sync-outbox hydration (`usesSyncOperationsRoute`), theme class and CSS variables, and the five-second status auto-clear. |
+| `useCloudOAuthCallbackEffect.ts` | The OAuth return trip: consumes the PKCE callback once per mount, refreshes the cloud-sync panel, names the connected app folder (or shows the provider's refusal) through `cloudSyncProviderLabel`, and clears the background sync timer on unmount. |
 | `useSyncOutbox.ts` | The outbox's own books: the retention bound applied on every full rewrite, the per-entity revision index (rebuild, merge, one-time hydration from IDB) and `nextEntityRev`. Called first, before any slice, so the index is ready when a write asks for the next revision. |
 | `useSyncActions.ts` | Everything that moves a workspace between devices or brings one back: the delta import and P2P outbox reconcile, cloud app-folder sync and its manual/retry controls, pre-upgrade backup, backup-folder connect, the archived herd bundles and the wiped-storage recovery. |
 
 ## What stays in the store
 
 Slicing stops at the contract. `useWorkspaceStore.ts` is finite on purpose: after the last
-sub-hook was extracted it holds 1,710 lines and nothing else, in five groups.
+sub-hook was extracted it holds 1,711 lines and nothing else, in five groups.
 
 1. **Store shell** — refs, routing history, notice and selection state, and the memory-pressure
    effect. The state lives here because the return literal exposes it.

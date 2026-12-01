@@ -16,18 +16,33 @@
  *
  * Modes:
  *   `--load`  read the three rule files, print each one's size and digest, print the required
- *             output protocol, and write `/tmp/pf-rules-receipt.json`.
+ *             output protocol, and write the session receipt outside the tree.
  *   `--check` (default) compare an existing receipt against the files on disk and fail when a
  *             digest is stale. No receipt is not a failure: a fresh checkout (CI) never ran a
  *             session, so there is nothing to compare.
  *
- * The receipt is deliberately in `/tmp`, not the tree: it describes one sandbox's session, it must
- * never be committed, and it must not survive into another chat's run.
+ * The receipt is deliberately outside the tree: it describes one checkout's session, it must never be
+ * committed, and it must not survive into another chat's run.
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
-const RECEIPT_PATH = '/tmp/pf-rules-receipt.json';
+/**
+ * The receipt path, keyed by the checkout it describes. A single named file in the temp directory is
+ * shared by every chat and worktree on the machine, so `--load` in one sandbox would make `--check`
+ * in another compare digests of files it never read; the cwd digest keeps each checkout to its own
+ * receipt while staying stable across invocations (which is what makes `--load` then `--check` work).
+ * `PF_RULES_RECEIPT_DIR` moves it for a harness that wants the file somewhere specific.
+ */
+export const rulesReceiptPath = (): string =>
+  path.join(
+    process.env.PF_RULES_RECEIPT_DIR ?? os.tmpdir(),
+    `pf-rules-receipt.${createHash('sha256').update(process.cwd()).digest('hex').slice(0, 12)}.json`
+  );
+
+const RECEIPT_PATH = rulesReceiptPath();
 
 /** The binding documents, in the order the master prompt names them. */
 const RULES: readonly { path: string; role: string }[] = [
@@ -42,6 +57,25 @@ const PROTOCOL: readonly string[] = [
   'PLANS: mine=<topic|none> held=<n> open=<n>   (or NO PENDING WORK when docs/plans/ is empty)',
   'STATUS: <what the work is now, ≤ 45 characters>',
   'Need from you: <the one thing that unblocks it, or "nothing.">',
+];
+
+/**
+ * The binding core: the rules that bite a run within its first few tool calls, distilled from the
+ * three documents and printed first. The documents stay the authority — but 68 KB of rules is a
+ * reason to skip the load, not a reason to read it, and a reason-based skip is how a session can
+ * follow one file for hundreds of tool calls while never opening the others. One screen of the rules
+ * that are actually enforced, with the files named, is the cheap path that removes the excuse.
+ */
+const CORE: readonly string[] = [
+  'React + Vite + TypeScript PWA only — never convert it; `android-wrapper/` is a thin WebView shell.',
+  'Layers: @engine (no domain terms) → @features (no sibling imports) → @domain (no DOM) → @app composes.',
+  'No type escapes: `as any`, `@ts-ignore`, `@ts-expect-error` are forbidden — fix the root type.',
+  'Diff-first: targeted edits, report `git diff`, read the window not the file, scratch in /tmp.',
+  'Log work in `src/domain/improvements/`, then `npm run regen:ledgers` — never hand-edit a ledger.',
+  'Gates before landing: `npm run verify` (two halves) + `npm run build`; `verify:chunks` when imports changed.',
+  'Land it yourself on `main`, syncing by merge — never force-push; regenerate rendered files.',
+  'Live surfaces are off-limits: `release`, `deploy-pages.yml`, the Pages source; tags and releases are the owner’s.',
+  'Never delete `prompts/master_system_prompt.md`, and never edit it unless the current request asks.',
 ];
 
 const sha256 = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
@@ -78,6 +112,12 @@ function load(): number {
     files: Object.fromEntries(loaded.map((file) => [file.path, sha256(file.text)])),
   };
   fs.writeFileSync(RECEIPT_PATH, `${JSON.stringify(receipt, null, 2)}\n`, 'utf8');
+
+  console.log('[rules:load] The binding core — the rules that bite in the first few tool calls:');
+  for (const line of CORE) console.log(`  - ${line}`);
+  console.log(
+    '[rules:load] Those lines summarise, they do not replace: the three files above are the authority.'
+  );
 
   console.log('[rules:load] Output protocol these documents require, on every coding reply:');
   for (const line of PROTOCOL) console.log(`  ${line}`);

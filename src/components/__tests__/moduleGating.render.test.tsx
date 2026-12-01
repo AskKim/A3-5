@@ -490,8 +490,9 @@ describe('module gating — wiki / local library', () => {
 });
 
 /**
- * Every route the shell knows is read from `src/App.tsx` rather than restated here: the sweep only
- * means something if a screen added to the route map without a module registration fails loudly.
+ * Every route the shell knows is read from the route registry rather than restated here: the sweep
+ * only means something if a screen added to the route map without a module registration fails
+ * loudly.
  */
 const SHELL_ROUTE_IDS = ['home', 'settings', 'development', 'prompts', 'suggestions'];
 
@@ -500,13 +501,13 @@ const NON_ROUTE_MODULE_IDS = ['genetics', 'healthReference', 'binder'];
 
 function readWorkspaceRoutes(): string[] {
   // Vitest runs from the repo root, so the route map is read from the source the shell ships.
-  const source = readFileSync('src/App.tsx', 'utf8');
+  const source = readFileSync('src/components/routes/index.tsx', 'utf8');
   const block =
     /const ROUTES = \{([\s\S]*?)\} as const satisfies Record<WorkspaceRoute, WorkspaceRoute>;/.exec(
       source
     );
   if (!block) {
-    throw new Error('Workspace route map not found in src/App.tsx');
+    throw new Error('Workspace route map not found in src/components/routes/index.tsx');
   }
   return [...block[1].matchAll(/^\s{2}([A-Za-z]+):/gm)].map((match) => match[1]);
 }
@@ -566,10 +567,15 @@ describe('module registry gating coverage', () => {
           module.id === moduleId ? { ...module, status: 'hidden' as const } : module
         ),
       };
+      const enabledBefore = APP_MODULES.filter((module) =>
+        isModuleEnabled(PEDIGREE_APP_CONFIG, module.id)
+      ).map((module) => module.id);
       expect(isModuleEnabled(config, moduleId)).toBe(false);
       expect(
-        APP_MODULES.filter((module) => module.id !== moduleId && isModuleEnabled(config, module.id))
-      ).toHaveLength(APP_MODULES.length - 1);
+        APP_MODULES.filter((module) => module.id !== moduleId && isModuleEnabled(config, module.id)).map(
+          (module) => module.id
+        )
+      ).toEqual(enabledBefore.filter((id) => id !== moduleId));
     }
   });
 

@@ -27,6 +27,7 @@ export const IMP_382: ImprovementEntry = {
   files: [
     'package.json',
     'scripts/README.md',
+    '.github/workflows/ci.yml',
     'src/domain/improvements/prose/imp-382.ts',
     'EXTRACTION_INVENTORY.md',
   ],
