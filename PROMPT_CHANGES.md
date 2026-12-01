@@ -328,7 +328,7 @@ Status:     active
 3. Keep the `AGENTS.md` line pointing at `prompts/master_system_prompt.md` §1 so there is one canonical wording.
 
 ## master_system_prompt 2026-12-01 — Releases And Tags Are Owner-Only
-Prompt:     prompts/master_system_prompt.md @ PENDING
+Prompt:     prompts/master_system_prompt.md @ 2003879
 Why:        The owner tags and releases through personal procedures of their own. The master prompt said nothing about it, so an agent that had just run the pin-readiness gate row offered to create the `v0.1.0-alpha.3` tag itself.
 Changed:    Adds one directive to `prompts/master_system_prompt.md` §1: never create or push a release tag (`git tag`, `git push --tags`) and never dispatch the release workflow (`release.yml`, `build-android-apk.yml`);…
 Status:     active
