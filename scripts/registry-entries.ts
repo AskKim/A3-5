@@ -467,8 +467,11 @@ for (const entry of entries) {
   }
 }
 for (const module of proseModules) {
-  if (!entries.some((entry) => entry.number === module.number)) {
-    problems.push(`prose/${module.fileName} has no matching entries/${module.fileName} — delete it or add the entry`);
+  // A prose module backs either a per-file entry or one entry of a frozen `registry-part-0N.ts`,
+  // which is where the S3/S4 codemod puts the legacy prose.
+  const owned = entries.some((entry) => entry.number === module.number) || frozenNumbers.has(module.number);
+  if (!owned) {
+    problems.push(`prose/${module.fileName} has no entry behind it — delete it or add the entry`);
   }
 }
 
