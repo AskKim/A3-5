@@ -58,6 +58,8 @@ jobs:
         run: npm run verify:reflow-browser
       - name: Site identity
         run: npm run verify:site-identity -- --base="/fixture/"
+      - name: Browser reflow
+        run: npm run verify:reflow-browser
 `;
 
 const TABLE = `| # | Step | Command |
