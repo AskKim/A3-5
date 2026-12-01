@@ -186,6 +186,16 @@ describe('exporters/registry — extensible non-native format exporters', () => 
     );
     expect(reimportPreview.animals.some((a) => a.name === rabbit.name)).toBe(true);
 
+    // The link table must not be read as a second herd. `pedigree_links.csv` carries an Animal_ID
+    // and a Name but no Sex, so when the classifier missed it the 81 link rows rebuilt the animals
+    // they pointed at with sex Unknown — and every one of those then failed the sire/dam sex rule.
+    expect(reimportPreview.diagnostics.filter((d) => d.classification === 'animals')).toHaveLength(1);
+    expect(reimportPreview.diagnostics.some((d) => d.classification === 'pedigree_links')).toBe(true);
+    for (const original of snapshot.animals) {
+      const back = reimportPreview.animals.find((a) => a.id === original.id);
+      if (back) expect(back.sex).toBe(original.sex);
+    }
+
     const worksheet = runExternalExporter('registry-worksheet-csv', {
       snapshot,
       speciesName: 'Rabbit',

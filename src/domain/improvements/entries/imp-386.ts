@@ -10,7 +10,11 @@
  * covered by the same mount. The cage location editor is proven the same way: a new pen saves its
  * trimmed label with the capacity clamp and its optional feed and maintenance links, a refused save
  * keeps the form, an in-place edit saves the new label, section and capacity, and the row's remove
- * control deletes the location.
+ * control deletes the location. The species settings row is checked too: the pin toggle names
+ * itself pinned once it is, deleting sample records asks first and only the panel button deletes,
+ * deleting every record offers the timestamped safety backup with its own reason, removing an
+ * empty species is refused while it is the only species, and the printable binder, the schedule
+ * editor and the bulk migration dialog all open and close.
  * PART 2 — FOR AI / DEVELOPERS: IMP-386. Rendered suite for `SpeciesDashboardScreen.tsx`; registered
  * through `./index.ts`, which is generated — never move it into a `registry-part-0N.ts` file.
  */
@@ -20,7 +24,7 @@ import type { ImprovementEntry } from '../types';
 export const IMP_386: ImprovementEntry = {
   id: 'IMP-386',
   claimToken: '905b3e34-2cd4-4146-9f38-3ac9ffafcec0',
-  title: 'The Cage Prompt, the Show Vault and the Location Editor Are Checked',
+  title: 'The Cage Prompt, the Show Vault, the Editors and the Settings Row Are Checked',
   category: 'species-ux',
   release: 'post-alpha.3',
   source: 'session',
@@ -44,9 +48,13 @@ export const IMP_386: ImprovementEntry = {
         'Save Location',
         'Edit label for',
         'Remove location',
+        'Pinned as Startup Page',
+        'pre-remove-species',
+        'Remove Empty ',
+        'Close migration modal',
       ],
       rationale:
-        'These labels are the ask-first, vault and location-editor contracts: lose them and the suite passes while the screen over-fills a pen, saves an entry inside a withdrawal window, attaches certificates past the cap, or stops saving a pen label and capacity.',
+        'These labels are the ask-first, vault, location-editor and settings contracts: lose them and the suite passes while the screen over-fills a pen, saves an entry inside a withdrawal window, attaches certificates past the cap, stops saving a pen label and capacity, deletes a species dataset without its safety backup, or offers to remove a species that cannot be removed.',
     },
     {
       filePath: 'scripts/chunk-budget.json',
