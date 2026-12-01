@@ -13,6 +13,7 @@
 | a11y-setup | preflight | `run/a11y.md` | FIRST_TIME | A | ai-studio → freebuff |
 | crawl-setup | preflight | `run/crawl-setup.md` | FIRST_TIME | A | ai-studio → freebuff |
 | ci-setup | preflight | `run/ci-setup.md` | FIRST_TIME | A | ai-studio → freebuff |
+| hardening-setup | preflight | `run/hardening-setup.md` | FIRST_TIME | A | ai-studio → freebuff |
 | a11y-check | preflight | `run/a11y-check.md` | REUSABLE | A | ai-studio → freebuff |
 | modularity-check | preflight | `run/modularity-check.md` | REUSABLE | A | ai-studio → freebuff |
 | spaghetti-audit | preflight | `run/spaghetti-audit.md` | REUSABLE | A | ai-studio → freebuff |
@@ -20,14 +21,17 @@
 | agent-optimization-audit | preflight | `run/agent-optimization-audit.md` | REUSABLE | A | ai-studio → freebuff |
 | reusability-check | preflight | `run/reusability-check.md` | REUSABLE | A | ai-studio → freebuff |
 | core-hygiene | preflight | `run/core-hygiene.md` | REUSABLE | A | ai-studio → freebuff |
+| hardening-check | preflight | `run/hardening-check.md` | REUSABLE | A | ai-studio → freebuff |
 | release-check-p1 | release | `run/release-check.md` | REUSABLE | A | ai-studio → freebuff |
 | attribution-audit | preflight | `run/audit.md` | REUSABLE | A | ai-studio → freebuff |
 | ver-update | release | `run/ver-update.md` | REUSABLE | A | ai-studio → freebuff |
 | ai-baseline | preflight | `run/ai.md` | FIRST_TIME | B | antigravity → freebuff |
 | scripts-lint-setup | preflight | `run/scripts-lint-setup.md` | FIRST_TIME | B | antigravity → freebuff |
 | backup-setup | preflight | `run/backup-setup.md` | FIRST_TIME | B | antigravity → freebuff |
+| security-setup | preflight | `run/security-setup.md` | FIRST_TIME | B | antigravity → freebuff |
 | crawl-guide | preflight | `run/crawl-guide.md` | REUSABLE | B | antigravity → freebuff |
 | backup-check | preflight | `run/backup-check.md` | REUSABLE | B | antigravity → freebuff |
+| security-check | preflight | `run/security-check.md` | REUSABLE | B | antigravity → freebuff |
 | ci-guide | preflight | `run/ci-guide.md` | REUSABLE | B | antigravity → freebuff |
 | release-check-p2 | release | `run/release-check.md` | REUSABLE | B | antigravity → freebuff |
 | release-plan | release | `run/release-plan.md` | REUSABLE | B | antigravity → freebuff |

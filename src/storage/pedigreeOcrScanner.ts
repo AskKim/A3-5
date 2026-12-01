@@ -29,6 +29,7 @@ import {
   parsePedigreeOcrResult,
   PedigreeOcrParseResult,
 } from '../domain/importers/pedigreeOcrParser';
+import { OCR_ENGINE_PATHS } from './ocrEngineAssets';
 import {
   extractPedigreePdfPages,
   MAX_PDF_SCAN_BYTES,
@@ -207,6 +208,8 @@ async function runTesseractBoxesWithTimeout(
   const workPromise = (async () => {
     onProgress?.('Starting local OCR engine...', 22);
     const createdWorker = await createWorker('eng', 1, {
+      // Same-origin worker/core/data: tesseract's jsDelivr defaults are never used.
+      ...OCR_ENGINE_PATHS,
       logger: (msg) => {
         if (msg.status === 'recognizing text' && typeof msg.progress === 'number') {
           onProgress?.('Scanning pedigree layout & ancestors...', Math.round(32 + msg.progress * 58));
