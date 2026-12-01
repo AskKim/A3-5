@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (384)
+## Logged Improvements (386)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6694,3 +6694,33 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. If a hidden build reports a cycle naming chunks no allowlisted entry contains together, that is a real graph change: group the members (see `domain-foundations` in vite.config.ts) and re-check all-active, because grouping moves which simple cycle gets reported.
 2. `--write-allowlist` writes the all-active cycle set only; run it with every module active, never from a tree that is hiding screens.
+
+## 2026-12-01 — An Imported Animal Has To Name Itself
+Why:        A third-party or hand-edited JSON file should not be able to inflate the herd with rows nobody can identify. The audit reached this by merging a two-field record and watching it appear as "Unnamed";…
+Changed:    `src/domain/importedAnimalCompleteness.ts`, `src/hooks/workspaceStore/backupImportController.ts`, `src/domain/__tests__/importedAnimalCompleteness.test.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/importedAnimalCompleteness.ts` must contain `isIdentifiableImportedAnimal`, `partitionIdentifiableImportedAnimals` — *One rule, one place: the importer, the toast and the test read the same predicate, so a later "allow blank names" tweak cannot diverge between them.*
+- `src/hooks/workspaceStore/backupImportController.ts` must contain `partitionIdentifiableImportedAnimals`, `describeSkippedImportedAnimals` — *The merge branch is where an anonymous record used to install; filtering there keeps every other import path honest without touching replace semantics.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the name-or-tattoo rule in `importedAnimalCompleteness.ts` rather than inlining a check in the controller: the tester, the importer and the toast all read it, and a duplicated rule is how the importer and its message drift apart.
+2. Do not extend the gate to sex or birth date without measuring what real HerdBoss and CSV exports carry — those fields are genuinely blank in farm spreadsheets, and rejecting on them would drop records the audit never complained about.
+3. The replace path intentionally still installs what the file says: a restore is meant to reproduce the file, and the safety snapshot is the escape hatch there.
+
+## 2026-12-01 — An Open Plan Is the Next Request, Not "Nothing"
+Why:        A run ended with `Need from you: nothing.` after landing a slice of this chat's own open plan — accurate about decisions, wrong about the next turn: the owner had to ask why nothing was needed when the plan clearly continued.…
+Changed:    `AGENTS.md`, `GEMINI.md`, `prompts/master_system_prompt.md`, `src/domain/promptRegistry.ts`, `src/domain/improvements/claims/IMP-402.json`, `src/domain/improvements/entries/imp-402.ts`, `src/domain/improvements/prose/imp-402.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
+Rejected:   Silencing the handoff line entirely while a plan is open: that loses the one place a stale hold, a missing secret or a device test is reported, which is what the line exists for.
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `An open plan this chat still holds is the next request.`, `never "no next turn needed"` — *This is the sentence an agent reads at close-out; without it §8 offers "nothing" and "the next request to type" as equals and a slice that landed picks the wrong one.*
+- `prompts/master_system_prompt.md` must contain `is the next request to type (`continue`), not an offer` — *The master prompt outranks the platform files, so the exception has to be there too or a model reading it first still treats the next row as an offer it must not make.*
+- `GEMINI.md` must contain `Need from you: continue — next slice:` — *The worked example is what models copy; with only the "nothing" example in the file, the wrong line is the one demonstrated.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the three copies aligned: the rule in `AGENTS.md` §8, the exception in the master prompt, and both worked examples in `GEMINI.md`.
+2. Do not turn this into "always ask whether to continue": an offer of a *new* handoff is still forbidden, and a released plan still closes with `nothing`.
+3. Run `npm run verify:agent-config` and `npm run verify:prompts` after editing any of the three files; the second also re-renders `PROMPT_CHANGES.md`.
