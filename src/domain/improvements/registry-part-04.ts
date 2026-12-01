@@ -313,6 +313,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       'src/components/SpeciesDashboardScreen.tsx',
       'src/components/HerdScreen.tsx',
       'src/components/SettingsAndSyncScreen.tsx',
+      'src/components/settingsScreenStoreProps.ts',
       'src/domain/__tests__/healthReference.test.ts',
       'src/storage/__tests__/vetDocsFolder.test.ts',
     ],
@@ -365,8 +366,16 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: [
           'HealthReferenceModal',
           'vetDocsReminder.showBanner',
-          'onOpenHealthReference',
+          'openHealthReference',
         ],
+      },
+      {
+        // The settings launcher moved into its props builder (IMP-393); the prop-level pin follows
+        // it, so the health library still reaches Settings instead of only the species screens.
+        filePath: 'src/components/settingsScreenStoreProps.ts',
+        requiredSubstrings: ['onOpenHealthReference'],
+        rationale:
+          'Settings lost its own launcher attribute when the props moved into a builder (IMP-393); without this pin the health library could quietly stop being offered from Settings while every species screen still compiles.',
       },
       {
         filePath: 'src/components/SpeciesDashboardScreen.tsx',

@@ -268,10 +268,12 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         ],
       },
       {
+        // The Admin launcher moved into the settings props builder (IMP-393), so the shell pin is the
+        // callback it hands that builder and the prop-level pin stays on the screen above.
         filePath: 'src/App.tsx',
         requiredSubstrings: [
           'returnRouteFromPrompts',
-          'onOpenAdmin',
+          'openAdmin',
         ],
       },
     ],
