@@ -29,6 +29,7 @@ export const IMP_409: ImprovementEntry = {
     'prompts/preflight/uni/pf-launcher-uni-wiring.md',
     'prompts/preflight/uni/templates/pf-launcher-uni-clean.md',
     'src/domain/__tests__/promptsCatalog.test.ts',
+    'src/domain/promptsCatalog.ts',
     'src/domain/improvements/claims/IMP-409.json',
     'src/domain/improvements/entries/imp-409.ts',
     'src/domain/improvements/prose/imp-409.ts',
@@ -38,6 +39,12 @@ export const IMP_409: ImprovementEntry = {
     'IMPROVEMENTS.md',
   ],
   invariants: [
+    {
+      filePath: 'src/domain/promptsCatalog.ts',
+      requiredSubstrings: ["'readme.md'"],
+      rationale:
+        'A readme beside the prompts is documentation, not instructions anyone runs: the catalog test counts what this suffix list excludes, so a root `README.md` entering the catalog is a regression rather than a new prompt.',
+    },
     {
       filePath: 'prompts/preflight/uni/manifest/preflight.manifest.json',
       requiredSubstrings: ['"id": "regression-check"', '"phase": "A"'],
