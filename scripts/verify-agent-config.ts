@@ -38,8 +38,8 @@
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
+import { rulesReceiptPath } from './agent-rules';
 
 interface AgentFile {
   path: string;
@@ -171,13 +171,11 @@ const RULES_CHAIN: readonly { path: string; platform: string; needles: readonly 
   },
 ];
 
-/** Where `npm run rules:load` leaves the session receipt, and how it digests a rule file. */
-// Same derivation as `scripts/agent-rules.ts`: one receipt per checkout, never a fixed `/tmp` file
-// two chats would overwrite for each other.
-const RULES_RECEIPT = path.join(
-  os.tmpdir(),
-  `pf-rules-receipt-${createHash('sha256').update(process.cwd()).digest('hex').slice(0, 12)}.json`
-);
+/**
+ * Where `npm run rules:load` leaves the session receipt, and how it digests a rule file. The path is
+ * resolved by the loader itself so the two scripts cannot disagree about it.
+ */
+const RULES_RECEIPT = rulesReceiptPath();
 const ruleDigest = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
 
 /** Retired wording that must not come back: it teaches a protocol or a path the repo moved on from. */

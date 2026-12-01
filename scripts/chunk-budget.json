@@ -8,7 +8,7 @@
     "improvement-registry",
     "ledger-prose"
   ],
-  "dataChunkKiB": 1216,
+  "dataChunkKiB": 1218,
   "dataPrecacheKiB": 0,
   "boot": {
     "maxChunks": 32,
