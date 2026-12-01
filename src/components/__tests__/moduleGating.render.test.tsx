@@ -567,10 +567,15 @@ describe('module registry gating coverage', () => {
           module.id === moduleId ? { ...module, status: 'hidden' as const } : module
         ),
       };
+      const enabledBefore = APP_MODULES.filter((module) =>
+        isModuleEnabled(PEDIGREE_APP_CONFIG, module.id)
+      ).map((module) => module.id);
       expect(isModuleEnabled(config, moduleId)).toBe(false);
       expect(
-        APP_MODULES.filter((module) => module.id !== moduleId && isModuleEnabled(config, module.id))
-      ).toHaveLength(APP_MODULES.length - 1);
+        APP_MODULES.filter((module) => module.id !== moduleId && isModuleEnabled(config, module.id)).map(
+          (module) => module.id
+        )
+      ).toEqual(enabledBefore.filter((id) => id !== moduleId));
     }
   });
 

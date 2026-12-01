@@ -89,7 +89,9 @@ describe('ModuleReferenceScreen', () => {
     const summary = screen.getByText(/framework ·/i);
     expect(summary.textContent).toContain(`${FRAMEWORK_MODULE_IDS.length} framework`);
     expect(summary.textContent).toContain(`${CONTENT_MODULE_IDS.length} content`);
-    expect(summary.textContent).toContain('0 hidden');
+    expect(summary.textContent).toContain(
+      `${APP_MODULES.filter((module) => module.status === 'hidden').length} hidden`
+    );
   });
 
   it('quick-jumps to the framework and content groups it names', () => {
