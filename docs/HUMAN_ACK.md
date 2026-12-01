@@ -15,7 +15,7 @@ Tick one:
 npm run human-ack -- sign HUM-1 --note "checked on my phone"
 ```
 
-**Signed off: 3 of 10.**
+**Signed off: 4 of 10.**
 
 ## `release-check-p2` — `prompts/preflight/uni/run/release-check.md`
 
@@ -28,7 +28,7 @@ npm run human-ack -- sign HUM-1 --note "checked on my phone"
 - [ ] **HUM-4** — GitHub About box, branch protection rules, and stale branch cleanup.
 - [x] **HUM-7** — Rulesets, strict only on the live repo: AskKim/Pedigree → "Main" (refs/heads/main) with Restrict deletions, Block force pushes, Require a pull request (1 approval) and Require status checks → "Test, Typecheck & Build", Bypass → Repository admin; Pedigree "Release" and all three AskKim/A3-5 rulesets keep deletion and force-push protection only, because GitHub Actions cannot be a bypass actor and dev chats must land directly. Done when the rulesets match that split.
 - [x] **HUM-8** — v* tag rule: Settings → Rules → Rulesets → New ruleset → New tag ruleset → Target tags "v*" → Enforcement Active → tick "Restrict deletions" and "Block force pushes" → Create. Done when a published tag is never moved or deleted, which is what makes it immutable.
-- [x] **HUM-9** — Dependabot in both repos: AskKim/A3-5 and AskKim/Pedigree → Settings → Code security → "Dependabot alerts" on, then "Dependabot security updates" on; .github/dependabot.yml adds weekly npm, gradle and actions PRs. Done when a dependabot[bot] PR exists — the alerts API answers 403 saying "disabled" only while the feature is off, and "not accessible" once it is on.
-- [ ] **HUM-10** — Private vulnerability reporting: Settings → Code security and analysis → "Private vulnerability reporting" → Enable, then confirm the form appears under Security → Advisories → Report a vulnerability, which is the route SECURITY.md sends a reporter to.
+- [x] **HUM-9** — Dependabot in both repos: AskKim/A3-5 and AskKim/Pedigree → Settings → Security and quality → Advanced security → "Dependabot alerts" on, then "Dependabot security updates" on; .github/dependabot.yml adds weekly npm, gradle and actions PRs. Done when a dependabot[bot] PR exists — the alerts API answers 403 saying "disabled" only while the feature is off, and "not accessible" once it is on.
+- [x] **HUM-10** — Private vulnerability reporting on the live repo (AskKim/Pedigree): Settings → Security and quality → Advanced security → "Private vulnerability reporting" → Enable. Done when a signed-out visitor sees "Report a vulnerability" on `/security/advisories`, which is the route SECURITY.md sends a reporter to — the owner signed in as admin sees "New draft security advisory" instead, because admins open advisories directly rather than filing reports.
 - [ ] **HUM-5** — Legal/licensing sign-off on `THIRD_PARTY_NOTICES.md`, and Search Console submission when the sitemap changed.
 - [ ] **HUM-6** — Final go/no-go on publishing the GitHub Release and updating the live site.
