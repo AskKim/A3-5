@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (265 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (269 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (337)
+## Logged Improvements (345)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -5702,7 +5702,6 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `isolate: true`, `S3b trial measured` — *The trial result has to survive next to the setting, or the next agent re-runs the same 126-second experiment and ships 16 red files.*
-- `docs/plans/handoff-repo-ergonomics.yaml` must contain `126s`, `16 of 228 files`, `338 KiB` — *The numbers are the decision: they are what makes the isolation triage and the prose split separately sized handoffs instead of guesses.*
 
 **Restoration Playbook if Overwritten:**
 1. To retry isolation: flip `isolate: false`, run the full suite, and expect 16 files to fail on shared state; triage them file by file before it can ship — the setting is a 59-second win, not a free one.
@@ -5879,11 +5878,12 @@ Status:     active
 
 ## 2026-11-30 — Alpha 3 Notes Stop Claiming the Unbuilt QR Exchange
 Why:        The Alpha 3 changelog, store notes, in-app release notes, architecture guide and roadmap all said device-to-device QR exchange had shipped. Nothing in `src/` can scan or receive a QR code — only generate one — so a release built on those…
-Changed:    `CHANGELOG.md`, `public/version.json`, `fastlane/metadata/android/en-US/changelogs/2.txt`, `docs/ARCHITECTURE_GUIDE.md`, `README.md`, `ROADMAP.md`, `src/domain/milestones.ts`, `src/domain/__tests__/milestones.test.ts`, `docs/plans/handoff-platform-device-verification.yaml`, `docs/plans/handoff-structural-debt.yaml`, `docs/plans/handoff-engine-extraction.yaml`, `docs/plans/handoff-v3-pin-readiness.yaml`, `IMPROVEMENTS.md`, `MODULES.md`
+Changed:    `CHANGELOG.md`, `public/version.json`, `fastlane/metadata/android/en-US/changelogs/2.txt`, `docs/ARCHITECTURE_GUIDE.md`, `README.md`, `ROADMAP.md`, `src/app/adminModuleReference.ts`, `src/engine/primitives/qrCodec.ts`, `src/domain/qrCode.ts`, `src/domain/milestones.ts`, `src/domain/__tests__/milestones.test.ts`, `docs/plans/handoff-platform-device-verification.yaml`, `docs/plans/handoff-structural-debt.yaml`, `docs/plans/handoff-engine-extraction.yaml`, `docs/plans/handoff-v3-pin-readiness.yaml`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `src/domain/milestones.ts` must contain `targetRelease: '0.1.0-alpha.4'`, `human-level testing`, `'automated-tested-modules'` — *The retargeted QR item, the human-testing caveat and the tested-module list are the three things a later roadmap tidy-up would drop; naming them keeps the release list honest.*
+- `src/app/adminModuleReference.ts` must contain `'LAN device-to-device sync'`, `never transfers a herd` — *The chart is where a reader decides what hiding `p2p-sync` removes; without the LAN wording and the QR caveat the row reads as the unbuilt QR exchange and the label drifts back.*
 - `src/domain/__tests__/milestones.test.ts` must contain `human-level testing`, `'alpha-4'`, `'alpha-5'` — *The shelved versions are only preserved if a test reads them; without this the V4/V5 records can vanish in a refactor and nobody notices.*
 
 **Restoration Playbook if Overwritten:**
@@ -5893,7 +5893,7 @@ Status:     active
 
 ## 2026-11-30 — Hidden-Module Releases Pass Their Gates and Report What Still Ships
 Why:        The next release hides six or seven modules, and the measured 7-id build failed `verify:chunks` on a boot chunk leaving the closure while the omission gate stayed silent about a hidden module that has no route.…
-Changed:    `scripts/verify-chunk-graph.ts`, `scripts/hidden-omission-plan.ts`, `scripts/verify-hidden-omission.ts`, `src/app/moduleHiderIds.ts`, `src/app/__tests__/hiddenOmissionPlan.test.ts`, `scripts/README.md`
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/hidden-omission-plan.ts`, `scripts/verify-hidden-omission.ts`, `src/app/moduleHiderIds.ts`, `src/app/__tests__/hiddenOmissionPlan.test.ts`, `scripts/README.md`, `ROADMAP.md`, `artifacts/hidden-judge-lands-on-all-species.png`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -5905,6 +5905,134 @@ Status:     active
 1. Treat the boot allowlist as a ceiling for removals only while `HIDDEN_MODULE_IDS` is non-empty; the all-active budget stays exact so an unexplained boot change still fails.
 2. Re-record `scripts/chunk-budget.json` with `npm run verify:chunks -- --write-budget` only after the hidden set for a release is settled, and never to silence an addition.
 3. Keep the screenless-content notice in `verify:hidden-omission`: removing shared domain code is a data-layer refactor, not something the omission plugin can do.
+
+## 2026-11-30 — Granularity Advice Compares Working Files, Not Ledger Bookkeeping
+Why:        An audit of the day the granularity floor landed showed the advisory naming pairs that had nothing to do with each other: IMP-276 (suggestions-backlog protection) "shares 50% of its files" with IMP-185 (the chat status line).…
+Changed:    `src/domain/improvements/granularity.ts`, `src/domain/__tests__/granularity.test.ts`, `src/domain/improvements/README.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Rejected:   Scoring by containment (`shared / smaller file list`): it held the store-split pair IMP-278 ~ IMP-270 at 0.60, but on 2026-11-30 it also flagged 22 pairs, including old entries with no shared outcome (IMP-283 ~ IMP-074 at 0.67, where IMP-074 is nine days older). Jaccard over working files at 0.5 keeps the clusters this audit cares about with far less noise, so the simpler metric was kept.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvements/granularity.ts` must contain `IGNORED_OVERLAP_PATHS`, `isIgnoredOverlapPath`, `sharedWorkingFiles`, `minSharedFiles`, `overlapThreshold: 0.5` — *All five pieces are the fix: drop bookkeeping, keep working files, require two of them, and keep the half-the-work ratio.…*
+- `src/domain/improvements/README.md` must contain `working-file overlap`, `never fails a gate` — *The folder README is where a chat reads what the advisory measures; it has to say that bookkeeping is excluded and that the advice is still not a gate.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the ignored-path list about bookkeeping only: if a real source path is added there, every series built on that path stops being detected.
+2. Re-measure before moving the threshold: the 0.5 floor was kept because the real clusters sit at 0.50–0.67 of working files while the bookkeeping-only pairs sit at 0, and lowering it to 0.4 was measured too — 13 fold-in notes instead of 8, on unrelated older entries.
+3. Keep `minSharedFiles` at 2 or higher; a single shared file is an import, not a series.
+
+## 2026-11-30 — Boot Relock, Handoff Index, Generated Inventory Counts and Sweep Hygiene: the S4 Tools
+Why:        Remove the four manual steps the plan named, each of which had already produced a wrong number in the repo, and make their rules gates instead of prose.
+Changed:    `scripts/relock-boot.ts`, `scripts/handoff-list.ts`, `scripts/verify-inventory.ts`, `scripts/verify-sweep-hygiene.ts`, `scripts/README.md`, `package.json`, `.github/workflows/ci.yml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `package.json` must contain `"relock:boot"`, `"handoff:list"`, `"verify:inventory"`, `"verify:sweep-hygiene"`, `npm run verify:inventory`, `npm run verify:sweep-hygiene` — *The two gates must stay in the chain they police, and the two tools are reached by the names the docs give; `verify:sweep-parity` refuses a chain gate CI never runs, so the ci.yml…*
+- `.github/workflows/ci.yml` must contain `npm run verify:inventory`, `npm run verify:sweep-hygiene` — *CI runs both gates, so a stale inventory count or a fixed /tmp path fails a pull request rather than a sweep nobody repeats.*
+- `scripts/verify-inventory.ts` must contain `buildModuleCatalog`, `Non-Test Files`, `--write` — *The counts come from the catalog that already feeds MODULES.md; a re-typed number is the drift this gate exists to catch.*
+- `scripts/relock-boot.ts` must contain `BOOT_ENTRY_LOCK_CHECKSUMS`, `--write` — *Read-only by default and opt-in to write, so a stale hash is reported with its replacement instead of being silently pinned.*
+- `scripts/verify-sweep-hygiene.ts` must contain `mkdtemp`, `engines.node` — *A named /tmp file is what made one sweep report another process result, and the Node range is what CI and the package must agree on.*
+
+**Restoration Playbook if Overwritten:**
+1. Ranked follow-ups this handoff handed off (in order of value per run): (1) LEGACY REGISTRY EMIGRATION — move the ~230 entries out of `registry-part-01..05` into `entries/`, one gate run per part, with a decision per entry about its inline rationales; wait until the per-entry write path has been stable for a release. (2) LAZY REGISTRY PROSE — prose is 338 KiB of 1,020 KiB of registry source (33%), so move `summary`, `userIntent` and `restorePlaybook` behind a lazily resolved per-id module, but change the synchronous ledger render first, because that is the blocker. (3) SUITE ISOLATION — `isolate: false` measured 126s against 185s with 16 of 228 files red on shared module state (fake-indexeddb, module singletons, timers); triage file by file before it ships. (4) PARSED STRUCTURAL GATES — convert the old substring-token guards to parsed assertions with a new `requiredCommands` invariant kind, writing the Pages and release wiring ones around the rule that those files are never edited. (5) INVENTORY NARRATIVE — the counts are generated now, but the classification sections are still hand-written; decide whether the narrative stays hand-maintained before generating more of it.
+2. Not started and deliberately not planned in detail: publishing the extracted package, the starter template, and the sql.js to sqlite-wasm OPFS swap. They live in `handoff-engine-extraction.yaml`; this plan only made pursuing them cheaper.
+3. After a sanctioned boot edit: `npm run relock:boot` to see the new hash, `npm run relock:boot -- --write` to pin it in both places, then `npm run build && npm run verify:chunks`.
+4. After moving or deleting a module: `npx tsx scripts/verify-inventory.ts --write` rewrites the counts, but the gate still fails until the section bullet is added or deleted — the list is what the count is counted from.
+5. When picking up a plan: `npm run handoff:list` for title, next action, last commit and blocker; `npm run plans:claim -- list` for who holds what and how stale the heartbeat is.
+
+## 2026-11-30 — Photo Hydration Needs Ids, and the Vault Backup Streams Instead of Stringifying Twice
+Why:        The memory audit's last snapshot WARNs: an id-less photo hydration read every full-resolution data URL in one map, and the vault path held two or three serialized copies of a photo-bearing snapshot (stringify, then hash over a fresh UTF-8…
+Changed:    `src/engine/primitives/jsonStream.ts`, `src/engine/primitives/crypto.ts`, `src/engine/storage/opfsStream.ts`, `src/storage/opfsTempStream.ts`, `src/storage/opfsStorage.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/storageAdapter.ts`, `src/domain/backupVault.ts`, `src/engine/__tests__/jsonStream.test.ts`, `src/domain/__tests__/backupVault.test.ts`, `src/storage/__tests__/pedigreeLazyFetch.test.ts`
+Rejected:   Capping the id-less photo reads to a page: a partially hydrated map silently looks complete to the caller, so the unbounded mode was removed instead of bounded.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/webSqliteAdapter.ts` must contain `if (!photoIds || photoIds.length === 0) return out;`, `if (!batchIds || batchIds.length === 0) return out;`, `if (!entryIds || entryIds.length === 0) return out;` — *An id-less call that reaches the table again restores the whole-photo-table hydration peak the audit reported.*
+- `src/domain/backupVault.ts` must contain `createVaultBackupJsonStream`, `iterateJsonTextChunks`, `sha256HexTextStream` — *The streamed envelope is only bounded while it iterates the snapshot in chunks; stringifying it first brings back the copies.*
+- `src/engine/primitives/jsonStream.ts` must contain `export function* iterateJsonTextChunks` — *The streamed document must concatenate to `JSON.stringify(value)` byte for byte, or stored checksums stop matching on load.*
+
+**Restoration Playbook if Overwritten:**
+1. Never re-add a no-id branch to the batch photo readers: page ids in from the screen and let each read take chunks of 200.
+2. Keep the streaming vault write on `writeChunksToOpfsDir`; it re-runs the chunk producer on a QuotaExceededError retry, so the producer must stay re-callable.
+3. Validate `iterateJsonTextChunks` against `JSON.stringify` (including `undefined` members and Dates) before trusting a new streamed payload with a checksum.
+
+## 2026-11-30 — OPFS Vault Retention Pinned at Its Boundary
+Why:        The vault already had cap tests for monthly, pre-upgrade and recovery dumps, but nothing pinned the boundary itself (exactly at the cap, one past it), nothing exercised the pre_reset kind, and the exported MAX_* constants looked…
+Changed:    `src/storage/__tests__/opfsStorage.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/opfsStorage.test.ts` must contain `retention decisions`, `policy.preResetCap`, `MAX_PRE_RESET_OPFS_BACKUPS` — *These three strings are the boundary rule, the kind that was never exercised and the declared-constant finding; losing any of them turns the block back into a count check.*
+
+**Restoration Playbook if Overwritten:**
+1. Save through `saveOpfsVaultBackup` with `policyOverride` so the case states its caps instead of inheriting whatever device tier the test host is detected as.
+2. Mock `Date.now` to walk the clock forward; the vault orders strictly by `createdAtIso`, so identical timestamps make the "oldest is pruned" assertion meaningless.
+3. If the MAX_* constants ever become the enforcement source, replace the tier-equality case with real assertions on the enforcement path.
+
+## 2026-11-30 — V4 List Schedules Claim Safety And A Handoff Landing Check
+Why:        A review of this project’s follow-ups found two that should be done immediately after the Alpha 3 tag: registry claim safety (prune deletes a claim by number, so a live reservation below the newest id can vanish;…
+Changed:    `src/domain/milestones.ts`, `src/domain/__tests__/milestones.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Rejected:   Adding either item to the Alpha 3 tag: the pin is one row from done, its constraints forbid new work, and its numbers must come from gates run on the tag commit — so landing tooling now would invalidate the verified tree to ship something no user can see. A new planning document was rejected too: the milestone registry is already where the V3 triage shelved work, and a second list would drift from it.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/milestones.ts` must contain `claim-safety`, `handoff-landing-check`, `0.1.0-alpha.4` — *The two items and their target release are the whole change: dropping either id removes scheduled work, and a target other than Alpha 4 would silently promote tooling into the…*
+- `src/domain/__tests__/milestones.test.ts` must contain `claim-safety`, `handoff-landing-check` — *The V4 record is only preserved if a test reads it; without this the two items can vanish in a refactor and nobody notices until the friction returns.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep both items at `0.1.0-alpha.4`: the Alpha 3 pin is release-copy truth and verification only, and neither item changes anything a user sees.
+2. Keep the descriptions specific — claim pruning by token and a command that checks conflict markers, renders and `origin/main` — because a vague roadmap row ("improve the registry") cannot be scheduled or verified.
+3. When either lands, follow `supersededBy` rather than deleting the row: the V4 record is how the next cycle remembers why the tooling moved.
+
+## 2026-11-30 — A Quiet Hold Is Adoptable and a Live Hold Has an Owner
+Why:        The owner read the two gaps in plain English and said the first one already drove them nuts: `verify:plans` scores a claim past the eight-hour window free and puts it back in the free list, but `claim` still refused with "claimed by X —…
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `docs/plans/claims/README.md`, `GEMINI.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/planClaims.ts` must contain `resolveClaim`, `holdOwnershipProblem`, `planHoldExpiryHours` — *All three are the rule: adoption is what makes a quiet hold match the gate, ownership is what stops a mistyped plan name freeing another chat’s work, and the expiry warning is…*
+- `scripts/plan-claim.ts` must contain `fetchBase`, `newestClaim`, `RELEASE_REASONS`, `holdOwnershipProblem` — *The CLI is where a stale local view used to overwrite a pushed claim; reading the base branch, choosing the newer claim, and refusing a foreign label unless forced are the four…*
+- `docs/plans/claims/README.md` must contain `A quiet hold belongs to whoever claims it next`, `only act on a hold whose label matches` — *The README is what a chat reads before claiming; if it still says a quiet hold is refused, the documented rule and the tool disagree again.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep adoption tied to `PLAN_HOLD_QUIET_HOURS`: if the window changes, adoption and the gate move together or a plan becomes free-but-unclaimable again.
+2. Keep `--force` the only override for another chat’s hold, and keep it printing whose hold it breaks; silently relaxing the label check brings back the accidental release.
+3. Leave the release reason in the printed line and the commit message. Storing it in a shared file would recreate the merge treadmill the per-plan claims removed.
+
+## 2026-11-30 — The Ledger Render Takes Prose From a Resolved Map, Byte-Identical
+Why:        The synchronous render was the blocker the previous handoff recorded: prose cannot move behind a dynamic import while the ledger renderer reads it off the entry. Establish the contract first, prove it changes nothing, then move data.
+Changed:    `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `docs/plans/handoff-registry-prose-split.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvementRegistry.ts` must contain `loadImprovementsProse`, `prose?: ImprovementProseMap`, `proseText.restorePlaybook` — *The async loader, the optional map on the renderer and the playbook read are the three halves of the seam; without the last one the legacy branch silently keeps reading the entry…*
+- `src/domain/__tests__/improvementRegistry.test.ts` must contain `renders a byte-identical ledger from a separately resolved prose map` — *This is the proof that lets S2–S4 move prose: a render through the map must equal the inline render, character for character.*
+- `src/components/DiagnosticsAndSupportPanel.tsx` must contain `loadImprovementsProse()`, `formatImprovementsMarkdown(undefined, rationales, prose)` — *The panel is the only in-app consumer; if it stops awaiting the loader its download silently falls back to the entry fields and the split would ship a stale copy.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the map optional: a synchronous Node caller (regen-ledgers, verify-improvements) passes nothing today, and S2 gives it a disk reader rather than making the renderer async.
+2. Any new ledger renderer takes the same `ImprovementProseMap`; never read `summary`, `userIntent` or `restorePlaybook` off an entry inside a render path again.
+3. The byte-identity test is the gate for every later prose move: run it first when a slice relocates fields, because a change in whitespace there is a change in the generated ledger.
+
+## 2026-11-30 — Make the Site Crawlable: Static First Paint, Real Links, Clean Crawl Surface
+Why:        A crawlability audit measured the shipped site the way a search engine does and found the crawl preflight closing both steps as OK while the shell carried one character of body text, the app offered no link for a crawler to follow, and a…
+Changed:    `index.html`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `scripts/siteIdentity.ts`, `vite.config.ts`, `public/robots.txt`, `public/sitemap.xml`, `public/404.html`, `src/components/__tests__/moduleGating.render.test.tsx`, `EXTRACTION_INVENTORY.md`, `prompts/preflight/uni/reports/crawl-audit.md`, `prompts/preflight/uni/reports/_triage.md`, `src/domain/improvements/claims/IMP-348.json`, `src/domain/improvements/entries/imp-348.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `index.html` must contain `pedigree-static-intro`, `<h1>The Free Pedigree Project</h1>`, `%SITE_VERSION%`, `"@type": "WebSite"` — *The static intro is the only content a non-rendering crawler can index; losing it puts the indexable URL back to zero characters, and the WebSite node is what separates an app…*
+- `src/App.tsx` must contain `href={`?route=${item.id}`}` — *The anchors are the crawlable link graph; reverting navigation to plain buttons removes every edge a crawler can follow, which is the defect this entry exists to close.*
+  - Forbidden regression: `onClick={() => handlePrimaryNavClick(item.id)}`
+- `public/robots.txt` must contain `Disallow: %SITE_BASE%prompts-manifest.json`, `Sitemap: %SITE_URL%sitemap.xml` — *The token form keeps the block correct on a subpath build; a bare `Disallow: /` would de-index the whole app.*
+  - Forbidden regression: `Disallow: /`
+- `public/404.html` must contain `<meta name="robots" content="noindex" />`, `%SITE_BASE%` — *Without `noindex` the redirect stub is indexable thin content, and dropping the tokenised redirect breaks the Pages SPA fallback.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the static intro inside `#root`: React replaces it on mount, and the inline guard removes it on `load` so a slow boot cannot leave it above the app. Removing it from the markup returns the site to a JavaScript-only shell.
+2. Keep navigation as anchors with `?route=` hrefs. Do not convert back to buttons to "simplify" the click handler — that is the link graph.
+3. Re-pin `BOOT_ENTRY_LOCK_CHECKSUMS` whenever `index.html` or `src/App.tsx` changes; the lock is what makes an accidental entry edit fail loudly.
+4. Keep `Disallow` tokenised and keep `noindex` on the 404 stub; `verify:site-identity` does not catch either.
+5. Do not treat the open findings as fixed: verification needs the owner's Search Console account, and a multi-URL surface needs path routes plus prerendering that keeps `?route=` working for QR codes, share targets and the Android wrapper.
 
 ## 2026-11-30 — Agent Rule Files Are Checked, Not Trusted
 Why:        An audit found that the six platform copies of the project rules had drifted from `AGENTS.md` — retired `PENDING:`/`HELD:` openers, no turn-end line, no logging destination — and that `prompts/master_system_prompt.md` told every platform…

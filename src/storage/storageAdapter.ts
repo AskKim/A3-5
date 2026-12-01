@@ -68,7 +68,7 @@ export interface StorageAdapter {
   /** Loads the full-resolution base64 `dataUrl` for a single photo on demand. */
   loadAnimalPhotoDataUrl?(photoId: string): Promise<string | null>;
 
-  /** Loads full-resolution `dataUrl` strings for specific photo IDs (or all photos if omitted). */
+  /** Loads full-resolution `dataUrl` strings for the given photo IDs; an id-less call returns none. */
   loadAnimalPhotoDataUrlsBatch?(photoIds?: string[]): Promise<Record<string, string>>;
 
   /** Loads the full-resolution base64 `tagPhotoDataUrl` for a single feed batch on demand. */

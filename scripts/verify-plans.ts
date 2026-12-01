@@ -26,8 +26,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   PLAN_HOLD_LABEL,
+  PLAN_HOLD_QUIET_HOURS,
   childClaimProblem,
   parsePlanClaim,
+  planHoldExpiryHours,
   planHoldState,
   type PlanClaim,
 } from '../src/domain/planClaims';
@@ -55,6 +57,7 @@ const NOW = Date.now();
 const problems: string[] = [];
 const open: string[] = [];
 const held: { file: string; label: string }[] = [];
+const expiring: { file: string; label: string; hoursLeft: number }[] = [];
 const quiet: { file: string; label: string; ageHours: number }[] = [];
 const claims = new Map<string, PlanClaim>();
 const openPlans = new Set<string>();
@@ -155,6 +158,8 @@ if (!fs.existsSync(PLANS_DIR)) {
       continue;
     }
     held.push({ file, label: hold[1] });
+    const hoursLeft = claim ? planHoldExpiryHours(claim, NOW) : null;
+    if (hoursLeft !== null) expiring.push({ file, label: hold[1], hoursLeft });
   }
 }
 
@@ -208,6 +213,13 @@ if (open.length === 0) {
       `[verify:plans] QUIET ${quiet
         .map((entry) => `${slug(entry.file)} (${entry.label}, ${Math.round(entry.ageHours)}h)`)
         .join(', ')} — scored free; \`npm run plans:claim -- touch\` keeps a live hold alive`
+    );
+  }
+  if (expiring.length > 0) {
+    console.log(
+      `[verify:plans] EXPIRING ${expiring
+        .map((entry) => `${slug(entry.file)} (${entry.label}, ${entry.hoursLeft.toFixed(1)}h left)`)
+        .join(', ')} — touch before the ${PLAN_HOLD_QUIET_HOURS}h window or the plan frees itself`
     );
   }
 }

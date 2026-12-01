@@ -105,22 +105,9 @@ export const ALPHA_4_MILESTONES: ReleaseMilestone = {
   version: '0.1.0-alpha.4',
   label: 'Alpha 4',
   summary:
-    'Shelved from the V3 triage on 2026-11-30: the unbuilt QR exchange, structural chunk debt, and the standalone engine extraction.',
+    'Shelved from the V3 triage on 2026-11-30: the QR exchange carried over from Alpha 3 (one item, kept in the Alpha 3 record with an Alpha 4 target), structural chunk debt, the standalone engine extraction, and two follow-ups from the registry review: claim safety and a handoff landing check.',
   status: 'planned',
   items: [
-    {
-      id: 'qr-device-to-device-sync-v4',
-      title: 'QR code device to device read and receive of pedigrees',
-      description:
-        'Depends on a camera reader and chunked QR transport that Alpha 3 never built; Alpha 3 only generates QR deep links on printed output.',
-      targetRelease: '0.1.0-alpha.4',
-      status: 'planned',
-      details: [
-        'Camera viewfinder reader with validation and conflict resolution',
-        'Chunked or animated QR payloads for multi-generation pedigrees',
-        'Direct import into the local workspace store on scan completion',
-      ],
-    },
     {
       id: 'structural-chunk-debt',
       title: 'Structural chunk debt',
@@ -138,6 +125,30 @@ export const ALPHA_4_MILESTONES: ReleaseMilestone = {
       targetRelease: '0.1.0-alpha.4 or later',
       status: 'planned',
       details: ['V4 or higher: worked in `docs/plans/handoff-engine-extraction.yaml`'],
+    },
+    {
+      id: 'claim-safety',
+      title: 'Registry claim safety',
+      description:
+        'Prune a claim only when an entry carries its token — the current number-based rule can delete a live reservation that sits below the newest id — and make `improvements:id claim` fetch the tip and renumber when the number is already claimed there, so two chats cannot both be handed the same id.',
+      targetRelease: '0.1.0-alpha.4',
+      status: 'planned',
+      details: [
+        'Scripts: `scripts/improvement-id.ts` and `scripts/registry-entries.ts`; ids stay merge anchors and no landed entry is renumbered.',
+        'Next cycle, not Alpha 3: the release is one row from its tag and this changes tooling only.',
+      ],
+    },
+    {
+      id: 'handoff-landing-check',
+      title: 'Handoff landing check',
+      description:
+        'A `npm run handoff:land` command that fails on conflict markers, stale rendered files, a HEAD that the fetched `origin/main` does not contain, and a claim with no entry — so the landing step of a handoff is checked by a command instead of by memory.',
+      targetRelease: '0.1.0-alpha.4',
+      status: 'planned',
+      details: [
+        'A local pre-push hook cannot cover pushes made through the GitHub API, so this is a command the agent runs before pushing, named in the closing line of the handoff protocol.',
+        'Next cycle, not Alpha 3: the release is one row from its tag and this adds a gate, not release copy.',
+      ],
     },
   ],
 };

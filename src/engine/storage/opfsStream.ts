@@ -633,6 +633,72 @@ export async function writeFileToOpfsDir(
   }
 }
 
+/** Re-creatable chunk source: a quota retry re-runs the producer from the first chunk. */
+export type OpfsChunkProducer = () =>
+  | Iterable<string | Uint8Array>
+  | AsyncIterable<string | Uint8Array>;
+
+/**
+ * Writes a chunk stream to `dir/fileName` without materialising the payload, with the same
+ * `try/finally` close guard and QuotaExceededError purge-and-retry as `writeFileToOpfsDir`.
+ * The producer must be re-callable because a retry restarts the stream from the beginning.
+ */
+export async function writeChunksToOpfsDir(
+  dir: OpfsDirectoryHandle,
+  fileName: string,
+  produceChunks: OpfsChunkProducer
+): Promise<void> {
+  const releaseLease = acquireForegroundTransferLease();
+  const runWrite = async () => {
+    const fh = await dir.getFileHandle(fileName, { create: true });
+    const sink = await openOpfsHandleSink(fh);
+    let bodySucceeded = false;
+    try {
+      for await (const chunk of produceChunks()) {
+        if (typeof chunk === 'string') {
+          if (chunk.length === 0) continue;
+        } else if (chunk.byteLength === 0) {
+          continue;
+        }
+        await sink.writeChunk(chunk);
+      }
+      await sink.flushAndSize();
+      bodySucceeded = true;
+    } finally {
+      if (bodySucceeded) {
+        await safeAwaitOpfsClose(sink.handle);
+      } else {
+        try {
+          await safeAwaitOpfsClose(sink.handle);
+        } catch {
+          // Preserve primary write error so QuotaExceededError recovery runs cleanly
+        }
+      }
+    }
+  };
+
+  try {
+    try {
+      await runWrite();
+    } catch (err) {
+      if (isOpfsQuotaError(err)) {
+        const purged = await purgeOpfsTmp();
+        emitOpfsLog({
+          level: 'warn',
+          category: 'memory',
+          message: `Corrective action: QuotaExceededError during streamed OPFS write "${fileName}" — purged ${purged.filesRemoved} /tmp file(s) and retrying once`,
+          error: err,
+        });
+        await runWrite();
+        return;
+      }
+      throw err;
+    }
+  } finally {
+    releaseLease();
+  }
+}
+
 export interface OpfsFileChunkWriter {
   write(chunk: string | Uint8Array): Promise<void>;
   close: () => Promise<{ byteSize: number | null }>;

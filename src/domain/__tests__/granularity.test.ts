@@ -53,10 +53,10 @@ describe('auditGranularity', () => {
   });
 
   it('flags a second entry on the same files in the same category as a series', () => {
-    const first = entry({ id: 'IMP-001', files: ['src/a.ts', 'src/b.ts'] });
+    const first = entry({ id: 'IMP-001', files: ['src/a.ts', 'src/b.ts', 'src/c.ts'] });
     const second = entry({
       id: 'IMP-002',
-      files: ['src/b.ts'],
+      files: ['src/b.ts', 'src/c.ts'],
       title: 'The next slice',
     });
 
@@ -91,7 +91,7 @@ describe('auditGranularity', () => {
 
   it('caps the output and reports what it left out', () => {
     const entries = ['IMP-001', 'IMP-002', 'IMP-003', 'IMP-004'].map((id) =>
-      entry({ id, files: ['src/shared.ts'] })
+      entry({ id, files: ['src/shared.ts', 'src/second.ts'] })
     );
 
     const report = auditGranularity(entries, { today, maxEntriesPerDay: 1, maxWarnings: 2 });
@@ -113,6 +113,52 @@ describe('auditGranularity', () => {
     const report = auditGranularity([closed, fresh], { today });
 
     expect(report.warnings).toEqual([]);
+  });
+
+  it('does not call shared bookkeeping a shared series', () => {
+    const first = entry({
+      id: 'IMP-001',
+      files: ['src/domain/improvements/registry-part-05.ts', 'IMPROVEMENTS.md', 'src/a.ts'],
+      decidedOn: '2026-11-20',
+    });
+    const second = entry({
+      id: 'IMP-002',
+      files: ['src/domain/improvements/registry-part-05.ts', 'IMPROVEMENTS.md', 'src/b.ts'],
+    });
+
+    expect(auditGranularity([first, second], { today }).warnings).toEqual([]);
+  });
+
+  it('needs two shared working files, not one', () => {
+    const first = entry({ id: 'IMP-001', files: ['src/a.ts'], decidedOn: '2026-11-20' });
+    const second = entry({ id: 'IMP-002', files: ['src/a.ts', 'src/b.ts'] });
+
+    expect(auditGranularity([first, second], { today }).warnings).toEqual([]);
+  });
+
+  it('flags at half of the working files', () => {
+    const first = entry({
+      id: 'IMP-001',
+      files: ['src/a.ts', 'src/b.ts', 'src/c.ts', 'src/d.ts'],
+      decidedOn: '2026-11-20',
+    });
+    const second = entry({ id: 'IMP-002', files: ['src/a.ts', 'src/b.ts'] });
+
+    const report = auditGranularity([first, second], { today });
+
+    expect(report.warnings).toHaveLength(1);
+    expect(report.warnings[0].issue).toContain('50%');
+  });
+
+  it('stays quiet below half of the working files', () => {
+    const first = entry({
+      id: 'IMP-001',
+      files: ['src/a.ts', 'src/b.ts', 'src/c.ts', 'src/d.ts'],
+      decidedOn: '2026-11-20',
+    });
+    const second = entry({ id: 'IMP-002', files: ['src/a.ts', 'src/b.ts', 'src/x.ts'] });
+
+    expect(auditGranularity([first, second], { today }).warnings).toEqual([]);
   });
 
   it('reports one note per pair, not one per direction', () => {
