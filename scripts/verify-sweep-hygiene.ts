@@ -2,10 +2,12 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Two small hygiene checks that cost a sweep a real result once. First, no
+ * PART 1 — FOR HUMANS: Three small hygiene checks that cost a sweep a real result once. First, no
  * script in `scripts/` may write a fixed `/tmp` path: a foreign `/tmp/verify.log` already made one
  * sweep report another process's result. Second, `.nvmrc` and `package.json#engines.node` must name
- * the same Node major, because CI installs from one and the local gate says the other.
+ * the same Node major, because CI installs from one and the local gate says the other. Third, the
+ * Node actually running this gate is compared with `.nvmrc` and warns when they differ, so a green
+ * local run on another major is never mistaken for the runtime CI installs.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Sweep hygiene gate.
@@ -19,6 +21,10 @@
  * The Node parity rule is the same failure in a different place: `.nvmrc` is what `ci.yml` passes to
  * `actions/setup-node` (`node-version-file`), while `engines.node` is what the package claims, so a
  * bump that edits one and not the other claims support for a runtime CI never tests.
+ *
+ * The running-major warning closes the last version of that gap. It stays a warning rather than a
+ * failure because an agent sandbox or an AI Studio boot can be a major behind, and failing there
+ * would block a local sweep on a runtime the tree does not control.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -60,6 +66,11 @@ if (!fs.existsSync(nvmrcPath)) {
 } else {
   const nvmrc = fs.readFileSync(nvmrcPath, 'utf8').trim().replace(/^v/, '');
   const nvmrcMajor = nvmrc.split('.')[0];
+  if (process.versions.node.split('.')[0] !== nvmrcMajor) {
+    console.warn(
+      `[verify:sweep-hygiene] WARN — this run is on Node ${process.versions.node} but .nvmrc names ${nvmrc} — CI installs ${nvmrc}.x, so a green local run is not the runtime that ships`
+    );
+  }
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
     engines?: { node?: string };
   };
