@@ -48,7 +48,7 @@
     "verify:a11y-targets": "tsx scripts/verify-a11y-targets.ts",
     "verify:sweep-hygiene": "tsx scripts/verify-sweep-hygiene.ts",
     "verify:pages-publication": "tsx scripts/verify-pages-publication.ts",
-    "verify:coverage": "vitest run --coverage",
+    "verify:coverage": "vitest run --coverage && node -e \"process.stdout.write('\\n[verify:coverage] PASS — the suite and the coverage floor are green.\\n[verify:coverage] Gate half NOT run yet: this half alone is not a full verification; the verify script runs the gates first, or run verify:gates on its own.\\n')\"",
     "verify:site-identity": "tsx scripts/verify-site-identity.ts",
     "regen:entries": "tsx scripts/registry-entries.ts --write",
     "regen:ledgers": "tsx scripts/registry-entries.ts --write && tsx scripts/regen-ledgers.ts --write",
