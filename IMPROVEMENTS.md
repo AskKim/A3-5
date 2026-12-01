@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (392)
+## Logged Improvements (393)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6829,3 +6829,17 @@ Status:     active
 2. Keep the step read-only. It reports into `reports/regression-audit.md` and `_triage.md` only; a fix needs its own request, diff and gate run, exactly like `spaghetti-audit` and `memory-audit`.
 3. Keep the ownership boundary: if a rule starts being restated here (secrets, PII, licences, heap shape, version alignment), point at the owning step instead — two copies of a rule is the drift this ledger exists to prevent.
 4. If `origin/main` moves, regenerate the prompts catalogue pins from the merged tree (`npm test -- promptsCatalog`) rather than trusting the numbers in this entry.
+
+## 2026-12-01 — A Pedigree Link Table Is Not A Second Herd
+Why:        A user who exports their herd and imports it back expects the herd to survive the trip. Landing in a workspace where every animal’s sex is gone and 42 parent warnings are waiting is worse than a plain error, because the data looks imported…
+Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/__tests__/exportersRegistry.test.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/importers/herdBossImporter.ts` must contain `(?:pedigree|lineage|parent|ancestor)s?`, `'pedigree_links'` — *The pedigree rule matches on separators rather than `\b`: `_` is a word character in JS, so `\bpedigree\b` silently skipped `pedigree_links.csv` and everything downstream…*
+- `src/domain/__tests__/exportersRegistry.test.ts` must contain `classification === 'animals'`, `classification === 'pedigree_links'` — *One animals table per bundle is the assertion that would have failed before the fix: two of them meant the link rows rebuilt the animals they reference with no sex and no birth…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the pedigree rule’s separator matching: any rule keyed on a word that can be followed by `_` (as in `pedigree_links`, `parent_links`) needs it, because `\b` cannot see across an underscore.
+2. If a future table ever needs the animals heuristic and a link table classification both, prefer classifying it as the link table and letting it enrich the existing records rather than rebuilding them: a second pass over the same ids silently replaces richer data with a narrower row.
+3. Verify with the round trip, not the single table: `runExternalExporter('herdboss-transfer-bundle', …)` into `HerdBossImporter.parse` and then `analyzeWorkspaceAnimalConflicts` — a one-table fixture was exactly what hid this bug, since `animals.csv` alone parses correctly.
