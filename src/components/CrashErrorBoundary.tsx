@@ -358,7 +358,7 @@ export class CrashErrorBoundary extends React.Component<
                   this.setState({ recipientEmail: e.target.value });
                 }}
                 placeholder="Leave blank to add it in your mail app"
-                className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas,#f2e9da)] border border-[var(--workspace-border,#cfc0a8)] font-mono text-xs"
+                className="flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas,#f2e9da)] border border-[var(--workspace-border,#cfc0a8)] font-mono text-xs"
               />
             </div>
 

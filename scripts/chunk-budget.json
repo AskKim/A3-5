@@ -1,24 +1,25 @@
 {
-  "chunkCount": 118,
-  "staticEdges": 648,
-  "largestChunkKiB": 491,
-  "precacheEntries": 135,
-  "precacheKiB": 5610,
+  "chunkCount": 119,
+  "staticEdges": 653,
+  "largestChunkKiB": 511,
+  "precacheEntries": 136,
+  "precacheKiB": 5683,
   "dataChunks": [
     "improvement-registry",
     "ledger-prose"
   ],
-  "dataChunkKiB": 1181,
+  "dataChunkKiB": 1209,
   "dataPrecacheKiB": 0,
   "boot": {
-    "maxChunks": 31,
-    "maxKiB": 1236,
+    "maxChunks": 32,
+    "maxKiB": 1259,
     "chunks": [
       "capturedIdeasStore",
       "crypto",
       "csvCells",
       "deviceCapability",
       "deviceCapabilityDetector",
+      "deviceCapabilityProfile",
       "domain-foundations",
       "encryptedExport",
       "es2018Shims",

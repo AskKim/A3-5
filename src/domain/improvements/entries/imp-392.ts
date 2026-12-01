@@ -22,7 +22,7 @@ export const IMP_392: ImprovementEntry = {
   source: 'session',
   decidedOn: '2026-12-01',
   status: 'active',
-  files: ['vitest.config.ts', 'src/domain/improvements/prose/imp-390.ts', 'EXTRACTION_INVENTORY.md'],
+  files: ['vitest.config.ts', 'src/domain/improvements/prose/imp-392.ts', 'EXTRACTION_INVENTORY.md'],
   invariants: [
     {
       filePath: 'vitest.config.ts',
