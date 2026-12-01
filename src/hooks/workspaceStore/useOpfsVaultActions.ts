@@ -29,6 +29,7 @@ import {
   saveOpfsVaultBackup,
 } from '../../storage/opfsStorage';
 import { runDestructiveRestore } from './restoreOrchestrator';
+import type { SliceRestorePorts } from './slicePorts';
 import { saveRollingSnapshotBackup } from '../../storage/storageProtection';
 import { downloadBlobDirect } from '../../utils/webFileActions';
 
@@ -76,25 +77,18 @@ export function formatRestoreMigrationNote(
     : '';
 }
 
-export interface OpfsVaultDeps {
+export interface OpfsVaultDeps extends SliceRestorePorts {
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
   /** React state snapshot, read by save so a manual save captures what the user sees. */
   snapshot: WorkspaceSnapshot | null;
   /** Latest committed snapshot, read by restore inside the queued mutation. */
   snapshotRef: { current: WorkspaceSnapshot | null };
-  wipedRecoveryDetected: boolean;
   opfsVaultBackups: readonly VaultBackupMetadata[];
   hydrateSnapshotForExport: (snapshot: WorkspaceSnapshot) => Promise<WorkspaceSnapshot>;
-  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<unknown>;
   mirrorToNativeVault: (snapshot: WorkspaceSnapshot) => Promise<unknown>;
-  replaceSnapshot: (snapshot: WorkspaceSnapshot) => Promise<void>;
-  clearPhotoCache: () => void;
-  clearLocalSyncAndBackupReminderState: () => Promise<void>;
-  clearWipedRecoveryContext: () => void;
   setActiveSpeciesName: (name: string) => void;
   reloadFromAdapter: () => Promise<void>;
-  refreshVaultAndArchives: () => Promise<void>;
   refreshStorageStatus: () => void | Promise<unknown>;
   recordBackupExport: (kind: 'json', fileName: string) => Promise<void>;
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;

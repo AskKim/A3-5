@@ -34,8 +34,10 @@ import {
   parsePlanClaim,
   planHoldExpiryHours,
   planHoldState,
+  planWorkedByAnother,
   type PlanClaim,
 } from '../src/domain/planClaims';
+import { formatTouchedAge, planTouches } from './plan-activity';
 
 const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
 const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
@@ -45,6 +47,7 @@ const HELD_BY = /^held_by:[ \t]*([^\r\n]*?)[ \t]*$/m;
 const CLAIM_FILE = /^[^/]+\.json$/;
 const STEP_ROW = /^\s*-\s*\[(?:DONE|WIP|TODO)\]\s*(.+)$/;
 const STEP_LABEL = (row: string) => row.split(' | ')[0].trim();
+const OPEN_WIP_STEP = /^\s*-\s*\[WIP\]/m;
 
 const args = process.argv.slice(2);
 const flagValue = (flag: string): string | undefined => {
@@ -62,6 +65,7 @@ const open: string[] = [];
 const held: { file: string; label: string }[] = [];
 const expiring: { file: string; label: string; hoursLeft: number }[] = [];
 const quiet: { file: string; label: string; ageHours: number }[] = [];
+const workedUnclaimed: { file: string; touchedHoursAgo: number }[] = [];
 const claims = new Map<string, PlanClaim>();
 const openPlans = new Set<string>();
 
@@ -94,6 +98,11 @@ if (!fs.existsSync(PLANS_DIR)) {
     .readdirSync(PLANS_DIR)
     .filter((file) => PLAN_FILE.test(file))
     .sort();
+  // One git pass for every plan file, so the report costs the same with ten plans or two.
+  const touches = planTouches(
+    files.map((file) => path.join(PLANS_DIR, file)),
+    NOW
+  );
 
   for (const file of files) {
     const text = fs.readFileSync(path.join(PLANS_DIR, file), 'utf8');
@@ -127,11 +136,25 @@ if (!fs.existsSync(PLANS_DIR)) {
         `${file}:${index + 1} repeats the step "${label}" from line ${first} — a merge left two rows for one step; keep the current row and delete the stale one`
       );
     }
+    // A `[WIP]` row is a chat saying "I am on this step", so a plan can be free only while every
+    // open row is `[TODO]`. Without this, the honest in-progress plan is the one the report hides.
+    if (!claim && OPEN_WIP_STEP.test(text)) {
+      problems.push(
+        `${file} has a [WIP] step but no claim — a [WIP] row marks work in progress: run npm run plans:claim -- claim --plan ${planName} --mine <label>, or return the row to [TODO]`
+      );
+    }
     if (!hold) {
       if (claim) {
         problems.push(
           `claims/${planName}.json claims the plan but ${file} has no held_by: — run npm run plans:claim -- reconcile, or release the claim`
         );
+        continue;
+      }
+      // Free of a claim, but edited inside the hold window: report it instead of calling it free.
+      // This worktree's own dirty edit or own commit is skipped: it is not a collision.
+      const touch = touches.get(path.join(PLANS_DIR, file));
+      if (planWorkedByAnother(touch?.hours ?? null, touch?.local ?? false)) {
+        workedUnclaimed.push({ file, touchedHoursAgo: touch?.hours ?? 0 });
       }
       continue;
     }
@@ -223,6 +246,16 @@ if (open.length === 0) {
       `[verify:plans] EXPIRING ${expiring
         .map((entry) => `${slug(entry.file)} (${entry.label}, ${entry.hoursLeft.toFixed(1)}h left)`)
         .join(', ')} — touch before the ${PLAN_HOLD_QUIET_HOURS}h window or the plan frees itself`
+    );
+  }
+  if (workedUnclaimed.length > 0) {
+    console.log(
+      `[verify:plans] WORKED-UNCLAIMED ${workedUnclaimed
+        .map(
+          (entry) =>
+            `${slug(entry.file)} (edited ${formatTouchedAge(entry.touchedHoursAgo)})`
+        )
+        .join(', ')} — no claim file, so the report calls it free: claim it, or confirm it is abandoned`
     );
   }
 }

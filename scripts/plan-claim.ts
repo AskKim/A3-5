@@ -36,9 +36,11 @@ import {
   parsePlanClaim,
   planHoldAgeHours,
   planHoldState,
+  planWorkedByAnother,
   resolveClaim,
 } from '../src/domain/planClaims';
 import type { PlanClaim } from '../src/domain/planClaims';
+import { formatTouchedAge, planTouches } from './plan-activity';
 
 const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
 const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
@@ -280,6 +282,15 @@ function main(): void {
           `[plans:claim] Note: the previous hold was secondary to ${existing.parent}; pass --parent if that is still true.`
         );
       }
+      if (verdict.action === 'new') {
+        const file = planFile(plan);
+        const touch = planTouches([file], Date.now()).get(file);
+        if (planWorkedByAnother(touch?.hours ?? null, touch?.local ?? false)) {
+          console.log(
+            `[plans:claim] Note: ${plan} was edited ${formatTouchedAge(touch?.hours ?? 0)} with no claim on it — if another chat is already on that plan, compare notes before landing.`
+          );
+        }
+      }
       if (parent) {
         if (!PLAN_NAME.test(parent)) fail(`--parent expects a plan name (handoff-<topic>), got "${parent}"`);
         if (parent === plan) fail('a plan cannot be its own parent');
@@ -422,20 +433,38 @@ function main(): void {
     }
 
     case 'list': {
-      if (!fs.existsSync(CLAIMS_DIR)) {
-        console.log('[plans:claim] no claims yet.');
+      // Every open plan is listed, not only the claims: a plan another chat is working without a
+      // claim has no row at all in a claims-only list, which is how a busy plan read as free.
+      const now = Date.now();
+      const plans = allPlans();
+      const claims = new Map(allClaims().map((claim) => [claim.plan, claim]));
+      if (plans.length === 0 && claims.size === 0) {
+        console.log('[plans:claim] no plan files and no claims.');
         return;
       }
-      const now = Date.now();
-      const files = fs.readdirSync(CLAIMS_DIR).filter((file) => file.endsWith('.json')).sort();
-      if (files.length === 0) console.log('[plans:claim] no claims yet.');
-      for (const file of files) {
-        const name = file.replace(/\.json$/, '');
-        const claim = readClaim(name);
-        if (!claim) continue;
-        const verdict = planHoldState(claim.label, claim, now);
+      const touches = planTouches(
+        plans.map((name) => path.join(PLANS_DIR, `${name}.yaml`)),
+        now
+      );
+      console.log(`[plans:claim] ${plans.length} open plan(s), ${claims.size} claim(s):`);
+      for (const name of plans) {
+        const claim = claims.get(name) ?? null;
+        const verdict = planHoldState(heldByMarker(name), claim, now);
+        const parts = [name, claim?.label ?? '-', verdict.state];
+        if (claim) {
+          parts.push(`${planHoldAgeHours(claim, now).toFixed(1)}h`);
+        } else {
+          const touch = touches.get(path.join(PLANS_DIR, `${name}.yaml`));
+          if (planWorkedByAnother(touch?.hours ?? null, touch?.local ?? false)) {
+            parts.push(`edited ${formatTouchedAge(touch?.hours ?? 0)}, no claim`);
+          }
+        }
+        console.log(parts.join('  '));
+      }
+      const orphans = [...claims.keys()].filter((name) => !plans.includes(name));
+      if (orphans.length > 0) {
         console.log(
-          `${name}  ${claim.label}  ${verdict.state}  ${planHoldAgeHours(claim, now).toFixed(1)}h`
+          `[plans:claim] claims with no open plan: ${orphans.join(', ')} — verify:plans fails on these`
         );
       }
       return;

@@ -182,6 +182,38 @@ export function planHoldExpiryHours(claim: PlanClaim, now: number): number | nul
 }
 
 /**
+ * How recent a plan-file edit has to be to count as "someone is on this" when no claim says so.
+ * The same window as the heartbeat: past it, an unclaimed edit is just an old plan.
+ */
+export const PLAN_ACTIVITY_WINDOW_HOURS = PLAN_HOLD_QUIET_HOURS;
+
+/**
+ * True when an unclaimed plan was edited inside the activity window.
+ *
+ * The claim protocol has a hole the pair cannot see: a chat can tick `[DONE]` rows, land them, and
+ * never write a claim, so `verify:plans` and `plans:claim list` both call a plan being worked
+ * "free" and the next chat takes it. The plan file's own last commit is the evidence, so this is
+ * the reporting half of that rule — the caller supplies the age and prints the warning.
+ */
+export function planWorkedUnclaimed(
+  touchedHoursAgo: number | null,
+  windowHours: number = PLAN_ACTIVITY_WINDOW_HOURS
+): boolean {
+  return touchedHoursAgo !== null && touchedHoursAgo <= windowHours;
+}
+
+/**
+ * True when unclaimed work on a plan should be *reported*: recent, and not made in this working tree.
+ *
+ * A dirty file or a commit this worktree made is the chat looking at its own edit, so warning it about
+ * its own work is noise. An edit another chat landed is reported, because every chat commits under the
+ * same identity and git cannot say which one made it — that is the case the report exists for.
+ */
+export function planWorkedByAnother(hours: number | null, local: boolean): boolean {
+  return !local && planWorkedUnclaimed(hours);
+}
+
+/**
  * Why `touch`/`release` may not act on this hold, or null when `--mine` names its owner or `--force`
  * was passed. Without this, any chat that typed the wrong plan name silently freed a live hold.
  */

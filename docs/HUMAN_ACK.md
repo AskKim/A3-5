@@ -15,7 +15,7 @@ Tick one:
 npm run human-ack -- sign HUM-1 --note "checked on my phone"
 ```
 
-**Signed off: 0 of 10.**
+**Signed off: 3 of 10.**
 
 ## `release-check-p2` — `prompts/preflight/uni/run/release-check.md`
 
@@ -26,9 +26,9 @@ npm run human-ack -- sign HUM-1 --note "checked on my phone"
 
 - [ ] **HUM-3** — Real-device install and smoke test: touch targets, offline reload in airplane mode, backup export/import, print/PDF output.
 - [ ] **HUM-4** — GitHub About box, branch protection rules, and stale branch cleanup.
-- [ ] **HUM-7** — Required checks on main and Release: Settings → Rules → Rulesets → Main → Edit → tick "Require a pull request before merging" (approvals 1, dismiss stale approvals) and "Require status checks to pass" → Add checks → pick "CI" and "Preflight CI" → Save; repeat on the Release ruleset. Done when both rulesets list required_status_checks and pull_request, not just deletion and non_fast_forward.
-- [ ] **HUM-8** — v* tag rule: Settings → Rules → Rulesets → New ruleset → New tag ruleset → Target tags "v*" → Enforcement Active → tick "Restrict deletions" and "Block force pushes" → Create. Done when a published tag is never moved or deleted, which is what makes it immutable.
-- [ ] **HUM-9** — Dependabot alerts and security updates: Settings → Code security and analysis → "Dependabot alerts" → Enable; then "Dependabot security updates" → Enable. Done when GET /repos/{owner}/{repo}/dependabot/alerts answers 200 instead of 403 and .github/dependabot.yml can open its first PR.
+- [x] **HUM-7** — Rulesets, strict only on the live repo: AskKim/Pedigree → "Main" (refs/heads/main) with Restrict deletions, Block force pushes, Require a pull request (1 approval) and Require status checks → "Test, Typecheck & Build", Bypass → Repository admin; Pedigree "Release" and all three AskKim/A3-5 rulesets keep deletion and force-push protection only, because GitHub Actions cannot be a bypass actor and dev chats must land directly. Done when the rulesets match that split.
+- [x] **HUM-8** — v* tag rule: Settings → Rules → Rulesets → New ruleset → New tag ruleset → Target tags "v*" → Enforcement Active → tick "Restrict deletions" and "Block force pushes" → Create. Done when a published tag is never moved or deleted, which is what makes it immutable.
+- [x] **HUM-9** — Dependabot in both repos: AskKim/A3-5 and AskKim/Pedigree → Settings → Code security → "Dependabot alerts" on, then "Dependabot security updates" on; .github/dependabot.yml adds weekly npm, gradle and actions PRs. Done when a dependabot[bot] PR exists — the alerts API answers 403 saying "disabled" only while the feature is off, and "not accessible" once it is on.
 - [ ] **HUM-10** — Private vulnerability reporting: Settings → Code security and analysis → "Private vulnerability reporting" → Enable, then confirm the form appears under Security → Advisories → Report a vulnerability, which is the route SECURITY.md sends a reporter to.
 - [ ] **HUM-5** — Legal/licensing sign-off on `THIRD_PARTY_NOTICES.md`, and Search Console submission when the sitemap changed.
 - [ ] **HUM-6** — Final go/no-go on publishing the GitHub Release and updating the live site.

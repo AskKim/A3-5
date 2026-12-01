@@ -1580,7 +1580,7 @@ export function SpeciesDashboardScreen({
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch gap-2 max-w-full">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-col xl:flex-row items-stretch gap-2 max-w-full">
             {isAppRouteEnabled('bench') && (
             <button
               type="button"
