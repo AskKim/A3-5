@@ -90,6 +90,10 @@ tolerated. The binding text is in `../prompts/master_system_prompt.md` §1 and `
 by `PRM-015` and `PRM-016`; the Admin screen shows this page in a modal, so it ships with the Admin
 chunk and stops being requested when the admin module is hidden.
 
+[`MISSION_GOALS.md`](./MISSION_GOALS.md) is the paste-ready goal template for `/mission` runs: the
+handoff it names, the gates and the landing that close a block, the self-solve default and the
+conditions that still stop a run, and why the claim comes after the branches are clean.
+
 ## Module-level documentation
 
 The layer and folder READMEs describe the code inside them:
