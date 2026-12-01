@@ -7,9 +7,10 @@ edit source. Four commands write, each behind an explicit flag: `list-modules.ts
 
 Run the whole set with `npm run verify`, which is two steps: `npm run verify:gates` runs the chained
 gates below (about twenty seconds) and `npm run verify:coverage` runs the whole suite under the
-coverage floors (minutes), so a shell with a five-minute cap can run either half on its own. The gates
-half closes by printing that the coverage floor has not run yet, so a green `verify:gates` cannot be
-quoted as a full pass; only `npm run verify`, or the two halves in order, is one. The umbrella
+coverage floors (minutes), so a shell with a five-minute cap can run either half on its own. Each half
+closes by printing the half it did not run — the gates half names the coverage floor, the coverage
+half names the gates — so neither green half can be quoted as a full pass; only `npm run verify`, or
+the two halves in order, is one. The umbrella
 deliberately excludes the two build-dependent gates (`verify:chunks`,
 `verify:hidden-omission`, `verify:site-identity`), so a full local pass is:
 
@@ -39,6 +40,7 @@ npm run build          # leave dist/ in root form again
 | `npm run verify:dual-audience` | `verify-dual-audience.ts` | A source module in `src/` or `scripts/` whose header lost its `PART 1 — FOR HUMANS` or `PART 2 — FOR AI / DEVELOPERS` block, Part 2 above Part 1, or a converted file still sitting in `dual-audience-allowlist.json` (the list may only shrink). Boot-locked `src/App.tsx` and `src/main.tsx` are exempt. |
 | `npm run verify:plans` | `verify-plans.ts` | A `handoff-*.yaml` / `plan-*.yaml` with no `[WIP]`/`[TODO]` step left sitting in `docs/plans/`, which would return as a false `EXISTING INCOMPLETE:` notice. |
 | `npm run verify:human-ack` | `human-ack.mjs --verify` (`prompts/preflight/uni/scripts/`) | `docs/HUMAN_ACK.md` drifting from the owner-check items declared in the prompt modules or the sign-offs in `docs/human-ack-signoffs.json`; the same script's `--check` is what the release workflow runs before it builds. |
+| `npm run verify:human-register` | `verify-human-register.ts` | The Admin owner register (`@domain/humanAttentionRegister`) describing work that has changed: an evidence file or anchor that moved, a tracked plan with no `[TODO]`/`[WIP]` step left, a duplicate or malformed row id, or owner-check ids and wording that disagree with the `HUMAN_ITEMS` blocks. |
 | `npm run verify:android` | `verify-android.ts` | Static Android wrapper drift: missing files, version mismatch, unsafe manifest flags, forbidden dependency, and Play listing art outside the sizes the store accepts. A real APK build needs the SDK; this is the stand-in. |
 | `npm run verify:facades` | `verify-facades.ts` | A file under `src/components/` (outside `__tests__`) that imports the workspace store directly instead of going through a facade, or a `*StoreProps.ts` builder that stops reading the facades. |
 | `npm run verify:versions` | `verify-versions.ts` | Any version-bearing value disagreeing with `package.json`: `public/version.json` `appVersion`/`schemaVersion`/`minDirectUpgradeSchema`, `CURRENT_APP_VERSION`, `CURRENT_BACKUP_SCHEMA_VERSION`, the Gradle `versionName`/`versionCode`, the Fastlane changelog for that code, or `releaseNotes`/`status.json` outside their contracts. |
@@ -49,6 +51,7 @@ npm run build          # leave dist/ in root form again
 | `npm run verify:sweep-hygiene` | `verify-sweep-hygiene.ts` | A fixed `/tmp/<name>` path in `scripts/` (two runs share the file), or `.nvmrc` and `engines.node` naming different Node majors. It also warns, without failing, when the Node running the gate is a different major from `.nvmrc`. |
 | `npm run verify:chunks` | `verify-chunk-graph.ts` | A new circular import between two build chunks, or a boot chunk appearing. **Run after `npm run build`.** Ratchet: `chunk-cycle-allowlist.json`. A boot chunk that disappears fails while every module is active and warns while `MODULE_STATUS` hides one, because a hidden-module release boots less. The data-chunk ceiling (`dataChunkKiB`) is derived from the registry source size, so a new ledger entry needs no budget edit. |
 | `npm run verify:hidden-omission` | `verify-hidden-omission.ts` | A hidden module's screen still in the build: a stale `dist/hidden-omitted.json`, the screen's chunk in `dist/assets`, its entry in the service-worker precache, or a precache/chunk count above `chunk-budget.json`. It also warns when a hidden **content** module has no route — its launchers go but its code stays. **Run after `npm run build`**, beside `verify:chunks`. |
+| `npm run verify:hidden-builds` | `verify-hidden-builds.ts` | Three hidden-release builds in a row — the admin cascade, every content module, and route-less `ocr-parser` — each checked with `verify:hidden-omission` and `verify:chunks`, then `MODULE_STATUS` is restored and the all-active bundle rebuilt. **Build-only and opt-in:** never in `verify` or CI, because CI builds only the all-active bundle. Run it before a release that hides anything. |
 | `npm run verify:site-identity` | `verify-site-identity.ts` | A finished subpath build whose canonical link, `robots.txt`, `sitemap.xml` or `404.html` disagrees with `--base`. Run it on the subpath build, before rebuilding for root. |
 | `npm run regen:entries` | `registry-entries.ts` | Rewrites `entries/index.ts` and `entries/README.md` from the one-file-per-entry modules; also the only way an entry reaches the registry. |
 | `npm run verify:entries` | `registry-entries.ts` | A stale index, a duplicate id, an id a frozen registry part already holds, or an entry without the claim its id was reserved with. |
@@ -76,6 +79,7 @@ location is authored once, in `package.json#homepage`, and reaches the build as 
 | Command | File | Prints |
 | --- | --- | --- |
 | `npm run handoff:list` | `handoff-list.ts` | Each open plan's title, next action, last-touching commit and blocker. `plans:claim list` is the hold and heartbeat view beside it. |
+| `npm run pre-merge:check` | `pre-merge-check.ts` | Checks out the fetched `origin/main` in a throwaway worktree and runs the whole `verify:gates` chain there, so a gate another chat landed red is named before the merge instead of looking like the merge broke it. Exit 0 green, 1 `origin/main` already red (the merge carries it in), 2 could not evaluate. |
 | `npm run handoff:sync` | `handoff-sync.ts` | Run at handoff start and after each top-level block: fails when `origin/main` has moved past the branch (merge it), warns when commits are unlanded (`--strict` fails on them), and reports plan claims whose `baseSha` main has moved past. `plans:claim` refuses a claim taken on a stale tree. |
 | `npm run improvements:id -- claim` | `improvement-id.ts` | The next free `IMP-` id and a claim file; push the claim before writing the entry. |
 

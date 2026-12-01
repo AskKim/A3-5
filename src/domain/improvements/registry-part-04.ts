@@ -370,6 +370,8 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       {
         filePath: 'src/components/settingsScreenStoreProps.ts',
         requiredSubstrings: ['onOpenHealthReference'],
+        rationale:
+          'Settings lost its own launcher attribute when the props moved into a builder (IMP-393); without this pin the health library could quietly stop being offered from Settings while every species screen still compiles.',
       },
       {
         filePath: 'src/components/SpeciesDashboardScreen.tsx',

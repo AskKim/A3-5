@@ -2,63 +2,38 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Browser detection stopped being one "old browser" flag. The app now names the
- * browser it is really in — Firefox on Android is not Firefox on Windows — and shows the user what to
- * do next and how the other browsers on their device would treat their records.
- * PART 2 — FOR AI / DEVELOPERS: IMP-401, allocated from `claims/IMP-401.json` (claimToken below).
- * Registered through the generated `./index.ts`; do not move this entry into a `registry-part-0N.ts`
- * file. Prose lives in `../prose/imp-401.ts`.
+ * PART 1 — FOR HUMANS: A JSON record with no name and no tattoo no longer joins the herd; the
+ * import says how many it skipped instead of leaving "Unnamed" rows behind.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-401 (click-through audit: incomplete imported records).
  */
-
 import type { ImprovementEntry } from '../types';
 
 export const IMP_401: ImprovementEntry = {
   id: 'IMP-401',
-  claimToken: '85ba05ce-f08e-4673-b23e-ca39541e8f16',
-  title: 'Browser Identity, Install Path and the Per-Platform Option Matrix',
-  category: 'stability-pwa',
-  release: 'alpha-3',
+  claimToken: '73cd1e60-da11-4f7c-984a-d87273bd6544',
+  title: 'An Imported Animal Has To Name Itself',
+  category: 'backup-safety',
+  release: 'post-alpha.3',
   source: 'session',
   decidedOn: '2026-12-01',
   status: 'active',
   files: [
-    'src/engine/primitives/deviceCapabilityProfile.ts',
-    'src/domain/deviceCapability.ts',
-    'src/storage/deviceCapabilityDetector.ts',
-    'src/components/DeviceCapabilityCard.tsx',
-    'src/engine/__tests__/deviceCapabilityProfile.test.ts',
-    'EXTRACTION_INVENTORY.md',
-    'src/engine/README.md',
+    'src/domain/importedAnimalCompleteness.ts',
+    'src/hooks/workspaceStore/backupImportController.ts',
+    'src/domain/__tests__/importedAnimalCompleteness.test.ts',
   ],
   invariants: [
     {
-      filePath: 'src/engine/primitives/deviceCapabilityProfile.ts',
-      requiredSubstrings: [
-        'buildBrowserRuntimeReport',
-        'detectBrowserIdentity',
-        'firefox-android',
-        'ios-third-party',
-      ],
+      filePath: 'src/domain/importedAnimalCompleteness.ts',
+      requiredSubstrings: ['isIdentifiableImportedAnimal', 'partitionIdentifiableImportedAnimals'],
       rationale:
-        'The brand × platform split is the whole change: collapsing it back to one browser name is exactly the defect that made "Firefox" advice wrong on three platforms at once.',
+        'One rule, one place: the importer, the toast and the test read the same predicate, so a later "allow blank names" tweak cannot diverge between them.',
     },
     {
-      filePath: 'src/domain/deviceCapability.ts',
-      requiredSubstrings: ['buildBrowserRuntimeReport', 'BrowserRuntimeReport'],
+      filePath: 'src/hooks/workspaceStore/backupImportController.ts',
+      requiredSubstrings: ['partitionIdentifiableImportedAnimals', 'describeSkippedImportedAnimals'],
       rationale:
-        'Components read the guidance through the domain facade; a direct engine import from the card would break the layer rule the extraction gate enforces.',
-    },
-    {
-      filePath: 'src/storage/deviceCapabilityDetector.ts',
-      requiredSubstrings: ['displayModeStandalone', 'braveHint', 'brandPlatform'],
-      rationale:
-        'Identity needs signals a user agent cannot give: whether the app is already installed, Brave’s Chrome-shaped UA, and the client-hint platform that survives UA reduction.',
-    },
-    {
-      filePath: 'src/components/DeviceCapabilityCard.tsx',
-      requiredSubstrings: ['browserReport', 'This Browser', 'Browser Paths'],
-      rationale:
-        'The matrix is the user-facing half: without the current-browser marker and the option list the card is back to a single opaque warning.',
+        'The merge branch is where an anonymous record used to install; filtering there keeps every other import path honest without touching replace semantics.',
     },
   ],
 };
