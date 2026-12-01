@@ -5,6 +5,37 @@ The React presentation layer. Every screen is a function component that reads st
 or imports `sql.js`. These are also the modules that must stay in React: the PWA is never migrated off
 this stack.
 
+## Route modules
+
+One module per route in `routes/`. Each owns that route's `lazyNamedRoute` screen, its label and the
+props the shell hands it, so adding a screen edits `routes/index.tsx` and never the boot-locked
+`src/App.tsx` (or its `BOOT_ENTRY_LOCK_CHECKSUMS` hash).
+
+| File | Owns |
+| --- | --- |
+| `routes/index.tsx` | `ROUTES`, the total `ROUTE_VIEWS` record and `ROUTE_LABELS`; the shell mounts `ROUTE_VIEWS[route].render(routeContext)`. |
+| `routes/types.ts` | `RouteRenderContext` and `RouteView`: the read-only contract every route module implements. |
+| `routes/admin.tsx` | The Admin route: module ownership, prompts and backlog entry points. |
+| `routes/bench.tsx` | The Bench route: fast sequential weights, BCS, trims and moves. |
+| `routes/breeding.tsx` | The Breeding Lab route: COI checks, Punnett predictions and births. |
+| `routes/crm.tsx` | The Client CRM route: buyer contacts, waitlist matching and reservations. |
+| `routes/dashboard.tsx` | The Species Dashboard route: the active species' overview screen. |
+| `routes/development.tsx` | The developer console route: diagnostics, connectivity probes and dev tools. |
+| `routes/economics.tsx` | The Economics & 4-H Ledger route. |
+| `routes/feed.tsx` | The Feed Ledger route: purchases, lot tags and biosecurity purge. |
+| `routes/herd.tsx` | The Herd Registry route: animal list and animal pages. |
+| `routes/home.tsx` | The Home route: the multi-species workspace landing screen. |
+| `routes/importExport.tsx` | The Import / Export Hub route: backups, restores, sync and exporters. |
+| `routes/journal.tsx` | The Personal Journal route: date-organized notes with tags and ratings. |
+| `routes/judge.tsx` | The Judge's Notebook route: show schedule, bids and expenses. |
+| `routes/memo.tsx` | The Species Memo route: free-form per-species notes. |
+| `routes/modules.tsx` | The Module Reference route: the generated module inventory. |
+| `routes/pedigree.tsx` | The Pedigree Explorer route: the 3-6 generation ancestry tree. |
+| `routes/prompts.tsx` | The Prompts Directory route, reached from Admin. |
+| `routes/reports.tsx` | The Reports route: printable rosters and inventory summaries. |
+| `routes/settings.tsx` | The Settings route: preferences, storage defense, sync and diagnostics. |
+| `routes/suggestions.tsx` | The Suggestions Backlog route, reached from Admin. |
+
 ## Shell, onboarding and recovery
 
 | File | Owns |
@@ -18,6 +49,7 @@ this stack.
 | `settingsScreenStoreProps.ts` | The same seam for Settings & Sync: shell, species, calendar, backup, photo and sync facades in, `SettingsAndSyncScreen` props out, with the `ics-calendar` gate kept in the builder. |
 | `CrashErrorBoundary.tsx` | The recovery screen (and support file) shown instead of a blank page after a crash. |
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
+| `ShellModals.tsx` | The four app-level lazy dialogs the shell opens: calendar sync, storage recovery, health library and documentation. |
 | `PWAInstallButton.tsx` | The install offer and the offline banner. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
 | `AboutModal.tsx` | What the app is, and the statement that records stay on the device. |

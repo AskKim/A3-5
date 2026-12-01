@@ -19,7 +19,12 @@
  *   - `submitShow`'s withdrawal conflict, then Adjust Selection and Save Show Anyway;
  *   - `openEditShowEditor` prefill plus an award toggle reaching `onSaveShow`;
  *   - the cage location editor: a new location with its feed/maintenance links, a refused
- *     save keeping the form, an in-place edit of label/section/capacity, and the row delete.
+ *     save keeping the form, an in-place edit of label/section/capacity, and the row delete;
+ *   - the species settings section: the pin toggle, the three sample/all-records/non-testing
+ *     confirmations with their safety-backup reasons, the empty-species removal gate, the
+ *     printable binder (including its hydrated snapshot) and the schedule / bulk-migrate dialogs;
+ *   - the full-screen facility board opening and closing, and the hub's batch QR cage-card
+ *     preview for every housed animal.
  */
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -32,6 +37,7 @@ import type {
   CareLog,
   ShowAnimalResult,
   ShowEvent,
+  SpeciesProfile,
   WorkspaceSnapshot,
 } from '../../domain/models';
 import { todayDateIso } from '../../domain/models';
@@ -183,14 +189,29 @@ type SaveCageFn = (
   draft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
 ) => void | Promise<void | boolean>;
 type DeleteCageFn = (id: string) => void;
+type BackupFn = (speciesName: string, reason?: string) => void | Promise<void>;
+type HydrateFn = (
+  targetSnapshot?: WorkspaceSnapshot,
+  filterSpecies?: string
+) => Promise<WorkspaceSnapshot>;
 
 function renderHub(options?: {
+  snapshot?: WorkspaceSnapshot;
   activeData?: ActiveSpeciesData;
   settings?: WorkspaceSnapshot['settings'];
+  isPinned?: boolean;
+  existingSpeciesNames?: string[];
   onAssignAnimalToCage?: Mock<AssignCageFn>;
   onSaveShow?: Mock<SaveShowFn>;
   onSaveCage?: Mock<SaveCageFn>;
   onDeleteCage?: Mock<DeleteCageFn>;
+  onTogglePinSpecies?: Mock<(name: string) => void>;
+  onDeleteSpeciesTestingData?: Mock<(name: string) => void>;
+  onDeleteSpeciesNonTestingData?: Mock<(name: string) => void>;
+  onDeleteAllSpeciesRecords?: Mock<(name: string) => void>;
+  onDeleteSpecies?: Mock<(profile: SpeciesProfile) => void>;
+  onDownloadTimestampedSpeciesBackup?: Mock<BackupFn>;
+  onHydrateSnapshotForExport?: Mock<HydrateFn>;
 }) {
   const handlers = {
     onNavigate: vi.fn(),
@@ -212,13 +233,27 @@ function renderHub(options?: {
   const onSaveShow = options?.onSaveShow ?? vi.fn<SaveShowFn>(async () => true);
   const onSaveCage = options?.onSaveCage ?? vi.fn<SaveCageFn>(async () => true);
   const onDeleteCage = options?.onDeleteCage ?? vi.fn<DeleteCageFn>();
+  const onTogglePinSpecies = options?.onTogglePinSpecies ?? vi.fn<(name: string) => void>();
+  const onDeleteSpeciesTestingData =
+    options?.onDeleteSpeciesTestingData ?? vi.fn<(name: string) => void>();
+  const onDeleteSpeciesNonTestingData =
+    options?.onDeleteSpeciesNonTestingData ?? vi.fn<(name: string) => void>();
+  const onDeleteAllSpeciesRecords =
+    options?.onDeleteAllSpeciesRecords ?? vi.fn<(name: string) => void>();
+  const onDeleteSpecies = options?.onDeleteSpecies ?? vi.fn<(profile: SpeciesProfile) => void>();
+  const onDownloadTimestampedSpeciesBackup =
+    options?.onDownloadTimestampedSpeciesBackup ?? vi.fn<BackupFn>();
+  const onHydrateSnapshotForExport =
+    options?.onHydrateSnapshotForExport ?? vi.fn<HydrateFn>(async () => snapshot);
   render(
     <SpeciesDashboardScreen
-      snapshot={snapshot}
+      snapshot={options?.snapshot ?? snapshot}
       activeData={options?.activeData ?? baseActiveData}
       settings={options?.settings ?? snapshot.settings}
-      isPinned={false}
-      existingSpeciesNames={snapshot.speciesProfiles.map((profile) => profile.name)}
+      isPinned={options?.isPinned ?? false}
+      existingSpeciesNames={
+        options?.existingSpeciesNames ?? snapshot.speciesProfiles.map((profile) => profile.name)
+      }
       deviceId="test-device"
       highlightedTaskId={null}
       onNavigate={handlers.onNavigate}
@@ -234,13 +269,13 @@ function renderHub(options?: {
       onSaveShow={onSaveShow}
       onDeleteShow={vi.fn()}
       onSeedSpeciesSample={handlers.onSeedSpeciesSample}
-      onTogglePinSpecies={vi.fn()}
+      onTogglePinSpecies={onTogglePinSpecies}
       onSaveSpecies={vi.fn()}
-      onDeleteSpecies={vi.fn()}
-      onDeleteSpeciesTestingData={vi.fn()}
-      onDeleteSpeciesNonTestingData={vi.fn()}
-      onDeleteAllSpeciesRecords={vi.fn()}
-      onDownloadTimestampedSpeciesBackup={vi.fn()}
+      onDeleteSpecies={onDeleteSpecies}
+      onDeleteSpeciesTestingData={onDeleteSpeciesTestingData}
+      onDeleteSpeciesNonTestingData={onDeleteSpeciesNonTestingData}
+      onDeleteAllSpeciesRecords={onDeleteAllSpeciesRecords}
+      onDownloadTimestampedSpeciesBackup={onDownloadTimestampedSpeciesBackup}
       onMigrateAnimalsSpecies={vi.fn()}
       onMoveHubBlock={handlers.onMoveHubBlock}
       onReorderHubBlocks={handlers.onReorderHubBlocks}
@@ -252,7 +287,7 @@ function renderHub(options?: {
       onLocateConflicts={vi.fn()}
       onOpenSettings={vi.fn()}
       onOpenImportExportHub={vi.fn()}
-      onHydrateSnapshotForExport={vi.fn(async () => snapshot)}
+      onHydrateSnapshotForExport={onHydrateSnapshotForExport}
       onRescheduleTask={vi.fn()}
       onApplySmartEscalations={vi.fn()}
       onReconcileOutboxOps={vi.fn()}
@@ -262,7 +297,19 @@ function renderHub(options?: {
       onOpenHealthReference={vi.fn()}
     />
   );
-  return { onAssignAnimalToCage, onSaveShow, onSaveCage, onDeleteCage };
+  return {
+    onAssignAnimalToCage,
+    onSaveShow,
+    onSaveCage,
+    onDeleteCage,
+    onTogglePinSpecies,
+    onDeleteSpeciesTestingData,
+    onDeleteSpeciesNonTestingData,
+    onDeleteAllSpeciesRecords,
+    onDeleteSpecies,
+    onDownloadTimestampedSpeciesBackup,
+    onHydrateSnapshotForExport,
+  };
 }
 
 function switchToCageList(): void {
@@ -765,5 +812,262 @@ describe('SpeciesDashboardScreen cage location editor', () => {
 
     expect(onDeleteCage).toHaveBeenCalledWith(cage.id);
     expect(screen.queryByLabelText('Edit label for Cage D')).toBeNull();
+  });
+});
+
+describe('SpeciesDashboardScreen species settings section', () => {
+  it('pins the species from the settings row and names itself pinned once it is', () => {
+    const { onTogglePinSpecies } = renderHub({});
+
+    fireEvent.click(screen.getByRole('button', { name: `Pin ${species.name} as Startup Page` }));
+    expect(onTogglePinSpecies).toHaveBeenCalledWith(species.name);
+
+    cleanup();
+    renderHub({ isPinned: true });
+    const pinned = screen.getByRole('button', { name: 'Pinned as Startup Page' });
+    expect(pinned.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('asks before deleting sample records and only confirms through the panel button', () => {
+    const { onDeleteSpeciesTestingData } = renderHub({
+      activeData: { ...baseActiveData, testingRecordCount: 4, totalRecordCount: 4 },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Testing Data (4)' }));
+    let panel = screen.getByText(`Delete 4 sample/testing records in ${species.name}?`).parentElement;
+    if (!panel) throw new Error('No delete-testing panel');
+    expect(panel.textContent).toContain(
+      `Real and imported ${species.name} animals, breedings, and photos stay intact.`
+    );
+
+    fireEvent.click(within(panel).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByText(`Delete 4 sample/testing records in ${species.name}?`)).toBeNull();
+    expect(onDeleteSpeciesTestingData).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Testing Data (4)' }));
+    panel = screen.getByText(`Delete 4 sample/testing records in ${species.name}?`).parentElement;
+    if (!panel) throw new Error('No delete-testing panel');
+    fireEvent.click(
+      within(panel).getByRole('button', { name: `Confirm Delete ${species.name} Testing Data` })
+    );
+    expect(onDeleteSpeciesTestingData).toHaveBeenCalledWith(species.name);
+    expect(screen.queryByText(`Delete 4 sample/testing records in ${species.name}?`)).toBeNull();
+  });
+
+  it('offers the safety backup with its own reason before deleting every record', () => {
+    const { onDeleteAllSpeciesRecords, onDownloadTimestampedSpeciesBackup } = renderHub({
+      activeData: { ...baseActiveData, testingRecordCount: 2, totalRecordCount: 5 },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: `Delete All ${species.name} Records (5)` }));
+    expect(
+      screen.getByText(
+        `Recommend Backing Up Before Deleting All 5 ${species.name} Records`
+      )
+    ).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `Download Timestamped ${species.name} Safety Backup`,
+      })
+    );
+    expect(onDownloadTimestampedSpeciesBackup).toHaveBeenCalledWith(
+      species.name,
+      'pre-remove-species'
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: `Confirm Delete All ${species.name} Records` })
+    );
+    expect(onDeleteAllSpeciesRecords).toHaveBeenCalledWith(species.name);
+  });
+
+  it('gates removing an empty species on another species surviving beside it', () => {
+    const emptyData: ActiveSpeciesData = {
+      ...baseActiveData,
+      animals: [],
+      activeAnimals: [],
+      archivedAnimals: [],
+      herdById: new Map(),
+      breedings: [],
+      tasks: [],
+      careLogs: [],
+      shows: [],
+      cages: [],
+      testingRecordCount: 0,
+      nonTestingRecordCount: 0,
+      totalRecordCount: 0,
+    };
+    const { onDeleteSpecies } = renderHub({
+      activeData: emptyData,
+      existingSpeciesNames: [species.name, 'Cavy'],
+    });
+
+    const removeButton = screen.getByRole('button', {
+      name: `Remove Empty ${species.name} Species`,
+    });
+    expect((removeButton as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(removeButton);
+    expect(
+      screen.getByText(`Remove empty ${species.name} species from your workspace?`)
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: `Confirm Remove ${species.name}` }));
+    expect(onDeleteSpecies).toHaveBeenCalledWith(species);
+    expect(
+      screen.queryByText(`Remove empty ${species.name} species from your workspace?`)
+    ).toBeNull();
+
+    cleanup();
+    renderHub({ activeData: emptyData, existingSpeciesNames: [species.name] });
+    expect(
+      (
+        screen.getByRole('button', {
+          name: `Remove Empty ${species.name} Species`,
+        }) as HTMLButtonElement
+      ).disabled
+    ).toBe(true);
+  });
+
+  it('opens the printable binder on a hydrated snapshot and closes it again', async () => {
+    const { onHydrateSnapshotForExport } = renderHub({});
+
+    fireEvent.click(
+      screen.getByRole('button', { name: `Printable ${species.name} Binder` })
+    );
+    const dialog = await screen.findByRole('dialog', { name: `${species.name} Binder` });
+    await waitFor(() =>
+      expect(onHydrateSnapshotForExport).toHaveBeenCalledWith(snapshot, species.name)
+    );
+
+    fireEvent.click(within(dialog).getAllByRole('button', { name: 'Close preview' })[0]);
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: `${species.name} Binder` })).toBeNull()
+    );
+  });
+
+  it('opens the species schedule editor and the bulk migration dialog and closes each', () => {
+    renderHub({});
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `Edit ${species.name} Schedule, Weight Unit & Milestones`,
+      })
+    );
+    const configDialog = screen.getByRole('dialog', { name: `Configure ${species.name}` });
+    fireEvent.click(within(configDialog).getByRole('button', { name: 'Close modal' }));
+    expect(screen.queryByRole('dialog', { name: `Configure ${species.name}` })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: `Migrate All ${species.name} Stock` }));
+    const migrateDialog = screen.getByRole('dialog', {
+      name: `Migrate All ${species.name} (${baseActiveData.animals.length} Animals + All Records)`,
+    });
+    fireEvent.click(within(migrateDialog).getByRole('button', { name: 'Close migration modal' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('SpeciesDashboardScreen non-testing clear and facility board', () => {
+  function housedData(): ActiveSpeciesData {
+    const doe = animalFixture('animal-hutch-doe', 'Hutch Doe', 'Cage A');
+    const buck = animalFixture('animal-hutch-buck', 'Hutch Buck', 'Cage A');
+    return {
+      ...baseActiveData,
+      animals: [doe, buck],
+      activeAnimals: [doe, buck],
+      herdById: new Map([
+        [doe.id, doe],
+        [buck.id, buck],
+      ]),
+      cages: [cageFixture('Cage A', 3)],
+      breedings: [],
+      tasks: [],
+      careLogs: [],
+      shows: [],
+    };
+  }
+
+  it('clears non-testing records only through the safety-backup panel', () => {
+    const realDoe = animalFixture('animal-real-doe', 'Real Doe', '');
+    const realBuck = animalFixture('animal-real-buck', 'Real Buck', '');
+    const realSnapshot: WorkspaceSnapshot = {
+      ...snapshot,
+      animals: [...snapshot.animals, realDoe, realBuck],
+    };
+    const { onDeleteSpeciesNonTestingData, onDownloadTimestampedSpeciesBackup } = renderHub({
+      snapshot: realSnapshot,
+      activeData: {
+        ...baseActiveData,
+        animals: [...baseActiveData.animals, realDoe, realBuck],
+        activeAnimals: [...baseActiveData.activeAnimals, realDoe, realBuck],
+        herdById: new Map([
+          ...baseActiveData.herdById,
+          [realDoe.id, realDoe],
+          [realBuck.id, realBuck],
+        ]),
+      },
+    });
+
+    const panelTitleText = `Recommend Backing Up Before Clearing 2 Non-Testing ${species.name} Records`;
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Non-Testing Data (2)' }));
+    const panel = screen.getByText(panelTitleText).parentElement;
+    if (!panel) throw new Error('No non-testing clear panel');
+    expect(panel.textContent).toContain(
+      `Removes your real/imported ${species.name} animals, breedings, chores, and photos while keeping starter sample data intact.`
+    );
+
+    fireEvent.click(within(panel).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByText(panelTitleText)).toBeNull();
+    expect(onDeleteSpeciesNonTestingData).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Non-Testing Data (2)' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: `Download Timestamped ${species.name} Safety Backup` })
+    );
+    expect(onDownloadTimestampedSpeciesBackup).toHaveBeenCalledWith(
+      species.name,
+      'pre-remove-non-testing'
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: `Confirm Clear ${species.name} Non-Testing Data` })
+    );
+    expect(onDeleteSpeciesNonTestingData).toHaveBeenCalledWith(species.name);
+    expect(screen.queryByText(panelTitleText)).toBeNull();
+  });
+
+  it('expands the facility board full screen and closes it again', () => {
+    renderHub({ activeData: housedData(), settings: cagesFirstSettings });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Expand' }));
+    const board = screen.getByRole('dialog', {
+      name: `${species.name} Facility Pen & Hutch-Row Board`,
+    });
+    expect(board.textContent).toContain('Cage A');
+    expect(
+      within(board).getByRole('button', { name: 'Print All QR Cards' })
+    ).toBeTruthy();
+
+    fireEvent.click(
+      within(board).getByRole('button', { name: 'Close full-screen facility board' })
+    );
+    expect(
+      screen.queryByRole('dialog', {
+        name: `${species.name} Facility Pen & Hutch-Row Board`,
+      })
+    ).toBeNull();
+  });
+
+  it('previews QR cage cards for every housed animal and closes the preview', async () => {
+    renderHub({ activeData: housedData(), settings: cagesFirstSettings });
+
+    fireEvent.click(screen.getByRole('button', { name: 'QR Cards' }));
+    const previewTitle = `QR Cage Cards — ${species.name} Facility (2)`;
+    const preview = await screen.findByRole('dialog', { name: previewTitle }, { timeout: 5000 });
+    expect(preview.textContent).toContain(
+      'Scanning any printed QR code with a phone camera opens that animal'
+    );
+
+    fireEvent.click(within(preview).getAllByRole('button', { name: 'Close preview' })[0]);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: previewTitle })).toBeNull());
   });
 });

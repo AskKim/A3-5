@@ -31,6 +31,7 @@ export const IMP_389: ImprovementEntry = {
     'scripts/verify-plans.ts',
     'scripts/post-git-merge.sh',
     'AGENTS.md',
+    'docs/AGENT_RULES_GENERATED_FILES.md',
     'GEMINI.md',
     'src/domain/improvements/claims/README.md',
     'src/domain/improvements/claims/IMP-389.json',

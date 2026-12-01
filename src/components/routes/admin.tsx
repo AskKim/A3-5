@@ -1,0 +1,39 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The Admin route: module ownership, prompts and backlog entry points.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * The lazy admin screen and the props the shell hands it. Part of `src/components/routes/`, where one module per route keeps screen work out of the boot-locked `src/App.tsx`.
+ */
+
+import type { ComponentProps } from 'react';
+import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
+import { lazyNamedRoute } from '../../utils/lazyRoute';
+import type { RouteRenderContext, RouteView } from './types';
+
+const AdminScreen = lazyNamedRoute<
+  ComponentProps<typeof import('../AdminScreen')['AdminScreen']>
+>(() => import('../AdminScreen'), 'AdminScreen', 'Admin');
+
+export const adminRoute = {
+  id: 'admin',
+  label: 'Admin',
+  render: ({ setReturnRouteFromPrompts, navigate }: RouteRenderContext) => (
+    <DevelopmentErrorBoundary
+      onExitToSettings={() => navigate('settings')}
+      onExitToHome={() => navigate('home')}
+    >
+      <AdminScreen
+        onBackToSettings={() => navigate('settings')}
+        onOpenPrompts={() => {
+          setReturnRouteFromPrompts('admin');
+          navigate('prompts');
+        }}
+        onOpenSuggestions={() => navigate('suggestions')}
+        onOpenModules={() => navigate('modules')}
+      />
+    </DevelopmentErrorBoundary>
+  ),
+} as const satisfies RouteView;

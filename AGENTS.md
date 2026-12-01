@@ -181,35 +181,8 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
 
 ### Generated files, ids and merges
 
-Three files are renders, not sources: `IMPROVEMENTS.md`, `PROMPT_CHANGES.md` and `MODULES.md`.
-`.gitattributes` marks all three `merge=ours`, so a merge or rebase keeps the local render instead of
-conflicting on it — that file is inert until the driver exists, and `scripts/install-git-hooks.mjs`
-(run from `npm run prepare`) defines `merge.ours.driver` and `core.hooksPath=.githooks` in the clone.
-`.githooks/post-merge` and `post-rewrite` then call `scripts/post-git-merge.sh`, which re-renders all
-three from the merged registry and sources. **Never hand-resolve a rendered file:** regenerate it, and
-commit the result (amend the rebased commit). `npm run verify` still fails if that render never ran.
-
-- **A claim is a pair, and it self-repairs.** A plan's `held_by:` with
-`docs/plans/claims/<plan>.json`, and an id's `claims/IMP-NNN.json` with its entry's `claimToken`,
-merge as separate files, so one side can come from another chat. `scripts/post-git-merge.sh` runs
-both reconcilers: `plans:claim reconcile` rewrites the marker from the claim (the claim wins),
-`improvements:id reconcile` rewrites the claim from the landed entry (the entry wins). Both gates
-name the command on a disagreeing pair. A claim that never became an entry is swept after a day, by
-`claim` itself as well as `prune`; one whose entry landed is never swept.
-
-- **New entries are new files.** Write `src/domain/improvements/entries/imp-<NNN>.ts` exporting
-`IMP_<NNN>`, then `npm run regen:entries` (also part of `regen:ledgers`) rewrites `entries/index.ts`
-(`NEW_ENTRIES`, spread after the frozen parts) and the folder README. Never edit `entries/index.ts` by
-hand and never append to `registry-part-05.ts`.
-- **One entry per outcome, not per step.** A slice of a refactor that is already logged (same
-  `category`, overlapping `files`, target still `active`) is folded into that newest entry's `files`
-  and `invariants` and named in its `summary` rather than taking a new id; a day of small fixes is one
-  session entry. `verify:improvements` prints same-series fold-in candidates for the current day as
-  advice and never fails on them — fix it in the entry you are about to write, not in the ledger.
-- **Ids:** take the next free number above the last part id, from the remote rather than the local
-tree. `npm run verify:entries` (inside `npm run verify` and CI) refuses a duplicate or an
-out-of-order id; `npx tsx scripts/registry-entries.ts --fix-ids` renumbers the module and renames it,
-which replaces the manual renumber a rebase used to require.
+The ledgers are renders, merges are reconciled by hooks, and a claim is a pair that self-repairs -
+procedure, ids and fold-in rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
 
 ## 7. Chat Title Status Line (Required)
 
@@ -258,21 +231,28 @@ answer is never mistaken for a finished job.
   a red tree is never pushed; state is synced by merging `origin/main`, never by force-push, rebase
   or rewriting another chat's commits; rendered ledgers are regenerated rather than hand-resolved; a
   rejected push is merged and re-checked, not forced; and `release`, `deploy-pages.yml`, `release.yml`
-  and the Pages source stay untouched (§11) — the authority covers `main` only. A handoff is finished
+  and the Pages source stay untouched (§11) — the authority covers `main` only. This repo's `main` is deliberately unprotected while the dev work runs — land directly here, and never read a rejected push as a licence to add a ruleset or turn this policy into pull requests; protection arrives with the live copy. A handoff is finished
   only when its commits are on `main`: a local commit, an unpushed branch or a green local gate run is
   not a landing, so land it instead of asking. Never offer, claim or start another handoff while this
   run's work is unlanded.
 - **Sync at each block boundary: start, then every top-level block.** Run `npm run handoff:sync`
-  before a handoff's first step (`--strict` fails on unlanded commits) and after each top-level block
-  (the numbered groupings in its `status:` list). It fails when `origin/main` moved past the branch:
-  merge it in before writing the block, or the block re-solves work another chat already landed. Each
-  block ends its own way — commit, gates, merge `origin/main`, land — since unlanded commits are
-  invisible to other chats. Never carry more than one block unlanded; `plans:claim` refuses a claim
-  from a stale tree; a block with red gates is fixed or reverted, never landed to be fixed later.
+  before a handoff's first step and after each top-level block (the numbered groupings in its
+  `status:` list). Both checks are strict: it fails when `origin/main` moved past the branch —
+  merge it in before writing the block — and when commits of yours are unlanded, since unlanded work
+  is invisible to the other chats and comes back as duplicate work. Each block ends its own way —
+  commit, gates, merge `origin/main`, land — so at a boundary the count is zero; `--allow-unlanded`
+  exists only for a mid-block look and says so in its output. `plans:claim` refuses a claim from a
+  stale tree; a block with red gates is fixed or reverted, never landed to be fixed later.
 - **Check the landing instead of assuming it.** `git fetch origin main` and confirm the run's commit (or
   a merge containing it) is the tip or in `origin/main`'s history, then report that SHA in the closing
   line. A rejected push, a merge left uncommitted, or a "pushed" branch that main does not contain is
   unlanded: merge, re-check and land it, or report the blocker — never call it done.
+- **Clean up behind the landing, in the same run.** A branch pushed only to get landed (a ruleset that
+  refuses a direct push, a pre-landing check) is deleted as soon as its commits are in `origin/main`:
+  `git push origin --delete <branch>`, or `DELETE /repos/…/git/refs/heads/<branch>`, then confirm the
+  remote no longer lists it. The run also stops the dev server it started and removes its `/tmp`
+  scratch. Never delete a branch whose commits are not on `main`, one another chat or the owner is
+  working on, or a live/release branch; when one has to stay, the closing line names it and says why.
 - **Omit it only where the other status lines are omitted** (§7, §0).
 
 ---
