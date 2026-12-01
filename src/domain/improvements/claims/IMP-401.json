@@ -1,0 +1,8 @@
+{
+  "id": "IMP-401",
+  "token": "f60aa748-557d-4ea8-b84d-8c5c83c70ddb",
+  "branch": "main",
+  "claimedAt": "2026-12-01T16:59:47.288Z",
+  "baseRef": "FETCH_HEAD",
+  "baseSha": "99165b9f9b4f760175de645c9b71fb0a439a5f33"
+}

@@ -330,7 +330,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         summary: 'The largest functions in the app are still single bodies: a 1,678-line hook, a 4,836-line dashboard screen, and five more.',
         action: 'Nothing for you; the plan works through the largest and safest first.',
         doneWhen: 'The plan closes.',
-        evidence: [{ path: 'docs/plans/handoff-component-decomposition.yaml', contains: 'useWorkspaceStore.ts:353-2031' }],
+        evidence: [{ path: 'docs/plans/handoff-component-decomposition.yaml', contains: 'generateSpeciesBinderHtml' }],
         plan: 'docs/plans/handoff-component-decomposition.yaml',
       },
       {

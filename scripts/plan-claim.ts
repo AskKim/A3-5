@@ -184,6 +184,58 @@ function writeClaim(plan: string, claim: PlanClaim): void {
   fs.writeFileSync(claimPath(plan), `${JSON.stringify(claim, null, 2)}\n`);
 }
 
+/** `HEAD` at claim time, so `handoff:sync` can tell later how far main has moved past this claim. */
+function headSha(): string | undefined {
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: process.cwd(),
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Refuse a claim taken on a tree `origin/main` has moved past. A plan claimed from a stale branch is
+ * the duplicate-work case this project keeps hitting: the steps describe code main already changed.
+ * Unlanded commits are only a warning — they may be this very handoff's own first work — but the
+ * claim records the base they were built on so `handoff:sync` can report the drift later.
+ */
+function syncBeforeClaim(): void {
+  if (baseNote !== BASE_REF) {
+    console.log('[plans:claim] WARN — origin/main unreachable, so the sync check ran against the local copy only.');
+    return;
+  }
+  const count = (range: string): number => {
+    try {
+      return Number.parseInt(
+        execFileSync('git', ['rev-list', '--count', range], {
+          cwd: process.cwd(),
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'ignore'],
+        }).trim(),
+        10
+      );
+    } catch {
+      return 0;
+    }
+  };
+  const behind = count(`HEAD..${BASE_REF}`);
+  if (behind > 0) {
+    fail(
+      `${BASE_REF} is ${behind} commit(s) past this branch — merge it in first (git fetch origin main && git merge origin/main), run the gates, then claim: a plan claimed from a stale tree describes code main already changed`
+    );
+  }
+  const ahead = count(`${BASE_REF}..HEAD`);
+  if (ahead > 0) {
+    console.log(
+      `[plans:claim] WARN — ${ahead} unlanded commit(s) on ${branch() ?? 'this branch'}; land them (AGENTS.md §8) or confirm they are this handoff's own first work before claiming another.`
+    );
+  }
+}
+
 function branch(): string | undefined {
   try {
     const head = fs.readFileSync(path.join(process.cwd(), '.git/HEAD'), 'utf8').trim();
@@ -206,6 +258,7 @@ function main(): void {
       }
       planFile(plan);
       fetchBase();
+      syncBeforeClaim();
       const parent = flagValue('--parent');
       const existing = newestClaim(plan);
       const verdict = resolveClaim(existing, mine, Date.now());
@@ -245,6 +298,7 @@ function main(): void {
           claimedAt: parentVerdict.action === 'renew' && parentExisting ? parentExisting.claimedAt : now,
           heartbeatAt: now,
           ...(branch() ? { branch: branch() as string } : {}),
+          ...(headSha() ? { baseSha: headSha() as string } : {}),
         });
         setHeldBy(parent, mine);
         console.log(
@@ -262,6 +316,7 @@ function main(): void {
         claimedAt: verdict.action === 'renew' && existing ? existing.claimedAt : now,
         heartbeatAt: now,
         ...(branch() ? { branch: branch() as string } : {}),
+        ...(headSha() ? { baseSha: headSha() as string } : {}),
         ...(parent ? { parent } : {}),
       };
       writeClaim(plan, claim);
