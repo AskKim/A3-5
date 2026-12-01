@@ -7,13 +7,15 @@
  *
  * Documentation drift report (`npm run audit:docs`, add `--check` to exit 1).
  *
- * Four read-only checks:
+ * Five read-only checks:
  *   1. a module in a `src/` folder that neither its own README nor an ancestor README names;
  *   2. a code file anywhere without the `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` pair;
  *   3. a `src/**` README missing from `docs/README.md`, or an `npm run verify:*` / `audit:*` script
  *      missing from `scripts/README.md`;
  *   4. a README citing a code file (`ts`, `tsx`, `mjs`, `js`, `kt`, `kts`, `swift`, `sh`, `gradle`,
- *      `html`) that exists nowhere in the repo.
+ *      `html`) that exists nowhere in the repo;
+ *   5. a line in the rendered copy (`prompts/**`, `src/app/adminDocs/*.md`) that tells a reader to
+ *      push, pin or tag the release — the rule is `src/domain/releaseCopyAudit.ts`.
  *
  * Runs inside `npm run verify` with `--check`, so a new undocumented module, a header-less file, an
  * index omission or a stale citation fails the build instead of waiting for the next sweep. The
@@ -22,6 +24,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { findPushTagInstructions } from '../src/domain/releaseCopyAudit';
 
 const ROOT = process.cwd();
 const SKIP_DIRS = new Set([
@@ -158,40 +161,13 @@ for (const [readme, text] of readmeText) {
 sections.push({ title: 'stale README citations', findings: [...new Set(stale)].sort() });
 
 /**
- * Rendered copy: the prompt corpus (`prompts/**`, built into `dist/prompts-manifest.json` and listed
- * by the Prompts screen) and the Admin operator pages (`src/app/adminDocs/*.md`, imported with
- * `?raw` into the Admin chunk). A line that tells a reader to push, pin or tag the release by hand is
- * the defect the owner closed: every release is their own `workflow_dispatch` press, and a pushed
- * `v*` tag would start `release.yml` without it.
- *
- * A line carrying a negation cue is the warning this repo keeps (`Do not push the tag yourself: the
- * run creates it`), so it passes. The rule is line-scoped on purpose: an instruction and its warning
- * should never share a line, and a mixed line is fixed by splitting it rather than judged here.
+ * Rendered copy: the rule itself lives in `src/domain/releaseCopyAudit.ts`, which is pure so a unit
+ * test can prove it fails on an instruction and passes on a warning. This block only walks the two
+ * surfaces the app renders — `prompts/**` (built into `dist/prompts-manifest.json` and listed by the
+ * Prompts screen) and `src/app/adminDocs/*.md` (imported with `?raw` into the Admin chunk) — and
+ * hands their text to that scanner.
  */
 const RELEASE_COPY_SCOPES = ['prompts', 'src/app/adminDocs'];
-const PUSH_TAG_INSTRUCTIONS: readonly { pattern: RegExp; why: string }[] = [
-  {
-    pattern: /\bpush(?:es|ing|ed)?\b[^\n]{0,48}\btags?\b/i,
-    why: 'tells the reader to push a tag',
-  },
-  {
-    pattern: /\bgit\s+push\b[^\n]{0,40}(?:--tags\b|refs\/tags|\bv\d+\.\d)/i,
-    why: 'pushes the tag itself',
-  },
-  { pattern: /\bgit\s+tag\s+v?\d/i, why: 'creates the tag locally' },
-  {
-    pattern: /\bpin(?:s|ning)?\s+(?:the\s+|a\s+|new\s+|any\s+)*(?:release\s+|version\s+)?tag\b/i,
-    why: 'pins the tag by hand',
-  },
-  {
-    pattern: /\btag(?:s|ged|ging)?\s+(?:the|this)\s+(?:release|commit|build)\b/i,
-    why: 'tags the release as a manual step',
-  },
-  { pattern: /\btag\b[^\n]{0,20}\bpush(?:es|ed|ing)?\b/i, why: 'pairs a tag with a push' },
-];
-const PUSH_TAG_NEGATION =
-  /\b(?:never|not|do not|don't|no agent|must not|avoid|instead of|rather than|retired)\b/i;
-
 const renderedFiles: string[] = [];
 const collectRendered = (relative: string): void => {
   const absolute = path.join(ROOT, relative);
@@ -207,20 +183,12 @@ const collectRendered = (relative: string): void => {
 };
 for (const scope of RELEASE_COPY_SCOPES) collectRendered(scope);
 
-const pushTag: string[] = [];
-for (const file of renderedFiles) {
-  const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
-  text.split('\n').forEach((line, index) => {
-    if (PUSH_TAG_NEGATION.test(line)) return;
-    for (const instruction of PUSH_TAG_INSTRUCTIONS) {
-      if (!instruction.pattern.test(line)) continue;
-      pushTag.push(
-        `${file}:${index + 1} — ${instruction.why}: "${line.trim().slice(0, 120)}"`
-      );
-      return;
-    }
-  });
-}
+const pushTag = findPushTagInstructions(
+  renderedFiles.map((file) => ({
+    path: file,
+    text: fs.readFileSync(path.join(ROOT, file), 'utf8'),
+  }))
+).map((finding) => `${finding.path}:${finding.line} — ${finding.why}: "${finding.excerpt}"`);
 sections.push({
   title: `rendered copy telling a reader to push a tag (${renderedFiles.length} files)`,
   findings: [...new Set(pushTag)].sort(),
