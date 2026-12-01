@@ -157,6 +157,75 @@ for (const [readme, text] of readmeText) {
 }
 sections.push({ title: 'stale README citations', findings: [...new Set(stale)].sort() });
 
+/**
+ * Rendered copy: the prompt corpus (`prompts/**`, built into `dist/prompts-manifest.json` and listed
+ * by the Prompts screen) and the Admin operator pages (`src/app/adminDocs/*.md`, imported with
+ * `?raw` into the Admin chunk). A line that tells a reader to push, pin or tag the release by hand is
+ * the defect the owner closed: every release is their own `workflow_dispatch` press, and a pushed
+ * `v*` tag would start `release.yml` without it.
+ *
+ * A line carrying a negation cue is the warning this repo keeps (`Do not push the tag yourself: the
+ * run creates it`), so it passes. The rule is line-scoped on purpose: an instruction and its warning
+ * should never share a line, and a mixed line is fixed by splitting it rather than judged here.
+ */
+const RELEASE_COPY_SCOPES = ['prompts', 'src/app/adminDocs'];
+const PUSH_TAG_INSTRUCTIONS: readonly { pattern: RegExp; why: string }[] = [
+  {
+    pattern: /\bpush(?:es|ing|ed)?\b[^\n]{0,48}\btags?\b/i,
+    why: 'tells the reader to push a tag',
+  },
+  {
+    pattern: /\bgit\s+push\b[^\n]{0,40}(?:--tags\b|refs\/tags|\bv\d+\.\d)/i,
+    why: 'pushes the tag itself',
+  },
+  { pattern: /\bgit\s+tag\s+v?\d/i, why: 'creates the tag locally' },
+  {
+    pattern: /\bpin(?:s|ning)?\s+(?:the\s+|a\s+|new\s+|any\s+)*(?:release\s+|version\s+)?tag\b/i,
+    why: 'pins the tag by hand',
+  },
+  {
+    pattern: /\btag(?:s|ged|ging)?\s+(?:the|this)\s+(?:release|commit|build)\b/i,
+    why: 'tags the release as a manual step',
+  },
+  { pattern: /\btag\b[^\n]{0,20}\bpush(?:es|ed|ing)?\b/i, why: 'pairs a tag with a push' },
+];
+const PUSH_TAG_NEGATION =
+  /\b(?:never|not|do not|don't|no agent|must not|avoid|instead of|rather than|retired)\b/i;
+
+const renderedFiles: string[] = [];
+const collectRendered = (relative: string): void => {
+  const absolute = path.join(ROOT, relative);
+  if (!fs.existsSync(absolute)) return;
+  if (fs.statSync(absolute).isFile()) {
+    if (relative.endsWith('.md')) renderedFiles.push(relative);
+    return;
+  }
+  for (const entry of fs.readdirSync(absolute, { withFileTypes: true })) {
+    if (entry.isDirectory() && SKIP_DIRS.has(entry.name)) continue;
+    collectRendered(path.join(relative, entry.name));
+  }
+};
+for (const scope of RELEASE_COPY_SCOPES) collectRendered(scope);
+
+const pushTag: string[] = [];
+for (const file of renderedFiles) {
+  const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+  text.split('\n').forEach((line, index) => {
+    if (PUSH_TAG_NEGATION.test(line)) return;
+    for (const instruction of PUSH_TAG_INSTRUCTIONS) {
+      if (!instruction.pattern.test(line)) continue;
+      pushTag.push(
+        `${file}:${index + 1} — ${instruction.why}: "${line.trim().slice(0, 120)}"`
+      );
+      return;
+    }
+  });
+}
+sections.push({
+  title: `rendered copy telling a reader to push a tag (${renderedFiles.length} files)`,
+  findings: [...new Set(pushTag)].sort(),
+});
+
 let total = 0;
 for (const { title, findings } of sections) {
   total += findings.length;
