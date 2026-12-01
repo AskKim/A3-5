@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (248 Non-Test Files: 35 in `src/engine/`, 213 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (282 Non-Test Files: 35 in `src/engine/`, 247 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -91,7 +91,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 195 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 229 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -196,6 +196,40 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-371.ts` — `pedigree-domain` — The claim-protocol plan's two open checkpoints move to the V4 list, so the plan can be deleted without losing them.
 - `src/domain/improvements/entries/imp-374.ts` — `pedigree-domain` — One suite run per sweep, and a parity gate that fails when the sweep table drops a gate CI runs.
 - `src/domain/improvements/entries/imp-379.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
+- `src/domain/improvements/prose/imp-001.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-001.
+- `src/domain/improvements/prose/imp-002.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-002.
+- `src/domain/improvements/prose/imp-003.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-003.
+- `src/domain/improvements/prose/imp-004.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-004.
+- `src/domain/improvements/prose/imp-005.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-005.
+- `src/domain/improvements/prose/imp-006.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-006.
+- `src/domain/improvements/prose/imp-007.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-007.
+- `src/domain/improvements/prose/imp-008.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-008.
+- `src/domain/improvements/prose/imp-009.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-009.
+- `src/domain/improvements/prose/imp-010.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-010.
+- `src/domain/improvements/prose/imp-011.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-011.
+- `src/domain/improvements/prose/imp-012.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-012.
+- `src/domain/improvements/prose/imp-013.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-013.
+- `src/domain/improvements/prose/imp-014.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-014.
+- `src/domain/improvements/prose/imp-015.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-015.
+- `src/domain/improvements/prose/imp-016.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-016.
+- `src/domain/improvements/prose/imp-017.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-017.
+- `src/domain/improvements/prose/imp-018.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-018.
+- `src/domain/improvements/prose/imp-019.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-019.
+- `src/domain/improvements/prose/imp-020.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-020.
+- `src/domain/improvements/prose/imp-021.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-021.
+- `src/domain/improvements/prose/imp-022.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-022.
+- `src/domain/improvements/prose/imp-023.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-023.
+- `src/domain/improvements/prose/imp-024.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-024.
+- `src/domain/improvements/prose/imp-025.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-025.
+- `src/domain/improvements/prose/imp-026.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-026.
+- `src/domain/improvements/prose/imp-027.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-027.
+- `src/domain/improvements/prose/imp-028.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-028.
+- `src/domain/improvements/prose/imp-029.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-029.
+- `src/domain/improvements/prose/imp-030.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-030.
+- `src/domain/improvements/prose/imp-031.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-031.
+- `src/domain/improvements/prose/imp-032.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-032.
+- `src/domain/improvements/prose/imp-033.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-033.
+- `src/domain/improvements/prose/imp-034.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-034.
 - `src/domain/improvements/prose/imp-310.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-310.
 - `src/domain/improvements/prose/imp-311.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-311.
 - `src/domain/improvements/prose/imp-312.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-312.

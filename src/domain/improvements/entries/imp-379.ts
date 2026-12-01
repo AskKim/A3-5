@@ -17,6 +17,8 @@ export const IMP_379: ImprovementEntry = {
   files: [
     'src/domain/improvements/prose/index.ts',
     'src/domain/improvements/prose/imp-310.ts',
+    'src/domain/improvements/registry-part-01.ts',
+    'src/domain/improvements/registry-part-02.ts',
     'src/domain/improvements/entries/index.ts',
     'src/domain/improvements/types.ts',
     'src/domain/improvementRegistry.ts',
@@ -55,8 +57,22 @@ export const IMP_379: ImprovementEntry = {
         'Re-hydrating the entries from the resolved map must still render the same ledger and recovery bundle, which is the byte-identity proof the later legacy moves rely on.',
     },
     {
+      filePath: 'src/domain/improvements/registry-part-01.ts',
+      requiredSubstrings: ['export const REGISTRY_PART_01: ImprovementEntry[]'],
+      forbiddenSubstrings: ['    summary:', '    userIntent:', '    restorePlaybook:'],
+      rationale:
+        'S3 moved IMP-001…IMP-017 prose into `improvements/prose/`; these tokens catch a merge that restores the old inline shape and quietly puts the prose back in the part chunk.',
+    },
+    {
+      filePath: 'src/domain/improvements/registry-part-02.ts',
+      requiredSubstrings: ['export const REGISTRY_PART_02: ImprovementEntry[]'],
+      forbiddenSubstrings: ['    summary:', '    userIntent:', '    restorePlaybook:'],
+      rationale:
+        'Same guard for IMP-018…IMP-034: the frozen parts keep ids, titles, files and invariants; only their prose moved, and the ledger render proved byte-identical.',
+    },
+    {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"dataChunkKiB": 1006'],
+      requiredSubstrings: ['"dataChunkKiB": 970'],
       rationale:
         'The newest entry pins the measured data-chunk ceiling and every older entry carries the shape token, so the next ratchet edits one place rather than history; after this split the prose sits in the lazy `ledger-prose` chunk and only the registry itself is in this number.',
     },
