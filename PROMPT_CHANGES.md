@@ -419,7 +419,7 @@ Status:     active
 3. Run `npm run verify:agent-config` and `npm run verify:prompts` after any edit here, then `npm run regen:ledgers` for the rendered ledger.
 
 ## AGENTS 2026-12-01d — AGENTS.md Fits Its Budget With Room to Spare
-Prompt:     AGENTS.md @ PENDING
+Prompt:     AGENTS.md @ 9de30982
 Why:        Adding the honest-split sentence took `AGENTS.md` to 64 bytes under its 40 KB per-request budget, so the next chat to add one rule would have been blocked by the ceiling rather than by the rule itself — and a budget that forces an…
 Changed:    Compresses wordy prose across §0, §1, §2, §3.1, §4.2, §5.3, §6 and §8 — long synonym lists, repeated qualifiers and scaffolding like “creates a hybrid packaging situation” — with no rule dropped, the same prohibitions kept in place, and every pinned token (`Refraining from pushback`, `never by force-push`, “Releases…
 Status:     active
