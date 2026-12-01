@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (286 Non-Test Files: 35 in `src/engine/`, 251 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (289 Non-Test Files: 35 in `src/engine/`, 254 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -91,7 +91,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 233 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 236 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -198,6 +198,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-379.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
 - `src/domain/improvements/entries/imp-380.ts` — `pedigree-domain` — The WCAG 2.2 AA remediation: measured contrast tokens, one heading per route, live route titles, dialog inertness and table scopes.
 - `src/domain/improvements/entries/imp-381.ts` — `pedigree-domain` — A claim reserves an id only once it is on main, so an unpushed claim now fails the entry gate.
+- `src/domain/improvements/entries/imp-387.ts` — `pedigree-domain` — The owner attention register page and its currency gate, anchored per-row and checked in `verify:gates`.
 - `src/domain/improvements/prose/imp-001.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-001.
 - `src/domain/improvements/prose/imp-002.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-002.
 - `src/domain/improvements/prose/imp-003.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-003.
@@ -293,10 +294,12 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-379.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-379.
 - `src/domain/improvements/prose/imp-380.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the WCAG 2.2 AA remediation, IMP-380.
 - `src/domain/improvements/prose/imp-381.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the claim-publication gate, IMP-381.
+- `src/domain/improvements/prose/imp-387.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the owner attention register, IMP-387.
 - `src/domain/improvements/prose/index.ts` — `pedigree-domain` — Generated import list (`IMPROVEMENTS_PROSE`) of the per-id prose modules, dynamic-imported by `loadImprovementsProse()`.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.
+- `src/domain/humanAttentionRegister.ts` — `pedigree-domain` — The owner's attention register: 24 rows in six sections (release, decisions, accounts, settings, devices, agent queue), each anchored to the file and substring that make it true. Consumed by `HumanAttentionRegisterPage` and gated by `scripts/verify-human-register.ts`.
 - `src/domain/milestones.ts` — `pedigree-domain` — Youth 4-H/FFA and breeder milestone trackers.
 - `src/domain/models.ts` — `pedigree-domain` — Canonical livestock/pedigree TypeScript domain interfaces.
 - `src/domain/moduleCatalog.ts` — `pedigree-domain` — Live workspace module split classifier (`engine-non-content` vs `content-specific`) and framework filename guard.

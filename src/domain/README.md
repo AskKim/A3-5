@@ -116,6 +116,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
 | `sampleData.ts` | Example animals for trying the app safely. |
 | `milestones.ts` | Release milestones and what each must deliver. |
+| `humanAttentionRegister.ts` | The owner's attention register: every row that waits on a person, each anchored to the file that keeps it true, checked by `verify:human-register`. |
 
 ## Subfolders
 
