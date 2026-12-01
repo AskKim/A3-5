@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (393)
+## Logged Improvements (395)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6703,6 +6703,22 @@ Status:     active
 1. If a hidden build reports a cycle naming chunks no allowlisted entry contains together, that is a real graph change: group the members (see `domain-foundations` in vite.config.ts) and re-check all-active, because grouping moves which simple cycle gets reported.
 2. `--write-allowlist` writes the all-active cycle set only; run it with every module active, never from a tree that is hiding screens.
 
+## 2026-12-01 — Handoff Sync — Check `main` At The Start And Land Each Block
+Why:        Agents run concurrently in this repo, and the owner watched the same work being solved twice because an agent held a handoff measured against a main that had already moved, or kept a finished block unlanded until the end of the run.…
+Changed:    `scripts/handoff-sync.ts`, `scripts/plan-claim.ts`, `src/domain/planClaims.ts`, `src/domain/improvements/entries/imp-399.ts`, `src/domain/improvements/claims/IMP-399.json`, `package.json`, `scripts/README.md`, `scripts/post-git-merge.sh`, `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `scripts/verify-agent-config.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/handoff-sync.ts` must contain `--allow-unlanded`, `origin/main`, `baseSha` — *Unlanded commits are a failure by default at handoff start and at every block boundary, with `--allow-unlanded` as the only named exception, and the baseSha comparison is what…*
+- `scripts/plan-claim.ts` must contain `syncBeforeClaim`, `baseSha` — *A claim is the moment a handoff starts, so the refusal has to live there rather than in prose: without it, a plan is claimed from a stale tree and its steps describe code main…*
+- `AGENTS.md` must contain `Sync at each block boundary`, `npm run handoff:sync`, `block boundary` — *The canonical wording sits beside the landing authority: block-boundary landing is the behaviour, `handoff:sync` is the check every platform copy names.*
+- `scripts/verify-agent-config.ts` must contain `id: 'block-landing'` — *Eight platform copies repeat the rule; the gate is what fails when one of them drops the sync step and starts landing a whole handoff at the end again.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep `handoff:sync` read-only: it fetches and reports, and never merges, commits or pushes on its own behalf.
+2. Keep the refusal in `plans:claim` rather than a warning — a claim is the point where a stale tree becomes a stale plan.
+3. Keep the check strict everywhere: an unlanded commit fails `handoff:sync` at handoff start and at a block boundary alike, and `--allow-unlanded` is only for a mid-block look, never for a boundary.
+
 ## 2026-12-01 — The Built Page Carries A Hashed CSP, And A Report Has Somewhere To Land
 Why:        The audit left four Highs that were all repository settings plus one that looked like code: no CSP on the shipped origin. It had been recorded as blocked on the inline boot guard, but that guard is only a problem for a hand-written policy…
 Changed:    `scripts/vite-plugin-csp.ts`, `vite.config.ts`, `SECURITY.md`, `docs/THREAT_MODEL.md`
@@ -6798,6 +6814,25 @@ Status:     active
 1. Keep identity separate from compatibility: `assessGenericBrowserCompatibility()` may flag an old engine, but install path and guidance must come from the resolved surface, because the same engine behaves differently on iOS, Android and desktop.
 2. When a browser changes its install flow (Firefox desktop pinning, Safari Add to Dock, Android WebAPK rules), edit the surface profile in `BROWSER_RUNTIME_SURFACES` and its tests together; the card renders that table verbatim.
 3. Never let an installed or native-shell surface offer an install step: `buildBrowserRuntimeReport()` returns `install: null` and an "Already installed" action, and `isInstalled` must include both `display-mode: standalone` and the native bridge probes.
+
+## 2026-12-01 — Loading The Three Binding Rules Is A Step, Not A Hope
+Why:        A full session followed `AGENTS.md` — its §6 edit discipline, its ledger protocol, its boot-lock checksums, its rendered-file rules, its landing authority — for hundreds of tool calls, renumbered a colliding ledger id three times, landed…
+Changed:    `scripts/agent-rules.ts`, `scripts/verify-agent-config.ts`, `package.json`, `AGENTS.md`, `GEMINI.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `<SYSTEM_RULES_DIRECTIVE>`, `prompts/master_system_prompt.md`, `npm run rules:load` — *This is the file most agents actually receive, so the one sentence that sends them to the other two documents has to name the command that loads them;…*
+- `GEMINI.md` must contain `prompts/master_system_prompt.md`, `npm run rules:load` — *A platform that loads only its own file must still be told the other two exist — and that the load leaves a receipt the gate compares, so skipping it is detectable rather than…*
+- `scripts/verify-agent-config.ts` must contain `RULES_CHAIN`, `RULES_RECEIPT`, `rules receipt ${rulesReceipt}` — *The chain needles and the receipt comparison are the whole gate: dropping either one leaves a check that passes whether or not the rules were ever loaded.*
+- `scripts/agent-rules.ts` must contain `RECEIPT_PATH`, `sha256`, `PROTOCOL`, `--load` — *The receipt must be a digest of the files as loaded, written outside the tree; anything that writes it into the repo turns a per-session receipt into a committed artifact that the…*
+- `package.json` must contain `"rules:load": "tsx scripts/agent-rules.ts --load"` — *The three documents cite `npm run rules:load` by name, and `verify:agent-config` resolves every cited script — so removing the command fails the gate instead of leaving the rule…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the receipt in `/tmp` and out of git: it describes one sandbox's session, and a committed receipt becomes evidence the next session inherits for a load it never performed.
+2. Do not weaken a stale receipt to a warning. The case it exists for is a landed change that moved the rules under a running chat — the session then quotes a retired protocol for the rest of the run, which is exactly how `Complete: [Task Name]` outlived its replacement.
+3. An absent receipt must stay a skip: CI checks out a fresh tree and never runs a session, so failing there would make the gate unrunnable in the one place it must run on every push.
+4. When adding a fourth binding document, add it to `RULES` in `scripts/agent-rules.ts` *and* to `RULES_CHAIN` in `scripts/verify-agent-config.ts`; the gate only checks the pointers it knows, and a document missing from `RULES_CHAIN` is a pointer that can rot silently.
+5. Never raise `AGENTS_BUDGET_BYTES` to fit a sentence: the budget is what keeps the always-loaded file readable in one request. Move detail into `docs/` and leave the pointer.
 
 ## 2026-12-01 — A Reload Returns To The Screen You Left
 Why:        A refresh, a phone screen-off, or an OS memory reclaim should not cost the user their place. The audit found the address bar always rewrote to `/`, so a copied URL always pointed at Home and a reload always dropped the workflow;…
