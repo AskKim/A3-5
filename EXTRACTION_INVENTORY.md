@@ -651,8 +651,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-401.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-401.
 - `src/domain/improvements/entries/imp-406.ts` — `pedigree-domain` — Browser identity (brand × platform), install path and the per-platform option matrix behind the capability card.
 - `src/domain/improvements/prose/imp-406.ts` — `pedigree-domain` — Lazily loaded prose for browser identity and per-platform guidance, IMP-406.
-- `src/domain/improvements/entries/imp-405.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
-- `src/domain/improvements/prose/imp-405.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-405.
 
 
 ## 2. `src/features/` File-by-File Inventory (20 Non-Test Files — All `extractable-feature`)
