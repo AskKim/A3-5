@@ -212,7 +212,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-394.ts` — `pedigree-domain` — The brand faces ship with the app: self-hosted `woff2`, a latin `unicode-range`, and a forbidden-substring guard against the font CDN returning.
 - `src/domain/improvements/entries/imp-398.ts` — `pedigree-domain` — A Hidden Build May Shorten A Cycle, Never Invent One.
 - `src/domain/improvements/entries/imp-404.ts` — `pedigree-domain` — The Owner Queue Has One Page, and a Gate That Keeps It Honest.
-- `src/domain/improvements/entries/imp-399.ts` — `pedigree-domain` — The click-through audit: imported records that arrive without a name or tattoo are refused instead of installed as "Unnamed".
 - `src/domain/improvements/entries/imp-400.ts` — `pedigree-domain` — The built page carries a hashed CSP, and a report has somewhere to land.
 - `src/domain/improvements/entries/imp-402.ts` — `pedigree-domain` — An open plan is the next request, not "nothing".
 - `src/domain/improvements/entries/imp-387.ts` — `pedigree-domain` — The scan engine ships at the app origin: same-origin OCR assets, a script-free print preview and a bounded share inbox.
@@ -596,7 +595,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-394.ts` — `pedigree-domain` — Lazily loaded prose for the self-hosted brand faces, IMP-394.
 - `src/domain/improvements/prose/imp-398.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the hidden-build cycle ratchet, IMP-398.
 - `src/domain/improvements/prose/imp-404.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the attention register entry, IMP-404.
-- `src/domain/improvements/prose/imp-399.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the imported-record completeness gate, IMP-399.
 - `src/domain/improvements/prose/imp-400.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the hashed CSP and report endpoint, IMP-400.
 - `src/domain/improvements/prose/imp-402.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the open-plan handoff line, IMP-402.
 - `src/domain/improvements/prose/imp-387.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the same-origin OCR engine and script-free print preview, IMP-387.
@@ -647,6 +645,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 - `src/domain/improvements/entries/imp-393.ts` — `pedigree-domain` — Settings is wired by one builder instead of 32 attributes inside the app.
 - `src/domain/improvements/prose/imp-393.ts` — `pedigree-domain` — The written explanation for IMP-393, kept out of the boot payload.
+- `src/domain/improvements/entries/imp-401.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
+- `src/domain/improvements/prose/imp-401.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-401.
 
 
 ## 2. `src/features/` File-by-File Inventory (20 Non-Test Files — All `extractable-feature`)
