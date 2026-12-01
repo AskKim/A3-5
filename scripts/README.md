@@ -56,6 +56,7 @@ npm run build          # leave dist/ in root form again
 | `npm run regen:entries` | `registry-entries.ts` | Rewrites `entries/index.ts` and `entries/README.md` from the one-file-per-entry modules; also the only way an entry reaches the registry. |
 | `npm run verify:entries` | `registry-entries.ts` | A stale index, a duplicate id, an id a frozen registry part already holds, or an entry without the claim its id was reserved with. |
 | `npm run verify:build` | — | `npm run build && npm run verify:chunks && npm run verify:hidden-omission`, the three checks that need `dist/`. |
+| `npm run verify:reflow` | `verify-reflow.ts` | A `flex-1` `input`/`select`/`textarea` whose class list states no shrink policy (so its intrinsic width pushes a sibling past the 320px viewport), a route in `ROUTE_TITLES` the reflow sweep has not measured, or a recorded sweep geometry other than 320x512 and 640x512 at 2x. |
 | `npm run verify:a11y-targets` | `verify-a11y-targets.ts` | A `button`/`a` with an explicit size below the 24px WCAG 2.5.8 floor, an icon-only control with no accessible name or stated hit area, or `src/index.css` losing the control-border, forced-colors or flex-wrap containment rules. A `className` it cannot read statically is counted unchecked rather than guessed at. |
 | `npm run verify:sweep-parity` | `verify-sweep-parity.ts` | A full-sweep document that promises a check the repo no longer runs, never names a gate CI runs, or runs a bare `npm test` beside the aggregate. |
 
