@@ -96,7 +96,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 541 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 543 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -212,7 +212,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-394.ts` — `pedigree-domain` — The brand faces ship with the app: self-hosted `woff2`, a latin `unicode-range`, and a forbidden-substring guard against the font CDN returning.
 - `src/domain/improvements/entries/imp-398.ts` — `pedigree-domain` — A Hidden Build May Shorten A Cycle, Never Invent One.
 - `src/domain/improvements/entries/imp-404.ts` — `pedigree-domain` — The Owner Queue Has One Page, and a Gate That Keeps It Honest.
-- `src/domain/improvements/entries/imp-399.ts` — `pedigree-domain` — The click-through audit: imported records that arrive without a name or tattoo are refused instead of installed as "Unnamed".
+- `src/domain/improvements/entries/imp-399.ts` — `pedigree-domain` — Handoff sync: check `origin/main` at handoff start and at each block boundary, land every block, and refuse a plan claim taken on a stale tree.
+- `src/domain/improvements/entries/imp-400.ts` — `pedigree-domain` — The built page carries a hashed CSP, and a security report has somewhere to land.
 - `src/domain/improvements/entries/imp-387.ts` — `pedigree-domain` — The scan engine ships at the app origin: same-origin OCR assets, a script-free print preview and a bounded share inbox.
 - `src/domain/improvements/entries/imp-388.ts` — `pedigree-domain` — A hand-resolved merge rebuilds the rendered ledgers in `pre-commit`, so no commit can carry a stale render.
 - `src/domain/improvements/entries/imp-397.ts` — `pedigree-domain` — Every restore path — JSON, vault, archive ZIP, import, boot — refuses a file from a newer build by name, from one shared guard.
@@ -595,6 +596,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-398.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the hidden-build cycle ratchet, IMP-398.
 - `src/domain/improvements/prose/imp-404.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the attention register entry, IMP-404.
 - `src/domain/improvements/prose/imp-399.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the imported-record completeness gate, IMP-399.
+- `src/domain/improvements/prose/imp-400.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-400, the hashed CSP and the security report.
 - `src/domain/improvements/prose/imp-387.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the same-origin OCR engine and script-free print preview, IMP-387.
 - `src/domain/improvements/prose/imp-388.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the pre-commit render hook, IMP-388.
 - `src/domain/improvements/prose/imp-397.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the one shared newer-schema guard, IMP-397.
