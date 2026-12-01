@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (284 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (285 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (380)
+## Logged Improvements (383)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -269,7 +269,8 @@ npm run lint && npm run build
 - **Tracked Files:** `src/hooks/useWorkspaceStore.ts`, `src/storage/webSqliteAdapter.ts`, `src/utils/googleCalendarClient.ts`, `src/App.tsx`
 
 **Automated Invariants Checked:**
-- `src/hooks/useWorkspaceStore.ts` must contain `normalizeRufusLevel`, `Corrective action:` — *Startup must import normalizeRufusLevel, isolate secondary boot promises, and log corrective recovery actions.*
+- `src/hooks/useWorkspaceStore.ts` must contain `normalizeRufusLevel` — *Startup must import normalizeRufusLevel, isolate secondary boot promises, and log corrective recovery actions.*
+- `src/hooks/workspaceStore/useSyncOutbox.ts` must contain `Corrective action:` — *A failed outbox hydration is what leaves a device with records but no queued writes; the corrective-action log line is how that recovery is visible afterwards.*
 - `src/hooks/workspaceStore/useStorageStatus.ts` must contain `Promise.allSettled` — *Startup must keep settling independent storage reads together instead of failing the first paint on one of them.*
 - `src/storage/webSqliteAdapter.ts` must contain `safeParseJson`, `Corrective action:` — *Malformed SQLite row JSON must auto-recover cleanly and record a diagnostic log entry.*
 - `src/utils/googleCalendarClient.ts` must contain `initGoogleCalendarAuth`, `Corrective action:` — *Calendar auth hooks must initialize cleanly offline without external Firebase dependencies before React mounts.*
@@ -2404,7 +2405,7 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/domain/syncRetention.ts` must contain `export function planSyncOperationRetention`, `DEFAULT_SYNC_RETENTION_POLICY` — *Retention is a policy decision, not a storage detail; it has to stay a pure, testable function.*
-- `src/hooks/useWorkspaceStore.ts` must contain `planSyncOperationRetention`, `replaceSyncOperationsWithRetention` — *Without the prune on the rewrite path the outbox silently returns to unbounded growth, which is exactly the regression this entry exists to prevent — and the policy must stay in…*
+- `src/hooks/workspaceStore/useSyncOutbox.ts` must contain `planSyncOperationRetention`, `replaceSyncOperationsWithRetention` — *Without the prune on the rewrite path the outbox silently returns to unbounded growth, which is exactly the regression this entry exists to prevent — and the policy stays in the…*
 
 **Restoration Playbook if Overwritten:**
 1. Expire by age before cap, never the reverse: a young operation is never dropped merely because the log is large.
@@ -3011,7 +3012,7 @@ Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/storeNot
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/hooks/useWorkspaceStore.ts` must contain `createStoreNoticeActions`, `useReservationSale` — *The notice closures and the sale workflow must stay in their slices; recreating them inline would put the `return {` literal back in the business of building behaviour.*
+- `src/hooks/useWorkspaceStore.ts` must contain `createStoreNoticeActions`, `completeReservationSale` — *The notice closures and the sale workflow must stay in their slices; recreating them inline would put the `return {` literal back in the business of building behaviour.*
 - `src/hooks/__tests__/storeContract.keys.json` must contain `clearStatusMessage`, `locateConflictsInHerd`, `completeReservationSale` — *These keys survived a move of their implementation, which is exactly what the frozen snapshot is there to prove.*
 
 **Restoration Playbook if Overwritten:**
@@ -5804,11 +5805,11 @@ Status:     active
 
 ## 2026-11-30 — Close the Workspace Store Split at the Wiring Boundary
 Why:        The Q7 store split had one step left, and it was deliberately not another slice: with the snapshot reload and the shell effects already out, what remained was state, ports, wiring and the return literal.…
-Changed:    `src/hooks/workspaceStore/README.md`, `src/hooks/__tests__/storeSliceBoundary.test.ts`, `src/hooks/useWorkspaceStore.ts`, `docs/plans/handoff-workspace-store-slices.yaml`, `src/domain/improvements/claims/IMP-334.json`, `src/domain/improvements/entries/imp-334.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
+Changed:    `src/hooks/workspaceStore/README.md`, `src/hooks/__tests__/storeSliceBoundary.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSyncOutbox.ts`, `docs/plans/handoff-workspace-store-slices.yaml`, `src/domain/improvements/claims/IMP-334.json`, `src/domain/improvements/entries/imp-334.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/hooks/__tests__/storeSliceBoundary.test.ts` must contain `const MAX_INLINE_LINES = 80;`, `const BOUNDARY_BLOCKS = new Set(['sliceCorePorts']);`, `expect(blocks.length).toBeGreaterThanOrEqual(20);` — *A ceiling with no named exception would force the port bundle out of the store, and a scan with no floor could pass by measuring nothing.*
+- `src/hooks/__tests__/storeSliceBoundary.test.ts` must contain `const MAX_INLINE_LINES = 80;`, `const BOUNDARY_BLOCKS = new Set(['sliceCorePorts']);`, `REQUIRED_INLINE_BLOCKS` — *A ceiling with no named exception would force the port bundle out of the store, and a scan with no floor could pass by measuring nothing.*
 - `src/hooks/workspaceStore/README.md` must contain `The boundary (the split is closed)`, `No new body in the store.` — *The next author reads the map before adding a slice; the closure and the rule have to be on that page, not only in a test failure message.*
 
 **Restoration Playbook if Overwritten:**
@@ -6494,13 +6495,14 @@ Status:     active
 
 ## 2026-12-01 — The Registry Data Ceiling Is Derived, Not Re-Pinned
 Why:        Recording a fix in the improvement registry kept turning `main` red. Every entry adds prose to a lazily loaded registry chunk, the chunk sat at a budget somebody had measured by hand, and the next entry pushed it over until a person raised…
-Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-375.ts`, `scripts/README.md`, `docs/plans/handoff-merge-collisions.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-375.ts`, `scripts/README.md`, `docs/plans/handoff-merge-collisions.yaml`, `docs/plans/handoff-structural-debt.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIOS`, `typescriptSourceBytes`, `dataChunkCeilings` — *The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"dataChunks": [` — *The chunk is still named and its last measurement still recorded, so a reader can see what the ceiling was derived against; the number is no longer what the gate enforces.*
 - `scripts/README.md` must contain `derived from the registry source size` — *The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.*
+- `docs/plans/handoff-structural-debt.yaml` must contain `In use, not dead`, `developmentScreenStoreProps.ts` — *That plan instructed a chat to adopt or delete a layer three builders already import; the corrected premise is what stops the deletion from being attempted.*
 
 **Restoration Playbook if Overwritten:**
 1. Remember the ceiling is derived: never re-add a numeric `dataChunkKiB` token to a registry entry, and never raise `scripts/chunk-budget.json` to make one entry pass.
@@ -6586,20 +6588,6 @@ Status:     active
 2. Keep the reconcile call in `scripts/post-git-merge.sh` next to the ledger regeneration; without it a merge ships the stale pair and `verify:plans` fails on `main`.
 3. Run `npm run plans:claim -- reconcile` by hand after resolving a plan-file merge conflict, then commit the rewritten markers in the same commit.
 
-## 2026-12-01 — The Full Suite Uses Both Cores Instead of One
-Why:        `npm run verify` had grown past what a five-minute shell runs comfortably — the gates half is seconds, but the coverage half alone approached the cap — and the fast half of the split could be reported as a full pass.…
-Changed:    `vitest.config.ts`, `src/domain/improvements/prose/imp-390.ts`, `EXTRACTION_INVENTORY.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `vitest.config.ts` must contain `maxWorkers: Math.min(4, Math.max(2, availableParallelism() - 1))` — *Deleting the line silently returns the suite to the one worker vitest picks from the core count on a two-core machine, which is the 275s run this replaced.*
-- `vitest.config.ts` must contain `isolate: true` — *The faster worker count is only safe while each test file still gets its own module world; turning isolation off to win more seconds fails 16 files on shared state.*
-
-**Restoration Playbook if Overwritten:**
-1. Re-measure before changing the number: time `verify:coverage` with the cap absent and present on the same tree, because the win comes from the second core and a one-core runner gains nothing.
-2. Keep the cap. Raising it to "all cores" is what a bigger machine tempts you into, and each extra fork is another jsdom world competing for the same memory.
-3. Do not switch the pool to threads for speed: it surfaced a timezone-order failure, so the failure would arrive disguised as a flake in a suite that is meant to be deterministic.
-
 ## 2026-12-01 — Settings Gets A Store-Facade Builder Like The Other Three Screens
 Why:        Every other screen had its props built by one named builder, so the shell no longer knew which store key fed which prop — Settings was the exception, and it was the largest hand-wired block left.…
 Changed:    `src/components/settingsScreenStoreProps.ts`, `src/components/__tests__/settingsScreenStoreProps.test.tsx`, `src/components/README.md`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `MODULES.md`, `EXTRACTION_INVENTORY.md`, `docs/plans/handoff-store-facade-adoption.yaml`, `src/domain/improvements/claims/IMP-391.json`, `src/domain/improvements/entries/imp-391.ts`, `src/domain/improvements/prose/imp-391.ts`, `IMPROVEMENTS.md`
@@ -6614,6 +6602,20 @@ Status:     active
 1. Keep the `ics-calendar` gate inside `buildSettingsScreenProps`; a caller that decides it re-introduces the shell knowledge the seam removes.
 2. Keep `src/App.tsx` down to one `{...buildSettingsScreenProps({...})}` spread for the settings route, and re-pin `BOOT_ENTRY_LOCK_CHECKSUMS` with `npm run relock:boot -- --write` in the same commit as any edit there.
 3. Run `npm run verify:facades` and `npm run verify:contract` after touching a builder: the first proves the screen still reaches the store through the facades, the second proves the 200-key store contract did not move.
+
+## 2026-12-01 — The Full Suite Uses Both Cores Instead of One
+Why:        `npm run verify` had grown past what a five-minute shell runs comfortably — the gates half is seconds, but the coverage half alone approached the cap — and the fast half of the split could be reported as a full pass.…
+Changed:    `vitest.config.ts`, `src/domain/improvements/prose/imp-390.ts`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `maxWorkers: Math.min(4, Math.max(2, availableParallelism() - 1))` — *Deleting the line silently returns the suite to the one worker vitest picks from the core count on a two-core machine, which is the 275s run this replaced.*
+- `vitest.config.ts` must contain `isolate: true` — *The faster worker count is only safe while each test file still gets its own module world; turning isolation off to win more seconds fails 16 files on shared state.*
+
+**Restoration Playbook if Overwritten:**
+1. Re-measure before changing the number: time `verify:coverage` with the cap absent and present on the same tree, because the win comes from the second core and a one-core runner gains nothing.
+2. Keep the cap. Raising it to "all cores" is what a bigger machine tempts you into, and each extra fork is another jsdom world competing for the same memory.
+3. Do not switch the pool to threads for speed: it surfaced a timezone-order failure, so the failure would arrive disguised as a flake in a suite that is meant to be deterministic.
 
 ## 2026-12-01 — The Brand Faces Ship With The App, Not With A CDN
 Why:        `index.html` fetched Fraunces, Plus Jakarta Sans and JetBrains Mono from `fonts.googleapis.com` behind the usual `media="print"` / `onload="this.media='all'"` trick.…
@@ -6634,3 +6636,46 @@ Status:     active
 3. When adding a weight, re-download the variable subset with a wider range rather than adding a second `@font-face`: the whole file is 27-66 KiB and a second block duplicates the axis.
 4. Verify the subpath build, not just the root one: `public/` paths inside CSS depend on Vite prepending `base`, and only the `/Pedigree/` build proves the faces load from the deployment path.
 5. After any build that changes the precache set, re-record `scripts/chunk-budget.json` with `npm run verify:chunks -- --write-budget`; the 132 KiB of fonts is a real ceiling move, not noise.
+
+## 2026-12-01 — Export And Import Labels Name What They Act On
+Why:        A click-through found five export buttons labelled only by file extension, an uploaded spreadsheet titled "ZIP #1" under a HerdBoss heading, a merge dialog that showed counts without saying whether the existing animal survives, and a…
+Changed:    `src/components/ImportExportHubScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/CloudAppFolderSyncPanel.tsx`, `src/domain/syncAndExports.ts`, `src/domain/__tests__/exportersRegistry.test.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/ImportExportHubScreen.tsx` must contain `exp.name`, `A matched record is replaced only when the file copy is newer` — *The extension alone labelled every spreadsheet and every pedigree document the same; the registry name is the only thing that separates them.*
+- `src/components/ExternalImporterPanel.tsx` must contain `'Staged Files'`, `'File'` — *Without the universal-importer branch the tray calls a staged .csv a ZIP again, which is what the audit reported.*
+- `src/domain/__tests__/exportersRegistry.test.ts` must contain `distinct display name`, `new Set(names).size` — *Two exporters may share an extension but never a name; this is the check that keeps a future exporter from collapsing two buttons into one label.*
+
+**Restoration Playbook if Overwritten:**
+1. Restore `Export ${exp.name} (${exp.formatExtension})` in ImportExportHubScreen so the registry name reaches the button; the extension alone is what merged five exporters into one label.
+2. Keep the `importer.id === 'universal-pedigree'` branch in ExternalImporterPanel. The HerdBoss importer really does accept both a 2-ZIP export and a CSV, so only its ZIP wording was wrong — do not rename its Source Platform.
+3. Keep the newer-copy sentence beside the merge impact counts: the counts describe what is added and matched, not what is overwritten, and the merge only replaces a matched record when the incoming `updatedAt` is later.
+
+## 2026-12-01 — Every Restore Path Refuses A Newer File, From One Guard
+Why:        The alpha.3 hardening pass added forward-schema refusals to JSON restore, SQLite import and vault envelopes, and a fresh review asked what a file from a newer build does everywhere else.…
+Changed:    `src/domain/models.ts`, `src/domain/syncAndExports.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/archiveInspector.ts`, `src/storage/archiveAndImport.worker.ts`, `src/storage/offThreadWorkerClient.ts`, `src/storage/storageAdapter.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/engine/primitives/crypto.ts`, `src/domain/improvements/entries/imp-397.ts`, `src/domain/improvements/prose/imp-397.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`, `src/domain/__tests__/backupVault.test.ts`, `src/domain/__tests__/syncAndExports.test.ts`, `src/domain/__tests__/archiveInspector.test.ts`, `src/engine/__tests__/storageAndCrypto.test.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/models.ts` must contain `export function readDeclaredSchemaVersion(`, `export function assertSchemaNotFromFuture(` — *The guard needs one owner: the archive ZIP path was missed precisely because three surfaces each read the stamp their own way.*
+- `src/domain/backupVault.ts` must contain `function validateArchiveBundleRoot(`, `assertSchemaNotFromFuture(declaredSchemaVersion` — *The synthetic `pedigree-backup` root built from an archive bundle is where a newer bundle used to become a current one.*
+- `src/storage/webSqliteAdapter.ts` must contain `getNewerSchemaNotice(): string | null`, `assertDatabaseNotFromFuture` — *Boot still opens a database from a newer build, so the notice is the only thing standing between the user and editing into a loss.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the guard in `models.ts` the only one: a surface that reads `_schemaVersion` by hand is the surface that will be missed next time.
+2. When a restore path builds a synthetic `pedigree-backup` root, carry the source stamp into it — that is exactly how an archive bundle used to become current.
+3. Never turn the checksum requirement back into "verify when present" for current-schema files: missing and mismatched must fail the same way.
+4. Keep the BOM strip ahead of the size check and `JSON.parse`, and keep the boot notice wired to `useStartupHydration` so an older build warns before it edits.
+
+## 2026-12-01 — A Hidden Build May Shorten A Cycle, Never Invent One
+Why:        The owner asked for the Module Hider to be stress-tested against real builds. Three flips — an admin cascade, all fifteen content modules, and a route-less framework module — showed `verify:chunks` failing on hidden builds for two reasons…
+Changed:    `scripts/verify-chunk-graph.ts`, `src/domain/improvements/entries/imp-398.ts`, `src/domain/improvements/prose/imp-398.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-chunk-graph.ts` must contain `shrunkIntoFrozen`, `a frozen cycle shortened by a hidden build`, `stale allowlist entry, allowed because` — *The subset rule and the stale-entry warning are one mechanism: deleting either leaves the gate reporting a hidden-build failure it says it allows, and dropping the subset test…*
+
+**Restoration Playbook if Overwritten:**
+1. If a hidden build reports a cycle naming chunks no allowlisted entry contains together, that is a real graph change: group the members (see `domain-foundations` in vite.config.ts) and re-check all-active, because grouping moves which simple cycle gets reported.
+2. `--write-allowlist` writes the all-active cycle set only; run it with every module active, never from a tree that is hiding screens.
