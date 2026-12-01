@@ -96,7 +96,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 556 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 560 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -211,7 +211,9 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-389.ts` — `pedigree-domain` — A merged plan hold rebuilds its `held_by` marker from the claim's heartbeat, so two chats' merges no longer leave `verify:plans` red.
 - `src/domain/improvements/entries/imp-394.ts` — `pedigree-domain` — The brand faces ship with the app: self-hosted `woff2`, a latin `unicode-range`, and a forbidden-substring guard against the font CDN returning.
 - `src/domain/improvements/entries/imp-398.ts` — `pedigree-domain` — A Hidden Build May Shorten A Cycle, Never Invent One.
+- `src/domain/improvements/entries/imp-399.ts` — `pedigree-domain` — Handoff Sync — Check `main` At The Start And Land Each Block.
 - `src/domain/improvements/entries/imp-404.ts` — `pedigree-domain` — The Owner Queue Has One Page, and a Gate That Keeps It Honest.
+- `src/domain/improvements/entries/imp-407.ts` — `pedigree-domain` — Loading The Three Binding Rules Is A Step, Not A Hope.
 - `src/domain/improvements/entries/imp-412.ts` — `pedigree-domain` — A Busy Plan Without A Claim Is Reported As Worked.
 - `src/domain/improvements/entries/imp-400.ts` — `pedigree-domain` — The built page carries a hashed CSP, and a report has somewhere to land.
 - `src/domain/improvements/entries/imp-402.ts` — `pedigree-domain` — An open plan is the next request, not "nothing".
@@ -595,7 +597,9 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-389.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the plan-hold reconcile step, IMP-389.
 - `src/domain/improvements/prose/imp-394.ts` — `pedigree-domain` — Lazily loaded prose for the self-hosted brand faces, IMP-394.
 - `src/domain/improvements/prose/imp-398.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the hidden-build cycle ratchet, IMP-398.
+- `src/domain/improvements/prose/imp-399.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-399.
 - `src/domain/improvements/prose/imp-404.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the attention register entry, IMP-404.
+- `src/domain/improvements/prose/imp-407.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-407.
 - `src/domain/improvements/prose/imp-412.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the plan-claim reporting entry, IMP-412.
 - `src/domain/improvements/prose/imp-400.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the hashed CSP and report endpoint, IMP-400.
 - `src/domain/improvements/prose/imp-402.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the open-plan handoff line, IMP-402.
