@@ -6395,18 +6395,21 @@ Status:     active
 2. Keep the running-major line a warning: promoting it to a failure blocks every sweep on a host the tree does not control, which is the reason AI Studio boots still work.
 3. `.nvmrc` stays a bare major; `verify:sweep-hygiene` compares majors only, so a patch bump needs no edit.
 
-## 2026-12-01 — The Prune Warning and the Flush Result Are Checked
+## 2026-12-01 — The Prune Warning, the Flush Result and the Vault-Index Self-Heal Are Checked
 Why:        The warning that tells a breeder an old local backup rolled off without an off-device copy is stored as a JSON row in `localStorage`, and nothing tested what happens when that row is unreadable, written by an older version, or accumulated…
-Changed:    `src/storage/__tests__/opfsStoragePruneWarning.test.ts`, `scripts/chunk-budget.json`
+Changed:    `src/storage/__tests__/opfsStoragePruneWarning.test.ts`, `src/storage/__tests__/opfsStorageSalvage.test.ts`, `scripts/chunk-budget.json`
 Status:     active
 
 **Automated Invariants Checked:**
 - `src/storage/__tests__/opfsStoragePruneWarning.test.ts` must contain `readOpfsPruneSyncWarning`, `flushOpfsBackupsToSyncFolder`, `manualCap: 1` — *The real-prune case is the only one that reaches the writer; a reader-only suite passes while the count-accumulation branch stays dark.*
+- `src/storage/__tests__/opfsStorageSalvage.test.ts` must contain `vault-index.json`, `recovery-pre-reset-20260101.json`, `dumpRawRecordsToOpfsRecoveryBackup` — *These are the self-heal and recovery-failure contracts: a lost or corrupt index must be rebuilt from the backup files (kind, counts, version and checksum derived per file) while…*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The newest entry pins the measured data-chunk ceiling; older entries carry the shape token so the next ratchet edits one place.*
 
 **Restoration Playbook if Overwritten:**
 1. Assert the stored row through the public reader, not `localStorage` directly: the reader is what normalises a stranger row, and a direct `getItem` assertion keeps the normalisation untested.
 2. For the prune writer, drive a real save past the cap with `policyOverride`; a hand-written warning row cannot reach the accumulation branch.
+3. Delete or corrupt `vault-index.json` inside the OPFS mock and read through `listOpfsVaultBackups`: that public door is what the screens use, and it rebuilds the index only when the reader finds no usable rows.
+4. Inject the unwritable-dump failure through `createInMemoryOpfsMock({ onCreateWritable })` rather than stubbing `writeFileToOpfsDir`: the thrown write is what makes `dumpRawRecordsToOpfsRecoveryBackup` answer null and leave the vault list empty.
 
 ## 2026-12-01 — The Per-File Entries Stop Carrying Their Own Prose
 Why:        The registry payload grows with every entry because prose is the bulk of it. Establish the seam in S1, then move the per-file entries first so the pattern — and the gate that proves the ledger did not change — is settled before the five…
