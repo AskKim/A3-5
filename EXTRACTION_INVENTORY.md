@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (607 Non-Test Files: 35 in `src/engine/`, 572 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (609 Non-Test Files: 35 in `src/engine/`, 574 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -651,8 +651,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-401.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-401.
 - `src/domain/improvements/entries/imp-406.ts` — `pedigree-domain` — Browser identity (brand × platform), install path and the per-platform option matrix behind the capability card.
 - `src/domain/improvements/prose/imp-406.ts` — `pedigree-domain` — Lazily loaded prose for browser identity and per-platform guidance, IMP-406.
-- `src/domain/improvements/entries/imp-405.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
-- `src/domain/improvements/prose/imp-405.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-405.
+- `src/domain/improvements/entries/imp-408.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
+- `src/domain/improvements/prose/imp-408.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-408.
 
 
 ## 2. `src/features/` File-by-File Inventory (20 Non-Test Files — All `extractable-feature`)
