@@ -46,6 +46,8 @@ import {
   isSameSpecies,
   nowIsoUtc,
   PREDEFINED_SPECIES_PRESETS,
+  assertSchemaNotFromFuture,
+  readDeclaredSchemaVersion,
 } from './models';
 import { parseWorkspaceBackupJson } from './syncAndExports';
 
@@ -625,9 +627,14 @@ export function migrateAndValidateBackupEnvelope(
     typeof record.snapshot === 'object' &&
     !Array.isArray(record.snapshot);
 
-  const schemaVersionRaw = Number(record._schemaVersion ?? record.version ?? 0);
-  const migratedFromVersion =
-    Number.isFinite(schemaVersionRaw) && schemaVersionRaw > 0 ? Math.round(schemaVersionRaw) : 5;
+  // One read of the stamp for the whole function: an envelope's header is the only schema record in
+  // the file, and reading it twice with different fallbacks let the reported origin disagree with
+  // the guard. A direct pre-envelope payload still keeps its old schema number in `version`; an
+  // envelope reuses that field for the container-format revision, so only `_schemaVersion` counts.
+  const declaredSchemaVersion = readDeclaredSchemaVersion(record, {
+    legacyVersionField: !isVaultEnvelope,
+  });
+  const migratedFromVersion = declaredSchemaVersion ?? 5;
 
   const vaultKind: VaultBackupKind =
     record.vaultKind === 'monthly' ||
@@ -654,15 +661,7 @@ export function migrateAndValidateBackupEnvelope(
     // The envelope header is the only schema record in the file — the inner snapshot carries no
     // stamp — so a newer envelope would pass every other check and be parsed as if it were this
     // build's schema, dropping whatever the newer build added. Refuse it by name instead.
-    const declaredEnvelopeSchema = Number(record._schemaVersion);
-    if (
-      Number.isFinite(declaredEnvelopeSchema) &&
-      declaredEnvelopeSchema > CURRENT_BACKUP_SCHEMA_VERSION
-    ) {
-      throw new Error(
-        `This vault backup was written by a newer version of the app (schema v${declaredEnvelopeSchema}; this build reads up to v${CURRENT_BACKUP_SCHEMA_VERSION}). Update the app first — restoring it here would discard the newer fields.`
-      );
-    }
+    assertSchemaNotFromFuture(declaredSchemaVersion, 'vault backup');
 
     const rawSnapshotObj = record.snapshot as Record<string, unknown>;
     if (!Array.isArray(rawSnapshotObj.animals) || !Array.isArray(rawSnapshotObj.speciesProfiles)) {
@@ -676,7 +675,7 @@ export function migrateAndValidateBackupEnvelope(
     // without it was edited or rebuilt by something else, so it is refused rather than accepted as
     // "nothing to verify" — that silent path is how an unverifiable file used to restore clean.
     const declaresCurrentSchema =
-      Number(record._schemaVersion) >= CURRENT_BACKUP_SCHEMA_VERSION;
+      declaredSchemaVersion !== null && declaredSchemaVersion >= CURRENT_BACKUP_SCHEMA_VERSION;
     if (!declaredChecksum && declaresCurrentSchema) {
       throw new Error(
         'Vault backup is missing its SHA-256 checksum, so it cannot be verified. It was not restored — re-export it from the app instead.'
@@ -1079,6 +1078,49 @@ export function buildArchivedAnimalsBundle(
 }
 
 /**
+ * Validates one `archive-bundle.json` root: the forward-schema refusal comes first, then the checksum
+ * every bundle this build writes carries. A bundle that claims the current schema without a checksum
+ * was edited or rebuilt by something else, so it is refused rather than accepted as "nothing to
+ * verify" — the silent path that used to let an unverifiable archive restore clean.
+ */
+function validateArchiveBundleRoot(parsed: Record<string, unknown>): {
+  declaredSchemaVersion: number | null;
+} {
+  const declaredSchemaVersion = readDeclaredSchemaVersion(parsed);
+  assertSchemaNotFromFuture(declaredSchemaVersion, 'archive bundle');
+
+  const declaredChecksum =
+    typeof parsed.checksumSha256 === 'string' ? parsed.checksumSha256.trim().toLowerCase() : '';
+  const declaresCurrentSchema =
+    declaredSchemaVersion !== null && declaredSchemaVersion >= CURRENT_BACKUP_SCHEMA_VERSION;
+  if (!declaredChecksum && declaresCurrentSchema) {
+    throw new Error(
+      'Archive bundle is missing its SHA-256 checksum, so it cannot be verified. It was not restored — re-export it from the app instead.'
+    );
+  }
+  if (declaredChecksum) {
+    const verificationBody = JSON.stringify(
+      {
+        format: parsed.format,
+        package: parsed.package,
+        _schemaVersion: parsed._schemaVersion,
+        archiveKey: parsed.archiveKey,
+        createdAtIso: parsed.createdAtIso,
+        animals: parsed.animals,
+        careLogs: parsed.careLogs ?? [],
+        photoManifest: parsed.photoManifest ?? [],
+      },
+      null,
+      2
+    );
+    if (sha256HexPure(verificationBody) !== declaredChecksum) {
+      throw new Error('Archive bundle checksum verification failed.');
+    }
+  }
+  return { declaredSchemaVersion };
+}
+
+/**
  * Lightweight metadata-only extractor for `.archive.zip` files used during OPFS
  * `/archives` index self-healing so rebuilding the directory manifest never inflates
  * or base64-encodes binary photos.
@@ -1120,26 +1162,7 @@ export function extractArchiveIndexMetadataOnly(
     throw new Error('Archive bundle metadata has an invalid root structure.');
   }
 
-  if (typeof parsed.checksumSha256 === 'string' && parsed.checksumSha256) {
-    const verificationBody = JSON.stringify(
-      {
-        format: parsed.format,
-        package: parsed.package,
-        _schemaVersion: parsed._schemaVersion,
-        archiveKey: parsed.archiveKey,
-        createdAtIso: parsed.createdAtIso,
-        animals: parsed.animals,
-        careLogs: parsed.careLogs ?? [],
-        photoManifest: parsed.photoManifest ?? [],
-      },
-      null,
-      2
-    );
-    const computed = sha256HexPure(verificationBody);
-    if (computed !== parsed.checksumSha256) {
-      throw new Error('Archive bundle checksum verification failed.');
-    }
-  }
+  const { declaredSchemaVersion } = validateArchiveBundleRoot(parsed);
 
   const ts = nowIsoUtc();
   const fallback = buildEmptyFallbackSettings();
@@ -1147,6 +1170,9 @@ export function extractArchiveIndexMetadataOnly(
     JSON.stringify({
       format: 'pedigree-backup',
       version: BACKUP_ENVELOPE_FORMAT_VERSION,
+      // Carry the bundle's own stamp so the shared guard sees it: a synthesised "current" root is
+      // exactly how a newer archive used to slip past the JSON check unnoticed.
+      _schemaVersion: declaredSchemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
       settings: fallback,
       speciesProfiles: [],
       animals: parsed.animals,
@@ -1179,7 +1205,7 @@ export function extractArchiveIndexMetadataOnly(
     archiveKey: sanitizeSingleLineText(String(parsed.archiveKey || ''), 160) || 'archive',
     fileName: sanitizeSingleLineText(fileName, 180) || 'herd.archive.zip',
     createdAtIso: sanitizeSingleLineText(String(parsed.createdAtIso || ts), 64) || ts,
-    schemaVersion: Number(parsed._schemaVersion) || CURRENT_BACKUP_SCHEMA_VERSION,
+    schemaVersion: declaredSchemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
     byteSize: zipBytes.byteLength,
     checksumSha256: String(parsed.checksumSha256 || ''),
     speciesSummary: Array.from(new Set(normalizedSnap.animals.map((a) => a.species).filter(Boolean))),
@@ -1240,32 +1266,16 @@ export function unpackArchivedAnimalBundle(
     throw new Error('Archive bundle metadata has an invalid root structure.');
   }
 
-  if (typeof parsed.checksumSha256 === 'string' && parsed.checksumSha256) {
-    const verificationBody = JSON.stringify(
-      {
-        format: parsed.format,
-        package: parsed.package,
-        _schemaVersion: parsed._schemaVersion,
-        archiveKey: parsed.archiveKey,
-        createdAtIso: parsed.createdAtIso,
-        animals: parsed.animals,
-        careLogs: parsed.careLogs ?? [],
-        photoManifest: parsed.photoManifest ?? [],
-      },
-      null,
-      2
-    );
-    const computed = sha256HexPure(verificationBody);
-    if (computed !== parsed.checksumSha256) {
-      throw new Error('Archive bundle checksum verification failed.');
-    }
-  }
+  const { declaredSchemaVersion } = validateArchiveBundleRoot(parsed);
 
   // Re-normalize animals & care logs through existing pure parser
   const normalizedSnap = parseWorkspaceBackupJson(
     JSON.stringify({
       format: 'pedigree-backup',
       version: BACKUP_ENVELOPE_FORMAT_VERSION,
+      // Carry the bundle's own stamp so the shared guard sees it: a synthesised "current" root is
+      // exactly how a newer archive used to slip past the JSON check unnoticed.
+      _schemaVersion: declaredSchemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
       settings: fallbackSettings,
       speciesProfiles: [],
       animals: parsed.animals,
@@ -1330,7 +1340,7 @@ export function unpackArchivedAnimalBundle(
   return {
     archiveKey: sanitizeSingleLineText(String(parsed.archiveKey || ''), 160) || 'archive',
     createdAtIso: sanitizeSingleLineText(String(parsed.createdAtIso || ts), 64) || ts,
-    schemaVersion: Number(parsed._schemaVersion) || CURRENT_BACKUP_SCHEMA_VERSION,
+    schemaVersion: declaredSchemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
     checksumSha256: String(parsed.checksumSha256 || ''),
     animals: normalizedSnap.animals,
     animalPhotos: reconstructedPhotos,

@@ -225,6 +225,9 @@ export interface StorageAdapter {
   /** Returns a user-facing notice when corrupted primary SQLite storage triggered automatic recovery. */
   getCorruptionRecoveryNotice?(): string | null;
 
+  /** Returns a notice when the local database was written by a newer build than this one. */
+  getNewerSchemaNotice?(): string | null;
+
   /** Returns true when restricted browser storage forced an in-memory ephemeral session. */
   isEphemeralMode?(): boolean;
 }
