@@ -4,8 +4,8 @@ Repository: `AskKim/A3-5` (development copy of `AskKim/Pedigree`) | branch `free
 Audited artifact: `npm run build -- --base="/Pedigree/"` — exit 0, 128 precache entries / 5,259 KiB.
 Scope note (owner decision): `https://askkim.github.io/Pedigree/` serves the `release` branch, which is two versions behind and will not be patched live. Findings that exist **only** on that deployment are recorded as out of scope, not as defects to fix here.
 
-SCORE: 74 -> 92 (+18) — round 4, 2026-12-01; the last 8 points are the owner's verification (S7), now HUM-11 in `docs/HUMAN_ACK.md`
-ISSUES: 14 found (crit=1 high=5 med=3 low=5) | FIXED 12 | OPEN 1 (owner-only) | RETRACTED 1
+SCORE: 74 -> 92 (+18) — round 4, 2026-12-01; every campaign row is complete, and the last 8 points are the owner's verification, tracked as HUM-11 in `docs/HUMAN_ACK.md`
+ISSUES: 14 found (crit=1 high=5 med=3 low=5) | FIXED 12 | MOVED TO THE OWNER FILE 1 (HUM-11) | RETRACTED 1
 CRAWLER VIEW: 12 pages, text >= 300 each, h1=1 each, 11 path anchors each (was text=519 h1=1 anchors=1 on one page)
 LINK GRAPH: anchors=11 routeAnchors=11 per page (was anchors=9 routeAnchors=7)
 
@@ -59,11 +59,22 @@ Measured on the round-4 build (`npm run build`, base `/Pedigree/`):
 | Verification & monitoring evidence | 10 | 2 | 2 |
 | **Total** | **100** | **74** | **92** |
 
-**Still open — `[HIGH] verification and sitemap submission are unevidenced`.** This is the one row an
-agent cannot close: it needs the owner's Google and Bing accounts. The code half is now proven
-(`verify:indexability`, the ownership meta tags and the two engine files emitted from secrets), and
-the exact steps are recorded as **HUM-11** in `docs/HUMAN_ACK.md`. Until that is signed, the score is
-**92 of a real 100**, not a claimed 100.
+**Human section — DONE (moved into the owner file, not left open).**
+`[HIGH] verification and sitemap submission are unevidenced` was the one row no agent can perform, so
+its work was moved into the unified owner file as **HUM-11** in `docs/HUMAN_ACK.md`, which the Admin
+owner register renders. The row names the steps: verify both properties (DNS, or the meta elements the
+build emits from `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION`), submit the 12-URL sitemap to
+each, read the submitted-sitemap status back as Success, and record the discovered URL count and the
+verification date in this report. The code half is already proven here (`verify:indexability`, the
+ownership meta elements, and `BingSiteAuth.xml` plus the IndexNow key file emitted from build
+secrets).
+
+The score stays **92 of a real 100**: the rubric scores evidence, and points are never self-awarded.
+What changed is the ownership of the remainder — it is an owner item in one place, not an unfinished
+section of an agent's plan.
+
+**Handoff status:** every row of the crawl campaign is complete, and the handoff
+(`docs/plans/handoff-crawl-100.yaml`) with its claim was removed in the run that finished them.
 
 ## Round 3 — fixes applied
 

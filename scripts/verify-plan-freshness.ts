@@ -9,10 +9,10 @@
  *
  * Plan-freshness gate (`scripts/verify-plan-freshness.ts`).
  *
- * Two handoffs were picked up against numbers that had moved: `handoff-structural-debt` said 112
- * chunks / 641 static edges / 25 allowed cycles and a 1,209 KiB boot budget while the tree measured
- * 117 / 648 / 18 and 1,236 KiB, and `handoff-crawl-100` S2 kept a `[TODO]` for work IMP-380 had
- * already shipped. A chat reads a plan before it reads anything else, so a stale plan is not a
+ * Two handoffs were picked up against numbers that had moved: one said 112 chunks / 641 static edges
+ * / 25 allowed cycles and a 1,209 KiB boot budget while the tree measured 117 / 648 / 18 and
+ * 1,236 KiB, and another kept a `[TODO]` for work an improvement had already shipped. A chat reads
+ * a plan before it reads anything else, so a stale plan is not a
  * cosmetic defect — it is the first instruction being wrong. Nothing compared plans to the tree, so
  * this gate does, in three layers:
  *
