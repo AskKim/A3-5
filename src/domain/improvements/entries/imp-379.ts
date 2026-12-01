@@ -104,9 +104,9 @@ export const IMP_379: ImprovementEntry = {
     },
     {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"dataChunkKiB":', '"proseChunkKiB": 666'],
+      requiredSubstrings: ['"dataChunkKiB":', '"ledger-prose"'],
       rationale:
-        '`dataChunkKiB` keeps its shape token because its ceiling is derived from registry source; the prose chunk has no source shape to derive from, so this entry pins its measured size. Both are excluded from `largestChunkKiB`, which is why a lazy data chunk can no longer stand in for a code regression.',
+        '`dataChunkKiB` keeps its shape token because its ceiling is derived from registry source, and `"ledger-prose"` must stay listed in `dataChunks` — the moment the lazy prose chunk is dropped from that list it becomes the largest code chunk again and `largestChunkKiB` stops measuring code.',
     },
   ],
   decidedOn: '2026-12-01',

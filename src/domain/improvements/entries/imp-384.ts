@@ -28,13 +28,14 @@ export const IMP_384: ImprovementEntry = {
     'src/domain/improvements/entries/imp-375.ts',
     'scripts/README.md',
     'docs/plans/handoff-merge-collisions.yaml',
+    'docs/plans/handoff-structural-debt.yaml',
     'EXTRACTION_INVENTORY.md',
     'IMPROVEMENTS.md',
   ],
   invariants: [
     {
       filePath: 'scripts/verify-chunk-graph.ts',
-      requiredSubstrings: ['DATA_CHUNK_SOURCE_RATIO', 'registrySourceBytes', 'dataCeilingKiB'],
+      requiredSubstrings: ['DATA_CHUNK_SOURCE_RATIOS', 'typescriptSourceBytes', 'dataChunkCeilings'],
       rationale:
         'The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.',
     },
@@ -49,6 +50,12 @@ export const IMP_384: ImprovementEntry = {
       requiredSubstrings: ['derived from the registry source size'],
       rationale:
         'The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.',
+    },
+    {
+      filePath: 'docs/plans/handoff-structural-debt.yaml',
+      requiredSubstrings: ['In use, not dead', 'developmentScreenStoreProps.ts'],
+      rationale:
+        'That plan instructed a chat to adopt or delete a layer three builders already import; the corrected premise is what stops the deletion from being attempted.',
     },
   ],
 };

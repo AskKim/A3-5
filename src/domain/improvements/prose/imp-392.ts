@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The written explanation for IMP-390, kept out of the boot payload.
+ * PART 1 — FOR HUMANS: The written explanation for IMP-392, kept out of the boot payload.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Lazily resolved prose for one entry: `loadImprovementsProse()` dynamic-imports the generated
@@ -11,7 +11,7 @@
  */
 import type { ImprovementProse } from '../types';
 
-export const PROSE_IMP_390: ImprovementProse = {
+export const PROSE_IMP_392: ImprovementProse = {
   summary:
     'Measured on the two-vCPU agent sandbox on 2026-12-01, first on the untouched config and then with the cap: `verify:gates` 16s -> 12s and `verify:coverage` 275s -> 168s, so the whole `npm run verify` chain went 291s -> 180s, both halves exit 0 and the suite grew no failures (257 files, 2,306 tests on the baseline run). The change is one line: `maxWorkers: Math.min(4, Math.max(2, availableParallelism() - 1))`. The floor of two is what takes advantage of a second core; the cap of four is what keeps a many-core runner from starting a fork per core, since every fork carries its own jsdom world and past a handful the machine swaps instead of finishing sooner. The run stays on the default forks pool and keeps `isolate: true`: a `--pool=threads` trial was quicker still but surfaced an order-dependent timezone failure in the model date-parsing tests, which is a defect to fix rather than a knob to turn.',
   userIntent:
