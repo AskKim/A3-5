@@ -1,4 +1,15 @@
 {
   "schema_version": 1,
-  "signoffs": {}
+  "signoffs": {
+    "HUM-7": {
+      "signed_off_by": "owner",
+      "signed_at": "2026-12-01T18:46:21Z",
+      "note": "Verified via API: both repos' main rulesets require PR (1 approval) + check 'Test, Typecheck & Build' with Repository admin bypass; both release rulesets keep restrict-deletions + block-force-pushes."
+    },
+    "HUM-8": {
+      "signed_off_by": "owner",
+      "signed_at": "2026-12-01T18:55:10Z",
+      "note": "Verified via API: tag rulesets active in both repos on refs/tags/v* with restrict-deletions + block-force-pushes and no bypass actors; Pedigree's covers v0.1.0-alpha.1 and v0.1.0-alpha.2, A3-5 has no tags yet."
+    }
+  }
 }

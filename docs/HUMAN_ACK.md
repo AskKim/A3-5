@@ -15,7 +15,7 @@ Tick one:
 npm run human-ack -- sign HUM-1 --note "checked on my phone"
 ```
 
-**Signed off: 0 of 10.**
+**Signed off: 2 of 10.**
 
 ## `release-check-p2` — `prompts/preflight/uni/run/release-check.md`
 
@@ -26,8 +26,8 @@ npm run human-ack -- sign HUM-1 --note "checked on my phone"
 
 - [ ] **HUM-3** — Real-device install and smoke test: touch targets, offline reload in airplane mode, backup export/import, print/PDF output.
 - [ ] **HUM-4** — GitHub About box, branch protection rules, and stale branch cleanup.
-- [ ] **HUM-7** — Required checks, dev and live repo: AskKim/Pedigree has no rulesets yet — Settings → Rules → Rulesets → New branch ruleset "Main" (target main, Active): Restrict deletions, Block force pushes, Require a pull request before merging (approvals 1), Require status checks to pass → "Test, Typecheck & Build"; Bypass list → Repository admin, so your own pushes and agent landings still work. Leave "Release" with Restrict deletions and Block force pushes only: GitHub Actions cannot be a bypass actor, so a PR or status-check rule there would reject the promote workflow's own push. AskKim/A3-5 already has "Main branch" and "Release branch": add the same two rules to each, Repository admin bypassed. Done when both repos' main rulesets list required_status_checks and pull_request while every ruleset still lists deletion and non_fast_forward.
-- [ ] **HUM-8** — v* tag rule: Settings → Rules → Rulesets → New ruleset → New tag ruleset → Target tags "v*" → Enforcement Active → tick "Restrict deletions" and "Block force pushes" → Create. Done when a published tag is never moved or deleted, which is what makes it immutable.
+- [x] **HUM-7** — Required checks, dev and live repo: AskKim/Pedigree has no rulesets yet — Settings → Rules → Rulesets → New branch ruleset "Main" (target main, Active): Restrict deletions, Block force pushes, Require a pull request before merging (approvals 1), Require status checks to pass → "Test, Typecheck & Build"; Bypass list → Repository admin, so your own pushes and agent landings still work. Leave "Release" with Restrict deletions and Block force pushes only: GitHub Actions cannot be a bypass actor, so a PR or status-check rule there would reject the promote workflow's own push. AskKim/A3-5 already has "Main branch" and "Release branch": add the same two rules to each, Repository admin bypassed. Done when both repos' main rulesets list required_status_checks and pull_request while every ruleset still lists deletion and non_fast_forward.
+- [x] **HUM-8** — v* tag rule: Settings → Rules → Rulesets → New ruleset → New tag ruleset → Target tags "v*" → Enforcement Active → tick "Restrict deletions" and "Block force pushes" → Create. Done when a published tag is never moved or deleted, which is what makes it immutable.
 - [ ] **HUM-9** — Dependabot alerts and security updates: Settings → Code security and analysis → "Dependabot alerts" → Enable; then "Dependabot security updates" → Enable. Done when GET /repos/{owner}/{repo}/dependabot/alerts answers 200 instead of 403 and .github/dependabot.yml can open its first PR.
 - [ ] **HUM-10** — Private vulnerability reporting: Settings → Code security and analysis → "Private vulnerability reporting" → Enable, then confirm the form appears under Security → Advisories → Report a vulnerability, which is the route SECURITY.md sends a reporter to.
 - [ ] **HUM-5** — Legal/licensing sign-off on `THIRD_PARTY_NOTICES.md`, and Search Console submission when the sitemap changed.
