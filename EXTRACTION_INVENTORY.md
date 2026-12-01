@@ -96,7 +96,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 545 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 547 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -645,6 +645,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 - `src/domain/improvements/entries/imp-393.ts` — `pedigree-domain` — Settings is wired by one builder instead of 32 attributes inside the app.
 - `src/domain/improvements/prose/imp-393.ts` — `pedigree-domain` — The written explanation for IMP-393, kept out of the boot payload.
+- `src/domain/improvements/entries/imp-401.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
+- `src/domain/improvements/prose/imp-401.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-401.
 
 
 ## 2. `src/features/` File-by-File Inventory (20 Non-Test Files — All `extractable-feature`)
@@ -871,6 +873,3 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
   `src/engine`, `src/features` or `src/utils` — tests included — imports from `src/domain`,
   `src/app`, `src/storage`, `src/hooks` or `src/components`: the reach-back `tsc` cannot see, because
   it skips `__tests__`.
-
-- `src/domain/improvements/entries/imp-401.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
-- `src/domain/improvements/prose/imp-401.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-401.
