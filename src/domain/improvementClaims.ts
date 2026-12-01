@@ -5,7 +5,8 @@
  * PART 1 — FOR HUMANS: An improvement id is reserved by a small claim file and then described by an
  * entry, and both carry the same secret token. Because those are two files, a merge can keep one
  * side's claim and the other side's entry, and the token stops matching. This module holds the rule
- * that puts the pair back together: the landed entry wins, never the claim.
+ * that puts the pair back together: the landed entry wins, never the claim. It also decides which
+ * leftover claim is safe to delete: one that never became an entry and is older than a day.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Pure reconcile rule for the two halves of an improvement id (`improvements/claims/IMP-NNN.json`
@@ -17,6 +18,10 @@
  * is only a reservation of the number, and its token exists to prove the two files are one pair. So
  * a mismatch is always repaired on the claim side, and the three other states are reported rather
  * than written: no claim file (the gate fails that entry) or no token on the entry (nothing to copy).
+ *
+ * `claimPrunePlan` answers the third state — a reservation that never became an entry. It deletes
+ * only a claim the gate does not need and no chat can still be writing: no entry, and claimed more
+ * than a day ago. `npm run improvements:id -- prune` applies it and `claim` runs that sweep itself.
  */
 
 /** The two tokens of one id, as read from the files; `null` means the file carries none. */
@@ -94,5 +99,61 @@ export function claimReconcilePlan(input: {
     else if (repair.token !== null) plan.repairs.push({ id: entry.id, token: repair.token });
   }
 
+  return plan;
+}
+
+/** How long a claim with no entry may sit before it is residue rather than work in progress. */
+export const CLAIM_PRUNE_GRACE_MS = 24 * 60 * 60 * 1000;
+
+/** One claim file as read from disk; `claimedAt` is `null` when the file is missing or unreadable. */
+export interface ImprovementClaimAge {
+  id: string;
+  claimedAt: string | null;
+}
+
+export type ClaimPruneReason = 'entry-landed' | 'reservation-active' | 'unknown-age';
+
+export interface ClaimPrunePlan {
+  /** Claims safe to delete, ascending. */
+  prune: string[];
+  /** Claims that must stay, with the rule that spared each. */
+  keep: { id: string; reason: ClaimPruneReason }[];
+}
+
+/**
+ * Which claim files to delete, and why each survivor is kept. A claim is never pruned when its entry
+ * exists (the gate compares the pair's tokens, so the claim is load-bearing) or when it is younger
+ * than the grace window (another chat may still be writing that entry — including one whose id now
+ * sits below a later entry, which is exactly the reservation the old `newestEntry` comparison ate).
+ * An unreadable `claimedAt` is kept too: "cannot tell" is not "abandoned".
+ */
+export function claimPrunePlan(input: {
+  claims: readonly ImprovementClaimAge[];
+  entries: readonly { id: string }[];
+  now: number;
+  graceMs?: number;
+}): ClaimPrunePlan {
+  const landed = new Set(input.entries.map((entry) => entry.id));
+  const graceMs = input.graceMs ?? CLAIM_PRUNE_GRACE_MS;
+  const plan: ClaimPrunePlan = { prune: [], keep: [] };
+
+  for (const claim of input.claims) {
+    if (landed.has(claim.id)) {
+      plan.keep.push({ id: claim.id, reason: 'entry-landed' });
+      continue;
+    }
+    const claimedAt = claim.claimedAt === null ? NaN : Date.parse(claim.claimedAt);
+    if (!Number.isFinite(claimedAt)) {
+      plan.keep.push({ id: claim.id, reason: 'unknown-age' });
+      continue;
+    }
+    if (input.now - claimedAt <= graceMs) {
+      plan.keep.push({ id: claim.id, reason: 'reservation-active' });
+      continue;
+    }
+    plan.prune.push(claim.id);
+  }
+
+  plan.prune.sort();
   return plan;
 }
