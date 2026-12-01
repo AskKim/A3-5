@@ -54,7 +54,7 @@ store may gain a wiring call and a key, never a body.
 | --- | --- |
 | `storeFacades.ts` | Nine `Pick` facades over the store (shell, animal, photo, backup, sync, species, calendar, husbandry, data) plus a compile-time proof that together they cover every key. |
 | `storePorts.ts` | `createStorePorts()` — the React-free bundle of write queue, monotonic revision allocation, logical counter and snapshot ref that the mutation slices and non-component callers share. |
-| `slicePorts.ts` | The bundle every slice is wired with (queue, snapshot ref, device id, revision and counter allocation, clock, outbox, reload, notify, failure reporting), built once per render; `SLICE_CORE_PORT_KEYS` and `slicePorts.test.ts` keep interface, key list and slice deps in step. |
+| `slicePorts.ts` | The bundle every slice is wired with (queue, snapshot ref, device id, revision and counter allocation, clock, outbox, reload, notify, failure reporting), built once per render, plus the restore bundle (safety backup, cache clear, snapshot replace, sync-state clear, vault refresh) the rolling and OPFS restore paths share; `SLICE_CORE_PORT_KEYS` / `SLICE_RESTORE_PORT_KEYS` and `slicePorts.test.ts` keep interfaces, key lists and slice deps in step. |
 
 ### Context slices
 
