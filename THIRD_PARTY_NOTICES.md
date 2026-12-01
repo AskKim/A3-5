@@ -116,6 +116,16 @@ Each component remains under its own licence; nothing here relicenses it.
 - **lucide-react** (ISC) provides the bundled SVG icon set.
 - The app redistributes no web fonts; it renders with the platform's own font stack.
 
+## Vendored Runtime Assets
+
+- **`public/ocr/worker.min.js`** — tesseract.js 7.0.0 worker, Apache-2.0.
+- **`public/ocr/tesseract-core-simd-lstm.wasm.js`** — tesseract.js-core (LSTM SIMD build), Apache-2.0.
+- **`public/ocr/eng.traineddata.gz`** — `@tesseract.js-data/eng` 4.0.0_best_int English model, Apache-2.0.
+
+These three files ship in the app origin so the paper-scan OCR path never downloads code or data from
+`cdn.jsdelivr.net` (see `src/storage/ocrEngineAssets.ts`). They are assets of packages already listed
+above, copied rather than added as dependencies, so the package-lock generator does not list them.
+
 ## Flagged For Review
 
 - **lightningcss / lightningcss-\*** (MPL-2.0) is a build-time CSS transformer pulled in by the

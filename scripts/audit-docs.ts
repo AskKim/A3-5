@@ -38,6 +38,9 @@ const SKIP_DIRS = new Set([
   'export',
   'upload',
   'archive',
+  // Vendored tesseract.js assets (minified worker + wasm core) copied into `public/ocr/`; they are
+  // third-party bundles, so the PART 1 / PART 2 module header cannot apply to them.
+  'ocr',
 ]);
 /** SHA-256 locked by `BOOT_ENTRY_LOCK_CHECKSUMS`; adding a header would break the lock. */
 const BOOT_LOCKED = new Set(['index.html', 'src/main.tsx', 'src/App.tsx']);

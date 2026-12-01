@@ -4,3 +4,5 @@ SPAGHETTI: FLAG (7 HIGH) -> prompts/preflight/uni/reports/spaghetti-audit.md
 MEMORY: FLAG (1 CRIT) -> prompts/preflight/uni/reports/memory-audit.md
 MEMORY: PASS
 CRAWL: FLAG (1 HIGH open, score 74) -> prompts/preflight/uni/reports/crawl-audit.md
+SECURITY-BASELINE: FLAG (0 CRIT, 7 HIGH) -> prompts/preflight/uni/reports/security-baseline.md
+SECURITY: FLAG (0 CRIT, 7 HIGH) -> prompts/preflight/uni/reports/security-check.md
