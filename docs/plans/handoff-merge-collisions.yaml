@@ -1,5 +1,5 @@
 goal: "Cut the remaining merge collisions between parallel chats: the registry index is generated, rendered files merge by regeneration instead of by hand, and per-chat state stops sharing one file"
-held_by: c53d77
+held_by: c94fa24
 status:
   - [DONE] scripts/registry-entries.ts | `entries/index.ts` (`NEW_ENTRIES`) and the folder README are generated from the modules, with a duplicate/out-of-order id refused and `--fix-ids` renumbering and renaming the colliding module (IMP-313)
   - [DONE] package.json | `regen:entries` runs inside `regen:ledgers`; `verify:entries` runs inside `verify` and as its own `ci.yml` step
