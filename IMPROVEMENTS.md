@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (287 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (288 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (400)
+## Logged Improvements (401)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6975,3 +6975,25 @@ Status:     active
 1. Flip `ocr-parser` back to `active` in `MODULE_STATUS` and rebuild; no other file needs to change, because the launcher gate is already in place.
 2. Do not add it to the omission plugin: it has no route, so a stub would leave the shared pipeline imports unresolved.
 3. Before re-enabling, run the parser against a real pedigree card and a real vet document end to end — the module is registered `tested` for its unit suite, not for field accuracy.
+
+## 2026-12-01 — A Twelve-URL Crawl Surface: Prerendered Path Routes, Real 404s and an Indexability Gate
+Why:        The crawl audit scored the site 74/100 and named the two remaining blocks: one indexable URL for eleven screens, and verification evidence only the owner can supply.…
+Changed:    `index.html`, `src/App.tsx`, `src/domain/routePaths.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/sw.ts`, `src/components/PromptsDirectoryScreen.tsx`, `scripts/prerender.ts`, `scripts/siteIdentity.ts`, `scripts/verify-site-identity.ts`, `scripts/verify-indexability.ts`, `scripts/indexnow.mjs`, `vite.config.ts`, `public/sitemap.xml`, `public/robots.txt`, `.github/workflows/ci.yml`, `AGENTS.md`, `scripts/verify-sweep-parity.ts`, `scripts/chunk-budget.json`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/entries/imp-348.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/prerender.ts` must contain `export async function emitPrerenderedPages`, `'BreadcrumbList'`, `routeHrefFor` — *The prerender emitter is the whole multi-URL surface: losing it leaves one indexable URL and the eleven screens back to query views, and dropping the breadcrumb leaves the…*
+- `index.html` must contain `<!-- PRERENDER_INTRO_START -->`, `<!-- PRERENDER_JSONLD_START -->`, `<!-- PRERENDER_VERIFICATION_START -->` — *The markers are the contract the emitter rewrites: without them a build either fails loudly or ships twelve copies of the landing page, and the verification region is where the…*
+- `public/sitemap.xml` must contain `%SITE_URL%herd/`, `%SITE_URL%importExport/` — *The sitemap is the indexable URL budget; a single `<loc>` is the finding this entry exists to close, so the twelve tokenised entries must stay.*
+- `src/sw.ts` must contain `isAppNavigation`, `routeNameFromPathname`, `status: 404` — *A catch-all navigation fallback answered every unknown path with the shell at status 200, which is the soft-404 the crawl audit recorded;…*
+- `public/robots.txt` must contain `Disallow: %SITE_BASE%assets/prompts-manifest.json` — *The prompt corpus is a developer artifact, not a page: moving it under `assets/` only keeps it out of the crawl path while the block and the on-demand fetch both stay.*
+- `scripts/verify-indexability.ts` must contain `MIN_TEXT_CHARS = 300`, `MAX_REACHABLE_BYTES` — *The gate is the code half of the verification dimension: without its text floor and crawl-budget ceiling a future build could shrink the pages back to a shell and still read as…*
+- `scripts/siteIdentity.ts` must contain `GOOGLE_SITE_VERIFICATION`, `BingSiteAuth.xml`, `INDEXNOW_KEY` — *The ownership proof must come from the build environment, never the tree: a committed verification value is a leaked secret, and a placeholder file is a failed verification the…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the prerender emitter writing one page per `DEEP_LINKABLE_ROUTE_NAMES` entry; collapsing it back to one page returns the site to a single indexable URL and a thin-content penalty.
+2. Keep the `PRERENDER_INTRO_*`, `PRERENDER_JSONLD_*` and `PRERENDER_VERIFICATION_*` markers in `index.html`: the emitter and the verification injection fail loudly without them, and a missing marker is a build failure rather than a silently unprerendered page.
+3. Keep the worker navigation handler per path. A catch-all fallback answers an unknown address with the app shell at 200, which is the soft-404 the audit recorded.
+4. Keep `?route=` working: QR codes, calendar/share links, app shortcuts and the Android wrapper all emit it. It must canonicalise in-process, never redirect, because the wrapper feeds it straight into the WebView.
+5. Re-pin `BOOT_ENTRY_LOCK_CHECKSUMS` whenever `index.html` or `src/App.tsx` changes.
+6. Verification values come from build secrets only. Never commit a `google-site-verification` value, `msvalidate.01` value, `BingSiteAuth.xml` or an IndexNow key; a missing secret must produce no tag and no file rather than a placeholder.
