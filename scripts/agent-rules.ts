@@ -59,6 +59,25 @@ const PROTOCOL: readonly string[] = [
   'Need from you: <the one thing that unblocks it, or "nothing.">',
 ];
 
+/**
+ * The binding core: the rules that bite a run within its first few tool calls, distilled from the
+ * three documents and printed first. The documents stay the authority — but 68 KB of rules is a
+ * reason to skip the load, not a reason to read it, and a reason-based skip is how a session can
+ * follow one file for hundreds of tool calls while never opening the others. One screen of the rules
+ * that are actually enforced, with the files named, is the cheap path that removes the excuse.
+ */
+const CORE: readonly string[] = [
+  'React + Vite + TypeScript PWA only — never convert it; `android-wrapper/` is a thin WebView shell.',
+  'Layers: @engine (no domain terms) → @features (no sibling imports) → @domain (no DOM) → @app composes.',
+  'No type escapes: `as any`, `@ts-ignore`, `@ts-expect-error` are forbidden — fix the root type.',
+  'Diff-first: targeted edits, report `git diff`, read the window not the file, scratch in /tmp.',
+  'Log work in `src/domain/improvements/`, then `npm run regen:ledgers` — never hand-edit a ledger.',
+  'Gates before landing: `npm run verify` (two halves) + `npm run build`; `verify:chunks` when imports changed.',
+  'Land it yourself on `main`, syncing by merge — never force-push; regenerate rendered files.',
+  'Live surfaces are off-limits: `release`, `deploy-pages.yml`, the Pages source; tags and releases are the owner’s.',
+  'Never delete `prompts/master_system_prompt.md`, and never edit it unless the current request asks.',
+];
+
 const sha256 = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
 
 function readRule(rule: { path: string; role: string }): { path: string; text: string } | undefined {
@@ -93,6 +112,12 @@ function load(): number {
     files: Object.fromEntries(loaded.map((file) => [file.path, sha256(file.text)])),
   };
   fs.writeFileSync(RECEIPT_PATH, `${JSON.stringify(receipt, null, 2)}\n`, 'utf8');
+
+  console.log('[rules:load] The binding core — the rules that bite in the first few tool calls:');
+  for (const line of CORE) console.log(`  - ${line}`);
+  console.log(
+    '[rules:load] Those lines summarise, they do not replace: the three files above are the authority.'
+  );
 
   console.log('[rules:load] Output protocol these documents require, on every coding reply:');
   for (const line of PROTOCOL) console.log(`  ${line}`);
