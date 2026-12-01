@@ -777,6 +777,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Herd screen must expose For-Sale filter pill and live PrintPreviewModal catalog toggles.',
   'IMP-054#src/components/ImportExportHubScreen.tsx#1':
     'Import/Export Hub must hydrate photos on Tier 2+ devices for breeder-showcase-html exports.',
+  'IMP-055#src/components/settingsScreenStoreProps.ts#1':
+    'After the settings split this props map is the only door from Settings to the health-reference panel; drop the handler here and the panel still exists but nothing can open it.',
   'IMP-055#src/domain/healthReference.ts#1':
     'Pure TypeScript health wiki directory and external PDF folder backup reminder evaluator must remain DOM-free and strict https:// validated.',
   'IMP-055#src/storage/localSyncChannels.ts#1':
@@ -1005,6 +1007,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'GitHub Pages deployment workflow must enforce layer boundary and engine extraction gates.',
   'IMP-073#.github/workflows/build-android-apk.yml#1':
     'Android APK workflow must enforce layer boundary and engine extraction gates.',
+  'IMP-074#src/components/settingsScreenStoreProps.ts#1':
+    'The About and Admin entry points reach Settings through this props map after the split; an `onOpenAdmin` lost here leaves the admin screen with no door.',
   'IMP-074#src/components/SettingsAndSyncScreen.tsx#1':
     'SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.',
   'IMP-074#src/components/AboutModal.tsx#1':

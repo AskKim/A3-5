@@ -34,6 +34,7 @@ import {
   CareLog,
   CareLogType,
   ClientContact,
+  assertSchemaNotFromFuture,
   CURRENT_BACKUP_SCHEMA_VERSION,
   FeedAllocation,
   FeedAllocationTargetType,
@@ -50,6 +51,7 @@ import {
   JudgeExpense,
   LedgerEntry,
   MileageLog,
+  readDeclaredSchemaVersion,
   millisToDateIso,
   normalizeAnimalStatus,
   normalizeBiologicalSex,
@@ -731,37 +733,41 @@ export function parseWorkspaceBackupJson(
   jsonText: string,
   fallbackSettings: WorkspaceSettings
 ): WorkspaceSnapshot {
+  return parseWorkspaceBackupJsonWithStamp(jsonText, fallbackSettings).snapshot;
+}
+
+/**
+ * Parses a JSON backup and reports the schema stamp the file declared, so a screen that shows the
+ * file to the user before restoring it (the pre-restore inspector, the archive reader) can report the
+ * file's own schema instead of this build's.
+ */
+export function parseWorkspaceBackupJsonWithStamp(
+  jsonText: string,
+  fallbackSettings: WorkspaceSettings
+): { snapshot: WorkspaceSnapshot; declaredSchemaVersion: number | null } {
+  // A backup re-saved by a Windows editor starts with a UTF-8 BOM, which `JSON.parse` rejects: the
+  // user only sees "not valid JSON" for a file that is otherwise perfectly intact.
+  const text = jsonText.charCodeAt(0) === 0xfeff ? jsonText.slice(1) : jsonText;
   const sizeCheck = validateUploadFileSize(
     'backup.json',
-    jsonText.length,
+    text.length,
     MAX_JSON_BACKUP_BYTES,
     'a JSON backup file'
   );
   if (!sizeCheck.ok) {
     throw new Error(sizeCheck.error);
   }
-  const raw = JSON.parse(jsonText);
+  const raw = JSON.parse(text);
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw new Error('Backup file is not a valid JSON object.');
   }
   // A backup written by a newer build can carry fields this build has never heard of. Parsing it
   // succeeds, and then the next save writes this build's own field list back — the newer data is
   // gone with no error to show for it. Refuse it by name while the file is still intact.
-  // `version` is a schema stamp only on pre-envelope legacy files; the current `pedigree-backup`
-  // envelope uses it for the envelope format, so it is not read as a schema there.
-  const declaredSchemaVersion = Number(
-    raw._schemaVersion ??
-      (formatTagMatches(raw.format, 'pedigree-backup') ? 0 : raw.version) ??
-      0
-  );
-  if (
-    Number.isFinite(declaredSchemaVersion) &&
-    declaredSchemaVersion > CURRENT_BACKUP_SCHEMA_VERSION
-  ) {
-    throw new Error(
-      `This backup was written by a newer version of the app (schema v${declaredSchemaVersion}; this build reads up to v${CURRENT_BACKUP_SCHEMA_VERSION}). Update the app first — restoring it here would discard the newer fields.`
-    );
-  }
+  const declaredSchemaVersion = readDeclaredSchemaVersion(raw, {
+    legacyVersionField: !formatTagMatches(raw.format, 'pedigree-backup'),
+  });
+  assertSchemaNotFromFuture(declaredSchemaVersion, 'backup file');
 
   if (formatTagMatches(raw.format, 'pedigree-vault-backup')) {
     throw new Error(
@@ -1721,7 +1727,7 @@ export function parseWorkspaceBackupJson(
     .map((jx: unknown) => normalizeJudgeExpense(jx))
     .filter((jx: JudgeExpense | null): jx is JudgeExpense => Boolean(jx));
 
-  return {
+  const snapshot: WorkspaceSnapshot = {
     settings,
     speciesProfiles,
     animals,
@@ -1746,6 +1752,7 @@ export function parseWorkspaceBackupJson(
     judgeAssignments,
     judgeExpenses,
   };
+  return { snapshot, declaredSchemaVersion };
 }
 
 export {
