@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (369)
+## Logged Improvements (370)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6445,3 +6445,17 @@ Status:     active
 1. Reserve, push the claim on its own commit, fetch, then write the entry — that order is what the gate enforces, and skipping the push costs the id, not just a warning.
 2. If the gate reports a claim missing from main, push `src/domain/improvements/claims/IMP-NNN.json` alone and re-run; do not renumber to dodge it, because the id is still unpushed.
 3. Keep the no-remote-ref case a warning: a shallow CI checkout has no `origin/main`, and failing there would redden every pull request.
+
+## 2026-12-01 — The Cage Capacity Prompt and the Withdrawal Overlap Are Checked
+Why:        Two of the screen's silent risks are decisions rather than layout: filling a pen past its capacity and entering a show while an animal is still inside a medication withdrawal window.…
+Changed:    `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`
+Rejected:   Driving the cage path from the default board view: the quick-assign select and its confirm panel only exist in the list view, so the suite switches the housing toggle first instead of asserting on `FacilityPenBoard`.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx` must contain `Assign Anyway`, `Medication Withdrawal Overlaps Show Date`, `Save Show Anyway` — *Those three labels are the ask-first contracts; a suite that loses them passes while the screen silently over-fills a pen or saves an entry inside a withdrawal window.*
+
+**Restoration Playbook if Overwritten:**
+1. Switch the housing view to List before querying the assign select: the board view has no select, and a suite written against the board silently covers nothing.
+2. Build the herd fixture with `status: 'Active'` and an explicit `cageLocation`: `isCageOccupyingAnimal` drops any other status, so a copied sample animal can leave the candidate list empty and the select unrendered.
+3. For the withdrawal conflict, give the care log a `withdrawalDays` that clears after the default show date instead of hand-writing an alert; the conflict is derived from the care log map the screen builds.
