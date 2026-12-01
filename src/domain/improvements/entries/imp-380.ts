@@ -78,6 +78,12 @@ export const IMP_380: ImprovementEntry = {
         'aria-modal alone leaves the page behind reachable by pointer and Tab; the inert sweep and scroll lock are the behavioural half of the dialog contract.',
     },
     {
+      filePath: 'src/components/BenchScreen.tsx',
+      requiredSubstrings: ['flex-1 min-w-0 min-h-[46px]'],
+      rationale:
+        'An input cannot shrink below its intrinsic width by default, so dropping min-w-0 pushes the weight shortcut button out of the 320px reflow viewport and the shell clips it; the class pairing is the whole guard.',
+    },
+    {
       filePath: 'scripts/chunk-budget.json',
       requiredSubstrings: ['"dataChunkKiB":'],
       rationale:
