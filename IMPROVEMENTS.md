@@ -6018,16 +6018,18 @@ Status:     active
 
 ## 2026-11-30 — Make the Site Crawlable: Static First Paint, Real Links, Clean Crawl Surface
 Why:        A crawlability audit measured the shipped site the way a search engine does and found the crawl preflight closing both steps as OK while the shell carried one character of body text, the app offered no link for a crawler to follow, and a…
-Changed:    `index.html`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `scripts/siteIdentity.ts`, `vite.config.ts`, `public/robots.txt`, `public/sitemap.xml`, `public/404.html`, `src/components/__tests__/moduleGating.render.test.tsx`, `EXTRACTION_INVENTORY.md`, `prompts/preflight/uni/reports/crawl-audit.md`, `prompts/preflight/uni/reports/_triage.md`, `src/domain/improvements/claims/IMP-348.json`, `src/domain/improvements/entries/imp-348.ts`
+Changed:    `index.html`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `scripts/siteIdentity.ts`, `vite.config.ts`, `public/robots.txt`, `public/llms.txt`, `public/sitemap.xml`, `public/404.html`, `src/components/__tests__/moduleGating.render.test.tsx`, `EXTRACTION_INVENTORY.md`, `prompts/preflight/uni/reports/crawl-audit.md`, `prompts/preflight/uni/reports/_triage.md`, `src/domain/improvements/claims/IMP-348.json`, `src/domain/improvements/entries/imp-348.ts`
 Status:     active
 
 **Automated Invariants Checked:**
 - `index.html` must contain `pedigree-static-intro`, `<h1>The Free Pedigree Project</h1>`, `%SITE_VERSION%`, `"@type": "WebSite"` — *The static intro is the only content a non-rendering crawler can index; losing it puts the indexable URL back to zero characters, and the WebSite node is what separates an app…*
 - `src/App.tsx` must contain `href={`?route=${item.id}`}` — *The anchors are the crawlable link graph; reverting navigation to plain buttons removes every edge a crawler can follow, which is the defect this entry exists to close.*
   - Forbidden regression: `onClick={() => handlePrimaryNavClick(item.id)}`
-- `public/robots.txt` must contain `Disallow: %SITE_BASE%prompts-manifest.json`, `Sitemap: %SITE_URL%sitemap.xml` — *The token form keeps the block correct on a subpath build; a bare `Disallow: /` would de-index the whole app.*
+- `public/robots.txt` must contain `Disallow: %SITE_BASE%prompts-manifest.json`, `Sitemap: %SITE_URL%sitemap.xml`, `User-agent: GPTBot` — *The token form keeps the block correct on a subpath build; a bare `Disallow: /` would de-index the whole app.*
   - Forbidden regression: `Disallow: /`
 - `public/404.html` must contain `<meta name="robots" content="noindex" />`, `%SITE_BASE%` — *Without `noindex` the redirect stub is indexable thin content, and dropping the tokenised redirect breaks the Pages SPA fallback.*
+- `public/llms.txt` must contain `%SITE_URL%`, `AGPL-3.0-or-later` — *The token form is what keeps the summary correct on a subpath build, and the licence line is the one claim a copy of this file must not lose.*
+- `scripts/siteIdentity.ts` must contain `'llms.txt'` — *`llms.txt` is copied verbatim out of `public/`, so leaving it out of `SITE_IDENTITY_PUBLIC_FILES` ships literal `%SITE_URL%` tokens where the links should be.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the static intro inside `#root`: React replaces it on mount, and the inline guard removes it on `load` so a slow boot cannot leave it above the app. Removing it from the markup returns the site to a JavaScript-only shell.
@@ -6284,13 +6286,15 @@ Status:     active
 
 ## 2026-11-30 — Agent Rule Files Are Checked, Not Trusted
 Why:        An audit found that the six platform copies of the project rules had drifted from `AGENTS.md` — retired `PENDING:`/`HELD:` openers, no turn-end line, no logging destination — and that `prompts/master_system_prompt.md` told every platform…
-Changed:    `scripts/verify-agent-config.ts`, `package.json`, `.github/workflows/ci.yml`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `metadata.json`
+Changed:    `scripts/verify-agent-config.ts`, `package.json`, `.github/workflows/ci.yml`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `src/domain/__tests__/promptsCatalog.test.ts`, `metadata.json`
 Status:     active
 
 **Automated Invariants Checked:**
 - `scripts/verify-agent-config.ts` must contain `id: 'layers'`, `AGENTS_BUDGET_BYTES = 40 * 1024`, `teaches the retired` — *The layer boundary and the one-ending check are the two rules the audit found unenforced; deleting either check leaves the file that says it verifies them, which is worse than no…*
 - `GEMINI.md` must contain `@domain/*`, `@app/*` — *Gemini and AI Studio read this file instead of `AGENTS.md`; without the boundary line the layout rule is unenforced on the platform that imports the repo most often.*
 - `package.json` must contain `verify:agent-config` — *A gate outside the `verify` chain runs only when someone remembers it, which is the failure mode the gate exists to remove.*
+- `.clinerules` must contain `## Quick Non-Negotiables`, `@domain/*`, `Need from you:` — *Cline reads only this file, so the boundary rule, the reporting protocol and the turn-end line all have to be here; the flat bullet list was the copy that drifted first.*
+- `.roorules` must contain `## Quick Non-Negotiables`, `@domain/*`, `Need from you:` — *Roo Code reads this root file and nothing else here, so losing the heading or the boundary rule silently unenforces both on that platform — the pair is no longer a copy of…*
 
 **Restoration Playbook if Overwritten:**
 1. Re-run `npx tsx scripts/verify-agent-config.ts` after any edit to a rule file: it names the file and the missing rule, so the fix is the printed line, not a rewrite of the file.

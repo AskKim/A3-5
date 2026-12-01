@@ -10,7 +10,7 @@
  * The public GitHub Pages location is authored exactly once, in `package.json#homepage`.
  * This module resolves it into `%SITE_URL%`, `%SITE_BASE%`, `%SITE_VERSION%` and `%SITE_LASTMOD%`
  * tokens that `vite.config.ts` substitutes into `index.html` and into the
- * `public/robots.txt`, `public/sitemap.xml` and `public/404.html` templates at build time,
+ * `public/robots.txt`, `public/sitemap.xml`, `public/404.html` and `public/llms.txt` templates at build time,
  * so the same source deploys unchanged from any repository name or Pages subpath.
  *
  * Base path precedence: an explicit `--base` flag (what `.github/workflows/deploy-pages.yml`
@@ -24,7 +24,7 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 
 /** `public/` files Vite copies verbatim and `siteIdentityPlugin` rewrites inside `dist/`. */
-const SITE_IDENTITY_PUBLIC_FILES = ['robots.txt', 'sitemap.xml', '404.html'] as const;
+const SITE_IDENTITY_PUBLIC_FILES = ['robots.txt', 'sitemap.xml', '404.html', 'llms.txt'] as const;
 
 export interface SiteIdentity {
   /** Absolute public site URL with a trailing slash, e.g. `https://askkim.github.io/Pedigree/`. */

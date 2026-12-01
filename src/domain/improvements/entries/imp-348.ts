@@ -21,7 +21,7 @@ export const IMP_348: ImprovementEntry = {
   userIntent:
     'A crawlability audit measured the shipped site the way a search engine does and found the crawl preflight closing both steps as OK while the shell carried one character of body text, the app offered no link for a crawler to follow, and a 228 KB prompt corpus sat crawlable. The owner asked for the findings to be fixed with best practices, then re-measured.',
   summary:
-    'The indexable URL now has a static first paint: `index.html` carries a real `<h1>`, two product paragraphs and an entry link inside `#root`, which React clears on mount and the boot guard removes if boot stalls, taking crawler-visible text from 1 character to 519 with one heading and one anchor. Primary navigation in `src/App.tsx` renders real `<a href="?route=...">` elements (plain clicks intercepted, modified clicks fall through), so the rendered app has 7 crawlable edges where it had none — and `?route=herd` / `?route=pedigree` now demonstrably render their own screens. `%SITE_VERSION%` was added to `scripts/siteIdentity.ts` so JSON-LD `softwareVersion` cannot drift from `package.json`; the `WebApplication` block gained `screenshot`, `isAccessibleForFree`, `inLanguage`, `offers.availability` and `publisher`, and a `WebSite` + `Organization` block supplies sitelinks eligibility. The five description surfaces (meta, OG, Twitter, JSON-LD, manifest) now carry one sentence instead of five. `public/robots.txt` disallows the prompt manifest and both build-metadata files, `public/404.html` carries `noindex`, and `public/sitemap.xml` drops the ignored `changefreq`/`priority` while documenting `lastmod` as the deployment date. Both boot-entry checksums were re-pinned for the two edited entry files. Rubric score: 42 -> 74, with 10 of 14 findings fixed and 3 open (human verification, one indexable URL, worker-warm status). A round-2 finding about crawlable `?emergency_reset=true` anchors was retracted: the matches were JavaScript string literals, not parsed markup.',
+    'The indexable URL now has a static first paint: `index.html` carries a real `<h1>`, two product paragraphs and an entry link inside `#root`, which React clears on mount and the boot guard removes if boot stalls, taking crawler-visible text from 1 character to 519 with one heading and one anchor. Primary navigation in `src/App.tsx` renders real `<a href="?route=...">` elements (plain clicks intercepted, modified clicks fall through), so the rendered app has 7 crawlable edges where it had none — and `?route=herd` / `?route=pedigree` now demonstrably render their own screens. `%SITE_VERSION%` was added to `scripts/siteIdentity.ts` so JSON-LD `softwareVersion` cannot drift from `package.json`; the `WebApplication` block gained `screenshot`, `isAccessibleForFree`, `inLanguage`, `offers.availability` and `publisher`, and a `WebSite` + `Organization` block supplies sitelinks eligibility. The five description surfaces (meta, OG, Twitter, JSON-LD, manifest) now carry one sentence instead of five. `public/robots.txt` disallows the prompt manifest and both build-metadata files, `public/404.html` carries `noindex`, and `public/sitemap.xml` drops the ignored `changefreq`/`priority` while documenting `lastmod` as the deployment date. Both boot-entry checksums were re-pinned for the two edited entry files. Rubric score: 42 -> 74, with 10 of 14 findings fixed and 3 open (human verification, one indexable URL, worker-warm status). A round-2 finding about crawlable `?emergency_reset=true` anchors was retracted: the matches were JavaScript string literals, not parsed markup. Follow-up (2026-12-01): `public/robots.txt` names the AI crawlers (GPTBot, ClaudeBot, anthropic-ai, PerplexityBot, CCBot, Google-Extended, Applebot-Extended) in their own group with the three non-content exclusions repeated — a named group replaces `*` rather than extending it, so a bare `Allow: /` would have re-opened the prompt manifest — and `public/llms.txt` adds a short curated summary whose links resolve through `%SITE_URL%`, which required listing it in `SITE_IDENTITY_PUBLIC_FILES`.',
   files: [
     'index.html',
     'src/App.tsx',
@@ -29,6 +29,7 @@ export const IMP_348: ImprovementEntry = {
     'scripts/siteIdentity.ts',
     'vite.config.ts',
     'public/robots.txt',
+    'public/llms.txt',
     'public/sitemap.xml',
     'public/404.html',
     'src/components/__tests__/moduleGating.render.test.tsx',
@@ -62,6 +63,7 @@ export const IMP_348: ImprovementEntry = {
       requiredSubstrings: [
         'Disallow: %SITE_BASE%prompts-manifest.json',
         'Sitemap: %SITE_URL%sitemap.xml',
+        'User-agent: GPTBot',
       ],
       forbiddenSubstrings: ['Disallow: /'],
       rationale:
@@ -72,6 +74,18 @@ export const IMP_348: ImprovementEntry = {
       requiredSubstrings: ['<meta name="robots" content="noindex" />', '%SITE_BASE%'],
       rationale:
         'Without `noindex` the redirect stub is indexable thin content, and dropping the tokenised redirect breaks the Pages SPA fallback.',
+    },
+    {
+      filePath: 'public/llms.txt',
+      requiredSubstrings: ['%SITE_URL%', 'AGPL-3.0-or-later'],
+      rationale:
+        'The token form is what keeps the summary correct on a subpath build, and the licence line is the one claim a copy of this file must not lose.',
+    },
+    {
+      filePath: 'scripts/siteIdentity.ts',
+      requiredSubstrings: ["'llms.txt'"],
+      rationale:
+        '`llms.txt` is copied verbatim out of `public/`, so leaving it out of `SITE_IDENTITY_PUBLIC_FILES` ships literal `%SITE_URL%` tokens where the links should be.',
     },
   ],
   restorePlaybook: [

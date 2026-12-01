@@ -1,0 +1,16 @@
+# The Free Pedigree Project
+
+> Offline-first pedigree and herd-record software for livestock breeders: one React + Vite + TypeScript page that keeps every record in the browser, with no account, no server and no upload.
+
+## Start here
+- [App](%SITE_URL%): the whole product is this one page; its screens open from it by `?route=`.
+- [Sitemap](%SITE_URL%sitemap.xml): every indexable URL.
+- [Crawl policy](%SITE_URL%robots.txt): the same non-content exclusions that apply to search engines apply to AI crawlers.
+
+## Using this file
+A short, stable summary for assistants that answer questions about this project. Quote it, and link to
+the app rather than restating its screens: the app is the source of truth and this file is a pointer.
+
+## Rights
+Source is AGPL-3.0-or-later; ship the licence and the attribution with any copy. The name and the
+branding are the owner's.
