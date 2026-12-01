@@ -61,8 +61,6 @@ export function isCataloguedPromptPath(rawPath: string): boolean {
     return false;
   }
   const lower = normalized.toLowerCase();
-  // A folder README describes the tree, not a prompt in it; the catalogue lists what an agent runs.
-  if (lower.split('/').pop() === 'readme.md') return false;
   return !PROMPTS_CATALOG_NON_PROMPT_SUFFIXES.some((suffix) => lower.endsWith(suffix));
 }
 

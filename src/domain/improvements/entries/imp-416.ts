@@ -28,7 +28,6 @@ export const IMP_416: ImprovementEntry = {
     'src/domain/improvements/entries/imp-416.ts',
     'src/domain/improvements/prose/imp-416.ts',
     'src/domain/improvements/claims/IMP-416.json',
-    'src/domain/promptsCatalog.ts',
     'IMPROVEMENTS.md',
   ],
   invariants: [
