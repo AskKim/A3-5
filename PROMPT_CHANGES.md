@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 23
+- **Active Prompt Trackers:** 24
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (24)
+## Logged Prompt Revisions (25)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -401,3 +401,19 @@ Status:     active
 1. Restore both halves: the prohibition on offering a *new* handoff, and the exception for this chat's own open plan.
 2. Keep the `GEMINI.md` example beside the finished-run one; a file that demonstrates only `nothing` teaches the wrong line.
 3. Run `npm run verify:prompts` (re-renders `PROMPT_CHANGES.md`) and `npm run verify:agent-config` after any edit.
+
+## AGENTS 2026-12-01c — Each Half of verify Names the Half It Did Not Run
+Prompt:     AGENTS.md @ 49d25400
+Why:        `npm run verify` became two halves so a five-minute shell could run it, and each half then looked like a pass on its own: a green `verify:gates` says nothing about tests or the coverage floor, and a green `verify:coverage` says nothing…
+Changed:    `AGENTS.md` §5.3 now says each half closes by naming the half it did not run, so a green half is never the full pass — and the same sentence rides in `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules` and `.roorules`.…
+Status:     active
+
+**Protected Invariants:**
+- `AGENTS.md` must contain `each half names the half it did not run` — *§5.3 is canonical for every platform copy; without the sentence a green half is quoted as the full pass.*
+- `GEMINI.md` must contain `each half names the half it did not run` — *A Gemini agent reads only this file, so a rule missing here does not exist for it.*
+- `CLAUDE.md` must contain `names the half it did not run` — *Claude Code auto-loads its own rule file; the split is only honest if that copy carries it too.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the clause in all eight platform files, not just `AGENTS.md`: each assistant loads exactly one of them.
+2. Keep the wording “names the half it did not run”: `verify-agent-config` matches that phrase, and a synonym does not satisfy it.
+3. Run `npm run verify:agent-config` and `npm run verify:prompts` after any edit here, then `npm run regen:ledgers` for the rendered ledger.

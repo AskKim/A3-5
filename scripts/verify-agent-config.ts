@@ -101,6 +101,13 @@ const INVARIANTS: readonly Invariant[] = [
   { id: 'layers', label: 'Layer boundaries', needles: ['@domain/*', '@app/*'] },
   { id: 'type-escape', label: 'No type escapes', needles: ['as any'] },
   { id: 'verify', label: 'Verify command', needles: ['npm run verify'] },
+  {
+    // Owner policy 2026-12-01: `npm run verify` is two halves, and a green half used to read like the
+    // full pass, so every platform file must say out loud which half its command did not run.
+    id: 'honest-split',
+    label: 'Each verify half names the half it did not run',
+    needles: ['names the half it did not run'],
+  },
   { id: 'protocol', label: 'PLANS status protocol', needles: ['PLANS: mine='] },
   { id: 'turn-end', label: 'Turn-end line', needles: ['Need from you:'] },
   {
