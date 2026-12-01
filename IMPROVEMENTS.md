@@ -6537,14 +6537,14 @@ Status:     active
 2. Keep the gate invariant in step with the wording — `verify:agent-config` fails on a missing needle, so change both together.
 3. Do not re-add an offer to tag to any close-out line, and do not dispatch `release.yml` from an agent run: the owner presses it.
 
-## 2026-12-01 — The Cage Prompt, the Show Vault, the Editors and the Settings Row Are Checked
+## 2026-12-01 — The Cage Prompt, the Show Vault, the Editors, the Settings Row and the Facility Board Are Checked
 Why:        Two of the screen's silent risks are decisions rather than layout: filling a pen past its capacity and entering a show while an animal is still inside a medication withdrawal window.…
 Changed:    `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`, `scripts/chunk-budget.json`
 Rejected:   Driving the cage path from the default board view: the quick-assign select and its confirm panel only exist in the list view, so the suite switches the housing toggle first instead of asserting on `FacilityPenBoard`. Submitting the new-location form through `fireEvent.submit` rather than a button click, because the capacity and maintenance-interval boxes are typed below/above their own min/max and the browser refuses that click before the handler runs.
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx` must contain `Assign Anyway`, `Medication Withdrawal Overlaps Show Date`, `Save Show Anyway`, `Attach E-Leg Photo`, `Maximum 6 e-leg certificates per animal per show reached.`, `Compressing...`, `Add Location`, `Save Location`, `Edit label for`, `Remove location`, `Pinned as Startup Page`, `pre-remove-species`, `Remove Empty `, `Close migration modal` — *These labels are the ask-first, vault, location-editor and settings contracts: lose them and the suite passes while the screen over-fills a pen, saves an entry inside a withdrawal…*
+- `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx` must contain `Assign Anyway`, `Medication Withdrawal Overlaps Show Date`, `Save Show Anyway`, `Attach E-Leg Photo`, `Maximum 6 e-leg certificates per animal per show reached.`, `Compressing...`, `Add Location`, `Save Location`, `Edit label for`, `Remove location`, `Pinned as Startup Page`, `pre-remove-species`, `Remove Empty `, `Close migration modal`, `Clear Non-Testing Data (`, `pre-remove-non-testing`, `Close full-screen facility board`, `QR Cage Cards — ` — *These labels are the ask-first, vault, location-editor, settings and housing contracts: lose them and the suite passes while the screen over-fills a pen, saves an entry inside a…*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The data-chunk ceiling is derived from the registry source (IMP-384), so this entry keeps the shape token and lets `--write-budget` re-measure it instead of pinning a number that…*
 
 **Restoration Playbook if Overwritten:**
@@ -6555,6 +6555,8 @@ Status:     active
 5. The settings section renders in both the ready card and the main hub, so a case that blanks animals, breedings and tasks still finds it; its record counts come from `activeData` (`testingRecordCount`, `totalRecordCount`) while the non-testing count is computed from the snapshot, so overriding props alone cannot make the non-testing path appear.
 6. On the ready card both the card and the settings row render Add Testing Data, so query the settings controls by their unique confirm labels instead.
 7. Submit the new-location form with `fireEvent.submit(form)`, not a Save Location click, when the case is about the handler clamps: jsdom applies the number inputs' own min/max like a browser, so a 0 capacity or a 400-day interval never reaches the handler through a click.
+8. To reach the non-testing clear panel, pass a `snapshot` whose animals carry non-`seed-` ids: `nonTestingCount` is `countSpeciesNonTestingRecords(snapshot, name)`, so overriding `activeData` alone never renders the button. Keep `activeData` in step with that snapshot so the herd counts stay coherent.
+9. The batch cage-card preview arrives through a lazy `PrintPreviewModal`: await `findByRole('dialog', { name }, { timeout: 5000 })` and close it with its `Close preview` button. `QR Cards` only renders while `facilityBoardModel.totals.totalOccupants > 0`, so the fixture needs animals with an explicit `cageLocation` matching a cage.
 
 ## 2026-12-01 — The Scan Engine Is Ours, And The Preview Cannot Run Script
 Why:        A deep audit of the site found that `createWorker("eng", 1, { logger })` passed no `workerPath`/`corePath`/`langPath`, so tesseract.js used its `cdn.jsdelivr.net` defaults: the scanner downloaded third-party JavaScript and 3 MB of English…

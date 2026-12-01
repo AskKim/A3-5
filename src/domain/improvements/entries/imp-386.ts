@@ -14,7 +14,11 @@
  * itself pinned once it is, deleting sample records asks first and only the panel button deletes,
  * deleting every record offers the timestamped safety backup with its own reason, removing an
  * empty species is refused while it is the only species, and the printable binder, the schedule
- * editor and the bulk migration dialog all open and close.
+ * editor and the bulk migration dialog all open and close. Clearing the non-testing records is
+ * proven against a snapshot that holds real animals: the panel names the count, offers the
+ * timestamped backup with its own reason and only Confirm deletes; the Expand control opens the
+ * full-screen facility board, which closes again; and the hub's QR Cards control raises the batch
+ * cage-card preview for every housed animal.
  * PART 2 — FOR AI / DEVELOPERS: IMP-386. Rendered suite for `SpeciesDashboardScreen.tsx`; registered
  * through `./index.ts`, which is generated — never move it into a `registry-part-0N.ts` file.
  */
@@ -24,7 +28,7 @@ import type { ImprovementEntry } from '../types';
 export const IMP_386: ImprovementEntry = {
   id: 'IMP-386',
   claimToken: '905b3e34-2cd4-4146-9f38-3ac9ffafcec0',
-  title: 'The Cage Prompt, the Show Vault, the Editors and the Settings Row Are Checked',
+  title: 'The Cage Prompt, the Show Vault, the Editors, the Settings Row and the Facility Board Are Checked',
   category: 'species-ux',
   release: 'post-alpha.3',
   source: 'session',
@@ -52,9 +56,13 @@ export const IMP_386: ImprovementEntry = {
         'pre-remove-species',
         'Remove Empty ',
         'Close migration modal',
+        'Clear Non-Testing Data (',
+        'pre-remove-non-testing',
+        'Close full-screen facility board',
+        'QR Cage Cards — ',
       ],
       rationale:
-        'These labels are the ask-first, vault, location-editor and settings contracts: lose them and the suite passes while the screen over-fills a pen, saves an entry inside a withdrawal window, attaches certificates past the cap, stops saving a pen label and capacity, deletes a species dataset without its safety backup, or offers to remove a species that cannot be removed.',
+        'These labels are the ask-first, vault, location-editor, settings and housing contracts: lose them and the suite passes while the screen over-fills a pen, saves an entry inside a withdrawal window, attaches certificates past the cap, stops saving a pen label and capacity, deletes a species dataset without its safety backup, offers to remove a species that cannot be removed, clears the real records without the non-testing backup, or stops opening the facility board and its batch cage cards.',
     },
     {
       filePath: 'scripts/chunk-budget.json',
