@@ -548,7 +548,11 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['lazyNamedRoute', 'RouteErrorBoundary', 'RouteLoadingFallback'],
+        requiredSubstrings: ['RouteErrorBoundary', 'RouteLoadingFallback'],
+      },
+      {
+        filePath: 'src/components/routes/index.tsx',
+        requiredSubstrings: ['ROUTE_VIEWS: Record<WorkspaceRoute, RouteView>'],
       },
     ],
   },

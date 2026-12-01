@@ -7,7 +7,8 @@
  * sync-outbox slice moved the max-rev index, its hydration and the retention bound into
  * `useSyncOutbox.ts`, taking the store from 1,790 to 1,710 lines with the hook order unchanged; the
  * species-profile slice now takes the shared `sliceCorePorts` bundle instead of re-listing its ten
- * capabilities, and `slicePorts.test.ts` proves that wiring at compile time.
+ * capabilities, and `slicePorts.test.ts` proves that wiring at compile time. The rolling and OPFS
+ * restore paths take one memoized restore bundle, so neither can skip the photo-cache clear.
  * PART 2 — FOR AI / DEVELOPERS: IMP-334, allocated from `claims/IMP-334.json` (claimToken below).
  * Registered through the generated `./index.ts`; do not move it into a `registry-part-0N.ts` file.
  */

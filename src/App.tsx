@@ -7,6 +7,8 @@
  * Package Name: Pedigree
  *
  * Root Cross-Platform PWA Shell.
+ * Screen ownership lives in `src/components/routes/` (one module per route); this file mounts
+ * `ROUTE_VIEWS[route]` and never names a screen itself.
  * Connects the offline-first local IndexedDB / SQLite store (`useWorkspaceStore`) to:
  * - Multi-Species Workspace Home (`home`)
  * - Species Selector for Herd navigation from Home (`showHerdSpeciesPicker`)
@@ -17,9 +19,6 @@
  * - Workspace Preferences, PWA Storage Defense, Zero-Cloud Sync & Importers (`settings`)
  */
 
-import { SyncConflictSliceProvider } from './hooks/workspaceStore/syncConflictSlice';
-import { SyncStateSliceProvider } from './hooks/workspaceStore/syncStateSlice';
-import { VaultSliceProvider } from './hooks/workspaceStore/vaultSlice';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -42,18 +41,13 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import { ComponentProps, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { getDefaultPedigreeBridge } from '@app/pedigreeAppWiring';
 import { PlatformBridgeProvider } from '@app/PlatformBridgeContext';
-import { buildSpeciesDashboardScreenProps } from './components/speciesDashboardStoreProps';
-import { buildHerdScreenProps } from './components/herdScreenStoreProps';
-import { buildSettingsScreenProps } from './components/settingsScreenStoreProps';
-import { buildDevelopmentScreenProps } from './components/developmentScreenStoreProps';
 import type { IPlatformBridge } from '@engine/bridge';
 import { AsyncErrorToastHost } from './components/AsyncErrorToastHost';
 import { RouteHeading } from './components/RouteHeading';
-import { DevelopmentErrorBoundary } from './components/DevelopmentErrorBoundary';
 import { formatSystemTaskTitle } from './domain/calendarExport';
 import {
   createDefaultVetDocsFolderMeta,
@@ -73,178 +67,19 @@ import {
 } from './storage/storageProtection';
 import { markCleanSessionExit } from './storage/crashLogger';
 import { getSafeLocalStorage } from './storage/storageProbes';
-import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from './utils/lazyRoute';
+import { RouteErrorBoundary, RouteLoadingFallback } from './utils/lazyRoute';
+import {
+  CalendarSyncConfirmModal,
+  HealthReferenceModal,
+  HelpDocumentationModal,
+  WipedStorageRecoveryModal,
+} from './components/ShellModals';
+import { ROUTE_LABELS, ROUTE_VIEWS, ROUTES } from './components/routes';
+import type { RouteRenderContext } from './components/routes/types';
 import { subscribeOpenDialogCount, useAccessibleDialog } from './utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from './utils/useAsyncSubmitLock';
 
 import type { ImportExportHubSection } from './components/ImportExportHubScreen';
-
-const HomeSpeciesScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/HomeSpeciesScreen')['HomeSpeciesScreen']>
->(() => import('./components/HomeSpeciesScreen'), 'HomeSpeciesScreen', 'All Species');
-
-const SpeciesDashboardScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/SpeciesDashboardScreen')['SpeciesDashboardScreen']>
->(() => import('./components/SpeciesDashboardScreen'), 'SpeciesDashboardScreen', 'Species Dashboard');
-
-const HerdScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/HerdScreen')['HerdScreen']>
->(() => import('./components/HerdScreen'), 'HerdScreen', 'Herd Registry');
-
-const BenchScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/BenchScreen')['BenchScreen']>
->(() => import('./components/BenchScreen'), 'BenchScreen', 'Bench');
-
-const BreedingScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/BreedingScreen')['BreedingScreen']>
->(() => import('./components/BreedingScreen'), 'BreedingScreen', 'Breeding Lab');
-
-const PedigreeScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/PedigreeScreen')['PedigreeScreen']>
->(() => import('./components/PedigreeScreen'), 'PedigreeScreen', 'Pedigree Explorer');
-
-const FeedLedgerScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/FeedLedgerScreen')['FeedLedgerScreen']>
->(() => import('./components/FeedLedgerScreen'), 'FeedLedgerScreen', 'Feed Ledger');
-
-const EconomicsLedgerScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/EconomicsLedgerScreen')['EconomicsLedgerScreen']>
->(() => import('./components/EconomicsLedgerScreen'), 'EconomicsLedgerScreen', 'Economics & 4-H Ledger');
-
-const ClientCrmScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/ClientCrmScreen')['ClientCrmScreen']>
->(() => import('./components/ClientCrmScreen'), 'ClientCrmScreen', 'Client CRM & Waitlist');
-
-const ReportsScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/ReportsScreen')['ReportsScreen']>
->(() => import('./components/ReportsScreen'), 'ReportsScreen', 'Reports');
-
-const SpeciesMemoScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/SpeciesMemoScreen')['SpeciesMemoScreen']>
->(() => import('./components/SpeciesMemoScreen'), 'SpeciesMemoScreen', 'Species Memo');
-
-const JournalScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/JournalScreen')['JournalScreen']>
->(() => import('./components/JournalScreen'), 'JournalScreen', 'Personal Journal');
-
-const JudgeNotebookScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/JudgeNotebookScreen')['JudgeNotebookScreen']>
->(() => import('./components/JudgeNotebookScreen'), 'JudgeNotebookScreen', "The Judge's Notebook");
-
-const ImportExportHubScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/ImportExportHubScreen')['ImportExportHubScreen']>
->(() => import('./components/ImportExportHubScreen'), 'ImportExportHubScreen', 'Import / Export Hub');
-
-const SettingsAndSyncScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/SettingsAndSyncScreen')['SettingsAndSyncScreen']>
->(() => import('./components/SettingsAndSyncScreen'), 'SettingsAndSyncScreen', 'Settings');
-
-const DevelopmentScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/DevelopmentScreen')['DevelopmentScreen']>
->(() => import('./components/DevelopmentScreen'), 'DevelopmentScreen', 'Development');
-
-const PromptsDirectoryScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/PromptsDirectoryScreen')['PromptsDirectoryScreen']>
->(() => import('./components/PromptsDirectoryScreen'), 'PromptsDirectoryScreen', 'Prompts Directory');
-
-const SuggestionsBacklogScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/SuggestionsBacklogScreen')['SuggestionsBacklogScreen']>
->(
-  () => import('./components/SuggestionsBacklogScreen'),
-  'SuggestionsBacklogScreen',
-  'Suggestion Backlog'
-);
-
-const AdminScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/AdminScreen')['AdminScreen']>
->(() => import('./components/AdminScreen'), 'AdminScreen', 'Admin');
-
-const ModuleReferenceScreen = lazyNamedRoute<
-  ComponentProps<typeof import('./components/ModuleReferenceScreen')['ModuleReferenceScreen']>
->(() => import('./components/ModuleReferenceScreen'), 'ModuleReferenceScreen', 'Module Reference');
-
-const CalendarSyncConfirmModal = lazyNamedRoute<
-  ComponentProps<typeof import('./components/CalendarIntegrationModals')['CalendarSyncConfirmModal']>
->(
-  () => import('./components/CalendarIntegrationModals'),
-  'CalendarSyncConfirmModal',
-  'Calendar Sync'
-);
-
-const WipedStorageRecoveryModal = lazyNamedRoute<
-  ComponentProps<typeof import('./components/WipedStorageRecoveryModal')['WipedStorageRecoveryModal']>
->(
-  () => import('./components/WipedStorageRecoveryModal'),
-  'WipedStorageRecoveryModal',
-  'Storage Recovery'
-);
-
-const HealthReferenceModal = lazyNamedRoute<
-  ComponentProps<typeof import('./components/HealthReferencePanel')['HealthReferenceModal']>
->(
-  () => import('./components/HealthReferencePanel'),
-  'HealthReferenceModal',
-  'Health Reference Library'
-);
-
-const HelpDocumentationModal = lazyNamedRoute<
-  ComponentProps<typeof import('./components/HelpDocumentationModal')['HelpDocumentationModal']>
->(
-  () => import('./components/HelpDocumentationModal'),
-  'HelpDocumentationModal',
-  'Documentation & Species Guides'
-);
-
-const ROUTE_LABELS: Record<WorkspaceRoute, string> = {
-  home: 'All Species',
-  dashboard: 'Species Dashboard',
-  herd: 'Herd Registry',
-  bench: 'Bench',
-  breeding: 'Breeding Lab',
-  pedigree: 'Pedigree Explorer',
-  feed: 'Feed Ledger',
-  economics: 'Economics & 4-H Ledger',
-  crm: 'Client CRM & Waitlist',
-  reports: 'Reports',
-  memo: 'Species Memo',
-  journal: 'Personal Journal',
-  judge: "Judge's Notebook",
-  importExport: 'Import / Export Hub',
-  settings: 'Settings',
-  development: 'Development',
-  prompts: 'Prompts Directory',
-  suggestions: 'Suggestion Backlog',
-  admin: 'Admin',
-  modules: 'Module Reference',
-};
-
-/**
- * Canonical route names, one spelling per screen. Labels live in `ROUTE_LABELS`; navigation,
- * shortcuts and conditional screens read their ids from here so a typo cannot invent a route
- * that renders nothing.
- */
-const ROUTES = {
-  home: 'home',
-  dashboard: 'dashboard',
-  herd: 'herd',
-  bench: 'bench',
-  breeding: 'breeding',
-  pedigree: 'pedigree',
-  feed: 'feed',
-  economics: 'economics',
-  crm: 'crm',
-  reports: 'reports',
-  memo: 'memo',
-  journal: 'journal',
-  judge: 'judge',
-  importExport: 'importExport',
-  settings: 'settings',
-  development: 'development',
-  prompts: 'prompts',
-  suggestions: 'suggestions',
-  admin: 'admin',
-  modules: 'modules',
-} as const satisfies Record<WorkspaceRoute, WorkspaceRoute>;
 
 export interface AppProps {
   bridge?: IPlatformBridge;
@@ -706,6 +541,35 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     snapshot.settings.pinnedLandingSpecies,
     activeSpeciesName
   );
+
+  // One bundle of shell state for every route module: a screen renders what it is handed and
+  // navigates through `navigate`, so moving a route needs no `src/App.tsx` edit.
+  const routeContext: RouteRenderContext = {
+    store,
+    snapshot,
+    activeSpeciesData,
+    activeSpeciesName,
+    deviceCapability,
+    isPinned: isActivePinned,
+    calendarModuleEnabled,
+    openHubDoor,
+    openHealthReference,
+    navigate: setRoute,
+    dismissedWithdrawalSpecies,
+    onDismissWithdrawalSpecies: (speciesName) => {
+      const key = speciesName.trim().toLowerCase();
+      if (!key) return;
+      setDismissedWithdrawalSpecies((prev) => (prev.includes(key) ? prev : [...prev, key]));
+    },
+    requestedHerdWithdrawalNonce,
+    onConsumeWithdrawalFocus: () => setRequestedHerdWithdrawalNonce(0),
+    onRequestWithdrawalFocus: () => setRequestedHerdWithdrawalNonce((n) => n + 1),
+    importExportInitialSection,
+    onConsumeImportExportSection: () => setImportExportInitialSection('all'),
+    returnRouteFromPrompts,
+    setReturnRouteFromPrompts,
+    openHelpDocs: () => setShowHelpDocs(true),
+  };
 
   const handlePrimaryNavClick = (target: WorkspaceRoute) => {
     if (target === ROUTES.herd && route === ROUTES.home) {
@@ -1653,455 +1517,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         )}
 
         {/* Active Screen Viewport */}
-        {route === ROUTES.home && (
+        {route === ROUTES.home ? (
           <Suspense fallback={<RouteLoadingFallback label={ROUTE_LABELS.home} />}>
-          <HomeSpeciesScreen
-            snapshot={snapshot}
-            onOpenSpecies={store.selectSpeciesWorkspace}
-            onMoveSpeciesCard={(id, dir) => {
-              void store.moveSpeciesCard(id, dir);
-            }}
-            onReorderSpeciesCards={(ids) => {
-              void store.reorderSpeciesCards(ids);
-            }}
-            onSaveWorkspaceName={(name) => {
-              void store.updateSettings(
-                { workspaceName: name, workspaceNameOnboarded: true },
-                { silent: false }
-              );
-            }}
-            onHideSummaryGrid={() => {
-              void store.updateSettings(
-                { showHomeSummaryGrid: false },
-                { silent: true }
-              );
-            }}
-            onIgnoreTaskAlerts={(taskIds) => {
-              void store.ignoreTaskAlertsPermanently(taskIds);
-            }}
-            onClearTaskAlertGroup={(speciesName, taskIds) => {
-              void store.clearTaskAlertGroup(speciesName, taskIds);
-            }}
-            onDismissMemoAlert={(speciesName, signature) => {
-              void store.dismissSpeciesMemoAlert(speciesName, signature);
-            }}
-            dismissedWithdrawalSpecies={dismissedWithdrawalSpecies}
-            onDismissWithdrawalAlert={(speciesName) => {
-              const key = speciesName.trim().toLowerCase();
-              if (!key) return;
-              setDismissedWithdrawalSpecies((prev) => (prev.includes(key) ? prev : [...prev, key]));
-            }}
-            onOpenWithdrawalHerd={(speciesName) => {
-              store.selectSpeciesWorkspace(speciesName, ROUTES.herd);
-              setRequestedHerdWithdrawalNonce((n) => n + 1);
-            }}
-            onToggleTaskCompleted={(task) => {
-              void store.toggleTaskCompleted(task);
-            }}
-            onExportTasksToCalendar={
-              calendarModuleEnabled
-                ? (tasks, hint) => {
-                    store.exportTasksToCalendar(tasks, hint);
-                  }
-                : undefined
-            }
-            onNavigateToAddSpecies={() => {
-              store.setOpenAddSpeciesInSettings(true);
-              setRoute(ROUTES.settings);
-            }}
-            deviceCapability={deviceCapability}
-            onApplyLowMemorySettings={(patch) => {
-              void store.updateSettings(patch);
-            }}
-            onOpenSettings={() => setRoute(ROUTES.settings)}
-            onOpenImportExportHub={openHubDoor}
-          />
+            {ROUTE_VIEWS.home.render(routeContext)}
           </Suspense>
-        )}
-
-        {route !== ROUTES.home && (
+        ) : (
           <RouteErrorBoundary
             routeKey={`${route}:${activeSpeciesName}`}
             routeLabel={ROUTE_LABELS[route]}
             onNavigateHome={() => setRoute(ROUTES.home)}
           >
             <Suspense fallback={<RouteLoadingFallback label={ROUTE_LABELS[route]} />}>
-              {route === ROUTES.dashboard && (
-                <SpeciesDashboardScreen
-                  {...buildSpeciesDashboardScreenProps({
-                    store,
-                    snapshot,
-                    activeSpeciesData,
-                    activeSpeciesName,
-                    isPinned: isActivePinned,
-                    navigate: setRoute,
-                    openAnimal: (animalId) => {
-                      store.setSelectedAnimalId(animalId);
-                      setRoute(ROUTES.herd);
-                    },
-                    openSettings: () => setRoute(ROUTES.settings),
-                    openImportExportHub: openHubDoor,
-                    openHealthReference,
-                  })}
-                />
-        )}
-
-        {route === ROUTES.herd && (
-          <HerdScreen
-            {...buildHerdScreenProps({
-              store,
-              snapshot,
-              activeSpeciesData,
-              openPedigree: (id) => {
-                store.setPedigreeAnimalId(id);
-                setRoute(ROUTES.pedigree);
-              },
-              requestedWithdrawalFocusNonce: requestedHerdWithdrawalNonce,
-              consumeWithdrawalFocus: () => setRequestedHerdWithdrawalNonce(0),
-              openBench: () => setRoute(ROUTES.bench),
-              isConstrainedDevice: deviceCapability.assessment.shouldApplyLowMemoryHandling,
-              openHealthReference,
-            })}
-          />
-        )}
-
-        {route === ROUTES.bench && (
-          <BenchScreen
-            activeData={activeSpeciesData}
-            settings={snapshot.settings}
-            onCommitEntry={store.commitBenchEntry}
-            onOpenAnimal={(animalId) => {
-              store.setSelectedAnimalId(animalId);
-              setRoute(ROUTES.herd);
-            }}
-            onBackToHub={() => setRoute(ROUTES.dashboard)}
-          />
-        )}
-
-        {route === ROUTES.breeding && (
-          <BreedingScreen
-            activeData={activeSpeciesData}
-            settings={snapshot.settings}
-            onLogBreeding={(params) => store.logBreedingWithCascade(params)}
-            onUpdateOutcome={(existing, patch) => store.updateBreedingOutcome(existing, patch)}
-            onRecalculatePostBirthTasks={(breedingId) =>
-              store.recalculateBreedingPostBirthTasks(breedingId)
-            }
-            onDeleteBreeding={(id) => {
-              void store.deleteBreeding(id);
-            }}
-            preselectedGrowthAnimalIds={store.preselectedGrowthAnimalIds}
-            onConsumePreselectedGrowthAnimalIds={() => store.setPreselectedGrowthAnimalIds(null)}
-            onSaveTargetWeightCurve={store.updateSpeciesTargetWeightCurve}
-            onUpdateSettings={(patch, options) => {
-              void store.updateSettings(patch, options);
-            }}
-          />
-        )}
-
-        {route === ROUTES.pedigree && (
-          <PedigreeScreen
-            activeData={activeSpeciesData}
-            allAnimals={snapshot.animals}
-            speciesProfiles={snapshot.speciesProfiles}
-            settings={snapshot.settings}
-            selectedSubjectId={store.pedigreeAnimalId}
-            generations={store.pedigreeGenerations}
-            onSelectSubject={store.setPedigreeAnimalId}
-            onChangeGenerations={store.setPedigreeGenerations}
-            onOpenAnimalInHerd={(id) => {
-              store.setSelectedAnimalId(id);
-              setRoute(ROUTES.herd);
-            }}
-            onToggleIncludePhotoOnPedigree={(include) => {
-              void store.updateSettings({ includePhotoOnPedigree: include }, { silent: true });
-            }}
-            onSaveAnimal={(draft, linkTarget, pendingPhotos) =>
-              store.saveAnimal(draft, linkTarget, pendingPhotos)
-            }
-            onIgnoreConflicts={(animalId, kinds) => {
-              void store.ignoreAnimalConflicts(animalId, kinds);
-            }}
-            onRestoreConflictAlert={(animalId, kinds) => {
-              void store.restoreAnimalConflictAlert(animalId, kinds);
-            }}
-            onLoadFullPhoto={store.loadAnimalPhotoDataUrl}
-            onLoadFullPhotosBatch={store.loadAnimalPhotoDataUrlsBatch}
-            onLoadPedigreeNeighborhood={store.loadPedigreeNeighborhood}
-            onCheckPedigreeBranchesHaveAncestors={store.checkPedigreeBranchesHaveAncestors}
-            onUpdateBreederLogo={(dataUrl) => {
-              void store.updateSettings({ breederLogoDataUrl: dataUrl }, { silent: true });
-            }}
-          />
-        )}
-
-        {route === ROUTES.feed && (
-          <FeedLedgerScreen
-            snapshot={snapshot}
-            activeData={activeSpeciesData}
-            settings={snapshot.settings}
-            onBackToHub={() => setRoute(ROUTES.dashboard)}
-            onOpenAnimal={(animalId) => {
-              store.setSelectedAnimalId(animalId);
-              setRoute(ROUTES.herd);
-            }}
-            onSaveFeedBatch={store.saveFeedBatch}
-            onDeleteFeedBatch={store.deleteFeedBatch}
-            onLogFeedAllocation={store.logFeedAllocation}
-            onDeleteFeedAllocation={store.deleteFeedAllocation}
-            onRunBiosecurityPurge={store.runFeedTagBiosecurityAutoPurge}
-            onUpdateSettings={(patch, options) => {
-              void store.updateSettings(patch, options);
-            }}
-            onLoadFullTagPhoto={store.loadFeedBatchTagPhotoDataUrl}
-          />
-        )}
-
-        {route === ROUTES.economics && (
-          <EconomicsLedgerScreen
-            activeData={activeSpeciesData}
-            settings={snapshot.settings}
-            onBackToHub={() => setRoute(ROUTES.dashboard)}
-            onOpenAnimal={(animalId) => {
-              store.setSelectedAnimalId(animalId);
-              setRoute(ROUTES.herd);
-            }}
-            onSaveLedgerEntry={store.saveLedgerEntry}
-            onDeleteLedgerEntry={store.deleteLedgerEntry}
-            onSaveProcessingLog={store.saveProcessingLog}
-            onDeleteProcessingLog={store.deleteProcessingLog}
-            onSaveYouthProjectBook={store.saveYouthProjectBook}
-            onDeleteYouthProjectBook={store.deleteYouthProjectBook}
-            onSaveMileageLog={store.saveMileageLog}
-            onDeleteMileageLog={store.deleteMileageLog}
-            onLoadFullReceiptPhoto={store.loadLedgerEntryReceiptPhotoDataUrl}
-          />
-        )}
-
-        {route === ROUTES.crm && (
-          <ClientCrmScreen
-            activeData={activeSpeciesData}
-            settings={snapshot.settings}
-            onBackToHub={() => setRoute(ROUTES.dashboard)}
-            onOpenAnimal={(animalId) => {
-              store.setSelectedAnimalId(animalId);
-              setRoute(ROUTES.herd);
-            }}
-            onOpenReports={() => setRoute(ROUTES.reports)}
-            onSaveClient={store.saveClientContact}
-            onDeleteClient={store.deleteClientContact}
-            onSaveWaitlistEntry={store.saveWaitlistEntry}
-            onDeleteWaitlistEntry={store.deleteWaitlistEntry}
-            onSaveReservation={store.saveAnimalReservation}
-            onDeleteReservation={store.deleteAnimalReservation}
-            onCompleteReservationSale={store.completeReservationSale}
-            onCreateReminderTask={store.createCrmReminderTask}
-          />
-        )}
-
-        {route === ROUTES.reports && (
-          <ReportsScreen
-            snapshot={snapshot}
-            activeSpeciesName={activeSpeciesName}
-            speciesProfiles={snapshot.speciesProfiles}
-            onSelectSpecies={(name) => store.selectSpeciesWorkspace(name, ROUTES.reports)}
-            onOpenAnimal={(animalId) => {
-              store.setSelectedAnimalId(animalId);
-              setRoute(ROUTES.herd);
-            }}
-          />
-        )}
-
-        {route === ROUTES.memo && (
-          <SpeciesMemoScreen
-            speciesProfile={activeSpeciesData.speciesProfile}
-            onSaveMemo={store.saveSpeciesMemo}
-            onBackToHub={() => setRoute(ROUTES.dashboard)}
-            onOpenJournal={() => setRoute(ROUTES.journal)}
-          />
-        )}
-
-        {route === ROUTES.journal && (
-          <JournalScreen
-            activeData={activeSpeciesData}
-            settings={snapshot.settings}
-            onBackToHub={() => setRoute(ROUTES.dashboard)}
-            onOpenMemo={() => setRoute(ROUTES.memo)}
-            onOpenAnimal={(animalId) => {
-              store.setSelectedAnimalId(animalId);
-              setRoute(ROUTES.herd);
-            }}
-            onSaveJournalEntry={store.saveJournalEntry}
-            onDeleteJournalEntry={store.deleteJournalEntry}
-          />
-        )}
-
-        {route === ROUTES.judge && (
-          <JudgeNotebookScreen
-            activeData={activeSpeciesData}
-            settings={snapshot.settings}
-            onBackToHub={() => setRoute(ROUTES.dashboard)}
-            onUpdateSettings={(patch, options) => {
-              void store.updateSettings(patch, options);
-            }}
-            onOpenEconomics={() => setRoute(ROUTES.economics)}
-            onSaveJudgeClub={store.saveJudgeClub}
-            onDeleteJudgeClub={store.deleteJudgeClub}
-            onSaveJudgeAssignment={store.saveJudgeAssignment}
-            onDeleteJudgeAssignment={store.deleteJudgeAssignment}
-            onSaveJudgeExpense={store.saveJudgeExpense}
-            onDeleteJudgeExpense={store.deleteJudgeExpense}
-          />
-        )}
-
-        {route === ROUTES.importExport && (
-          <SyncConflictSliceProvider
-            syncConflicts={store.syncConflicts}
-            resolveSyncConflict={store.resolveSyncConflict}
-            dismissSyncConflict={store.dismissSyncConflict}
-          >
-          <VaultSliceProvider
-            opfsSupported={store.opfsSupported}
-            opfsVaultBackups={store.opfsVaultBackups}
-            rollingBackups={store.rollingBackups}
-            archivedHerdBundles={store.archivedHerdBundles}
-            onSaveManualOpfsVaultBackup={store.saveManualOpfsVaultBackup}
-            onCreateVerifiedPreUpgradeBackup={store.createAndVerifyPreUpgradeBackup}
-            onRestoreOpfsVaultBackup={store.restoreOpfsVaultBackup}
-            onDeleteOpfsVaultBackup={store.deleteOpfsVaultBackupByKey}
-            onRestoreRollingBackup={store.restoreRollingBackupByKey}
-          >
-          <SyncStateSliceProvider
-            backupStatus={store.backupStatus}
-            syncOperations={store.syncOperations}
-            backupSyncStatus={store.backupSyncStatus}
-            pruneSyncWarning={store.pruneSyncWarning}
-            storageStatus={store.storageStatus}
-            cloudSyncState={store.cloudSyncState}
-            cloudSyncBusy={store.cloudSyncBusy}
-            onConnectBackupSync={store.connectBackupSyncFolder}
-            onReauthorizeBackupSync={store.reauthorizeBackupSyncFolder}
-            onDisconnectBackupSync={store.disconnectBackupSyncFolder}
-            onSyncVaultToSyncNow={store.syncVaultBackupsToSyncNow}
-            onDismissPruneWarning={store.dismissPruneSyncWarning}
-            onUpdateCloudSyncSettings={store.updateCloudSyncSettings}
-            onConnectCloudSyncToken={store.connectCloudSyncAccessToken}
-            onDisconnectCloudSync={store.disconnectCloudSync}
-            onStartCloudSyncPkce={store.startCloudSyncPkce}
-            onRunManualCloudSyncNow={store.runManualCloudSyncNow}
-            onResetAndRetryCloudSync={store.resetAndRetryCloudSync}
-            onDismissCloudCircuitBreakerWarning={store.dismissCloudCircuitBreakerWarning}
-          >
-          <ImportExportHubScreen
-            snapshot={snapshot}
-            engineName={store.engineName}
-            activeSpeciesName={activeSpeciesName}
-            deviceId={store.deviceId}
-            initialSection={importExportInitialSection}
-            onConsumedInitialSection={() => setImportExportInitialSection('all')}
-            onOpenSettings={() => setRoute(ROUTES.settings)}
-            onOpenReports={() => setRoute(ROUTES.reports)}
-            recordBackupExport={store.recordBackupExport}
-            onUpdateSettings={(patch, options) => {
-              void store.updateSettings(patch, options);
-            }}
-            onApplyPlatformImport={store.applyPlatformImportPreview}
-            onImportJson={store.importJsonBackup}
-            onImportBackupArchive={store.importBackupArchiveBytes}
-            onImportDeltaOperations={store.importDeltaOperations}
-            onBuildLocalDeltaJson={store.buildLocalDeltaJsonPayload}
-            onExportSqliteBytes={store.exportSqliteBytes}
-            onInspectSqliteRestoreBytes={store.inspectSqliteRestoreBytes}
-            onImportSqliteBytes={store.importSqliteBytes}
-            deviceCapability={deviceCapability}
-            onHydrateSnapshotForExport={store.hydrateSnapshotForExport}
-            onDownloadOpfsVaultBackup={store.downloadOpfsVaultBackupByKey}
-            onDeleteRollingBackup={store.deleteRollingIdbBackupByKey}
-            onRestoreArchivedHerdBundle={store.restoreArchivedHerdBundle}
-            onDownloadArchivedHerdBundle={store.downloadArchivedHerdBundle}
-            onDeleteArchivedHerdBundle={store.deleteArchivedHerdBundle}
-          />
-          </SyncStateSliceProvider>
-          </VaultSliceProvider>
-          </SyncConflictSliceProvider>
-        )}
-
-        {route === ROUTES.settings && (
-          <SettingsAndSyncScreen
-            {...buildSettingsScreenProps({
-              store,
-              snapshot,
-              activeSpeciesName,
-              deviceCapability,
-              calendarModuleEnabled,
-              openImportExportHub: openHubDoor,
-              openDevelopment: () => setRoute(ROUTES.development),
-              openAdmin: () => setRoute(ROUTES.admin),
-              openHealthReference,
-              openHelpDocs: () => setShowHelpDocs(true),
-            })}
-          />
-        )}
-
-        {route === ROUTES.development && (
-          <DevelopmentErrorBoundary
-            onExitToSettings={() => setRoute(ROUTES.settings)}
-            onExitToHome={() => setRoute(ROUTES.home)}
-          >
-            {/* Admin owns the prompts and backlog screens (IMP-296), so Developer no longer offers
-                them: an owned screen has one entry point, which is what makes one switch enough. */}
-            <DevelopmentScreen
-              {...buildDevelopmentScreenProps({
-                store,
-                snapshot,
-                activeSpeciesName,
-                deviceCapability,
-                openSettings: () => setRoute(ROUTES.settings),
-                openImportExportHub: openHubDoor,
-              })}
-            />
-          </DevelopmentErrorBoundary>
-        )}
-        {route === ROUTES.prompts && (
-          <DevelopmentErrorBoundary
-            onExitToSettings={() => setRoute(ROUTES.settings)}
-            onExitToHome={() => setRoute(ROUTES.home)}
-          >
-            <PromptsDirectoryScreen onBackToDevelopment={() => setRoute(returnRouteFromPrompts)} />
-          </DevelopmentErrorBoundary>
-        )}
-        {route === ROUTES.suggestions && (
-          <DevelopmentErrorBoundary
-            onExitToSettings={() => setRoute(ROUTES.settings)}
-            onExitToHome={() => setRoute(ROUTES.home)}
-          >
-            <SuggestionsBacklogScreen onBackToDevelopment={() => setRoute(ROUTES.development)} />
-          </DevelopmentErrorBoundary>
-        )}
-        {route === ROUTES.admin && (
-          <DevelopmentErrorBoundary
-            onExitToSettings={() => setRoute(ROUTES.settings)}
-            onExitToHome={() => setRoute(ROUTES.home)}
-          >
-            <AdminScreen
-              onBackToSettings={() => setRoute(ROUTES.settings)}
-              onOpenPrompts={() => {
-                setReturnRouteFromPrompts(ROUTES.admin);
-                setRoute(ROUTES.prompts);
-              }}
-              onOpenSuggestions={() => setRoute(ROUTES.suggestions)}
-              onOpenModules={() => setRoute(ROUTES.modules)}
-            />
-          </DevelopmentErrorBoundary>
-        )}
-        {route === ROUTES.modules && (
-          <DevelopmentErrorBoundary
-            onExitToSettings={() => setRoute(ROUTES.settings)}
-            onExitToHome={() => setRoute(ROUTES.home)}
-          >
-            <ModuleReferenceScreen onBackToAdmin={() => setRoute(ROUTES.admin)} />
-          </DevelopmentErrorBoundary>
-        )}
+              {ROUTE_VIEWS[route].render(routeContext)}
             </Suspense>
           </RouteErrorBoundary>
         )}

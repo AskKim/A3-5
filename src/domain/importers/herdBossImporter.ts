@@ -677,8 +677,11 @@ function classifyHerdBossTable(table: NormalizedTable): ImportedTableClassificat
   }
 
   // 4. Dedicated Pedigree / Parent Link table (without full animal demographics)
+  // The separators are spelled out instead of using \b: `_` is a word character to JS, so
+  // `\bpedigree\b` never matched `pedigree_links.csv` and that link table fell through to the
+  // animals rule below, where its sex-less rows overwrote the full animal records it pointed at.
   if (
-    /\b(?:pedigree|pedigrees|lineage|parents|ancestors)\b/.test(fname) &&
+    /(?:^|[^a-z0-9])(?:pedigree|lineage|parent|ancestor)s?(?:[^a-z0-9]|$)/.test(fname) &&
     !hasAnyColumn(h, ['sex', 'gender', 'birthdate', 'dob'])
   ) {
     return 'pedigree_links';
