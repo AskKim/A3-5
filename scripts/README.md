@@ -7,9 +7,10 @@ edit source. Four commands write, each behind an explicit flag: `list-modules.ts
 
 Run the whole set with `npm run verify`, which is two steps: `npm run verify:gates` runs the chained
 gates below (about twenty seconds) and `npm run verify:coverage` runs the whole suite under the
-coverage floors (minutes), so a shell with a five-minute cap can run either half on its own. The gates
-half closes by printing that the coverage floor has not run yet, so a green `verify:gates` cannot be
-quoted as a full pass; only `npm run verify`, or the two halves in order, is one. The umbrella
+coverage floors (minutes), so a shell with a five-minute cap can run either half on its own. Each half
+closes by printing the half it did not run — the gates half names the coverage floor, the coverage
+half names the gates — so neither green half can be quoted as a full pass; only `npm run verify`, or
+the two halves in order, is one. The umbrella
 deliberately excludes the two build-dependent gates (`verify:chunks`,
 `verify:hidden-omission`, `verify:site-identity`), so a full local pass is:
 
@@ -39,6 +40,7 @@ npm run build          # leave dist/ in root form again
 | `npm run verify:dual-audience` | `verify-dual-audience.ts` | A source module in `src/` or `scripts/` whose header lost its `PART 1 — FOR HUMANS` or `PART 2 — FOR AI / DEVELOPERS` block, Part 2 above Part 1, or a converted file still sitting in `dual-audience-allowlist.json` (the list may only shrink). Boot-locked `src/App.tsx` and `src/main.tsx` are exempt. |
 | `npm run verify:plans` | `verify-plans.ts` | A `handoff-*.yaml` / `plan-*.yaml` with no `[WIP]`/`[TODO]` step left sitting in `docs/plans/`, which would return as a false `EXISTING INCOMPLETE:` notice. |
 | `npm run verify:human-ack` | `human-ack.mjs --verify` (`prompts/preflight/uni/scripts/`) | `docs/HUMAN_ACK.md` drifting from the owner-check items declared in the prompt modules or the sign-offs in `docs/human-ack-signoffs.json`; the same script's `--check` is what the release workflow runs before it builds. |
+| `npm run verify:human-register` | `verify-human-register.ts` | The Admin owner register (`@domain/humanAttentionRegister`) describing work that has changed: an evidence file or anchor that moved, a tracked plan with no `[TODO]`/`[WIP]` step left, a duplicate or malformed row id, or owner-check ids and wording that disagree with the `HUMAN_ITEMS` blocks. |
 | `npm run verify:android` | `verify-android.ts` | Static Android wrapper drift: missing files, version mismatch, unsafe manifest flags, forbidden dependency, and Play listing art outside the sizes the store accepts. A real APK build needs the SDK; this is the stand-in. |
 | `npm run verify:facades` | `verify-facades.ts` | A file under `src/components/` (outside `__tests__`) that imports the workspace store directly instead of going through a facade, or a `*StoreProps.ts` builder that stops reading the facades. |
 | `npm run verify:versions` | `verify-versions.ts` | Any version-bearing value disagreeing with `package.json`: `public/version.json` `appVersion`/`schemaVersion`/`minDirectUpgradeSchema`, `CURRENT_APP_VERSION`, `CURRENT_BACKUP_SCHEMA_VERSION`, the Gradle `versionName`/`versionCode`, the Fastlane changelog for that code, or `releaseNotes`/`status.json` outside their contracts. |
