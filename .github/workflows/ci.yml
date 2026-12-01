@@ -79,6 +79,9 @@ jobs:
       - name: Verify the owner-check checklist matches its sources
         run: npm run verify:human-ack
 
+      - name: Verify the owner attention register is still current
+        run: npm run verify:human-register
+
       - name: Verify the Pages build keeps Bun and the release trigger
         run: npm run verify:pages-publication
 
@@ -103,6 +106,7 @@ jobs:
           npm run verify:engine
           npm run verify:extraction
           npm run verify:a11y-targets
+          npm run verify:reflow
 
       - name: Run TypeScript typecheck (lint)
         run: npm run lint
