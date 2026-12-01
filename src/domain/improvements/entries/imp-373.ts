@@ -50,9 +50,9 @@ export const IMP_373: ImprovementEntry = {
     },
     {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"dataChunkKiB": 1080'],
+      requiredSubstrings: ['"dataChunkKiB": "derived"'],
       rationale:
-        'The entry prose is registry data, so the data-chunk ceiling has to move with it; the pin belongs to the newest entry only.',
+        'The data ceiling is derived from the registry source size (IMP-375), so this entry prose needs no budget edit; the pin only guards the derived shape.',
     },
   ],
   restorePlaybook: [

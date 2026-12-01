@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (361)
+## Logged Improvements (362)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6309,9 +6309,22 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/storage/__tests__/opfsStorageSalvage.test.ts` must contain `readOpfsVaultBackupRawJson`, `rebuilds a lost or corrupt archive index`, `dumpIndexedDbDatabaseToOpfs`, `inspectOpfsNamespaces` — *These four cover the promises that only matter after a failure; a suite that drops one of them still passes and still reads as full recovery coverage.*
 - `vitest.config.ts` must contain `'src/storage/**': { statements: 72` — *The storage floor is the number this suite earned; leaving it at 70 lets a later slice remove the recovery suite without the gate noticing.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1080` — *The entry prose is registry data, so the data-chunk ceiling has to move with it; the pin belongs to the newest entry only.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": "derived"` — *The data ceiling is derived from the registry source size (IMP-375), so this entry prose needs no budget edit; the pin only guards the derived shape.*
 
 **Restoration Playbook if Overwritten:**
 1. Restore the read-back cases before the write cases: a delete that reports success and a reader that returns null afterwards is the pair that proves the index and the file both moved.
 2. For the index rebuild, delete `archives-index.json` through the in-memory tree rather than writing a fake: the rebuild path only runs when the index is genuinely absent or unparsable.
 3. Keep the salvage-dump assertions on the parsed JSON, not the metadata alone — a streamed dump that loses a batch still returns a plausible byte size and checksum.
+
+## 2026-12-01 — The Prose Budget Follows Its Source Instead Of A Pinned Number
+Why:        `scripts/chunk-budget.json` pinned `dataChunkKiB` at a measured number, so every recorded fix — whose own summary is rendered into the `improvement-registry` chunk — moved that number and forced a second edit plus a `--write-budget` run.…
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-373.ts`, `src/domain/improvements/entries/imp-375.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-chunk-graph.ts` must contain `REGISTRY_SOURCE_DIR`, `DATA_CHUNK_SOURCE_MARGIN`, `derivedDataCeilingKiB`, `dataChunkKiB must be the literal` — *The derived ceiling is the whole point: a later edit that goes back to a pinned number, or drops the source walk, would put the per-entry budget edit back on the write path.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": "derived"` — *The literal is the contract the gate reads; a number here means the ceiling was pinned again and prose growth will start colliding on this line.*
+
+**Restoration Playbook if Overwritten:**
+1. Derive, do not re-pin: the ceiling is `registry source KiB × 0.95`, so a failure means prose or code grew out of proportion to `src/domain/improvements/`, not that the number needs raising.
+2. Run the gate against a fresh `npm run build`; `verify:chunks` can only measure a `dist/` that exists and warns when it is older than `src/`.
