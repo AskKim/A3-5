@@ -19,6 +19,7 @@ import {
   planHoldAgeHours,
   planHoldExpiryHours,
   planHoldState,
+  planWorkedByAnother,
   planWorkedUnclaimed,
   resolveClaim,
 } from '../planClaims';
@@ -277,5 +278,23 @@ describe('planWorkedUnclaimed', () => {
   it('takes a caller-supplied window', () => {
     expect(planWorkedUnclaimed(2, 1)).toBe(false);
     expect(planWorkedUnclaimed(0.5, 1)).toBe(true);
+  });
+});
+
+describe('planWorkedByAnother', () => {
+  // The report is for other chats' work. A dirty file or a commit this worktree made is its own edit,
+  // so flagging it would warn a chat about itself; an edit another chat landed is reported.
+  it('skips an edit made in this working tree', () => {
+    expect(planWorkedByAnother(0, true)).toBe(false);
+    expect(planWorkedByAnother(0.5, true)).toBe(false);
+  });
+
+  it('reports an edit another chat landed inside the window', () => {
+    expect(planWorkedByAnother(0.5, false)).toBe(true);
+  });
+
+  it('stays quiet outside the window and when git cannot date the file', () => {
+    expect(planWorkedByAnother(PLAN_ACTIVITY_WINDOW_HOURS + 1, false)).toBe(false);
+    expect(planWorkedByAnother(null, false)).toBe(false);
   });
 });

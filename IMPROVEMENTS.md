@@ -6781,20 +6781,22 @@ Status:     active
 
 ## 2026-12-01 — A Merge Checks Main Before It Lands
 Why:        `main` in this project moves every few minutes, and parallel chats kept landing commits that were red on arrival: a claim token naming a different claim's token, an entry saved under the previous id, a new prompt with stale count pins, a…
-Changed:    `scripts/pre-merge-check.ts`, `scripts/README.md`, `package.json`, `EXTRACTION_INVENTORY.md`, `src/domain/README.md`
+Changed:    `scripts/pre-merge-check.ts`, `scripts/handoff-sync.ts`, `scripts/README.md`, `package.json`, `EXTRACTION_INVENTORY.md`, `src/domain/README.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/pre-merge-check.ts` must contain `worktree`, `--detach`, `verify:gates`, `FETCH_HEAD`, `process.exitCode` — *The gates must run on a checkout of the fetched commit, in a worktree that is detached and removed again; running them in the working tree is exactly the post-merge reading this…*
+- `scripts/pre-merge-check.ts` must contain `worktree`, `--detach`, `verify:gates`, `FETCH_HEAD`, `process.exitCode`, `core.excludesFile` — *The gates must run on a checkout of the fetched commit, in a worktree that is detached and removed again; running them in the working tree is exactly the post-merge reading this…*
 - `package.json` must contain `pre-merge:check`, `scripts/pre-merge-check.ts` — *The command is the interface: a script that only exists as a file is the one nobody runs before merging.*
+- `scripts/handoff-sync.ts` must contain `pre-merge:check`, `--no-fetch`, `process.exit(2)`, `FETCH_HEAD` — *The check runs itself when `origin/main` is ahead, so a merge is never started blind: `--no-fetch` reuses the sync fetch that already happened (and `FETCH_HEAD` is what that fetch…*
 - `scripts/README.md` must contain `pre-merge:check` — *Every gate in this repo is listed with what it fails on, and a check that never appears in that table is invisible to the next agent that reads the repo instead of the chat.*
 
 **Restoration Playbook if Overwritten:**
 1. Run it before every merge of `origin/main`, not after a rejected push: `npm run pre-merge:check`. Exit 1 means the merge will carry those gates in; they are still yours to repair before anything lands, so fix them before merging rather than after.
 2. Never let it run the gates in the working tree — the whole value is that the tree being checked is the one being merged. The `--detach` worktree plus the temp-directory path is what guarantees that; keep both.
 3. The gate list is parsed out of `scripts["verify:gates"]` in `package.json`, split on `&&`, so a new gate added to the chain is checked for free and flags such as `audit:docs -- --check` survive. A hardcoded list here would go stale silently.
-4. It symlinks `node_modules` rather than installing, so it measures gate state and not dependency state. After a lockfile change, a dependency-level failure means nothing until `npm ci` has run in the real tree.
+4. It symlinks `node_modules` rather than installing, so it measures gate state and not dependency state. After a lockfile change, a dependency-level failure means nothing until `npm ci` has run in the real tree — and because a symlink is not matched by a `.gitignore` `node_modules/` entry, the gates run with a per-process `core.excludesFile` naming it, or `verify:agent-config` calls the fetched tree dirty and reports a red it does not have.
 5. Keep the coverage floor out. `verify:coverage` takes minutes and this check is meant to sit inside a single shell call; the post-merge `npm run verify` is where the floor belongs.
+6. The automatic wiring spawns this with `--no-fetch` and only when `behind > 0`: reusing the sync fetch and skipping a merge-free tree is what keeps `handoff:sync` at about twenty seconds. In `handoff-sync.ts` anything other than exit 0 or 1 becomes the sync's own exit 2 — collapsing that into a warning or a PASS is the one change that would make the wiring worse than none.
 
 ## 2026-12-01 — The Owner Queue Has One Page, and a Gate That Keeps It Honest
 Why:        After the site, preflight, test and handoff review, the owner asked for all of the person-only items to be gathered in one place that is easy to work from, reachable from the Admin page, with checkboxes to mark what is already done, and…
@@ -6914,9 +6916,10 @@ Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/planClaims.ts` must contain `PLAN_ACTIVITY_WINDOW_HOURS`, `planWorkedUnclaimed` — *The window and the predicate are the whole reporting rule; inlining either into a script would put the same number in two places and let the gate and the CLI disagree about what…*
-- `scripts/verify-plans.ts` must contain `WORKED-UNCLAIMED`, `planWorkedUnclaimed`, `has a [WIP] step but no claim` — *Dropping the advisory line returns an unclaimed-but-active plan to looking free, which is the collision this entry exists to stop;…*
-- `scripts/plan-claim.ts` must contain `planWorkedUnclaimed`, `formatTouchedAge` — *`list` must enumerate every open plan rather than only claims, and `claim` must warn before taking a plan edited minutes ago;…*
+- `src/domain/planClaims.ts` must contain `PLAN_ACTIVITY_WINDOW_HOURS`, `planWorkedUnclaimed`, `planWorkedByAnother` — *The window and the predicate are the whole reporting rule; inlining either into a script would put the same number in two places and let the gate and the CLI disagree about what…*
+- `scripts/verify-plans.ts` must contain `WORKED-UNCLAIMED`, `planWorkedByAnother`, `has a [WIP] step but no claim` — *Dropping the advisory line returns an unclaimed-but-active plan to looking free, which is the collision this entry exists to stop;…*
+- `scripts/plan-activity.ts` must contain `--no-merges`, `reflog`, `planTouches` — *One path-filtered log with `--no-merges` plus the reflog is what keeps the report at three git calls and keeps a landing merge from counting as an edit;…*
+- `scripts/plan-claim.ts` must contain `planTouches`, `formatTouchedAge` — *`list` must enumerate every open plan rather than only claims, and `claim` must warn before taking a plan edited minutes ago;…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the window tied to `PLAN_HOLD_QUIET_HOURS`: two different lengths would make "worked" and "quiet" disagree about the same hold.

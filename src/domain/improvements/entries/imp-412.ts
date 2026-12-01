@@ -31,19 +31,25 @@ export const IMP_412: ImprovementEntry = {
   invariants: [
     {
       filePath: 'src/domain/planClaims.ts',
-      requiredSubstrings: ['PLAN_ACTIVITY_WINDOW_HOURS', 'planWorkedUnclaimed'],
+      requiredSubstrings: ['PLAN_ACTIVITY_WINDOW_HOURS', 'planWorkedUnclaimed', 'planWorkedByAnother'],
       rationale:
         'The window and the predicate are the whole reporting rule; inlining either into a script would put the same number in two places and let the gate and the CLI disagree about what "worked" means.',
     },
     {
       filePath: 'scripts/verify-plans.ts',
-      requiredSubstrings: ['WORKED-UNCLAIMED', 'planWorkedUnclaimed', 'has a [WIP] step but no claim'],
+      requiredSubstrings: ['WORKED-UNCLAIMED', 'planWorkedByAnother', 'has a [WIP] step but no claim'],
       rationale:
         'Dropping the advisory line returns an unclaimed-but-active plan to looking free, which is the collision this entry exists to stop; dropping the WIP failure lets the one unambiguous "someone is on this" row pass unclaimed.',
     },
     {
+      filePath: 'scripts/plan-activity.ts',
+      requiredSubstrings: ['--no-merges', 'reflog', 'planTouches'],
+      rationale:
+        'One path-filtered log with `--no-merges` plus the reflog is what keeps the report at three git calls and keeps a landing merge from counting as an edit; dropping either reverts to one call per plan or to flagging this chat own work.',
+    },
+    {
       filePath: 'scripts/plan-claim.ts',
-      requiredSubstrings: ['planWorkedUnclaimed', 'formatTouchedAge'],
+      requiredSubstrings: ['planTouches', 'formatTouchedAge'],
       rationale:
         '`list` must enumerate every open plan rather than only claims, and `claim` must warn before taking a plan edited minutes ago; both depend on this pair, so removing it silently restores the claims-only view.',
     },

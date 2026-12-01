@@ -75,6 +75,13 @@ and both the gate and `list` called a busy plan free. Three rules close that gap
   inside the 8-hour window carries `edited 0.4h ago, no claim` beside its state.
 - `verify:plans` prints a `WORKED-UNCLAIMED …` line for those same plans, so a chat about to take one
   sees it before it re-solves the other chat's rows.
+- An edit made only in _this_ working tree — an uncommitted change, or a commit this worktree made
+  (the reflog's `commit:` entries) — is this chat's own work and is **not** reported; warning a chat
+  about itself is noise. An edit another chat made and landed is reported, because every chat commits
+  under the same git identity.
+- The whole report costs three git calls however many plans exist: one `status` for dirty files, one
+  `reflog` for this worktree's commits, one path-filtered `log` for the edits (`--no-merges`, so a
+  landing merge is not mistaken for an edit).
 - A plan with a `[WIP]` row and no claim **fails** the gate: `[WIP]` is a chat saying it is on that
   step, so the file cannot be free at the same time. Either claim the plan or return the row to
   `[TODO]`.

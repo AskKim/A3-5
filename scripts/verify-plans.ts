@@ -34,10 +34,10 @@ import {
   parsePlanClaim,
   planHoldExpiryHours,
   planHoldState,
-  planWorkedUnclaimed,
+  planWorkedByAnother,
   type PlanClaim,
 } from '../src/domain/planClaims';
-import { formatTouchedAge, planTouchedHoursAgo } from './plan-activity';
+import { formatTouchedAge, planTouches } from './plan-activity';
 
 const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
 const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
@@ -98,6 +98,11 @@ if (!fs.existsSync(PLANS_DIR)) {
     .readdirSync(PLANS_DIR)
     .filter((file) => PLAN_FILE.test(file))
     .sort();
+  // One git pass for every plan file, so the report costs the same with ten plans or two.
+  const touches = planTouches(
+    files.map((file) => path.join(PLANS_DIR, file)),
+    NOW
+  );
 
   for (const file of files) {
     const text = fs.readFileSync(path.join(PLANS_DIR, file), 'utf8');
@@ -146,9 +151,10 @@ if (!fs.existsSync(PLANS_DIR)) {
         continue;
       }
       // Free of a claim, but edited inside the hold window: report it instead of calling it free.
-      const touchedHoursAgo = planTouchedHoursAgo(path.join(PLANS_DIR, file), NOW);
-      if (planWorkedUnclaimed(touchedHoursAgo)) {
-        workedUnclaimed.push({ file, touchedHoursAgo: touchedHoursAgo as number });
+      // This worktree's own dirty edit or own commit is skipped: it is not a collision.
+      const touch = touches.get(path.join(PLANS_DIR, file));
+      if (planWorkedByAnother(touch?.hours ?? null, touch?.local ?? false)) {
+        workedUnclaimed.push({ file, touchedHoursAgo: touch?.hours ?? 0 });
       }
       continue;
     }
