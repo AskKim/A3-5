@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (633 Non-Test Files: 35 in `src/engine/`, 598 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (635 Non-Test Files: 35 in `src/engine/`, 600 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -97,7 +97,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 576 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 578 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -194,6 +194,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-348.ts` — `pedigree-domain` — Crawl-surface repair: static first paint, a real nav link graph, JSON-LD enrichment, and the robots/sitemap/404 cleanup that took the crawl audit from 42 to 74.
 - `src/domain/improvements/entries/imp-417.ts` — `pedigree-domain` — Twelve-URL prerendered surface: one page per screen, a per-path worker navigation handler, per-URL structured data and the standing indexability gate (IMP-417).
 - `src/domain/improvements/entries/imp-418.ts` — `pedigree-domain` — The Reflow Sweep Measures the Screens It Names.
+- `src/domain/improvements/entries/imp-420.ts` — `pedigree-domain` — A current iPhone is not an old browser: the outdated verdict reads version majors, not a failed WebP-encode probe.
 - `src/domain/improvements/entries/imp-369.ts` — `pedigree-domain` — The Admin operator documents: the pre-release sweep and the agent rules, read in place.
 - `src/domain/improvements/entries/imp-378.ts` — `pedigree-domain` — The OPFS prune warning and the backup-flush result are checked, including the count that accumulates across two prunes.
 - `src/domain/improvements/entries/imp-375.ts` — `pedigree-domain` — The preflight scripts folder keeps its lowercase rule, so `preflight:lint` is green again.
@@ -676,6 +677,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-415.ts` — `pedigree-domain` — Lazily loaded prose for IMP-415: why a conflicted rule file passed every needle check, and what now stops it.
 - `src/domain/improvements/prose/imp-416.ts` — `pedigree-domain` — Lazily loaded prose for IMP-416: why the scanner is off for this release, and why its shared code and payload still ship.
 - `src/domain/improvements/prose/imp-419.ts` — `pedigree-domain` — Lazily loaded prose for IMP-419: the swallowed `AbortError`, why a cancel is not an error, and the three mutually exclusive statuses.
+- `src/domain/improvements/prose/imp-420.ts` — `pedigree-domain` — Lazily loaded prose for IMP-420: why a capability gap is a limit to name, not evidence of age.
 
 
 - `src/domain/improvementClaims.ts` — `pedigree-domain` — An improvement id is reserved by a small claim file and then described by an.

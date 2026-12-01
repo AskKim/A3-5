@@ -581,6 +581,7 @@ export interface UnavailableBrowserFeature {
 
 export interface BrowserCompatibilityAssessment {
   isOutdatedBrowser: boolean;
+  /** Version evidence only (browser/OS majors); capability gaps live in `unavailableFeatures`. */
   outdatedReasons: string[];
   wasmFallbackActive: boolean;
   shouldConfirmHeavyZipExport: boolean;
@@ -651,13 +652,10 @@ export function assessGenericBrowserCompatibility(
   if (androidMajor !== null && androidMajor < 10) {
     outdatedReasons.push(`Older Android WebView/OS (Android ${androidMajor})`);
   }
-  if (!signals.webpEncodeSupported) {
-    outdatedReasons.push('Browser canvas lacks WebP encoding (falling back to JPEG compression)');
-  }
-  if (!signals.createImageBitmapSupported) {
-    outdatedReasons.push('Browser lacks hardware createImageBitmap (using classic image decoder)');
-  }
-
+  // A feature gap is not age. iOS Safari cannot encode WebP from a canvas on any version (the
+  // type is silently ignored and PNG comes back), and a missing `createImageBitmap` says the same
+  // about the engine, not the calendar — so both stay in `unavailableFeatures`, where the capability
+  // card names the fallback, and never raise "Older Browser Compatibility Mode" on a current phone.
   const isOutdatedBrowser = outdatedReasons.length > 0;
   const wasmFallbackActive = !signals.wasmSupported;
   const workerFallbackActive =

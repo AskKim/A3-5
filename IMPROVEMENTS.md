@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (403)
+## Logged Improvements (404)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7028,3 +7028,18 @@ Status:     active
 1. The three statuses are mutually exclusive by construction: the handler clears `syncError`, `syncFeedback` and `syncNeutral` together at the start of an attempt and sets exactly one of them, so do not add a fourth banner without also clearing it — a stale neutral line beside a fresh error is worse than no line.
 2. Do not fold `AbortError` into the error branch. `syncError` renders `role="alert"` in the terracotta tint, which would tell a person their cancel was a failure; the neutral banner is the classified outcome, not a suppressed error.
 3. The other directory-picker entry points (`configureBackupSyncFolder` / `reauthorizeBackupSyncFolder` through the backup-sync hook) were not part of this row; if one of them is found to swallow `AbortError` the same way, fix it in that hook rather than by widening this component branch.
+
+## 2026-12-01 — A Current iPhone Is Not An Old Browser
+Why:        The owner photographed the production build on an iPhone 15 in Safari and asked for the browser to be fixed: only the alert box was wrong, because the capability card already identified the browser and called it the best available option.
+Changed:    `src/engine/primitives/deviceCapabilityProfile.ts`, `src/domain/__tests__/deviceCapability.test.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/engine/primitives/deviceCapabilityProfile.ts` must contain `const isOutdatedBrowser = outdatedReasons.length > 0;` — *A feature gap is not age. iOS Safari on every version fails the canvas WebP probe by design, so folding that probe into the version list makes "Older Browser Compatibility Mode"…*
+  - Forbidden regression: `outdatedReasons.push('Browser canvas lacks WebP encoding`, `outdatedReasons.push('Browser lacks hardware createImageBitmap`
+- `src/domain/__tests__/deviceCapability.test.ts` must contain `keeps a capability gap out of the outdated verdict on a current iPhone` — *The regression this guards is invisible on desktop Chromium, which supports WebP encoding: only an iOS user agent with both probes false shows it, so the test pins that exact…*
+
+**Restoration Playbook if Overwritten:**
+1. Re-adding a capability probe to `outdatedReasons` restores the false positive; the forbidden substrings in the entry make `verify:improvements` fail if either returns.
+2. If a probe ever should count as age, prove it first: a version floor is testable from a user agent, a silent-failure probe is not — pin the browser and version where it fails and add the reason behind that check.
+3. The banner needs no edit to disappear or return: it renders from `isOutdatedBrowser`, so the fix lives entirely in the assessment.

@@ -415,6 +415,7 @@ import { PROSE_IMP_416 } from './imp-416';
 import { PROSE_IMP_417 } from './imp-417';
 import { PROSE_IMP_418 } from './imp-418';
 import { PROSE_IMP_419 } from './imp-419';
+import { PROSE_IMP_420 } from './imp-420';
 
 export const IMPROVEMENTS_PROSE: ImprovementProseMap = {
   'IMP-001': PROSE_IMP_001,
@@ -820,4 +821,5 @@ export const IMPROVEMENTS_PROSE: ImprovementProseMap = {
   'IMP-417': PROSE_IMP_417,
   'IMP-418': PROSE_IMP_418,
   'IMP-419': PROSE_IMP_419,
+  'IMP-420': PROSE_IMP_420,
 };
