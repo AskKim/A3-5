@@ -218,7 +218,7 @@ export function SpeciesMemoScreen({
                 flushSaveNow(true);
                 onBackToHub();
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] transition-colors min-h-[24px] px-1 -mx-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
               Back to {speciesProfile.name} Hub
