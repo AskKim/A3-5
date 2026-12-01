@@ -3,16 +3,16 @@
   "staticEdges": 652,
   "largestChunkKiB": 491,
   "precacheEntries": 135,
-  "precacheKiB": 5633,
+  "precacheKiB": 5636,
   "dataChunks": [
     "improvement-registry",
     "ledger-prose"
   ],
-  "dataChunkKiB": 1167,
+  "dataChunkKiB": 1180,
   "dataPrecacheKiB": 0,
   "boot": {
     "maxChunks": 32,
-    "maxKiB": 1256,
+    "maxKiB": 1258,
     "chunks": [
       "capturedIdeasStore",
       "crypto",

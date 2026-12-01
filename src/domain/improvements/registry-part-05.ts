@@ -451,8 +451,11 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'prompts/start_new_backlog_prompt.md',
-        requiredSubstrings: ['src/domain/improvementRegistry.ts'],
-        forbiddenSubstrings: ['src/core/improvementRegistry.ts'],
+        requiredSubstrings: ['src/domain/improvements/'],
+        forbiddenSubstrings: [
+          'src/core/improvementRegistry.ts',
+          'src/domain/improvementRegistry.ts',
+        ],
       },
     ],
   },
@@ -1673,10 +1676,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
           'Retention is a policy decision, not a storage detail; it has to stay a pure, testable function.',
       },
       {
-        filePath: 'src/hooks/useWorkspaceStore.ts',
+        filePath: 'src/hooks/workspaceStore/useSyncOutbox.ts',
         requiredSubstrings: ['planSyncOperationRetention', 'replaceSyncOperationsWithRetention'],
         rationale:
-          'Without the prune on the rewrite path the outbox silently returns to unbounded growth, which is exactly the regression this entry exists to prevent — and the policy must stay in the store, not the storage chunk.',
+          'Without the prune on the rewrite path the outbox silently returns to unbounded growth, which is exactly the regression this entry exists to prevent — and the policy stays in the hooks chunk, never the storage chunk.',
       },
     ],
   },
@@ -3054,7 +3057,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ['createStoreNoticeActions', 'useReservationSale'],
+        requiredSubstrings: ['createStoreNoticeActions', 'completeReservationSale'],
         rationale:
           'The notice closures and the sale workflow must stay in their slices; recreating them inline would put the `return {` literal back in the business of building behaviour.',
       },

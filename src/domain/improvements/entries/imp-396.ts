@@ -2,63 +2,51 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Browser detection stopped being one "old browser" flag. The app now names the
- * browser it is really in — Firefox on Android is not Firefox on Windows — and shows the user what to
- * do next and how the other browsers on their device would treat their records.
- * PART 2 — FOR AI / DEVELOPERS: IMP-396, allocated from `claims/IMP-396.json` (claimToken below).
- * Registered through the generated `./index.ts`; do not move this entry into a `registry-part-0N.ts`
- * file. Prose lives in `../prose/imp-396.ts`.
+ * PART 1 — FOR HUMANS: The export buttons now say what they export, the staged-file tray stops
+ * calling a spreadsheet a ZIP, a merge says what it does with your copy, and the cloud toggle stops
+ * asking to enable something that is already on.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-396 (click-through audit label slice). Registered through
+ * `./index.ts`; its prose lives in `../prose/imp-396.ts` so the strings stay out of the data chunk.
  */
-
 import type { ImprovementEntry } from '../types';
 
 export const IMP_396: ImprovementEntry = {
   id: 'IMP-396',
-  claimToken: 'c3bae59d-57c4-4c10-b802-6b88be0dcaf2',
-  title: 'Browser Identity, Install Path and the Per-Platform Option Matrix',
-  category: 'stability-pwa',
-  release: 'alpha-3',
+  claimToken: '7c3c3013-fae7-487a-90ad-6fc199bf192f',
+  title: 'Export And Import Labels Name What They Act On',
+  category: 'workflow-polish',
+  release: 'post-alpha.3',
   source: 'session',
   decidedOn: '2026-12-01',
   status: 'active',
   files: [
-    'src/engine/primitives/deviceCapabilityProfile.ts',
-    'src/domain/deviceCapability.ts',
-    'src/storage/deviceCapabilityDetector.ts',
-    'src/components/DeviceCapabilityCard.tsx',
-    'src/engine/__tests__/deviceCapabilityProfile.test.ts',
-    'EXTRACTION_INVENTORY.md',
-    'src/engine/README.md',
+    'src/components/ImportExportHubScreen.tsx',
+    'src/components/ExternalImporterPanel.tsx',
+    'src/components/CloudAppFolderSyncPanel.tsx',
+    'src/domain/syncAndExports.ts',
+    'src/domain/__tests__/exportersRegistry.test.ts',
   ],
   invariants: [
     {
-      filePath: 'src/engine/primitives/deviceCapabilityProfile.ts',
+      filePath: 'src/components/ImportExportHubScreen.tsx',
       requiredSubstrings: [
-        'buildBrowserRuntimeReport',
-        'detectBrowserIdentity',
-        'firefox-android',
-        'ios-third-party',
+        'exp.name',
+        'A matched record is replaced only when the file copy is newer',
       ],
       rationale:
-        'The brand × platform split is the whole change: collapsing it back to one browser name is exactly the defect that made "Firefox" advice wrong on three platforms at once.',
+        'The extension alone labelled every spreadsheet and every pedigree document the same; the registry name is the only thing that separates them.',
     },
     {
-      filePath: 'src/domain/deviceCapability.ts',
-      requiredSubstrings: ['buildBrowserRuntimeReport', 'BrowserRuntimeReport'],
+      filePath: 'src/components/ExternalImporterPanel.tsx',
+      requiredSubstrings: ["'Staged Files'", "'File'"],
       rationale:
-        'Components read the guidance through the domain facade; a direct engine import from the card would break the layer rule the extraction gate enforces.',
+        'Without the universal-importer branch the tray calls a staged .csv a ZIP again, which is what the audit reported.',
     },
     {
-      filePath: 'src/storage/deviceCapabilityDetector.ts',
-      requiredSubstrings: ['displayModeStandalone', 'braveHint', 'brandPlatform'],
+      filePath: 'src/domain/__tests__/exportersRegistry.test.ts',
+      requiredSubstrings: ['distinct display name', 'new Set(names).size'],
       rationale:
-        'Identity needs signals a user agent cannot give: whether the app is already installed, Brave’s Chrome-shaped UA, and the client-hint platform that survives UA reduction.',
-    },
-    {
-      filePath: 'src/components/DeviceCapabilityCard.tsx',
-      requiredSubstrings: ['browserReport', 'This Browser', 'Browser Paths'],
-      rationale:
-        'The matrix is the user-facing half: without the current-browser marker and the option list the card is back to a single opaque warning.',
+        'Two exporters may share an extension but never a name; this is the check that keeps a future exporter from collapsing two buttons into one label.',
     },
   ],
 };

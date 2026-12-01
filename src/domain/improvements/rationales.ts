@@ -789,14 +789,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.',
   'IMP-055#src/App.tsx#1':
     'App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.',
+  'IMP-055#src/components/settingsScreenStoreProps.ts#1':
+    'The settings screen’s store-derived props must still pass the health-reference opener through, so the Health modal opens from Settings after the store-facade refactor.',
   'IMP-055#src/components/SpeciesDashboardScreen.tsx#1':
     'Species Dashboard must expose quick Health Wikis & Vet PDFs launcher.',
   'IMP-055#src/components/HerdScreen.tsx#1':
     'Animal Health Journal must expose contextual Health Wikis & Vet PDFs launcher.',
   'IMP-055#src/components/SettingsAndSyncScreen.tsx#1':
     'Barn Settings must expose Health Reference Wikis & Local Vet PDF Folder launcher.',
-  'IMP-055#src/components/settingsScreenStoreProps.ts#1':
-    'The settings props builder must forward the Health Reference launcher, so Barn Settings keeps its Health Wikis & Local Vet PDF Folder entry point now that the screen receives built props.',
   'IMP-056#src/domain/healthReference.ts#1':
     'House Rabbit Society must remain on the built-in restricted wiki sources list and excluded from curated health wiki links.',
   'IMP-056#src/storage/vetDocsFolder.ts#1':
@@ -1010,7 +1010,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-074#src/components/SettingsAndSyncScreen.tsx#1':
     'SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.',
   'IMP-074#src/components/settingsScreenStoreProps.ts#1':
-    'The settings props builder must forward the Admin launcher, so the About and Prompts entry stays reachable after the screen\u2019s props are assembled from the store facades.',
+    'The admin panel stays reachable from Settings: the store-derived props must keep exposing the admin opener, not only the component’s own handlers.',
   'IMP-074#src/components/AboutModal.tsx#1':
     'AboutModal must present app details, offline architecture, and AGPL-3.0 license.',
   'IMP-074#src/App.tsx#1':
@@ -1044,7 +1044,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-078#package.json#1':
     'package.json must expose unified npm run verify and zero-dependency preflight:lint across coding platforms.',
   'IMP-078#prompts/start_new_backlog_prompt.md#1':
-    'Backlog prompts must point to src/domain/improvementRegistry.ts rather than removed src/core/.',
+    'Backlog prompts must point at the improvement registry and its generated ledgers (src/domain/improvements/), never the removed src/core/ path or the retired hand-edited improvementRegistry.ts.',
   'IMP-079#prompts/preflight/uni/run/modularity-check.md#1':
     'modularity-check.md must remain protected, concisely titled, and marked as reusable across repositories.',
   'IMP-079#prompts/preflight/uni/run/reusability-check.md#1':

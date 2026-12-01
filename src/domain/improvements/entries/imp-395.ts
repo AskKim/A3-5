@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: A fix entry, in its own file.
- * PART 2 — FOR AI / DEVELOPERS: IMP-394 (the ledger-prose chunk joins the data budget).
- * Registered through `./index.ts`; its prose lives in `../prose/imp-395.ts`.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-395 (the ledger-prose chunk joins the data budget).
+ * Registered through `./index.ts`; its prose lives in `../prose/imp-390.ts`.
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_395: ImprovementEntry = {
   id: 'IMP-395',
-  claimToken: '93c0d5d0-929d-458c-8b02-3ba98fcee946',
+  claimToken: '70a0802d-48fc-462e-ac07-9d71e8b1ad5e',
   title: 'The Ledger Prose Is Data, Not The Largest Code Chunk',
   category: 'ci-tooling',
   release: 'post-alpha.3',

@@ -182,7 +182,7 @@ export function CloudAppFolderSyncPanel({
             onChange={(e) => onUpdateSettings({ enabled: e.target.checked })}
             className="w-4 h-4 accent-[var(--workspace-sage)]"
           />
-          <span>Enable Cloud App-Folder</span>
+          <span>{settings.enabled ? 'Disable Cloud App-Folder' : 'Enable Cloud App-Folder'}</span>
         </label>
       </div>
 
