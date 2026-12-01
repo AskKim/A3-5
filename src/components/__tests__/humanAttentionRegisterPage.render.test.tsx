@@ -48,6 +48,20 @@ describe('HumanAttentionRegisterPage', () => {
     expect(screen.getByText('read only')).toBeTruthy();
   });
 
+  it('marks the waived rows and leaves only the release press in the queue', () => {
+    renderPage();
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: /Waived for this pin, not done/i })
+    ).toBeTruthy();
+    // Every waived row keeps its card and gains the badge, so a waiver cannot read as a deletion.
+    expect(screen.getAllByText(/waived for 0\.1\.0-alpha\.3, carried to 0\.1\.0-alpha\.4/i).length).toBe(
+      19
+    );
+    expect(screen.getByText(/Press the release workflow/i)).toBeTruthy();
+    expect(screen.getByText(/1 open$/)).toBeTruthy();
+  });
+
   it('tracks a tick across a remount and keeps it in local storage', () => {
     renderPage();
 
