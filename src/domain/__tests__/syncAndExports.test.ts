@@ -62,6 +62,18 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     );
   });
 
+  it('accepts a JSON backup that starts with a UTF-8 BOM', () => {
+    const body = JSON.stringify({
+      format: 'pedigree-backup',
+      version: BACKUP_ENVELOPE_FORMAT_VERSION,
+      _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
+      animals: [],
+      speciesProfiles: [],
+    });
+    const parsed = parseWorkspaceBackupJson(`\uFEFF${body}`, makeSettings());
+    expect(parsed.animals).toEqual([]);
+  });
+
   it('merges snapshots deterministically by UUID and ISO updatedAt timestamp', () => {
     const sharedOld = makeAnimal('a1', {
       name: 'Old Name',

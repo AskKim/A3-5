@@ -1,8 +1,9 @@
 {
   "id": "IMP-399",
-  "token": "38b02d7a-00ae-41e4-ad4a-f0430bbb3906",
-  "branch": "freebuff/e8e58a2e634a279a291d831a",
-  "claimedAt": "2026-12-01T17:00:00.988Z",
-  "baseRef": null,
-  "baseSha": null
+  "token": "82a77fdf-a21d-46a0-912f-50107b67c641",
+  "branch": "freebuff/53d7759fbfb57f7da4add7ea",
+  "claimedAt": "2026-12-01T16:51:09.259Z",
+  "baseRef": "origin/main",
+  "baseSha": "a75e32b738cd0e15b44c2ac5a1a77e3fa01f3100",
+  "note": "Aligned to the IMP-399 entry that landed; the earlier claim belonged to a concurrent branch that did not write it."
 }

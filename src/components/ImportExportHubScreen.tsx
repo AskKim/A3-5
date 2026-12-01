@@ -2686,7 +2686,8 @@ export function ImportExportHubScreen({
                           {pendingRestoreInspection.inspection.mergeImpact.existingAnimalsMatched}{' '}
                           existing animal(s) and{' '}
                           {pendingRestoreInspection.inspection.mergeImpact.existingPhotosMatched}{' '}
-                          photo(s).
+                          photo(s). A matched record is replaced only when the file copy is newer;
+                          otherwise the copy already here stays.
                         </p>
                       </div>
                     )}
@@ -2980,14 +2981,14 @@ export function ImportExportHubScreen({
                       )}
                       <span>
                         {isBusy
-                          ? `Exporting ${exp.formatExtension}...`
+                          ? `Exporting ${exp.name}...`
                           : isSpeciesRequired
-                          ? `Export ${resolvedBinderSpecies} ${exp.formatExtension}`
+                          ? `Export ${resolvedBinderSpecies} ${exp.name} (${exp.formatExtension})`
                           : `Export ${
                               exporterSpeciesScope && exp.scopeMode !== 'single_animal'
                                 ? `${exporterSpeciesScope} `
                                 : ''
-                            }${exp.formatExtension}`}
+                            }${exp.name} (${exp.formatExtension})`}
                       </span>
                     </button>
                     {disabledReason && (
