@@ -1290,6 +1290,8 @@ export function HealthReferencePanel({
               <iframe
                 title={`PDF preview: ${preview.fileName}`}
                 src={preview.objectUrl}
+                sandbox="allow-same-origin"
+                referrerPolicy="no-referrer"
                 className="w-full h-[380px] bg-white"
               />
             </div>

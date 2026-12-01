@@ -162,3 +162,49 @@ prompt files, whose text is already in the public repository, and correctly excl
   read missing (403). Rulesets were readable and are reported above.
 - `dist/` and APK byte-level inspection — no build in this pass; `verify:hidden-omission` not run.
 - Android signing fingerprint — no JDK 17 / Android SDK.
+
+## Run 3 — after the handoff, both prompts re-run (2026-12-01, `main@e818319`)
+
+Reassessed the merged tree with fresh eyes and re-ran `security-setup` and `security-check` (release
+depth) over it. Contents of both prompts were unchanged for this run. **Counts now: 0 CRIT, 4 HIGH,
+2 MED, 2 INFO** (run 1/2: 0 / 7 / 9 / 4).
+
+| Finding | Run 3 |
+| --- | --- |
+| H1 OCR fetches jsDelivr worker/core/data | **FIXED** — `public/ocr/{worker.min.js,tesseract-core-simd-lstm.wasm.js,eng.traineddata.gz}` ship at the app origin, both `createWorker` calls spread `OCR_ENGINE_PATHS` with `workerBlobURL: false` (`src/storage/ocrEngineAssets.ts`), `ocr/**` is out of the precache, and a same-origin `ocr-engine` CacheFirst route serves it after the first scan. `verify:hidden-omission` PASS — 131/131 precache entries, 117/117 chunks. The four `cdn.jsdelivr.net` strings left in `dist/` are dormant: the vendored worker, the library's own default-options module, and two prompt-text chunks. |
+| H2 Print preview frame unsandboxed | **FIXED** — `sandbox="allow-same-origin"` + `referrerPolicy="no-referrer"`, no `allow-scripts`; `printPreview.render.test.tsx` pins both. |
+| H3 No CSP on the shipped origin | **OPEN** (owner, boot-locked `index.html`) — unchanged by design; a `script-src 'self'` policy is reachable now that no third-party runtime code exists, but the inline boot guard and the font `onload` swap need hashes. |
+| H4 Rulesets stop force-push only | **OPEN** (owner) — `GET /repos/AskKim/A3-5/rulesets` → `Main` and `Release`, each `deletion` + `non_fast_forward`, 0 bypass actors, no `required_status_checks` and no `pull_request`; no `v*` tag rule. A red `preflight` can still reach `main`. |
+| H5 Release artefact name lies about signing | **FIXED** — `release.yml:265` names the debug-signed build `…-release-debug-signed.apk`. |
+| H6 No Dependabot configuration | **PARTLY FIXED** — `.github/dependabot.yml` covers npm `/`, gradle `/android-wrapper`, github-actions `/`; alerts themselves are still disabled (`GET /dependabot/alerts` → 403 "Dependabot alerts are disabled"), so the config cannot produce a security-update PR yet. Owner setting. |
+| H7 Workflows without `permissions:` | **FIXED** — all 34 workflow files declare a top-level block; `ci.yml` and `preflight.yml` are `contents: read`. |
+
+### New in run 3
+
+**H8 — The reference-library PDF preview renders a picked file in an unsandboxed frame.**
+`src/components/HealthReferencePanel.tsx:1290` mounted `<iframe src={preview.objectUrl}>` around the
+blob of a user-selected PDF with no `sandbox`: the document ran with the app origin, its DOM and its
+IndexedDB in reach. Passes 1 and 2 read `PrintPreviewModal` and stopped there, which is exactly the
+blind spot the patched prompts now name. **FIXED in this run** — the frame is `sandbox="allow-same-origin"`
+with `referrerPolicy="no-referrer"`, matching the print preview. Not visually verified: this
+environment has no browser, so whether Chrome's PDF viewer still renders inside that sandbox is
+unconfirmed; if the preview comes up blank, the alternative is to drop the inline frame and open the
+blob in a new tab.
+
+**MED-1 — No `v*` tag protection.** A released tag can still be moved or deleted (owner setting).
+**MED-2 — No `SECURITY.md` and no threat model.** `security-setup` §7 authorises creating the file
+from repository metadata; the disclosure *policy* behind it (response times, who rotates) is an owner
+decision, so it stays recorded rather than invented. `GET /private-vulnerability-reporting` →
+`{"enabled": false}`.
+**INFO-1 — `x-access-token` appears in `dist/prompts-manifest.json`** and one prompt chunk: it is the
+documentation template for workflow remotes, not a credential (the published prompt text is already
+in the public repository).
+**INFO-2 — `dist/` carries no `.md`, no source maps, no `.env`**; the only text files are `llms.txt`
+and `robots.txt`, both intentional.
+
+### Still could not check
+
+Dependabot alert contents, code-scanning and secret-scanning alert state (403: `vulnerability_alerts`,
+`security_events`, `secret_scanning_alerts`), Actions defaults and environments (`administration`),
+Android signing fingerprint (no JDK 17 / Android SDK). `npm audit --audit-level=high` → 0
+vulnerabilities, which is the weaker substitute for the advisory queue.
