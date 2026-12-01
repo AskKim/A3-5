@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (373)
+## Logged Improvements (374)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6511,3 +6511,18 @@ Status:     active
 1. Restore the rule in `AGENTS.md` first and then the platform copies: a platform file that loses it is the one an agent actually reads.
 2. Keep the gate invariant in step with the wording — `verify:agent-config` fails on a missing needle, so change both together.
 3. Do not re-add an offer to tag to any close-out line, and do not dispatch `release.yml` from an agent run: the owner presses it.
+
+## 2026-12-01 — A Hand-Resolved Merge Rebuilds the Renders Before It Commits
+Why:        Two merges in one session were resolved by hand and committed with `git commit`, which fires `post-merge` for neither, so the committed IMPROVEMENTS.md and MODULES.md were the pre-merge renders.…
+Changed:    `.githooks/pre-commit`, `scripts/post-git-merge.sh`, `scripts/install-git-hooks.mjs`
+Rejected:   Waiting for `npm run verify` to catch it: verify runs after the commit exists, so the red lands on main instead of the commit — which is exactly how two merges reddened main in one session.
+Status:     active
+
+**Automated Invariants Checked:**
+- `.githooks/pre-commit` must contain `post-git-merge.sh --stage` — *The hook is the only thing that rebuilds the renders on a commit that is not a merge; without it the post-merge path is the whole guard again.*
+- `scripts/post-git-merge.sh` must contain `--stage`, `git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md` — *Rendering without staging leaves the fresh files dirty, so the commit still carries the stale render it was meant to replace.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the rebuild in `pre-commit` on every commit: it is idempotent, it costs a few seconds, and it is the only hook a hand-resolved merge fires.
+2. If a commit ever lands with a stale render anyway, run `npm run regen:ledgers` and `npx tsx scripts/list-modules.ts --write` and commit the result — never hand-edit either file.
+3. A clone that never ran `npm run prepare` has no hooks at all; CI still runs `verify`, so the guard degrades from immediate to after-the-push rather than disappearing.
