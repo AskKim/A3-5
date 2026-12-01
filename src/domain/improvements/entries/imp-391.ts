@@ -2,11 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The app no longer fetches its fonts from Google. The three brand faces now
- * ship inside the app, so nothing on the page is loaded from a third party — and the pretty fonts
- * work on the very first launch with no internet connection, which they never did before.
- * PART 2 — FOR AI / DEVELOPERS: IMP-391. Registered through `./index.ts`, which is generated; the
- * prose lives in `../prose/imp-391.ts`, which `loadImprovementsProse()` reads lazily.
+ * PART 1 — FOR HUMANS: Settings is wired by one builder instead of 32 attributes inside the app
+ * shell, so the shell no longer has to know which store key answers which prop.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-391, the last builder of `handoff-store-facade-adoption`.
+ * Registered through `./index.ts`, which is generated; its prose lives in `../prose/imp-391.ts`.
  */
 
 import type { ImprovementEntry } from '../types';
@@ -14,62 +13,47 @@ import type { ImprovementEntry } from '../types';
 export const IMP_391: ImprovementEntry = {
   id: 'IMP-391',
   claimToken: 'd4c73fc7-b3ae-4ef6-bbff-79247746b8ed',
-  title: 'The Brand Faces Ship With The App, Not With A CDN',
-  category: 'stability-pwa',
+  title: 'Settings Gets A Store-Facade Builder Like The Other Three Screens',
+  category: 'workflow-polish',
   release: 'post-alpha.3',
   source: 'session',
   decidedOn: '2026-12-01',
   status: 'active',
   files: [
-    'public/fonts/fraunces-latin.woff2',
-    'public/fonts/plus-jakarta-sans-latin.woff2',
-    'public/fonts/jetbrains-mono-latin.woff2',
-    'public/fonts/OFL.txt',
-    'src/index.css',
-    'index.html',
-    'src/sw.ts',
+    'src/components/settingsScreenStoreProps.ts',
+    'src/components/__tests__/settingsScreenStoreProps.test.tsx',
+    'src/components/README.md',
+    'src/App.tsx',
     'src/domain/improvementRegistry.ts',
-    'src/domain/improvements/registry-part-04.ts',
-    'src/domain/improvements/rationales.ts',
-    'src/storage/__tests__/postImportHardening.test.ts',
-    'THIRD_PARTY_NOTICES.md',
-    'scripts/chunk-budget.json',
-    'prompts/preflight/uni/run/audit.md',
-    '.github/workflows/ci-reusable.yml',
+    'MODULES.md',
+    'EXTRACTION_INVENTORY.md',
+    'docs/plans/handoff-store-facade-adoption.yaml',
+    'src/domain/improvements/claims/IMP-391.json',
+    'src/domain/improvements/entries/imp-391.ts',
+    'src/domain/improvements/prose/imp-391.ts',
+    'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'index.html',
-      requiredSubstrings: ['/fonts/plus-jakarta-sans-latin.woff2', '/fonts/fraunces-latin.woff2'],
-      forbiddenSubstrings: ['fonts.googleapis.com', 'fonts.gstatic.com'],
-      rationale:
-        'The forbidden pair is the whole point: a CDN `<link>` reintroduced "just for a new weight" would pass every other gate in the repository.',
-    },
-    {
-      filePath: 'src/index.css',
+      filePath: 'src/components/settingsScreenStoreProps.ts',
       requiredSubstrings: [
-        '@font-face',
-        'font-display: swap',
-        'unicode-range',
-        'fraunces-latin.woff2',
-        'plus-jakarta-sans-latin.woff2',
-        'jetbrains-mono-latin.woff2',
+        'buildSettingsScreenProps',
+        'calendarModuleEnabled ? store.exportTasksToCalendar : undefined',
       ],
       rationale:
-        'All three families must keep a self-hosted face with a latin `unicode-range`; without the range a non-latin glyph is claimed by the subset and renders as tofu, and nothing else in the suite would notice.',
+        'The calendar gate is the one decision in this mapping that is not a rename: moving it into the shell would make the screen\'s launcher depend on who renders it, which is what the seam removes.',
     },
     {
-      filePath: 'src/sw.ts',
-      requiredSubstrings: ['precacheAndRoute'],
-      forbiddenSubstrings: ['google-fonts-cache', 'fonts.googleapis'],
+      filePath: 'src/App.tsx',
+      requiredSubstrings: ['buildSettingsScreenProps({'],
       rationale:
-        'A runtime font cache is dead weight once the files are precached, and its presence would re-open the third-party route it was written for.',
+        'The shell keeps one spread and no per-prop mapping; a hand-added attribute beside it is the regression this entry measures.',
     },
     {
-      filePath: 'THIRD_PARTY_NOTICES.md',
-      requiredSubstrings: ['SIL Open Font License 1.1', 'public/fonts/OFL.txt'],
+      filePath: 'src/components/__tests__/settingsScreenStoreProps.test.tsx',
+      requiredSubstrings: ["describe('buildSettingsScreenProps'", 'calendarModuleEnabled: false'],
       rationale:
-        'Self-hosting turns a runtime load into a redistribution, so the licence text must travel with the app; the notices previously claimed the app shipped no web fonts.',
+        'The off-state of the calendar module is the only branch a typecheck cannot prove; without this case a dropped gate still compiles.',
     },
   ],
 };

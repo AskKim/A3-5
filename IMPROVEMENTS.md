@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (377)
+## Logged Improvements (378)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1269,7 +1269,8 @@ npm run lint && npm run build
 - `src/storage/vetDocsFolder.ts` must contain `VET_DOCS_HANDLE_KEY`, `VET_DOCS_META_LS_KEY`, `connectVetDocsFolder`, `scanVetDocsDirectory`, `markVetDocsBackedUpNow`, `clearAllVetDocsFolderState` — *Vet PDF folder adapter must persist read-only directory handles, scan PDFs safely, track backup acknowledgments, and support full factory reset cleanup.*
 - `src/hooks/useWorkspaceStore.ts` must contain `clearAllVetDocsFolderState` — *Factory reset and sync-state wipe flows must clear stored vet PDF handles and metadata.*
 - `src/components/HealthReferencePanel.tsx` must contain `HealthReferencePanel`, `HealthReferenceModal`, `platformBridge.openExternalUrl`, `URL.revokeObjectURL` — *Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.*
-- `src/App.tsx` must contain `HealthReferenceModal`, `vetDocsReminder.showBanner`, `onOpenHealthReference` — *App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.*
+- `src/App.tsx` must contain `HealthReferenceModal`, `vetDocsReminder.showBanner` — *App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.*
+- `src/components/settingsScreenStoreProps.ts` must contain `onOpenHealthReference`
 - `src/components/SpeciesDashboardScreen.tsx` must contain `onOpenHealthReference` — *Species Dashboard must expose quick Health Wikis & Vet PDFs launcher.*
 - `src/components/HerdScreen.tsx` must contain `onOpenHealthReference` — *Animal Health Journal must expose contextual Health Wikis & Vet PDFs launcher.*
 - `src/components/SettingsAndSyncScreen.tsx` must contain `onOpenHealthReference` — *Barn Settings must expose Health Reference Wikis & Local Vet PDF Folder launcher.*
@@ -1689,8 +1690,9 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/components/SettingsAndSyncScreen.tsx` must contain `Settings &amp; Preferences`, `onOpenAdmin`, `handleOpenAboutTrigger`, `AboutModal` — *SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.*
+- `src/components/settingsScreenStoreProps.ts` must contain `onOpenAdmin`
 - `src/components/AboutModal.tsx` must contain `The Free Pedigree Project`, `100% On-Device`, `Zero Telemetry`, `AGPL-3.0` — *AboutModal must present app details, offline architecture, and AGPL-3.0 license.*
-- `src/App.tsx` must contain `returnRouteFromPrompts`, `onOpenAdmin` — *App.tsx must wire the Admin entry point and still track return routing for PromptsDirectoryScreen, which now opens from Admin.*
+- `src/App.tsx` must contain `returnRouteFromPrompts` — *App.tsx must wire the Admin entry point and still track return routing for PromptsDirectoryScreen, which now opens from Admin.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep Settings header title, quick navigation links (Prompts, About, Developer, Help), and 8 modular subunits in `src/components/SettingsAndSyncScreen.tsx`.
@@ -6566,22 +6568,31 @@ Status:     active
 2. Keep the reconcile call in `scripts/post-git-merge.sh` next to the ledger regeneration; without it a merge ships the stale pair and `verify:plans` fails on `main`.
 3. Run `npm run plans:claim -- reconcile` by hand after resolving a plan-file merge conflict, then commit the rewritten markers in the same commit.
 
-## 2026-12-01 — The Brand Faces Ship With The App, Not With A CDN
-Why:        `index.html` fetched Fraunces, Plus Jakarta Sans and JetBrains Mono from `fonts.googleapis.com` behind the usual `media="print"` / `onload="this.media='all'"` trick.…
-Changed:    `public/fonts/fraunces-latin.woff2`, `public/fonts/plus-jakarta-sans-latin.woff2`, `public/fonts/jetbrains-mono-latin.woff2`, `public/fonts/OFL.txt`, `src/index.css`, `index.html`, `src/sw.ts`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/rationales.ts`, `src/storage/__tests__/postImportHardening.test.ts`, `THIRD_PARTY_NOTICES.md`, `scripts/chunk-budget.json`, `prompts/preflight/uni/run/audit.md`, `.github/workflows/ci-reusable.yml`
+## 2026-12-01 — The Full Suite Uses Both Cores Instead of One
+Why:        `npm run verify` had grown past what a five-minute shell runs comfortably — the gates half is seconds, but the coverage half alone approached the cap — and the fast half of the split could be reported as a full pass.…
+Changed:    `vitest.config.ts`, `src/domain/improvements/prose/imp-390.ts`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `index.html` must contain `/fonts/plus-jakarta-sans-latin.woff2`, `/fonts/fraunces-latin.woff2` — *The forbidden pair is the whole point: a CDN `<link>` reintroduced "just for a new weight" would pass every other gate in the repository.*
-  - Forbidden regression: `fonts.googleapis.com`, `fonts.gstatic.com`
-- `src/index.css` must contain `@font-face`, `font-display: swap`, `unicode-range`, `fraunces-latin.woff2`, `plus-jakarta-sans-latin.woff2`, `jetbrains-mono-latin.woff2` — *All three families must keep a self-hosted face with a latin `unicode-range`; without the range a non-latin glyph is claimed by the subset and renders as tofu, and nothing else in…*
-- `src/sw.ts` must contain `precacheAndRoute` — *A runtime font cache is dead weight once the files are precached, and its presence would re-open the third-party route it was written for.*
-  - Forbidden regression: `google-fonts-cache`, `fonts.googleapis`
-- `THIRD_PARTY_NOTICES.md` must contain `SIL Open Font License 1.1`, `public/fonts/OFL.txt` — *Self-hosting turns a runtime load into a redistribution, so the licence text must travel with the app; the notices previously claimed the app shipped no web fonts.*
+- `vitest.config.ts` must contain `maxWorkers: Math.min(4, Math.max(2, availableParallelism() - 1))` — *Deleting the line silently returns the suite to the one worker vitest picks from the core count on a two-core machine, which is the 275s run this replaced.*
+- `vitest.config.ts` must contain `isolate: true` — *The faster worker count is only safe while each test file still gets its own module world; turning isolation off to win more seconds fails 16 files on shared state.*
 
 **Restoration Playbook if Overwritten:**
-1. Keep the `@font-face` family names identical to the three Tailwind custom properties in `src/index.css` — the swap is invisible only because `--font-display`, `--font-sans` and `--font-mono` still name the same families.
-2. Keep the `unicode-range` on every face. The files are latin subsets, and the range is what lets a Cyrillic or CJK name fall through to the platform stack instead of rendering as tofu.
-3. When adding a weight, re-download the variable subset with a wider range rather than adding a second `@font-face`: the whole file is 27-66 KiB and a second block duplicates the axis.
-4. Verify the subpath build, not just the root one: `public/` paths inside CSS depend on Vite prepending `base`, and only the `/Pedigree/` build proves the faces load from the deployment path.
-5. After any build that changes the precache set, re-record `scripts/chunk-budget.json` with `npm run verify:chunks -- --write-budget`; the 132 KiB of fonts is a real ceiling move, not noise.
+1. Re-measure before changing the number: time `verify:coverage` with the cap absent and present on the same tree, because the win comes from the second core and a one-core runner gains nothing.
+2. Keep the cap. Raising it to "all cores" is what a bigger machine tempts you into, and each extra fork is another jsdom world competing for the same memory.
+3. Do not switch the pool to threads for speed: it surfaced a timezone-order failure, so the failure would arrive disguised as a flake in a suite that is meant to be deterministic.
+
+## 2026-12-01 — Settings Gets A Store-Facade Builder Like The Other Three Screens
+Why:        Every other screen had its props built by one named builder, so the shell no longer knew which store key fed which prop — Settings was the exception, and it was the largest hand-wired block left.…
+Changed:    `src/components/settingsScreenStoreProps.ts`, `src/components/__tests__/settingsScreenStoreProps.test.tsx`, `src/components/README.md`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `MODULES.md`, `EXTRACTION_INVENTORY.md`, `docs/plans/handoff-store-facade-adoption.yaml`, `src/domain/improvements/claims/IMP-391.json`, `src/domain/improvements/entries/imp-391.ts`, `src/domain/improvements/prose/imp-391.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/settingsScreenStoreProps.ts` must contain `buildSettingsScreenProps`, `calendarModuleEnabled ? store.exportTasksToCalendar : undefined` — *The calendar gate is the one decision in this mapping that is not a rename: moving it into the shell would make the screen's launcher depend on who renders it, which is what the…*
+- `src/App.tsx` must contain `buildSettingsScreenProps({` — *The shell keeps one spread and no per-prop mapping; a hand-added attribute beside it is the regression this entry measures.*
+- `src/components/__tests__/settingsScreenStoreProps.test.tsx` must contain `describe('buildSettingsScreenProps'`, `calendarModuleEnabled: false` — *The off-state of the calendar module is the only branch a typecheck cannot prove; without this case a dropped gate still compiles.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the `ics-calendar` gate inside `buildSettingsScreenProps`; a caller that decides it re-introduces the shell knowledge the seam removes.
+2. Keep `src/App.tsx` down to one `{...buildSettingsScreenProps({...})}` spread for the settings route, and re-pin `BOOT_ENTRY_LOCK_CHECKSUMS` with `npm run relock:boot -- --write` in the same commit as any edit there.
+3. Run `npm run verify:facades` and `npm run verify:contract` after touching a builder: the first proves the screen still reaches the store through the facades, the second proves the 200-key store contract did not move.
