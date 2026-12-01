@@ -42,6 +42,12 @@ export const IMP_379: ImprovementEntry = {
     },
     {
       filePath: 'scripts/registry-entries.ts',
+      requiredSubstrings: ['INLINE_PROSE = /^\\s+(summary|userIntent|restorePlaybook):/m'],
+      rationale:
+        'Eleven entries written with four-space keys kept a full duplicate of their prose beside the module, because the old pattern only matched two spaces; this pin keeps the inline check indentation-agnostic.',
+    },
+    {
+      filePath: 'scripts/registry-entries.ts',
       requiredSubstrings: ['INLINE_PROSE', 'renderProseIndex', 'PROSE_INDEX_FILE'],
       rationale:
         'These are the three halves of the new gate: it detects a prose field left inline, generates `prose/index.ts`, and fails when that generated index drifts.',

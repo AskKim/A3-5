@@ -2,63 +2,37 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Browser detection stopped being one "old browser" flag. The app now names the
- * browser it is really in — Firefox on Android is not Firefox on Windows — and shows the user what to
- * do next and how the other browsers on their device would treat their records.
- * PART 2 — FOR AI / DEVELOPERS: IMP-388, allocated from `claims/IMP-388.json` (claimToken below).
- * Registered through the generated `./index.ts`; do not move this entry into a `registry-part-0N.ts`
- * file. Prose lives in `../prose/imp-388.ts`.
+ * PART 1 — FOR HUMANS: A merge that needed conflicts resolved by hand used to be committed with the
+ * ledgers still stale; now the commit itself rebuilds them.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-388. `.githooks/pre-commit` calls
+ * `scripts/post-git-merge.sh --stage`, which re-renders `IMPROVEMENTS.md`, `PROMPT_CHANGES.md` and
+ * `MODULES.md` and stages them with the commit being created. Registered through `./index.ts`.
  */
-
 import type { ImprovementEntry } from '../types';
 
 export const IMP_388: ImprovementEntry = {
   id: 'IMP-388',
-  claimToken: 'd0bb004e-0cb5-4041-9ca9-647b5f073bae',
-  title: 'Browser Identity, Install Path and the Per-Platform Option Matrix',
-  category: 'stability-pwa',
-  release: 'alpha-3',
+  claimToken: 'a03a0731-b2d5-4cdc-a1ad-204bfa6a0af6',
+  title: 'A Hand-Resolved Merge Rebuilds the Renders Before It Commits',
+  category: 'ci-tooling',
+  release: 'post-alpha.3',
   source: 'session',
   decidedOn: '2026-12-01',
-  status: 'active',
-  files: [
-    'src/engine/primitives/deviceCapabilityProfile.ts',
-    'src/domain/deviceCapability.ts',
-    'src/storage/deviceCapabilityDetector.ts',
-    'src/components/DeviceCapabilityCard.tsx',
-    'src/engine/__tests__/deviceCapabilityProfile.test.ts',
-    'EXTRACTION_INVENTORY.md',
-    'src/engine/README.md',
-  ],
+  files: ['.githooks/pre-commit', 'scripts/post-git-merge.sh', 'scripts/install-git-hooks.mjs'],
   invariants: [
     {
-      filePath: 'src/engine/primitives/deviceCapabilityProfile.ts',
-      requiredSubstrings: [
-        'buildBrowserRuntimeReport',
-        'detectBrowserIdentity',
-        'firefox-android',
-        'ios-third-party',
-      ],
+      filePath: '.githooks/pre-commit',
+      requiredSubstrings: ['post-git-merge.sh --stage'],
       rationale:
-        'The brand × platform split is the whole change: collapsing it back to one browser name is exactly the defect that made "Firefox" advice wrong on three platforms at once.',
+        'The hook is the only thing that rebuilds the renders on a commit that is not a merge; without it the post-merge path is the whole guard again.',
     },
     {
-      filePath: 'src/domain/deviceCapability.ts',
-      requiredSubstrings: ['buildBrowserRuntimeReport', 'BrowserRuntimeReport'],
+      filePath: 'scripts/post-git-merge.sh',
+      requiredSubstrings: ['--stage', 'git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md'],
       rationale:
-        'Components read the guidance through the domain facade; a direct engine import from the card would break the layer rule the extraction gate enforces.',
-    },
-    {
-      filePath: 'src/storage/deviceCapabilityDetector.ts',
-      requiredSubstrings: ['displayModeStandalone', 'braveHint', 'brandPlatform'],
-      rationale:
-        'Identity needs signals a user agent cannot give: whether the app is already installed, Brave’s Chrome-shaped UA, and the client-hint platform that survives UA reduction.',
-    },
-    {
-      filePath: 'src/components/DeviceCapabilityCard.tsx',
-      requiredSubstrings: ['browserReport', 'This Browser', 'Browser Paths'],
-      rationale:
-        'The matrix is the user-facing half: without the current-browser marker and the option list the card is back to a single opaque warning.',
+        'Rendering without staging leaves the fresh files dirty, so the commit still carries the stale render it was meant to replace.',
     },
   ],
+  rejected:
+    'Waiting for `npm run verify` to catch it: verify runs after the commit exists, so the red lands on main instead of the commit — which is exactly how two merges reddened main in one session.',
 };

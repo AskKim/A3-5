@@ -14,7 +14,9 @@
  * until a clone defines the driver — so this script sets `merge.ours.driver` and
  * `core.hooksPath=.githooks`. A merge then keeps the local render and `.githooks/post-merge` /
  * `post-rewrite` rebuild it from the merged registry, which is the only correct resolution of a
- * ledger conflict.
+ * ledger conflict. `.githooks/pre-commit` runs the same rebuild and stages the result, because a
+ * merge whose conflicts are resolved by hand is committed with `git commit`, which fires no
+ * `post-merge` at all.
  *
  * Idempotent, and a no-op outside a Git checkout or in CI (where nothing is committed back).
  */
@@ -50,7 +52,7 @@ const read = (key) => {
 try {
   if (read('core.hooksPath') !== '.githooks') {
     git('config', 'core.hooksPath', '.githooks');
-    log('core.hooksPath=.githooks (post-merge/post-rewrite regeneration).');
+    log('core.hooksPath=.githooks (post-merge/post-rewrite/pre-commit regeneration).');
   }
   if (read('merge.ours.driver') !== 'true') {
     git('config', 'merge.ours.driver', 'true');

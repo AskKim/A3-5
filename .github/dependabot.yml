@@ -1,0 +1,31 @@
+# Security update and version-update PRs for the three ecosystems this repository actually ships:
+# npm at the root, Gradle inside the Android wrapper, and the GitHub Actions the workflows call.
+# Weekly is a policy choice, not a bug: the point is that an advisory has a route to a PR without
+# anyone remembering to look, and that a high advisory can fail a gate instead of warning
+# (`security-audit.yml` keeps its `|| echo "::warning::"`, so this file is the other half).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dev-dependencies:
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: gradle
+    directory: /android-wrapper
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
