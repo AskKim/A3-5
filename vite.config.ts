@@ -12,7 +12,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { siteIdentityPlugin } from './scripts/siteIdentity.ts';
+import { emitPrerenderedPages } from './scripts/prerender.ts';
+import { readCliBase, resolveSiteIdentity, siteIdentityPlugin } from './scripts/siteIdentity.ts';
 import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
@@ -84,7 +85,10 @@ function promptsDirectoryPlugin(): Plugin {
       const manifest = await scanPromptsFolderOnDisk(rootDir);
       this.emitFile({
         type: 'asset',
-        fileName: 'prompts-manifest.json',
+        // Out of the crawlable static root: the corpus is fetched on demand by the Prompts
+        // directory, not linked from any page. `assets/` plus the `robots.txt` block keeps it out
+        // of a crawler's page budget, and the fetch carries a `?ts=` cache-buster.
+        fileName: 'assets/prompts-manifest.json',
         source: JSON.stringify(manifest, null, 2),
       });
     },
@@ -512,6 +516,32 @@ function oldFolderGuardPlugin(): Plugin {
   };
 }
 
+/**
+ * Emits the per-screen pages into `dist/` once the shell is written.
+ *
+ * `writeBundle` runs before every `closeBundle`, which is where vite-plugin-pwa globs `dist/`
+ * for the precache list, so the twelve pages are in the offline cache on the first install
+ * instead of being appended after it.
+ */
+function prerenderPlugin(): Plugin {
+  let distDir = path.resolve('dist');
+  let identity = resolveSiteIdentity();
+  return {
+    name: 'prerender-crawl-surface',
+    apply: 'build',
+    configResolved(config) {
+      distDir = path.resolve(config.root, config.build.outDir);
+      // Mirror `siteIdentityPlugin` exactly: a CLI `--base` is a deployment target; Vite's own `/`
+      // default is not, so the homepage in `package.json` decides the public address.
+      const explicitBase = readCliBase() ?? (config.base === '/' ? undefined : config.base);
+      identity = resolveSiteIdentity({ rootDir: config.root, base: explicitBase });
+    },
+    async writeBundle() {
+      await emitPrerenderedPages({ distDir, identity });
+    },
+  };
+}
+
 export default defineConfig(() => {
   // Hardcoded '/' keeps AI Studio from prompting for VITE_BASE_PATH (IMP-008).
   // GitHub Pages subpath builds run via Bun in .github/workflows/deploy-pages.yml passing `--base=...` on CLI.
@@ -533,6 +563,7 @@ export default defineConfig(() => {
       devServiceWorkerCleanupPlugin(),
       promptsDirectoryPlugin(),
       siteIdentityPlugin(),
+      prerenderPlugin(),
       cspMetaPlugin(),
       VitePWA({
         registerType: 'prompt',

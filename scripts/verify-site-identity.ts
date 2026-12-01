@@ -2,15 +2,18 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Checks a finished build's canonical link, sitemap and 404 redirect all agree on the site's address.
+ * PART 1 — FOR HUMANS: Checks a finished build's canonical links, sitemap and 404 redirect all
+ * agree on the site's address — for every page the build emits, not just the landing page.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * CI Site-Identity Gate (`scripts/verify-site-identity.ts`).
  *
- * Fails a finished build whose public URLs stopped matching the `--base` it was built with:
- * the canonical link, the `robots.txt` sitemap URL and the `sitemap.xml` location must all
- * agree with each other and land under the deployment subpath, and `404.html` - the one
- * artifact with the base baked into a client-side redirect - must send visitors there too.
+ * Fails a finished build whose public URLs stopped matching the `--base` it was built with. Every
+ * emitted page — the landing page and the eleven prerendered screen pages — must carry exactly one
+ * absolute canonical that names itself at `<base><route>/`, the `sitemap.xml` must list exactly
+ * those twelve URLs (no more, no fewer, no duplicates), `robots.txt` must point at that sitemap,
+ * and `404.html` — the one artifact with the base baked into a client-side redirect — must send
+ * visitors to the base too and stay `noindex`.
  *
  * Runs against `dist/`, so it is not part of `npm run verify` — call it after a build:
  *   tsx scripts/verify-site-identity.ts --base=/Pedigree/ [--dist=dist]
@@ -22,6 +25,7 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
 import { resolveSiteIdentity } from './siteIdentity';
 
 interface Failure {
@@ -50,17 +54,18 @@ function readArtifact(distDir: string, fileName: string): string | null {
   }
 }
 
-function extractCanonicalUrl(html: string): string | null {
-  const tag = /<link\b[^>]*rel="canonical"[^>]*>/i.exec(html)?.[0];
-  return tag ? (/href="([^"]+)"/i.exec(tag)?.[1] ?? null) : null;
+function extractCanonicalUrls(html: string): string[] {
+  return [...html.matchAll(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"[^>]*>/gi)].map(
+    (match) => match[1]
+  );
 }
 
 function extractSitemapUrl(robotsTxt: string): string | null {
   return /^\s*Sitemap:\s*(\S+)\s*$/im.exec(robotsTxt)?.[1] ?? null;
 }
 
-function extractSitemapLocation(sitemapXml: string): string | null {
-  return /<loc>\s*([^<\s]+)\s*<\/loc>/i.exec(sitemapXml)?.[1] ?? null;
+function extractSitemapLocations(sitemapXml: string): string[] {
+  return [...sitemapXml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/gi)].map((match) => match[1]);
 }
 
 function parseUrl(rawUrl: string): URL | null {
@@ -104,18 +109,67 @@ function redirectPath(raw: string): string | null {
 function main(): void {
   // `--base` wins, otherwise mirror the build's own resolution rather than assuming `/`.
   const explicitBase = readArg('base');
-  const expectedBase = normalizeBase(explicitBase ?? resolveSiteIdentity().base);
+  const resolution = resolveSiteIdentity({ base: explicitBase });
+  const expectedBase = normalizeBase(explicitBase ?? resolution.base);
+  const siteUrl = resolution.url.endsWith('/') ? resolution.url : `${resolution.url}/`;
   const distDir = readArg('dist') ?? 'dist';
   const failures: Failure[] = [];
 
-  const artifacts = {
-    'index.html': readArtifact(distDir, 'index.html'),
-    'robots.txt': readArtifact(distDir, 'robots.txt'),
-    'sitemap.xml': readArtifact(distDir, 'sitemap.xml'),
-    '404.html': readArtifact(distDir, '404.html'),
-  } as const;
+  /**
+   * Every page the build emits, keyed by the file it lives in. The landing page owns the base
+   * path; each renderable screen owns `<base><name>/`.
+   */
+  const pages: Array<{ file: string; url: string }> = [
+    { file: 'index.html', url: siteUrl },
+    ...DEEP_LINKABLE_ROUTE_NAMES.map((name) => ({
+      file: `${name}/index.html`,
+      url: `${siteUrl}${name}/`,
+    })),
+  ];
 
-  for (const [fileName, content] of Object.entries(artifacts)) {
+  for (const page of pages) {
+    const html = readArtifact(distDir, page.file);
+    if (html === null) {
+      failures.push({ artifact: page.file, detail: `missing from ${distDir}/` });
+      continue;
+    }
+    const unresolved = html.match(/%SITE_[A-Z]+%/g);
+    if (unresolved) {
+      failures.push({
+        artifact: page.file,
+        detail: `unresolved build token(s): ${[...new Set(unresolved)].join(', ')}`,
+      });
+    }
+    const canonicals = extractCanonicalUrls(html);
+    if (canonicals.length === 0) {
+      failures.push({ artifact: page.file, detail: 'no <link rel="canonical"> found' });
+      continue;
+    }
+    if (canonicals.length > 1) {
+      failures.push({
+        artifact: page.file,
+        detail: `${canonicals.length} canonical links found; a page must name one address`,
+      });
+    }
+    const [canonicalUrl] = canonicals;
+    const canonical = parseUrl(canonicalUrl);
+    if (!canonical) {
+      failures.push({
+        artifact: page.file,
+        detail: `canonical href is not an absolute URL: ${canonicalUrl}`,
+      });
+      continue;
+    }
+    if (canonicalUrl !== page.url) {
+      failures.push({
+        artifact: page.file,
+        detail: `canonical "${canonicalUrl}" is not self-referential (expected "${page.url}")`,
+      });
+    }
+  }
+
+  for (const fileName of ['robots.txt', 'sitemap.xml', '404.html']) {
+    const content = readArtifact(distDir, fileName);
     if (content === null) {
       failures.push({ artifact: fileName, detail: `missing from ${distDir}/` });
       continue;
@@ -129,53 +183,56 @@ function main(): void {
     }
   }
 
-  const indexHtml = artifacts['index.html'];
-  const robotsTxt = artifacts['robots.txt'];
-  const sitemapXml = artifacts['sitemap.xml'];
+  const robotsTxt = readArtifact(distDir, 'robots.txt');
+  const sitemapXml = readArtifact(distDir, 'sitemap.xml');
+  const notFoundHtml = readArtifact(distDir, '404.html');
 
-  const canonicalUrl = indexHtml ? extractCanonicalUrl(indexHtml) : null;
-  const canonical = canonicalUrl ? parseUrl(canonicalUrl) : null;
-
-  if (!canonicalUrl) {
-    failures.push({ artifact: 'index.html', detail: 'no <link rel="canonical"> found' });
-  } else if (!canonical) {
-    failures.push({
-      artifact: 'index.html',
-      detail: `canonical href is not an absolute URL: ${canonicalUrl}`,
-    });
-  } else if (canonical.pathname !== expectedBase) {
-    failures.push({
-      artifact: 'index.html',
-      detail: `canonical path "${canonical.pathname}" does not match build base "${expectedBase}"`,
-    });
+  if (robotsTxt) {
+    const robotsSitemapUrl = extractSitemapUrl(robotsTxt);
+    const expectedSitemapUrl = `${siteUrl}sitemap.xml`;
+    if (!robotsSitemapUrl) {
+      failures.push({ artifact: 'robots.txt', detail: 'no "Sitemap:" line found' });
+    } else if (robotsSitemapUrl !== expectedSitemapUrl) {
+      failures.push({
+        artifact: 'robots.txt',
+        detail: `sitemap URL "${robotsSitemapUrl}" does not match "${expectedSitemapUrl}"`,
+      });
+    }
   }
 
-  const expectedSitemapUrl = canonical ? `${canonicalUrl}sitemap.xml` : null;
-  const robotsSitemapUrl = robotsTxt ? extractSitemapUrl(robotsTxt) : null;
-
-  if (robotsTxt && !robotsSitemapUrl) {
-    failures.push({ artifact: 'robots.txt', detail: 'no "Sitemap:" line found' });
-  } else if (robotsSitemapUrl && expectedSitemapUrl && robotsSitemapUrl !== expectedSitemapUrl) {
-    failures.push({
-      artifact: 'robots.txt',
-      detail: `sitemap URL "${robotsSitemapUrl}" does not match canonical "${expectedSitemapUrl}"`,
-    });
+  if (sitemapXml) {
+    const locations = extractSitemapLocations(sitemapXml);
+    const unique = new Set(locations);
+    const expected = new Set(pages.map((page) => page.url));
+    if (locations.length === 0) {
+      failures.push({ artifact: 'sitemap.xml', detail: 'no <loc> entry found' });
+    }
+    if (unique.size !== locations.length) {
+      const duplicates = locations.filter((loc, index) => locations.indexOf(loc) !== index);
+      failures.push({
+        artifact: 'sitemap.xml',
+        detail: `duplicate <loc> entries: ${[...new Set(duplicates)].join(', ')}`,
+      });
+    }
+    for (const location of unique) {
+      if (!expected.has(location)) {
+        failures.push({
+          artifact: 'sitemap.xml',
+          detail: `<loc> "${location}" names no emitted page (expected the landing page plus ${DEEP_LINKABLE_ROUTE_NAMES.length} screen pages)`,
+        });
+      }
+    }
+    for (const page of expected) {
+      if (!unique.has(page)) {
+        failures.push({ artifact: 'sitemap.xml', detail: `missing <loc> for "${page}"` });
+      }
+    }
   }
-
-  const sitemapLocation = sitemapXml ? extractSitemapLocation(sitemapXml) : null;
-
-  if (sitemapXml && !sitemapLocation) {
-    failures.push({ artifact: 'sitemap.xml', detail: 'no <loc> entry found' });
-  } else if (sitemapLocation && canonicalUrl && sitemapLocation !== canonicalUrl) {
-    failures.push({
-      artifact: 'sitemap.xml',
-      detail: `<loc> "${sitemapLocation}" does not match canonical "${canonicalUrl}"`,
-    });
-  }
-
-  const notFoundHtml = artifacts['404.html'];
 
   if (notFoundHtml) {
+    if (!/<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(notFoundHtml)) {
+      failures.push({ artifact: '404.html', detail: 'no noindex robots meta tag' });
+    }
     const targets = extractRedirectTargets(notFoundHtml);
     if (targets.length === 0) {
       failures.push({
@@ -210,7 +267,7 @@ function main(): void {
   }
 
   console.log(
-    `[verify:site-identity] PASS — canonical, robots.txt, sitemap.xml and the 404.html redirect all agree on ${canonicalUrl} (base "${expectedBase}").`
+    `[verify:site-identity] PASS — ${pages.length} canonicals, ${pages.length} sitemap URLs, robots.txt and the 404.html redirect all agree on ${siteUrl} (base "${expectedBase}").`
   );
 }
 
