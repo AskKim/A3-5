@@ -257,6 +257,29 @@ describe('incremental SHA-256 stream', () => {
     expect(Date.now() - started).toBeLessThan(1000);
   });
 
+  it('keeps the shape check about shape: a zero or fractional count is a damaged header', async () => {
+    const base: GenericEncryptedEnvelope = {
+      format: 'generic-encrypted-envelope-v1',
+      cipher: 'AES-256-GCM',
+      kdf: 'PBKDF2-SHA256',
+      iterations: 0,
+      saltBase64: bytesToBase64Pure(new Uint8Array(16).fill(7)),
+      ivBase64: bytesToBase64Pure(new Uint8Array(12).fill(3)),
+      payloadKind: 'backup',
+      createdAtIso: new Date().toISOString(),
+      ciphertextBase64: bytesToBase64Pure(new Uint8Array([1, 2, 3, 4])),
+    };
+
+    expect(isGenericEncryptedEnvelope(base)).toBe(false);
+    expect(isGenericEncryptedEnvelope({ ...base, iterations: 3.5 })).toBe(false);
+    expect(isGenericEncryptedEnvelope({ ...base, iterations: MIN_GENERIC_PBKDF2_ITERATIONS })).toBe(
+      true
+    );
+    await expect(decryptTextWithPassphraseGeneric(base, 'passphrase')).rejects.toThrow(
+      /header is damaged or incomplete/i
+    );
+  });
+
   it('names the floor when an envelope asks for too few rounds', async () => {
     const envelope: GenericEncryptedEnvelope = {
       format: 'generic-encrypted-envelope-v1',

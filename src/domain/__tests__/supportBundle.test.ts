@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { buildFullPredefinedSampleSnapshot } from '../sampleData';
 import {
   buildErrorLogsJson,
@@ -222,7 +222,15 @@ describe('src/domain/ isolation & supportBundle', () => {
       },
     ];
 
-    const text = buildErrorLogsJson(entries, summary);
+    // Pin the clock: the bundle stamps `exportedAtIsoUtc`, and a millisecond value ending in the
+    // phone fragment below failed this assertion in about one run in a thousand.
+    let text: string;
+    vi.useFakeTimers({ now: new Date('2026-11-30T00:00:00.000Z') });
+    try {
+      text = buildErrorLogsJson(entries, summary);
+    } finally {
+      vi.useRealTimers();
+    }
     expect(text).not.toContain('breeder@example.com');
     expect(text).not.toContain('/Users/kim');
     expect(text).not.toContain('/home/kim');

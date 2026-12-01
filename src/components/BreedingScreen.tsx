@@ -2400,7 +2400,7 @@ export function BreedingScreen({
                 }
                 placeholder="Optional stud service / pedigree note for recipient..."
                 aria-label="Optional breeding certificate note"
-                className="flex-1 min-w-[240px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                className="flex-1 min-w-[200px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
               />
             </div>
           }
