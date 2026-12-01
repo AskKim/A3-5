@@ -20,7 +20,7 @@ const ROOT = process.cwd();
 const SCRIPT = join(ROOT, 'scripts/verify-sweep-parity.ts');
 const TSX = join(ROOT, 'node_modules/tsx/dist/cli.mjs');
 
-/** A chain, its CI twin, and the four build-only gates the script knows by name. */
+/** A chain, its CI twin, and the five build-only gates the script knows by name. */
 const PACKAGE = {
   scripts: {
     verify: 'npm run lint && npm run verify:improvements && npm run verify:coverage',
@@ -30,7 +30,7 @@ const PACKAGE = {
     build: 'vite build',
     'verify:chunks': 'tsx scripts/chunks.ts',
     'verify:hidden-omission': 'tsx scripts/hidden.ts',
-    'verify:reflow-browser': 'tsx scripts/reflow.ts',
+    'verify:reflow-browser': 'tsx scripts/reflow-browser.ts',
     'verify:site-identity': 'tsx scripts/identity.ts',
     'preflight:lint': 'node preflight.mjs',
   },
@@ -54,7 +54,7 @@ jobs:
         run: npm run verify:chunks
       - name: Hidden modules
         run: npm run verify:hidden-omission
-      - name: Reflow
+      - name: Reflow browser
         run: npm run verify:reflow-browser
       - name: Site identity
         run: npm run verify:site-identity -- --base="/fixture/"
@@ -68,8 +68,8 @@ const TABLE = `| # | Step | Command |
 | 4 | Build | \`npm run build\` |
 | 4b | Chunk graph | \`npm run verify:chunks\` |
 | 4c | Hidden modules | \`npm run verify:hidden-omission\` |
-| 4e | Reflow | \`npm run verify:reflow-browser\` |
-| 4d | Site identity | \`npm run verify:site-identity -- --base="/fixture/"\` |`;
+| 4d | Site identity | \`npm run verify:site-identity -- --base="/fixture/"\` |
+| 4e | Reflow browser | \`npm run verify:reflow-browser\` |`;
 
 const withoutHiddenModules = (table: string) =>
   table
@@ -108,7 +108,7 @@ describe('sweep-table parity', () => {
   });
 
   it('fails when a command cell runs the bare test script', () => {
-    const res = run(fixture(`${TABLE}\n| 4e | Tests | \`npm test\` (\`vitest run\`) |`));
+    const res = run(fixture(`${TABLE}\n| 4f | Tests | \`npm test\` (\`vitest run\`) |`));
     expect(res.status).toBe(1);
     expect(res.stderr).toContain('runs a bare `npm test`');
   });

@@ -1,6 +1,6 @@
-# Post-Alpha-3 milestone. Do not start while 0.1.0-alpha.3 is unreleased.
+# V4 milestone (post-Alpha-3). Do not start while 0.1.0-alpha.3 is unreleased.
 target_release: v0.1.0-alpha.4 or later
-goal: "Extract the content-agnostic framework into its own repo plus a starter template, and keep Pedigree current from it. TARGET RELEASE — after 0.1.0-alpha.3 ships; never part of the alpha.3 release line."
+goal: "V4 — Extract the content-agnostic framework into its own repo plus a starter template, and keep Pedigree current from it. TARGET RELEASE — after 0.1.0-alpha.3 ships; never part of the alpha.3 release line."
 status:
   - [TODO] scripts/audit-layers.ts + scripts/rehearse-engine-extraction.ts + scripts/list-modules.ts | M1 re-baseline BEFORE any edit — run npm run verify:layers, verify:engine, verify:extraction and verify:modules, recount framework vs content modules and LOC, and confirm src/engine/storage/sqliteWasmStorageAdapter.ts still routes every write through persistDatabase(). Correct this plan if any number moved.
   - [TODO] src/utils/ | M2 disposition audit of all 12 files — adopt-an-existing-lib (useAccessibleDialog -> Radix Dialog / React Aria useDialog / native <dialog>.showModal(); useVirtualWindow -> TanStack Virtual or virtua), keep-in-Pedigree (useSpeciesReset, webFileActions bridge hooks, googleCalendarClient, webPdfActions, es2018Shims, canvasUtils, perfTiming, comboboxNav), or fold-into-engine. Record the per-file verdict here before deleting or moving anything.
