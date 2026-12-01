@@ -28,6 +28,7 @@ export const IMP_399: ImprovementEntry = {
     'src/domain/improvements/claims/IMP-399.json',
     'package.json',
     'scripts/README.md',
+    'scripts/post-git-merge.sh',
     'AGENTS.md',
     'GEMINI.md',
     'CLAUDE.md',

@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (384)
+## Logged Improvements (385)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6637,6 +6637,20 @@ Status:     active
 4. Verify the subpath build, not just the root one: `public/` paths inside CSS depend on Vite prepending `base`, and only the `/Pedigree/` build proves the faces load from the deployment path.
 5. After any build that changes the precache set, re-record `scripts/chunk-budget.json` with `npm run verify:chunks -- --write-budget`; the 132 KiB of fonts is a real ceiling move, not noise.
 
+## 2026-12-01 — The Ledger Prose Is Data, Not The Largest Code Chunk
+Why:        Two landings in a row left `main` red on the chunk budget because both sides had written their own `largestChunkKiB`, and the number that moved was always ledger prose.…
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-384.ts`, `src/domain/improvements/entries/imp-390.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/chunk-budget.json` must contain `"ledger-prose"` — *The prose chunk is data only while the budget names it; without the entry its bytes count as code and the next ledger landing needs a hand-raise again.*
+- `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIOS`, `dataChunkCeilings`, `typescriptSourceBytes` — *The derived per-chunk ceiling is the whole point: a later edit that re-pins a number, or drops the source walk, puts the per-entry budget edit back on the write path.*
+
+**Restoration Playbook if Overwritten:**
+1. Re-measure, do not re-pin: run `npm run build` then `npm run verify:chunks`, and compare each data chunk against the ceiling printed beside it. The printed source KiB × ratio is the cap; the recorded `dataChunkKiB` is only a measurement.
+2. If `ledger-prose` does cross its ceiling, split the prose index into more than one lazy chunk or move prose out of the bundle entirely — raising the ratio is a deliberate script edit with a measured reason, never a per-entry fix.
+3. Keep `ledger-prose` in `dataChunks`: dropping it puts the prose bytes back into `largestChunkKiB`, and the next entry needs a hand-raised budget again.
+
 ## 2026-12-01 — Export And Import Labels Name What They Act On
 Why:        A click-through found five export buttons labelled only by file extension, an uploaded spreadsheet titled "ZIP #1" under a HerdBoss heading, a merge dialog that showed counts without saying whether the existing animal survives, and a…
 Changed:    `src/components/ImportExportHubScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/CloudAppFolderSyncPanel.tsx`, `src/domain/syncAndExports.ts`, `src/domain/__tests__/exportersRegistry.test.ts`
@@ -6682,7 +6696,7 @@ Status:     active
 
 ## 2026-12-01 — Handoff Sync — Check `main` At The Start And Land Each Block
 Why:        Agents run concurrently in this repo, and the owner watched the same work being solved twice because an agent held a handoff measured against a main that had already moved, or kept a finished block unlanded until the end of the run.…
-Changed:    `scripts/handoff-sync.ts`, `scripts/plan-claim.ts`, `src/domain/planClaims.ts`, `src/domain/improvements/entries/imp-399.ts`, `src/domain/improvements/claims/IMP-399.json`, `package.json`, `scripts/README.md`, `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `scripts/verify-agent-config.ts`, `IMPROVEMENTS.md`
+Changed:    `scripts/handoff-sync.ts`, `scripts/plan-claim.ts`, `src/domain/planClaims.ts`, `src/domain/improvements/entries/imp-399.ts`, `src/domain/improvements/claims/IMP-399.json`, `package.json`, `scripts/README.md`, `scripts/post-git-merge.sh`, `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `scripts/verify-agent-config.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
