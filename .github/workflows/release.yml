@@ -259,7 +259,10 @@ jobs:
           if [ "$SIGNED" = "true" ]; then
             RELEASE_OUT="${SAFE_REPO}-android-${TAG_VERSION}-release.apk"
           else
-            RELEASE_OUT="${SAFE_REPO}-android-${TAG_VERSION}-release-unsigned.apk"
+            # The Gradle release build falls back to the debug signing config when the ANDROID_*
+            # secrets are absent, so the artefact is signed — just not with a release key. Naming it
+            # "unsigned" was the one thing that was not true; the name now states what happened.
+            RELEASE_OUT="${SAFE_REPO}-android-${TAG_VERSION}-release-debug-signed.apk"
           fi
 
           cp "$DEBUG_SRC" "android_release_out/$DEBUG_OUT"
