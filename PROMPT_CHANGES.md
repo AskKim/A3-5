@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 25
+- **Active Prompt Trackers:** 26
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (26)
+## Logged Prompt Revisions (27)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -431,3 +431,18 @@ Status:     active
 1. Restore the prose from git rather than re-deriving it: the compressed wording was chosen against the pinned tokens, not from a style rule.
 2. Keep every prohibition and limit that was there before the trim; only synonym lists, repeated qualifiers and framing sentences were removed.
 3. Check the budget after any edit with `npm run verify:agent-config`, which prints the byte count against the 40 KB ceiling.
+
+## master_system_prompt 2026-12-01e — Self-Solve Is the Default, Failures Included
+Prompt:     prompts/master_system_prompt.md @ 43c9db22
+Why:        The canonical prompt resolved ambiguities for an agent but said nothing about a failure it could fix itself, so an owner running long or judge-driven work re-entered every red gate by hand.…
+Changed:    §1's self-solve bullet now covers failures as well as ambiguities: a red gate, a failing test, a type error, a broken build, a flaky spec and a resolvable merge conflict are the next thing to fix, and not asking is the default.…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/master_system_prompt.md` must contain `Self-Solve First — Failures Included`, `docs/MISSION_GOALS.md` — *The whole point is that a failure is fixed rather than reported; a rewrite that drops the phrase or the pointer puts the ask-first habit back in every chat.*
+- `docs/MISSION_GOALS.md` must contain `STEP 0 — before claiming anything`, `SELF-SOLVE — default` — *The template is the paste-ready copy of the rule: the step that clears the tree before the claim, and the clause the judge reads as the agent's standing instruction.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the §1 bullet from git, keeping both halves: the default (fix what you can) and the closed stop list. A version with the default alone lets a run guess past a missing credential.
+2. Keep the pointer to `docs/MISSION_GOALS.md`; the template and the rule drift apart if only one of them names the other.
+3. Run `npm run regen:ledgers`, `npm run verify:prompts` and `npm run verify:agent-config` after any edit here.

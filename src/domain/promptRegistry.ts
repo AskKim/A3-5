@@ -1273,6 +1273,48 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '9de30982',
     status: 'active',
   },
+  {
+    id: 'PRM-026',
+    promptFile: 'prompts/master_system_prompt.md',
+    title: 'Self-Solve Is the Default, Failures Included',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-01',
+    intent:
+      'The canonical prompt resolved ambiguities for an agent but said nothing about a failure it could fix itself, so an owner running long or judge-driven work re-entered every red gate by hand. The two rules that made that worse were elsewhere: a mission stops on an errored turn, and a goal the judge cannot check stops as soon as it needs something, which reads as the agent asking permission to do work it was already given.',
+    changeSummary:
+      '§1\'s self-solve bullet now covers failures as well as ambiguities: a red gate, a failing test, a type error, a broken build, a flaky spec and a resolvable merge conflict are the next thing to fix, and not asking is the default. The stop list is closed and short — a missing credential or secret, a decision that changes scope, conflicting requirements, a premise that is factually wrong — and the bullet keeps the existing limits explicit: no forbidden step (live hosting, releases and tags, `import/`), and the same-error circuit breaker stands. It also points at the new `docs/MISSION_GOALS.md`, which carries the paste-ready goal for a judge-driven run: the handoff named, the gates and landing that close a block, the self-solve clause, and the claim ordered after the tree is clean.',
+    trackedFiles: [
+      'prompts/master_system_prompt.md',
+      'docs/MISSION_GOALS.md',
+      'docs/README.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/master_system_prompt.md',
+        requiredSubstrings: ['Self-Solve First — Failures Included', 'docs/MISSION_GOALS.md'],
+        rationale:
+          'The whole point is that a failure is fixed rather than reported; a rewrite that drops the phrase or the pointer puts the ask-first habit back in every chat.',
+      },
+      {
+        filePath: 'docs/MISSION_GOALS.md',
+        requiredSubstrings: ['STEP 0 — before claiming anything', 'SELF-SOLVE — default'],
+        rationale:
+          'The template is the paste-ready copy of the rule: the step that clears the tree before the claim, and the clause the judge reads as the agent\'s standing instruction.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the §1 bullet from git, keeping both halves: the default (fix what you can) and the closed stop list. A version with the default alone lets a run guess past a missing credential.',
+      'Keep the pointer to `docs/MISSION_GOALS.md`; the template and the rule drift apart if only one of them names the other.',
+      'Run `npm run regen:ledgers`, `npm run verify:prompts` and `npm run verify:agent-config` after any edit here.',
+    ],
+    decidedOn: '2026-12-01',
+    version: '2026-12-01e',
+    commitShaOrTag: '43c9db22',
+    status: 'active',
+  },
 ];
 
 /**
