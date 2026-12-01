@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (376)
+## Logged Improvements (377)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6565,3 +6565,17 @@ Status:     active
 1. Keep the claim authoritative: it is machine-written and carries the heartbeat, so `holdMarkerRepair` rewrites the marker and never the claim JSON.
 2. Keep the reconcile call in `scripts/post-git-merge.sh` next to the ledger regeneration; without it a merge ships the stale pair and `verify:plans` fails on `main`.
 3. Run `npm run plans:claim -- reconcile` by hand after resolving a plan-file merge conflict, then commit the rewritten markers in the same commit.
+
+## 2026-12-01 — The Full Suite Uses Both Cores Instead of One
+Why:        `npm run verify` had grown past what a five-minute shell runs comfortably — the gates half is seconds, but the coverage half alone approached the cap — and the fast half of the split could be reported as a full pass.…
+Changed:    `vitest.config.ts`, `src/domain/improvements/prose/imp-390.ts`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `maxWorkers: Math.min(4, Math.max(2, availableParallelism() - 1))` — *Deleting the line silently returns the suite to the one worker vitest picks from the core count on a two-core machine, which is the 275s run this replaced.*
+- `vitest.config.ts` must contain `isolate: true` — *The faster worker count is only safe while each test file still gets its own module world; turning isolation off to win more seconds fails 16 files on shared state.*
+
+**Restoration Playbook if Overwritten:**
+1. Re-measure before changing the number: time `verify:coverage` with the cap absent and present on the same tree, because the win comes from the second core and a one-core runner gains nothing.
+2. Keep the cap. Raising it to "all cores" is what a bigger machine tempts you into, and each extra fork is another jsdom world competing for the same memory.
+3. Do not switch the pool to threads for speed: it surfaced a timezone-order failure, so the failure would arrive disguised as a flake in a suite that is meant to be deterministic.
