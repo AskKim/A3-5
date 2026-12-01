@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (282 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (284 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (370)
+## Logged Improvements (380)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1182,7 +1182,8 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `.env.example` must contain `# No required environment variables.` — *Keep .env.example present with zero secret placeholders to satisfy IMP-008.*
 - `.github/workflows/build-android-apk.yml` must contain `NODE_ENV: production` — *Android APK CI must force NODE_ENV=production so jsx-dev-runtime never ships in APK assets.*
-- `index.html` must contain `indexedDbAvailable`, `media="print"`, `this.media='all'` — *Preflight must allow Safari Lockdown/Private Ephemeral Mode and keep Google Fonts non-render-blocking.*
+- `index.html` must contain `indexedDbAvailable`, `plus-jakarta-sans-latin.woff2` — *Preflight must allow Safari Lockdown/Private Ephemeral Mode, and the brand faces must stay self-hosted: IMP-376 replaced the async Google Fonts link with precached local files, so…*
+  - Forbidden regression: `fonts.googleapis.com`, `fonts.gstatic.com`
 - `vite.config.ts` must contain `codeSplitting`, `vendor-react`, `vendor-icons`, `vendor-sql` — *Rolldown code-splitting must isolate vendor chunks and consolidate lucide-react micro-chunks.*
 - `src/engine/binaryEncoding.ts` must contain `utf8StringToBytes`, `bytesToUtf8String`, `bytesToBase64Pure`, `base64ToBytesPure`, `dataUrlToBinary`, `binaryToDataUrl` — *Pure TS binary/base64/dataURL encoding helpers must stay decoupled from fflate and DOM.*
 - `src/storage/webSqliteAdapter.ts` must contain `PRAGMA table_info(`, `BEGIN TRANSACTION;`, `ROLLBACK;`, `this.loadSnapshotUnlocked({ lightweightPhotos: true })` — *SQLite migrations must be version-gated, PRAGMA-checked, atomic, and memory-bounded during pre-upgrade backups.*
@@ -1268,7 +1269,8 @@ npm run lint && npm run build
 - `src/storage/vetDocsFolder.ts` must contain `VET_DOCS_HANDLE_KEY`, `VET_DOCS_META_LS_KEY`, `connectVetDocsFolder`, `scanVetDocsDirectory`, `markVetDocsBackedUpNow`, `clearAllVetDocsFolderState` — *Vet PDF folder adapter must persist read-only directory handles, scan PDFs safely, track backup acknowledgments, and support full factory reset cleanup.*
 - `src/hooks/useWorkspaceStore.ts` must contain `clearAllVetDocsFolderState` — *Factory reset and sync-state wipe flows must clear stored vet PDF handles and metadata.*
 - `src/components/HealthReferencePanel.tsx` must contain `HealthReferencePanel`, `HealthReferenceModal`, `platformBridge.openExternalUrl`, `URL.revokeObjectURL` — *Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.*
-- `src/App.tsx` must contain `HealthReferenceModal`, `vetDocsReminder.showBanner`, `onOpenHealthReference` — *App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.*
+- `src/App.tsx` must contain `HealthReferenceModal`, `vetDocsReminder.showBanner` — *App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.*
+- `src/components/settingsScreenStoreProps.ts` must contain `onOpenHealthReference`
 - `src/components/SpeciesDashboardScreen.tsx` must contain `onOpenHealthReference` — *Species Dashboard must expose quick Health Wikis & Vet PDFs launcher.*
 - `src/components/HerdScreen.tsx` must contain `onOpenHealthReference` — *Animal Health Journal must expose contextual Health Wikis & Vet PDFs launcher.*
 - `src/components/SettingsAndSyncScreen.tsx` must contain `onOpenHealthReference` — *Barn Settings must expose Health Reference Wikis & Local Vet PDF Folder launcher.*
@@ -1688,8 +1690,9 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/components/SettingsAndSyncScreen.tsx` must contain `Settings &amp; Preferences`, `onOpenAdmin`, `handleOpenAboutTrigger`, `AboutModal` — *SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.*
+- `src/components/settingsScreenStoreProps.ts` must contain `onOpenAdmin`
 - `src/components/AboutModal.tsx` must contain `The Free Pedigree Project`, `100% On-Device`, `Zero Telemetry`, `AGPL-3.0` — *AboutModal must present app details, offline architecture, and AGPL-3.0 license.*
-- `src/App.tsx` must contain `returnRouteFromPrompts`, `onOpenAdmin` — *App.tsx must wire the Admin entry point and still track return routing for PromptsDirectoryScreen, which now opens from Admin.*
+- `src/App.tsx` must contain `returnRouteFromPrompts` — *App.tsx must wire the Admin entry point and still track return routing for PromptsDirectoryScreen, which now opens from Admin.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep Settings header title, quick navigation links (Prompts, About, Developer, Help), and 8 modular subunits in `src/components/SettingsAndSyncScreen.tsx`.
@@ -5865,11 +5868,11 @@ Status:     active
 ## 2026-11-30 — Land on Main Before Asking for the Next Handoff
 Why:        The close-out line kept ending with an offer to start another handoff, which read as if the run were finished while its work still had to be pushed and merged.…
 Changed:    `AGENTS.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-338.json`, `src/domain/improvements/entries/imp-338.ts`, `IMPROVEMENTS.md`
-Status:     active
+Status:     superseded by IMP-383
 
 **Automated Invariants Checked:**
-- `AGENTS.md` must contain `Land the work before you ask for more`, `a local commit, an unpushed branch or a green local gate run is`, `Never offer, claim or start another handoff` — *The closing line is the only place the owner sees what the run needs; if it offers more work while commits are unlanded, the run looks finished when it is not.*
-- `GEMINI.md` must contain `Landing comes before the next claim`, `no new plan is claimed until it is landed` — *Claiming is how a new handoff starts, so the landing rule has to sit next to the claim rules rather than only in the turn-end formatting section.*
+- `AGENTS.md` must contain `Landing Authority`, `A handoff is finished`, `Never offer, claim or start another handoff` — *The closing line is the only place the owner sees what the run needs; if it offers more work while commits are unlanded, the run looks finished when it is not.*
+- `GEMINI.md` must contain `Landing Authority, then the next claim`, `finish that landing before claiming anything new` — *Claiming is how a new handoff starts, so the landing rule has to sit next to the claim rules rather than only in the turn-end formatting section.*
 
 **Restoration Playbook if Overwritten:**
 1. Finish the checks first, then push the run’s commits to `main` (or merge the branch) through the repo’s own process before writing the closing line.
@@ -6110,7 +6113,7 @@ Status:     active
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `reads only peer deltas and writes its own delta plus the master snapshot`, `stops scanning after the peer-file batch limit`, `skips encrypted peers without a passphrase and decrypts them when it matches` — *These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `'pedigree-vault-archive:true'`, `Archive sync file handle does not support createWritable().` — *The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `resumes a persisted folder sync only while permission is granted`, `reason: 'permission_required', folderName: 'Farm Sync'` — *A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The newest entry pins the measured data-chunk ceiling; every older entry carries the shape token, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The budget file must keep a data-chunk ceiling of its own; the number is re-measured by `--write-budget`, so pinning the key keeps this invariant true across every ratchet instead…*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
@@ -6349,7 +6352,7 @@ Status:     active
 
 ## 2026-12-01 — A Release Is A Manual Dispatch, Not A Pushed Tag
 Why:        The owner releases by opening Actions → Release PWA & Android Bundle → Run workflow and filling the form. Four documents and two preflight prompts still described a release as something that happens when a `v*.*.*` tag is pushed, and the…
-Changed:    `docs/HOW_TO_CREATE_A_RELEASE.md`, `.github/WORKFLOWS_GUIDE.md`, `README.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `prompts/preflight/uni/human-review-needed.md`, `prompts/preflight/uni/run/release-plan.md`, `prompts/preflight/uni/run/release-check.md`, `prompts/preflight/uni/run/read/release-check-readme.md`, `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md`, `docs/plans/handoff-v3-pin-readiness.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Changed:    `docs/HOW_TO_CREATE_A_RELEASE.md`, `.github/WORKFLOWS_GUIDE.md`, `README.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `prompts/preflight/uni/human-review-needed.md`, `prompts/preflight/uni/run/release-plan.md`, `prompts/preflight/uni/run/release-check.md`, `prompts/preflight/uni/run/read/release-check-readme.md`, `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md`, `docs/plans/handoff-v3-pin-readiness.yaml`, `src/domain/releaseCopyAudit.ts`, `src/domain/__tests__/releaseCopyAudit.test.ts`, `scripts/audit-docs.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6358,6 +6361,8 @@ Status:     active
 - `prompts/preflight/uni/human-review-needed.md` must contain `Do not push the tag yourself` — *The sign-off step is the last instruction a human follows before releasing; an instruction to push the tag there is the one place the mistake would actually be made.*
 - `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md` must contain `Never pin it with a pushed tag`, `## Phase 5` — *This file is rendered inside Admin → Pre-release verification, so its Phase 5 wording is the release instruction an operator actually reads there;…*
 - `prompts/preflight/uni/run/release-check.md` must contain `created by the release dispatch`, `never push it` — *The tag-mechanics bullet is the prompt an agent follows at release time; without the owner of the tag named there, a passing version check reads as permission to tag the commit…*
+- `src/domain/__tests__/releaseCopyAudit.test.ts` must contain `fails on each way a page can tell a reader to push the tag`, `passes on the warnings this repo keeps`, `finds nothing in the rendered Admin page and prompt corpus on this tree` — *The gate is only as good as the proof it bites: the first two cases are the instruction/warning pair the owner asked for, and the last one fails `npm test` if the real surfaces…*
+- `scripts/audit-docs.ts` must contain `findPushTagInstructions`, `RELEASE_COPY_SCOPES`, `rendered copy telling a reader to push a tag` — *The two scopes are the copies the app renders, the negation rule is what separates a warning from an instruction, and the section title is what puts the finding in the report;…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the release path described as one manual press: `workflow_dispatch` with the version in the form, never a local `git tag` + `git push`.
@@ -6393,11 +6398,12 @@ Status:     active
 
 ## 2026-12-01 — The Per-File Entries Stop Carrying Their Own Prose
 Why:        The registry payload grows with every entry because prose is the bulk of it. Establish the seam in S1, then move the per-file entries first so the pattern — and the gate that proves the ledger did not change — is settled before the five…
-Changed:    `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/imp-310.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `scripts/registry-entries.ts`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/domain/__tests__/improvementRegistry.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Changed:    `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/imp-310.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `scripts/registry-entries.ts`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/domain/__tests__/improvementRegistry.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `src/domain/improvementRegistry.ts` must contain `await import('./improvements/prose')`, `IMPROVEMENTS_PROSE[entry.id]` — *The dynamic import is the whole point of the slice: without it the prose rides in the data chunk again, and without the map lookup `loadImprovementsProse()` returns nothing for a…*
+- `scripts/registry-entries.ts` must contain `INLINE_PROSE = /^\s+(summary|userIntent|restorePlaybook):/m` — *Eleven entries written with four-space keys kept a full duplicate of their prose beside the module, because the old pattern only matched two spaces;…*
 - `scripts/registry-entries.ts` must contain `INLINE_PROSE`, `renderProseIndex`, `PROSE_INDEX_FILE` — *These are the three halves of the new gate: it detects a prose field left inline, generates `prose/index.ts`, and fails when that generated index drifts.*
 - `src/domain/improvements/entries/imp-310.ts` must contain `export const IMP_310: ImprovementEntry` — *A per-file entry never carries prose again; the forbidden token is what catches a hand-written entry that skips the prose module.*
   - Forbidden regression: `  summary:`
@@ -6405,6 +6411,12 @@ Status:     active
 - `src/domain/improvements/registry-part-01.ts` must contain `export const REGISTRY_PART_01: ImprovementEntry[]` — *S3 moved IMP-001…IMP-017 prose into `improvements/prose/`; these tokens catch a merge that restores the old inline shape and quietly puts the prose back in the part chunk.*
   - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
 - `src/domain/improvements/registry-part-02.ts` must contain `export const REGISTRY_PART_02: ImprovementEntry[]` — *Same guard for IMP-018…IMP-034: the frozen parts keep ids, titles, files and invariants; only their prose moved, and the ledger render proved byte-identical.*
+  - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
+- `src/domain/improvements/registry-part-03.ts` must contain `export const REGISTRY_PART_03: ImprovementEntry[]` — *S4 moved IMP-035…IMP-051 prose out; the token guards against an inline field returning to the frozen part.*
+  - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
+- `src/domain/improvements/registry-part-04.ts` must contain `export const REGISTRY_PART_04: ImprovementEntry[]` — *Same guard for IMP-052…IMP-068, whose prose now lives in `improvements/prose/`.*
+  - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
+- `src/domain/improvements/registry-part-05.ts` must contain `export const REGISTRY_PART_05: ImprovementEntry[]` — *The last frozen part (IMP-069…IMP-308) is now prose-free too, so the data chunk holds ids, titles, files and invariants only.*
   - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The newest entry pins the measured data-chunk ceiling and every older entry carries the shape token, so the next ratchet edits one place rather than history;…*
 
@@ -6446,18 +6458,175 @@ Status:     active
 2. If the gate reports a claim missing from main, push `src/domain/improvements/claims/IMP-NNN.json` alone and re-run; do not renumber to dodge it, because the id is still unpushed.
 3. Keep the no-remote-ref case a warning: a shallow CI checkout has no `origin/main`, and failing there would redden every pull request.
 
-## 2026-12-01 — The Owner Queue Has One Page, and a Gate That Keeps It Honest
-Why:        After the site, preflight, test and handoff review, the owner asked for all of the person-only items to be gathered in one place that is easy to work from, reachable from the Admin page, with checkboxes to mark what is already done, and…
-Changed:    `src/domain/humanAttentionRegister.ts`, `src/components/HumanAttentionRegisterPage.tsx`, `src/components/AdminScreen.tsx`, `src/components/__tests__/humanAttentionRegisterPage.render.test.tsx`, `src/components/__tests__/adminScreen.render.test.tsx`, `scripts/verify-human-register.ts`, `package.json`, `.github/workflows/ci.yml`, `src/components/README.md`, `src/domain/README.md`
-Rejected:   A fourth lazy route for the page: it would need a new module id, an `App.tsx` edit with a boot-SHA re-pin, one more chunk and a chunk-budget re-pin, all for an owner-only surface that is hidden with `admin` anyway. It is rendered in place, with its own "Back to Admin", and the tick state stays a local convenience rather than a record.
+## 2026-12-01 — The Gates Half Says the Coverage Floor Has Not Run
+Why:        Splitting `verify` into `verify:gates` and `verify:coverage` let each half finish inside a five-minute shell, but it also made a fast green half look like a full verification: the gates half ended on its last gate and said nothing about…
+Changed:    `package.json`, `scripts/README.md`, `src/domain/improvements/prose/imp-382.ts`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/verify-human-register.ts` must contain `HUMAN_REGISTER_OWNER_CHECKS`, `HUM_ITEM_PATTERN`, `OPEN_STEP_PATTERN` — *The three legs are the whole currency contract: owner-check wording, the prompt copy it mirrors, and a tracked plan that still has open work.…*
-- `src/domain/humanAttentionRegister.ts` must contain `HUMAN_REGISTER_REVIEWED_ON`, `HUMAN_REGISTER_OWNER_CHECKS` — *The reviewed date and the owner-check mirror are what the page and the gate agree on; without them the gate has nothing to compare.*
-- `src/components/AdminScreen.tsx` must contain `HumanAttentionRegisterPage`, `Human attention` — *The entry point is the Admin tool card. Removing it leaves an unreachable page and a dead lazy import in the admin chunk.*
+- `package.json` must contain `Coverage floor NOT run yet` — *The whole honesty fix is the printed line; a future tidy-up of the chain that drops the trailing print silently restores a green half that reads like a full pass.*
+- `scripts/README.md` must contain `quoted as a full pass` — *The scripts index is where a reader learns what each half proves; it must keep saying that a green `verify:gates` is not the full verification.*
 
 **Restoration Playbook if Overwritten:**
-1. Keep the anchors narrow: an evidence substring that survives a reworded file proves nothing, so rewrite the row when the file changes rather than widening the anchor.
-2. Keep four sections apart: the owner rows, the read-only agent queue, the owner-check mirror and the gate are each edited for a different reason.
-3. When a tracked plan closes, update the row in the same run — the gate is designed to fail there, not to be silenced.
+1. Keep the notice in `verify:gates` and not in `verify`: only the half that cannot know the outcome should say the outcome is outstanding, otherwise the wording has to guess which context it is in.
+2. Write the notice without the `npm run <script>` form. `verify:sweep-parity` expands a chain body by matching exactly that pattern, so a notice phrased that way would be counted as a gate and fail the parity check with a phantom duplicate.
+3. Do not "fix" the split by merging the halves again: each one has to fit a five-minute shell, and the notice is what keeps the short half honest.
+
+## 2026-12-01 — Landing Authority — Any Agent Commits, Pushes and Merges to `main`
+Why:        Every rule file made a landing the owner’s move, so an agent that had already run the gates still stopped and asked for a push it was perfectly capable of doing.…
+Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `prompts/start_new_backlog_prompt.md`, `prompts/resume_backlog_plan_prompt.md`, `scripts/verify-agent-config.ts`, `scripts/README.md`, `src/domain/promptRegistry.ts`, `src/domain/improvements/claims/IMP-383.json`, `src/domain/improvements/entries/imp-383.ts`, `src/domain/improvements/prose/imp-383.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `Landing Authority`, `may commit, push and merge to `main``, `never by force-push` — *The grant plus its two strongest guardrails: a paraphrase that drops the force-push ban or the merge-in rule is a weaker policy than the owner set.*
+- `GEMINI.md` must contain `Landing Authority, then the next claim`, `commit, push and merge to `main`` — *Claiming a new handoff is the step that used to be blocked on an unlanded run, so the authority has to sit beside the claim rules, not only in the turn-end section.*
+- `prompts/master_system_prompt.md` must contain `gate row on the landed tip`, `§8 Landing Authority` — *The release rule used to end at “the gate row on the tip plus the handoff”, which reads as an unlanded stop; the landed-tip wording is what keeps the owner-only tag rule from…*
+- `prompts/start_new_backlog_prompt.md` must contain `Land the work on `main` yourself (§8 Landing Authority)` — *The backlog prompts are read as the whole procedure by some runs, so their wrap-up has to land the work and report the SHA rather than hand the landing back.*
+- `scripts/verify-agent-config.ts` must contain `id: 'landing'`, `Landing Authority` — *Eight platform copies are only as good as the gate that reads them; remove this invariant and six of them can quietly go back to asking for permission.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the landing authority in `AGENTS.md` §8 ahead of the close-out bullets — every platform file repeats the same sentence and §8 is canonical.
+2. Keep `release`, `deploy-pages.yml` and `release.yml` out of the grant: the authority covers `main` only, never live hosting.
+3. Run `npm run verify:agent-config` after editing any rule file; it names the platform file that lost the rule.
+
+## 2026-12-01 — The Registry Data Ceiling Is Derived, Not Re-Pinned
+Why:        Recording a fix in the improvement registry kept turning `main` red. Every entry adds prose to a lazily loaded registry chunk, the chunk sat at a budget somebody had measured by hand, and the next entry pushed it over until a person raised…
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-375.ts`, `scripts/README.md`, `docs/plans/handoff-merge-collisions.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIOS`, `typescriptSourceBytes`, `dataChunkCeilings` — *The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"dataChunks": [` — *The chunk is still named and its last measurement still recorded, so a reader can see what the ceiling was derived against; the number is no longer what the gate enforces.*
+- `scripts/README.md` must contain `derived from the registry source size` — *The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.*
+
+**Restoration Playbook if Overwritten:**
+1. Remember the ceiling is derived: never re-add a numeric `dataChunkKiB` token to a registry entry, and never raise `scripts/chunk-budget.json` to make one entry pass.
+2. When the gate does fail, it means chunk growth outran registry source growth — split or lazy-load what grew. `DATA_CHUNK_SOURCE_RATIO` is the escape hatch for a deliberate bundler change, and raising it is a script edit with a measured reason in the commit.
+3. The source sum excludes `improvements/prose/` on purpose: after the prose split those strings ship in the separate `ledger-prose` chunk, so counting them would let a prose move inflate a ceiling it no longer feeds.
+
+## 2026-12-01 — Tagging And Releasing Stay With The Owner
+Why:        The owner tags and releases through personal procedures of their own, and an agent run offered to tag `v0.1.0-alpha.3` after a green gate row. The release guides already described one manual dispatch, but no rule file told an assistant…
+Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `scripts/verify-agent-config.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvements/entries/imp-385.ts`, `src/domain/improvements/prose/imp-385.ts`, `EXTRACTION_INVENTORY.md`, `PROMPT_CHANGES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `Releases and tags are the owner's own procedures`, ``git push --tags`` — *This is the canonical wording every platform copy defers to; if it goes, the platform bullets have nothing to point at.*
+- `scripts/verify-agent-config.ts` must contain `id: 'release-owner'`, `needles: ['git tag', 'Run workflow']` — *The gate is what keeps the rule in all eight rule files; a prose-only rule is the drift this entry exists to stop.*
+- `prompts/master_system_prompt.md` must contain `Releases and Tags Are Owner-Only`, `it never offers to tag` — *Platforms that load the master prompt before `AGENTS.md` must meet the same limit, including the close-out line that used to offer the tag.*
+
+**Restoration Playbook if Overwritten:**
+1. Restore the rule in `AGENTS.md` first and then the platform copies: a platform file that loses it is the one an agent actually reads.
+2. Keep the gate invariant in step with the wording — `verify:agent-config` fails on a missing needle, so change both together.
+3. Do not re-add an offer to tag to any close-out line, and do not dispatch `release.yml` from an agent run: the owner presses it.
+
+## 2026-12-01 — The Scan Engine Is Ours, And The Preview Cannot Run Script
+Why:        A deep audit of the site found that `createWorker("eng", 1, { logger })` passed no `workerPath`/`corePath`/`langPath`, so tesseract.js used its `cdn.jsdelivr.net` defaults: the scanner downloaded third-party JavaScript and 3 MB of English…
+Changed:    `src/storage/ocrEngineAssets.ts`, `public/ocr/worker.min.js`, `public/ocr/tesseract-core-simd-lstm.wasm.js`, `public/ocr/eng.traineddata.gz`, `src/storage/pedigreeOcrScanner.ts`, `src/storage/feedTagOcr.ts`, `src/storage/__tests__/ocrEngineAssets.test.ts`, `src/components/PrintPreviewModal.tsx`, `src/components/__tests__/printPreview.render.test.tsx`, `src/components/PedigreeOcrScannerPanel.tsx`, `src/sw.ts`, `vite.config.ts`, `scripts/chunk-budget.json`, `.github/workflows/ci.yml`, `.github/workflows/preflight.yml`, `.github/workflows/release.yml`, `.github/dependabot.yml`, `README.md`, `THIRD_PARTY_NOTICES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/ocrEngineAssets.ts` must contain `workerBlobURL: false`, `ocr/` — *The library keeps a jsDelivr default in its own bundle; the explicit paths plus blob-URL off are the only thing that stops a remote worker load.*
+- `src/components/PrintPreviewModal.tsx` must contain `sandbox="allow-same-origin"`, `referrerPolicy="no-referrer"` — *Removing the sandbox puts every generated document back on the app origin with IndexedDB in reach of one escaping miss.*
+- `src/sw.ts` must contain `SHARE_INBOX_MAX_FILE_BYTES`, `ocr-engine` — *The share target is the one path that buffers a body before page code runs, and the engine cache is what makes the second scan work offline.*
+- `.github/workflows/ci.yml` must contain `permissions:` — *A workflow with no permissions block inherits the repository default, and this one runs on fork pull requests.*
+- `.github/dependabot.yml` must contain `package-ecosystem: github-actions` — *Advisory response is not a control while alerts are off and nothing opens a PR; the actions ecosystem is the one that can change what CI executes.*
+
+**Restoration Playbook if Overwritten:**
+1. Restore public/ocr/ (worker, LSTM SIMD core and eng.traineddata.gz) from the tesseract.js and @tesseract.js-data packages named in THIRD_PARTY_NOTICES.md; without them the scanner shows its manual-entry fallback instead of loading a CDN.
+2. Re-apply OCR_ENGINE_PATHS to every createWorker call: a call site that omits it silently restores the jsDelivr default.
+3. Re-add sandbox="allow-same-origin" and referrerPolicy="no-referrer" to the preview iframe; without them any escaping miss executes with the app origin.
+4. Restore the ocr/** globIgnore and the ocr-engine CacheFirst route together: one without the other either bloats the precache or breaks offline scans.
+
+## 2026-12-01 — A Hand-Resolved Merge Rebuilds the Renders Before It Commits
+Why:        Two merges in one session were resolved by hand and committed with `git commit`, which fires `post-merge` for neither, so the committed IMPROVEMENTS.md and MODULES.md were the pre-merge renders.…
+Changed:    `.githooks/pre-commit`, `scripts/post-git-merge.sh`, `scripts/install-git-hooks.mjs`
+Rejected:   Waiting for `npm run verify` to catch it: verify runs after the commit exists, so the red lands on main instead of the commit — which is exactly how two merges reddened main in one session.
+Status:     active
+
+**Automated Invariants Checked:**
+- `.githooks/pre-commit` must contain `post-git-merge.sh --stage` — *The hook is the only thing that rebuilds the renders on a commit that is not a merge; without it the post-merge path is the whole guard again.*
+- `scripts/post-git-merge.sh` must contain `--stage`, `git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md` — *Rendering without staging leaves the fresh files dirty, so the commit still carries the stale render it was meant to replace.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the rebuild in `pre-commit` on every commit: it is idempotent, it costs a few seconds, and it is the only hook a hand-resolved merge fires.
+2. If a commit ever lands with a stale render anyway, run `npm run regen:ledgers` and `npx tsx scripts/list-modules.ts --write` and commit the result — never hand-edit either file.
+3. A clone that never ran `npm run prepare` has no hooks at all; CI still runs `verify`, so the guard degrades from immediate to after-the-push rather than disappearing.
+
+## 2026-12-01 — A Merged Plan Hold Rebuilds Its Marker From the Claim
+Why:        Two chats can be on different handoffs and both land, and the repo already regenerates its rendered ledgers after a merge for exactly that reason.…
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `scripts/post-git-merge.sh`, `AGENTS.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-389.json`, `src/domain/improvements/entries/imp-389.ts`, `src/domain/improvements/prose/imp-389.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/planClaims.ts` must contain `holdMarkerRepair`, `reason: 'stale'` — *The repair is one pure rule, so the CLI, the hook and the gate cannot disagree about which half wins; deleting it makes the marker writable by two chats again.*
+- `scripts/plan-claim.ts` must contain `case 'reconcile'`, `holdMarkerRepair` — *Without the command the only cure for a divergent pair is a hand edit of another chat's marker, which is the collision this removes.*
+- `scripts/post-git-merge.sh` must contain `scripts/plan-claim.ts reconcile` — *The hook is what makes it automatic: a merge that never calls reconcile ships the stale marker and `verify:plans` fails on main for every chat.*
+- `scripts/verify-plans.ts` must contain `plans:claim -- reconcile` — *The gate still refuses a divergent pair, but it now names the one command that repairs it instead of asking the reader which side is stale.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the claim authoritative: it is machine-written and carries the heartbeat, so `holdMarkerRepair` rewrites the marker and never the claim JSON.
+2. Keep the reconcile call in `scripts/post-git-merge.sh` next to the ledger regeneration; without it a merge ships the stale pair and `verify:plans` fails on `main`.
+3. Run `npm run plans:claim -- reconcile` by hand after resolving a plan-file merge conflict, then commit the rewritten markers in the same commit.
+
+## 2026-12-01 — The Full Suite Uses Both Cores Instead of One
+Why:        `npm run verify` had grown past what a five-minute shell runs comfortably — the gates half is seconds, but the coverage half alone approached the cap — and the fast half of the split could be reported as a full pass.…
+Changed:    `vitest.config.ts`, `src/domain/improvements/prose/imp-390.ts`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `maxWorkers: Math.min(4, Math.max(2, availableParallelism() - 1))` — *Deleting the line silently returns the suite to the one worker vitest picks from the core count on a two-core machine, which is the 275s run this replaced.*
+- `vitest.config.ts` must contain `isolate: true` — *The faster worker count is only safe while each test file still gets its own module world; turning isolation off to win more seconds fails 16 files on shared state.*
+
+**Restoration Playbook if Overwritten:**
+1. Re-measure before changing the number: time `verify:coverage` with the cap absent and present on the same tree, because the win comes from the second core and a one-core runner gains nothing.
+2. Keep the cap. Raising it to "all cores" is what a bigger machine tempts you into, and each extra fork is another jsdom world competing for the same memory.
+3. Do not switch the pool to threads for speed: it surfaced a timezone-order failure, so the failure would arrive disguised as a flake in a suite that is meant to be deterministic.
+
+## 2026-12-01 — Settings Gets A Store-Facade Builder Like The Other Three Screens
+Why:        Every other screen had its props built by one named builder, so the shell no longer knew which store key fed which prop — Settings was the exception, and it was the largest hand-wired block left.…
+Changed:    `src/components/settingsScreenStoreProps.ts`, `src/components/__tests__/settingsScreenStoreProps.test.tsx`, `src/components/README.md`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `MODULES.md`, `EXTRACTION_INVENTORY.md`, `docs/plans/handoff-store-facade-adoption.yaml`, `src/domain/improvements/claims/IMP-391.json`, `src/domain/improvements/entries/imp-391.ts`, `src/domain/improvements/prose/imp-391.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/settingsScreenStoreProps.ts` must contain `buildSettingsScreenProps`, `calendarModuleEnabled ? store.exportTasksToCalendar : undefined` — *The calendar gate is the one decision in this mapping that is not a rename: moving it into the shell would make the screen's launcher depend on who renders it, which is what the…*
+- `src/App.tsx` must contain `buildSettingsScreenProps({` — *The shell keeps one spread and no per-prop mapping; a hand-added attribute beside it is the regression this entry measures.*
+- `src/components/__tests__/settingsScreenStoreProps.test.tsx` must contain `describe('buildSettingsScreenProps'`, `calendarModuleEnabled: false` — *The off-state of the calendar module is the only branch a typecheck cannot prove; without this case a dropped gate still compiles.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the `ics-calendar` gate inside `buildSettingsScreenProps`; a caller that decides it re-introduces the shell knowledge the seam removes.
+2. Keep `src/App.tsx` down to one `{...buildSettingsScreenProps({...})}` spread for the settings route, and re-pin `BOOT_ENTRY_LOCK_CHECKSUMS` with `npm run relock:boot -- --write` in the same commit as any edit there.
+3. Run `npm run verify:facades` and `npm run verify:contract` after touching a builder: the first proves the screen still reaches the store through the facades, the second proves the 200-key store contract did not move.
+
+## 2026-12-01 — The Brand Faces Ship With The App, Not With A CDN
+Why:        `index.html` fetched Fraunces, Plus Jakarta Sans and JetBrains Mono from `fonts.googleapis.com` behind the usual `media="print"` / `onload="this.media='all'"` trick.…
+Changed:    `public/fonts/fraunces-latin.woff2`, `public/fonts/plus-jakarta-sans-latin.woff2`, `public/fonts/jetbrains-mono-latin.woff2`, `public/fonts/OFL.txt`, `src/index.css`, `index.html`, `src/sw.ts`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/rationales.ts`, `src/storage/__tests__/postImportHardening.test.ts`, `THIRD_PARTY_NOTICES.md`, `scripts/chunk-budget.json`, `prompts/preflight/uni/run/audit.md`, `.github/workflows/ci-reusable.yml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `index.html` must contain `/fonts/plus-jakarta-sans-latin.woff2`, `/fonts/fraunces-latin.woff2` — *The forbidden pair is the whole point: a CDN `<link>` reintroduced "just for a new weight" would pass every other gate in the repository.*
+  - Forbidden regression: `fonts.googleapis.com`, `fonts.gstatic.com`
+- `src/index.css` must contain `@font-face`, `font-display: swap`, `unicode-range`, `fraunces-latin.woff2`, `plus-jakarta-sans-latin.woff2`, `jetbrains-mono-latin.woff2` — *All three families must keep a self-hosted face with a latin `unicode-range`; without the range a non-latin glyph is claimed by the subset and renders as tofu, and nothing else in…*
+- `src/sw.ts` must contain `precacheAndRoute` — *A runtime font cache is dead weight once the files are precached, and its presence would re-open the third-party route it was written for.*
+  - Forbidden regression: `google-fonts-cache`, `fonts.googleapis`
+- `THIRD_PARTY_NOTICES.md` must contain `SIL Open Font License 1.1`, `public/fonts/OFL.txt` — *Self-hosting turns a runtime load into a redistribution, so the licence text must travel with the app; the notices previously claimed the app shipped no web fonts.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the `@font-face` family names identical to the three Tailwind custom properties in `src/index.css` — the swap is invisible only because `--font-display`, `--font-sans` and `--font-mono` still name the same families.
+2. Keep the `unicode-range` on every face. The files are latin subsets, and the range is what lets a Cyrillic or CJK name fall through to the platform stack instead of rendering as tofu.
+3. When adding a weight, re-download the variable subset with a wider range rather than adding a second `@font-face`: the whole file is 27-66 KiB and a second block duplicates the axis.
+4. Verify the subpath build, not just the root one: `public/` paths inside CSS depend on Vite prepending `base`, and only the `/Pedigree/` build proves the faces load from the deployment path.
+5. After any build that changes the precache set, re-record `scripts/chunk-budget.json` with `npm run verify:chunks -- --write-budget`; the 132 KiB of fonts is a real ceiling move, not noise.
+
+## 2026-12-01 — The Ledger Prose Is Data, Not The Largest Code Chunk
+Why:        Two landings in a row left `main` red on the chunk budget because both sides had written their own `largestChunkKiB`, and the number that moved was always ledger prose.…
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-384.ts`, `src/domain/improvements/entries/imp-390.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/chunk-budget.json` must contain `"ledger-prose"` — *The prose chunk is data only while the budget names it; without the entry its bytes count as code and the next ledger landing needs a hand-raise again.*
+- `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIOS`, `dataChunkCeilings`, `typescriptSourceBytes` — *The derived per-chunk ceiling is the whole point: a later edit that re-pins a number, or drops the source walk, puts the per-entry budget edit back on the write path.*
+
+**Restoration Playbook if Overwritten:**
+1. Re-measure, do not re-pin: run `npm run build` then `npm run verify:chunks`, and compare each data chunk against the ceiling printed beside it. The printed source KiB × ratio is the cap; the recorded `dataChunkKiB` is only a measurement.
+2. If `ledger-prose` does cross its ceiling, split the prose index into more than one lazy chunk or move prose out of the bundle entirely — raising the ratio is a deliberate script edit with a measured reason, never a per-entry fix.
+3. Keep `ledger-prose` in `dataChunks`: dropping it puts the prose bytes back into `largestChunkKiB`, and the next entry needs a hand-raised budget again.

@@ -2,56 +2,74 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The owner's queue now has its own page inside Admin, with a tick list for
- * this device, and a check that goes red the moment the page describes work that has finished.
- * PART 2 — FOR AI / DEVELOPERS: IMP-387. The register data lives in
- * `@domain/humanAttentionRegister`; `HumanAttentionRegisterPage` renders it inside the Admin chunk,
- * and `npm run verify:human-register` (in `verify:gates` and `ci.yml`) proves every evidence anchor,
- * every tracked plan's open step and the owner-check wording against the prompt modules.
- * Registered through `./index.ts`; never move it into `registry-part-0N.ts`.
+ * PART 1 — FOR HUMANS: The paper-scan OCR engine now ships with the app instead of being fetched from a
+ * CDN, the print preview is sandboxed, and the release/CI plumbing says what it actually does.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-387. Registered through `./index.ts`, which is generated; prose
+ * lives in `../prose/imp-387.ts`.
  */
+
 import type { ImprovementEntry } from '../types';
 
 export const IMP_387: ImprovementEntry = {
   id: 'IMP-387',
-  claimToken: 'f17c93bc-2350-491d-8c90-4fffd3f851c5',
-  title: 'The Owner Queue Has One Page, and a Gate That Keeps It Honest',
-  category: 'workflow-polish',
+  claimToken: '76aa97cd-edfd-4565-8337-a0251bbee5b8',
+  title: 'The Scan Engine Is Ours, And The Preview Cannot Run Script',
+  category: 'stability-pwa',
   release: 'post-alpha.3',
   source: 'session',
   decidedOn: '2026-12-01',
+  status: 'active',
   files: [
-    'src/domain/humanAttentionRegister.ts',
-    'src/components/HumanAttentionRegisterPage.tsx',
-    'src/components/AdminScreen.tsx',
-    'src/components/__tests__/humanAttentionRegisterPage.render.test.tsx',
-    'src/components/__tests__/adminScreen.render.test.tsx',
-    'scripts/verify-human-register.ts',
-    'package.json',
+    'src/storage/ocrEngineAssets.ts',
+    'public/ocr/worker.min.js',
+    'public/ocr/tesseract-core-simd-lstm.wasm.js',
+    'public/ocr/eng.traineddata.gz',
+    'src/storage/pedigreeOcrScanner.ts',
+    'src/storage/feedTagOcr.ts',
+    'src/storage/__tests__/ocrEngineAssets.test.ts',
+    'src/components/PrintPreviewModal.tsx',
+    'src/components/__tests__/printPreview.render.test.tsx',
+    'src/components/PedigreeOcrScannerPanel.tsx',
+    'src/sw.ts',
+    'vite.config.ts',
+    'scripts/chunk-budget.json',
     '.github/workflows/ci.yml',
-    'src/components/README.md',
-    'src/domain/README.md',
+    '.github/workflows/preflight.yml',
+    '.github/workflows/release.yml',
+    '.github/dependabot.yml',
+    'README.md',
+    'THIRD_PARTY_NOTICES.md',
   ],
   invariants: [
     {
-      filePath: 'scripts/verify-human-register.ts',
-      requiredSubstrings: ['HUMAN_REGISTER_OWNER_CHECKS', 'HUM_ITEM_PATTERN', 'OPEN_STEP_PATTERN'],
+      filePath: 'src/storage/ocrEngineAssets.ts',
+      requiredSubstrings: ['workerBlobURL: false', 'ocr/'],
       rationale:
-        'The three legs are the whole currency contract: owner-check wording, the prompt copy it mirrors, and a tracked plan that still has open work. Removing any one turns the page back into prose nobody checks.',
+        'The library keeps a jsDelivr default in its own bundle; the explicit paths plus blob-URL off are the only thing that stops a remote worker load.',
     },
     {
-      filePath: 'src/domain/humanAttentionRegister.ts',
-      requiredSubstrings: ['HUMAN_REGISTER_REVIEWED_ON', 'HUMAN_REGISTER_OWNER_CHECKS'],
+      filePath: 'src/components/PrintPreviewModal.tsx',
+      requiredSubstrings: ['sandbox="allow-same-origin"', 'referrerPolicy="no-referrer"'],
       rationale:
-        'The reviewed date and the owner-check mirror are what the page and the gate agree on; without them the gate has nothing to compare.',
+        'Removing the sandbox puts every generated document back on the app origin with IndexedDB in reach of one escaping miss.',
     },
     {
-      filePath: 'src/components/AdminScreen.tsx',
-      requiredSubstrings: ['HumanAttentionRegisterPage', 'Human attention'],
+      filePath: 'src/sw.ts',
+      requiredSubstrings: ['SHARE_INBOX_MAX_FILE_BYTES', 'ocr-engine'],
       rationale:
-        'The entry point is the Admin tool card. Removing it leaves an unreachable page and a dead lazy import in the admin chunk.',
+        'The share target is the one path that buffers a body before page code runs, and the engine cache is what makes the second scan work offline.',
+    },
+    {
+      filePath: '.github/workflows/ci.yml',
+      requiredSubstrings: ['permissions:'],
+      rationale:
+        'A workflow with no permissions block inherits the repository default, and this one runs on fork pull requests.',
+    },
+    {
+      filePath: '.github/dependabot.yml',
+      requiredSubstrings: ['package-ecosystem: github-actions'],
+      rationale:
+        'Advisory response is not a control while alerts are off and nothing opens a PR; the actions ecosystem is the one that can change what CI executes.',
     },
   ],
-  rejected:
-    'A fourth lazy route for the page: it would need a new module id, an `App.tsx` edit with a boot-SHA re-pin, one more chunk and a chunk-budget re-pin, all for an owner-only surface that is hidden with `admin` anyway. It is rendered in place, with its own "Back to Admin", and the tick state stays a local convenience rather than a record.',
 };

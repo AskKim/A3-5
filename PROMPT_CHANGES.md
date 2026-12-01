@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 21
+- **Active Prompt Trackers:** 22
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (22)
+## Logged Prompt Revisions (23)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -371,3 +371,18 @@ Status:     active
 1. Keep the route sweep before the diff read; every contrast defect in the live app comes from a token shared by screens the diff never touches.
 2. Keep the modal, sticky-header focus and invalid-submit checks — the old list verified markup, not behaviour.
 3. Keep the baseline comparison and `UNVERIFIED:` rows; a diff-scoped source-only run must not print `OK` with no measurement.
+
+## master_system_prompt 2026-12-01a — Landing Authority — Any Agent May Commit, Push and Merge to `main`
+Prompt:     prompts/master_system_prompt.md @ 75f719c
+Why:        Every rule file treated a landing as the owner's move: the close-out line had to name `Need from you: push <sha> to main`, so an agent that had already run the gates still stopped and asked.…
+Changed:    Adds a Landing Authority rule to `AGENTS.md` §8, `prompts/master_system_prompt.md` §1, `GEMINI.md` and all six platform copies: any agent may commit, push and merge to `main` on its own judgement, without asking first, provided the gates pass (`npm run verify`, plus `npm run build` and `npm run verify:chunks` when…
+Status:     active
+
+**Protected Invariants:**
+- `AGENTS.md` must contain `Landing Authority`, `may commit, push and merge to `main``, `never by force-push` — *The grant and its two strongest guardrails: a paraphrase that drops the force-push ban or the merge-in rule is a weaker policy than the owner set.*
+- `scripts/verify-agent-config.ts` must contain `id: 'landing'`, `Landing Authority` — *The gate is what makes the rule real on eight platforms — remove the invariant and six copies can quietly go back to asking for permission.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Keep the landing authority in `AGENTS.md` §8 before the close-out bullets; every platform file repeats the same sentence and §8 is canonical.
+2. Keep `release`, `deploy-pages.yml` and `release.yml` out of the grant — the authority covers `main` only, never live hosting.
+3. Run `npm run verify:agent-config` after editing any rule file; it names the platform file that lost the rule.

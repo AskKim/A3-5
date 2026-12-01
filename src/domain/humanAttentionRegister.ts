@@ -352,21 +352,26 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         plan: CRAWL_PLAN,
       },
       {
-        id: 'agents-registry-prose',
-        title: 'Registry prose split — remaining parts',
-        summary: 'Two of the five registry parts still carry prose inside the data chunk; the data budget is close to its derived ceiling.',
-        action: 'Nothing for you; the codemod is mechanical.',
-        doneWhen: 'The prose split plan closes.',
-        evidence: [{ path: 'docs/plans/handoff-registry-prose-split.yaml', contains: 'S4 legacy prose' }],
-        plan: 'docs/plans/handoff-registry-prose-split.yaml',
+        id: 'agents-click-through',
+        title: 'Click-through audit — labelled exports and import wording',
+        summary:
+          'Two exporters share one button label and the generic importer names a spreadsheet as a HerdBoss export; three import write paths were also never exercised.',
+        action: 'Nothing for you; the audit rows are code and test work.',
+        doneWhen: 'The click-through audit plan closes.',
+        evidence: [
+          { path: 'docs/plans/handoff-click-through-audit.yaml', contains: 'ImportExportHubScreen.tsx (~2984)' },
+        ],
+        plan: 'docs/plans/handoff-click-through-audit.yaml',
       },
       {
         id: 'agents-store-facade',
-        title: 'Store facade adoption — the remaining screens',
-        summary: 'Two screens still hand-wire their props; the seam exists and is half-used.',
+        title: 'Store facade adoption — the last screen',
+        summary: 'Every builder is in use; the dashboard screen still hand-wires its props instead of taking the facades directly.',
         action: 'Nothing for you; the plan moves one screen at a time.',
         doneWhen: 'The facade plan closes.',
-        evidence: [{ path: 'docs/plans/handoff-store-facade-adoption.yaml', contains: '[TODO] src/components/settingsScreenStoreProps.ts' }],
+        evidence: [
+          { path: 'docs/plans/handoff-store-facade-adoption.yaml', contains: '[TODO] src/components/SpeciesDashboardScreen.tsx' },
+        ],
         plan: 'docs/plans/handoff-store-facade-adoption.yaml',
       },
       {

@@ -48,6 +48,7 @@ import { getDefaultPedigreeBridge } from '@app/pedigreeAppWiring';
 import { PlatformBridgeProvider } from '@app/PlatformBridgeContext';
 import { buildSpeciesDashboardScreenProps } from './components/speciesDashboardStoreProps';
 import { buildHerdScreenProps } from './components/herdScreenStoreProps';
+import { buildSettingsScreenProps } from './components/settingsScreenStoreProps';
 import { buildDevelopmentScreenProps } from './components/developmentScreenStoreProps';
 import type { IPlatformBridge } from '@engine/bridge';
 import { AsyncErrorToastHost } from './components/AsyncErrorToastHost';
@@ -2027,44 +2028,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
         {route === ROUTES.settings && (
           <SettingsAndSyncScreen
-            snapshot={snapshot}
-            activeSpeciesName={activeSpeciesName}
-            storageStatus={store.storageStatus}
-            backupStatus={store.backupStatus}
-            openAddSpeciesOnMount={store.openAddSpeciesInSettings}
-            onConsumedOpenAddSpecies={() => store.setOpenAddSpeciesInSettings(false)}
-            recordBackupExport={store.recordBackupExport}
-            onUpdateSettings={(patch, options) => {
-              void store.updateSettings(patch, options);
-            }}
-            onSaveSpecies={(profile) => store.saveSpeciesProfile(profile)}
-            onDeleteSpecies={(profile) => {
-              void store.deleteSpeciesProfile(profile);
-            }}
-            onDownloadTimestampedSpeciesBackup={store.exportTimestampedSpeciesBackup}
-            onExportTasksToCalendar={
-              calendarModuleEnabled ? store.exportTasksToCalendar : undefined
-            }
-            googleAuthConnected={store.googleAuthConnected}
-            googleUserEmail={store.googleUserEmail}
-            googleCalendars={store.googleCalendars}
-            googleSyncBusy={store.googleSyncBusy}
-            onConnectGoogleCalendar={store.connectGoogleCalendar}
-            onDisconnectGoogleCalendar={store.disconnectGoogleCalendar}
-            onRefreshGoogleCalendars={store.refreshGoogleCalendars}
-            deviceCapability={deviceCapability}
-            onHydrateSnapshotForExport={store.hydrateSnapshotForExport}
-            opfsSupported={store.opfsSupported}
-            opfsVaultBackups={store.opfsVaultBackups}
-            rollingBackups={store.rollingBackups}
-            onOpenImportExportHub={openHubDoor}
-            onOpenDevelopment={() => setRoute(ROUTES.development)}
-            onOpenAdmin={() => setRoute(ROUTES.admin)}
-            onOpenHealthReference={openHealthReference}
-            onOpenHelpDocs={() => setShowHelpDocs(true)}
-            cloudSyncState={store.cloudSyncState}
-            cloudSyncBusy={store.cloudSyncBusy}
-            onResetAndRetryCloudSync={store.resetAndRetryCloudSync}
+            {...buildSettingsScreenProps({
+              store,
+              snapshot,
+              activeSpeciesName,
+              deviceCapability,
+              calendarModuleEnabled,
+              openImportExportHub: openHubDoor,
+              openDevelopment: () => setRoute(ROUTES.development),
+              openAdmin: () => setRoute(ROUTES.admin),
+              openHealthReference,
+              openHelpDocs: () => setShowHelpDocs(true),
+            })}
           />
         )}
 

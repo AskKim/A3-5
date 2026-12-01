@@ -7,13 +7,15 @@
  *
  * Documentation drift report (`npm run audit:docs`, add `--check` to exit 1).
  *
- * Four read-only checks:
+ * Five read-only checks:
  *   1. a module in a `src/` folder that neither its own README nor an ancestor README names;
  *   2. a code file anywhere without the `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` pair;
  *   3. a `src/**` README missing from `docs/README.md`, or an `npm run verify:*` / `audit:*` script
  *      missing from `scripts/README.md`;
  *   4. a README citing a code file (`ts`, `tsx`, `mjs`, `js`, `kt`, `kts`, `swift`, `sh`, `gradle`,
- *      `html`) that exists nowhere in the repo.
+ *      `html`) that exists nowhere in the repo;
+ *   5. a line in the rendered copy (`prompts/**`, `src/app/adminDocs/*.md`) that tells a reader to
+ *      push, pin or tag the release — the rule is `src/domain/releaseCopyAudit.ts`.
  *
  * Runs inside `npm run verify` with `--check`, so a new undocumented module, a header-less file, an
  * index omission or a stale citation fails the build instead of waiting for the next sweep. The
@@ -22,6 +24,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { findPushTagInstructions } from '../src/domain/releaseCopyAudit';
 
 const ROOT = process.cwd();
 const SKIP_DIRS = new Set([
@@ -35,6 +38,9 @@ const SKIP_DIRS = new Set([
   'export',
   'upload',
   'archive',
+  // Vendored tesseract.js assets (minified worker + wasm core) copied into `public/ocr/`; they are
+  // third-party bundles, so the PART 1 / PART 2 module header cannot apply to them.
+  'ocr',
 ]);
 /** SHA-256 locked by `BOOT_ENTRY_LOCK_CHECKSUMS`; adding a header would break the lock. */
 const BOOT_LOCKED = new Set(['index.html', 'src/main.tsx', 'src/App.tsx']);
@@ -153,6 +159,40 @@ for (const [readme, text] of readmeText) {
   }
 }
 sections.push({ title: 'stale README citations', findings: [...new Set(stale)].sort() });
+
+/**
+ * Rendered copy: the rule itself lives in `src/domain/releaseCopyAudit.ts`, which is pure so a unit
+ * test can prove it fails on an instruction and passes on a warning. This block only walks the two
+ * surfaces the app renders — `prompts/**` (built into `dist/prompts-manifest.json` and listed by the
+ * Prompts screen) and `src/app/adminDocs/*.md` (imported with `?raw` into the Admin chunk) — and
+ * hands their text to that scanner.
+ */
+const RELEASE_COPY_SCOPES = ['prompts', 'src/app/adminDocs'];
+const renderedFiles: string[] = [];
+const collectRendered = (relative: string): void => {
+  const absolute = path.join(ROOT, relative);
+  if (!fs.existsSync(absolute)) return;
+  if (fs.statSync(absolute).isFile()) {
+    if (relative.endsWith('.md')) renderedFiles.push(relative);
+    return;
+  }
+  for (const entry of fs.readdirSync(absolute, { withFileTypes: true })) {
+    if (entry.isDirectory() && SKIP_DIRS.has(entry.name)) continue;
+    collectRendered(path.join(relative, entry.name));
+  }
+};
+for (const scope of RELEASE_COPY_SCOPES) collectRendered(scope);
+
+const pushTag = findPushTagInstructions(
+  renderedFiles.map((file) => ({
+    path: file,
+    text: fs.readFileSync(path.join(ROOT, file), 'utf8'),
+  }))
+).map((finding) => `${finding.path}:${finding.line} — ${finding.why}: "${finding.excerpt}"`);
+sections.push({
+  title: `rendered copy telling a reader to push a tag (${renderedFiles.length} files)`,
+  findings: [...new Set(pushTag)].sort(),
+});
 
 let total = 0;
 for (const { title, findings } of sections) {
