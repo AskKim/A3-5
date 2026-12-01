@@ -744,6 +744,31 @@ export function parseWorkspaceBackupJson(
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw new Error('Backup file is not a valid JSON object.');
   }
+  // A backup written by a newer build can carry fields this build has never heard of. Parsing it
+  // succeeds, and then the next save writes this build's own field list back — the newer data is
+  // gone with no error to show for it. Refuse it by name while the file is still intact.
+  // `version` is a schema stamp only on pre-envelope legacy files; the current `pedigree-backup`
+  // envelope uses it for the envelope format, so it is not read as a schema there.
+  const declaredSchemaVersion = Number(
+    raw._schemaVersion ??
+      (formatTagMatches(raw.format, 'pedigree-backup') ? 0 : raw.version) ??
+      0
+  );
+  if (
+    Number.isFinite(declaredSchemaVersion) &&
+    declaredSchemaVersion > CURRENT_BACKUP_SCHEMA_VERSION
+  ) {
+    throw new Error(
+      `This backup was written by a newer version of the app (schema v${declaredSchemaVersion}; this build reads up to v${CURRENT_BACKUP_SCHEMA_VERSION}). Update the app first — restoring it here would discard the newer fields.`
+    );
+  }
+
+  if (formatTagMatches(raw.format, 'pedigree-vault-backup')) {
+    throw new Error(
+      'This file is a vault backup envelope. Restore it through the backup vault so its SHA-256 checksum is verified.'
+    );
+  }
+
   const hasKnownRootCollection =
     Array.isArray(raw.animals) ||
     Array.isArray(raw.speciesProfiles) ||

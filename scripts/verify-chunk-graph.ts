@@ -27,20 +27,19 @@
  * verify:chunks -- --write-budget` after reading the diff, and test an alternative budget with
  * `--budget <path>`.
  *
- * DATA CHUNKS (`dataChunks` in the budget): the improvement registry carries every ledger entry's
- * prose, so it grows by a few KiB with each recorded fix and is fetched only when the diagnostics
- * panel opens. Counting it as code made the largest-chunk and precache ceilings track ledger prose:
- * every entry needed a measured raise, which turned two guardrails into a rubber stamp. Chunks named
- * there (base names, hash stripped) are excluded from `largestChunkKiB` and `precacheKiB` and get
- * their own ceilings instead — the derived data ceiling and `dataPrecacheKiB` — so prose growth is
- * still bounded and visible, but a code regression is what those two budgets now report. They stay
+ * DATA CHUNKS (`dataChunks` in the budget): the improvement registry is generated data, fetched
+ * only when the diagnostics panel opens, so it grows with each recorded fix. Counting it as code
+ * made the largest-chunk and precache ceilings track ledger content: every entry needed a measured
+ * raise, which turned two guardrails into a rubber stamp. Chunks named there (base names, hash
+ * stripped) are excluded from `largestChunkKiB` and `precacheKiB` and get their own ceilings
+ * instead, so data growth is still bounded and visible while a code regression is what
+ * `largestChunkKiB` and `precacheKiB` report. `dataPrecacheKiB` stays a measured pin; `dataChunkKiB`
+ * is **derived** from the registry source size (`DATA_CHUNK_SOURCE_RATIO`), because a ceiling that
+ * has to be raised by hand for every ledger entry is a rubber stamp, not a ratchet — `main` went red
+ * twice that way. A normal entry grows source and chunk together and edits nothing; only chunk
+ * growth with no matching source growth can break the ceiling. The `dataChunkKiB` value in
+ * `chunk-budget.json` is therefore a record of the last measurement, not the cap. These chunks stay
  * precached on purpose: dropping them broke first-offline-open (IMP-088).
- *
- * The data-chunk ceiling is DERIVED, not pinned (IMP-375): every `.ts` under
- * `src/domain/improvements/` is rendered into the registry chunk, so one more entry moved a pinned
- * `dataChunkKiB` and forced a measured edit to `scripts/chunk-budget.json` on every recorded fix.
- * The gate now multiplies the registry source size by `DATA_CHUNK_SOURCE_MARGIN`; the budget's
- * `dataChunkKiB` must be the literal `"derived"`, and a hand number coming back fails.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -183,14 +182,10 @@ interface ChunkBudget {
   precacheKiB: number;
   /** Base names (hash stripped) of chunks whose bytes are data, not code; see the header. */
   dataChunks?: string[];
-  /** Literal `"derived"`: the ceiling comes from the registry source size, never a hand number. */
-  dataChunkKiB?: 'derived';
+  dataChunkKiB?: number;
   dataPrecacheKiB?: number;
   boot: { maxChunks: number; maxKiB: number; chunks: string[] };
 }
-
-/** This run's measurement; written to the budget with `dataChunkKiB` recorded as `"derived"`. */
-type MeasuredBudget = Omit<ChunkBudget, 'dataChunkKiB'> & { dataChunkKiB: number };
 
 const readBudget = (): ChunkBudget | null =>
   fs.existsSync(BUDGET) ? (JSON.parse(fs.readFileSync(BUDGET, 'utf8')) as ChunkBudget) : null;
@@ -201,28 +196,42 @@ const isDataChunk = (file: string): boolean =>
 
 const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
 
+/**
+ * The data-chunk ceiling is derived from the registry source it renders, never re-pinned per entry.
+ * Measured 2026-12-01 on the tree with the ledger prose split out: 1,316,244 bytes under
+ * `src/domain/improvements` (tests and the lazily loaded `prose/` modules excluded) render as
+ * 1,033,294 bytes of `improvement-registry` chunk — a ratio of 0.785, held at a 1,029 KiB ceiling.
+ * `prose/` is excluded on purpose: those strings leave in the separate `ledger-prose` chunk, so
+ * counting them would inflate a ceiling they no longer feed. The ratio carries the minifier's
+ * constant factor; 0.80 leaves room for the wrapper one more entry adds beyond its own bytes. A bundler change or a new registry
+ * shape is the only reason to re-derive this, and it is one edit here instead of a
+ * `chunk-budget.json` raise plus a registry pin on every ledger entry (IMP-384).
+ */
+const DATA_CHUNK_SOURCE_RATIO = 0.8;
+const REGISTRY_SOURCE_DIR = path.join(ROOT, 'src', 'domain', 'improvements');
+const REGISTRY_PROSE_DIR = path.join(REGISTRY_SOURCE_DIR, 'prose');
+
+function registrySourceBytes(): number {
+  let total = 0;
+  for (const entry of fs.readdirSync(REGISTRY_SOURCE_DIR, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.ts') || entry.name.endsWith('.test.ts')) continue;
+    const full = path.join(entry.parentPath, entry.name);
+    if (entry.parentPath.split(path.sep).includes('__tests__')) continue;
+    if (full.startsWith(`${REGISTRY_PROSE_DIR}${path.sep}`)) continue;
+    total += fs.statSync(full).size;
+  }
+  return total;
+}
+
+const registrySourceTotal = registrySourceBytes();
+const registrySourceKiB = toKiB(registrySourceTotal);
+const dataCeilingKiB = Math.ceil((registrySourceTotal * DATA_CHUNK_SOURCE_RATIO) / 1024);
+
 const sizes = new Map<string, number>();
 for (const file of files) sizes.set(file, fs.statSync(path.join(ASSETS, file)).size);
 const dataBytes = [...sizes.entries()]
   .filter(([file]) => isDataChunk(file))
   .reduce((sum, [, bytes]) => sum + bytes, 0);
-
-/**
- * The data-chunk ceiling follows the source that produces it. On the tree that introduced this the
- * registry source was 1,371 KiB for a 1,080 KiB chunk (0.79); the margin is slack for minifier and
- * runtime variance, so the ceiling fails only when prose grows out of proportion or code moves into
- * the data chunk — never because one entry was recorded.
- */
-const REGISTRY_SOURCE_DIR = path.join(ROOT, 'src', 'domain', 'improvements');
-const DATA_CHUNK_SOURCE_MARGIN = 0.95;
-const registrySourceBytes = fs.existsSync(REGISTRY_SOURCE_DIR)
-  ? fs
-      .readdirSync(REGISTRY_SOURCE_DIR, { recursive: true, withFileTypes: true })
-      .filter((entry) => entry.isFile() && entry.name.endsWith('.ts'))
-      .reduce((sum, entry) => sum + fs.statSync(path.join(entry.parentPath, entry.name)).size, 0)
-  : 0;
-const registrySourceKiB = toKiB(registrySourceBytes);
-const derivedDataCeilingKiB = Math.ceil(registrySourceKiB * DATA_CHUNK_SOURCE_MARGIN);
 const largest = [...sizes.entries()]
   .filter(([file]) => !isDataChunk(file))
   .sort((a, b) => b[1] - a[1])[0] ?? ['none', 0];
@@ -296,7 +305,7 @@ for (const url of precacheUrls) {
   else precacheBytes += size;
 }
 
-const measured: MeasuredBudget = {
+const measured: ChunkBudget = {
   chunkCount: files.length,
   staticEdges: edgeCount,
   largestChunkKiB: toKiB(largest[1]),
@@ -321,6 +330,8 @@ const BUDGET_KEYS: Record<string, number> = {
   largestChunkKiB: measured.largestChunkKiB,
   precacheEntries: measured.precacheEntries,
   precacheKiB: measured.precacheKiB,
+  // `dataChunkKiB` is absent on purpose: its ceiling is derived (DATA_CHUNK_SOURCE_RATIO), so no
+  // registry entry should pin it to a number again.
   dataPrecacheKiB: measured.dataPrecacheKiB ?? 0,
   maxChunks: measured.boot.maxChunks,
   maxKiB: measured.boot.maxKiB,
@@ -355,11 +366,11 @@ function reportPinnedDrift(): void {
 }
 
 if (process.argv.includes('--write-budget')) {
-  fs.writeFileSync(
-    BUDGET,
-    `${JSON.stringify({ ...measured, dataChunkKiB: 'derived' }, null, 2)}\n`
-  );
+  fs.writeFileSync(BUDGET, `${JSON.stringify(measured, null, 2)}\n`);
   console.log(`[verify:chunks] Wrote the measured budgets to ${path.relative(ROOT, BUDGET)}`);
+  console.log(
+    `[verify:chunks] Data chunk recorded at ${measured.dataChunkKiB ?? 0} KiB; its ceiling is derived from ${registrySourceKiB} KiB of registry source (${dataCeilingKiB} KiB)`
+  );
   reportPinnedDrift();
   process.exit(cycleFailures > 0 ? 1 : 0);
 }
@@ -403,14 +414,12 @@ if (!fs.existsSync(BUDGET)) {
   );
   ceiling('precache entries', measured.precacheEntries, budget.precacheEntries, '');
   ceiling('precache size', measured.precacheKiB, budget.precacheKiB, 'KiB');
-  if (budget.dataChunkKiB !== 'derived') {
+  // Derived, not pinned: the registry renders its own prose, so the ceiling tracks the source that
+  // produced it. A ledger entry therefore edits nothing here — see DATA_CHUNK_SOURCE_RATIO.
+  const dataChunkKiB = measured.dataChunkKiB ?? 0;
+  if (dataChunkKiB > dataCeilingKiB) {
     budgetFailures.push(
-      `dataChunkKiB must be the literal "derived" (found ${JSON.stringify(budget.dataChunkKiB)}) — the data-chunk ceiling is computed from the registry source size so one more ledger entry does not edit this file`
-    );
-  }
-  if (measured.dataChunkKiB > derivedDataCeilingKiB) {
-    budgetFailures.push(
-      `data chunk size: ${measured.dataChunkKiB} KiB exceeds the derived ${derivedDataCeilingKiB} KiB ceiling (registry source ${registrySourceKiB} KiB × ${DATA_CHUNK_SOURCE_MARGIN}) — split the registry prose or move code out of the data chunk`
+      `data chunk size: ${dataChunkKiB}KiB exceeds the ${dataCeilingKiB}KiB ceiling derived from ${registrySourceKiB}KiB of registry source (x${DATA_CHUNK_SOURCE_RATIO}) — split or lazy-load what grew; raising the ratio is a deliberate script edit, not a per-entry re-pin`
     );
   }
   // A data chunk that is precached gets its own cache ceiling; one cached on first use (the
@@ -460,8 +469,8 @@ console.log(
   `[verify:chunks] budget — ${measured.chunkCount} chunks, ${measured.staticEdges} static edges, ` +
     `largest code chunk ${measured.largestChunkKiB} KiB (${largest[0]}), precache ${measured.precacheEntries} entries / ` +
     `${measured.precacheKiB} KiB, data ${dataChunkNames.join(', ') || 'none'} ` +
-    `${measured.dataChunkKiB} KiB against the derived ${derivedDataCeilingKiB} KiB ceiling / ` +
-    `${measured.dataPrecacheKiB ?? 0} KiB precached, ` +
+    `${measured.dataChunkKiB ?? 0} KiB of a ${dataCeilingKiB} KiB derived ceiling ` +
+    `(${registrySourceKiB} KiB source x${DATA_CHUNK_SOURCE_RATIO}) / ${measured.dataPrecacheKiB ?? 0} KiB precached, ` +
     `boot ${measured.boot.maxChunks} chunks / ${measured.boot.maxKiB} KiB`
 );
 for (const warning of budgetWarnings) console.warn(`[verify:chunks] WARNING — ${warning}`);
@@ -473,7 +482,7 @@ if (budgetFailures.length > 0) {
     '[verify:chunks] Budgets are measured, not aspirational: justify a raise in the commit that does it (`--write-budget`), otherwise lazy-load or split the chunk.'
   );
   console.error(
-    '[verify:chunks] Data (prose) growth is bounded by the derived data ceiling and dataPrecacheKiB, not by the code budgets.'
+    '[verify:chunks] Data (prose) growth belongs in dataChunkKiB / dataPrecacheKiB, not in the code budgets.'
   );
   reportPinnedDrift();
 }

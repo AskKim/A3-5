@@ -204,6 +204,11 @@ export function sha256HexTextStream(text: string, maxChunkChars = 64 * 1024): st
 }
 
 
+/** Upper bound on the iteration count a file may ask for: the count travels inside the envelope, so
+ * an unclamped value is a denial-of-service switch (a crafted file pins the device for minutes
+ * before the passphrase is judged wrong). Far above every count the app writes, so nothing real hits it. */
+export const MAX_GENERIC_PBKDF2_ITERATIONS = 2_000_000;
+
 export interface GenericEncryptedEnvelope {
   format: string;
   cipher: 'AES-256-GCM';
@@ -232,6 +237,7 @@ export function isGenericEncryptedEnvelope(
     typeof obj.iterations === 'number' &&
     Number.isFinite(obj.iterations) &&
     obj.iterations >= 10_000 &&
+    obj.iterations <= MAX_GENERIC_PBKDF2_ITERATIONS &&
     typeof obj.saltBase64 === 'string' &&
     obj.saltBase64.length > 0 &&
     typeof obj.ivBase64 === 'string' &&
@@ -398,7 +404,10 @@ export async function encryptBytesWithPassphraseGeneric(
 ): Promise<GenericEncryptedEnvelope> {
   const subtle = getSubtleCryptoGeneric();
   const baseIterations = options.defaultIterations ?? DEFAULT_GENERIC_PBKDF2_ITERATIONS;
-  const iterations = Math.max(10_000, Math.round(options.iterations ?? baseIterations));
+  const iterations = Math.min(
+    MAX_GENERIC_PBKDF2_ITERATIONS,
+    Math.max(10_000, Math.round(options.iterations ?? baseIterations))
+  );
   const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
   const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveAesGcmKeyGeneric(
@@ -429,6 +438,25 @@ export async function encryptBytesWithPassphraseGeneric(
   };
 }
 
+/** Rejects an over-limit count before Web Crypto derives anything, so a crafted file fails fast. */
+function assertIterationCountWithinLimit(
+  iterations: number,
+  options?: GenericPassphraseDecryptOptions
+): number {
+  if (!Number.isFinite(iterations) || iterations <= 0) {
+    throw new Error(
+      options?.corruptedHeaderMessage || 'Encrypted payload header is damaged or incomplete.'
+    );
+  }
+  if (iterations > MAX_GENERIC_PBKDF2_ITERATIONS) {
+    throw new Error(
+      options?.corruptedHeaderMessage ||
+        `Encrypted file asks for ${Math.round(iterations).toLocaleString('en-US')} key-derivation rounds; this app refuses anything above ${MAX_GENERIC_PBKDF2_ITERATIONS.toLocaleString('en-US')}.`
+    );
+  }
+  return iterations;
+}
+
 export async function decryptBytesWithPassphraseGeneric(
   envelope: GenericEncryptedEnvelope,
   passphrase: string,
@@ -453,7 +481,7 @@ export async function decryptBytesWithPassphraseGeneric(
   const key = await deriveAesGcmKeyGeneric(
     passphrase,
     salt,
-    envelope.iterations,
+    assertIterationCountWithinLimit(envelope.iterations, options),
     'decrypt',
     options?.minPassphraseLength
   );
