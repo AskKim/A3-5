@@ -4,7 +4,7 @@
 > - A **branch** (like `main` or `release`) is a moving line of work.
 > - A **tag / GitHub Release** (like `v0.1.0-alpha.1`) is a permanent frozen snapshot of a branch at one moment in time. Even after you update the `release` branch later, your saved release stays frozen forever under **Releases**.
 
-> **Owner decision (2026-12-01): every release is a manual dispatch.** Nothing publishes a release by itself. You open **Actions → Release PWA & Android Bundle → Run workflow**, and that press is the only thing that builds, verifies and — when you tick the box — creates the tag and the GitHub Release. **Never push a `v*.*.*` tag:** `release.yml` still listens for tag pushes, so a pushed tag is the one path that starts a release without your press. Use **Option A** below.
+> **Owner decision (2026-12-01): every release is a manual dispatch.** Nothing publishes a release by itself. You open **Actions → Release PWA & Android Bundle → Run workflow**, and that press is the only thing that builds, verifies and — when you tick the box — creates the tag and the GitHub Release. **Never push a `v*.*.*` tag:** `release.yml` still listens for tag pushes, so a pushed tag is the one path that starts a release without your press. Use **Option A** below. The trigger itself stays — owner decision 2026-12-01: the workflows are left exactly as they are, so this warning is the safeguard rather than a pending edit.
 
 ---
 
