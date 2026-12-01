@@ -3,7 +3,7 @@ Allow: /
 
 # Large non-page artifacts are not content: they waste crawl budget if a crawler treats
 # them as pages. %SITE_BASE% resolves from package.json#homepage via scripts/siteIdentity.ts.
-Disallow: %SITE_BASE%prompts-manifest.json
+Disallow: %SITE_BASE%assets/prompts-manifest.json
 # Build metadata is not content either; both files are small, but neither should be indexed.
 Disallow: %SITE_BASE%build.json
 Disallow: %SITE_BASE%hidden-omitted.json
@@ -19,7 +19,7 @@ User-agent: CCBot
 User-agent: Google-Extended
 User-agent: Applebot-Extended
 Allow: /
-Disallow: %SITE_BASE%prompts-manifest.json
+Disallow: %SITE_BASE%assets/prompts-manifest.json
 Disallow: %SITE_BASE%build.json
 Disallow: %SITE_BASE%hidden-omitted.json
 

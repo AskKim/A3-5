@@ -49,6 +49,7 @@ import type { IPlatformBridge } from '@engine/bridge';
 import { AsyncErrorToastHost } from './components/AsyncErrorToastHost';
 import { RouteHeading } from './components/RouteHeading';
 import { formatSystemTaskTitle } from './domain/calendarExport';
+import { routeHrefFor } from './domain/routePaths';
 import {
   createDefaultVetDocsFolderMeta,
   evaluateVetDocsBackupReminder,
@@ -673,14 +674,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         >
           {navItems.map((item) => {
             const active = route === item.id;
-            // A real anchor, not a button: the eleven workspaces are the site's only link graph, and
-            // a crawler can only follow hrefs. The click handler keeps in-app navigation instant and
-            // lets modified clicks (new tab, copy link) fall through to the query URL the boot code
-            // already resolves through `resolveDeepLinkableRouteName`.
+            // A real anchor, not a button: the twelve prerendered screens are the site's link
+            // graph, and a crawler can only follow hrefs. The href is the screen's own path
+            // (`./herd/`), which the build emits as a page; `?route=` stays a first-class alias
+            // that the boot resolver accepts and rewrites to that path. The click handler keeps
+            // in-app navigation instant and lets modified clicks (new tab, copy link) fall through
+            // to the canonical path.
             return (
               <a
                 key={item.id}
-                href={`?route=${item.id}`}
+                href={routeHrefFor(item.id, import.meta.env.BASE_URL)}
                 onClick={(event) => {
                   if (
                     event.button !== 0 ||

@@ -49,6 +49,12 @@ const BUNDLED_PROMPT_FILES = import.meta.glob('/prompts/**/*.md', {
   eager: true,
 }) as Record<string, string>;
 
+/**
+ * The build writes the corpus under `assets/`, not into the crawlable static root: it is a
+ * developer artifact fetched on demand by this screen, never a page a crawler should index.
+ */
+const PROMPTS_MANIFEST_URL = `${import.meta.env.BASE_URL}assets/prompts-manifest.json`;
+
 function buildBundledSnapshot(): PromptsCatalogManifest {
   return buildPromptsCatalogManifest(BUNDLED_PROMPT_FILES, new Date().toISOString(), true);
 }
@@ -77,7 +83,7 @@ export function PromptsDirectoryScreen({ onBackToDevelopment }: PromptsDirectory
 
       try {
         const cacheBust = Date.now();
-        const response = await fetch(`./prompts-manifest.json?ts=${cacheBust}`, {
+        const response = await fetch(`${PROMPTS_MANIFEST_URL}?ts=${cacheBust}`, {
           cache: 'no-store',
           headers: {
             'Cache-Control': 'no-cache',

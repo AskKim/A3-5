@@ -26,6 +26,17 @@ import type { Plugin } from 'vite';
 /** `public/` files Vite copies verbatim and `siteIdentityPlugin` rewrites inside `dist/`. */
 const SITE_IDENTITY_PUBLIC_FILES = ['robots.txt', 'sitemap.xml', '404.html', 'llms.txt'] as const;
 
+/**
+ * Search-engine ownership proof. The values are repository secrets, read from the build
+ * environment: a missing secret leaves the region empty rather than shipping a placeholder, and
+ * no value is ever written to a tracked file, logged or echoed.
+ */
+const VERIFICATION_META_START = '<!-- PRERENDER_VERIFICATION_START -->';
+const VERIFICATION_META_END = '<!-- PRERENDER_VERIFICATION_END -->';
+const GOOGLE_VERIFICATION_ENV = 'GOOGLE_SITE_VERIFICATION';
+const BING_VERIFICATION_ENV = 'BING_SITE_VERIFICATION';
+const INDEXNOW_KEY_ENV = 'INDEXNOW_KEY';
+
 export interface SiteIdentity {
   /** Absolute public site URL with a trailing slash, e.g. `https://askkim.github.io/Pedigree/`. */
   url: string;
@@ -55,7 +66,7 @@ function readProcessArgv(): string[] {
 }
 
 /** Reads an `--base <path>` / `--base=<path>` CLI flag; Vite's own `/` default is not a flag. */
-function readCliBase(): string | undefined {
+export function readCliBase(): string | undefined {
   const argv = readProcessArgv();
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
@@ -162,6 +173,59 @@ function applySiteIdentity(text: string, identity: SiteIdentity): string {
     .join(identity.lastModified);
 }
 
+function escapeHtmlAttribute(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function escapeXmlText(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/**
+ * Builds the ownership-proof meta tags that belong in `<head>`, or nothing when no secret is set.
+ * Both engines accept the meta-tag route, which is what lets a Pages build prove ownership without
+ * a DNS change.
+ */
+function verificationMetaTags(env: EnvBag): string {
+  const google = (env[GOOGLE_VERIFICATION_ENV] ?? '').trim();
+  const bing = (env[BING_VERIFICATION_ENV] ?? '').trim();
+  const tags = [
+    google ? `<meta name="google-site-verification" content="${escapeHtmlAttribute(google)}" />` : '',
+    bing ? `<meta name="msvalidate.01" content="${escapeHtmlAttribute(bing)}" />` : '',
+  ].filter(Boolean);
+  return tags.length > 0 ? `\n    ${tags.join('\n    ')}\n    ` : '';
+}
+
+/** Fills the marked verification region; a page without the region is left untouched. */
+function applyVerificationMeta(html: string, env: EnvBag): string {
+  const region = `${VERIFICATION_META_START}${verificationMetaTags(env)}${VERIFICATION_META_END}`;
+  if (!html.includes(VERIFICATION_META_START) || !html.includes(VERIFICATION_META_END)) return html;
+  return html.replace(
+    new RegExp(`${VERIFICATION_META_START}[\\s\\S]*?${VERIFICATION_META_END}`),
+    region
+  );
+}
+
+/**
+ * Writes the two files the engines read in addition to the meta tag. Both are emitted only when the
+ * matching secret exists, so a build without secrets ships neither a placeholder file nor a stale
+ * key, and neither value is ever printed.
+ */
+async function emitSearchEngineProofFiles(outDir: string, env: EnvBag): Promise<void> {
+  const bing = (env[BING_VERIFICATION_ENV] ?? '').trim();
+  if (bing) {
+    const body = `<?xml version="1.0"?>\n<users>\n  <user>${escapeXmlText(bing)}</user>\n</users>\n`;
+    await fs.writeFile(path.join(outDir, 'BingSiteAuth.xml'), body, 'utf8');
+  }
+  const indexNowKey = (env[INDEXNOW_KEY_ENV] ?? '').trim();
+  if (indexNowKey) {
+    const safeName = indexNowKey.replace(/[^A-Za-z0-9-]/g, '');
+    if (safeName) {
+      await fs.writeFile(path.join(outDir, `${safeName}.txt`), indexNowKey, 'utf8');
+    }
+  }
+}
+
 function isMissingFileError(error: unknown): boolean {
   return (
     typeof error === 'object' &&
@@ -190,7 +254,7 @@ export function siteIdentityPlugin(): Plugin {
     },
     transformIndexHtml: {
       order: 'pre',
-      handler: (html) => applySiteIdentity(html, identity),
+      handler: (html) => applyVerificationMeta(applySiteIdentity(html, identity), readProcessEnv()),
     },
     async closeBundle() {
       for (const fileName of SITE_IDENTITY_PUBLIC_FILES) {
@@ -207,6 +271,7 @@ export function siteIdentityPlugin(): Plugin {
           await fs.writeFile(filePath, resolved, 'utf8');
         }
       }
+      await emitSearchEngineProofFiles(outDir, readProcessEnv());
     },
   };
 }

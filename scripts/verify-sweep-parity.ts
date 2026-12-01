@@ -48,6 +48,7 @@ const BUILD_ONLY: Readonly<Record<string, string>> = {
   'verify:hidden-omission': 'reads the built module graph from dist/',
   'verify:reflow-browser': 'drives a browser against the built app in dist/',
   'verify:site-identity': 'runs against a subpath build, never the root tree',
+  'verify:indexability': 'reads the emitted pages, sitemap and worker from dist/',
 };
 
 const problems: string[] = [];

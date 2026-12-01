@@ -129,6 +129,9 @@ jobs:
       - name: Verify hidden modules are absent from the build
         run: npm run verify:hidden-omission
 
+      - name: Verify the crawl surface (URL space, canonicals, structured data, crawl budget)
+        run: npm run verify:indexability
+
       - name: Install the headless browser the reflow gate drives
         run: npx playwright install --with-deps chromium
 

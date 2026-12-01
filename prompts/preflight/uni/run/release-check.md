@@ -41,6 +41,7 @@
 <!-- HUMAN_ITEMS_START -->
 - [ ] HUM-1 — Post-merge smoke: fresh incognito load of the live URL, version string visible, zero console errors.
 - [ ] HUM-2 — Offline reload: load the app once online, then reload in airplane mode and confirm it opens from cache.
+- [ ] HUM-11 — Crawl verification: in Google Search Console and Bing Webmaster Tools, verify the live property (DNS, or the verification meta elements the build emits from secrets), submit the 12-URL sitemap to each, read the submitted-sitemap status back as Success, then record the URL count each property discovered and the verification date in `prompts/preflight/uni/reports/crawl-audit.md`.
 <!-- HUMAN_ITEMS_END -->
 
 <!-- RELEASE_CHECK_2_END -->

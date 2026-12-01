@@ -19,7 +19,7 @@
     "HUM-10": {
       "signed_off_by": "owner",
       "signed_at": "2026-12-01T21:05:50Z",
-      "note": "Verified 2026-12-01: /repos/AskKim/Pedigree/private-vulnerability-reporting returns enabled:true, and /security/advisories serves the 'Report a vulnerability' button to a signed-out visitor (fetch, HTTP 200). The signed-in admin sees 'New draft security advisory' instead, which is why the reporter form reads as missing. AskKim/A3-5 still returns enabled:false; it is the dev copy and SECURITY.md points at Pedigree, so the row is scoped there."
+      "note": "Verified 2026-12-01: /repos/AskKim/Pedigree/private-vulnerability-reporting returns enabled:true, a signed-out fetch of /security/advisories returns HTTP 200 with the 'Report a vulnerability' button, and the owner confirmed the same in an incognito window — the row's done-condition as written. The signed-in admin sees 'New draft security advisory' instead, which is why the reporter form reads as missing. AskKim/A3-5 still returns enabled:false; it is the dev copy and SECURITY.md points at Pedigree, so the row is scoped there."
     }
   }
 }
