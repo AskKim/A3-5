@@ -5805,7 +5805,7 @@ Status:     active
 
 ## 2026-11-30 — Close the Workspace Store Split at the Wiring Boundary
 Why:        The Q7 store split had one step left, and it was deliberately not another slice: with the snapshot reload and the shell effects already out, what remained was state, ports, wiring and the return literal.…
-Changed:    `src/hooks/workspaceStore/README.md`, `src/hooks/__tests__/storeSliceBoundary.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSyncOutbox.ts`, `docs/plans/handoff-workspace-store-slices.yaml`, `src/domain/improvements/claims/IMP-334.json`, `src/domain/improvements/entries/imp-334.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
+Changed:    `src/hooks/workspaceStore/README.md`, `src/hooks/__tests__/storeSliceBoundary.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSyncOutbox.ts`, `src/hooks/workspaceStore/useCloudOAuthCallbackEffect.ts`, `src/hooks/__tests__/cloudOAuthCallbackEffect.test.tsx`, `docs/plans/handoff-workspace-store-slices.yaml`, `src/domain/improvements/claims/IMP-334.json`, `src/domain/improvements/entries/imp-334.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
