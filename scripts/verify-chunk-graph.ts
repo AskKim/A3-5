@@ -205,7 +205,7 @@ const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
  * counting them would inflate a ceiling they no longer feed. The ratio carries the minifier's
  * constant factor; 0.80 leaves room for the wrapper one more entry adds beyond its own bytes. A bundler change or a new registry
  * shape is the only reason to re-derive this, and it is one edit here instead of a
- * `chunk-budget.json` raise plus a registry pin on every ledger entry (IMP-381).
+ * `chunk-budget.json` raise plus a registry pin on every ledger entry (IMP-383).
  */
 const DATA_CHUNK_SOURCE_RATIO = 0.8;
 const REGISTRY_SOURCE_DIR = path.join(ROOT, 'src', 'domain', 'improvements');

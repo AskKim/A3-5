@@ -2,7 +2,7 @@
 
 - **Created / last edited:** 2026-11-30
 - **Project:** The Free Pedigree Project ([askkim.github.io/Pedigree/](https://askkim.github.io/Pedigree/))
-- **Purpose:** human visual and functional verification on a development-repo GitHub Pages preview before merging to `release` and pinning any version tag.
+- **Purpose:** human visual and functional verification on a development-repo GitHub Pages preview before merging to `release` and dispatching the release that creates the version tag.
 
 This is the operator copy, linked from **Admin → Pre-release verification**, and it ships with the Admin
 chunk only. It is a process document, not app behaviour: hiding the admin module removes the link, and
@@ -71,4 +71,4 @@ Iframe-based previewers run under a third-party origin and block service workers
 ## Phase 5 — Release gate sign-off
 
 - Document any visual or engine regression found during Phases 2–4 and resolve it in the development repo before merging to the production `release` branch.
-- Remove any temporary `noindex` override if files are transferred directly, deploy to `askkim.github.io/Pedigree/`, smoke-test the live production URL once, and pin the new version tag.
+- Remove any temporary `noindex` override if files are transferred directly, deploy to `askkim.github.io/Pedigree/`, smoke-test the live production URL once, then create the version tag by pressing **Actions → Release PWA & Android Bundle → Run workflow** with **Also create an official GitHub Release & tag** ticked. Never pin it with a pushed tag: `release.yml` also triggers on `v*.*.*` tag pushes, so a pushed tag starts a release you did not dispatch.

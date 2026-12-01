@@ -106,9 +106,15 @@ function readFlag(args: string[], name: string): string | undefined {
 function printClaimInstructions(id: string, path: string, baseRef: string | null, token: string): void {
   console.log(`[improvement-id] Claimed ${id} in ${path}.`);
   console.log(
+    '[improvement-id] NOT RESERVED YET — this file is local-only until it is on main. Push it on its own commit before writing the entry.'
+  );
+  console.log(
     baseRef
-      ? `[improvement-id] Base: ${baseRef}. Push the claim file to main before writing the entry.`
+      ? `[improvement-id] Base: ${baseRef}.`
       : '[improvement-id] No base ref was found; the claim reflects this worktree only.'
+  );
+  console.log(
+    '[improvement-id] A claim that never lands loses the id to the next chat that pushes it first; `verify:entries` now fails an entry whose claim is not on main.'
   );
   console.log('[improvement-id] If that push is rejected, fetch main and rerun `npm run improvements:id -- claim`.');
   console.log(`[improvement-id] Use \`id: '${id}'\` and \`claimToken: '${token}'\` in entries/${id.toLowerCase()}.ts.`);
