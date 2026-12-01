@@ -795,6 +795,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Animal Health Journal must expose contextual Health Wikis & Vet PDFs launcher.',
   'IMP-055#src/components/SettingsAndSyncScreen.tsx#1':
     'Barn Settings must expose Health Reference Wikis & Local Vet PDF Folder launcher.',
+  'IMP-055#src/components/settingsScreenStoreProps.ts#1':
+    'The settings props builder must forward the Health Reference launcher, so Barn Settings keeps its Health Wikis & Local Vet PDF Folder entry point now that the screen receives built props.',
   'IMP-056#src/domain/healthReference.ts#1':
     'House Rabbit Society must remain on the built-in restricted wiki sources list and excluded from curated health wiki links.',
   'IMP-056#src/storage/vetDocsFolder.ts#1':
@@ -1007,6 +1009,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Android APK workflow must enforce layer boundary and engine extraction gates.',
   'IMP-074#src/components/SettingsAndSyncScreen.tsx#1':
     'SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.',
+  'IMP-074#src/components/settingsScreenStoreProps.ts#1':
+    'The settings props builder must forward the Admin launcher, so the About and Prompts entry stays reachable after the screen\u2019s props are assembled from the store facades.',
   'IMP-074#src/components/AboutModal.tsx#1':
     'AboutModal must present app details, offline architecture, and AGPL-3.0 license.',
   'IMP-074#src/App.tsx#1':
