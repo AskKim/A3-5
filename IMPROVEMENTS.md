@@ -6399,7 +6399,7 @@ Status:     active
 
 ## 2026-12-01 — The Per-File Entries Stop Carrying Their Own Prose
 Why:        The registry payload grows with every entry because prose is the bulk of it. Establish the seam in S1, then move the per-file entries first so the pattern — and the gate that proves the ledger did not change — is settled before the five…
-Changed:    `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/imp-310.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `scripts/registry-entries.ts`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/domain/__tests__/improvementRegistry.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Changed:    `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/imp-310.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `scripts/registry-entries.ts`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/domain/__tests__/improvementRegistry.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6419,7 +6419,7 @@ Status:     active
   - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
 - `src/domain/improvements/registry-part-05.ts` must contain `export const REGISTRY_PART_05: ImprovementEntry[]` — *The last frozen part (IMP-069…IMP-308) is now prose-free too, so the data chunk holds ids, titles, files and invariants only.*
   - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The newest entry pins the measured data-chunk ceiling and every older entry carries the shape token, so the next ratchet edits one place rather than history;…*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"ledger-prose"` — *`dataChunkKiB` keeps its shape token because its ceiling is derived from registry source, and `"ledger-prose"` must stay listed in `dataChunks` — the moment the lazy prose chunk…*
 
 **Restoration Playbook if Overwritten:**
 1. Restore the dynamic import: `loadImprovementsProse()` must read `./improvements/prose`, which is what keeps prose out of the data chunk; a static import there puts it back.
