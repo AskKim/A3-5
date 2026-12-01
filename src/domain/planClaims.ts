@@ -185,6 +185,32 @@ export function holdOwnershipProblem(
   return `${claim.plan} is held by ${claim.label} — pass --mine ${claim.label} to ${verb} that hold, or --force to break another chat's`;
 }
 
+/**
+ * What the `held_by:` marker should say, or null when the marker already agrees with the claim.
+ *
+ * The claim is the source of truth: it is the machine-written half and it carries the heartbeat, so
+ * a merge that keeps one chat's marker line and another's claim file is repaired by rewriting the
+ * marker, never the claim. A marker with no claim is deliberately *not* repaired here — nothing on
+ * disk says which chat meant it, so `verify:plans` asks for a claim instead of guessing.
+ */
+export interface HoldMarkerRepair {
+  label: string;
+  reason: 'missing' | 'stale';
+  /** The label the marker carried, for the line the repair prints. */
+  replaced: string | null;
+}
+
+export function holdMarkerRepair(
+  marker: string | undefined,
+  claim: PlanClaim | null
+): HoldMarkerRepair | null {
+  if (!claim) return null;
+  if (marker === claim.label) return null;
+  return marker
+    ? { label: claim.label, reason: 'stale', replaced: marker }
+    : { label: claim.label, reason: 'missing', replaced: null };
+}
+
 export function planHoldState(
   marker: string | undefined,
   claim: PlanClaim | null,
