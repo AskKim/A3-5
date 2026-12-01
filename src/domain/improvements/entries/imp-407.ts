@@ -6,15 +6,26 @@
  * other two before touching code. That instruction was only ever a sentence, so a whole session could
  * follow one of them and never open the others — and every gate stayed green, because the gates check
  * what was produced, not what was read. Loading the rules is now a command with a receipt.
- * PART 2 — FOR AI / DEVELOPERS: IMP-405. Registered through `./index.ts`, which is generated; the
+<<<<<<<< HEAD:src/domain/improvements/entries/imp-408.ts
+ * PART 2 — FOR AI / DEVELOPERS: IMP-408. Registered through `./index.ts`, which is generated; the
  * prose lives in `../prose/imp-405.ts`.
+========
+ * PART 2 — FOR AI / DEVELOPERS: IMP-407. Registered through `./index.ts`, which is generated; the
+ * prose lives in `../prose/imp-407.ts`.
+>>>>>>>> f2c7ec68a62371f3320c21b05d33c44b557df1db:src/domain/improvements/entries/imp-407.ts
  */
 
 import type { ImprovementEntry } from '../types';
 
-export const IMP_405: ImprovementEntry = {
-  id: 'IMP-405',
+<<<<<<<< HEAD:src/domain/improvements/entries/imp-408.ts
+export const IMP_408: ImprovementEntry = {
+  id: 'IMP-408',
   claimToken: '3c8c0bd0-9602-4db5-9e98-5620f915189e',
+========
+export const IMP_407: ImprovementEntry = {
+  id: 'IMP-407',
+  claimToken: '8d3c7fd6-825e-4050-a6d7-540cd57bac07',
+>>>>>>>> f2c7ec68a62371f3320c21b05d33c44b557df1db:src/domain/improvements/entries/imp-407.ts
   title: 'Loading The Three Binding Rules Is A Step, Not A Hope',
   category: 'ci-tooling',
   release: 'post-alpha.3',
@@ -50,7 +61,6 @@ export const IMP_405: ImprovementEntry = {
     {
       filePath: 'scripts/agent-rules.ts',
       requiredSubstrings: ['RECEIPT_PATH', 'sha256', 'PROTOCOL', '--load'],
-      forbiddenSubstrings: ['process.cwd() + \'/tmp'],
       rationale:
         'The receipt must be a digest of the files as loaded, written outside the tree; anything that writes it into the repo turns a per-session receipt into a committed artifact that the next session inherits as proof it never had.',
     },

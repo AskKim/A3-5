@@ -20,6 +20,7 @@ import {
   SHELL_HEADING_ROUTES,
 } from '../hooks/workspaceStore/workspaceRoutes';
 import { useRouteChrome } from '../hooks/useRouteChrome';
+import { useLastRouteMemory } from '../hooks/useLastRouteMemory';
 
 interface RouteHeadingProps {
   route: WorkspaceRoute;
@@ -29,6 +30,7 @@ interface RouteHeadingProps {
 
 export function RouteHeading({ route, homeTitle }: RouteHeadingProps) {
   useRouteChrome(route);
+  useLastRouteMemory(route);
 
   if (!SHELL_HEADING_ROUTES.has(route)) return null;
 
