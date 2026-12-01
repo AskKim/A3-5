@@ -15,6 +15,32 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-016#src/components/routes/index.tsx#1':
+    'One total view map is what keeps every route lazily loaded after the split: a route with no entry cannot render, and the shell never imports a screen itself.',
+  'IMP-033#src/components/routes/development.tsx#1':
+    'The developer console still mounts inside its own error boundary and Suspense, so a diagnostics failure keeps its exit paths instead of blanking the shell.',
+  'IMP-034#src/components/routes/bench.tsx#1':
+    'Bench stays a lazily loaded route of its own; a bench screen pulled into the shell would put the fastest-entry tool back in the boot bundle.',
+  'IMP-044#src/components/routes/feed.tsx#1':
+    'Feed stays a lazily loaded route of its own, so the OCR and tag-lot tools leave the boot bundle and the route is still reachable by shortcut F.',
+  'IMP-046#src/components/routes/economics.tsx#1':
+    'The economics ledger stays a lazily loaded route of its own, so receipts and yield maths are fetched only when the ledger is opened.',
+  'IMP-049#src/components/routes/crm.tsx#1':
+    'The CRM stays a lazily loaded route of its own, so buyer, waitlist and reservation code is not part of what every species load pays for.',
+  'IMP-058#src/components/routes/journal.tsx#1':
+    'The journal stays a lazily loaded route of its own; the shell keeps the route id and never the screen, so the note editor is not in boot.',
+  'IMP-059#src/components/routes/judge.tsx#1':
+    'The Judge’s Notebook stays a lazily loaded route of its own, so an optional module costs nothing until a judge opens it.',
+  'IMP-060#src/components/routes/importExport.tsx#1':
+    'The hub route still receives the live cloud-sync state, so the persistent 403/507 circuit-breaker warning cannot disappear with the move.',
+  'IMP-061#src/components/routes/importExport.tsx#1':
+    'The hub route still receives the live outbox and backup-folder status, so the developer console’s telemetry is wired from the route that renders it.',
+  'IMP-294#src/components/routes/index.tsx#1':
+    'The admin cluster’s route ids stay in the one route table, so hiding one word still removes the pages it owns instead of leaving orphan doors.',
+  'IMP-294#src/components/routes/admin.tsx#1':
+    'Admin keeps its screen and door handlers in its own route module, so the chart of the hide list is still reachable without the shell naming it.',
+  'IMP-309#src/components/routes/modules.tsx#1':
+    'The module reference is a route with its own lazy screen, not a page Admin renders in place, which is what keeps it hidden with the cluster it belongs to.',
   'IMP-339#src/storage/__tests__/opfsStorage.test.ts#1':
     'These three strings are the boundary rule, the kind that was never exercised and the declared-constant finding; losing any of them turns the block back into a count check.',
   'IMP-338#AGENTS.md#1':

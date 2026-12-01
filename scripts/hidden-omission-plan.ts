@@ -2,42 +2,59 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Reads `src/App.tsx` and works out which screen belongs to each route, so a
- * hidden module's screen can be swapped for an empty one at build time.
+ * PART 1 — FOR HUMANS: Reads the route modules and works out which screen belongs to each route,
+ * so a hidden module's screen can be swapped for an empty one at build time.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * The pure half of `vite-plugin-omit-hidden-screens.ts`: parse App.tsx once, map route id →
- * `{ component, modulePath, exportName }`, and decide which hidden ids can be omitted.
+ * The pure half of `vite-plugin-omit-hidden-screens.ts`: parse `src/components/routes/*.tsx` once,
+ * map route id → `{ component, modulePath, exportName, importer }`, and decide which hidden ids can
+ * be omitted.
  *
- * Parsing the file (rather than keeping a second route→screen table) is the owner's decision
- * recorded in the handoff: `ROUTES` is the one source of truth for route ids, and
- * `src/app/__tests__/hiddenOmissionPlan.test.ts` fails when a route has no parseable screen, so a
- * new screen cannot be silently un-omittable.
+ * One route, one module, and the file name is the route id — that is the table. Reading the folder
+ * (rather than keeping a second route→screen list) means a new screen is omittable the moment its
+ * module lands, and `src/app/__tests__/hiddenOmissionPlan.test.ts` fails when a route module has no
+ * parseable screen, so a new screen cannot be silently un-omittable.
  *
- * `src/App.tsx` is never edited: it is read at build time precisely so the boot-entry lock and its
- * SHA-256 stay untouched.
+ * `src/App.tsx` is never read or edited here: screens live outside the boot-locked shell, so the
+ * boot-entry lock and its SHA-256 stay untouched.
  */
 
+import fs from 'node:fs';
 import path from 'node:path';
 import { CONTENT_MODULE_IDS, isRouteVisibleWithHidden } from '../src/app/moduleHiderIds.ts';
 
 const CONTENT_IDS: ReadonlySet<string> = new Set(CONTENT_MODULE_IDS);
 
-/** One screen as declared in App.tsx: the lazy const, its module and the export it renders. */
+/** Directory holding one module per route; the file name (`<routeId>.tsx`) is the route id. */
+export const ROUTE_DIRECTORY = 'src/components/routes';
+
+/** One route module as read from disk: its id, its path and its source. */
+export interface RouteSourceFile {
+  /** Route id, e.g. `herd` — the module's file name without its `.tsx` extension. */
+  readonly routeId: string;
+  /** Path relative to the project root, e.g. `src/components/routes/herd.tsx`. */
+  readonly file: string;
+  /** Contents of that file. */
+  readonly source: string;
+}
+
+/** One screen as declared in its route module: the lazy const, its module and the export. */
 export interface RouteScreen {
-  /** The `lazyNamedRoute` const the JSX renders, e.g. `JudgeNotebookScreen`. */
+  /** The `lazyNamedRoute` const the module renders, e.g. `JudgeNotebookScreen`. */
   readonly component: string;
-  /** The import specifier as written, e.g. `./components/JudgeNotebookScreen`. */
+  /** The import specifier as written, e.g. `../JudgeNotebookScreen`. */
   readonly modulePath: string;
   /** Named export of that module, e.g. `JudgeNotebookScreen`. */
   readonly exportName: string;
+  /** The route module that imports it, e.g. `src/components/routes/judge.tsx`. */
+  readonly importer: string;
 }
 
-/** What `parseRouteScreens` reads out of App.tsx. */
+/** What `parseRouteScreens` reads out of the route modules. */
 export interface ParsedRouteScreens {
-  /** Every route id in the `ROUTES` map, in declaration order. */
+  /** Every route id, in the order the modules were read. */
   readonly routeIds: readonly string[];
-  /** Route id → screen, for every route whose JSX element could be resolved. */
+  /** Route id → screen, for every route module that declared one. */
   readonly screens: Readonly<Partial<Record<string, RouteScreen>>>;
 }
 
@@ -50,63 +67,79 @@ export interface OmittedScreen extends RouteScreen {
 /** Virtual module prefix the plugin answers with the stub source. */
 export const HIDDEN_STUB_PREFIX = '\0hidden-screen:';
 
-const ROUTES_BLOCK = /const ROUTES = \{([\s\S]*?)\} as const satisfies/;
-const ROUTE_ENTRY = /^\s*([A-Za-z_$][\w$]*):\s*'([^']+)',?\s*$/gm;
+const DECLARED_ROUTE_ID = /\bid:\s*'([^']+)'/;
 const LAZY_SCREEN =
-  /const ([A-Za-z_$][\w$]*) = lazyNamedRoute<[\s\S]*?>\(\s*\(\) => import\('([^']+)'\),\s*'([^']+)'/g;
-const ROUTE_RENDER_ANCHOR = /route === ROUTES\.([A-Za-z_$][\w$]*)\s*&&\s*\(/g;
+  /const ([A-Za-z_$][\w$]*) = lazyNamedRoute<[\s\S]*?>\(\s*\(\) => import\('([^']+)'\),\s*'([^']+)'/;
 
 /**
- * Reads the route table and the route→screen JSX out of App.tsx.
+ * Reads every route module under `src/components/routes/`, sorted by route id.
  *
- * @param source Contents of `src/App.tsx`
- * @returns Route ids, and the screen for every route that could be resolved
+ * `index.tsx` is the registry itself and `types.ts` holds the shared contract; neither names a
+ * screen, so both are skipped.
+ *
+ * @param root Project root (`process.cwd()` from the plugin)
+ * @returns One entry per route module
  */
-export function parseRouteScreens(source: string): ParsedRouteScreens {
-  const routesBlock = ROUTES_BLOCK.exec(source);
-  if (!routesBlock) {
-    throw new Error('hidden-omission: could not find the `const ROUTES = {...}` map in App.tsx');
+export function loadRouteSources(root: string): readonly RouteSourceFile[] {
+  const directory = path.resolve(root, ROUTE_DIRECTORY);
+  const names = fs
+    .readdirSync(directory)
+    .filter((name) => name.endsWith('.tsx') && name !== 'index.tsx')
+    .sort();
+  return names.map((name) => ({
+    routeId: name.slice(0, -'.tsx'.length),
+    file: `${ROUTE_DIRECTORY}/${name}`,
+    source: fs.readFileSync(path.join(directory, name), 'utf8'),
+  }));
+}
+
+/**
+ * Reads one screen out of each route module.
+ *
+ * The module's file name is the route id and its `id: '<routeId>'` field must agree, so a renamed
+ * module cannot quietly detach a screen from its route. A module with no lazy screen is an error:
+ * the silent alternative is a build that keeps shipping the module it promised to drop.
+ *
+ * @param files Route modules, usually from `loadRouteSources`
+ * @returns Route ids and their screens, in the order the modules were read
+ */
+export function parseRouteScreens(files: readonly RouteSourceFile[]): ParsedRouteScreens {
+  if (files.length === 0) {
+    throw new Error(
+      `hidden-omission: no route modules found in ${ROUTE_DIRECTORY}, so no screen could be checked`
+    );
   }
 
-  // The map is `key: 'value'` with the value spelling the route; the key is what the JSX compares.
   const routeKeys: string[] = [];
-  ROUTE_ENTRY.lastIndex = 0;
-  for (let match = ROUTE_ENTRY.exec(routesBlock[1]); match; match = ROUTE_ENTRY.exec(routesBlock[1])) {
-    const [, key, value] = match;
-    if (key !== value) {
-      throw new Error(`hidden-omission: ROUTES.${key} is '${value}', so the route id is ambiguous`);
-    }
-    routeKeys.push(value);
-  }
-  if (routeKeys.length === 0) {
-    throw new Error('hidden-omission: the ROUTES map parsed as empty, so no screen could be checked');
-  }
-
-  const lazyScreens = new Map<string, RouteScreen>();
-  LAZY_SCREEN.lastIndex = 0;
-  for (let match = LAZY_SCREEN.exec(source); match; match = LAZY_SCREEN.exec(source)) {
-    const [, component, modulePath, exportName] = match;
-    lazyScreens.set(component, { component, modulePath, exportName });
-  }
-
-  // Some routes open with a provider wrapper before the screen, so each anchor's slice of the file
-  // is searched for the first lazy screen it renders rather than requiring `<Screen` immediately.
-  const anchors: { routeKey: string; start: number }[] = [];
-  ROUTE_RENDER_ANCHOR.lastIndex = 0;
-  for (let match = ROUTE_RENDER_ANCHOR.exec(source); match; match = ROUTE_RENDER_ANCHOR.exec(source)) {
-    anchors.push({ routeKey: match[1], start: match.index + match[0].length });
-  }
-
   const screens: Record<string, RouteScreen> = {};
-  anchors.forEach((anchor, index) => {
-    const slice = source.slice(anchor.start, anchors[index + 1]?.start ?? source.length);
-    for (const [component, screen] of lazyScreens) {
-      if (new RegExp(`<${component}\\b`).test(slice)) {
-        screens[anchor.routeKey] = screen;
-        return;
-      }
+
+  for (const file of files) {
+    const declared = DECLARED_ROUTE_ID.exec(file.source);
+    if (!declared) {
+      throw new Error(
+        `hidden-omission: ${file.file} declares no \`id: '<routeId>'\`, so its route is ambiguous`
+      );
     }
-  });
+    if (declared[1] !== file.routeId) {
+      throw new Error(
+        `hidden-omission: ${file.file} declares id '${declared[1]}' but its file names route '${file.routeId}'`
+      );
+    }
+    if (routeKeys.includes(file.routeId)) {
+      throw new Error(`hidden-omission: route '${file.routeId}' is declared by more than one module`);
+    }
+
+    const lazy = LAZY_SCREEN.exec(file.source);
+    if (!lazy) {
+      throw new Error(
+        `hidden-omission: ${file.file} has no \`lazyNamedRoute(...)\` screen, so the build cannot drop it`
+      );
+    }
+
+    const [, component, modulePath, exportName] = lazy;
+    routeKeys.push(file.routeId);
+    screens[file.routeId] = { component, modulePath, exportName, importer: file.file };
+  }
 
   return { routeIds: Object.freeze(routeKeys), screens: Object.freeze(screens) };
 }
@@ -128,7 +161,7 @@ export function missingRouteScreens(parsed: ParsedRouteScreens): readonly string
  * dropped ids named individually would keep those screens while the runtime gate refused to open
  * them. Uses the same rule as the shell, from `moduleHiderIds`.
  *
- * @param routeIds Every route id in App.tsx
+ * @param routeIds Every route id in the route directory
  * @param hiddenIds Module ids whose status is `hidden`
  * @returns Route ids the build must stub
  */
@@ -147,7 +180,7 @@ export function hiddenRouteIdsFor(
  * screens than `MODULE_STATUS` hides. Naming them is what stops that from reading as a bug; the
  * measured case is `genetics`, whose panel is imported by Herd and Pedigree, which stay.
  *
- * @param routeIds Every route id in App.tsx
+ * @param routeIds Every route id in the route directory
  * @param hiddenIds Module ids whose status is `hidden`
  * @returns Hidden content ids with no route, in the order `hiddenIds` gives them
  */
@@ -179,7 +212,7 @@ export function planHiddenOmission(
     const screen = parsed.screens[routeId];
     if (!screen) {
       throw new Error(
-        `hidden-omission: "${routeId}" is hidden but App.tsx has no parseable screen for it, so the build cannot drop it. Add \`route === ROUTES.${routeId} && <YourScreen\` to App.tsx's render tree.`
+        `hidden-omission: "${routeId}" is hidden but ${ROUTE_DIRECTORY}/${routeId}.tsx has no parseable screen for it, so the build cannot drop it. Export its \`lazyNamedRoute(...)\` screen from that module.`
       );
     }
     omitted.push({ id: routeId, ...screen });
@@ -209,7 +242,7 @@ export function hiddenStubSource(exportName: string): string {
  * Absolute path a stubbed screen's module would have resolved to.
  *
  * @param root Project root (`process.cwd()` from the plugin)
- * @param importer Absolute path of the importing file (App.tsx)
+ * @param importer Absolute path of the importing route module
  * @param modulePath Specifier as written, e.g. `./components/JudgeNotebookScreen`
  * @returns Absolute path, without an extension
  */

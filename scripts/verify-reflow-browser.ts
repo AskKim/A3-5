@@ -17,8 +17,12 @@
  * silently stops applying cannot pass as a sweep.
  *
  * What it fails on, per route and per viewport:
- *   1. the document scrolls horizontally (`scrollWidth` past `clientWidth`), and
- *   2. an element reaches past the viewport without a horizontally scrollable ancestor, which is where
+ *   1. the route rendered nothing — no `#main-content`, an empty shell, or an uncaught error that
+ *      stopped the mount. A blank page has no overflow, so without this half the gate would report a
+ *      clean sweep of empty screens. The floors live in `scripts/reflow-browser-sample.ts` and sit
+ *      far below the emptiest real route (see that file's header),
+ *   2. the document scrolls horizontally (`scrollWidth` past `clientWidth`), and
+ *   3. an element reaches past the viewport without a horizontally scrollable ancestor, which is where
  *      content becomes unreachable instead of merely contained.
  *
  * A region that scrolls on its own is a pass: the pedigree canvas is wider than the screen by design,
@@ -38,6 +42,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
+import { blankRouteProblem, type RenderSample } from './reflow-browser-sample';
 
 const ROOT = process.cwd();
 const DIST = path.join(ROOT, 'dist');
@@ -107,8 +112,10 @@ const serve = (): Promise<{ origin: string; close: () => Promise<void> }> =>
     });
   });
 
-/** The one measurement: does this page keep its content on screen at this width? */
-const measure = async (page: Page): Promise<{ clipped: string[]; scroll: [number, number]; viewport: number }> =>
+/** The one measurement: did this page render, and does it keep its content on screen at this width? */
+const measure = async (
+  page: Page
+): Promise<{ clipped: string[]; scroll: [number, number]; viewport: number; render: RenderSample }> =>
   page.evaluate(() => {
     const doc = document.documentElement;
     const viewport = window.innerWidth;
@@ -133,7 +140,19 @@ const measure = async (page: Page): Promise<{ clipped: string[]; scroll: [number
         const rect = element.getBoundingClientRect();
         return `<${element.tagName.toLowerCase()} class="${String(element.className).split(' ').slice(0, 3).join(' ')}" right=${Math.round(rect.right)}>`;
       });
-    return { clipped, scroll: [doc.scrollWidth, doc.clientWidth], viewport };
+    const main = document.querySelector('#main-content');
+    const render = main
+      ? {
+          present: true,
+          textLength: (main as HTMLElement).innerText.replace(/\s+/g, ' ').trim().length,
+          visibleElements: Array.from(main.querySelectorAll('*')).filter((element) => {
+            const rect = element.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          }).length,
+          height: main.getBoundingClientRect().height,
+        }
+      : { present: false, textLength: 0, visibleElements: 0, height: 0 };
+    return { clipped, scroll: [doc.scrollWidth, doc.clientWidth], viewport, render };
   });
 
 const run = async (): Promise<void> => {
@@ -158,14 +177,20 @@ const run = async (): Promise<void> => {
         deviceScaleFactor: viewport.devicePixelRatio,
       });
       const page = await context.newPage();
+      let routeErrors: string[] = [];
+      page.on('pageerror', (error) => routeErrors.push(String(error).split('\n')[0].slice(0, 160)));
       for (const route of routes) {
+        routeErrors = [];
         await page.goto(`${server.origin}/?route=${route}`, { waitUntil: 'load', timeout: 30_000 });
-        await page.waitForSelector('#main-content', { timeout: 15_000 }).catch(() => {
-          problems.push(`${route} @ ${viewport.label}: #main-content never rendered`);
-        });
+        await page.waitForSelector('#main-content', { timeout: 15_000 }).catch(() => undefined);
         await page.waitForTimeout(250);
         const result = await measure(page);
         measured += 1;
+        const blank = blankRouteProblem(result.render);
+        if (blank) problems.push(`${route} @ ${viewport.label}: rendered nothing — ${blank}`);
+        if (routeErrors.length > 0) {
+          problems.push(`${route} @ ${viewport.label}: uncaught error while rendering — ${routeErrors[0]}`);
+        }
         if (result.scroll[0] > result.scroll[1] + 1) {
           problems.push(
             `${route} @ ${viewport.label}: the document scrolls horizontally (${result.scroll[0]}px of content in ${result.scroll[1]}px)`
@@ -190,7 +215,7 @@ const run = async (): Promise<void> => {
   }
 
   console.log(
-    `[verify:reflow-browser] PASS — ${routes.length} route(s) x ${VIEWPORTS.length} viewport(s) = ${measured} rendered measurements, no horizontal document scroll and nothing unreachable past the viewport.`
+    `[verify:reflow-browser] PASS — ${routes.length} route(s) x ${VIEWPORTS.length} viewport(s) = ${measured} rendered measurements, every route rendered rather than blank, no horizontal document scroll and nothing unreachable past the viewport.`
   );
 };
 
