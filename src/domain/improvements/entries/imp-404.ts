@@ -7,7 +7,9 @@
  * PART 2 — FOR AI / DEVELOPERS: IMP-404. The register data lives in
  * `@domain/humanAttentionRegister`; `HumanAttentionRegisterPage` renders it inside the Admin chunk,
  * and `npm run verify:human-register` (in `verify:gates` and `ci.yml`) proves every evidence anchor,
- * every tracked plan's open step and the owner-check wording against the prompt modules.
+ * every tracked plan's open step, and that the owner-check labels are a fresh render of the prompt
+ * modules rather than a hand-kept copy. The page also lists every owner check by id, so the queue's
+ * newest rows (the four repository settings) are visible where the owner works.
  * Registered through `./index.ts`; never move it into `registry-part-0N.ts`.
  */
 import type { ImprovementEntry } from '../types';
@@ -27,6 +29,8 @@ export const IMP_404: ImprovementEntry = {
     'src/components/__tests__/humanAttentionRegisterPage.render.test.tsx',
     'src/components/__tests__/adminScreen.render.test.tsx',
     'scripts/verify-human-register.ts',
+    'prompts/preflight/uni/scripts/human-ack.mjs',
+    'prompts/preflight/uni/scripts/human-ack.d.mts',
     'package.json',
     '.github/workflows/ci.yml',
     'src/components/README.md',
@@ -35,15 +39,24 @@ export const IMP_404: ImprovementEntry = {
   invariants: [
     {
       filePath: 'scripts/verify-human-register.ts',
-      requiredSubstrings: ['HUMAN_REGISTER_OWNER_CHECKS', 'HUM_ITEM_PATTERN', 'OPEN_STEP_PATTERN'],
+      requiredSubstrings: [
+        'HUMAN_REGISTER_OWNER_CHECKS',
+        'HUM_ITEM_PATTERN',
+        'OPEN_STEP_PATTERN',
+        'renderOwnerChecksRegion',
+      ],
       rationale:
         'The three legs are the whole currency contract: owner-check wording, the prompt copy it mirrors, and a tracked plan that still has open work. Removing any one turns the page back into prose nobody checks.',
     },
     {
       filePath: 'src/domain/humanAttentionRegister.ts',
-      requiredSubstrings: ['HUMAN_REGISTER_REVIEWED_ON', 'HUMAN_REGISTER_OWNER_CHECKS'],
+      requiredSubstrings: [
+        'HUMAN_REGISTER_REVIEWED_ON',
+        'HUMAN_REGISTER_OWNER_CHECKS',
+        'HUMAN_OWNER_CHECKS_START',
+      ],
       rationale:
-        'The reviewed date and the owner-check mirror are what the page and the gate agree on; without them the gate has nothing to compare.',
+        'The reviewed date, the owner-check export and its generated-region markers are what the page reads and the gate re-renders; deleting the markers turns the one-edit wording change back into two copies that drift.',
     },
     {
       filePath: 'src/components/AdminScreen.tsx',
