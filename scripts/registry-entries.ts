@@ -428,7 +428,7 @@ for (const entry of entries) {
     );
   } else if (entry.claimToken !== token) {
     problems.push(
-      `${entry.fileName} does not carry the token of claims/${entry.id}.json — the claim that reserved ${entry.id} belongs to another module`
+      `${entry.fileName} does not carry the token of claims/${entry.id}.json — the claim that reserved ${entry.id} belongs to another module; run \`npm run improvements:id -- reconcile\` to align the claim with the landed entry, or renumber the module`
     );
   } else if (claimIsPublished(entry.id) === false) {
     problems.push(

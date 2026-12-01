@@ -16,14 +16,13 @@
  *
  * Modes:
  *   `--load`  read the three rule files, print each one's size and digest, print the required
- *             output protocol, and write a per-tree session receipt in the OS temp directory.
+ *             output protocol, and write the session receipt outside the tree.
  *   `--check` (default) compare an existing receipt against the files on disk and fail when a
  *             digest is stale. No receipt is not a failure: a fresh checkout (CI) never ran a
  *             session, so there is nothing to compare.
  *
- * The receipt is deliberately outside the tree: it describes one sandbox's session, it must never be
- * committed, and it must not be shared with another chat — so the file name carries a digest of the
- * working directory instead of one fixed path every run and every chat would collide on.
+ * The receipt is deliberately outside the tree: it describes one checkout's session, it must never be
+ * committed, and it must not survive into another chat's run.
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -31,13 +30,19 @@ import os from 'node:os';
 import path from 'node:path';
 
 /**
- * One receipt per working tree: two chats (or two runs) never share a scratch file, and `--check` in
- * the same tree still finds what `--load` wrote, because both derive the name the same way.
+ * The receipt path, keyed by the checkout it describes. A single named file in the temp directory is
+ * shared by every chat and worktree on the machine, so `--load` in one sandbox would make `--check`
+ * in another compare digests of files it never read; the cwd digest keeps each checkout to its own
+ * receipt while staying stable across invocations (which is what makes `--load` then `--check` work).
+ * `PF_RULES_RECEIPT_DIR` moves it for a harness that wants the file somewhere specific.
  */
-export const RECEIPT_PATH = path.join(
-  os.tmpdir(),
-  `pf-rules-receipt-${createHash('sha256').update(process.cwd()).digest('hex').slice(0, 12)}.json`
-);
+export const rulesReceiptPath = (): string =>
+  path.join(
+    process.env.PF_RULES_RECEIPT_DIR ?? os.tmpdir(),
+    `pf-rules-receipt.${createHash('sha256').update(process.cwd()).digest('hex').slice(0, 12)}.json`
+  );
+
+const RECEIPT_PATH = rulesReceiptPath();
 
 /** The binding documents, in the order the master prompt names them. */
 const RULES: readonly { path: string; role: string }[] = [
