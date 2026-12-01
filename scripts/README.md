@@ -7,8 +7,10 @@ edit source. Four commands write, each behind an explicit flag: `list-modules.ts
 
 Run the whole set with `npm run verify`, which is two steps: `npm run verify:gates` runs the chained
 gates below (about twenty seconds) and `npm run verify:coverage` runs the whole suite under the
-coverage floors (minutes), so a shell with a five-minute cap can run either half on its own. The
-umbrella deliberately excludes the two build-dependent gates (`verify:chunks`,
+coverage floors (minutes), so a shell with a five-minute cap can run either half on its own. The gates
+half closes by printing that the coverage floor has not run yet, so a green `verify:gates` cannot be
+quoted as a full pass; only `npm run verify`, or the two halves in order, is one. The umbrella
+deliberately excludes the two build-dependent gates (`verify:chunks`,
 `verify:hidden-omission`, `verify:site-identity`), so a full local pass is:
 
 ```bash
@@ -51,6 +53,7 @@ npm run build          # leave dist/ in root form again
 | `npm run regen:entries` | `registry-entries.ts` | Rewrites `entries/index.ts` and `entries/README.md` from the one-file-per-entry modules; also the only way an entry reaches the registry. |
 | `npm run verify:entries` | `registry-entries.ts` | A stale index, a duplicate id, an id a frozen registry part already holds, or an entry without the claim its id was reserved with. |
 | `npm run verify:build` | — | `npm run build && npm run verify:chunks && npm run verify:hidden-omission`, the three checks that need `dist/`. |
+| `npm run verify:a11y-targets` | `verify-a11y-targets.ts` | A `button`/`a` with an explicit size below the 24px WCAG 2.5.8 floor, an icon-only control with no accessible name or stated hit area, or `src/index.css` losing the control-border, forced-colors or flex-wrap containment rules. A `className` it cannot read statically is counted unchecked rather than guessed at. |
 | `npm run verify:sweep-parity` | `verify-sweep-parity.ts` | A full-sweep document that promises a check the repo no longer runs, never names a gate CI runs, or runs a bare `npm test` beside the aggregate. |
 
 `siteIdentity.ts` is the shared resolver behind both the build and `verify:site-identity`; the public

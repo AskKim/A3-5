@@ -777,7 +777,7 @@ export function BreedingScreen({
                     <button
                       type="button"
                       onClick={() => setQuickAddSire((v) => !v)}
-                      className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1"
+                      className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1 min-h-[24px] px-1 -mx-1"
                     >
                       <UserPlus className="w-3 h-3" aria-hidden="true" />
                       {usingQuickSire ? 'Pick from herd' : 'Or type new'}
@@ -839,7 +839,7 @@ export function BreedingScreen({
                     <button
                       type="button"
                       onClick={() => setQuickAddDam((v) => !v)}
-                      className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1"
+                      className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1 min-h-[24px] px-1 -mx-1"
                     >
                       <UserPlus className="w-3 h-3" aria-hidden="true" />
                       {usingQuickDam ? 'Pick from herd' : 'Or type new'}

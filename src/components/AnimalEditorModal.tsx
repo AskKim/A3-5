@@ -2407,7 +2407,7 @@ export function AnimalEditorModal({
                         setStagedPhotos((prev) => prev.filter((_, i) => i !== idx))
                       }
                       aria-label="Remove staged photo"
-                      className="absolute top-0.5 right-0.5 w-5 h-5 rounded-md bg-black/75 text-white flex items-center justify-center"
+                      className="absolute top-0.5 right-0.5 w-6 h-6 rounded-md bg-black/75 text-white flex items-center justify-center"
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>

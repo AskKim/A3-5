@@ -1407,15 +1407,15 @@ export function JudgeNotebookScreen({
           </div>
 
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table aria-label="Show contracts" className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] uppercase tracking-wider text-[var(--workspace-muted)]">
-                  <th className="py-3 px-4">Show Date</th>
-                  <th className="py-3 px-4">Show &amp; Club</th>
-                  <th className="py-3 px-4">Bid Status / Due</th>
-                  <th className="py-3 px-4">Contract # / Status</th>
-                  <th className="py-3 px-4">Fee &amp; Payment</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th scope="col" className="py-3 px-4">Show Date</th>
+                  <th scope="col" className="py-3 px-4">Show &amp; Club</th>
+                  <th scope="col" className="py-3 px-4">Bid Status / Due</th>
+                  <th scope="col" className="py-3 px-4">Contract # / Status</th>
+                  <th scope="col" className="py-3 px-4">Fee &amp; Payment</th>
+                  <th scope="col" className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--workspace-border)]">

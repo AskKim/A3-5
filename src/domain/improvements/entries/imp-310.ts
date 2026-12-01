@@ -14,10 +14,6 @@ export const IMP_310: ImprovementEntry = {
   category: 'ci-tooling',
   release: 'post-alpha.3',
   source: 'session',
-  summary:
-    'Stops new improvement entries from appending to the 11,000-line `registry-part-05.ts`: each entry now lives in `src/domain/improvements/entries/imp-<id>.ts` and `entries/index.ts` lists them, appended by `improvementRegistry.ts` after the five frozen legacy parts. Records ten repo-ergonomics follow-ups as `docs/plans/handoff-repo-ergonomics.yaml` in four run-sized slices (registry write path, gate-chain parity, measured payload and suite speed, small tools), names the five that need a secondary handoff, and states the slice rule the whole plan rests on — the fewest checkpoints that still fit a single run on the smallest common agent platform.',
-  userIntent:
-    'Put every follow-up into one handoff, size its checkpoints for whichever agent platform runs it, and stop the concurrent-chat merge treadmill at its cause before starting the work.',
   files: [
     'docs/plans/handoff-repo-ergonomics.yaml',
     'src/domain/improvements/entries/index.ts',
@@ -54,11 +50,6 @@ export const IMP_310: ImprovementEntry = {
       rationale:
         'The slice rule is the portable part of the handoff: every agent platform reads AGENTS.md, and none of them reads a plan file it was not told to open.',
     },
-  ],
-  restorePlaybook: [
-    'A new entry is a new file: create `src/domain/improvements/entries/imp-<id>.ts` exporting one `ImprovementEntry` named `IMP_<id>`, add it to `entries/index.ts`, then run `npm run regen:ledgers`. Never append to `registry-part-01..05` again.',
-    'Size a handoff by runs, not by tasks: one checkpoint per slice, each slice finishable inside one agent run with its gates. If a slice cannot finish, write the remainder into its own row instead of adding a checkpoint.',
-    'Re-measure `scripts/chunk-budget.json` after any entry lands; the data chunk moves with registry prose and the ceiling is never guessed.',
   ],
   decidedOn: '2026-11-30',
 };

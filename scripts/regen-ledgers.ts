@@ -18,13 +18,16 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { formatImprovementsMarkdown } from '../src/domain/improvementRegistry';
+import { formatImprovementsMarkdown, loadImprovementsProse } from '../src/domain/improvementRegistry';
 import { INVARIANT_RATIONALES } from '../src/domain/improvements/rationales';
 import { formatPromptChangelogMarkdown } from '../src/domain/promptRegistry';
 import { evaluateLedgerFreshness } from '../src/domain/ledgerContract';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const WRITE = process.argv.includes('--write');
+// The prose index is a dynamic import (`improvements/prose`), so the render stays synchronous and
+// takes the resolved map instead of the renderer reaching for the entry fields itself.
+const IMPROVEMENTS_PROSE = await loadImprovementsProse();
 
 interface LedgerTarget {
   file: string;
@@ -34,7 +37,7 @@ interface LedgerTarget {
 const TARGETS: readonly LedgerTarget[] = [
   {
     file: 'IMPROVEMENTS.md',
-    render: () => formatImprovementsMarkdown(undefined, INVARIANT_RATIONALES),
+    render: () => formatImprovementsMarkdown(undefined, INVARIANT_RATIONALES, IMPROVEMENTS_PROSE),
   },
   {
     file: 'PROMPT_CHANGES.md',

@@ -1010,6 +1010,90 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     status: 'active',
   },
 
+  {
+    id: 'PRM-020',
+    promptFile: 'prompts/preflight/uni/run/a11y.md',
+    title: 'Accessibility Setup — Measured, Per Route, Both Themes',
+    category: 'hygiene-privacy',
+    lifecycle: 'active',
+    lastEdited: '2026-11-30',
+    intent:
+      'The shipped app scored 66/100 while the setup prompt read as complete: it asked for AA contrast without a measurement, one heading order without requiring an `h1` per route, route titles without checking they change, and 44x44 targets while the real AA floor (24x24) and the 10-11px muted token that fails 4.5:1 in both themes went unnamed.',
+    changeSummary:
+      'Each section now names its own proof. Route titles must change after a client-side navigation and the skip link must move focus, not merely exist. Headings become a per-route contract (exactly one `h1`, first in document order) enumerated from `ROUTES`, because a skip-level check passes an `h2, h2, h1` page. Contrast is measured from computed styles in both themes with translucent and gradient backgrounds composited, adds the 1.4.11 3:1 rule for control borders and focus rings, and requires fixing the failing token with the pair, ratio and node count reported. Targets gain the WCAG 2.5.8 24x24 floor under a 320px viewport. New sections cover data-table `th[scope]` + caption, disclosure state, focus obscured by the sticky header, a modal background that must be inert and scroll-locked, and an invalid-submit path that proves `aria-invalid`/`aria-describedby` work. The step now writes `prompts/preflight/uni/reports/a11y-baseline.md` with measured values, a `SCORE:` and `UNVERIFIED:` rows, because source reading is not evidence.',
+    trackedFiles: [
+      'prompts/preflight/uni/run/a11y.md',
+      'prompts/preflight/uni/run/read/a11y-readme.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/run/a11y.md',
+        requiredSubstrings: [
+          'One `<h1>` Per Route',
+          'Measure, Never Eyeball',
+          'a11y-baseline.md',
+          'UNVERIFIED:',
+        ],
+        forbiddenSubstrings: ['responsive reflow at 320px width or 200% zoom'],
+        rationale:
+          'The per-route heading contract, the measured contrast rule, the baseline artifact and the unverified escape hatch are what turn the setup step from a checklist into evidence.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the per-route `h1` rule and the `ROUTES` enumeration; the live app ships four screens with no `h1` and a dashboard whose first two headings are `h2`.',
+      'Keep contrast as a measured, both-theme, token-level check with the ratio and node count reported; the two failing tokens are invisible to a stylesheet read.',
+      'Keep the 24x24 AA target floor alongside 44x44, and keep `UNVERIFIED:` — a source-only run must never claim a pass.',
+    ],
+    decidedOn: '2026-11-30',
+    version: '2026-11-30c',
+    commitShaOrTag: '31a0d7c',
+    status: 'active',
+  },
+  {
+    id: 'PRM-021',
+    promptFile: 'prompts/preflight/uni/run/a11y-check.md',
+    title: 'Accessibility Check — Route Sweep Plus Diff Depth',
+    category: 'hygiene-privacy',
+    lifecycle: 'active',
+    lastEdited: '2026-11-30',
+    intent:
+      'The check was diff-scoped, so a one-line CSS-token change that regressed every untouched screen would read as clean: the live build fails 4.5:1 on 91 text nodes in both themes, has no `<h1>` on four core routes, keeps one static `<title>` for every route, and leaves 81 of 93 table headers without a scope.',
+    changeSummary:
+      'The step now sweeps every route in `ROUTES` for the eight cheap invariants (title, `h1` count and order, landmarks, control names, disclosure state, 320px targets, live regions, table scopes) before it reads a single diff hunk, then keeps the diff only for the deep pass. New checks: the `<title>` after navigation, focus moved to the new route, focus rings measured at >= 2px and >= 3:1, focus not obscured by the sticky header, a modal whose background is inert and scroll-locked, and an invalid-submit path proving `aria-invalid`/`aria-describedby` plus a polite announcement. Contrast is numeric in both themes, including 1.4.11 non-text pairs, and a repeated pair is fixed at the token. The output becomes per-criterion evidence with a `SCORE:`, `REGRESSED:` and `KNOWN-OPEN:` counts and an `UNVERIFIED:` escape hatch, compared against the setup step\'s baseline so a known open defect is reported instead of silently re-fixed. A later pass added *Route Enumeration* — take the route list from `ROUTE_TITLES`, not the navigation, because the nav and its shortcuts reach only about two-thirds of the screens and Memos, Development, Prompts, Suggestions and Module Reference sit behind Settings and Admin cards — and *Measurement Hygiene*: restart the dev server or rebuild and hard-reload before measuring, because a class or token change that never reaches `getComputedStyle` is a stale bundle (the first post-fix run reported unchanged target sizes for that reason), and a text-styled control in a dense list must either reach 24x24 without changing its look or be recorded as the 2.5.8 inline-text exception.',
+    trackedFiles: [
+      'prompts/preflight/uni/run/a11y-check.md',
+      'prompts/preflight/uni/run/read/a11y-check-readme.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/run/a11y-check.md',
+        requiredSubstrings: [
+          'Route Sweep First, Diff Depth Second',
+          'a11y-baseline.md',
+          'REGRESSED:',
+          'UNVERIFIED:',
+          'Measurement Hygiene',
+          'Route Enumeration',
+        ],
+        forbiddenSubstrings: ['Changed UI/ARIA/CSS/HTML diff files only'],
+        rationale:
+          'The route sweep is what catches a token-level regression on screens outside the diff; the baseline comparison and the unverified escape hatch keep the receipt honest.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep the route sweep before the diff read; every contrast defect in the live app comes from a token shared by screens the diff never touches.',
+      'Keep the modal, sticky-header focus and invalid-submit checks — the old list verified markup, not behaviour.',
+      'Keep the baseline comparison and `UNVERIFIED:` rows; a diff-scoped source-only run must not print `OK` with no measurement.',
+    ],
+    decidedOn: '2026-11-30',
+    version: '2026-11-30c',
+    commitShaOrTag: '31a0d7c',
+    status: 'active',
+  },
 ];
 
 /**

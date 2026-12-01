@@ -1,0 +1,22 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The written explanation for IMP-319, kept out of the boot payload.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Lazily resolved prose for one entry: `loadImprovementsProse()` dynamic-imports the generated
+ * `./index.ts` beside this file, so the ledger renders exactly what this module holds without
+ * these strings riding in the data chunk. Moved here by S2 of `handoff-registry-prose-split`.
+ */
+import type { ImprovementProse } from '../types';
+
+export const PROSE_IMP_319: ImprovementProse = {
+  summary: '`AdminBuildStamp` sits above the Settings header and belongs to the `admin` module, so hiding that module hides the stamp with the rest of the toolkit. It prints the app version, the running build reference and the build time, then compares `import.meta.url` — the entry chunk the page is actually executing — against `/build.json`, a file the new `buildManifestPlugin()` in `vite.config.ts` writes on every production build with the entry chunk it emitted. A different entry means the page is an old copy: the stamp says so and offers a Reload. `build.json` is outside the Workbox precache glob on purpose, so the answer cannot come from the installed worker cache and a stale page cannot claim to be current. With no manifest (dev server, or an offline copy that cannot ask) the stamp prints the version and makes no claim.',
+  userIntent: 'The owner could not tell a freshly opened build from the old copy a service worker or a stale preview was still serving, and asked for a small version entry at the very top of Settings that admits when the site is out of date.',
+  restorePlaybook: [
+    'The running build is identified by the entry chunk file name, never by a value baked into the bundle: the same build must be able to tell itself apart from another build without a rebuild.',
+    '`build.json` stays out of the precache glob. A cached answer would let the oldest copy on a device report itself as current, which is the one failure this entry exists to prevent.',
+    'The stamp is an admin surface: gate it on `isAppRouteEnabled(\'admin\')` like every other operator view, and make no claim when the manifest is unreachable.',
+  ],
+};

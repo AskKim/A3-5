@@ -265,15 +265,15 @@ export function FounderAndHeritabilityPanel({
         </div>
 
         <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
-          <table className="w-full text-left text-xs">
+          <table aria-label="Founder weight and COI chart data" className="w-full text-left text-xs">
             <thead className="bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]">
               <tr>
-                <th className="px-3 py-2 font-medium">Birth Year</th>
-                <th className="px-3 py-2 font-medium text-right">Stock</th>
-                <th className="px-3 py-2 font-medium text-right">Mean fe</th>
-                <th className="px-3 py-2 font-medium text-right">Mean COI</th>
-                <th className="px-3 py-2 font-medium text-right">3-Gen Known</th>
-                <th className="px-3 py-2 font-medium text-right">Cumulative Weight h²</th>
+                <th scope="col" className="px-3 py-2 font-medium">Birth Year</th>
+                <th scope="col" className="px-3 py-2 font-medium text-right">Stock</th>
+                <th scope="col" className="px-3 py-2 font-medium text-right">Mean fe</th>
+                <th scope="col" className="px-3 py-2 font-medium text-right">Mean COI</th>
+                <th scope="col" className="px-3 py-2 font-medium text-right">3-Gen Known</th>
+                <th scope="col" className="px-3 py-2 font-medium text-right">Cumulative Weight h²</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--workspace-border)] font-mono tabular-nums">
@@ -421,7 +421,7 @@ export function FounderAndHeritabilityPanel({
                         <button
                           type="button"
                           onClick={() => onSelectAnimal(entry.animal.id)}
-                          className="font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)] underline decoration-dotted underline-offset-2 truncate"
+                          className="font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)] underline decoration-dotted underline-offset-2 truncate inline-flex items-center min-h-[24px]"
                         >
                           {entry.animal.name}
                         </button>
@@ -714,15 +714,15 @@ export function FounderAndHeritabilityPanel({
             </p>
           ) : (
             <div className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl">
-              <table className="w-full text-left text-xs">
+              <table aria-label="Founder ledger by status" className="w-full text-left text-xs">
                 <thead className="bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]">
                   <tr>
-                    <th className="px-3 py-2 font-medium">Founder</th>
-                    <th className="px-3 py-2 font-medium">Pool Status</th>
-                    <th className="px-3 py-2 font-medium text-right">Active Desc.</th>
-                    <th className="px-3 py-2 font-medium text-right">Mean Active Share</th>
-                    <th className="px-3 py-2 font-medium text-right">Max Individual</th>
-                    <th className="px-3 py-2 font-medium text-right">Historical</th>
+                    <th scope="col" className="px-3 py-2 font-medium">Founder</th>
+                    <th scope="col" className="px-3 py-2 font-medium">Pool Status</th>
+                    <th scope="col" className="px-3 py-2 font-medium text-right">Active Desc.</th>
+                    <th scope="col" className="px-3 py-2 font-medium text-right">Mean Active Share</th>
+                    <th scope="col" className="px-3 py-2 font-medium text-right">Max Individual</th>
+                    <th scope="col" className="px-3 py-2 font-medium text-right">Historical</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--workspace-border)]">
@@ -744,7 +744,7 @@ export function FounderAndHeritabilityPanel({
                               onClick={() => onSelectAnimal(row.founder.id)}
                               title={`Inspect ${row.founder.name}`}
                               aria-label={`Inspect ${row.founder.name}`}
-                              className="text-[var(--workspace-sage)] hover:opacity-80 inline-flex items-center"
+                              className="text-[var(--workspace-sage)] hover:opacity-80 inline-flex items-center justify-center min-h-[24px] min-w-[24px]"
                             >
                               <ArrowRight className="w-3 h-3" aria-hidden="true" />
                             </button>

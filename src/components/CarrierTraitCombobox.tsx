@@ -184,7 +184,7 @@ export function CarrierTraitCombobox({
                 type="button"
                 onClick={() => removeTrait(trait)}
                 aria-label={`Remove ${trait} from ${label}`}
-                className="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+                className="p-1.5 rounded hover:bg-black/10 dark:hover:bg-white/10 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
               >
                 <X className="w-3 h-3" />
               </button>
