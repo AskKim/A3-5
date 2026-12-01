@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: You can now ask a simple question before merging: is `main` already broken?
- * `npm run pre-merge:check` runs the gates against the fetched commit itself, so a failure that came
- * from another chat is named before the merge instead of looking like yours.
+ * `npm run pre-merge:check` runs the gates against the fetched commit itself, and `handoff:sync` runs
+ * it for you whenever a merge is pending, so a failure that came from another chat is named before
+ * the merge instead of looking like yours.
  * PART 2 — FOR AI / DEVELOPERS: IMP-403. Registered through `./index.ts`, which is generated; the
  * prose lives in `../prose/imp-403.ts`, which `loadImprovementsProse()` reads lazily.
  */
@@ -22,6 +23,7 @@ export const IMP_403: ImprovementEntry = {
   status: 'active',
   files: [
     'scripts/pre-merge-check.ts',
+    'scripts/handoff-sync.ts',
     'scripts/README.md',
     'package.json',
     'EXTRACTION_INVENTORY.md',
@@ -39,6 +41,12 @@ export const IMP_403: ImprovementEntry = {
       requiredSubstrings: ['pre-merge:check', 'scripts/pre-merge-check.ts'],
       rationale:
         'The command is the interface: a script that only exists as a file is the one nobody runs before merging.',
+    },
+    {
+      filePath: 'scripts/handoff-sync.ts',
+      requiredSubstrings: ['pre-merge:check', '--no-fetch', 'process.exit(2)'],
+      rationale:
+        'The check runs itself when `origin/main` is ahead, so a merge is never started blind: `--no-fetch` reuses the sync fetch that already happened, and a check that could not be evaluated has to fail the sync (`process.exit(2)`) rather than let a PASS line stand — an unevaluated gate run reported as green is the failure this tool exists to remove.',
     },
     {
       filePath: 'scripts/README.md',

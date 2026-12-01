@@ -2,10 +2,12 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: run `npm run pre-merge:check` before you merge `origin/main` into your branch.
- * It checks out the fetched main commit in a throwaway worktree and runs every gate against it, so a
- * gate that is already red because another chat landed it red is named *before* the merge instead of
- * showing up afterwards as if your merge broke it. The tree you are working in is never touched.
+ * PART 1 — FOR HUMANS: `npm run handoff:sync` runs this for you whenever `origin/main` is ahead, so
+ * the normal route is to read its report and merge. Run `npm run pre-merge:check` on its own to check
+ * main without syncing. It checks out the fetched main commit in a throwaway worktree and runs every
+ * gate against it, so a gate that is already red because another chat landed it red is named
+ * *before* the merge instead of showing up afterwards as if your merge broke it. The tree you are
+ * working in is never touched.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Read-only pre-merge gate report (`scripts/pre-merge-check.ts`). No file in the working tree is
@@ -29,7 +31,8 @@
  *
  * Exit codes: 0 `origin/main` is green, 1 `origin/main` is already red (the merge will carry it),
  * 2 the check could not be evaluated (fetch failed, no `node_modules`, worktree refused) — a skip is
- * not a pass, and the caller must not read 2 as green.
+ * not a pass, and the caller must not read 2 as green. `handoff:sync` runs this with `--no-fetch`
+ * when a merge is pending and exits 2 itself when this exits 2.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
