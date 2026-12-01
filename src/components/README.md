@@ -15,6 +15,7 @@ this stack.
 | `speciesDashboardStoreProps.ts` | Builds the dashboard's props from the workspace-store facades, so the shell stops wiring 46 attributes by hand. |
 | `herdScreenStoreProps.ts` | The same seam for the herd registry: animal, photo, backup, sync, species and husbandry facades in, `HerdScreen` props out. |
 | `developmentScreenStoreProps.ts` | The same seam for the developer console: shell, backup, sync, photo, species and data facades in, `DevelopmentScreen` props out. |
+| `settingsScreenStoreProps.ts` | The same seam for Settings & Sync: shell, species, calendar, backup, photo and sync facades in, `SettingsAndSyncScreen` props out, with the `ics-calendar` gate kept in the builder. |
 | `CrashErrorBoundary.tsx` | The recovery screen (and support file) shown instead of a blank page after a crash. |
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
 | `PWAInstallButton.tsx` | The install offer and the offline banner. |

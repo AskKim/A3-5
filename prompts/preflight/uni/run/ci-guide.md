@@ -35,6 +35,12 @@
 - Read `docs/handoff-state.json` and collect every `deferred_gates` entry recorded by a Phase A step for this branch and version. A Phase A sandbox often has no shell, so those gates were named and postponed rather than passed.
 - Run each one now, with the shell available here, and report its exact command and exit code. A gate that still cannot run is reported as deferred again - never as a pass.
 
-# 5\. Exit Contract
+# 5\. Hardening And Security Conclusions
+
+- Read `prompts/preflight/uni/reports/hardening-audit.md` and quote its `SCOPE:` and any `[CRIT]`/`[HIGH]` line: Phase A deferred `hardening-dist-egress` and `pwa-audit` to this step, and a deferred gate is only discharged by running it.
+- Run the built-output half: walk `dist/` for external URLs (the same form `reusable-pwa-audit.yml` uses), confirm the manifest, icons and service worker exist, and compare the gzip total against the budget. Report `dist/` external URLs by origin, and treat a font, analytics or third-party script origin as a release blocker.
+- Quote the security step's conclusion for this commit when the manifest carries one. Do not re-derive advisories or tracked-secret globs here: two owners means two lists that drift.
+
+# 6\. Exit Contract
 
 - Emit `OK [ci-guide] files=0` with the per-workflow conclusion table, or `STEP_BLOCKED [ci-guide]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
