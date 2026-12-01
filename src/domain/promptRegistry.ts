@@ -1147,6 +1147,132 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '75f719c',
     status: 'active',
   },
+
+  {
+    id: 'PRM-023',
+    promptFile: 'prompts/master_system_prompt.md',
+    title: 'An Open Plan Is the Next Request, Not "Nothing"',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-01',
+    intent:
+      'A run landed one slice of a plan this chat still held and closed with `Need from you: nothing.` — honest about decisions, wrong about the next turn, because the owner then had to ask what to do next while the plan\'s next row was already written. §8 listed `nothing` and "the next request to type" as equals and `GEMINI.md` demonstrated only the first, so the close-out had a rule-sanctioned way to hide an open plan.',
+    changeSummary:
+      'Adds one bullet to `AGENTS.md` §8: while this chat\'s own claim has a row left open, the closing line names the request to type (`continue` starts that row), and `nothing` is reserved for a run that finished, released or deleted its plan. `prompts/master_system_prompt.md` §1 gains the matching exception so "never an offer of the next handoff" stays true, and `GEMINI.md` gains a second worked example beside the finished-run one.',
+    trackedFiles: [
+      'prompts/master_system_prompt.md',
+      'AGENTS.md',
+      'GEMINI.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/master_system_prompt.md',
+        requiredSubstrings: ['is the next request to type (`continue`), not an offer'],
+        rationale:
+          'The master prompt is what a model reads first; without the exception there it treats the next row of an open plan as an offer it must not make, which is the defect PRM-023 exists to close.',
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['An open plan this chat still holds is the next request.'],
+        rationale:
+          '§8 is canonical for every platform copy; the exception is worthless if only the master prompt carries it.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore both halves: the prohibition on offering a *new* handoff, and the exception for this chat\'s own open plan.',
+      'Keep the `GEMINI.md` example beside the finished-run one; a file that demonstrates only `nothing` teaches the wrong line.',
+      'Run `npm run verify:prompts` (re-renders `PROMPT_CHANGES.md`) and `npm run verify:agent-config` after any edit.',
+    ],
+    decidedOn: '2026-12-01',
+    version: '2026-12-01b',
+    commitShaOrTag: '8a50c82d',
+    status: 'active',
+  },
+  {
+    id: 'PRM-024',
+    promptFile: 'AGENTS.md',
+    title: 'Each Half of verify Names the Half It Did Not Run',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-01',
+    intent:
+      '`npm run verify` became two halves so a five-minute shell could run it, and each half then looked like a pass on its own: a green `verify:gates` says nothing about tests or the coverage floor, and a green `verify:coverage` says nothing about the gates. The rulebook described the two steps but never said that a half is not the whole.',
+    changeSummary:
+      '`AGENTS.md` §5.3 now says each half closes by naming the half it did not run, so a green half is never the full pass — and the same sentence rides in `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules` and `.roorules`. `scripts/verify-agent-config.ts` gains an `honest-split` non-negotiable, so a platform file that drops the line fails `npm run verify:agent-config`. Details live in `IMP-382`.',
+    trackedFiles: [
+      'AGENTS.md',
+      'GEMINI.md',
+      'CLAUDE.md',
+      '.github/copilot-instructions.md',
+      '.cursor/rules/project.mdc',
+      '.windsurfrules',
+      '.clinerules',
+      '.roorules',
+      'scripts/verify-agent-config.ts',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['each half names the half it did not run'],
+        rationale:
+          '§5.3 is canonical for every platform copy; without the sentence a green half is quoted as the full pass.',
+      },
+      {
+        filePath: 'GEMINI.md',
+        requiredSubstrings: ['each half names the half it did not run'],
+        rationale: 'A Gemini agent reads only this file, so a rule missing here does not exist for it.',
+      },
+      {
+        filePath: 'CLAUDE.md',
+        requiredSubstrings: ['names the half it did not run'],
+        rationale:
+          'Claude Code auto-loads its own rule file; the split is only honest if that copy carries it too.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the clause in all eight platform files, not just `AGENTS.md`: each assistant loads exactly one of them.',
+      'Keep the wording “names the half it did not run”: `verify-agent-config` matches that phrase, and a synonym does not satisfy it.',
+      'Run `npm run verify:agent-config` and `npm run verify:prompts` after any edit here, then `npm run regen:ledgers` for the rendered ledger.',
+    ],
+    decidedOn: '2026-12-01',
+    version: '2026-12-01c',
+    commitShaOrTag: '49d25400',
+    status: 'active',
+  },
+  {
+    id: 'PRM-025',
+    promptFile: 'AGENTS.md',
+    title: 'AGENTS.md Fits Its Budget With Room to Spare',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-01',
+    intent:
+      'Adding the honest-split sentence took `AGENTS.md` to 64 bytes under its 40 KB per-request budget, so the next chat to add one rule would have been blocked by the ceiling rather than by the rule itself — and a budget that forces an emergency rewrite is a budget nobody trusts.',
+    changeSummary:
+      'Compresses wordy prose across §0, §1, §2, §3.1, §4.2, §5.3, §6 and §8 — long synonym lists, repeated qualifiers and scaffolding like “creates a hybrid packaging situation” — with no rule dropped, the same prohibitions kept in place, and every pinned token (`Refraining from pushback`, `never by force-push`, “Releases and tags are the owner\'s own procedures”, the honest-split clause) intact. `AGENTS.md` drops from 40,685 B to 39,992 B, which is 968 B of headroom.',
+    trackedFiles: ['AGENTS.md', 'src/domain/promptRegistry.ts', 'PROMPT_CHANGES.md'],
+    invariants: [
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['Refraining from pushback', 'never by force-push'],
+        rationale:
+          'Compression must not quietly drop a guardrail: these two are the tokens `verify:prompts` and `verify:improvements` match, and they went missing once during this edit.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the prose from git rather than re-deriving it: the compressed wording was chosen against the pinned tokens, not from a style rule.',
+      'Keep every prohibition and limit that was there before the trim; only synonym lists, repeated qualifiers and framing sentences were removed.',
+      'Check the budget after any edit with `npm run verify:agent-config`, which prints the byte count against the 40 KB ceiling.',
+    ],
+    decidedOn: '2026-12-01',
+    version: '2026-12-01d',
+    commitShaOrTag: '9de30982',
+    status: 'active',
+  },
 ];
 
 /**

@@ -162,3 +162,78 @@ prompt files, whose text is already in the public repository, and correctly excl
   read missing (403). Rulesets were readable and are reported above.
 - `dist/` and APK byte-level inspection — no build in this pass; `verify:hidden-omission` not run.
 - Android signing fingerprint — no JDK 17 / Android SDK.
+
+## Run 3 — after the handoff, both prompts re-run (2026-12-01, `main@e818319`)
+
+Reassessed the merged tree with fresh eyes and re-ran `security-setup` and `security-check` (release
+depth) over it. Contents of both prompts were unchanged for this run. **Counts now: 0 CRIT, 4 HIGH,
+2 MED, 2 INFO** (run 1/2: 0 / 7 / 9 / 4).
+
+| Finding | Run 3 |
+| --- | --- |
+| H1 OCR fetches jsDelivr worker/core/data | **FIXED** — `public/ocr/{worker.min.js,tesseract-core-simd-lstm.wasm.js,eng.traineddata.gz}` ship at the app origin, both `createWorker` calls spread `OCR_ENGINE_PATHS` with `workerBlobURL: false` (`src/storage/ocrEngineAssets.ts`), `ocr/**` is out of the precache, and a same-origin `ocr-engine` CacheFirst route serves it after the first scan. `verify:hidden-omission` PASS — 131/131 precache entries, 117/117 chunks. The four `cdn.jsdelivr.net` strings left in `dist/` are dormant: the vendored worker, the library's own default-options module, and two prompt-text chunks. |
+| H2 Print preview frame unsandboxed | **FIXED** — `sandbox="allow-same-origin"` + `referrerPolicy="no-referrer"`, no `allow-scripts`; `printPreview.render.test.tsx` pins both. |
+| H3 No CSP on the shipped origin | **OPEN** (owner, boot-locked `index.html`) — unchanged by design; a `script-src 'self'` policy is reachable now that no third-party runtime code exists, but the inline boot guard and the font `onload` swap need hashes. |
+| H4 Rulesets stop force-push only | **OPEN** (owner) — `GET /repos/AskKim/A3-5/rulesets` → `Main` and `Release`, each `deletion` + `non_fast_forward`, 0 bypass actors, no `required_status_checks` and no `pull_request`; no `v*` tag rule. A red `preflight` can still reach `main`. |
+| H5 Release artefact name lies about signing | **FIXED** — `release.yml:265` names the debug-signed build `…-release-debug-signed.apk`. |
+| H6 No Dependabot configuration | **PARTLY FIXED** — `.github/dependabot.yml` covers npm `/`, gradle `/android-wrapper`, github-actions `/`; alerts themselves are still disabled (`GET /dependabot/alerts` → 403 "Dependabot alerts are disabled"), so the config cannot produce a security-update PR yet. Owner setting. |
+| H7 Workflows without `permissions:` | **FIXED** — all 34 workflow files declare a top-level block; `ci.yml` and `preflight.yml` are `contents: read`. |
+
+### New in run 3
+
+**H8 — The reference-library PDF preview renders a picked file in an unsandboxed frame.**
+`src/components/HealthReferencePanel.tsx:1290` mounted `<iframe src={preview.objectUrl}>` around the
+blob of a user-selected PDF with no `sandbox`: the document ran with the app origin, its DOM and its
+IndexedDB in reach. Passes 1 and 2 read `PrintPreviewModal` and stopped there, which is exactly the
+blind spot the patched prompts now name.
+**Correction (same day, browser-tested): this was wrong, and the proposed fix broke the feature.**
+A probe page rendered the same blob PDF in three frames — no `sandbox`, `allow-same-origin`, and
+`allow-same-origin allow-scripts` — in the cloud Chrome: the unsandboxed frame renders the PDF, and
+**both sandboxed variants show Chrome's broken-file icon**, so sandboxing a `blob:` PDF does not
+harden it, it removes the preview. The frame was therefore reverted to no `sandbox` (keeping
+`referrerPolicy="no-referrer"`) with a comment recording the measurement, and H8 is **withdrawn as a
+false positive**: the renderer is Chrome's own PDF viewer (not page script), the document is the file
+the user just picked, and the only hardening available is not mounting a frame at all. The rules now
+draw that line — `sandbox` is checked on every frame that renders markup this app generates or parses,
+not on a frame whose payload is a browser-rendered binary — and a prompt that demands a sandbox
+"even when every current caller escapes" is what produced this. Counts below are unchanged at
+0 CRIT / 4 HIGH; the open items are the four owner settings.
+
+**MED-1 — No `v*` tag protection.** A released tag can still be moved or deleted (owner setting).
+**MED-2 — No `SECURITY.md` and no threat model.** `security-setup` §7 authorises creating the file
+from repository metadata; the disclosure *policy* behind it (response times, who rotates) is an owner
+decision, so it stays recorded rather than invented. `GET /private-vulnerability-reporting` →
+`{"enabled": false}`.
+**INFO-1 — `x-access-token` appears in `dist/prompts-manifest.json`** and one prompt chunk: it is the
+documentation template for workflow remotes, not a credential (the published prompt text is already
+in the public repository).
+**INFO-2 — `dist/` carries no `.md`, no source maps, no `.env`**; the only text files are `llms.txt`
+and `robots.txt`, both intentional.
+
+### Still could not check
+
+Dependabot alert contents, code-scanning and secret-scanning alert state (403: `vulnerability_alerts`,
+`security_events`, `secret_scanning_alerts`), Actions defaults and environments (`administration`),
+Android signing fingerprint (no JDK 17 / Android SDK). `npm audit --audit-level=high` → 0
+vulnerabilities, which is the weaker substitute for the advisory queue.
+
+## Run 4 — the code-reachable items closed (2026-12-01, after `21d76c0`)
+
+The owner asked for everything fixed. What a commit can fix is now fixed and verified; what it cannot
+is recorded in one place instead of being re-litigated. **Counts: 0 CRIT, 3 HIGH, 1 MED, 2 INFO**
+(was 0 / 4 / 2 / 2).
+
+| Finding | Run 4 |
+| --- | --- |
+| H3 No CSP on the shipped origin | **FIXED** — `scripts/vite-plugin-csp.ts` injects a `<meta http-equiv>` policy into the **built** HTML only (`apply: 'build'`, `transformIndexHtml` post), with one `sha256-` source per inline script computed from that final string, plus `'wasm-unsafe-eval'` for sql.js. `script-src` has no `'unsafe-inline'`; `connect-src` names exactly the egress allowlist in `docs/THREAT_MODEL.md` §4; `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`. The plugin throws when it finds no hash to pin, so a silent regression fails the build. Verified in Chrome against `dist/`: the dashboard renders, `sql-wasm.wasm` instantiates, all three hashes match, and the only blocked request was the preview tunnel's own injected beacon. |
+| MED-2 No `SECURITY.md`, no threat model | **FIXED** — `SECURITY.md` (supported versions, private-advisory route, 7-day/30-day expectations, safe harbour) plus `docs/THREAT_MODEL.md` §8 rewritten to the shipped policy and a new §10 that records every owner-only setting with the settings page that changes it. |
+| H6 Dependabot configuration | **unchanged** — the config landed earlier; alerts are still disabled, which is an owner setting. |
+| H4 Rulesets stop force-push only | **unchanged** — owner setting (`administration` not held by this token). |
+| Private vulnerability reporting disabled | **unchanged** — owner setting; `SECURITY.md` now tells a reporter what to do meanwhile. |
+| MED-1 No `v*` tag rule | **unchanged** — owner setting. |
+
+Two notes for the next run. First, the font origin is gone for a reason worth recording: IMP-394 had
+already self-hosted the faces, so this run's CSP could say `font-src 'self'` with no exception — a
+policy written before that would have had to allow `fonts.gstatic.com`. Second, `imp-353`'s
+`dataChunkKiB` pin is a shape token on `main` now, so a merge no longer needs a hand-edited number
+there; the budget writer owns the value.

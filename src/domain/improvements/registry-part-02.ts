@@ -973,7 +973,11 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['DevelopmentScreen', 'DevelopmentErrorBoundary', 'route === ROUTES.development'],
+        requiredSubstrings: ['route === ROUTES.development'],
+      },
+      {
+        filePath: 'src/components/routes/development.tsx',
+        requiredSubstrings: ['DevelopmentScreen', 'DevelopmentErrorBoundary'],
       },
     ],
   },
@@ -1035,7 +1039,11 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['BenchScreen', 'route === ROUTES.bench', 'k: { route: ROUTES.bench'],
+        requiredSubstrings: ['k: { route: ROUTES.bench'],
+      },
+      {
+        filePath: 'src/components/routes/bench.tsx',
+        requiredSubstrings: ['BenchScreen', 'id: \'bench\''],
       },
     ],
   },

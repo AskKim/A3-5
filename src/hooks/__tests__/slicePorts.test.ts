@@ -10,17 +10,26 @@ import type { OpfsArchiveOffloadDeps } from '../workspaceStore/useOpfsArchiveOff
 import type { OpfsVaultDeps } from '../workspaceStore/useOpfsVaultActions';
 import type { PhotoMutationDeps } from '../workspaceStore/usePhotoMutations';
 import type { RollingBackupDeps } from '../workspaceStore/useRollingBackupActions';
+import type { SpeciesProfileDeps } from '../workspaceStore/useSpeciesProfileActions';
 import type { SyncConflictResolutionDeps } from '../workspaceStore/useSyncConflictResolution';
 import {
   createSliceCorePorts,
+  createSliceRestorePorts,
   SLICE_CORE_PORT_KEYS,
+  SLICE_RESTORE_PORT_KEYS,
   type SliceCorePorts,
+  type SliceRestorePorts,
 } from '../workspaceStore/slicePorts';
 
 type Expect<T extends true> = T;
 type CoreKeysOf<D> = Extract<keyof D, keyof SliceCorePorts>;
 /** Every capability of the shared bundle that a slice declares must be satisfied by that bundle. */
 type CoreCovers<D> = Pick<SliceCorePorts, CoreKeysOf<D>> extends Pick<D, CoreKeysOf<D>> ? true : false;
+type RestoreKeysOf<D> = Extract<keyof D, keyof SliceRestorePorts>;
+/** Likewise for the restore bundle: a restore slice's capabilities must match it member for member. */
+type RestoreCovers<D> = Pick<SliceRestorePorts, RestoreKeysOf<D>> extends Pick<D, RestoreKeysOf<D>>
+  ? true
+  : false;
 
 /**
  * Compile-time proof that spreading `sliceCorePorts` into each slice is type-safe. A slice that
@@ -38,8 +47,23 @@ export type SliceWiringCoverage = [
   Expect<CoreCovers<OpfsVaultDeps>>,
   Expect<CoreCovers<PhotoMutationDeps>>,
   Expect<CoreCovers<RollingBackupDeps>>,
-  Expect<CoreCovers<SyncConflictResolutionDeps>>
+  Expect<CoreCovers<SpeciesProfileDeps>>,
+  Expect<CoreCovers<SyncConflictResolutionDeps>>,
+  Expect<RestoreCovers<OpfsVaultDeps>>,
+  Expect<RestoreCovers<RollingBackupDeps>>
 ];
+
+function buildRestorePorts(): SliceRestorePorts {
+  return {
+    wipedRecoveryDetected: false,
+    saveSafetyRollingBackup: async () => ({}),
+    replaceSnapshot: async () => {},
+    clearPhotoCache: () => {},
+    clearLocalSyncAndBackupReminderState: async () => {},
+    clearWipedRecoveryContext: () => {},
+    refreshVaultAndArchives: async () => {},
+  };
+}
 
 function buildPorts(): SliceCorePorts {
   return {
@@ -65,6 +89,13 @@ describe('slice port bundle', () => {
   it('returns the bundle unchanged so the store can memoize one instance', () => {
     const ports = buildPorts();
     expect(createSliceCorePorts(ports)).toBe(ports);
+  });
+
+  it('gives every restore path the same seven capabilities', () => {
+    const input = buildRestorePorts();
+    const ports = createSliceRestorePorts(input);
+    expect(Object.keys(ports).sort()).toEqual([...SLICE_RESTORE_PORT_KEYS].sort());
+    expect(ports).toBe(input);
   });
 
   it('serialises a slice write through the shared queue', async () => {

@@ -428,7 +428,7 @@ for (const entry of entries) {
     );
   } else if (entry.claimToken !== token) {
     problems.push(
-      `${entry.fileName} does not carry the token of claims/${entry.id}.json — the claim that reserved ${entry.id} belongs to another module`
+      `${entry.fileName} does not carry the token of claims/${entry.id}.json — the claim that reserved ${entry.id} belongs to another module; run \`npm run improvements:id -- reconcile\` to align the claim with the landed entry, or renumber the module`
     );
   } else if (claimIsPublished(entry.id) === false) {
     problems.push(
@@ -453,7 +453,9 @@ const proseModules = proseFileNames()
   .map(readProseModule)
   .filter((module): module is ProseModule => module !== null);
 const proseNumbers = new Set(proseModules.map((module) => module.number));
-const INLINE_PROSE = /^ {2}(summary|userIntent|restorePlaybook):/m;
+// Indentation-agnostic on purpose: an entry written with four-space keys slipped past the old
+// two-space pattern while still carrying a full copy of the prose its module already held.
+const INLINE_PROSE = /^\s+(summary|userIntent|restorePlaybook):/m;
 
 for (const entry of entries) {
   const text = fs.readFileSync(path.join(ENTRIES_DIR, entry.fileName), 'utf8');

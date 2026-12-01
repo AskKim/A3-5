@@ -52,7 +52,8 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: 'index.html',
-        requiredSubstrings: ['indexedDbAvailable', 'media="print"', "this.media='all'"],
+        requiredSubstrings: ['indexedDbAvailable', 'plus-jakarta-sans-latin.woff2'],
+        forbiddenSubstrings: ['fonts.googleapis.com', 'fonts.gstatic.com'],
       },
       {
         filePath: 'vite.config.ts',
@@ -364,8 +365,13 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: [
           'HealthReferenceModal',
           'vetDocsReminder.showBanner',
-          'onOpenHealthReference',
         ],
+      },
+      {
+        filePath: 'src/components/settingsScreenStoreProps.ts',
+        requiredSubstrings: ['onOpenHealthReference'],
+        rationale:
+          'Settings lost its own launcher attribute when the props moved into a builder (IMP-393); without this pin the health library could quietly stop being offered from Settings while every species screen still compiles.',
       },
       {
         filePath: 'src/components/SpeciesDashboardScreen.tsx',
@@ -563,8 +569,8 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ['saveMileageLog', 'deleteMileageLog', 'saveJournalEntry', 'deleteJournalEntry'],
       },
       {
-        filePath: 'src/App.tsx',
-        requiredSubstrings: ['JournalScreen', 'route === ROUTES.journal'],
+        filePath: 'src/components/routes/journal.tsx',
+        requiredSubstrings: ['JournalScreen', 'id: \'journal\''],
       },
     ],
   },
@@ -649,8 +655,8 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/App.tsx',
-        requiredSubstrings: ['JudgeNotebookScreen', 'route === ROUTES.judge'],
+        filePath: 'src/components/routes/judge.tsx',
+        requiredSubstrings: ['JudgeNotebookScreen', 'id: \'judge\''],
       },
     ],
   },
@@ -712,8 +718,11 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: [
           'store.cloudSyncState.circuitBreaker.tripped',
           'store.dismissCloudCircuitBreakerWarning',
-          'cloudSyncState={store.cloudSyncState}',
         ],
+      },
+      {
+        filePath: 'src/components/routes/importExport.tsx',
+        requiredSubstrings: ['cloudSyncState={store.cloudSyncState}'],
       },
     ],
   },
@@ -773,7 +782,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/App.tsx',
+        filePath: 'src/components/routes/importExport.tsx',
         requiredSubstrings: [
           'syncOperations={store.syncOperations}',
           'backupSyncStatus={store.backupSyncStatus}',

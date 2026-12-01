@@ -5,13 +5,17 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  buildBrowserRuntimeReport,
   classifyGenericDeviceCapability,
+  detectBrowserIdentity,
+  getBrowserPlatformOptions,
   evaluateGenericWorkloadForTier,
   formatHardwareSignalSummary,
   getGenericTierStoragePolicy,
   inferDeviceFormFactor,
   parseAndroidMajorVersion,
   parseIosMajorVersion,
+  type BrowserRuntimeSignals,
   type DeviceHardwareSignals,
 } from '../primitives/deviceCapabilityProfile';
 
@@ -207,5 +211,205 @@ describe('Engine deviceCapabilityProfile workload evaluation', () => {
     expect(evaluateGenericWorkloadForTier(-12, assessment(3000)).totalRecords).toBe(0);
     expect(evaluateGenericWorkloadForTier(Number.NaN, assessment(3000)).status).toBe('ok');
     expect(evaluateGenericWorkloadForTier(100000, assessment(10)).utilizationPercent).toBe(999);
+  });
+});
+
+const FIREFOX_ANDROID_UA =
+  'Mozilla/5.0 (Android 14; Mobile; rv:128.0) Gecko/128.0 Firefox/128.0';
+const FIREFOX_IOS_UA =
+  'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/128.0 Mobile/15E148 Safari/605.1.15';
+const FIREFOX_DESKTOP_UA =
+  'Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0';
+const CHROME_ANDROID_UA =
+  'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36';
+const SAFARI_IPAD_DESKTOP_UA =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15';
+const ANDROID_WEBVIEW_UA =
+  'Mozilla/5.0 (Linux; Android 13; SM-G991B; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/120.0.0.0 Mobile Safari/537.36';
+
+const browserSignals = (
+  overrides: Partial<BrowserRuntimeSignals> = {}
+): BrowserRuntimeSignals => ({
+  userAgent: DESKTOP_UA,
+  maxTouchPoints: 0,
+  displayModeStandalone: false,
+  nativeShell: false,
+  brandHints: null,
+  brandPlatform: null,
+  braveHint: false,
+  opfsSupported: true,
+  directoryPickerSupported: true,
+  webShareFilesSupported: false,
+  persistStorageSupported: true,
+  wasmSupported: true,
+  moduleWorkerSupported: true,
+  webpEncodeSupported: true,
+  workerRuntimeDisabled: false,
+  ...overrides,
+});
+
+describe('Engine deviceCapabilityProfile browser identity', () => {
+  it('treats one brand on three platforms as three different runtimes', () => {
+    const android = detectBrowserIdentity(
+      browserSignals({ userAgent: FIREFOX_ANDROID_UA, maxTouchPoints: 5 })
+    );
+    expect(android.brand).toBe('firefox');
+    expect(android.platform).toBe('android');
+    expect(android.engine).toBe('gecko');
+    expect(android.engineVersionMajor).toBe(128);
+    expect(android.surfaceId).toBe('firefox-android');
+
+    const iphone = detectBrowserIdentity(
+      browserSignals({ userAgent: FIREFOX_IOS_UA, maxTouchPoints: 5 })
+    );
+    expect(iphone.brand).toBe('firefox');
+    expect(iphone.platform).toBe('ios');
+    expect(iphone.engine).toBe('webkit');
+    expect(iphone.surfaceId).toBe('ios-third-party');
+
+    const desktop = detectBrowserIdentity(browserSignals({ userAgent: FIREFOX_DESKTOP_UA }));
+    expect(desktop.platform).toBe('linux');
+    expect(desktop.surfaceId).toBe('firefox-desktop');
+    expect(desktop.isMobile).toBe(false);
+  });
+
+  it('reads an iPadOS desktop user agent as an iPad, not a Mac', () => {
+    const ipad = detectBrowserIdentity(
+      browserSignals({ userAgent: SAFARI_IPAD_DESKTOP_UA, maxTouchPoints: 5 })
+    );
+    expect(ipad.platform).toBe('ipados');
+    expect(ipad.surfaceId).toBe('safari-ios');
+
+    const mac = detectBrowserIdentity(
+      browserSignals({ userAgent: SAFARI_IPAD_DESKTOP_UA, maxTouchPoints: 0 })
+    );
+    expect(mac.platform).toBe('macos');
+    expect(mac.surfaceId).toBe('safari-macos');
+  });
+
+  it('prefers client hints and the Brave probe when the user agent says merely Chrome', () => {
+    const brave = detectBrowserIdentity(browserSignals({ braveHint: true }));
+    expect(brave.brand).toBe('brave');
+    expect(brave.surfaceId).toBe('chrome-desktop');
+
+    const edge = detectBrowserIdentity(
+      browserSignals({ brandHints: [{ brand: 'Microsoft Edge', version: '126' }] })
+    );
+    expect(edge.brand).toBe('edge');
+    expect(edge.brandLabel).toBe('Edge');
+  });
+
+  it('separates Android WebView and in-app browsers from a real browser', () => {
+    const webview = detectBrowserIdentity(
+      browserSignals({ userAgent: ANDROID_WEBVIEW_UA, maxTouchPoints: 5 })
+    );
+    expect(webview.brand).toBe('android-webview');
+    expect(webview.isEmbedded).toBe(true);
+    expect(webview.surfaceId).toBe('android-webview');
+
+    const inApp = detectBrowserIdentity(
+      browserSignals({
+        userAgent:
+          'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 320.0.0.0',
+        maxTouchPoints: 5,
+      })
+    );
+    expect(inApp.brand).toBe('in-app-browser');
+    expect(inApp.platform).toBe('ios');
+    expect(inApp.surfaceId).toBe('in-app-browser');
+  });
+});
+
+describe('Engine deviceCapabilityProfile browser guidance', () => {
+  it('tells Firefox-on-Android users what to do and what Chrome would give them', () => {
+    const report = buildBrowserRuntimeReport(
+      browserSignals({
+        userAgent: FIREFOX_ANDROID_UA,
+        maxTouchPoints: 5,
+        directoryPickerSupported: false,
+        persistStorageSupported: false,
+      })
+    );
+    expect(report.status).toBe('workable');
+    expect(report.statusLabel).toBe('Works with limits');
+    expect(report.install?.title).toContain('Firefox menu');
+    expect(report.recommendedSurface?.id).toBe('chrome-android');
+    expect(report.limitsNow.join(' ')).toContain('No direct folder picker');
+    expect(report.alternatives.map((option) => option.id)).toContain('android-apk');
+  });
+
+  it('sends third-party iOS browsers to Safari for installation', () => {
+    const report = buildBrowserRuntimeReport(
+      browserSignals({ userAgent: FIREFOX_IOS_UA, maxTouchPoints: 5 })
+    );
+    expect(report.status).toBe('workable');
+    expect(report.install?.title).toContain('Safari');
+    expect(report.recommendedSurface?.id).toBe('safari-ios');
+    expect(report.platformNote).toContain('WebKit');
+  });
+
+  it('marks embedded browsers as act-now and points at a real browser', () => {
+    const webview = buildBrowserRuntimeReport(
+      browserSignals({ userAgent: ANDROID_WEBVIEW_UA, maxTouchPoints: 5 })
+    );
+    expect(webview.status).toBe('act-now');
+    expect(webview.recommendedSurface?.id).toBe('chrome-android');
+    expect(webview.limitsNow.join(' ')).toContain('No install');
+  });
+
+  it('stops offering an install once the app is running installed', () => {
+    const installed = buildBrowserRuntimeReport(
+      browserSignals({
+        userAgent: CHROME_ANDROID_UA,
+        maxTouchPoints: 5,
+        displayModeStandalone: true,
+      })
+    );
+    expect(installed.identity.isInstalled).toBe(true);
+    expect(installed.install).toBeNull();
+    expect(installed.nextActions[0].label).toBe('Already installed');
+
+    const nativeShell = buildBrowserRuntimeReport(
+      browserSignals({ nativeShell: true, userAgent: CHROME_ANDROID_UA, maxTouchPoints: 5 })
+    );
+    expect(nativeShell.surface.id).toBe('native-shell');
+    expect(nativeShell.status).toBe('ready');
+  });
+
+  it('reports live feature gaps as limits instead of hiding them in a version check', () => {
+    const report = buildBrowserRuntimeReport(
+      browserSignals({
+        userAgent: CHROME_ANDROID_UA,
+        maxTouchPoints: 5,
+        wasmSupported: false,
+        opfsSupported: false,
+        webShareFilesSupported: false,
+        workerRuntimeDisabled: true,
+      })
+    );
+    expect(report.worksNow[0]).toContain('IndexedDB JSON storage');
+    expect(report.limitsNow).toContain(
+      'WebAssembly is blocked, so the database runs in the slower IndexedDB JSON mode.'
+    );
+    expect(report.limitsNow.join(' ')).toContain('Background archive workers are disabled');
+  });
+
+  it('keeps the per-platform option list complete and ordered by fitness', () => {
+    expect(getBrowserPlatformOptions('ios').map((option) => option.id)).toEqual([
+      'safari-ios',
+      'ios-third-party',
+      'in-app-browser',
+    ]);
+    const android = getBrowserPlatformOptions('android');
+    expect(android[0].id).toBe('chrome-android');
+    expect(android[0].support).toBe('best');
+    expect(android.some((option) => option.id === 'firefox-android')).toBe(true);
+
+    const unknown = buildBrowserRuntimeReport(
+      browserSignals({ userAgent: 'SomethingElse/1.0' })
+    );
+    expect(unknown.identity.surfaceId).toBe('unknown-browser');
+    expect(unknown.status).toBe('workable');
+    expect(unknown.limitsNow.join(' ')).toContain('could not be read');
   });
 });

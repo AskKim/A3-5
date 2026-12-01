@@ -132,3 +132,39 @@ SCOPE: full tree + `dist/` build (host scan, jsDelivr confirmation, precache cou
 `prompts-manifest.json`) | `node_modules/tesseract.js` defaults | 35 workflows | 2 rulesets with rule
 detail | 8 recent runs | `npm audit` (0) | Android manifest, Gradle signing, asset handler, ingress,
 print, vault.
+
+## Run 3 — 2026-12-01, `main@e818319`, depth=release
+
+Change surface: the hardening commit (`6e50e5f`) plus the prompt set (`fff70a1`), merged. Verdict:
+**FLAG — 0 CRIT, 4 HIGH** (was 0 / 7).
+
+- §2 Secrets — **OK.** No credential in the added lines; `x-access-token` in
+  `dist/prompts-manifest.json` is the documented remote template, not a value.
+- §3 Dependencies — **OK.** No dependency added; the OCR assets are copies from packages the lockfile
+  already pins. `npm audit --audit-level=high` → 0 vulnerabilities. Lockfile untouched.
+- §4 Workflows — **OK.** `ci.yml` and `preflight.yml` gained `contents: read`; the dispatch input
+  moved to `env:`; no new write scope, no new trigger, no new `uses:`.
+- §5 Shipped web surface — **OK** for the change: no new origin, no new sink, `ocr/**` excluded from
+  the precache and `verify:hidden-omission` PASS; share-inbox caps present at `src/sw.ts:74`.
+  The one embed exception is `HealthReferencePanel`: a `blob:` PDF renders in Chrome only without
+  `sandbox` (measured), so that frame carries `referrerPolicy` and no sandbox, by design.
+- §6 Data/crypto/import — **OK.** Untouched by the change.
+- §7 Release depth — **FINDING (HIGH)** ruleset has no required status checks (a red `preflight`
+  reaches `main`); **FINDING (HIGH)** Dependabot alerts off; **FINDING (HIGH)** no disclosure route
+  (`SECURITY.md` absent, private reporting off); **FINDING (HIGH)** no CSP; **OK** artefact name
+  matches signing; **BLOCKED** signing fingerprint and APK inspection.
+- §8 — this report and one triage line.
+
+SCOPE: `git diff 41c873d..6e50e5f`, the merged tree's workflows, `src/sw.ts`, both frames,
+`public/ocr/**`, `dist/` grep, rulesets and security-tab endpoints.
+
+## Run 4 — 2026-12-01, depth=release
+
+Verdict: **FLAG — 0 CRIT, 3 HIGH** (was 0 / 4).
+
+- §5 Shipped web surface — **OK.** CSP shipped from the build with per-script hashes; verified against
+  `dist/` in Chrome. `connect-src` = the documented egress allowlist; no `unsafe-inline` in
+  `script-src`.
+- §7 Release depth — **FINDING (HIGH)** ruleset without required checks; **FINDING (HIGH)** Dependabot
+  alerts off; **FINDING (HIGH)** private reporting off. **OK** artefact name, **OK** disclosure
+  document, **BLOCKED** signing fingerprint and APK inspection.

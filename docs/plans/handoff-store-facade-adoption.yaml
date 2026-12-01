@@ -6,7 +6,7 @@ status:
   - [DONE] src/App.tsx | the dashboard, herd and developer routes spread their builders instead of 46, 37 and 36 hand-written attributes, 2,496 → 2,371 lines; `BOOT_ENTRY_LOCK_CHECKSUMS` re-pinned in the same commit
   - [DONE] src/components/herdScreenStoreProps.ts | same builder for `HerdScreen` (37 props) against the animal/photo/backup/sync/species/husbandry facades; the herd registry reads no shell key, so the shell facade stays out of its input type (IMP-293)
   - [DONE] src/components/developmentScreenStoreProps.ts | same builder for `DevelopmentScreen` (36 props) against the shell/backup/sync/photo/species/data facades; its App.tsx block is one spread, 2,403 -> 2,371 lines, SHA-256 re-pinned (IMP-304)
-  - [TODO] src/components/settingsScreenStoreProps.ts | same builder for `SettingsAndSyncScreen` (21 props), then delete its App.tsx block
+  - [DONE] src/components/settingsScreenStoreProps.ts | same builder for `SettingsAndSyncScreen` (32 props) against the shell/species/calendar/backup/photo/sync facades, with the `ics-calendar` gate inside the builder; its App.tsx block is one spread, 2,500 → 2,475 lines, SHA-256 re-pinned, pinned by `settingsScreenStoreProps.test.tsx` (IMP-393)
   - [TODO] src/components/SpeciesDashboardScreen.tsx | take the facades directly and drop the flat prop interface — the seam's payoff, only after every builder is in use and its render suites are migrated
 constraints:
   - "A builder lives in `src/components/`, not `src/app/`: `verify:layers` rejects app -> hooks and app -> components, and a builder needs both (the facade Picks and the screen's `ComponentProps`)"
@@ -18,4 +18,4 @@ constraints:
   - "Gates per step: `npm run verify:plans` after the plan edit, `npx tsc --noEmit` plus the affected gates after an edit, then `npm run verify` + `npm run build` + `npm run verify:chunks` before the commit; registry entry + `npm run regen:ledgers` for the change"
 decisions: "Builders before screens. A builder returns today's exact prop object, so App.tsx stops holding the mapping while the screen and its render suites stay untouched; only once every screen has a builder does a screen shed its flat interface, one at a time, with its own suite migration."
 verified: tsc=pass | test=pass (224 files, coverage floors held) | build=pass, chunks=pass (113 chunks / 646 edges / boot 31 chunks at 1,217 KiB)
-next_action: "Write src/components/settingsScreenStoreProps.ts the way the other builders were done (read SettingsAndSyncScreen's props and the App.tsx settings block first), swap that block to a spread, re-pin the App.tsx SHA-256, then run npm run verify, npm run build and npm run verify:chunks."
+next_action: "src/components/SpeciesDashboardScreen.tsx: take the facades directly and drop its flat prop interface — the seam's payoff, only now that every screen has a builder. Its render suites (screensSmoke, speciesDashboardHub, moduleGating) are migrated in the same slice."

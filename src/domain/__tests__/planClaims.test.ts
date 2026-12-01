@@ -9,6 +9,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  PLAN_ACTIVITY_WINDOW_HOURS,
   PLAN_HOLD_EXPIRY_WARNING_HOURS,
   PLAN_HOLD_QUIET_HOURS,
   childClaimProblem,
@@ -18,6 +19,8 @@ import {
   planHoldAgeHours,
   planHoldExpiryHours,
   planHoldState,
+  planWorkedByAnother,
+  planWorkedUnclaimed,
   resolveClaim,
 } from '../planClaims';
 import type { PlanClaim } from '../planClaims';
@@ -253,5 +256,45 @@ describe('planHoldState', () => {
 
   it('flags a claim and marker that name different chats as a mismatch', () => {
     expect(planHoldState('c112233', parsed(), NOW).state).toBe('mismatch');
+  });
+});
+
+describe('planWorkedUnclaimed', () => {
+  // The claim protocol has no way to see a chat that ticks rows without claiming, so the plan
+  // file's own last edit is the evidence. These pin the window and the no-guess rule.
+  it('counts an edit inside the window as someone working the plan', () => {
+    expect(planWorkedUnclaimed(0)).toBe(true);
+    expect(planWorkedUnclaimed(PLAN_ACTIVITY_WINDOW_HOURS - 0.1)).toBe(true);
+  });
+
+  it('stops counting an edit once it falls outside the window', () => {
+    expect(planWorkedUnclaimed(PLAN_ACTIVITY_WINDOW_HOURS + 0.1)).toBe(false);
+  });
+
+  it('never guesses when git cannot date the file', () => {
+    expect(planWorkedUnclaimed(null)).toBe(false);
+  });
+
+  it('takes a caller-supplied window', () => {
+    expect(planWorkedUnclaimed(2, 1)).toBe(false);
+    expect(planWorkedUnclaimed(0.5, 1)).toBe(true);
+  });
+});
+
+describe('planWorkedByAnother', () => {
+  // The report is for other chats' work. A dirty file or a commit this worktree made is its own edit,
+  // so flagging it would warn a chat about itself; an edit another chat landed is reported.
+  it('skips an edit made in this working tree', () => {
+    expect(planWorkedByAnother(0, true)).toBe(false);
+    expect(planWorkedByAnother(0.5, true)).toBe(false);
+  });
+
+  it('reports an edit another chat landed inside the window', () => {
+    expect(planWorkedByAnother(0.5, false)).toBe(true);
+  });
+
+  it('stays quiet outside the window and when git cannot date the file', () => {
+    expect(planWorkedByAnother(PLAN_ACTIVITY_WINDOW_HOURS + 1, false)).toBe(false);
+    expect(planWorkedByAnother(null, false)).toBe(false);
   });
 });
