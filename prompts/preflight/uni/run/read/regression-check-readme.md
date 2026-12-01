@@ -10,7 +10,7 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 
 - **You need this step when:** every sweep, and always after a change to genetics, pedigree maths, dates or scheduling, the storage schema, the backup importer, or the seeded sample data.
 - **How often:** every sweep (Phase A, `[REUSABLE]`). The duplicate guard only skips it within the same branch, version and `HEAD`, so new work re-runs it.
-- **Which assistant runs it:** AI Studio or Freebuff — it needs no shell, browser, dev server or device.
+- **Which assistant runs it:** AI Studio or Freebuff — it needs no browser, dev server or device, and on a shell it runs one `git fetch` plus one `git diff` against the run's diff base.
 - **How you know it worked:** `OK [regression-check] high=<n> med=<n> low=<n> upgrades=<n>`, with a report carrying a `BEHAVIOUR:` row and an `UPGRADE:` row. `UNVERIFIED` in either row is an honest result; a `PASS` you could not measure is not.
 - **What it is not:** it is not the test run (`npm run verify` owns that), not a backup round trip (`backup-check` owns that), and not a device profile. It reads the diff and the fixtures; the upgrade rehearsal needs a previous build and is handed to `backup-check` when this runner has no shell.
 
@@ -40,6 +40,6 @@ Structure audits (`modularity-check`, `spaghetti-audit`, `memory-audit`, `reusab
 
 PII belongs to `core-hygiene.md` Track B, secrets/egress/advisories to `security-check.md`, allocation shape to `memory-audit.md`, licences to `audit.md`, version-string agreement to `ver-update.md` and `verify:versions`, within-build backup round trips to `backup-check.md`. This step names no rule of its own outside Track A/B/C.
 
-- **Triage line:** `REGRESSION: FLAG (<count> HIGH) -> prompts/preflight/uni/reports/regression-audit.md`, or `REGRESSION: PASS`
+- **Triage line:** `REGRESSION: FLAG (<crit> CRIT, <high> HIGH) -> prompts/preflight/uni/reports/regression-audit.md`, or `REGRESSION: PASS` when `ISSUES` is zero
 - **Non-blocking by design:** a finding never halts the launcher; the release gates are what stop a release.
 - **Honesty requirement:** `BEHAVIOUR: verified=<n> derived=<n>` must be the rows actually measured; `expect(f(x)).toBe(f(x))`, a value regenerated from the current build and a snapshot the run just wrote are `UNVERIFIED: derived`, not evidence.

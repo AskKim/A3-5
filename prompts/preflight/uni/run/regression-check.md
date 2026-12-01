@@ -6,7 +6,8 @@
 **Preflight Lifecycle:** `[REUSABLE]` — scheduled on every sweep in Phase A of `prompts/preflight/uni/pf-launcher-uni.md`; never retired by `AGENT_SKIP_LINE`
 
 - **Step ID:** regression-check
-- **Phase & Lifecycle:** Phase A (ai-studio / freebuff) \[REUSABLE\]; static inspection only, needs no shell, browser or dev server. The upgrade rehearsal needs a previous build, so it is recorded as `deferred_gates` for `backup-check` when no shell exists.
+- **Phase & Lifecycle:** Phase A (ai-studio / freebuff) \[REUSABLE\]; read-only, needs no browser or dev server — a shell is used for one `git fetch` and one `git diff`, nothing else. The upgrade rehearsal needs a previous build, so it is recorded as `deferred_gates` for `backup-check` when that build is absent.
+- **Diff Base:** the run's diff is `git fetch origin main && git diff origin/main...HEAD`. Where `origin/main` is not a ref (a checkout that only carries `FETCH_HEAD` after the fetch), diff `FETCH_HEAD...HEAD` and say so. A runner with no shell records `deferred_gates: ["expectation-diff"]` instead of calling an unexamined diff clean.
 - **Allowed Diff Scope:** none — this step writes only `prompts/preflight/uni/reports/regression-audit.md` and one line in `prompts/preflight/uni/reports/_triage.md`; it never edits `src/`, a test, a fixture, `public/`, `docs/THREAT_MODEL.md`, scripts or configuration
 - **Companion Readme:** `prompts/preflight/uni/run/read/regression-check-readme.md`
 - **Log Entry:** `{ "step_id": "regression-check", "branch": "<branch-name>", "version": "<version-tag>", "head_sha": "<HEAD|sandbox-uncommitted>", "platform": "ai-studio", "status": "completed", "completed_at": "<YYYY-MM-DDTHH:MM:SSZ>", "touched_files": ["prompts/preflight/uni/reports/regression-audit.md", "prompts/preflight/uni/reports/_triage.md"] }`
@@ -64,14 +65,14 @@ A test that changed to match new code is a feature; a test that changed while th
 
 ## 5. Track B — Golden Values, Recorded Not Inferred
 
-- For each §3 family, record one input → expected pair the fixture already pins, the fixture's byte size and hash, and the file that owns it.
+- For each §3 family, record one input → expected pair the fixture already pins, plus a `sha256` (first 16 hex characters) and byte size of the **test file that pins it** — never the module under test, whose hash would depend on the code being audited — and the file that owns it.
 - The expected value must be **independent** of the code under test: a hand-computed constant, or the value recorded in the previous `regression-audit.md`. `expect(f(x)).toBe(f(x))`, a value regenerated from the current build, and a snapshot this run itself wrote are **not evidence** — mark the row `UNVERIFIED: derived`.
 - Compare against the previous report's `BEHAVIOUR:` line. A disappeared family, a fixture hash that moved with no source change, or an expected value that moved without a change in the diff is **HIGH**.
 - Report the counts you actually verified; do not inflate `verified` with rows that are `UNVERIFIED`.
 
 ## 6. Track C — Upgrade From The Last Shipped Version
 
-- Read and record four facts verbatim: `public/version.json` `schemaVersion`, `CURRENT_BACKUP_SCHEMA_VERSION`, `minDirectUpgradeSchema`, and `CURRENT_APP_VERSION` in `src/domain/upgradeGate.ts`.
+- Read and record four facts verbatim, each with the numbering it belongs to: `schemaVersion` in `public/version.json`, `CURRENT_BACKUP_SCHEMA_VERSION` in `src/domain/models.ts`, `CURRENT_APP_VERSION` in `src/domain/upgradeGate.ts`, and `minDirectUpgradeSchema` in `public/version.json`. Two schema numberings ship side by side — the backup schema and the SQLite schema (`SQLITE_SCHEMA_VERSION`, pinned by `src/storage/__tests__/schemaMigrations.test.ts`) — so a bare number is ambiguous and is written with its family.
 - A `schemaVersion` or `CURRENT_BACKUP_SCHEMA_VERSION` bump is acceptable only when the same diff carries a migration step **and** a test that exercises it. Name the migration function and its owning test; a bump with either missing is **CRIT** — existing users then open a database the build cannot read.
 - Refusal must still work in both directions: an older build meeting a newer schema is refused by `upgradeGate`, and a backup written by a newer schema is refused by `parseWorkspaceBackupJson`'s version band instead of being half-imported. A refusal turned into a silent rewrite is **CRIT**.
 - **Rehearsal (shell only):** with the previous released build available, load a realistically shaped store (not the empty default), upgrade it, then check animal count, photos, breeding records, calendar tasks and one backup round trip *after* the upgrade. No shell, or no previous build: `UPGRADE: UNVERIFIED (<what is missing>)` plus one `deferred_gates` entry. `backup-check` owns the on-device half; never assume it ran.
@@ -82,16 +83,19 @@ A test that changed to match new code is a feature; a test that changed while th
 1. Overwrite `prompts/preflight/uni/reports/regression-audit.md` (create `reports/` if absent), cap 60 lines:
 
 ```
-# Regression Audit | <ISO-8601 UTC> | <runner>
+# Regression Audit | <YYYY-MM-DDTHH:MM:SSZ> | <runner: host + agent, e.g. Buffy (Codebuff)> | run <n> | <branch> @ <HEAD sha>
+                                          (add `== origin/main` when the diff base is empty)
 SCORE: <0-100>
 ISSUES: <n> (crit=<n> high=<n> med=<n> low=<n>)
-BEHAVIOUR: families=<n> verified=<n> derived=<n> fixtures=<n>
-UPGRADE: schema <before> -> <after> | <REHEARSED|UNVERIFIED <reason>>
+BEHAVIOUR: families=<n> verified=<n> derived=<n> fixtures=<n>   (fixtures = pinned test files, at least one per family)
+UPGRADE: schema <backup-schema-before> -> <backup-schema-after> (sqlite <n>) | <REHEARSED|UNVERIFIED <reason>>
 [CRIT] ... / [HIGH] ... / [MED] ... / [LOW] ... / PASS: ...
 ```
 
 - Every finding names the check that produced it, the wart concretely, and one plain sentence prefixed `Explain it like I'm 5:`.
-- Append exactly **one** line to `prompts/preflight/uni/reports/_triage.md`:
-  `REGRESSION: FLAG (<count> HIGH) -> prompts/preflight/uni/reports/regression-audit.md`, otherwise `REGRESSION: PASS`.
+- Append exactly **one** line to `prompts/preflight/uni/reports/_triage.md`, carrying the counts the report prints
+  so a 0-HIGH run with MED findings never reads like a pass:
+  `REGRESSION: FLAG (<crit> CRIT, <high> HIGH) -> prompts/preflight/uni/reports/regression-audit.md` whenever
+  `ISSUES` is non-zero, otherwise `REGRESSION: PASS`.
 - Print `OK [regression-check] high=<n> med=<n> low=<n> upgrades=<n>`, or `STEP_BLOCKED [regression-check]: <1-2 line reason> | Reverted: none | Resume: fix issue and re-run launcher.` when the scan could not run.
 - **Non-blocking by design:** a finding never halts the launcher and never blocks another step. Report and return control.
