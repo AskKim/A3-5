@@ -498,6 +498,10 @@ export default defineConfig(() => {
           globIgnores: [
             'screenshots/**',
             'social-card.png',
+            // The OCR engine (worker + WASM core + English data, ~6.8 MiB) is fetched on first scan
+            // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
+            // every visitor download a feature most never open.
+            'ocr/**',
             '**/improvement-registry-*.js',
             '**/rationales-*.js',
           ],
