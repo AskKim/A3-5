@@ -68,6 +68,8 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
         'prompts/preflight/uni/run/crawl-guide.md',
         'prompts/preflight/uni/run/crawl-setup.md',
         'prompts/preflight/uni/run/guardrails.md',
+        'prompts/preflight/uni/run/hardening-check.md',
+        'prompts/preflight/uni/run/hardening-setup.md',
         'prompts/preflight/uni/run/memory-audit.md',
         'prompts/preflight/uni/run/modularity-check.md',
         'prompts/preflight/uni/run/release-check.md',
