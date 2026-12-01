@@ -10,7 +10,7 @@ import type { ImprovementEntry } from '../types';
 
 export const IMP_399: ImprovementEntry = {
   id: 'IMP-399',
-  claimToken: 'aa31eba6-4046-46de-a2e0-539bd50f1a57',
+  claimToken: '82a77fdf-a21d-46a0-912f-50107b67c641',
   title: 'An Imported Animal Has To Name Itself',
   category: 'backup-safety',
   release: 'post-alpha.3',
