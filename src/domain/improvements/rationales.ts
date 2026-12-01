@@ -31,6 +31,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A parent that reads free while its child is open is the collision this closes, so the gate checks the link every run instead of trusting the claim command.',
   'IMP-335#GEMINI.md#1':
     'An agent that splits a plan without the parent flag leaves a child whose parent reads free; the protocol has to name the flag where splitting is described.',
+  'IMP-074#src/components/settingsScreenStoreProps.ts#1':
+    'The admin panel opener is threaded through the same props object; keeping the token here makes a rename of that prop fail the gate instead of silently closing the admin route.',
   'IMP-334#src/hooks/__tests__/storeSliceBoundary.test.ts#1':
     'A ceiling with no named exception would force the slice-core port bundle out of the store, and a scan with no floor could pass by measuring nothing at all.',
   'IMP-334#src/hooks/workspaceStore/README.md#1':
@@ -787,6 +789,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Factory reset and sync-state wipe flows must clear stored vet PDF handles and metadata.',
   'IMP-055#src/components/HealthReferencePanel.tsx#1':
     'Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.',
+  'IMP-055#src/components/settingsScreenStoreProps.ts#1':
+    'The health-reference opener reaches the settings screen through its props contract, so renaming or dropping the prop would remove that entry point without a compile error elsewhere.',
   'IMP-055#src/App.tsx#1':
     'App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.',
   'IMP-055#src/components/SpeciesDashboardScreen.tsx#1':
