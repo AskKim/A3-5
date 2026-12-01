@@ -67,6 +67,9 @@ jobs:
       - name: Verify no finished handoff or plan files linger
         run: npm run verify:plans
 
+      - name: Verify every agent rule file still agrees with the canonical rules
+        run: npm run verify:agent-config
+
       - name: Verify the Pages build keeps Bun and the release trigger
         run: npm run verify:pages-publication
 
