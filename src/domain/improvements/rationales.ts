@@ -726,7 +726,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-052#.github/workflows/build-android-apk.yml#1':
     'Android APK CI must force NODE_ENV=production so jsx-dev-runtime never ships in APK assets.',
   'IMP-052#index.html#1':
-    'Preflight must allow Safari Lockdown/Private Ephemeral Mode and keep Google Fonts non-render-blocking.',
+    'Preflight must allow Safari Lockdown/Private Ephemeral Mode, and the brand faces must stay self-hosted: IMP-376 replaced the async Google Fonts link with precached local files, so a font CDN reference is now a regression rather than a performance note.',
   'IMP-052#vite.config.ts#1':
     'Rolldown code-splitting must isolate vendor chunks and consolidate lucide-react micro-chunks.',
   'IMP-052#src/engine/binaryEncoding.ts#1':

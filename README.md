@@ -32,7 +32,7 @@ install it to a phone or tablet home screen.
 The Free Pedigree Project is a digital pedigree book, breeding planner, and herd management system that works on any phone, tablet, or computer. It is built for real-world breeders, homesteaders, and farmers who need reliable records directly at cage-side or in the facility without needing an internet connection.
 
 ### How Does the App Work?
-- **100% Offline & Private:** Everything runs directly on your device. There are no logins, passwords, tracking cookies, or monthly subscriptions.
+- **100% Offline & Private:** Everything runs directly on your device. There are no logins, passwords, tracking cookies, or monthly subscriptions. (The optional paper-scan OCR engine is fetched once from this app's own origin and then cached, so a scan needs one online visit; nothing else does.)
 - **You Own All Your Data:** Your animal records never leave your control. You can export your data anytime into standard spreadsheet files (CSV), printable PDF certificates, or full backup archives.
 - **Works Anywhere:** Use it in remote facilities, fairgrounds, or pastures with zero Wi-Fi or cellular reception.
 
