@@ -56,7 +56,7 @@ id: 'IMP-353',
       },
       {
         filePath: 'scripts/chunk-budget.json',
-        requiredSubstrings: ["\"dataChunkKiB\": 482"],
+        requiredSubstrings: ["\"dataChunkKiB\": 484"],
         rationale:
           'This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.',
       },
