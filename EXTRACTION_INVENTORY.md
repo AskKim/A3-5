@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (616 Non-Test Files: 35 in `src/engine/`, 581 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (614 Non-Test Files: 35 in `src/engine/`, 579 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -96,7 +96,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 554 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 558 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -653,6 +653,10 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-409.ts` — `pedigree-domain` — The Sweep Asks Whether The Answers Changed, Not Just Whether The Code Is Tidy.
 - `src/domain/improvements/prose/imp-408.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-408.
 - `src/domain/improvements/prose/imp-409.ts` — `pedigree-domain` — Lazily loaded prose for IMP-409: the regression-check step, why behaviour was the gap, and how to keep it read-only.
+- `src/domain/improvements/entries/imp-399.ts` — `pedigree-domain` — A handoff checks what `main` already holds and lands one block at a time.
+- `src/domain/improvements/prose/imp-399.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-399.
+- `src/domain/improvements/entries/imp-407.ts` — `pedigree-domain` — The three rule documents load through a command with a receipt, IMP-407.
+- `src/domain/improvements/prose/imp-407.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-407.
 
 
 - `src/domain/improvementClaims.ts` — `pedigree-domain` — An improvement id is reserved by a small claim file and then described by an.
