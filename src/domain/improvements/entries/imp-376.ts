@@ -29,6 +29,9 @@ export const IMP_376: ImprovementEntry = {
     'docs/WORKFLOW_DEPLOYMENT.md',
     'prompts/preflight/uni/human-review-needed.md',
     'prompts/preflight/uni/run/release-plan.md',
+    'prompts/preflight/uni/run/release-check.md',
+    'prompts/preflight/uni/run/read/release-check-readme.md',
+    'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
     'docs/plans/handoff-v3-pin-readiness.yaml',
     'EXTRACTION_INVENTORY.md',
     'IMPROVEMENTS.md',
@@ -51,6 +54,18 @@ export const IMP_376: ImprovementEntry = {
       requiredSubstrings: ['Do not push the tag yourself'],
       rationale:
         'The sign-off step is the last instruction a human follows before releasing; an instruction to push the tag there is the one place the mistake would actually be made.',
+    },
+    {
+      filePath: 'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
+      requiredSubstrings: ['Never pin it with a pushed tag', '## Phase 5'],
+      rationale:
+        'This file is rendered inside Admin → Pre-release verification, so its Phase 5 wording is the release instruction an operator actually reads there; a bare "pin the tag" step sends them to push one.',
+    },
+    {
+      filePath: 'prompts/preflight/uni/run/release-check.md',
+      requiredSubstrings: ['created by the release dispatch', 'never push it'],
+      rationale:
+        'The tag-mechanics bullet is the prompt an agent follows at release time; without the owner of the tag named there, a passing version check reads as permission to tag the commit itself.',
     },
   ],
 };
