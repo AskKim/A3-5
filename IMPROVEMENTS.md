@@ -6965,7 +6965,7 @@ Status:     active
 
 ## 2026-12-01 — Hold The OCR Parser Out Of This Release
 Why:        The owner said the OCR module is not ready for the upcoming version and asked for it to be put on the hide list rather than left visible.
-Changed:    `src/app/moduleHiderIds.ts`, `src/domain/improvements/entries/imp-416.ts`, `src/domain/improvements/prose/imp-416.ts`, `src/domain/improvements/claims/IMP-416.json`, `IMPROVEMENTS.md`
+Changed:    `src/app/moduleHiderIds.ts`, `src/domain/improvements/entries/imp-416.ts`, `src/domain/improvements/prose/imp-416.ts`, `src/domain/improvements/claims/IMP-416.json`, `src/components/ImportExportHubScreen.tsx`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
