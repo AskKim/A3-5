@@ -18,6 +18,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import path from 'node:path';
 
 function gitOutput(args: string[]): string | null {
   try {
@@ -41,15 +42,83 @@ export function formatTouchedAge(hours: number): string {
   return `${Math.round(hours)}h ago`;
 }
 
-/**
- * Hours since the last change to `filePath`, or null when git cannot answer.
- * An uncommitted edit returns 0: it is happening now.
- */
-export function planTouchedHoursAgo(filePath: string, now: number): number | null {
-  if (gitOutput(['status', '--porcelain', '--', filePath]) !== '') return 0;
-  const seconds = gitOutput(['log', '-1', '--format=%ct', '--', filePath]);
-  if (!seconds) return null;
-  const committedAt = Number.parseInt(seconds, 10);
-  if (!Number.isFinite(committedAt)) return null;
-  return Math.max(0, (now - committedAt * 1000) / 3_600_000);
+/** Where a plan file's newest change came from, and how old it is. */
+export interface PlanTouch {
+  /** Hours since the newest change, or null when git cannot date the file. */
+  hours: number | null;
+  /** True when the change is this working tree's own: a dirty file, or a commit made here. */
+  local: boolean;
 }
+
+/**
+ * Newest change per plan file, gathered in three git calls in total however many files are asked
+ * for: `status` for dirty paths, `reflog` for the commits this worktree made, and one path-filtered
+ * `log` for the edits themselves (`--no-merges`, so a landing merge is not mistaken for an edit).
+ *
+ * `local` is the only ownership git can prove after the fact: an uncommitted edit, or a commit this
+ * worktree created — the reflog records `commit:` entries for exactly those, while another chat's
+ * commits only ever arrive through a fetch or a fast-forward. An edit another chat made and landed is
+ * not local, so the caller reports it.
+ */
+export function planTouches(files: string[], now: number): Map<string, PlanTouch> {
+  const touches = new Map<string, PlanTouch>();
+  if (files.length === 0) return touches;
+  // Git pathspecs are matched against the repository root, so an absolute path silently matches
+  // nothing. Every call below uses the relative form; the map is keyed by what the caller passed.
+  const relative = new Map<string, string>();
+  for (const file of files) {
+    relative.set(file, path.relative(process.cwd(), path.resolve(file)).split(path.sep).join('/'));
+  }
+  const gitPaths = files.map((file) => relative.get(file) as string);
+  const wanted = new Set(gitPaths);
+
+  const dirty = new Set(
+    (gitOutput(['status', '--porcelain', '--', ...gitPaths]) ?? '')
+      .split('\n')
+      .map((line) => line.slice(3).trim().split(' -> ').pop() ?? '')
+      .filter(Boolean)
+  );
+  const authoredHere = new Set(
+    (gitOutput(['reflog', 'show', 'HEAD', '--format=%H %gs']) ?? '')
+      .split('\n')
+      .map((line) => {
+        const [sha, ...rest] = line.split(' ');
+        return rest.join(' ').startsWith('commit') ? sha : '';
+      })
+      .filter(Boolean)
+  );
+
+  // `git log` walks newest first, so the first mention of a path is its newest commit.
+  const newest = new Map<string, { seconds: number; sha: string }>();
+  let current: { seconds: number; sha: string } | null = null;
+  const log = gitOutput(['log', '--no-merges', '--format=%ct %H', '--name-only', '--', ...gitPaths]) ?? '';
+  for (const line of log.split('\n')) {
+    const header = /^(\d+) ([0-9a-f]{7,40})$/.exec(line.trim());
+    if (header) {
+      current = { seconds: Number.parseInt(header[1], 10), sha: header[2] };
+      continue;
+    }
+    const file = line.trim();
+    if (!current || !file || !wanted.has(file) || newest.has(file)) continue;
+    newest.set(file, current);
+  }
+
+  for (const file of files) {
+    const gitPath = relative.get(file) as string;
+    if (dirty.has(gitPath)) {
+      touches.set(file, { hours: 0, local: true });
+      continue;
+    }
+    const commit = newest.get(gitPath);
+    if (!commit || !Number.isFinite(commit.seconds)) {
+      touches.set(file, { hours: null, local: false });
+      continue;
+    }
+    touches.set(file, {
+      hours: Math.max(0, (now - commit.seconds * 1000) / 3_600_000),
+      local: authoredHere.has(commit.sha),
+    });
+  }
+  return touches;
+}
+

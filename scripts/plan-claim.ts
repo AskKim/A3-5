@@ -36,11 +36,11 @@ import {
   parsePlanClaim,
   planHoldAgeHours,
   planHoldState,
-  planWorkedUnclaimed,
+  planWorkedByAnother,
   resolveClaim,
 } from '../src/domain/planClaims';
 import type { PlanClaim } from '../src/domain/planClaims';
-import { formatTouchedAge, planTouchedHoursAgo } from './plan-activity';
+import { formatTouchedAge, planTouches } from './plan-activity';
 
 const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
 const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
@@ -283,10 +283,11 @@ function main(): void {
         );
       }
       if (verdict.action === 'new') {
-        const touchedHoursAgo = planTouchedHoursAgo(planFile(plan), Date.now());
-        if (planWorkedUnclaimed(touchedHoursAgo)) {
+        const file = planFile(plan);
+        const touch = planTouches([file], Date.now()).get(file);
+        if (planWorkedByAnother(touch?.hours ?? null, touch?.local ?? false)) {
           console.log(
-            `[plans:claim] Note: ${plan} was edited ${formatTouchedAge(touchedHoursAgo as number)} with no claim on it — if another chat is already on that plan, compare notes before landing.`
+            `[plans:claim] Note: ${plan} was edited ${formatTouchedAge(touch?.hours ?? 0)} with no claim on it — if another chat is already on that plan, compare notes before landing.`
           );
         }
       }
@@ -441,6 +442,10 @@ function main(): void {
         console.log('[plans:claim] no plan files and no claims.');
         return;
       }
+      const touches = planTouches(
+        plans.map((name) => path.join(PLANS_DIR, `${name}.yaml`)),
+        now
+      );
       console.log(`[plans:claim] ${plans.length} open plan(s), ${claims.size} claim(s):`);
       for (const name of plans) {
         const claim = claims.get(name) ?? null;
@@ -449,9 +454,9 @@ function main(): void {
         if (claim) {
           parts.push(`${planHoldAgeHours(claim, now).toFixed(1)}h`);
         } else {
-          const touchedHoursAgo = planTouchedHoursAgo(path.join(PLANS_DIR, `${name}.yaml`), now);
-          if (planWorkedUnclaimed(touchedHoursAgo)) {
-            parts.push(`edited ${formatTouchedAge(touchedHoursAgo as number)}, no claim`);
+          const touch = touches.get(path.join(PLANS_DIR, `${name}.yaml`));
+          if (planWorkedByAnother(touch?.hours ?? null, touch?.local ?? false)) {
+            parts.push(`edited ${formatTouchedAge(touch?.hours ?? 0)}, no claim`);
           }
         }
         console.log(parts.join('  '));
