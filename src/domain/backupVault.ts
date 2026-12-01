@@ -651,16 +651,41 @@ export function migrateAndValidateBackupEnvelope(
       : undefined;
 
   if (isVaultEnvelope) {
+    // The envelope header is the only schema record in the file — the inner snapshot carries no
+    // stamp — so a newer envelope would pass every other check and be parsed as if it were this
+    // build's schema, dropping whatever the newer build added. Refuse it by name instead.
+    const declaredEnvelopeSchema = Number(record._schemaVersion);
+    if (
+      Number.isFinite(declaredEnvelopeSchema) &&
+      declaredEnvelopeSchema > CURRENT_BACKUP_SCHEMA_VERSION
+    ) {
+      throw new Error(
+        `This vault backup was written by a newer version of the app (schema v${declaredEnvelopeSchema}; this build reads up to v${CURRENT_BACKUP_SCHEMA_VERSION}). Update the app first — restoring it here would discard the newer fields.`
+      );
+    }
+
     const rawSnapshotObj = record.snapshot as Record<string, unknown>;
     if (!Array.isArray(rawSnapshotObj.animals) || !Array.isArray(rawSnapshotObj.speciesProfiles)) {
       throw new Error('Vault backup envelope is missing required animals or speciesProfiles collections.');
     }
 
     const rawSnapshotJson = JSON.stringify(rawSnapshotObj);
+    const declaredChecksum =
+      typeof record.checksumSha256 === 'string' ? record.checksumSha256.trim().toLowerCase() : '';
+    // Every envelope this build writes carries a checksum. One that claims the current schema
+    // without it was edited or rebuilt by something else, so it is refused rather than accepted as
+    // "nothing to verify" — that silent path is how an unverifiable file used to restore clean.
+    const declaresCurrentSchema =
+      Number(record._schemaVersion) >= CURRENT_BACKUP_SCHEMA_VERSION;
+    if (!declaredChecksum && declaresCurrentSchema) {
+      throw new Error(
+        'Vault backup is missing its SHA-256 checksum, so it cannot be verified. It was not restored — re-export it from the app instead.'
+      );
+    }
     let checksumValid: boolean | null = null;
-    if (typeof record.checksumSha256 === 'string' && record.checksumSha256.trim()) {
+    if (declaredChecksum) {
       const computed = sha256HexPure(rawSnapshotJson);
-      checksumValid = computed === record.checksumSha256.trim().toLowerCase();
+      checksumValid = computed === declaredChecksum;
       if (!checksumValid) {
         throw new Error(
           'Vault backup checksum verification failed — the file may be truncated or corrupted.'

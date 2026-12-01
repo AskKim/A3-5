@@ -40,6 +40,28 @@ import { diffSnapshotsToSyncOperations, mergeDeltaOperations } from '../syncOutb
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
 
 describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen HTM exports', () => {
+  it('refuses a backup from a newer schema and a bare vault envelope', () => {
+    const newer = JSON.stringify({
+      format: 'pedigree-backup',
+      version: BACKUP_ENVELOPE_FORMAT_VERSION,
+      _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION + 1,
+      animals: [],
+      speciesProfiles: [],
+    });
+    expect(() => parseWorkspaceBackupJson(newer, makeSettings())).toThrow(
+      /newer version of the app/i
+    );
+
+    const vaultEnvelope = JSON.stringify({
+      format: 'pedigree-vault-backup',
+      _schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
+      snapshot: { animals: [], speciesProfiles: [] },
+    });
+    expect(() => parseWorkspaceBackupJson(vaultEnvelope, makeSettings())).toThrow(
+      /vault backup envelope/i
+    );
+  });
+
   it('merges snapshots deterministically by UUID and ISO updatedAt timestamp', () => {
     const sharedOld = makeAnimal('a1', {
       name: 'Old Name',
