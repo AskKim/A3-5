@@ -767,7 +767,7 @@ export function SchedulerGantt({
                   placeholder="Paste peer CP-LAN1 Answer code..."
                   value={remoteAnswerInput}
                   onChange={(e) => setRemoteAnswerInput(e.target.value)}
-                  className="flex-1 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px]"
+                  className="flex-1 min-w-0 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px]"
                 />
                 <button
                   type="button"
@@ -791,7 +791,7 @@ export function SchedulerGantt({
                   placeholder="Paste host CP-LAN1 Offer code..."
                   value={remoteOfferInput}
                   onChange={(e) => setRemoteOfferInput(e.target.value)}
-                  className="flex-1 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px]"
+                  className="flex-1 min-w-0 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px]"
                 />
                 <button
                   type="button"
@@ -865,7 +865,7 @@ export function SchedulerGantt({
                 placeholder="Paste peer delta_*.json or wire JSON to reconcile offline..."
                 value={manualDeltaInput}
                 onChange={(e) => setManualDeltaInput(e.target.value)}
-                className="flex-1 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px]"
+                className="flex-1 min-w-0 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono text-[11px]"
               />
               <button
                 type="button"
