@@ -15,7 +15,13 @@
  * `held_by:` is a marker a chat can forget to drop; the claim beside it carries a heartbeat, so
  * `verify:plans` can tell a live hold from one whose chat went quiet. Dependency-free fs work: the
  * classification lives in `src/domain/planClaims.ts`, and this file only edits YAML markers and
- * claim JSON. Commands: `claim`, `touch`, `release`, `list`.
+ * claim JSON. Commands: `claim`, `touch`, `release`, `reconcile`, `list`.
+ *
+ * `reconcile` exists because the marker and the claim are two files: a merge between two chats can
+ * take one side's `held_by:` line and the other side's claim JSON without git reporting a conflict,
+ * which leaves the pair disagreeing until `verify:plans` fails. The claim wins — it is machine-written
+ * and carries the heartbeat — so the marker is rewritten from it, the same repair-after-merge rule
+ * `merge=ours` uses for the rendered ledgers. `scripts/post-git-merge.sh` runs it after every merge.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -25,6 +31,7 @@ import {
   PLAN_HOLD_LABEL,
   PLAN_HOLD_QUIET_HOURS,
   PLAN_NAME,
+  holdMarkerRepair,
   holdOwnershipProblem,
   parsePlanClaim,
   planHoldAgeHours,
@@ -145,6 +152,22 @@ function setHeldBy(plan: string, label: string | null): void {
     next = lines.join('\n');
   }
   if (next !== text) fs.writeFileSync(file, next);
+}
+
+/** Marker text of one plan file, or undefined when the plan carries no hold. */
+function heldByMarker(plan: string): string | undefined {
+  return HELD_BY_LINE.test(fs.readFileSync(planFile(plan), 'utf8'))
+    ? HELD_BY_LINE.exec(fs.readFileSync(planFile(plan), 'utf8'))![0].replace(/^held_by:[ \t]*/, '')
+    : undefined;
+}
+
+function allPlans(): string[] {
+  if (!fs.existsSync(PLANS_DIR)) return [];
+  return fs
+    .readdirSync(PLANS_DIR)
+    .filter((file) => PLAN_FILE.test(file))
+    .map((file) => file.replace(/\.yaml$/, ''))
+    .sort();
 }
 
 function allClaims(): PlanClaim[] {
@@ -319,6 +342,30 @@ function main(): void {
       return;
     }
 
+    case 'reconcile': {
+      // Local files only: after a merge the working tree already holds the newest claim, and a
+      // fetch here would let an older push on origin/main overwrite a marker this branch just fixed.
+      let repaired = 0;
+      for (const name of allPlans()) {
+        const claim = readClaim(name);
+        const repair = holdMarkerRepair(heldByMarker(name), claim);
+        if (!repair || !claim) continue;
+        setHeldBy(name, repair.label);
+        repaired += 1;
+        console.log(
+          repair.reason === 'stale'
+            ? `[plans:claim] ${name} held_by: ${repair.replaced} is stale — claims/${name}.json is ${repair.label} (newer heartbeat); marker rewritten.`
+            : `[plans:claim] ${name} lost its held_by marker — rewritten as ${repair.label} from claims/${name}.json.`
+        );
+      }
+      console.log(
+        repaired === 0
+          ? '[plans:claim] reconcile: every hold marker already matches its claim.'
+          : `[plans:claim] reconcile: ${repaired} stale hold marker(s) rebuilt from their claim. Commit the result.`
+      );
+      return;
+    }
+
     case 'list': {
       if (!fs.existsSync(CLAIMS_DIR)) {
         console.log('[plans:claim] no claims yet.');
@@ -340,7 +387,7 @@ function main(): void {
     }
 
     default:
-      fail(`unknown command "${command}" — use claim, touch, release or list`);
+      fail(`unknown command "${command}" — use claim, touch, release, reconcile or list`);
   }
 }
 
