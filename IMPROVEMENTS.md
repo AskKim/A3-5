@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (364)
+## Logged Improvements (365)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6316,6 +6316,22 @@ Status:     active
 2. For the index rebuild, delete `archives-index.json` through the in-memory tree rather than writing a fake: the rebuild path only runs when the index is genuinely absent or unparsable.
 3. Keep the salvage-dump assertions on the parsed JSON, not the metadata alone — a streamed dump that loses a batch still returns a plausible byte size and checksum.
 
+## 2026-12-01 — One Suite Run Per Sweep, and a Sweep Table the Parity Gate Can Police
+Why:        The owner asked for row 4 of the sweep table to be folded into the aggregate so nobody runs the test suite twice, and for a check that a CI gate cannot go missing from the sweep table again — `verify:hidden-omission` had been one.
+Changed:    `scripts/verify-sweep-parity.ts`, `AGENTS.md`, `scripts/README.md`, `src/domain/improvements/claims/IMP-374.json`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-sweep-parity.ts` must contain `Phase 1`, `SWEEP_ONLY`, `the full-sweep table` — *The third leg is only real while it reads the Phase 1 section, can name the one gate the sweep runs that CI does not, and reports drift in the table rather than in a list nobody…*
+- `AGENTS.md` must contain `| 8c | Hidden modules |`, `with the full suite running once inside` — *The hidden-module gate needs its own row because no aggregate covers it, and the aggregate row must keep saying that the suite runs once inside `verify:coverage` — that sentence…*
+- `scripts/README.md` must contain `never names a gate CI runs` — *The gate table is where a sweep author learns what the check does; it claimed the sweep-document comparison before the code made it, and now has to keep describing it.*
+
+**Restoration Playbook if Overwritten:**
+1. Add a gate to the `verify` chain and to `ci.yml` together, then name it in the Phase 1 table — `npm run verify:sweep-parity` fails from whichever of the three lists is missing it.
+2. A build-only gate is not covered by the aggregate row: `BUILD_ONLY` exempts it from the chain, so it needs its own Phase 1 step, and the sweep-table leg is what refuses the omission.
+3. Never reintroduce a bare `npm test` step, in the table or the chain: `verify:coverage` runs every test file once, and the parity gate now reads the sweep table for the second execution.
+4. `preflight:lint` is the only sweep command CI does not run, because `preflight.yml` owns it; it lives in `SWEEP_ONLY` with that reason rather than in a silent skip.
+
 ## 2026-12-01 — The Preflight Scripts Folder Keeps Its Lowercase Rule
 Why:        `npm run preflight:lint` failed on `main` with `Uppercase name: prompts/preflight/uni/scripts/README.md`. Every file under `prompts/preflight/` must be lowercase — that tree is copied to other machines and platform prompt fetchers are…
 Changed:    `prompts/preflight/uni/scripts/readme.md`, `docs/README.md`
@@ -6345,15 +6361,16 @@ Status:     active
 2. If the tag trigger is ever removed from `release.yml`, drop the "never push a tag" warnings in the same change — a warning about a trigger that no longer exists becomes noise.
 3. Do not describe the release as automatic in any surface: the owner dispatches it, and `docs/HUMAN_ACK.md` rows are ticked at that same press.
 
-## 2026-12-01 — The Prune Warning and the Flush Result Are Checked
-Why:        The warning that tells a breeder an old local backup rolled off without an off-device copy is stored as a JSON row in `localStorage`, and nothing tested what happens when that row is unreadable, written by an older version, or accumulated…
-Changed:    `src/storage/__tests__/opfsStoragePruneWarning.test.ts`, `scripts/chunk-budget.json`
+## 2026-12-01 — Sweep Hygiene Says When the Running Node Major Is Not the One .nvmrc Names
+Why:        A local sweep reported PASS on Node 24 for a tree whose `.nvmrc` and `engines.node` both say 26, because the two files CI and the package compare are text and neither was compared with the interpreter doing the work.…
+Changed:    `scripts/verify-sweep-hygiene.ts`, `scripts/README.md`
+Rejected:   Failing the gate on a running-major mismatch: it would turn an AI Studio or sandbox boot on another major into a red chain with no way to pass locally, and the mismatch is advisory information rather than repo drift.
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/__tests__/opfsStoragePruneWarning.test.ts` must contain `readOpfsPruneSyncWarning`, `flushOpfsBackupsToSyncFolder`, `manualCap: 1` — *The real-prune case is the only one that reaches the writer; a reader-only suite passes while the count-accumulation branch stays dark.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1089` — *The newest entry pins the measured data-chunk ceiling; older entries carry the shape token so the next ratchet edits one place.*
+- `scripts/verify-sweep-hygiene.ts` must contain `process.versions.node`, `WARN`, `mkdtemp` — *The warning is only real while the gate reads the running runtime; keeping it out of `problems` is what makes it a warn rather than a fail.*
 
 **Restoration Playbook if Overwritten:**
-1. Assert the stored row through the public reader, not `localStorage` directly: the reader is what normalises a stranger row, and a direct `getItem` assertion keeps the normalisation untested.
-2. For the prune writer, drive a real save past the cap with `policyOverride`; a hand-written warning row cannot reach the accumulation branch.
+1. On a mismatch, install the `.nvmrc` major (this tree used Node 26.14.0 LTS into a scratch prefix, never the repo) and re-run the chain before trusting a green result.
+2. Keep the running-major line a warning: promoting it to a failure blocks every sweep on a host the tree does not control, which is the reason AI Studio boots still work.
+3. `.nvmrc` stays a bare major; `verify:sweep-hygiene` compares majors only, so a patch bump needs no edit.
