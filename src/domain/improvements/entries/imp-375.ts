@@ -34,11 +34,7 @@ export const IMP_375: ImprovementEntry = {
     },
     {
       filePath: 'scripts/chunk-budget.json',
-<<<<<<< HEAD
       requiredSubstrings: ['"dataChunkKiB":'],
-=======
-      requiredSubstrings: ['"dataChunkKiB": 1091'],
->>>>>>> 60dbcc677730255dad1626a78e174392c8f30793
       rationale:
         'The newest entry pins the measured data-chunk ceiling; the rename itself is not data, so the number moves only by the prose logged here.',
     },
