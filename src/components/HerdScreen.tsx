@@ -3402,7 +3402,7 @@ export function HerdScreen({
                       }
                       placeholder="Optional keepsake welcome note..."
                       aria-label="Optional keepsake welcome note"
-                      className="flex-1 min-w-[220px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                      className="flex-1 min-w-[200px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                     />
                     <span className="text-[11px] text-[var(--workspace-muted)]">
                       Privacy mode: Breeder contact info &amp; pricing omitted.

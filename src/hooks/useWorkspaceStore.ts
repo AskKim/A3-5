@@ -936,17 +936,8 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 
 
   const { saveSpeciesProfile } = useSpeciesProfileActions({
-    enqueueStoreMutation,
-    snapshotRef,
+    ...sliceCorePorts,
     getAdapter: () => adapterRef.current!,
-    deviceId,
-    nextEntityRev,
-    allocateNextLogicalCounter,
-    nowIsoUtc: getAdjustedNowIsoUtc,
-    recordOutboxOps,
-    reloadFromAdapter,
-    notify,
-    reportPersistenceFailure,
     activeSpeciesName,
     setActiveSpeciesName,
   });
