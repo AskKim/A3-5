@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (392)
+## Logged Improvements (393)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6829,3 +6829,18 @@ Status:     active
 2. Keep the step read-only. It reports into `reports/regression-audit.md` and `_triage.md` only; a fix needs its own request, diff and gate run, exactly like `spaghetti-audit` and `memory-audit`.
 3. Keep the ownership boundary: if a rule starts being restated here (secrets, PII, licences, heap shape, version alignment), point at the owning step instead — two copies of a rule is the drift this ledger exists to prevent.
 4. If `origin/main` moves, regenerate the prompts catalogue pins from the merged tree (`npm test -- promptsCatalog`) rather than trusting the numbers in this entry.
+
+## 2026-12-01 — A Busy Plan Without A Claim Is Reported As Worked
+Why:        The owner manual-verified that a handoff was in use by another agent while the claim report listed it as unclaimed, and asked for the reporting of claimed handoffs to be fixed rather than the plan taken.
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-activity.ts`, `scripts/verify-plans.ts`, `scripts/plan-claim.ts`, `docs/plans/claims/README.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/planClaims.ts` must contain `PLAN_ACTIVITY_WINDOW_HOURS`, `planWorkedUnclaimed` — *The window and the predicate are the whole reporting rule; inlining either into a script would put the same number in two places and let the gate and the CLI disagree about what…*
+- `scripts/verify-plans.ts` must contain `WORKED-UNCLAIMED`, `planWorkedUnclaimed`, `has a [WIP] step but no claim` — *Dropping the advisory line returns an unclaimed-but-active plan to looking free, which is the collision this entry exists to stop;…*
+- `scripts/plan-claim.ts` must contain `planWorkedUnclaimed`, `formatTouchedAge` — *`list` must enumerate every open plan rather than only claims, and `claim` must warn before taking a plan edited minutes ago;…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the window tied to `PLAN_HOLD_QUIET_HOURS`: two different lengths would make "worked" and "quiet" disagree about the same hold.
+2. Keep `null` meaning unknown. A shallow CI checkout cannot date a plan file, and guessing "free" there is the bug this entry fixes.
+3. Keep the `WORKED-UNCLAIMED` line advisory. The hard failure is the `[WIP]` row, which is a claim in prose; everything else is a warning at the decision point.
