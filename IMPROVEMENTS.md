@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (383)
+## Logged Improvements (387)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1271,7 +1271,7 @@ npm run lint && npm run build
 - `src/hooks/useWorkspaceStore.ts` must contain `clearAllVetDocsFolderState` — *Factory reset and sync-state wipe flows must clear stored vet PDF handles and metadata.*
 - `src/components/HealthReferencePanel.tsx` must contain `HealthReferencePanel`, `HealthReferenceModal`, `platformBridge.openExternalUrl`, `URL.revokeObjectURL` — *Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.*
 - `src/App.tsx` must contain `HealthReferenceModal`, `vetDocsReminder.showBanner` — *App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.*
-- `src/components/settingsScreenStoreProps.ts` must contain `onOpenHealthReference` — *The settings screen’s store-derived props must still pass the health-reference opener through, so the Health modal opens from Settings after the store-facade refactor.*
+- `src/components/settingsScreenStoreProps.ts` must contain `onOpenHealthReference` — *Settings lost its own launcher attribute when the props moved into a builder (IMP-393); without this pin the health library could quietly stop being offered from Settings while…*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `onOpenHealthReference` — *Species Dashboard must expose quick Health Wikis & Vet PDFs launcher.*
 - `src/components/HerdScreen.tsx` must contain `onOpenHealthReference` — *Animal Health Journal must expose contextual Health Wikis & Vet PDFs launcher.*
 - `src/components/SettingsAndSyncScreen.tsx` must contain `onOpenHealthReference` — *Barn Settings must expose Health Reference Wikis & Local Vet PDF Folder launcher.*
@@ -1691,7 +1691,7 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/components/SettingsAndSyncScreen.tsx` must contain `Settings &amp; Preferences`, `onOpenAdmin`, `handleOpenAboutTrigger`, `AboutModal` — *SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.*
-- `src/components/settingsScreenStoreProps.ts` must contain `onOpenAdmin` — *The admin panel stays reachable from Settings: the store-derived props must keep exposing the admin opener, not only the component’s own handlers.*
+- `src/components/settingsScreenStoreProps.ts` must contain `onOpenAdmin` — *The Admin entry point moved from the shell's settings block into the builder (IMP-393); the prop-level pin follows it so a builder that forgets it cannot compile as if Admin were…*
 - `src/components/AboutModal.tsx` must contain `The Free Pedigree Project`, `100% On-Device`, `Zero Telemetry`, `AGPL-3.0` — *AboutModal must present app details, offline architecture, and AGPL-3.0 license.*
 - `src/App.tsx` must contain `returnRouteFromPrompts` — *App.tsx must wire the Admin entry point and still track return routing for PromptsDirectoryScreen, which now opens from Admin.*
 
@@ -6461,17 +6461,17 @@ Status:     active
 2. If the gate reports a claim missing from main, push `src/domain/improvements/claims/IMP-NNN.json` alone and re-run; do not renumber to dodge it, because the id is still unpushed.
 3. Keep the no-remote-ref case a warning: a shallow CI checkout has no `origin/main`, and failing there would redden every pull request.
 
-## 2026-12-01 — The Gates Half Says the Coverage Floor Has Not Run
-Why:        Splitting `verify` into `verify:gates` and `verify:coverage` let each half finish inside a five-minute shell, but it also made a fast green half look like a full verification: the gates half ended on its last gate and said nothing about…
+## 2026-12-01 — Each Half of verify Names the Half It Did Not Run
+Why:        Splitting `verify` into `verify:gates` and `verify:coverage` let each half finish inside a five-minute shell, but it also made a green half look like a full verification: the gates half ended on its last gate and said nothing about the…
 Changed:    `package.json`, `scripts/README.md`, `src/domain/improvements/prose/imp-382.ts`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `package.json` must contain `Coverage floor NOT run yet` — *The whole honesty fix is the printed line; a future tidy-up of the chain that drops the trailing print silently restores a green half that reads like a full pass.*
-- `scripts/README.md` must contain `quoted as a full pass` — *The scripts index is where a reader learns what each half proves; it must keep saying that a green `verify:gates` is not the full verification.*
+- `package.json` must contain `Coverage floor NOT run yet`, `Gate half NOT run yet` — *The whole honesty fix is the two printed lines; a future tidy-up of either script that drops its trailing print silently restores a green half that reads like a full pass.*
+- `scripts/README.md` must contain `quoted as a full pass` — *The scripts index is where a reader learns what each half proves; it must keep saying that neither green half is the full verification.*
 
 **Restoration Playbook if Overwritten:**
-1. Keep the notice in `verify:gates` and not in `verify`: only the half that cannot know the outcome should say the outcome is outstanding, otherwise the wording has to guess which context it is in.
+1. Keep each notice inside its own half (both scripts, never `verify`): only a half that cannot know the other outcome should say it is outstanding, otherwise the wording has to guess which context it is in.
 2. Write the notice without the `npm run <script>` form. `verify:sweep-parity` expands a chain body by matching exactly that pattern, so a notice phrased that way would be counted as a gate and fail the parity check with a phantom duplicate.
 3. Do not "fix" the split by merging the halves again: each one has to fit a five-minute shell, and the notice is what keeps the short half honest.
 
@@ -6525,20 +6525,21 @@ Status:     active
 2. Keep the gate invariant in step with the wording — `verify:agent-config` fails on a missing needle, so change both together.
 3. Do not re-add an offer to tag to any close-out line, and do not dispatch `release.yml` from an agent run: the owner presses it.
 
-## 2026-12-01 — The Cage Capacity Prompt and the Withdrawal Overlap Are Checked
+## 2026-12-01 — The Cage Capacity Prompt and the Show Vault Are Checked
 Why:        Two of the screen's silent risks are decisions rather than layout: filling a pen past its capacity and entering a show while an animal is still inside a medication withdrawal window.…
 Changed:    `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`, `scripts/chunk-budget.json`
 Rejected:   Driving the cage path from the default board view: the quick-assign select and its confirm panel only exist in the list view, so the suite switches the housing toggle first instead of asserting on `FacilityPenBoard`.
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx` must contain `Assign Anyway`, `Medication Withdrawal Overlaps Show Date`, `Save Show Anyway` — *Those three labels are the ask-first contracts; a suite that loses them passes while the screen silently over-fills a pen or saves an entry inside a withdrawal window.*
+- `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx` must contain `Assign Anyway`, `Medication Withdrawal Overlaps Show Date`, `Save Show Anyway`, `Attach E-Leg Photo`, `Maximum 6 e-leg certificates per animal per show reached.`, `Compressing...` — *These labels are the ask-first and vault contracts: lose them and the suite passes while the screen over-fills a pen, saves an entry inside a withdrawal window, or attaches…*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The data-chunk ceiling is derived from the registry source (IMP-384), so this entry keeps the shape token and lets `--write-budget` re-measure it instead of pinning a number that…*
 
 **Restoration Playbook if Overwritten:**
 1. Switch the housing view to List before querying the assign select: the board view has no select, and a suite written against the board silently covers nothing.
 2. Build the herd fixture with `status: 'Active'` and an explicit `cageLocation`: `isCageOccupyingAnimal` drops any other status, so a copied sample animal can leave the candidate list empty and the select unrendered.
 3. For the withdrawal conflict, give the care log a `withdrawalDays` that clears after the default show date instead of hand-writing an alert; the conflict is derived from the care log map the screen builds.
+4. Hand the vault a fake through `setImageOptimizerPort` (jsdom has no canvas) and query the file input by `input[type="file"]`: its accessible name is the label text, which becomes `Compressing...` while an upload is in flight.
 
 ## 2026-12-01 — The Scan Engine Is Ours, And The Preview Cannot Run Script
 Why:        A deep audit of the site found that `createWorker("eng", 1, { logger })` passed no `workerPath`/`corePath`/`langPath`, so tesseract.js used its `cdn.jsdelivr.net` defaults: the scanner downloaded third-party JavaScript and 3 MB of English…
@@ -6589,9 +6590,23 @@ Status:     active
 2. Keep the reconcile call in `scripts/post-git-merge.sh` next to the ledger regeneration; without it a merge ships the stale pair and `verify:plans` fails on `main`.
 3. Run `npm run plans:claim -- reconcile` by hand after resolving a plan-file merge conflict, then commit the rewritten markers in the same commit.
 
+## 2026-12-01 — The Full Suite Uses Both Cores Instead of One
+Why:        `npm run verify` had grown past what a five-minute shell runs comfortably — the gates half is seconds, but the coverage half alone approached the cap — and the fast half of the split could be reported as a full pass.…
+Changed:    `vitest.config.ts`, `src/domain/improvements/prose/imp-392.ts`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `maxWorkers: Math.min(4, Math.max(2, availableParallelism() - 1))` — *Deleting the line silently returns the suite to the one worker vitest picks from the core count on a two-core machine, which is the 275s run this replaced.*
+- `vitest.config.ts` must contain `isolate: true` — *The faster worker count is only safe while each test file still gets its own module world; turning isolation off to win more seconds fails 16 files on shared state.*
+
+**Restoration Playbook if Overwritten:**
+1. Re-measure before changing the number: time `verify:coverage` with the cap absent and present on the same tree, because the win comes from the second core and a one-core runner gains nothing.
+2. Keep the cap. Raising it to "all cores" is what a bigger machine tempts you into, and each extra fork is another jsdom world competing for the same memory.
+3. Do not switch the pool to threads for speed: it surfaced a timezone-order failure, so the failure would arrive disguised as a flake in a suite that is meant to be deterministic.
+
 ## 2026-12-01 — Settings Gets A Store-Facade Builder Like The Other Three Screens
 Why:        Every other screen had its props built by one named builder, so the shell no longer knew which store key fed which prop — Settings was the exception, and it was the largest hand-wired block left.…
-Changed:    `src/components/settingsScreenStoreProps.ts`, `src/components/__tests__/settingsScreenStoreProps.test.tsx`, `src/components/README.md`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `MODULES.md`, `EXTRACTION_INVENTORY.md`, `docs/plans/handoff-store-facade-adoption.yaml`, `src/domain/improvements/claims/IMP-391.json`, `src/domain/improvements/entries/imp-391.ts`, `src/domain/improvements/prose/imp-391.ts`, `IMPROVEMENTS.md`
+Changed:    `src/components/settingsScreenStoreProps.ts`, `src/components/__tests__/settingsScreenStoreProps.test.tsx`, `src/components/README.md`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `MODULES.md`, `EXTRACTION_INVENTORY.md`, `docs/plans/handoff-store-facade-adoption.yaml`, `src/domain/improvements/claims/IMP-393.json`, `src/domain/improvements/entries/imp-393.ts`, `src/domain/improvements/prose/imp-393.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6603,20 +6618,6 @@ Status:     active
 1. Keep the `ics-calendar` gate inside `buildSettingsScreenProps`; a caller that decides it re-introduces the shell knowledge the seam removes.
 2. Keep `src/App.tsx` down to one `{...buildSettingsScreenProps({...})}` spread for the settings route, and re-pin `BOOT_ENTRY_LOCK_CHECKSUMS` with `npm run relock:boot -- --write` in the same commit as any edit there.
 3. Run `npm run verify:facades` and `npm run verify:contract` after touching a builder: the first proves the screen still reaches the store through the facades, the second proves the 200-key store contract did not move.
-
-## 2026-12-01 — The Full Suite Uses Both Cores Instead of One
-Why:        `npm run verify` had grown past what a five-minute shell runs comfortably — the gates half is seconds, but the coverage half alone approached the cap — and the fast half of the split could be reported as a full pass.…
-Changed:    `vitest.config.ts`, `src/domain/improvements/prose/imp-390.ts`, `EXTRACTION_INVENTORY.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `vitest.config.ts` must contain `maxWorkers: Math.min(4, Math.max(2, availableParallelism() - 1))` — *Deleting the line silently returns the suite to the one worker vitest picks from the core count on a two-core machine, which is the 275s run this replaced.*
-- `vitest.config.ts` must contain `isolate: true` — *The faster worker count is only safe while each test file still gets its own module world; turning isolation off to win more seconds fails 16 files on shared state.*
-
-**Restoration Playbook if Overwritten:**
-1. Re-measure before changing the number: time `verify:coverage` with the cap absent and present on the same tree, because the win comes from the second core and a one-core runner gains nothing.
-2. Keep the cap. Raising it to "all cores" is what a bigger machine tempts you into, and each extra fork is another jsdom world competing for the same memory.
-3. Do not switch the pool to threads for speed: it surfaced a timezone-order failure, so the failure would arrive disguised as a flake in a suite that is meant to be deterministic.
 
 ## 2026-12-01 — The Brand Faces Ship With The App, Not With A CDN
 Why:        `index.html` fetched Fraunces, Plus Jakarta Sans and JetBrains Mono from `fonts.googleapis.com` behind the usual `media="print"` / `onload="this.media='all'"` trick.…
@@ -6637,6 +6638,20 @@ Status:     active
 3. When adding a weight, re-download the variable subset with a wider range rather than adding a second `@font-face`: the whole file is 27-66 KiB and a second block duplicates the axis.
 4. Verify the subpath build, not just the root one: `public/` paths inside CSS depend on Vite prepending `base`, and only the `/Pedigree/` build proves the faces load from the deployment path.
 5. After any build that changes the precache set, re-record `scripts/chunk-budget.json` with `npm run verify:chunks -- --write-budget`; the 132 KiB of fonts is a real ceiling move, not noise.
+
+## 2026-12-01 — The Ledger Prose Is Data, Not The Largest Code Chunk
+Why:        Two landings in a row left `main` red on the chunk budget because both sides had written their own `largestChunkKiB`, and the number that moved was always ledger prose.…
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-384.ts`, `src/domain/improvements/entries/imp-390.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/chunk-budget.json` must contain `"ledger-prose"` — *The prose chunk is data only while the budget names it; without the entry its bytes count as code and the next ledger landing needs a hand-raise again.*
+- `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIOS`, `dataChunkCeilings`, `typescriptSourceBytes` — *The derived per-chunk ceiling is the whole point: a later edit that re-pins a number, or drops the source walk, puts the per-entry budget edit back on the write path.*
+
+**Restoration Playbook if Overwritten:**
+1. Re-measure, do not re-pin: run `npm run build` then `npm run verify:chunks`, and compare each data chunk against the ceiling printed beside it. The printed source KiB × ratio is the cap; the recorded `dataChunkKiB` is only a measurement.
+2. If `ledger-prose` does cross its ceiling, split the prose index into more than one lazy chunk or move prose out of the bundle entirely — raising the ratio is a deliberate script edit with a measured reason, never a per-entry fix.
+3. Keep `ledger-prose` in `dataChunks`: dropping it puts the prose bytes back into `largestChunkKiB`, and the next entry needs a hand-raised budget again.
 
 ## 2026-12-01 — Export And Import Labels Name What They Act On
 Why:        A click-through found five export buttons labelled only by file extension, an uploaded spreadsheet titled "ZIP #1" under a HerdBoss heading, a merge dialog that showed counts without saying whether the existing animal survives, and a…
@@ -6680,3 +6695,52 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. If a hidden build reports a cycle naming chunks no allowlisted entry contains together, that is a real graph change: group the members (see `domain-foundations` in vite.config.ts) and re-check all-active, because grouping moves which simple cycle gets reported.
 2. `--write-allowlist` writes the all-active cycle set only; run it with every module active, never from a tree that is hiding screens.
+
+## 2026-12-01 — Handoff Sync — Check `main` At The Start And Land Each Block
+Why:        Agents run concurrently in this repo, and the owner watched the same work being solved twice because an agent held a handoff measured against a main that had already moved, or kept a finished block unlanded until the end of the run.…
+Changed:    `scripts/handoff-sync.ts`, `scripts/plan-claim.ts`, `src/domain/planClaims.ts`, `src/domain/improvements/entries/imp-399.ts`, `src/domain/improvements/claims/IMP-399.json`, `package.json`, `scripts/README.md`, `scripts/post-git-merge.sh`, `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `scripts/verify-agent-config.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/handoff-sync.ts` must contain `--strict`, `origin/main`, `baseSha` — *The strict mode is what makes an unlanded commit a failure at handoff start, and the baseSha comparison is what names a claim main has moved past;…*
+- `scripts/plan-claim.ts` must contain `syncBeforeClaim`, `baseSha` — *A claim is the moment a handoff starts, so the refusal has to live there rather than in prose: without it, a plan is claimed from a stale tree and its steps describe code main…*
+- `AGENTS.md` must contain `Sync at each block boundary`, `npm run handoff:sync`, `block boundary` — *The canonical wording sits beside the landing authority: block-boundary landing is the behaviour, `handoff:sync` is the check every platform copy names.*
+- `scripts/verify-agent-config.ts` must contain `id: 'block-landing'` — *Eight platform copies repeat the rule; the gate is what fails when one of them drops the sync step and starts landing a whole handoff at the end again.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep `handoff:sync` read-only: it fetches and reports, and never merges, commits or pushes on its own behalf.
+2. Keep the refusal in `plans:claim` rather than a warning — a claim is the point where a stale tree becomes a stale plan.
+3. Run `npm run handoff:sync -- --strict` at handoff start; at a block boundary the default (warn on unlanded, fail on behind) is the right strictness.
+
+## 2026-12-01 — The Built Page Carries A Hashed CSP, And A Report Has Somewhere To Land
+Why:        The audit left four Highs that were all repository settings plus one that looked like code: no CSP on the shipped origin. It had been recorded as blocked on the inline boot guard, but that guard is only a problem for a hand-written policy…
+Changed:    `scripts/vite-plugin-csp.ts`, `vite.config.ts`, `SECURITY.md`, `docs/THREAT_MODEL.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/vite-plugin-csp.ts` must contain `'wasm-unsafe-eval'`, `sha256-`, `object-src 'none'`, `base-uri 'self'` — *sql.js cannot instantiate without wasm-unsafe-eval, the inline-script hashes are what keep unsafe-inline out of script-src, and dropping object-src or base-uri re-opens paths the…*
+- `vite.config.ts` must contain `cspMetaPlugin()` — *A policy that is not installed in the build is documentation: the plugin is the only thing that puts the meta tag into dist, and it is registered for builds only.*
+- `SECURITY.md` must contain `Supported versions`, `Private vulnerability reporting` — *The preflight step looks for a supported-version table and a disclosure route; without them a reporter has nowhere to send a finding.*
+- `docs/THREAT_MODEL.md` must contain `CSP posture`, `Owner settings a commit cannot change` — *The posture section is what a later run compares the shipped policy against, and the owner-settings table is where the six settings a commit cannot create are recorded with the…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the CSP build-only: a meta tag in `index.html` applies to `npm run develop` too, where the HMR client is inline and would be blocked, and it would re-lock the boot hash on every policy tweak.
+2. A new host belongs in `connect-src` in `scripts/vite-plugin-csp.ts` **and** in the egress allowlist in `docs/THREAT_MODEL.md` §4 — the two lists are the same claim from two directions.
+3. Never add `unsafe-inline` back to `script-src`: move the code into a module, or let the plugin hash it. The plugin fails the build when it cannot find a hash, which is the guard against a silent regression.
+4. Private vulnerability reporting is still disabled on the repository; `SECURITY.md` tells a reporter to ask for it, and §10 of the threat model names the page.
+
+## 2026-12-01 — The Owner Queue Has One Page, and a Gate That Keeps It Honest
+Why:        After the site, preflight, test and handoff review, the owner asked for all of the person-only items to be gathered in one place that is easy to work from, reachable from the Admin page, with checkboxes to mark what is already done, and…
+Changed:    `src/domain/humanAttentionRegister.ts`, `src/components/HumanAttentionRegisterPage.tsx`, `src/components/AdminScreen.tsx`, `src/components/__tests__/humanAttentionRegisterPage.render.test.tsx`, `src/components/__tests__/adminScreen.render.test.tsx`, `scripts/verify-human-register.ts`, `package.json`, `.github/workflows/ci.yml`, `src/components/README.md`, `src/domain/README.md`
+Rejected:   A fourth lazy route for the page: it would need a new module id, an `App.tsx` edit with a boot-SHA re-pin, one more chunk and a chunk-budget re-pin, all for an owner-only surface that is hidden with `admin` anyway. It is rendered in place, with its own "Back to Admin", and the tick state stays a local convenience rather than a record.
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-human-register.ts` must contain `HUMAN_REGISTER_OWNER_CHECKS`, `HUM_ITEM_PATTERN`, `OPEN_STEP_PATTERN` — *The three legs are the whole currency contract: owner-check wording, the prompt copy it mirrors, and a tracked plan that still has open work.…*
+- `src/domain/humanAttentionRegister.ts` must contain `HUMAN_REGISTER_REVIEWED_ON`, `HUMAN_REGISTER_OWNER_CHECKS` — *The reviewed date and the owner-check mirror are what the page and the gate agree on; without them the gate has nothing to compare.*
+- `src/components/AdminScreen.tsx` must contain `HumanAttentionRegisterPage`, `Human attention` — *The entry point is the Admin tool card. Removing it leaves an unreachable page and a dead lazy import in the admin chunk.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the anchors narrow: an evidence substring that survives a reworded file proves nothing, so rewrite the row when the file changes rather than widening the anchor.
+2. Keep four sections apart: the owner rows, the read-only agent queue, the owner-check mirror and the gate are each edited for a different reason.
+3. When a tracked plan closes, update the row in the same run — the gate is designed to fail there, not to be silenced.

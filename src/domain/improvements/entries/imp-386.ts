@@ -17,7 +17,7 @@ import type { ImprovementEntry } from '../types';
 export const IMP_386: ImprovementEntry = {
   id: 'IMP-386',
   claimToken: '905b3e34-2cd4-4146-9f38-3ac9ffafcec0',
-  title: 'The Cage Capacity Prompt and the Withdrawal Overlap Are Checked',
+  title: 'The Cage Capacity Prompt and the Show Vault Are Checked',
   category: 'species-ux',
   release: 'post-alpha.3',
   source: 'session',
@@ -30,9 +30,16 @@ export const IMP_386: ImprovementEntry = {
   invariants: [
     {
       filePath: 'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',
-      requiredSubstrings: ['Assign Anyway', 'Medication Withdrawal Overlaps Show Date', 'Save Show Anyway'],
+      requiredSubstrings: [
+        'Assign Anyway',
+        'Medication Withdrawal Overlaps Show Date',
+        'Save Show Anyway',
+        'Attach E-Leg Photo',
+        'Maximum 6 e-leg certificates per animal per show reached.',
+        'Compressing...',
+      ],
       rationale:
-        'Those three labels are the ask-first contracts; a suite that loses them passes while the screen silently over-fills a pen or saves an entry inside a withdrawal window.',
+        'These labels are the ask-first and vault contracts: lose them and the suite passes while the screen over-fills a pen, saves an entry inside a withdrawal window, or attaches certificates past the cap.',
     },
     {
       filePath: 'scripts/chunk-budget.json',
