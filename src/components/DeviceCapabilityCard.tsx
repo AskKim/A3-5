@@ -316,7 +316,7 @@ export function DeviceCapabilityCard({
             className="min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
           >
             {showBrowserMatrix
-              ? 'Hide Browser Options'
+              ? 'Hide Browser Paths'
               : `See All ${browserReport.alternatives.length} Browser Paths`}
             {showBrowserMatrix ? (
               <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
@@ -343,9 +343,11 @@ export function DeviceCapabilityCard({
                       : 'bg-[var(--workspace-surface)]/75 border-[var(--workspace-border)]'
                   }`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span className="font-semibold text-[var(--workspace-ink)]">{option.label}</span>
-                    <div className="flex items-center gap-1.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="min-w-0 font-semibold text-[var(--workspace-ink)]">
+                      {option.label}
+                    </span>
+                    <div className="flex shrink-0 items-center gap-1.5">
                       {isCurrent && (
                         <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]">
                           This Browser
@@ -366,7 +368,10 @@ export function DeviceCapabilityCard({
                   </div>
                   <p className="text-[var(--workspace-muted)] leading-snug">{option.runsAppAs}</p>
                   <p className="text-[10px] font-mono text-[var(--workspace-muted)] leading-snug">
-                    Install: {option.installTitle} · Storage: {option.storageDurability}
+                    Install: {option.installTitle}
+                  </p>
+                  <p className="text-[10px] font-mono text-[var(--workspace-muted)] leading-snug">
+                    Storage: {option.storageDurability}
                   </p>
                   <p className="text-[10px] text-[var(--workspace-muted)] leading-snug">
                     {option.storageNote}
