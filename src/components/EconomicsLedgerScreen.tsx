@@ -2827,7 +2827,7 @@ export function EconomicsLedgerScreen({
                         status: e.target.value as 'Active' | 'Completed',
                       }))
                     }
-                    className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   >
                     <option value="Active">Active</option>
                     <option value="Completed">Completed</option>

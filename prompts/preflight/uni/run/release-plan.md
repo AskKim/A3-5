@@ -39,6 +39,10 @@ below. Do not sign them off on someone's behalf: `preflight-log.mjs` records thi
 <!-- HUMAN_ITEMS_START -->
 - [ ] HUM-3 — Real-device install and smoke test: touch targets, offline reload in airplane mode, backup export/import, print/PDF output.
 - [ ] HUM-4 — GitHub About box, branch protection rules, and stale branch cleanup.
+- [ ] HUM-7 — Required checks on main and Release: Settings → Rules → Rulesets → Main → Edit → tick "Require a pull request before merging" (approvals 1, dismiss stale approvals) and "Require status checks to pass" → Add checks → pick "CI" and "Preflight CI" → Save; repeat on the Release ruleset. Done when both rulesets list required_status_checks and pull_request, not just deletion and non_fast_forward.
+- [ ] HUM-8 — v* tag rule: Settings → Rules → Rulesets → New ruleset → New tag ruleset → Target tags "v*" → Enforcement Active → tick "Restrict deletions" and "Block force pushes" → Create. Done when a published tag is never moved or deleted, which is what makes it immutable.
+- [ ] HUM-9 — Dependabot alerts and security updates: Settings → Code security and analysis → "Dependabot alerts" → Enable; then "Dependabot security updates" → Enable. Done when GET /repos/{owner}/{repo}/dependabot/alerts answers 200 instead of 403 and .github/dependabot.yml can open its first PR.
+- [ ] HUM-10 — Private vulnerability reporting: Settings → Code security and analysis → "Private vulnerability reporting" → Enable, then confirm the form appears under Security → Advisories → Report a vulnerability, which is the route SECURITY.md sends a reporter to.
 - [ ] HUM-5 — Legal/licensing sign-off on `THIRD_PARTY_NOTICES.md`, and Search Console submission when the sitemap changed.
 - [ ] HUM-6 — Final go/no-go on publishing the GitHub Release and updating the live site.
 <!-- HUMAN_ITEMS_END -->

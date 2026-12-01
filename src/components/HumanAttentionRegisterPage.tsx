@@ -25,6 +25,7 @@ import { ArrowLeft, CheckCircle2, ClipboardCheck, ListChecks, RotateCcw } from '
 import React, { useCallback, useMemo, useState } from 'react';
 import {
   HUMAN_REGISTER_REVIEWED_ON,
+  HUMAN_REGISTER_OWNER_CHECKS,
   HUMAN_REGISTER_SECTIONS,
   HUMAN_REGISTER_TICKABLE_ITEM_IDS,
 } from '../domain/humanAttentionRegister';
@@ -35,6 +36,11 @@ interface HumanAttentionRegisterPageProps {
 
 /** One versioned key: a stale id list is pruned on read, so an app update cannot strand ticks. */
 const TICKS_STORAGE_KEY = 'pedigree.humanAttentionRegister.ticks.v1';
+
+/** Numeric id order, so HUM-10 sits after HUM-9 even though the steps are queued per module. */
+const OWNER_CHECKS_BY_ID = [...HUMAN_REGISTER_OWNER_CHECKS].sort(
+  (a, b) => Number(a.id.replace(/[^0-9]/g, '')) - Number(b.id.replace(/[^0-9]/g, ''))
+);
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
@@ -260,15 +266,39 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
         );
       })}
 
+      <section className={`${CARD_CLASS} space-y-2`} aria-labelledby="human-attention-owner-checks">
+        <h2
+          id="human-attention-owner-checks"
+          className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+        >
+          Owner checks you sign by command
+        </h2>
+        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
+          Generated from the release prompts, so a row cannot go missing without the gate going red.
+          Tick one with{' '}
+          <span className="font-mono">npm run human-ack -- sign HUM-7 --note &quot;done&quot;</span>,
+          and the release workflow prints whatever is still open when you press it.
+        </p>
+        <ul className="space-y-1.5 text-[11px] leading-relaxed">
+          {OWNER_CHECKS_BY_ID.map((check) => (
+            <li key={check.id} className="flex gap-2">
+              <span className="font-mono shrink-0 text-[var(--workspace-ink)]">{check.id}</span>
+              <span className="text-[var(--workspace-muted)]">{check.label}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className={`${CARD_CLASS} space-y-1.5`}>
         <h2 className="font-display text-sm font-bold text-[var(--workspace-ink)]">
           How this page stays current
         </h2>
         <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
           Every row cites the file that makes it true. The verification gate checks those files and
-          anchors, compares the owner-check ids and wording with the release prompts, and refuses a
-          row whose plan has no open steps left — so finishing a plan turns this page red until the
-          row is updated. Running the gate is an agent job; seeing the row is yours.
+          anchors, regenerates the owner-check labels from the release prompts and refuses a stale
+          copy, and rejects a row whose plan has no open steps left — so finishing a plan turns this
+          page red until the row is updated. Running the gate is an agent job; seeing the row is
+          yours.
         </p>
       </section>
     </section>

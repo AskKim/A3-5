@@ -56,6 +56,7 @@ Every origin the shipped app may contact. Anything not on this list is a finding
 | `www.googleapis.com`, `oauth2.googleapis.com` | Google Calendar sync and the Drive app-data folder, after OAuth | the owner, explicitly connected |
 | `graph.microsoft.com`, `outlook.live.com` | Outlook / Microsoft Graph calendar and mail links | the owner, explicitly connected |
 | `calendar.google.com` | "add to calendar" web links | the owner, clicking a link |
+| `geocoding-api.open-meteo.com`, `api.open-meteo.com` | local weather for the chore planner, after the owner enters a location | the owner, in the weather panel |
 | `www.fda.gov`, `www.aphis.usda.gov`, `www.merckvetmanual.com`, `rabbit.org`, manufacturer and retailer sites | reference links inside help and health content | the owner, clicking a title, then navigating |
 | `askkim.github.io` | the canonical project URL and source link | static metadata |
 
@@ -105,11 +106,37 @@ it records the pointer and lets that step own the register. When an advisory is 
 
 ## 8. CSP posture
 
-**No `Content-Security-Policy` is shipped today** (no meta tag in `index.html`, no header — Pages
-serves static files and sets none). This is a recorded posture, not an oversight: adding one is a
-one-line change to a boot-locked file, so it requires an explicit owner request and a boot-lock
-checksum regeneration. If it is ever added, `connect-src` must name §4's origins and nothing else,
-and `script-src` must not gain `unsafe-eval` to make something compile.
+**A `Content-Security-Policy` is shipped** (IMP-400). Pages serves no response headers, so it travels
+as a `<meta http-equiv>` tag that `scripts/vite-plugin-csp.ts` injects into the built HTML only — never
+into `index.html`, because `npm run dev`'s HMR client is inline and a source-level policy would block
+it and re-lock the boot hash on every tweak.
+
+- `script-src 'self'` plus one `sha256-` source per inline script, computed from the final built HTML
+  (the boot guard and the two JSON-LD blocks), plus `'wasm-unsafe-eval'` for sql.js. No
+  `'unsafe-inline'`, no `'unsafe-eval'`.
+- `connect-src` is §4's programmatic origins and nothing else.
+- `style-src` keeps `'unsafe-inline'`: React writes `style` attributes and attribute values cannot be
+  hashed.
+- `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-src 'self' blob:` (the print
+  preview's `srcDoc` and the PDF preview's `blob:`), `worker-src 'self' blob:`.
+
+Changing it means editing the plugin, not the page: a new host is added to `connect-src` with its row
+in §4, and `script-src` never gains `unsafe-inline` — the plugin throws when it finds no hash to pin.
+
+## 10. Owner settings a commit cannot change
+
+Read 2026-12-01 with a token holding `contents` and `actions` write; these need permissions it lacks
+(`administration`, `vulnerability_alerts`, `security_events`), so they are recorded here with the page
+that changes them.
+
+| Setting | Current state | Where | Why it matters |
+| --- | --- | --- | --- |
+| `Main` / `Release` rulesets | only `deletion` + `non_fast_forward`, 0 bypass actors | *Settings → Rules → Rulesets*: add **Require a pull request** and **Require status checks** (`CI`, `Preflight CI`) | a red preflight can merge to `main` today |
+| `v*` tag rule | absent | *Settings → Rules → New tag ruleset*, target `v*`, block deletion and non-fast-forward | a released tag can be moved or deleted |
+| Dependabot alerts / security updates | disabled (`GET /dependabot/alerts` → 403 "alerts are disabled") | *Settings → Code security and analysis* | `.github/dependabot.yml` cannot open a security-update PR while alerts are off |
+| Private vulnerability reporting | `enabled: false` | *Settings → Code security and analysis* | `SECURITY.md` points at this route |
+| Secret scanning / push protection | unreadable with this token | same page | a committed token is caught at push |
+| Actions default token permission | unreadable with this token | *Settings → Actions → General → Workflow permissions* | a new workflow that forgets `permissions:` inherits it |
 
 ## 9. Must-hold properties (what `hardening-check` re-verifies)
 

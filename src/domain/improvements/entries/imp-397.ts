@@ -39,6 +39,8 @@ export const IMP_397: ImprovementEntry = {
     'src/domain/__tests__/backupVault.test.ts',
     'src/domain/__tests__/syncAndExports.test.ts',
     'src/domain/__tests__/archiveInspector.test.ts',
+    'src/domain/__tests__/schemaStampGuard.test.ts',
+    'src/hooks/__tests__/newerSchemaNotice.test.ts',
     'src/engine/__tests__/storageAndCrypto.test.ts',
   ],
   invariants: [
