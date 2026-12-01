@@ -36,9 +36,9 @@ export const IMP_386: ImprovementEntry = {
     },
     {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"dataChunkKiB": 490'],
+      requiredSubstrings: ['"dataChunkKiB":'],
       rationale:
-        'The newest entry pins the measured data-chunk ceiling (490 KiB, under the derived 516 KiB limit); older entries carry the shape token so the next ratchet edits one place.',
+        'The data-chunk ceiling is derived from the registry source (IMP-384), so this entry keeps the shape token and lets `--write-budget` re-measure it instead of pinning a number that a later entry would stale.',
     },
   ],
   rejected:

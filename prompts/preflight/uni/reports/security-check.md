@@ -145,8 +145,9 @@ Change surface: the hardening commit (`6e50e5f`) plus the prompt set (`fff70a1`)
 - §4 Workflows — **OK.** `ci.yml` and `preflight.yml` gained `contents: read`; the dispatch input
   moved to `env:`; no new write scope, no new trigger, no new `uses:`.
 - §5 Shipped web surface — **OK** for the change: no new origin, no new sink, `ocr/**` excluded from
-  the precache and `verify:hidden-omission` PASS; embed rule applied to the second frame this run
-  (`HealthReferencePanel`); share-inbox caps present at `src/sw.ts:74`.
+  the precache and `verify:hidden-omission` PASS; share-inbox caps present at `src/sw.ts:74`.
+  The one embed exception is `HealthReferencePanel`: a `blob:` PDF renders in Chrome only without
+  `sandbox` (measured), so that frame carries `referrerPolicy` and no sandbox, by design.
 - §6 Data/crypto/import — **OK.** Untouched by the change.
 - §7 Release depth — **FINDING (HIGH)** ruleset has no required status checks (a red `preflight`
   reaches `main`); **FINDING (HIGH)** Dependabot alerts off; **FINDING (HIGH)** no disclosure route
