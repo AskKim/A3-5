@@ -9,23 +9,57 @@ import {
 } from '../workspaceStore/storeNoticeActions';
 
 describe('createStoreNoticeActions', () => {
-  it('clears each banner through the store setter it was given', () => {
+  it('clears the status banner and the import alert through their setters', () => {
     const setStatusMessage = vi.fn();
-    const setErrorMessage = vi.fn();
     const setImportConflictAlert = vi.fn();
     const actions = createStoreNoticeActions({
       setStatusMessage,
-      setErrorMessage,
+      setErrorMessage: vi.fn(),
       setImportConflictAlert,
+      hasVisibleError: false,
+      dismissSchemaNotice: vi.fn(),
     });
 
     actions.clearStatusMessage();
-    actions.clearErrorMessage();
     actions.dismissImportConflictAlert();
 
     expect(setStatusMessage).toHaveBeenCalledWith(null);
-    expect(setErrorMessage).toHaveBeenCalledWith(null);
     expect(setImportConflictAlert).toHaveBeenCalledWith(null);
+  });
+
+  it('clears a live error and leaves the newer-database notice alone', () => {
+    const setErrorMessage = vi.fn();
+    const dismissSchemaNotice = vi.fn();
+    const actions = createStoreNoticeActions({
+      setStatusMessage: vi.fn(),
+      setErrorMessage,
+      setImportConflictAlert: vi.fn(),
+      hasVisibleError: true,
+      dismissSchemaNotice,
+    });
+
+    actions.clearErrorMessage();
+
+    expect(setErrorMessage).toHaveBeenCalledWith(null);
+    // The warning is still true, so it comes back once the error is gone — it is not collateral.
+    expect(dismissSchemaNotice).not.toHaveBeenCalled();
+  });
+
+  it('dismisses the newer-database notice when no error is showing', () => {
+    const setErrorMessage = vi.fn();
+    const dismissSchemaNotice = vi.fn();
+    const actions = createStoreNoticeActions({
+      setStatusMessage: vi.fn(),
+      setErrorMessage,
+      setImportConflictAlert: vi.fn(),
+      hasVisibleError: false,
+      dismissSchemaNotice,
+    });
+
+    actions.clearErrorMessage();
+
+    expect(dismissSchemaNotice).toHaveBeenCalledTimes(1);
+    expect(setErrorMessage).not.toHaveBeenCalled();
   });
 });
 

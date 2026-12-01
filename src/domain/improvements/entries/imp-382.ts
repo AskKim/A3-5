@@ -27,13 +27,14 @@ export const IMP_382: ImprovementEntry = {
   files: [
     'package.json',
     'scripts/README.md',
+    '.github/workflows/ci.yml',
     'src/domain/improvements/prose/imp-382.ts',
     'EXTRACTION_INVENTORY.md',
   ],
   invariants: [
     {
       filePath: 'package.json',
-      requiredSubstrings: ['Coverage floor NOT run yet', 'Gate half NOT run yet'],
+      requiredSubstrings: ['Coverage floor NOT run by this command', 'Gate half NOT run by this command'],
       rationale:
         'The whole honesty fix is the two printed lines; a future tidy-up of either script that drops its trailing print silently restores a green half that reads like a full pass.',
     },

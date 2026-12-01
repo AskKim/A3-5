@@ -37,6 +37,12 @@ describe('HumanAttentionRegisterPage', () => {
     expect(screen.getByRole('heading', { level: 2, name: /Repository and policy settings/i })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: /Proofs that need a device/i })).toBeTruthy();
     expect(
+      screen.getByRole('heading', { level: 2, name: /Owner checks you sign by command/i })
+    ).toBeTruthy();
+    for (const id of ['HUM-7', 'HUM-8', 'HUM-9', 'HUM-10']) {
+      expect(screen.getByText(id)).toBeTruthy();
+    }
+    expect(
       screen.getByRole('heading', { level: 2, name: /What the agents are doing/i })
     ).toBeTruthy();
     expect(screen.getByText('read only')).toBeTruthy();

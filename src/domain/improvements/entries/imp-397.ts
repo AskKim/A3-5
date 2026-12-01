@@ -31,6 +31,9 @@ export const IMP_397: ImprovementEntry = {
     'src/storage/storageAdapter.ts',
     'src/storage/webSqliteAdapter.ts',
     'src/hooks/workspaceStore/useStartupHydration.ts',
+    'src/hooks/workspaceStore/startupSchemaNotice.ts',
+    'src/hooks/workspaceStore/storeNoticeActions.ts',
+    'src/hooks/useWorkspaceStore.ts',
     'src/engine/primitives/crypto.ts',
     'src/domain/improvements/entries/imp-397.ts',
     'src/domain/improvements/prose/imp-397.ts',
@@ -41,6 +44,10 @@ export const IMP_397: ImprovementEntry = {
     'src/domain/__tests__/archiveInspector.test.ts',
     'src/domain/__tests__/schemaStampGuard.test.ts',
     'src/hooks/__tests__/newerSchemaNotice.test.ts',
+    'src/hooks/__tests__/newerSchemaNoticeStore.test.ts',
+    'src/hooks/__tests__/startupSchemaNotice.test.ts',
+    'src/hooks/__tests__/storeNoticeActions.test.ts',
+    'src/hooks/__tests__/support/newerSchemaDatabase.ts',
     'src/engine/__tests__/storageAndCrypto.test.ts',
   ],
   invariants: [
@@ -61,6 +68,15 @@ export const IMP_397: ImprovementEntry = {
       ],
       rationale:
         'The synthetic `pedigree-backup` root built from an archive bundle is where a newer bundle used to become a current one.',
+    },
+    {
+      filePath: 'src/hooks/workspaceStore/startupSchemaNotice.ts',
+      requiredSubstrings: [
+        'export function resolveBannerMessage(',
+        'export function resolveBannerDismissal(',
+      ],
+      rationale:
+        'The notice shares one banner slot with real errors, so the precedence and the dismissal rule must live in one pure place instead of being re-derived in the store and in App.tsx.',
     },
     {
       filePath: 'src/storage/webSqliteAdapter.ts',

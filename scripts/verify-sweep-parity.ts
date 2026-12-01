@@ -46,6 +46,7 @@ const BUILD_ONLY: Readonly<Record<string, string>> = {
   build: 'produces dist/, which the gates below read',
   'verify:chunks': 'reads the built bundle graph from dist/',
   'verify:hidden-omission': 'reads the built module graph from dist/',
+  'verify:reflow-browser': 'drives a browser against the built app in dist/',
   'verify:site-identity': 'runs against a subpath build, never the root tree',
 };
 
@@ -122,8 +123,11 @@ for (const gate of ciSet) {
   if (chainSet.has(gate) || BUILD_ONLY[gate]) continue;
   problems.push(`CI runs "${gate}" but the \`verify\` chain does not, and it is not declared build-only`);
 }
+// A declaration is only stale where the workspace has the gate at all: a fixture (or a repo from
+// before the gate existed) that never declares `verify:reflow-browser` has no declaration to drop,
+// and telling it to drop one failed every such fixture instead of catching the real drift.
 for (const gate of Object.keys(BUILD_ONLY)) {
-  if (!ciSet.has(gate)) {
+  if (pkg.scripts[gate] && !ciSet.has(gate)) {
     problems.push(`"${gate}" is declared build-only but CI no longer runs it — drop the declaration`);
   }
 }
