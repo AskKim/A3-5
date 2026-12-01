@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 22
+- **Active Prompt Trackers:** 23
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (23)
+## Logged Prompt Revisions (24)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -386,3 +386,18 @@ Status:     active
 1. Keep the landing authority in `AGENTS.md` §8 before the close-out bullets; every platform file repeats the same sentence and §8 is canonical.
 2. Keep `release`, `deploy-pages.yml` and `release.yml` out of the grant — the authority covers `main` only, never live hosting.
 3. Run `npm run verify:agent-config` after editing any rule file; it names the platform file that lost the rule.
+
+## master_system_prompt 2026-12-01b — An Open Plan Is the Next Request, Not "Nothing"
+Prompt:     prompts/master_system_prompt.md @ 8a50c82d
+Why:        A run landed one slice of a plan this chat still held and closed with `Need from you: nothing.` — honest about decisions, wrong about the next turn, because the owner then had to ask what to do next while the plan's next row was already…
+Changed:    Adds one bullet to `AGENTS.md` §8: while this chat's own claim has a row left open, the closing line names the request to type (`continue` starts that row), and `nothing` is reserved for a run that finished, released or deleted its plan.…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/master_system_prompt.md` must contain `is the next request to type (`continue`), not an offer` — *The master prompt is what a model reads first; without the exception there it treats the next row of an open plan as an offer it must not make, which is the defect PRM-023 exists…*
+- `AGENTS.md` must contain `An open plan this chat still holds is the next request.` — *§8 is canonical for every platform copy; the exception is worthless if only the master prompt carries it.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore both halves: the prohibition on offering a *new* handoff, and the exception for this chat's own open plan.
+2. Keep the `GEMINI.md` example beside the finished-run one; a file that demonstrates only `nothing` teaches the wrong line.
+3. Run `npm run verify:prompts` (re-renders `PROMPT_CHANGES.md`) and `npm run verify:agent-config` after any edit.

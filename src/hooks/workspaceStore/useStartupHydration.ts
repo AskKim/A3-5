@@ -92,6 +92,7 @@ type StartupLoadResult =
       snapshot: WorkspaceSnapshot;
       wiped: WipedStorageRecoveryContext | null;
       corruptionNotice: string | null;
+      schemaNotice: string | null;
     }
   | {
       kind: 'recovered';
@@ -205,6 +206,7 @@ export async function loadStartupWorkspace(
     const initial = await adapter.initialize({ lightweightPhotos: true });
     const wiped = adapter.getWipedRecoveryContext?.() ?? null;
     const corruptionNotice = adapter.getCorruptionRecoveryNotice?.() ?? null;
+    const schemaNotice = adapter.getNewerSchemaNotice?.() ?? null;
     if (!wiped?.detected) {
       void sweepOrphanedOpfsTmpOnBoot();
       markPriorUseSentinelFromSnapshot(initial);
@@ -216,6 +218,7 @@ export async function loadStartupWorkspace(
       snapshot: initial,
       wiped: wiped && wiped.detected ? wiped : null,
       corruptionNotice,
+      schemaNotice,
     };
   } catch (err) {
     logDiagnosticEvent({
@@ -427,8 +430,10 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       snapshotRef.current = initial;
       setSnapshot(initial);
       setWipedRecoveryContext(result.wiped);
-      if (result.corruptionNotice) {
-        setErrorMessage(result.corruptionNotice);
+      const startupNotice =
+        [result.schemaNotice, result.corruptionNotice].filter(Boolean).join(' ') || null;
+      if (startupNotice) {
+        setErrorMessage(startupNotice);
       }
       setPedigreeGenerations(initial.settings.defaultGenerations);
 
