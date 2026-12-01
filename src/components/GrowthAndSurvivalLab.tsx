@@ -500,7 +500,7 @@ export function GrowthAndSurvivalLab({
         <div
           role="tablist"
           aria-label="Growth and survival analytics tabs"
-          className="inline-flex items-center gap-1 p-1 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] self-start shrink-0"
+          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] self-start max-w-full"
         >
           <button
             type="button"
@@ -657,15 +657,9 @@ export function GrowthAndSurvivalLab({
                             />
                           )}
                           <div className="min-w-0">
-                            <div className="font-medium truncate">
-                              {a.name}{' '}
-                              {a.tattoo && (
-                                <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
-                                  ({a.tattoo})
-                                </span>
-                              )}
-                            </div>
+                            <div className="font-medium truncate">{a.name}</div>
                             <div className="text-[10.5px] text-[var(--workspace-muted)] truncate">
+                              {a.tattoo ? `${a.tattoo} · ` : ''}
                               {formatSexForSpecies(a.sex, speciesProfile)}
                               {' · '}
                               {a.birthDateIso ? `DOB ${formatReadableDate(a.birthDateIso)}` : 'No DOB'}
