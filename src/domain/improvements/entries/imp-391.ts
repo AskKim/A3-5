@@ -12,7 +12,7 @@ import type { ImprovementEntry } from '../types';
 
 export const IMP_391: ImprovementEntry = {
   id: 'IMP-391',
-  claimToken: '27872650-5b06-47be-b1d4-a499b2be1f76',
+  claimToken: 'd4c73fc7-b3ae-4ef6-bbff-79247746b8ed',
   title: 'Settings Gets A Store-Facade Builder Like The Other Three Screens',
   category: 'workflow-polish',
   release: 'post-alpha.3',

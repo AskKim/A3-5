@@ -56,11 +56,7 @@ id: 'IMP-353',
       },
       {
         filePath: 'scripts/chunk-budget.json',
-<<<<<<< HEAD
-        requiredSubstrings: ["\"dataChunkKiB\": 484"],
-=======
         requiredSubstrings: ['"dataChunkKiB":'],
->>>>>>> 0e14e1b91052f44d142c2f54f6c131e1571e979c
         rationale:
           'The budget file must keep a data-chunk ceiling of its own; the number is re-measured by `--write-budget`, so pinning the key keeps this invariant true across every ratchet instead of forcing a hand edit.',
       },
