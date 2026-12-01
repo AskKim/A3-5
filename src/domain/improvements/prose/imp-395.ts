@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The written explanation for IMP-394, kept out of the boot payload.
+ * PART 1 — FOR HUMANS: The written explanation for IMP-395, kept out of the boot payload.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Lazily resolved prose for one entry: `loadImprovementsProse()` dynamic-imports the generated
@@ -11,7 +11,7 @@
  */
 import type { ImprovementProse } from '../types';
 
-export const PROSE_IMP_394: ImprovementProse = {
+export const PROSE_IMP_395: ImprovementProse = {
   summary:
     'The prose split gave the ledger a second chunk, `ledger-prose`, which the budget still counted as code: at 652 KiB it was the largest chunk in the build, so every landing that added an entry pushed it past `largestChunkKiB` and the remedy was `--write-budget`, the exact per-entry re-pin the derived registry ceiling had just removed on the metadata side. `ledger-prose` now joins `improvement-registry` in `dataChunks`, and every declared data chunk carries its own ceiling derived from the source that renders into it: `DATA_CHUNK_SOURCE_RATIOS` holds 0.68 for entry metadata and 0.80 for prose, measured at 0.66 and 0.74 on this tree, so each keeps the margin one more entry needs. `typescriptSourceBytes()` measures either directory, prose is subtracted from the metadata total, and a declared data chunk with no derived ceiling fails instead of drifting back into the code budgets. On the merged tree the largest code chunk is the entry `index` at 384 KiB, `ledger-prose` is 652 KiB of a 704 KiB derived ceiling, `improvement-registry` 508 KiB of 524 KiB, and `dataChunkKiB` records 1,159 KiB for readers only. A normal ledger entry therefore edits nothing in `scripts/chunk-budget.json`, while a code regression is once again what `largestChunkKiB` reports; IMP-384’s pinned tokens moved to the per-chunk symbols in the same change.',
   userIntent:
