@@ -60,6 +60,8 @@ for everything behind it.
   beginner's click-by-click guide.
 - [`FULL_SWEEP_SKILL.md`](./FULL_SWEEP_SKILL.md) — the portable audit routine mirrored by
   `AGENTS.md` §"Full sweep".
+- [`AGENT_RULES_GENERATED_FILES.md`](./AGENT_RULES_GENERATED_FILES.md) — the ledger merge plumbing,
+  the claim pairing and the entry-id procedure that used to sit in `AGENTS.md` §6.
 
 ## Generated files: never hand-edit
 
