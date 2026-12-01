@@ -53,7 +53,7 @@
     "verify:reflow": "tsx scripts/verify-reflow.ts",
     "verify:sweep-hygiene": "tsx scripts/verify-sweep-hygiene.ts",
     "verify:pages-publication": "tsx scripts/verify-pages-publication.ts",
-    "verify:coverage": "vitest run --coverage && node -e \"process.stdout.write('\\n[verify:coverage] PASS — the suite and the coverage floor are green.\\n[verify:coverage] Gate half NOT run by this command: this half alone is not a full verification; the verify script runs it first, or run verify:gates on its own.\\n')\"",
+    "verify:coverage": "vitest run --coverage && node -e \"process.stdout.write('\\n[verify:coverage] PASS — the suite and the coverage floor are green.\\n[verify:coverage] ' + (process.env.VERIFY_GATES_SEPARATE==='1' ? 'The gate row is its own steps in this job, not this one: coverage alone is not a full verification.\\n' : 'Gate half NOT run by this command: this half alone is not a full verification; the verify script runs it first, or run verify:gates on its own.\\n'))\"",
     "verify:site-identity": "tsx scripts/verify-site-identity.ts",
     "regen:entries": "tsx scripts/registry-entries.ts --write",
     "regen:ledgers": "tsx scripts/registry-entries.ts --write && tsx scripts/regen-ledgers.ts --write",

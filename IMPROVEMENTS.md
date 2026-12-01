@@ -6463,7 +6463,7 @@ Status:     active
 
 ## 2026-12-01 — Each Half of verify Names the Half It Did Not Run
 Why:        Splitting `verify` into `verify:gates` and `verify:coverage` let each half finish inside a five-minute shell, but it also made a green half look like a full verification: the gates half ended on its last gate and said nothing about the…
-Changed:    `package.json`, `scripts/README.md`, `src/domain/improvements/prose/imp-382.ts`, `EXTRACTION_INVENTORY.md`
+Changed:    `package.json`, `scripts/README.md`, `.github/workflows/ci.yml`, `src/domain/improvements/prose/imp-382.ts`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 **Automated Invariants Checked:**

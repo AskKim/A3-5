@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 24
+- **Active Prompt Trackers:** 25
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (25)
+## Logged Prompt Revisions (26)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -417,3 +417,17 @@ Status:     active
 1. Restore the clause in all eight platform files, not just `AGENTS.md`: each assistant loads exactly one of them.
 2. Keep the wording “names the half it did not run”: `verify-agent-config` matches that phrase, and a synonym does not satisfy it.
 3. Run `npm run verify:agent-config` and `npm run verify:prompts` after any edit here, then `npm run regen:ledgers` for the rendered ledger.
+
+## AGENTS 2026-12-01d — AGENTS.md Fits Its Budget With Room to Spare
+Prompt:     AGENTS.md @ PENDING
+Why:        Adding the honest-split sentence took `AGENTS.md` to 64 bytes under its 40 KB per-request budget, so the next chat to add one rule would have been blocked by the ceiling rather than by the rule itself — and a budget that forces an…
+Changed:    Compresses wordy prose across §0, §1, §2, §3.1, §4.2, §5.3, §6 and §8 — long synonym lists, repeated qualifiers and scaffolding like “creates a hybrid packaging situation” — with no rule dropped, the same prohibitions kept in place, and every pinned token (`Refraining from pushback`, `never by force-push`, “Releases…
+Status:     active
+
+**Protected Invariants:**
+- `AGENTS.md` must contain `Refraining from pushback`, `never by force-push` — *Compression must not quietly drop a guardrail: these two are the tokens `verify:prompts` and `verify:improvements` match, and they went missing once during this edit.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the prose from git rather than re-deriving it: the compressed wording was chosen against the pinned tokens, not from a style rule.
+2. Keep every prohibition and limit that was there before the trim; only synonym lists, repeated qualifiers and framing sentences were removed.
+3. Check the budget after any edit with `npm run verify:agent-config`, which prints the byte count against the 40 KB ceiling.

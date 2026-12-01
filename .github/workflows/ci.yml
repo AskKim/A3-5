@@ -46,7 +46,11 @@ jobs:
           fi
 
       # One execution, not two: verify:coverage runs the whole suite and enforces the floors.
+      # Gates run as their own steps in this job, so the coverage half says exactly that instead
+      # of reporting the gate row as missing.
       - name: Run domain unit tests and enforce the coverage floor
+        env:
+          VERIFY_GATES_SEPARATE: '1'
         run: npm run verify:coverage
 
       - name: Verify the generated per-entry registry index
