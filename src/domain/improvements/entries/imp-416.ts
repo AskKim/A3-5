@@ -8,8 +8,9 @@
  *
  * `ocr-parser` is framework plumbing with no route of its own, so `MODULE_STATUS` is the whole
  * switch: `ImportExportHubScreen` derives `ocrScannerEnabled` from `isAppRouteEnabled`, and
- * `planHiddenOmission` skips a route-less id because its code is shared with screens that stay.
- * The OCR payload in `public/ocr/` therefore still ships; only the surface is gone.
+ * `planHiddenOmission` skips a route-less id because its code is shared with screens that stay, so
+ * its source stays in the bundle; the payload it owns alone does not — `MODULE_BUILD_PAYLOADS`
+ * declares `ocr`, and `vite-plugin-omit-hidden-payloads.ts` deletes `dist/ocr/` while it is hidden.
  *
  * Registered through the generated `./index.ts`; do not move it into a `registry-part-0N.ts` file.
  */
@@ -29,6 +30,8 @@ export const IMP_416: ImprovementEntry = {
     'src/domain/improvements/prose/imp-416.ts',
     'src/domain/improvements/claims/IMP-416.json',
     'src/components/ImportExportHubScreen.tsx',
+    'scripts/vite-plugin-omit-hidden-payloads.ts',
+    'scripts/verify-hidden-omission.ts',
     'IMPROVEMENTS.md',
   ],
   invariants: [

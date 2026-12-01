@@ -16,6 +16,7 @@ import { emitPrerenderedPages } from './scripts/prerender.ts';
 import { readCliBase, resolveSiteIdentity, siteIdentityPlugin } from './scripts/siteIdentity.ts';
 import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
+import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payloads.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 
 async function collectPromptFiles(
@@ -559,6 +560,7 @@ export default defineConfig(() => {
       importFolderGuardPlugin(),
       oldFolderGuardPlugin(),
       omitHiddenScreensPlugin(),
+      omitHiddenPayloadsPlugin(),
       buildManifestPlugin(),
       devServiceWorkerCleanupPlugin(),
       promptsDirectoryPlugin(),

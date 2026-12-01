@@ -57,7 +57,7 @@ const SCENARIOS: readonly Scenario[] = [
   },
   {
     id: 'route-less',
-    label: 'ocr-parser (route-less plumbing: launchers go, the bundle stays)',
+    label: 'ocr-parser (route-less plumbing: launchers and its public payload go, shared code stays)',
     hide: ['ocr-parser'],
   },
 ];

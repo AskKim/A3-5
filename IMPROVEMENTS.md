@@ -6965,7 +6965,7 @@ Status:     active
 
 ## 2026-12-01 — Hold The OCR Parser Out Of This Release
 Why:        The owner said the OCR module is not ready for the upcoming version and asked for it to be put on the hide list rather than left visible.
-Changed:    `src/app/moduleHiderIds.ts`, `src/domain/improvements/entries/imp-416.ts`, `src/domain/improvements/prose/imp-416.ts`, `src/domain/improvements/claims/IMP-416.json`, `src/components/ImportExportHubScreen.tsx`, `IMPROVEMENTS.md`
+Changed:    `src/app/moduleHiderIds.ts`, `src/domain/improvements/entries/imp-416.ts`, `src/domain/improvements/prose/imp-416.ts`, `src/domain/improvements/claims/IMP-416.json`, `src/components/ImportExportHubScreen.tsx`, `scripts/vite-plugin-omit-hidden-payloads.ts`, `scripts/verify-hidden-omission.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6973,7 +6973,7 @@ Status:     active
 
 **Restoration Playbook if Overwritten:**
 1. Flip `ocr-parser` back to `active` in `MODULE_STATUS` and rebuild; no other file needs to change, because the launcher gate is already in place.
-2. Do not add it to the omission plugin: it has no route, so a stub would leave the shared pipeline imports unresolved.
+2. Do not add it to the screen-omission plugin: it has no route, so a stub would leave the shared pipeline imports unresolved. Only its entry in `MODULE_BUILD_PAYLOADS` matters, and flipping the status back restores `dist/ocr/` on the next build with no other edit.
 3. Before re-enabling, run the parser against a real pedigree card and a real vet document end to end — the module is registered `tested` for its unit suite, not for field accuracy.
 
 ## 2026-12-01 — A Twelve-URL Crawl Surface: Prerendered Path Routes, Real 404s and an Indexability Gate

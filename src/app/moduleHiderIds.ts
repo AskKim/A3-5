@@ -4,8 +4,10 @@
  *
  * PART 1 — FOR HUMANS: The one list of modules and the one word per module that says whether it is
  * on. `active` keeps a module; `hidden` takes its screens off the app and keeps its screen module out
- * of the release build — code the rest of the app shares (`judgeNotebook`, `carrierGenetics`, the
- * importers behind the hub) still ships, because boot, storage or a staying screen imports it.
+ * of the release build — and, for a module that also owns files under `public/` for itself alone, drops
+ * those files from `dist/` too (`MODULE_BUILD_PAYLOADS`). Code the rest of the app shares
+ * (`judgeNotebook`, `carrierGenetics`, the importers behind the hub) still ships, because boot,
+ * storage or a staying screen imports it.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * The leaf half of the Module Hider: module ids, their status word, the ownership map and the pure
@@ -22,8 +24,9 @@
  *
  * That removes the screen at runtime (route, nav, shortcut, cards — see `MODULE_HIDER_BEHAVIOUR`)
  * and, because the build plugin reads `HIDDEN_MODULE_IDS`, stops the screen's module being emitted
- * or precached. Hiding an id that is not a route (framework plumbing such as `ocr-parser`) only
- * removes its launchers: its code is shared with screens that stay.
+ * or precached. Hiding an id that is not a route (framework plumbing such as `ocr-parser`) removes its
+ * launchers and its declared build payloads (`MODULE_BUILD_PAYLOADS`), so nothing it owns alone reaches
+ * the release: only its code stays, because screens that remain import it.
  */
 
 /**
@@ -133,6 +136,23 @@ export const HIDDEN_MODULE_IDS: readonly AppModuleId[] = Object.freeze(
   (Object.keys(MODULE_STATUS) as AppModuleId[]).filter((id) => MODULE_STATUS[id] === 'hidden')
 );
 
+/**
+ * Files under `public/` that exist only for one module.
+ *
+ * Vite copies `public/` verbatim, so a screen stub cannot reach them: a module that ships vendored
+ * payloads (the tesseract engine for `ocr-parser`) names the `dist/`-relative folder or file here,
+ * and the build deletes it once that module is hidden. Leaving an id out means it owns no payload —
+ * everything it needs is imported code, which the screen stub already covers.
+ *
+ * Keep paths inside `dist/` and free of globs: `scripts/vite-plugin-omit-hidden-payloads.ts`
+ * resolves them literally, so a typo shows up as "declared but absent" in `verify:hidden-omission`
+ * instead of silently pruning the wrong folder.
+ */
+export const MODULE_BUILD_PAYLOADS: Readonly<Partial<Record<AppModuleId, readonly string[]>>> =
+  Object.freeze({
+    'ocr-parser': ['ocr'],
+  });
+
 /** Shell screens that are not optional modules: home plus the settings and developer surfaces. */
 export const SHELL_ROUTE_IDS: readonly string[] = Object.freeze(['home', 'settings', 'development']);
 
@@ -148,6 +168,14 @@ export const MODULE_OWNERS: Readonly<Partial<Record<AppModuleId, AppModuleId>>> 
   suggestions: 'admin',
   modules: 'admin',
 });
+
+/** One `public/` payload the build must leave out, with the module that owns it. */
+export interface HiddenBuildPayload {
+  /** Module id whose switch removed the payload, e.g. `ocr-parser`. */
+  readonly moduleId: AppModuleId;
+  /** `dist/`-relative folder or file, e.g. `ocr`. */
+  readonly path: string;
+}
 
 /**
  * Whether a screen is open, given the ids that are hidden.
@@ -166,4 +194,27 @@ export function isRouteVisibleWithHidden(
   const owner = MODULE_OWNERS[routeId as AppModuleId];
   if (owner !== undefined && hiddenIds.includes(owner)) return false;
   return SHELL_ROUTE_IDS.includes(routeId) || !hiddenIds.includes(routeId);
+}
+
+/**
+ * The `public/` payloads a build must delete, given the ids that are hidden.
+ *
+ * Uses the same visibility rule as the runtime gate, so a payload follows its owner's switch too: an
+ * id stays out whenever `isRouteVisibleWithHidden` says its screen is closed.
+ *
+ * @param hiddenIds Module ids whose status word is `hidden`
+ * @returns Payloads to remove, in module-id order
+ */
+export function hiddenBuildPayloads(
+  hiddenIds: readonly string[]
+): readonly HiddenBuildPayload[] {
+  return Object.freeze(
+    (Object.keys(MODULE_BUILD_PAYLOADS) as AppModuleId[]).flatMap((moduleId) => {
+      if (isRouteVisibleWithHidden(hiddenIds, moduleId)) return [];
+      return (MODULE_BUILD_PAYLOADS[moduleId] ?? []).map((payloadPath) => ({
+        moduleId,
+        path: payloadPath,
+      }));
+    })
+  );
 }

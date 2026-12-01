@@ -17,11 +17,13 @@
  *    the code the build was told to leave out.
  * 4. The precache entry count did not grow, and the weight it caches drops when anything is
  *    omitted — the measured numbers live in `scripts/chunk-budget.json`.
+ * 5. No `public/` payload a hidden module owns is still in `dist/`, and the manifest records what
+ *    the payload plugin removed — so a module hidden for its size is checked, not assumed.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds';
+import { HIDDEN_MODULE_IDS, hiddenBuildPayloads } from '../src/app/moduleHiderIds';
 import {
   hiddenContentModulesWithoutRoute,
   hiddenRouteIdsFor,
@@ -32,6 +34,7 @@ import {
 
 interface OmittedManifest {
   readonly omitted: readonly { id: string; modulePath: string; exportName: string }[];
+  readonly payloads?: readonly { moduleId: string; path: string; bytes: number }[];
 }
 
 interface ChunkBudget {
@@ -107,6 +110,21 @@ if (!manifest) {
     }
   }
 
+  // The asset half: a hidden module's own `public/` files must be gone from `dist/`, and the
+  // manifest must say so, so a folder that was never generated cannot pass as "removed".
+  const declaredPayloads = hiddenBuildPayloads(HIDDEN_MODULE_IDS);
+  const recordedPayloads = manifest.payloads ?? [];
+  for (const payload of declaredPayloads) {
+    if (fs.existsSync(path.join(DIST, payload.path))) {
+      fail(`\`${payload.moduleId}\` is hidden but its build payload still ships: ${payload.path}/`);
+    }
+    if (!recordedPayloads.some((record) => record.path === payload.path)) {
+      fail(
+        `hidden-omitted.json does not record the removed payload "${payload.path}" — rebuild after switching \`${payload.moduleId}\`.`
+      );
+    }
+  }
+
   // Same reading as `verify-chunk-graph.ts`, so a run of either gate reports the same number.
   const precacheCount = precacheUrls.length;
   const precacheBytes = precacheUrls.reduce((sum, url) => {
@@ -136,6 +154,11 @@ if (!manifest) {
     let outcome: string;
     if (HIDDEN_MODULE_IDS.length === 0) {
       outcome = 'nothing hidden; the build is the all-active one';
+    } else if (dropped === 0 && declaredPayloads.length > 0) {
+      const payloadKiB = Math.round(
+        recordedPayloads.reduce((sum, record) => sum + record.bytes, 0) / 1024
+      );
+      outcome = `no hidden module owns a screen, but ${declaredPayloads.length} hidden payload(s) left dist/ (${payloadKiB} KiB: ${declaredPayloads.map((payload) => payload.path).join(', ')})`;
     } else if (dropped === 0) {
       outcome = `all ${HIDDEN_MODULE_IDS.length} hidden module(s) are route-less, so no screen was dropped and every screen still ships (see the WARNINGs above)`;
     } else {

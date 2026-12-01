@@ -6,11 +6,11 @@
  * Staging step for `sites/deploy.json` (`npm run sites:stage`).
  *
  * Freebuff Sites uploads a plain asset directory and refuses three kinds of file: hidden entries
- * (`.nojekyll`), source maps, and anything over its per-file upload limit. The OCR engine is the
- * only payload in `dist/` large enough to trip that limit — `ocr/tesseract-core-simd-lstm.wasm.js`
- * (~3.7 MB) and `ocr/eng.traineddata.gz` (~2.8 MB) — and the app fetches both lazily on first scan,
- * so the hosted copy simply has no OCR engine. Everything else is copied byte for byte; the script
- * exits non-zero when the staged tree would still be rejected, so a publish never fails silently.
+ * (`.nojekyll`), source maps, and anything over its per-file upload limit. Nothing is dropped here
+ * for being too big any more: the build removes a hidden module's own payloads
+ * (`MODULE_BUILD_PAYLOADS`), so the OCR engine never reaches `dist/` while `ocr-parser` is hidden.
+ * Everything else is copied byte for byte, and the script exits non-zero when a single file would
+ * still be rejected — a silent skip is how a hosted copy and a local build drift apart.
  */
 import { cp, mkdir, readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -19,19 +19,15 @@ const ROOT = process.cwd();
 const SOURCE = path.join(ROOT, 'dist');
 const TARGET = path.join(ROOT, 'sites', 'public');
 const MAX_FILE_BYTES = 3.5 * 1024 * 1024;
-const SKIP_TOP_LEVEL = new Set(['ocr']);
 
-function isExcluded(name, entryPath) {
-  if (name.startsWith('.')) return true;
-  if (name.endsWith('.map')) return true;
-  const top = path.relative(SOURCE, entryPath).split(path.sep)[0];
-  return SKIP_TOP_LEVEL.has(top);
+function isExcluded(name) {
+  return name.startsWith('.') || name.endsWith('.map');
 }
 
 async function collect(dir, out = []) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const entryPath = path.join(dir, entry.name);
-    if (isExcluded(entry.name, entryPath)) continue;
+    if (isExcluded(entry.name)) continue;
     if (entry.isSymbolicLink()) continue;
     if (entry.isDirectory()) await collect(entryPath, out);
     else if (entry.isFile()) out.push(entryPath);
@@ -69,8 +65,7 @@ async function main() {
 
   console.log(
     `[sites:stage] ${files.length} files, ${(total / 1048576).toFixed(2)} MiB staged in sites/public ` +
-      `(largest ${(largest.size / 1048576).toFixed(2)} MiB: ${path.basename(largest.file)}); ` +
-      'ocr/ left out — the hosted copy has no OCR engine.'
+      `(largest ${(largest.size / 1048576).toFixed(2)} MiB: ${path.basename(largest.file)}).`
   );
 }
 
