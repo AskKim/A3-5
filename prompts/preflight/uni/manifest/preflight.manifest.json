@@ -37,6 +37,15 @@
       "description": "Configure CI pipeline."
     },
     {
+      "id": "hardening-setup",
+      "file": "run/hardening-setup.md",
+      "type": "FIRST_TIME",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "instruction": "one-time hardening baseline: measure egress origins, HTML sink budget and untrusted parsers into `docs/THREAT_MODEL.md`; writes that file only",
+      "description": "Write the durable threat model and hardening baseline."
+    },
+    {
       "id": "a11y-check",
       "file": "run/a11y-check.md",
       "type": "REUSABLE",
@@ -98,6 +107,15 @@
       "runners": ["ai-studio", "freebuff"],
       "instruction": "single-copy hygiene/PII audit over committed content (declared identity exemption, names, real addresses and city/state, local paths, the sample dataset); never touches runtime user data",
       "description": "Core naming purity and PII audit."
+    },
+    {
+      "id": "hardening-check",
+      "file": "run/hardening-check.md",
+      "type": "REUSABLE",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "instruction": "re-verify `docs/THREAT_MODEL.md` §9 (egress allowlist, no third-party resource load, sink budget, parser inventory, zip-slip, control integrity); writes the report plus one `_triage.md` line and edits no source",
+      "description": "Re-verify the hardening baseline every sweep."
     },
     {
       "id": "release-check-p1",
