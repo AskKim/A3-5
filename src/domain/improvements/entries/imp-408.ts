@@ -6,14 +6,14 @@
  * other two before touching code. That instruction was only ever a sentence, so a whole session could
  * follow one of them and never open the others — and every gate stayed green, because the gates check
  * what was produced, not what was read. Loading the rules is now a command with a receipt.
- * PART 2 — FOR AI / DEVELOPERS: IMP-405. Registered through `./index.ts`, which is generated; the
+ * PART 2 — FOR AI / DEVELOPERS: IMP-408. Registered through `./index.ts`, which is generated; the
  * prose lives in `../prose/imp-405.ts`.
  */
 
 import type { ImprovementEntry } from '../types';
 
-export const IMP_405: ImprovementEntry = {
-  id: 'IMP-405',
+export const IMP_408: ImprovementEntry = {
+  id: 'IMP-408',
   claimToken: '3c8c0bd0-9602-4db5-9e98-5620f915189e',
   title: 'Loading The Three Binding Rules Is A Step, Not A Hope',
   category: 'ci-tooling',
