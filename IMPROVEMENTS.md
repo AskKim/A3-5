@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (283 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (284 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (373)
+## Logged Improvements (374)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6469,12 +6469,14 @@ Status:     active
 
 ## 2026-12-01 — Landing Authority — Any Agent Commits, Pushes and Merges to `main`
 Why:        Every rule file made a landing the owner’s move, so an agent that had already run the gates still stopped and asked for a push it was perfectly capable of doing.…
-Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `scripts/verify-agent-config.ts`, `scripts/README.md`, `src/domain/promptRegistry.ts`, `src/domain/improvements/claims/IMP-383.json`, `src/domain/improvements/entries/imp-383.ts`, `src/domain/improvements/prose/imp-383.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
+Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `prompts/start_new_backlog_prompt.md`, `prompts/resume_backlog_plan_prompt.md`, `scripts/verify-agent-config.ts`, `scripts/README.md`, `src/domain/promptRegistry.ts`, `src/domain/improvements/claims/IMP-383.json`, `src/domain/improvements/entries/imp-383.ts`, `src/domain/improvements/prose/imp-383.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `AGENTS.md` must contain `Landing Authority`, `may commit, push and merge to `main``, `never by force-push` — *The grant plus its two strongest guardrails: a paraphrase that drops the force-push ban or the merge-in rule is a weaker policy than the owner set.*
 - `GEMINI.md` must contain `Landing Authority, then the next claim`, `commit, push and merge to `main`` — *Claiming a new handoff is the step that used to be blocked on an unlanded run, so the authority has to sit beside the claim rules, not only in the turn-end section.*
+- `prompts/master_system_prompt.md` must contain `gate row on the landed tip`, `§8 Landing Authority` — *The release rule used to end at “the gate row on the tip plus the handoff”, which reads as an unlanded stop; the landed-tip wording is what keeps the owner-only tag rule from…*
+- `prompts/start_new_backlog_prompt.md` must contain `Land the work on `main` yourself (§8 Landing Authority)` — *The backlog prompts are read as the whole procedure by some runs, so their wrap-up has to land the work and report the SHA rather than hand the landing back.*
 - `scripts/verify-agent-config.ts` must contain `id: 'landing'`, `Landing Authority` — *Eight platform copies are only as good as the gate that reads them; remove this invariant and six of them can quietly go back to asking for permission.*
 
 **Restoration Playbook if Overwritten:**
@@ -6496,6 +6498,21 @@ Status:     active
 1. Remember the ceiling is derived: never re-add a numeric `dataChunkKiB` token to a registry entry, and never raise `scripts/chunk-budget.json` to make one entry pass.
 2. When the gate does fail, it means chunk growth outran registry source growth — split or lazy-load what grew. `DATA_CHUNK_SOURCE_RATIO` is the escape hatch for a deliberate bundler change, and raising it is a script edit with a measured reason in the commit.
 3. The source sum excludes `improvements/prose/` on purpose: after the prose split those strings ship in the separate `ledger-prose` chunk, so counting them would let a prose move inflate a ceiling it no longer feeds.
+
+## 2026-12-01 — Tagging And Releasing Stay With The Owner
+Why:        The owner tags and releases through personal procedures of their own, and an agent run offered to tag `v0.1.0-alpha.3` after a green gate row. The release guides already described one manual dispatch, but no rule file told an assistant…
+Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `scripts/verify-agent-config.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvements/entries/imp-385.ts`, `src/domain/improvements/prose/imp-385.ts`, `EXTRACTION_INVENTORY.md`, `PROMPT_CHANGES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `Releases and tags are the owner's own procedures`, ``git push --tags`` — *This is the canonical wording every platform copy defers to; if it goes, the platform bullets have nothing to point at.*
+- `scripts/verify-agent-config.ts` must contain `id: 'release-owner'`, `needles: ['git tag', 'Run workflow']` — *The gate is what keeps the rule in all eight rule files; a prose-only rule is the drift this entry exists to stop.*
+- `prompts/master_system_prompt.md` must contain `Releases and Tags Are Owner-Only`, `it never offers to tag` — *Platforms that load the master prompt before `AGENTS.md` must meet the same limit, including the close-out line that used to offer the tag.*
+
+**Restoration Playbook if Overwritten:**
+1. Restore the rule in `AGENTS.md` first and then the platform copies: a platform file that loses it is the one an agent actually reads.
+2. Keep the gate invariant in step with the wording — `verify:agent-config` fails on a missing needle, so change both together.
+3. Do not re-add an offer to tag to any close-out line, and do not dispatch `release.yml` from an agent run: the owner presses it.
 
 ## 2026-12-01 — The Scan Engine Is Ours, And The Preview Cannot Run Script
 Why:        A deep audit of the site found that `createWorker("eng", 1, { logger })` passed no `workerPath`/`corePath`/`langPath`, so tesseract.js used its `cdn.jsdelivr.net` defaults: the scanner downloaded third-party JavaScript and 3 MB of English…

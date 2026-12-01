@@ -12,6 +12,7 @@ import {
   PLAN_HOLD_EXPIRY_WARNING_HOURS,
   PLAN_HOLD_QUIET_HOURS,
   childClaimProblem,
+  holdMarkerRepair,
   holdOwnershipProblem,
   parsePlanClaim,
   planHoldAgeHours,
@@ -193,6 +194,33 @@ describe('holdOwnershipProblem', () => {
     expect(holdOwnershipProblem(claim, 'c112233', false, 'touch')).toContain('held by c9361e0');
     expect(holdOwnershipProblem(claim, 'c112233', false, 'release')).toContain('--force');
     expect(holdOwnershipProblem(claim, undefined, false, 'release')).toContain('--mine c9361e0');
+  });
+});
+
+describe('holdMarkerRepair', () => {
+  it('leaves a marker that already names the claim alone', () => {
+    expect(holdMarkerRepair('c9361e0', parsed())).toBeNull();
+  });
+
+  it('rewrites a marker a merge left naming another chat, keeping the claim label', () => {
+    expect(holdMarkerRepair('c112233', parsed())).toEqual({
+      label: 'c9361e0',
+      reason: 'stale',
+      replaced: 'c112233',
+    });
+  });
+
+  it('restores a marker that a merge dropped entirely', () => {
+    expect(holdMarkerRepair(undefined, parsed())).toEqual({
+      label: 'c9361e0',
+      reason: 'missing',
+      replaced: null,
+    });
+  });
+
+  it('does not invent an owner for a marker with no claim', () => {
+    expect(holdMarkerRepair('c112233', null)).toBeNull();
+    expect(holdMarkerRepair(undefined, null)).toBeNull();
   });
 });
 

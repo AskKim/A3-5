@@ -1,8 +1,10 @@
 #!/bin/sh
 # PART 1 — FOR HUMANS: After a merge, rebuilds the generated files from the merged registries, so the
 # ledgers are never left half-merged.
-# PART 2 — FOR AI / DEVELOPERS: Runs from the `post-merge` / `post-rewrite` hooks; `npm run verify`
-# fails if the render it performs did not happen.
+# PART 2 — FOR AI / DEVELOPERS: Runs from the `post-merge` / `post-rewrite` hooks, and from
+# `pre-commit` with `--stage`; `npm run verify` fails if the render it performs did not happen.
+# The `pre-commit` call is what covers a merge committed by hand after resolving conflicts, which
+# never fires `post-merge`.
 # Rebuild the rendered files from the merged registry, after a merge or a rebase.
 #
 # `.gitattributes` keeps the local copy of IMPROVEMENTS.md, PROMPT_CHANGES.md and MODULES.md so the
@@ -21,6 +23,16 @@ fi
 npx tsx scripts/registry-entries.ts --write >/dev/null 2>&1 || true
 npx tsx scripts/regen-ledgers.ts --write >/dev/null 2>&1 || true
 npx tsx scripts/list-modules.ts --write >/dev/null 2>&1 || true
+# A plan hold is a pair (held_by marker + claims/<plan>.json). Git can merge one side from each
+# chat without a conflict, so the marker is rebuilt from the claim's heartbeat, never by hand.
+npx tsx scripts/plan-claim.ts reconcile >/dev/null 2>&1 || true
 
 echo "[merge] Regenerated IMPROVEMENTS.md, PROMPT_CHANGES.md and MODULES.md from the merged registry."
-echo "[merge] Commit them (amend the rebased commit) before pushing."
+echo "[merge] Reconciled every held_by marker with its claim file."
+if [ "${1:-}" = "--stage" ]; then
+  # Inside `pre-commit`, so the fresh renders belong to the commit being created.
+  git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md 2>/dev/null || true
+  echo "[merge] Staged them with this commit."
+else
+  echo "[merge] Commit them (amend the rebased commit) before pushing."
+fi

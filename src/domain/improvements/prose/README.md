@@ -10,8 +10,9 @@ npm run verify:entries  # fail on drift, inline prose or a prose module with no 
 ```
 
 A new entry is two files — `../entries/imp-<NNN>.ts` for the code side, and `imp-<NNN>.ts` here
-exporting `PROSE_IMP_<NNN>: ImprovementProse` — then `npm run regen:entries`. Frozen legacy
-parts still carry their prose inline until their own slice of the handoff moves it.
+exporting `PROSE_IMP_<NNN>: ImprovementProse` — then `npm run regen:entries`. Every frozen part
+module one level up is prose-free: never add `summary`, `userIntent` or `restorePlaybook` there, and
+move any that come back into a module here, or the data chunk grows again.
 
 | File | Entry |
 | --- | --- |
@@ -388,4 +389,5 @@ parts still carry their prose inline until their own slice of the handoff moves 
 | `imp-382.ts` | `IMP-382` |
 | `imp-383.ts` | `IMP-383` |
 | `imp-384.ts` | `IMP-384` |
+| `imp-385.ts` | `IMP-385` |
 | `imp-387.ts` | `IMP-387` |
