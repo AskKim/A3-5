@@ -95,8 +95,8 @@ renumbered entry needs a fresh claim, and `--fix-ids` never takes a number a liv
 | `imp-387.ts` | `IMP-387` |
 | `imp-388.ts` | `IMP-388` |
 | `imp-389.ts` | `IMP-389` |
-| `imp-391.ts` | `IMP-391` |
 | `imp-392.ts` | `IMP-392` |
+| `imp-393.ts` | `IMP-393` |
 | `imp-394.ts` | `IMP-394` |
 | `imp-395.ts` | `IMP-395` |
 | `imp-396.ts` | `IMP-396` |
@@ -104,3 +104,4 @@ renumbered entry needs a fresh claim, and `--fix-ids` never takes a number a liv
 | `imp-398.ts` | `IMP-398` |
 | `imp-399.ts` | `IMP-399` |
 | `imp-402.ts` | `IMP-402` |
+| `imp-404.ts` | `IMP-404` |
