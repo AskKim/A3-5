@@ -25,7 +25,10 @@
  *     `verify:coverage`, and this check is meant to stay inside one tool call);
  *   - `node_modules` is symlinked from the working tree, so a gate cannot silently pass by finding a
  *     dependency the fetched commit no longer declares — a changed lockfile still runs against the
- *     installed tree, which `--full` disambiguation is left to `npm ci` on a real checkout;
+ *     installed tree, which `--full` disambiguation is left to `npm ci` on a real checkout. The
+ *     symlink is untracked (a `.gitignore` `node_modules/` entry does not match a symlink), which
+ *     `verify:agent-config` reads as uncommitted work, so the gates run with a per-process
+ *     `core.excludesFile` naming it — no shared git config and no repo file is touched;
  *   - the first failing line of each red gate is quoted, because "verify:plans failed" alone does not
  *     tell a reader whether the merge would fix it.
  *
@@ -109,10 +112,13 @@ const gates = gateChain
   .filter((command) => !command.startsWith('verify:gates'));
 
 const worktree = fs.mkdtempSync(path.join(os.tmpdir(), 'pre-merge-'));
+let ignoreDir = '';
 let removed = false;
 function cleanup(): void {
-  if (removed || KEEP) return;
+  if (removed) return;
   removed = true;
+  if (ignoreDir) fs.rmSync(ignoreDir, { recursive: true, force: true });
+  if (KEEP) return;
   git(['worktree', 'remove', '--force', worktree]);
   git(['worktree', 'prune']);
 }
@@ -123,6 +129,18 @@ try {
     fail(2, `could not create a worktree at ${sha}.\n${added.output.trim()}`);
   }
   fs.symlinkSync(modulesPath, path.join(worktree, 'node_modules'), 'dir');
+  // The symlink is untracked and `verify:agent-config` reads an untracked file as work in progress,
+  // which would report the fetched commit red for a reason the commit has nothing to do with. The
+  // excludes file lives outside both the repo and the worktree, so nothing is left behind.
+  ignoreDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pre-merge-ignore-'));
+  const ignoreFile = path.join(ignoreDir, 'exclude');
+  fs.writeFileSync(ignoreFile, 'node_modules\n');
+  const gateEnv = {
+    ...process.env,
+    GIT_CONFIG_COUNT: '1',
+    GIT_CONFIG_KEY_0: 'core.excludesFile',
+    GIT_CONFIG_VALUE_0: ignoreFile,
+  };
 
   process.stdout.write(
     `[pre-merge] checking ${refLabel} ${sha.slice(0, 7)} "${subject}" — ` +
@@ -135,6 +153,7 @@ try {
     const result = spawnSync('npm', ['run', command, ...(rest.length ? ['--', ...rest.filter((t) => t !== '--')] : [])], {
       cwd: worktree,
       encoding: 'utf8',
+      env: gateEnv,
     });
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
     if ((result.status ?? 1) === 0) {
