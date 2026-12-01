@@ -1,0 +1,5 @@
+#!/bin/sh
+# A merge whose conflicts are resolved by hand is committed with `git commit`, which never fires
+# `post-merge` — that is how two merges landed with a stale IMPROVEMENTS.md. Rebuild the renders
+# here and stage them with the commit, so no commit can carry a render its registry disagrees with.
+sh scripts/post-git-merge.sh --stage
