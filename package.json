@@ -43,6 +43,7 @@
     "verify:contract": "tsx scripts/verify-contract-changelog.ts",
     "verify:plans": "tsx scripts/verify-plans.ts",
     "verify:agent-config": "tsx scripts/verify-agent-config.ts",
+    "rules:load": "tsx scripts/agent-rules.ts --load",
     "handoff:list": "tsx scripts/handoff-list.ts",
     "handoff:sync": "tsx scripts/handoff-sync.ts",
     "verify:sweep-parity": "tsx scripts/verify-sweep-parity.ts",
