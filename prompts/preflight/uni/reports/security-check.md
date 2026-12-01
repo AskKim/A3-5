@@ -157,3 +157,14 @@ Change surface: the hardening commit (`6e50e5f`) plus the prompt set (`fff70a1`)
 
 SCOPE: `git diff 41c873d..6e50e5f`, the merged tree's workflows, `src/sw.ts`, both frames,
 `public/ocr/**`, `dist/` grep, rulesets and security-tab endpoints.
+
+## Run 4 — 2026-12-01, depth=release
+
+Verdict: **FLAG — 0 CRIT, 3 HIGH** (was 0 / 4).
+
+- §5 Shipped web surface — **OK.** CSP shipped from the build with per-script hashes; verified against
+  `dist/` in Chrome. `connect-src` = the documented egress allowlist; no `unsafe-inline` in
+  `script-src`.
+- §7 Release depth — **FINDING (HIGH)** ruleset without required checks; **FINDING (HIGH)** Dependabot
+  alerts off; **FINDING (HIGH)** private reporting off. **OK** artefact name, **OK** disclosure
+  document, **BLOCKED** signing fingerprint and APK inspection.

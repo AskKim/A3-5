@@ -1,0 +1,50 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: You can now ask a simple question before merging: is `main` already broken?
+ * `npm run pre-merge:check` runs the gates against the fetched commit itself, so a failure that came
+ * from another chat is named before the merge instead of looking like yours.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-403. Registered through `./index.ts`, which is generated; the
+ * prose lives in `../prose/imp-403.ts`, which `loadImprovementsProse()` reads lazily.
+ */
+
+import type { ImprovementEntry } from '../types';
+
+export const IMP_403: ImprovementEntry = {
+  id: 'IMP-403',
+  claimToken: 'c71f90a6-1803-451e-8aef-f88a5af37ece',
+  title: 'A Merge Checks Main Before It Lands',
+  category: 'ci-tooling',
+  release: 'post-alpha.3',
+  source: 'session',
+  decidedOn: '2026-12-01',
+  status: 'active',
+  files: [
+    'scripts/pre-merge-check.ts',
+    'scripts/README.md',
+    'package.json',
+    'EXTRACTION_INVENTORY.md',
+    'src/domain/README.md',
+  ],
+  invariants: [
+    {
+      filePath: 'scripts/pre-merge-check.ts',
+      requiredSubstrings: ['worktree', '--detach', 'verify:gates', 'FETCH_HEAD', 'process.exitCode'],
+      rationale:
+        'The gates must run on a checkout of the fetched commit, in a worktree that is detached and removed again; running them in the working tree is exactly the post-merge reading this tool exists to replace, and reading the gate list from `verify:gates` is what stops the check from drifting from the real chain.',
+    },
+    {
+      filePath: 'package.json',
+      requiredSubstrings: ['pre-merge:check', 'scripts/pre-merge-check.ts'],
+      rationale:
+        'The command is the interface: a script that only exists as a file is the one nobody runs before merging.',
+    },
+    {
+      filePath: 'scripts/README.md',
+      requiredSubstrings: ['pre-merge:check'],
+      rationale:
+        'Every gate in this repo is listed with what it fails on, and a check that never appears in that table is invisible to the next agent that reads the repo instead of the chat.',
+    },
+  ],
+};

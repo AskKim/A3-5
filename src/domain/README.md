@@ -14,6 +14,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | --- | --- |
 | `models.ts` | The core record shapes — animals, litters, housing, health, settings — and the shared id/date helpers. |
 | `inputSanitization.ts` | Cleaning and refusal of anything arriving from a file or form: oversize payloads, prototype keys, zip-slip paths, CSV/HTML escaping. |
+| `importedAnimalCompleteness.ts` | The gate an imported animal record must pass: a name or a tattoo, so nothing anonymous reaches the herd and shows up as "Unnamed". |
 | `snapshotChecksum.ts` | The snapshot fingerprint a restore uses to prove it brought back exactly what was saved. |
 | `dataHealthCheck.ts` | Database inspection and the safe subset of repair that never destroys good records. |
 | `importedAnimalCompleteness.ts` | Says whether an imported record names itself, so the backup import counts nameless animals as skipped instead of adding "Unnamed" rows. |
