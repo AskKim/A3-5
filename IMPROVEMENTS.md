@@ -6469,12 +6469,14 @@ Status:     active
 
 ## 2026-12-01 — Landing Authority — Any Agent Commits, Pushes and Merges to `main`
 Why:        Every rule file made a landing the owner’s move, so an agent that had already run the gates still stopped and asked for a push it was perfectly capable of doing.…
-Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `scripts/verify-agent-config.ts`, `scripts/README.md`, `src/domain/promptRegistry.ts`, `src/domain/improvements/claims/IMP-383.json`, `src/domain/improvements/entries/imp-383.ts`, `src/domain/improvements/prose/imp-383.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
+Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `prompts/start_new_backlog_prompt.md`, `prompts/resume_backlog_plan_prompt.md`, `scripts/verify-agent-config.ts`, `scripts/README.md`, `src/domain/promptRegistry.ts`, `src/domain/improvements/claims/IMP-383.json`, `src/domain/improvements/entries/imp-383.ts`, `src/domain/improvements/prose/imp-383.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `AGENTS.md` must contain `Landing Authority`, `may commit, push and merge to `main``, `never by force-push` — *The grant plus its two strongest guardrails: a paraphrase that drops the force-push ban or the merge-in rule is a weaker policy than the owner set.*
 - `GEMINI.md` must contain `Landing Authority, then the next claim`, `commit, push and merge to `main`` — *Claiming a new handoff is the step that used to be blocked on an unlanded run, so the authority has to sit beside the claim rules, not only in the turn-end section.*
+- `prompts/master_system_prompt.md` must contain `gate row on the landed tip`, `§8 Landing Authority` — *The release rule used to end at “the gate row on the tip plus the handoff”, which reads as an unlanded stop; the landed-tip wording is what keeps the owner-only tag rule from…*
+- `prompts/start_new_backlog_prompt.md` must contain `Land the work on `main` yourself (§8 Landing Authority)` — *The backlog prompts are read as the whole procedure by some runs, so their wrap-up has to land the work and report the SHA rather than hand the landing back.*
 - `scripts/verify-agent-config.ts` must contain `id: 'landing'`, `Landing Authority` — *Eight platform copies are only as good as the gate that reads them; remove this invariant and six of them can quietly go back to asking for permission.*
 
 **Restoration Playbook if Overwritten:**

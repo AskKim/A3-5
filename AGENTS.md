@@ -421,8 +421,9 @@ branch or dev copy you happen to be in:
 - **Releases and tags are the owner's own procedures.** Never create a release tag (`git tag`), push
   one (`git push --tags`), or press **Release PWA & Android Bundle → Run workflow** yourself — not
   even when a plan row or handoff describes the tag as the next step. An agent's last step is the
-  gate row on the tip plus the `Need from you:` line; the owner tags and runs the release workflow
-  personally, through procedures of their own.
+  gate row on the landed tip plus the `Need from you:` line — its commits reach `main` under §8
+  Landing Authority before that row runs. The tag and the release workflow are the owner's, run
+  personally through procedures of their own.
 - **Development branches are unrestricted.** Normal development continues here, the improvement
   registry included — no feature or refactor is off limits merely because a live copy predates it.
 - **Nothing here is live.** A commit on this branch reaches users only when the owner republishes the
