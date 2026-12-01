@@ -1775,8 +1775,8 @@ npm run lint && npm run build
   - Forbidden regression: `NO PENDING PLANS OR HANDOFFS`
 - `prompts/master_system_prompt.md` must contain `NO PENDING WORK`, `engine/`, `npm run verify` — *Master System Prompt must stay aligned with GEMINI.md NO PENDING WORK notice and three-layer boundaries.*
 - `package.json` must contain `"verify":`, `"preflight:lint": "node prompts/preflight/uni/scripts/preflight-lint.mjs"` — *package.json must expose unified npm run verify and zero-dependency preflight:lint across coding platforms.*
-- `prompts/start_new_backlog_prompt.md` must contain `src/domain/improvementRegistry.ts` — *Backlog prompts must point to src/domain/improvementRegistry.ts rather than removed src/core/.*
-  - Forbidden regression: `src/core/improvementRegistry.ts`
+- `prompts/start_new_backlog_prompt.md` must contain `src/domain/improvements/` — *Backlog prompts must point at the improvement registry and its generated ledgers (src/domain/improvements/), never the removed src/core/ path or the retired hand-edited…*
+  - Forbidden regression: `src/core/improvementRegistry.ts`, `src/domain/improvementRegistry.ts`
 
 **Restoration Playbook if Overwritten:**
 1. Keep `NO PENDING WORK` in `GEMINI.md`, `AGENTS.md`, and `prompts/master_system_prompt.md`.
@@ -6477,7 +6477,9 @@ Status:     active
 - `GEMINI.md` must contain `Landing Authority, then the next claim`, `commit, push and merge to `main`` — *Claiming a new handoff is the step that used to be blocked on an unlanded run, so the authority has to sit beside the claim rules, not only in the turn-end section.*
 - `prompts/master_system_prompt.md` must contain `gate row on the landed tip`, `§8 Landing Authority` — *The release rule used to end at “the gate row on the tip plus the handoff”, which reads as an unlanded stop; the landed-tip wording is what keeps the owner-only tag rule from…*
 - `prompts/start_new_backlog_prompt.md` must contain `Land the work on `main` yourself (§8 Landing Authority)` — *The backlog prompts are read as the whole procedure by some runs, so their wrap-up has to land the work and report the SHA rather than hand the landing back.*
+- `prompts/resume_backlog_plan_prompt.md` must contain `Land the work on `main` yourself (§8 Landing Authority)` — *The resume prompt is the one a second run reads to finish a half-done plan, so it has to land that run too rather than hand the landing back.*
 - `scripts/verify-agent-config.ts` must contain `id: 'landing'`, `Landing Authority` — *Eight platform copies are only as good as the gate that reads them; remove this invariant and six of them can quietly go back to asking for permission.*
+- `scripts/verify-agent-config.ts` must contain `id: 'landed-row'`, `CLOSEOUT_FILES`, `Prepare the gate row and hand off` — *The 2026-12-01 sweep fixed the six platform release bullets and both backlog prompts by hand; without the `landed-row` invariant, the `CLOSEOUT_FILES` needles and the…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the landing authority in `AGENTS.md` §8 ahead of the close-out bullets — every platform file repeats the same sentence and §8 is canonical.

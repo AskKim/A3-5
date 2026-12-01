@@ -1040,7 +1040,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-078#package.json#1':
     'package.json must expose unified npm run verify and zero-dependency preflight:lint across coding platforms.',
   'IMP-078#prompts/start_new_backlog_prompt.md#1':
-    'Backlog prompts must point to src/domain/improvementRegistry.ts rather than removed src/core/.',
+    'Backlog prompts must point at the improvement registry and its generated ledgers (src/domain/improvements/), never the removed src/core/ path or the retired hand-edited improvementRegistry.ts.',
   'IMP-079#prompts/preflight/uni/run/modularity-check.md#1':
     'modularity-check.md must remain protected, concisely titled, and marked as reusable across repositories.',
   'IMP-079#prompts/preflight/uni/run/reusability-check.md#1':
