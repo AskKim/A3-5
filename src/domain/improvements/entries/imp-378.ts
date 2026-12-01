@@ -35,7 +35,7 @@ export const IMP_378: ImprovementEntry = {
     },
     {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"dataChunkKiB": 1095'],
+      requiredSubstrings: ['"dataChunkKiB": 1097'],
       rationale:
         'The newest entry pins the measured data-chunk ceiling; older entries carry the shape token so the next ratchet edits one place.',
     },
