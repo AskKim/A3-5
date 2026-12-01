@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (282 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (283 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (368)
+## Logged Improvements (369)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6425,3 +6425,18 @@ Status:     active
 2. Keep the control-border token separate from the divider token; merging them either makes every card heavy or leaves controls at 1.77:1.
 3. Keep the shell h1 for the five heading-less routes and `useRouteChrome` together — a title that changes without focus moving is only half of 2.4.2.
 4. Keep the inert sweep and scroll lock in `useAccessibleDialog`; every dialog in the app inherits them from that one hook.
+
+## 2026-12-01 — The Registry Data Ceiling Is Derived, Not Re-Pinned
+Why:        Recording a fix in the improvement registry kept turning `main` red. Every entry adds prose to a lazily loaded registry chunk, the chunk sat at a budget somebody had measured by hand, and the next entry pushed it over until a person raised…
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-375.ts`, `scripts/README.md`, `docs/plans/handoff-merge-collisions.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIO`, `registrySourceBytes`, `dataCeilingKiB` — *The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"dataChunks": [` — *The chunk is still named and its last measurement still recorded, so a reader can see what the ceiling was derived against; the number is no longer what the gate enforces.*
+- `scripts/README.md` must contain `derived from the registry source size` — *The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.*
+
+**Restoration Playbook if Overwritten:**
+1. Remember the ceiling is derived: never re-add a numeric `dataChunkKiB` token to a registry entry, and never raise `scripts/chunk-budget.json` to make one entry pass.
+2. When the gate does fail, it means chunk growth outran registry source growth — split or lazy-load what grew. `DATA_CHUNK_SOURCE_RATIO` is the escape hatch for a deliberate bundler change, and raising it is a script edit with a measured reason in the commit.
+3. The source sum excludes `improvements/prose/` on purpose: after the prose split those strings ship in the separate `ledger-prose` chunk, so counting them would let a prose move inflate a ceiling it no longer feeds.
