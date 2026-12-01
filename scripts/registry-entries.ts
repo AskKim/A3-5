@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Keeps the one-file-per-entry registry honest: rewrites `entries/index.ts` and
- * its README, and refuses a reused id or a missing claim.
+ * its README, and refuses a reused id, a missing claim, or a claim that exists only in the working
+ * tree — the local-only claim a concurrent merge cannot see.
  * PART 2 — FOR AI / DEVELOPERS: `npm run regen:entries` / `npm run verify:entries` / `--fix-ids`.
  *
  * Generated entry index for the registry (`npm run regen:entries` / `npm run verify:entries`).
@@ -23,6 +24,7 @@
  *   npx tsx scripts/registry-entries.ts --fix-ids   # renumber duplicate/out-of-order ids, then write
  */
 
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -31,6 +33,12 @@ const IMPROVEMENTS_DIR = path.join(ROOT, 'src', 'domain', 'improvements');
 const ENTRIES_DIR = path.join(IMPROVEMENTS_DIR, 'entries');
 const INDEX_FILE = path.join(ENTRIES_DIR, 'index.ts');
 const README_FILE = path.join(ENTRIES_DIR, 'README.md');
+
+/**
+ * The refs a claim can be published on, most authoritative first: a normal clone's remote-tracking
+ * branch, then the ref `cloud_git fetch` and `git fetch` write when no `origin/main` ref exists.
+ */
+const REMOTE_REFS = ['origin/main', 'FETCH_HEAD'] as const;
 
 const FIX_IDS = process.argv.includes('--fix-ids');
 const WRITE = FIX_IDS || process.argv.includes('--write');
@@ -85,6 +93,38 @@ function claimedNumbers(): number[] {
     .map((file) => /^IMP-(\d{3,})\.json$/.exec(file)?.[1])
     .filter((value): value is string => Boolean(value))
     .map(Number);
+}
+
+/**
+ * Whether `id`'s claim file is on a fetched remote tip, so a concurrent chat already sees the
+ * reservation. A claim only protects a number once it is on `main`: while it is untracked, a chat
+ * that claims and pushes the same id first wins, and the later entry has to be renumbered
+ * (IMP-373 and IMP-376 both went that way in one session).
+ *
+ * `null` means no remote ref could be read at all — a shallow CI checkout, or a clone with no
+ * remote — so the claim cannot be checked and the gate says so instead of guessing either way.
+ */
+function claimIsPublished(id: string): boolean | null {
+  const relative = `src/domain/improvements/claims/${id}.json`;
+  let sawRemoteRef = false;
+  for (const ref of REMOTE_REFS) {
+    try {
+      execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
+        cwd: ROOT,
+        stdio: 'ignore',
+      });
+      sawRemoteRef = true;
+    } catch {
+      continue;
+    }
+    try {
+      execFileSync('git', ['cat-file', '-e', `${ref}:${relative}`], { cwd: ROOT, stdio: 'ignore' });
+      return true;
+    } catch {
+      // The ref resolves but does not carry this claim.
+    }
+  }
+  return sawRemoteRef ? false : null;
 }
 
 function entryFileNames(): string[] {
@@ -283,6 +323,10 @@ for (const entry of entries) {
     problems.push(
       `${entry.fileName} does not carry the token of claims/${entry.id}.json — the claim that reserved ${entry.id} belongs to another module`
     );
+  } else if (claimIsPublished(entry.id) === false) {
+    problems.push(
+      `${entry.fileName} uses ${entry.id}, whose claim is only in this working tree — push claims/${entry.id}.json to main on its own commit before writing the entry, or the next merge takes the id`
+    );
   }
 }
 
@@ -291,6 +335,12 @@ if (FIX_IDS && problems.length > 0 && problems.every((problem) => /reuses|in ste
   problems.length = 0;
 }
 
+
+if (entries.some((entry) => entry.number >= CLAIMED_ID_FLOOR && claimIsPublished(entry.id) === null)) {
+  console.warn(
+    '[registry-entries] WARN — no `origin/main` or `FETCH_HEAD` ref is readable, so a claim cannot be confirmed as published'
+  );
+}
 
 const index = renderIndex(entries);
 const readme = renderReadme(entries);
