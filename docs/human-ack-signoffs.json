@@ -10,6 +10,11 @@
       "signed_off_by": "owner",
       "signed_at": "2026-12-01T18:55:10Z",
       "note": "Verified via API: tag rulesets active in both repos on refs/tags/v* with restrict-deletions + block-force-pushes and no bypass actors; Pedigree's covers v0.1.0-alpha.1 and v0.1.0-alpha.2, A3-5 has no tags yet."
+    },
+    "HUM-9": {
+      "signed_off_by": "owner",
+      "signed_at": "2026-12-01T19:24:03Z",
+      "note": "Both repos enabled: the alerts endpoint no longer reports 'Dependabot alerts are disabled' (its 403 is now the token's missing security_events scope), and dependabot[bot] PRs are open in each — 7 in A3-5 (e.g. #7 gradle-wrapper, #8 com.android.application, #9 work-runtime-ktx) and 1 in Pedigree (#3 cross-spawn, a security bump from alerts alone, since that repo has no dependabot.yml yet)."
     }
   }
 }

@@ -15,7 +15,7 @@ Tick one:
 npm run human-ack -- sign HUM-1 --note "checked on my phone"
 ```
 
-**Signed off: 2 of 10.**
+**Signed off: 3 of 10.**
 
 ## `release-check-p2` — `prompts/preflight/uni/run/release-check.md`
 
@@ -28,7 +28,7 @@ npm run human-ack -- sign HUM-1 --note "checked on my phone"
 - [ ] **HUM-4** — GitHub About box, branch protection rules, and stale branch cleanup.
 - [x] **HUM-7** — Rulesets, strict on the live repo only: AskKim/Pedigree → Rulesets → "Main" (target refs/heads/main, Active) with Restrict deletions, Block force pushes, Require a pull request before merging (1 approval) and Require status checks to pass → "Test, Typecheck & Build", Bypass list → Repository admin; "Release" keeps Restrict deletions and Block force pushes only, because GitHub Actions cannot be a bypass actor and a PR or check rule there would reject the promote workflow's own push. AskKim/A3-5 (dev) keeps "Main", "Release" and "Release Tags" at deletion and force-push protection only, so parallel chat agents land directly instead of opening a PR per temp branch. Done when every ruleset matches that split: the owner relaxed the dev repo's PR and check rules on 2026-12-01 after they stalled iteration.
 - [x] **HUM-8** — v* tag rule: Settings → Rules → Rulesets → New ruleset → New tag ruleset → Target tags "v*" → Enforcement Active → tick "Restrict deletions" and "Block force pushes" → Create. Done when a published tag is never moved or deleted, which is what makes it immutable.
-- [ ] **HUM-9** — Dependabot alerts and security updates: Settings → Code security and analysis → "Dependabot alerts" → Enable; then "Dependabot security updates" → Enable. Done when GET /repos/{owner}/{repo}/dependabot/alerts answers 200 instead of 403 and .github/dependabot.yml can open its first PR.
+- [x] **HUM-9** — Dependabot in both repos: AskKim/A3-5 and AskKim/Pedigree → Settings → Code security → "Dependabot alerts" → Enable, then "Dependabot security updates" → Enable (the second stays greyed out until the first is on); .github/dependabot.yml already covers npm, gradle and github-actions weekly, and a repo without the file still gets security-update PRs from alerts alone. Done when a dependabot[bot] pull request exists in the repo: GET .../dependabot/alerts cannot confirm it, because this token lacks the security_events scope and answers 403 "Resource not accessible by personal access token" either way, while a disabled repo answers 403 "Dependabot alerts are disabled for this repository".
 - [ ] **HUM-10** — Private vulnerability reporting: Settings → Code security and analysis → "Private vulnerability reporting" → Enable, then confirm the form appears under Security → Advisories → Report a vulnerability, which is the route SECURITY.md sends a reporter to.
 - [ ] **HUM-5** — Legal/licensing sign-off on `THIRD_PARTY_NOTICES.md`, and Search Console submission when the sitemap changed.
 - [ ] **HUM-6** — Final go/no-go on publishing the GitHub Release and updating the live site.
