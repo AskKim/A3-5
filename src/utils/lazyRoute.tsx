@@ -33,11 +33,23 @@ export interface ChunkReloadOptions {
   onDiagnosticEvent?: (entry: LazyRouteDiagnosticEntry) => void;
   onCleanSessionExit?: () => void;
   onReactCrash?: (error: Error, componentStack: string) => void;
+  /**
+   * Runs before the one-time chunk reload, capped at `BEFORE_RELOAD_CAP_MS`.
+   *
+   * A missing chunk usually means this page is running an older build than the origin — a service
+   * worker still serving the previous precache after a deploy. Reloading alone re-reads that same
+   * stale index, so the retry fails the same way; the host wires this to the PWA updater's
+   * `registration.update()` so the reload lands on the build that actually still has the chunk.
+   */
+  onBeforeReload?: () => void | Promise<unknown>;
 }
 
 const noopDiagnostic = (_entry: LazyRouteDiagnosticEntry): void => {};
 const noopCleanExit = (): void => {};
 const noopReactCrash = (_error: Error, _componentStack: string): void => {};
+
+/** How long the pre-reload update check may take before the reload goes ahead anyway. */
+const BEFORE_RELOAD_CAP_MS = 1_500;
 
 const INITIAL_CHUNK_RELOAD_DEFAULTS: Required<ChunkReloadOptions> = {
   reloadSessionKey: DEFAULT_CHUNK_RELOAD_SESSION_KEY,
@@ -46,6 +58,7 @@ const INITIAL_CHUNK_RELOAD_DEFAULTS: Required<ChunkReloadOptions> = {
   onDiagnosticEvent: noopDiagnostic,
   onCleanSessionExit: noopCleanExit,
   onReactCrash: noopReactCrash,
+  onBeforeReload: undefined as unknown as () => void | Promise<unknown>,
 };
 
 let activeChunkReloadDefaults: Required<ChunkReloadOptions> = { ...INITIAL_CHUNK_RELOAD_DEFAULTS };
@@ -63,6 +76,7 @@ export function configureLazyRouteDefaults(overrides: ChunkReloadOptions): void 
     onCleanSessionExit:
       overrides.onCleanSessionExit ?? activeChunkReloadDefaults.onCleanSessionExit,
     onReactCrash: overrides.onReactCrash ?? activeChunkReloadDefaults.onReactCrash,
+    onBeforeReload: overrides.onBeforeReload ?? activeChunkReloadDefaults.onBeforeReload,
   };
 }
 
@@ -111,13 +125,30 @@ export function attemptOneTimeChunkReload(
     return false;
   }
 
-  onCleanExit();
-  onDiagnostic({
-    level: 'warn',
-    category: 'runtime',
-    message: `Corrective action: Reloading app once to refresh outdated module chunk for "${routeLabel}".`,
-  });
-  window.location.reload();
+  const onBeforeReload = options?.onBeforeReload ?? activeChunkReloadDefaults.onBeforeReload;
+  const reload = (): void => {
+    onCleanExit();
+    onDiagnostic({
+      level: 'warn',
+      category: 'runtime',
+      message: `Corrective action: Reloading app once to refresh outdated module chunk for "${routeLabel}".`,
+    });
+    window.location.reload();
+  };
+
+  if (onBeforeReload) {
+    // Ask for a fresh worker first, but never hang the reload on it: the cap is what keeps a slow
+    // or offline update check from turning a recoverable screen into a frozen one.
+    const cap = new Promise<void>((resolve) => {
+      setTimeout(resolve, BEFORE_RELOAD_CAP_MS);
+    });
+    void Promise.race([Promise.resolve().then(onBeforeReload).catch(() => undefined), cap]).then(
+      reload
+    );
+    return true;
+  }
+
+  reload();
   return true;
 }
 

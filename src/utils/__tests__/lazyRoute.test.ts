@@ -81,6 +81,45 @@ describe('lazyRoute chunk loader', () => {
     }
   });
 
+  it('asks the host for a fresh worker before the one-time reload', async () => {
+    const store = new Map<string, string>();
+    const order: string[] = [];
+    vi.stubGlobal('window', {
+      location: {
+        reload: () => {
+          order.push('reload');
+        },
+      },
+      sessionStorage: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => {
+          store.set(k, v);
+        },
+        removeItem: (k: string) => {
+          store.delete(k);
+        },
+      },
+    });
+    vi.stubGlobal('navigator', { onLine: true });
+
+    try {
+      expect(
+        attemptOneTimeChunkReload('Settings', {
+          onBeforeReload: async () => {
+            order.push('update-check');
+          },
+        })
+      ).toBe(true);
+      // A missing chunk after a deploy means the page runs an older build than the origin, so the
+      // reload has to follow the update check — reloading first only re-reads the same stale index.
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      expect(order).toEqual(['update-check', 'reload']);
+    } finally {
+      resetLazyRouteDefaults();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('restores default diagnostic hooks cleanly when resetLazyRouteDefaults is called', async () => {
     const diag = vi.fn();
     configureLazyRouteDefaults({
