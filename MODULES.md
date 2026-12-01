@@ -5,17 +5,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 789
+- **Total Non-Test Source Modules:** 790
 - **Reusable Framework (non-content-specific):** 67 (8.5%)
   - Engine Foundation (`src/engine/`): 35
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 722 (91.5%)
+- **Content-Specific Modules:** 723 (91.5%)
   - Domain Engines (`src/domain/`): 540
   - App Composition & Configs (`src/app/`): 33
   - Storage Adapters & Workers (`src/storage/`): 31
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 52
+  - State Store Hook (`src/hooks/`): 53
   - UI Screens & Modals (`src/components/`): 61
   - Root Entry & Styles (`src/`): 4
 
@@ -118,7 +118,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (722)
+## 2. Content-Specific Modules (723)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (540)
 
@@ -745,7 +745,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (52)
+### Content-Specific State Controller Hook (`src/hooks/`) (53)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -797,6 +797,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/useSyncActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSyncConflictDismissal.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useSyncConflictResolution.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/useSyncOutbox.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/useWorkspaceShellEffects.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |

@@ -356,7 +356,12 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
-        requiredSubstrings: ['normalizeRufusLevel', 'Corrective action:'],
+        requiredSubstrings: ['normalizeRufusLevel'],
+      },
+      {
+        // The outbox's startup recovery log moved with the revision index (IMP-334 sync-outbox slice).
+        filePath: 'src/hooks/workspaceStore/useSyncOutbox.ts',
+        requiredSubstrings: ['Corrective action:'],
       },
       {
         // The startup's all-settled reads moved into the storage slice with IMP-294.
