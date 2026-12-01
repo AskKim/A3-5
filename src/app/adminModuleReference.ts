@@ -463,7 +463,6 @@ export const MODULE_EVIDENCE_LABELS: Readonly<Record<ModuleEvidence, string>> = 
   nothing: 'No code found',
 });
 
-/** The one-line legend the Admin screen prints under the chart. */
 /**
  * What hiding a module does, and what it deliberately leaves alone.
  *
@@ -488,6 +487,7 @@ export const MODULE_HIDER_BEHAVIOUR = Object.freeze({
   ]),
 });
 
+/** The one-line legend the Admin screen prints under the chart. */
 export const MODULE_CHART_LEGEND: readonly string[] = Object.freeze([
   'Hides the screen — the id is a route id, so the page, its navigation entry and its shortcut go away at once, and the next build leaves its module out of the bundle.',
   'Hides its launchers — the module has no route; the buttons that open it check the id and disappear.',
