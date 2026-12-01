@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (281 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (282 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (361)
+## Logged Improvements (362)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6315,3 +6315,18 @@ Status:     active
 1. Restore the read-back cases before the write cases: a delete that reports success and a reader that returns null afterwards is the pair that proves the index and the file both moved.
 2. For the index rebuild, delete `archives-index.json` through the in-memory tree rather than writing a fake: the rebuild path only runs when the index is genuinely absent or unparsable.
 3. Keep the salvage-dump assertions on the parsed JSON, not the metadata alone — a streamed dump that loses a batch still returns a plausible byte size and checksum.
+
+## 2026-12-01 — A Release Is A Manual Dispatch, Not A Pushed Tag
+Why:        The owner releases by opening Actions → Release PWA & Android Bundle → Run workflow and filling the form. Four documents and two preflight prompts still described a release as something that happens when a `v*.*.*` tag is pushed, and the…
+Changed:    `docs/HOW_TO_CREATE_A_RELEASE.md`, `.github/WORKFLOWS_GUIDE.md`, `README.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `prompts/preflight/uni/human-review-needed.md`, `prompts/preflight/uni/run/release-plan.md`, `docs/plans/handoff-v3-pin-readiness.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `docs/HOW_TO_CREATE_A_RELEASE.md` must contain `every release is a manual dispatch`, `Never push a `v*.*.*` tag` — *This is the guide a future reader opens first; without the owner decision at the top it drifts back into describing a tag push as the way to release.*
+- `README.md` must contain `Manual dispatch only — never push a `v*` tag` — *The workflow table is what most readers see before they ever open the release guide, and it used to name the tag trigger as a supported path.*
+- `prompts/preflight/uni/human-review-needed.md` must contain `Do not push the tag yourself` — *The sign-off step is the last instruction a human follows before releasing; an instruction to push the tag there is the one place the mistake would actually be made.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the release path described as one manual press: `workflow_dispatch` with the version in the form, never a local `git tag` + `git push`.
+2. If the tag trigger is ever removed from `release.yml`, drop the "never push a tag" warnings in the same change — a warning about a trigger that no longer exists becomes noise.
+3. Do not describe the release as automatic in any surface: the owner dispatches it, and `docs/HUMAN_ACK.md` rows are ticked at that same press.
