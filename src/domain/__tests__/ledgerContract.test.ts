@@ -12,7 +12,11 @@ import {
   formatLedgerHeader,
   LEDGER_FORMAT_UPDATED,
 } from '../ledgerContract';
-import { IMPROVEMENTS_REGISTRY, formatImprovementsMarkdown } from '../improvementRegistry';
+import {
+  IMPROVEMENTS_REGISTRY,
+  formatImprovementsMarkdown,
+  loadImprovementsProse,
+} from '../improvementRegistry';
 import { INVARIANT_RATIONALES } from '../improvements/rationales';
 import { formatPromptChangelogMarkdown, PROMPT_CHANGES_REGISTRY } from '../promptRegistry';
 import type { ImprovementEntry } from '../improvements/types';
@@ -344,11 +348,14 @@ describe('ledgerContract — append-only header and entry shape', () => {
 });
 
 describe('ledgerContract — registry freshness gate', () => {
-  it('reports no drift for the committed ledgers and catches a hand-edited generated line', () => {
+  it('reports no drift for the committed ledgers and catches a hand-edited generated line', async () => {
+    // Prose lives behind `improvements/prose/` since IMP-373, so the render the gate compares has to
+    // be given the resolved map — exactly what `regen:ledgers` and `verify:improvements` pass.
+    const prose = await loadImprovementsProse();
     expect(
       evaluateLedgerFreshness(
         readLedger('IMPROVEMENTS.md'),
-        formatImprovementsMarkdown(undefined, INVARIANT_RATIONALES)
+        formatImprovementsMarkdown(undefined, INVARIANT_RATIONALES, prose)
       )
     ).toEqual([]);
 

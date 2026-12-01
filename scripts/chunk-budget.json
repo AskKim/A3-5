@@ -1,16 +1,16 @@
 {
-  "chunkCount": 114,
-  "staticEdges": 639,
+  "chunkCount": 116,
+  "staticEdges": 646,
   "largestChunkKiB": 380,
-  "precacheEntries": 129,
-  "precacheKiB": 5349,
+  "precacheEntries": 130,
+  "precacheKiB": 5350,
   "dataChunks": [
     "improvement-registry"
   ],
-  "dataChunkKiB": 1091,
+  "dataChunkKiB": 1006,
   "dataPrecacheKiB": 0,
   "boot": {
-    "maxChunks": 30,
+    "maxChunks": 31,
     "maxKiB": 1229,
     "chunks": [
       "capturedIdeasStore",
@@ -30,6 +30,7 @@
       "pedigreeAppWiring",
       "pedigreeBridge",
       "photoHydration",
+      "preload-helper",
       "primitives",
       "rolldown-runtime",
       "sanitization",

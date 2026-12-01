@@ -32,7 +32,6 @@ describe('improvementRegistry — anti-wipeout tracking & drift verification', (
       expect(entry.title.trim().length).toBeGreaterThan(5);
       expect(entry.files.length).toBeGreaterThan(0);
       expect(entry.invariants.length).toBeGreaterThan(0);
-      expect(entry.restorePlaybook.length).toBeGreaterThan(0);
       for (const inv of entry.invariants) {
         expect(inv.requiredSubstrings.length).toBeGreaterThan(0);
       }
@@ -313,28 +312,30 @@ describe('improvementRegistry — anti-wipeout tracking & drift verification', (
     expect([...LEGACY_IMPROVEMENT_ENTRY_IDS]).toEqual(pinnedSnapshot);
   });
 
-  it('renders a byte-identical ledger from a separately resolved prose map', async () => {
-    // S1 of handoff-registry-prose-split: the renderer must read prose from the map, not off the
-    // entry, or the later split cannot move a field without changing IMPROVEMENTS.md.
+  it('renders a byte-identical ledger from the lazily resolved prose map', async () => {
+    // S1 established the seam; S2 of handoff-registry-prose-split moved the per-file entries' prose
+    // out of the entry modules. The proof now is that re-hydrating the entries from the same map
+    // renders the identical ledger and recovery bundle, so a moved field cannot drift silently.
     const prose = await loadImprovementsProse();
     expect(Object.keys(prose)).toHaveLength(IMPROVEMENTS_REGISTRY.length);
     for (const entry of IMPROVEMENTS_REGISTRY) {
-      expect(prose[entry.id]).toEqual({
-        summary: entry.summary,
-        userIntent: entry.userIntent,
-        restorePlaybook: entry.restorePlaybook,
-      });
+      const resolved = prose[entry.id];
+      expect(resolved).toBeDefined();
+      expect(resolved.summary.length).toBeGreaterThan(0);
+      expect(resolved.userIntent.length).toBeGreaterThan(0);
+      expect(resolved.restorePlaybook.length).toBeGreaterThan(0);
     }
 
-    expect(formatImprovementsMarkdown(undefined, INVARIANT_RATIONALES, prose)).toBe(
-      formatImprovementsMarkdown(undefined, INVARIANT_RATIONALES)
+    const rehydrated = IMPROVEMENTS_REGISTRY.map((entry) => ({ ...entry, ...prose[entry.id] }));
+    expect(formatImprovementsMarkdown(rehydrated, INVARIANT_RATIONALES)).toBe(
+      formatImprovementsMarkdown(undefined, INVARIANT_RATIONALES, prose)
     );
 
     const withMap = JSON.parse(
       buildImprovementsRecoveryJson(undefined, INVARIANT_RATIONALES, prose)
     ) as { exportedAtIsoUtc?: string };
     const withoutMap = JSON.parse(
-      buildImprovementsRecoveryJson(undefined, INVARIANT_RATIONALES)
+      buildImprovementsRecoveryJson(rehydrated, INVARIANT_RATIONALES)
     ) as { exportedAtIsoUtc?: string };
     delete withMap.exportedAtIsoUtc;
     delete withoutMap.exportedAtIsoUtc;

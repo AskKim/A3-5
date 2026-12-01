@@ -21,10 +21,6 @@ export const IMP_337: ImprovementEntry = {
   release: 'post-alpha.3',
   source: 'session',
   decidedOn: '2026-11-30',
-  userIntent:
-    'With the granularity floor landed, one option from that review was still open: a rolling section that would collapse the older `workflow-polish` and `ci-tooling` entries into a single re-written block, on the theory that meta entries are what inflate the log. The owner asked for a decision against the master prompt and the repo guardrails rather than a preference, so the option is settled in writing instead of being re-proposed every few days.',
-  summary:
-    'Declines the rolling churn section. The ledger is a render, not a document: `prompts/master_system_prompt.md` §2 says both ledgers are generated and "never hand-edit" them, and the same section calls the log append-only with the not-yet-written entry as the only control point; `src/domain/improvements/README.md` states that existing entries are never rewritten. `scripts/regen-ledgers.ts` compares the whole file against a fresh render, so a hand-kept section fails `npm run verify` outright and could only exist as renderer output. It also buys nothing for the measured problem: the growth was entries per commit (0.70 on 2026-11-29, 0.21 on 2026-11-30 across 561 commits in four days) and duplicate ids, which the fold-in rule and `claims/` already address. Re-presenting 164 already-appended meta entries would add a second ledger shape, more `merge=ours` render surface and one more place a specific entry hides — in a generated file nobody edits by hand.',
   files: [
     'prompts/master_system_prompt.md',
     'src/domain/improvements/README.md',
@@ -64,11 +60,6 @@ export const IMP_337: ImprovementEntry = {
       rationale:
         'The audit is printed by the verifier and must stay advisory — advice that can fail a landing is a gate, and a gate on history is the rolling section under another name.',
     },
-  ],
-  restorePlaybook: [
-    'Do not reintroduce a rolling or per-category summary block by hand: `npm run verify` re-renders the ledger and reports every line that drifts.',
-    'If a discoverability aid is ever genuinely needed, implement it in `scripts/regen-ledgers.ts` as a deterministic block so the same freshness check covers it, and say which request asked for it.',
-    'Keep the granularity floor in place: entries per outcome plus `claims/` is the fix for growth and id collisions, not a change to how already-appended history is displayed.',
   ],
   rejected:
     'A rolling churn section for `workflow-polish` and `ci-tooling` in `IMPROVEMENTS.md` — older entries in those two categories collapsed into one block that is rewritten as new meta work lands. Declined on the repo\'s own terms: it rewrites the presentation of appended history, which the append-only rule forbids; it cannot be hand-kept, because `regen-ledgers.ts` renders the whole file and `verify:improvements` fails on any drift; and it does not reduce the measured cost — entries per commit and id collisions — which the granularity floor and `claims/` already address. The only compliant form is a deterministic block produced by the renderer, and nothing has asked for one.',
