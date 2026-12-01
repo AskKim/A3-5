@@ -26,8 +26,11 @@
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
-const RECEIPT_PATH = '/tmp/pf-rules-receipt.json';
+/** Per-user scratch path, so two chats on one sandbox never overwrite each other's receipt. */
+const RECEIPT_PATH = path.join(os.tmpdir(), `pf-rules-receipt-${process.getuid?.() ?? 'user'}.json`);
 
 /** The binding documents, in the order the master prompt names them. */
 const RULES: readonly { path: string; role: string }[] = [
