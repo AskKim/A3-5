@@ -47,9 +47,13 @@ export const PROMPTS_CATALOG_NON_PROMPT_SEGMENTS: readonly string[] = [
 ];
 
 const PROMPTS_CATALOG_NON_PROMPT_SUFFIXES: readonly string[] = [
-  '-readme.md',
+  // Any readme, including a plain `README.md` dropped beside the prompts: documentation, not instructions.
+  'readme.md',
   '-wiring.md',
   '.schema.json.md',
+  // The folder's own index (`prompts/README.md`): it says which of the four `master_system_prompt*`
+  // files binds an agent, so it is documentation about the prompts, not instructions anyone runs.
+  'readme.md',
 ];
 
 /** True for a repository-relative or rooted path the Prompts Directory lists. */

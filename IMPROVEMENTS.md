@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (286 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (288 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (398)
+## Logged Improvements (401)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -508,7 +508,7 @@ npm run lint && npm run build
 - `src/storage/storageProtection.ts` must contain `pedigree_manual_offline_v1`, `probeNetworkConnectivity` — *Connectivity governor combines Manual App Offline Mode with a timed AbortController captive-portal probe.*
 - `public/version.json` must contain `minDirectUpgradeSchema` — *Release version manifest must expose current appVersion, schemaVersion, and minDirectUpgradeSchema floor.*
 - `public/status.json` must contain `revokedVersions` — *Remote killswitch manifest must expose allowUpdates and revokedVersions lists.*
-- `src/sw.ts` must contain `denylist: [/^\/api\//, /\/version\.json$/, /\/status\.json$/]` — *Service worker navigation fallback must never intercept or precache uncached version.json / status.json manifests on root or subpaths.*
+- `src/sw.ts` must contain `NAVIGATION_DENYLIST = [/^\/api\//, /\/version\.json$/, /\/status\.json$/]` — *Service worker navigation fallback must never intercept or precache uncached version.json / status.json manifests on root or subpaths.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `buildPedigreeBranchViewport`, `getGen3BranchIndex`, and `getGen3BranchesWithKnownAncestors` in `src/domain/pedigreeCalculator.ts` wired into `PedigreeScreen.tsx`.
@@ -5816,7 +5816,7 @@ Status:     active
 
 ## 2026-11-30 — Close the Workspace Store Split at the Wiring Boundary
 Why:        The Q7 store split had one step left, and it was deliberately not another slice: with the snapshot reload and the shell effects already out, what remained was state, ports, wiring and the return literal.…
-Changed:    `src/hooks/workspaceStore/README.md`, `src/hooks/__tests__/storeSliceBoundary.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSyncOutbox.ts`, `docs/plans/handoff-workspace-store-slices.yaml`, `src/domain/improvements/claims/IMP-334.json`, `src/domain/improvements/entries/imp-334.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
+Changed:    `src/hooks/workspaceStore/README.md`, `src/hooks/__tests__/storeSliceBoundary.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSyncOutbox.ts`, `src/hooks/workspaceStore/useCloudOAuthCallbackEffect.ts`, `src/hooks/__tests__/cloudOAuthCallbackEffect.test.tsx`, `docs/plans/handoff-workspace-store-slices.yaml`, `src/domain/improvements/claims/IMP-334.json`, `src/domain/improvements/entries/imp-334.ts`, `scripts/chunk-budget.json`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6038,9 +6038,9 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `index.html` must contain `pedigree-static-intro`, `<h1>The Free Pedigree Project</h1>`, `%SITE_VERSION%`, `"@type": "WebSite"` — *The static intro is the only content a non-rendering crawler can index; losing it puts the indexable URL back to zero characters, and the WebSite node is what separates an app…*
-- `src/App.tsx` must contain `href={`?route=${item.id}`}` — *The anchors are the crawlable link graph; reverting navigation to plain buttons removes every edge a crawler can follow, which is the defect this entry exists to close.*
+- `src/App.tsx` must contain `href={routeHrefFor(item.id, import.meta.env.BASE_URL)}` — *The anchors are the crawlable link graph; reverting navigation to plain buttons removes every edge a crawler can follow, which is the defect this entry exists to close.*
   - Forbidden regression: `onClick={() => handlePrimaryNavClick(item.id)}`
-- `public/robots.txt` must contain `Disallow: %SITE_BASE%prompts-manifest.json`, `Sitemap: %SITE_URL%sitemap.xml`, `User-agent: GPTBot` — *The token form keeps the block correct on a subpath build; a bare `Disallow: /` would de-index the whole app.*
+- `public/robots.txt` must contain `Disallow: %SITE_BASE%assets/prompts-manifest.json`, `Sitemap: %SITE_URL%sitemap.xml`, `User-agent: GPTBot` — *The token form keeps the block correct on a subpath build; a bare `Disallow: /` would de-index the whole app.*
   - Forbidden regression: `Disallow: /`
 - `public/404.html` must contain `<meta name="robots" content="noindex" />`, `%SITE_BASE%` — *Without `noindex` the redirect stub is indexable thin content, and dropping the tokenised redirect breaks the Pages SPA fallback.*
 - `public/llms.txt` must contain `%SITE_URL%`, `AGPL-3.0-or-later` — *The token form is what keeps the summary correct on a subpath build, and the licence line is the one claim a copy of this file must not lose.*
@@ -6395,18 +6395,21 @@ Status:     active
 2. Keep the running-major line a warning: promoting it to a failure blocks every sweep on a host the tree does not control, which is the reason AI Studio boots still work.
 3. `.nvmrc` stays a bare major; `verify:sweep-hygiene` compares majors only, so a patch bump needs no edit.
 
-## 2026-12-01 — The Prune Warning and the Flush Result Are Checked
+## 2026-12-01 — The Prune Warning, the Flush Result and the Vault-Index Self-Heal Are Checked
 Why:        The warning that tells a breeder an old local backup rolled off without an off-device copy is stored as a JSON row in `localStorage`, and nothing tested what happens when that row is unreadable, written by an older version, or accumulated…
-Changed:    `src/storage/__tests__/opfsStoragePruneWarning.test.ts`, `scripts/chunk-budget.json`
+Changed:    `src/storage/__tests__/opfsStoragePruneWarning.test.ts`, `src/storage/__tests__/opfsStorageSalvage.test.ts`, `scripts/chunk-budget.json`
 Status:     active
 
 **Automated Invariants Checked:**
 - `src/storage/__tests__/opfsStoragePruneWarning.test.ts` must contain `readOpfsPruneSyncWarning`, `flushOpfsBackupsToSyncFolder`, `manualCap: 1` — *The real-prune case is the only one that reaches the writer; a reader-only suite passes while the count-accumulation branch stays dark.*
+- `src/storage/__tests__/opfsStorageSalvage.test.ts` must contain `vault-index.json`, `recovery-pre-reset-20260101.json`, `dumpRawRecordsToOpfsRecoveryBackup` — *These are the self-heal and recovery-failure contracts: a lost or corrupt index must be rebuilt from the backup files (kind, counts, version and checksum derived per file) while…*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The newest entry pins the measured data-chunk ceiling; older entries carry the shape token so the next ratchet edits one place.*
 
 **Restoration Playbook if Overwritten:**
 1. Assert the stored row through the public reader, not `localStorage` directly: the reader is what normalises a stranger row, and a direct `getItem` assertion keeps the normalisation untested.
 2. For the prune writer, drive a real save past the cap with `policyOverride`; a hand-written warning row cannot reach the accumulation branch.
+3. Delete or corrupt `vault-index.json` inside the OPFS mock and read through `listOpfsVaultBackups`: that public door is what the screens use, and it rebuilds the index only when the reader finds no usable rows.
+4. Inject the unwritable-dump failure through `createInMemoryOpfsMock({ onCreateWritable })` rather than stubbing `writeFileToOpfsDir`: the thrown write is what makes `dumpRawRecordsToOpfsRecoveryBackup` answer null and leave the vault list empty.
 
 ## 2026-12-01 — The Per-File Entries Stop Carrying Their Own Prose
 Why:        The registry payload grows with every entry because prose is the bulk of it. Establish the seam in S1, then move the per-file entries first so the pattern — and the gate that proves the ledger did not change — is settled before the five…
@@ -6537,14 +6540,14 @@ Status:     active
 2. Keep the gate invariant in step with the wording — `verify:agent-config` fails on a missing needle, so change both together.
 3. Do not re-add an offer to tag to any close-out line, and do not dispatch `release.yml` from an agent run: the owner presses it.
 
-## 2026-12-01 — The Cage Prompt, the Show Vault, the Editors and the Settings Row Are Checked
+## 2026-12-01 — The Cage Prompt, the Show Vault, the Editors, the Settings Row and the Facility Board Are Checked
 Why:        Two of the screen's silent risks are decisions rather than layout: filling a pen past its capacity and entering a show while an animal is still inside a medication withdrawal window.…
 Changed:    `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`, `scripts/chunk-budget.json`
 Rejected:   Driving the cage path from the default board view: the quick-assign select and its confirm panel only exist in the list view, so the suite switches the housing toggle first instead of asserting on `FacilityPenBoard`. Submitting the new-location form through `fireEvent.submit` rather than a button click, because the capacity and maintenance-interval boxes are typed below/above their own min/max and the browser refuses that click before the handler runs.
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx` must contain `Assign Anyway`, `Medication Withdrawal Overlaps Show Date`, `Save Show Anyway`, `Attach E-Leg Photo`, `Maximum 6 e-leg certificates per animal per show reached.`, `Compressing...`, `Add Location`, `Save Location`, `Edit label for`, `Remove location`, `Pinned as Startup Page`, `pre-remove-species`, `Remove Empty `, `Close migration modal` — *These labels are the ask-first, vault, location-editor and settings contracts: lose them and the suite passes while the screen over-fills a pen, saves an entry inside a withdrawal…*
+- `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx` must contain `Assign Anyway`, `Medication Withdrawal Overlaps Show Date`, `Save Show Anyway`, `Attach E-Leg Photo`, `Maximum 6 e-leg certificates per animal per show reached.`, `Compressing...`, `Add Location`, `Save Location`, `Edit label for`, `Remove location`, `Pinned as Startup Page`, `pre-remove-species`, `Remove Empty `, `Close migration modal`, `Clear Non-Testing Data (`, `pre-remove-non-testing`, `Close full-screen facility board`, `QR Cage Cards — ` — *These labels are the ask-first, vault, location-editor, settings and housing contracts: lose them and the suite passes while the screen over-fills a pen, saves an entry inside a…*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The data-chunk ceiling is derived from the registry source (IMP-384), so this entry keeps the shape token and lets `--write-budget` re-measure it instead of pinning a number that…*
 
 **Restoration Playbook if Overwritten:**
@@ -6555,6 +6558,8 @@ Status:     active
 5. The settings section renders in both the ready card and the main hub, so a case that blanks animals, breedings and tasks still finds it; its record counts come from `activeData` (`testingRecordCount`, `totalRecordCount`) while the non-testing count is computed from the snapshot, so overriding props alone cannot make the non-testing path appear.
 6. On the ready card both the card and the settings row render Add Testing Data, so query the settings controls by their unique confirm labels instead.
 7. Submit the new-location form with `fireEvent.submit(form)`, not a Save Location click, when the case is about the handler clamps: jsdom applies the number inputs' own min/max like a browser, so a 0 capacity or a 400-day interval never reaches the handler through a click.
+8. To reach the non-testing clear panel, pass a `snapshot` whose animals carry non-`seed-` ids: `nonTestingCount` is `countSpeciesNonTestingRecords(snapshot, name)`, so overriding `activeData` alone never renders the button. Keep `activeData` in step with that snapshot so the herd counts stay coherent.
+9. The batch cage-card preview arrives through a lazy `PrintPreviewModal`: await `findByRole('dialog', { name }, { timeout: 5000 })` and close it with its `Close preview` button. `QR Cards` only renders while `facilityBoardModel.totals.totalOccupants > 0`, so the fixture needs animals with an explicit `cageLocation` matching a cage.
 
 ## 2026-12-01 — The Scan Engine Is Ours, And The Preview Cannot Run Script
 Why:        A deep audit of the site found that `createWorker("eng", 1, { logger })` passed no `workerPath`/`corePath`/`langPath`, so tesseract.js used its `cdn.jsdelivr.net` defaults: the scanner downloaded third-party JavaScript and 3 MB of English…
@@ -6591,7 +6596,7 @@ Status:     active
 
 ## 2026-12-01 — A Merged Plan Hold Rebuilds Its Marker From the Claim
 Why:        Two chats can be on different handoffs and both land, and the repo already regenerates its rendered ledgers after a merge for exactly that reason.…
-Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `src/domain/improvementClaims.ts`, `src/domain/__tests__/improvementClaims.test.ts`, `scripts/improvement-id.ts`, `scripts/registry-entries.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `scripts/post-git-merge.sh`, `AGENTS.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-389.json`, `src/domain/improvements/entries/imp-389.ts`, `src/domain/improvements/prose/imp-389.ts`, `IMPROVEMENTS.md`
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `src/domain/improvementClaims.ts`, `src/domain/__tests__/improvementClaims.test.ts`, `scripts/improvement-id.ts`, `scripts/registry-entries.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `scripts/post-git-merge.sh`, `AGENTS.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `GEMINI.md`, `src/domain/improvements/claims/README.md`, `src/domain/improvements/claims/IMP-389.json`, `src/domain/improvements/entries/imp-389.ts`, `src/domain/improvements/prose/imp-389.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6599,8 +6604,8 @@ Status:     active
 - `scripts/plan-claim.ts` must contain `case 'reconcile'`, `holdMarkerRepair` — *Without the command the only cure for a divergent pair is a hand edit of another chat's marker, which is the collision this removes.*
 - `scripts/post-git-merge.sh` must contain `scripts/plan-claim.ts reconcile`, `improvement-id.ts reconcile` — *The hook is what makes it automatic: a merge that never calls reconcile ships the stale marker and `verify:plans` fails on main for every chat.*
 - `scripts/verify-plans.ts` must contain `plans:claim -- reconcile` — *The gate still refuses a divergent pair, but it now names the one command that repairs it instead of asking the reader which side is stale.*
-- `src/domain/improvementClaims.ts` must contain `claimTokenRepair`, `claimReconcilePlan` — *The second pair this entry covers: an id claim and its entry repeat the same token in two files, so the rule that only a mismatch writes — and that the entry wins — has to stay…*
-- `scripts/improvement-id.ts` must contain `case 'reconcile'`, `claimReconcilePlan` — *Without the command the only cure for a drifted token is a hand edit of a claim file, and `verify:entries` names a repair nobody can run.*
+- `src/domain/improvementClaims.ts` must contain `claimTokenRepair`, `claimReconcilePlan`, `claimPrunePlan`, `CLAIM_PRUNE_GRACE_MS` — *The second pair this entry covers: an id claim and its entry repeat the same token in two files, so the rule that only a mismatch writes — and that the entry wins — has to stay…*
+- `scripts/improvement-id.ts` must contain `case 'reconcile'`, `claimReconcilePlan`, `sweepAbandonedClaims` — *Without the command the only cure for a drifted token is a hand edit of a claim file, and `verify:entries` names a repair nobody can run.…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the claim authoritative: it is machine-written and carries the heartbeat, so `holdMarkerRepair` rewrites the marker and never the claim JSON.
@@ -6785,7 +6790,7 @@ Changed:    `scripts/pre-merge-check.ts`, `scripts/handoff-sync.ts`, `scripts/RE
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/pre-merge-check.ts` must contain `worktree`, `--detach`, `verify:gates`, `FETCH_HEAD`, `process.exitCode`, `core.excludesFile` — *The gates must run on a checkout of the fetched commit, in a worktree that is detached and removed again; running them in the working tree is exactly the post-merge reading this…*
+- `scripts/pre-merge-check.ts` must contain `worktree`, `--detach`, `verify:gates`, `FETCH_HEAD`, `process.exitCode`, `core.excludesFile`, `Cannot find (?:module|package)`, `stale local install` — *The gates must run on a checkout of the fetched commit, in a worktree that is detached and removed again; running them in the working tree is exactly the post-merge reading this…*
 - `package.json` must contain `pre-merge:check`, `scripts/pre-merge-check.ts` — *The command is the interface: a script that only exists as a file is the one nobody runs before merging.*
 - `scripts/handoff-sync.ts` must contain `pre-merge:check`, `--no-fetch`, `process.exit(2)`, `FETCH_HEAD` — *The check runs itself when `origin/main` is ahead, so a merge is never started blind: `--no-fetch` reuses the sync fetch that already happened (and `FETCH_HEAD` is what that fetch…*
 - `scripts/README.md` must contain `pre-merge:check` — *Every gate in this repo is listed with what it fails on, and a check that never appears in that table is invisible to the next agent that reads the repo instead of the chat.*
@@ -6794,7 +6799,7 @@ Status:     active
 1. Run it before every merge of `origin/main`, not after a rejected push: `npm run pre-merge:check`. Exit 1 means the merge will carry those gates in; they are still yours to repair before anything lands, so fix them before merging rather than after.
 2. Never let it run the gates in the working tree — the whole value is that the tree being checked is the one being merged. The `--detach` worktree plus the temp-directory path is what guarantees that; keep both.
 3. The gate list is parsed out of `scripts["verify:gates"]` in `package.json`, split on `&&`, so a new gate added to the chain is checked for free and flags such as `audit:docs -- --check` survive. A hardcoded list here would go stale silently.
-4. It symlinks `node_modules` rather than installing, so it measures gate state and not dependency state. After a lockfile change, a dependency-level failure means nothing until `npm ci` has run in the real tree — and because a symlink is not matched by a `.gitignore` `node_modules/` entry, the gates run with a per-process `core.excludesFile` naming it, or `verify:agent-config` calls the fetched tree dirty and reports a red it does not have.
+4. It symlinks `node_modules` rather than installing, so it measures gate state and not dependency state: a `Cannot find module` for a package the fetched `package.json` declares is marked `STALE` and ends the run with exit 2 naming `npm ci`. Do not widen that branch — an undeclared missing module, or one failure among others, stays a real red, and the exit code must stay 2 so a stale install is never read as green. After a lockfile change, a dependency-level failure means nothing until `npm ci` has run in the real tree — and because a symlink is not matched by a `.gitignore` `node_modules/` entry, the gates run with a per-process `core.excludesFile` naming it, or `verify:agent-config` calls the fetched tree dirty and reports a red it does not have.
 5. Keep the coverage floor out. `verify:coverage` takes minutes and this check is meant to sit inside a single shell call; the post-merge `npm run verify` is where the floor belongs.
 6. The automatic wiring spawns this with `--no-fetch` and only when `behind > 0`: reusing the sync fetch and skipping a merge-free tree is what keeps `handoff:sync` at about twenty seconds. In `handoff-sync.ts` anything other than exit 0 or 1 becomes the sync's own exit 2 — collapsing that into a warning or a PASS is the one change that would make the wiring worse than none.
 
@@ -6865,10 +6870,11 @@ Status:     active
 
 ## 2026-12-01 — The Sweep Asks Whether The Answers Changed, Not Just Whether The Code Is Tidy
 Why:        The owner asked which general topic the preflight collection was missing. The evaluation found the collection thorough on structure, hygiene, security and publishing, and empty on behaviour: nothing verified that the app still computes the…
-Changed:    `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/run/regression-check.md`, `prompts/preflight/uni/run/read/regression-check-readme.md`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/pf-launcher-uni-wiring.md`, `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/improvements/claims/IMP-409.json`, `src/domain/improvements/entries/imp-409.ts`, `src/domain/improvements/prose/imp-409.ts`, `scripts/chunk-budget.json`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Changed:    `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/run/regression-check.md`, `prompts/preflight/uni/run/read/regression-check-readme.md`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/pf-launcher-uni-wiring.md`, `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/promptsCatalog.ts`, `src/domain/improvements/claims/IMP-409.json`, `src/domain/improvements/entries/imp-409.ts`, `src/domain/improvements/prose/imp-409.ts`, `scripts/chunk-budget.json`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
+- `src/domain/promptsCatalog.ts` must contain `'readme.md'` — *A readme beside the prompts is documentation, not instructions anyone runs: the catalog test counts what this suffix list excludes, so a root `README.md` entering the catalog is a…*
 - `prompts/preflight/uni/manifest/preflight.manifest.json` must contain `"id": "regression-check"`, `"phase": "A"` — *The step is scheduled from the manifest and nowhere else, so a hand-added launcher line would be overwritten by the next `preflight:gen --write`;…*
 - `prompts/preflight/uni/run/regression-check.md` must contain `Track A — Expectation Integrity`, `UNVERIFIED: derived`, `deferred_gates`, `UPGRADE: schema` — *Three of these are the whole design: expectation churn is the cheap detector, `UNVERIFIED: derived` is what stops a snapshot regenerated by the run from counting as evidence, and…*
 - `prompts/preflight/uni/run/read/regression-check-readme.md` must contain `## Part 1: Plain-English Guide`, `expectation-diff` — *A step whose readme does not say what it is not gets re-scoped by the next reader into a second backup round trip; the dual-audience halves are also a lint gate.*
@@ -6916,9 +6922,10 @@ Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/planClaims.ts` must contain `PLAN_ACTIVITY_WINDOW_HOURS`, `planWorkedUnclaimed` — *The window and the predicate are the whole reporting rule; inlining either into a script would put the same number in two places and let the gate and the CLI disagree about what…*
-- `scripts/verify-plans.ts` must contain `WORKED-UNCLAIMED`, `planWorkedUnclaimed`, `has a [WIP] step but no claim` — *Dropping the advisory line returns an unclaimed-but-active plan to looking free, which is the collision this entry exists to stop;…*
-- `scripts/plan-claim.ts` must contain `planWorkedUnclaimed`, `formatTouchedAge` — *`list` must enumerate every open plan rather than only claims, and `claim` must warn before taking a plan edited minutes ago;…*
+- `src/domain/planClaims.ts` must contain `PLAN_ACTIVITY_WINDOW_HOURS`, `planWorkedUnclaimed`, `planWorkedByAnother` — *The window and the predicate are the whole reporting rule; inlining either into a script would put the same number in two places and let the gate and the CLI disagree about what…*
+- `scripts/verify-plans.ts` must contain `WORKED-UNCLAIMED`, `planWorkedByAnother`, `has a [WIP] step but no claim` — *Dropping the advisory line returns an unclaimed-but-active plan to looking free, which is the collision this entry exists to stop;…*
+- `scripts/plan-activity.ts` must contain `--no-merges`, `reflog`, `planTouches` — *One path-filtered log with `--no-merges` plus the reflog is what keeps the report at three git calls and keeps a landing merge from counting as an edit;…*
+- `scripts/plan-claim.ts` must contain `planTouches`, `formatTouchedAge` — *`list` must enumerate every open plan rather than only claims, and `claim` must warn before taking a plan edited minutes ago;…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the window tied to `PLAN_HOLD_QUIET_HOURS`: two different lengths would make "worked" and "quiet" disagree about the same hold.
@@ -6937,3 +6944,56 @@ Status:     active
 1. Do not delete the HTML strip when adding the stub, and do not delete the stub when the strip is in place: the tag removal is what stops a future Vite version from re-adding it to the page, while the stub is what stops modules that import the client from dialling out.
 2. If a stub export is ever missing, the failure is a runtime `undefined is not a function` in dev only — check the real client’s export list before assuming a bundling bug: today it is `ErrorOverlay, createHotContext, injectQuery, removeStyle, updateStyle`.
 3. Verify with the served module, not the page: `curl /@vite/client | grep -c "new WebSocket"` must be 0, and a load of the preview host must show an empty console in the browser log.
+
+## 2026-12-01 — A Rule File Must Be One Document Before A Gate May Call It Green
+Why:        The owner asked what had allowed a session to work for hundreds of tool calls without opening `prompts/master_system_prompt.md`, and then pointed out that the gate built in response never touched three of the reasons given: nothing marked…
+Changed:    `scripts/verify-agent-config.ts`, `scripts/agent-rules.ts`, `prompts/README.md`, `.clinerules`, `.cursor/rules/project.mdc`, `.roorules`, `.windsurfrules`, `CLAUDE.md`, `.github/copilot-instructions.md`
+Rejected:   Deleting the four superseded `master_system_prompt_old_*` copies so the folder has one candidate: removal of prompt history is the owner’s call, and an index answers the ambiguity without losing the record. Moving the marker check into a new standalone gate was rejected too — it belongs in the gate that already reads every rule file.
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-agent-config.ts` must contain `CONFLICT_MARKER`, `conflictScope`, `RULES_INDEX`, `id: 'rules-load'` — *Presence of text is not coherence: a conflicted file carries both sides, so every needle check passes while no platform can follow the result.…*
+- `prompts/README.md` must contain `master_system_prompt.md`, `not binding`, `npm run rules:load` — *Four files in that folder are named `master_system_prompt`, and the superseded copies are the larger ones — a listing alone points at the wrong file.…*
+- `scripts/agent-rules.ts` must contain `const CORE`, `The binding core` — *The core is printed before the documents, not instead of them: the load has to be cheap enough to be worth doing, or the reason to skip it survives the gate.*
+
+**Restoration Playbook if Overwritten:**
+1. Never resolve a rule-file conflict by keeping one side: the sides are usually bullets that both belong (`Landing Authority` and `Release Are Owner-Only` are not alternatives). Reconcile to the union, then re-run `verify:agent-config`.
+2. Keep the marker sweep over every path the gate reads, not just the eight platform files: the archive-and-close-out paths are the ones nothing else parses.
+3. Keep `CORE` a summary with the documents named. If it grows into a fourth rulebook, the folder has the same problem the index was written to solve.
+4. Do not add `prompts/README.md` to `RULES_CHAIN`: that list feeds the rules receipt, and the index is not one of the loaded documents — a fourth receipt entry fails every session that ran `rules:load` before the index existed.
+5. When a platform file is added, it inherits every invariant including `rules-load`; add the command line in the same commit or the gate fails with a message naming the file.
+
+## 2026-12-01 — Hold The OCR Parser Out Of This Release
+Why:        The owner said the OCR module is not ready for the upcoming version and asked for it to be put on the hide list rather than left visible.
+Changed:    `src/app/moduleHiderIds.ts`, `src/domain/improvements/entries/imp-416.ts`, `src/domain/improvements/prose/imp-416.ts`, `src/domain/improvements/claims/IMP-416.json`, `src/components/ImportExportHubScreen.tsx`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/moduleHiderIds.ts` must contain `'ocr-parser': 'hidden',` — *One word is the whole switch for a route-less module: flipping it back puts the scanner launcher in front of keepers again, and this release has no proof the parser reads real…*
+
+**Restoration Playbook if Overwritten:**
+1. Flip `ocr-parser` back to `active` in `MODULE_STATUS` and rebuild; no other file needs to change, because the launcher gate is already in place.
+2. Do not add it to the omission plugin: it has no route, so a stub would leave the shared pipeline imports unresolved.
+3. Before re-enabling, run the parser against a real pedigree card and a real vet document end to end — the module is registered `tested` for its unit suite, not for field accuracy.
+
+## 2026-12-01 — A Twelve-URL Crawl Surface: Prerendered Path Routes, Real 404s and an Indexability Gate
+Why:        The crawl audit scored the site 74/100 and named the two remaining blocks: one indexable URL for eleven screens, and verification evidence only the owner can supply.…
+Changed:    `index.html`, `src/App.tsx`, `src/domain/routePaths.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/sw.ts`, `src/components/PromptsDirectoryScreen.tsx`, `scripts/prerender.ts`, `scripts/siteIdentity.ts`, `scripts/verify-site-identity.ts`, `scripts/verify-indexability.ts`, `scripts/indexnow.mjs`, `vite.config.ts`, `public/sitemap.xml`, `public/robots.txt`, `.github/workflows/ci.yml`, `AGENTS.md`, `scripts/verify-sweep-parity.ts`, `scripts/chunk-budget.json`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/entries/imp-348.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/prerender.ts` must contain `export async function emitPrerenderedPages`, `'BreadcrumbList'`, `routeHrefFor` — *The prerender emitter is the whole multi-URL surface: losing it leaves one indexable URL and the eleven screens back to query views, and dropping the breadcrumb leaves the…*
+- `index.html` must contain `<!-- PRERENDER_INTRO_START -->`, `<!-- PRERENDER_JSONLD_START -->`, `<!-- PRERENDER_VERIFICATION_START -->` — *The markers are the contract the emitter rewrites: without them a build either fails loudly or ships twelve copies of the landing page, and the verification region is where the…*
+- `public/sitemap.xml` must contain `%SITE_URL%herd/`, `%SITE_URL%importExport/` — *The sitemap is the indexable URL budget; a single `<loc>` is the finding this entry exists to close, so the twelve tokenised entries must stay.*
+- `src/sw.ts` must contain `isAppNavigation`, `routeNameFromPathname`, `status: 404` — *A catch-all navigation fallback answered every unknown path with the shell at status 200, which is the soft-404 the crawl audit recorded;…*
+- `public/robots.txt` must contain `Disallow: %SITE_BASE%assets/prompts-manifest.json` — *The prompt corpus is a developer artifact, not a page: moving it under `assets/` only keeps it out of the crawl path while the block and the on-demand fetch both stay.*
+- `scripts/verify-indexability.ts` must contain `MIN_TEXT_CHARS = 300`, `MAX_REACHABLE_BYTES` — *The gate is the code half of the verification dimension: without its text floor and crawl-budget ceiling a future build could shrink the pages back to a shell and still read as…*
+- `scripts/siteIdentity.ts` must contain `GOOGLE_SITE_VERIFICATION`, `BingSiteAuth.xml`, `INDEXNOW_KEY` — *The ownership proof must come from the build environment, never the tree: a committed verification value is a leaked secret, and a placeholder file is a failed verification the…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the prerender emitter writing one page per `DEEP_LINKABLE_ROUTE_NAMES` entry; collapsing it back to one page returns the site to a single indexable URL and a thin-content penalty.
+2. Keep the `PRERENDER_INTRO_*`, `PRERENDER_JSONLD_*` and `PRERENDER_VERIFICATION_*` markers in `index.html`: the emitter and the verification injection fail loudly without them, and a missing marker is a build failure rather than a silently unprerendered page.
+3. Keep the worker navigation handler per path. A catch-all fallback answers an unknown address with the app shell at 200, which is the soft-404 the audit recorded.
+4. Keep `?route=` working: QR codes, calendar/share links, app shortcuts and the Android wrapper all emit it. It must canonicalise in-process, never redirect, because the wrapper feeds it straight into the WebView.
+5. Re-pin `BOOT_ENTRY_LOCK_CHECKSUMS` whenever `index.html` or `src/App.tsx` changes.
+6. Verification values come from build secrets only. Never commit a `google-site-verification` value, `msvalidate.01` value, `BingSiteAuth.xml` or an IndexNow key; a missing secret must produce no tag and no file rather than a placeholder.

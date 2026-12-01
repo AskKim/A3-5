@@ -49,7 +49,9 @@ export const IMP_348: ImprovementEntry = {
     },
     {
       filePath: 'src/App.tsx',
-      requiredSubstrings: ['href={`?route=${item.id}`}'],
+      // IMP-417 moved the anchors from `?route=` to the prerendered path; the link graph is the
+      // thing this invariant protects, not the query form it was first written in.
+      requiredSubstrings: ['href={routeHrefFor(item.id, import.meta.env.BASE_URL)}'],
       forbiddenSubstrings: ['onClick={() => handlePrimaryNavClick(item.id)}'],
       rationale:
         'The anchors are the crawlable link graph; reverting navigation to plain buttons removes every edge a crawler can follow, which is the defect this entry exists to close.',
@@ -57,7 +59,8 @@ export const IMP_348: ImprovementEntry = {
     {
       filePath: 'public/robots.txt',
       requiredSubstrings: [
-        'Disallow: %SITE_BASE%prompts-manifest.json',
+        // IMP-417 moved the corpus under `assets/`; the block itself is what this protects.
+        'Disallow: %SITE_BASE%assets/prompts-manifest.json',
         'Sitemap: %SITE_URL%sitemap.xml',
         'User-agent: GPTBot',
       ],

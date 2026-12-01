@@ -231,7 +231,7 @@ answer is never mistaken for a finished job.
   a red tree is never pushed; state is synced by merging `origin/main`, never by force-push, rebase
   or rewriting another chat's commits; rendered ledgers are regenerated rather than hand-resolved; a
   rejected push is merged and re-checked, not forced; and `release`, `deploy-pages.yml`, `release.yml`
-  and the Pages source stay untouched (§11) — the authority covers `main` only. A handoff is finished
+  and the Pages source stay untouched (§11) — the authority covers `main` only. This repo's `main` is deliberately unprotected while the dev work runs — land directly here, and never read a rejected push as a licence to add a ruleset or turn this policy into pull requests; protection arrives with the live copy. A handoff is finished
   only when its commits are on `main`: a local commit, an unpushed branch or a green local gate run is
   not a landing, so land it instead of asking. Never offer, claim or start another handoff while this
   run's work is unlanded.
@@ -247,6 +247,12 @@ answer is never mistaken for a finished job.
   a merge containing it) is the tip or in `origin/main`'s history, then report that SHA in the closing
   line. A rejected push, a merge left uncommitted, or a "pushed" branch that main does not contain is
   unlanded: merge, re-check and land it, or report the blocker — never call it done.
+- **Clean up behind the landing, in the same run.** A branch pushed only to get landed (a ruleset that
+  refuses a direct push, a pre-landing check) is deleted as soon as its commits are in `origin/main`:
+  `git push origin --delete <branch>`, or `DELETE /repos/…/git/refs/heads/<branch>`, then confirm the
+  remote no longer lists it. The run also stops the dev server it started and removes its `/tmp`
+  scratch. Never delete a branch whose commits are not on `main`, one another chat or the owner is
+  working on, or a live/release branch; when one has to stay, the closing line names it and says why.
 - **Omit it only where the other status lines are omitted** (§7, §0).
 
 ---
@@ -287,6 +293,7 @@ lockfile is stale or a dependency change is intentional.
 | 8b | Chunk graph | `npm run verify:chunks` — must run after `npm run build`; fails on any new circular chunk import (ratchet in `scripts/chunk-cycle-allowlist.json`) |
 | 8d | Reflow | `npm run verify:reflow-browser` (build-only; needs Chromium) |
 | 8c | Hidden modules | `npm run verify:hidden-omission` — must run after `npm run build`; fails when `dist/hidden-omitted.json` disagrees with `MODULE_STATUS`, an omitted screen's module name survives in an emitted asset, or the service worker still precaches it |
+| 8e | Crawl surface | `npm run verify:indexability` — must run after `npm run build`; fails when a sitemap URL has no emitted page, a canonical is not self-referential, a page's no-JS text falls under the floor or loses its anchors, JSON-LD fails to parse or repeats an `@id`, the soft-404 wiring is missing, or a large non-page artifact is reachable |
 | 9 | Pages subpath build | `npm run build -- --base="/<repo-name>/"` then assert `dist/robots.txt`, `dist/sitemap.xml`, manifest `start_url`/`scope`/`id` of `./`, subpath asset + manifest references in `index.html`; re-run the root build afterwards to leave `dist/` in root form |
 | 9b | Site identity | `npm run verify:site-identity -- --base="/<repo-name>/"` — run on step 9's subpath build, before the root rebuild; fails when the canonical link, the `robots.txt` sitemap URL, the `sitemap.xml` `<loc>` or the `404.html` redirect (meta refresh, script redirect or fallback link) disagrees with `--base`. `deploy-pages.yml` runs the same gate under Bun: `bun scripts/verify-site-identity.ts --base="…"` |
 

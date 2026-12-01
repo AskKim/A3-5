@@ -12,7 +12,9 @@ cannot be ignored by writing the file anyway.
 - `npm run improvements:id -- next` prints the next free id without writing anything, reading the
   local registry, `origin/main` (or the last fetch) and the claims on both.
 - `npm run improvements:id -- list` shows outstanding claims with their date and branch.
-- `npm run improvements:id -- prune` deletes claims whose id already has an entry.
+- `npm run improvements:id -- prune` (also run by `claim`) deletes only abandoned claims: no entry,
+  and claimed more than a day ago. A claim whose entry landed is kept because the token check needs
+  it, and a fresh reservation is kept even when another chat has landed an entry above it.
 
 Claims are data, not registry entries: they are never rendered into `IMPROVEMENTS.md`, and deleting
 one after its entry lands changes nothing about the entry.

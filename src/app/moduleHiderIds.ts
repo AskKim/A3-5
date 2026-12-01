@@ -103,7 +103,7 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'report-dto': 'active',
   'backup-vault': 'active',
   'ics-calendar': 'active',
-  'ocr-parser': 'active',
+  'ocr-parser': 'hidden',
   'p2p-sync': 'active',
   'cloud-sync': 'active',
   importExport: 'active',

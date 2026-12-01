@@ -371,8 +371,10 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       {
         filePath: 'src/sw.ts',
         // The denylist moved with the hand-written worker (IMP-199): `injectManifest` means the
-        // navigation fallback is ours, not generated, so the guard lives where it is read.
-        requiredSubstrings: ['denylist: [/^\\/api\\//, /\\/version\\.json$/, /\\/status\\.json$/]'],
+        // navigation fallback is ours, not generated, so the guard lives where it is read. IMP-417
+        // renamed it `NAVIGATION_DENYLIST` when the catch-all fallback became a per-path handler;
+        // the three exclusions are unchanged.
+        requiredSubstrings: ['NAVIGATION_DENYLIST = [/^\\/api\\//, /\\/version\\.json$/, /\\/status\\.json$/]'],
       },
     ],
   },
