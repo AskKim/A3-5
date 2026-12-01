@@ -5,7 +5,9 @@
  * PART 1 — FOR HUMANS: The workspace-store split is closed: state, ports, wiring and the 200-key
  * return stay, and a test stops any hook body from growing past 80 lines again. The 2026-12-01
  * sync-outbox slice moved the max-rev index, its hydration and the retention bound into
- * `useSyncOutbox.ts`, taking the store from 1,790 to 1,710 lines with the hook order unchanged.
+ * `useSyncOutbox.ts`, taking the store from 1,790 to 1,710 lines with the hook order unchanged; the
+ * species-profile slice now takes the shared `sliceCorePorts` bundle instead of re-listing its ten
+ * capabilities, and `slicePorts.test.ts` proves that wiring at compile time.
  * PART 2 — FOR AI / DEVELOPERS: IMP-334, allocated from `claims/IMP-334.json` (claimToken below).
  * Registered through the generated `./index.ts`; do not move it into a `registry-part-0N.ts` file.
  */
