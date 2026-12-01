@@ -44,9 +44,9 @@ export const IMP_403: ImprovementEntry = {
     },
     {
       filePath: 'scripts/handoff-sync.ts',
-      requiredSubstrings: ['pre-merge:check', '--no-fetch', 'process.exit(2)'],
+      requiredSubstrings: ['pre-merge:check', '--no-fetch', 'process.exit(2)', 'FETCH_HEAD'],
       rationale:
-        'The check runs itself when `origin/main` is ahead, so a merge is never started blind: `--no-fetch` reuses the sync fetch that already happened, and a check that could not be evaluated has to fail the sync (`process.exit(2)`) rather than let a PASS line stand — an unevaluated gate run reported as green is the failure this tool exists to remove.',
+        'The check runs itself when `origin/main` is ahead, so a merge is never started blind: `--no-fetch` reuses the sync fetch that already happened (and `FETCH_HEAD` is what that fetch wrote, so a stale tracking ref cannot hide the pending merge), and a check that could not be evaluated has to fail the sync (`process.exit(2)`) rather than let a PASS line stand — an unevaluated gate run reported as green is the failure this tool exists to remove.',
     },
     {
       filePath: 'scripts/README.md',

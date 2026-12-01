@@ -6754,7 +6754,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `scripts/pre-merge-check.ts` must contain `worktree`, `--detach`, `verify:gates`, `FETCH_HEAD`, `process.exitCode` — *The gates must run on a checkout of the fetched commit, in a worktree that is detached and removed again; running them in the working tree is exactly the post-merge reading this…*
 - `package.json` must contain `pre-merge:check`, `scripts/pre-merge-check.ts` — *The command is the interface: a script that only exists as a file is the one nobody runs before merging.*
-- `scripts/handoff-sync.ts` must contain `pre-merge:check`, `--no-fetch`, `process.exit(2)` — *The check runs itself when `origin/main` is ahead, so a merge is never started blind: `--no-fetch` reuses the sync fetch that already happened, and a check that could not be…*
+- `scripts/handoff-sync.ts` must contain `pre-merge:check`, `--no-fetch`, `process.exit(2)`, `FETCH_HEAD` — *The check runs itself when `origin/main` is ahead, so a merge is never started blind: `--no-fetch` reuses the sync fetch that already happened (and `FETCH_HEAD` is what that fetch…*
 - `scripts/README.md` must contain `pre-merge:check` — *Every gate in this repo is listed with what it fails on, and a check that never appears in that table is invisible to the next agent that reads the repo instead of the chat.*
 
 **Restoration Playbook if Overwritten:**

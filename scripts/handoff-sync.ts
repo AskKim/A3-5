@@ -14,7 +14,9 @@
  * Read-only sync report (`scripts/handoff-sync.ts`). No file is written, nothing is pushed.
  *
  *   - `behind` (`HEAD..origin/main`) is a FAILURE: merge `origin/main` before the next block, or the
- *     block is written against a tree main no longer has.
+ *     block is written against a tree main no longer has. The comparison uses the commit this run's
+ *     own `fetch` just wrote to `FETCH_HEAD`, because a clone with no tracking ref (or a stale one)
+ *     otherwise reports "0 new" while the push is rejected.
  *   - `ahead` (`origin/main..HEAD`) is a WARNING at a block boundary and a FAILURE under `--strict`
  *     (handoff start): unlanded commits are invisible to every other chat, so `AGENTS.md` §8 makes
  *     landing them the first step rather than the last.
@@ -62,8 +64,8 @@ function count(range: string): number {
  * above, and `--ref origin/main` keeps the checker's `FETCH_HEAD` fallback for a clone with no
  * tracking ref. Output is captured: a green run becomes one line, a red one its failing gates.
  */
-function preMergeReport(): { status: number; output: string } {
-  const result = spawnSync('npm', ['run', 'pre-merge:check', '--', '--no-fetch', '--ref', BASE_REF], {
+function preMergeReport(mainSha: string): { status: number; output: string } {
+  const result = spawnSync('npm', ['run', 'pre-merge:check', '--', '--no-fetch', '--ref', mainSha], {
     cwd: process.cwd(),
     encoding: 'utf8',
   });
@@ -79,10 +81,21 @@ if (!fetched) {
   process.exit(2);
 }
 
+// `git fetch origin main` writes the fetched commit to `FETCH_HEAD` whether or not this clone keeps
+// a tracking ref, and it is the same fetch the pre-merge check reuses. Reading `origin/main` here
+// instead let a stale ref report "0 new" on the very tree a push just rejected.
+const mainSha = tryGit(['rev-parse', '--verify', '--quiet', 'FETCH_HEAD^{commit}']);
+if (mainSha === undefined || mainSha.length === 0) {
+  console.error(
+    `[handoff:sync] FAIL — cannot resolve the fetched ${BASE_REF} commit; a skipped sync check is not a green one.`
+  );
+  process.exit(2);
+}
+
 const head = git(['rev-parse', '--short', 'HEAD']);
-const base = git(['rev-parse', '--short', BASE_REF]);
-const behind = count(`HEAD..${BASE_REF}`);
-const ahead = count(`${BASE_REF}..HEAD`);
+const base = mainSha.slice(0, 7);
+const behind = count(`HEAD..${mainSha}`);
+const ahead = count(`${mainSha}..HEAD`);
 const dirty = (tryGit(['status', '--porcelain']) ?? '')
   .split('\n')
   .filter((line) => line.trim().length > 0).length;
@@ -91,7 +104,7 @@ const problems: string[] = [];
 const warnings: string[] = [];
 
 if (behind > 0) {
-  const sample = git(['log', '--oneline', `HEAD..${BASE_REF}`])
+  const sample = git(['log', '--oneline', `HEAD..${mainSha}`])
     .split('\n')
     .slice(0, 3)
     .join('; ');
@@ -100,7 +113,7 @@ if (behind > 0) {
   );
 }
 if (ahead > 0) {
-  const sample = git(['log', '--oneline', `${BASE_REF}..HEAD`])
+  const sample = git(['log', '--oneline', `${mainSha}..HEAD`])
     .split('\n')
     .slice(0, 5)
     .join('; ');
@@ -137,7 +150,7 @@ if (fs.existsSync(CLAIMS_DIR)) {
       holds.push({ plan, label: claim.label, baseBehind: 0 });
       continue;
     }
-    const baseBehind = count(`${baseSha}..${BASE_REF}`);
+    const baseBehind = count(`${baseSha}..${mainSha}`);
     holds.push({ plan, label: claim.label, baseBehind });
     if (baseBehind > 0) {
       warnings.push(
@@ -151,7 +164,7 @@ if (fs.existsSync(CLAIMS_DIR)) {
 // affordable: with nothing to merge there is no fetched tree to question, so nothing is spawned.
 let preMergeNote = '';
 if (behind > 0) {
-  const preMerge = preMergeReport();
+  const preMerge = preMergeReport(mainSha);
   const rawLines = preMerge.output.split('\n').map((line) => line.replace(/\r$/, ''));
   const lines = rawLines.map((line) => line.trim());
   if (preMerge.status !== 0 && preMerge.status !== 1) {
