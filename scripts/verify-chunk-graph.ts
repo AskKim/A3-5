@@ -37,9 +37,11 @@
  * is **derived** from the registry source size (`DATA_CHUNK_SOURCE_RATIO`), because a ceiling that
  * has to be raised by hand for every ledger entry is a rubber stamp, not a ratchet — `main` went red
  * twice that way. A normal entry grows source and chunk together and edits nothing; only chunk
- * growth with no matching source growth can break the ceiling. The `dataChunkKiB` value in
- * `chunk-budget.json` is therefore a record of the last measurement, not the cap. These chunks stay
- * precached on purpose: dropping them broke first-offline-open (IMP-088).
+ * growth with no matching source growth can break the ceiling. Every chunk the registry source
+ * renders belongs in `dataChunks` — the entries chunk **and** the lazily loaded `ledger-prose` one —
+ * because prose left classified as code simply moved the re-pin loop to `largestChunkKiB`. The
+ * `dataChunkKiB` value in `chunk-budget.json` is therefore a record of the last measurement, not the
+ * cap. These chunks stay precached on purpose: dropping them broke first-offline-open (IMP-088).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -198,27 +200,24 @@ const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
 
 /**
  * The data-chunk ceiling is derived from the registry source it renders, never re-pinned per entry.
- * Measured 2026-12-01 after the ledger prose split: 785,546 bytes under `src/domain/improvements`
- * (tests and the lazily loaded `prose/` modules excluded) render as 518,402 bytes of
- * `improvement-registry` chunk — a ratio of 0.660, held at a 522 KiB ceiling. `prose/` is excluded
- * on purpose: those strings leave in the separate `ledger-prose` chunk, so counting them would
- * inflate a ceiling they no longer feed. The ratio carries the minifier's constant factor; 0.68
- * leaves room for the wrapper one more entry adds beyond its own bytes. A bundler change or a new registry
- * shape is the only reason to re-derive this, and it is one edit here instead of a
- * `chunk-budget.json` raise plus a registry pin on every ledger entry (IMP-384).
+ * Measured 2026-12-01 with both data chunks declared (`improvement-registry` + `ledger-prose`):
+ * 1,693,999 bytes under `src/domain/improvements` (tests excluded) render as 1,190,712 bytes of
+ * data chunk — a ratio of 0.703, held at a 1,207 KiB ceiling. The source walk includes `prose/`
+ * because that chunk is data too: classifying prose as code is what moved the re-pin loop onto
+ * `largestChunkKiB`, where one added sentence cost a budget raise. The ratio carries the minifier's
+ * constant factor; 0.73 leaves room for the wrapper one more entry adds beyond its own bytes. A
+ * bundler change or a new registry shape is the only reason to re-derive this, and it is one edit
+ * here instead of a `chunk-budget.json` raise plus a registry pin on every ledger entry (IMP-384).
  */
-const DATA_CHUNK_SOURCE_RATIO = 0.68;
+const DATA_CHUNK_SOURCE_RATIO = 0.73;
 const REGISTRY_SOURCE_DIR = path.join(ROOT, 'src', 'domain', 'improvements');
-const REGISTRY_PROSE_DIR = path.join(REGISTRY_SOURCE_DIR, 'prose');
 
 function registrySourceBytes(): number {
   let total = 0;
   for (const entry of fs.readdirSync(REGISTRY_SOURCE_DIR, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || !entry.name.endsWith('.ts') || entry.name.endsWith('.test.ts')) continue;
-    const full = path.join(entry.parentPath, entry.name);
     if (entry.parentPath.split(path.sep).includes('__tests__')) continue;
-    if (full.startsWith(`${REGISTRY_PROSE_DIR}${path.sep}`)) continue;
-    total += fs.statSync(full).size;
+    total += fs.statSync(path.join(entry.parentPath, entry.name)).size;
   }
   return total;
 }

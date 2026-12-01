@@ -6484,13 +6484,14 @@ Status:     active
 
 ## 2026-12-01 — The Registry Data Ceiling Is Derived, Not Re-Pinned
 Why:        Recording a fix in the improvement registry kept turning `main` red. Every entry adds prose to a lazily loaded registry chunk, the chunk sat at a budget somebody had measured by hand, and the next entry pushed it over until a person raised…
-Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-375.ts`, `scripts/README.md`, `docs/plans/handoff-merge-collisions.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-375.ts`, `scripts/README.md`, `docs/plans/handoff-merge-collisions.yaml`, `docs/plans/handoff-structural-debt.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIO`, `registrySourceBytes`, `dataCeilingKiB` — *The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"dataChunks": [` — *The chunk is still named and its last measurement still recorded, so a reader can see what the ceiling was derived against; the number is no longer what the gate enforces.*
 - `scripts/README.md` must contain `derived from the registry source size` — *The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.*
+- `docs/plans/handoff-structural-debt.yaml` must contain `In use, not dead`, `developmentScreenStoreProps.ts` — *That plan instructed a chat to adopt or delete a layer three builders already import; the corrected premise is what stops the deletion from being attempted.*
 
 **Restoration Playbook if Overwritten:**
 1. Remember the ceiling is derived: never re-add a numeric `dataChunkKiB` token to a registry entry, and never raise `scripts/chunk-budget.json` to make one entry pass.
