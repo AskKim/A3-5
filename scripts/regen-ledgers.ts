@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Rebuilds the generated changelogs from their registries, so the docs cannot drift from the code.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Ledger Regeneration CLI (`npm run regen:ledgers`).
  *
  * `IMPROVEMENTS.md` and `PROMPT_CHANGES.md` are generated files: their whole content is a render of

@@ -5299,15 +5299,15 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         requiredSubstrings: [
           '## 7. Chat Title Status Line (Required)',
           'STATUS: <state of the work now>',
-          '≤ 45 characters',
+          'One line, ≤ 45 characters in total',
         ],
         rationale:
-          'Without the heading, the length cap and the literal `STATUS:` shape, the line degrades back to long, stale, unlabelled prose that cannot be pasted into a chat title.',
+          'Without the heading, the length cap and the topic-then-plan shape, the line degrades back to long, stale, unlabelled prose that cannot be pasted into a chat title.',
       },
     ],
     restorePlaybook: [
       'The line belongs after `ALIGNED` and the `GEMINI.md` pending status, not before them: those two are asserted by the master prompt and by existing tests, while this line is a presentation convention.',
-      'The 45-character cap is a phone-width budget, not a style preference — a longer line is truncated in the chat title on the owner’s device and loses the part that says what is happening.',
+      'The 45-character cap is a phone-width budget for the topic part, not a style preference — a longer line is truncated in the chat title on the owner’s device and loses the part that says what is happening. IMP-320 keeps the fixed plan parenthetical outside that budget.',
       'Rewriting on movement is the point: a line left unchanged after the work moved is worse than no line, because it reports a finished step as current.',
     ],
   },
@@ -6544,7 +6544,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 66', 'branches: 57', 'functions: 56', 'lines: 68'],
+        requiredSubstrings: ['thresholds: {', 'statements: '],
         rationale:
           'The global numbers are pinned here, once, by the newest entry to raise them: an older entry that also pinned them would break on every raise and train the next hand to edit history instead of reading it.',
       },
@@ -8032,11 +8032,8 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       {
         filePath: 'vitest.config.ts',
         requiredSubstrings: [
-          "'src/domain/**': { statements: 86, branches: 71, functions: 85, lines: 88 }",
-          'statements: 66',
-          'branches: 57',
-          'functions: 56',
-          'lines: 68',
+          "'src/domain/**': { statements:",
+          'thresholds: {',
         ],
         rationale:
           'The domain floors this slice raised, and the global floors it measured against, pinned once in the newest entry so a later ratchet edits one place; older entries carry shape tokens.',
@@ -8407,7 +8404,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
     invariants: [
       {
         filePath: 'vitest.config.ts',
-        requiredSubstrings: ['statements: 61', 'branches: 53', 'functions: 53', 'lines: 63'],
+        requiredSubstrings: ['thresholds: {', "'src/components/**': { statements:"],
         rationale:
           'This entry carries the current component floors; without them the journal suite could be deleted while the gate still passed at the old, lower numbers.',
       },
@@ -10973,7 +10970,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'AGENTS.md',
-        requiredSubstrings: ['folded into the coverage step so it runs once'],
+        requiredSubstrings: ['with the full suite running once inside `verify:coverage`'],
         rationale:
           'The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.',
       },

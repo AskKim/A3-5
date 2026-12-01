@@ -39,7 +39,7 @@ The Free Pedigree Project is a digital pedigree book, breeding planner, and herd
 ### How Does Your Data Move?
 1. **Saving Records:** When you add an animal, record a breeding date, or log a chore, the data is saved into your device's built-in local database.
 2. **Backing Up:** You can create a complete backup with 1 click. You can save the backup file onto a USB drive, email it to yourself, or store it in your personal cloud folder.
-3. **Sharing Between Breeders:** You can export standard pedigree certificates and print cage cards; each card carries a QR code that jumps straight to that animal's record in the app. Sending a whole pedigree phone-to-phone by QR is planned, not built yet.
+3. **Sharing Between Breeders:** You can export standard pedigree certificates and print cage cards; each card carries a QR code that jumps straight to that animal's record in the app. Sending a whole pedigree phone-to-phone by QR is planned for `v0.1.0-alpha.4`, not built yet.
 4. **Protected on the Device:** The Android app mirrors verified snapshots into its own private folder, so records survive a WebView upgrade or a browser storage eviction. In a plain browser tab, also keep a backup: browsers may clear site storage.
 
 ### Simple Folder Guide
@@ -49,7 +49,7 @@ The Free Pedigree Project is a digital pedigree book, breeding planner, and herd
 - `desktop-wrapper/` — The lightweight blueprint for running as a standalone desktop app on Windows, macOS, and Linux.
 - `docs/` — User manuals, release/deployment guides, contracts, decision records, and architecture references. Start at [docs/README.md](./docs/README.md).
 - `prompts/` & `scripts/` — Protected engineering prompts, preflight tooling, and the automated verification gates (see [scripts/README.md](./scripts/README.md)).
-- Layer and folder READMEs: [`src/engine/`](./src/engine/README.md), [`src/features/`](./src/features/README.md), [`src/storage/`](./src/storage/README.md), [`src/hooks/workspaceStore/`](./src/hooks/workspaceStore/README.md).
+- Layer and folder READMEs: start at [`src/README.md`](./src/README.md) — every layer and sub-folder (`app/`, `app/ports/`, `components/`, `domain/`, `domain/importers/`, `domain/exporters/`, `engine/`, `features/`, `hooks/`, `hooks/workspaceStore/`, `native/`, `storage/`, `utils/`) has its own.
 
 ---
 
@@ -65,7 +65,7 @@ The Free Pedigree Project is a digital pedigree book, breeding planner, and herd
 
 ### Three-Layer Modular Boundaries
 - **Layer 1: Content-Agnostic Engine (`@engine/*`, `src/engine/`):** Contains **zero livestock or pedigree terms**. Provides pure cryptographic hashing, sanitization, QR encoding, P2P sync primitives, swappable `IStorageAdapter` implementations (`MemoryStorageAdapter`, `IndexedDbStorageAdapter`, `OpfsStorageAdapter`, `SqliteWasmStorageAdapter`, `NativeBridgeStorageAdapter`), and universal `IPlatformBridge` contracts.
-- **Layer 2: Reusable Feature Modules (`@features/*`, `src/features/`):** Decoupled, self-contained business engines (`csv-importer`, `csv-exporter`, `backup-vault`, `document-export`, `ics-calendar`, `ocr-parser`). Cross-feature sibling imports are strictly prohibited (`@features/A` cannot import `@features/B`).
+- **Layer 2: Reusable Feature Modules (`@features/*`, `src/features/`):** Decoupled, self-contained business engines (`csv-importer`, `csv-exporter`, `backup-vault`, `document-export`, `ics-calendar`, `ocr-parser`, `reminders`). Cross-feature sibling imports are strictly prohibited (`@features/A` cannot import `@features/B`).
 - **Layer 3: Domain & Application (`@domain/*` in `src/domain/`, `@app/*` in `src/app/`):** Multi-species terminology dictionaries, animal profile schemas, CSV mapping configs, and composition wiring binding engine and feature layers to The Free Pedigree Project.
 
 ### Multi-Platform Storage Routing & Eviction Guardrails
@@ -120,7 +120,7 @@ All automated checks, builds, website deployments, Android APKs, and codebase ex
 - **Extract Android Wrapper (`unzip.yml`)** *(Manual)* — Unpacks a root `.zip` into `android-wrapper/` and cleans up the archive.
 - **Repo Guardrails & Workflow Validation (`guardrails.yml`)** *(Automatic on push/PR or manual)* — Validates all workflow files, keeps `import/`, `export/`, `upload/`, `old/`, and `master_system_prompt.md` safe, and blocks accidental `/import/` or `/old/` bundling.
 - **Security & Dependency Hygiene Audit (`security-audit.yml`)** *(Weekly / dependency edits / manual)* — Checks for leaked secrets/keystores, enforces Android minimal-dependency rules, and runs an advisory `npm audit`.
-- **Release PWA & Android Bundle (`release.yml`)** *(Version tags `v*.*.*` or manual)* — Verifies cross-file version sync, packages the built PWA `.zip` and thin Android WebView `.apk` files with `.sha256` checksums, and attaches both to the GitHub Release on tags.
+- **Release PWA & Android Bundle (`release.yml`)** *(Manual dispatch only — never push a `v*` tag)* — Verifies cross-file version sync, packages the built PWA `.zip` and thin Android WebView `.apk` files with `.sha256` checksums, and attaches both to the GitHub Release that the dispatch creates.
 - **Preflight CI (`preflight.yml`)** *(Automatic on push/PR or manual)* — Validates the preflight manifest schema, regenerates wiring/TOC helpers, and executes the preflight context runner.
 
 ### License

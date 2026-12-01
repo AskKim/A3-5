@@ -1,3 +1,8 @@
+/*
+ * PART 1 — FOR HUMANS: Takes the web app's reminder schedule and hands it to Android's scheduler.
+ * PART 2 — FOR AI / DEVELOPERS:
+ */
+
 package org.askkim.pedigree.wrapper
 
 import android.content.Context

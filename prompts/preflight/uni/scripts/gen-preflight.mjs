@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+//
+// PART 1 — FOR HUMANS: Generates the launcher steps from the preflight manifest, so the checklist has one source of truth.
+// PART 2 — FOR AI / DEVELOPERS:
+//
 // SPDX-FileCopyrightText: 2024-2026 AskKim
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
@@ -112,7 +116,7 @@ export function validateManifest(data) {
 /** A human-gated step says so on its own line, generated rather than repeated in the manifest. */
 function gateSuffix(step) {
   return step.human_signoff
-    ? ' **HUMAN GATE** — logs `awaiting_human` unless a person confirms it with `--human-signoff`.'
+    ? ' **HUMAN GATE** — logs `awaiting_human` and queues its items in `docs/HUMAN_ACK.md`; the release workflow refuses to cut until they are signed off with `npm run human-ack -- sign <id>` (or `--human-signoff "<who/how>"` on the step).'
     : '';
 }
 
@@ -230,8 +234,9 @@ export function renderWiring(data) {
     '  no human gates, so it always reaches the end.',
     '- **release** — the tail in `pf-release-uni.md`. It only runs when cutting a release, because',
     '  it ends in decisions a person has to make. A step in this track may declare',
-    '  `human_signoff`, which `preflight-log.mjs` turns into `awaiting_human` unless',
-    '  `--human-signoff "<who/how>"` is supplied. The generator rejects a human gate on a',
+    '  `human_signoff`, which `preflight-log.mjs` records as `awaiting_human` without holding the',
+    '  run: its items are queued in `docs/HUMAN_ACK.md`, and `.github/workflows/release.yml`',
+    '  refuses to cut while any of them is unticked. The generator rejects a human gate on a',
     '  `preflight` step, because that would block every ordinary run.',
     '',
     '## Phase Routing And Runner Brackets',
@@ -312,10 +317,13 @@ export function renderReleaseLauncher(data) {
     '',
     '## Human Gates',
     '',
-    'A step marked **HUMAN GATE** cannot be closed by the runner that did the machine work.',
-    '`preflight-log.mjs` writes `awaiting_human` for it unless `--human-signoff "<who/how>"` is',
-    'passed, and it holds the resume cursor on that step rather than advancing. Only the owner can',
-    'clear one, and the release is not cut until they do.',
+    'A step marked **HUMAN GATE** cannot be closed by the runner that did the machine work, and it no',
+    'longer stops the run either: `preflight-log.mjs` records `awaiting_human` and moves on, so the',
+    'release tail can still reach `COMPLETE`. Its items are declared in the prompt module and rendered',
+    'into `docs/HUMAN_ACK.md`; tick one with `npm run human-ack -- sign <id> --note "<what you',
+    'checked>"`, or pass `--human-signoff "<who/how>"` when the person did the checks in the same run.',
+    'The gate then sits where the decision is: `.github/workflows/release.yml` prints the open rows',
+    'into the run summary and fails the dispatch unless `allow_unacked` is ticked.',
     '',
     '## Exit Contract',
     '',

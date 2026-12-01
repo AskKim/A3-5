@@ -10,9 +10,10 @@ pedigree domain. They may import `@engine/*` and their own files, and nothing el
 | `csv-importer` | `csvImporter.ts`, `csvParser.ts`, `types.ts` | Schema-driven tabular import: header normalization, column mapping, type inference, preview rows, conflict-ready values. |
 | `csv-exporter` | `csvExporter.ts`, `types.ts` | RFC 4180 serialization with formula-injection escaping. |
 | `backup-vault` | `portableVault.ts` | Portable vault archive framing with SHA-256 payload verification. |
-| `document-export` | `htmlPrintPackage.ts` | Builds a self-contained HTML print package and hands it to a platform print bridge. |
+| `document-export` | `htmlPrintPackage.ts`, `printStagePresenters.ts` | Builds a self-contained HTML print package and hands it to a platform print bridge; the presenters hold the print-stage CSS scoping, `@page` detection and export-failure wording. |
 | `ics-calendar` | `icsBuilder.ts` | RFC 5545 event stream builder, including all-day entries. |
 | `ocr-parser` | `ocrTextPipeline.ts` | 2D line grouping and rule-based field extraction over OCR text. |
+| `reminders` | `reminderSchedule.ts` | Decides which reminders are due within a horizon, minus delivered ones and with snoozes pushed to their wake time. Delivery belongs to `@app/ports/reminders`, never to this feature. |
 
 `featureModule.interface.ts` defines the optional `IFeatureModule` lifecycle (`metadata`,
 `initialize`, `dispose`, `getStateSnapshot`) for features that need one.

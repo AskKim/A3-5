@@ -25,7 +25,7 @@ GitHub Actions are automated helpers that run on GitHub's servers whenever you s
 | **Extract Android Wrapper** | `unzip.yml` | Manual only | Unpacks a `.zip` file placed at the repo root into `android-wrapper/` and cleans up the `.zip`. |
 | **Repo Guardrails & Workflow Validation** | `guardrails.yml` | Automatic on every push & PR, or manual | Checks that workflow files are valid and protected folders (`import/`, `export/`, `upload/`, `old/`) are intact. |
 | **Security & Dependency Hygiene Audit** | `security-audit.yml` | Weekly (Mondays), dependency edits, or manual | Checks that no secret keys were committed and checks packages for known security issues. |
-| **Release PWA & Android Bundle** | `release.yml` | On version tags (`v*.*.*`), or manual | Verifies version alignment, builds the PWA `.zip` and thin Android WebView `.apk` files with `.sha256` checksums, and attaches both to the GitHub Release. |
+| **Release PWA & Android Bundle** | `release.yml` | Manual dispatch only in this repo's release process (a `v*.*.*` tag push also triggers it — never push one) | Verifies version alignment, builds the PWA `.zip` and thin Android WebView `.apk` files with `.sha256` checksums, and attaches both to the GitHub Release. |
 | **Preflight CI** | `preflight.yml` | Automatic on every push & PR, or manual | Validates the preflight manifest schema, generates wiring/TOC helpers, and runs the preflight context script. |
 
 ---
@@ -103,7 +103,7 @@ CI runs a subset of `npm run verify`: the registry, prompt, module, Android and 
 - **Can it run on other branches?** Yes — in **Actions → Release PWA & Android Bundle → Run workflow**, use the **Use workflow from** dropdown to pick any branch that already has `.github/workflows/release.yml` on it. *(Note: if an older branch like `release` was created before `release.yml` existed, use GitHub's **Releases → Draft a new release** page instead and set **Target** to that branch!)*
 - **How to run it:**
   - **Manual test/download (or publish from a branch):** Go to **Actions → Release PWA & Android Bundle → Run workflow**, choose the branch, type a version like `v0.1.0-alpha.3`, and optionally check **Also create an official GitHub Release & tag on the selected branch** (check pre-release for alpha/beta versions).
-  - **Official GitHub Release via tag:** Push a Git tag starting with `v` (for example `v0.1.0-alpha.3`). The workflow automatically verifies version sync, builds the PWA `.zip` and Android `.apk` packages, generates `.sha256` checksums, and attaches everything to the GitHub Release under **Releases**.
+  - **Official GitHub Release:** use that same **Run workflow** press and tick **Also create an official GitHub Release & tag on the selected branch**. The run verifies version sync, builds the PWA `.zip` and Android `.apk` packages, generates `.sha256` checksums, creates the tag, and attaches everything to the GitHub Release under **Releases**. Do not push a `v*` tag yourself: `release.yml` also triggers on tag pushes, so a pushed tag starts a release with no form and no press.
 
 ### 9. Preflight CI (`preflight.yml`) — *Preflight Manifest & Context Verification*
 - **When to use it:** Runs automatically on pushes and Pull Requests, or manually via **Run workflow** with optional `branch`, `version`, and `dry_run` inputs.

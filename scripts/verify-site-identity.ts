@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Checks a finished build's canonical link, sitemap and 404 redirect all agree on the site's address.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * CI Site-Identity Gate (`scripts/verify-site-identity.ts`).
  *
  * Fails a finished build whose public URLs stopped matching the `--base` it was built with:

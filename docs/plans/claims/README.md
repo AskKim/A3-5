@@ -1,0 +1,70 @@
+# `docs/plans/claims/` — Claimed Handoffs
+
+One JSON file per held handoff, named `<plan>.json` (for example
+`handoff-workspace-store-slices.json`). It is written together with the plan's `held_by:` key, so the
+marker and the claim cannot disagree, and it carries a heartbeat.
+
+```json
+{
+  "plan": "handoff-workspace-store-slices",
+  "label": "c9361e0",
+  "claimedAt": "2026-11-30T17:40:00Z",
+  "heartbeatAt": "2026-11-30T17:40:00Z",
+  "branch": "freebuff/c9361e0"
+}
+```
+
+## Commands
+
+```bash
+npm run plans:claim -- claim --plan handoff-<topic> --mine <label>   # start, or re-claim
+npm run plans:claim -- claim --plan handoff-child --mine <label> --parent handoff-parent
+npm run plans:claim -- touch --plan handoff-<topic> --mine <label>   # heartbeat on later runs
+npm run plans:claim -- release --plan handoff-<topic> --mine <label> --reason finished
+npm run plans:claim -- release --plan handoff-parent --mine <label> --with-children
+npm run plans:claim -- list                                          # state and age per claim
+```
+
+`--reason` takes `finished`, `abandoned` or `handed-off` and is printed with the release so the
+deletion commit can say why the handoff ended; the reason is not stored in a shared file.
+
+## A quiet hold belongs to whoever claims it next
+
+`claim` refreshes `origin/main` first (`--no-fetch` skips it) and compares the base-branch claim
+with the local one, newest heartbeat first. A **live** hold by another chat is refused, naming the
+holder and its age; a hold past the 8-hour window is **adopted** — the new label takes the claim,
+`claimedAt` becomes the adoption time, and the command says whose hold it replaced. Without that, a
+plan `verify:plans` scores free could not actually be claimed.
+
+`touch` and `release` only act on a hold whose label matches `--mine`; `--force` is the only override
+and says out loud that it is breaking another chat's hold. A local `release` prints that it is not a
+landing: the plan's deletion and the claim's removal count only once they are on `main`.
+
+## Secondary handoffs keep both claims
+
+When a project is too large for one file, the chat splits off `handoff-child` and claims it with
+`--parent handoff-parent`. The parent is claimed (or re-affirmed) for the same label in the same
+command, because splitting is not handing the parent off — the work is still running, in a second
+file. From then on:
+
+- `touch` on the child refreshes the parent's heartbeat as well, so a long child run cannot make the
+  parent look abandoned.
+- `release` on a parent with live children is refused; `--with-children` releases the pair together.
+- A child without a live parent — unclaimed, held by another label, finished, quiet, or in a parent
+  cycle — fails `verify:plans`. A parent therefore cannot drift back to free while its child is open.
+
+## What `verify:plans` does with them
+
+- A `held_by:` with no claim file **fails** the gate: a marker alone is not a reservation.
+- A claim and a marker naming different labels fail, as does a claim whose plan file is gone or has
+  nothing left to do.
+- A claim whose `heartbeatAt` is older than **8 hours** is **quiet**: it still appears on its own
+  `QUIET …` line with its age, but it is counted out of `held=` and back into the free plans. That is
+  the point of the file: a hold left behind by a chat that stopped answering stops hiding the plan,
+  without anyone having to guess whether that chat is still there.
+- `touch` on later runs is what keeps a live hold live. A claim written once and never touched goes
+  quiet after the window; that is intentional. A live hold inside the final two hours of the window
+  appears on its own `EXPIRING …` line, so a long run can refresh it before it lapses.
+
+The heartbeat is a fact about the claim file, not proof of what another chat is doing right now.
+`held=` means "claimed, and the claim is current"; the transcript of another chat stays unreadable.

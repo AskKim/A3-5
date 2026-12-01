@@ -2,10 +2,14 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Checks every source module's header has a plain-English half and a technical half.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Dual-Audience Header Verifier (`scripts/verify-dual-audience.ts`).
  *
- * Every `src/**` module carries the same two-part header the docs use: a plain-English
- * Part 1 for someone who does not read code, then the technical Part 2. That convention
+ * Every `src/**` module - and every `scripts/*.ts` gate that protects them - carries the same
+ * two-part header the docs use: a plain-English Part 1 for someone who does not read code, then
+ * the technical Part 2. That convention
  * existed only in memory before, so it decayed into single-audience files.
  *
  * It is a ratchet now, not a flag day: a newly added module must comply immediately, and
@@ -19,7 +23,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const SRC_ROOT = 'src';
+const SOURCE_ROOTS = ['src', 'scripts'] as const;
 const ALLOWLIST_PATH = 'scripts/dual-audience-allowlist.json';
 const PART1_MARKER = /^ \* PART 1 — FOR HUMANS: \S/m;
 const PART2_MARKER = ' * PART 2 — FOR AI / DEVELOPERS:';
@@ -81,7 +85,7 @@ function hasHeader(text: string): { part1: number; part2: number } {
 }
 
 function main(): void {
-  const modules = walk(SRC_ROOT)
+  const modules = SOURCE_ROOTS.flatMap((root) => walk(root))
     .filter(isSourceModule)
     .map((path) => path.replace(/\\/g, '/'))
     .sort();

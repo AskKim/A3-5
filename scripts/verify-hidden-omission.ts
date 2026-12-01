@@ -22,7 +22,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds';
-import { hiddenRouteIdsFor, parseRouteScreens, planHiddenOmission } from './hidden-omission-plan';
+import {
+  hiddenContentModulesWithoutRoute,
+  hiddenRouteIdsFor,
+  parseRouteScreens,
+  planHiddenOmission,
+} from './hidden-omission-plan';
 
 interface OmittedManifest {
   readonly omitted: readonly { id: string; modulePath: string; exportName: string }[];
@@ -51,6 +56,7 @@ function readJson<T>(file: string): T | null {
 
 const manifest = readJson<OmittedManifest>(path.join(DIST, 'hidden-omitted.json'));
 const budget = readJson<ChunkBudget>(path.resolve('scripts/chunk-budget.json'));
+const screenless: string[] = [];
 
 if (!manifest) {
   fail('dist/hidden-omitted.json is missing — run `npm run build` first, or the plugin did not run.');
@@ -63,6 +69,7 @@ if (!manifest) {
     parsed,
     hiddenRouteIdsFor(parsed.routeIds, HIDDEN_MODULE_IDS)
   );
+  screenless.push(...hiddenContentModulesWithoutRoute(parsed.routeIds, HIDDEN_MODULE_IDS));
   const expectedIds = expected.map((screen) => screen.id).sort();
   const actualIds = manifest.omitted.map((screen) => screen.id).sort();
 
@@ -123,11 +130,27 @@ if (!manifest) {
   }
 
   if (failures.length === 0) {
+    // Key the summary off the hide list, not the manifest: a hidden id with no route omits no
+    // screen, and calling that build "all-active" would hide a real flip in the log.
     const dropped = manifest.omitted.length;
+    let outcome: string;
+    if (HIDDEN_MODULE_IDS.length === 0) {
+      outcome = 'nothing hidden; the build is the all-active one';
+    } else if (dropped === 0) {
+      outcome = `all ${HIDDEN_MODULE_IDS.length} hidden module(s) are route-less, so no screen was dropped and every screen still ships (see the WARNINGs above)`;
+    } else {
+      outcome = `${dropped} hidden screen(s) absent from dist and the precache (${precacheKiB} KiB precached, budget ${budget.precacheKiB})`;
+    }
     console.log(
-      `[verify:hidden-omission] PASS — ${dropped === 0 ? 'nothing hidden; the build is the all-active one' : `${dropped} hidden screen(s) absent from dist and the precache (${precacheKiB} KiB precached, budget ${budget.precacheKiB})`}; ${precacheCount}/${budget.precacheEntries} precache entries, ${assets.length}/${budget.chunkCount} chunks.`
+      `[verify:hidden-omission] PASS — ${outcome}; ${precacheCount}/${budget.precacheEntries} precache entries, ${assets.length}/${budget.chunkCount} chunks.`
     );
   }
+}
+
+for (const id of screenless) {
+  console.warn(
+    `[verify:hidden-omission] WARNING — \`${id}\` is a hidden content module with no route: its launchers are gone, but its code still ships. Only a route-backed screen can be dropped from the build.`
+  );
 }
 
 if (failures.length > 0) {

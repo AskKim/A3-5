@@ -1,0 +1,270 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Several different AI assistants work in this project, and each one reads its
+ * own instruction file. Nothing used to check those files, so six of them drifted into telling an
+ * assistant to report status in a format the project had already retired, and two of them pointed at
+ * a file that no longer does the job they described. This gate reads every rule file, checks that it
+ * still carries each non-negotiable the project depends on, refuses the retired wording, and resolves
+ * every command and path the files cite. Run it with `npm run verify:agent-config`.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Agent-config coherence gate (`scripts/verify-agent-config.ts`).
+ *
+ * The canonical invariant list lives here and nowhere else: `AGENTS.md` is the source of the rules,
+ * but a rule is only real for a platform if that platform's own file carries it. The gate fails on:
+ *
+ *   1. a platform file missing a non-negotiable (React lock, boot lock, layer boundaries, no type
+ *      escapes, verify command, `PLANS:`/`STATUS:` protocol, turn-end line, logging destination,
+ *      live-hosting lock, canonical pointer);
+ *   2. retired wording (`PENDING: handoff-…`, `HELD: handoff-…`, the old
+ *      `improvementRegistry.ts` + `IMPROVEMENTS.md` logging instruction), or a file that still
+ *      teaches the retired `Complete: [Task Name]` close-out beside the `Need from you:` ending;
+ *   2b. a rule file whose ending contradicts the canonical one, including the active prompts that
+ *      instruct a runner how to close a run (`prompts/*.md`, archived `*_old_*` copies excepted);
+ *   3. a cited `npm run <script>` that is absent from `package.json#scripts`, or a cited
+ *      `scripts/*.ts` / Aider `read:` path that does not exist;
+ *   4. `AGENTS.md` over the 40 KB per-request budget (it is loaded on every task);
+ *   5. `metadata.json` claiming a server-side capability while `package.json` has no server.
+ *
+ * No dependencies and no network: this runs in the same sandbox as `preflight:lint`.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface AgentFile {
+  path: string;
+  platform: string;
+}
+
+interface Invariant {
+  id: string;
+  label: string;
+  /** Every needle must appear in the file for the invariant to count as carried. */
+  needles: readonly string[];
+}
+
+const ROOT = process.cwd();
+
+/** Every file a coding assistant auto-loads instead of reading the source. */
+const AGENT_FILES: readonly AgentFile[] = [
+  { path: 'AGENTS.md', platform: 'Codex / Freebuff / generic agents' },
+  { path: 'GEMINI.md', platform: 'Gemini / AI Studio' },
+  { path: 'CLAUDE.md', platform: 'Claude Code' },
+  { path: '.github/copilot-instructions.md', platform: 'GitHub Copilot' },
+  { path: '.cursor/rules/project.mdc', platform: 'Cursor' },
+  { path: '.windsurfrules', platform: 'Windsurf' },
+  { path: '.clinerules', platform: 'Cline' },
+  { path: '.roorules', platform: 'Roo Code' },
+];
+
+/**
+ * The non-negotiables. One row per rule an agent must know before it can safely edit this tree, with
+ * the exact wording each file is expected to use so the check cannot be satisfied by a synonym that
+ * means something weaker.
+ */
+const INVARIANTS: readonly Invariant[] = [
+  { id: 'react-lock', label: 'React-only PWA lock', needles: ['React', 'TypeScript'] },
+  { id: 'boot-lock', label: 'Boot-entry lock', needles: ['BOOT_ENTRY_LOCK_CHECKSUMS'] },
+  { id: 'layers', label: 'Layer boundaries', needles: ['@domain/*', '@app/*'] },
+  { id: 'type-escape', label: 'No type escapes', needles: ['as any'] },
+  { id: 'verify', label: 'Verify command', needles: ['npm run verify'] },
+  { id: 'protocol', label: 'PLANS status protocol', needles: ['PLANS: mine='] },
+  { id: 'turn-end', label: 'Turn-end line', needles: ['Need from you:'] },
+  {
+    id: 'logging',
+    label: 'Logging destination',
+    needles: ['src/domain/improvements/'],
+  },
+  { id: 'live-hosting', label: 'Live-hosting lock', needles: ['release'] },
+  { id: 'canonical', label: 'Canonical pointer', needles: ['AGENTS.md'] },
+];
+
+/** Retired wording that must not come back: it teaches a protocol or a path the repo moved on from. */
+const STALE: readonly { pattern: RegExp; why: string }[] = [
+  {
+    pattern: /PENDING:\s*handoff-/,
+    why: 'retired startup protocol; the canonical line is `PLANS: mine=… held=… open=…`',
+  },
+  {
+    pattern: /HELD:\s*handoff-/,
+    why: 'retired startup protocol; `held=` in the `PLANS:` line replaces it',
+  },
+  {
+    pattern: /improvementRegistry\.ts`?\s*(?:and|&|\+)\s*`?IMPROVEMENTS\.md/,
+    why: 'logging moved to `src/domain/improvements/`; the ledger is generated, never hand-edited',
+  },
+];
+
+/**
+ * `AGENTS.md` is auto-loaded on every task, so it is the one file with a hard per-request budget.
+ * Raised from 32 KB to 40 KB on 2026-11-30: the landing close-out rules (`§8`, "land the work before
+ * you ask for more") took the file to 37,197 B, and the ceiling exists to stop unbounded growth, not
+ * to forbid the one rule that keeps a finished run from being reported as landed. Detail still belongs
+ * in `docs/`, behind a pointer.
+ */
+const AGENTS_BUDGET_BYTES = 40 * 1024;
+
+const problems: string[] = [];
+const readIfPresent = (relPath: string): string | undefined => {
+  try {
+    return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+  } catch {
+    return undefined;
+  }
+};
+
+const packageJsonText = readIfPresent('package.json');
+if (packageJsonText === undefined) {
+  problems.push('package.json is missing; cannot resolve cited scripts');
+}
+const scripts: Record<string, string> =
+  packageJsonText === undefined
+    ? {}
+    : (JSON.parse(packageJsonText) as { scripts?: Record<string, string> }).scripts ?? {};
+
+const files = new Map<string, string>();
+for (const file of AGENT_FILES) {
+  const text = readIfPresent(file.path);
+  if (text === undefined) {
+    problems.push(`${file.path} is missing (${file.platform} has no rule file)`);
+    continue;
+  }
+  files.set(file.path, text);
+}
+
+// 1. Invariant coverage: a rule the platform cannot read is a rule that platform will break.
+for (const [filePath, text] of files) {
+  for (const invariant of INVARIANTS) {
+    // `AGENTS.md` is the canonical file itself, so it cannot be required to cite its own name.
+    if (invariant.id === 'canonical' && filePath === 'AGENTS.md') continue;
+    const missing = invariant.needles.filter((needle) => !text.includes(needle));
+    if (missing.length > 0) {
+      problems.push(
+        `${filePath} — ${invariant.label} missing (${missing.map((m) => `"${m}"`).join(', ')})`
+      );
+    }
+  }
+}
+
+// 2. Retired wording.
+for (const [filePath, text] of files) {
+  for (const stale of STALE) {
+    if (stale.pattern.test(text)) {
+      problems.push(`${filePath} — ${stale.why}`);
+    }
+  }
+}
+
+// 2b. One ending per file. The repo closed a real conflict here: `prompts/master_system_prompt.md`
+// told every platform to end with `Complete: [Task Name]` while `AGENTS.md` §8 required the
+// `Need from you:` landing line, so a platform that read the master prompt first reported a task
+// finished with its commits unlanded. A prohibition (`Never end a run with `Complete:`…`) is the fix
+// itself and must not count as teaching the old line; an imperative is the defect.
+const endingScope = [
+  ...files.keys(),
+  ...fs
+    .readdirSync(path.join(ROOT, 'prompts'))
+    .filter((name) => name.endsWith('.md') && !name.includes('_old_'))
+    .map((name) => `prompts/${name}`),
+];
+for (const filePath of endingScope) {
+  const text = files.get(filePath) ?? readIfPresent(filePath);
+  if (text === undefined) continue;
+  for (const sentence of text.split(/(?<=[.;:])\s+|\n/)) {
+    if (!sentence.includes('Complete:')) continue;
+    if (!/\bend(s|ing)?\b/i.test(sentence)) continue;
+    if (/(?:never|not|don't)\s+(?:end|close)/i.test(sentence)) continue;
+    problems.push(
+      `${filePath} — teaches the retired \`Complete: [Task Name]\` ending: "${sentence.trim().slice(0, 90)}"`
+    );
+  }
+}
+
+// 3. Citation resolution: every command and path a rule names must still exist.
+const citedScripts = new Set<string>();
+const citedFiles = new Set<string>();
+for (const [filePath, text] of files) {
+  for (const match of text.matchAll(/npm run ([a-z][a-z0-9:-]*)/g)) {
+    citedScripts.add(match[1]);
+  }
+  for (const match of text.matchAll(/(scripts\/[a-z0-9-]+\.ts)/g)) {
+    citedFiles.add(match[1]);
+  }
+}
+for (const scriptName of citedScripts) {
+  if (!(scriptName in scripts)) {
+    problems.push(`a rule file cites \`npm run ${scriptName}\`, which package.json does not define`);
+  }
+}
+for (const citedFile of citedFiles) {
+  if (!fs.existsSync(path.join(ROOT, citedFile))) {
+    problems.push(`a rule file cites \`${citedFile}\`, which does not exist`);
+  }
+}
+
+const aider = readIfPresent('.aider.conf.yml');
+if (aider !== undefined) {
+  const inRead = aider.split('\n').reduce<{ active: boolean; entries: string[] }>(
+    (state, line) => {
+      if (/^read:/.test(line)) {
+        return { active: true, entries: state.entries };
+      }
+      if (state.active) {
+        const entry = /^\s+-\s+(.+)$/.exec(line);
+        if (entry) {
+          state.entries.push(entry[1].trim());
+          return state;
+        }
+        if (/^\S/.test(line) && !/^read:/.test(line)) {
+          return { active: false, entries: state.entries };
+        }
+      }
+      return state;
+    },
+    { active: false, entries: [] }
+  );
+  for (const entry of inRead.entries) {
+    if (!fs.existsSync(path.join(ROOT, entry))) {
+      problems.push(`.aider.conf.yml read list names \`${entry}\`, which does not exist`);
+    }
+  }
+}
+
+// 4. Per-request context budget on the always-loaded file.
+const agentsText = files.get('AGENTS.md');
+if (agentsText !== undefined) {
+  const bytes = Buffer.byteLength(agentsText, 'utf8');
+  if (bytes > AGENTS_BUDGET_BYTES) {
+    problems.push(
+      `AGENTS.md is ${bytes.toLocaleString('en-US')} B, over the ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B per-request budget — move detail into docs/ and keep a pointer`
+    );
+  }
+}
+
+// 5. Metadata truth: a declared server-side capability needs a server to serve it.
+const metadataText = readIfPresent('metadata.json');
+if (metadataText !== undefined) {
+  const capabilities = (JSON.parse(metadataText) as { majorCapabilities?: string[] })
+    .majorCapabilities ?? [];
+  const serverClaims = capabilities.filter((capability) => capability.includes('SERVER_SIDE'));
+  if (serverClaims.length > 0 && !('server' in scripts)) {
+    problems.push(
+      `metadata.json declares ${serverClaims.join(', ')} but package.json defines no server script — the app is offline-only`
+    );
+  }
+}
+
+if (problems.length > 0) {
+  console.error(`[verify:agent-config] FAIL — ${problems.length} agent-config problem(s):`);
+  for (const problem of problems) {
+    console.error(`  - ${problem}`);
+  }
+  process.exit(1);
+}
+
+const agentsBytes = agentsText === undefined ? 0 : Buffer.byteLength(agentsText, 'utf8');
+console.log(
+  `[verify:agent-config] PASS — ${files.size} platform files carry ${INVARIANTS.length} invariants; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B).`
+);

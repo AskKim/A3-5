@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Catches two built code chunks that import each other, which only breaks the app in production.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Build-output chunk graph check (`npm run verify:chunks`).
  *
  * Two chunks that import each other leave one side undefined at initialisation. Dev never shows
@@ -16,9 +19,13 @@
  * it: total chunk count, total static edges, the largest single chunk, the precache set (`dist/sw.js`,
  * entries and on-disk bytes), and the boot closure — everything reachable through static imports from
  * the entry chunk — as an explicit allowlist plus a byte ceiling. Growth past a budget fails; a boot
- * chunk that appears or disappears without the list being updated fails; a budget left far behind the
- * build warns so it gets tightened. Re-measure deliberately with `npm run verify:chunks
- * -- --write-budget` after reading the diff, and test an alternative budget with `--budget <path>`.
+ * chunk that appears without the list being declared fails, because a new boot chunk is the
+ * regression this ratchet exists to catch. A boot chunk that disappears fails too — unless a module
+ * is hidden: a hidden-module release legitimately boots less, so removals warn (re-record with
+ * `--write-budget` when the hidden set settles) while the all-active budget stays exact. A budget
+ * left far behind the build warns so it gets tightened. Re-measure deliberately with `npm run
+ * verify:chunks -- --write-budget` after reading the diff, and test an alternative budget with
+ * `--budget <path>`.
  *
  * DATA CHUNKS (`dataChunks` in the budget): the improvement registry carries every ledger entry's
  * prose, so it grows by a few KiB with each recorded fix and is fetched only when the diagnostics
@@ -31,6 +38,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { IMPROVEMENTS_REGISTRY } from '../src/domain/improvementRegistry';
+import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ASSETS = path.join(ROOT, 'dist', 'assets');
@@ -272,9 +281,57 @@ const measured: ChunkBudget = {
   boot: { maxChunks: bootChunks.length, maxKiB: toKiB(bootBytes), chunks: bootChunks },
 };
 
+/**
+ * The improvement registry pins the budget it protects as literal tokens (`"precacheKiB": 6450`).
+ * When a measurement moves them the fix is a registry edit, so print the exact tokens instead of
+ * leaving the author to diff JSON by hand — that friction is how one pin was once loosened to the
+ * bare prefix `"dataChunkKiB": `, which then enforced nothing. Tokens without a number are skipped:
+ * they are the entry's own choice, but they are worth neither a warning nor a failure here.
+ */
+const BUDGET_KEYS: Record<string, number> = {
+  chunkCount: measured.chunkCount,
+  staticEdges: measured.staticEdges,
+  largestChunkKiB: measured.largestChunkKiB,
+  precacheEntries: measured.precacheEntries,
+  precacheKiB: measured.precacheKiB,
+  dataChunkKiB: measured.dataChunkKiB ?? 0,
+  dataPrecacheKiB: measured.dataPrecacheKiB ?? 0,
+  maxChunks: measured.boot.maxChunks,
+  maxKiB: measured.boot.maxKiB,
+};
+
+function pinnedTokenDrift(): string[] {
+  const drift: string[] = [];
+  for (const entry of IMPROVEMENTS_REGISTRY) {
+    for (const invariant of entry.invariants) {
+      if (invariant.filePath !== 'scripts/chunk-budget.json') continue;
+      for (const token of invariant.requiredSubstrings) {
+        const match = /^"([^"]+)":\s*(\d+)$/.exec(token);
+        if (!match) continue;
+        const [, key, value] = match;
+        const actual = BUDGET_KEYS[key];
+        if (actual !== undefined && Number(value) !== actual) {
+          drift.push(`[${entry.id}] "${key}": ${value} → ${actual}`);
+        }
+      }
+    }
+  }
+  return drift;
+}
+
+function reportPinnedDrift(): void {
+  const drift = pinnedTokenDrift();
+  if (drift.length === 0) return;
+  console.log(
+    '[verify:chunks] Update these pinned tokens in the improvements registry so the ratchet matches:'
+  );
+  for (const line of drift) console.log(`  ${line}`);
+}
+
 if (process.argv.includes('--write-budget')) {
   fs.writeFileSync(BUDGET, `${JSON.stringify(measured, null, 2)}\n`);
   console.log(`[verify:chunks] Wrote the measured budgets to ${path.relative(ROOT, BUDGET)}`);
+  reportPinnedDrift();
   process.exit(cycleFailures > 0 ? 1 : 0);
 }
 
@@ -341,9 +398,18 @@ if (!fs.existsSync(BUDGET)) {
     );
   }
   if (bootGone.length > 0) {
-    budgetFailures.push(
-      `boot allowlist no longer matches the build; remove: ${bootGone.join(', ')}`
-    );
+    const gone = `boot allowlist no longer matches the build; remove: ${bootGone.join(', ')}`;
+    // A hidden module takes its screen and boot-resident helpers out of the build, so a release with
+    // `MODULE_STATUS` hiding anything legitimately boots fewer chunks. Additions still fail: a new
+    // boot chunk is the regression the ratchet is for. With nothing hidden the list must stay exact,
+    // so an unexplained disappearance keeps failing until it is recorded.
+    if (HIDDEN_MODULE_IDS.length > 0) {
+      budgetWarnings.push(
+        `${gone} — allowed because ${HIDDEN_MODULE_IDS.length} module(s) are hidden (${HIDDEN_MODULE_IDS.join(', ')}); re-record with --write-budget when that set settles`
+      );
+    } else {
+      budgetFailures.push(gone);
+    }
   }
   if (precacheMissing.length > 0) {
     budgetFailures.push(
@@ -370,6 +436,7 @@ if (budgetFailures.length > 0) {
   console.error(
     '[verify:chunks] Data (prose) growth belongs in dataChunkKiB / dataPrecacheKiB, not in the code budgets.'
   );
+  reportPinnedDrift();
 }
 
 if (cycleFailures > 0 || budgetFailures.length > 0) process.exit(1);

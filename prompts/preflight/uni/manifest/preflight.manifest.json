@@ -73,6 +73,15 @@
       "description": "Low-RAM leak and bloat audit."
     },
     {
+      "id": "agent-optimization-audit",
+      "file": "run/agent-optimization-audit.md",
+      "type": "REUSABLE",
+      "phase": "A",
+      "runners": ["ai-studio", "freebuff"],
+      "instruction": "read-only multi-agent rule audit (drift, invariant coverage, citation integrity, per-request context cost); writes `reports/agent-optimization-audit.md` plus one `_triage.md` line and edits no rule file",
+      "description": "Rule-file drift and multi-agent readiness audit."
+    },
+    {
       "id": "reusability-check",
       "file": "run/reusability-check.md",
       "type": "REUSABLE",

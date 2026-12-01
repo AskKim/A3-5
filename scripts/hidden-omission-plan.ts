@@ -19,7 +19,9 @@
  */
 
 import path from 'node:path';
-import { isRouteVisibleWithHidden } from '../src/app/moduleHiderIds.ts';
+import { CONTENT_MODULE_IDS, isRouteVisibleWithHidden } from '../src/app/moduleHiderIds.ts';
+
+const CONTENT_IDS: ReadonlySet<string> = new Set(CONTENT_MODULE_IDS);
 
 /** One screen as declared in App.tsx: the lazy const, its module and the export it renders. */
 export interface RouteScreen {
@@ -135,6 +137,25 @@ export function hiddenRouteIdsFor(
   hiddenIds: readonly string[]
 ): readonly string[] {
   return routeIds.filter((routeId) => !isRouteVisibleWithHidden(hiddenIds, routeId));
+}
+
+/**
+ * Hidden content modules that no route renders.
+ *
+ * Hiding one is legal — its launchers disappear and the Admin chart says so — but the build cannot
+ * drop a screen the route table never mounts, so `hidden-omitted.json` legitimately lists fewer
+ * screens than `MODULE_STATUS` hides. Naming them is what stops that from reading as a bug; the
+ * measured case is `genetics`, whose panel is imported by Herd and Pedigree, which stay.
+ *
+ * @param routeIds Every route id in App.tsx
+ * @param hiddenIds Module ids whose status is `hidden`
+ * @returns Hidden content ids with no route, in the order `hiddenIds` gives them
+ */
+export function hiddenContentModulesWithoutRoute(
+  routeIds: readonly string[],
+  hiddenIds: readonly string[]
+): readonly string[] {
+  return hiddenIds.filter((id) => CONTENT_IDS.has(id) && !routeIds.includes(id));
 }
 
 /**

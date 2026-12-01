@@ -21,7 +21,7 @@
 # 2\. The Cut Plan (agent-executable)
 
 - Merge order comes from `prompts/preflight/uni/preflight.config.json`: the working branch merges into `dev_branch`, and only the owner promotes `dev_branch` into `release_branch` (the branch that serves the live site). Never push to `release_branch` unless the owner asked for "update release".
-- Tag name is exactly `v<package.json version>`; a tag that does not match the four version files fails `release.yml` by design.
+- Tag name is exactly `v<package.json version>`; a tag that does not match the four version files fails `release.yml` by design. The tag comes from the owner's **Run workflow** press (`publish_github_release`), never from `git push`: `release.yml` also triggers on `v*.*.*` tag pushes, and a pushed tag would start a release nobody dispatched.
 - Confirm the release notes body and pre-release flag before publishing; `release.yml` marks `-alpha`/`-beta`/`-rc` as pre-release automatically.
 
 # 3\. Human-Only Sign-Off (list, never perform)
@@ -31,7 +31,19 @@
 - Legal/licensing sign-off on `THIRD_PARTY_NOTICES.md`, and Search Console submission when the sitemap changed.
 - Final go/no-go on publishing the GitHub Release and updating the live site.
 
+These are listed here so the person sees them, and mirrored into `docs/HUMAN_ACK.md` from the block
+below. Do not sign them off on someone's behalf: `preflight-log.mjs` records this step as
+`awaiting_human`, and the release workflow refuses to cut until every row is ticked with
+`npm run human-ack -- sign <id> --note "<what you checked>"` (or the dispatch ticks `allow_unacked`).
+
+<!-- HUMAN_ITEMS_START -->
+- [ ] HUM-3 — Real-device install and smoke test: touch targets, offline reload in airplane mode, backup export/import, print/PDF output.
+- [ ] HUM-4 — GitHub About box, branch protection rules, and stale branch cleanup.
+- [ ] HUM-5 — Legal/licensing sign-off on `THIRD_PARTY_NOTICES.md`, and Search Console submission when the sitemap changed.
+- [ ] HUM-6 — Final go/no-go on publishing the GitHub Release and updating the live site.
+<!-- HUMAN_ITEMS_END -->
+
 # 4\. Exit Contract
 
-- Emit `OK [release-plan] files=<count>` with the ordered cut plan, the blocked-or-waiting human items, and the exact tag name; or `STEP_BLOCKED [release-plan]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
-- After a clean release run, print `COMPLETE` plus a three-line summary (steps skipped, steps executed, next action: human sign-off).
+- Emit `OK [release-plan] files=<count>` with the ordered cut plan, the owner checks this run queued (`docs/HUMAN_ACK.md`), and the exact tag name; or `STEP_BLOCKED [release-plan]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
+- After a clean release run, print `COMPLETE` plus a three-line summary (steps skipped, steps executed, next action: owner checks in `docs/HUMAN_ACK.md`, then press the release workflow). The run is complete even while those rows are unticked; the workflow is what stops.

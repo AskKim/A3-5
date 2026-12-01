@@ -4,6 +4,8 @@
 > - A **branch** (like `main` or `release`) is a moving line of work.
 > - A **tag / GitHub Release** (like `v0.1.0-alpha.1`) is a permanent frozen snapshot of a branch at one moment in time. Even after you update the `release` branch later, your saved release stays frozen forever under **Releases**.
 
+> **Owner decision (2026-12-01): every release is a manual dispatch.** Nothing publishes a release by itself. You open **Actions → Release PWA & Android Bundle → Run workflow**, and that press is the only thing that builds, verifies and — when you tick the box — creates the tag and the GitHub Release. **Never push a `v*.*.*` tag:** `release.yml` still listens for tag pushes, so a pushed tag is the one path that starts a release without your press. Use **Option A** below.
+
 ---
 
 ## Part 1: Creating a Release RIGHT NOW (Before Updating an Older Branch)
@@ -27,7 +29,7 @@ Your Alpha.1 version is now permanently saved on GitHub's **Releases** page with
 
 ## Part 2: Creating a Release AFTER Updating (Automated Workflow Method)
 
-Once a branch has `.github/workflows/release.yml` (which `main` already has, and `release` will have after you update it from `main`), GitHub Actions automatically verifies cross-file version alignment, runs tests/lint/builds, packages **both** the PWA `.zip` + `.sha256` and the thin Android WebView `.apk` + `.sha256` files, creates the tag, and publishes them together on the GitHub Release.
+Once a branch has `.github/workflows/release.yml` (which `main` already has, and `release` will have after you update it from `main`), pressing **Run workflow** makes GitHub Actions verify cross-file version alignment, run tests/lint/builds, package **both** the PWA `.zip` + `.sha256` and the thin Android WebView `.apk` + `.sha256` files, and — when you tick **Also create an official GitHub Release & tag** — create the tag and publish everything together on the GitHub Release. Nothing happens until that press.
 
 ### Option A: One-Click Release From Any Branch (Recommended — No Terminal Needed)
 1. Open your repository on GitHub and click the **Actions** tab.
@@ -44,12 +46,8 @@ Once a branch has `.github/workflows/release.yml` (which `main` already has, and
 ### Option B: Test-Build a Release Bundle Without Publishing Yet
 Follow Option A, but **leave "Also create an official GitHub Release & tag" unchecked**. GitHub will still run all tests, verify version sync, build the PWA `.zip` + Android `.apk` + `.sha256` files, and attach them under **Artifacts** on the workflow run page so you can download and test them first.
 
-### Option C: Trigger via Git Tag (If Using Terminal / Local Git)
-Pushing any tag matching `v*.*.*` automatically runs `release.yml` and publishes the release:
-```bash
-git tag v0.2.0
-git push origin v0.2.0
-```
+### Option C: Don't push a tag (retired)
+This guide used to offer `git tag v0.2.0 && git push origin v0.2.0`. That is retired: `release.yml` still triggers on a `v*.*.*` tag push, so a pushed tag starts a release run with none of the form's inputs and without your press — the opposite of a manual release. Use **Option A**. If a tag was pushed by mistake, delete it with `git push origin :refs/tags/v0.2.0` and cancel the run it started.
 
 ---
 

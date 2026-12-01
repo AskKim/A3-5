@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 16
+- **Active Prompt Trackers:** 20
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (17)
+## Logged Prompt Revisions (21)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -266,6 +266,66 @@ Status:     active
 1. Measure function spans before drawing conclusions from file sizes; the 2,475-line switch lived in a file a size-only pass had already filed as one big module.
 2. Keep `models.ts` in scope: exempting it as `data` is what hid the five copied stamp blocks from the first run.
 3. Keep the `SCOPE:` receipt, including the dead-export count, so a future run cannot silently scan less and report the same confidence.
+
+## master_system_prompt 2026-11-30c — One Close-Out Rule — The Landing, Not `Complete:`
+Prompt:     prompts/master_system_prompt.md @ cc7767b
+Why:        The master prompt ended every run with `Complete: [Task Name]` while `AGENTS.md` §8 required the landing close-out, so a platform reading only the master prompt could report a task finished with its commits still unpushed.…
+Changed:    The Zero Postmortems rule is now Zero Postmortems, One Close-Out Rule: every platform closes with the `STATUS:` line from `AGENTS.md` §7 and the last line `Need from you:` from §8, which names the landing step (push or merge to `main`) when the run produced commits.…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/master_system_prompt.md` must contain `One Close-Out Rule`, `Never end a run with `Complete: [Task Name]``, `the landing step` — *The forbidden line is the conflict itself; the required ones are the single rule every platform now reads instead.*
+  - Forbidden regression: `End tasks with *only* `Complete: [Task Name]``
+- `prompts/resume_backlog_plan_prompt.md` must contain `never `Complete: [Task Name]`` — *The resume workflow ended runs with the legacy line, so it has to name the landing close-out or it reintroduces the split.*
+- `prompts/start_new_backlog_prompt.md` must contain `never `Complete: [Task Name]`` — *Same close-out, same failure mode: a new backlog item that ends with the legacy line looks finished before it is landed.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the Zero Postmortems, One Close-Out Rule paragraph in `prompts/master_system_prompt.md`; it must point at `AGENTS.md` §7 for `STATUS:` and §8 for `Need from you:`, and forbid `Complete: [Task Name]`.
+2. Restore the landing close-out sentence in both backlog prompts instead of the `Complete: [Task Name]` redirect; `AGENTS.md` §8 owns the rule.
+3. Do not "restore" the legacy line into the archived `master_system_prompt_old_v4.md`; its wording is a historical snapshot.
+
+## crawl-setup 2026-11-30 — Crawl Setup — Crawler-View, Crawl-Trap And Issue-Report Revision
+Prompt:     prompts/preflight/uni/run/crawl-setup.md @ 2cbefdd
+Why:        The step closed as OK while the deployed shell carried one character of crawlable body text, a 228 KB prompt corpus sat unblocked in `dist/`, the 404 fallback was an indexable redirect stub, and nothing recorded whether the property was…
+Changed:    Adds §3 CRAWLER VIEW (body text and `h1` with `script`/`style`/`noscript` stripped, quoted as `text=`/`h1=`, failing under 400 characters or zero headings), §4 a crawl-trap scan for non-page artifacts over 50 KB, §5 JSON-LD parsing with required and rich-result keys, a metadata-agreement rule across the…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/run/crawl-setup.md` must contain `Crawler View`, `Crawl Traps And Shipped Artifacts`, `noindex`, `ISSUES:`, `crawl-audit.md` — *The crawler-view measurement and the crawl-trap scan are the two checks whose absence let a zero-issue score sit next to an unindexable site;…*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Measure before concluding: strip `script`/`style`/`noscript` from `dist/index.html` and quote `text=`/`h1=`. A file-existence pass cannot see a JavaScript-only shell.
+2. Keep the crawl-trap scan: `prompts-manifest.json` is a shipped product artifact, so it must be listed and blocked rather than assumed harmless.
+3. Keep human gates falsifiable — `UNRESOLVED` plus a count, never a neutral follow-up that lets a completed step sit beside an unverified property.
+
+## crawl-guide 2026-11-30 — Crawl Guide — Crawler-View Regression Gate And Score Delta Revision
+Prompt:     prompts/preflight/uni/run/crawl-guide.md @ 2cbefdd
+Why:        The per-release check could only notice a broken pointer: it never measured what a crawler receives, never counted the indexable URL space, never scanned for crawl traps, and had no stored baseline, so a release could not see the site get…
+Changed:    Adds §3 CRAWLER VIEW as a regression gate against the previous `CRAWLER VIEW:` line in `reports/crawl-audit.md`, §4 a **live crawl** (cold `curl` status, deployment parity against `dist/`, rendered anchor count, two `?route=` samples judged by the rendered screen because the app strips the query with…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/run/crawl-guide.md` must contain `Crawler View Measurement`, `Crawl Trap Scan`, `SCORE: <before> -> <after>`, `ISSUES:`, `crawl-audit.md` — *The baseline comparison is what turns a per-release checklist into a regression gate; without the stored `SCORE` and `CRAWLER VIEW` lines a release can silently ship the same…*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Read the previous report before measuring; a re-check with no baseline cannot report a delta.
+2. Keep the crawl-trap scan and the JSON-LD parse: both are cheap, and both were silently absent from every earlier release.
+3. Keep the exit contract tied to the report count so a run cannot report fewer issues than it lists.
+
+## master_system_prompt 2026-11-30 — Pushback Is Expected, Not Tolerated
+Prompt:     prompts/master_system_prompt.md @ 3414a07
+Why:        Agents were consistent and agreeable even when a request rested on a wrong premise or would have weakened a guardrail, and the owner only found the gap afterwards. Refraining from pushback is how things get missed.
+Changed:    Adds one directive to `prompts/master_system_prompt.md` §1: a natural level of pushback is expected and desired — when a request rests on a wrong premise, loosens a gate instead of fixing what it caught, hides a failure or leaves an obvious hole, say so in one or two sentences with the evidence and the cheaper…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/master_system_prompt.md` must contain `Push Back When the Work Warrants It (Required)`, `Silence is not neutrality` — *The canonical directive is what makes disagreement a requirement instead of a personality trait; without it agents default to agreeable execution.*
+- `AGENTS.md` must contain `Pushback Is Expected (Required)`, `Refraining from pushback` — *Agents read the project instructions before the canonical prompt, so the one-line rule there is what stops the directive being skipped on the way in.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore both files from git; the change is prose and affects no runtime behaviour.
+2. Keep the two limits in the wording: pushback is short and specific, and it never replaces doing the work the owner decided on.
+3. Keep the `AGENTS.md` line pointing at `prompts/master_system_prompt.md` §1 so there is one canonical wording.
 
 ## a11y 2026-11-30c — Accessibility Setup — Measured, Per Route, Both Themes
 Prompt:     prompts/preflight/uni/run/a11y.md @ 31a0d7c

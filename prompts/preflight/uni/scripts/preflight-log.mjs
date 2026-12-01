@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+//
+// PART 1 — FOR HUMANS: Writes the preflight state file safely, with a lock so two runs cannot corrupt it.
+// PART 2 — FOR AI / DEVELOPERS:
+//
 // prompts/preflight/uni/scripts/preflight-log.mjs — Atomic Schema v2 state writer with lockfile guard
 // Last Updated: 2026-11-28T09:50:00-08:00
 
@@ -15,6 +19,7 @@ import { execSync } from 'node:child_process';
 import { dirname } from 'node:path';
 import { nextMissingStepId, phaseStatus, sweepStatus } from './sweep-status.mjs';
 import { anchorSummary, phaseAScopeHash, retiredStepIds } from './state-facts.mjs';
+import { signItemsOfStep } from './human-ack.mjs';
 
 const args = process.argv.slice(2);
 const getArg = (flag) => {
@@ -51,18 +56,20 @@ function manifestSteps() {
 const manifestStep = (id) => manifestSteps().find((step) => step.id === id) ?? null;
 const step = manifestStep(stepId);
 const phase = getArg('--phase') ?? step?.phase ?? null;
-// A step that carries a human gate cannot be closed by the runner that did the machine work.
-// Logging it `completed` without --human-signoff records `awaiting_human` instead, which the
-// state reader does not count as done, so the phase (and the release) stays open until a person
-// actually confirms it. This exists because release-check-p2 was once filed complete with its
-// human-assisted post-merge smoke never performed.
+// A step that carries a human gate cannot be closed by the runner that did the machine work, but
+// it no longer stops the run either: logging it `completed` without --human-signoff records
+// `awaiting_human`, moves on, and queues the step's owner checks in docs/HUMAN_ACK.md, where
+// `.github/workflows/release.yml` refuses to cut the release until they are signed. The gate moved
+// from the agent run to the button a person actually presses. This exists because release-check-p2
+// was once filed complete with its human-assisted post-merge smoke never performed.
 const humanSignoff = getArg('--human-signoff');
 let effectiveStatus = status;
 if (status === 'completed' && step?.human_signoff && !humanSignoff) {
   effectiveStatus = 'awaiting_human';
   console.log(
-    `AWAITING_HUMAN [${stepId}]: this step declares a human gate. Nothing was marked complete. ` +
-      'Re-run with --human-signoff "<who/how>" once a person has done it.'
+    `AWAITING_HUMAN [${stepId}]: this step declares a human gate. Recorded as awaiting_human and ` +
+      'queued for the owner in docs/HUMAN_ACK.md. Pass --human-signoff "<who/how>" only when the ' +
+      'checks below were actually done in this run.'
   );
 }
 
@@ -211,10 +218,9 @@ try {
   state.history.push(entry);
 
   state.last_error = effectiveStatus === 'failed' ? (cleanError ?? `Step ${stepId} failed`) : null;
-  if (effectiveStatus === 'awaiting_human') {
-    // Never advance past an open human gate: the cursor points back at this step.
-    state.resume_cursor = { phase, next_step_id: stepId };
-  } else if (nextStep) {
+  // A human gate no longer holds the run. The step is recorded, its owner checks wait in
+  // docs/HUMAN_ACK.md, and the release workflow is what refuses to cut until they are signed.
+  if (nextStep) {
     state.resume_cursor = { phase, next_step_id: nextStep };
   }
 
@@ -250,6 +256,22 @@ try {
 
   writeFileSync(`${statePath}.tmp`, JSON.stringify(state, null, 2) + '\n', 'utf8');
   renameSync(`${statePath}.tmp`, statePath);
+  if (effectiveStatus === 'awaiting_human') {
+    console.log(
+      `OWNER_CHECK [${stepId}]: recorded awaiting_human and the run continues. Its items wait in ` +
+        'docs/HUMAN_ACK.md; the release workflow refuses to cut until they are signed ' +
+        '(`npm run human-ack -- sign <id> --note "<what you checked>"`).'
+    );
+  }
+  if (humanSignoff && step?.human_signoff) {
+    // The person did the checks in this run, so their rows are ticked now rather than left open.
+    try {
+      const signed = signItemsOfStep(stepId, humanSignoff, cleanError ?? undefined);
+      if (signed > 0) console.log(`OWNER_CHECK [${stepId}]: signed off ${signed} item(s) as ${humanSignoff}.`);
+    } catch {
+      // No prompt modules in this workspace (a fixture): the state record is still written.
+    }
+  }
   console.log(`OK [${stepId}] status=${effectiveStatus} files=${touched.length}`);
 } finally {
   if (existsSync(lockPath)) unlinkSync(lockPath);

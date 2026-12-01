@@ -397,6 +397,16 @@ export function readSqliteUserVersion(db: Database): number {
   return 0;
 }
 
+/** A database stamped by a newer build has columns this build cannot see; refuse it, intact. */
+function assertSchemaNotFromFuture(db: Database): void {
+  const version = readSqliteUserVersion(db);
+  if (version > SQLITE_SCHEMA_VERSION) {
+    throw new Error(
+      `This database was written by a newer version of the app (schema v${version}; this build reads up to v${SQLITE_SCHEMA_VERSION}). Update the app, then restore it — importing it here would discard the newer fields.`
+    );
+  }
+}
+
 export class WebSqliteAdapter implements StorageAdapter {
   private SQL: SqlJsStatic | null = null;
   private db: Database | null = null;
@@ -1129,25 +1139,17 @@ export class WebSqliteAdapter implements StorageAdapter {
 
   async loadAnimalPhotoDataUrlsBatch(photoIds?: string[]): Promise<Record<string, string>> {
     const out: Record<string, string> = {};
-    if (photoIds && photoIds.length === 0) return out;
+    // IDs are required. Reading the whole table would hold every full-resolution data URL in
+    // one map, so an id-less call returns nothing instead of hydrating the entire photo table.
+    if (!photoIds || photoIds.length === 0) return out;
     await this.syncFromPersistedStorageIfStale();
 
     if (!this.db) {
-      const wanted = photoIds ? new Set(photoIds) : null;
+      const wanted = new Set(photoIds);
       for (const p of this.fallbackSnapshot?.animalPhotos ?? []) {
-        if (wanted && !wanted.has(p.id)) continue;
+        if (!wanted.has(p.id)) continue;
         const val = p.dataUrl || p.thumbnailDataUrl || '';
         if (val) out[p.id] = val;
-      }
-      return out;
-    }
-
-    if (!photoIds) {
-      const rows = this.queryObjects('SELECT id, data_url, thumbnail_data_url FROM animal_photos');
-      for (const r of rows) {
-        const id = String(r.id || '');
-        const val = String(r.data_url || r.thumbnail_data_url || '');
-        if (id && val) out[id] = val;
       }
       return out;
     }
@@ -1200,29 +1202,17 @@ export class WebSqliteAdapter implements StorageAdapter {
 
   async loadFeedBatchTagPhotoDataUrlsBatch(batchIds?: string[]): Promise<Record<string, string>> {
     const out: Record<string, string> = {};
-    if (batchIds && batchIds.length === 0) return out;
+    // IDs are required; there is deliberately no full-table tag-photo hydration mode.
+    if (!batchIds || batchIds.length === 0) return out;
     await this.syncFromPersistedStorageIfStale();
 
     if (!this.db) {
-      const wanted = batchIds ? new Set(batchIds) : null;
+      const wanted = new Set(batchIds);
       for (const b of this.fallbackSnapshot?.feedBatches ?? []) {
-        if (wanted && !wanted.has(b.id)) continue;
+        if (!wanted.has(b.id)) continue;
         const val = b.tagPhotoDataUrl || b.tagPhotoThumbnailDataUrl || '';
         const safe = val ? sanitizeSafeRasterImageDataUrl(val) : '';
         if (safe) out[b.id] = safe;
-      }
-      return out;
-    }
-
-    if (!batchIds) {
-      const rows = this.queryObjects(
-        'SELECT id, tag_photo_data_url, tag_photo_thumbnail_data_url FROM feed_batches'
-      );
-      for (const r of rows) {
-        const id = String(r.id || '');
-        const val = String(r.tag_photo_data_url || r.tag_photo_thumbnail_data_url || '');
-        const safe = val ? sanitizeSafeRasterImageDataUrl(val) : '';
-        if (id && safe) out[id] = safe;
       }
       return out;
     }
@@ -1283,13 +1273,14 @@ export class WebSqliteAdapter implements StorageAdapter {
     entryIds?: string[]
   ): Promise<Record<string, string>> {
     const out: Record<string, string> = {};
-    if (entryIds && entryIds.length === 0) return out;
+    // IDs are required; there is deliberately no full-table receipt-photo hydration mode.
+    if (!entryIds || entryIds.length === 0) return out;
     await this.syncFromPersistedStorageIfStale();
 
     if (!this.db) {
-      const wanted = entryIds ? new Set(entryIds) : null;
+      const wanted = new Set(entryIds);
       for (const le of this.fallbackSnapshot?.ledgerEntries ?? []) {
-        if (wanted && !wanted.has(le.id)) continue;
+        if (!wanted.has(le.id)) continue;
         const val = le.receiptPhotoDataUrl || le.receiptPhotoThumbnailDataUrl || '';
         const safe = val ? sanitizeSafeRasterImageDataUrl(val) : '';
         if (safe) out[le.id] = safe;
@@ -2349,6 +2340,7 @@ export class WebSqliteAdapter implements StorageAdapter {
     }
     const tempDb = new this.SQL.Database(bytes);
     try {
+      assertSchemaNotFromFuture(tempDb);
       applySchemaMigrations(tempDb);
       return readSnapshotFromDatabase(tempDb, options, this.snapshotReaderDeps());
     } finally {
@@ -2376,6 +2368,16 @@ export class WebSqliteAdapter implements StorageAdapter {
         throw new Error(headerCheck.error);
       }
       const importedDb = new this.SQL.Database(bytes);
+      try {
+        assertSchemaNotFromFuture(importedDb);
+      } catch (futureErr) {
+        try {
+          importedDb.close();
+        } catch {
+          // Ignore close error on the rejected database
+        }
+        throw futureErr;
+      }
       applySchemaMigrations(importedDb);
       if (this.db) {
         try {

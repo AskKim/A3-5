@@ -54,6 +54,10 @@ for everything behind it.
 - [`HOW_TO_CREATE_A_RELEASE.md`](./HOW_TO_CREATE_A_RELEASE.md) — cutting a version.
 - [`HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`](./HOW_TO_UPDATE_RELEASE_FROM_MAIN.md) — promoting `main`
   to the frozen `release` presentation branch.
+- [`WORKFLOW_DEPLOYMENT.md`](./WORKFLOW_DEPLOYMENT.md) — every GitHub Actions workflow, its trigger
+  and which local gate it mirrors.
+- [`../.github/WORKFLOWS_GUIDE.md`](../.github/WORKFLOWS_GUIDE.md) — the same workflows as a
+  beginner's click-by-click guide.
 - [`FULL_SWEEP_SKILL.md`](./FULL_SWEEP_SKILL.md) — the portable audit routine mirrored by
   `AGENTS.md` §"Full sweep".
 
@@ -69,14 +73,44 @@ for everything behind it.
 hand edit cannot survive a gate run. Log work by adding a registry entry instead — see
 `src/domain/improvements/README.md` and `src/domain/promptsCatalog.ts`.
 
+## Operator pages shown in Admin
+
+[`PRE_RELEASE_DEVICE_VERIFICATION.md`](../src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md) is the pre-release browser and
+device sweep: the external test tools, the legacy engine matrix, the offline and storage round-trip
+checks, and the sign-off gate before merging to `release`. It is the owner's process document and is
+shown at **Admin → Pre-release verification**, bundled with the Admin chunk only.
+
+## Agent expectations
+
+[`AGENT_EXPECTATIONS.md`](../src/app/adminDocs/AGENT_EXPECTATIONS.md) is the readable copy of the two rules every agent
+in this repo is held to — verification is reported as one line, and pushback is expected rather than
+tolerated. The binding text is in `../prompts/master_system_prompt.md` §1 and `../AGENTS.md` §1, pinned
+by `PRM-015` and `PRM-016`; the Admin screen shows this page in a modal, so it ships with the Admin
+chunk and stops being requested when the admin module is hidden.
+
 ## Module-level documentation
 
 The layer and folder READMEs describe the code inside them:
 
+- [`../src/README.md`](../src/README.md) — the source root, the boot-locked entry files, and every layer.
+- [`../src/app/README.md`](../src/app/README.md) — composition root and wiring.
+- [`../src/app/ports/README.md`](../src/app/ports/README.md) — the capability ports screens are allowed to use.
+- [`../src/components/README.md`](../src/components/README.md) — screens and shared UI pieces.
+- [`../src/domain/README.md`](../src/domain/README.md) — the livestock and pedigree domain.
+- [`../src/domain/importers/README.md`](../src/domain/importers/README.md) — import formats and their registry.
+- [`../src/domain/exporters/README.md`](../src/domain/exporters/README.md) — export formats and their registry.
+- [`../src/domain/improvements/README.md`](../src/domain/improvements/README.md) — the improvement registry behind `IMPROVEMENTS.md`.
+- [`../src/domain/improvements/entries/README.md`](../src/domain/improvements/entries/README.md) — the one-file-per-entry registry, and how to reserve an id.
+- [`../src/domain/improvements/claims/README.md`](../src/domain/improvements/claims/README.md) — the id claims those entries are written against.
 - [`../src/engine/README.md`](../src/engine/README.md) — content-agnostic engine rules and map.
 - [`../src/features/README.md`](../src/features/README.md) — reusable feature modules.
-- [`../src/storage/README.md`](../src/storage/README.md) — browser storage, SQLite split, workers.
+- [`../src/hooks/README.md`](../src/hooks/README.md) — the workspace store and its actions.
 - [`../src/hooks/workspaceStore/README.md`](../src/hooks/workspaceStore/README.md) — the workspace-store slices.
+- [`../src/native/README.md`](../src/native/README.md) — the bridge surface the Android shell calls.
+- [`../src/storage/README.md`](../src/storage/README.md) — browser storage, SQLite split, workers.
+- [`../src/utils/README.md`](../src/utils/README.md) — the swappable browser-edge helpers.
+- [`../android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/README.md`](../android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/README.md) — the Kotlin bridges.
+- [`../prompts/preflight/uni/scripts/readme.md`](../prompts/preflight/uni/scripts/readme.md) — the preflight tooling scripts.
 - [`../scripts/README.md`](../scripts/README.md) — what each verification gate does.
 
 ## Archive

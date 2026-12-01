@@ -207,11 +207,12 @@ Feature Branch ──[PR]──> main (Build & Validate) ──[Promotion]──
 
 - Serves as the live production deployment branch for GitHub Pages.
 - Only fully verified commits from `main` are promoted to `release`.
-- Pushing or merging to `release` executes the deployment pipeline, building production-optimized bundles, rendering PWA assets, and publishing to the GitHub Pages environment.
+- Pushing or merging to `release` publishes nothing by itself: promotion is step one, and a manual **Actions → Deploy to GitHub Pages → Run workflow** press (`deploy-pages.yml`) is step two. That press builds production-optimized bundles, renders PWA assets, and publishes to the GitHub Pages environment.
 
-**Tag-Driven Release Distribution (`v*` Tags):**
+**Release Distribution (`release.yml`, manual dispatch only):**
 
-- Pushing a semantic version tag (e.g., `v1.2.0`) triggers binary distribution routines.
+- Every release is a manual **Actions → Release PWA & Android Bundle → Run workflow** press; the run builds the standalone web archive bundles, compiles the Android WebView Kotlin wrapper for downloadable APK artifacts, and creates the tag and GitHub Release only when **Also create an official GitHub Release & tag** is ticked.
+- `release.yml` still lists `push: tags: v*.*.*`, so a pushed semantic version tag (e.g. `v1.2.0`) would start that same run with no inputs and no press. Never push a release tag; the dispatch creates it.
 - Generates standalone web archive bundles and invokes the Android WebView Kotlin wrapper compilation to yield downloadable APK artifacts.
 
 ## Memory, Runner & Storage Management During Rollout

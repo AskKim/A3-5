@@ -2,12 +2,15 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Resolves the site's public address once, so links and redirects stay correct wherever it is hosted.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Build-Time Site Identity (`scripts/siteIdentity.ts`).
  *
  * The public GitHub Pages location is authored exactly once, in `package.json#homepage`.
- * This module resolves it into `%SITE_URL%`, `%SITE_BASE%` and `%SITE_LASTMOD%` tokens that
- * `vite.config.ts` substitutes into `index.html` and into the
- * `public/robots.txt`, `public/sitemap.xml` and `public/404.html` templates at build time,
+ * This module resolves it into `%SITE_URL%`, `%SITE_BASE%`, `%SITE_VERSION%` and `%SITE_LASTMOD%`
+ * tokens that `vite.config.ts` substitutes into `index.html` and into the
+ * `public/robots.txt`, `public/sitemap.xml`, `public/404.html` and `public/llms.txt` templates at build time,
  * so the same source deploys unchanged from any repository name or Pages subpath.
  *
  * Base path precedence: an explicit `--base` flag (what `.github/workflows/deploy-pages.yml`
@@ -21,7 +24,7 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 
 /** `public/` files Vite copies verbatim and `siteIdentityPlugin` rewrites inside `dist/`. */
-const SITE_IDENTITY_PUBLIC_FILES = ['robots.txt', 'sitemap.xml', '404.html'] as const;
+const SITE_IDENTITY_PUBLIC_FILES = ['robots.txt', 'sitemap.xml', '404.html', 'llms.txt'] as const;
 
 export interface SiteIdentity {
   /** Absolute public site URL with a trailing slash, e.g. `https://askkim.github.io/Pedigree/`. */
@@ -30,6 +33,8 @@ export interface SiteIdentity {
   base: string;
   /** Build date (`YYYY-MM-DD`) written into the sitemap `lastmod` entry. */
   lastModified: string;
+  /** `package.json#version`, so JSON-LD `softwareVersion` cannot drift from the release. */
+  version: string;
 }
 
 export interface ResolveSiteIdentityOptions {
@@ -65,6 +70,20 @@ function normalizeBasePath(raw: string): string {
   if (!trimmed || trimmed === '.' || trimmed === './') return '/';
   const stripped = trimmed.replace(/^\/+/, '').replace(/\/+$/, '');
   return stripped ? `/${stripped}/` : '/';
+}
+
+function readPackageVersion(rootDir: string): string {
+  try {
+    const raw = readFileSync(path.resolve(rootDir, 'package.json'), 'utf8');
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && 'version' in parsed) {
+      const value = (parsed as { version?: unknown }).version;
+      return typeof value === 'string' ? value : '';
+    }
+  } catch {
+    // A missing or unparsable package.json leaves the version empty; the token then resolves blank.
+  }
+  return '';
 }
 
 function readHomepageUrl(rootDir: string): string {
@@ -126,6 +145,7 @@ export function resolveSiteIdentity(options: ResolveSiteIdentityOptions = {}): S
     url: origin ? `${origin}${base}` : base,
     base,
     lastModified,
+    version: readPackageVersion(rootDir),
   };
 }
 
@@ -136,6 +156,8 @@ function applySiteIdentity(text: string, identity: SiteIdentity): string {
     .join(identity.url)
     .split('%SITE_BASE%')
     .join(identity.base)
+    .split('%SITE_VERSION%')
+    .join(identity.version)
     .split('%SITE_LASTMOD%')
     .join(identity.lastModified);
 }

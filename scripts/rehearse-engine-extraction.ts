@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Rehearses splitting the generic engine out of this app, to prove it would compile on its own.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Engine Extraction Rehearsal (`npm run verify:extraction`).
  *
  * Copies `src/engine`, `src/features`, `src/utils`, `tsconfig.json`, and `tsconfig.engine.json`

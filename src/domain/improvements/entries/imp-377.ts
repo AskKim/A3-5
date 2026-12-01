@@ -16,7 +16,7 @@ export const IMP_377: ImprovementEntry = {
   category: 'workflow-polish',
   release: 'post-alpha.3',
   source: 'session',
-  decidedOn: '2026-11-30',
+  decidedOn: '2026-12-01',
   status: 'active',
   userIntent:
     'The 2026-11-30 accessibility audit scored the live build 66/100 and named six blocking AA defects: a muted-text token failing 4.5:1 in both themes, 1.77:1 control borders, four routes with no h1, one static document title for every route, 17-25px targets, and missing table scopes, modal inertness and forced-colors support. The owner asked for those six to be built and then re-audited.',

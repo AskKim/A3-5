@@ -1,3 +1,8 @@
+/*
+ * PART 1 — FOR HUMANS: Runs a scheduled reminder in the background and notifies when it is due.
+ * PART 2 — FOR AI / DEVELOPERS:
+ */
+
 package org.askkim.pedigree.wrapper
 
 import android.content.Context

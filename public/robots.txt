@@ -1,5 +1,27 @@
 User-agent: *
 Allow: /
 
+# Large non-page artifacts are not content: they waste crawl budget if a crawler treats
+# them as pages. %SITE_BASE% resolves from package.json#homepage via scripts/siteIdentity.ts.
+Disallow: %SITE_BASE%prompts-manifest.json
+# Build metadata is not content either; both files are small, but neither should be indexed.
+Disallow: %SITE_BASE%build.json
+Disallow: %SITE_BASE%hidden-omitted.json
+
+# AI crawlers: the same non-content exclusions apply, and a curated summary for assistants is at
+# %SITE_URL%llms.txt. A named group replaces the `*` group instead of extending it, so the three
+# exclusions are repeated here — a bare `Allow: /` would hand these crawlers the prompt manifest.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: PerplexityBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+Disallow: %SITE_BASE%prompts-manifest.json
+Disallow: %SITE_BASE%build.json
+Disallow: %SITE_BASE%hidden-omitted.json
+
 # %SITE_URL% is resolved at build time from package.json#homepage (see scripts/siteIdentity.ts).
 Sitemap: %SITE_URL%sitemap.xml

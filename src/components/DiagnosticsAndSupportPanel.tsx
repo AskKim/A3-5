@@ -1828,11 +1828,15 @@ export function DiagnosticsAndSupportPanel({
             type="button"
             onClick={async () => {
               try {
-                const { formatImprovementsMarkdown } = await loadImprovementRegistryModule();
-                const rationales = await loadInvariantRationales();
+                const { formatImprovementsMarkdown, loadImprovementsProse } =
+                  await loadImprovementRegistryModule();
+                const [rationales, prose] = await Promise.all([
+                  loadInvariantRationales(),
+                  loadImprovementsProse(),
+                ]);
                 await downloadTextFile(
                   'IMPROVEMENTS.md',
-                  formatImprovementsMarkdown(undefined, rationales),
+                  formatImprovementsMarkdown(undefined, rationales, prose),
                   'text/markdown'
                 );
                 setImprovementsFeedback('Downloaded IMPROVEMENTS.md recovery manual.');
@@ -1852,11 +1856,15 @@ export function DiagnosticsAndSupportPanel({
             type="button"
             onClick={async () => {
               try {
-                const { buildImprovementsRecoveryJson } = await loadImprovementRegistryModule();
-                const rationales = await loadInvariantRationales();
+                const { buildImprovementsRecoveryJson, loadImprovementsProse } =
+                  await loadImprovementRegistryModule();
+                const [rationales, prose] = await Promise.all([
+                  loadInvariantRationales(),
+                  loadImprovementsProse(),
+                ]);
                 await downloadTextFile(
                   'pedigree-improvements-log.json',
-                  buildImprovementsRecoveryJson(undefined, rationales),
+                  buildImprovementsRecoveryJson(undefined, rationales, prose),
                   'application/json'
                 );
                 setImprovementsFeedback('Downloaded pedigree-improvements-log.json.');
@@ -1878,9 +1886,13 @@ export function DiagnosticsAndSupportPanel({
             type="button"
             onClick={async () => {
               try {
-                const { formatImprovementsMarkdown } = await loadImprovementRegistryModule();
-                const rationales = await loadInvariantRationales();
-                const markdown = formatImprovementsMarkdown(undefined, rationales);
+                const { formatImprovementsMarkdown, loadImprovementsProse } =
+                  await loadImprovementRegistryModule();
+                const [rationales, prose] = await Promise.all([
+                  loadInvariantRationales(),
+                  loadImprovementsProse(),
+                ]);
+                const markdown = formatImprovementsMarkdown(undefined, rationales, prose);
                 const mode = await copyTextWithFallback(markdown);
                 if (mode !== 'unsupported') {
                   setManualCopyBox(null);

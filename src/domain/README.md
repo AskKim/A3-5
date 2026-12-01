@@ -106,6 +106,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | --- | --- |
 | `improvementRegistry.ts` | Assembles the registry parts, evaluates invariants, renders the ledger and owns `BOOT_ENTRY_LOCK_CHECKSUMS`. |
 | `ledgerContract.ts` | The rule that ledgers are rendered from registries and never hand-edited. |
+| `planClaims.ts` | Handoff hold classification: a claim's heartbeat, the 8-hour quiet window, and the unclaimed / orphan / mismatch states `verify:plans` refuses. |
 | `promptRegistry.ts` | The prompt revision changelog. |
 | `promptsCatalog.ts` | Reads `prompts/` and lists what each prompt is for. |
 | `developmentGuardrails.ts` | The safety rules the developer screens must follow. |
@@ -119,7 +120,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 ## Subfolders
 
 - [`improvements/`](improvements/README.md) — the registry entries, their types and rationale prose.
-- `importers/` — universal/CSV/PDF/OCR pedigree importers and their format detection.
+- [`importers/`](importers/README.md) — universal/CSV/PDF/OCR pedigree importers, conflict resolution and their registry.
+- [`exporters/`](exporters/README.md) — the export-format registry and the contract every exporter follows.
 
 ## Verification
 

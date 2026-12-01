@@ -22,13 +22,14 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
   - Suppress multi-line migration checklists, bulleted stack summaries, and postmortems. On clean GitHub import / boot-to-ready, output **only**:
     `ALIGNED`
     `Ready: The Free Pedigree Project (port 3000).`
-  - On active coding tasks (non-import turns), follow `GEMINI.md` by emitting its status line right after `ALIGNED`, then the §7 `STATUS:` line: `PLANS: mine=<topic|none> held=<n> open=<n>` from `npm run verify:plans -- --mine <label>`, or `NO PENDING WORK` when `docs/plans/` holds no plan file at all. Plan names are on demand (`--verbose`), not in the line.
+  - On active coding tasks (non-import turns), follow `GEMINI.md` by emitting its status line right after `ALIGNED`, then the §7 `STATUS:` line: `PLANS: mine=<topic|none> held=<n> open=<n>` from `npm run verify:plans -- --mine <label>` (plus `quiet=<n>` when a claim's heartbeat has gone stale), or `NO PENDING WORK` when `docs/plans/` holds no plan file at all. Plan names are on demand (`--verbose`), not in the line.
 
 ---
 
 ## 1. System Rules Directive & Canonical References
 
 - **Canonical Rules File:** `prompts/master_system_prompt.md` (do not delete, move, or edit without explicit confirmation from the user).
+- **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a gate loosened instead of a defect fixed, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things; the directive lives in `prompts/master_system_prompt.md` §1.
 - **Release & Branch Context:** Alpha 2 (`0.1.0-alpha.2`) is released; current development is active Alpha 3 (`0.1.0-alpha.3`) modularity on a dedicated development branch inside `ask-kim/pedigree`. Unrelated future apps live in separate repositories, and shared content-agnostic framework code (`@engine/*`, reusable `@features/*`) will be extracted into standalone `engine` (`/engine`) before any future transfer of `/pedigree`. Defer creating standalone `engine` (`/engine`) until full modularity is achieved across the codebase (so `engine` is equally modular, needs no subsequent rewrite, and stays distinct from the app's own release line).
 - **Canonical Repository Home:** `https://github.com/AskKim/Pedigree` is the permanent home of this codebase. The only expected variant of it is a branch of that repository; a copy of this app running anywhere else — another repository, a fork, an AI Studio import, an agent sandbox or a downloaded export — is a **development copy**, not the project. Do not treat a dev copy's branch name, workflow failures or missing Pages site as facts about the home repo. This distinction weakens only in part once the shared framework (`@engine/*`, `@features/*`) is split into its own repository: from then on, a framework instance elsewhere may be legitimate, while this app's home stays `AskKim/Pedigree`.
 - **Boot-Entry Lock Guardrail:** Boot and entry initialization files (`src/main.tsx`, `src/App.tsx`, `index.html`) are protected by SHA-256 `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/improvementRegistry.ts`. Do NOT alter active boot/entry initialization unless explicitly requested and safe.
@@ -114,7 +115,8 @@ The application must execute reliably across diverse host environments:
 ### 5.3 Strict TypeScript Verification and Drift Invariants
 - **No Type Escapes:** Never silence TypeScript compiler errors with `as any`, `@ts-ignore`, or `@ts-expect-error`. Resolve root types cleanly.
 - **Automated Invariant Verification:** Every file modification must preserve existing invariants verified by `npm run verify:improvements`, `npm run verify:naming` and layer checks (`npm run verify:layers`, `npm run verify:engine`, `npm run verify:extraction`).
-- **Pre-Completion Build Verification:** Run `npm run verify` (which executes `tsc --noEmit`, the coverage floor over the full suite, and `verify:improvements`, `verify:prompts`, `verify:modules`, `verify:layers`, `verify:engine`, `verify:extraction`, `verify:android`, `verify:contract`, `verify:plans`, `verify:a11y-targets`) plus `npm run build` before declaring tasks complete. Run `npm run verify:chunks` on the build output whenever imports changed; it is deliberately outside `verify` because it needs `dist/`.
+- **Verification Reporting (One Verdict Line):** end a finished turn with `Verified: PASS` or `Verified: FAIL — <the check that failed>` — never the gate list, command lines, test counts, timings or run order; a number appears only when it changes a decision, such as a moved bundle budget. The rule lives in `prompts/master_system_prompt.md` §1 and binds every agent.
+- **Pre-Completion Build Verification:** Run `npm run verify` (two steps — `verify:gates` runs `tsc --noEmit` and every `verify:*` gate in about twenty seconds, then `verify:coverage` runs the full suite and enforces the coverage floor, so a five-minute shell runs the two separately and never drops a gate; `verify:sweep-parity` fails if CI drops one) plus `npm run build` before declaring tasks complete. Run `npm run verify:build` (`build` + `verify:chunks` + `verify:hidden-omission`) whenever imports changed; the last two are deliberately outside `verify` because they need `dist/`.
 
 ---
 
@@ -134,6 +136,12 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
   instead of serial round trips.
 - **Scope the output:** Summarise tool output and quote only the lines that change a decision. No
   build logs, no unchanged code, no restating the prompt, no postmortems.
+- **Verification reporting — one line when it passes:** A green run is reported as one short
+  sentence ("All checks pass") and nothing else. Never enumerate the commands, test counts, exit
+  codes, timings or files behind a pass, on any agent or platform; that list is output on request
+  only. Name a check only when it failed, could not run, or was skipped, and quote just its failing
+  output. Full-sweep reports are the deliberate exception: their contract is one status row per
+  check, because the report is the deliverable.
 - **Scratch space:** Logs, drafts and throwaway scripts live in `/tmp`, never in the repo.
 - **Incremental docs:** Insert or replace only the affected section of a Markdown file. Do not
   regenerate whole documents by hand — including `MODULES.md`, the ledgers (`IMPROVEMENTS.md`,
@@ -201,7 +209,7 @@ which replaces the manual renumber a rebase used to require.
 The owner reads progress from the chat title on a phone, so every reply opens with one line that fits
 there — condensed, current, and paste-ready as the chat name.
 
-- **The opener is two lines:** `ALIGNED`, then `PLANS: mine=<topic|none> held=<n> open=<n>`, then
+- **The opener is two lines:** `ALIGNED`, then `PLANS: mine=<topic|none> held=<n> open=<n>` (`quiet=<n>` appended when a hold has gone stale), then
   `STATUS: <state of the work now>`. The `PLANS:` line answers whether this chat is on a plan and
   how many others are claimed; `STATUS:` is the working title — the owner reads it on a phone, so it
   names the plan or the patch in hand, never a finished step.
@@ -233,6 +241,17 @@ answer is never mistaken for a finished job.
 - **Fill the three jobs separately:** `STATUS:` (§7) names the current step at the top,
   `Need from you:` names the next owner action at the bottom, and the `PLANS:` line reports plan state —
   never merge or duplicate them.
+- **Land the work before you ask for more.** When the run produced commits, the closing line names the
+  landing step, never the next feature: `Need from you: push <sha> to main` or
+  `merge <branch> into main` — whatever this repo's own process actually needs. A handoff is finished
+  only when its commits are on `main`; a local commit, an unpushed branch or a green local gate run is
+  not a landing. Never offer, claim or start another handoff while this run's work is unlanded: ask
+  for the landing first, and only once `origin/main` contains the work does the line move on to what
+  comes next.
+- **Check the landing instead of assuming it.** `git fetch origin main` and confirm the run's commit (or
+  a merge containing it) is the tip or in `origin/main`'s history. A rejected push, a merge left
+  uncommitted, or a "pushed" branch that main does not contain is reported as unlanded — with the exact
+  next step — not as done.
 - **Omit it only where the other status lines are omitted** (§7, §0).
 
 ---
@@ -265,15 +284,15 @@ lockfile is stale or a dependency change is intentional.
 | 1 | Install | `npm ci` (falls back to `npm install` if the lock is stale); note blocked install scripts |
 | 2 | Typecheck (app) | `npm run lint` (`tsc --noEmit`) |
 | 3 | Typecheck (engine/features/utils) | `npm run verify:engine` |
-| 4 | Tests | `npm test` (`vitest run`, full suite) |
-| 5 | Invariant gates | `npm run verify:improvements`, `verify:prompts`, `verify:modules`, `verify:layers`, `verify:extraction`, `verify:android`, `verify:dual-audience`, `verify:plans` |
-| 6 | Aggregate shortcut | `npm run verify` — equals steps 2–5, with step 4's suite folded into the coverage step so it runs once; use it **instead of** them, never in addition |
-| 7 | Preflight | `npm run preflight:lint`; `node prompts/preflight/uni/scripts/preflight-run-context.mjs --branch "$(git rev-parse --abbrev-ref HEAD)" --version "$(node -p "require('./package.json').version")" --dry-run` |
-| 8 | Release metadata | `package.json` version = `public/version.json` `appVersion` = `CURRENT_APP_VERSION` in `src/domain/upgradeGate.ts` = `versionName` in `android-wrapper/app/build.gradle.kts` |
-| 9 | Build (root) | `npm run build` |
-| 9b | Chunk graph | `npm run verify:chunks` — must run after `npm run build`; fails on any new circular chunk import (ratchet in `scripts/chunk-cycle-allowlist.json`) |
-| 10 | Pages subpath build | `npm run build -- --base="/<repo-name>/"` then assert `dist/robots.txt`, `dist/sitemap.xml`, manifest `start_url`/`scope`/`id` of `./`, subpath asset + manifest references in `index.html`; re-run the root build afterwards to leave `dist/` in root form |
-| 10b | Site identity | `npm run verify:site-identity -- --base="/<repo-name>/"` — run on step 10's subpath build, before the root rebuild; fails when the canonical link, the `robots.txt` sitemap URL, the `sitemap.xml` `<loc>` or the `404.html` redirect (meta refresh, script redirect or fallback link) disagrees with `--base`. `deploy-pages.yml` runs the same gate under Bun: `bun scripts/verify-site-identity.ts --base="…"` |
+| 4 | Invariant gates | every `verify:*` step in the `npm run verify` chain — `verify:sweep-parity` holds CI and this table to the same list, so run step 5 rather than a hand-picked subset |
+| 5 | Aggregate shortcut | `npm run verify` — equals steps 2–4, with the full suite running once inside `verify:coverage`; use it **instead of** them, never in addition, and never run a bare `npm test` beside it |
+| 6 | Preflight | `npm run preflight:lint`; `node prompts/preflight/uni/scripts/preflight-run-context.mjs --branch "$(git rev-parse --abbrev-ref HEAD)" --version "$(node -p "require('./package.json').version")" --dry-run` |
+| 7 | Release metadata | `package.json` version = `public/version.json` `appVersion` = `CURRENT_APP_VERSION` in `src/domain/upgradeGate.ts` = `versionName` in `android-wrapper/app/build.gradle.kts` |
+| 8 | Build (root) | `npm run build` |
+| 8b | Chunk graph | `npm run verify:chunks` — must run after `npm run build`; fails on any new circular chunk import (ratchet in `scripts/chunk-cycle-allowlist.json`) |
+| 8c | Hidden modules | `npm run verify:hidden-omission` — must run after `npm run build`; fails when `dist/hidden-omitted.json` disagrees with `MODULE_STATUS`, an omitted screen's module name survives in an emitted asset, or the service worker still precaches it |
+| 9 | Pages subpath build | `npm run build -- --base="/<repo-name>/"` then assert `dist/robots.txt`, `dist/sitemap.xml`, manifest `start_url`/`scope`/`id` of `./`, subpath asset + manifest references in `index.html`; re-run the root build afterwards to leave `dist/` in root form |
+| 9b | Site identity | `npm run verify:site-identity -- --base="/<repo-name>/"` — run on step 9's subpath build, before the root rebuild; fails when the canonical link, the `robots.txt` sitemap URL, the `sitemap.xml` `<loc>` or the `404.html` redirect (meta refresh, script redirect or fallback link) disagrees with `--base`. `deploy-pages.yml` runs the same gate under Bun: `bun scripts/verify-site-identity.ts --base="…"` |
 
 Every Phase 1 row reports one status, even when its tool is absent from this environment:
 `RAN <exit code>`, `FAILED <first failing line>`, or `BLOCKED <missing tool, permission or SDK> → <what unblocks it>`.

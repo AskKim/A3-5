@@ -52,6 +52,7 @@ export {
   sweepOrphanedOpfsTmpOnBoot,
   trackActiveOpfsHandle,
   unmarkTempOpfsFileActive,
+  writeChunksToOpfsDir,
   writeFileToOpfsDir,
   type OpfsCloseableHandle,
   type OpfsDiagnosticLogger,
