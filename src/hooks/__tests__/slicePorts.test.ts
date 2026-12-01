@@ -10,6 +10,7 @@ import type { OpfsArchiveOffloadDeps } from '../workspaceStore/useOpfsArchiveOff
 import type { OpfsVaultDeps } from '../workspaceStore/useOpfsVaultActions';
 import type { PhotoMutationDeps } from '../workspaceStore/usePhotoMutations';
 import type { RollingBackupDeps } from '../workspaceStore/useRollingBackupActions';
+import type { SpeciesProfileDeps } from '../workspaceStore/useSpeciesProfileActions';
 import type { SyncConflictResolutionDeps } from '../workspaceStore/useSyncConflictResolution';
 import {
   createSliceCorePorts,
@@ -38,6 +39,7 @@ export type SliceWiringCoverage = [
   Expect<CoreCovers<OpfsVaultDeps>>,
   Expect<CoreCovers<PhotoMutationDeps>>,
   Expect<CoreCovers<RollingBackupDeps>>,
+  Expect<CoreCovers<SpeciesProfileDeps>>,
   Expect<CoreCovers<SyncConflictResolutionDeps>>
 ];
 
