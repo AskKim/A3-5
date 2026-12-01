@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 14
+- **Active Prompt Trackers:** 16
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (15)
+## Logged Prompt Revisions (17)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -266,3 +266,33 @@ Status:     active
 1. Measure function spans before drawing conclusions from file sizes; the 2,475-line switch lived in a file a size-only pass had already filed as one big module.
 2. Keep `models.ts` in scope: exempting it as `data` is what hid the five copied stamp blocks from the first run.
 3. Keep the `SCOPE:` receipt, including the dead-export count, so a future run cannot silently scan less and report the same confidence.
+
+## a11y 2026-11-30c — Accessibility Setup — Measured, Per Route, Both Themes
+Prompt:     prompts/preflight/uni/run/a11y.md @ 31a0d7c
+Why:        The shipped app scored 66/100 while the setup prompt read as complete: it asked for AA contrast without a measurement, one heading order without requiring an `h1` per route, route titles without checking they change, and 44x44 targets…
+Changed:    Each section now names its own proof. Route titles must change after a client-side navigation and the skip link must move focus, not merely exist. Headings become a per-route contract (exactly one `h1`, first in document order) enumerated from `ROUTES`, because a skip-level check passes an `h2, h2, h1` page.…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/run/a11y.md` must contain `One `<h1>` Per Route`, `Measure, Never Eyeball`, `a11y-baseline.md`, `UNVERIFIED:` — *The per-route heading contract, the measured contrast rule, the baseline artifact and the unverified escape hatch are what turn the setup step from a checklist into evidence.*
+  - Forbidden regression: `responsive reflow at 320px width or 200% zoom`
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Keep the per-route `h1` rule and the `ROUTES` enumeration; the live app ships four screens with no `h1` and a dashboard whose first two headings are `h2`.
+2. Keep contrast as a measured, both-theme, token-level check with the ratio and node count reported; the two failing tokens are invisible to a stylesheet read.
+3. Keep the 24x24 AA target floor alongside 44x44, and keep `UNVERIFIED:` — a source-only run must never claim a pass.
+
+## a11y-check 2026-11-30c — Accessibility Check — Route Sweep Plus Diff Depth
+Prompt:     prompts/preflight/uni/run/a11y-check.md @ 31a0d7c
+Why:        The check was diff-scoped, so a one-line CSS-token change that regressed every untouched screen would read as clean: the live build fails 4.5:1 on 91 text nodes in both themes, has no `<h1>` on four core routes, keeps one static `<title>`…
+Changed:    The step now sweeps every route in `ROUTES` for the eight cheap invariants (title, `h1` count and order, landmarks, control names, disclosure state, 320px targets, live regions, table scopes) before it reads a single diff hunk, then keeps the diff only for the deep pass.…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/run/a11y-check.md` must contain `Route Sweep First, Diff Depth Second`, `a11y-baseline.md`, `REGRESSED:`, `UNVERIFIED:`, `Measurement Hygiene`, `Route Enumeration` — *The route sweep is what catches a token-level regression on screens outside the diff; the baseline comparison and the unverified escape hatch keep the receipt honest.*
+  - Forbidden regression: `Changed UI/ARIA/CSS/HTML diff files only`
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Keep the route sweep before the diff read; every contrast defect in the live app comes from a token shared by screens the diff never touches.
+2. Keep the modal, sticky-header focus and invalid-submit checks — the old list verified markup, not behaviour.
+3. Keep the baseline comparison and `UNVERIFIED:` rows; a diff-scoped source-only run must not print `OK` with no measurement.
