@@ -28,6 +28,8 @@ export const IMP_379: ImprovementEntry = {
     'scripts/registry-entries.ts',
     'scripts/regen-ledgers.ts',
     'scripts/verify-improvements.ts',
+    'scripts/verify-chunk-graph.ts',
+    'scripts/chunk-budget.json',
     'src/components/DiagnosticsAndSupportPanel.tsx',
     'src/domain/__tests__/improvementRegistry.test.ts',
     'EXTRACTION_INVENTORY.md',
@@ -102,9 +104,9 @@ export const IMP_379: ImprovementEntry = {
     },
     {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"dataChunkKiB":'],
+      requiredSubstrings: ['"dataChunkKiB":', '"ledger-prose"'],
       rationale:
-        'The newest entry pins the measured data-chunk ceiling and every older entry carries the shape token, so the next ratchet edits one place rather than history; after this split the prose sits in the lazy `ledger-prose` chunk and only the registry itself is in this number.',
+        '`dataChunkKiB` keeps its shape token because its ceiling is derived from registry source, and `"ledger-prose"` must stay listed in `dataChunks` — the moment the lazy prose chunk is dropped from that list it becomes the largest code chunk again and `largestChunkKiB` stops measuring code.',
     },
   ],
   decidedOn: '2026-12-01',

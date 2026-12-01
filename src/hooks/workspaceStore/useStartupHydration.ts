@@ -27,6 +27,7 @@ import {
 import type { AppDeepLinkTarget } from '../../domain/qrCode';
 import { parseAppDeepLinkParams } from '../../domain/qrCode';
 import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
+import { readRememberedRoute } from '../useLastRouteMemory';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import {
   analyzeWorkspaceDataHealth,
@@ -450,10 +451,12 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       // `?route=` is only a hint: honour it when it names a workspace this build still ships
       // (app shortcuts, share targets, QR links), otherwise fall through to the pinned landing
       // species. Unknown, unsafe or module-hidden names are ignored rather than guessed at.
-      const requestedRoute: WorkspaceRoute | null = resolveDeepLinkableRouteName(
-        deepTarget.route,
-        isAppRouteEnabled
-      );
+      const requestedRoute: WorkspaceRoute | null =
+        resolveDeepLinkableRouteName(deepTarget.route, isAppRouteEnabled) ??
+        // No route hint in the link: fall back to the screen the user was last on, so a refresh
+        // mid-workflow returns there. A link that names an animal, cage or chore still decides the
+        // screen itself, and an emergency reset never restores anything.
+        (deepTarget.hasDeepLink || deepTarget.emergencyReset ? null : readRememberedRoute());
       const landing = resolveStartupLanding(initial, deepTarget, requestedRoute);
       setActiveSpeciesName(landing.activeSpeciesName);
       setSelectedAnimalId(landing.selectedAnimalId);

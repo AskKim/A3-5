@@ -26,6 +26,7 @@ import {
 } from '../../domain/models';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
+import type { SliceCorePorts } from './slicePorts';
 
 /** The adapter methods a species save uses. */
 export interface SpeciesProfileAdapter {
@@ -33,19 +34,9 @@ export interface SpeciesProfileAdapter {
   replaceSnapshot(snapshot: WorkspaceSnapshot): Promise<void>;
 }
 
-export interface SpeciesProfileDeps {
-  enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
-  snapshotRef: { current: WorkspaceSnapshot | null };
+export interface SpeciesProfileDeps extends SliceCorePorts {
   /** Resolved lazily: the adapter ref is still empty while the store boots. */
   getAdapter: () => SpeciesProfileAdapter;
-  deviceId: string;
-  nextEntityRev: (entityUuid: string, currentRev?: number) => number;
-  allocateNextLogicalCounter: () => number;
-  nowIsoUtc: () => string;
-  recordOutboxOps: (operations: SyncOperation[]) => Promise<void>;
-  reloadFromAdapter: () => Promise<void>;
-  notify: (message: string) => void;
-  reportPersistenceFailure: (actionLabel: string, error: unknown) => void;
   activeSpeciesName: string;
   setActiveSpeciesName: (name: string) => void;
 }

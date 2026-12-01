@@ -1631,7 +1631,7 @@ export function PrintPreviewModal({
                   }
                   placeholder="Optional breeder contact / sale transfer note..."
                   aria-label="Optional breeder contact or sale transfer note"
-                  className="flex-1 min-w-[210px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)] placeholder:text-[var(--workspace-muted)]"
+                  className="flex-1 min-w-[200px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)] placeholder:text-[var(--workspace-muted)]"
                 />
               )}
             </div>

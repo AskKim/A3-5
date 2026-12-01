@@ -10,6 +10,8 @@
 ## Token Discipline (Required)
 Edit existing files with targeted diffs (`str_replace` / patch), never whole-file rewrites. Report `git diff`, not full file contents. Read only the line window you need, batch independent tool calls, keep scratch files in `/tmp`, and never re-save an account skill just to test read-back. Full rules: `AGENTS.md` §6.
 
+- **Load the rules first:** `npm run rules:load` reads `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`, prints the output protocol they require, and writes the receipt `npm run verify:agent-config` compares against the files. A receipt whose digests went stale is a failure, not a warning — it means the session is quoting rules that changed under it.
+
 ## Canonical Repository Home
 - `https://github.com/AskKim/Pedigree` is the permanent home of this codebase. A branch of it is the only expected variant; a copy running anywhere else (another repo, a fork, an AI Studio import, an agent sandbox) is a **development copy** — its branch, workflow failures and missing Pages site say nothing about the home repo.
 - This weakens only in part once the shared framework (`@engine/*`, `@features/*`) is split into its own repository; this app's home stays `AskKim/Pedigree`.
