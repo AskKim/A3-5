@@ -22,6 +22,7 @@
 | reusability-check | preflight | `run/reusability-check.md` | REUSABLE | A | ai-studio → freebuff |
 | core-hygiene | preflight | `run/core-hygiene.md` | REUSABLE | A | ai-studio → freebuff |
 | hardening-check | preflight | `run/hardening-check.md` | REUSABLE | A | ai-studio → freebuff |
+| regression-check | preflight | `run/regression-check.md` | REUSABLE | A | ai-studio → freebuff |
 | release-check-p1 | release | `run/release-check.md` | REUSABLE | A | ai-studio → freebuff |
 | attribution-audit | preflight | `run/audit.md` | REUSABLE | A | ai-studio → freebuff |
 | ver-update | release | `run/ver-update.md` | REUSABLE | A | ai-studio → freebuff |

@@ -6399,7 +6399,7 @@ Status:     active
 
 ## 2026-12-01 — The Per-File Entries Stop Carrying Their Own Prose
 Why:        The registry payload grows with every entry because prose is the bulk of it. Establish the seam in S1, then move the per-file entries first so the pattern — and the gate that proves the ledger did not change — is settled before the five…
-Changed:    `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/imp-310.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `scripts/registry-entries.ts`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/domain/__tests__/improvementRegistry.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Changed:    `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/imp-310.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `scripts/registry-entries.ts`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/domain/__tests__/improvementRegistry.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6419,7 +6419,7 @@ Status:     active
   - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
 - `src/domain/improvements/registry-part-05.ts` must contain `export const REGISTRY_PART_05: ImprovementEntry[]` — *The last frozen part (IMP-069…IMP-308) is now prose-free too, so the data chunk holds ids, titles, files and invariants only.*
   - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The newest entry pins the measured data-chunk ceiling and every older entry carries the shape token, so the next ratchet edits one place rather than history;…*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"ledger-prose"` — *`dataChunkKiB` keeps its shape token because its ceiling is derived from registry source, and `"ledger-prose"` must stay listed in `dataChunks` — the moment the lazy prose chunk…*
 
 **Restoration Playbook if Overwritten:**
 1. Restore the dynamic import: `loadImprovementsProse()` must read `./improvements/prose`, which is what keeps prose out of the data chunk; a static import there puts it back.
@@ -6428,7 +6428,7 @@ Status:     active
 
 ## 2026-12-01 — WCAG 2.2 AA Remediation — Measured Contrast, One Heading Per Route, Live Route Titles
 Why:        The 2026-11-30 accessibility audit scored the live build 66/100 and named six blocking AA defects: a muted-text token failing 4.5:1 in both themes, 1.77:1 control borders, four routes with no h1, one static document title for every route,…
-Changed:    `src/engine/primitives/themeColor.ts`, `src/domain/themePalette.ts`, `src/index.css`, `src/hooks/workspaceStore/workspaceRoutes.ts`, `src/hooks/useRouteChrome.ts`, `src/components/RouteHeading.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/ReportsScreen.tsx`, `src/components/DevelopmentScreen.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/FounderAndHeritabilityPanel.tsx`, `src/components/GrowthAndSurvivalLab.tsx`, `src/components/JudgeNotebookScreen.tsx`, `src/components/MileageTaxPanel.tsx`, `src/components/PairingComparisonMatrix.tsx`, `src/components/ModuleReferenceScreen.tsx`, `src/utils/useAccessibleDialog.ts`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `src/components/BreedingScreen.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/FounderAndHeritabilityPanel.tsx`, `src/components/SpeciesMemoScreen.tsx`, `scripts/verify-a11y-targets.ts`, `scripts/verify-sweep-parity.ts`, `EXTRACTION_INVENTORY.md`
+Changed:    `src/engine/primitives/themeColor.ts`, `src/domain/themePalette.ts`, `src/index.css`, `src/hooks/workspaceStore/workspaceRoutes.ts`, `src/hooks/useRouteChrome.ts`, `src/components/RouteHeading.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/ReportsScreen.tsx`, `src/components/DevelopmentScreen.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/FounderAndHeritabilityPanel.tsx`, `src/components/GrowthAndSurvivalLab.tsx`, `src/components/JudgeNotebookScreen.tsx`, `src/components/MileageTaxPanel.tsx`, `src/components/PairingComparisonMatrix.tsx`, `src/components/ModuleReferenceScreen.tsx`, `src/utils/useAccessibleDialog.ts`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `src/components/BreedingScreen.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/FounderAndHeritabilityPanel.tsx`, `src/components/SpeciesMemoScreen.tsx`, `scripts/verify-a11y-targets.ts`, `scripts/verify-reflow.ts`, `scripts/verify-sweep-parity.ts`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6436,6 +6436,7 @@ Status:     active
 - `src/index.css` must contain `--workspace-control-border`, `forced-colors: active`, `.flex-wrap > *:not([class*='min-w-'])`, `label:has(> input[type='checkbox'])` — *The static pre-hydration values and the forced-colors block are the only places a high-contrast or non-JS paint gets a usable boundary;…*
 - `src/components/RouteHeading.tsx` must contain `SHELL_HEADING_ROUTES`, `useRouteChrome` — *The shell heading is what gives five routes an h1 without each screen inventing one; removing it silently restores the 1.3.1 finding.*
 - `src/utils/useAccessibleDialog.ts` must contain `inertBackground`, `bodyEl.style.overflow = 'hidden'` — *aria-modal alone leaves the page behind reachable by pointer and Tab; the inert sweep and scroll lock are the behavioural half of the dialog contract.*
+- `scripts/verify-reflow.ts` must contain `SWEPT_ROUTES`, `MAX_DECLARED_FLOOR`, `min-w-0` — *The reflow sweep needs a rendered layout, so the gate carries the contract it found: a flex-1 form control must state its shrink policy, and the swept route list is pinned against…*
 - `src/components/BenchScreen.tsx` must contain `flex-1 min-w-0 min-h-[46px]` — *An input cannot shrink below its intrinsic width by default, so dropping min-w-0 pushes the weight shortcut button out of the 320px reflow viewport and the shell clips it;…*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The data chunk is still named and its last measurement recorded, but the ceiling is derived from the registry source size, so this pin is the shape of the budget and not a number…*
 
@@ -6466,13 +6467,14 @@ Changed:    `package.json`, `scripts/README.md`, `src/domain/improvements/prose/
 Status:     active
 
 **Automated Invariants Checked:**
-- `package.json` must contain `Coverage floor NOT run yet`, `Gate half NOT run yet` — *The whole honesty fix is the two printed lines; a future tidy-up of either script that drops its trailing print silently restores a green half that reads like a full pass.*
+- `package.json` must contain `Coverage floor NOT run by this command`, `Gate half NOT run by this command` — *The whole honesty fix is the two printed lines; a future tidy-up of either script that drops its trailing print silently restores a green half that reads like a full pass.*
 - `scripts/README.md` must contain `quoted as a full pass` — *The scripts index is where a reader learns what each half proves; it must keep saying that neither green half is the full verification.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep each notice inside its own half (both scripts, never `verify`): only a half that cannot know the other outcome should say it is outstanding, otherwise the wording has to guess which context it is in.
 2. Write the notice without the `npm run <script>` form. `verify:sweep-parity` expands a chain body by matching exactly that pattern, so a notice phrased that way would be counted as a gate and fail the parity check with a phantom duplicate.
 3. Do not "fix" the split by merging the halves again: each one has to fit a five-minute shell, and the notice is what keeps the short half honest.
+4. Phrase each notice as what its own command did not do ("not run by this command"), never as what has not happened yet: under `npm run verify` both halves run, so a "not yet" line about the gates prints after the gates have already passed.
 
 ## 2026-12-01 — Landing Authority — Any Agent Commits, Pushes and Merges to `main`
 Why:        Every rule file made a landing the owner’s move, so an agent that had already run the gates still stopped and asked for a push it was perfectly capable of doing.…
@@ -6669,7 +6671,7 @@ Status:     active
 
 ## 2026-12-01 — Every Restore Path Refuses A Newer File, From One Guard
 Why:        The alpha.3 hardening pass added forward-schema refusals to JSON restore, SQLite import and vault envelopes, and a fresh review asked what a file from a newer build does everywhere else.…
-Changed:    `src/domain/models.ts`, `src/domain/syncAndExports.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/archiveInspector.ts`, `src/storage/archiveAndImport.worker.ts`, `src/storage/offThreadWorkerClient.ts`, `src/storage/storageAdapter.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/engine/primitives/crypto.ts`, `src/domain/improvements/entries/imp-397.ts`, `src/domain/improvements/prose/imp-397.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`, `src/domain/__tests__/backupVault.test.ts`, `src/domain/__tests__/syncAndExports.test.ts`, `src/domain/__tests__/archiveInspector.test.ts`, `src/engine/__tests__/storageAndCrypto.test.ts`
+Changed:    `src/domain/models.ts`, `src/domain/syncAndExports.ts`, `src/domain/backupVault.ts`, `src/domain/backupArchive.ts`, `src/domain/archiveInspector.ts`, `src/storage/archiveAndImport.worker.ts`, `src/storage/offThreadWorkerClient.ts`, `src/storage/storageAdapter.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/engine/primitives/crypto.ts`, `src/domain/improvements/entries/imp-397.ts`, `src/domain/improvements/prose/imp-397.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`, `src/domain/__tests__/backupVault.test.ts`, `src/domain/__tests__/syncAndExports.test.ts`, `src/domain/__tests__/archiveInspector.test.ts`, `src/domain/__tests__/schemaStampGuard.test.ts`, `src/hooks/__tests__/newerSchemaNotice.test.ts`, `src/engine/__tests__/storageAndCrypto.test.ts`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6685,31 +6687,17 @@ Status:     active
 
 ## 2026-12-01 — A Hidden Build May Shorten A Cycle, Never Invent One
 Why:        The owner asked for the Module Hider to be stress-tested against real builds. Three flips — an admin cascade, all fifteen content modules, and a route-less framework module — showed `verify:chunks` failing on hidden builds for two reasons…
-Changed:    `scripts/verify-chunk-graph.ts`, `src/domain/improvements/entries/imp-398.ts`, `src/domain/improvements/prose/imp-398.ts`, `IMPROVEMENTS.md`
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-cycle-rules.ts`, `scripts/verify-hidden-builds.ts`, `src/app/__tests__/chunkCycleRules.test.ts`, `package.json`, `scripts/README.md`, `src/domain/improvements/entries/imp-398.ts`, `src/domain/improvements/prose/imp-398.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/verify-chunk-graph.ts` must contain `shrunkIntoFrozen`, `a frozen cycle shortened by a hidden build`, `stale allowlist entry, allowed because` — *The subset rule and the stale-entry warning are one mechanism: deleting either leaves the gate reporting a hidden-build failure it says it allows, and dropping the subset test…*
+- `scripts/chunk-cycle-rules.ts` must contain `shrunkIntoFrozen`, `a frozen cycle shortened by a hidden build`, `stale allowlist entry, allowed because` — *The subset rule and the stale-entry warning are one mechanism: deleting either leaves the gate reporting a hidden-build failure it says it allows, and dropping the subset test…*
+- `scripts/verify-chunk-graph.ts` must contain `classifyCycles`, `cycleOutcome.failureCount` — *A gate that stopped calling the rule would pass every hidden build while the rule sat there tested and unused; the wiring is as load-bearing as the rule itself.*
+- `scripts/verify-hidden-builds.ts` must contain `admin-cascade`, `all-content`, `route-less` — *The three flips are the scenarios a hidden release actually takes: an owned-screen cascade, every content module, and route-less plumbing.…*
 
 **Restoration Playbook if Overwritten:**
 1. If a hidden build reports a cycle naming chunks no allowlisted entry contains together, that is a real graph change: group the members (see `domain-foundations` in vite.config.ts) and re-check all-active, because grouping moves which simple cycle gets reported.
 2. `--write-allowlist` writes the all-active cycle set only; run it with every module active, never from a tree that is hiding screens.
-
-## 2026-12-01 — Handoff Sync — Check `main` At The Start And Land Each Block
-Why:        Agents run concurrently in this repo, and the owner watched the same work being solved twice because an agent held a handoff measured against a main that had already moved, or kept a finished block unlanded until the end of the run.…
-Changed:    `scripts/handoff-sync.ts`, `scripts/plan-claim.ts`, `src/domain/planClaims.ts`, `src/domain/improvements/entries/imp-399.ts`, `src/domain/improvements/claims/IMP-399.json`, `package.json`, `scripts/README.md`, `scripts/post-git-merge.sh`, `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `scripts/verify-agent-config.ts`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `scripts/handoff-sync.ts` must contain `--strict`, `origin/main`, `baseSha` — *The strict mode is what makes an unlanded commit a failure at handoff start, and the baseSha comparison is what names a claim main has moved past;…*
-- `scripts/plan-claim.ts` must contain `syncBeforeClaim`, `baseSha` — *A claim is the moment a handoff starts, so the refusal has to live there rather than in prose: without it, a plan is claimed from a stale tree and its steps describe code main…*
-- `AGENTS.md` must contain `Sync at each block boundary`, `npm run handoff:sync`, `block boundary` — *The canonical wording sits beside the landing authority: block-boundary landing is the behaviour, `handoff:sync` is the check every platform copy names.*
-- `scripts/verify-agent-config.ts` must contain `id: 'block-landing'` — *Eight platform copies repeat the rule; the gate is what fails when one of them drops the sync step and starts landing a whole handoff at the end again.*
-
-**Restoration Playbook if Overwritten:**
-1. Keep `handoff:sync` read-only: it fetches and reports, and never merges, commits or pushes on its own behalf.
-2. Keep the refusal in `plans:claim` rather than a warning — a claim is the point where a stale tree becomes a stale plan.
-3. Run `npm run handoff:sync -- --strict` at handoff start; at a block boundary the default (warn on unlanded, fail on behind) is the right strictness.
 
 ## 2026-12-01 — The Built Page Carries A Hashed CSP, And A Report Has Somewhere To Land
 Why:        The audit left four Highs that were all repository settings plus one that looked like code: no CSP on the shipped origin. It had been recorded as blocked on the inline boot guard, but that guard is only a problem for a hand-written policy…
@@ -6727,6 +6715,20 @@ Status:     active
 2. A new host belongs in `connect-src` in `scripts/vite-plugin-csp.ts` **and** in the egress allowlist in `docs/THREAT_MODEL.md` §4 — the two lists are the same claim from two directions.
 3. Never add `unsafe-inline` back to `script-src`: move the code into a module, or let the plugin hash it. The plugin fails the build when it cannot find a hash, which is the guard against a silent regression.
 4. Private vulnerability reporting is still disabled on the repository; `SECURITY.md` tells a reporter to ask for it, and §10 of the threat model names the page.
+
+## 2026-12-01 — An Imported Animal Has To Name Itself
+Why:        A third-party or hand-edited JSON file should not be able to inflate the herd with rows nobody can identify. The audit reached this by merging a two-field record and watching it appear as "Unnamed";…
+Changed:    `src/domain/importedAnimalCompleteness.ts`, `src/hooks/workspaceStore/backupImportController.ts`, `src/domain/__tests__/importedAnimalCompleteness.test.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/importedAnimalCompleteness.ts` must contain `isIdentifiableImportedAnimal`, `partitionIdentifiableImportedAnimals` — *One rule, one place: the importer, the toast and the test read the same predicate, so a later "allow blank names" tweak cannot diverge between them.*
+- `src/hooks/workspaceStore/backupImportController.ts` must contain `partitionIdentifiableImportedAnimals`, `describeSkippedImportedAnimals` — *The merge branch is where an anonymous record used to install; filtering there keeps every other import path honest without touching replace semantics.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the name-or-tattoo rule in `importedAnimalCompleteness.ts` rather than inlining a check in the controller: the tester, the importer and the toast all read it, and a duplicated rule is how the importer and its message drift apart.
+2. Do not extend the gate to sex or birth date without measuring what real HerdBoss and CSV exports carry — those fields are genuinely blank in farm spreadsheets, and rejecting on them would drop records the audit never complained about.
+3. The replace path intentionally still installs what the file says: a restore is meant to reproduce the file, and the safety snapshot is the escape hatch there.
 
 ## 2026-12-01 — An Open Plan Is the Next Request, Not "Nothing"
 Why:        A run ended with `Need from you: nothing.` after landing a slice of this chat's own open plan — accurate about decisions, wrong about the next turn: the owner had to ask why nothing was needed when the plan clearly continued.…

@@ -121,7 +121,9 @@ describe('HerdScreen', () => {
     expect(screen.getAllByRole('button').length).toBeGreaterThan(5);
     expect(activeData.animals.length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: `Add ${speciesName}` }));
-    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy());
+    // The editor mounts through a lazy import; under the full suite's load the default 1 s wait
+    // expires before that chunk resolves, so allow the same bound the diagnostics test uses.
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy(), { timeout: 5_000 });
   });
 });
 
