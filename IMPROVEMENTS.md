@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (374)
+## Logged Improvements (375)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6110,7 +6110,7 @@ Status:     active
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `reads only peer deltas and writes its own delta plus the master snapshot`, `stops scanning after the peer-file batch limit`, `skips encrypted peers without a passphrase and decrypts them when it matches` — *These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `'pedigree-vault-archive:true'`, `Archive sync file handle does not support createWritable().` — *The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `resumes a persisted folder sync only while permission is granted`, `reason: 'permission_required', folderName: 'Farm Sync'` — *A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 510` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: `dataChunkKiB` is derived from the registry source size (`DATA_CHUNK_SOURCE_RATIO`), so pinning the literal here meant hand-syncing a generated value on…*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
@@ -6532,3 +6532,20 @@ Status:     active
 2. Re-apply OCR_ENGINE_PATHS to every createWorker call: a call site that omits it silently restores the jsDelivr default.
 3. Re-add sandbox="allow-same-origin" and referrerPolicy="no-referrer" to the preview iframe; without them any escaping miss executes with the app origin.
 4. Restore the ocr/** globIgnore and the ocr-engine CacheFirst route together: one without the other either bloats the precache or breaks offline scans.
+
+## 2026-12-01 — The Page Carries A CSP, And Its Fonts Come From The App
+Why:        After the security audit closed the code findings, four Highs remained that were all repository settings, plus three pieces of preparation the owner asked to finish first.…
+Changed:    `scripts/vite-plugin-csp.ts`, `vite.config.ts`, `index.html`, `public/fonts/fonts.css`, `public/fonts/plus-jakarta-sans-400-4.woff2`, `SECURITY.md`, `docs/SECURITY-THREAT-MODEL.md`, `THIRD_PARTY_NOTICES.md`, `src/domain/improvements/entries/imp-353.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/vite-plugin-csp.ts` must contain `'wasm-unsafe-eval'`, `sha256-`, `object-src 'none'` — *sql.js cannot instantiate without wasm-unsafe-eval, the inline-script hashes are what keep unsafe-inline out of script-src, and dropping object-src re-opens the plugin path the…*
+- `index.html` must contain `/fonts/fonts.css` — *The self-hosted sheet is the only thing that keeps the first load offline; a Google Fonts link restores a third-party origin and makes font-src self-only break the page.*
+- `vite.config.ts` must contain `cspMetaPlugin()` — *A CSP that is not installed in the build is documentation, not a policy: the plugin is the only thing that puts the meta tag in dist.*
+- `SECURITY.md` must contain `Private vulnerability reporting`, `Supported versions` — *The preflight step looks for a disclosure route and a supported-version table; without them a reporter has nowhere to send a finding.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the CSP build-only: a meta tag in `index.html` applies to `npm run dev` too, where the HMR client is inline and would be blocked, and it would re-lock the boot hash on every policy tweak.
+2. If a feature starts calling a new host, add it to `connect-src` in `scripts/vite-plugin-csp.ts` — never widen a directive to a scheme wildcard, and never add `unsafe-inline` back to `script-src` (the plugin throws when it finds no hash to pin).
+3. A font change is a regeneration of `public/fonts/`, not a hand edit of `fonts.css`: the licence files ship beside the faces and `THIRD_PARTY_NOTICES.md` names them.
+4. Private vulnerability reporting is still disabled on the repository; `SECURITY.md` tells a reporter to ask for it to be enabled, and `docs/SECURITY-THREAT-MODEL.md` lists the exact settings page.

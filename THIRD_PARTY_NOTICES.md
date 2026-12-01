@@ -126,6 +126,18 @@ These three files ship in the app origin so the paper-scan OCR path never downlo
 `cdn.jsdelivr.net` (see `src/storage/ocrEngineAssets.ts`). They are assets of packages already listed
 above, copied rather than added as dependencies, so the package-lock generator does not list them.
 
+## Self-Hosted Webfonts
+
+- **`public/fonts/*.woff2`** — Fraunces (SIL Open Font License 1.1), JetBrains Mono (SIL OFL 1.1)
+  and Plus Jakarta Sans (SIL OFL 1.1), latin and latin-ext subsets, vendored from the Google Fonts
+  CSS for the three families the interface names.
+
+These faces ship in the app origin so no page load reaches `fonts.googleapis.com` or
+`fonts.gstatic.com`, which is what lets the built page carry a `font-src 'self'` policy and lets the
+first load render offline. They are licence-compatible assets of fonts, not packages, so the
+package-lock generator does not list them. `public/fonts/fonts.css` is generated from the upstream CSS;
+regenerate all of it from the same families rather than hand-editing a face.
+
 ## Flagged For Review
 
 - **lightningcss / lightningcss-\*** (MPL-2.0) is a build-time CSS transformer pulled in by the
