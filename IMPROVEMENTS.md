@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (384)
+## Logged Improvements (385)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6524,20 +6524,21 @@ Status:     active
 2. Keep the gate invariant in step with the wording — `verify:agent-config` fails on a missing needle, so change both together.
 3. Do not re-add an offer to tag to any close-out line, and do not dispatch `release.yml` from an agent run: the owner presses it.
 
-## 2026-12-01 — The Cage Capacity Prompt and the Withdrawal Overlap Are Checked
+## 2026-12-01 — The Cage Capacity Prompt and the Show Vault Are Checked
 Why:        Two of the screen's silent risks are decisions rather than layout: filling a pen past its capacity and entering a show while an animal is still inside a medication withdrawal window.…
 Changed:    `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`, `scripts/chunk-budget.json`
 Rejected:   Driving the cage path from the default board view: the quick-assign select and its confirm panel only exist in the list view, so the suite switches the housing toggle first instead of asserting on `FacilityPenBoard`.
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx` must contain `Assign Anyway`, `Medication Withdrawal Overlaps Show Date`, `Save Show Anyway` — *Those three labels are the ask-first contracts; a suite that loses them passes while the screen silently over-fills a pen or saves an entry inside a withdrawal window.*
+- `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx` must contain `Assign Anyway`, `Medication Withdrawal Overlaps Show Date`, `Save Show Anyway`, `Attach E-Leg Photo`, `Maximum 6 e-leg certificates per animal per show reached.`, `Compressing...` — *These labels are the ask-first and vault contracts: lose them and the suite passes while the screen over-fills a pen, saves an entry inside a withdrawal window, or attaches…*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The data-chunk ceiling is derived from the registry source (IMP-384), so this entry keeps the shape token and lets `--write-budget` re-measure it instead of pinning a number that…*
 
 **Restoration Playbook if Overwritten:**
 1. Switch the housing view to List before querying the assign select: the board view has no select, and a suite written against the board silently covers nothing.
 2. Build the herd fixture with `status: 'Active'` and an explicit `cageLocation`: `isCageOccupyingAnimal` drops any other status, so a copied sample animal can leave the candidate list empty and the select unrendered.
 3. For the withdrawal conflict, give the care log a `withdrawalDays` that clears after the default show date instead of hand-writing an alert; the conflict is derived from the care log map the screen builds.
+4. Hand the vault a fake through `setImageOptimizerPort` (jsdom has no canvas) and query the file input by `input[type="file"]`: its accessible name is the label text, which becomes `Compressing...` while an upload is in flight.
 
 ## 2026-12-01 — The Scan Engine Is Ours, And The Preview Cannot Run Script
 Why:        A deep audit of the site found that `createWorker("eng", 1, { logger })` passed no `workerPath`/`corePath`/`langPath`, so tesseract.js used its `cdn.jsdelivr.net` defaults: the scanner downloaded third-party JavaScript and 3 MB of English…
@@ -6693,3 +6694,17 @@ Status:     active
 **Restoration Playbook if Overwritten:**
 1. If a hidden build reports a cycle naming chunks no allowlisted entry contains together, that is a real graph change: group the members (see `domain-foundations` in vite.config.ts) and re-check all-active, because grouping moves which simple cycle gets reported.
 2. `--write-allowlist` writes the all-active cycle set only; run it with every module active, never from a tree that is hiding screens.
+
+## 2026-12-01 — An Imported Animal Has To Name Itself
+Why:        A third-party or hand-edited JSON file should not be able to inflate the herd with rows nobody can identify. The audit reached this by merging a two-field record and watching it appear as "Unnamed";…
+Changed:    `src/domain/importedAnimalCompleteness.ts`, `src/hooks/workspaceStore/backupImportController.ts`, `src/domain/__tests__/importedAnimalCompleteness.test.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/importedAnimalCompleteness.ts` must contain `isIdentifiableImportedAnimal`, `partitionIdentifiableImportedAnimals` — *One rule, one place: the importer, the toast and the test read the same predicate, so a later "allow blank names" tweak cannot diverge between them.*
+- `src/hooks/workspaceStore/backupImportController.ts` must contain `partitionIdentifiableImportedAnimals`, `describeSkippedImportedAnimals` — *The merge branch is where an anonymous record used to install; filtering there keeps every other import path honest without touching replace semantics.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the name-or-tattoo rule in `importedAnimalCompleteness.ts` rather than inlining a check in the controller: the tester, the importer and the toast all read it, and a duplicated rule is how the importer and its message drift apart.
+2. Do not extend the gate to sex or birth date without measuring what real HerdBoss and CSV exports carry — those fields are genuinely blank in farm spreadsheets, and rejecting on them would drop records the audit never complained about.
+3. The replace path intentionally still installs what the file says: a restore is meant to reproduce the file, and the safety snapshot is the escape hatch there.

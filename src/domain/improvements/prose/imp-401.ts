@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The written explanation for IMP-399, kept out of the boot payload.
+ * PART 1 — FOR HUMANS: The written explanation for IMP-401, kept out of the boot payload.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Lazily resolved prose for one entry: `loadImprovementsProse()` dynamic-imports the generated
@@ -11,7 +11,7 @@
  */
 import type { ImprovementProse } from '../types';
 
-export const PROSE_IMP_399: ImprovementProse = {
+export const PROSE_IMP_401: ImprovementProse = {
   summary:
     'A hand-written `{ id, species }` record merged into the workspace cleanly: the inspector reported "0 dup · 0 sex · 0 health", the receipt said "+1 added", the herd count rose, and the row surfaced as "Unnamed" with no sex and no birth date. The merge branch of `installImportedSnapshot` now partitions the incoming animals through `importedAnimalCompleteness`: a record must carry a name or a tattoo, and the anonymous ones are left out before `mergeWorkspaceSnapshots` sees them. The count comes back in one sentence — "N imported records skipped: each needs a name or a tattoo before it can join the herd" — folded into the same alert the conflict flags use, so the toast explains the difference between the file and the herd instead of leaving it to be discovered. Sex, birth date, breed and genotype stay optional: a named draft is a record a breeder can open and finish, which is why the gate asks only for identity.',
   userIntent:
