@@ -3,6 +3,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Installs the repo-local Git hooks, so generated ledgers rebuild themselves
+ * instead of stopping a merge on a rendered file.
+ * PART 2 — FOR AI / DEVELOPERS: `npm run prepare` entry point.
+ *
  * Repo-local merge mechanics for generated files (`npm run prepare`).
  *
  * `IMPROVEMENTS.md`, `PROMPT_CHANGES.md` and `MODULES.md` are renders, not sources, and parallel

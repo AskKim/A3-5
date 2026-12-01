@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Checks governed prompt files still exist and still contain their required rules.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Automated Prompt Drift & Recovery Verifier (`scripts/verify-prompts.ts`).
  *
  * Reads all tracked `/prompts/*` and governance files from disk and runs

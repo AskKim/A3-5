@@ -1,6 +1,9 @@
 /*
  * Pedigree Android Wrapper
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Mirrors backup files into the app's own storage so a backup survives browser-data clearing.
+ * PART 2 — FOR AI / DEVELOPERS:
  */
 
 package org.askkim.pedigree.wrapper

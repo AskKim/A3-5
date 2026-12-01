@@ -1,8 +1,9 @@
 # `scripts/` — Verification Gates and Tooling
 
 Every script here is a gate or a generator. Gates read the repo and exit non-zero on drift; they never
-edit source. Only two commands write, and both are explicit: `list-modules.ts --write` and
-`regen-ledgers.ts --write`.
+edit source. Four commands write, each behind an explicit flag: `list-modules.ts --write`,
+`regen-ledgers.ts --write`, `verify-dual-audience.ts --write-allowlist` and
+`verify-chunk-graph.ts --write-budget`.
 
 Run the whole set with `npm run verify`. The umbrella deliberately excludes the two build-dependent
 gates (`verify:chunks`, `verify:hidden-omission`, `verify:site-identity`), so a full local pass is:
@@ -28,8 +29,12 @@ npm run build          # leave dist/ in root form again
 | `npm run verify:naming` | `verify-naming.ts` | The retired pre-rename brand spelling in tracked source, config or the registry, outside `docs/archive/`, `forbiddenSubstrings` declarations and backticked history citations (Markdown, or narrative strings in the improvements registry — never code template strings). |
 | `npm run verify:prompts` | `verify-prompts.ts` | A governed prompt/governance file that was moved, rewritten or dropped against `src/domain/promptRegistry.ts`. |
 | `npm run verify:modules` | `list-modules.ts --check` | `MODULES.md` disagreeing with the live `src/` tree, or a content-named module in the framework layer. |
-| `npm run verify:readmes` | `verify-readmes.ts` | A layer directory under `src/` with no README, a folder README that never names one of that folder's modules, or a README naming a `.ts`/`.tsx` file no source folder owns. Numbered elisions (`part-01.ts … part-05.ts`) are expanded; `*.test.ts(x)` citations and `*.ts` globs are ignored. |
+| `npm run verify:readmes` | `verify-readmes.ts` | `src/` itself or a layer directory under it with no README, a folder README that never names one of that folder's modules, or a README naming a `.ts`/`.tsx` file no source folder owns. Numbered elisions (`part-01.ts … part-05.ts`) are expanded; `*.test.ts(x)` citations and `*.ts` globs are ignored. |
+| `npm run verify:dual-audience` | `verify-dual-audience.ts` | A source module in `src/` or `scripts/` whose header lost its `PART 1 — FOR HUMANS` or `PART 2 — FOR AI / DEVELOPERS` block, Part 2 above Part 1, or a converted file still sitting in `dual-audience-allowlist.json` (the list may only shrink). Boot-locked `src/App.tsx` and `src/main.tsx` are exempt. |
+| `npm run verify:plans` | `verify-plans.ts` | A `handoff-*.yaml` / `plan-*.yaml` with no `[WIP]`/`[TODO]` step left sitting in `docs/plans/`, which would return as a false `EXISTING INCOMPLETE:` notice. |
+| `npm run verify:human-ack` | `human-ack.mjs --verify` (`prompts/preflight/uni/scripts/`) | `docs/HUMAN_ACK.md` drifting from the owner-check items declared in the prompt modules or the sign-offs in `docs/human-ack-signoffs.json`; the same script's `--check` is what the release workflow runs before it builds. |
 | `npm run verify:android` | `verify-android.ts` | Static Android wrapper drift: missing files, version mismatch, unsafe manifest flags, forbidden dependency, and Play listing art outside the sizes the store accepts. A real APK build needs the SDK; this is the stand-in. |
+| `npm run verify:facades` | `verify-facades.ts` | A file under `src/components/` (outside `__tests__`) that imports the workspace store directly instead of going through a facade, or a `*StoreProps.ts` builder that stops reading the facades. |
 | `npm run verify:versions` | `verify-versions.ts` | Any version-bearing value disagreeing with `package.json`: `public/version.json` `appVersion`/`schemaVersion`/`minDirectUpgradeSchema`, `CURRENT_APP_VERSION`, `CURRENT_BACKUP_SCHEMA_VERSION`, the Gradle `versionName`/`versionCode`, the Fastlane changelog for that code, or `releaseNotes`/`status.json` outside their contracts. |
 | `npm run verify:contract` | `verify-contract-changelog.ts` | A change to `storeContract.keys.json` without an updated key count, SHA-256 and dated changelog line in `docs/contracts/store-contract.md`. |
 | `npm run verify:pages-publication` | `verify-pages-publication.ts` | The live Pages workflow losing Bun, one of its Pages actions, the `release` trigger or a `package.json` script it calls, or gaining an npm/npx/yarn/pnpm toolchain in Bun's place. |
@@ -39,6 +44,10 @@ npm run build          # leave dist/ in root form again
 | `npm run verify:chunks` | `verify-chunk-graph.ts` | A new circular import between two build chunks, or a boot chunk appearing. **Run after `npm run build`.** Ratchet: `chunk-cycle-allowlist.json`. A boot chunk that disappears fails while every module is active and warns while `MODULE_STATUS` hides one, because a hidden-module release boots less. |
 | `npm run verify:hidden-omission` | `verify-hidden-omission.ts` | A hidden module's screen still in the build: a stale `dist/hidden-omitted.json`, the screen's chunk in `dist/assets`, its entry in the service-worker precache, or a precache/chunk count above `chunk-budget.json`. It also warns when a hidden **content** module has no route — its launchers go but its code stays. **Run after `npm run build`**, beside `verify:chunks`. |
 | `npm run verify:site-identity` | `verify-site-identity.ts` | A finished subpath build whose canonical link, `robots.txt`, `sitemap.xml` or `404.html` disagrees with `--base`. Run it on the subpath build, before rebuilding for root. |
+| `npm run regen:entries` | `registry-entries.ts` | Rewrites `entries/index.ts` and `entries/README.md` from the one-file-per-entry modules; also the only way an entry reaches the registry. |
+| `npm run verify:entries` | `registry-entries.ts` | A stale index, a duplicate id, an id a frozen registry part already holds, or an entry without the claim its id was reserved with. |
+| `npm run verify:build` | — | `npm run build && npm run verify:chunks && npm run verify:hidden-omission`, the three checks that need `dist/`. |
+| `npm run verify:sweep-parity` | `verify-sweep-parity.ts` | A full-sweep document that promises a check the repo no longer runs. |
 
 `siteIdentity.ts` is the shared resolver behind both the build and `verify:site-identity`; the public
 location is authored once, in `package.json#homepage`, and reaches the build as `%SITE_URL%`,
@@ -49,6 +58,7 @@ location is authored once, in `package.json#homepage`, and reaches the build as 
 | Command | File | Writes |
 | --- | --- | --- |
 | `npm run list:modules` | `list-modules.ts` | Nothing; prints the live split. |
+| `npm run audit:docs` | `audit-docs.ts` | Documentation drift: a `src` module no README (own or ancestor) names, a code file without its `PART 1` / `PART 2` header, a `src` README missing from `docs/README.md` or a gate missing from this table, and a README citing a code file the repo does not own. Boot-locked entries are excluded by name. Runs in `npm run verify` with `--check`, so any finding fails the build. |
 | `npx tsx scripts/list-modules.ts --write` | `list-modules.ts` | `MODULES.md`. |
 | `npm run regen:ledgers` | `regen-ledgers.ts` | `IMPROVEMENTS.md` and `PROMPT_CHANGES.md` from their registries. |
 | `npx tsx scripts/verify-inventory.ts --write` | `verify-inventory.ts` | The leading counts in `EXTRACTION_INVENTORY.md` only. |
@@ -70,7 +80,8 @@ location is authored once, in `package.json#homepage`, and reaches the build as 
 ## Adding a gate
 
 1. Put the logic in a `scripts/verify-*.ts` with a `@license` header and a one-paragraph comment that
-   says what it protects and how it fails.
+   says what it protects and how it fails. `npm run verify:dual-audience` also requires the
+   `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` pair in `scripts/*.ts`.
 2. Add the npm script and wire it into `npm run verify` — or into `ci.yml` when it needs a build
    artifact.
 3. Register the invariant in `src/domain/improvements/registry-part-*.ts` so the gate itself is

@@ -8,7 +8,7 @@
  * suite (`moduleReferenceScreen.render.test.tsx`).
  */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminScreen } from '../AdminScreen';
 
@@ -60,5 +60,27 @@ describe('AdminScreen', () => {
 
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.queryByRole('heading', { name: /Framework modules/i })).toBeNull();
+  });
+
+  it('opens the pre-release sweep as a formatted page and closes it again', () => {
+    renderAdmin();
+
+    fireEvent.click(screen.getByRole('button', { name: /Pre-release verification/i }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByRole('heading', { level: 1, name: /Pre-Release Browser & Device Verification/i })).toBeTruthy();
+    expect(within(dialog).getByText(/TARGET LEGACY MATRIX/i)).toBeTruthy();
+    expect(dialog.textContent).not.toContain('**');
+
+    fireEvent.click(within(dialog).getByRole('button', { name: /Close/i }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('opens the agent expectations page with its code block', () => {
+    renderAdmin();
+
+    fireEvent.click(screen.getByRole('button', { name: /Agent expectations/i }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByRole('heading', { level: 1, name: /Agent expectations/i })).toBeTruthy();
+    expect(dialog.querySelector('pre code')?.textContent).toContain('Verified: PASS');
   });
 });

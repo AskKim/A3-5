@@ -58,6 +58,7 @@ describe('milestones — application release deliverables', () => {
         'standalone-engine-extraction',
         'claim-safety',
         'handoff-landing-check',
+        'claim-relationships',
       ])
     );
     // Both follow-ups keep their next-cycle framing and name the mechanism they change.
@@ -67,6 +68,11 @@ describe('milestones — application release deliverables', () => {
     expect(claimSafety?.description).toContain('token');
     expect(landingCheck?.targetRelease).toBe('0.1.0-alpha.4');
     expect(landingCheck?.description).toContain('origin/main');
+    expect(landingCheck?.description).toContain('verify:landed');
+    // The retired claim-protocol plan's remainder is scheduled, not lost.
+    const claimRelationships = alpha4.items.find((item) => item.id === 'claim-relationships');
+    expect(claimRelationships?.targetRelease).toBe('0.1.0-alpha.4');
+    expect(claimRelationships?.description).toContain('parent');
     expect(alpha4.summary).toContain('claim safety');
     // The QR item lives once, in the Alpha 3 record, retargeted rather than duplicated.
     expect(alpha4.items.map((item) => item.id)).not.toContain('qr-device-to-device-sync');

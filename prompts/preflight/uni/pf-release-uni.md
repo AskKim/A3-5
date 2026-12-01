@@ -39,15 +39,18 @@ over one is exactly the false completion this split exists to prevent.
 
 - [ ] `[REUSABLE]` `[ai-studio | freebuff]` `step_id: release-check-p1` — `prompts/preflight/uni/run/release-check.md` (read ONLY `<!-- RELEASE_CHECK_1_START -->` through `<!-- RELEASE_CHECK_1_END -->`).
 - [ ] `[REUSABLE]` `[ai-studio | freebuff]` `step_id: ver-update` — `prompts/preflight/uni/run/ver-update.md` (SemVer & changelog sync; the duplicate guard stops a repeat).
-- [ ] `[REUSABLE]` `[antigravity | freebuff]` `step_id: release-check-p2` — `prompts/preflight/uni/run/release-check.md` (read ONLY `<!-- RELEASE_CHECK_2_START -->` through `<!-- RELEASE_CHECK_2_END -->`; its post-merge smoke is human-assisted). **HUMAN GATE** — logs `awaiting_human` unless a person confirms it with `--human-signoff`.
-- [ ] `[REUSABLE]` `[antigravity | freebuff]` `step_id: release-plan` — `prompts/preflight/uni/run/release-plan.md` (release cut, post-deploy smoke test, human-only sign-off that is listed rather than performed). **HUMAN GATE** — logs `awaiting_human` unless a person confirms it with `--human-signoff`.
+- [ ] `[REUSABLE]` `[antigravity | freebuff]` `step_id: release-check-p2` — `prompts/preflight/uni/run/release-check.md` (read ONLY `<!-- RELEASE_CHECK_2_START -->` through `<!-- RELEASE_CHECK_2_END -->`; its post-merge smoke is human-assisted). **HUMAN GATE** — logs `awaiting_human` and queues its items in `docs/HUMAN_ACK.md`; the release workflow refuses to cut until they are signed off with `npm run human-ack -- sign <id>` (or `--human-signoff "<who/how>"` on the step).
+- [ ] `[REUSABLE]` `[antigravity | freebuff]` `step_id: release-plan` — `prompts/preflight/uni/run/release-plan.md` (release cut, post-deploy smoke test, human-only sign-off that is listed rather than performed). **HUMAN GATE** — logs `awaiting_human` and queues its items in `docs/HUMAN_ACK.md`; the release workflow refuses to cut until they are signed off with `npm run human-ack -- sign <id>` (or `--human-signoff "<who/how>"` on the step).
 
 ## Human Gates
 
-A step marked **HUMAN GATE** cannot be closed by the runner that did the machine work.
-`preflight-log.mjs` writes `awaiting_human` for it unless `--human-signoff "<who/how>"` is
-passed, and it holds the resume cursor on that step rather than advancing. Only the owner can
-clear one, and the release is not cut until they do.
+A step marked **HUMAN GATE** cannot be closed by the runner that did the machine work, and it no
+longer stops the run either: `preflight-log.mjs` records `awaiting_human` and moves on, so the
+release tail can still reach `COMPLETE`. Its items are declared in the prompt module and rendered
+into `docs/HUMAN_ACK.md`; tick one with `npm run human-ack -- sign <id> --note "<what you
+checked>"`, or pass `--human-signoff "<who/how>"` when the person did the checks in the same run.
+The gate then sits where the decision is: `.github/workflows/release.yml` prints the open rows
+into the run summary and fails the dispatch unless `allow_unacked` is ticked.
 
 ## Exit Contract
 

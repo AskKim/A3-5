@@ -1,6 +1,9 @@
 /*
  * Pedigree Android Wrapper
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Saves and shares exported files through Android's own file picker.
+ * PART 2 — FOR AI / DEVELOPERS:
  */
 
 package org.askkim.pedigree.wrapper

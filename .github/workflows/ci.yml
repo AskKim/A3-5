@@ -64,11 +64,17 @@ jobs:
       - name: Verify folder READMEs name their modules
         run: npm run verify:readmes
 
+      - name: Audit documentation drift
+        run: npm run audit:docs -- --check
+
       - name: Verify no finished handoff or plan files linger
         run: npm run verify:plans
 
       - name: Verify every agent rule file still agrees with the canonical rules
         run: npm run verify:agent-config
+
+      - name: Verify the owner-check checklist matches its sources
+        run: npm run verify:human-ack
 
       - name: Verify the Pages build keeps Bun and the release trigger
         run: npm run verify:pages-publication

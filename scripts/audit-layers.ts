@@ -2,6 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
+ * PART 1 — FOR HUMANS: Checks that each part of the code only uses the parts it is allowed to, so the layers cannot quietly entangle.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
  * Layer boundary audit (`npm run verify:layers`).
  *
  * Enforces import direction between `src/engine`, `src/features`, `src/domain`, `src/utils`,
