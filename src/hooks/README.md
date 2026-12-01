@@ -8,6 +8,7 @@ The one hook the React tree reads barn state through. Screens never touch `src/s
 | File | Owns |
 | --- | --- |
 | `useWorkspaceStore.ts` | The public store: loads the snapshot, keeps it in step, exposes every read and action the screens use (animals, breeding, photos, calendar, husbandry, backups, sync, species, settings) through one flat, contract-frozen surface. |
+| `useLastRouteMemory.ts` | Remembers the screen you were on so a reload returns there, while a share link still wins. |
 | `useRouteChrome.ts` | Sets `document.title` per route and moves focus to the route heading after a navigation, so a screen change is announced (WCAG 2.4.2 / 2.4.3). |
 
 ## `workspaceStore/` slices

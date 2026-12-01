@@ -96,7 +96,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 555 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 553 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -651,9 +651,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-401.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-401.
 - `src/domain/improvements/entries/imp-406.ts` — `pedigree-domain` — Browser identity (brand × platform), install path and the per-platform option matrix behind the capability card.
 - `src/domain/improvements/prose/imp-406.ts` — `pedigree-domain` — Lazily loaded prose for browser identity and per-platform guidance, IMP-406.
-- `src/domain/improvements/entries/imp-408.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
 - `src/domain/improvements/entries/imp-399.ts` — `pedigree-domain` — Handoff Sync — Check `main` At The Start And Land Each Block
-- `src/domain/improvements/prose/imp-408.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-408.
 - `src/domain/improvements/prose/imp-399.ts` — `pedigree-domain` — the written explanation for IMP-399, kept out of the boot payload.
 
 

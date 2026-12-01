@@ -16,18 +16,34 @@
  *
  * Modes:
  *   `--load`  read the three rule files, print each one's size and digest, print the required
- *             output protocol, and write `/tmp/pf-rules-receipt.json`.
+ *             output protocol, and write the receipt into this clone's git dir.
  *   `--check` (default) compare an existing receipt against the files on disk and fail when a
  *             digest is stale. No receipt is not a failure: a fresh checkout (CI) never ran a
  *             session, so there is nothing to compare.
  *
- * The receipt is deliberately in `/tmp`, not the tree: it describes one sandbox's session, it must
- * never be committed, and it must not survive into another chat's run.
+ * The receipt lives in `<git-dir>/pf-rules-receipt.json`, not the work tree: it describes one
+ * clone's session, it must never be committed, and it must not leak into another chat's run — two
+ * chats have two clones, so they have two receipts and no shared scratch file.
  */
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import path from 'node:path';
 
-const RECEIPT_PATH = '/tmp/pf-rules-receipt.json';
+/** This clone's receipt: the git dir is per checkout, so two chats never share one file. */
+const receiptPath = (): string => {
+  try {
+    const gitDir = execFileSync('git', ['rev-parse', '--absolute-git-dir'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    if (gitDir) return path.join(gitDir, 'pf-rules-receipt.json');
+  } catch {
+    // Not a git checkout: fall through to the only writable per-session place left.
+  }
+  return path.join(process.cwd(), '.pf-rules-receipt.json');
+};
+const RECEIPT_PATH = receiptPath();
 
 /** The binding documents, in the order the master prompt names them. */
 const RULES: readonly { path: string; role: string }[] = [

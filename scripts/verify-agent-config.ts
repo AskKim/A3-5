@@ -35,7 +35,7 @@
  *
  * No dependencies and no network: this runs in the same sandbox as `preflight:lint`.
  */
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -163,8 +163,22 @@ const RULES_CHAIN: readonly { path: string; platform: string; needles: readonly 
   },
 ];
 
-/** Where `npm run rules:load` leaves the session receipt, and how it digests a rule file. */
-const RULES_RECEIPT = '/tmp/pf-rules-receipt.json';
+/**
+ * Where `npm run rules:load` leaves this clone's session receipt (the git dir, so two chats never
+ * share it and nothing lands in `/tmp`), and how it digests a rule file.
+ */
+const RULES_RECEIPT = ((): string => {
+  try {
+    const gitDir = execFileSync('git', ['rev-parse', '--absolute-git-dir'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    if (gitDir) return path.join(gitDir, 'pf-rules-receipt.json');
+  } catch {
+    // Not a git checkout: the rules:load script writes the same fallback beside the tree.
+  }
+  return path.join(process.cwd(), '.pf-rules-receipt.json');
+})();
 const ruleDigest = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
 
 /** Retired wording that must not come back: it teaches a protocol or a path the repo moved on from. */
