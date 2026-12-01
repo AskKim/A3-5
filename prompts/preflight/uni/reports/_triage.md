@@ -8,3 +8,5 @@ SECURITY-BASELINE: FLAG (0 CRIT, 7 HIGH) -> prompts/preflight/uni/reports/securi
 SECURITY: FLAG (0 CRIT, 7 HIGH) -> prompts/preflight/uni/reports/security-check.md
 SECURITY-BASELINE: FLAG (0 CRIT, 4 HIGH) -> prompts/preflight/uni/reports/security-baseline.md
 SECURITY: FLAG (0 CRIT, 4 HIGH) -> prompts/preflight/uni/reports/security-check.md
+SECURITY-BASELINE: FLAG (0 CRIT, 3 HIGH) -> prompts/preflight/uni/reports/security-baseline.md
+SECURITY: FLAG (0 CRIT, 3 HIGH) -> prompts/preflight/uni/reports/security-check.md

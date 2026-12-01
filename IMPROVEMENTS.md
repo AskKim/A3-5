@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (387)
+## Logged Improvements (388)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6710,6 +6710,23 @@ Status:     active
 1. Keep `handoff:sync` read-only: it fetches and reports, and never merges, commits or pushes on its own behalf.
 2. Keep the refusal in `plans:claim` rather than a warning — a claim is the point where a stale tree becomes a stale plan.
 3. Run `npm run handoff:sync -- --strict` at handoff start; at a block boundary the default (warn on unlanded, fail on behind) is the right strictness.
+
+## 2026-12-01 — The Built Page Carries A Hashed CSP, And A Report Has Somewhere To Land
+Why:        The audit left four Highs that were all repository settings plus one that looked like code: no CSP on the shipped origin. It had been recorded as blocked on the inline boot guard, but that guard is only a problem for a hand-written policy…
+Changed:    `scripts/vite-plugin-csp.ts`, `vite.config.ts`, `SECURITY.md`, `docs/THREAT_MODEL.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/vite-plugin-csp.ts` must contain `'wasm-unsafe-eval'`, `sha256-`, `object-src 'none'`, `base-uri 'self'` — *sql.js cannot instantiate without wasm-unsafe-eval, the inline-script hashes are what keep unsafe-inline out of script-src, and dropping object-src or base-uri re-opens paths the…*
+- `vite.config.ts` must contain `cspMetaPlugin()` — *A policy that is not installed in the build is documentation: the plugin is the only thing that puts the meta tag into dist, and it is registered for builds only.*
+- `SECURITY.md` must contain `Supported versions`, `Private vulnerability reporting` — *The preflight step looks for a supported-version table and a disclosure route; without them a reporter has nowhere to send a finding.*
+- `docs/THREAT_MODEL.md` must contain `CSP posture`, `Owner settings a commit cannot change` — *The posture section is what a later run compares the shipped policy against, and the owner-settings table is where the six settings a commit cannot create are recorded with the…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the CSP build-only: a meta tag in `index.html` applies to `npm run develop` too, where the HMR client is inline and would be blocked, and it would re-lock the boot hash on every policy tweak.
+2. A new host belongs in `connect-src` in `scripts/vite-plugin-csp.ts` **and** in the egress allowlist in `docs/THREAT_MODEL.md` §4 — the two lists are the same claim from two directions.
+3. Never add `unsafe-inline` back to `script-src`: move the code into a module, or let the plugin hash it. The plugin fails the build when it cannot find a hash, which is the guard against a silent regression.
+4. Private vulnerability reporting is still disabled on the repository; `SECURITY.md` tells a reporter to ask for it, and §10 of the threat model names the page.
 
 ## 2026-12-01 — A Merge Checks Main Before It Lands
 Why:        `main` in this project moves every few minutes, and parallel chats kept landing commits that were red on arrival: a claim token naming a different claim's token, an entry saved under the previous id, a new prompt with stale count pins, a…

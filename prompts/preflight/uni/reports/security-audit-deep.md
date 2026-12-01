@@ -216,3 +216,24 @@ Dependabot alert contents, code-scanning and secret-scanning alert state (403: `
 `security_events`, `secret_scanning_alerts`), Actions defaults and environments (`administration`),
 Android signing fingerprint (no JDK 17 / Android SDK). `npm audit --audit-level=high` → 0
 vulnerabilities, which is the weaker substitute for the advisory queue.
+
+## Run 4 — the code-reachable items closed (2026-12-01, after `21d76c0`)
+
+The owner asked for everything fixed. What a commit can fix is now fixed and verified; what it cannot
+is recorded in one place instead of being re-litigated. **Counts: 0 CRIT, 3 HIGH, 1 MED, 2 INFO**
+(was 0 / 4 / 2 / 2).
+
+| Finding | Run 4 |
+| --- | --- |
+| H3 No CSP on the shipped origin | **FIXED** — `scripts/vite-plugin-csp.ts` injects a `<meta http-equiv>` policy into the **built** HTML only (`apply: 'build'`, `transformIndexHtml` post), with one `sha256-` source per inline script computed from that final string, plus `'wasm-unsafe-eval'` for sql.js. `script-src` has no `'unsafe-inline'`; `connect-src` names exactly the egress allowlist in `docs/THREAT_MODEL.md` §4; `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`. The plugin throws when it finds no hash to pin, so a silent regression fails the build. Verified in Chrome against `dist/`: the dashboard renders, `sql-wasm.wasm` instantiates, all three hashes match, and the only blocked request was the preview tunnel's own injected beacon. |
+| MED-2 No `SECURITY.md`, no threat model | **FIXED** — `SECURITY.md` (supported versions, private-advisory route, 7-day/30-day expectations, safe harbour) plus `docs/THREAT_MODEL.md` §8 rewritten to the shipped policy and a new §10 that records every owner-only setting with the settings page that changes it. |
+| H6 Dependabot configuration | **unchanged** — the config landed earlier; alerts are still disabled, which is an owner setting. |
+| H4 Rulesets stop force-push only | **unchanged** — owner setting (`administration` not held by this token). |
+| Private vulnerability reporting disabled | **unchanged** — owner setting; `SECURITY.md` now tells a reporter what to do meanwhile. |
+| MED-1 No `v*` tag rule | **unchanged** — owner setting. |
+
+Two notes for the next run. First, the font origin is gone for a reason worth recording: IMP-394 had
+already self-hosted the faces, so this run's CSP could say `font-src 'self'` with no exception — a
+policy written before that would have had to allow `fonts.gstatic.com`. Second, `imp-353`'s
+`dataChunkKiB` pin is a shape token on `main` now, so a merge no longer needs a hand-edited number
+there; the budget writer owns the value.
