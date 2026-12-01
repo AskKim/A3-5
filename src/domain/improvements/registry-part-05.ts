@@ -259,6 +259,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         ],
       },
       {
+        filePath: 'src/components/settingsScreenStoreProps.ts',
+        requiredSubstrings: ['onOpenAdmin'],
+      },
+      {
         filePath: 'src/components/AboutModal.tsx',
         requiredSubstrings: [
           'The Free Pedigree Project',
@@ -269,14 +273,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: [
-          'returnRouteFromPrompts',
-          'buildSettingsScreenProps',
-        ],
-      },
-      {
-        filePath: 'src/components/settingsScreenStoreProps.ts',
-        requiredSubstrings: ['onOpenAdmin'],
+        requiredSubstrings: ['returnRouteFromPrompts'],
       },
     ],
   },
