@@ -16,6 +16,7 @@ import { analyzeWorkspaceAnimalConflicts } from './animalConflicts';
 import { ParsedBackupArchive } from './backupArchive';
 import { analyzeWorkspaceDataHealth } from './dataHealthCheck';
 import { estimateDataUrlByteLength } from './imageOptimizationSpec';
+import { partitionIdentifiableImportedAnimals } from './importedAnimalCompleteness';
 import {
   WorkspaceSnapshot,
   CURRENT_BACKUP_SCHEMA_VERSION,
@@ -161,8 +162,11 @@ export function inspectSnapshotBeforeRestorePure(
   let mergeImpact: PreRestoreArchiveInspection['mergeImpact'] = null;
 
   if (current) {
+    // The preview must promise what the importer will actually install: the merge path skips a
+    // record with no name and no tattoo, so those ids are not "new animals to add".
+    const installableIncomingAnimals = partitionIdentifiableImportedAnimals(incoming.animals).kept;
     const animalImpact = computeCollectionSetImpact(
-      incoming.animals.map((a) => a.id),
+      installableIncomingAnimals.map((a) => a.id),
       current.animals.map((a) => a.id)
     );
     const photoImpact = computeCollectionSetImpact(
@@ -225,6 +229,8 @@ export function inspectParsedArchiveBeforeRestorePure(
     encrypted?: boolean;
     defaultWorkspaceName?: string;
     defaultPhotosOnlyName?: string;
+    /** The schema the file itself declared, so the screen reports the file rather than this build. */
+    schemaVersion?: number;
   }
 ): PreRestoreArchiveInspection {
   if (parsed.kind === 'full_snapshot') {
@@ -233,6 +239,7 @@ export function inspectParsedArchiveBeforeRestorePure(
       sourceFormat: parsed.sourceFormat,
       encrypted: options?.encrypted,
       defaultWorkspaceName: options?.defaultWorkspaceName,
+      schemaVersion: options?.schemaVersion ?? parsed.declaredSchemaVersion ?? undefined,
     });
   }
 
@@ -280,7 +287,7 @@ export function inspectParsedArchiveBeforeRestorePure(
     sourceFormat: 'zip',
     isPhotosOnly: true,
     encrypted: Boolean(options?.encrypted),
-    schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
+    schemaVersion: options?.schemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
     workspaceName: current?.settings.workspaceName || options?.defaultPhotosOnlyName || 'Photos-Only Archive',
     updatedAtIso: '',
     animalCount: matchedByAnimal,

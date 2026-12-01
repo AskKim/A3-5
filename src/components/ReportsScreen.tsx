@@ -672,7 +672,7 @@ export function ReportsScreen({
                       id="breed-with-subject"
                       value={subjectAnimalId}
                       onChange={(e) => setSubjectAnimalId(e.target.value)}
-                      className="flex-1 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                      className="flex-1 min-w-0 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                     >
                       <option value="">All Active Males &times; Females</option>
                       {eligibleBreedWithSubjects.map((a) => (

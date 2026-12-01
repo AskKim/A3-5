@@ -13,6 +13,7 @@ import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { siteIdentityPlugin } from './scripts/siteIdentity.ts';
+import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 
@@ -136,6 +137,58 @@ function stripViteHmrClientPlugin(): Plugin {
     enforce: 'post',
     transformIndexHtml(html) {
       return html.replace(/\s*<script\b[^>]*src="[^"]*\/@vite\/client"[^>]*>\s*<\/script>/g, '');
+    },
+  };
+}
+
+/**
+ * Dev-only: answer `/@vite/client` with a stub that cannot open a socket.
+ *
+ * Dropping the tag is not enough. `@vitejs/plugin-react` has every JSX module import
+ * `/@react-refresh`, and the refresh runtime imports `injectQuery` from `/@vite/client`, so the
+ * HMR client was still being loaded — and it dials `wss://<host>/?token=…` and
+ * `wss://<configured host>:<port>/` on start-up. That is where the two per-load console errors came
+ * from: the tag was gone, the client was not, and `server.hmr`/`server.ws` are off because this
+ * preview must not flicker.
+ *
+ * The middleware runs before Vite's transform middleware, so nothing else can serve the real
+ * module. The exports mirror the five the real client offers; the style helpers are no-ops because
+ * there is no update to propagate, and `ErrorOverlay` logs instead of rendering a dialog the app's
+ * own CrashErrorBoundary would already have caught.
+ */
+function stubViteHmrClientPlugin(): Plugin {
+  const stub = `
+const noop = () => {};
+const hot = {
+  accept: noop, acceptExports: noop, dispose: noop, prune: noop, decline: noop,
+  invalidate: noop, on: noop, off: noop, send: noop, data: {},
+};
+export const createHotContext = () => hot;
+export const updateStyle = noop;
+export const removeStyle = noop;
+export const injectQuery = (url, query) => {
+  if (!query) return url;
+  const [path, hash] = String(url).split('#');
+  const next = path + (path.includes('?') ? '&' : '?') + query;
+  return hash ? next + '#' + hash : next;
+};
+export class ErrorOverlay extends HTMLElement {
+  constructor(message) {
+    super();
+    console.error(message);
+  }
+}
+`;
+  return {
+    name: 'stub-vite-hmr-client',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if ((req.url || '').split('?')[0] !== '/@vite/client') return next();
+        res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(stub);
+      });
     },
   };
 }
@@ -470,6 +523,7 @@ export default defineConfig(() => {
       devLucideDirectImportPlugin(),
       devInlineSourcemapStripPlugin(),
       stripViteHmrClientPlugin(),
+      stubViteHmrClientPlugin(),
       react(),
       tailwindcss(),
       importFolderGuardPlugin(),
@@ -479,6 +533,7 @@ export default defineConfig(() => {
       devServiceWorkerCleanupPlugin(),
       promptsDirectoryPlugin(),
       siteIdentityPlugin(),
+      cspMetaPlugin(),
       VitePWA({
         registerType: 'prompt',
         // A `share_target` with `method: POST` cannot be answered by a generated Workbox worker, so

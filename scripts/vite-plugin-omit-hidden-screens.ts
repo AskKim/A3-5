@@ -6,19 +6,20 @@
  * so a hidden screen costs nothing and cannot be precached.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Build-only Vite plugin: reads `src/App.tsx`, and for every route whose module status is `hidden`
- * swaps that screen's module for a stub (`export const Name = () => null`), so the screen and its
- * exclusive imports leave the module graph, the bundle and the Workbox precache manifest.
+ * Build-only Vite plugin: reads the route modules in `src/components/routes/`, and for every route
+ * whose module status is `hidden` swaps that screen's module for a stub
+ * (`export const Name = () => null`), so the screen and its exclusive imports leave the module
+ * graph, the bundle and the Workbox precache manifest.
  *
  * It also writes `dist/hidden-omitted.json`, so `scripts/verify-hidden-omission.ts` can check the
- * result without re-parsing App.tsx, and a build that quietly kept a hidden screen is visible.
+ * result without re-parsing the route folder, and a build that quietly kept a hidden screen is
+ * visible.
  *
  * `apply: 'build'` keeps `npm run dev` unchanged: the dev server still serves every screen, which is
- * why the Admin page says hiding lands at the next build. `src/App.tsx` is only read, never edited —
- * that is what keeps `BOOT_ENTRY_LOCK_CHECKSUMS` untouched.
+ * why the Admin page says hiding lands at the next build. The route modules are only read, never
+ * edited.
  */
 
-import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds.ts';
@@ -27,6 +28,7 @@ import {
   hiddenStubId,
   hiddenRouteIdsFor,
   hiddenStubSource,
+  loadRouteSources,
   parseRouteScreens,
   planHiddenOmission,
   resolveScreenPath,
@@ -57,16 +59,14 @@ export function omitHiddenScreensPlugin(): Plugin {
       root = config.root;
     },
     buildStart() {
-      const appFile = path.resolve(root, 'src/App.tsx');
-      const source = fs.readFileSync(appFile, 'utf8');
-      const parsed = parseRouteScreens(source);
+      const parsed = parseRouteScreens(loadRouteSources(root));
       omitted = planHiddenOmission(
         parsed,
         hiddenRouteIdsFor(parsed.routeIds, HIDDEN_MODULE_IDS)
       );
       screenPaths = new Map(
         omitted.map((screen) => [
-          resolveScreenPath(root, appFile, screen.modulePath),
+          resolveScreenPath(root, path.resolve(root, screen.importer), screen.modulePath),
           screen.exportName,
         ])
       );

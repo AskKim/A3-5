@@ -17,21 +17,29 @@
  *
  *   1. a platform file missing a non-negotiable (React lock, boot lock, layer boundaries, no type
  *      escapes, verify command, `PLANS:`/`STATUS:` protocol, turn-end line, logging destination,
- *      live-hosting lock, owner-only releases and tags, landing authority, canonical pointer);
+ *      live-hosting lock, owner-only releases and tags, landing authority, gates on the landed tip,
+ *      landing at block boundaries, canonical pointer);
  *   2. retired wording (`PENDING: handoff-…`, `HELD: handoff-…`, the old
- *      `improvementRegistry.ts` + `IMPROVEMENTS.md` logging instruction), or a file that still
+ *      `improvementRegistry.ts` + `IMPROVEMENTS.md` logging instruction, the `Prepare the gate row
+ *      and hand off` ending), or a file that still
  *      teaches the retired `Complete: [Task Name]` close-out beside the `Need from you:` ending;
  *   2b. a rule file whose ending contradicts the canonical one, including the active prompts that
- *      instruct a runner how to close a run (`prompts/*.md`, archived `*_old_*` copies excepted);
+ *      instruct a runner how to close a run (`prompts/*.md`, archived `*_old_*` copies excepted),
+ *      and the three `CLOSEOUT_FILES` that must keep landing their own work;
  *   3. a cited `npm run <script>` that is absent from `package.json#scripts`, or a cited
  *      `scripts/*.ts` / Aider `read:` path that does not exist;
  *   4. `AGENTS.md` over the 40 KB per-request budget (it is loaded on every task);
- *   5. `metadata.json` claiming a server-side capability while `package.json` has no server.
+ *   5. `metadata.json` claiming a server-side capability while `package.json` has no server;
+ *   6. the three binding documents losing the pointer that makes each of them load the others, or a
+ *      rules receipt whose digests no longer match the files (`npm run rules:load`).
  *
  * No dependencies and no network: this runs in the same sandbox as `preflight:lint`.
  */
+import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { rulesReceiptPath } from './agent-rules';
 
 interface AgentFile {
   path: string;
@@ -46,6 +54,29 @@ interface Invariant {
 }
 
 const ROOT = process.cwd();
+
+/**
+ * Files that wrap up a run rather than describe the platform. A landing is only real if the procedure
+ * that closes the run performs it: before 2026-12-01 every one of these ended with a handoff that
+ * asked the owner for the push, and the platform rule files alone did not catch it.
+ */
+const CLOSEOUT_FILES: readonly { path: string; platform: string; needles: readonly string[] }[] = [
+  {
+    path: 'prompts/master_system_prompt.md',
+    platform: 'Master system prompt',
+    needles: ['§8 Landing Authority', 'gate row on the landed tip'],
+  },
+  {
+    path: 'prompts/start_new_backlog_prompt.md',
+    platform: 'Backlog start prompt',
+    needles: ['Land the work on `main` yourself (§8 Landing Authority)', 'reporting the landed SHA'],
+  },
+  {
+    path: 'prompts/resume_backlog_plan_prompt.md',
+    platform: 'Backlog resume prompt',
+    needles: ['Land the work on `main` yourself (§8 Landing Authority)', 'reporting the landed SHA'],
+  },
+];
 
 /** Every file a coding assistant auto-loads instead of reading the source. */
 const AGENT_FILES: readonly AgentFile[] = [
@@ -70,6 +101,13 @@ const INVARIANTS: readonly Invariant[] = [
   { id: 'layers', label: 'Layer boundaries', needles: ['@domain/*', '@app/*'] },
   { id: 'type-escape', label: 'No type escapes', needles: ['as any'] },
   { id: 'verify', label: 'Verify command', needles: ['npm run verify'] },
+  {
+    // Owner policy 2026-12-01: `npm run verify` is two halves, and a green half used to read like the
+    // full pass, so every platform file must say out loud which half its command did not run.
+    id: 'honest-split',
+    label: 'Each verify half names the half it did not run',
+    needles: ['names the half it did not run'],
+  },
   { id: 'protocol', label: 'PLANS status protocol', needles: ['PLANS: mine='] },
   { id: 'turn-end', label: 'Turn-end line', needles: ['Need from you:'] },
   {
@@ -77,6 +115,20 @@ const INVARIANTS: readonly Invariant[] = [
     id: 'landing',
     label: 'Landing authority',
     needles: ['Landing Authority', 'commit, push and merge to `main`'],
+  },
+  {
+    // Owner policy 2026-12-01: an owner-only tag rule must not become an owner-only push again, so
+    // the gate row a run ends on is run against the landed tree, never as a pre-landing handoff.
+    id: 'landed-row',
+    label: 'Gates run on the landed tip',
+    needles: ['gate row on the landed tip'],
+  },
+  {
+    // Owner policy 2026-12-01: a handoff syncs at its start and lands each block, so work another
+    // chat already landed is not re-solved from a stale tree.
+    id: 'block-landing',
+    label: 'Landing at block boundaries',
+    needles: ['npm run handoff:sync', 'block boundary'],
   },
   {
     id: 'logging',
@@ -92,6 +144,40 @@ const INVARIANTS: readonly Invariant[] = [
   { id: 'canonical', label: 'Canonical pointer', needles: ['AGENTS.md'] },
 ];
 
+/**
+ * The three binding documents and the pointer each one must keep. Nothing else in the repository can
+ * tell an agent that never opened one of them from one that read all three: on 2026-12-01 a session
+ * followed `AGENTS.md` for a few hundred tool calls, landed commits, and never opened
+ * `prompts/master_system_prompt.md` or `GEMINI.md` — because the load instruction is prose, and every
+ * other gate verifies artifacts rather than whether the rules were read. `npm run rules:load` is that
+ * instruction made executable; these needles keep it reachable from all three sides, so the chain
+ * cannot rot back into a sentence one of the files merely used to contain.
+ */
+const RULES_CHAIN: readonly { path: string; platform: string; needles: readonly string[] }[] = [
+  {
+    path: 'prompts/master_system_prompt.md',
+    platform: 'Master system prompt',
+    needles: ['<SYSTEM_RULES_DIRECTIVE>', 'BINDING OPERATIONAL RULES', '/GEMINI.md', '/AGENTS.md'],
+  },
+  {
+    path: 'AGENTS.md',
+    platform: 'Codex / Freebuff / generic agents',
+    needles: ['prompts/master_system_prompt.md', 'GEMINI.md', 'npm run rules:load'],
+  },
+  {
+    path: 'GEMINI.md',
+    platform: 'Gemini / AI Studio',
+    needles: ['prompts/master_system_prompt.md', 'AGENTS.md', 'npm run rules:load'],
+  },
+];
+
+/**
+ * Where `npm run rules:load` leaves the session receipt, and how it digests a rule file. The path is
+ * resolved by the loader itself so the two scripts cannot disagree about it.
+ */
+const RULES_RECEIPT = rulesReceiptPath();
+const ruleDigest = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
+
 /** Retired wording that must not come back: it teaches a protocol or a path the repo moved on from. */
 const STALE: readonly { pattern: RegExp; why: string }[] = [
   {
@@ -105,6 +191,18 @@ const STALE: readonly { pattern: RegExp; why: string }[] = [
   {
     pattern: /improvementRegistry\.ts`?\s*(?:and|&|\+)\s*`?IMPROVEMENTS\.md/,
     why: 'logging moved to `src/domain/improvements/`; the ledger is generated, never hand-edited',
+  },
+  {
+    pattern: /Prepare the gate row and hand off/,
+    why: 'retired close-out: landing is the agent’s own move (`AGENTS.md` §8 Landing Authority); prepare the gate row on the landed tip',
+  },
+  {
+    pattern: /gate row on the tip\b/,
+    why: 'retired close-out: “the tip” reads as an unlanded stop; the row runs on the landed tip',
+  },
+  {
+    pattern: /the landing step when the run made commits/,
+    why: 'retired close-out: name the landed SHA instead of an outstanding landing step',
   },
 ];
 
@@ -145,6 +243,39 @@ for (const file of AGENT_FILES) {
   files.set(file.path, text);
 }
 
+// 1b. Close-out coverage: the procedure that wraps up a run must land it, not hand it back.
+const closeout = new Map<string, string>();
+for (const file of CLOSEOUT_FILES) {
+  const text = readIfPresent(file.path);
+  if (text === undefined) {
+    problems.push(`${file.path} is missing (${file.platform} cannot close a run)`);
+    continue;
+  }
+  closeout.set(file.path, text);
+  const missing = file.needles.filter((needle) => !text.includes(needle));
+  if (missing.length > 0) {
+    problems.push(
+      `${file.path} — ${file.platform} close-out hands the landing back (${missing.map((m) => `"${m}"`).join(', ')})`
+    );
+  }
+}
+
+// 1c. Rules chain: each binding document must still send the agent to the other two, and to the
+// command that loads them, or the load rule survives only in whichever file that agent happens to open.
+for (const rule of RULES_CHAIN) {
+  const text = readIfPresent(rule.path);
+  if (text === undefined) {
+    problems.push(`${rule.path} is missing (${rule.platform} has no binding document)`);
+    continue;
+  }
+  const missing = rule.needles.filter((needle) => !text.includes(needle));
+  if (missing.length > 0) {
+    problems.push(
+      `${rule.path} — ${rule.platform} no longer loads the other binding documents (${missing.map((m) => `"${m}"`).join(', ')})`
+    );
+  }
+}
+
 // 1. Invariant coverage: a rule the platform cannot read is a rule that platform will break.
 for (const [filePath, text] of files) {
   for (const invariant of INVARIANTS) {
@@ -159,8 +290,8 @@ for (const [filePath, text] of files) {
   }
 }
 
-// 2. Retired wording.
-for (const [filePath, text] of files) {
+// 2. Retired wording — rule files and close-out procedures together.
+for (const [filePath, text] of [...files, ...closeout]) {
   for (const stale of STALE) {
     if (stale.pattern.test(text)) {
       problems.push(`${filePath} — ${stale.why}`);
@@ -196,7 +327,7 @@ for (const filePath of endingScope) {
 // 3. Citation resolution: every command and path a rule names must still exist.
 const citedScripts = new Set<string>();
 const citedFiles = new Set<string>();
-for (const [filePath, text] of files) {
+for (const [filePath, text] of [...files, ...closeout]) {
   for (const match of text.matchAll(/npm run ([a-z][a-z0-9:-]*)/g)) {
     citedScripts.add(match[1]);
   }
@@ -243,6 +374,59 @@ if (aider !== undefined) {
   }
 }
 
+// 3b. Rules receipt: `npm run rules:load` writes a digest per rule file into /tmp. A fresh checkout
+// has none — CI never ran a session — so an absent receipt is skipped, never failed. A receipt whose
+// digest no longer matches is the case this exists for: the session is following a version of the
+// rules that has since changed, which is how a landed change can leave an agent quoting a retired
+// protocol for the rest of the run.
+let rulesReceipt = 'absent — no session receipt to compare (a fresh checkout never has one)';
+if (fs.existsSync(RULES_RECEIPT)) {
+  let recorded: Record<string, string> | undefined;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(RULES_RECEIPT, 'utf8')) as { files?: Record<string, string> };
+    recorded = parsed.files ?? {};
+  } catch {
+    problems.push(`${RULES_RECEIPT} — unreadable rules receipt; re-run \`npm run rules:load\``);
+  }
+  if (recorded !== undefined) {
+    rulesReceipt = 'current';
+    for (const rule of RULES_CHAIN) {
+      const text = readIfPresent(rule.path);
+      if (text === undefined) continue; // already reported by 1c
+      if (recorded[rule.path] === undefined) {
+        rulesReceipt = 'incomplete';
+        problems.push(
+          `${rule.path} — not in this session's rules receipt; run \`npm run rules:load\` before editing`
+        );
+      } else if (recorded[rule.path] !== ruleDigest(text)) {
+        rulesReceipt = 'stale';
+        problems.push(
+          `${rule.path} — changed after this session loaded the rules; re-run \`npm run rules:load\``
+        );
+      }
+    }
+  }
+}
+
+// 3c. The case an absent receipt must fail: a sandbox editing this tree that never loaded the rules.
+// This is the bypass the gate exists for — on 2026-12-01 a session made uncommitted edits for
+// hundreds of tool calls without a receipt, and every other check passed. CI checks out a clean tree
+// and never runs a session, so a clean worktree is skipped; a dirty one with no receipt is exactly
+// the shape of an unloaded run, and naming the command is the whole remedy. No git, no inference.
+if (rulesReceipt.startsWith('absent')) {
+  let dirty = false;
+  try {
+    dirty = execSync('git status --porcelain', { cwd: ROOT, encoding: 'utf8' }).trim().length > 0;
+  } catch {
+    dirty = false;
+  }
+  if (dirty) {
+    problems.push(
+      'this tree has uncommitted work and no rules receipt — run `npm run rules:load` before editing (a session that skips it is the one shortcut nothing else here can see)'
+    );
+  }
+}
+
 // 4. Per-request context budget on the always-loaded file.
 const agentsText = files.get('AGENTS.md');
 if (agentsText !== undefined) {
@@ -277,5 +461,5 @@ if (problems.length > 0) {
 
 const agentsBytes = agentsText === undefined ? 0 : Buffer.byteLength(agentsText, 'utf8');
 console.log(
-  `[verify:agent-config] PASS — ${files.size} platform files carry ${INVARIANTS.length} invariants; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B).`
+  `[verify:agent-config] PASS — ${files.size} platform files carry ${INVARIANTS.length} invariants, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B); rules receipt ${rulesReceipt}.`
 );

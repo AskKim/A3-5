@@ -21,6 +21,7 @@ import {
   loadRollingSnapshotBackup,
 } from '../../storage/storageProtection';
 import { runDestructiveRestore } from './restoreOrchestrator';
+import type { SliceRestorePorts } from './slicePorts';
 
 /** The rolling-vault primitives this slice calls. */
 export interface RollingBackupStoragePort {
@@ -33,18 +34,11 @@ export const ROLLING_BACKUP_STORAGE_PORT: RollingBackupStoragePort = {
   deleteRollingSnapshotBackup,
 };
 
-export interface RollingBackupDeps {
+export interface RollingBackupDeps extends SliceRestorePorts {
   notify: (message: string) => void;
   reportPersistenceFailure: (action: string, error: unknown) => void;
   snapshotRef: { current: WorkspaceSnapshot | null };
-  wipedRecoveryDetected: boolean;
-  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<unknown>;
-  clearPhotoCache: () => void;
-  replaceSnapshot: (snapshot: WorkspaceSnapshot) => Promise<void>;
-  clearLocalSyncAndBackupReminderState: () => Promise<void>;
-  clearWipedRecoveryContext: () => void;
   reloadFromAdapter: () => Promise<void>;
-  refreshVaultAndArchives: () => Promise<void>;
   enqueueStoreMutation: <T>(task: () => Promise<T>) => Promise<T>;
   /** Reads back what the adapter committed; enables post-restore row-count verification. */
   readCommittedSnapshot?: () => Promise<WorkspaceSnapshot | null>;

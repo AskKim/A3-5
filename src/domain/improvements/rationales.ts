@@ -15,6 +15,32 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-016#src/components/routes/index.tsx#1':
+    'One total view map is what keeps every route lazily loaded after the split: a route with no entry cannot render, and the shell never imports a screen itself.',
+  'IMP-033#src/components/routes/development.tsx#1':
+    'The developer console still mounts inside its own error boundary and Suspense, so a diagnostics failure keeps its exit paths instead of blanking the shell.',
+  'IMP-034#src/components/routes/bench.tsx#1':
+    'Bench stays a lazily loaded route of its own; a bench screen pulled into the shell would put the fastest-entry tool back in the boot bundle.',
+  'IMP-044#src/components/routes/feed.tsx#1':
+    'Feed stays a lazily loaded route of its own, so the OCR and tag-lot tools leave the boot bundle and the route is still reachable by shortcut F.',
+  'IMP-046#src/components/routes/economics.tsx#1':
+    'The economics ledger stays a lazily loaded route of its own, so receipts and yield maths are fetched only when the ledger is opened.',
+  'IMP-049#src/components/routes/crm.tsx#1':
+    'The CRM stays a lazily loaded route of its own, so buyer, waitlist and reservation code is not part of what every species load pays for.',
+  'IMP-058#src/components/routes/journal.tsx#1':
+    'The journal stays a lazily loaded route of its own; the shell keeps the route id and never the screen, so the note editor is not in boot.',
+  'IMP-059#src/components/routes/judge.tsx#1':
+    'The Judge’s Notebook stays a lazily loaded route of its own, so an optional module costs nothing until a judge opens it.',
+  'IMP-060#src/components/routes/importExport.tsx#1':
+    'The hub route still receives the live cloud-sync state, so the persistent 403/507 circuit-breaker warning cannot disappear with the move.',
+  'IMP-061#src/components/routes/importExport.tsx#1':
+    'The hub route still receives the live outbox and backup-folder status, so the developer console’s telemetry is wired from the route that renders it.',
+  'IMP-294#src/components/routes/index.tsx#1':
+    'The admin cluster’s route ids stay in the one route table, so hiding one word still removes the pages it owns instead of leaving orphan doors.',
+  'IMP-294#src/components/routes/admin.tsx#1':
+    'Admin keeps its screen and door handlers in its own route module, so the chart of the hide list is still reachable without the shell naming it.',
+  'IMP-309#src/components/routes/modules.tsx#1':
+    'The module reference is a route with its own lazy screen, not a page Admin renders in place, which is what keeps it hidden with the cluster it belongs to.',
   'IMP-339#src/storage/__tests__/opfsStorage.test.ts#1':
     'These three strings are the boundary rule, the kind that was never exercised and the declared-constant finding; losing any of them turns the block back into a count check.',
   'IMP-338#AGENTS.md#1':
@@ -726,7 +752,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-052#.github/workflows/build-android-apk.yml#1':
     'Android APK CI must force NODE_ENV=production so jsx-dev-runtime never ships in APK assets.',
   'IMP-052#index.html#1':
-    'Preflight must allow Safari Lockdown/Private Ephemeral Mode and keep Google Fonts non-render-blocking.',
+    'Preflight must allow Safari Lockdown/Private Ephemeral Mode, and the brand faces must stay self-hosted: IMP-376 replaced the async Google Fonts link with precached local files, so a font CDN reference is now a regression rather than a performance note.',
   'IMP-052#vite.config.ts#1':
     'Rolldown code-splitting must isolate vendor chunks and consolidate lucide-react micro-chunks.',
   'IMP-052#src/engine/binaryEncoding.ts#1':
@@ -789,6 +815,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.',
   'IMP-055#src/App.tsx#1':
     'App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.',
+  'IMP-055#src/components/settingsScreenStoreProps.ts#1':
+    'The settings screen’s store-derived props must still pass the health-reference opener through, so the Health modal opens from Settings after the store-facade refactor.',
   'IMP-055#src/components/SpeciesDashboardScreen.tsx#1':
     'Species Dashboard must expose quick Health Wikis & Vet PDFs launcher.',
   'IMP-055#src/components/HerdScreen.tsx#1':
@@ -1007,6 +1035,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Android APK workflow must enforce layer boundary and engine extraction gates.',
   'IMP-074#src/components/SettingsAndSyncScreen.tsx#1':
     'SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.',
+  'IMP-074#src/components/settingsScreenStoreProps.ts#1':
+    'The admin panel stays reachable from Settings: the store-derived props must keep exposing the admin opener, not only the component’s own handlers.',
   'IMP-074#src/components/AboutModal.tsx#1':
     'AboutModal must present app details, offline architecture, and AGPL-3.0 license.',
   'IMP-074#src/App.tsx#1':
@@ -1040,7 +1070,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-078#package.json#1':
     'package.json must expose unified npm run verify and zero-dependency preflight:lint across coding platforms.',
   'IMP-078#prompts/start_new_backlog_prompt.md#1':
-    'Backlog prompts must point to src/domain/improvementRegistry.ts rather than removed src/core/.',
+    'Backlog prompts must point at the improvement registry and its generated ledgers (src/domain/improvements/), never the removed src/core/ path or the retired hand-edited improvementRegistry.ts.',
   'IMP-079#prompts/preflight/uni/run/modularity-check.md#1':
     'modularity-check.md must remain protected, concisely titled, and marked as reusable across repositories.',
   'IMP-079#prompts/preflight/uni/run/reusability-check.md#1':

@@ -607,8 +607,8 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/App.tsx',
-        requiredSubstrings: ['FeedLedgerScreen', 'route === ROUTES.feed'],
+        filePath: 'src/components/routes/feed.tsx',
+        requiredSubstrings: ['FeedLedgerScreen', 'id: \'feed\''],
       },
     ],
   },
@@ -735,8 +735,8 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/App.tsx',
-        requiredSubstrings: ['EconomicsLedgerScreen', 'route === ROUTES.economics'],
+        filePath: 'src/components/routes/economics.tsx',
+        requiredSubstrings: ['EconomicsLedgerScreen', 'id: \'economics\''],
       },
     ],
   },
@@ -940,8 +940,8 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/App.tsx',
-        requiredSubstrings: ['ClientCrmScreen', 'route === ROUTES.crm'],
+        filePath: 'src/components/routes/crm.tsx',
+        requiredSubstrings: ['ClientCrmScreen', 'id: \'crm\''],
       },
     ],
   },

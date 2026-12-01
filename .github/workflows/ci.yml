@@ -46,7 +46,11 @@ jobs:
           fi
 
       # One execution, not two: verify:coverage runs the whole suite and enforces the floors.
+      # Gates run as their own steps in this job, so the coverage half says exactly that instead
+      # of reporting the gate row as missing.
       - name: Run domain unit tests and enforce the coverage floor
+        env:
+          VERIFY_GATES_SEPARATE: '1'
         run: npm run verify:coverage
 
       - name: Verify the generated per-entry registry index
@@ -73,11 +77,17 @@ jobs:
       - name: Verify no finished handoff or plan files linger
         run: npm run verify:plans
 
+      - name: Verify open plans still quote the measured tree
+        run: npm run verify:plan-freshness
+
       - name: Verify every agent rule file still agrees with the canonical rules
         run: npm run verify:agent-config
 
       - name: Verify the owner-check checklist matches its sources
         run: npm run verify:human-ack
+
+      - name: Verify the owner attention register is still current
+        run: npm run verify:human-register
 
       - name: Verify the Pages build keeps Bun and the release trigger
         run: npm run verify:pages-publication
@@ -103,6 +113,7 @@ jobs:
           npm run verify:engine
           npm run verify:extraction
           npm run verify:a11y-targets
+          npm run verify:reflow
 
       - name: Run TypeScript typecheck (lint)
         run: npm run lint
@@ -117,6 +128,12 @@ jobs:
 
       - name: Verify hidden modules are absent from the build
         run: npm run verify:hidden-omission
+
+      - name: Install the headless browser the reflow gate drives
+        run: npx playwright install --with-deps chromium
+
+      - name: Verify every screen reflows at 400% and 200% zoom
+        run: npm run verify:reflow-browser
 
       - name: Verify GitHub Pages subpath build
         env:

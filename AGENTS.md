@@ -3,7 +3,7 @@
 **Last-Edited Timestamp:** 2026-12-01
 
 <SYSTEM_RULES_DIRECTIVE>
-Before reading code, answering questions, or proposing edits, read and strictly follow all binding rules, token-spend limits, and coding invariants in `prompts/master_system_prompt.md` and `GEMINI.md`.
+Before reading code, answering questions, or proposing edits, load all three binding rule sets — this file, `GEMINI.md` and `prompts/master_system_prompt.md` — with `npm run rules:load`, then follow every rule, token-spend limit and coding invariant in them.
 </SYSTEM_RULES_DIRECTIVE>
 
 ---
@@ -14,10 +14,10 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 - **Keep Master Prompt Mandatory:** Always read `prompts/master_system_prompt.md` first (required).
 - **Pre-Configured Runtime Facts (Skip Discovery Scans):**
   - Runtime/Stack: Web (`Node.js` + `npm` via `.npmrc` `legacy-peer-deps=true`, `audit=false`, `fund=false`). The web app is a React + Vite + TypeScript PWA (`src/main.tsx`); `android-wrapper/` is strictly a thin hybrid WebView shell.
-  - Server/Env: `vite.config.ts` is already configured for `0.0.0.0:3000`, `base: '/'`, `hmr: false`, and `watch: null`. Storage uses client-side `sql.js`/IndexedDB with zero backend database and zero required env vars—do **not** scan `src/` for `process.env` or `import.meta.env` (create `.env.example` with `# No required environment variables.` only if missing).
+  - Server/Env: `vite.config.ts` is already configured for `0.0.0.0:3000`, `base: '/'`, `hmr: false`, and `watch: null`. Storage is client-side `sql.js`/IndexedDB with no backend database and no required env vars — do **not** scan `src/` for `process.env` or `import.meta.env` (create `.env.example` with `# No required environment variables.` only if missing).
 - **Fast-Boot Skip List (Faster Working State):**
   - Do **not** read `ARCHITECTURE.md`, `ROADMAP.md`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`, `android-wrapper/`, `docs/`, `export/`, or `import/` on initial import.
-  - Run **only** dependency install and app boot/compile (`install_applet_dependencies` + `compile_applet` in AI Studio, or `npm install` + `npm run build` / `npm run dev` in CLI/IDE agents) to bring up port `3000`. Do **not** run `npm test`, `npm run lint` (`tsc --noEmit`), or `npm run verify:improvements` on import-only boot unless `compile_applet` or dev startup fails (reserve full test/lint/invariant suites for turns that modify code).
+  - Run **only** install and boot/compile (`install_applet_dependencies` + `compile_applet`, or `npm install` + `npm run build` / `npm run dev`) to reach port `3000`. Do **not** run `npm test`, `npm run lint` (`tsc --noEmit`) or `npm run verify:improvements` on import-only boot unless compile or dev start fails; reserve the full suites for turns that change code.
 - **Minimal Initial Screen Output:**
   - Suppress multi-line migration checklists, bulleted stack summaries, and postmortems. On clean GitHub import / boot-to-ready, output **only**:
     `ALIGNED`
@@ -29,9 +29,9 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 ## 1. System Rules Directive & Canonical References
 
 - **Canonical Rules File:** `prompts/master_system_prompt.md` (do not delete, move, or edit without explicit confirmation from the user).
-- **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a gate loosened instead of a defect fixed, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things; the directive lives in `prompts/master_system_prompt.md` §1.
+- **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a loosened gate, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things. Directive: `prompts/master_system_prompt.md` §1.
 - **Release & Branch Context:** Alpha 2 (`0.1.0-alpha.2`) is released; current development is active Alpha 3 (`0.1.0-alpha.3`) modularity on a dedicated development branch inside `ask-kim/pedigree`. Unrelated future apps live in separate repositories, and shared content-agnostic framework code (`@engine/*`, reusable `@features/*`) will be extracted into standalone `engine` (`/engine`) before any future transfer of `/pedigree`. Defer creating standalone `engine` (`/engine`) until full modularity is achieved across the codebase (so `engine` is equally modular, needs no subsequent rewrite, and stays distinct from the app's own release line).
-- **Canonical Repository Home:** `https://github.com/AskKim/Pedigree` is the permanent home of this codebase. The only expected variant of it is a branch of that repository; a copy of this app running anywhere else — another repository, a fork, an AI Studio import, an agent sandbox or a downloaded export — is a **development copy**, not the project. Do not treat a dev copy's branch name, workflow failures or missing Pages site as facts about the home repo. This distinction weakens only in part once the shared framework (`@engine/*`, `@features/*`) is split into its own repository: from then on, a framework instance elsewhere may be legitimate, while this app's home stays `AskKim/Pedigree`.
+- **Canonical Repository Home:** `https://github.com/AskKim/Pedigree` is the permanent home of this codebase. Anything else — another repo, a fork, an AI Studio import, a sandbox, an export — or a branch that is not one of its own is a **development copy**: its branch name, workflow failures and missing Pages site are not facts about the home repo. Framework-split caveat: `GEMINI.md` § *Canonical Repository Home*.
 - **Boot-Entry Lock Guardrail:** Boot and entry initialization files (`src/main.tsx`, `src/App.tsx`, `index.html`) are protected by SHA-256 `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/improvementRegistry.ts`. Do NOT alter active boot/entry initialization unless explicitly requested and safe.
 - **Architecture & Recovery Reference:** Consult `ARCHITECTURE.md`, `android-wrapper/README.md`, `ROADMAP.md`, and `IMPROVEMENTS.md` only when relevant to code-editing tasks (skip on initial AI Studio boot).
 - **Preflight Launch, Reset & Re-arm Runbook:** `prompts/preflight/uni/pf-launcher-uni-readme.md` § *Resetting The Launcher (Agent Runbook)*. Any request to reset, re-arm, reopen a phase or start a repo fresh goes through that section's decision table, never by hand. Launcher step lines are generated from `prompts/preflight/uni/manifest/preflight.manifest.json` (regenerate with `node prompts/preflight/uni/scripts/gen-preflight.mjs --write`); `preflight-reset.mjs --full` deletes `docs/handoff-state.json` after copying it to `/tmp/pf-handoff-state.<ts>.json`; use `--reopen-phase A|B` to arm one phase again without discarding `history[]`.
@@ -45,7 +45,7 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 
 - **Never Convert PWA Away From React (Hybrid Wrapper Boundary):**
   - The web app (`/src/`, `/index.html`, `/vite.config.ts`, `/package.json`) MUST NEVER be converted, rewritten, or migrated away from **React + Vite + TypeScript**—not to Kotlin, Jetpack Compose, vanilla HTML/JS, or any other framework—even during GitHub import triage, bootability recovery, emergency fixes, or refactors.
-  - `/android-wrapper/` creates a **hybrid packaging situation**: it is **ONLY a thin native Android WebView shell** (Kotlin + Gradle) that serves the compiled React PWA (`dist/` copied into `assets/www/`) and exposes narrow native bridges (printing, file export, native backup vault, back button).
+  - `/android-wrapper/` is **ONLY a thin native Android WebView shell** (Kotlin + Gradle) serving the compiled PWA (`dist/` into `assets/www/`) with narrow native bridges (printing, file export, backup vault, back button).
   - If the app fails to boot or fails to compile after a GitHub import/upgrade, **diagnose and fix the React + Vite + TypeScript PWA directly**—NEVER recode the site in Kotlin.
 
 ---
@@ -57,7 +57,7 @@ To ensure long-term modularity, clean extraction, and test isolation, the codeba
 ### 3.1 Content-Agnostic Engine Layer
 - **Location & Alias:** `src/engine/` (`@engine/*`). The word "core" is intentionally avoided in code and layer names.
 - **Domain Independence:** Must contain **zero livestock or pedigree terms** (no references to animals, breeds, litters, pedigrees, herds, ear tags, or barn chores).
-- **Responsibilities:** Generic storage adapters, platform bridge contracts, device capability detection, binary encoding/decoding, cryptographic hashing and encryption, P2P/LAN synchronization protocols, and utility helpers.
+- **Responsibilities:** Storage adapters, bridge contracts, capability detection, binary codecs, hashing/encryption, P2P/LAN sync protocols, and utility helpers.
 - **Portability:** Designed to be extracted into standalone libraries without downstream dependencies on `/pedigree`.
 
 ### 3.2 Reusable Feature Modules Layer
@@ -93,8 +93,8 @@ The application must execute reliably across diverse host environments:
 
 ### 4.2 iOS Native Bridge & Native SQLite Storage Routing Guardrail
 - **WebKit Eviction Vulnerability:** On iOS (`WebKit` / Safari / PWA / `WKWebView`), browser-managed storage (`IndexedDB`, Web SQL, and `localStorage`) is subject to aggressive automated eviction:
-  - Apple `WebKit` automatically purges all client-side storage for sites not visited within 7 days under Intelligent Tracking Prevention (`ITP`).
-  - Storage is also aggressively discarded during device memory or disk space pressure.
+  - Apple `WebKit` purges all client-side storage for sites unvisited for 7 days under Intelligent Tracking Prevention (`ITP`).
+  - Storage is also discarded under memory or disk pressure.
 - **Mandatory iOS Native SQLite Routing:**
   - In any native Apple `WKWebView` wrapper or hybrid shell, persistence **must be routed through a native bridge** (`@engine/bridge/*` -> `IStorageAdapter`) to native iOS `SQLite` / app sandbox storage (`Documents/` or Application Support container) rather than relying on evictable `WebKit` storage.
   - The `@engine/storage/` adapter layer must support bridge-delegated persistence so offline registries and records survive OS eviction policies permanently.
@@ -113,10 +113,10 @@ The application must execute reliably across diverse host environments:
 - **Isolation:** Contents in `/import/` are excluded from `tsconfig.json`, `vitest.config.ts`, and `vite.config.ts` so they cannot interfere with compilation or runtime execution.
 
 ### 5.3 Strict TypeScript Verification and Drift Invariants
-- **No Type Escapes:** Never silence TypeScript compiler errors with `as any`, `@ts-ignore`, or `@ts-expect-error`. Resolve root types cleanly.
+- **No Type Escapes:** Never silence compiler errors with `as any`, `@ts-ignore` or `@ts-expect-error`; resolve the root types.
 - **Automated Invariant Verification:** Every file modification must preserve existing invariants verified by `npm run verify:improvements`, `npm run verify:naming` and layer checks (`npm run verify:layers`, `npm run verify:engine`, `npm run verify:extraction`).
-- **Verification Reporting (One Verdict Line):** end a finished turn with `Verified: PASS` or `Verified: FAIL — <the check that failed>` — never the gate list, command lines, test counts, timings or run order; a number appears only when it changes a decision, such as a moved bundle budget. The rule lives in `prompts/master_system_prompt.md` §1 and binds every agent.
-- **Pre-Completion Build Verification:** Run `npm run verify` (two steps — `verify:gates` runs `tsc --noEmit` and every `verify:*` gate in about twenty seconds, then `verify:coverage` runs the full suite and enforces the coverage floor, so a five-minute shell runs the two separately and never drops a gate; `verify:sweep-parity` fails if CI drops one) plus `npm run build` before declaring tasks complete. Run `npm run verify:build` (`build` + `verify:chunks` + `verify:hidden-omission`) whenever imports changed; the last two are deliberately outside `verify` because they need `dist/`.
+- **Verification Reporting (One Verdict Line):** end a finished turn with `Verified: PASS` or `Verified: FAIL — <the check that failed>` — never a gate list, command lines, test counts, timings or run order; a number appears only when it changes a decision (a moved bundle budget). The rule lives in `prompts/master_system_prompt.md` §1.
+- **Pre-Completion Build Verification:** Run `npm run verify` (two steps — `verify:gates` runs `tsc --noEmit` and every `verify:*` gate in ~20 s, `verify:coverage` runs the suite under the coverage floors, so a five-minute shell runs them separately; each half names the half it did not run, so a green half is never the full pass; `verify:sweep-parity` fails if CI drops a gate) plus `npm run build` before declaring tasks complete. Run `npm run verify:build` (`build` + `verify:chunks` + `verify:hidden-omission`) whenever imports changed; the last two need `dist/`, hence outside `verify`.
 
 ---
 
@@ -138,15 +138,14 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
   build logs, no unchanged code, no restating the prompt, no postmortems.
 - **Verification reporting — one line when it passes:** A green run is reported as one short
   sentence ("All checks pass") and nothing else. Never enumerate the commands, test counts, exit
-  codes, timings or files behind a pass, on any agent or platform; that list is output on request
-  only. Name a check only when it failed, could not run, or was skipped, and quote just its failing
-  output. Full-sweep reports are the deliberate exception: their contract is one status row per
-  check, because the report is the deliverable.
+  codes, timings or files behind a pass on any platform; that list is on request only. Name a check
+  only when it failed, could not run or was skipped, quoting just its failing output. Full-sweep
+  reports are the exception: one status row per check is their deliverable.
 - **Scratch space:** Logs, drafts and throwaway scripts live in `/tmp`, never in the repo.
 - **Incremental docs:** Insert or replace only the affected section of a Markdown file. Do not
   regenerate whole documents by hand — including `MODULES.md`, the ledgers (`IMPROVEMENTS.md`,
-  `PROMPT_CHANGES.md`) and this file — when a targeted edit is enough; where a generator is the
-  source of truth, edit the source and regenerate exactly once with its documented command:
+  `PROMPT_CHANGES.md`) and this file — when a targeted edit is enough; where a generator owns
+  the file, edit the source and regenerate once with its documented command:
   `npx tsx scripts/list-modules.ts --write` for `MODULES.md`, `npm run regen:ledgers` for the ledgers.
 - **Append-only ledgers (`IMPROVEMENTS.md`, `PROMPT_CHANGES.md`):** Both ledgers are generated files
   — their whole content is a render of their registry. To log work, add the registry entry —
@@ -171,8 +170,8 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
     `LEGACY_PROMPT_ENTRY_IDS`) that omits the ledger fields, a `decidedOn` that is not a real
     `YYYY-MM-DD` calendar date, and a `supersededBy` that names no registry entry — so a new entry
     cannot be logged in the old shape.
-- **Skill edits:** `cloud_manage_skills` has no patch API — every save rewrites the entire skill and
-  needs approval, so each save produces another "replace skill?" prompt for the owner.
+- **Skill edits:** `cloud_manage_skills` has no patch API: each save rewrites the whole skill, needs approval, and
+  prompts the owner to replace it.
   **Therefore: never re-publish the account skill as part of ordinary repo work.** The canonical
   text lives in `docs/FULL_SWEEP_SKILL.md`; edit that file (and this section) instead, and publish
   only when the owner asks for it ("publish/update the skill") or the portable text changes for
@@ -182,33 +181,8 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
 
 ### Generated files, ids and merges
 
-Three files are renders, not sources: `IMPROVEMENTS.md`, `PROMPT_CHANGES.md` and `MODULES.md`.
-`.gitattributes` marks all three `merge=ours`, so a merge or rebase keeps the local render instead of
-conflicting on it — that file is inert until the driver exists, and `scripts/install-git-hooks.mjs`
-(run from `npm run prepare`) defines `merge.ours.driver` and `core.hooksPath=.githooks` in the clone.
-`.githooks/post-merge` and `post-rewrite` then call `scripts/post-git-merge.sh`, which re-renders all
-three from the merged registry and sources. **Never hand-resolve a rendered file:** regenerate it, and
-commit the result (amend the rebased commit). `npm run verify` still fails if that render never ran.
-
-- **A plan hold is a pair, and it repairs itself.** `held_by:` in the plan file and
-`docs/plans/claims/<plan>.json` are two files, so a merge can keep one chat's marker and another's
-claim with no conflict to resolve. `scripts/post-git-merge.sh` also runs
-`npm run plans:claim -- reconcile`, which rewrites the marker from the claim's heartbeat (the claim
-is machine-written, so it wins); `verify:plans` names that same command when a pair still disagrees.
-
-- **New entries are new files.** Write `src/domain/improvements/entries/imp-<NNN>.ts` exporting
-`IMP_<NNN>`, then `npm run regen:entries` (also part of `regen:ledgers`) rewrites `entries/index.ts`
-(`NEW_ENTRIES`, spread after the frozen parts) and the folder README. Never edit `entries/index.ts` by
-hand and never append to `registry-part-05.ts`.
-- **One entry per outcome, not per step.** A slice of a refactor that is already logged (same
-  `category`, overlapping `files`, target still `active`) is folded into that newest entry's `files`
-  and `invariants` and named in its `summary` rather than taking a new id; a day of small fixes is one
-  session entry. `verify:improvements` prints same-series fold-in candidates for the current day as
-  advice and never fails on them — fix it in the entry you are about to write, not in the ledger.
-- **Ids:** take the next free number above the last part id, from the remote rather than the local
-tree. `npm run verify:entries` (inside `npm run verify` and CI) refuses a duplicate or an
-out-of-order id; `npx tsx scripts/registry-entries.ts --fix-ids` renumbers the module and renames it,
-which replaces the manual renumber a rebase used to require.
+The ledgers are renders, merges are reconciled by hooks, and a claim is a pair that self-repairs -
+procedure, ids and fold-in rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
 
 ## 7. Chat Title Status Line (Required)
 
@@ -239,29 +213,46 @@ answer is never mistaken for a finished job.
 - **Last line of every reply:** `Need from you: <one concrete action, decision or answer>`, or
   `Need from you: nothing.` when the work genuinely needs no input. One line, no bullet list of
   chores, no "let me know if…".
-- **Make it actionable and specific:** a yes/no on a proposed follow-up, a secret to add under
-  Settings → Project settings → Secrets, a button to press in the GitHub UI, a device to test on, or
-  the next request to type. Name the single thing that unblocks the work.
+- **Be actionable:** a yes/no on a follow-up, a secret under Settings → Project secrets, a GitHub
+  button, a device to test on, or the next request to type — the one thing that unblocks the work.
 - **Several items:** list the blocking one and mark the rest optional in the same line; never make
   the owner read back through the reply to guess what matters.
 - **Fill the three jobs separately:** `STATUS:` (§7) names the current step at the top,
   `Need from you:` names the next owner action at the bottom, and the `PLANS:` line reports plan state —
   never merge or duplicate them.
+- **An open plan this chat still holds is the next request.** `nothing` answers "no decision
+  needed", never "no next turn needed": while this chat's own claim has a row left open, the line
+  names the request to type (`continue` starts that row) instead of `nothing`. Reserve `nothing` for
+  a run that finished, released or deleted its plan.
 - **Landing Authority — any agent may commit, push and merge to `main` itself.** The owner set this
   standing policy on 2026-12-01: no permission is needed to land, on any platform, whenever the agent
-  judges it appropriate. The guardrails are what make that safe, and they apply every time: the gates
+  judges it appropriate. The guardrails apply every time: the gates
   pass first (`npm run verify`, plus `npm run build` and `npm run verify:chunks` when imports changed);
-  a red tree is never pushed; state is synced by merging `origin/main` in, never by force-push, rebase
+  a red tree is never pushed; state is synced by merging `origin/main`, never by force-push, rebase
   or rewriting another chat's commits; rendered ledgers are regenerated rather than hand-resolved; a
   rejected push is merged and re-checked, not forced; and `release`, `deploy-pages.yml`, `release.yml`
   and the Pages source stay untouched (§11) — the authority covers `main` only. A handoff is finished
   only when its commits are on `main`: a local commit, an unpushed branch or a green local gate run is
   not a landing, so land it instead of asking. Never offer, claim or start another handoff while this
   run's work is unlanded.
+- **Sync at each block boundary: start, then every top-level block.** Run `npm run handoff:sync`
+  before a handoff's first step and after each top-level block (the numbered groupings in its
+  `status:` list). Both checks are strict: it fails when `origin/main` moved past the branch —
+  merge it in before writing the block — and when commits of yours are unlanded, since unlanded work
+  is invisible to the other chats and comes back as duplicate work. Each block ends its own way —
+  commit, gates, merge `origin/main`, land — so at a boundary the count is zero; `--allow-unlanded`
+  exists only for a mid-block look and says so in its output. `plans:claim` refuses a claim from a
+  stale tree; a block with red gates is fixed or reverted, never landed to be fixed later.
 - **Check the landing instead of assuming it.** `git fetch origin main` and confirm the run's commit (or
   a merge containing it) is the tip or in `origin/main`'s history, then report that SHA in the closing
   line. A rejected push, a merge left uncommitted, or a "pushed" branch that main does not contain is
   unlanded: merge, re-check and land it, or report the blocker — never call it done.
+- **Clean up behind the landing, in the same run.** A branch pushed only to get landed (a ruleset that
+  refuses a direct push, a pre-landing check) is deleted as soon as its commits are in `origin/main`:
+  `git push origin --delete <branch>`, or `DELETE /repos/…/git/refs/heads/<branch>`, then confirm the
+  remote no longer lists it. The run also stops the dev server it started and removes its `/tmp`
+  scratch. Never delete a branch whose commits are not on `main`, one another chat or the owner is
+  working on, or a live/release branch; when one has to stay, the closing line names it and says why.
 - **Omit it only where the other status lines are omitted** (§7, §0).
 
 ---
@@ -300,6 +291,7 @@ lockfile is stale or a dependency change is intentional.
 | 7 | Release metadata | `package.json` version = `public/version.json` `appVersion` = `CURRENT_APP_VERSION` in `src/domain/upgradeGate.ts` = `versionName` in `android-wrapper/app/build.gradle.kts` |
 | 8 | Build (root) | `npm run build` |
 | 8b | Chunk graph | `npm run verify:chunks` — must run after `npm run build`; fails on any new circular chunk import (ratchet in `scripts/chunk-cycle-allowlist.json`) |
+| 8d | Reflow | `npm run verify:reflow-browser` (build-only; needs Chromium) |
 | 8c | Hidden modules | `npm run verify:hidden-omission` — must run after `npm run build`; fails when `dist/hidden-omitted.json` disagrees with `MODULE_STATUS`, an omitted screen's module name survives in an emitted asset, or the service worker still precaches it |
 | 9 | Pages subpath build | `npm run build -- --base="/<repo-name>/"` then assert `dist/robots.txt`, `dist/sitemap.xml`, manifest `start_url`/`scope`/`id` of `./`, subpath asset + manifest references in `index.html`; re-run the root build afterwards to leave `dist/` in root form |
 | 9b | Site identity | `npm run verify:site-identity -- --base="/<repo-name>/"` — run on step 9's subpath build, before the root rebuild; fails when the canonical link, the `robots.txt` sitemap URL, the `sitemap.xml` `<loc>` or the `404.html` redirect (meta refresh, script redirect or fallback link) disagrees with `--base`. `deploy-pages.yml` runs the same gate under Bun: `bun scripts/verify-site-identity.ts --base="…"` |
@@ -389,9 +381,8 @@ Consequences for a sweep:
 
 ### Live hosting is off-limits unless the request says otherwise (owner decision)
 
-Some branches and workflows in this project serve **real people right now**, and the live copy may
-not be the one you are working in. Treat every live surface as shared production, in any repo,
-branch or dev copy you happen to be in:
+Some branches serve **real people right now**, and the live copy may not be the one you are in.
+Treat every live surface as shared production, in any repo, branch or dev copy:
 
 - **Live branches stay as they are.** `release` — and any other branch that a Pages site, app-store
   build or installer actually serves — keeps serving exactly what it serves today. Do not push to

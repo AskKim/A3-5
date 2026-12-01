@@ -23,6 +23,7 @@ import { createSha256Stream, sha256HexPure } from '../primitives/crypto';
 import {
   isGenericEncryptedEnvelope,
   MAX_GENERIC_PBKDF2_ITERATIONS,
+  MIN_GENERIC_PBKDF2_ITERATIONS,
   type GenericEncryptedEnvelope,
 } from '../primitives/crypto';
 import { bytesToBase64Pure } from '../binaryEncoding';
@@ -245,12 +246,56 @@ describe('incremental SHA-256 stream', () => {
       ciphertextBase64: bytesToBase64Pure(new Uint8Array([1, 2, 3, 4])),
     };
 
-    expect(isGenericEncryptedEnvelope(envelope)).toBe(false);
+    // Detection is shape-only on purpose: an out-of-range count is still an envelope, so the refusal
+    // can name the real problem instead of reporting the file as "not a backup".
+    expect(isGenericEncryptedEnvelope(envelope)).toBe(true);
     const started = Date.now();
     await expect(decryptTextWithPassphraseGeneric(envelope, 'passphrase')).rejects.toThrow(
-      /key-derivation rounds/i
+      /refuses anything above/i
     );
     // The rejection happens before Web Crypto derives anything, so it cannot be a stall.
     expect(Date.now() - started).toBeLessThan(1000);
+  });
+
+  it('keeps the shape check about shape: a zero or fractional count is a damaged header', async () => {
+    const base: GenericEncryptedEnvelope = {
+      format: 'generic-encrypted-envelope-v1',
+      cipher: 'AES-256-GCM',
+      kdf: 'PBKDF2-SHA256',
+      iterations: 0,
+      saltBase64: bytesToBase64Pure(new Uint8Array(16).fill(7)),
+      ivBase64: bytesToBase64Pure(new Uint8Array(12).fill(3)),
+      payloadKind: 'backup',
+      createdAtIso: new Date().toISOString(),
+      ciphertextBase64: bytesToBase64Pure(new Uint8Array([1, 2, 3, 4])),
+    };
+
+    expect(isGenericEncryptedEnvelope(base)).toBe(false);
+    expect(isGenericEncryptedEnvelope({ ...base, iterations: 3.5 })).toBe(false);
+    expect(isGenericEncryptedEnvelope({ ...base, iterations: MIN_GENERIC_PBKDF2_ITERATIONS })).toBe(
+      true
+    );
+    await expect(decryptTextWithPassphraseGeneric(base, 'passphrase')).rejects.toThrow(
+      /header is damaged or incomplete/i
+    );
+  });
+
+  it('names the floor when an envelope asks for too few rounds', async () => {
+    const envelope: GenericEncryptedEnvelope = {
+      format: 'generic-encrypted-envelope-v1',
+      cipher: 'AES-256-GCM',
+      kdf: 'PBKDF2-SHA256',
+      iterations: MIN_GENERIC_PBKDF2_ITERATIONS - 1,
+      saltBase64: bytesToBase64Pure(new Uint8Array(16).fill(7)),
+      ivBase64: bytesToBase64Pure(new Uint8Array(12).fill(3)),
+      payloadKind: 'backup',
+      createdAtIso: new Date().toISOString(),
+      ciphertextBase64: bytesToBase64Pure(new Uint8Array([1, 2, 3, 4])),
+    };
+
+    expect(isGenericEncryptedEnvelope(envelope)).toBe(true);
+    await expect(decryptTextWithPassphraseGeneric(envelope, 'passphrase')).rejects.toThrow(
+      /below the .* minimum/i
+    );
   });
 });

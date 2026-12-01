@@ -24,13 +24,26 @@ import type { ImageOptimizationPresetId } from './imageOptimizationSpec';
 import type { WorkspaceSettings } from './models';
 import {
   assessGenericBrowserCompatibility,
+  buildBrowserRuntimeReport,
   classifyGenericDeviceCapability,
+  detectBrowserIdentity,
+  getBrowserPlatformOptions,
   evaluateGenericWorkloadForTier,
   GENERIC_TIER_STORAGE_POLICIES,
   getGenericHeavyZipExportGate,
   getGenericTierStoragePolicy,
+  type BrowserBrandId,
   type BrowserCompatibilityAssessment,
   type BrowserFeatureSignals,
+  type BrowserIdentity,
+  type BrowserInstallPathKind,
+  type BrowserNextAction,
+  type BrowserPlatformId,
+  type BrowserRuntimeReport,
+  type BrowserRuntimeSignals,
+  type BrowserRuntimeSurfaceId,
+  type BrowserRuntimeSurfaceProfile,
+  type BrowserSupportLevel,
   type DeviceCapabilityTierNumber,
   type DeviceFormFactor,
   type DeviceHardwareSignals,
@@ -43,9 +56,22 @@ import {
   type UnavailableBrowserFeature,
 } from '@engine/primitives/deviceCapabilityProfile';
 
+/** Browser identity, install path and per-platform option guidance from the engine layer. */
+export { buildBrowserRuntimeReport, detectBrowserIdentity, getBrowserPlatformOptions };
+
 /** Capability types re-exported from the engine layer. */
 export type {
+  BrowserBrandId,
   BrowserCompatibilityAssessment,
+  BrowserIdentity,
+  BrowserInstallPathKind,
+  BrowserNextAction,
+  BrowserPlatformId,
+  BrowserRuntimeReport,
+  BrowserRuntimeSignals,
+  BrowserRuntimeSurfaceId,
+  BrowserRuntimeSurfaceProfile,
+  BrowserSupportLevel,
   BrowserFeatureSignals,
   DeviceCapabilityTierNumber,
   DeviceFormFactor,

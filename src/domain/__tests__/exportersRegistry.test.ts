@@ -31,6 +31,18 @@ describe('exporters/registry — extensible non-native format exporters', () => 
     expect(getExternalExporterById('registry-worksheet-csv')?.status).toBe('ready');
   });
 
+  it('gives every exporter a distinct display name, so export buttons cannot share a label', () => {
+    const names = EXTERNAL_EXPORTERS.map((exp) => exp.name.trim());
+    expect(names.every((name) => name.length > 0)).toBe(true);
+    expect(new Set(names).size).toBe(names.length);
+    // The Import/Export hub renders `Export <name> (<ext>)`. Two exporters share the
+    // .CSV extension on purpose; a shared *name* is what would merge them into one button
+    // that reads identically, which is the regression this asserts against.
+    expect(getExternalExporterById('clean-csv')?.name).not.toBe(
+      getExternalExporterById('registry-worksheet-csv')?.name
+    );
+  });
+
   it('executes CSV, Evans .HTM, Breeder Showcase .HTML, Binder .HTM, Report DTO .JSON, .ICS, HerdBoss .ZIP, and Registry Worksheet .CSV in pure TS', () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const rabbit = snapshot.animals.find((a) => a.species === 'Rabbit')!;
@@ -173,6 +185,16 @@ describe('exporters/registry — extensible non-native format exporters', () => 
       { fallbackSpeciesName: 'Rabbit' }
     );
     expect(reimportPreview.animals.some((a) => a.name === rabbit.name)).toBe(true);
+
+    // The link table must not be read as a second herd. `pedigree_links.csv` carries an Animal_ID
+    // and a Name but no Sex, so when the classifier missed it the 81 link rows rebuilt the animals
+    // they pointed at with sex Unknown — and every one of those then failed the sire/dam sex rule.
+    expect(reimportPreview.diagnostics.filter((d) => d.classification === 'animals')).toHaveLength(1);
+    expect(reimportPreview.diagnostics.some((d) => d.classification === 'pedigree_links')).toBe(true);
+    for (const original of snapshot.animals) {
+      const back = reimportPreview.animals.find((a) => a.id === original.id);
+      if (back) expect(back.sex).toBe(original.sex);
+    }
 
     const worksheet = runExternalExporter('registry-worksheet-csv', {
       snapshot,

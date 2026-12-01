@@ -41,6 +41,12 @@ export interface PlanClaim {
   claimedAt: string;
   heartbeatAt: string;
   branch?: string;
+  /**
+   * `HEAD` at claim time. A claim recorded against a tree main has moved past is the stale handoff
+   * this project keeps paying for: the plan was measured on code that no longer exists, so
+   * `handoff:sync` reports the hold and how many commits behind it is.
+   */
+  baseSha?: string;
   /** The handoff this plan was split out of; the same chat must hold parent and child together. */
   parent?: string;
 }
@@ -79,12 +85,16 @@ export function parsePlanClaim(raw: unknown, expectedPlan: string): PlanClaim | 
     }
     if (claim.parent === expectedPlan) return 'claim names itself as its parent';
   }
+  if (claim.baseSha !== undefined && !/^[0-9a-f]{7,40}$/.test(claim.baseSha)) {
+    return 'claim baseSha is not a short or full commit sha';
+  }
   return {
     plan: expectedPlan,
     label: claim.label,
     claimedAt: claim.claimedAt,
     heartbeatAt,
     ...(claim.branch ? { branch: claim.branch } : {}),
+    ...(claim.baseSha ? { baseSha: claim.baseSha } : {}),
     ...(claim.parent ? { parent: claim.parent } : {}),
   };
 }
@@ -169,6 +179,38 @@ export function resolveClaim(existing: PlanClaim | null, mine: string, now: numb
 export function planHoldExpiryHours(claim: PlanClaim, now: number): number | null {
   const remaining = PLAN_HOLD_QUIET_HOURS - planHoldAgeHours(claim, now);
   return remaining > 0 && remaining <= PLAN_HOLD_EXPIRY_WARNING_HOURS ? remaining : null;
+}
+
+/**
+ * How recent a plan-file edit has to be to count as "someone is on this" when no claim says so.
+ * The same window as the heartbeat: past it, an unclaimed edit is just an old plan.
+ */
+export const PLAN_ACTIVITY_WINDOW_HOURS = PLAN_HOLD_QUIET_HOURS;
+
+/**
+ * True when an unclaimed plan was edited inside the activity window.
+ *
+ * The claim protocol has a hole the pair cannot see: a chat can tick `[DONE]` rows, land them, and
+ * never write a claim, so `verify:plans` and `plans:claim list` both call a plan being worked
+ * "free" and the next chat takes it. The plan file's own last commit is the evidence, so this is
+ * the reporting half of that rule — the caller supplies the age and prints the warning.
+ */
+export function planWorkedUnclaimed(
+  touchedHoursAgo: number | null,
+  windowHours: number = PLAN_ACTIVITY_WINDOW_HOURS
+): boolean {
+  return touchedHoursAgo !== null && touchedHoursAgo <= windowHours;
+}
+
+/**
+ * True when unclaimed work on a plan should be *reported*: recent, and not made in this working tree.
+ *
+ * A dirty file or a commit this worktree made is the chat looking at its own edit, so warning it about
+ * its own work is noise. An edit another chat landed is reported, because every chat commits under the
+ * same identity and git cannot say which one made it — that is the case the report exists for.
+ */
+export function planWorkedByAnother(hours: number | null, local: boolean): boolean {
+  return !local && planWorkedUnclaimed(hours);
 }
 
 /**

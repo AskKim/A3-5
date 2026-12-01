@@ -14,9 +14,12 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | --- | --- |
 | `models.ts` | The core record shapes — animals, litters, housing, health, settings — and the shared id/date helpers. |
 | `inputSanitization.ts` | Cleaning and refusal of anything arriving from a file or form: oversize payloads, prototype keys, zip-slip paths, CSV/HTML escaping. |
+| `importedAnimalCompleteness.ts` | The gate an imported animal record must pass: a name or a tattoo, so nothing anonymous reaches the herd and shows up as "Unnamed". |
 | `snapshotChecksum.ts` | The snapshot fingerprint a restore uses to prove it brought back exactly what was saved. |
 | `dataHealthCheck.ts` | Database inspection and the safe subset of repair that never destroys good records. |
+| `importedAnimalCompleteness.ts` | Says whether an imported record names itself, so the backup import counts nameless animals as skipped instead of adding "Unnamed" rows. |
 | `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
+| `improvementClaims.ts` | The rule that reunites an improvement id's two halves: the claim file's token is rewritten from the landed entry's, because the entry is what the gate and the ledger describe. |
 | `namingPolicy.ts` | The retired-brand rule `verify:naming` applies, including its three exemptions; unit-tested so the gate cannot be widened by accident. |
 
 ## Pedigree, genetics and breeding
@@ -36,6 +39,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `taskMaster.ts` | The master task list and chore chaining when a chore completes. |
 | `bench.ts` | The fast-entry queue behind the bench screen. |
 | `animalConflicts.ts` | Import clashes — duplicate tattoos, contradictory records — flagged instead of overwritten. |
+| `importedAnimalCompleteness.ts` | The name-or-tattoo rule an imported animal needs before it can install: a bare `{ id, species }` would otherwise join the herd as "Unnamed". |
 | `speciesMigration.ts` | Moving animals and linked records between species. |
 | `speciesMemo.ts` | Per-species scratch-pad tidying and formatting. |
 
@@ -63,6 +67,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `backupStatus.ts` | Last-backup tracking and the next reminder. |
 | `archiveInspector.ts` | Dry-run inspection of a backup before a restore. |
 | `encryptedExport.ts` | Password-protected export envelopes. |
+| `importedAnimalCompleteness.ts` | Whether a record arriving from a file says who the animal is before it joins the herd. |
 | `syncAndExports.ts` | Multi-device merging and the export formats. |
 | `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
 | `syncConflictExpiry.ts` | When old sync conflicts leave the review log. |
@@ -108,6 +113,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `ledgerContract.ts` | The rule that ledgers are rendered from registries and never hand-edited. |
 | `planClaims.ts` | Handoff hold classification: a claim's heartbeat, the 8-hour quiet window, and the unclaimed / orphan / mismatch states `verify:plans` refuses. |
 | `releaseCopyAudit.ts` | The rule the rendered Admin page and prompt corpus are checked against: a line that tells a reader to push, pin or tag the release is a finding, and a line that forbids it is not. |
+| `importedAnimalCompleteness.ts` | The gate an imported record has to pass: a name or a tattoo before it can join the herd, so a bare `{ id, species }` never lands as "Unnamed". |
 | `promptRegistry.ts` | The prompt revision changelog. |
 | `promptsCatalog.ts` | Reads `prompts/` and lists what each prompt is for. |
 | `developmentGuardrails.ts` | The safety rules the developer screens must follow. |
@@ -117,6 +123,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `upgradeGate.ts` | Evaluating the published version/status manifests before an update installs. |
 | `sampleData.ts` | Example animals for trying the app safely. |
 | `milestones.ts` | Release milestones and what each must deliver. |
+| `humanAttentionRegister.ts` | The owner's attention register: every row that waits on a person, each anchored to the file that keeps it true, checked by `verify:human-register`. |
 
 ## Subfolders
 
