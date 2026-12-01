@@ -13,6 +13,7 @@ import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { siteIdentityPlugin } from './scripts/siteIdentity.ts';
+import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 
@@ -479,6 +480,7 @@ export default defineConfig(() => {
       devServiceWorkerCleanupPlugin(),
       promptsDirectoryPlugin(),
       siteIdentityPlugin(),
+      cspMetaPlugin(),
       VitePWA({
         registerType: 'prompt',
         // A `share_target` with `method: POST` cannot be answered by a generated Workbox worker, so
