@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (396)
+## Logged Improvements (397)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6909,3 +6909,18 @@ Status:     active
 1. Keep the pedigree rule’s separator matching: any rule keyed on a word that can be followed by `_` (as in `pedigree_links`, `parent_links`) needs it, because `\b` cannot see across an underscore.
 2. If a future table ever needs the animals heuristic and a link table classification both, prefer classifying it as the link table and letting it enrich the existing records rather than rebuilding them: a second pass over the same ids silently replaces richer data with a narrower row.
 3. Verify with the round trip, not the single table: `runExternalExporter('herdboss-transfer-bundle', …)` into `HerdBossImporter.parse` and then `analyzeWorkspaceAnimalConflicts` — a one-table fixture was exactly what hid this bug, since `animals.csv` alone parses correctly.
+
+## 2026-12-01 — A Busy Plan Without A Claim Is Reported As Worked
+Why:        The owner manual-verified that a handoff was in use by another agent while the claim report listed it as unclaimed, and asked for the reporting of claimed handoffs to be fixed rather than the plan taken.
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-activity.ts`, `scripts/verify-plans.ts`, `scripts/plan-claim.ts`, `docs/plans/claims/README.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/planClaims.ts` must contain `PLAN_ACTIVITY_WINDOW_HOURS`, `planWorkedUnclaimed` — *The window and the predicate are the whole reporting rule; inlining either into a script would put the same number in two places and let the gate and the CLI disagree about what…*
+- `scripts/verify-plans.ts` must contain `WORKED-UNCLAIMED`, `planWorkedUnclaimed`, `has a [WIP] step but no claim` — *Dropping the advisory line returns an unclaimed-but-active plan to looking free, which is the collision this entry exists to stop;…*
+- `scripts/plan-claim.ts` must contain `planWorkedUnclaimed`, `formatTouchedAge` — *`list` must enumerate every open plan rather than only claims, and `claim` must warn before taking a plan edited minutes ago;…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the window tied to `PLAN_HOLD_QUIET_HOURS`: two different lengths would make "worked" and "quiet" disagree about the same hold.
+2. Keep `null` meaning unknown. A shallow CI checkout cannot date a plan file, and guessing "free" there is the bug this entry fixes.
+3. Keep the `WORKED-UNCLAIMED` line advisory. The hard failure is the `[WIP]` row, which is a claim in prose; everything else is a warning at the decision point.
