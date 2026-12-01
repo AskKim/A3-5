@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (389)
+## Logged Improvements (390)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6776,3 +6776,18 @@ Status:     active
 1. Keep the anchors narrow: an evidence substring that survives a reworded file proves nothing, so rewrite the row when the file changes rather than widening the anchor.
 2. Keep four sections apart: the owner rows, the read-only agent queue, the owner-check mirror and the gate are each edited for a different reason.
 3. When a tracked plan closes, update the row in the same run — the gate is designed to fail there, not to be silenced.
+
+## 2026-12-01 — An Improvement Claim and Its Entry Repair Themselves After A Merge
+Why:        After landing a green tree over several merges, the same token mismatch kept coming back on different ids, each time needing a manual edit of a claim file; the owner asked for the same self-repairing treatment the plan holds already had.
+Changed:    `src/domain/improvementClaims.ts`, `src/domain/__tests__/improvementClaims.test.ts`, `scripts/improvement-id.ts`, `scripts/post-git-merge.sh`, `scripts/registry-entries.ts`, `src/domain/README.md`, `AGENTS.md`
+Rejected:   Making `verify:entries` rewrite the claim itself: a check that writes turns a green gate into a mutation, and CI would repair a tree instead of reporting it. Making the claim token win instead of the entry: the entry is the artifact the ledger and the prose describe, so a claim that wins would describe an id whose explanation no longer matches it.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvementClaims.ts` must contain `claimTokenRepair`, `claimReconcilePlan` — *These two functions are the whole rule: one pair decides what to write, and the whole tree decides which pairs to write.…*
+- `scripts/post-git-merge.sh` must contain `improvement-id.ts reconcile` — *The claim is only rewritten after a merge if this line runs; without it the pair drifts exactly as it did before, and the gate goes red on a tree nobody edited by hand.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the direction: the entry wins. Reversing it would let a stale claim rewrite the artifact the ledger renders from.
+2. Keep the writer in the command, not in the gate: `verify:entries` reports and names the reconcile, and only `improvements:id -- reconcile` writes.
+3. When a new claim/carrying file appears (a second prose token, a per-id hash), add it to `claimReconcilePlan` and its test rather than teaching the script another special case.

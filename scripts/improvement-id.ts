@@ -16,17 +16,28 @@
  * one of them renumbering after a fetch-merge-rebuild round.
  *
  * `nextFreeImprovementId` (pure, tested) does the arithmetic; this file only gathers inputs and
- * writes/removes claim files. Commands: `next`, `claim`, `list`, `prune`.
+ * writes/removes claim files. Commands: `next`, `claim`, `list`, `prune`, `reconcile`.
+ *
+ * `reconcile` is the other half of the collision the claim rule cannot prevent: an id is a claim file
+ * and an entry that repeats its token, so a merge can keep one side of each and the token drifts.
+ * It rewrites the claim from the landed entry (`claimReconcilePlan`, the entry wins) and reports the
+ * pairs a person still has to fix; `scripts/post-git-merge.sh` runs it after every merge.
  */
 
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { claimReconcilePlan } from '../src/domain/improvementClaims';
 import { IMPROVEMENTS_REGISTRY, nextFreeImprovementId } from '../src/domain/improvementRegistry';
 
 const ROOT = process.cwd();
 const CLAIMS_DIR = 'src/domain/improvements/claims';
+const ENTRIES_DIR = 'src/domain/improvements/entries';
+/** The first id allocated under the claim rule; older entries never had a claim file. */
+const CLAIMED_ID_FLOOR = 322;
+const ENTRY_FILE_RE = /^imp-(\d{3,})\.ts$/;
+const ENTRY_TOKEN_RE = /^\s*claimToken:\s*'([^']+)',?\s*$/m;
 const CLAIM_FILE_RE = /^IMP-\d{3,}\.json$/;
 const ENTRY_ID_RE = /id:\s*'(IMP-\d{3,})'/g;
 const LEDGER_HEADING_RE = /^### (IMP-\d{3,}):/gm;
@@ -52,6 +63,24 @@ function claimIdsOnDisk(): string[] {
   return readdirSync(dir)
     .filter((name) => CLAIM_FILE_RE.test(name))
     .map((name) => name.replace(/\.json$/, ''));
+}
+
+function entryFilesOnDisk(): { id: string; number: number; claimToken: string | null }[] {
+  const dir = join(ROOT, ENTRIES_DIR);
+  if (!existsSync(dir)) return [];
+  const entries: { id: string; number: number; claimToken: string | null }[] = [];
+  for (const name of readdirSync(dir)) {
+    const match = ENTRY_FILE_RE.exec(name);
+    if (!match) continue;
+    const number = Number(match[1]);
+    const text = readFileSync(join(dir, name), 'utf8');
+    entries.push({
+      id: `IMP-${String(number).padStart(3, '0')}`,
+      number,
+      claimToken: ENTRY_TOKEN_RE.exec(text)?.[1] ?? null,
+    });
+  }
+  return entries;
 }
 
 function localIds(): string[] {
@@ -149,6 +178,40 @@ function main(): void {
       return;
     }
 
+    case 'reconcile': {
+      const claims = claimIdsOnDisk().map((id) => {
+        const path = join(CLAIMS_DIR, `${id}.json`);
+        try {
+          const claim = JSON.parse(readFileSync(join(ROOT, path), 'utf8')) as { token?: string };
+          return { id, path, token: claim.token ?? null };
+        } catch {
+          return { id, path, token: null };
+        }
+      });
+      const entries = entryFilesOnDisk().filter((entry) => entry.number >= CLAIMED_ID_FLOOR);
+      const plan = claimReconcilePlan({ claims, entries });
+
+      for (const repair of plan.repairs) {
+        const claim = claims.find((candidate) => candidate.id === repair.id);
+        if (!claim) continue;
+        const raw = JSON.parse(readFileSync(join(ROOT, claim.path), 'utf8')) as Record<string, unknown>;
+        writeFileSync(join(ROOT, claim.path), `${JSON.stringify({ ...raw, token: repair.token }, null, 2)}\n`);
+      }
+
+      console.log(
+        `[improvement-id] reconcile: aligned ${plan.repairs.length} claim token(s)` +
+          (plan.repairs.length > 0 ? ` (${plan.repairs.map((repair) => repair.id).join(', ')})` : '') +
+          '.'
+      );
+      for (const id of plan.entryWithoutClaim) {
+        console.log(`[improvement-id] reconcile: ${id} has an entry but no claim file — run \`npm run improvements:id -- claim\` or renumber it.`);
+      }
+      for (const id of plan.entryWithoutToken) {
+        console.log(`[improvement-id] reconcile: ${id} carries no claimToken, so its claim cannot be aligned — add the token claims/${id}.json holds.`);
+      }
+      return;
+    }
+
     case 'list': {
       for (const id of claimIdsOnDisk().sort()) {
         const path = join(ROOT, CLAIMS_DIR, `${id}.json`);
@@ -182,7 +245,9 @@ function main(): void {
     }
 
     default:
-      console.error(`[improvement-id] Unknown command "${command}". Use next, claim, list or prune.`);
+      console.error(
+        `[improvement-id] Unknown command "${command}". Use next, claim, list, prune or reconcile.`
+      );
       process.exitCode = 1;
   }
 }
