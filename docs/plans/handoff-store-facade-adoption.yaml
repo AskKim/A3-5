@@ -1,5 +1,4 @@
 goal: "Finish the store-facade seam: a screen learns what it may touch from the typed facades in storeFacades.ts and receives it from one named builder, instead of App.tsx wiring forty flat props field by field — and no action is maintained as two copies while that happens"
-held_by: c7b0a2
 status:
   - [DONE] docs/plans/handoff-store-facade-adoption.yaml | plan cut; sequenced so each screen lands with its own gates and the store contract is never touched
   - [DONE] src/hooks/workspaceStore/useTaskCalendarActions.ts | cloned `downloadOfflineIcsForTasksAction` deleted; the one in `useBreedingAndTasks.ts` (pinned by IMP-280) is imported, so the .ICS path has a single implementation
