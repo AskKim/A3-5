@@ -2,49 +2,46 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: `npm run verify` is two halves so each fits a short shell, and a green
- * `verify:gates` used to print nothing about the other half — so its output could be quoted as a
- * full pass while the coverage floor had never run. The gates half now ends by saying exactly that.
- * PART 2 — FOR AI / DEVELOPERS: IMP-378, allocated from `claims/IMP-378.json` (claimToken below).
- * Registered through the generated `./index.ts`; never move this entry into a `registry-part-0N.ts`.
- * The notice is one trailing `node -e` print in `verify:gates`: no gate is added, removed or
- * reordered, so neither half gets slower. `verify:sweep-parity` reads a chain body as `npm run`
- * calls only, so the print is not counted as a gate — and the printed text avoids the
- * `npm run <script>` form for that same reason. `scripts/README.md` carries the same sentence.
+ * PART 1 — FOR HUMANS: When an old local backup rolls off because storage is full, the app has to say
+ * so — once, accurately, and not forever. This proves the warning survives a bad stored row, counts up
+ * while the same problem continues, and that "push my backups to the sync folder" reports the truth
+ * when no folder is connected instead of claiming success.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-378. Registered through `./index.ts`, which is generated; do not
+ * move it back into a `registry-part-0N.ts` file.
  */
+
 import type { ImprovementEntry } from '../types';
 
 export const IMP_378: ImprovementEntry = {
   id: 'IMP-378',
-  claimToken: '2d15385f-9cec-4433-8dac-bca5b0f9014b',
-  title: 'The Gates Half Says the Coverage Floor Has Not Run',
-  category: 'ci-tooling',
+  claimToken: '3732d08b-92e4-4a5f-a945-5202e8b65631',
+  title: 'The Prune Warning and the Flush Result Are Checked',
+  category: 'backup-safety',
   release: 'post-alpha.3',
   source: 'session',
   decidedOn: '2026-12-01',
   status: 'active',
   userIntent:
-    'Splitting `verify` into `verify:gates` and `verify:coverage` let each half finish inside a five-minute shell, but it also made a fast green half look like a full verification: the gates half ended on its last gate and said nothing about the coverage floor that never ran. The owner asked for the split to be honest rather than merged back.',
+    'The warning that tells a breeder an old local backup rolled off without an off-device copy is stored as a JSON row in `localStorage`, and nothing tested what happens when that row is unreadable, written by an older version, or accumulated across two prunes. The flush button that is supposed to push those backups to the sync folder had the same gap: its failure answer is what the screen shows.',
   summary:
-    '`verify:gates` keeps every gate it had, in the same order, and adds one trailing `node -e` print: `[verify:gates] PASS — every gate in this half is green.` and `[verify:gates] Coverage floor NOT run yet: this half alone is not a full verification; the verify script runs the coverage floor next, or run verify:coverage on its own.` The wording says "not run yet" rather than "not run", so it stays true when the same half runs inside `npm run verify` and the coverage floor follows. `scripts/README.md` gained the matching sentence, so the documented contract and the terminal output agree. Nothing else changed: no gate added, none reordered, no suite run twice, and the statement is emitted by the half that cannot know the floor passed.',
-  files: ['package.json', 'scripts/README.md'],
+    'Adds `opfsStoragePruneWarning.test.ts` (5 cases). Reading a warning answers null for a missing key, corrupt JSON, and a row with no `lastFileName`; an unknown `reason` normalises to `not_configured` with `retained: false`, a stored `permission_required` derives `retained: true`, and an explicit `retained: false` is kept over that derivation while `count` defaults to 1 and `kind` to `manual`. Clearing removes the row and is safe to repeat. The prune path is driven for real with `manualCap: 1`: the second save records the roll-off with `retained: false` and the browser sentence (`unsupported`, because jsdom has no directory picker), and a third save adds to the same warning, so the count reads 2 and the message says `2 aging local backup(s)` instead of restarting at one. Finally, `flushOpfsBackupsToSyncFolder` answers `{pushed: 0, failed: 0}` with no backups folder, `pushed: 0, failed: 1, skippedReason: unsupported` with one backup and no connected folder, and `{pushed: 0, failed: 0}` when the index names a file that is gone. `src/storage/opfsStorage.ts` goes 86.58% to 87.64/77.62/89.28/91.03, storage reaches 73.40/64.30/73.58/75.17 and totals 76.86/65.86/69.06/78.75 over 2,272 tests in 255 files. No floor moved: storage needed a whole point at statements or branches and earned about a third of one, and a floor is not raised in a commit that does not cross an integer. This entry was renumbered twice (from IMP-376, then IMP-377) because parallel chats claimed both ids while it was being written; each claim was pushed before the entry existed. Probing found that the flush reports `unsupported` (not `not_configured`) under jsdom, because the reason is decided by whether the browser can persist a directory handle at all.',
+  files: ['src/storage/__tests__/opfsStoragePruneWarning.test.ts', 'scripts/chunk-budget.json'],
   invariants: [
     {
-      filePath: 'package.json',
-      requiredSubstrings: ['Coverage floor NOT run yet'],
+      filePath: 'src/storage/__tests__/opfsStoragePruneWarning.test.ts',
+      requiredSubstrings: ['readOpfsPruneSyncWarning', 'flushOpfsBackupsToSyncFolder', 'manualCap: 1'],
       rationale:
-        'The whole honesty fix is the printed line; a future tidy-up of the chain that drops the trailing print silently restores a green half that reads like a full pass.',
+        'The real-prune case is the only one that reaches the writer; a reader-only suite passes while the count-accumulation branch stays dark.',
     },
     {
-      filePath: 'scripts/README.md',
-      requiredSubstrings: ['quoted as a full pass'],
+      filePath: 'scripts/chunk-budget.json',
+      requiredSubstrings: ['"dataChunkKiB": 1095'],
       rationale:
-        'The scripts index is where a reader learns what each half proves; it must keep saying that a green `verify:gates` is not the full verification.',
+        'The newest entry pins the measured data-chunk ceiling; older entries carry the shape token so the next ratchet edits one place.',
     },
   ],
   restorePlaybook: [
-    'Keep the notice in `verify:gates` and not in `verify`: only the half that cannot know the outcome should say the outcome is outstanding, or the wording has to guess which context it is in.',
-    'Write the notice without the `npm run <script>` form. `verify:sweep-parity` expands a chain body by matching exactly that pattern, so a notice phrased that way would be counted as a gate and fail the parity check with a phantom duplicate.',
-    'Do not "fix" the split by merging the halves again: each one has to fit a five-minute shell, and the notice is what keeps the short half honest.',
+    'Assert the stored row through the public reader, not `localStorage` directly: the reader is what normalises a stranger row, and a direct `getItem` assertion keeps the normalisation untested.',
+    'For the prune writer, drive a real save past the cap with `policyOverride`; a hand-written warning row cannot reach the accumulation branch.',
   ],
 };
