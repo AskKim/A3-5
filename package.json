@@ -40,6 +40,7 @@
     "verify:chunks": "tsx scripts/verify-chunk-graph.ts",
     "verify:hidden-omission": "tsx scripts/verify-hidden-omission.ts",
     "verify:build": "npm run build && npm run verify:chunks && npm run verify:hidden-omission",
+    "verify:hidden-builds": "tsx scripts/verify-hidden-builds.ts",
     "verify:contract": "tsx scripts/verify-contract-changelog.ts",
     "verify:plans": "tsx scripts/verify-plans.ts",
     "verify:agent-config": "tsx scripts/verify-agent-config.ts",

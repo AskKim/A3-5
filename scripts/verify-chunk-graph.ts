@@ -56,6 +56,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { IMPROVEMENTS_REGISTRY } from '../src/domain/improvementRegistry';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds.ts';
+import { classifyCycles, shortenedCycleWarning, staleEntryWarning } from './chunk-cycle-rules.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ASSETS = path.join(ROOT, 'dist', 'assets');
@@ -167,28 +168,19 @@ const allowlist = new Set<string>(
 const fresh = [...found.keys()].filter((key) => !allowlist.has(key)).sort();
 const stale = [...allowlist].filter((key) => !found.has(key)).sort();
 
-/**
- * A build with modules hidden is a projection of the all-active graph, not a different design: a
- * dropped screen removes the chunks only it imported, so a frozen cycle that ran through that screen
- * is no longer reported, and a longer frozen cycle can collapse into a shorter one that is the same
- * violation with fewer chunks in it. Boot-chunk removals are softened for exactly that reason.
- *
- * So while modules are hidden a cycle change is allowed only when it stays inside a frozen cycle:
- * every member of a newly reported cycle must already sit together in one allowlisted entry. A cycle
- * that brings a chunk the allowlist has never seen fails in every build.
- */
-const hiddenBuild = HIDDEN_MODULE_IDS.length > 0;
-const frozenSets = [...allowlist].map((key) => new Set(key.split(' <-> ')));
-const shrunkIntoFrozen = (key: string): boolean => {
-  const members = key.split(' <-> ');
-  return frozenSets.some((set) => members.every((member) => set.has(member)));
-};
-const hiddenNote = `${HIDDEN_MODULE_IDS.length} module(s) are hidden (${HIDDEN_MODULE_IDS.join(', ')})`;
+// The rule lives in `./chunk-cycle-rules.ts`, where a unit test pins it: a hidden build may report a
+// frozen cycle in a shorter form, but never one that joins chunks no frozen entry holds together, and
+// an all-active build keeps the exact ratchet. This file only prints the verdict.
+const cycleOutcome = classifyCycles({
+  fresh,
+  stale,
+  allowlist: [...allowlist],
+  hiddenModuleIds: HIDDEN_MODULE_IDS,
+});
 
-const freshFailures = hiddenBuild ? fresh.filter((key) => !shrunkIntoFrozen(key)) : fresh;
-if (freshFailures.length > 0) {
-  console.error(`[verify:chunks] FAIL — ${freshFailures.length} new circular static chunk import(s):`);
-  for (const key of freshFailures) {
+if (cycleOutcome.failures.length > 0) {
+  console.error(`[verify:chunks] FAIL — ${cycleOutcome.failures.length} new circular static chunk import(s):`);
+  for (const key of cycleOutcome.failures) {
     console.error(`  + ${key}`);
     console.error(`    path: ${(found.get(key) ?? []).join(' -> ')}`);
   }
@@ -196,25 +188,17 @@ if (freshFailures.length > 0) {
     '[verify:chunks] Group the cycle members into one chunk (see the `improvement-registry` group in vite.config.ts) rather than allowlisting it.'
   );
 }
-for (const key of fresh) {
-  if (freshFailures.includes(key)) continue;
-  console.warn(
-    `[verify:chunks] WARNING — ${key} — a frozen cycle shortened by a hidden build; every member is already inside an allowlisted cycle (${hiddenNote})`
-  );
+for (const key of cycleOutcome.shortened) {
+  console.warn(`[verify:chunks] WARNING — ${shortenedCycleWarning(key, HIDDEN_MODULE_IDS)}`);
 }
-if (stale.length > 0) {
-  if (hiddenBuild) {
-    for (const key of stale) {
-      console.warn(
-        `[verify:chunks] WARNING — ${key} — stale allowlist entry, allowed because ${hiddenNote}; re-record with --write-allowlist when that set settles`
-      );
-    }
-  } else {
-    console.error(`[verify:chunks] FAIL — ${stale.length} stale allowlist entr(ies); remove them:`);
-    for (const key of stale) console.error(`  - ${key}`);
-  }
+if (cycleOutcome.staleFailures.length > 0) {
+  console.error(`[verify:chunks] FAIL — ${cycleOutcome.staleFailures.length} stale allowlist entr(ies); remove them:`);
+  for (const key of cycleOutcome.staleFailures) console.error(`  - ${key}`);
 }
-const cycleFailures = freshFailures.length + (hiddenBuild ? 0 : stale.length);
+for (const key of cycleOutcome.staleAllowed) {
+  console.warn(`[verify:chunks] WARNING — ${staleEntryWarning(key, HIDDEN_MODULE_IDS)}`);
+}
+const cycleFailures = cycleOutcome.failureCount;
 
 /** ---------- Hard budgets: chunk count, edges, largest chunk, precache, boot closure ---------- */
 
