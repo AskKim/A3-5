@@ -97,10 +97,16 @@
         }
       }
     </script>
-    <!-- Self-hosted so the app ships no third-party origin and the first load works offline. -->
-    <link rel="preload" href="/fonts/plus-jakarta-sans-400-4.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/fraunces-600-0.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <!-- Brand faces are self-hosted (public/fonts/, SIL OFL 1.1) and precached by the service worker.
+         Only the two faces painted on first run are preloaded; the mono face loads on demand. -->
+    <link
+      rel="preload"
+      href="/fonts/plus-jakarta-sans-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
     <style>
       .pedigree-preflight-wrap {
         min-height: 100vh;

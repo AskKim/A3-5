@@ -259,6 +259,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         ],
       },
       {
+        filePath: 'src/components/settingsScreenStoreProps.ts',
+        requiredSubstrings: ['onOpenAdmin'],
+      },
+      {
         filePath: 'src/components/AboutModal.tsx',
         requiredSubstrings: [
           'The Free Pedigree Project',
@@ -269,10 +273,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: [
-          'returnRouteFromPrompts',
-          'onOpenAdmin',
-        ],
+        requiredSubstrings: ['returnRouteFromPrompts'],
       },
     ],
   },
@@ -450,8 +451,11 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'prompts/start_new_backlog_prompt.md',
-        requiredSubstrings: ['src/domain/improvementRegistry.ts'],
-        forbiddenSubstrings: ['src/core/improvementRegistry.ts'],
+        requiredSubstrings: ['src/domain/improvements/'],
+        forbiddenSubstrings: [
+          'src/core/improvementRegistry.ts',
+          'src/domain/improvementRegistry.ts',
+        ],
       },
     ],
   },

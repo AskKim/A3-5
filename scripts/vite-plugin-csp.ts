@@ -27,6 +27,7 @@ const CONNECT_SRC = [
   'https://geocoding-api.open-meteo.com',
   'https://api.open-meteo.com',
   'https://www.googleapis.com',
+  'https://oauth2.googleapis.com',
   'https://graph.microsoft.com',
   'https://login.microsoftonline.com',
 ].join(' ');

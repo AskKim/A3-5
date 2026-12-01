@@ -453,7 +453,9 @@ const proseModules = proseFileNames()
   .map(readProseModule)
   .filter((module): module is ProseModule => module !== null);
 const proseNumbers = new Set(proseModules.map((module) => module.number));
-const INLINE_PROSE = /^ {2}(summary|userIntent|restorePlaybook):/m;
+// Indentation-agnostic on purpose: an entry written with four-space keys slipped past the old
+// two-space pattern while still carrying a full copy of the prose its module already held.
+const INLINE_PROSE = /^\s+(summary|userIntent|restorePlaybook):/m;
 
 for (const entry of entries) {
   const text = fs.readFileSync(path.join(ENTRIES_DIR, entry.fileName), 'utf8');

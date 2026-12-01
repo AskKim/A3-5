@@ -2,11 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The built page now carries a real Content-Security-Policy, the fonts ship with
- * the app instead of Google's servers, and the repository has the disclosure documents a security
- * report needs to land somewhere.
+ * PART 1 — FOR HUMANS: The built page now carries a real Content-Security-Policy, and the repository
+ * has the two documents a security report needs: who to tell and what is already known.
  * PART 2 — FOR AI / DEVELOPERS: IMP-400. Registered through `./index.ts`, which is generated; prose
- * lives in `../prose/imp-396.ts`.
+ * lives in `../prose/imp-400.ts`.
  */
 
 import type { ImprovementEntry } from '../types';
@@ -14,7 +13,7 @@ import type { ImprovementEntry } from '../types';
 export const IMP_400: ImprovementEntry = {
   id: 'IMP-400',
   claimToken: 'cc28b427-ed68-4aa7-858f-c9c95d442377',
-  title: 'The Page Carries A CSP, And Its Fonts Come From The App',
+  title: 'The Built Page Carries A Hashed CSP, And A Report Has Somewhere To Land',
   category: 'stability-pwa',
   release: 'post-alpha.3',
   source: 'session',
@@ -23,38 +22,33 @@ export const IMP_400: ImprovementEntry = {
   files: [
     'scripts/vite-plugin-csp.ts',
     'vite.config.ts',
-    'index.html',
-    'public/fonts/fonts.css',
-    'public/fonts/plus-jakarta-sans-400-4.woff2',
     'SECURITY.md',
-    'docs/SECURITY-THREAT-MODEL.md',
-    'THIRD_PARTY_NOTICES.md',
-    'src/domain/improvements/entries/imp-353.ts',
+    'docs/THREAT_MODEL.md',
   ],
   invariants: [
     {
       filePath: 'scripts/vite-plugin-csp.ts',
-      requiredSubstrings: ["'wasm-unsafe-eval'", 'sha256-', "object-src 'none'"],
+      requiredSubstrings: ["'wasm-unsafe-eval'", 'sha256-', "object-src 'none'", "base-uri 'self'"],
       rationale:
-        'sql.js cannot instantiate without wasm-unsafe-eval, the inline-script hashes are what keep unsafe-inline out of script-src, and dropping object-src re-opens the plugin path the policy exists to close.',
-    },
-    {
-      filePath: 'index.html',
-      requiredSubstrings: ['/fonts/fonts.css'],
-      rationale:
-        'The self-hosted sheet is the only thing that keeps the first load offline; a Google Fonts link restores a third-party origin and makes font-src self-only break the page.',
+        'sql.js cannot instantiate without wasm-unsafe-eval, the inline-script hashes are what keep unsafe-inline out of script-src, and dropping object-src or base-uri re-opens paths the policy exists to close.',
     },
     {
       filePath: 'vite.config.ts',
       requiredSubstrings: ['cspMetaPlugin()'],
       rationale:
-        'A CSP that is not installed in the build is documentation, not a policy: the plugin is the only thing that puts the meta tag in dist.',
+        'A policy that is not installed in the build is documentation: the plugin is the only thing that puts the meta tag into dist, and it is registered for builds only.',
     },
     {
       filePath: 'SECURITY.md',
-      requiredSubstrings: ['Private vulnerability reporting', 'Supported versions'],
+      requiredSubstrings: ['Supported versions', 'Private vulnerability reporting'],
       rationale:
-        'The preflight step looks for a disclosure route and a supported-version table; without them a reporter has nowhere to send a finding.',
+        'The preflight step looks for a supported-version table and a disclosure route; without them a reporter has nowhere to send a finding.',
+    },
+    {
+      filePath: 'docs/THREAT_MODEL.md',
+      requiredSubstrings: ['CSP posture', 'Owner settings a commit cannot change'],
+      rationale:
+        'The posture section is what a later run compares the shipped policy against, and the owner-settings table is where the six settings a commit cannot create are recorded with the page that changes them.',
     },
   ],
 };

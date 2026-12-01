@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (375)
+## Logged Improvements (382)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1182,7 +1182,8 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `.env.example` must contain `# No required environment variables.` — *Keep .env.example present with zero secret placeholders to satisfy IMP-008.*
 - `.github/workflows/build-android-apk.yml` must contain `NODE_ENV: production` — *Android APK CI must force NODE_ENV=production so jsx-dev-runtime never ships in APK assets.*
-- `index.html` must contain `indexedDbAvailable`, `media="print"`, `this.media='all'` — *Preflight must allow Safari Lockdown/Private Ephemeral Mode and keep Google Fonts non-render-blocking.*
+- `index.html` must contain `indexedDbAvailable`, `plus-jakarta-sans-latin.woff2` — *Preflight must allow Safari Lockdown/Private Ephemeral Mode, and the brand faces must stay self-hosted: IMP-376 replaced the async Google Fonts link with precached local files, so…*
+  - Forbidden regression: `fonts.googleapis.com`, `fonts.gstatic.com`
 - `vite.config.ts` must contain `codeSplitting`, `vendor-react`, `vendor-icons`, `vendor-sql` — *Rolldown code-splitting must isolate vendor chunks and consolidate lucide-react micro-chunks.*
 - `src/engine/binaryEncoding.ts` must contain `utf8StringToBytes`, `bytesToUtf8String`, `bytesToBase64Pure`, `base64ToBytesPure`, `dataUrlToBinary`, `binaryToDataUrl` — *Pure TS binary/base64/dataURL encoding helpers must stay decoupled from fflate and DOM.*
 - `src/storage/webSqliteAdapter.ts` must contain `PRAGMA table_info(`, `BEGIN TRANSACTION;`, `ROLLBACK;`, `this.loadSnapshotUnlocked({ lightweightPhotos: true })` — *SQLite migrations must be version-gated, PRAGMA-checked, atomic, and memory-bounded during pre-upgrade backups.*
@@ -1268,7 +1269,8 @@ npm run lint && npm run build
 - `src/storage/vetDocsFolder.ts` must contain `VET_DOCS_HANDLE_KEY`, `VET_DOCS_META_LS_KEY`, `connectVetDocsFolder`, `scanVetDocsDirectory`, `markVetDocsBackedUpNow`, `clearAllVetDocsFolderState` — *Vet PDF folder adapter must persist read-only directory handles, scan PDFs safely, track backup acknowledgments, and support full factory reset cleanup.*
 - `src/hooks/useWorkspaceStore.ts` must contain `clearAllVetDocsFolderState` — *Factory reset and sync-state wipe flows must clear stored vet PDF handles and metadata.*
 - `src/components/HealthReferencePanel.tsx` must contain `HealthReferencePanel`, `HealthReferenceModal`, `platformBridge.openExternalUrl`, `URL.revokeObjectURL` — *Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.*
-- `src/App.tsx` must contain `HealthReferenceModal`, `vetDocsReminder.showBanner`, `onOpenHealthReference` — *App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.*
+- `src/App.tsx` must contain `HealthReferenceModal`, `vetDocsReminder.showBanner` — *App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.*
+- `src/components/settingsScreenStoreProps.ts` must contain `onOpenHealthReference` — *The settings screen’s store-derived props must still pass the health-reference opener through, so the Health modal opens from Settings after the store-facade refactor.*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `onOpenHealthReference` — *Species Dashboard must expose quick Health Wikis & Vet PDFs launcher.*
 - `src/components/HerdScreen.tsx` must contain `onOpenHealthReference` — *Animal Health Journal must expose contextual Health Wikis & Vet PDFs launcher.*
 - `src/components/SettingsAndSyncScreen.tsx` must contain `onOpenHealthReference` — *Barn Settings must expose Health Reference Wikis & Local Vet PDF Folder launcher.*
@@ -1688,8 +1690,9 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/components/SettingsAndSyncScreen.tsx` must contain `Settings &amp; Preferences`, `onOpenAdmin`, `handleOpenAboutTrigger`, `AboutModal` — *SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.*
+- `src/components/settingsScreenStoreProps.ts` must contain `onOpenAdmin` — *The admin panel stays reachable from Settings: the store-derived props must keep exposing the admin opener, not only the component’s own handlers.*
 - `src/components/AboutModal.tsx` must contain `The Free Pedigree Project`, `100% On-Device`, `Zero Telemetry`, `AGPL-3.0` — *AboutModal must present app details, offline architecture, and AGPL-3.0 license.*
-- `src/App.tsx` must contain `returnRouteFromPrompts`, `onOpenAdmin` — *App.tsx must wire the Admin entry point and still track return routing for PromptsDirectoryScreen, which now opens from Admin.*
+- `src/App.tsx` must contain `returnRouteFromPrompts` — *App.tsx must wire the Admin entry point and still track return routing for PromptsDirectoryScreen, which now opens from Admin.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep Settings header title, quick navigation links (Prompts, About, Developer, Help), and 8 modular subunits in `src/components/SettingsAndSyncScreen.tsx`.
@@ -1775,8 +1778,8 @@ npm run lint && npm run build
   - Forbidden regression: `NO PENDING PLANS OR HANDOFFS`
 - `prompts/master_system_prompt.md` must contain `NO PENDING WORK`, `engine/`, `npm run verify` — *Master System Prompt must stay aligned with GEMINI.md NO PENDING WORK notice and three-layer boundaries.*
 - `package.json` must contain `"verify":`, `"preflight:lint": "node prompts/preflight/uni/scripts/preflight-lint.mjs"` — *package.json must expose unified npm run verify and zero-dependency preflight:lint across coding platforms.*
-- `prompts/start_new_backlog_prompt.md` must contain `src/domain/improvementRegistry.ts` — *Backlog prompts must point to src/domain/improvementRegistry.ts rather than removed src/core/.*
-  - Forbidden regression: `src/core/improvementRegistry.ts`
+- `prompts/start_new_backlog_prompt.md` must contain `src/domain/improvements/` — *Backlog prompts must point at the improvement registry and its generated ledgers (src/domain/improvements/), never the removed src/core/ path or the retired hand-edited…*
+  - Forbidden regression: `src/core/improvementRegistry.ts`, `src/domain/improvementRegistry.ts`
 
 **Restoration Playbook if Overwritten:**
 1. Keep `NO PENDING WORK` in `GEMINI.md`, `AGENTS.md`, and `prompts/master_system_prompt.md`.
@@ -6110,7 +6113,7 @@ Status:     active
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `reads only peer deltas and writes its own delta plus the master snapshot`, `stops scanning after the peer-file batch limit`, `skips encrypted peers without a passphrase and decrypts them when it matches` — *These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `'pedigree-vault-archive:true'`, `Archive sync file handle does not support createWritable().` — *The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `resumes a persisted folder sync only while permission is granted`, `reason: 'permission_required', folderName: 'Farm Sync'` — *A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: `dataChunkKiB` is derived from the registry source size (`DATA_CHUNK_SOURCE_RATIO`), so pinning the literal here meant hand-syncing a generated value on…*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The budget file must keep a data-chunk ceiling of its own; the number is re-measured by `--write-budget`, so pinning the key keeps this invariant true across every ratchet instead…*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
@@ -6400,6 +6403,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/domain/improvementRegistry.ts` must contain `await import('./improvements/prose')`, `IMPROVEMENTS_PROSE[entry.id]` — *The dynamic import is the whole point of the slice: without it the prose rides in the data chunk again, and without the map lookup `loadImprovementsProse()` returns nothing for a…*
+- `scripts/registry-entries.ts` must contain `INLINE_PROSE = /^\s+(summary|userIntent|restorePlaybook):/m` — *Eleven entries written with four-space keys kept a full duplicate of their prose beside the module, because the old pattern only matched two spaces;…*
 - `scripts/registry-entries.ts` must contain `INLINE_PROSE`, `renderProseIndex`, `PROSE_INDEX_FILE` — *These are the three halves of the new gate: it detects a prose field left inline, generates `prose/index.ts`, and fails when that generated index drifts.*
 - `src/domain/improvements/entries/imp-310.ts` must contain `export const IMP_310: ImprovementEntry` — *A per-file entry never carries prose again; the forbidden token is what catches a hand-written entry that skips the prose module.*
   - Forbidden regression: `  summary:`
@@ -6478,7 +6482,9 @@ Status:     active
 - `GEMINI.md` must contain `Landing Authority, then the next claim`, `commit, push and merge to `main`` — *Claiming a new handoff is the step that used to be blocked on an unlanded run, so the authority has to sit beside the claim rules, not only in the turn-end section.*
 - `prompts/master_system_prompt.md` must contain `gate row on the landed tip`, `§8 Landing Authority` — *The release rule used to end at “the gate row on the tip plus the handoff”, which reads as an unlanded stop; the landed-tip wording is what keeps the owner-only tag rule from…*
 - `prompts/start_new_backlog_prompt.md` must contain `Land the work on `main` yourself (§8 Landing Authority)` — *The backlog prompts are read as the whole procedure by some runs, so their wrap-up has to land the work and report the SHA rather than hand the landing back.*
+- `prompts/resume_backlog_plan_prompt.md` must contain `Land the work on `main` yourself (§8 Landing Authority)` — *The resume prompt is the one a second run reads to finish a half-done plan, so it has to land that run too rather than hand the landing back.*
 - `scripts/verify-agent-config.ts` must contain `id: 'landing'`, `Landing Authority` — *Eight platform copies are only as good as the gate that reads them; remove this invariant and six of them can quietly go back to asking for permission.*
+- `scripts/verify-agent-config.ts` must contain `id: 'landed-row'`, `CLOSEOUT_FILES`, `Prepare the gate row and hand off` — *The 2026-12-01 sweep fixed the six platform release bullets and both backlog prompts by hand; without the `landed-row` invariant, the `CLOSEOUT_FILES` needles and the…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the landing authority in `AGENTS.md` §8 ahead of the close-out bullets — every platform file repeats the same sentence and §8 is canonical.
@@ -6487,13 +6493,14 @@ Status:     active
 
 ## 2026-12-01 — The Registry Data Ceiling Is Derived, Not Re-Pinned
 Why:        Recording a fix in the improvement registry kept turning `main` red. Every entry adds prose to a lazily loaded registry chunk, the chunk sat at a budget somebody had measured by hand, and the next entry pushed it over until a person raised…
-Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-375.ts`, `scripts/README.md`, `docs/plans/handoff-merge-collisions.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-375.ts`, `scripts/README.md`, `docs/plans/handoff-merge-collisions.yaml`, `docs/plans/handoff-structural-debt.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIO`, `registrySourceBytes`, `dataCeilingKiB` — *The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.*
+- `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIOS`, `typescriptSourceBytes`, `dataChunkCeilings` — *The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"dataChunks": [` — *The chunk is still named and its last measurement still recorded, so a reader can see what the ceiling was derived against; the number is no longer what the gate enforces.*
 - `scripts/README.md` must contain `derived from the registry source size` — *The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.*
+- `docs/plans/handoff-structural-debt.yaml` must contain `In use, not dead`, `developmentScreenStoreProps.ts` — *That plan instructed a chat to adopt or delete a layer three builders already import; the corrected premise is what stops the deletion from being attempted.*
 
 **Restoration Playbook if Overwritten:**
 1. Remember the ceiling is derived: never re-add a numeric `dataChunkKiB` token to a registry entry, and never raise `scripts/chunk-budget.json` to make one entry pass.
@@ -6515,6 +6522,21 @@ Status:     active
 2. Keep the gate invariant in step with the wording — `verify:agent-config` fails on a missing needle, so change both together.
 3. Do not re-add an offer to tag to any close-out line, and do not dispatch `release.yml` from an agent run: the owner presses it.
 
+## 2026-12-01 — The Cage Capacity Prompt and the Withdrawal Overlap Are Checked
+Why:        Two of the screen's silent risks are decisions rather than layout: filling a pen past its capacity and entering a show while an animal is still inside a medication withdrawal window.…
+Changed:    `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`, `scripts/chunk-budget.json`
+Rejected:   Driving the cage path from the default board view: the quick-assign select and its confirm panel only exist in the list view, so the suite switches the housing toggle first instead of asserting on `FacilityPenBoard`.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx` must contain `Assign Anyway`, `Medication Withdrawal Overlaps Show Date`, `Save Show Anyway` — *Those three labels are the ask-first contracts; a suite that loses them passes while the screen silently over-fills a pen or saves an entry inside a withdrawal window.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The data-chunk ceiling is derived from the registry source (IMP-384), so this entry keeps the shape token and lets `--write-budget` re-measure it instead of pinning a number that…*
+
+**Restoration Playbook if Overwritten:**
+1. Switch the housing view to List before querying the assign select: the board view has no select, and a suite written against the board silently covers nothing.
+2. Build the herd fixture with `status: 'Active'` and an explicit `cageLocation`: `isCageOccupyingAnimal` drops any other status, so a copied sample animal can leave the candidate list empty and the select unrendered.
+3. For the withdrawal conflict, give the care log a `withdrawalDays` that clears after the default show date instead of hand-writing an alert; the conflict is derived from the care log map the screen builds.
+
 ## 2026-12-01 — The Scan Engine Is Ours, And The Preview Cannot Run Script
 Why:        A deep audit of the site found that `createWorker("eng", 1, { logger })` passed no `workerPath`/`corePath`/`langPath`, so tesseract.js used its `cdn.jsdelivr.net` defaults: the scanner downloaded third-party JavaScript and 3 MB of English…
 Changed:    `src/storage/ocrEngineAssets.ts`, `public/ocr/worker.min.js`, `public/ocr/tesseract-core-simd-lstm.wasm.js`, `public/ocr/eng.traineddata.gz`, `src/storage/pedigreeOcrScanner.ts`, `src/storage/feedTagOcr.ts`, `src/storage/__tests__/ocrEngineAssets.test.ts`, `src/components/PrintPreviewModal.tsx`, `src/components/__tests__/printPreview.render.test.tsx`, `src/components/PedigreeOcrScannerPanel.tsx`, `src/sw.ts`, `vite.config.ts`, `scripts/chunk-budget.json`, `.github/workflows/ci.yml`, `.github/workflows/preflight.yml`, `.github/workflows/release.yml`, `.github/dependabot.yml`, `README.md`, `THIRD_PARTY_NOTICES.md`
@@ -6533,19 +6555,114 @@ Status:     active
 3. Re-add sandbox="allow-same-origin" and referrerPolicy="no-referrer" to the preview iframe; without them any escaping miss executes with the app origin.
 4. Restore the ocr/** globIgnore and the ocr-engine CacheFirst route together: one without the other either bloats the precache or breaks offline scans.
 
-## 2026-12-01 — The Page Carries A CSP, And Its Fonts Come From The App
-Why:        After the security audit closed the code findings, four Highs remained that were all repository settings, plus three pieces of preparation the owner asked to finish first.…
-Changed:    `scripts/vite-plugin-csp.ts`, `vite.config.ts`, `index.html`, `public/fonts/fonts.css`, `public/fonts/plus-jakarta-sans-400-4.woff2`, `SECURITY.md`, `docs/SECURITY-THREAT-MODEL.md`, `THIRD_PARTY_NOTICES.md`, `src/domain/improvements/entries/imp-353.ts`
+## 2026-12-01 — A Hand-Resolved Merge Rebuilds the Renders Before It Commits
+Why:        Two merges in one session were resolved by hand and committed with `git commit`, which fires `post-merge` for neither, so the committed IMPROVEMENTS.md and MODULES.md were the pre-merge renders.…
+Changed:    `.githooks/pre-commit`, `scripts/post-git-merge.sh`, `scripts/install-git-hooks.mjs`
+Rejected:   Waiting for `npm run verify` to catch it: verify runs after the commit exists, so the red lands on main instead of the commit — which is exactly how two merges reddened main in one session.
 Status:     active
 
 **Automated Invariants Checked:**
-- `scripts/vite-plugin-csp.ts` must contain `'wasm-unsafe-eval'`, `sha256-`, `object-src 'none'` — *sql.js cannot instantiate without wasm-unsafe-eval, the inline-script hashes are what keep unsafe-inline out of script-src, and dropping object-src re-opens the plugin path the…*
-- `index.html` must contain `/fonts/fonts.css` — *The self-hosted sheet is the only thing that keeps the first load offline; a Google Fonts link restores a third-party origin and makes font-src self-only break the page.*
-- `vite.config.ts` must contain `cspMetaPlugin()` — *A CSP that is not installed in the build is documentation, not a policy: the plugin is the only thing that puts the meta tag in dist.*
-- `SECURITY.md` must contain `Private vulnerability reporting`, `Supported versions` — *The preflight step looks for a disclosure route and a supported-version table; without them a reporter has nowhere to send a finding.*
+- `.githooks/pre-commit` must contain `post-git-merge.sh --stage` — *The hook is the only thing that rebuilds the renders on a commit that is not a merge; without it the post-merge path is the whole guard again.*
+- `scripts/post-git-merge.sh` must contain `--stage`, `git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md` — *Rendering without staging leaves the fresh files dirty, so the commit still carries the stale render it was meant to replace.*
 
 **Restoration Playbook if Overwritten:**
-1. Keep the CSP build-only: a meta tag in `index.html` applies to `npm run dev` too, where the HMR client is inline and would be blocked, and it would re-lock the boot hash on every policy tweak.
-2. If a feature starts calling a new host, add it to `connect-src` in `scripts/vite-plugin-csp.ts` — never widen a directive to a scheme wildcard, and never add `unsafe-inline` back to `script-src` (the plugin throws when it finds no hash to pin).
-3. A font change is a regeneration of `public/fonts/`, not a hand edit of `fonts.css`: the licence files ship beside the faces and `THIRD_PARTY_NOTICES.md` names them.
-4. Private vulnerability reporting is still disabled on the repository; `SECURITY.md` tells a reporter to ask for it to be enabled, and `docs/SECURITY-THREAT-MODEL.md` lists the exact settings page.
+1. Keep the rebuild in `pre-commit` on every commit: it is idempotent, it costs a few seconds, and it is the only hook a hand-resolved merge fires.
+2. If a commit ever lands with a stale render anyway, run `npm run regen:ledgers` and `npx tsx scripts/list-modules.ts --write` and commit the result — never hand-edit either file.
+3. A clone that never ran `npm run prepare` has no hooks at all; CI still runs `verify`, so the guard degrades from immediate to after-the-push rather than disappearing.
+
+## 2026-12-01 — A Merged Plan Hold Rebuilds Its Marker From the Claim
+Why:        Two chats can be on different handoffs and both land, and the repo already regenerates its rendered ledgers after a merge for exactly that reason.…
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `scripts/post-git-merge.sh`, `AGENTS.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-389.json`, `src/domain/improvements/entries/imp-389.ts`, `src/domain/improvements/prose/imp-389.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/planClaims.ts` must contain `holdMarkerRepair`, `reason: 'stale'` — *The repair is one pure rule, so the CLI, the hook and the gate cannot disagree about which half wins; deleting it makes the marker writable by two chats again.*
+- `scripts/plan-claim.ts` must contain `case 'reconcile'`, `holdMarkerRepair` — *Without the command the only cure for a divergent pair is a hand edit of another chat's marker, which is the collision this removes.*
+- `scripts/post-git-merge.sh` must contain `scripts/plan-claim.ts reconcile` — *The hook is what makes it automatic: a merge that never calls reconcile ships the stale marker and `verify:plans` fails on main for every chat.*
+- `scripts/verify-plans.ts` must contain `plans:claim -- reconcile` — *The gate still refuses a divergent pair, but it now names the one command that repairs it instead of asking the reader which side is stale.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the claim authoritative: it is machine-written and carries the heartbeat, so `holdMarkerRepair` rewrites the marker and never the claim JSON.
+2. Keep the reconcile call in `scripts/post-git-merge.sh` next to the ledger regeneration; without it a merge ships the stale pair and `verify:plans` fails on `main`.
+3. Run `npm run plans:claim -- reconcile` by hand after resolving a plan-file merge conflict, then commit the rewritten markers in the same commit.
+
+## 2026-12-01 — Settings Gets A Store-Facade Builder Like The Other Three Screens
+Why:        Every other screen had its props built by one named builder, so the shell no longer knew which store key fed which prop — Settings was the exception, and it was the largest hand-wired block left.…
+Changed:    `src/components/settingsScreenStoreProps.ts`, `src/components/__tests__/settingsScreenStoreProps.test.tsx`, `src/components/README.md`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `MODULES.md`, `EXTRACTION_INVENTORY.md`, `docs/plans/handoff-store-facade-adoption.yaml`, `src/domain/improvements/claims/IMP-391.json`, `src/domain/improvements/entries/imp-391.ts`, `src/domain/improvements/prose/imp-391.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/settingsScreenStoreProps.ts` must contain `buildSettingsScreenProps`, `calendarModuleEnabled ? store.exportTasksToCalendar : undefined` — *The calendar gate is the one decision in this mapping that is not a rename: moving it into the shell would make the screen's launcher depend on who renders it, which is what the…*
+- `src/App.tsx` must contain `buildSettingsScreenProps({` — *The shell keeps one spread and no per-prop mapping; a hand-added attribute beside it is the regression this entry measures.*
+- `src/components/__tests__/settingsScreenStoreProps.test.tsx` must contain `describe('buildSettingsScreenProps'`, `calendarModuleEnabled: false` — *The off-state of the calendar module is the only branch a typecheck cannot prove; without this case a dropped gate still compiles.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the `ics-calendar` gate inside `buildSettingsScreenProps`; a caller that decides it re-introduces the shell knowledge the seam removes.
+2. Keep `src/App.tsx` down to one `{...buildSettingsScreenProps({...})}` spread for the settings route, and re-pin `BOOT_ENTRY_LOCK_CHECKSUMS` with `npm run relock:boot -- --write` in the same commit as any edit there.
+3. Run `npm run verify:facades` and `npm run verify:contract` after touching a builder: the first proves the screen still reaches the store through the facades, the second proves the 200-key store contract did not move.
+
+## 2026-12-01 — The Full Suite Uses Both Cores Instead of One
+Why:        `npm run verify` had grown past what a five-minute shell runs comfortably — the gates half is seconds, but the coverage half alone approached the cap — and the fast half of the split could be reported as a full pass.…
+Changed:    `vitest.config.ts`, `src/domain/improvements/prose/imp-390.ts`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `maxWorkers: Math.min(4, Math.max(2, availableParallelism() - 1))` — *Deleting the line silently returns the suite to the one worker vitest picks from the core count on a two-core machine, which is the 275s run this replaced.*
+- `vitest.config.ts` must contain `isolate: true` — *The faster worker count is only safe while each test file still gets its own module world; turning isolation off to win more seconds fails 16 files on shared state.*
+
+**Restoration Playbook if Overwritten:**
+1. Re-measure before changing the number: time `verify:coverage` with the cap absent and present on the same tree, because the win comes from the second core and a one-core runner gains nothing.
+2. Keep the cap. Raising it to "all cores" is what a bigger machine tempts you into, and each extra fork is another jsdom world competing for the same memory.
+3. Do not switch the pool to threads for speed: it surfaced a timezone-order failure, so the failure would arrive disguised as a flake in a suite that is meant to be deterministic.
+
+## 2026-12-01 — The Brand Faces Ship With The App, Not With A CDN
+Why:        `index.html` fetched Fraunces, Plus Jakarta Sans and JetBrains Mono from `fonts.googleapis.com` behind the usual `media="print"` / `onload="this.media='all'"` trick.…
+Changed:    `public/fonts/fraunces-latin.woff2`, `public/fonts/plus-jakarta-sans-latin.woff2`, `public/fonts/jetbrains-mono-latin.woff2`, `public/fonts/OFL.txt`, `src/index.css`, `index.html`, `src/sw.ts`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/rationales.ts`, `src/storage/__tests__/postImportHardening.test.ts`, `THIRD_PARTY_NOTICES.md`, `scripts/chunk-budget.json`, `prompts/preflight/uni/run/audit.md`, `.github/workflows/ci-reusable.yml`
+Status:     active
+
+**Automated Invariants Checked:**
+- `index.html` must contain `/fonts/plus-jakarta-sans-latin.woff2`, `/fonts/fraunces-latin.woff2` — *The forbidden pair is the whole point: a CDN `<link>` reintroduced "just for a new weight" would pass every other gate in the repository.*
+  - Forbidden regression: `fonts.googleapis.com`, `fonts.gstatic.com`
+- `src/index.css` must contain `@font-face`, `font-display: swap`, `unicode-range`, `fraunces-latin.woff2`, `plus-jakarta-sans-latin.woff2`, `jetbrains-mono-latin.woff2` — *All three families must keep a self-hosted face with a latin `unicode-range`; without the range a non-latin glyph is claimed by the subset and renders as tofu, and nothing else in…*
+- `src/sw.ts` must contain `precacheAndRoute` — *A runtime font cache is dead weight once the files are precached, and its presence would re-open the third-party route it was written for.*
+  - Forbidden regression: `google-fonts-cache`, `fonts.googleapis`
+- `THIRD_PARTY_NOTICES.md` must contain `SIL Open Font License 1.1`, `public/fonts/OFL.txt` — *Self-hosting turns a runtime load into a redistribution, so the licence text must travel with the app; the notices previously claimed the app shipped no web fonts.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the `@font-face` family names identical to the three Tailwind custom properties in `src/index.css` — the swap is invisible only because `--font-display`, `--font-sans` and `--font-mono` still name the same families.
+2. Keep the `unicode-range` on every face. The files are latin subsets, and the range is what lets a Cyrillic or CJK name fall through to the platform stack instead of rendering as tofu.
+3. When adding a weight, re-download the variable subset with a wider range rather than adding a second `@font-face`: the whole file is 27-66 KiB and a second block duplicates the axis.
+4. Verify the subpath build, not just the root one: `public/` paths inside CSS depend on Vite prepending `base`, and only the `/Pedigree/` build proves the faces load from the deployment path.
+5. After any build that changes the precache set, re-record `scripts/chunk-budget.json` with `npm run verify:chunks -- --write-budget`; the 132 KiB of fonts is a real ceiling move, not noise.
+
+## 2026-12-01 — Export And Import Labels Name What They Act On
+Why:        A click-through found five export buttons labelled only by file extension, an uploaded spreadsheet titled "ZIP #1" under a HerdBoss heading, a merge dialog that showed counts without saying whether the existing animal survives, and a…
+Changed:    `src/components/ImportExportHubScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/CloudAppFolderSyncPanel.tsx`, `src/domain/syncAndExports.ts`, `src/domain/__tests__/exportersRegistry.test.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/ImportExportHubScreen.tsx` must contain `exp.name`, `A matched record is replaced only when the file copy is newer` — *The extension alone labelled every spreadsheet and every pedigree document the same; the registry name is the only thing that separates them.*
+- `src/components/ExternalImporterPanel.tsx` must contain `'Staged Files'`, `'File'` — *Without the universal-importer branch the tray calls a staged .csv a ZIP again, which is what the audit reported.*
+- `src/domain/__tests__/exportersRegistry.test.ts` must contain `distinct display name`, `new Set(names).size` — *Two exporters may share an extension but never a name; this is the check that keeps a future exporter from collapsing two buttons into one label.*
+
+**Restoration Playbook if Overwritten:**
+1. Restore `Export ${exp.name} (${exp.formatExtension})` in ImportExportHubScreen so the registry name reaches the button; the extension alone is what merged five exporters into one label.
+2. Keep the `importer.id === 'universal-pedigree'` branch in ExternalImporterPanel. The HerdBoss importer really does accept both a 2-ZIP export and a CSV, so only its ZIP wording was wrong — do not rename its Source Platform.
+3. Keep the newer-copy sentence beside the merge impact counts: the counts describe what is added and matched, not what is overwritten, and the merge only replaces a matched record when the incoming `updatedAt` is later.
+
+## 2026-12-01 — The Built Page Carries A Hashed CSP, And A Report Has Somewhere To Land
+Why:        The audit left four Highs that were all repository settings plus one that looked like code: no CSP on the shipped origin. It had been recorded as blocked on the inline boot guard, but that guard is only a problem for a hand-written policy…
+Changed:    `scripts/vite-plugin-csp.ts`, `vite.config.ts`, `SECURITY.md`, `docs/THREAT_MODEL.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/vite-plugin-csp.ts` must contain `'wasm-unsafe-eval'`, `sha256-`, `object-src 'none'`, `base-uri 'self'` — *sql.js cannot instantiate without wasm-unsafe-eval, the inline-script hashes are what keep unsafe-inline out of script-src, and dropping object-src or base-uri re-opens paths the…*
+- `vite.config.ts` must contain `cspMetaPlugin()` — *A policy that is not installed in the build is documentation: the plugin is the only thing that puts the meta tag into dist, and it is registered for builds only.*
+- `SECURITY.md` must contain `Supported versions`, `Private vulnerability reporting` — *The preflight step looks for a supported-version table and a disclosure route; without them a reporter has nowhere to send a finding.*
+- `docs/THREAT_MODEL.md` must contain `CSP posture`, `Owner settings a commit cannot change` — *The posture section is what a later run compares the shipped policy against, and the owner-settings table is where the six settings a commit cannot create are recorded with the…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the CSP build-only: a meta tag in `index.html` applies to `npm run develop` too, where the HMR client is inline and would be blocked, and it would re-lock the boot hash on every policy tweak.
+2. A new host belongs in `connect-src` in `scripts/vite-plugin-csp.ts` **and** in the egress allowlist in `docs/THREAT_MODEL.md` §4 — the two lists are the same claim from two directions.
+3. Never add `unsafe-inline` back to `script-src`: move the code into a module, or let the plugin hash it. The plugin fails the build when it cannot find a hash, which is the guard against a silent regression.
+4. Private vulnerability reporting is still disabled on the repository; `SECURITY.md` tells a reporter to ask for it, and §10 of the threat model names the page.

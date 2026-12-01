@@ -6,8 +6,10 @@ name: CI (Reusable Trial)
 # milestone.
 #
 # PWA audit runs with `require-local-only: false`: the built bundle legitimately links FDA
-# recall pages, the Google Fonts stylesheet and Graph/Outlook deeplinks, so failing on any
-# external URL would be a false positive. They are reported as warnings instead.
+# recall pages and Graph/Outlook deeplinks (user-initiated navigations, not resource loads), so
+# failing on any external URL would be a false positive. They are reported as warnings instead.
+# Brand faces are self-hosted under `public/fonts/` and precached, so no font CDN, no font
+# stylesheet and no cross-origin font request appears anywhere in the build.
 #
 # Triggers deliberately exclude `release`: that branch serves the live GitHub Pages site.
 

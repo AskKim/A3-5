@@ -48,7 +48,7 @@ someone's records.
 1. The report is reproduced against the current `main` with a test that fails first.
 2. The fix lands on `main` with that test; a security gate is never loosened to make a build pass.
 3. Anything that needs a repository setting (branch rules, Dependabot, secret scanning) is recorded in
-   `docs/SECURITY-THREAT-MODEL.md` under *Owner settings*, because a commit cannot set it.
+   `docs/THREAT_MODEL.md` under *Owner settings*, because a commit cannot set it.
 4. If a credential leaked, it is treated as live until the owner confirms it was rotated.
 
 ## Safe harbour
@@ -59,6 +59,6 @@ scanners against GitHub-hosted infrastructure.
 
 ## Related documents
 
-- `docs/SECURITY-THREAT-MODEL.md` — assets, trust boundaries, controls and accepted risks.
+- `docs/THREAT_MODEL.md` — assets, adversaries, trust boundaries, the egress allowlist and the CSP posture.
 - `prompts/preflight/uni/reports/security-audit-deep.md` — the current audit and its open items.
 - `docs/HUMAN_ACK.md` — the owner-only checks that gate a release.

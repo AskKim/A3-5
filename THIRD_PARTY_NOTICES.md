@@ -114,7 +114,10 @@ Each component remains under its own licence; nothing here relicenses it.
 - **tesseract.js-core** (Apache-2.0) ships the OCR worker and WebAssembly assets, loaded only when
   the user runs text recognition on an image.
 - **lucide-react** (ISC) provides the bundled SVG icon set.
-- The app redistributes no web fonts; it renders with the platform's own font stack.
+- **Fraunces**, **Plus Jakarta Sans** and **JetBrains Mono** — the three brand faces, self-hosted as
+  latin-subset `woff2` files in `public/fonts/` under the **SIL Open Font License 1.1**. The full
+  licence text for all three ships beside them in `public/fonts/OFL.txt`. No font CDN is contacted at
+  runtime; the files are precached and served from the app's own origin.
 
 ## Vendored Runtime Assets
 
@@ -125,18 +128,6 @@ Each component remains under its own licence; nothing here relicenses it.
 These three files ship in the app origin so the paper-scan OCR path never downloads code or data from
 `cdn.jsdelivr.net` (see `src/storage/ocrEngineAssets.ts`). They are assets of packages already listed
 above, copied rather than added as dependencies, so the package-lock generator does not list them.
-
-## Self-Hosted Webfonts
-
-- **`public/fonts/*.woff2`** — Fraunces (SIL Open Font License 1.1), JetBrains Mono (SIL OFL 1.1)
-  and Plus Jakarta Sans (SIL OFL 1.1), latin and latin-ext subsets, vendored from the Google Fonts
-  CSS for the three families the interface names.
-
-These faces ship in the app origin so no page load reaches `fonts.googleapis.com` or
-`fonts.gstatic.com`, which is what lets the built page carry a `font-src 'self'` policy and lets the
-first load render offline. They are licence-compatible assets of fonts, not packages, so the
-package-lock generator does not list them. `public/fonts/fonts.css` is generated from the upstream CSS;
-regenerate all of it from the same families rather than hand-editing a face.
 
 ## Flagged For Review
 
