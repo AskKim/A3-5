@@ -190,11 +190,12 @@ conflicting on it — that file is inert until the driver exists, and `scripts/i
 three from the merged registry and sources. **Never hand-resolve a rendered file:** regenerate it, and
 commit the result (amend the rebased commit). `npm run verify` still fails if that render never ran.
 
-- **A plan hold is a pair, and it repairs itself.** `held_by:` in the plan file and
-`docs/plans/claims/<plan>.json` are two files, so a merge can keep one chat's marker and another's
-claim with no conflict to resolve. `scripts/post-git-merge.sh` also runs
-`npm run plans:claim -- reconcile`, which rewrites the marker from the claim's heartbeat (the claim
-is machine-written, so it wins); `verify:plans` names that same command when a pair still disagrees.
+- **A claim is a pair, and it self-repairs.** A plan's `held_by:` with
+`docs/plans/claims/<plan>.json`, and an id's `claims/IMP-NNN.json` with its entry's `claimToken`,
+merge as separate files, so one side can come from another chat. `scripts/post-git-merge.sh` runs
+both reconcilers: `plans:claim reconcile` rewrites the marker from the claim (the claim wins),
+`improvements:id reconcile` rewrites the claim from the landed entry (the entry wins). Both gates
+name the command on a disagreeing pair.
 
 - **New entries are new files.** Write `src/domain/improvements/entries/imp-<NNN>.ts` exporting
 `IMP_<NNN>`, then `npm run regen:entries` (also part of `regen:ledgers`) rewrites `entries/index.ts`
