@@ -2,7 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Import / Export Hub route (`importExport`): backups, restores, sync and exporters.
+ * PART 1 — FOR HUMANS: The Import / Export Hub route: backups, restores, sync and exporters.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * The lazy hub screen plus the sync/vault/conflict slice providers it reads from. Part of `src/components/routes/`, where one module per route keeps screen work out of the boot-locked `src/App.tsx`.
  */
 
 import type { ComponentProps } from 'react';

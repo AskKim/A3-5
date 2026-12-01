@@ -2,7 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Feed Ledger route (`feed`): feed purchases, lot tags and biosecurity purge.
+ * PART 1 — FOR HUMANS: The Feed Ledger route: purchases, lot tags and biosecurity purge.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * The lazy feed screen and the props the shell hands it. Part of `src/components/routes/`, where one module per route keeps screen work out of the boot-locked `src/App.tsx`.
  */
 
 import type { ComponentProps } from 'react';

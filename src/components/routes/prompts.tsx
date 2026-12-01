@@ -2,7 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Prompts Directory route (`prompts`): the prompt catalog, reached from Admin.
+ * PART 1 — FOR HUMANS: The Prompts Directory route, reached from Admin.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * The lazy prompt catalog inside its `DevelopmentErrorBoundary`, returning to the route it was opened from. Part of `src/components/routes/`.
  */
 
 import type { ComponentProps } from 'react';

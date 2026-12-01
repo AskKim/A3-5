@@ -2,7 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Economics & 4-H Ledger route (`economics`): expenses, receipts, P&L and project books.
+ * PART 1 — FOR HUMANS: The Economics & 4-H Ledger route.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * The lazy economics screen and the props the shell hands it. Part of `src/components/routes/`, where one module per route keeps screen work out of the boot-locked `src/App.tsx`.
  */
 
 import type { ComponentProps } from 'react';

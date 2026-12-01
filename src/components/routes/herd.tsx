@@ -2,7 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Herd Registry route (`herd`): the species-isolated animal list and animal pages.
+ * PART 1 — FOR HUMANS: The Herd Registry route: animal list and animal pages.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * The lazy herd screen, wrapped in `buildHerdScreenProps`. Part of `src/components/routes/`, where one module per route keeps screen work out of the boot-locked `src/App.tsx`.
  */
 
 import type { ComponentProps } from 'react';

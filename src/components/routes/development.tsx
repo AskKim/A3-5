@@ -2,7 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Development route (`development`): diagnostics, connectivity probes and dev tools.
+ * PART 1 — FOR HUMANS: The developer console route: diagnostics, connectivity probes and dev tools.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * The lazy development screen inside its `DevelopmentErrorBoundary`, with the props the shell hands it. Part of `src/components/routes/`.
  */
 
 import type { ComponentProps } from 'react';

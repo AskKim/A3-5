@@ -14,7 +14,7 @@
  * the screen module the build may stub, so the folder listing is the route list there too.
  */
 
-import type { WorkspaceRoute } from '../../hooks/useWorkspaceStore';
+import type { WorkspaceRoute } from '../../hooks/workspaceStore/storeFacades';
 import { adminRoute } from './admin';
 import { benchRoute } from './bench';
 import { breedingRoute } from './breeding';

@@ -330,7 +330,7 @@ export function UnifiedBackupVaultPanel({
           value={noteInput}
           maxLength={120}
           onChange={(e) => setNoteInput(e.target.value)}
-          className="flex-1 min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+          className="flex-1 min-w-0 min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
         />
         <button
           type="button"

@@ -15,11 +15,14 @@
  */
 
 import type { ReactNode } from 'react';
-import type { useWorkspaceStore, WorkspaceRoute } from '../../hooks/useWorkspaceStore';
+import type {
+  ActiveSpeciesData,
+  WorkspaceRoute,
+  WorkspaceStore,
+} from '../../hooks/workspaceStore/storeFacades';
 import type { useDeviceCapability } from '../../storage/deviceCapabilityDetector';
 import type { ImportExportHubSection } from '../ImportExportHubScreen';
 
-export type WorkspaceStore = ReturnType<typeof useWorkspaceStore>;
 export type WorkspaceSnapshot = NonNullable<WorkspaceStore['snapshot']>;
 export type WorkspaceSpeciesData = NonNullable<WorkspaceStore['activeSpeciesData']>;
 export type DeviceCapabilityState = ReturnType<typeof useDeviceCapability>;

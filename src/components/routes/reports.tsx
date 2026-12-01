@@ -2,7 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Reports route (`reports`): printable rosters and inventory summaries.
+ * PART 1 — FOR HUMANS: The Reports route: printable rosters and inventory summaries.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * The lazy reports screen and the props the shell hands it. Part of `src/components/routes/`, where one module per route keeps screen work out of the boot-locked `src/App.tsx`.
  */
 
 import type { ComponentProps } from 'react';

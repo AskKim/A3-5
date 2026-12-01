@@ -242,3 +242,16 @@ Depth: release. Verdict: **FLAG — 0 CRIT, 4 HIGH, 2 MED, 2 INFO** (was 0 / 7 /
 SCOPE: 34 workflow files, `index.html`, `src/**/*.tsx` frames and sinks, `dist/` (post-build grep),
 `package-lock.json` audit, `git ls-files` secret inventory, rulesets/private-reporting/Dependabot/
 tags/releases endpoints.
+
+## Run 4 — 2026-12-01 (code-reachable items closed)
+
+Verdict: **FLAG — 0 CRIT, 3 HIGH, 1 MED, 2 INFO** (was 0 / 4 / 2 / 2).
+
+- §2 Settings outside Git — **FINDING (HIGH)** rulesets still lack `required_status_checks` and
+  `pull_request`; **FINDING (HIGH)** Dependabot alerts disabled; **FINDING (HIGH)**
+  `private-vulnerability-reporting` `enabled=false`; **FINDING (MED)** no `v*` tag rule.
+  All four are now recorded with their settings page in `docs/THREAT_MODEL.md` §10.
+- §4 Shipped web origin — **OK.** The built page carries the CSP described in run 4 of the deep audit;
+  `script-src` is hash-based with no `unsafe-inline`, and `connect-src` matches §4's allowlist.
+- §7 Governance — **OK.** `SECURITY.md` exists with versions, route and expectations; the threat model
+  exists and states the shipped policy rather than "no CSP today".

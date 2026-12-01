@@ -1835,7 +1835,7 @@ export function AnimalEditorModal({
                 }
                 value={genotypeRaw}
                 onChange={(e) => setGenotypeRaw(e.target.value)}
-                className="flex-1 min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+                className="flex-1 min-w-0 min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
               {speciesGeneticsSpec && (
                 <button
@@ -1914,7 +1914,7 @@ export function AnimalEditorModal({
                                 )
                               )
                             }
-                            className="flex-1 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
+                            className="flex-1 min-w-0 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                           >
                             <option value="_">_ (Unverified)</option>
                             {locusDef.alleles.map((al) => (
@@ -1943,7 +1943,7 @@ export function AnimalEditorModal({
                                   )
                                 )
                               }
-                              className="flex-1 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
+                              className="flex-1 min-w-0 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                             >
                               <option value="_">_ (Unverified)</option>
                               {locusDef.alleles.map((al) => (

@@ -4,14 +4,14 @@
  *
  * PART 1 — FOR HUMANS: Settings is wired by one builder instead of 32 attributes inside the app
  * shell, so the shell no longer has to know which store key answers which prop.
- * PART 2 — FOR AI / DEVELOPERS: IMP-391, the last builder of `handoff-store-facade-adoption`.
- * Registered through `./index.ts`, which is generated; its prose lives in `../prose/imp-391.ts`.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-393, the last builder of `handoff-store-facade-adoption`.
+ * Registered through `./index.ts`, which is generated; its prose lives in `../prose/imp-393.ts`.
  */
 
 import type { ImprovementEntry } from '../types';
 
-export const IMP_391: ImprovementEntry = {
-  id: 'IMP-391',
+export const IMP_393: ImprovementEntry = {
+  id: 'IMP-393',
   claimToken: 'd4c73fc7-b3ae-4ef6-bbff-79247746b8ed',
   title: 'Settings Gets A Store-Facade Builder Like The Other Three Screens',
   category: 'workflow-polish',
@@ -28,9 +28,9 @@ export const IMP_391: ImprovementEntry = {
     'MODULES.md',
     'EXTRACTION_INVENTORY.md',
     'docs/plans/handoff-store-facade-adoption.yaml',
-    'src/domain/improvements/claims/IMP-391.json',
-    'src/domain/improvements/entries/imp-391.ts',
-    'src/domain/improvements/prose/imp-391.ts',
+    'src/domain/improvements/claims/IMP-393.json',
+    'src/domain/improvements/entries/imp-393.ts',
+    'src/domain/improvements/prose/imp-393.ts',
     'IMPROVEMENTS.md',
   ],
   invariants: [

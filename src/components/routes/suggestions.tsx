@@ -2,7 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Suggestions Backlog route (`suggestions`): owner suggestions, reached from Admin.
+ * PART 1 — FOR HUMANS: The Suggestions Backlog route, reached from Admin.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * The lazy backlog screen inside its `DevelopmentErrorBoundary`. Part of `src/components/routes/`, where one module per route keeps screen work out of the boot-locked `src/App.tsx`.
  */
 
 import type { ComponentProps } from 'react';

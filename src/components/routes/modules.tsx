@@ -2,7 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Module Reference route (`modules`): the generated module inventory, reached from Admin.
+ * PART 1 — FOR HUMANS: The Module Reference route: the generated module inventory.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * The lazy module screen inside its `DevelopmentErrorBoundary`. Part of `src/components/routes/`.
  */
 
 import type { ComponentProps } from 'react';

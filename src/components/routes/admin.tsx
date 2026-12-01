@@ -2,7 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Admin route (`admin`): module ownership, prompts and backlog entry points.
+ * PART 1 — FOR HUMANS: The Admin route: module ownership, prompts and backlog entry points.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * The lazy admin screen and the props the shell hands it. Part of `src/components/routes/`, where one module per route keeps screen work out of the boot-locked `src/App.tsx`.
  */
 
 import type { ComponentProps } from 'react';
