@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (286 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (287 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (398)
+## Logged Improvements (400)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6596,7 +6596,7 @@ Status:     active
 
 ## 2026-12-01 — A Merged Plan Hold Rebuilds Its Marker From the Claim
 Why:        Two chats can be on different handoffs and both land, and the repo already regenerates its rendered ledgers after a merge for exactly that reason.…
-Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `src/domain/improvementClaims.ts`, `src/domain/__tests__/improvementClaims.test.ts`, `scripts/improvement-id.ts`, `scripts/registry-entries.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `scripts/post-git-merge.sh`, `AGENTS.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-389.json`, `src/domain/improvements/entries/imp-389.ts`, `src/domain/improvements/prose/imp-389.ts`, `IMPROVEMENTS.md`
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `src/domain/improvementClaims.ts`, `src/domain/__tests__/improvementClaims.test.ts`, `scripts/improvement-id.ts`, `scripts/registry-entries.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `scripts/post-git-merge.sh`, `AGENTS.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `GEMINI.md`, `src/domain/improvements/claims/README.md`, `src/domain/improvements/claims/IMP-389.json`, `src/domain/improvements/entries/imp-389.ts`, `src/domain/improvements/prose/imp-389.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6604,8 +6604,8 @@ Status:     active
 - `scripts/plan-claim.ts` must contain `case 'reconcile'`, `holdMarkerRepair` — *Without the command the only cure for a divergent pair is a hand edit of another chat's marker, which is the collision this removes.*
 - `scripts/post-git-merge.sh` must contain `scripts/plan-claim.ts reconcile`, `improvement-id.ts reconcile` — *The hook is what makes it automatic: a merge that never calls reconcile ships the stale marker and `verify:plans` fails on main for every chat.*
 - `scripts/verify-plans.ts` must contain `plans:claim -- reconcile` — *The gate still refuses a divergent pair, but it now names the one command that repairs it instead of asking the reader which side is stale.*
-- `src/domain/improvementClaims.ts` must contain `claimTokenRepair`, `claimReconcilePlan` — *The second pair this entry covers: an id claim and its entry repeat the same token in two files, so the rule that only a mismatch writes — and that the entry wins — has to stay…*
-- `scripts/improvement-id.ts` must contain `case 'reconcile'`, `claimReconcilePlan` — *Without the command the only cure for a drifted token is a hand edit of a claim file, and `verify:entries` names a repair nobody can run.*
+- `src/domain/improvementClaims.ts` must contain `claimTokenRepair`, `claimReconcilePlan`, `claimPrunePlan`, `CLAIM_PRUNE_GRACE_MS` — *The second pair this entry covers: an id claim and its entry repeat the same token in two files, so the rule that only a mismatch writes — and that the entry wins — has to stay…*
+- `scripts/improvement-id.ts` must contain `case 'reconcile'`, `claimReconcilePlan`, `sweepAbandonedClaims` — *Without the command the only cure for a drifted token is a hand edit of a claim file, and `verify:entries` names a repair nobody can run.…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the claim authoritative: it is machine-written and carries the heartbeat, so `holdMarkerRepair` rewrites the marker and never the claim JSON.
@@ -6870,10 +6870,11 @@ Status:     active
 
 ## 2026-12-01 — The Sweep Asks Whether The Answers Changed, Not Just Whether The Code Is Tidy
 Why:        The owner asked which general topic the preflight collection was missing. The evaluation found the collection thorough on structure, hygiene, security and publishing, and empty on behaviour: nothing verified that the app still computes the…
-Changed:    `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/run/regression-check.md`, `prompts/preflight/uni/run/read/regression-check-readme.md`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/pf-launcher-uni-wiring.md`, `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/improvements/claims/IMP-409.json`, `src/domain/improvements/entries/imp-409.ts`, `src/domain/improvements/prose/imp-409.ts`, `scripts/chunk-budget.json`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Changed:    `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/run/regression-check.md`, `prompts/preflight/uni/run/read/regression-check-readme.md`, `prompts/preflight/uni/pf-launcher-uni.md`, `prompts/preflight/uni/pf-launcher-uni-wiring.md`, `prompts/preflight/uni/templates/pf-launcher-uni-clean.md`, `src/domain/__tests__/promptsCatalog.test.ts`, `src/domain/promptsCatalog.ts`, `src/domain/improvements/claims/IMP-409.json`, `src/domain/improvements/entries/imp-409.ts`, `src/domain/improvements/prose/imp-409.ts`, `scripts/chunk-budget.json`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
+- `src/domain/promptsCatalog.ts` must contain `'readme.md'` — *A readme beside the prompts is documentation, not instructions anyone runs: the catalog test counts what this suffix list excludes, so a root `README.md` entering the catalog is a…*
 - `prompts/preflight/uni/manifest/preflight.manifest.json` must contain `"id": "regression-check"`, `"phase": "A"` — *The step is scheduled from the manifest and nowhere else, so a hand-added launcher line would be overwritten by the next `preflight:gen --write`;…*
 - `prompts/preflight/uni/run/regression-check.md` must contain `Track A — Expectation Integrity`, `UNVERIFIED: derived`, `deferred_gates`, `UPGRADE: schema` — *Three of these are the whole design: expectation churn is the cheap detector, `UNVERIFIED: derived` is what stops a snapshot regenerated by the run from counting as evidence, and…*
 - `prompts/preflight/uni/run/read/regression-check-readme.md` must contain `## Part 1: Plain-English Guide`, `expectation-diff` — *A step whose readme does not say what it is not gets re-scoped by the next reader into a second backup round trip; the dual-audience halves are also a lint gate.*
@@ -6943,3 +6944,34 @@ Status:     active
 1. Do not delete the HTML strip when adding the stub, and do not delete the stub when the strip is in place: the tag removal is what stops a future Vite version from re-adding it to the page, while the stub is what stops modules that import the client from dialling out.
 2. If a stub export is ever missing, the failure is a runtime `undefined is not a function` in dev only — check the real client’s export list before assuming a bundling bug: today it is `ErrorOverlay, createHotContext, injectQuery, removeStyle, updateStyle`.
 3. Verify with the served module, not the page: `curl /@vite/client | grep -c "new WebSocket"` must be 0, and a load of the preview host must show an empty console in the browser log.
+
+## 2026-12-01 — A Rule File Must Be One Document Before A Gate May Call It Green
+Why:        The owner asked what had allowed a session to work for hundreds of tool calls without opening `prompts/master_system_prompt.md`, and then pointed out that the gate built in response never touched three of the reasons given: nothing marked…
+Changed:    `scripts/verify-agent-config.ts`, `scripts/agent-rules.ts`, `prompts/README.md`, `.clinerules`, `.cursor/rules/project.mdc`, `.roorules`, `.windsurfrules`, `CLAUDE.md`, `.github/copilot-instructions.md`
+Rejected:   Deleting the four superseded `master_system_prompt_old_*` copies so the folder has one candidate: removal of prompt history is the owner’s call, and an index answers the ambiguity without losing the record. Moving the marker check into a new standalone gate was rejected too — it belongs in the gate that already reads every rule file.
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-agent-config.ts` must contain `CONFLICT_MARKER`, `conflictScope`, `RULES_INDEX`, `id: 'rules-load'` — *Presence of text is not coherence: a conflicted file carries both sides, so every needle check passes while no platform can follow the result.…*
+- `prompts/README.md` must contain `master_system_prompt.md`, `not binding`, `npm run rules:load` — *Four files in that folder are named `master_system_prompt`, and the superseded copies are the larger ones — a listing alone points at the wrong file.…*
+- `scripts/agent-rules.ts` must contain `const CORE`, `The binding core` — *The core is printed before the documents, not instead of them: the load has to be cheap enough to be worth doing, or the reason to skip it survives the gate.*
+
+**Restoration Playbook if Overwritten:**
+1. Never resolve a rule-file conflict by keeping one side: the sides are usually bullets that both belong (`Landing Authority` and `Release Are Owner-Only` are not alternatives). Reconcile to the union, then re-run `verify:agent-config`.
+2. Keep the marker sweep over every path the gate reads, not just the eight platform files: the archive-and-close-out paths are the ones nothing else parses.
+3. Keep `CORE` a summary with the documents named. If it grows into a fourth rulebook, the folder has the same problem the index was written to solve.
+4. Do not add `prompts/README.md` to `RULES_CHAIN`: that list feeds the rules receipt, and the index is not one of the loaded documents — a fourth receipt entry fails every session that ran `rules:load` before the index existed.
+5. When a platform file is added, it inherits every invariant including `rules-load`; add the command line in the same commit or the gate fails with a message naming the file.
+
+## 2026-12-01 — Hold The OCR Parser Out Of This Release
+Why:        The owner said the OCR module is not ready for the upcoming version and asked for it to be put on the hide list rather than left visible.
+Changed:    `src/app/moduleHiderIds.ts`, `src/domain/improvements/entries/imp-416.ts`, `src/domain/improvements/prose/imp-416.ts`, `src/domain/improvements/claims/IMP-416.json`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/moduleHiderIds.ts` must contain `'ocr-parser': 'hidden',` — *One word is the whole switch for a route-less module: flipping it back puts the scanner launcher in front of keepers again, and this release has no proof the parser reads real…*
+
+**Restoration Playbook if Overwritten:**
+1. Flip `ocr-parser` back to `active` in `MODULE_STATUS` and rebuild; no other file needs to change, because the launcher gate is already in place.
+2. Do not add it to the omission plugin: it has no route, so a stub would leave the shared pipeline imports unresolved.
+3. Before re-enabling, run the parser against a real pedigree card and a real vet document end to end — the module is registered `tested` for its unit suite, not for field accuracy.
