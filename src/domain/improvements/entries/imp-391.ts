@@ -44,10 +44,10 @@ export const IMP_391: ImprovementEntry = {
         'The calendar gate is the one decision in this mapping that is not a rename: moving it into the shell would make the screen\'s launcher depend on who renders it, which is what the seam removes.',
     },
     {
-      filePath: 'src/App.tsx',
+      filePath: 'src/components/routes/settings.tsx',
       requiredSubstrings: ['buildSettingsScreenProps({'],
       rationale:
-        'The shell keeps one spread and no per-prop mapping; a hand-added attribute beside it is the regression this entry measures.',
+        'The settings route keeps one spread and no per-prop mapping; a hand-added attribute beside it is the regression this entry measures. The spread moved out of the boot shell with IMP-408.',
     },
     {
       filePath: 'src/components/__tests__/settingsScreenStoreProps.test.tsx',

@@ -567,8 +567,8 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ['saveMileageLog', 'deleteMileageLog', 'saveJournalEntry', 'deleteJournalEntry'],
       },
       {
-        filePath: 'src/App.tsx',
-        requiredSubstrings: ['JournalScreen', 'route === ROUTES.journal'],
+        filePath: 'src/components/routes/journal.tsx',
+        requiredSubstrings: ['JournalScreen', 'id: \'journal\''],
       },
     ],
   },
@@ -653,8 +653,8 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/App.tsx',
-        requiredSubstrings: ['JudgeNotebookScreen', 'route === ROUTES.judge'],
+        filePath: 'src/components/routes/judge.tsx',
+        requiredSubstrings: ['JudgeNotebookScreen', 'id: \'judge\''],
       },
     ],
   },
@@ -716,8 +716,11 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: [
           'store.cloudSyncState.circuitBreaker.tripped',
           'store.dismissCloudCircuitBreakerWarning',
-          'cloudSyncState={store.cloudSyncState}',
         ],
+      },
+      {
+        filePath: 'src/components/routes/importExport.tsx',
+        requiredSubstrings: ['cloudSyncState={store.cloudSyncState}'],
       },
     ],
   },
@@ -777,7 +780,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/App.tsx',
+        filePath: 'src/components/routes/importExport.tsx',
         requiredSubstrings: [
           'syncOperations={store.syncOperations}',
           'backupSyncStatus={store.backupSyncStatus}',
