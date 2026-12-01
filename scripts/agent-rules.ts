@@ -16,34 +16,33 @@
  *
  * Modes:
  *   `--load`  read the three rule files, print each one's size and digest, print the required
- *             output protocol, and write the receipt into this clone's git dir.
+ *             output protocol, and write the session receipt outside the tree.
  *   `--check` (default) compare an existing receipt against the files on disk and fail when a
  *             digest is stale. No receipt is not a failure: a fresh checkout (CI) never ran a
  *             session, so there is nothing to compare.
  *
- * The receipt lives in `<git-dir>/pf-rules-receipt.json`, not the work tree: it describes one
- * clone's session, it must never be committed, and it must not leak into another chat's run — two
- * chats have two clones, so they have two receipts and no shared scratch file.
+ * The receipt is deliberately outside the tree: it describes one checkout's session, it must never be
+ * committed, and it must not survive into another chat's run.
  */
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
-/** This clone's receipt: the git dir is per checkout, so two chats never share one file. */
-const receiptPath = (): string => {
-  try {
-    const gitDir = execFileSync('git', ['rev-parse', '--absolute-git-dir'], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-    if (gitDir) return path.join(gitDir, 'pf-rules-receipt.json');
-  } catch {
-    // Not a git checkout: fall through to the only writable per-session place left.
-  }
-  return path.join(process.cwd(), '.pf-rules-receipt.json');
-};
-const RECEIPT_PATH = receiptPath();
+/**
+ * The receipt path, keyed by the checkout it describes. A single named file in the temp directory is
+ * shared by every chat and worktree on the machine, so `--load` in one sandbox would make `--check`
+ * in another compare digests of files it never read; the cwd digest keeps each checkout to its own
+ * receipt while staying stable across invocations (which is what makes `--load` then `--check` work).
+ * `PF_RULES_RECEIPT_DIR` moves it for a harness that wants the file somewhere specific.
+ */
+export const rulesReceiptPath = (): string =>
+  path.join(
+    process.env.PF_RULES_RECEIPT_DIR ?? os.tmpdir(),
+    `pf-rules-receipt.${createHash('sha256').update(process.cwd()).digest('hex').slice(0, 12)}.json`
+  );
+
+const RECEIPT_PATH = rulesReceiptPath();
 
 /** The binding documents, in the order the master prompt names them. */
 const RULES: readonly { path: string; role: string }[] = [

@@ -35,10 +35,11 @@
  *
  * No dependencies and no network: this runs in the same sandbox as `preflight:lint`.
  */
-import { execFileSync, execSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { rulesReceiptPath } from './agent-rules';
 
 interface AgentFile {
   path: string;
@@ -100,6 +101,13 @@ const INVARIANTS: readonly Invariant[] = [
   { id: 'layers', label: 'Layer boundaries', needles: ['@domain/*', '@app/*'] },
   { id: 'type-escape', label: 'No type escapes', needles: ['as any'] },
   { id: 'verify', label: 'Verify command', needles: ['npm run verify'] },
+  {
+    // Owner policy 2026-12-01: `npm run verify` is two halves, and a green half used to read like the
+    // full pass, so every platform file must say out loud which half its command did not run.
+    id: 'honest-split',
+    label: 'Each verify half names the half it did not run',
+    needles: ['names the half it did not run'],
+  },
   { id: 'protocol', label: 'PLANS status protocol', needles: ['PLANS: mine='] },
   { id: 'turn-end', label: 'Turn-end line', needles: ['Need from you:'] },
   {
@@ -164,21 +172,10 @@ const RULES_CHAIN: readonly { path: string; platform: string; needles: readonly 
 ];
 
 /**
- * Where `npm run rules:load` leaves this clone's session receipt (the git dir, so two chats never
- * share it and nothing lands in `/tmp`), and how it digests a rule file.
+ * Where `npm run rules:load` leaves the session receipt, and how it digests a rule file. The path is
+ * resolved by the loader itself so the two scripts cannot disagree about it.
  */
-const RULES_RECEIPT = ((): string => {
-  try {
-    const gitDir = execFileSync('git', ['rev-parse', '--absolute-git-dir'], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-    if (gitDir) return path.join(gitDir, 'pf-rules-receipt.json');
-  } catch {
-    // Not a git checkout: the rules:load script writes the same fallback beside the tree.
-  }
-  return path.join(process.cwd(), '.pf-rules-receipt.json');
-})();
+const RULES_RECEIPT = rulesReceiptPath();
 const ruleDigest = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
 
 /** Retired wording that must not come back: it teaches a protocol or a path the repo moved on from. */
