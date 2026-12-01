@@ -1270,7 +1270,7 @@ npm run lint && npm run build
 - `src/hooks/useWorkspaceStore.ts` must contain `clearAllVetDocsFolderState` — *Factory reset and sync-state wipe flows must clear stored vet PDF handles and metadata.*
 - `src/components/HealthReferencePanel.tsx` must contain `HealthReferencePanel`, `HealthReferenceModal`, `platformBridge.openExternalUrl`, `URL.revokeObjectURL` — *Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.*
 - `src/App.tsx` must contain `HealthReferenceModal`, `vetDocsReminder.showBanner` — *App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.*
-- `src/components/settingsScreenStoreProps.ts` must contain `onOpenHealthReference`
+- `src/components/settingsScreenStoreProps.ts` must contain `onOpenHealthReference` — *The settings screen’s store-derived props must still pass the health-reference opener through, so the Health modal opens from Settings after the store-facade refactor.*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `onOpenHealthReference` — *Species Dashboard must expose quick Health Wikis & Vet PDFs launcher.*
 - `src/components/HerdScreen.tsx` must contain `onOpenHealthReference` — *Animal Health Journal must expose contextual Health Wikis & Vet PDFs launcher.*
 - `src/components/SettingsAndSyncScreen.tsx` must contain `onOpenHealthReference` — *Barn Settings must expose Health Reference Wikis & Local Vet PDF Folder launcher.*
@@ -1690,7 +1690,7 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/components/SettingsAndSyncScreen.tsx` must contain `Settings &amp; Preferences`, `onOpenAdmin`, `handleOpenAboutTrigger`, `AboutModal` — *SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.*
-- `src/components/settingsScreenStoreProps.ts` must contain `onOpenAdmin`
+- `src/components/settingsScreenStoreProps.ts` must contain `onOpenAdmin` — *The admin panel stays reachable from Settings: the store-derived props must keep exposing the admin opener, not only the component’s own handlers.*
 - `src/components/AboutModal.tsx` must contain `The Free Pedigree Project`, `100% On-Device`, `Zero Telemetry`, `AGPL-3.0` — *AboutModal must present app details, offline architecture, and AGPL-3.0 license.*
 - `src/App.tsx` must contain `returnRouteFromPrompts` — *App.tsx must wire the Admin entry point and still track return routing for PromptsDirectoryScreen, which now opens from Admin.*
 
@@ -1778,8 +1778,8 @@ npm run lint && npm run build
   - Forbidden regression: `NO PENDING PLANS OR HANDOFFS`
 - `prompts/master_system_prompt.md` must contain `NO PENDING WORK`, `engine/`, `npm run verify` — *Master System Prompt must stay aligned with GEMINI.md NO PENDING WORK notice and three-layer boundaries.*
 - `package.json` must contain `"verify":`, `"preflight:lint": "node prompts/preflight/uni/scripts/preflight-lint.mjs"` — *package.json must expose unified npm run verify and zero-dependency preflight:lint across coding platforms.*
-- `prompts/start_new_backlog_prompt.md` must contain `src/domain/improvementRegistry.ts` — *Backlog prompts must point to src/domain/improvementRegistry.ts rather than removed src/core/.*
-  - Forbidden regression: `src/core/improvementRegistry.ts`
+- `prompts/start_new_backlog_prompt.md` must contain `src/domain/improvements/` — *Backlog prompts must point at the improvement registry and its generated ledgers (src/domain/improvements/), never the removed src/core/ path or the retired hand-edited…*
+  - Forbidden regression: `src/core/improvementRegistry.ts`, `src/domain/improvementRegistry.ts`
 
 **Restoration Playbook if Overwritten:**
 1. Keep `NO PENDING WORK` in `GEMINI.md`, `AGENTS.md`, and `prompts/master_system_prompt.md`.
@@ -6482,7 +6482,9 @@ Status:     active
 - `GEMINI.md` must contain `Landing Authority, then the next claim`, `commit, push and merge to `main`` — *Claiming a new handoff is the step that used to be blocked on an unlanded run, so the authority has to sit beside the claim rules, not only in the turn-end section.*
 - `prompts/master_system_prompt.md` must contain `gate row on the landed tip`, `§8 Landing Authority` — *The release rule used to end at “the gate row on the tip plus the handoff”, which reads as an unlanded stop; the landed-tip wording is what keeps the owner-only tag rule from…*
 - `prompts/start_new_backlog_prompt.md` must contain `Land the work on `main` yourself (§8 Landing Authority)` — *The backlog prompts are read as the whole procedure by some runs, so their wrap-up has to land the work and report the SHA rather than hand the landing back.*
+- `prompts/resume_backlog_plan_prompt.md` must contain `Land the work on `main` yourself (§8 Landing Authority)` — *The resume prompt is the one a second run reads to finish a half-done plan, so it has to land that run too rather than hand the landing back.*
 - `scripts/verify-agent-config.ts` must contain `id: 'landing'`, `Landing Authority` — *Eight platform copies are only as good as the gate that reads them; remove this invariant and six of them can quietly go back to asking for permission.*
+- `scripts/verify-agent-config.ts` must contain `id: 'landed-row'`, `CLOSEOUT_FILES`, `Prepare the gate row and hand off` — *The 2026-12-01 sweep fixed the six platform release bullets and both backlog prompts by hand; without the `landed-row` invariant, the `CLOSEOUT_FILES` needles and the…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the landing authority in `AGENTS.md` §8 ahead of the close-out bullets — every platform file repeats the same sentence and §8 is canonical.
@@ -6518,6 +6520,21 @@ Status:     active
 1. Restore the rule in `AGENTS.md` first and then the platform copies: a platform file that loses it is the one an agent actually reads.
 2. Keep the gate invariant in step with the wording — `verify:agent-config` fails on a missing needle, so change both together.
 3. Do not re-add an offer to tag to any close-out line, and do not dispatch `release.yml` from an agent run: the owner presses it.
+
+## 2026-12-01 — The Cage Capacity Prompt and the Withdrawal Overlap Are Checked
+Why:        Two of the screen's silent risks are decisions rather than layout: filling a pen past its capacity and entering a show while an animal is still inside a medication withdrawal window.…
+Changed:    `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`, `scripts/chunk-budget.json`
+Rejected:   Driving the cage path from the default board view: the quick-assign select and its confirm panel only exist in the list view, so the suite switches the housing toggle first instead of asserting on `FacilityPenBoard`.
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx` must contain `Assign Anyway`, `Medication Withdrawal Overlaps Show Date`, `Save Show Anyway` — *Those three labels are the ask-first contracts; a suite that loses them passes while the screen silently over-fills a pen or saves an entry inside a withdrawal window.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The data-chunk ceiling is derived from the registry source (IMP-384), so this entry keeps the shape token and lets `--write-budget` re-measure it instead of pinning a number that…*
+
+**Restoration Playbook if Overwritten:**
+1. Switch the housing view to List before querying the assign select: the board view has no select, and a suite written against the board silently covers nothing.
+2. Build the herd fixture with `status: 'Active'` and an explicit `cageLocation`: `isCageOccupyingAnimal` drops any other status, so a copied sample animal can leave the candidate list empty and the select unrendered.
+3. For the withdrawal conflict, give the care log a `withdrawalDays` that clears after the default show date instead of hand-writing an alert; the conflict is derived from the care log map the screen builds.
 
 ## 2026-12-01 — The Scan Engine Is Ours, And The Preview Cannot Run Script
 Why:        A deep audit of the site found that `createWorker("eng", 1, { logger })` passed no `workerPath`/`corePath`/`langPath`, so tesseract.js used its `cdn.jsdelivr.net` defaults: the scanner downloaded third-party JavaScript and 3 MB of English…
@@ -6616,20 +6633,6 @@ Status:     active
 3. When adding a weight, re-download the variable subset with a wider range rather than adding a second `@font-face`: the whole file is 27-66 KiB and a second block duplicates the axis.
 4. Verify the subpath build, not just the root one: `public/` paths inside CSS depend on Vite prepending `base`, and only the `/Pedigree/` build proves the faces load from the deployment path.
 5. After any build that changes the precache set, re-record `scripts/chunk-budget.json` with `npm run verify:chunks -- --write-budget`; the 132 KiB of fonts is a real ceiling move, not noise.
-
-## 2026-12-01 — The Ledger Prose Is Data, Not The Largest Code Chunk
-Why:        Two landings in a row left `main` red on the chunk budget because both sides had written their own `largestChunkKiB`, and the number that moved was always ledger prose.…
-Changed:    `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/domain/improvements/entries/imp-384.ts`, `src/domain/improvements/entries/imp-390.ts`
-Status:     active
-
-**Automated Invariants Checked:**
-- `scripts/chunk-budget.json` must contain `"ledger-prose"` — *The prose chunk is data only while the budget names it; without the entry its bytes count as code and the next ledger landing needs a hand-raise again.*
-- `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIOS`, `dataChunkCeilings`, `typescriptSourceBytes` — *The derived per-chunk ceiling is the whole point: a later edit that re-pins a number, or drops the source walk, puts the per-entry budget edit back on the write path.*
-
-**Restoration Playbook if Overwritten:**
-1. Re-measure, do not re-pin: run `npm run build` then `npm run verify:chunks`, and compare each data chunk against the ceiling printed beside it. The printed source KiB × ratio is the cap; the recorded `dataChunkKiB` is only a measurement.
-2. If `ledger-prose` does cross its ceiling, split the prose index into more than one lazy chunk or move prose out of the bundle entirely — raising the ratio is a deliberate script edit with a measured reason, never a per-entry fix.
-3. Keep `ledger-prose` in `dataChunks`: dropping it puts the prose bytes back into `largestChunkKiB`, and the next entry needs a hand-raised budget again.
 
 ## 2026-12-01 — Export And Import Labels Name What They Act On
 Why:        A click-through found five export buttons labelled only by file extension, an uploaded spreadsheet titled "ZIP #1" under a HerdBoss heading, a merge dialog that showed counts without saying whether the existing animal survives, and a…
