@@ -6,8 +6,10 @@
  * the normal route is to read its report and merge. Run `npm run pre-merge:check` on its own to check
  * main without syncing. It checks out the fetched main commit in a throwaway worktree and runs every
  * gate against it, so a gate that is already red because another chat landed it red is named
- * *before* the merge instead of showing up afterwards as if your merge broke it. The tree you are
- * working in is never touched.
+ * *before* the merge instead of showing up afterwards as if your merge broke it. A gate that dies on a
+ * dependency the fetched commit declares is reported as a stale local install (exit 2), not as a red
+ * main — your `node_modules` being behind a lockfile is not main's problem. The tree you are working
+ * in is never touched.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Read-only pre-merge gate report (`scripts/pre-merge-check.ts`). No file in the working tree is
@@ -30,7 +32,11 @@
  *     `verify:agent-config` reads as uncommitted work, so the gates run with a per-process
  *     `core.excludesFile` naming it — no shared git config and no repo file is touched;
  *   - the first failing line of each red gate is quoted, because "verify:plans failed" alone does not
- *     tell a reader whether the merge would fix it.
+ *     tell a reader whether the merge would fix it;
+ *   - a gate whose failure is `Cannot find module '<name>'` for a package the fetched `package.json`
+ *     declares and this clone's `node_modules` does not hold is reported as `STALE`, not `FAIL`: the
+ *     fetched commit is not red, the install is behind, and the run closes with exit 2 (unevaluated)
+ *     naming `npm ci` instead of sending the reader to repair a tree that is fine.
  *
  * Exit codes: 0 `origin/main` is green, 1 `origin/main` is already red (the merge will carry it),
  * 2 the check could not be evaluated (fetch failed, no `node_modules`, worktree refused) — a skip is
@@ -94,6 +100,57 @@ if (!fs.existsSync(modulesPath)) {
   fail(2, "node_modules is missing — run 'npm ci' first, or the gates cannot run against the fetched tree.");
 }
 
+/**
+ * Package names the fetched commit declares. Read from that commit's own `package.json`, because the
+ * question this answers is exactly the difference between "main declares this dependency" and "this
+ * clone has it": a missing module is only excusable as a stale install when the fetched tree asked
+ * for it.
+ */
+function declaredPackages(file: string): Set<string> {
+  const names = new Set<string>();
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, unknown>;
+  for (const field of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
+    const block = raw[field];
+    if (typeof block !== 'object' || block === null) continue;
+    for (const name of Object.keys(block as Record<string, unknown>)) names.add(name);
+  }
+  return names;
+}
+
+/** The package a module specifier names, or `null` for a relative path, a `node:` builtin or a URL. */
+function packageNameOf(specifier: string): string | null {
+  if (!specifier || specifier.startsWith('.') || specifier.startsWith('/')) return null;
+  if (specifier.includes(':')) return null;
+  const parts = specifier.split('/');
+  if (specifier.startsWith('@')) return parts.length >= 2 ? `${parts[0]}/${parts[1]}` : null;
+  return parts[0] || null;
+}
+
+interface MissingModule {
+  specifier: string;
+  packageName: string;
+}
+
+/**
+ * Every `Cannot find module|package '<specifier>'` in a gate's output, deduplicated by specifier.
+ * The wording varies by resolution mode — TS2307 (`Cannot find module 'x' or its corresponding type
+ * declarations`) and TS2882 (`Cannot find module or type declarations for side-effect import of
+ * 'x'`) are the same fact — so only the prefix and the quoted specifier are matched.
+ */
+function missingModules(output: string): MissingModule[] {
+  const seen = new Map<string, MissingModule>();
+  for (const match of output.matchAll(/Cannot find (?:module|package)[^'"\n]*['"]([^'"]+)['"]/g)) {
+    const specifier = match[1];
+    const name = packageNameOf(specifier);
+    if (name && !seen.has(specifier)) seen.set(specifier, { specifier, packageName: name });
+  }
+  return [...seen.values()];
+}
+
+function isInstalled(name: string): boolean {
+  return fs.existsSync(path.join(modulesPath, ...name.split('/')));
+}
+
 const packageScripts = (
   JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
     scripts: Record<string, string>;
@@ -147,7 +204,9 @@ try {
       `${behind} commit(s) ahead of HEAD, ${ahead} local commit(s) to land\n`
   );
 
+  const declared = declaredPackages(path.join(worktree, 'package.json'));
   const failed: { gate: string; detail: string }[] = [];
+  const stale: { gate: string; packages: string[] }[] = [];
   for (const gate of gates) {
     const [command, ...rest] = gate.split(' ');
     const result = spawnSync('npm', ['run', command, ...(rest.length ? ['--', ...rest.filter((t) => t !== '--')] : [])], {
@@ -158,6 +217,31 @@ try {
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
     if ((result.status ?? 1) === 0) {
       process.stdout.write(`[pre-merge]   PASS ${gate}\n`);
+      continue;
+    }
+    // A dependency that landed on main but was never installed here fails every gate that touches it
+    // with the same `Cannot find module`. Reading that as "main is red" is wrong on both counts: the
+    // fetched commit is fine and the repair is a local `npm ci`. Only a failure that is entirely
+    // explained by declared-but-uninstalled packages is downgraded — anything else stays a real FAIL.
+    const missing = missingModules(output);
+    const stalePackages = [
+      ...new Set(
+        missing
+          .filter((entry) => declared.has(entry.packageName) && !isInstalled(entry.packageName))
+          .map((entry) => entry.packageName)
+      ),
+    ];
+    const unexplained = missing.filter((entry) => !stalePackages.includes(entry.packageName));
+    const firstFailure =
+      output
+        .split('\n')
+        .map((line) => line.trim())
+        .find((line) => /FAIL|error TS|Error:|✕/.test(line)) ?? '';
+    if (stalePackages.length > 0 && unexplained.length === 0 && /Cannot find (?:module|package)/.test(firstFailure)) {
+      stale.push({ gate, packages: stalePackages });
+      process.stdout.write(
+        `[pre-merge]   STALE ${gate} — ${stalePackages.join(', ')} declared by ${refLabel}, not installed in this clone\n`
+      );
       continue;
     }
     const detail =
@@ -171,7 +255,23 @@ try {
     process.stdout.write(`[pre-merge]   FAIL ${gate}\n`);
   }
 
-  if (failed.length === 0) {
+  const staleOnly = [...new Set(stale.flatMap((entry) => entry.packages))];
+  if (stale.length > 0) {
+    for (const { gate, detail } of failed) {
+      process.stdout.write(`[pre-merge]   ${gate}: ${detail}\n`);
+    }
+    process.stdout.write(
+      `[pre-merge] FAIL — could not evaluate ${refLabel} against this clone: ${staleOnly.join(', ')} ` +
+        `${staleOnly.length === 1 ? 'is' : 'are'} declared by ${refLabel} (${sha.slice(0, 7)}) but missing from this clone's ` +
+        `node_modules, so ${stale.map((entry) => entry.gate).join(', ')} never ran its real check. That is a stale local ` +
+        'install, not a red main: run `npm ci` (or `npm install`) and re-run before merging. ' +
+        (failed.length > 0
+          ? `${failed.length} other gate(s) failed for real and are listed above (${failed.map((entry) => entry.gate).join(', ')}). `
+          : '') +
+        'Exit 2 means unevaluated — it is never a green run.\n'
+    );
+    process.exitCode = 2;
+  } else if (failed.length === 0) {
     process.stdout.write(
       `[pre-merge] PASS — ${refLabel} is green on all ${gates.length} gate(s); anything red after the merge is this branch's.\n`
     );
