@@ -359,7 +359,7 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `src/utils/lazyRoute.tsx` must contain `lazyNamedRoute`, `loadWithSingleRetry`, `RouteErrorBoundary`, `RouteLoadingFallback` — *Named-export lazy wrapper, single chunk retry, and route error boundary prevent blank-screen crashes.*
 - `src/App.tsx` must contain `RouteErrorBoundary`, `RouteLoadingFallback` — *Secondary routes in `App.tsx` must stay lazily loaded inside `RouteErrorBoundary` + `Suspense`.*
-- `src/components/routes/index.tsx` must contain `ROUTE_VIEWS: Record<WorkspaceRoute, RouteView>`
+- `src/components/routes/index.tsx` must contain `ROUTE_VIEWS: Record<WorkspaceRoute, RouteView>` — *One total view map is what keeps every route lazily loaded after the split: a route with no entry cannot render, and the shell never imports a screen itself.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `lazyNamedRoute`, `loadWithSingleRetry`, `RouteLoadingFallback`, and `RouteErrorBoundary` in `src/utils/lazyRoute.tsx`.
@@ -754,7 +754,7 @@ npm run lint && npm run build
 - `src/components/DevelopmentScreen.tsx` must contain `DevelopmentScreen`, `data-permanent-tier-hierarchy="true"`, `DEVICE_CAPABILITY_TIER_LIST`, `destructiveArmed` — *The Development screen must include a permanent non-closeable Tier/Memory Hierarchy block and multi-step armed safeguards for destructive actions.*
 - `src/components/SettingsAndSyncScreen.tsx` must contain `onOpenDevelopment`, `DeviceCapabilityCard` — *Settings must link cleanly to The Development while keeping routine barn preferences and original DeviceCapabilityCard intact.*
 - `src/App.tsx` must contain `route === ROUTES.development` — *Root shell must lazy-load DevelopmentScreen inside Suspense + DevelopmentErrorBoundary.*
-- `src/components/routes/development.tsx` must contain `DevelopmentScreen`, `DevelopmentErrorBoundary`
+- `src/components/routes/development.tsx` must contain `DevelopmentScreen`, `DevelopmentErrorBoundary` — *The developer console still mounts inside its own error boundary and Suspense, so a diagnostics failure keeps its exit paths instead of blanking the shell.*
 
 **Restoration Playbook if Overwritten:**
 1. Restore `src/domain/developmentGuardrails.ts` and `verifyStorageQuotaForDiagnosticAction` in `src/storage/storageProtection.ts`.
@@ -778,7 +778,7 @@ npm run lint && npm run build
 - `src/hooks/workspaceStore/useCareLogActions.ts` must contain `buildBenchCommitPlan` — *The Barn Bench commit plan is built beside the care-log write it feeds; this token proves the queue still goes through the shared planner.*
 - `src/components/BenchScreen.tsx` must contain `BenchScreen`, `evaluateCageAssignmentCapacityWarning`, `useAsyncSubmitLock`, `findNextBenchIndex` — *Barn Bench screen must guard async commits against double-taps, check cage capacity on moves, and auto-advance cleanly.*
 - `src/App.tsx` must contain `k: { route: ROUTES.bench` — *Root shell must lazy-load BenchScreen under route === bench with keyboard shortcut K.*
-- `src/components/routes/bench.tsx` must contain `BenchScreen`, `id: 'bench'`
+- `src/components/routes/bench.tsx` must contain `BenchScreen`, `id: 'bench'` — *Bench stays a lazily loaded route of its own; a bench screen pulled into the shell would put the fastest-entry tool back in the boot bundle.*
 
 **Restoration Playbook if Overwritten:**
 1. Restore `src/domain/bench.ts` and `src/domain/__tests__/bench.test.ts`.
@@ -1000,7 +1000,7 @@ npm run lint && npm run build
 - `src/storage/webSqliteAdapter.ts` must contain `feed_batches`, `feed_allocations`, `saveFeedBatchesBatch` — *SQLite persistence schema and adapter methods must store and hydrate feed batches and intake allocations.*
 - `src/hooks/useWorkspaceStore.ts` must contain `saveFeedBatch`, `logFeedAllocation`, `runFeedTagBiosecurityAutoPurge` — *Store must expose species-isolated feed ledger mutations, cage stock sync, and idle biosecurity auto-purge.*
 - `src/components/FeedLedgerScreen.tsx` must contain `FeedLedgerScreen`, `captureFeedTagWithPreCompressionOcr`, `FEED_MANUFACTURER_DIRECTORY` — *FeedLedgerScreen must provide purchase/OCR scanning, intake allocations, lot traceability, and offline manufacturer contacts.*
-- `src/components/routes/feed.tsx` must contain `FeedLedgerScreen`, `id: 'feed'`
+- `src/components/routes/feed.tsx` must contain `FeedLedgerScreen`, `id: 'feed'` — *Feed stays a lazily loaded route of its own, so the OCR and tag-lot tools leave the boot bundle and the route is still reachable by shortcut F.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `FeedBatch`, `FeedAllocation`, `FEED_PURGE_WINDOW_OPTIONS`, and `normalizeFeedPurgeWindowDays` in `src/domain/models.ts` plus SQLite tables in `src/storage/webSqliteAdapter.ts`.
@@ -1044,7 +1044,7 @@ npm run lint && npm run build
 - `src/storage/webSqliteAdapter.ts` must contain `ledger_entries`, `processing_logs`, `youth_project_books`, `saveLedgerEntry`, `saveProcessingLog`, `saveYouthProjectBook` — *SQLite persistence schema v4 and adapter CRUD methods must store and hydrate ledger entries, processing logs, and youth project books.*
 - `src/hooks/useWorkspaceStore.ts` must contain `saveLedgerEntry`, `saveProcessingLog`, `saveYouthProjectBook` — *Store must expose species-isolated economics, processing, and 4-H/FFA project mutations with delta outbox sync.*
 - `src/components/EconomicsLedgerScreen.tsx` must contain `EconomicsLedgerScreen`, `generateYouthProjectReportHtml`, `evaluateSpeciesEconomicsSummary` — *EconomicsLedgerScreen must provide general ledger + receipt photos, meat/pelt yields, and 4-H/FFA project record books.*
-- `src/components/routes/economics.tsx` must contain `EconomicsLedgerScreen`, `id: 'economics'`
+- `src/components/routes/economics.tsx` must contain `EconomicsLedgerScreen`, `id: 'economics'` — *The economics ledger stays a lazily loaded route of its own, so receipts and yield maths are fetched only when the ledger is opened.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `LedgerEntry`, `ProcessingLog`, and `YouthProjectBook` interfaces and normalizers in `src/domain/models.ts` plus SQLite v4 tables in `src/storage/webSqliteAdapter.ts`.
@@ -1113,7 +1113,7 @@ npm run lint && npm run build
 - `src/storage/webSqliteAdapter.ts` must contain `client_contacts`, `waitlist_entries`, `animal_reservations`, `saveClientContact`, `saveWaitlistEntry`, `saveAnimalReservation` — *SQLite schema v5 and adapter CRUD methods must store and hydrate CRM contacts, waitlist entries, and reservations.*
 - `src/hooks/useWorkspaceStore.ts` must contain `saveClientContact`, `saveWaitlistEntry`, `saveAnimalReservation`, `completeReservationSale`, `createCrmReminderTask` — *Store must expose species-isolated CRM mutations, atomic sale completion, and reminder task creation with delta outbox sync.*
 - `src/components/ClientCrmScreen.tsx` must contain `ClientCrmScreen`, `generateSalesAgreementHtml`, `evaluateCrmFollowUpReminders`, `findWaitlistMatches` — *ClientCrmScreen must render reminders, reservation/deposit tracking, ranked waitlist matching, client directory, and printable sales agreements.*
-- `src/components/routes/crm.tsx` must contain `ClientCrmScreen`, `id: 'crm'`
+- `src/components/routes/crm.tsx` must contain `ClientCrmScreen`, `id: 'crm'` — *The CRM stays a lazily loaded route of its own, so buyer, waitlist and reservation code is not part of what every species load pays for.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `ClientContact`, `WaitlistEntry`, and `AnimalReservation` interfaces and normalizers in `src/domain/models.ts` plus SQLite v5 tables in `src/storage/webSqliteAdapter.ts`.
@@ -1342,7 +1342,7 @@ npm run lint && npm run build
 - `src/domain/journal.ts` must contain `normalizeJournalEntry`, `filterAndSearchJournalEntries`, `groupJournalEntriesByMonthAndDate`, `exportJournalMarkdown`, `generateJournalHtml` — *Personal Barn Journal search, grouping, tag normalization, and exports must remain DOM-free and AST-sanitized.*
 - `src/storage/webSqliteAdapter.ts` must contain `SQLITE_SCHEMA_VERSION`, `mileage_logs`, `journal_entries` — *SQLite schema must create and migrate mileage_logs and journal_entries tables atomically.*
 - `src/hooks/useWorkspaceStore.ts` must contain `saveMileageLog`, `deleteMileageLog`, `saveJournalEntry`, `deleteJournalEntry` — *Store must expose persisted CRUD mutators for mileage logs and journal entries.*
-- `src/components/routes/journal.tsx` must contain `JournalScreen`, `id: 'journal'`
+- `src/components/routes/journal.tsx` must contain `JournalScreen`, `id: 'journal'` — *The journal stays a lazily loaded route of its own; the shell keeps the route id and never the screen, so the note editor is not in boot.*
 
 **Restoration Playbook if Overwritten:**
 1. Restore types (`MileageLog`, `JournalEntry`, `WeatherForecastSettings`) in `src/domain/models.ts` plus pure engines `breedingCalendar.ts`, `mileageTaxLog.ts`, and `journal.ts`.
@@ -1365,7 +1365,7 @@ npm run lint && npm run build
 - `src/storage/sqliteSnapshotReaders.ts` must contain `enableJudgeNotebook` — *Snapshot reads must hydrate enableJudgeNotebook from barn_settings, since the settings row is now mapped in the snapshot readers.*
 - `src/hooks/useWorkspaceStore.ts` must contain `saveJudgeClub`, `deleteJudgeClub`, `saveJudgeAssignment`, `deleteJudgeAssignment`, `saveJudgeExpense`, `deleteJudgeExpense` — *Store must expose outbox-tracked CRUD mutators for Judge clubs, assignments, and expenses.*
 - `src/components/JudgeNotebookScreen.tsx` must contain `JudgeNotebookScreen`, `detectJudgeDateConflicts`, `generateJudgeContractHtml`, `PrintPreviewModal` — *JudgeNotebookScreen must provide the opt-in gate, conflict alerts, financial tabs, and printable contract preview.*
-- `src/components/routes/judge.tsx` must contain `JudgeNotebookScreen`, `id: 'judge'`
+- `src/components/routes/judge.tsx` must contain `JudgeNotebookScreen`, `id: 'judge'` — *The Judge’s Notebook stays a lazily loaded route of its own, so an optional module costs nothing until a judge opens it.*
 
 **Restoration Playbook if Overwritten:**
 1. Restore Judge types and `enableJudgeNotebook` in `src/domain/models.ts` plus pure engine `src/domain/judgeNotebook.ts`.
@@ -1387,7 +1387,7 @@ npm run lint && npm run build
 - `src/hooks/useWorkspaceStore.ts` must contain `executeCloudAppFolderSync`, `scheduleBackgroundCloudSync`, `resetAndRetryCloudSync`, `dismissCloudCircuitBreakerWarning` — *Store must schedule non-blocking background cloud delta sync after outbox commits and expose manual sync, reset-and-retry, and warning dismissal controls.*
 - `src/components/CloudAppFolderSyncPanel.tsx` must contain `CloudAppFolderSyncPanel`, `Reset Circuit Breaker`, `Sync Cloud App-Folder Now` — *Cloud App-Folder Sync panel must provide opt-in provider/token controls, tight-storage chunk indicators, and circuit breaker reset actions.*
 - `src/App.tsx` must contain `store.cloudSyncState.circuitBreaker.tripped`, `store.dismissCloudCircuitBreakerWarning` — *App shell must display the persistent global 403/507 quota circuit breaker warning banner and wire cloud sync state into ImportExportHubScreen and SettingsAndSyncScreen.*
-- `src/components/routes/importExport.tsx` must contain `cloudSyncState={store.cloudSyncState}`
+- `src/components/routes/importExport.tsx` must contain `cloudSyncState={store.cloudSyncState}` — *The hub route still receives the live cloud-sync state, so the persistent 403/507 circuit-breaker warning cannot disappear with the move.*
 
 **Restoration Playbook if Overwritten:**
 1. Restore pure chunking, HTTP 403/507 classification, and circuit breaker state helpers in `src/domain/cloudAppFolderSync.ts`.
@@ -1409,7 +1409,7 @@ npm run lint && npm run build
 - `src/storage/opfsStorage.ts` must contain `inspectOpfsNamespaces`, `getActiveOpfsHandleCount`, `getActiveTempFiles` — *OPFS storage adapter must expose read-only namespace inspection across /tmp, /backups, and /archives alongside live OPFS handle counters.*
 - `src/components/DiagnosticsAndSupportPanel.tsx` must contain `visibleSections`, `collapsible` — *DiagnosticsAndSupportPanel must support section filtering (`all`, `logs-and-support`, `maintenance`) and optional collapsible outer wrapping without breaking standalone rendering.*
 - `src/components/DevelopmentScreen.tsx` must contain `DEVELOPER_CONSOLE_TABS`, `DEVELOPER_CONSOLE_SUBUNIT_IDS`, `createDefaultSubunitOpenMap`, `Open All Sections`, `inspectOpfsNamespaces`, `computeSnapshotCollectionFootprint`, `detectCurrentBrowserCompatibility`, `getTrackedActiveResourceCounts` — *DevelopmentScreen must keep the title header open with an Open All Sections toggle, make all 15 subunits collapsible, and surface OPFS inspection, snapshot footprint, browser…*
-- `src/components/routes/importExport.tsx` must contain `syncOperations={store.syncOperations}`, `backupSyncStatus={store.backupSyncStatus}`
+- `src/components/routes/importExport.tsx` must contain `syncOperations={store.syncOperations}`, `backupSyncStatus={store.backupSyncStatus}` — *The hub route still receives the live outbox and backup-folder status, so the developer console’s telemetry is wired from the route that renders it.*
 
 **Restoration Playbook if Overwritten:**
 1. Restore `DEVELOPER_CONSOLE_TABS`, `DEVELOPER_CONSOLE_SUBUNIT_IDS`, `createDefaultSubunitOpenMap`, `normalizeDeveloperConsoleTab`, and `computeSnapshotCollectionFootprint` in `src/domain/developmentGuardrails.ts`.
@@ -5256,8 +5256,8 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/app/adminModuleReference.ts` must contain `ADMIN_MODULE_REFERENCE`, `buildAdminModuleChart`, `Is this even a thing?` — *The Admin chart must keep deriving from the registry (`ADMIN_MODULE_REFERENCE` + `buildAdminModuleChart`) and keep the third hide outcome spelled as the release question it…*
 - `src/app/moduleHiderIds.ts` must contain `export type AppModuleId`, `'admin',` — *`AppModuleId` is what makes the chart impossible to leave incomplete, and `admin` must stay in the framework list so the page appears in its own hide list instead of being an…*
-- `src/components/routes/index.tsx` must contain `admin: adminRoute`
-- `src/components/routes/admin.tsx` must contain `AdminScreen`
+- `src/components/routes/index.tsx` must contain `admin: adminRoute` — *The admin cluster’s route ids stay in the one route table, so hiding one word still removes the pages it owns instead of leaving orphan doors.*
+- `src/components/routes/admin.tsx` must contain `AdminScreen` — *Admin keeps its screen and door handlers in its own route module, so the chart of the hide list is still reachable without the shell naming it.*
 
 **Restoration Playbook if Overwritten:**
 1. The chart is a view of the registry, never a second list: add or remove a module in `FRAMEWORK_MODULE_IDS` / `CONTENT_MODULE_IDS` and `tsc` fails until `ADMIN_MODULE_REFERENCE` has exactly one matching row.
@@ -5487,7 +5487,7 @@ Status:     active
 - `vite.config.ts` must contain `dataHealthCheck|animalConflicts` — *The cycle the ratchet named is fixed by grouping its members, not by an allowlist row, so the two files travel in one chunk and the edges between them disappear.*
 - `src/components/ModuleReferenceScreen.tsx` must contain `buildAdminModuleChart`, `aria-controls`, `scrollIntoView` — *The jump bar targets the two group sections by id and scrolls in place; filtering would shrink the summary line and make the halves impossible to compare.*
 - `src/components/AdminScreen.tsx` must contain `onOpenModules`, `Module reference` — *Admin is read as a tool list, so the chart belongs one door away, where it can be long without hiding the tools.*
-- `src/components/routes/modules.tsx` must contain `ModuleReferenceScreen = lazyNamedRoute`, `id: 'modules'`
+- `src/components/routes/modules.tsx` must contain `ModuleReferenceScreen = lazyNamedRoute`, `id: 'modules'` — *The module reference is a route with its own lazy screen, not a page Admin renders in place, which is what keeps it hidden with the cluster it belongs to.*
 
 **Restoration Playbook if Overwritten:**
 1. Admin stays a list of doors: a new operator surface is a card that opens an existing screen, never a table rendered in place.
