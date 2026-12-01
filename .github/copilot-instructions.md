@@ -1,10 +1,11 @@
 Before reading code, answering questions, or proposing edits, read and strictly follow all binding rules in `prompts/master_system_prompt.md`, `GEMINI.md`, and `AGENTS.md`.
 
-**Last-Edited:** 2026-11-30 · **Canonical source:** `AGENTS.md` §7/§8. This file is a copy; when it and `AGENTS.md` disagree, `AGENTS.md` wins.
+**Last-Edited:** 2026-12-01 · **Canonical source:** `AGENTS.md` §7/§8. This file is a copy; when it and `AGENTS.md` disagree, `AGENTS.md` wins.
 
 ## Quick Non-Negotiables (For Copilot Chat / Inline / Code Review)
 - **Startup Check:** On active coding tasks, emit `ALIGNED`, then the one line `PLANS: mine=<topic|none> held=<n> open=<n>` (from `npm run verify:plans -- --mine <label>`, or `NO PENDING WORK` when `docs/plans/` holds no handoff/plan file; add `EXISTING INCOMPLETE: …` only for another chat's open file), then `STATUS: <state of the work, ≤45 chars>`; end every reply with `Need from you: …`.
 - **Live Hosting Off-Limits:** `release` (and any branch a live site serves), `deploy-pages.yml`, the `release.yml` deploy steps, the Pages source, the custom domain and the `404.html` / site-identity wiring are live in another environment. Never push to, rebase, retarget, disable, delete or "tidy" them unless the request names that thing.
+- **Releases Are Owner-Only:** Never create or push a release tag (`git tag`, `git push --tags`) or press **Release PWA & Android Bundle → Run workflow**; the owner tags and releases through personal procedures of their own. Prepare the gate row and hand off.
 - **React PWA Only:** The web app (`src/`, `index.html`, `vite.config.ts`, `package.json`) MUST stay React + Vite + TypeScript (ES2018). `android-wrapper/` is strictly a thin Kotlin WebView shell—never rewrite the PWA in Kotlin.
 - **Three-Layer Boundaries:** `@engine/*` (`src/engine/` — zero livestock/pedigree terms, zero DOM outside `bridge/` & `storage/`), `@features/*` (`src/features/` — zero sibling imports), `@domain/*` (`src/domain/` — pure TS, zero DOM), `@app/*` (`src/app/` — composition root). Never import from `/import/` or `/old/`.
 - **Strict Safety & Dates:** Never use `as any`, `@ts-ignore`, or `@ts-expect-error`. Store calendar dates as `"YYYY-MM-DD"` strings (`Date.UTC` arithmetic). Protect `BOOT_ENTRY_LOCK_CHECKSUMS` (`src/main.tsx`, `src/App.tsx`, `index.html`) and `/prompts/`.

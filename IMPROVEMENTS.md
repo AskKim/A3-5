@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (282 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (283 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (365)
+## Logged Improvements (366)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6339,7 +6339,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `docs/README.md` must contain `prompts/preflight/uni/scripts/readme.md` — *The docs index is the only prose pointer to the script documentation; repointing it is what keeps the rename from leaving a dead link behind.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1091` — *The newest entry pins the measured data-chunk ceiling; the rename itself is not data, so the number moves only by the prose logged here.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1094` — *The newest entry pins the measured data-chunk ceiling; the rename itself is not data, so the number moves only by the prose logged here.*
 - `prompts/preflight/uni/scripts/readme.md` must contain `preflight-lint.mjs`, `No dependencies.` — *The linter name and the zero-dependency rule are what a reader opens this file for; if it loses either it no longer documents the folder it sits in.*
 
 **Restoration Playbook if Overwritten:**
@@ -6374,3 +6374,18 @@ Status:     active
 1. On a mismatch, install the `.nvmrc` major (this tree used Node 26.14.0 LTS into a scratch prefix, never the repo) and re-run the chain before trusting a green result.
 2. Keep the running-major line a warning: promoting it to a failure blocks every sweep on a host the tree does not control, which is the reason AI Studio boots still work.
 3. `.nvmrc` stays a bare major; `verify:sweep-hygiene` compares majors only, so a patch bump needs no edit.
+
+## 2026-12-01 — Tagging And Releasing Stay With The Owner
+Why:        The owner tags and releases through personal procedures of their own, and an agent run offered to tag `v0.1.0-alpha.3` after a green gate row. The release guides already described one manual dispatch, but no rule file told an assistant…
+Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `prompts/master_system_prompt.md`, `scripts/verify-agent-config.ts`, `src/domain/promptRegistry.ts`, `src/domain/improvements/entries/imp-378.ts`, `EXTRACTION_INVENTORY.md`, `PROMPT_CHANGES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `Releases and tags are the owner's own procedures`, ``git push --tags`` — *This is the canonical wording every platform copy defers to; if it goes, the platform bullets have nothing to point at.*
+- `scripts/verify-agent-config.ts` must contain `id: 'release-owner'`, `needles: ['git tag', 'Run workflow']` — *The gate is what keeps the rule in all eight rule files; a prose-only rule is the drift this entry exists to stop.*
+- `prompts/master_system_prompt.md` must contain `Releases and Tags Are Owner-Only`, `it never offers to tag` — *Platforms that load the master prompt before `AGENTS.md` must meet the same limit, including the close-out line that used to offer the tag.*
+
+**Restoration Playbook if Overwritten:**
+1. Restore the rule in `AGENTS.md` first and then the platform copies: a platform file that loses it is the one an agent actually reads.
+2. Keep the gate invariant in step with the wording — `verify:agent-config` fails on a missing needle, so change both together.
+3. Do not re-add an offer to tag to any close-out line, and do not dispatch `release.yml` from an agent run: the owner presses it.
