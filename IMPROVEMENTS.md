@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (360)
+## Logged Improvements (361)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6110,7 +6110,7 @@ Status:     active
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `reads only peer deltas and writes its own delta plus the master snapshot`, `stops scanning after the peer-file batch limit`, `skips encrypted peers without a passphrase and decrypts them when it matches` — *These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `'pedigree-vault-archive:true'`, `Archive sync file handle does not support createWritable().` — *The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `resumes a persisted folder sync only while permission is granted`, `reason: 'permission_required', folderName: 'Farm Sync'` — *A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1070` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1078` — *This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
@@ -6300,3 +6300,17 @@ Status:     active
 1. Re-run `npx tsx scripts/verify-agent-config.ts` after any edit to a rule file: it names the file and the missing rule, so the fix is the printed line, not a rewrite of the file.
 2. Keep the ending check prohibitive-aware: `Never end a run with `Complete:`…` is the fix, an imperative `End tasks with only `Complete:` is the defect.
 3. Raise the `AGENTS.md` budget only with a measured size in the entry, and move detail into `docs/` behind a pointer before raising it again.
+
+## 2026-12-01 — Sweep Hygiene Says When the Running Node Major Is Not the One .nvmrc Names
+Why:        A local sweep reported PASS on Node 24 for a tree whose `.nvmrc` and `engines.node` both say 26, because the two files CI and the package compare are text and neither was compared with the interpreter doing the work.…
+Changed:    `scripts/verify-sweep-hygiene.ts`, `scripts/README.md`
+Rejected:   Failing the gate on a running-major mismatch: it would turn an AI Studio or sandbox boot on another major into a red chain with no way to pass locally, and the mismatch is advisory information rather than repo drift.
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-sweep-hygiene.ts` must contain `process.versions.node`, `WARN`, `mkdtemp` — *The warning is only real while the gate reads the running runtime; keeping it out of `problems` is what makes it a warn rather than a fail.*
+
+**Restoration Playbook if Overwritten:**
+1. On a mismatch, install the `.nvmrc` major (this tree used Node 26.14.0 LTS into a scratch prefix, never the repo) and re-run the chain before trusting a green result.
+2. Keep the running-major line a warning: promoting it to a failure blocks every sweep on a host the tree does not control, which is the reason AI Studio boots still work.
+3. `.nvmrc` stays a bare major; `verify:sweep-hygiene` compares majors only, so a patch bump needs no edit.

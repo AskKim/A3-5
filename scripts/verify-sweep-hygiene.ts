@@ -2,10 +2,12 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Two small hygiene checks that cost a sweep a real result once. First, no
+ * PART 1 — FOR HUMANS: Three small hygiene checks that cost a sweep a real result once. First, no
  * script in `scripts/` may write a fixed `/tmp` path: a foreign `/tmp/verify.log` already made one
  * sweep report another process's result. Second, `.nvmrc` and `package.json#engines.node` must name
- * the same Node major, because CI installs from one and the local gate says the other.
+ * the same Node major, because CI installs from one and the local gate says the other. Third, the
+ * Node actually running this gate is compared with `.nvmrc` and warns when they differ, so a green
+ * local run on another major is never mistaken for the runtime CI installs.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Sweep hygiene gate.
@@ -19,6 +21,11 @@
  * The Node parity rule is the same failure in a different place: `.nvmrc` is what `ci.yml` passes to
  * `actions/setup-node` (`node-version-file`), while `engines.node` is what the package claims, so a
  * bump that edits one and not the other claims support for a runtime CI never tests.
+ *
+ * The running-major warning closes the last version of that gap, and stays a warning on purpose: an
+ * agent sandbox, an AI Studio boot or a bare host can be one major behind, and failing the gate
+ * there would block every local sweep on a runtime the tree does not control. Only a human reading
+ * the log can act on it, so the gate prints `WARN` and stays green.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,6 +45,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 const problems: string[] = [];
+const warnings: string[] = [];
 const scriptFiles = walk(SCRIPTS_DIR).sort();
 
 for (const file of scriptFiles) {
@@ -60,6 +68,12 @@ if (!fs.existsSync(nvmrcPath)) {
 } else {
   const nvmrc = fs.readFileSync(nvmrcPath, 'utf8').trim().replace(/^v/, '');
   const nvmrcMajor = nvmrc.split('.')[0];
+  const runningMajor = process.versions.node.split('.')[0];
+  if (runningMajor !== nvmrcMajor) {
+    warnings.push(
+      `this run is on Node ${process.versions.node} but .nvmrc names ${nvmrc} — CI installs ${nvmrc}.x, so a green local run is not the runtime that ships`
+    );
+  }
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
     engines?: { node?: string };
   };
@@ -81,6 +95,8 @@ if (problems.length > 0) {
   for (const problem of problems) console.error(`  - ${problem}`);
   process.exit(1);
 }
+
+for (const warning of warnings) console.warn(`[verify:sweep-hygiene] WARN — ${warning}`);
 
 console.log(
   `[verify:sweep-hygiene] PASS — no fixed /tmp paths in ${scriptFiles.length} script(s); .nvmrc and engines.node agree on Node ${fs.readFileSync(nvmrcPath, 'utf8').trim()}.`
