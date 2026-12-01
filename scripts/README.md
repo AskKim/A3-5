@@ -53,7 +53,9 @@ npm run build          # leave dist/ in root form again
 | `npm run verify:chunks` | `verify-chunk-graph.ts` | A new circular import between two build chunks, or a boot chunk appearing. **Run after `npm run build`.** Ratchet: `chunk-cycle-allowlist.json`. A boot chunk that disappears fails while every module is active and warns while `MODULE_STATUS` hides one, because a hidden-module release boots less. Every generated data chunk is declared in `dataChunks` — `improvement-registry` and the lazily imported `ledger-prose` — so neither is measured as code, and each ceiling is derived from the registry source size of what renders into it (`DATA_CHUNK_SOURCE_RATIOS`), so a new ledger entry needs no budget edit. A declared chunk with no derived ceiling fails rather than slipping back into the code budgets. |
 | `npm run verify:hidden-omission` | `verify-hidden-omission.ts` | A hidden module's screen still in the build: a stale `dist/hidden-omitted.json`, the screen's chunk in `dist/assets`, its entry in the service-worker precache, or a precache/chunk count above `chunk-budget.json`. It also warns when a hidden **content** module has no route — its launchers go but its code stays. **Run after `npm run build`**, beside `verify:chunks`. |
 | `npm run verify:hidden-builds` | `verify-hidden-builds.ts` | Three hidden-release builds in a row — the admin cascade, every content module, and route-less `ocr-parser` — each checked with `verify:hidden-omission` and `verify:chunks`, then `MODULE_STATUS` is restored and the all-active bundle rebuilt. **Build-only and opt-in:** never in `verify` or CI, because CI builds only the all-active bundle. Run it before a release that hides anything. |
-| `npm run verify:site-identity` | `verify-site-identity.ts` | A finished subpath build whose canonical link, `robots.txt`, `sitemap.xml` or `404.html` disagrees with `--base`. Run it on the subpath build, before rebuilding for root. |
+| `npm run verify:site-identity` | `verify-site-identity.ts` | A finished subpath build whose canonical link, `robots.txt`, `sitemap.xml` or `404.html` disagrees with `--base` — checked for every emitted page, not just the landing page. Run it on the subpath build, before rebuilding for root. |
+| `npm run verify:indexability` | `verify-indexability.ts` | A crawl surface that moved: a sitemap URL with no emitted page, a canonical that is not self-referential or that names a `?route=` alias, a prerendered page under the no-JS text floor or missing its anchors, JSON-LD that fails to parse or repeats an `@id`, missing landing `WebApplication` / per-page `WebPage` and `BreadcrumbList`, absent soft-404 wiring in `sw.js`, the prompt corpus back in the static root, a reachable non-page artifact above 100 KB, or ownership meta tags and engine files that disagree with the build secrets. **Run after `npm run build`.** |
+| `npm run indexnow` | `indexnow.mjs` | Nothing — it is not a gate. Submits the built sitemap's URLs to IndexNow by hand after publishing, and refuses to run without `INDEXNOW_KEY` and `INDEXNOW_HOST`. It is deliberately absent from `deploy-pages.yml` and `release.yml`. |
 | `npm run regen:entries` | `registry-entries.ts` | Rewrites `entries/index.ts` and `entries/README.md` from the one-file-per-entry modules; also the only way an entry reaches the registry. |
 | `npm run verify:entries` | `registry-entries.ts` | A stale index, a duplicate id, an id a frozen registry part already holds, or an entry without the claim its id was reserved with. |
 | `npm run verify:build` | — | `npm run build && npm run verify:chunks && npm run verify:hidden-omission`, the three checks that need `dist/`. |
@@ -64,7 +66,12 @@ npm run build          # leave dist/ in root form again
 
 `siteIdentity.ts` is the shared resolver behind both the build and `verify:site-identity`; the public
 location is authored once, in `package.json#homepage`, and reaches the build as `%SITE_URL%`,
-`%SITE_BASE%` and `%SITE_LASTMOD%` tokens.
+`%SITE_BASE%` and `%SITE_LASTMOD%` tokens. It also injects the search-engine ownership meta elements
+and writes `BingSiteAuth.xml` and the IndexNow key file, from build secrets only.
+
+`prerender.ts` runs as a Vite `writeBundle` hook: it writes `dist/<name>/index.html` for every screen in
+`DEEP_LINKABLE_ROUTE_NAMES`, rewriting only the marked intro and JSON-LD regions plus the head tags a
+page differs by. It can also run standalone (`tsx scripts/prerender.ts --dist dist --base /`).
 
 ## Generators
 

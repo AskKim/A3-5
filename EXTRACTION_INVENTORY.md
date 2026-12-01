@@ -70,7 +70,7 @@ The following startup/entry files are locked during the modularity pass to prese
 - `src/engine/codecs/textFormats.ts` — `extractable-engine` — Shared RFC-4180 CSV cell escaping and RFC-5545 iCalendar text/alarm encoders used by both `@features/*` and domain facades.
 - `src/engine/render/htmlDocument.ts` — `extractable-engine` — The single printable-document shell (`<!DOCTYPE html>` / head / meta lines / title / style / body) that all 21 export builders render through; styles and body are inserted verbatim so each exporter keeps its bespoke CSS without re-typing the wrapper.
 
-### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 21 files)
+### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 22 files)
 
 - `src/domain/improvements/entries/imp-392.ts` — `pedigree-domain` — The full suite runs two to four workers so the coverage half fits a five-minute shell: 275s to 168s measured.
 - `src/domain/humanAttentionRegister.ts` — `pedigree-domain` — The owner's attention register: 24 rows in six sections, each anchored to the file and substring that make it true. Consumed by `HumanAttentionRegisterPage` and gated by `scripts/verify-human-register.ts`.
@@ -89,6 +89,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/p2pSyncProtocol.ts` — `pedigree-domain` — Delegates P2P wire/signal codecs to `@engine/primitives/genericSync`.
 - `src/domain/shareTargetInbox.ts` — `pedigree-domain` — Cache API key layout where the service worker parks a share-sheet POST until the import hub collects and clears it (IMP-199).
 - `src/domain/deepLinkRoutes.ts` — `pedigree-domain` — Allowlist and guard for `?route=` deep links, shared by the boot landing branch and the Android `OPEN_ROUTE` handler (IMP-179).
+- `src/domain/routePaths.ts` — `pedigree-domain` — The prerendered path for each deep-linkable screen and the reverse lookup the boot resolver and the offline worker share (IMP-417).
 - `src/domain/qrCode.ts` — `pedigree-domain` — Delegates QR matrix/SVG and URL helpers to `@engine/primitives/qrCodec`.
 - `src/domain/syncOutbox.ts` — `pedigree-domain` — Delegates outbox ops, LWW comparison, and field diffing to `@engine/primitives/genericSync`.
 - `src/domain/syncRetention.ts` — `pedigree-domain` — Pure age-plus-cap retention policy for the sync operation log.
@@ -96,7 +97,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 570 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 572 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -191,6 +192,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-345.ts` — `pedigree-domain` — The V4 list schedules claim safety and a handoff landing check instead of leaving them as advice.
 - `src/domain/improvements/entries/imp-346.ts` — `pedigree-domain` — A quiet hold is adoptable and a live hold has an owner: claims read `origin/main`, touch/release prove the label.
 - `src/domain/improvements/entries/imp-348.ts` — `pedigree-domain` — Crawl-surface repair: static first paint, a real nav link graph, JSON-LD enrichment, and the robots/sitemap/404 cleanup that took the crawl audit from 42 to 74.
+- `src/domain/improvements/entries/imp-417.ts` — `pedigree-domain` — Twelve-URL prerendered surface: one page per screen, a per-path worker navigation handler, per-URL structured data and the standing indexability gate (IMP-417).
 - `src/domain/improvements/entries/imp-369.ts` — `pedigree-domain` — The Admin operator documents: the pre-release sweep and the agent rules, read in place.
 - `src/domain/improvements/entries/imp-378.ts` — `pedigree-domain` — The OPFS prune warning and the backup-flush result are checked, including the count that accumulates across two prunes.
 - `src/domain/improvements/entries/imp-375.ts` — `pedigree-domain` — The preflight scripts folder keeps its lowercase rule, so `preflight:lint` is green again.
@@ -562,6 +564,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-346.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-346.
 - `src/domain/improvements/prose/imp-347.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-347.
 - `src/domain/improvements/prose/imp-348.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-348.
+- `src/domain/improvements/prose/imp-417.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the twelve-URL crawl surface, IMP-417.
 - `src/domain/improvements/prose/imp-349.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-349.
 - `src/domain/improvements/prose/imp-350.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-350.
 - `src/domain/improvements/prose/imp-351.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-351.

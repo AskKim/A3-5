@@ -87,7 +87,7 @@ export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-01';
 export const HUMAN_REGISTER_OWNER_CHECKS: readonly HumanOwnerCheck[] = Object.freeze([
   { id: 'HUM-1', label: 'Post-merge smoke: fresh incognito load of the live URL, version string visible, zero console errors.' },
   { id: 'HUM-2', label: 'Offline reload: load the app once online, then reload in airplane mode and confirm it opens from cache.' },
-  { id: 'HUM-11', label: 'Crawl verification: in Google Search Console and Bing Webmaster Tools, verify the live property (DNS, or the `google-site-verification` / `msvalidate.01` tag the build emits from secrets), submit the 12-URL sitemap to each, read the submitted-sitemap status back as Success, then record the URL count each property discovered and the verification date in `prompts/preflight/uni/reports/crawl-audit.md`.' },
+  { id: 'HUM-11', label: 'Crawl verification: in Google Search Console and Bing Webmaster Tools, verify the live property (DNS, or the verification meta elements the build emits from secrets), submit the 12-URL sitemap to each, read the submitted-sitemap status back as Success, then record the URL count each property discovered and the verification date in `prompts/preflight/uni/reports/crawl-audit.md`.' },
   { id: 'HUM-3', label: 'Real-device install and smoke test: touch targets, offline reload in airplane mode, backup export/import, print/PDF output.' },
   { id: 'HUM-4', label: 'GitHub About box, branch protection rules, and stale branch cleanup.' },
   { id: 'HUM-7', label: 'Rulesets, strict only on the live repo: AskKim/Pedigree → "Main" (refs/heads/main) with Restrict deletions, Block force pushes, Require a pull request (1 approval) and Require status checks → "Test, Typecheck & Build", Bypass → Repository admin; Pedigree "Release" and all three AskKim/A3-5 rulesets keep deletion and force-push protection only, because GitHub Actions cannot be a bypass actor and dev chats must land directly. Done when the rulesets match that split.' },
@@ -228,7 +228,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         summary:
           'The crawl audit scores verification and monitoring at 2 out of 10, and no amount of code moves that number: the property has to be claimed by you.',
         action:
-          'Verify the live property with DNS or the meta tag the build emits from `GOOGLE_SITE_VERIFICATION`, submit the 12-URL sitemap, and read the status back as Success.',
+          'Verify the live property with DNS or the meta element the build emits from `GOOGLE_SITE_VERIFICATION`, submit the 12-URL sitemap, and read the status back as Success.',
         doneWhen: 'Search Console shows the property verified and the sitemap status Success.',
         evidence: [{ path: 'docs/HUMAN_ACK.md', contains: 'HUM-11' }],
       },
