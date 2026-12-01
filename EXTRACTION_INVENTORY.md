@@ -95,7 +95,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 539 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 542 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -596,7 +596,9 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-386.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for the species hub cage/show render suite, IMP-386.
 - `src/domain/improvements/prose/imp-391.ts` — `pedigree-domain` — Lazily loaded prose for IMP-391, rendered here beside the IMP-386 slice.
 - `src/domain/improvements/prose/index.ts` — `pedigree-domain` — Generated import list (`IMPROVEMENTS_PROSE`) of the per-id prose modules, dynamic-imported by `loadImprovementsProse()`.
+- `src/domain/improvements/entries/imp-399.ts` — `pedigree-domain` — Handoff sync: check `origin/main` at handoff start, land at each block boundary, and refuse a plan claim taken on a stale tree.
 - `src/domain/improvements/entries/imp-396.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
+- `src/domain/improvements/prose/imp-399.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-399, the handoff sync and block-boundary landing rule.
 - `src/domain/improvements/prose/imp-396.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-396.
 - `src/domain/improvements/entries/imp-395.ts` — `pedigree-domain` — The ledger prose chunk counts as data with its own derived ceiling, so recording an entry no longer re-pins `largestChunkKiB`.
 - `src/domain/improvements/entries/imp-399.ts` — `pedigree-domain` — An Imported Animal Has To Name Itself.
@@ -629,6 +631,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/speciesMigration.ts` — `pedigree-domain` — Cross-species record migration helpers.
 - `src/domain/suggestionsBacklog.ts` — `pedigree-domain` — Feature suggestions backlog parser.
 - `src/domain/supportBundle.ts` — `pedigree-domain` — Diagnostics support bundle serializer.
+- `src/domain/importedAnimalCompleteness.ts` — `pedigree-domain` — Completeness gate for imported animals: a record must name the animal before it joins the herd.
 - `src/domain/syncAndExports.ts` — `pedigree-domain` — Barn JSON backup export/import and sync helpers.
 - `src/domain/taskMaster.ts` — `pedigree-domain` — Barn chore recurrence and task scheduling engine.
 - `src/domain/developmentGuardrails.ts` — `pedigree-domain` — Advanced developer tools guardrails and safety checks.
