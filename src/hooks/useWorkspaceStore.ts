@@ -190,7 +190,6 @@ import {
   acknowledgeCloudCircuitBreakerWarning,
   clearAllCloudSyncState,
   CloudSyncClientState,
-  consumeCloudOAuthPkceCallback,
   getCloudSyncClientState,
   resetPersistedCloudCircuitBreaker,
   runCloudAppFolderSync,
@@ -276,6 +275,7 @@ import { useStorageStatus } from './workspaceStore/useStorageStatus';
 import { useSnapshotReload } from './workspaceStore/useSnapshotReload';
 import { useIdleMaintenance } from './workspaceStore/useIdleMaintenance';
 import { useWorkspaceShellEffects } from './workspaceStore/useWorkspaceShellEffects';
+import { useCloudOAuthCallbackEffect } from './workspaceStore/useCloudOAuthCallbackEffect';
 import { useStartupHydration } from './workspaceStore/useStartupHydration';
 import { usePedigreeLookup } from './workspaceStore/usePedigreeLookup';
 import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
@@ -1260,31 +1260,12 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 
 
 
-  useEffect(() => {
-    void consumeCloudOAuthPkceCallback()
-      .then((res) => {
-        if (!res.handled) return;
-        setCloudSyncState(getCloudSyncClientState());
-        if (res.error) {
-          setErrorMessage(res.error);
-        } else if (res.provider) {
-          notify(
-            `Connected ${
-              res.provider === 'onedrive' ? 'OneDrive AppRoot' : 'Google Drive AppFolder'
-            } (memory-only OAuth token).`
-          );
-        }
-      })
-      .catch(() => {
-        // Non-fatal
-      });
-    return () => {
-      if (cloudBackgroundTimerRef.current !== null) {
-        clearTimeout(cloudBackgroundTimerRef.current);
-        cloudBackgroundTimerRef.current = null;
-      }
-    };
-  }, [notify]);
+  useCloudOAuthCallbackEffect({
+    notify,
+    setCloudSyncState,
+    setErrorMessage,
+    cloudBackgroundTimerRef,
+  });
 
   const {
     updateCloudSyncSettings,

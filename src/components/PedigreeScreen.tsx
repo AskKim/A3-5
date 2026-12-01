@@ -1283,7 +1283,7 @@ export function PedigreeScreen({
                 id="pedigree-subject-select"
                 value={subject.id}
                 onChange={(e) => handleSelectRootFromDropdown(e.target.value)}
-                className="min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
+                className="w-full sm:w-auto max-w-full min-w-0 min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
               >
                 {animals.map((a) => (
                   <option key={a.id} value={a.id}>
