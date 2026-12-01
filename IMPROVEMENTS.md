@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (374)
+## Logged Improvements (377)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1182,7 +1182,8 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `.env.example` must contain `# No required environment variables.` — *Keep .env.example present with zero secret placeholders to satisfy IMP-008.*
 - `.github/workflows/build-android-apk.yml` must contain `NODE_ENV: production` — *Android APK CI must force NODE_ENV=production so jsx-dev-runtime never ships in APK assets.*
-- `index.html` must contain `indexedDbAvailable`, `media="print"`, `this.media='all'` — *Preflight must allow Safari Lockdown/Private Ephemeral Mode and keep Google Fonts non-render-blocking.*
+- `index.html` must contain `indexedDbAvailable`, `plus-jakarta-sans-latin.woff2` — *Preflight must allow Safari Lockdown/Private Ephemeral Mode, and the brand faces must stay self-hosted: IMP-376 replaced the async Google Fonts link with precached local files, so…*
+  - Forbidden regression: `fonts.googleapis.com`, `fonts.gstatic.com`
 - `vite.config.ts` must contain `codeSplitting`, `vendor-react`, `vendor-icons`, `vendor-sql` — *Rolldown code-splitting must isolate vendor chunks and consolidate lucide-react micro-chunks.*
 - `src/engine/binaryEncoding.ts` must contain `utf8StringToBytes`, `bytesToUtf8String`, `bytesToBase64Pure`, `base64ToBytesPure`, `dataUrlToBinary`, `binaryToDataUrl` — *Pure TS binary/base64/dataURL encoding helpers must stay decoupled from fflate and DOM.*
 - `src/storage/webSqliteAdapter.ts` must contain `PRAGMA table_info(`, `BEGIN TRANSACTION;`, `ROLLBACK;`, `this.loadSnapshotUnlocked({ lightweightPhotos: true })` — *SQLite migrations must be version-gated, PRAGMA-checked, atomic, and memory-bounded during pre-upgrade backups.*
@@ -6110,7 +6111,7 @@ Status:     active
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `reads only peer deltas and writes its own delta plus the master snapshot`, `stops scanning after the peer-file batch limit`, `skips encrypted peers without a passphrase and decrypts them when it matches` — *These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `'pedigree-vault-archive:true'`, `Archive sync file handle does not support createWritable().` — *The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.*
 - `src/storage/__tests__/localSyncChannelsFolderSync.test.ts` must contain `resumes a persisted folder sync only while permission is granted`, `reason: 'permission_required', folderName: 'Farm Sync'` — *A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *This entry pins the shape of the data budget, not its number: the ceiling is derived from the registry source size, so the next ratchet edits no entry at all.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The budget file must keep a data-chunk ceiling of its own; the number is re-measured by `--write-budget`, so pinning the key keeps this invariant true across every ratchet instead…*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:`, `thresholds: {` — *Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.*
 
 **Restoration Playbook if Overwritten:**
@@ -6534,3 +6535,48 @@ Status:     active
 2. Re-apply OCR_ENGINE_PATHS to every createWorker call: a call site that omits it silently restores the jsDelivr default.
 3. Re-add sandbox="allow-same-origin" and referrerPolicy="no-referrer" to the preview iframe; without them any escaping miss executes with the app origin.
 4. Restore the ocr/** globIgnore and the ocr-engine CacheFirst route together: one without the other either bloats the precache or breaks offline scans.
+
+## 2026-12-01 — A Hand-Resolved Merge Rebuilds the Renders Before It Commits
+Why:        Two merges in one session were resolved by hand and committed with `git commit`, which fires `post-merge` for neither, so the committed IMPROVEMENTS.md and MODULES.md were the pre-merge renders.…
+Changed:    `.githooks/pre-commit`, `scripts/post-git-merge.sh`, `scripts/install-git-hooks.mjs`
+Rejected:   Waiting for `npm run verify` to catch it: verify runs after the commit exists, so the red lands on main instead of the commit — which is exactly how two merges reddened main in one session.
+Status:     active
+
+**Automated Invariants Checked:**
+- `.githooks/pre-commit` must contain `post-git-merge.sh --stage` — *The hook is the only thing that rebuilds the renders on a commit that is not a merge; without it the post-merge path is the whole guard again.*
+- `scripts/post-git-merge.sh` must contain `--stage`, `git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md` — *Rendering without staging leaves the fresh files dirty, so the commit still carries the stale render it was meant to replace.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the rebuild in `pre-commit` on every commit: it is idempotent, it costs a few seconds, and it is the only hook a hand-resolved merge fires.
+2. If a commit ever lands with a stale render anyway, run `npm run regen:ledgers` and `npx tsx scripts/list-modules.ts --write` and commit the result — never hand-edit either file.
+3. A clone that never ran `npm run prepare` has no hooks at all; CI still runs `verify`, so the guard degrades from immediate to after-the-push rather than disappearing.
+
+## 2026-12-01 — A Merged Plan Hold Rebuilds Its Marker From the Claim
+Why:        Two chats can be on different handoffs and both land, and the repo already regenerates its rendered ledgers after a merge for exactly that reason.…
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `scripts/plan-claim.ts`, `scripts/verify-plans.ts`, `scripts/post-git-merge.sh`, `AGENTS.md`, `GEMINI.md`, `src/domain/improvements/claims/IMP-389.json`, `src/domain/improvements/entries/imp-389.ts`, `src/domain/improvements/prose/imp-389.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/planClaims.ts` must contain `holdMarkerRepair`, `reason: 'stale'` — *The repair is one pure rule, so the CLI, the hook and the gate cannot disagree about which half wins; deleting it makes the marker writable by two chats again.*
+- `scripts/plan-claim.ts` must contain `case 'reconcile'`, `holdMarkerRepair` — *Without the command the only cure for a divergent pair is a hand edit of another chat's marker, which is the collision this removes.*
+- `scripts/post-git-merge.sh` must contain `scripts/plan-claim.ts reconcile` — *The hook is what makes it automatic: a merge that never calls reconcile ships the stale marker and `verify:plans` fails on main for every chat.*
+- `scripts/verify-plans.ts` must contain `plans:claim -- reconcile` — *The gate still refuses a divergent pair, but it now names the one command that repairs it instead of asking the reader which side is stale.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the claim authoritative: it is machine-written and carries the heartbeat, so `holdMarkerRepair` rewrites the marker and never the claim JSON.
+2. Keep the reconcile call in `scripts/post-git-merge.sh` next to the ledger regeneration; without it a merge ships the stale pair and `verify:plans` fails on `main`.
+3. Run `npm run plans:claim -- reconcile` by hand after resolving a plan-file merge conflict, then commit the rewritten markers in the same commit.
+
+## 2026-12-01 — The Full Suite Uses Both Cores Instead of One
+Why:        `npm run verify` had grown past what a five-minute shell runs comfortably — the gates half is seconds, but the coverage half alone approached the cap — and the fast half of the split could be reported as a full pass.…
+Changed:    `vitest.config.ts`, `src/domain/improvements/prose/imp-390.ts`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `vitest.config.ts` must contain `maxWorkers: Math.min(4, Math.max(2, availableParallelism() - 1))` — *Deleting the line silently returns the suite to the one worker vitest picks from the core count on a two-core machine, which is the 275s run this replaced.*
+- `vitest.config.ts` must contain `isolate: true` — *The faster worker count is only safe while each test file still gets its own module world; turning isolation off to win more seconds fails 16 files on shared state.*
+
+**Restoration Playbook if Overwritten:**
+1. Re-measure before changing the number: time `verify:coverage` with the cap absent and present on the same tree, because the win comes from the second core and a one-core runner gains nothing.
+2. Keep the cap. Raising it to "all cores" is what a bigger machine tempts you into, and each extra fork is another jsdom world competing for the same memory.
+3. Do not switch the pool to threads for speed: it surfaced a timezone-order failure, so the failure would arrive disguised as a flake in a suite that is meant to be deterministic.

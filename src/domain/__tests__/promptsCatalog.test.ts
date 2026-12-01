@@ -81,7 +81,7 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
         'prompts/preflight/uni/run/ver-update.md',
       ])
     );
-    expect(paths).toHaveLength(34);
+    expect(paths).toHaveLength(36);
 
     // Readmes, the pristine launcher template and the JSON schema doc are not prompts.
     expect(paths.some((entryPath) => entryPath.includes('/read/'))).toBe(false);
@@ -104,7 +104,7 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
     const stepPrompts = manifest.entries.filter((entry) =>
       entry.relativePath.startsWith('prompts/preflight/uni/run/')
     );
-    expect(stepPrompts).toHaveLength(24);
+    expect(stepPrompts).toHaveLength(26);
     for (const entry of stepPrompts) {
       expect(entry.title.length).toBeGreaterThan(3);
       expect(entry.summary.length).toBeGreaterThan(20);
@@ -119,7 +119,7 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
     ).toBe('Core Hygiene & PII Check');
 
     const { active, archived } = partitionPromptsByStatus(manifest.entries);
-    expect(active).toHaveLength(31);
+    expect(active).toHaveLength(33);
     expect(archived.map((e) => e.relativePath)).toEqual([
       'prompts/master_system_prompt_old_v4.md',
       'prompts/master_system_prompt_old_v2.md',

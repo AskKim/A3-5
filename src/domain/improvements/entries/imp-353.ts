@@ -56,9 +56,9 @@ id: 'IMP-353',
       },
       {
         filePath: 'scripts/chunk-budget.json',
-        requiredSubstrings: ["\"dataChunkKiB\":"],
+        requiredSubstrings: ['"dataChunkKiB":'],
         rationale:
-          'This entry pins the shape of the data budget, not its number: the ceiling is derived from the registry source size, so the next ratchet edits no entry at all.',
+          'The budget file must keep a data-chunk ceiling of its own; the number is re-measured by `--write-budget`, so pinning the key keeps this invariant true across every ratchet instead of forcing a hand edit.',
       },
       {
         filePath: 'vitest.config.ts',

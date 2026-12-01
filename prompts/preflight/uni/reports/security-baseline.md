@@ -209,3 +209,34 @@ injection/write paths) | `index.html`, `src/` (10 sink patterns, frames, every `
 `prompts-manifest.json` publication) | `android-wrapper/` manifest, Gradle signing block, asset handler,
 ingress, print and vault | `node_modules/tesseract.js` default-option module | `npm audit` (0) |
 GitHub API (2 rulesets with rule detail, 8 recent runs, tags, releases, private-reporting flag).
+
+## Run 3 — 2026-12-01, `main@e818319` (re-run after the hardening handoff)
+
+Depth: release. Verdict: **FLAG — 0 CRIT, 4 HIGH, 2 MED, 2 INFO** (was 0 / 7 / 9 / 4).
+
+- §1 Credential surface — **OK.** No tracked `.jks`/`.keystore`/`.pem`/`id_*`/`keystore.properties`;
+  the only matches are `.env.example` and `.npmrc` (both permitted). `.gitignore` still covers the
+  secret shapes; no secret-shaped literal found in the changed hunks.
+- §2 Settings outside Git — **FINDING (HIGH)** rulesets `Main`/`Release` block only
+  `deletion` + `non_fast_forward`; **FINDING (MED)** no `v*` tag rule; **FINDING (HIGH)** Dependabot
+  alerts disabled; **FINDING (HIGH)** `private-vulnerability-reporting` `enabled=false`;
+  **BLOCKED (administration read)** Actions defaults, environments, branch-protection API.
+  **OK** `.github/dependabot.yml` (npm, gradle, github-actions).
+- §3 Workflow baseline — **OK.** All 34 workflows declare `permissions:`; no `pull_request_target`,
+  no `workflow_run` trigger in use, no floating `@main`/`@master`; the six `${{ }}` occurrences in
+  `run:` blocks are `steps.*` outputs and `runner.*`, not attacker-controlled contexts.
+- §4 Shipped web origin — **OK** on origins: the bundle's remaining `cdn.jsdelivr.net` strings are
+  dormant defaults and vendored text (H1 FIXED, `verify:hidden-omission` PASS 131/131).
+  **FIXED this run:** `HealthReferencePanel` PDF frame now carries `sandbox="allow-same-origin"`.
+  **FINDING (HIGH)** no CSP `<meta>` in `index.html` — boot-locked, owner approval.
+- §5 Native shell — **OK** on artefact naming (`…-release-debug-signed.apk`);
+  **BLOCKED (JDK 17 + Android SDK)** signing fingerprint; **BLOCKED** APK byte inspection.
+- §6 Data/crypto/privacy — **OK.** `npm audit --audit-level=high` → 0 vulnerabilities; share inbox
+  caps 150 MB/file and 300 MB total before `formData()`; no new off-origin request.
+- §7 Governance — **FINDING (MED)** `SECURITY.md` absent and no threat model committed; wiring of
+  `security-check` into the manifest is **OK**.
+- §8 — this report and one triage line.
+
+SCOPE: 34 workflow files, `index.html`, `src/**/*.tsx` frames and sinks, `dist/` (post-build grep),
+`package-lock.json` audit, `git ls-files` secret inventory, rulesets/private-reporting/Dependabot/
+tags/releases endpoints.
