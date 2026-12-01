@@ -785,6 +785,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Vet PDF folder adapter must persist read-only directory handles, scan PDFs safely, track backup acknowledgments, and support full factory reset cleanup.',
   'IMP-055#src/hooks/useWorkspaceStore.ts#1':
     'Factory reset and sync-state wipe flows must clear stored vet PDF handles and metadata.',
+  'IMP-055#src/components/settingsScreenStoreProps.ts#1':
+    'The settings builder landed after this entry, so the shipped prop mapping is the invariant now: losing it turns the facade seam back into hand-wired attributes in `App.tsx`.',
+  'IMP-074#src/components/settingsScreenStoreProps.ts#1':
+    'The builder is the only place the settings screen receives its store keys; a change there is a contract change and must be reviewed as one.',
   'IMP-055#src/components/HealthReferencePanel.tsx#1':
     'Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.',
   'IMP-055#src/App.tsx#1':
