@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (364)
+## Logged Improvements (365)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6339,7 +6339,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `docs/README.md` must contain `prompts/preflight/uni/scripts/readme.md` — *The docs index is the only prose pointer to the script documentation; repointing it is what keeps the rename from leaving a dead link behind.*
-- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1089` — *The newest entry pins the measured data-chunk ceiling; the rename itself is not data, so the number moves only by the prose logged here.*
+- `scripts/chunk-budget.json` must contain `"dataChunkKiB": 1091` — *The newest entry pins the measured data-chunk ceiling; the rename itself is not data, so the number moves only by the prose logged here.*
 - `prompts/preflight/uni/scripts/readme.md` must contain `preflight-lint.mjs`, `No dependencies.` — *The linter name and the zero-dependency rule are what a reader opens this file for; if it loses either it no longer documents the folder it sits in.*
 
 **Restoration Playbook if Overwritten:**
@@ -6360,3 +6360,17 @@ Status:     active
 1. Keep the release path described as one manual press: `workflow_dispatch` with the version in the form, never a local `git tag` + `git push`.
 2. If the tag trigger is ever removed from `release.yml`, drop the "never push a tag" warnings in the same change — a warning about a trigger that no longer exists becomes noise.
 3. Do not describe the release as automatic in any surface: the owner dispatches it, and `docs/HUMAN_ACK.md` rows are ticked at that same press.
+
+## 2026-12-01 — Sweep Hygiene Says When the Running Node Major Is Not the One .nvmrc Names
+Why:        A local sweep reported PASS on Node 24 for a tree whose `.nvmrc` and `engines.node` both say 26, because the two files CI and the package compare are text and neither was compared with the interpreter doing the work.…
+Changed:    `scripts/verify-sweep-hygiene.ts`, `scripts/README.md`
+Rejected:   Failing the gate on a running-major mismatch: it would turn an AI Studio or sandbox boot on another major into a red chain with no way to pass locally, and the mismatch is advisory information rather than repo drift.
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-sweep-hygiene.ts` must contain `process.versions.node`, `WARN`, `mkdtemp` — *The warning is only real while the gate reads the running runtime; keeping it out of `problems` is what makes it a warn rather than a fail.*
+
+**Restoration Playbook if Overwritten:**
+1. On a mismatch, install the `.nvmrc` major (this tree used Node 26.14.0 LTS into a scratch prefix, never the repo) and re-run the chain before trusting a green result.
+2. Keep the running-major line a warning: promoting it to a failure blocks every sweep on a host the tree does not control, which is the reason AI Studio boots still work.
+3. `.nvmrc` stays a bare major; `verify:sweep-hygiene` compares majors only, so a patch bump needs no edit.
