@@ -177,6 +177,10 @@ const run = async (): Promise<void> => {
         deviceScaleFactor: viewport.devicePixelRatio,
       });
       const page = await context.newPage();
+      // tsx transpiles this file with named-function wrappers (`__name(...)`). The wrapper is
+      // looked up inside the page for anything handed to `page.evaluate`, where it does not exist,
+      // so define the identity helper there once before the first measurement.
+      await page.addInitScript('globalThis.__name = globalThis.__name || ((fn) => fn);');
       let routeErrors: string[] = [];
       page.on('pageerror', (error) => routeErrors.push(String(error).split('\n')[0].slice(0, 160)));
       for (const route of routes) {
