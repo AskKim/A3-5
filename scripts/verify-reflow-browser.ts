@@ -175,6 +175,11 @@ const run = async (): Promise<void> => {
       const context = await browser.newContext({
         viewport: { width: viewport.cssWidth, height: viewport.cssHeight },
         deviceScaleFactor: viewport.devicePixelRatio,
+        // The service worker precaches this build on first load, and a navigation that arrives while
+        // it is still installing is served a shell that points at assets it has not cached yet — the
+        // app then never mounts, which the blank-render half reports as a broken screen. That is a
+        // cache race, not a layout, so each context measures the served build with the worker off.
+        serviceWorkers: 'block',
       });
       const page = await context.newPage();
       // tsx transpiles this file with named-function wrappers (`__name(...)`). The wrapper is
