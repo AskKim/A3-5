@@ -44,6 +44,7 @@ import {
   WaitlistEntry,
   WoolHarvest,
   YouthProjectBook,
+  assertSchemaNotFromFuture,
 } from '../domain/models';
 import { getTierStoragePolicy } from '../domain/deviceCapability';
 import { normalizeShowResults } from '../domain/showResults';
@@ -398,13 +399,8 @@ export function readSqliteUserVersion(db: Database): number {
 }
 
 /** A database stamped by a newer build has columns this build cannot see; refuse it, intact. */
-function assertSchemaNotFromFuture(db: Database): void {
-  const version = readSqliteUserVersion(db);
-  if (version > SQLITE_SCHEMA_VERSION) {
-    throw new Error(
-      `This database was written by a newer version of the app (schema v${version}; this build reads up to v${SQLITE_SCHEMA_VERSION}). Update the app, then restore it — importing it here would discard the newer fields.`
-    );
-  }
+function assertDatabaseNotFromFuture(db: Database): void {
+  assertSchemaNotFromFuture(readSqliteUserVersion(db), 'database', SQLITE_SCHEMA_VERSION);
 }
 
 export class WebSqliteAdapter implements StorageAdapter {
@@ -414,6 +410,7 @@ export class WebSqliteAdapter implements StorageAdapter {
   private lastRollingSaveMs = 0;
   private wipedRecoveryContext: WipedStorageRecoveryContext | null = null;
   private corruptionRecoveryNotice: string | null = null;
+  private newerSchemaNotice: string | null = null;
   private loadedEpoch = 0;
   private ephemeralMode = false;
 
@@ -446,6 +443,15 @@ export class WebSqliteAdapter implements StorageAdapter {
 
   getCorruptionRecoveryNotice(): string | null {
     return this.corruptionRecoveryNotice;
+  }
+
+  /**
+   * Set when the local database was last written by a newer build. Boot still opens it — refusing to
+   * start would leave no way to export — but writing from an older build can drop the columns the
+   * newer one added, so the user is told before they keep editing.
+   */
+  getNewerSchemaNotice(): string | null {
+    return this.newerSchemaNotice;
   }
 
   getLoadedEpoch(): number {
@@ -665,7 +671,8 @@ export class WebSqliteAdapter implements StorageAdapter {
 
   private async initializeLocked(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot> {
     this.wipedRecoveryContext = null;
-    this.corruptionRecoveryNotice = null;
+            this.corruptionRecoveryNotice = null;
+        this.newerSchemaNotice = null;
     this.ephemeralMode = false;
     let hadPrimarySqliteBytes = false;
     let primarySqliteCorruptedError: string | null = null;
@@ -747,6 +754,14 @@ export class WebSqliteAdapter implements StorageAdapter {
 
         // Automated pre-upgrade OPFS snapshot before migrating older schema versions
         const prevSchemaVer = readSqliteUserVersion(this.db);
+        if (prevSchemaVer > SQLITE_SCHEMA_VERSION) {
+          this.newerSchemaNotice = `This device's database was written by a newer version of the app (SQLite schema v${prevSchemaVer}; this build reads up to v${SQLITE_SCHEMA_VERSION}). Update the app before editing records — saving from this older build can discard fields the newer one added.`;
+          logDiagnosticEvent({
+            level: 'warn',
+            category: 'storage',
+            message: `Opened a database written by a newer build (schema v${prevSchemaVer}; this build reads up to v${SQLITE_SCHEMA_VERSION})`,
+          });
+        }
         if (prevSchemaVer < SQLITE_SCHEMA_VERSION) {
           try {
             const preSnap = this.loadSnapshotUnlocked({ lightweightPhotos: true });
@@ -2340,7 +2355,7 @@ export class WebSqliteAdapter implements StorageAdapter {
     }
     const tempDb = new this.SQL.Database(bytes);
     try {
-      assertSchemaNotFromFuture(tempDb);
+      assertDatabaseNotFromFuture(tempDb);
       applySchemaMigrations(tempDb);
       return readSnapshotFromDatabase(tempDb, options, this.snapshotReaderDeps());
     } finally {
@@ -2369,7 +2384,7 @@ export class WebSqliteAdapter implements StorageAdapter {
       }
       const importedDb = new this.SQL.Database(bytes);
       try {
-        assertSchemaNotFromFuture(importedDb);
+        assertDatabaseNotFromFuture(importedDb);
       } catch (futureErr) {
         try {
           importedDb.close();

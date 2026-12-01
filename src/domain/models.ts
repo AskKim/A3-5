@@ -3305,6 +3305,43 @@ export const BACKUP_ENVELOPE_FORMAT_VERSION = 5;
 /** Schema build tag stored in backups and checked by the upgrade gate. */
 export const APP_SCHEMA_BUILD_TAG = `pedigree-v${CURRENT_BACKUP_SCHEMA_VERSION}`;
 
+/**
+ * The schema stamp a backup, archive or database carries, or `null` when it carries none.
+ *
+ * One owner for a comparison every restore surface needs: a file written by a newer build parses
+ * cleanly, and the next save writes this build's field list back over the fields it never knew about.
+ * `legacyVersionField` is for pre-envelope backups, where `version` held the schema number; the
+ * current `pedigree-backup` envelope reuses `version` for its container format, so there it must
+ * never be read as a schema.
+ */
+export function readDeclaredSchemaVersion(
+  record: unknown,
+  options?: { legacyVersionField?: boolean }
+): number | null {
+  if (!record || typeof record !== 'object' || Array.isArray(record)) return null;
+  const raw = record as Record<string, unknown>;
+  const declared = raw._schemaVersion ?? (options?.legacyVersionField ? raw.version : undefined);
+  if (declared === undefined || declared === null || declared === '') return null;
+  const parsed = Number(declared);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : null;
+}
+
+/**
+ * Refuses a stamp from a newer build by name, while the file or database is still intact.
+ * `current` is the reader's own ceiling: backup files compare against
+ * `CURRENT_BACKUP_SCHEMA_VERSION`, while the SQLite database has its own, higher number.
+ */
+export function assertSchemaNotFromFuture(
+  declared: number | null,
+  surface: string,
+  current: number = CURRENT_BACKUP_SCHEMA_VERSION
+): void {
+  if (declared === null || declared <= current) return;
+  throw new Error(
+    `This ${surface} was written by a newer version of the app (schema v${declared}; this build reads up to v${current}). Update the app first — loading it here would discard the newer fields.`
+  );
+}
+
 /** Minimal settings used when storage cannot be read. */
 export function buildEmptyFallbackSettings(): WorkspaceSettings {
   const ts = nowIsoUtc();

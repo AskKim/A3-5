@@ -158,7 +158,6 @@ import {
   normalizeShowResults,
 } from '../domain/showResults';
 import {
-  bumpRecordRevision,
   createOutboxOperation,
   diffEntityFieldsToOperations,
   mergeDeltaOperations,
@@ -184,9 +183,7 @@ import {
   configureBackupSyncFolder,
   disconnectBackupSyncFolder,
   getOrCreateLocalDeviceId,
-  loadAllSyncOperationsFromIdb,
   reauthorizeBackupSyncFolder,
-  replaceSyncOperationsInIdb,
   saveSyncConflictInIdb,
 } from '../storage/localSyncChannels';
 import {
@@ -287,7 +284,6 @@ import { useSyncActions } from './workspaceStore/useSyncActions';
 import { useSpeciesProfileWrites } from './workspaceStore/useSpeciesProfileWrites';
 import { useSpeciesBackupAndMigration } from './workspaceStore/useSpeciesBackupAndMigration';
 import { useAlertDismissals } from './workspaceStore/useAlertDismissals';
-import { useReservationSale } from './workspaceStore/useReservationSale';
 import {
   createLocateConflictsInHerd,
   createStoreNoticeActions,
@@ -299,12 +295,12 @@ import { useSyncConflictResolution } from './workspaceStore/useSyncConflictResol
 import { useRollingBackupActions } from './workspaceStore/useRollingBackupActions';
 import { useOpfsArchiveOffload } from './workspaceStore/useOpfsArchiveOffload';
 import { useEntityAdapters } from './workspaceStore/useEntityAdapters';
+import { useSyncOutbox } from './workspaceStore/useSyncOutbox';
 import { useBreedingAndTasks } from './workspaceStore/useBreedingAndTasks';
 import {
   useSpeciesProfileActions,
   type SpeciesProfileAdapter,
 } from './workspaceStore/useSpeciesProfileActions';
-import { planSyncOperationRetention } from '../domain/syncRetention';
 import { useBackupReminderActions } from './workspaceStore/useBackupReminderActions';
 import {
   deleteEntityRecord,
@@ -457,91 +453,16 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const cloudBackgroundTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scheduleBackgroundCloudSyncRef = useRef<() => void>(() => {});
 
-  const maxRevByEntityRef = useRef<Map<string, number>>(new Map());
-  const maxRevIndexReadyRef = useRef<boolean>(false);
-  const maxRevIndexPromiseRef = useRef<Promise<void> | null>(null);
-  const syncOperationsHydratedRef = useRef<boolean>(false);
-
-  // Bound the sync outbox on every full rewrite; the storage layer stays policy-free.
-  const replaceSyncOperationsWithRetention = useCallback(async (operations: SyncOperation[]) => {
-    const { retained, dropped } = planSyncOperationRetention(operations);
-    if (dropped.length > 0) {
-      logDiagnosticEvent({
-        level: 'info',
-        category: 'storage',
-        message: `Sync outbox retention pruned ${dropped.length} expired operation(s), ${retained.length} retained.`,
-      });
-    }
-    await replaceSyncOperationsInIdb(retained);
-  }, []);
-
-  const rebuildMaxRevIndex = useCallback((ops: SyncOperation[]) => {
-    const map = new Map<string, number>();
-    for (const op of ops) {
-      if (typeof op.record_rev === 'number' && Number.isFinite(op.record_rev)) {
-        const prev = map.get(op.entity_uuid) ?? 0;
-        if (op.record_rev > prev) {
-          map.set(op.entity_uuid, op.record_rev);
-        }
-      }
-    }
-    maxRevByEntityRef.current = map;
-    maxRevIndexReadyRef.current = true;
-  }, []);
-
-  const mergeMaxRevIndex = useCallback((ops: SyncOperation[]) => {
-    const map = maxRevByEntityRef.current;
-    for (const op of ops) {
-      if (typeof op.record_rev === 'number' && Number.isFinite(op.record_rev)) {
-        const prev = map.get(op.entity_uuid) ?? 0;
-        if (op.record_rev > prev) {
-          map.set(op.entity_uuid, op.record_rev);
-        }
-      }
-    }
-    maxRevIndexReadyRef.current = true;
-  }, []);
-
-  const loadSyncOperationsFromIdbAndIndex = useCallback(async (): Promise<SyncOperation[]> => {
-    const ops = await loadAllSyncOperationsFromIdb();
-    mergeMaxRevIndex(ops);
-    return ops;
-  }, [mergeMaxRevIndex]);
-
-  const ensureMaxRevIndexInitialized = useCallback((): Promise<void> => {
-    if (maxRevIndexReadyRef.current) return Promise.resolve();
-    if (!maxRevIndexPromiseRef.current) {
-      maxRevIndexPromiseRef.current = loadAllSyncOperationsFromIdb()
-        .then((ops) => {
-          mergeMaxRevIndex(ops);
-          if (syncOperationsHydratedRef.current) {
-            syncOperationsRef.current = ops;
-            setSyncOperations(ops);
-          }
-        })
-        .catch((err) => {
-          logDiagnosticEvent({
-            level: 'warn',
-            category: 'storage',
-            message:
-              'Corrective action: Failed loading local sync outbox on startup — initialized empty outbox queue',
-            error: err,
-          });
-          maxRevIndexReadyRef.current = true;
-        })
-        .finally(() => {
-          maxRevIndexPromiseRef.current = null;
-        });
-    }
-    return maxRevIndexPromiseRef.current;
-  }, [mergeMaxRevIndex]);
-
-  const nextEntityRev = useCallback((entityUuid: string, currentRev?: number): number => {
-    const revArg = typeof currentRev === 'number' && Number.isFinite(currentRev) ? currentRev : 0;
-    const revIndexed = maxRevByEntityRef.current.get(entityUuid) ?? 0;
-    const maxSeen = revArg > revIndexed ? revArg : revIndexed;
-    return bumpRecordRevision({ _rev: maxSeen });
-  }, []);
+  const {
+    replaceSyncOperationsWithRetention,
+    rebuildMaxRevIndex,
+    mergeMaxRevIndex,
+    loadSyncOperationsFromIdbAndIndex,
+    ensureMaxRevIndexInitialized,
+    nextEntityRev,
+    clearMaxRevIndex,
+    syncOperationsHydratedRef,
+  } = useSyncOutbox({ syncOperationsRef, setSyncOperations });
 
   const enqueueStoreMutation = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
     const next = writeQueueRef.current.then(task, task);
@@ -608,15 +529,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const recordOutboxOps = useCallback(async (ops: SyncOperation[]) => {
     if (ops.length === 0) return;
     const writtenOps = await appendSyncOperationsToIdb(ops);
-    const revMap = maxRevByEntityRef.current;
-    for (const op of writtenOps) {
-      if (typeof op.record_rev === 'number' && Number.isFinite(op.record_rev)) {
-        const prev = revMap.get(op.entity_uuid) ?? 0;
-        if (op.record_rev > prev) {
-          revMap.set(op.entity_uuid, op.record_rev);
-        }
-      }
-    }
+    mergeMaxRevIndex(writtenOps);
     if (syncOperationsHydratedRef.current) {
       const nextOps = [...syncOperationsRef.current, ...writtenOps];
       syncOperationsRef.current = nextOps;
@@ -642,8 +555,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     clearPausedBackgroundJob('directory_sync');
     clearAllCloudSyncState();
     setCloudSyncState(getCloudSyncClientState());
-    maxRevByEntityRef.current.clear();
-    maxRevIndexReadyRef.current = true;
+    clearMaxRevIndex();
     syncOperationsRef.current = [];
     setSyncOperations([]);
     syncConflictsRef.current = [];

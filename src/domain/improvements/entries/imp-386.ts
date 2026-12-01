@@ -1,0 +1,46 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The species hub now proves the two places where the screen decides whether to
+ * stop and ask. Putting one more animal into a pen that is already full shows the confirm panel and
+ * assigns nothing until the breeder presses Assign Anyway; logging a show for an animal still inside a
+ * medication withdrawal window says so on the show date and only saves after Save Show Anyway. The
+ * unassign control, a plain in-capacity assign, the stored-show prefill and an award toggle are
+ * covered by the same mount.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-386. Rendered suite for `SpeciesDashboardScreen.tsx`; registered
+ * through `./index.ts`, which is generated — never move it into a `registry-part-0N.ts` file.
+ */
+
+import type { ImprovementEntry } from '../types';
+
+export const IMP_386: ImprovementEntry = {
+  id: 'IMP-386',
+  claimToken: '905b3e34-2cd4-4146-9f38-3ac9ffafcec0',
+  title: 'The Cage Capacity Prompt and the Withdrawal Overlap Are Checked',
+  category: 'species-ux',
+  release: 'post-alpha.3',
+  source: 'session',
+  decidedOn: '2026-12-01',
+  status: 'active',
+  files: [
+    'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',
+    'scripts/chunk-budget.json',
+  ],
+  invariants: [
+    {
+      filePath: 'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',
+      requiredSubstrings: ['Assign Anyway', 'Medication Withdrawal Overlaps Show Date', 'Save Show Anyway'],
+      rationale:
+        'Those three labels are the ask-first contracts; a suite that loses them passes while the screen silently over-fills a pen or saves an entry inside a withdrawal window.',
+    },
+    {
+      filePath: 'scripts/chunk-budget.json',
+      requiredSubstrings: ['"dataChunkKiB":'],
+      rationale:
+        'The data-chunk ceiling is derived from the registry source (IMP-384), so this entry keeps the shape token and lets `--write-budget` re-measure it instead of pinning a number that a later entry would stale.',
+    },
+  ],
+  rejected:
+    'Driving the cage path from the default board view: the quick-assign select and its confirm panel only exist in the list view, so the suite switches the housing toggle first instead of asserting on `FacilityPenBoard`.',
+};
