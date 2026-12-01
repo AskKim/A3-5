@@ -1271,7 +1271,7 @@ npm run lint && npm run build
 - `src/hooks/useWorkspaceStore.ts` must contain `clearAllVetDocsFolderState` — *Factory reset and sync-state wipe flows must clear stored vet PDF handles and metadata.*
 - `src/components/HealthReferencePanel.tsx` must contain `HealthReferencePanel`, `HealthReferenceModal`, `platformBridge.openExternalUrl`, `URL.revokeObjectURL` — *Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.*
 - `src/App.tsx` must contain `HealthReferenceModal`, `vetDocsReminder.showBanner` — *App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.*
-- `src/components/settingsScreenStoreProps.ts` must contain `onOpenHealthReference` — *The settings screen’s store-derived props must still pass the health-reference opener through, so the Health modal opens from Settings after the store-facade refactor.*
+- `src/components/settingsScreenStoreProps.ts` must contain `onOpenHealthReference` — *Settings lost its own launcher attribute when the props moved into a builder (IMP-393); without this pin the health library could quietly stop being offered from Settings while…*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `onOpenHealthReference` — *Species Dashboard must expose quick Health Wikis & Vet PDFs launcher.*
 - `src/components/HerdScreen.tsx` must contain `onOpenHealthReference` — *Animal Health Journal must expose contextual Health Wikis & Vet PDFs launcher.*
 - `src/components/SettingsAndSyncScreen.tsx` must contain `onOpenHealthReference` — *Barn Settings must expose Health Reference Wikis & Local Vet PDF Folder launcher.*
@@ -1691,7 +1691,7 @@ npm run lint && npm run build
 
 **Automated Invariants Checked:**
 - `src/components/SettingsAndSyncScreen.tsx` must contain `Settings &amp; Preferences`, `onOpenAdmin`, `handleOpenAboutTrigger`, `AboutModal` — *SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.*
-- `src/components/settingsScreenStoreProps.ts` must contain `onOpenAdmin` — *The admin panel stays reachable from Settings: the store-derived props must keep exposing the admin opener, not only the component’s own handlers.*
+- `src/components/settingsScreenStoreProps.ts` must contain `onOpenAdmin` — *The Admin entry point moved from the shell's settings block into the builder (IMP-393); the prop-level pin follows it so a builder that forgets it cannot compile as if Admin were…*
 - `src/components/AboutModal.tsx` must contain `The Free Pedigree Project`, `100% On-Device`, `Zero Telemetry`, `AGPL-3.0` — *AboutModal must present app details, offline architecture, and AGPL-3.0 license.*
 - `src/App.tsx` must contain `returnRouteFromPrompts` — *App.tsx must wire the Admin entry point and still track return routing for PromptsDirectoryScreen, which now opens from Admin.*
 
@@ -6589,21 +6589,6 @@ Status:     active
 2. Keep the reconcile call in `scripts/post-git-merge.sh` next to the ledger regeneration; without it a merge ships the stale pair and `verify:plans` fails on `main`.
 3. Run `npm run plans:claim -- reconcile` by hand after resolving a plan-file merge conflict, then commit the rewritten markers in the same commit.
 
-## 2026-12-01 — Settings Gets A Store-Facade Builder Like The Other Three Screens
-Why:        Every other screen had its props built by one named builder, so the shell no longer knew which store key fed which prop — Settings was the exception, and it was the largest hand-wired block left.…
-Changed:    `src/components/settingsScreenStoreProps.ts`, `src/components/__tests__/settingsScreenStoreProps.test.tsx`, `src/components/README.md`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `MODULES.md`, `EXTRACTION_INVENTORY.md`, `docs/plans/handoff-store-facade-adoption.yaml`, `src/domain/improvements/claims/IMP-391.json`, `src/domain/improvements/entries/imp-391.ts`, `src/domain/improvements/prose/imp-391.ts`, `IMPROVEMENTS.md`
-Status:     active
-
-**Automated Invariants Checked:**
-- `src/components/settingsScreenStoreProps.ts` must contain `buildSettingsScreenProps`, `calendarModuleEnabled ? store.exportTasksToCalendar : undefined` — *The calendar gate is the one decision in this mapping that is not a rename: moving it into the shell would make the screen's launcher depend on who renders it, which is what the…*
-- `src/App.tsx` must contain `buildSettingsScreenProps({` — *The shell keeps one spread and no per-prop mapping; a hand-added attribute beside it is the regression this entry measures.*
-- `src/components/__tests__/settingsScreenStoreProps.test.tsx` must contain `describe('buildSettingsScreenProps'`, `calendarModuleEnabled: false` — *The off-state of the calendar module is the only branch a typecheck cannot prove; without this case a dropped gate still compiles.*
-
-**Restoration Playbook if Overwritten:**
-1. Keep the `ics-calendar` gate inside `buildSettingsScreenProps`; a caller that decides it re-introduces the shell knowledge the seam removes.
-2. Keep `src/App.tsx` down to one `{...buildSettingsScreenProps({...})}` spread for the settings route, and re-pin `BOOT_ENTRY_LOCK_CHECKSUMS` with `npm run relock:boot -- --write` in the same commit as any edit there.
-3. Run `npm run verify:facades` and `npm run verify:contract` after touching a builder: the first proves the screen still reaches the store through the facades, the second proves the 200-key store contract did not move.
-
 ## 2026-12-01 — The Full Suite Uses Both Cores Instead of One
 Why:        `npm run verify` had grown past what a five-minute shell runs comfortably — the gates half is seconds, but the coverage half alone approached the cap — and the fast half of the split could be reported as a full pass.…
 Changed:    `vitest.config.ts`, `src/domain/improvements/prose/imp-392.ts`, `EXTRACTION_INVENTORY.md`
@@ -6617,6 +6602,21 @@ Status:     active
 1. Re-measure before changing the number: time `verify:coverage` with the cap absent and present on the same tree, because the win comes from the second core and a one-core runner gains nothing.
 2. Keep the cap. Raising it to "all cores" is what a bigger machine tempts you into, and each extra fork is another jsdom world competing for the same memory.
 3. Do not switch the pool to threads for speed: it surfaced a timezone-order failure, so the failure would arrive disguised as a flake in a suite that is meant to be deterministic.
+
+## 2026-12-01 — Settings Gets A Store-Facade Builder Like The Other Three Screens
+Why:        Every other screen had its props built by one named builder, so the shell no longer knew which store key fed which prop — Settings was the exception, and it was the largest hand-wired block left.…
+Changed:    `src/components/settingsScreenStoreProps.ts`, `src/components/__tests__/settingsScreenStoreProps.test.tsx`, `src/components/README.md`, `src/App.tsx`, `src/domain/improvementRegistry.ts`, `MODULES.md`, `EXTRACTION_INVENTORY.md`, `docs/plans/handoff-store-facade-adoption.yaml`, `src/domain/improvements/claims/IMP-393.json`, `src/domain/improvements/entries/imp-393.ts`, `src/domain/improvements/prose/imp-393.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/settingsScreenStoreProps.ts` must contain `buildSettingsScreenProps`, `calendarModuleEnabled ? store.exportTasksToCalendar : undefined` — *The calendar gate is the one decision in this mapping that is not a rename: moving it into the shell would make the screen's launcher depend on who renders it, which is what the…*
+- `src/App.tsx` must contain `buildSettingsScreenProps({` — *The shell keeps one spread and no per-prop mapping; a hand-added attribute beside it is the regression this entry measures.*
+- `src/components/__tests__/settingsScreenStoreProps.test.tsx` must contain `describe('buildSettingsScreenProps'`, `calendarModuleEnabled: false` — *The off-state of the calendar module is the only branch a typecheck cannot prove; without this case a dropped gate still compiles.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the `ics-calendar` gate inside `buildSettingsScreenProps`; a caller that decides it re-introduces the shell knowledge the seam removes.
+2. Keep `src/App.tsx` down to one `{...buildSettingsScreenProps({...})}` spread for the settings route, and re-pin `BOOT_ENTRY_LOCK_CHECKSUMS` with `npm run relock:boot -- --write` in the same commit as any edit there.
+3. Run `npm run verify:facades` and `npm run verify:contract` after touching a builder: the first proves the screen still reaches the store through the facades, the second proves the 200-key store contract did not move.
 
 ## 2026-12-01 — The Brand Faces Ship With The App, Not With A CDN
 Why:        `index.html` fetched Fraunces, Plus Jakarta Sans and JetBrains Mono from `fonts.googleapis.com` behind the usual `media="print"` / `onload="this.media='all'"` trick.…
