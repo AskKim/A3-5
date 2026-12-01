@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (178 Non-Test Files: 35 in `src/engine/`, 143 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (182 Non-Test Files: 35 in `src/engine/`, 147 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -91,7 +91,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 125 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 129 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -148,6 +148,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-357.ts` — `pedigree-domain` — Every SQLite Collection Is Saved and Read Back, Not Just Mapped.
 - `src/domain/improvements/entries/imp-358.ts` — `pedigree-domain` — A SQLite Backup Can Never Be Empty, and a Scanned Link Lands Right.
 - `src/domain/improvements/entries/imp-359.ts` — `pedigree-domain` — Private Browsing Keeps Working Instead of Failing Every Save.
+- `src/domain/improvements/entries/imp-360.ts` — `pedigree-domain` — A human-gated release step records `awaiting_human` and moves on, queuing its owner checks in `docs/HUMAN_ACK.md` for the release workflow to enforce.
 - `src/domain/improvements/entries/imp-311.ts` — `pedigree-domain` — Report body switch split into 28 named report builders, one registry entry per file.
 - `src/domain/improvements/entries/imp-312.ts` — `pedigree-domain` — The corruption-recovery dump streams rows in 200-row cursor batches instead of holding every store.
 - `src/domain/improvements/entries/imp-313.ts` — `pedigree-domain` — The sweep/CI parity gate's entry; one file per registry entry.
@@ -185,7 +186,10 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-346.ts` — `pedigree-domain` — A quiet hold is adoptable and a live hold has an owner: claims read `origin/main`, touch/release prove the label.
 - `src/domain/improvements/entries/imp-348.ts` — `pedigree-domain` — Crawl-surface repair: static first paint, a real nav link graph, JSON-LD enrichment, and the robots/sitemap/404 cleanup that took the crawl audit from 42 to 74.
 - `src/domain/improvements/entries/imp-369.ts` — `pedigree-domain` — The Admin operator documents: the pre-release sweep and the agent rules, read in place.
+- `src/domain/improvements/entries/imp-373.ts` — `pedigree-domain` — The OPFS recovery half is covered: vault and archive read-back, index rebuild, the salvage dump and namespace diagnostics.
+- `src/domain/improvements/entries/imp-372.ts` — `pedigree-domain` — Agent rule files are gated: drift, a retired close-out and a dead citation each fail `npm run verify:agent-config`.
 - `src/domain/improvements/entries/imp-370.ts` — `pedigree-domain` — `MarkdownLite` renders those pages instead of their source; one registry entry per file.
+- `src/domain/improvements/entries/imp-371.ts` — `pedigree-domain` — The claim-protocol plan's two open checkpoints move to the V4 list, so the plan can be deleted without losing them.
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Show judge comments and placement notebook engine.
 - `src/domain/ledgerContract.ts` — `pedigree-domain` — Append-only ledger header contract and new-entry shape validator shared by `IMPROVEMENTS.md` and `PROMPT_CHANGES.md`.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Agricultural travel mileage and tax deduction calculator.
@@ -250,7 +254,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/index.ts` — `pedigree-domain` — Application layer barrel export.
 - `src/app/appConfig.interface.ts` — `pedigree-domain` — Re-exports the sterilized `IAppConfiguration` contract from `@engine/primitives/appConfig`, keeps `AppRuntimeServices`, and adds the `IPedigreeAppConfiguration` domain fields.
 - `src/app/moduleHiderIds.ts` — `pedigree-domain` — Dependency-free leaf: framework/content module ids, the `MODULE_STATUS` hide switch, `HIDDEN_MODULE_IDS` for the build plugin, the ownership map and the shared visibility rule.
-- `src/app/ModuleHider.ts` — `pedigree-domain` — The Module Hider: framework and content module registrations (`status: 'active'`) plus this app's metadata, species and terminology configuration; exports `AppModuleId`, the two id lists the Admin chart is keyed by, and `MODULE_HIDER_BEHAVIOUR` (hiding removes surfaces, never module code).
+- `src/app/ModuleHider.ts` — `pedigree-domain` — The Module Hider: framework and content module registrations (`status: 'active'`) plus this app's metadata, species and terminology configuration; exports `AppModuleId`, the two id lists the Admin chart is keyed by, `isAppRouteEnabled` and `PEDIGREE_APP_CONFIG` (the two-sided hiding contract itself lives in `adminModuleReference.ts`, off the boot chunk).
 - `src/app/adminModuleReference.ts` — `pedigree-domain` — Human copy for the Admin module chart: per-module summary, hide effect, evidence class and driving suite, plus the chart/summary builders the Admin screen renders. Keyed by `AppModuleId` so registry drift is a typecheck failure.
 - `src/app/animalProfileSchema.ts` — `pedigree-domain` — Domain animal profile schema normalization and JSON serialization.
 - `src/app/animalCsvConfig.ts` — `pedigree-domain` — Pedigree animal CSV import/export schemas.

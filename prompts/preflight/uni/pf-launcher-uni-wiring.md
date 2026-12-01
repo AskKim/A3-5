@@ -17,6 +17,7 @@
 | modularity-check | preflight | `run/modularity-check.md` | REUSABLE | A | ai-studio → freebuff |
 | spaghetti-audit | preflight | `run/spaghetti-audit.md` | REUSABLE | A | ai-studio → freebuff |
 | memory-audit | preflight | `run/memory-audit.md` | REUSABLE | A | ai-studio → freebuff |
+| agent-optimization-audit | preflight | `run/agent-optimization-audit.md` | REUSABLE | A | ai-studio → freebuff |
 | reusability-check | preflight | `run/reusability-check.md` | REUSABLE | A | ai-studio → freebuff |
 | core-hygiene | preflight | `run/core-hygiene.md` | REUSABLE | A | ai-studio → freebuff |
 | release-check-p1 | release | `run/release-check.md` | REUSABLE | A | ai-studio → freebuff |
@@ -47,8 +48,9 @@ branch + version + HEAD and skips it with the completion timestamp.
   no human gates, so it always reaches the end.
 - **release** — the tail in `pf-release-uni.md`. It only runs when cutting a release, because
   it ends in decisions a person has to make. A step in this track may declare
-  `human_signoff`, which `preflight-log.mjs` turns into `awaiting_human` unless
-  `--human-signoff "<who/how>"` is supplied. The generator rejects a human gate on a
+  `human_signoff`, which `preflight-log.mjs` records as `awaiting_human` without holding the
+  run: its items are queued in `docs/HUMAN_ACK.md`, and `.github/workflows/release.yml`
+  refuses to cut while any of them is unticked. The generator rejects a human gate on a
   `preflight` step, because that would block every ordinary run.
 
 ## Phase Routing And Runner Brackets

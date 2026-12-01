@@ -105,7 +105,7 @@ export const ALPHA_4_MILESTONES: ReleaseMilestone = {
   version: '0.1.0-alpha.4',
   label: 'Alpha 4',
   summary:
-    'Shelved from the V3 triage on 2026-11-30: the QR exchange carried over from Alpha 3 (one item, kept in the Alpha 3 record with an Alpha 4 target), structural chunk debt, the standalone engine extraction, and two follow-ups from the registry review: claim safety and a handoff landing check.',
+    'Shelved from the V3 triage on 2026-11-30: the QR exchange carried over from Alpha 3 (one item, kept in the Alpha 3 record with an Alpha 4 target), structural chunk debt, the standalone engine extraction, two follow-ups from the registry review (claim safety and a handoff landing check), and the two checkpoints left over when the claim-protocol plan was retired (claim relationships and instruction invariants).',
   status: 'planned',
   items: [
     {
@@ -142,12 +142,28 @@ export const ALPHA_4_MILESTONES: ReleaseMilestone = {
       id: 'handoff-landing-check',
       title: 'Handoff landing check',
       description:
-        'A `npm run handoff:land` command that fails on conflict markers, stale rendered files, a HEAD that the fetched `origin/main` does not contain, and a claim with no entry — so the landing step of a handoff is checked by a command instead of by memory.',
+        'A `npm run verify:landed -- <sha>…` that proves each commit is on the fetched `origin/main` (or `origin/release` with `--branch release`) and, folded into it, a `npm run handoff:land` command that fails on conflict markers, stale rendered files, a HEAD that the fetched `origin/main` does not contain, and a claim with no entry — so the landing step of a handoff is checked by a command instead of by memory.',
       targetRelease: '0.1.0-alpha.4',
       status: 'planned',
       details: [
+        '`verify:landed` prints the one push or merge line to run on failure, and the `AGENTS.md` §8 "Check the landing instead of assuming it" bullet points at the command instead of describing the judgement in prose, so every platform gets the same answer. Prove both directions: the current `HEAD` passes, and a scratch commit on a throwaway local branch fails with the printed fix.',
         'A local pre-push hook cannot cover pushes made through the GitHub API, so this is a command the agent runs before pushing, named in the closing line of the handoff protocol.',
         'Next cycle, not Alpha 3: the release is one row from its tag and this adds a gate, not release copy.',
+      ],
+    },
+    {
+      id: 'claim-relationships',
+      title: 'Claim relationships and instruction invariants',
+      description:
+        'Close what the parent rule leaves open: a grandchild can point at a released parent, two plans can run the same job under different names with no link between them, and the close-out rule four platforms must follow lives only in prose.',
+      targetRelease: '0.1.0-alpha.4',
+      status: 'planned',
+      details: [
+        '`touch` and `release --with-children` walk the whole parent chain, and `childClaimProblem` checks the root, so no grandchild is orphaned pointing at a released parent — or the domain rule states max depth 1 and the gate enforces it; pick one and say which in the rule\u2019s comment.',
+        'A claim whose goal or topic stem duplicates an open plan fails until the new file is claimed with `--parent` or acknowledged with `--duplicate-of`, so the same job cannot run under two names with no link.',
+        'The close-out sentences in `AGENTS.md` §7–§8 and the landing/claim rules in `GEMINI.md` get `requiredSubstrings` invariants in the shape the prompt registry already uses, so the four-platform rule cannot drift silently again.',
+        'Move `prompts/master_system_prompt_old_v4.md` under `prompts/archive/` with a do-not-load header, and reject `Complete: [Task Name]` anywhere under `prompts/` except that archived path.',
+        'Carried over from the retired `handoff-claim-protocol` plan with its two pre-tag siblings already landed as IMP-346; files are `src/domain/planClaims.ts`, `scripts/verify-plans.ts`, `AGENTS.md`, `GEMINI.md` and `prompts/`.',
       ],
     },
   ],

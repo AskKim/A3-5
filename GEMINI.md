@@ -2,6 +2,11 @@
 
 > Applies to **all** coding assistants, models, and platforms (Gemini, Claude, Codex, Copilot, Cursor, Windsurf, Cline, Roo, Aider, etc.) when working in this repository.
 
+## Stack & Layer Boundaries
+- The web app (`src/`, `index.html`, `vite.config.ts`, `package.json`) stays **React + Vite + TypeScript**; `android-wrapper/` is a thin Kotlin WebView shell, never a second implementation.
+- **Three-Layer Boundaries:** `@engine/*` (`src/engine/` — zero livestock/pedigree terms, zero DOM outside `bridge/` & `storage/`), `@features/*` (`src/features/` — zero cross-feature sibling imports), `@domain/*` (`src/domain/` — pure TS, zero DOM), `@app/*` (`src/app/` — composition root). Never import from `/import/` or `/old/`.
+- Never silence type errors with `as any`, `@ts-ignore` or `@ts-expect-error`; fix the root type. `BOOT_ENTRY_LOCK_CHECKSUMS` protects `src/main.tsx`, `src/App.tsx` and `index.html`.
+
 ## Token Discipline (Required)
 Edit existing files with targeted diffs (`str_replace` / patch), never whole-file rewrites. Report `git diff`, not full file contents. Read only the line window you need, batch independent tool calls, keep scratch files in `/tmp`, and never re-save an account skill just to test read-back. Full rules: `AGENTS.md` §6.
 
@@ -34,7 +39,7 @@ Whenever project rules (`GEMINI.md`, `AGENTS.md`, or `prompts/master_system_prom
 - **A large project that splits out a secondary handoff keeps both claims.** Splitting is not handing the parent off: the chat is still doing that work, just in a second file. Claim the child with `--parent handoff-<parent>` (which claims or re-affirms the parent for the same label), `touch` the child on later runs — that refreshes the parent too — and `release` the parent only through `--with-children`, which releases the pair. `verify:plans` fails a child whose parent is unclaimed, held by another label, finished, quiet or in a parent cycle, so the parent cannot drop back to free while its child is open.
 - Label convention: `c` plus the first six hex characters of the chat id (`c76027a`), so two chats are distinguishable without prose; a project-level holder may use a plain kebab slug (`platform-capabilities`). The label is 2–24 chars of `a-z`, `0-9`, `-`.
 - `verify:plans` owns the pair: it fails on a malformed label, on a `held_by:` with no claim file, on a claim and marker naming different chats, on a claim whose plan is finished or gone, on a hold left on a file with no open steps, and on a secondary claim whose parent is not live under the same label. A claim is a heartbeat, not a transcript: it shows the hold is current, never what another chat is doing.
-- Example: `ALIGNED` / `PENDING: handoff-platform-depth, handoff-modularity-reusability` / `HELD: handoff-platform-capabilities (platform-capabilities)` / `EXISTING INCOMPLETE: handoff-barn-store-improvements`.
+- Example: `ALIGNED` / `PLANS: mine=none held=0 open=0` / `STATUS: agent config gate green` / … / `Need from you: push 08b1fa2 to main`.
 
 ## Auto-Handoff for Complex Features & "Write and Build a Handoff"
 Trigger when filesystem write tools are available and asked to build/change a non-trivial feature spanning `>= 3 files` or `>= 3 steps`, OR asked to "write and build a handoff to do X" / "create and build a handoff for X" (skip in read-only/ask/PR-review modes, and skip for trivial single-feature + unit-test pairs unless requested):

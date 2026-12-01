@@ -19,7 +19,12 @@
  *   2. a bare suite run (`npm test`) anywhere — the coverage gate already runs every test file once;
  *   3. a chain gate CI never runs;
  *   4. a gate CI runs that the chain does not, unless it is declared build-only below;
- *   5. a build-only declaration that no longer matches anything in CI.
+ *   5. a build-only declaration that no longer matches anything in CI;
+ *   6. a bare `npm test` in the full-sweep table, where it would run the suite a second time beside
+ *      the aggregate step;
+ *   7. a gate CI runs that the full-sweep table never names — the aggregate row covers the `verify`
+ *      chain, but a build-only gate has no aggregate, so it needs its own step;
+ *   8. a gate the full-sweep table promises that CI never runs.
  *
  * Build-only gates are legitimate: they read `dist/`, which only exists after the build step, so they
  * cannot live inside `verify` (AGENTS.md §5.3). Anything else must be in both lists.
@@ -104,6 +109,55 @@ for (const gate of Object.keys(BUILD_ONLY)) {
   }
 }
 
+/**
+ * The full-sweep table in `AGENTS.md` is the third list: earlier it named eight of the chain's gates as
+ * if that were all of them and never named `verify:hidden-omission`, so a sweep skipped a gate CI runs.
+ * Comparing it here is what stops the table going stale the next time a gate is added.
+ */
+const SWEEP_DOC = path.join(process.cwd(), 'AGENTS.md');
+
+/** Gates the sweep runs that CI deliberately does not, each because another workflow owns it. */
+const SWEEP_ONLY: Readonly<Record<string, string>> = {
+  'preflight:lint': 'gated by preflight.yml, not ci.yml',
+};
+
+const sweepDoc = fs.existsSync(SWEEP_DOC) ? fs.readFileSync(SWEEP_DOC, 'utf8') : '';
+const phaseOne = /### Phase 1 [^\n]*\n([\s\S]*?)(?=\n### |\n## )/.exec(sweepDoc);
+let sweepGateCount = 0;
+
+if (!phaseOne) {
+  problems.push(
+    '`AGENTS.md` has no "### Phase 1" section — that table is the gate list a sweep reads, so losing it hides every gate'
+  );
+} else {
+  const sweepGates = new Set(
+    [...phaseOne[1].matchAll(/npm run ([\w:.-]+)/g)].map((match) => match[1])
+  );
+  sweepGateCount = sweepGates.size;
+
+  // A cell that leads with the command, so prose warning against the bare suite is not itself a hit.
+  if (/\|\s*`npm test`/.test(phaseOne[1])) {
+    problems.push(
+      'the full-sweep table runs a bare `npm test` — `verify:coverage` already executes every test file, so the suite runs twice'
+    );
+  }
+  for (const gate of ciSet) {
+    if (sweepGates.has(gate)) continue;
+    if (chainSet.has(gate) && sweepGates.has('verify')) continue;
+    problems.push(
+      chainSet.has(gate)
+        ? `CI runs "${gate}" but the full-sweep table names neither it nor the \`verify\` aggregate that runs it`
+        : `CI runs "${gate}" but the full-sweep table never names it — a build-only gate has no aggregate row, so it needs its own Phase 1 step`
+    );
+  }
+  for (const gate of sweepGates) {
+    if (gate === 'verify' || ciSet.has(gate) || SWEEP_ONLY[gate]) continue;
+    problems.push(
+      `the full-sweep table runs "${gate}" but CI never does — chain it into \`verify\` and CI, or drop the row`
+    );
+  }
+}
+
 if (problems.length > 0) {
   console.error(`[verify:sweep-parity] FAIL — ${problems.length} parity problem(s):`);
   for (const problem of problems) console.error(`  - ${problem}`);
@@ -111,5 +165,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `[verify:sweep-parity] PASS — ${chainSet.size} chain gate(s) all run in CI, ${ciSet.size} CI command(s) accounted for, ${Object.keys(BUILD_ONLY).length} build-only.`
+  `[verify:sweep-parity] PASS — ${chainSet.size} chain gate(s) all run in CI and reachable from the full-sweep table, ${ciSet.size} CI command(s) accounted for, ${sweepGateCount} named in the sweep, ${Object.keys(BUILD_ONLY).length} build-only.`
 );

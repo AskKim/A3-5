@@ -1,7 +1,13 @@
 Before reading code, answering questions, or proposing edits, read and strictly follow all binding rules in `prompts/master_system_prompt.md`, `GEMINI.md`, and `AGENTS.md`.
 
-- Emit `ALIGNED` + `PENDING: handoff-<topic>, plan-<topic>` (names only) / `EXISTING INCOMPLETE: ...` / `NO PENDING WORK` on active coding tasks (`docs/plans/`, excluding `suggestions-backlog.md`).
-- Treat `release` (and any branch a live site serves), `deploy-pages.yml`, the `release.yml` deploy steps, the Pages source and the `404.html` / site-identity wiring as live elsewhere: never push to, retarget, disable, delete or "tidy" them unless the request names that thing.
-- Keep the web app (`src/`, `index.html`, `vite.config.ts`) strictly React + Vite + TypeScript (ES2018); `android-wrapper/` is a thin WebView shell only.
-- Enforce three-layer isolation (`@engine/*`, `@features/*`, `@domain/*`, `@app/*`), zero `as any` / `@ts-ignore` / `@ts-expect-error`, and `"YYYY-MM-DD"` date strings.
-- Run `npm run verify` and `npm run build` before finishing code edits.
+**Last-Edited:** 2026-12-01 · **Canonical source:** `AGENTS.md` §7/§8. This file is a copy; when it and `AGENTS.md` disagree, `AGENTS.md` wins.
+**Platform:** Cline reads this file on every task and has no path-scoped rules of its own; it is the summary, not a second rulebook.
+
+## Quick Non-Negotiables (For Cline Chat / Inline Edits)
+- **Startup Check:** On active coding tasks, emit `ALIGNED`, then the one line `PLANS: mine=<topic|none> held=<n> open=<n>` (from `npm run verify:plans -- --mine <label>`, or `NO PENDING WORK` when `docs/plans/` holds no handoff/plan file; add `EXISTING INCOMPLETE: …` only for another chat's open file), then `STATUS: <state of the work, ≤45 chars>`; end every reply with `Need from you: …`.
+- **Live Hosting Off-Limits:** `release` (and any branch a live site serves), `deploy-pages.yml`, the `release.yml` deploy steps, the Pages source, the custom domain and the `404.html` / site-identity wiring are live in another environment. Never push to, rebase, retarget, disable, delete or "tidy" them unless the request names that thing.
+- **React PWA Only:** The web app (`src/`, `index.html`, `vite.config.ts`, `package.json`) MUST stay React + Vite + TypeScript (ES2018). `android-wrapper/` is strictly a thin Kotlin WebView shell—never rewrite the PWA in Kotlin.
+- **Three-Layer Boundaries:** `@engine/*` (`src/engine/` — zero livestock/pedigree terms, zero DOM outside `bridge/` & `storage/`), `@features/*` (`src/features/` — zero sibling imports), `@domain/*` (`src/domain/` — pure TS, zero DOM), `@app/*` (`src/app/` — composition root). Never import from `/import/` or `/old/`.
+- **Strict Safety & Dates:** Never use `as any`, `@ts-ignore`, or `@ts-expect-error`. Store calendar dates as `"YYYY-MM-DD"` strings (`Date.UTC` arithmetic). Protect `BOOT_ENTRY_LOCK_CHECKSUMS` (`src/main.tsx`, `src/App.tsx`, `index.html`) and `/prompts/`.
+- **Token-Saving Edits:** Change existing files with targeted diffs, never whole-file rewrites; report `git diff`, not whole files; read only the needed line window; keep scratch files in `/tmp`. Full rules: `AGENTS.md` §6.
+- **Verify:** Run `npm run verify` and `npm run build` before completing code changes, plus `npm run verify:chunks` on the build output when imports changed; log significant changes under `src/domain/improvements/` (a new `entries/imp-<NNN>.ts` after `npm run improvements:id -- claim`, or a `registry-part-*.ts` part, with `decidedOn`/`status`/`rejected`) and regenerate with `npm run regen:ledgers`; never hand-edit `IMPROVEMENTS.md`. Prompt revisions go in `src/domain/promptRegistry.ts` and are gated by `npm run verify:prompts`.
