@@ -52,3 +52,38 @@ export const SLICE_CORE_PORT_KEYS: ReadonlyArray<keyof SliceCorePorts> = [
 export function createSliceCorePorts(config: SliceCorePorts): SliceCorePorts {
   return config;
 }
+
+/**
+ * The restore-order capabilities every restore path shares.
+ *
+ * A restore is only safe in one order: write a safety backup, drop the photo cache, replace the
+ * snapshot, clear the sync and backup-reminder state, then refresh the vault listing. Two slices
+ * run that order — the rolling vault and the OPFS vault — and each was handed its seven callbacks
+ * by hand at its own call site. Built once, a path cannot silently drop the cache clear and leave
+ * the previous workspace's photos on screen.
+ */
+export interface SliceRestorePorts {
+  wipedRecoveryDetected: boolean;
+  saveSafetyRollingBackup: (snapshot: WorkspaceSnapshot, note?: string) => Promise<unknown>;
+  replaceSnapshot: (snapshot: WorkspaceSnapshot) => Promise<void>;
+  clearPhotoCache: () => void;
+  clearLocalSyncAndBackupReminderState: () => Promise<void>;
+  clearWipedRecoveryContext: () => void;
+  refreshVaultAndArchives: () => Promise<void>;
+}
+
+/** The keys `createSliceRestorePorts` owns; a restore slice must not be asked to supply one. */
+export const SLICE_RESTORE_PORT_KEYS: ReadonlyArray<keyof SliceRestorePorts> = [
+  'wipedRecoveryDetected',
+  'saveSafetyRollingBackup',
+  'replaceSnapshot',
+  'clearPhotoCache',
+  'clearLocalSyncAndBackupReminderState',
+  'clearWipedRecoveryContext',
+  'refreshVaultAndArchives',
+];
+
+/** Builds the restore bundle. Identity-returning, like the core bundle. */
+export function createSliceRestorePorts(config: SliceRestorePorts): SliceRestorePorts {
+  return config;
+}

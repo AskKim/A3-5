@@ -46,6 +46,8 @@ export const IMP_380: ImprovementEntry = {
     'scripts/verify-a11y-targets.ts',
     'scripts/verify-reflow.ts',
     'scripts/verify-reflow-browser.ts',
+    'scripts/reflow-browser-sample.ts',
+    'src/domain/__tests__/reflowBrowserSample.test.ts',
     'scripts/verify-sweep-parity.ts',
     'EXTRACTION_INVENTORY.md',
   ],
