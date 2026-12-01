@@ -18,7 +18,7 @@
  *   1. a platform file missing a non-negotiable (React lock, boot lock, layer boundaries, no type
  *      escapes, verify command, `PLANS:`/`STATUS:` protocol, turn-end line, logging destination,
  *      live-hosting lock, owner-only releases and tags, landing authority, gates on the landed tip,
- *      canonical pointer);
+ *      landing at block boundaries, canonical pointer);
  *   2. retired wording (`PENDING: handoff-…`, `HELD: handoff-…`, the old
  *      `improvementRegistry.ts` + `IMPROVEMENTS.md` logging instruction, the `Prepare the gate row
  *      and hand off` ending), or a file that still
@@ -110,6 +110,13 @@ const INVARIANTS: readonly Invariant[] = [
     id: 'landed-row',
     label: 'Gates run on the landed tip',
     needles: ['gate row on the landed tip'],
+  },
+  {
+    // Owner policy 2026-12-01: a handoff syncs at its start and lands each block, so work another
+    // chat already landed is not re-solved from a stale tree.
+    id: 'block-landing',
+    label: 'Landing at block boundaries',
+    needles: ['npm run handoff:sync', 'block boundary'],
   },
   {
     id: 'logging',

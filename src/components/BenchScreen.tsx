@@ -735,7 +735,7 @@ export function BenchScreen({
                       value={weightInput}
                       onChange={(e) => setWeightInput(e.target.value)}
                       placeholder={weightMeta.placeholder}
-                      className="flex-1 min-h-[46px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base font-mono font-semibold"
+                      className="flex-1 min-w-0 min-h-[46px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base font-mono font-semibold"
                     />
                     {activeAnimal.weightGrams > 0 && (
                       <button
