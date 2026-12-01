@@ -764,8 +764,13 @@ export function parseWorkspaceBackupJsonWithStamp(
   // A backup written by a newer build can carry fields this build has never heard of. Parsing it
   // succeeds, and then the next save writes this build's own field list back — the newer data is
   // gone with no error to show for it. Refuse it by name while the file is still intact.
+  // `version` is the schema number on a direct payload — including a legacy `pedigree-backup` one —
+  // and the container-format revision on a vault envelope, which this parser refuses just below.
+  const isEnvelopeRoot =
+    formatTagMatches(raw.format, 'pedigree-vault-backup') ||
+    (typeof raw.snapshot === 'object' && raw.snapshot !== null);
   const declaredSchemaVersion = readDeclaredSchemaVersion(raw, {
-    legacyVersionField: !formatTagMatches(raw.format, 'pedigree-backup'),
+    legacyVersionField: !isEnvelopeRoot,
   });
   assertSchemaNotFromFuture(declaredSchemaVersion, 'backup file');
 
