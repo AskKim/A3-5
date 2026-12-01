@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (364)
+## Logged Improvements (365)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6344,6 +6344,20 @@ Status:     active
 1. Keep the release path described as one manual press: `workflow_dispatch` with the version in the form, never a local `git tag` + `git push`.
 2. If the tag trigger is ever removed from `release.yml`, drop the "never push a tag" warnings in the same change — a warning about a trigger that no longer exists becomes noise.
 3. Do not describe the release as automatic in any surface: the owner dispatches it, and `docs/HUMAN_ACK.md` rows are ticked at that same press.
+
+## 2026-12-01 — Sweep Hygiene Says When the Running Node Major Is Not the One .nvmrc Names
+Why:        A local sweep reported PASS on Node 24 for a tree whose `.nvmrc` and `engines.node` both say 26, because the two files CI and the package compare are text and neither was compared with the interpreter doing the work.…
+Changed:    `scripts/verify-sweep-hygiene.ts`, `scripts/README.md`
+Rejected:   Failing the gate on a running-major mismatch: it would turn an AI Studio or sandbox boot on another major into a red chain with no way to pass locally, and the mismatch is advisory information rather than repo drift.
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-sweep-hygiene.ts` must contain `process.versions.node`, `WARN`, `mkdtemp` — *The warning is only real while the gate reads the running runtime; keeping it out of `problems` is what makes it a warn rather than a fail.*
+
+**Restoration Playbook if Overwritten:**
+1. On a mismatch, install the `.nvmrc` major (this tree used Node 26.14.0 LTS into a scratch prefix, never the repo) and re-run the chain before trusting a green result.
+2. Keep the running-major line a warning: promoting it to a failure blocks every sweep on a host the tree does not control, which is the reason AI Studio boots still work.
+3. `.nvmrc` stays a bare major; `verify:sweep-hygiene` compares majors only, so a patch bump needs no edit.
 
 ## 2026-12-01 — The Per-File Entries Stop Carrying Their Own Prose
 Why:        The registry payload grows with every entry because prose is the bulk of it. Establish the seam in S1, then move the per-file entries first so the pattern — and the gate that proves the ledger did not change — is settled before the five…

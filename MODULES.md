@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 453
-- **Reusable Framework (non-content-specific):** 67 (14.8%)
+- **Total Non-Test Source Modules:** 455
+- **Reusable Framework (non-content-specific):** 67 (14.7%)
   - Engine Foundation (`src/engine/`): 35
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 386 (85.2%)
-  - Domain Engines (`src/domain/`): 207
+- **Content-Specific Modules:** 388 (85.3%)
+  - Domain Engines (`src/domain/`): 209
   - App Composition & Configs (`src/app/`): 33
   - Storage Adapters & Workers (`src/storage/`): 30
   - Native Bridge (`src/native/`): 1
@@ -118,9 +118,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (386)
+## 2. Content-Specific Modules (388)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (207)
+### Domain Engines & Compatibility Facades (`src/domain/`) (209)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -223,6 +223,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-375.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-376.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-377.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-378.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/granularity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-310.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -281,6 +282,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/prose/imp-375.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-376.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-377.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-378.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/rationales.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/registry-part-01.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

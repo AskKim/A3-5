@@ -72,3 +72,4 @@ parts still carry their prose inline until their own slice of the handoff moves 
 | `imp-375.ts` | `IMP-375` |
 | `imp-376.ts` | `IMP-376` |
 | `imp-377.ts` | `IMP-377` |
+| `imp-378.ts` | `IMP-378` |

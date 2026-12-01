@@ -7,18 +7,16 @@
  *
  * Lazily resolved prose for one entry: `loadImprovementsProse()` dynamic-imports the generated
  * `./index.ts` beside this file, so the ledger renders exactly what this module holds without
- * these strings riding in the data chunk.
+ * these strings riding in the data chunk. Moved here by S2 of `handoff-registry-prose-split`.
  */
 import type { ImprovementProse } from '../types';
 
 export const PROSE_IMP_377: ImprovementProse = {
-  summary:
-    'Moves the three prose fields (`summary`, `userIntent`, `restorePlaybook`) out of the 52 `entries/imp-NNN.ts` modules into one `improvements/prose/imp-NNN.ts` each, behind a generated `prose/index.ts` that `loadImprovementsProse()` dynamic-imports — so the ledger still renders every word while the strings leave the data chunk. `ImprovementEntry` now types all three as optional, `inlineProse()` covers the frozen parts that still carry theirs until S3 and S4, and both Node scripts resolve the same map (`regen-ledgers` and `verify-improvements` pass it to the synchronous renderers). `regen:entries` now also generates and drift-checks the prose index, and `verify:entries` fails on a prose module with no entry behind it or an entry that still keeps a prose field inline. The 52-entry `IMPROVEMENTS.md` render was byte-identical before the entry itself was added; the three consumers (`DiagnosticsAndSupportPanel` download, copy and recovery JSON) read `entry.summary` through the loaded map instead of the entry. Measured on the build: the `improvement-registry` data chunk fell from 1,076 KiB to 999 KiB, paid for by one boot chunk (Vite\'s shared preload helper, boot 1,228 → 1,229 KiB), and the cycle baseline was re-recorded around that helper — which re-pointed IMP-298\'s pinned allowlist row to the surviving cycle shape.',
-  userIntent:
-    'The registry payload grows with every entry because prose is the bulk of it. Establish the seam in S1, then move the per-file entries first so the pattern — and the gate that proves the ledger did not change — is settled before the five frozen legacy parts are codemodded.',
+  summary: '`scripts/verify-sweep-hygiene.ts` compares `process.versions.node` with the major in `.nvmrc` and prints `[verify:sweep-hygiene] WARN — this run is on Node <running> but .nvmrc names <pinned> — CI installs <pinned>.x, so a green local run is not the runtime that ships`. The warning is printed where it is detected and never added to the failure list, so the gate exits 0 and the line stays green while the mismatch is visible. Measured before the change: the full `verify` chain and `verify:coverage` were run on Node 26.14.0 and Node 24.22.1 against the same tree, and the coverage totals matched to within 0.01 (76.62/65.69/68.95/78.53 on 26 against 76.63/65.70/68.95/78.53 on 24).',
+  userIntent: 'A local sweep reported PASS on Node 24 for a tree whose `.nvmrc` and `engines.node` both say 26, because the two files CI and the package compare are text and neither was compared with the interpreter doing the work. Warn instead of fail: an AI Studio boot, an agent sandbox or a bare host can be a major behind, and failing there would block every local sweep on a runtime the tree does not control.',
   restorePlaybook: [
-    'Restore the dynamic import: `loadImprovementsProse()` must read `./improvements/prose`, which is what keeps prose out of the data chunk; a static import there puts it back.',
-    'Re-add the gate rather than the data: `scripts/registry-entries.ts` fails on inline prose and on a stale `prose/index.ts`, so a missing prose module is a failed check, not a silent empty ledger block.',
-    'Keep `ImprovementEntry` prose optional and render through `prose?.[entry.id] ?? inlineProse(entry)`; making the fields required again forces prose back onto every entry module.',
+    'On a mismatch, install the `.nvmrc` major (this tree used Node 26.14.0 LTS into a scratch prefix, never the repo) and re-run the chain before trusting a green result.',
+    'Keep the running-major line a warning: promoting it to a failure blocks every sweep on a host the tree does not control, which is the reason AI Studio boots still work.',
+    '`.nvmrc` stays a bare major; `verify:sweep-hygiene` compares majors only, so a patch bump needs no edit.',
   ],
 };
