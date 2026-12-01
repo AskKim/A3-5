@@ -5,8 +5,11 @@ edit source. Four commands write, each behind an explicit flag: `list-modules.ts
 `regen-ledgers.ts --write`, `verify-dual-audience.ts --write-allowlist` and
 `verify-chunk-graph.ts --write-budget`.
 
-Run the whole set with `npm run verify`. The umbrella deliberately excludes the two build-dependent
-gates (`verify:chunks`, `verify:hidden-omission`, `verify:site-identity`), so a full local pass is:
+Run the whole set with `npm run verify`, which is two steps: `npm run verify:gates` runs the chained
+gates below (about twenty seconds) and `npm run verify:coverage` runs the whole suite under the
+coverage floors (minutes), so a shell with a five-minute cap can run either half on its own. The
+umbrella deliberately excludes the two build-dependent gates (`verify:chunks`,
+`verify:hidden-omission`, `verify:site-identity`), so a full local pass is:
 
 ```bash
 npm run verify
