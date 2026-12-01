@@ -152,7 +152,7 @@ describe('JSON backups — the stamp the file declares', () => {
 
 describe('vault envelopes — `version` is the container, `_schemaVersion` the schema', () => {
   it('ignores a container version far above the schema ceiling', () => {
-    const { envelope } = serializeVaultBackupEnvelope(makeEmptySnapshot(), { vaultKind: 'manual' });
+    const { envelope } = serializeVaultBackupEnvelope(makeEmptySnapshot(), { kind: 'manual' });
     const mutated = { ...envelope, version: 999 };
 
     const migrated = migrateAndValidateBackupEnvelope(JSON.stringify(mutated));
@@ -162,7 +162,7 @@ describe('vault envelopes — `version` is the container, `_schemaVersion` the s
   });
 
   it('still refuses a newer `_schemaVersion` in the same header', () => {
-    const { envelope } = serializeVaultBackupEnvelope(makeEmptySnapshot(), { vaultKind: 'manual' });
+    const { envelope } = serializeVaultBackupEnvelope(makeEmptySnapshot(), { kind: 'manual' });
     expect(() =>
       migrateAndValidateBackupEnvelope(JSON.stringify({ ...envelope, _schemaVersion: NEWER }))
     ).toThrow(/This vault backup was written by a newer version of the app/);

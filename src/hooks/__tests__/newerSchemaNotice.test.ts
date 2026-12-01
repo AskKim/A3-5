@@ -90,12 +90,7 @@ function makeBackingStore(bytes: Uint8Array): {
     },
     keys: async () => [...items.keys()],
     hasItem: async (key) => items.has(key),
-    getQuotaInfo: async () => ({
-      usageBytes: 0,
-      quotaBytes: 0,
-      usageRatio: 0,
-      nearQuota: false,
-    }),
+    getQuotaInfo: async () => ({ bytesUsed: 0, bytesAvailable: 0, quotaBytes: 0, percentageUsed: 0 }),
   } as IStorageAdapter;
   return {
     store,
