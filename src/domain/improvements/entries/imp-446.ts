@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: Held sideways, the app keeps its buttons clear of the notch, taps stop
  * waiting for a double-tap that never comes, a keyboard no longer hides the field you are typing
  * in, and the installed app opens on the same dark plate it loads into.
- * PART 2 — FOR AI / DEVELOPERS: IMP-445, allocated from `claims/IMP-445.json` (claimToken below).
+ * PART 2 — FOR AI / DEVELOPERS: IMP-446, allocated from `claims/IMP-446.json` (claimToken below).
  *
  * Four follow-ups from IMP-440, all measured on the deployed build after the fact:
  *
@@ -33,9 +33,9 @@
  */
 import type { ImprovementEntry } from '../types';
 
-export const IMP_445: ImprovementEntry = {
-  id: 'IMP-445',
-  claimToken: 'db528280-9359-4f2c-ab50-15af0991c21a',
+export const IMP_446: ImprovementEntry = {
+  id: 'IMP-446',
+  claimToken: '47feb177-bde1-4184-af72-31623c6d5ac4',
   title: 'Landscape, Tap Delay, Keyboards And The Launch Flash',
   category: 'workflow-polish',
   release: 'alpha-3',
@@ -62,9 +62,9 @@ export const IMP_445: ImprovementEntry = {
     'public/splash/428x926@3x.png',
     'public/splash/430x932@3x.png',
     'src/domain/improvementRegistry.ts',
-    'src/domain/improvements/entries/imp-445.ts',
-    'src/domain/improvements/prose/imp-445.ts',
-    'src/domain/improvements/claims/IMP-445.json',
+    'src/domain/improvements/entries/imp-446.ts',
+    'src/domain/improvements/prose/imp-446.ts',
+    'src/domain/improvements/claims/IMP-446.json',
     'CHANGELOG.md',
     'EXTRACTION_INVENTORY.md',
     'IMPROVEMENTS.md',
