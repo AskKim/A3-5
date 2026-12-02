@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (468)
+## Logged Improvements (470)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3002,4 +3002,16 @@ Status:     active
 Id:         IMP-498
 Why:        A reader who does not know this codebase should be able to stop after the first section of any internal page and still understand what it is for, and an agent landing new work should get a red build instead of silently adding another…
 Changed:    `scripts/audit-docs.ts`, `scripts/README.md`, `src/components/README.md`, `docs/README.md`, `docs/documentation-audit.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `docs/ARCHITECTURE_GUIDE.md`, `docs/HOW_TO_CREATE_A_RELEASE.md`, `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`, `docs/MISSION_GOALS.md`, `docs/THREAT_MODEL.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `docs/code-spaghetti-audit.md`, `docs/contracts/store-contract.md`, `docs/agent/AGENT_READING_MAP.md`, `docs/agent/FULL_SWEEP_PHASES.md`, `docs/agent/IOS_STORAGE_ROUTING.md`, `docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`, `docs/agent/PLAN_LIFECYCLE.md`, `docs/agent/README.md`, `docs/agent/SILENT_CATCH_REASONS.md`, `docs/decisions/0001-destructive-restore.md`, `docs/decisions/0002-platform-depth-gates.md`, `docs/decisions/0003-retire-pre-rename-storage-names.md`, `docs/decisions/0004-defer-history-rewrite.md`, `src/domain/improvements/claims/IMP-498.json`, `src/domain/improvements/entries/imp-498.ts`, `src/domain/improvements/prose/imp-498.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The New Location Form Stands Alone
+Id:         IMP-499
+Why:        The new-location card was the last self-contained piece of the cages block, and it is where every housing change starts. It moves without touching the field state, so a half-typed label or an open advanced section behaves exactly as before…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/CagesNewCageForm.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-499.json`, `src/domain/improvements/entries/imp-499.ts`, `src/domain/improvements/prose/imp-499.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Shows Header Stands Alone
+Id:         IMP-500
+Why:        The shows heading carried the Add Show control and the block's drag affordance above a long list of show rows. Lifting it keeps a change to that row from meaning a scroll past every show, and leaves the editor and the row list as their own…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowsHeader.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-500.json`, `src/domain/improvements/entries/imp-500.ts`, `src/domain/improvements/prose/imp-500.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active

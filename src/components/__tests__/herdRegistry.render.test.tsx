@@ -22,6 +22,7 @@ import {
   todayDateIso,
 } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import { activeDataFrom } from './activeSpeciesDataFixture';
 
 const TS = '2026-01-15T12:00:00.000Z';
 
@@ -126,42 +127,7 @@ function buildWorkspace(logs: CareLog[], roster: WorkspaceSnapshot['animals'] = 
     animals,
     careLogs: logs,
   });
-  const activeData: ActiveSpeciesData = {
-    speciesProfile,
-    animals,
-    activeAnimals: animals.filter((animal) => animal.status !== 'Archived'),
-    archivedAnimals: animals.filter((animal) => animal.status === 'Archived'),
-    animalPhotos: [],
-    photosByAnimalId: new Map(),
-    primaryPhotoByAnimalId: new Map(),
-    herdById: new Map(animals.map((animal) => [animal.id, animal])),
-    conflictsByAnimalId: new Map(),
-    conflictedAnimalCount: 0,
-    activeConflictAnimalCount: 0,
-    coiByAnimalId: new Map(),
-    cages: [],
-    breedings: [],
-    tasks: [],
-    careLogs: logs,
-    shows: [],
-    feedBatches: [],
-    feedAllocations: [],
-    ledgerEntries: [],
-    processingLogs: [],
-    youthProjectBooks: [],
-    clientContacts: [],
-    waitlistEntries: [],
-    animalReservations: [],
-    woolHarvests: [],
-    mileageLogs: [],
-    journalEntries: [],
-    judgeClubs: [],
-    judgeAssignments: [],
-    judgeExpenses: [],
-    testingRecordCount: 0,
-    nonTestingRecordCount: animals.length,
-    totalRecordCount: animals.length,
-  };
+  const activeData: ActiveSpeciesData = activeDataFrom(snapshot, speciesProfile.name);
   return { activeData, snapshot, settings, speciesProfile };
 }
 

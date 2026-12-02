@@ -55,6 +55,7 @@ import {
   X,
 } from 'lucide-react';
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { DialogShell } from './DialogShell';
 import { BackupStatusEvaluation } from '../domain/backupStatus';
 import { VaultBackupMetadata } from '../domain/backupVault';
 import {
@@ -2684,10 +2685,9 @@ export function SettingsAndSyncScreen({
             if (e.target === e.currentTarget) setShowPromptsModal(false);
           }}
         >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Prompts Directory"
+          <DialogShell
+            ariaLabel="Prompts Directory"
+            tabIndex={null}
             className="w-full max-w-4xl max-h-[90vh] bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-3xl p-5 overflow-y-auto space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-[var(--workspace-border)] pb-3">
@@ -2707,7 +2707,7 @@ export function SettingsAndSyncScreen({
               </button>
             </div>
             <PromptsDirectoryScreen onBackToDevelopment={() => setShowPromptsModal(false)} />
-          </div>
+          </DialogShell>
         </div>
       )}
     </div>

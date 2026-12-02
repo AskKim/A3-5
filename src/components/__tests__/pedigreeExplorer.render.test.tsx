@@ -19,6 +19,8 @@ import { PedigreeScreen } from '../PedigreeScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, WorkspaceSnapshot, PedigreeGenerationDepth } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { activeDataFrom } from './activeSpeciesDataFixture';
 
 vi.mock('../FounderAndHeritabilityPanel', () => ({
   FounderAndHeritabilityPanel: ({ subject }: { subject?: Animal }) => (
@@ -64,42 +66,10 @@ const unrelated = animalFrom(templates[5], { id: 'ped-other', name: 'Willow', se
 const herd = [kit, sire, dam, grandSire, greatSire, unrelated];
 const herdById = new Map(herd.map((animal) => [animal.id, animal]));
 
-const speciesAnimals: ActiveSpeciesData = {
-  speciesProfile,
-  animals: herd,
-  activeAnimals: herd,
-  archivedAnimals: [],
-  animalPhotos: [],
-  photosByAnimalId: new Map(),
-  primaryPhotoByAnimalId: new Map(),
-  herdById,
-  conflictsByAnimalId: new Map(),
-  conflictedAnimalCount: 0,
-  activeConflictAnimalCount: 0,
-  coiByAnimalId: new Map(),
-  cages: [],
-  breedings: [],
-  tasks: [],
-  careLogs: [],
-  shows: [],
-  feedBatches: [],
-  feedAllocations: [],
-  ledgerEntries: [],
-  processingLogs: [],
-  youthProjectBooks: [],
-  clientContacts: [],
-  waitlistEntries: [],
-  animalReservations: [],
-  woolHarvests: [],
-  mileageLogs: [],
-  journalEntries: [],
-  judgeClubs: [],
-  judgeAssignments: [],
-  judgeExpenses: [],
-  testingRecordCount: 0,
-  nonTestingRecordCount: herd.length,
-  totalRecordCount: herd.length,
-};
+const speciesAnimals: ActiveSpeciesData = activeDataFrom(
+  makeEmptySnapshot({ speciesProfiles: [speciesProfile], animals: herd }),
+  speciesProfile.name
+);;
 
 function renderPedigree(options?: {
   activeData?: ActiveSpeciesData;
