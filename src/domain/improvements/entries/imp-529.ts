@@ -36,12 +36,17 @@ export const IMP_529: ImprovementEntry = {
       filePath: 'src/domain/importers/herdBossImporter.ts',
       requiredSubstrings: [
         'function runHerdBossImport(',
-        'function prepareHerdBossImport(',
+        'prepareHerdBossImport,',
+        'return runHerdBossImport(inputs, existingSnapshot, options);',
+      ],
+    },
+    {
+      filePath: 'src/domain/importers/herdBossTables.ts',
+      requiredSubstrings: [
         'function importPrimaryTables(',
         'function resolveSireDamReferences(',
         'function importSecondaryRecords(',
         'function stagePhotosAndFinishImport(',
-        'return runHerdBossImport(inputs, existingSnapshot, options);',
       ],
     },
   ],

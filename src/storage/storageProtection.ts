@@ -23,6 +23,7 @@ import type {
 } from '../domain/developmentGuardrails';
 import type { IPlatformBridge, PlatformContainerInfo } from '@engine/bridge';
 import { isQuotaExceededError } from '@engine/storage/browserProbes';
+import { runTrackedTx } from '@engine/storage/trackedTransaction';
 import { logDiagnosticEvent } from './crashLogger';
 import { detectCurrentDeviceCapability } from './deviceCapabilityDetector';
 import { isOpfsSupported } from '@engine/storage/opfsStream';
@@ -32,7 +33,6 @@ import {
   getSafeLocalStorage,
   getSafeStorageManager,
   trackActiveIdbConnection,
-  trackActiveIdbTransaction,
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
 
@@ -367,46 +367,37 @@ export async function saveRollingSnapshotBackup(
       }
     };
     try {
-      await new Promise<void>((resolve, reject) => {
-        const tx = db.transaction(ROLLING_STORE_NAME, 'readwrite');
-        const untrackTx = trackActiveIdbTransaction(tx);
-        const store = tx.objectStore(ROLLING_STORE_NAME);
-        store.put(entry);
+      await runTrackedTx<void>(
+        db,
+        ROLLING_STORE_NAME,
+        'readwrite',
+        (tx) => {
+          const store = tx.objectStore(ROLLING_STORE_NAME);
+          store.put(entry);
 
-        const metas: Array<{ key: string; savedAtIso: string }> = [];
-        const cursorReq = store.openCursor();
-        cursorReq.onsuccess = () => {
-          const cursor = cursorReq.result;
-          if (cursor) {
-            const val = cursor.value as Partial<StoredRollingBackup> | undefined;
-            if (val?.key) {
-              metas.push({
-                key: val.key,
-                savedAtIso: typeof val.savedAtIso === 'string' ? val.savedAtIso : '',
-              });
+          const metas: Array<{ key: string; savedAtIso: string }> = [];
+          const cursorReq = store.openCursor();
+          cursorReq.onsuccess = () => {
+            const cursor = cursorReq.result;
+            if (cursor) {
+              const val = cursor.value as Partial<StoredRollingBackup> | undefined;
+              if (val?.key) {
+                metas.push({
+                  key: val.key,
+                  savedAtIso: typeof val.savedAtIso === 'string' ? val.savedAtIso : '',
+                });
+              }
+              cursor.continue();
+            } else {
+              metas.sort((a, b) => b.savedAtIso.localeCompare(a.savedAtIso));
+              for (let i = maxRollingCap; i < metas.length; i++) {
+                store.delete(metas[i].key);
+              }
             }
-            cursor.continue();
-          } else {
-            metas.sort((a, b) => b.savedAtIso.localeCompare(a.savedAtIso));
-            for (let i = maxRollingCap; i < metas.length; i++) {
-              store.delete(metas[i].key);
-            }
-          }
-        };
-
-        tx.oncomplete = () => {
-          untrackTx();
-          resolve();
-        };
-        tx.onerror = () => {
-          untrackTx();
-          reject(tx.error);
-        };
-        tx.onabort = () => {
-          untrackTx();
-          reject(tx.error || new Error('Rolling backup write aborted'));
-        };
-      });
+          };
+        },
+        'Rolling backup write aborted'
+      );
     } finally {
       closeDb();
     }
@@ -427,9 +418,11 @@ export async function listRollingSnapshotBackups(): Promise<RollingBackupMeta[]>
     const db = await openRollingIdb();
     const untrackDb = trackActiveIdbConnection(db);
     try {
-      return await new Promise<RollingBackupMeta[]>((resolve, reject) => {
-        const tx = db.transaction(ROLLING_STORE_NAME, 'readonly');
-        const untrackTx = trackActiveIdbTransaction(tx);
+      return await runTrackedTx<RollingBackupMeta[]>(
+        db,
+        ROLLING_STORE_NAME,
+        'readonly',
+        (tx, resolve, reject) => {
         const store = tx.objectStore(ROLLING_STORE_NAME);
         const items: RollingBackupMeta[] = [];
         const req = store.openCursor();
@@ -455,19 +448,15 @@ export async function listRollingSnapshotBackups(): Promise<RollingBackupMeta[]>
             cursor.continue();
           } else {
             items.sort((a, b) => b.savedAtIso.localeCompare(a.savedAtIso));
-            untrackTx();
             resolve(items);
           }
         };
         req.onerror = () => {
-          untrackTx();
           reject(req.error);
         };
-        tx.onabort = () => {
-          untrackTx();
-          reject(tx.error || new Error('Rolling backup list aborted'));
-        };
-      });
+        },
+        'Rolling backup list aborted'
+      );
     } finally {
       untrackDb();
       try {
@@ -490,14 +479,15 @@ export async function loadRollingSnapshotBackup(
     const db = await openRollingIdb();
     const untrackDb = trackActiveIdbConnection(db);
     try {
-      return await new Promise<WorkspaceSnapshot | null>((resolve, reject) => {
-        const tx = db.transaction(ROLLING_STORE_NAME, 'readonly');
-        const untrackTx = trackActiveIdbTransaction(tx);
+      return await runTrackedTx<WorkspaceSnapshot | null>(
+        db,
+        ROLLING_STORE_NAME,
+        'readonly',
+        (tx, resolve, reject) => {
         const req = tx.objectStore(ROLLING_STORE_NAME).get(key);
         req.onsuccess = () => {
           const rec = req.result as StoredRollingBackup | undefined;
           const snap = rec?.snapshot;
-          untrackTx();
           if (
             !snap ||
             typeof snap !== 'object' ||
@@ -511,14 +501,11 @@ export async function loadRollingSnapshotBackup(
           resolve(snap);
         };
         req.onerror = () => {
-          untrackTx();
           reject(req.error);
         };
-        tx.onabort = () => {
-          untrackTx();
-          reject(tx.error || new Error('Rolling backup load aborted'));
-        };
-      });
+        },
+        'Rolling backup load aborted'
+      );
     } finally {
       untrackDb();
       try {
@@ -546,23 +533,16 @@ export async function deleteRollingSnapshotBackup(key: string): Promise<boolean>
     const db = await openRollingIdb();
     const untrackDb = trackActiveIdbConnection(db);
     try {
-      return await new Promise<boolean>((resolve, reject) => {
-        const tx = db.transaction(ROLLING_STORE_NAME, 'readwrite');
-        const untrackTx = trackActiveIdbTransaction(tx);
-        tx.objectStore(ROLLING_STORE_NAME).delete(key);
-        tx.oncomplete = () => {
-          untrackTx();
-          resolve(true);
-        };
-        tx.onerror = () => {
-          untrackTx();
-          reject(tx.error);
-        };
-        tx.onabort = () => {
-          untrackTx();
-          reject(tx.error || new Error('Rolling backup delete aborted'));
-        };
-      });
+      return await runTrackedTx<boolean>(
+        db,
+        ROLLING_STORE_NAME,
+        'readwrite',
+        (tx) => {
+          tx.objectStore(ROLLING_STORE_NAME).delete(key);
+        },
+        'Rolling backup delete aborted',
+        { valueAtComplete: () => true }
+      );
     } finally {
       untrackDb();
       try {

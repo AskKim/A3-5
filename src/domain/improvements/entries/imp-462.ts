@@ -30,7 +30,7 @@ export const IMP_462: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/domain/syncOutbox.ts',
+      filePath: 'src/domain/syncOutbox/diffing.ts',
       requiredSubstrings: ["export function buildDiffEnvelope", "nextCounter: deps.allocateNextLogicalCounter"],
 
     },

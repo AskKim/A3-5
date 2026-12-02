@@ -189,7 +189,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ["'Archived'", 'isAnimalActive', 'normalizeAnimalStatus'],
       },
       {
-        filePath: 'src/domain/importers/herdBossImporter.ts',
+        filePath: 'src/domain/importers/herdBossNormalization.ts',
         requiredSubstrings: ['rawArchivedFlag', 'rawActiveFlag'],
       },
     ],

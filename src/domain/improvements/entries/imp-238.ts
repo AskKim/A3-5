@@ -37,7 +37,7 @@ export const IMP_238: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/domain/importers/herdBossImporter.ts',
+      filePath: 'src/domain/importers/herdBossTables.ts',
       requiredSubstrings: ['claimedByOtherAnimal'],
     },
     {
