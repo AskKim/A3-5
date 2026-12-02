@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (528)
+## Logged Improvements (529)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3362,4 +3362,10 @@ Status:     active
 Id:         IMP-565
 Why:        A gate that cannot fail is worse than no gate: it is the reason nobody looks. Both of these are the only enforcement of a rule stated in prose, so a silent PASS is exactly how the rule stops being true.
 Changed:    `scripts/verify-facades.ts`, `scripts/verify-contract-changelog.ts`, `docs/contracts/store-contract.md`, `src/domain/__tests__/gateScriptsFailClosed.test.ts`, `src/domain/improvements/claims/IMP-565.json`, `src/domain/improvements/prose/imp-565.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Update Machinery Answers Even When Nothing Happens
+Id:         IMP-567
+Why:        A stale build that keeps loading itself, an update check fired from a tab the owner marked offline, and a cache purge that must never touch keeper data are exactly the cases nobody sees when they work — so they need tests, not hope.
+Changed:    `src/storage/pwaUpdateManager.ts`, `src/storage/__tests__/pwaUpdateRemainder.test.ts`, `docs/plans/handoff-coverage-pwa-update.yaml`, `src/domain/improvements/claims/IMP-567.json`, `src/domain/improvements/entries/imp-567.ts`, `src/domain/improvements/prose/imp-567.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
