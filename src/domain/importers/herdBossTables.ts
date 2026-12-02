@@ -50,84 +50,12 @@ import type { PreexistingAnimalMatch } from './conflictResolver';
 import type { HerdBossEntryParseError, NormalizedTable } from './herdBossNormalization';
 import { deterministicEntityId, parseHerdBossAnimalStatus, parseHerdBossSex, pickCell } from './herdBossNormalization';
 import { parseGenotypeString } from '../geneticsEngine';
+import {
+  HERDBOSS_PLATFORM_ID,
+  HERDBOSS_PLATFORM_NAME,
+  type HerdBossImportRunState,
+} from './herdBossRunState';
 
-/** Platform identity shared with the importer; kept here so neither module imports the other. */
-export const HERD_BOSS_PLATFORM = { id: 'herdboss', name: 'HerdBoss (2-ZIP / CSV Export)' } as const;
-
-export interface PendingLineageRef {
-  animalId: string;
-  species: string;
-  breed: string;
-  sireRef: string;
-  damRef: string;
-  paternalGrandsireRef: string;
-  paternalGranddamRef: string;
-  maternalGrandsireRef: string;
-  maternalGranddamRef: string;
-}
-
-export interface QueuedAnimalImage {
-      entry: VirtualArchiveEntry;
-      caption: string;
-      preferPrimary: boolean;
-    }
-
-/** The run state `prepareHerdBossImport` builds; declared here so neither module imports the other. */
-export interface HerdBossImportRunState {    inputs: RawArchiveInput[];
-    existingSnapshot: WorkspaceSnapshot;
-    options: ImporterRunOptions;
-    ts: string;
-    warnings: string[];
-    entryParseErrors: HerdBossEntryParseError[];
-    archiveNames: string[];
-    entries: VirtualArchiveEntry[];
-    deferredMediaCount: number;
-    deferredMediaBytes: number;
-    deferredMediaSampleNames: string[];
-    imageArchiveEntries: VirtualArchiveEntry[];
-    imageByNormPath: Map<string, VirtualArchiveEntry>;
-    imagesByBaseName: Map<string, VirtualArchiveEntry[]>;
-    deferredManifestRowCount: number;
-    missingPhotoZipRefsCount: number;
-    perAnimalImages: Map<string, Set<string>>;
-    queuedImagesByAnimal: Map<string, QueuedAnimalImage[]>;
-    claimedImagePaths: Set<string>;
-    inlinePhotoRefs: {
-        animalId: string;
-        tokens: string[];
-        rawPhotoRef: string;
-        preferPrimary: boolean;
-    }[];
-    recordDeferredImageForAnimal: (animalId: string, imageLabel: string) => void;
-    queueBinaryImageForAnimal: (animalId: string, entry: VirtualArchiveEntry, caption?: string, preferPrimary?: boolean) => void;
-    claimedByOtherAnimal: (entry: VirtualArchiveEntry, forAnimalId: string) => boolean;
-    resolveImageEntry: (rawRef: string, animalHintTokens: string[], forAnimalId: string) => VirtualArchiveEntry | undefined;
-    diagnostics: DetectedTableDiagnostic[];
-    classifiedTables: {
-        table: NormalizedTable;
-        classification: ImportedTableClassification;
-        usedCols: Set<string>;
-    }[];
-    workingSpeciesProfiles: SpeciesProfile[];
-    newSpeciesProfiles: SpeciesProfile[];
-    speciesDetectedSet: Set<string>;
-    ensureSpecies: (rawSpecies: string | undefined, fileBaseName: string) => SpeciesProfile;
-    animalsById: Map<string, Animal>;
-    matchedExistingByAnimalId: Map<string, PreexistingAnimalMatch>;
-    animalLookup: Map<string, string>;
-    pendingLineage: PendingLineageRef[];
-    cagesByKey: Map<string, CageLocation>;
-    breedings: BreedingRecord[];
-    careLogs: CareLog[];
-    tasks: WorkspaceTask[];
-    shows: ShowEvent[];
-    registerLookupToken: (species: string, token: string | undefined, animalId: string, overwrite?: boolean) => void;
-    ensureCageLocation: (species: string, labelRaw: string, sectionRaw?: string) => void;
-    parentLinksResolved: number;
-    placeholderAncestorsCreated: number;
-    resolveOrCreateAncestor: (species: string, refRaw: string, expectedSex: 'Male' | 'Female', defaultBreed: string, disallowSelfId: string) => string;
-    findAnimalByAnyToken: (rawToken: string, preferredSpecies?: string) => Animal | undefined;
-}
 // PASS 1: process `cages_groups` and `animals` first so every primary animal is indexed.
 export function importPrimaryTables(state: HerdBossImportRunState): void {
   const { animalLookup, animalsById, cagesByKey, careLogs, classifiedTables, ensureCageLocation, ensureSpecies, existingSnapshot, inlinePhotoRefs, matchedExistingByAnimalId, pendingLineage, registerLookupToken, ts } = state;
@@ -1479,7 +1407,7 @@ if (animalsById.size === 0 && breedings.length === 0 && careLogs.length === 0 &&
       );
     }
 const reportLines: string[] = [
-      `Importer: ${HERD_BOSS_PLATFORM.name}`,
+      `Importer: ${HERDBOSS_PLATFORM_NAME}`,
       `Archives (${archiveNames.length}): ${archiveNames.join(', ')}`,
       `Existing Animals Matched: ${matchedExistingByAnimalId.size} (${conflicts.length} with data contradictions)`,
       `Matched Animal Photos Staged for Optimization: ${stagedPhotos.length} (${stagedPhotosRawBytes} raw bytes)`,
@@ -1495,8 +1423,8 @@ const reportLines: string[] = [
       ),
     ];
 return {
-      platformId: HERD_BOSS_PLATFORM.id,
-      platformName: HERD_BOSS_PLATFORM.name,
+      platformId: HERDBOSS_PLATFORM_ID,
+      platformName: HERDBOSS_PLATFORM_NAME,
       archiveNames,
       diagnostics,
       stagedPhotos,

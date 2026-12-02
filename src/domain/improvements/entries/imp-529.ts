@@ -27,6 +27,7 @@ export const IMP_529: ImprovementEntry = {
   status: 'active',
   files: [
     'src/domain/importers/herdBossImporter.ts',
+    'src/domain/importers/herdBossRunState.ts',
     'src/domain/improvements/entries/imp-529.ts',
     'src/domain/improvements/prose/imp-529.ts',
     'src/domain/improvements/claims/IMP-529.json',
@@ -36,8 +37,14 @@ export const IMP_529: ImprovementEntry = {
       filePath: 'src/domain/importers/herdBossImporter.ts',
       requiredSubstrings: [
         'function runHerdBossImport(',
-        'function prepareHerdBossImport(',
         'return runHerdBossImport(inputs, existingSnapshot, options);',
+      ],
+    },
+    {
+      filePath: 'src/domain/importers/herdBossRunState.ts',
+      requiredSubstrings: [
+        'function prepareHerdBossImport(',
+        'export type HerdBossImportRunState = ReturnType<typeof prepareHerdBossImport>;',
       ],
     },
     {

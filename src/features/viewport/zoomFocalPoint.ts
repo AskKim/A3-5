@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The zoom-around-a-point sum the pedigree tree and the print preview both do, written once so the two cannot drift.
+ * PART 1 — FOR HUMANS: The zoom-around-a-point sum the tree viewport and the print preview both do, written once so the two cannot drift.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Both viewports kept the same arithmetic: convert the focal point to viewport coordinates, project it
