@@ -88,6 +88,7 @@ The Free Pedigree Project is a digital pedigree book, breeding planner, and herd
 
 ```bash
 npm ci          # deterministic install from the committed lockfile
+npm run prepare # git hooks that keep rendered ledgers in step; run it in every fresh clone
 npm run dev     # dev server on http://localhost:3000
 
 # Every gate: typecheck, tests, coverage floor, and the registry / prompt / module /
