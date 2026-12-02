@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (434)
+## Logged Improvements (435)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4213,4 +4213,9 @@ Status:     active
 ## 2026-12-02 — The Improvement Log Reads By Topic And Renders By Decision
 Why:        The owner asked whether the improvement log could be merged and collapsed, and whether the topics could be widened so agents have more chance to contribute into existing entries.…
 Changed:    `src/domain/improvements/types.ts`, `src/domain/improvements/topics.ts`, `src/domain/improvements/granularity.ts`, `src/domain/improvementRegistry.ts`, `src/domain/__tests__/granularity.test.ts`, `src/domain/__tests__/ledgerContract.test.ts`, `src/domain/improvements/README.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `EXTRACTION_INVENTORY.md`, `vite.config.ts`, `src/domain/improvements/claims/IMP-450.json`, `src/domain/improvements/entries/imp-450.ts`, `src/domain/improvements/prose/imp-450.ts`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+## 2026-12-02 — The Idea Store Keeps Its IndexedDB Copy, OPFS Mirror And Native Bridge
+Why:        Captured ideas are the one store where the user has typed something and not yet filed it, so losing them is invisible: nothing downstream re-derives them.…
+Changed:    `src/storage/__tests__/capturedIdeasStore.test.ts`, `src/storage/capturedIdeasStore.ts`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-451.json`, `src/domain/improvements/entries/imp-451.ts`, `src/domain/improvements/prose/imp-451.ts`, `IMPROVEMENTS.md`
 Status:     active
