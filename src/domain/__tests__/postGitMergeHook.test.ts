@@ -21,7 +21,13 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const HOOK = join(process.cwd(), 'scripts/post-git-merge.sh');
-const RENDERED = ['IMPROVEMENTS.md', 'PROMPT_CHANGES.md', 'MODULES.md', 'EXTRACTION_INVENTORY.md'];
+const RENDERED = [
+  'IMPROVEMENTS.md',
+  'PROMPT_CHANGES.md',
+  'MODULES.md',
+  'EXTRACTION_INVENTORY.md',
+  'KNOWLEDGE_BASE.md',
+];
 
 /** A throwaway repository holding the real hook and nothing else. */
 function fixture(): string {
