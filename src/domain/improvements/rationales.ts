@@ -3360,4 +3360,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Clock skew and manual offline mode change timestamps and what the app believes it can reach; the rolling-backup lifecycle is the copy that survives a quota failure, so its write/list/load/delete arms are what a restore depends on.',
   'IMP-515#src/engine/storage/__tests__/browserStorageAdapters.test.ts#1':
     'The three adapters are the only way bytes reach memory, IndexedDB or OPFS; the quota-retry and VersionError-reset arms are exactly where a write either survives or is lost, and none of them had ever run.',
+  'IMP-524#src/domain/geneticsEngine.ts#1': "The provenance analysis, the sandbox evaluation and the hypothetical-animal builder are the three public answers this entry covers; a rename removes the surface the suite drives.",
+  'IMP-524#src/domain/__tests__/geneticsEngineProvenance.test.ts#1': "The suite must keep pinning the parent credit, the X-chromosome rules and the sandbox refusal to invent a variety, which are the behaviours a breeder acts on.",
 };

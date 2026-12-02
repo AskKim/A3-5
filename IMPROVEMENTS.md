@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (492)
+## Logged Improvements (493)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3146,4 +3146,10 @@ Status:     active
 Id:         IMP-522
 Why:        A gate that exempts the tooling is a gate with a hole where the enforcement lives. `verify-versions`, `verify-site-identity` and the other scripts fail closed by design, and a silent catch there is exactly the failure the rule exists to…
 Changed:    `scripts/verify-silent-catches.ts`, `scripts/silent-catch-baseline.json`, `docs/agent/SILENT_CATCH_REASONS.md`, `src/domain/improvements/claims/IMP-522.json`, `src/domain/improvements/entries/imp-522.ts`, `src/domain/improvements/prose/imp-522.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Provenance Of Every Allele Is Proven
+Id:         IMP-524
+Why:        This is the screen that tells a breeder which parent an allele came from and what a pairing may throw. A wrong provenance line sends someone to the wrong animal; an invented variety in the sandbox sends them to the wrong pairing.…
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineProvenance.test.ts`, `docs/plans/handoff-coverage-genetics-engine.yaml`, `src/domain/improvements/claims/IMP-524.json`, `src/domain/improvements/entries/imp-524.ts`, `src/domain/improvements/prose/imp-524.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
