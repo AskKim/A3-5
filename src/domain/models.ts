@@ -522,6 +522,9 @@ export type DefaultPedigreeGenerations = 3 | 4 | 5 | 6;
 /** Generation depth a pedigree view can render. */
 export type PedigreeGenerationDepth = 3 | 4 | 5 | 6 | 7 | 8;
 
+/** How the keeper started this workspace in Getting Started. */
+export type InitialWorkspaceMode = 'sample' | 'empty' | 'import';
+
 /** Constrains a stored generation depth to 3-8, else the fallback. */
 export function normalizePedigreeGenerationDepth(
   value: unknown,
@@ -560,6 +563,10 @@ export interface WorkspaceSettings {
   imageOptimizationPreset?: ImageOptimizationPresetId;
   showHomeSummaryGrid?: boolean;
   workspaceNameOnboarded?: boolean;
+  /** ISO timestamp stamped when Getting Started finished; absent on older or imported workspaces. */
+  setupCompletedAt?: string;
+  /** Which first-run path the keeper chose. Older builds ignore it. */
+  initialWorkspaceMode?: InitialWorkspaceMode;
   ignoredTaskIds?: string[];
   dismissedTaskGroupKeys?: Record<string, string | string[]>;
   dismissedMemoAlertSignatures?: Record<string, string>;

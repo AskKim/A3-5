@@ -856,6 +856,16 @@ export function parseWorkspaceBackupJsonWithStamp(
       typeof rawSettings.workspaceNameOnboarded === 'boolean'
         ? rawSettings.workspaceNameOnboarded
         : fallbackSettings.workspaceNameOnboarded ?? true,
+    setupCompletedAt:
+      typeof rawSettings.setupCompletedAt === 'string'
+        ? sanitizeSingleLineText(rawSettings.setupCompletedAt, 40) || undefined
+        : fallbackSettings.setupCompletedAt,
+    initialWorkspaceMode:
+      rawSettings.initialWorkspaceMode === 'sample' ||
+      rawSettings.initialWorkspaceMode === 'empty' ||
+      rawSettings.initialWorkspaceMode === 'import'
+        ? rawSettings.initialWorkspaceMode
+        : fallbackSettings.initialWorkspaceMode,
     ignoredTaskIds: Array.isArray(rawSettings.ignoredTaskIds)
       ? rawSettings.ignoredTaskIds
           .filter((x: unknown): x is string => typeof x === 'string')

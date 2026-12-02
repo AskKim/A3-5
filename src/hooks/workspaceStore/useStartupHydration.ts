@@ -54,6 +54,7 @@ import {
   type StorageProtectionStatus,
 } from '../../storage/storageProtection';
 import type { StorageAdapter } from '../../storage/storageAdapter';
+import { buildEmptyShellSnapshot } from '../../domain/models';
 import type { WorkspaceRoute } from './workspaceRoutes';
 
 /** The screen the first render opens on, and the selection it starts with. */
@@ -255,8 +256,9 @@ export async function loadStartupWorkspace(
     }
 
     if (!emergencySnapshot) {
-      const { buildFullPredefinedSampleSnapshot } = await import('../../domain/sampleData');
-      emergencySnapshot = buildFullPredefinedSampleSnapshot();
+      // A crash is not an invitation to fill a real workspace with sample records: the emergency
+      // path lands on the empty shell, and the sample herds only appear when the keeper asks.
+      emergencySnapshot = buildEmptyShellSnapshot();
     }
 
     logDiagnosticEvent({

@@ -75,6 +75,12 @@ export const homeRoute = {
             }
           : undefined
       }
+      onRemoveAllSampleData={() => {
+        void store.removeAllSampleData();
+      }}
+      onLoadSampleData={(speciesNames) => {
+        void store.addSampleData(speciesNames);
+      }}
       onNavigateToAddSpecies={() => {
         store.setOpenAddSpeciesInSettings(true);
         navigate('settings');
