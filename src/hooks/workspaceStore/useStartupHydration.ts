@@ -55,7 +55,6 @@ import {
   type StorageProtectionStatus,
 } from '../../storage/storageProtection';
 import type { StorageAdapter } from '../../storage/storageAdapter';
-import { buildEmptyShellSnapshot } from '../../domain/models';
 import type { WorkspaceRoute } from './workspaceRoutes';
 
 /** The screen the first render opens on, and the selection it starts with. */

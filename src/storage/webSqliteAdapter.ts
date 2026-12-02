@@ -681,10 +681,10 @@ export class WebSqliteAdapter implements StorageAdapter {
 
     // No automatic path may seed a herd. Every empty, missing, ephemeral or recovered database
     // starts as the empty shell (preset species, no records) so sample herds appear only when the
-    // keeper asks for them in Getting Started, or when an explicit reset asks for them back
-    // (`initialSeed: 'sample'`, or the legacy `allowSeedFresh` reset path).
-    const seedMode: 'sample' | 'empty' =
-      options?.initialSeed ?? (options?.allowSeedFresh ? 'sample' : 'empty');
+    // keeper asks for them in Getting Started, or when an explicit reset asks for them back with
+    // `initialSeed: 'sample'`. `allowSeedFresh` keeps its recovery meaning (skip the wiped-storage
+    // pause) and stays empty, as the recovery row's copy now says out loud.
+    const seedMode: 'sample' | 'empty' = options?.initialSeed ?? 'empty';
     const buildSeedSnapshot = async (): Promise<WorkspaceSnapshot> => {
       if (seedMode === 'empty') return buildEmptyShellSnapshot();
       const { buildFullPredefinedSampleSnapshot } = await import('../domain/sampleData');
@@ -2457,6 +2457,8 @@ export class WebSqliteAdapter implements StorageAdapter {
           }
         }
       }
+      // A reset is explicit, so it must not re-enter the wiped-storage pause; it still starts empty
+      // unless the caller asked for the sample herds back with `initialSeed: 'sample'`.
       return this.initializeLocked({ ...options, allowSeedFresh: options?.allowSeedFresh ?? true });
     });
   }
