@@ -1,0 +1,30 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# iOS native storage routing
+
+The detail behind `AGENTS.md` §4.2. The rule that must bite stays there; this page holds the reason
+and the mechanism.
+
+## WebKit eviction vulnerability
+
+On iOS (`WebKit` / Safari / PWA / `WKWebView`), browser-managed storage (`IndexedDB`, Web SQL and
+`localStorage`) is subject to aggressive automated eviction:
+
+- Apple `WebKit` purges all client-side storage for sites unvisited for 7 days under Intelligent
+  Tracking Prevention (`ITP`).
+- Storage is also discarded under memory or disk pressure.
+
+A registry that lives only in WebKit storage is therefore not durable on iOS, however healthy it
+looks in a desktop browser.
+
+## Mandatory native SQLite routing
+
+- In any native Apple `WKWebView` wrapper or hybrid shell, persistence **must be routed through a
+  native bridge** (`@engine/bridge/*` -> `IStorageAdapter`) to native iOS `SQLite` / app sandbox
+  storage (`Documents/` or the Application Support container) rather than relying on evictable
+  `WebKit` storage.
+- The `@engine/storage/` adapter layer must support bridge-delegated persistence so offline
+  registries and records survive OS eviction policies permanently.
+- Desktop shells (Electron / Tauri) use the same adapter seam with their own filesystem
+  permission model; the bridge contract is unchanged, only the host implementation differs.
