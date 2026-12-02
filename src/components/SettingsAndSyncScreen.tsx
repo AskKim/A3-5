@@ -98,6 +98,7 @@ import {
 import type { GoogleCalendarOption } from '../utils/googleCalendarClient';
 import { AdminBuildStamp } from './AdminBuildStamp';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
+import { SampleDataNotice } from './SampleDataNotice';
 import { ImageCompressionNotice } from './ImageCompressionNotice';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
 import { SpeciesEditorModal } from './SpeciesEditorModal';
@@ -106,7 +107,7 @@ import { PromptsDirectoryScreen } from './PromptsDirectoryScreen';
 import type {
   CloudSyncClientState,
   RunCloudAppFolderSyncResult,
-} from '../storage/cloudAppFolderSync';
+} from '../app/ports/cloudAppFolderSync';
 
 const ANDROID_APK_RELEASES_URL = 'https://github.com/AskKim/Pedigree/releases/latest';
 
@@ -249,6 +250,8 @@ interface SettingsAndSyncScreenProps {
   onOpenAdmin?: () => void;
   onOpenHealthReference?: (section?: 'all' | 'wikis' | 'pdfs') => void;
   onOpenHelpDocs?: () => void;
+  onRemoveAllSampleData?: () => void;
+  onLoadSampleData?: (speciesNames: string[]) => void;
   /**
    * Deliberately absent: the Prompts Directory moved under Admin (IMP-296) and Settings no longer
    * launches it. The About modal keeps a read-only reference view, gated on that module.
@@ -286,6 +289,8 @@ export function SettingsAndSyncScreen({
   onOpenAdmin,
   onOpenHealthReference,
   onOpenHelpDocs,
+  onRemoveAllSampleData,
+  onLoadSampleData,
   onOpenAbout,
   cloudSyncState = null,
   cloudSyncBusy = false,
@@ -1005,6 +1010,14 @@ export function SettingsAndSyncScreen({
           )}
         </section>
       )}
+
+      {/* Workspace Data: sample-data visibility and its one-click lifecycle */}
+      <SampleDataNotice
+        snapshot={snapshot}
+        variant="settings"
+        onRemoveAllSampleData={onRemoveAllSampleData}
+        onLoadSampleData={onLoadSampleData}
+      />
 
       {/* Tripped Cloud Sync Quota Alert */}
       {cloudFoldersEnabled && cloudSyncState && cloudSyncState.circuitBreaker.tripped && (

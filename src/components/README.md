@@ -41,6 +41,8 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | File | Owns |
 | --- | --- |
 | `HomeSpeciesScreen.tsx` | The landing screen: name the barn on first use, then pick a species. |
+| `GettingStartedScreen.tsx` | The three-step first run: workspace name, species kept, then empty workspace, sample herd or import. |
+| `SampleDataNotice.tsx` | The sample-data strip shared by Home and Settings: counts, Explore more and one-click removal. |
 | `RouteHeading.tsx` | Renders the single page `<h1>` for the routes whose screens have no heading of their own, and drives the route title/focus chrome. |
 | `SpeciesDashboardScreen.tsx` | The at-a-glance hub for one species: pregnancies, today's chores, what needs attention. |
 | `speciesDashboardStoreProps.ts` | The dashboard's store seam: narrows the facades to the screen's own key door and holds the adapter calls its panels take. |
