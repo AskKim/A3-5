@@ -80,6 +80,7 @@
   "exportTasksToCalendar",
   "exportTimestampedSpeciesBackup",
   "fallbackPendingCalendarSyncToIcs",
+  "goBack",
   "googleAuthConnected",
   "googleCalendars",
   "googleSyncBusy",
