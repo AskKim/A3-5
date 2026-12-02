@@ -13,11 +13,11 @@ here replaces the rules it points at — it says which rule lives where, and wha
 
 | # | File | Bytes | Why |
 | --- | --- | --- | --- |
-| 1 | [`../AGENTS.md`](../../AGENTS.md) | 34,309 | Canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex / Freebuff. |
+| 1 | [`../AGENTS.md`](../../AGENTS.md) | 34,475 | Canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex / Freebuff. |
 | 2 | [`../prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | 12,878 | Binding on every platform: output protocol, execution and token rules, coding invariants. |
 | 3 | [`../GEMINI.md`](../../GEMINI.md) | 15,207 | Handoff and plan protocol: the `PLANS:` line, claims, auto-handoff schema, resume/cleanup. |
 
-The real per-request cost of this route is the sum of the three — **62,394 B**, not `AGENTS.md`
+The real per-request cost of this route is the sum of the three — **62,560 B**, not `AGENTS.md`
 alone — and it is what a platform pays before its first edit, so it is the number to watch when a
 rule grows.
 
@@ -29,7 +29,7 @@ skipped the load is the one shortcut nothing else can see.
 
 | Platform | File it reads | Bytes |
 | --- | --- | --- |
-| Codex / Freebuff / generic | `AGENTS.md` | 34,309 |
+| Codex / Freebuff / generic | `AGENTS.md` | 34,475 |
 | Gemini / AI Studio | `GEMINI.md` | 15,207 |
 | Claude Code | `CLAUDE.md` | 6,151 |
 | GitHub Copilot | `.github/copilot-instructions.md` | 5,745 |
@@ -74,7 +74,7 @@ bundle.
 
 ## 5. Budgets — keep them by moving detail, not by dropping rules
 
-`AGENTS.md` is auto-loaded on every task and is gated at 40,960 B; it measured 34,309 B on
+`AGENTS.md` is auto-loaded on every task and is gated at 40,960 B; it measured 34,475 B on
 2026-12-02, 83.6% of the ceiling. `GEMINI.md` measured 15,207 B. The pattern that keeps both honest: a rule that must
 2026-12-02, 83.8% of the ceiling. `GEMINI.md` measured 15,207 B. The pattern that keeps both honest: a rule that must
 bite in the first few tool calls stays in the always-loaded file as one line; its justification,

@@ -54,12 +54,103 @@ function walk(dir: string, out: string[] = []): string[] {
 
 const modulePaths = TRACKED_DIRS.flatMap((dir) => walk(path.join(ROOT, dir)));
 const knownPaths = new Set(modulePaths);
+
+/** One entry or prose module per improvement, listed through a single group bullet below. */
+const REGISTRY_DATA_RE = /^src\/domain\/improvements\/(entries|prose)\/imp-\d+\.ts$/;
+const GROUP_PATH_MARKER = 'imp-<NNN>.ts';
+
+const isGroupBullet = (modulePath: string): boolean => modulePath.includes(GROUP_PATH_MARKER);
+
+const groupWeight = (): number =>
+  modulePaths.filter((modulePath) => REGISTRY_DATA_RE.test(modulePath)).length;
+
+/**
+ * Rewrites the file lists so the document is a pure function of the tree.
+ *
+ * Stale bullets go, missing modules gain a bullet in their own section (sorted), and the
+ * entry/prose modules — one pair per logged improvement, so they grow with every entry —
+ * collapse into a single group bullet whose count is rewritten. That keeps this document a
+ * fixed number of lines per module family instead of one line per improvement.
+ */
+function syncInventoryText(source: string): string {
+  const purposes = new Map<string, string>();
+  for (const row of fs.readFileSync(path.join(ROOT, 'MODULES.md'), 'utf8').split('\n')) {
+    const match = /^\| `([^`]+)` \| (.+) \|$/.exec(row);
+    if (match) purposes.set(match[1], match[2]);
+  }
+  const groupCount = modulePaths.filter((modulePath) => REGISTRY_DATA_RE.test(modulePath)).length;
+  const facadePaths = new Set(
+    source
+      .slice(source.indexOf('### 1.2 '), source.indexOf('### 1.3 '))
+      .split('\n')
+      .flatMap((line) => {
+        const match = /^- `([^`]+)`/.exec(line);
+        return match ? [match[1]] : [];
+      })
+  );
+  const sectionBelongs: Record<string, (modulePath: string) => boolean> = {
+    '### 1.1 ': (modulePath) => modulePath.startsWith('src/engine/'),
+    '### 1.3 ': (modulePath) => modulePath.startsWith('src/domain/') && !facadePaths.has(modulePath),
+  };
+  const sourceLines = source.split('\n');
+  const out: string[] = [];
+  for (let index = 0; index < sourceLines.length; index += 1) {
+    const line = sourceLines[index];
+    const prefix = Object.keys(sectionBelongs).find((candidate) => line.startsWith(candidate));
+    if (!prefix) {
+      out.push(line);
+      continue;
+    }
+    out.push(line);
+    index += 1;
+    while (index < sourceLines.length && !sourceLines[index].startsWith('#')) {
+      const bullet = /^- `([^`]+)`/.exec(sourceLines[index]);
+      if (bullet) break;
+      out.push(sourceLines[index]);
+      index += 1;
+    }
+    if (index >= sourceLines.length || sourceLines[index].startsWith('#')) {
+      index -= 1;
+      continue;
+    }
+    const belongs = sectionBelongs[prefix];
+    const bullets: string[] = [];
+    for (const modulePath of modulePaths) {
+      if (!belongs(modulePath) || REGISTRY_DATA_RE.test(modulePath)) continue;
+      if (prefix === '### 1.1 ' && !modulePath.startsWith('src/engine/')) continue;
+      const layer = modulePath.startsWith('src/engine/') ? 'extractable-engine' : 'pedigree-domain';
+      const purpose =
+        purposes.get(modulePath) ??
+        (layer === 'extractable-engine' ? 'Content-agnostic engine module.' : 'Pedigree domain module.');
+      bullets.push(`- \`${modulePath}\` — \`${layer}\` — ${purpose}`);
+    }
+    bullets.sort((left, right) => left.localeCompare(right));
+    if (prefix === '### 1.3 ' && groupCount > 0) {
+      bullets.unshift(
+        `- \`src/domain/improvements/{entries,prose}/imp-<NNN>.ts\` — \`pedigree-domain\` — One entry module and one prose module per improvement (${groupCount} files), listed as one group so a new entry never grows this list.`
+      );
+    }
+    while (index < sourceLines.length && !sourceLines[index].startsWith('#')) {
+      index += 1;
+    }
+    out.push(...bullets);
+    index -= 1;
+  }
+  return out.join('\n');
+}
+
 buildModuleCatalog(modulePaths);
 
 const countIn = (dir: string): number =>
   modulePaths.filter((modulePath) => modulePath.startsWith(`${dir}/`)).length;
 
-const lines = fs.readFileSync(DOC_PATH, 'utf8').split('\n');
+let lines = fs.readFileSync(DOC_PATH, 'utf8').split('\n');
+
+if (WRITE) {
+  const synced = syncInventoryText(lines.join('\n'));
+  fs.writeFileSync(DOC_PATH, synced, 'utf8');
+  lines = synced.split('\n');
+}
 
 interface Section {
   headingIndex: number;
@@ -118,7 +209,9 @@ const counts = {
 const listCounts = {
   engine: bulletsIn(sections.oneOne).length,
   facades: bulletsIn(sections.oneTwo).length,
-  domainEngines: bulletsIn(sections.oneThree).length,
+  // §1.3 is every domain file that is not a listed facade: its bullets plus the grouped
+  // entry/prose families, which is why the count is not the bullet count.
+  domainEngines: counts.domain - bulletsIn(sections.oneTwo).length,
   features: bulletsIn(sections.two).length,
   app: bulletsIn(sections.three).length,
   storage: bulletsIn(sections.four).length,
@@ -163,7 +256,9 @@ const listGroups: { label: string; members: (Section | null)[] }[] = [
 
 for (const group of listGroups) {
   const seen = new Map<string, number>();
-  for (const bullet of group.members.flatMap((section) => bulletsIn(section))) {
+  for (const bullet of group.members
+    .flatMap((section) => bulletsIn(section))
+    .filter((bullet) => !isGroupBullet(bullet.path))) {
     const first = seen.get(bullet.path);
     if (first !== undefined) {
       problems.push(
@@ -177,7 +272,7 @@ for (const group of listGroups) {
 
 const staleBullets = Object.entries(sections).flatMap(([key, section]) =>
   bulletsIn(section)
-    .filter((bullet) => !knownPaths.has(bullet.path))
+    .filter((bullet) => !isGroupBullet(bullet.path) && !knownPaths.has(bullet.path))
     .map((bullet) => ({ key, ...bullet }))
 );
 
