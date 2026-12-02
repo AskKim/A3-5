@@ -33,21 +33,6 @@ Run `npm run rules:load` once per session. It loads all three, prints the reply 
 and writes the receipt `npm run verify:agent-config` compares against the files — a session that
 skipped the load is the one shortcut nothing else can see.
 
-## 1b. The project map — for a "how does this work?" question
-
-Do not start a subsystem question by opening its sources, and do not open `MODULES.md` for it. The map
-below answers most of them in one place and cites the files it describes.
-
-| File | Bytes | Use |
-| --- | --- | --- |
-| [`KNOWLEDGE_BASE.md`](../../KNOWLEDGE_BASE.md) | ≈113 KB / ≈29k tokens | Nine chapters: stack, front end, data and storage, domain engines, layers, build/PWA, dependencies with their reach, gates, and bug history. `grep` the subsystem name and read the section — it is ~29k tokens whole, so never read it in one pass. The chapters also exist separately in [`../knowledge/`](../knowledge/) when a smaller read helps. |
-
-It is generated, so its size moves with every render: `wc -c` it rather than trusting a remembered
-figure. `npm run knowledge:write` re-renders it, and `verify:knowledge-base` (inside
-`verify:gates`) fails a stale render, a chapter that lost either its human or AI half, or a new
-dependency or SQLite table with no stated purpose. Never hand-edit it — edit the chapter under
-`docs/knowledge/` and regenerate.
-
 ## 2. Your platform loads one of these; the rest are copies
 
 | Platform | File it reads | Bytes |
