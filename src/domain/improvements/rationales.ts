@@ -3270,4 +3270,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The dashboard must mount the extracted chips with the same unassign handler and busy test, or a slow unassign can be pressed twice.',
   'IMP-495#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The render test is what keeps the extracted chips reachable from the housing view after the split.',
+  'IMP-499#src/components/speciesDashboard/CagesNewCageForm.tsx#1':
+    'The new-cage form is its own component so the cages tab cannot re-inline the fields and quietly drop the species defaults or the validation the form owns.',
+  'IMP-499#src/components/SpeciesDashboardScreen.tsx#1':
+    'The screen mounts the extracted cage form rather than a copy: an inlined form would drift from the component the tests pin, and the tab would keep two sources of truth.',
+  'IMP-499#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render suite drives the real form through the dashboard, so the extraction is proved to keep its labels and submit path instead of only compiling.',
+  'IMP-500#src/components/speciesDashboard/SpeciesShowsHeader.tsx#1':
+    'The shows header stands alone so the shows tab keeps one definition of its title, counts and actions while the row is split into parts.',
+  'IMP-500#src/components/SpeciesDashboardScreen.tsx#1':
+    'The screen composes the extracted header, which is what keeps the shows tab from carrying a second copy of the same markup.',
+  'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render suite exercises the header through the dashboard, so the split is checked against the states a keeper sees rather than by inspection.',
 };
