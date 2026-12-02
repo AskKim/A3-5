@@ -17,7 +17,8 @@ import { configDefaults, defineConfig } from 'vitest/config';
  * them: every other area's tests cover this area too, so a slice measures genuinely less (2026-12-01 —
  * engine reads 38.23% statements alone against 76.46% in the aggregate, storage 69.94% against
  * 73.40%). A shard therefore reports coverage and enforces no floor at all; `verify:coverage` stays
- * the gate.
+ * the gate, and a shard writes its report under `coverage/shards/<area>/` rather than over the
+ * whole-suite `coverage/coverage-summary.json`.
  */
 const COVERAGE_AREAS = ['domain', 'components', 'storage', 'hooks', 'engine'] as const;
 
@@ -97,8 +98,15 @@ const config = defineConfig({
 // cover it too, so a floor here would be a false verdict either way. The aggregate run — the default
 // path, every CI run and `verify:coverage` — keeps the full include and every floor above.
 if (areaName) {
-  config.test!.coverage!.include = [`src/${areaName}/**`];
+  // The same file set the aggregate measures, narrowed to one area. A bare `src/<area>/**` also
+  // matched the READMEs and the claim JSON there, and @vitest/coverage-v8 then printed a full
+  // PARSE_ERROR stack for every one of them as it excluded them — 80+ red stacks on the domain shard
+  // around a run that was green, which reads as a broken suite and is not one.
+  config.test!.coverage!.include = [`src/${areaName}/**/*.{ts,tsx}`];
   config.test!.coverage!.thresholds = undefined;
+  // `coverage/coverage-summary.json` is the whole suite's answer to "which file is the biggest
+  // uncovered pot", so a slice must not leave its partial map there.
+  config.test!.coverage!.reportsDirectory = `coverage/shards/${areaName}`;
 }
 
 export default config;
