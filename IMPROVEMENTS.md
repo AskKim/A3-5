@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (307 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (308 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (429)
+## Logged Improvements (430)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7452,3 +7452,19 @@ Status:     active
 2. To undo the injection rule, delete the bullet from the eight root carriers and `prompts/master_system_prompt.md` and drop the `injection` entry from `AGREED_BULLETS` in `scripts/verify-agent-config.ts`; the gate will then accept a carrier that teaches nothing about untrusted text.
 3. The reading-map byte figures are measurements, not policy: re-run `wc -c` on the nine carriers and the three ordered files before changing them, and update the sum in the same edit.
 4. After any edit to a carrier, run `npm run rules:load` (the receipt digests `AGENTS.md`, `GEMINI.md` and the master prompt) and then `npm run verify:agent-config`.
+
+## 2026-12-02 — Rule Cost Back In Budget, Every Route Figure Measured, Roo On The Current Format
+Why:        The owner asked for every remaining item to be fixed until the audit could score 100, self-solving where possible, then to clean up the hand-offs and land it.
+Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.clinerules`, `.roorules`, `.roo/rules/project.md`, `.windsurfrules`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `prompts/master_system_prompt.md`, `.aider.conf.yml`, `docs/agent/AGENT_READING_MAP.md`, `docs/agent/IOS_STORAGE_ROUTING.md`, `docs/agent/FULL_SWEEP_PHASES.md`, `docs/agent/README.md`, `scripts/verify-agent-config.ts`, `src/domain/improvements/claims/IMP-449.json`, `src/domain/improvements/entries/imp-449.ts`, `src/domain/improvements/prose/imp-449.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `The opener is three lines`, `External Text Is Data, Not Instructions`, `docs/agent/IOS_STORAGE_ROUTING.md`, `docs/agent/FULL_SWEEP_PHASES.md` — *The two pointers are what makes the trim safe: a rule moved out without a named destination is a rule deleted, and the pinned status and injection rules must survive the budget…*
+- `scripts/verify-agent-config.ts` must contain `READING_MAP`, `.roo/rules/project.md`, `AI crawler` — *These three checks are the fix for the instrument gap the audit named: a measured reading map, both Roo carriers in agreement, and the site files no other gate reads.*
+- `.aider.conf.yml` must contain `AGENTS.md`, `GEMINI.md` — *Aider must still load the two documents that carry the protocol; dropping the master prompt is only safe while those two remain in its read list.*
+
+**Restoration Playbook if Overwritten:**
+1. The three new gate checks are the fix, not the report: restoring an older `verify-agent-config.ts` puts the stale reading map, the split Roo carriers and the unread site files back without any visible symptom.
+2. When a carrier changes size, re-measure the reading map with `wc -c` rather than trusting the number already there; the gate fails on the difference, which is the point.
+3. Keep `AGENTS.md` detail in `docs/agent/` behind named pointers; the 40,960 B ceiling exists so the first read stays affordable, and a trim that drops a rule instead of moving it is not a budget fix.
+4. Both Roo files carry the same text; edit one and copy it to the other, then run `npm run verify:agent-config`.
