@@ -6,7 +6,7 @@ AGPL requires that its complete corresponding source be offered to every user of
 service: <https://github.com/AskKim/Pedigree>.
 
 This file lists the third-party components distributed with the app and their licences. It is
-generated from `package-lock.json` (production dependency tree, 94 packages at the time of writing).
+generated from `package-lock.json` (production dependency tree, 100 packages at the time of writing).
 Each component remains under its own licence; nothing here relicenses it.
 
 ## Third-Party Components
@@ -64,6 +64,7 @@ Each component remains under its own licence; nothing here relicenses it.
 | fflate | 0.8.3 | MIT |
 | fsevents | 2.3.3 | MIT |
 | graceful-fs | 4.2.12 | BlueOak-1.0.0 |
+| idb | 7.1.1 | ISC |
 | idb-keyval | 6.3.0 | Apache-2.0 |
 | is-url | 1.2.4 | MIT |
 | jiti | 2.7.0 | MIT |
@@ -79,7 +80,7 @@ Each component remains under its own licence; nothing here relicenses it.
 | lightningcss-linux-x64-musl | 1.33.0 | MPL-2.0 |
 | lightningcss-win32-arm64-msvc | 1.33.0 | MPL-2.0 |
 | lightningcss-win32-x64-msvc | 1.33.0 | MPL-2.0 |
-| lucide-react | 1.82.0 | ISC |
+| lucide-react | 1.83.0 | ISC |
 | magic-string | 1.4.5 | MIT |
 | nanoid | 3.3.20 | MIT |
 | napi-windows-process-start-time | 0.1.0 | MIT |
@@ -106,6 +107,11 @@ Each component remains under its own licence; nothing here relicenses it.
 | wasm-feature-detect | 1.10.1 | Apache-2.0 |
 | webidl-conversions | 3.0.1 | BSD-2-Clause |
 | whatwg-url | 5.0.0 | MIT |
+| workbox-core | 7.4.1 | MIT |
+| workbox-expiration | 7.4.1 | MIT |
+| workbox-precaching | 7.4.1 | MIT |
+| workbox-routing | 7.4.1 | MIT |
+| workbox-strategies | 7.4.1 | MIT |
 | zlibjs | 0.3.1 | MIT |
 
 ## Non-NPM Runtime Assets
