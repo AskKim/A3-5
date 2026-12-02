@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (305 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (306 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (426)
+## Logged Improvements (427)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7398,3 +7398,16 @@ Status:     active
 3. Keep `release-recovery` free of `human_signoff`: the recovery step is agent-executable by design, and its owner rows live in `release-plan`'s `HUMAN_ITEMS` block instead; making it a gate would put a human in the way of a recovery.
 4. Keep the new steps' browser rows marked `UNVERIFIED` until a real sweep writes them: `reports/a11y-baseline.md` and `reports/a11y-check.md` were rebuilt from the two machine gates, and claiming a browser pass that did not happen is the defect the report contract exists to prevent.
 5. Run `npm run preflight:gen -- --write` after any manifest edit, then `npm run preflight:lint`; the launcher, template and `pf-release-uni.md` are derived, and a hand edit there fails `verify:readmes`.
+
+## 2026-12-02 — Stub A Hidden Module’s Panel Out Of The Build
+Why:        After the payload channel landed, the owner asked for the hiding module to be finished properly — that everything the hidden module owns leaves the build, not just its files.
+Changed:    `src/app/moduleHiderIds.ts`, `scripts/hidden-omission-plan.ts`, `scripts/vite-plugin-omit-hidden-screens.ts`, `scripts/verify-hidden-omission.ts`, `scripts/verify-hidden-builds.ts`, `src/app/__tests__/hiddenOmissionPlan.test.ts`, `src/app/adminModuleReference.ts`, `src/domain/improvements/entries/imp-445.ts`, `src/domain/improvements/prose/imp-445.ts`, `src/domain/improvements/claims/IMP-445.json`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/app/moduleHiderIds.ts` must contain `MODULE_BUILD_STUBS`, `'ocr-parser': [` — *The stub row is the whole code channel for a route-less module: dropping it silently restores the 60 KiB panel in the hub chunk while the module still reads as hidden.*
+
+**Restoration Playbook if Overwritten:**
+1. Flip `ocr-parser` back to `active` in `MODULE_STATUS` and rebuild; the panel returns with the launcher, and `MODULE_BUILD_STUBS` simply stops applying.
+2. Only name a module in `MODULE_BUILD_STUBS` when one screen alone imports it — stubbing code that other active screens also import would blank those screens too, because the redirect is by specifier, not by caller.
+3. After changing a stub row, rebuild before running `verify:hidden-omission`: the gate reads `dist/hidden-omitted.json`, so a declared stub that no longer matches the tree is reported as a stale build rather than a code fault.

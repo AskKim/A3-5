@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (922 Non-Test Files: 35 in `src/engine/`, 887 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (924 Non-Test Files: 35 in `src/engine/`, 889 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -97,7 +97,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 865 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 867 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -699,6 +699,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-415.ts` — `pedigree-domain` — A Rule File Must Be One Document Before A Gate May Call It Green.
 - `src/domain/improvements/entries/imp-416.ts` — `pedigree-domain` — Hold The OCR Parser Out Of This Release.
 - `src/domain/improvements/entries/imp-419.ts` — `pedigree-domain` — A Cancelled Folder Picker Says So Instead Of Looking Untouched.
+- `src/domain/improvements/entries/imp-445.ts` — `pedigree-domain` — Stub A Hidden Module’s Panel Out Of The Build.
 - `src/domain/improvements/prose/imp-408.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-408.
 - `src/domain/improvements/prose/imp-409.ts` — `pedigree-domain` — Lazily loaded prose for IMP-409: the regression-check step, why behaviour was the gap, and how to keep it read-only.
 - `src/domain/improvements/prose/imp-399.ts` — `pedigree-domain` — Lazily loaded prose for IMP-399: why syncing before each block is part of the work, not overhead.
@@ -711,6 +712,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-416.ts` — `pedigree-domain` — Lazily loaded prose for IMP-416: why the scanner is off for this release, and why its shared code and payload still ship.
 - `src/domain/improvements/prose/imp-419.ts` — `pedigree-domain` — Lazily loaded prose for IMP-419: the swallowed `AbortError`, why a cancel is not an error, and the three mutually exclusive statuses.
 - `src/domain/improvements/prose/imp-420.ts` — `pedigree-domain` — Lazily loaded prose for IMP-420: why a capability gap is a limit to name, not evidence of age.
+- `src/domain/improvements/prose/imp-445.ts` — `pedigree-domain` — Lazily loaded prose for IMP-445: how the stub channel closes the gap between the payload and screen channels, and what the gate now checks.
 - `src/domain/improvements/entries/imp-079.ts` — `pedigree-domain` — Reusable Modularity Check & Reusability Check Prompts + Two-Pass Boundary & Utility Consolidation.
 
 - `src/domain/improvements/entries/imp-080.ts` — `pedigree-domain` — Dev Lucide ESM Resolution, Boot Graph Decoupling & Parallel SQLite Startup Hydration.
