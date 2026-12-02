@@ -3438,4 +3438,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   "IMP-544#scripts/audit-docs.ts#1":
     "The check is one invariant of IMP-544 (`The `receipts` Trigger Opens A Reply With Its Evidence And Never Gates It`): the docs audit names the skill file, so renaming or deleting it is a reported finding instead of a skill nobody can find. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-410#src/components/ShellModals.tsx#1':
-    'One Module Per Route, Outside The Boot-Locked Shell: src/components/ShellModals.tsx keeps lazyNamedRoute, the behaviour this slice pins.',};
+    'One Module Per Route, Outside The Boot-Locked Shell: src/components/ShellModals.tsx keeps lazyNamedRoute, the behaviour this slice pins.',  'IMP-545#src/domain/pdfExporter.ts#1':
+    'The exporter keeps the routing and re-exports the raster type, so callers stay on one entry while the byte helpers live in their own module.',
+  'IMP-545#src/domain/pdf/pdfDocument.ts#1':
+    'The document tail with its header and xref is one function, so a page list cannot be assembled without the structure PDF readers need.',
+  'IMP-545#src/domain/pdf/pdfPrimitives.ts#1':
+    'The byte and image helpers are shared primitives now; a copy pasted back into the exporter would give two encoders that drift.',
+  'IMP-546#src/domain/backupArchive.ts#1':
+    'Both archive builders pick their photos and placements through one helper pair, so a filtered export and a full one cannot lay photos out differently.',
+};
