@@ -15,6 +15,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { findModuleCycles } from './lib/module-cycles';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'src');
@@ -283,6 +284,18 @@ if (stale.length > 0) {
 }
 if (fresh.length > 0 || stale.length > 0) process.exit(1);
 
+// A cycle inside a layer passes every direction rule above (the imports are all legal) and only
+// shows up as an undefined binding at runtime or a failing chart in the full suite. Checking the
+// graph here means a cycle fails the pre-landing gate that already walks imports.
+const moduleCycles = findModuleCycles(ROOT);
+if (moduleCycles.length > 0) {
+  console.error(
+    `[verify:layers] FAIL — ${moduleCycles.length} circular module import(s); move the shared piece into a leaf module instead of importing back:`
+  );
+  for (const cycle of moduleCycles) console.error(`  ! ${cycle}`);
+  process.exit(1);
+}
+
 console.log(
-  `[verify:layers] PASS — ${violations.size} allowlisted legacy violation(s), 0 new; component→storage coupling ${uiStorageEdges.size}/${couplingBudget.size} (burn-down only).`
+  `[verify:layers] PASS — ${violations.size} allowlisted legacy violation(s), 0 new; component→storage coupling ${uiStorageEdges.size}/${couplingBudget.size} (burn-down only); 0 circular module import(s).`
 );

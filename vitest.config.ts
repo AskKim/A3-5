@@ -63,36 +63,31 @@ const config = defineConfig({
       reporter: ['text-summary', 'json-summary'],
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/__tests__/**', 'src/**/*.d.ts'],
-      // Floors stay where they are; the measurement beside them is refreshed so the next raise is cut
-      // from a current run instead of a stale one. 2026-12-02, the full 283-file / 2,601-test run over
-      // all of src/** (unimported files count, so a new file cannot float in untested): st 78.75,
-      // br 67.30, fn 70.81, ln 80.77 — every floor still sits below the measured value minus one
-      // point, which is what leaves room for the one-function wobble between two runs of the same
-      // suite without turning the gate red on its own.
+      // Every floor sits one point under the measured value, which leaves room for the one-function
+      // wobble between two runs of the same suite without turning the gate red on its own.
+      // Floors are the measured run minus one point, truncated, never hand-rounded: 2026-12-02,
+      // the full 372-file / 3,447-test run over all of src/** measured global
+      // 83.03/71.24/74.98/85.04, domain 90.63/76.23/88.83/92.68, components 70.83/63.82/60.79/72.78,
+      // storage 87.96/74.19/88.22/90.17, hooks 86.75/71.65/79.80/88.61, engine 82.00/71.73/90.03/84.93,
+      // so each floor below is the measured value − 1 point.
       thresholds: {
-        statements: 75,
-        branches: 64,
-        functions: 68,
-        lines: 77,
+        statements: 82,
+        branches: 70,
+        functions: 73,
+        lines: 84,
         // Per-area floors stop one area's gains paying for another's gaps: components are the
-        // thinnest shell (67.80% st) and domain the most mature (88.91% st), so a global average
-        // alone would let new untested screens ride on tested domain code. Measured on the same
-        // 298-file run, aggregated from its own coverage-summary.json: domain 88.91/73.75/87.62/91.26,
-        // components 67.80/60.29/58.02/69.70, storage 77.72/67.22/76.00/79.81, hooks
-        // 84.43/70.17/78.66/86.22, engine 77.17/68.41/83.05/79.94. Each floor still sits below its
-        // area's measured value minus one point: domain 87/72/86/89, components 66/59/57/68, storage
-        // 76/66/75/78, hooks 80/65/74/82, engine 75/66/81/78. The OPFS suites (IMP-373, IMP-378), the
-        // species hub cage/show suite (IMP-386) and the captured-idea store suite (IMP-449) earned the
-        // earlier rises; the import/export hub's encrypted exports, photos archive, delta guards and
-        // folder sync earned the first components rise to 65/57/55/67 (IMP-476, measured at
-        // 66.67/58.56/56.98/68.49 against 64.44/56.97/55.86/66.08 with that suite taken out), and the
-        // merged tip then measured 67.80/60.29/58.02/69.70, which earns the second step to
-        // 66/59/57/68 recorded here.
-        'src/domain/**': { statements: 87, branches: 72, functions: 86, lines: 89 },
-        'src/components/**': { statements: 66, branches: 59, functions: 57, lines: 68 },
-        'src/storage/**': { statements: 76, branches: 66, functions: 75, lines: 78 },
-        'src/hooks/**': { statements: 80, branches: 65, functions: 74, lines: 82 },
-        'src/engine/**': { statements: 75, branches: 66, functions: 81, lines: 78 },
+        // thinnest shell (70.83% st) and domain the most mature (90.63% st), so a global average
+        // alone would let new untested screens ride on tested domain code. Each area's floor is its
+        // measured value on the 372-file / 3,447-test run minus one point: domain 89/75/87/91,
+        // components 69/62/59/71, storage 86/73/87/89, hooks 85/70/78/87, engine 81/70/89/83. Earlier
+        // rises were earned by the OPFS suites (IMP-373, IMP-378), the species hub cage/show suite
+        // (IMP-386), the captured-idea store suite (IMP-449) and the import/export hub suites
+        // (IMP-476); IMP-573 closed the last ratchet pot and moved every floor to this measurement.
+        'src/domain/**': { statements: 89, branches: 75, functions: 87, lines: 91 },
+        'src/components/**': { statements: 69, branches: 62, functions: 59, lines: 71 },
+        'src/storage/**': { statements: 86, branches: 73, functions: 87, lines: 89 },
+        'src/hooks/**': { statements: 85, branches: 70, functions: 78, lines: 87 },
+        'src/engine/**': { statements: 81, branches: 70, functions: 89, lines: 83 },
       },
     },
   },

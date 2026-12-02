@@ -81,6 +81,7 @@ import { useAsyncSubmitLock } from './utils/useAsyncSubmitLock';
 
 import type { ImportExportHubSection } from './components/ImportExportHubScreen';
 import { AppShellModals, type AppShellModalDeps } from './components/ShellModals';
+import { AppHeaderOverflowMenu, type AppHeaderOverflowDeps } from './components/ShellModals';
 
 export interface AppProps {
   bridge?: IPlatformBridge;
@@ -667,6 +668,15 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     store,
     visibleShortcutHelpEntries,
   };
+  const headerOverflowDeps: AppHeaderOverflowDeps = {
+    openImportExportHub,
+    route,
+    setRoute,
+    setShowHeaderMenu,
+    setShowHelpDocs,
+    setShowShortcutsHelp,
+    showHeaderMenu,
+  };
 return (
     <PlatformBridgeProvider bridge={activeBridge}>
     <div className="min-h-dvh overflow-x-clip bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex flex-col safe-area-content">
@@ -895,58 +905,7 @@ return (
       </header>
 
       {/* Narrow-phone overflow for the header actions that cannot fit beside the wordmark */}
-      {showHeaderMenu && (
-        <>
-          <div
-            aria-hidden="true"
-            onClick={() => setShowHeaderMenu(false)}
-            className="min-[360px]:hidden fixed inset-0 z-40"
-          />
-          <div
-            id="header-more-menu"
-            role="group"
-            aria-label="More actions"
-            className="min-[360px]:hidden fixed top-16 right-3 z-50 w-56 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg p-1.5 space-y-1"
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setShowHeaderMenu(false);
-                setShowHelpDocs(true);
-              }}
-              className="w-full min-h-[44px] px-3 rounded-lg text-left text-xs font-medium flex items-center gap-2 hover:bg-[var(--workspace-subtle)]"
-            >
-              <BookOpen className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
-              Documentation &amp; Species Guides
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setShowHeaderMenu(false);
-                setShowShortcutsHelp(true);
-              }}
-              className="w-full min-h-[44px] px-3 rounded-lg text-left text-xs font-medium flex items-center gap-2 hover:bg-[var(--workspace-subtle)]"
-            >
-              <HelpCircle className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
-              Keyboard shortcuts
-            </button>
-            {isAppRouteEnabled(ROUTES.importExport) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setShowHeaderMenu(false);
-                  if (route === ROUTES.importExport) setRoute(ROUTES.dashboard);
-                  else openImportExportHub('all');
-                }}
-                className="w-full min-h-[44px] px-3 rounded-lg text-left text-xs font-medium flex items-center gap-2 hover:bg-[var(--workspace-subtle)]"
-              >
-                <ArrowLeftRight className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
-                {route === ROUTES.importExport ? 'Back to species' : 'Import / Export Hub'}
-              </button>
-            )}
-          </div>
-        </>
-      )}
+      {showHeaderMenu && <AppHeaderOverflowMenu deps={headerOverflowDeps} />}
 
       {/* Main Content Container */}
       <main

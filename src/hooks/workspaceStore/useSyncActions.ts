@@ -181,6 +181,16 @@ export function useSyncActions(deps: SyncActionsDeps) {
     recordOutboxOps,
   } = deps;
 
+  const deltaSyncDeps = [
+    snapshot,
+    deviceId,
+    enqueueStoreMutation,
+    loadSyncOperationsFromIdbAndIndex,
+    rebuildMaxRevIndex,
+    reloadFromAdapter,
+    notify,
+    reportPersistenceFailure,
+  ];
   const importDeltaOperations = useCallback(
     async (incomingOps: SyncOperation[]) => {
       return enqueueStoreMutation(async () => {
@@ -224,16 +234,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
         }
       });
     },
-    [
-      snapshot,
-      deviceId,
-      enqueueStoreMutation,
-      loadSyncOperationsFromIdbAndIndex,
-      rebuildMaxRevIndex,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
+    deltaSyncDeps
   );
   const reconcileP2pOutboxOps = useCallback(
     async (
@@ -298,16 +299,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
         }
       });
     },
-    [
-      snapshot,
-      deviceId,
-      enqueueStoreMutation,
-      loadSyncOperationsFromIdbAndIndex,
-      rebuildMaxRevIndex,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-    ]
+    deltaSyncDeps
   );
   const buildLocalDeltaJsonPayload = useCallback(() => {
     return {

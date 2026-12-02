@@ -55,10 +55,46 @@ export interface GenericIcsOutput {
 export { escapeIcsText, formatIcsAlarmTrigger };
 
 function formatUtcStamp(isoUtc?: string): string {
-  const clean = (isoUtc || new Date().toISOString())
-    .replace(/[-:]/g, '')
-    .replace(/\.\d+/, '');
+  const source = isoUtc || new Date().toISOString();
+  // A value carrying an offset (`…+02:00`) or a zone is a real instant: convert it to UTC before
+  // stripping separators, otherwise the stamp claims UTC while keeping the caller's local hour.
+  if (/(?:[+-]\d{2}:\d{2}|Z)$/.test(source)) {
+    const parsed = new Date(source);
+    if (Number.isFinite(parsed.getTime())) {
+      return parsed.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    }
+  }
+  const clean = source.replace(/[-:]/g, '').replace(/\.\d+/, '');
   return clean.endsWith('Z') ? clean : `${clean}Z`;
+}
+
+/** RFC 5545 caps a content line at 75 octets; a continuation starts with a single space. */
+const ICS_MAX_LINE_OCTETS = 75;
+
+/**
+ * Fold every content line to the 75-octet limit, never splitting a UTF-8 sequence: the split point
+ * moves back to the last whole code point that still fits, and the remainder continues on a line
+ * that begins with one space.
+ */
+function foldContentLines(lines: readonly string[]): string[] {
+  const folded: string[] = [];
+  for (const line of lines) {
+    let chunk = '';
+    let chunkBytes = 0;
+    for (const codePoint of line) {
+      const size = utf8StringToBytes(codePoint).length;
+      if (chunkBytes + size > ICS_MAX_LINE_OCTETS) {
+        folded.push(chunk);
+        chunk = ` ${codePoint}`;
+        chunkBytes = 1 + size;
+      } else {
+        chunk += codePoint;
+        chunkBytes += size;
+      }
+    }
+    folded.push(chunk);
+  }
+  return folded;
 }
 
 function addMinutesToDateAndTime(
@@ -177,7 +213,7 @@ export function buildGenericIcsCalendar(
   }
 
   lines.push('END:VCALENDAR');
-  const icsText = `${lines.join('\r\n')}\r\n`;
+  const icsText = `${foldContentLines(lines).join('\r\n')}\r\n`;
 
   return {
     icsText,

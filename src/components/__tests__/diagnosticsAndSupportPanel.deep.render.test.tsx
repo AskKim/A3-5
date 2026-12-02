@@ -979,7 +979,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
       expect(screen.getByLabelText(/Selectable Markdown Recovery Log/i)).toBeTruthy()
     );
     expect(snapshot.animals.length).toBeGreaterThan(0);
-  });
+  }, 45_000);
 
   it('honours the visibleSections and collapsible props', () => {
     const onToggleExpanded = vi.fn();

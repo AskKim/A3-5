@@ -28,6 +28,11 @@ inside its budget. The portable mirror is `docs/FULL_SWEEP_SKILL.md`.
 | Hygiene | `TODO`/`FIXME`/`HACK` markers in `src/`, `as any` / `@ts-ignore` / `@ts-expect-error` occurrences (repo rule forbids type escapes) |
 | Build output | `dist/` size, asset count, largest chunks, PWA precache entry count and size |
 
+Before starting Phase 1 on the storage layer, read
+[`SWEEP_ALREADY_RULED_OUT.md`](./SWEEP_ALREADY_RULED_OUT.md): it names the surfaces a previous sweep
+already checked by running code, with the result and the tip it was measured on, so the same clean
+surface is not re-derived. Add a row whenever a check rules one out.
+
 ## Phase 3 — Agent environment
 
 1. `npm run dev`, confirm the listener is on `0.0.0.0:3000`, probe `/` over HTTP (status,

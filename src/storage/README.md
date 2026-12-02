@@ -22,10 +22,14 @@ the native store as `backingStore`. That seam, and the iOS eviction reason behin
 | `sqliteRowWriters.ts` | Domain → row upsert writers. |
 | `sqliteMutationHelpers.ts` | Transaction envelope plus the generic batch-write and multi-row-delete shapes every write path shares. |
 | `sqliteSnapshotReaders.ts` | Reads every barn table back out of the in-memory database and rebuilds the domain snapshot. |
+| `webSqliteEntityWrites.ts` | The abstract base class holding every `save*`/`delete*` entity write, the shared batch/delete helpers and the fallback snapshot mergers (IMP-555). |
+| `webSqliteSchema.ts` | The schema version, the forward-only `ALTER TABLE ... ADD COLUMN` ladder, `applySchemaMigrations`, `readSqliteUserVersion` and the newer-build guard (IMP-552). |
+| `webSqliteRuntime.ts` | The lazy, memoized `sql.js` + WASM loader the adapter opens on its first storage call (IMP-552). |
+| `webSqlitePhotoReads.ts` | The six photo data-URL readers (animal gallery, feed-bag tag, ledger receipt), taking the database and fallback snapshot as parameters (IMP-552). |
 | `storageAdapter.ts` | The `StorageAdapter` contract the UI consumes. |
 
-`applySchemaMigrations` and `readSqliteUserVersion` are exported from `webSqliteAdapter.ts` for
-diagnostics and upgrade gating. Persistence may be delegated to an injected `IStorageAdapter`
+`applySchemaMigrations` and `readSqliteUserVersion` live in `webSqliteSchema.ts` and are re-exported
+from `webSqliteAdapter.ts` for diagnostics and upgrade gating. Persistence may be delegated to an injected `IStorageAdapter`
 (`backingStore`) so native shells route SQLite bytes through the iOS/desktop bridge instead of
 evictable IndexedDB.
 

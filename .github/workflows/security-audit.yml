@@ -53,9 +53,9 @@ jobs:
           fi
           echo "Android wrapper minimal-dependency policy verified."
 
-      - name: Run npm security audit (advisory high/critical report)
+      - name: Run npm security audit (fails on high/critical)
         run: |
           if [ ! -f package-lock.json ]; then
             npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           fi
-          npm audit --audit-level=high || echo "::warning::npm audit reported high/critical advisories; review dependency updates."
+          npm audit --audit-level=high

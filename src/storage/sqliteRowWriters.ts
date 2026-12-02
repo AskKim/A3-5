@@ -252,13 +252,17 @@ export function upsertAnimalRow(db: Database, a: Animal): void {
 
 export function upsertAnimalPhotoRow(db: Database, p: AnimalPhoto): void {
   let resolvedDataUrl = p.dataUrl;
-  if (!resolvedDataUrl) {
-    const stmt = db.prepare('SELECT data_url FROM animal_photos WHERE id = ? LIMIT 1');
+  let resolvedThumbnail = p.thumbnailDataUrl;
+  if (!resolvedDataUrl || !resolvedThumbnail) {
+    // A caption-only edit copies the snapshot photo, whose preview the shared budget trimmed, so an
+    // empty incoming value must keep the stored one instead of wiping it.
+    const stmt = db.prepare('SELECT data_url, thumbnail_data_url FROM animal_photos WHERE id = ? LIMIT 1');
     try {
       stmt.bind([p.id]);
       if (stmt.step()) {
-        const existing = stmt.getAsObject() as { data_url?: unknown };
-        resolvedDataUrl = String(existing.data_url || '');
+        const existing = stmt.getAsObject() as { data_url?: unknown; thumbnail_data_url?: unknown };
+        if (!resolvedDataUrl) resolvedDataUrl = String(existing.data_url || '');
+        if (!resolvedThumbnail) resolvedThumbnail = String(existing.thumbnail_data_url || '');
       }
     } finally {
       stmt.free();
@@ -281,7 +285,7 @@ export function upsertAnimalPhotoRow(db: Database, p: AnimalPhoto): void {
       p.height,
       p.originalBytes,
       p.storedBytes,
-      p.thumbnailDataUrl,
+      resolvedThumbnail,
       resolvedDataUrl,
       p.createdAt,
       p.updatedAt,
@@ -444,12 +448,22 @@ export function upsertFeedBatchRow(db: Database, f: FeedBatch): void {
   let safePhoto = f.tagPhotoDataUrl
     ? sanitizeSafeRasterImageDataUrl(f.tagPhotoDataUrl) || ''
     : '';
-  const safeThumb = f.tagPhotoThumbnailDataUrl
+  // Hydration blanks a trimmed preview to a blank string while the record still owns the photo; an
+  // absent field means the caller removed the image. Only the blank string may be filled from the
+  // stored row, or a deliberate removal would silently restore the picture.
+  const thumbBlanked = f.tagPhotoThumbnailDataUrl === '';
+  let safeThumb = f.tagPhotoThumbnailDataUrl
     ? sanitizeSafeRasterImageDataUrl(f.tagPhotoThumbnailDataUrl) || safePhoto
     : safePhoto;
-  // Preserve full-resolution tag photo in SQLite when caller saved a lightweight-hydrated row
-  if (!safePhoto && safeThumb && !f.tagPhotoPurgedAtIso) {
-    safePhoto = queryExistingImageColumnValue(db, 'feed_batches', 'tag_photo_data_url', f.id);
+  if (!f.tagPhotoPurgedAtIso && (thumbBlanked || (!safePhoto && safeThumb))) {
+    if (!safePhoto) {
+      safePhoto = queryExistingImageColumnValue(db, 'feed_batches', 'tag_photo_data_url', f.id);
+    }
+    if (thumbBlanked) {
+      safeThumb =
+        queryExistingImageColumnValue(db, 'feed_batches', 'tag_photo_thumbnail_data_url', f.id) ||
+        safePhoto;
+    }
   }
   db.run(
     `INSERT OR REPLACE INTO feed_batches
@@ -528,12 +542,24 @@ export function upsertLedgerEntryRow(db: Database, le: LedgerEntry): void {
   let safePhoto = le.receiptPhotoDataUrl
     ? sanitizeSafeRasterImageDataUrl(le.receiptPhotoDataUrl) || ''
     : '';
-  const safeThumb = le.receiptPhotoThumbnailDataUrl
+  const thumbBlanked = le.receiptPhotoThumbnailDataUrl === '';
+  let safeThumb = le.receiptPhotoThumbnailDataUrl
     ? sanitizeSafeRasterImageDataUrl(le.receiptPhotoThumbnailDataUrl) || safePhoto
     : safePhoto;
-  // Preserve full-resolution receipt photo in SQLite when caller saved a lightweight-hydrated row
-  if (!safePhoto && safeThumb) {
-    safePhoto = queryExistingImageColumnValue(db, 'ledger_entries', 'receipt_photo_data_url', le.id);
+  // Same rule as the tag photo: a blanked preview is filled back, an absent one stays removed.
+  if (thumbBlanked || (!safePhoto && safeThumb)) {
+    if (!safePhoto) {
+      safePhoto = queryExistingImageColumnValue(db, 'ledger_entries', 'receipt_photo_data_url', le.id);
+    }
+    if (thumbBlanked) {
+      safeThumb =
+        queryExistingImageColumnValue(
+          db,
+          'ledger_entries',
+          'receipt_photo_thumbnail_data_url',
+          le.id
+        ) || safePhoto;
+    }
   }
   db.run(
     `INSERT OR REPLACE INTO ledger_entries
