@@ -167,7 +167,12 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | --- | --- |
 | `speciesDashboard/CagesNewCageForm.tsx` | The Cages & Pens "Add Location" card — eleven fields, the collapsible feedlot / maintenance section, Cancel and Save; field state, the section flag and the submit handler stay with the screen. |
 | `speciesDashboard/SpeciesFeedBlock.tsx` | The Feed Inventory & Lot Ledger card body — heading row, recall banner, three stock figures and the first three lots; batches, the summary memo and navigation stay with the screen. |
+<<<<<<< HEAD
 | `speciesDashboard/SpeciesShowWithdrawalWarning.tsx` | The amber warning in the show editor when a medication withdrawal period overlaps the show date, with Adjust Selection and Save Show Anyway; presentational, with the pending warning and submit lock kept by the screen. |
+| `speciesDashboard/SpeciesShowResultsEditor.tsx` | The show editor's per-animal result rows — placement, awards, judge notes, legs, points and the E-Leg certificate vault — presentational, with the results state, herd lookup and every update/upload handler kept by the screen. |
+=======
+| `speciesDashboard/SpeciesShowResultsEditor.tsx` | The per-animal results rows inside the show editor — placement, awards, judge notes, legs and points, and the E-Leg certificate vault with its uploads and previews; the results state and handlers stay with the screen. |
+>>>>>>> 6c94c1853eb4c0cfb6d50754814f15d91d685a6e
 | `speciesDashboard/SpeciesShowsList.tsx` | The shows list — empty state and each show row with its leg badges, details, Entry Form / Remark Cards / edit / delete actions and E-Leg thumbnails; the handlers and lightbox stay with the screen. |
 | `speciesDashboard/SpeciesShowEditorHeader.tsx` | The show editor dialog's heading row — Award title switching between Add and Edit, explanation line and the close button; the submit lock and close handler stay with the screen. |
 | `speciesDashboard/SpeciesShowWithdrawalWarning.tsx` | The show editor's medication-withdrawal alert — conflicting animals with clearance dates plus Adjust Selection / Save Show Anyway; the pending warning and submit lock stay with the screen. |
@@ -176,6 +181,8 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `speciesDashboard/CageOccupantChips.tsx` | The animal chips inside a cage row of the Cages & Pens list — the name opens the animal, the × removes it; presentational, with the unassign lock and store call kept by the screen. |
 | `speciesDashboard/SpeciesCagesHeader.tsx` | The "Cages & Pens" header row — drag handle, title with over-capacity/maintenance/low-feed flags, Board/List switch, Expand, QR cards and Add Location; presentational, with the view mode, form flag and QR print kept by the screen. |
 | `speciesDashboard/SpeciesBreedingsBlock.tsx` | The "Upcoming Kindlings & Active Pairings" card — pairings, their dates and COI, the Breeding Lab button and each pairing's post-birth shift button; presentational, with the reorder controls, recalc lock and store call kept by the screen. |
+| `speciesDashboard/SpeciesFeedBlock.tsx` | The Feed Inventory & Lot Ledger card — heading, recall flag, stock figures and the first lots — presentational, with the summary, batches, reorder controls and navigation passed in by the screen. |
+| `speciesDashboard/CagesNewCageForm.tsx` | The Add Cage form for the housing view — presentational, with the draft fields and the save handler passed in by the screen. |
 | `speciesDashboard/TaskRowChrome.tsx` | One chore row's header (checkoff slot, title, due date, animal link, "opened from calendar" note) and its calendar/copy/delete buttons — presentational, with the flags and handlers kept by the screen. |
 | `speciesDashboard/TaskCheckoffTray.tsx` | A breeding chore row's checkoff — the palpation outcome buttons and the birth tray that records live/stillborn counts — presentational, with the open tray and its fields kept by the screen. |
 | `speciesDashboard/NewTaskForm.tsx` | The Add Chore form under the task board — presentational, with the field state kept by the screen. |
