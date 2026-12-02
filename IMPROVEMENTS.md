@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (508)
+## Logged Improvements (509)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3224,6 +3224,12 @@ Status:     active
 Id:         IMP-542
 Why:        Break the report generator into the modules its builders actually cluster into, so a reader or an agent can work on one report family without loading three thousand lines, and prove the generated reports did not change.
 Changed:    `src/domain/reportGenerators.ts`, `src/domain/reportGenerators/reportContext.ts`, `src/domain/reportGenerators/reportHelpers.ts`, `src/domain/reportGenerators/reports/birthCalendarReports.ts`, `src/domain/reportGenerators/reports/rosterReports.ts`, `src/domain/reportGenerators/reports/incomeReports.ts`, `src/domain/reportGenerators/reports/weightReports.ts`, `src/domain/reportGenerators/reports/breedingReports.ts`, `src/domain/reportGenerators/reports/healthReports.ts`, `src/domain/reportGenerators/reports/stockReports.ts`, `src/domain/reportGenerators/reports/economicsReports.ts`, `src/domain/reportGenerators/reports/crmReports.ts`, `src/domain/__tests__/reportModules.test.ts`, `src/domain/improvements/entries/imp-542.ts`, `src/domain/improvements/prose/imp-542.ts`, `src/domain/improvements/claims/IMP-542.json`
+Status:     active
+
+## 2026-12-02 — Every Half-Filled Allele And Every Predicted Litter Is Proven
+Id:         IMP-543
+Why:        These are the sentences a breeder acts on: which parent an allele came from decides whether a pedigree is believed, and the pairing odds decide whether a mating is worth doing.…
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineProvenanceAutosomal.test.ts`, `src/domain/__tests__/geneticsEnginePairingSimulation.test.ts`, `docs/plans/handoff-coverage-connectivity-pwa.yaml`, `src/domain/improvements/claims/IMP-543.json`, `src/domain/improvements/entries/imp-543.ts`, `src/domain/improvements/prose/imp-543.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-02 — The `receipts` Trigger Opens A Reply With Its Evidence And Never Gates It
