@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (424)
+## Logged Improvements (425)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -134,7 +134,7 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `src/domain/speciesMigration.ts` must contain `expandPedigreeFamilyInSpecies`, `migrateAnimalsToSpecies` — *Cross-species migration preserves ancestor/descendant links and moves photos/logs/breedings/tasks cleanly.*
 - `src/components/HerdScreen.tsx` must contain `SpeciesMigrationModal`, `HERD_PAGE_SIZE` — *Herd screen uses `SpeciesMigrationModal` and paginates large rosters at 50 rows per page.*
-- `src/components/SpeciesDashboardScreen.tsx` must contain `SpeciesMigrationModal`, `onDownloadTimestampedSpeciesBackup` — *Species Hub exposes hub-level backup, migration, and safety-backed deletion controls.*
+- `src/components/SpeciesDashboardScreen.tsx` must contain `SpeciesMigrationModal`, `exportTimestampedSpeciesBackup` — *Species Hub exposes hub-level backup, migration, and safety-backed deletion controls.*
 - `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` must contain `migrateAnimalsToSpecies`, `SpeciesMigrationOptions` — *The migration slice delegates to the tested `migrateAnimalsToSpecies` engine.*
 
 **Restoration Playbook if Overwritten:**
@@ -667,7 +667,7 @@ npm run lint && npm run build
 - `src/hooks/useWorkspaceStore.ts` must contain `recalculateBreedingPostBirthTasks`, `completeBreedingTaskWithOutcome` — *Store must expose queued FIFO mutations for post-birth task recalculation and one-click breeding task outcome checkoffs with cleanup.*
 - `src/components/SpeciesEditorModal.tsx` must contain `Per-Breed Schedule Overrides`, `handleSaveBreedOverride` — *Species Editor must allow configuring optional per-breed gestation, weaning, rebreed, maturity, and milestone day overrides.*
 - `src/components/BreedingScreen.tsx` must contain `onRecalculatePostBirthTasks`, `outcomeStalePostBirth`, `outcomeMissedCleanupCount` — *Breeding Lab must resolve breed overrides in previews, offer one-tap post-birth chore shifting, and surface automatic Missed cleanup notice.*
-- `src/components/SpeciesDashboardScreen.tsx` must contain `onCompleteBreedingTask`, `isPalpationTask`, `isBirthCheckTask` — *Species Hub task list must support one-click Palpation & Birth Check checkoffs and inline post-birth chore shifting on active pairings.*
+- `src/components/SpeciesDashboardScreen.tsx` must contain `completeBreedingTaskWithOutcome`, `isPalpationTask`, `isBirthCheckTask` — *Species Hub task list must support one-click Palpation & Birth Check checkoffs and inline post-birth chore shifting on active pairings.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep BreedScheduleOverride & normalizeBreedScheduleOverrides in `src/domain/models.ts` and pure helpers in `src/domain/taskMaster.ts` with tests in `src/domain/__tests__/taskMaster.test.ts`.
@@ -7255,6 +7255,20 @@ Status:     active
 2. `verify:entries` rejects a duplicate id across parts and modules, so never add an object to a new part without deleting the module that holds it.
 3. Keep `AGENTS.md` and `GEMINI.md` pointing at `entries/imp-<NNN>.ts`: a rule that still says `registry-part-*.ts` sends the next chat to a file whose last entry already moved.
 4. If a retired part is ever re-attached, IMP-426 and IMP-431 fail first — that is the guard working, not a broken entry: update those invariants to name the new structure and record why in a new entry.
+
+## 2026-12-02 — The Crash Logger Says When Its Own Storage Fails
+Why:        A support bundle is only as honest as the logger behind it: when the logger cannot persist, prune or clear, the history it hands over is incomplete and nothing said which part was missing.…
+Changed:    `src/storage/crashLogger.ts`, `src/storage/__tests__/crashLoggerSelfReporting.test.ts`, `src/domain/improvements/claims/IMP-434.json`, `src/domain/improvements/entries/imp-434.ts`, `src/domain/improvements/prose/imp-434.ts`, `docs/plans/handoff-error-logging.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/crashLogger.ts` must contain `reportLoggerSelfFailure`, `fallbackConsoleError = origConsoleError`, `Diagnostic entry could not be persisted to IndexedDB`, `Diagnostic history could not be cleared` — *The logger cannot report through the channel it just failed on: the fallback binding must be captured before the interceptor installs, the re-entrancy flag must stay, and the…*
+- `src/storage/__tests__/crashLoggerSelfReporting.test.ts` must contain `could not be persisted`, `could not be read`, `pruning failed`, `could not be cleared` — *One test per storage arm keeps the failure observable: a broken IndexedDB must reach the console once, resolve the public function, and never feed its own message back into the…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep `reportLoggerSelfFailure` as the only channel for a failure inside this module: calling `console.error` there re-enters the interceptor, and calling `logDiagnosticEvent` retries the write that just failed.
+2. Keep `fallbackConsoleError = origConsoleError` before `console.error` is reassigned in `installGlobalCrashHandlers`; that ordering is what makes the fallback the pre-interception writer.
+3. Keep the per-message suppression and the `reportingFallback` flag — a permanently broken store must not flood the console, and a console that throws must not turn a lost log line into the crash.
 
 ## 2026-12-02 — The Species Dashboard Sheds Three Sections
 Why:        The owner asked for the remaining long files to be worked through from the handoff plan; this is one of its protected-module rows, done on that explicit request.
