@@ -104,6 +104,8 @@ export function upsertSettingsRow(db: Database, s: WorkspaceSettings): void {
   const extraJson = JSON.stringify({
     showHomeSummaryGrid: s.showHomeSummaryGrid ?? true,
     workspaceNameOnboarded: s.workspaceNameOnboarded ?? false,
+    setupCompletedAt: s.setupCompletedAt || undefined,
+    initialWorkspaceMode: s.initialWorkspaceMode ?? undefined,
     ignoredTaskIds: s.ignoredTaskIds ?? [],
     dismissedTaskGroupKeys: s.dismissedTaskGroupKeys ?? {},
     dismissedMemoAlertSignatures: s.dismissedMemoAlertSignatures ?? {},

@@ -386,18 +386,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [{ path: 'docs/plans/handoff-coverage-ratchet.yaml', contains: '[WIP]' }],
         plan: 'docs/plans/handoff-coverage-ratchet.yaml',
       },
-      {
-        id: 'agents-spaghetti-prose',
-        title: 'Ledger prose — one repeated PART 2 stamp',
-        summary:
-          '428 generated prose files repeat the same lazy-load stamp, and the generator owns those words.',
-        action:
-          'Decide whether the stamp stays boilerplate or is written per entry: one call, no app change either way.',
-        doneWhen: 'You pick one, and the generator is adjusted or the stamp is confirmed as intended.',
-        evidence: [
-          { path: 'prompts/preflight/uni/reports/spaghetti-audit.md', contains: 'src/domain/improvements/prose/*.ts' },
-        ],
-      },
     ],
   },
 ]);
