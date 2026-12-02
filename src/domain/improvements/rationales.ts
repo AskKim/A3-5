@@ -3327,21 +3327,21 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-504#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The Cages List Body Moves Out tracks this invariant in `speciesDashboardCageAndShow.render.test.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
   'IMP-509#src/components/speciesDashboard/SpeciesFeedBlock.tsx#1':
-    'The feed block is exported on its own so the hub renders it without the rest of the dashboard, while its batch and allocation handlers stay with the screen.',
+    'The slice moved this markup once; pinning it here is what stops "the feed inventory card stands alone" being undone by re-inlining.',
   'IMP-509#src/components/SpeciesDashboardScreen.tsx#1':
-    'The dashboard must mount the feed block with the same handlers, so the tested block and the rendered one cannot diverge.',
+    'The screen composes the extracted part instead of a copy, which is what keeps "the feed inventory card stands alone" from becoming a second inline definition.',
   'IMP-509#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The render test proves the extracted feed block still appears in the hub after the split.',
+    'The suite drives this through the dashboard, so the split is checked against the states a keeper reaches rather than by inspection.',
   'IMP-510#src/components/speciesDashboard/SpeciesShowsList.tsx#1':
-    'The shows list is exported on its own so the show rows render without the hub, while the editor and delete handlers stay with the screen.',
+    'The slice moved this markup once; pinning it here is what stops "the shows list moves out" being undone by re-inlining.',
   'IMP-510#src/components/SpeciesDashboardScreen.tsx#1':
-    'The dashboard must mount the shows list with the same edit and delete handlers, or a row action stops matching the tested one.',
+    'The screen composes the extracted part instead of a copy, which is what keeps "the shows list moves out" from becoming a second inline definition.',
   'IMP-510#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The render test keeps the extracted shows list reachable from the hub after the split.',
+    'The suite drives this through the dashboard, so the split is checked against the states a keeper reaches rather than by inspection.',
   'IMP-511#src/components/speciesDashboard/SpeciesShowEditorHeader.tsx#1':
-    'The show editor header is exported on its own so the editor renders without the hub, while its close and submit handlers stay with the screen.',
+    'The slice moved this markup once; pinning it here is what stops "the show editor header stands alone" being undone by re-inlining.',
   'IMP-511#src/components/SpeciesDashboardScreen.tsx#1':
-    'The dashboard must mount the extracted header with the same close and submit handlers, or the tested header and the shipped one drift.',
+    'The screen composes the extracted part instead of a copy, which is what keeps "the show editor header stands alone" from becoming a second inline definition.',
   'IMP-511#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The render test keeps the extracted show editor header reachable from the hub after the split.',
+    'The suite drives this through the dashboard, so the split is checked against the states a keeper reaches rather than by inspection.',
 };
