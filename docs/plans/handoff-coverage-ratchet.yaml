@@ -1,5 +1,5 @@
 goal: "Raise the Alpha 3 test suite to a covered, honest floor — every reachable branch that protects breeder data gets a real test, per-area thresholds ratchet upward as coverage is earned, and the numbers never rise on stubs, snapshots or skipped code"
-held_by: c20b18
+held_by: c907f08
 baseline:
   repository: "AskKim/A3-5"
   branch: "main"
