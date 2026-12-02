@@ -171,6 +171,20 @@ label:has(> input[type='checkbox']) {
 }
 
 @layer utilities {
+  /*
+   * A row that scrolls sideways on purpose (the herd filter chips) should not paint the platform's
+   * scrollbar: on a phone that is a grey bar across the middle of a card, and on desktop Chromium it
+   * is a permanent stray strip even when nothing is scrolled. Scrollability itself is kept.
+   */
+  .scrollbar-hidden {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Prevent 1fr CSS Grid tracks from expanding past narrow viewports or card bounds */
   .grid > *:not([class*='min-w-']) {
     min-width: 0;
