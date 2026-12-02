@@ -1,0 +1,15 @@
+target_release: v0.1.0-alpha.4
+held_by: 20b18cc
+goal: "Raise the measured coverage of `src/domain/geneticsEngine.ts` (83.3% statements / 66.4% branches / 98.9% functions on the merged tree, 171 statements dark) by exercising the inheritance paths a breeder actually asks about — the pairing simulation (`simulatePairingGenetics`), the allele-provenance analysis, the single-genotype sandbox and its hypothetical animal builder — through their public entry points, with honest assertions and no floor, exclusion or include-list touched."
+status:
+  - [TODO] src/domain/__tests__/geneticsEngineSimulation.test.ts | `simulatePairingGenetics` is what turns two parents into the predicted offspring distribution a breeder reads before booking a mating, and its dark block (statements 2162-2233, 2493-2542 and the branch arms around 2181-2452) is the part the current suite never executes: two carriers of a recessive, a sire that is homozygous for the visible allele, a parent with an unknown/hidden allele, a sex-linked locus, a locus absent from one parent, an empty litter, and the summary counts that the UI prints. Drive it with real species specs and genotypes built through `parseGenotypeString`, and assert the predicted phenotypes and the per-locus distributions rather than internal shapes.
+  - [TODO] src/domain/__tests__/geneticsEngineProvenanceAndSandbox.test.ts | `analyzeAlleleProvenance` (statements 1274-1406) and `evaluateSingleGenotypeSandbox` / `buildSandboxHypotheticalAnimal` (2452-2723) are the explain-it and what-if surfaces: which parent an allele could have come from, a locus the parents cannot explain, an unknown provenance, a sandbox locus switched by hand, and the hypothetical animal a sandbox result attaches to. Assert what a user is told, not the intermediate maps.
+  - [CLOSED] src/domain/improvements/entries/ | One IMP entry records the slice after the run's claim id is allocated, then `npm run regen:ledgers`.
+constraints:
+  - Never weaken a gate, floor, include-list or exclusion to make a row pass, and never silence a compiler error with `as any` / `@ts-ignore` / `@ts-expect-error`.
+  - No snapshot-only tests and no assertions on private helpers: every test states the inheritance outcome a breeder would read and fails if it changes.
+  - Leave the pots another live chat owns untouched: the OCR scanner and its panel, the image optimizer, `storageProtection` and the browser storage adapters belong to `handoff-coverage-gaps-3` (`41d21cc`).
+  - The boot-lock files (`src/main.tsx`, `src/App.tsx`, `index.html`) stay untouched.
+decisions: "The coverage-ratchet row is still live in another chat (`handoff-coverage-gaps-3`, held by `41d21cc`), so it was left alone. Of the remaining unclaimed high-stakes surfaces this is the largest one that decides an outcome a breeder acts on — the predicted litter — and its dark block is pure domain logic with no device, worker or network dependency, so the tests can drive real behaviour end to end."
+verified: "pending"
+next_action: "Row 1: write src/domain/__tests__/geneticsEngineSimulation.test.ts against simulatePairingGenetics, then re-measure the file."
