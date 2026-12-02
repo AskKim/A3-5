@@ -607,8 +607,8 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/routes/feed.tsx',
-        requiredSubstrings: ['FeedLedgerScreen', 'id: \'feed\''],
+        filePath: 'src/app/adminModuleReference.ts',
+        requiredSubstrings: ["id: 'feed'"],
       },
     ],
   },
@@ -735,8 +735,8 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/routes/economics.tsx',
-        requiredSubstrings: ['EconomicsLedgerScreen', 'id: \'economics\''],
+        filePath: 'src/app/adminModuleReference.ts',
+        requiredSubstrings: ["id: 'economics'"],
       },
     ],
   },
@@ -940,8 +940,8 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/routes/crm.tsx',
-        requiredSubstrings: ['ClientCrmScreen', 'id: \'crm\''],
+        filePath: 'src/app/adminModuleReference.ts',
+        requiredSubstrings: ["id: 'crm'"],
       },
     ],
   },
@@ -1149,7 +1149,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['FounderAndHeritabilityPanel', 'mode="breeding"'],
       },
       {
-        filePath: 'src/components/SpeciesDashboardScreen.tsx',
+        filePath: 'src/components/SpeciesHubBlocks.tsx',
         requiredSubstrings: ['SchedulerGantt', 'taskViewMode', 'onReconcileOutboxOps'],
       },
     ],

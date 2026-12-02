@@ -39,7 +39,7 @@ export const IMP_509: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/components/SpeciesDashboardScreen.tsx',
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
       requiredSubstrings: ['<SpeciesFeedBlock', 'feedSummary={feedSummary}', 'onNavigate={onNavigate}'],
     },
     {

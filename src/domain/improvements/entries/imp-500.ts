@@ -40,7 +40,7 @@ export const IMP_500: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/components/SpeciesDashboardScreen.tsx',
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
       requiredSubstrings: [
         '<SpeciesShowsHeader',
         'onAddShow={openNewShowEditor}',

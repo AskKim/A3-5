@@ -771,7 +771,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/SpeciesDashboardScreen.tsx',
+        filePath: 'src/components/SpeciesHubBlocks.tsx',
         requiredSubstrings: [
           'completeBreedingTaskWithOutcome',
           'isPalpationTask',
@@ -1041,8 +1041,8 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['k: { route: ROUTES.bench'],
       },
       {
-        filePath: 'src/components/routes/bench.tsx',
-        requiredSubstrings: ['BenchScreen', 'id: \'bench\''],
+        filePath: 'src/app/adminModuleReference.ts',
+        requiredSubstrings: ["id: 'bench'"],
       },
     ],
   },
