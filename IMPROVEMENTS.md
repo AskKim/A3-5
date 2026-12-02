@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (519)
+## Logged Improvements (520)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3308,4 +3308,10 @@ Status:     active
 Id:         IMP-553
 Why:        Close the plan's viewport row with a seam chosen from repo precedent rather than left pending, and shrink the 1,000-line band by the one extraction the set actually holds.
 Changed:    `src/features/viewport/zoomFocalPoint.ts`, `src/components/printPreviewGestures.ts`, `src/components/PedigreeScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/domain/improvements/entries/imp-553.ts`, `src/domain/improvements/prose/imp-553.ts`, `src/domain/improvements/claims/IMP-553.json`
+Status:     active
+
+## 2026-12-02 — The Last Genetics Answers Have A Test
+Id:         IMP-554
+Why:        A breeder reads the shorthand genotype and the Coat Explorer verdict before breeding; the chinchilla lethals and the ferret deafness warning are the answers that must never be missing, and a queen’s proven X is what turns a half-filled…
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineRemainder.test.ts`, `docs/plans/handoff-coverage-genetics-rest.yaml`, `src/domain/improvements/claims/IMP-554.json`, `src/domain/improvements/entries/imp-554.ts`, `src/domain/improvements/prose/imp-554.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active

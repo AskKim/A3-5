@@ -3386,6 +3386,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-543#src/domain/geneticsEngine.ts#1': "Provenance, the pairing simulator and the sandbox evaluation are the three public answers this entry covers; a rename removes the surface the suites drive.",
   'IMP-543#src/domain/__tests__/geneticsEngineProvenanceAutosomal.test.ts#1': "The suite must keep pinning which parent each allele is credited to and when a slot is reported as uncommitted, not just that a source string is returned.",
   'IMP-543#src/domain/__tests__/geneticsEnginePairingSimulation.test.ts#1': "The suite must keep the odds, the sex split and every lethal or sensory alert at the severity the screen shows.",
+  'IMP-554#src/domain/geneticsEngine.ts#1': "The formatter, sandbox and inference exports are what this entry covers; renaming one removes the surface the suite drives.",
+  'IMP-554#src/domain/__tests__/geneticsEngineRemainder.test.ts#1': "The suite must keep the lethal/health alerts, the refusals that leave a shorthand untouched, and the parent-proved X fills.",
   'IMP-549#src/domain/geneticsEngine.ts#1': "The per-species classifiers are what this entry covers; a rename removes the surface the suite drives through the species spec.",
   'IMP-549#src/domain/__tests__/geneticsEngineSpeciesVarieties.test.ts#1': "The suite must keep naming every species' varieties and keep the chinchilla lethals and guinea-pig roan verdict ahead of the coat name.",
   'IMP-534#src/components/__tests__/printPreviewCopyFailure.render.test.tsx#1': "The render test must keep driving a failed clipboard copy through the print preview so the fallback the user is offered stays covered.",
