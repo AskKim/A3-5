@@ -511,11 +511,43 @@ import { PROSE_IMP_527 } from './imp-527';
 import { PROSE_IMP_529 } from './imp-529';
 import { PROSE_IMP_530 } from './imp-530';
 import { PROSE_IMP_531 } from './imp-531';
+import { PROSE_IMP_532 } from './imp-532';
 import { PROSE_IMP_533 } from './imp-533';
 import { PROSE_IMP_534 } from './imp-534';
+import { PROSE_IMP_535 } from './imp-535';
+import { PROSE_IMP_536 } from './imp-536';
+import { PROSE_IMP_537 } from './imp-537';
 import { PROSE_IMP_538 } from './imp-538';
 import { PROSE_IMP_539 } from './imp-539';
 import { PROSE_IMP_541 } from './imp-541';
+import { PROSE_IMP_542 } from './imp-542';
+import { PROSE_IMP_543 } from './imp-543';
+import { PROSE_IMP_544 } from './imp-544';
+import { PROSE_IMP_545 } from './imp-545';
+import { PROSE_IMP_546 } from './imp-546';
+import { PROSE_IMP_547 } from './imp-547';
+import { PROSE_IMP_548 } from './imp-548';
+import { PROSE_IMP_549 } from './imp-549';
+import { PROSE_IMP_550 } from './imp-550';
+import { PROSE_IMP_551 } from './imp-551';
+import { PROSE_IMP_552 } from './imp-552';
+import { PROSE_IMP_553 } from './imp-553';
+import { PROSE_IMP_554 } from './imp-554';
+import { PROSE_IMP_555 } from './imp-555';
+import { PROSE_IMP_556 } from './imp-556';
+import { PROSE_IMP_557 } from './imp-557';
+import { PROSE_IMP_558 } from './imp-558';
+import { PROSE_IMP_559 } from './imp-559';
+import { PROSE_IMP_562 } from './imp-562';
+import { PROSE_IMP_563 } from './imp-563';
+import { PROSE_IMP_564 } from './imp-564';
+import { PROSE_IMP_565 } from './imp-565';
+import { PROSE_IMP_566 } from './imp-566';
+import { PROSE_IMP_567 } from './imp-567';
+import { PROSE_IMP_568 } from './imp-568';
+import { PROSE_IMP_569 } from './imp-569';
+import { PROSE_IMP_570 } from './imp-570';
+import { PROSE_IMP_571 } from './imp-571';
 
 export const IMPROVEMENTS_PROSE: ImprovementProseMap = {
   'IMP-001': PROSE_IMP_001,
@@ -1017,9 +1049,41 @@ export const IMPROVEMENTS_PROSE: ImprovementProseMap = {
   'IMP-529': PROSE_IMP_529,
   'IMP-530': PROSE_IMP_530,
   'IMP-531': PROSE_IMP_531,
+  'IMP-532': PROSE_IMP_532,
   'IMP-533': PROSE_IMP_533,
   'IMP-534': PROSE_IMP_534,
+  'IMP-535': PROSE_IMP_535,
+  'IMP-536': PROSE_IMP_536,
+  'IMP-537': PROSE_IMP_537,
   'IMP-538': PROSE_IMP_538,
   'IMP-539': PROSE_IMP_539,
   'IMP-541': PROSE_IMP_541,
+  'IMP-542': PROSE_IMP_542,
+  'IMP-543': PROSE_IMP_543,
+  'IMP-544': PROSE_IMP_544,
+  'IMP-545': PROSE_IMP_545,
+  'IMP-546': PROSE_IMP_546,
+  'IMP-547': PROSE_IMP_547,
+  'IMP-548': PROSE_IMP_548,
+  'IMP-549': PROSE_IMP_549,
+  'IMP-550': PROSE_IMP_550,
+  'IMP-551': PROSE_IMP_551,
+  'IMP-552': PROSE_IMP_552,
+  'IMP-553': PROSE_IMP_553,
+  'IMP-554': PROSE_IMP_554,
+  'IMP-555': PROSE_IMP_555,
+  'IMP-556': PROSE_IMP_556,
+  'IMP-557': PROSE_IMP_557,
+  'IMP-558': PROSE_IMP_558,
+  'IMP-559': PROSE_IMP_559,
+  'IMP-562': PROSE_IMP_562,
+  'IMP-563': PROSE_IMP_563,
+  'IMP-564': PROSE_IMP_564,
+  'IMP-565': PROSE_IMP_565,
+  'IMP-566': PROSE_IMP_566,
+  'IMP-567': PROSE_IMP_567,
+  'IMP-568': PROSE_IMP_568,
+  'IMP-569': PROSE_IMP_569,
+  'IMP-570': PROSE_IMP_570,
+  'IMP-571': PROSE_IMP_571,
 };

@@ -1,0 +1,645 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Everything the herd page opens over itself — the sample-data question, the
+ * animal editor, archived herds, the print preview, species migration, wool harvests and the E-Leg
+ * certificate lightbox.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Section extracted verbatim from `HerdScreen.tsx` on 2026-12-02 (IMP-559). The screen owns every
+ * modal's open state and callbacks; this module only renders the same overlays, in the same order.
+ */
+import type React from 'react';
+import { Suspense } from 'react';
+import type { Dispatch, RefObject, SetStateAction } from 'react';
+import { DialogShell } from '../DialogShell';
+import { lazyNamedRoute } from '../../utils/lazyRoute';
+import type { ComponentProps } from 'react';
+import type {
+  Animal,
+  CareLog,
+  PedigreeGenerationDepth,
+  SpeciesProfile,
+  WeightUnit,
+  WorkspaceSettings,
+  WorkspaceSnapshot,
+} from '../../domain/models';
+import type { AnimalSaveDraft } from '../../domain/animalConflicts';
+import type { BatchPrintOptions } from '../../domain/batchPrint';
+import type { BreederShowcaseLayoutMode } from '../../domain/breederShowcase';
+import { generateBreederShowcaseHtml } from '../../domain/breederShowcase';
+
+type BreederShowcaseOptions = NonNullable<Parameters<typeof generateBreederShowcaseHtml>[1]>;
+import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
+import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
+import type { PedigreePrintOptions } from '../../domain/syncAndExports';
+import type { ShareablePedigreeCardOptions } from '../../domain/shareablePedigreeCard';
+import type { SpeciesMigrationOptions } from '../../domain/speciesMigration';
+import type { ThermalCageCardOptions } from '../../domain/syncAndExports/thermalCageCard';
+import { generatePetBirthCertificateHtml } from '../../domain/alternativeCertificates';
+
+type PetBirthCertificateOptions = NonNullable<Parameters<typeof generatePetBirthCertificateHtml>[4]>;
+type Setter<T> = (value: T | ((prev: T) => T)) => void;
+import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
+import { HerdBatchPrintPreview } from './HerdBatchPrintPreview';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+import type { HerdScreenStore } from '../herdScreenStoreProps';
+import { HerdLegLightbox } from './HerdLegLightbox';
+import { HerdModalSuspenseBoundary } from './HerdModalSuspenseBoundary';
+
+const AnimalEditorModal = lazyNamedRoute<ComponentProps<typeof import('../AnimalEditorModal')['AnimalEditorModal']>>(() => import('../AnimalEditorModal'), 'AnimalEditorModal', 'Animal Editor');
+const PrintPreviewModal = lazyNamedRoute<ComponentProps<typeof import('../PrintPreviewModal')['PrintPreviewModal']>>(() => import('../PrintPreviewModal'), 'PrintPreviewModal', 'Print Preview');
+const ArchivedHerdsModal = lazyNamedRoute<ComponentProps<typeof import('../ArchivedHerdsModal')['ArchivedHerdsModal']>>(() => import('../ArchivedHerdsModal'), 'ArchivedHerdsModal', 'Archived Herds');
+const SpeciesMigrationModal = lazyNamedRoute<ComponentProps<typeof import('../SpeciesMigrationModal')['SpeciesMigrationModal']>>(() => import('../SpeciesMigrationModal'), 'SpeciesMigrationModal', 'Species Migration');
+
+export interface HerdOverlaysProps {
+  allAnimals: Animal[];
+  animals: Animal[];
+  cages: import('../../hooks/workspaceStore/storeFacades').ActiveSpeciesData['cages'];
+  shows: import('../../hooks/workspaceStore/storeFacades').ActiveSpeciesData['shows'];
+  careLogs: import('../../hooks/workspaceStore/storeFacades').ActiveSpeciesData['careLogs'];
+  woolHarvests: import('../../hooks/workspaceStore/storeFacades').ActiveSpeciesData['woolHarvests'];
+  speciesProfile: import('../../hooks/workspaceStore/storeFacades').ActiveSpeciesData['speciesProfile'];
+  primaryPhotoByAnimalId: import('../../hooks/workspaceStore/storeFacades').ActiveSpeciesData['primaryPhotoByAnimalId'];
+  isConstrainedDevice: boolean;
+  appBaseUrl: string;
+  batchHydratedPhotos: Record<string, string>;
+  batchPhotoHydrating: boolean;
+  batchPrintOptions: BatchPrintOptions;
+  batchPrintSubjects: Animal[] | null;
+  birthCertOptions: { companionFamilyName: string; keepsakeMessage: string; includePrimaryPhoto: boolean; };
+  buildBreederShowcaseFileName: (workspaceName: string | undefined, speciesName?: string | undefined, dateIso?: string) => string;
+  buildShareablePedigreeCardFileName: (subject: Animal) => string;
+  closeELegLightbox: () => void;
+  eLegLightbox: { imageUrl: string; title: string; subtitle?: string | undefined; } | null;
+  eLegLightboxRef: RefObject<HTMLDivElement | null>;
+  editingAnimal: Animal | null;
+  editingAnimalCareLogs: CareLog[];
+  effectiveWeightUnit: WeightUnit;
+  familyPortraitPhotosByAnimalId: Record<string, string>;
+  finishSampleAsk: (removeFirst: boolean) => Promise<void>;
+  generateBreederShowcaseHtml: (snapshot: WorkspaceSnapshot, options?: BreederShowcaseOptions) => string;
+  generateEvansPedigreeHtml: (subject: Animal, allAnimals: Animal[], speciesProfiles: SpeciesProfile[], settings: WorkspaceSettings, generations?: PedigreeGenerationDepth, primaryPhotoDataUrl?: string | undefined, printOptions?: PedigreePrintOptions | undefined) => string;
+  generatePetBirthCertificateHtml: (animal: Animal, allAnimals: Animal[], speciesProfiles: SpeciesProfile[], settings: WorkspaceSettings, options?: PetBirthCertificateOptions | undefined) => string;
+  generateShareablePedigreeCardHtml: (subject: Animal, allAnimals: Animal[], speciesProfiles: SpeciesProfile[], settings: WorkspaceSettings, generations?: PedigreeGenerationDepth, primaryPhotoDataUrl?: string | undefined, options?: ShareablePedigreeCardOptions | undefined) => string;
+  generateThermalCageCardHtml: (animal: Animal, allAnimals: Animal[], speciesProfiles: SpeciesProfile[], settings: WorkspaceSettings, options?: ThermalCageCardOptions | undefined) => string;
+  hydratedPedigreePhoto: { photoId: string; dataUrl: string; } | null;
+  includeThermalCageCardQr: boolean;
+  migrationModalState: { mode: "multi-select" | "single"; animalIds: string[]; } | null;
+  onDeleteAnimal: (animal: Animal) => void;
+  onMigrateAnimalsSpecies: (animalIds: string[], targetSpecies: string, options?: SpeciesMigrationOptions | undefined) => Promise<void>;
+  onSaveAnimal: (draft: AnimalSaveDraft, pendingPhotos?: (OptimizedImagePayload & { caption?: string | undefined; })[] | undefined) => Promise<string | null>;
+  onUpdateSettings: (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean | undefined; } | undefined) => void;
+  pedigreeDocMode: "formal_certificate" | "shareable_card";
+  pedigreeIncludePhotoOverride: boolean;
+  pedigreePrintOptions: PedigreePrintOptions;
+  previewDoc: { title: string; filename: string; html: string; isPedigree?: boolean | undefined; isShowcase?: boolean | undefined; hasGenetics?: boolean | undefined; pedigreeSubject?: Animal | undefined; cageCardSubject?: Animal | undefined; birthCertSubject?: Animal | undefined; } | null;
+  setBatchHydratedPhotos: Dispatch<SetStateAction<Record<string, string>>>;
+  setBatchPhotoHydrating: Dispatch<SetStateAction<boolean>>;
+  setBatchPrintOptions: Dispatch<SetStateAction<BatchPrintOptions>>;
+  setBatchPrintSubjects: Dispatch<SetStateAction<Animal[] | null>>;
+  setBirthCertOptions: Dispatch<SetStateAction<{ companionFamilyName: string; keepsakeMessage: string; includePrimaryPhoto: boolean; }>>;
+  setCheckedIds: Setter<string[]>;
+  setFamilyPortraitPhotosByAnimalId: Dispatch<SetStateAction<Record<string, string>>>;
+  setHydratedPedigreePhoto: Dispatch<SetStateAction<{ photoId: string; dataUrl: string; } | null>>;
+  setIncludeThermalCageCardQr: Dispatch<SetStateAction<boolean>>;
+  setMigrationModalState: Dispatch<SetStateAction<{ mode: "multi-select" | "single"; animalIds: string[]; } | null>>;
+  setPedigreeDocMode: Dispatch<SetStateAction<"formal_certificate" | "shareable_card">>;
+  setPedigreeIncludePhotoOverride: Dispatch<SetStateAction<boolean>>;
+  setPedigreePrintOptions: Dispatch<SetStateAction<PedigreePrintOptions>>;
+  setPreviewDoc: Dispatch<SetStateAction<{ title: string; filename: string; html: string; isPedigree?: boolean | undefined; isShowcase?: boolean | undefined; hasGenetics?: boolean | undefined; pedigreeSubject?: Animal | undefined; cageCardSubject?: Animal | undefined; birthCertSubject?: Animal | undefined; } | null>>;
+  setShowAnimalModal: Dispatch<SetStateAction<boolean>>;
+  setShowArchivedHerdsModal: Dispatch<SetStateAction<boolean>>;
+  setShowcaseOptions: Dispatch<SetStateAction<{ scopeAllSpecies: boolean; includePhotos: boolean; includeGenotypes: boolean; layoutMode: BreederShowcaseLayoutMode; }>>;
+  settings: WorkspaceSettings;
+  showAnimalModal: boolean;
+  showArchivedHerdsModal: boolean;
+  showSampleBeforeAdd: boolean;
+  showcaseHydratedPhotos: Record<string, string>;
+  showcaseOptions: { scopeAllSpecies: boolean; includePhotos: boolean; includeGenotypes: boolean; layoutMode: BreederShowcaseLayoutMode; };
+  snapshot: WorkspaceSnapshot;
+  speciesProfiles: SpeciesProfile[];
+  speciesSampleRecordCount: number;
+  store: HerdScreenStore;
+}
+
+export function HerdOverlays({
+  allAnimals,
+  animals,
+  cages,
+  shows,
+  careLogs,
+  woolHarvests,
+  speciesProfile,
+  primaryPhotoByAnimalId,
+  isConstrainedDevice,
+  appBaseUrl,
+  batchHydratedPhotos,
+  batchPhotoHydrating,
+  batchPrintOptions,
+  batchPrintSubjects,
+  birthCertOptions,
+  buildBreederShowcaseFileName,
+  buildShareablePedigreeCardFileName,
+  closeELegLightbox,
+  eLegLightbox,
+  eLegLightboxRef,
+  editingAnimal,
+  editingAnimalCareLogs,
+  effectiveWeightUnit,
+  familyPortraitPhotosByAnimalId,
+  finishSampleAsk,
+  generateBreederShowcaseHtml,
+  generateEvansPedigreeHtml,
+  generatePetBirthCertificateHtml,
+  generateShareablePedigreeCardHtml,
+  generateThermalCageCardHtml,
+  hydratedPedigreePhoto,
+  includeThermalCageCardQr,
+  migrationModalState,
+  onDeleteAnimal,
+  onMigrateAnimalsSpecies,
+  onSaveAnimal,
+  onUpdateSettings,
+  pedigreeDocMode,
+  pedigreeIncludePhotoOverride,
+  pedigreePrintOptions,
+  previewDoc,
+  setBatchHydratedPhotos,
+  setBatchPhotoHydrating,
+  setBatchPrintOptions,
+  setBatchPrintSubjects,
+  setBirthCertOptions,
+  setCheckedIds,
+  setFamilyPortraitPhotosByAnimalId,
+  setHydratedPedigreePhoto,
+  setIncludeThermalCageCardQr,
+  setMigrationModalState,
+  setPedigreeDocMode,
+  setPedigreeIncludePhotoOverride,
+  setPedigreePrintOptions,
+  setPreviewDoc,
+  setShowAnimalModal,
+  setShowArchivedHerdsModal,
+  setShowcaseOptions,
+  settings,
+  showAnimalModal,
+  showArchivedHerdsModal,
+  showSampleBeforeAdd,
+  showcaseHydratedPhotos,
+  showcaseOptions,
+  snapshot,
+  speciesProfiles,
+  speciesSampleRecordCount,
+  store,
+}: HerdOverlaysProps) {
+  return (
+    <>
+{showSampleBeforeAdd && (
+  <div className="fixed inset-0 kb-overlay z-50 flex items-center justify-center bg-black/50">
+    <DialogShell
+      ariaLabelledBy="sample-before-add-title"
+      tabIndex={undefined}
+      className="w-full max-w-md rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-5 space-y-3"
+    >
+      <h2 id="sample-before-add-title" className="font-display text-lg font-semibold">
+        Sample {speciesProfile.name.toLowerCase()} data is still here
+      </h2>
+      <p className="text-xs text-[var(--workspace-muted)]">
+        This species holds {speciesSampleRecordCount.toLocaleString()} sample{' '}
+        {speciesSampleRecordCount === 1 ? 'record' : 'records'}. Remove them before you add your
+        own {speciesProfile.name.toLowerCase()}, or keep both? Only records that came with the
+        sample herd are removed — your own are never touched.
+      </p>
+      <div className="flex flex-col gap-2 pt-1">
+        <button
+          type="button"
+          onClick={() => void finishSampleAsk(true)}
+          className="min-h-[44px] rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+        >
+          Remove {speciesSampleRecordCount.toLocaleString()} sample{' '}
+          {speciesSampleRecordCount === 1 ? 'record' : 'records'}, then add
+        </button>
+        <button
+          type="button"
+          onClick={() => void finishSampleAsk(false)}
+          className="min-h-[44px] rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
+        >
+          Keep both
+        </button>
+      </div>
+    </DialogShell>
+  </div>
+)}
+
+{showAnimalModal && (
+  <HerdModalSuspenseBoundary
+    routeKey="herd-animal-editor"
+    label="Animal Editor"
+    onClose={() => setShowAnimalModal(false)}
+  >
+    <AnimalEditorModal
+      initialAnimal={editingAnimal}
+      speciesProfile={speciesProfile}
+      speciesAnimals={animals}
+      speciesCages={cages}
+      animalCareLogs={editingAnimalCareLogs}
+      preferredUnit={effectiveWeightUnit}
+      currencyCode={settings.currencyCode}
+      optimizationPresetId={settings.imageOptimizationPreset}
+      defaultBreederName={settings.breederName}
+      defaultOwnerName={settings.workspaceName}
+      opfsSupported={false}
+      autoOffloadRetiredToOpfs={Boolean(settings.autoOffloadRetiredToOpfs)}
+      onSave={onSaveAnimal}
+      onOffloadRetiredAnimal={
+        store.offloadAnimalsToOpfsArchive
+          ? async (animalId) => {
+              await store.offloadAnimalsToOpfsArchive([animalId]);
+            }
+          : undefined
+      }
+      onSetAutoOffloadRetired={
+        onUpdateSettings
+          ? (enabled) => onUpdateSettings({ autoOffloadRetiredToOpfs: enabled }, { silent: true })
+          : undefined
+      }
+      onDelete={onDeleteAnimal}
+      onClose={() => setShowAnimalModal(false)}
+    />
+  </HerdModalSuspenseBoundary>
+)}
+
+{showArchivedHerdsModal && (
+  <HerdModalSuspenseBoundary
+    routeKey="herd-archived-herds"
+    label="Archived Herds"
+    onClose={() => setShowArchivedHerdsModal(false)}
+  >
+    <ArchivedHerdsModal
+      isOpen={showArchivedHerdsModal}
+      opfsSupported={false}
+      archives={[]}
+      autoOffloadEnabled={Boolean(settings.autoOffloadRetiredToOpfs)}
+      onToggleAutoOffload={(enabled) =>
+        onUpdateSettings?.({ autoOffloadRetiredToOpfs: enabled }, { silent: true })
+      }
+      onRestoreArchive={async (archiveKey, opts) => {
+        if (store.restoreArchivedHerdBundle) {
+          await store.restoreArchivedHerdBundle(archiveKey, opts);
+        }
+      }}
+      onDownloadArchive={async (archiveKey) => {
+        if (store.downloadArchivedHerdBundle) {
+          await store.downloadArchivedHerdBundle(archiveKey);
+        }
+      }}
+      onDeleteArchive={async (archiveKey) => {
+        if (store.deleteArchivedHerdBundle) {
+          await store.deleteArchivedHerdBundle(archiveKey);
+        }
+      }}
+      onClose={() => setShowArchivedHerdsModal(false)}
+    />
+  </HerdModalSuspenseBoundary>
+)}
+
+{migrationModalState && (
+  <HerdModalSuspenseBoundary
+    routeKey="herd-species-migration"
+    label="Species Migration"
+    onClose={() => setMigrationModalState(null)}
+  >
+    <SpeciesMigrationModal
+      snapshot={snapshot}
+      sourceSpecies={speciesProfile.name}
+      directAnimalIds={migrationModalState.animalIds}
+      mode={migrationModalState.mode}
+      onConfirmMigrate={async (ids, target, options) => {
+        await onMigrateAnimalsSpecies(ids, target, options);
+        setCheckedIds([]);
+      }}
+      onClose={() => setMigrationModalState(null)}
+    />
+  </HerdModalSuspenseBoundary>
+)}
+
+{previewDoc && (() => {
+  const resolvedPedigreeSubject = previewDoc.pedigreeSubject;
+  const resolvedBirthCertSubject = previewDoc.birthCertSubject;
+  const resolvedSubjectForPhoto = resolvedPedigreeSubject ?? resolvedBirthCertSubject;
+  const shouldUseSubjectPhoto = resolvedPedigreeSubject
+    ? pedigreeIncludePhotoOverride
+    : resolvedBirthCertSubject
+      ? birthCertOptions.includePrimaryPhoto
+      : false;
+  const resolvedSubjectPhoto =
+    resolvedSubjectForPhoto && shouldUseSubjectPhoto
+      ? (() => {
+          const primaryRec = primaryPhotoByAnimalId.get(resolvedSubjectForPhoto.id);
+          if (!primaryRec) return undefined;
+          return (
+            primaryRec.dataUrl ||
+            (hydratedPedigreePhoto?.photoId === primaryRec.id
+              ? hydratedPedigreePhoto.dataUrl
+              : primaryRec.thumbnailDataUrl)
+          );
+        })()
+      : undefined;
+  const resolvedPedigreePhoto = resolvedPedigreeSubject ? resolvedSubjectPhoto : undefined;
+  const isShareableCard =
+    Boolean(resolvedPedigreeSubject) && pedigreeDocMode === 'shareable_card';
+  const effectivePedigreeOptions: PedigreePrintOptions = {
+    ...pedigreePrintOptions,
+    shows,
+    careLogs,
+    woolHarvests,
+    ancestorPhotosByAnimalId:
+      pedigreePrintOptions.layoutPreset === 'family_portrait'
+        ? familyPortraitPhotosByAnimalId
+        : undefined,
+  };
+  const showcaseSnapshot: WorkspaceSnapshot | null = previewDoc.isShowcase
+    ? {
+        ...snapshot,
+        animalPhotos: snapshot.animalPhotos.map((p) =>
+          !p.dataUrl && showcaseHydratedPhotos[p.id]
+            ? { ...p, dataUrl: showcaseHydratedPhotos[p.id] }
+            : p
+        ),
+      }
+    : null;
+  const showcaseSpeciesFilter = showcaseOptions.scopeAllSpecies
+    ? undefined
+    : speciesProfile.name;
+  return (
+    <HerdModalSuspenseBoundary
+      routeKey="herd-print-preview"
+      label="Print Preview"
+      onClose={() => {
+        setPreviewDoc(null);
+        setHydratedPedigreePhoto(null);
+        setFamilyPortraitPhotosByAnimalId({});
+      }}
+    >
+      <PrintPreviewModal
+        title={
+          isShareableCard && resolvedPedigreeSubject
+            ? `Shareable Pedigree Card — ${resolvedPedigreeSubject.name}`
+            : previewDoc.isShowcase
+              ? `Breeder Showcase — ${showcaseSpeciesFilter || 'All Species'} For Sale`
+              : previewDoc.title
+        }
+        filename={
+          isShareableCard && resolvedPedigreeSubject
+            ? buildShareablePedigreeCardFileName(resolvedPedigreeSubject)
+            : previewDoc.isShowcase
+              ? buildBreederShowcaseFileName(settings.workspaceName, showcaseSpeciesFilter)
+              : previewDoc.filename
+        }
+        htmlContent={
+          resolvedPedigreeSubject
+            ? isShareableCard
+              ? generateShareablePedigreeCardHtml(
+                  resolvedPedigreeSubject,
+                  allAnimals,
+                  speciesProfiles,
+                  settings,
+                  settings.defaultGenerations,
+                  resolvedPedigreePhoto,
+                  {
+                    ...effectivePedigreeOptions,
+                    appBaseUrl,
+                    includeQrCode: Boolean(appBaseUrl),
+                  }
+                )
+              : generateEvansPedigreeHtml(
+                  resolvedPedigreeSubject,
+                  allAnimals,
+                  speciesProfiles,
+                  settings,
+                  settings.defaultGenerations,
+                  resolvedPedigreePhoto,
+                  effectivePedigreeOptions
+                )
+            : resolvedBirthCertSubject
+              ? generatePetBirthCertificateHtml(
+                  resolvedBirthCertSubject,
+                  allAnimals,
+                  speciesProfiles,
+                  settings,
+                  {
+                    primaryPhotoDataUrl: resolvedSubjectPhoto,
+                    companionFamilyName: birthCertOptions.companionFamilyName,
+                    keepsakeMessage: birthCertOptions.keepsakeMessage,
+                  }
+                )
+              : previewDoc.cageCardSubject
+                ? generateThermalCageCardHtml(
+                    previewDoc.cageCardSubject,
+                    allAnimals,
+                    speciesProfiles,
+                    settings,
+                    {
+                      includeQrCode: includeThermalCageCardQr,
+                      appBaseUrl,
+                    }
+                  )
+                : showcaseSnapshot
+                  ? generateBreederShowcaseHtml(showcaseSnapshot, {
+                      speciesName: showcaseSpeciesFilter,
+                      includePhotos: showcaseOptions.includePhotos,
+                      preferThumbnails: isConstrainedDevice,
+                      includePedigreeSummary: true,
+                      includeGenotypes: showcaseOptions.includeGenotypes,
+                      includeContactInfo: true,
+                      layoutMode: showcaseOptions.layoutMode,
+                      appBaseUrl,
+                      includeQrCode: Boolean(appBaseUrl),
+                    })
+                  : previewDoc.html
+        }
+        includePrimaryPhoto={
+          previewDoc.isPedigree
+            ? pedigreeIncludePhotoOverride
+            : resolvedBirthCertSubject
+              ? birthCertOptions.includePrimaryPhoto
+              : previewDoc.isShowcase
+                ? showcaseOptions.includePhotos
+                : undefined
+        }
+        onToggleIncludePrimaryPhoto={
+          previewDoc.isPedigree
+            ? setPedigreeIncludePhotoOverride
+            : resolvedBirthCertSubject
+              ? (inc) => setBirthCertOptions((prev) => ({ ...prev, includePrimaryPhoto: inc }))
+              : previewDoc.isShowcase
+                ? (inc) => setShowcaseOptions((prev) => ({ ...prev, includePhotos: inc }))
+                : undefined
+        }
+        includeCageCardQr={
+          previewDoc.cageCardSubject ? includeThermalCageCardQr : undefined
+        }
+        onToggleIncludeCageCardQr={
+          previewDoc.cageCardSubject ? setIncludeThermalCageCardQr : undefined
+        }
+        pedigreePrintOptions={previewDoc.isPedigree ? pedigreePrintOptions : undefined}
+        onChangePedigreePrintOptions={
+          previewDoc.isPedigree ? setPedigreePrintOptions : undefined
+        }
+        pedigreeDocMode={previewDoc.isPedigree ? pedigreeDocMode : undefined}
+        onChangePedigreeDocMode={
+          previewDoc.isPedigree ? setPedigreeDocMode : undefined
+        }
+        breederLogoDataUrl={previewDoc.isPedigree ? settings.breederLogoDataUrl : undefined}
+        onUpdateBreederLogo={
+          previewDoc.isPedigree && onUpdateSettings
+            ? (dataUrl) => onUpdateSettings({ breederLogoDataUrl: dataUrl }, { silent: true })
+            : undefined
+        }
+        onDownloadPdf={
+          resolvedPedigreeSubject && !isShareableCard
+            ? async () => {
+                const { buildAndDownloadPedigreePdf } = await import('../../app/pedigreePdfActions');
+                await buildAndDownloadPedigreePdf({
+                  subject: resolvedPedigreeSubject,
+                  allAnimals,
+                  speciesProfiles,
+                  settings,
+                  generations: settings.defaultGenerations,
+                  printOptions: effectivePedigreeOptions,
+                  primaryPhotoDataUrl: resolvedPedigreePhoto,
+                  pdfFilename: `${previewDoc.filename.replace(/\.html?$/i, '')}.pdf`,
+                });
+              }
+            : undefined
+        }
+        extraToolbarContent={
+          resolvedBirthCertSubject ? (
+            <div className="flex flex-wrap items-center gap-2.5">
+              <input
+                type="text"
+                value={birthCertOptions.companionFamilyName}
+                onChange={(e) =>
+                  setBirthCertOptions((prev) => ({
+                    ...prev,
+                    companionFamilyName: e.target.value,
+                  }))
+                }
+                placeholder="Companion / adopter family name (optional)"
+                aria-label="Companion or adopter family name"
+                className="min-h-[30px] min-w-[200px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+              />
+              <input
+                type="text"
+                value={birthCertOptions.keepsakeMessage}
+                onChange={(e) =>
+                  setBirthCertOptions((prev) => ({
+                    ...prev,
+                    keepsakeMessage: e.target.value,
+                  }))
+                }
+                placeholder="Optional keepsake welcome note..."
+                aria-label="Optional keepsake welcome note"
+                className="flex-1 min-w-[200px] min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+              />
+              <span className="text-[11px] text-[var(--workspace-muted)]">
+                Privacy mode: Breeder contact info &amp; pricing omitted.
+              </span>
+            </div>
+          ) : previewDoc.isShowcase ? (
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showcaseOptions.scopeAllSpecies}
+                  onChange={(e) =>
+                    setShowcaseOptions((prev) => ({
+                      ...prev,
+                      scopeAllSpecies: e.target.checked,
+                    }))
+                  }
+                  className="accent-[var(--workspace-sage)]"
+                />
+                <span>Include all species</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showcaseOptions.includeGenotypes}
+                  onChange={(e) =>
+                    setShowcaseOptions((prev) => ({
+                      ...prev,
+                      includeGenotypes: e.target.checked,
+                    }))
+                  }
+                  className="accent-[var(--workspace-sage)]"
+                />
+                <span>Show genotypes</span>
+              </label>
+              <select
+                aria-label="Showcase layout mode"
+                value={showcaseOptions.layoutMode}
+                onChange={(e) =>
+                  setShowcaseOptions((prev) => ({
+                    ...prev,
+                    layoutMode: e.target.value as BreederShowcaseLayoutMode,
+                  }))
+                }
+                className="min-h-[30px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+              >
+                <option value="showcase_and_sheet">Showcase Cards + Stock Sheet</option>
+                <option value="stock_sheet_only">Compact Stock Sheet Only</option>
+              </select>
+            </div>
+          ) : undefined
+        }
+        headerNotice={
+          previewDoc.hasGenetics || (previewDoc.isShowcase && showcaseOptions.includeGenotypes)
+            ? <ColorGeneticsNotice compact />
+            : undefined
+        }
+        onClose={() => {
+          setPreviewDoc(null);
+          setHydratedPedigreePhoto(null);
+          setFamilyPortraitPhotosByAnimalId({});
+        }}
+      />
+    </HerdModalSuspenseBoundary>
+  );
+})()}
+
+
+{batchPrintSubjects && batchPrintSubjects.length > 0 && (
+  <HerdBatchPrintPreview
+    batchPrintSubjects={batchPrintSubjects}
+    batchPrintOptions={batchPrintOptions}
+    setBatchPrintOptions={setBatchPrintOptions}
+    batchHydratedPhotos={batchHydratedPhotos}
+    batchPhotoHydrating={batchPhotoHydrating}
+    primaryPhotoByAnimalId={primaryPhotoByAnimalId}
+    allAnimals={allAnimals}
+    speciesProfiles={speciesProfiles}
+    settings={settings}
+    speciesProfile={speciesProfile}
+    appBaseUrl={appBaseUrl}
+    onClose={() => {
+      setBatchPrintSubjects(null);
+      setBatchHydratedPhotos({});
+      setBatchPhotoHydrating(false);
+    }}
+  />
+)}
+
+{/* E-Leg Certificate Full-Screen Lightbox */}
+{eLegLightbox && (
+  <HerdLegLightbox
+    lightbox={eLegLightbox}
+    onClose={closeELegLightbox}
+    dialogRef={eLegLightboxRef}
+  />
+)}
+    </>
+  );
+}

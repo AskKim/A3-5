@@ -77,10 +77,15 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       {
         filePath: 'src/storage/webSqliteAdapter.ts',
         requiredSubstrings: [
+          'this.loadSnapshotUnlocked({ lightweightPhotos: true })',
+        ],
+      },
+      {
+        filePath: 'src/storage/webSqliteSchema.ts',
+        requiredSubstrings: [
           'PRAGMA table_info(',
           'BEGIN TRANSACTION;',
           'ROLLBACK;',
-          'this.loadSnapshotUnlocked({ lightweightPhotos: true })',
         ],
       },
       {
@@ -97,11 +102,11 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['subscribeOpenDialogCount', '__PEDIGREE_MARK_BOOT_STABLE__'],
-      },
-      {
-        filePath: 'src/components/ShellModals.tsx',
-        requiredSubstrings: ['routeKey="calendar-sync-confirm"'],
+        requiredSubstrings: [
+          'subscribeOpenDialogCount',
+          '__PEDIGREE_MARK_BOOT_STABLE__',
+          '<AppShellModals deps={shellModalDeps} />',
+        ],
       },
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
@@ -270,7 +275,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ['breederEmail', 'askingPriceCents'],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteSchema.ts',
         requiredSubstrings: ['SQLITE_SCHEMA_VERSION', 'for_sale', 'asking_price_cents'],
       },
       {
@@ -355,11 +360,10 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['vetDocsReminder.showBanner'],
-      },
-      {
-        filePath: 'src/components/ShellModals.tsx',
-        requiredSubstrings: ['HealthReferenceModal'],
+        requiredSubstrings: [
+          '<AppShellModals deps={shellModalDeps} />',
+          'vetDocsReminder.showBanner',
+        ],
       },
       {
         filePath: 'src/components/settingsScreenStoreProps.ts',
@@ -616,10 +620,15 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       {
         filePath: 'src/storage/webSqliteAdapter.ts',
         requiredSubstrings: [
-          'SQLITE_SCHEMA_VERSION = 10',
           'judge_clubs',
           'judge_assignments',
           'judge_expenses',
+        ],
+      },
+      {
+        filePath: 'src/storage/webSqliteSchema.ts',
+        requiredSubstrings: [
+          'SQLITE_SCHEMA_VERSION = 10',
         ],
       },
       {

@@ -43,9 +43,9 @@ import {
   getSafeSessionStorage,
   getSafeStorageManager,
   trackActiveIdbConnection,
-  trackActiveIdbTransaction,
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
+import { runTrackedTx } from '@engine/storage/trackedTransaction';
 
 /** Diagnostic types re-exported for screens that only need the types. */
 export type {
@@ -769,26 +769,19 @@ async function persistEntryToIdb(entry: DiagnosticLogEntry): Promise<void> {
   try {
     db = await openLogsIdb();
     untrackDb = trackActiveIdbConnection(db);
-    await new Promise<void>((resolve) => {
-      const tx = db!.transaction(LOG_STORE_NAME, 'readwrite');
-      const untrackTx = trackActiveIdbTransaction(tx);
-      const store = tx.objectStore(LOG_STORE_NAME);
-      store.put(entry);
-      tx.oncomplete = () => {
-        untrackTx();
-        resolve();
-      };
-      tx.onerror = () => {
-        untrackTx();
-        reportLoggerSelfFailure('Diagnostic entry could not be persisted to IndexedDB', tx.error);
-        resolve();
-      };
-      tx.onabort = () => {
-        untrackTx();
-        reportLoggerSelfFailure('Diagnostic entry could not be persisted to IndexedDB', tx.error);
-        resolve();
-      };
-    });
+    await runTrackedTx<void>(
+      db!,
+      LOG_STORE_NAME,
+      'readwrite',
+      (tx) => {
+        tx.objectStore(LOG_STORE_NAME).put(entry);
+      },
+      undefined,
+      {
+        settleOnFailure: (error) =>
+          reportLoggerSelfFailure('Diagnostic entry could not be persisted to IndexedDB', error),
+      }
+    );
     scheduleRetentionPrune();
   } catch (err) {
     // The ring buffer already holds critical entries synchronously, but a verbose-only entry is
@@ -843,48 +836,41 @@ export async function pruneExpiredDiagnosticLogs(): Promise<void> {
   try {
     db = await openLogsIdb();
     untrackDb = trackActiveIdbConnection(db);
-    await new Promise<void>((resolve) => {
-      const tx = db!.transaction(LOG_STORE_NAME, 'readwrite');
-      const untrackTx = trackActiveIdbTransaction(tx);
-      const store = tx.objectStore(LOG_STORE_NAME);
-      // Walk the timestamp index and delete as we go: `getAll()` materialised every stored row,
-      // stacks included, just to drop a few of them.
-      const byTimestamp = store.index('timestampMs');
-      const expired = byTimestamp.openCursor();
-      expired.onsuccess = () => {
-        const cursor = expired.result;
-        if (cursor) {
-          if (Number(cursor.key) < cutoff) cursor.delete();
-          cursor.continue();
-          return;
-        }
-        // Then hold the entry cap from the newest end, so one long session cannot outgrow it
-        // between launches.
-        let seen = 0;
-        const newestFirst = byTimestamp.openCursor(null, 'prev');
-        newestFirst.onsuccess = () => {
-          const capCursor = newestFirst.result;
-          if (!capCursor) return;
-          seen += 1;
-          if (seen > MAX_IDB_ENTRIES) capCursor.delete();
-          capCursor.continue();
+    await runTrackedTx<void>(
+      db!,
+      LOG_STORE_NAME,
+      'readwrite',
+      (tx) => {
+        const store = tx.objectStore(LOG_STORE_NAME);
+        // Walk the timestamp index and delete as we go: `getAll()` materialised every stored row,
+        // stacks included, just to drop a few of them.
+        const byTimestamp = store.index('timestampMs');
+        const expired = byTimestamp.openCursor();
+        expired.onsuccess = () => {
+          const cursor = expired.result;
+          if (cursor) {
+            if (Number(cursor.key) < cutoff) cursor.delete();
+            cursor.continue();
+            return;
+          }
+          // Then hold the entry cap from the newest end, so one long session cannot outgrow it
+          // between launches.
+          let seen = 0;
+          const newestFirst = byTimestamp.openCursor(null, 'prev');
+          newestFirst.onsuccess = () => {
+            const capCursor = newestFirst.result;
+            if (!capCursor) return;
+            seen += 1;
+            if (seen > MAX_IDB_ENTRIES) capCursor.delete();
+            capCursor.continue();
+          };
         };
-      };
-      tx.oncomplete = () => {
-        untrackTx();
-        resolve();
-      };
-      tx.onerror = () => {
-        untrackTx();
-        reportLoggerSelfFailure('Diagnostic log pruning failed', tx.error);
-        resolve();
-      };
-      tx.onabort = () => {
-        untrackTx();
-        reportLoggerSelfFailure('Diagnostic log pruning failed', tx.error);
-        resolve();
-      };
-    });
+      },
+      undefined,
+      {
+        settleOnFailure: (error) => reportLoggerSelfFailure('Diagnostic log pruning failed', error),
+      }
+    );
   } catch (err) {
     // Pruning is best-effort, but a prune that never runs is how the store outgrows its cap.
     reportLoggerSelfFailure('Diagnostic log pruning failed', err);
@@ -910,34 +896,43 @@ export async function listDiagnosticLogs(): Promise<DiagnosticLogEntry[]> {
     try {
       db = await openLogsIdb();
       untrackDb = trackActiveIdbConnection(db);
-      const idbItems = await new Promise<DiagnosticLogEntry[]>((resolve) => {
-        const tx = db!.transaction(LOG_STORE_NAME, 'readonly');
-        const untrackTx = trackActiveIdbTransaction(tx);
-        const collected: DiagnosticLogEntry[] = [];
-        // Same index walk as the prune: newest first, stopping at the entry cap, so the read never
-        // materialises more rows than the store is allowed to hold.
-        const req = tx.objectStore(LOG_STORE_NAME).index('timestampMs').openCursor(null, 'prev');
-        req.onsuccess = () => {
-          const cursor = req.result;
-          if (!cursor || collected.length >= MAX_IDB_ENTRIES) {
-            untrackTx();
+      const idbItems = await runTrackedTx<DiagnosticLogEntry[]>(
+        db!,
+        LOG_STORE_NAME,
+        'readonly',
+        (tx, resolve) => {
+          const collected: DiagnosticLogEntry[] = [];
+          // Same index walk as the prune: newest first, stopping at the entry cap, so the read never
+          // materialises more rows than the store is allowed to hold.
+          const req = tx
+            .objectStore(LOG_STORE_NAME)
+            .index('timestampMs')
+            .openCursor(null, 'prev');
+          req.onsuccess = () => {
+            const cursor = req.result;
+            if (!cursor || collected.length >= MAX_IDB_ENTRIES) {
+              resolve(collected);
+              return;
+            }
+            collected.push(cursor.value as DiagnosticLogEntry);
+            cursor.continue();
+          };
+          req.onerror = () => {
+            reportLoggerSelfFailure(
+              'Diagnostic history could not be read from IndexedDB',
+              req.error
+            );
             resolve(collected);
-            return;
-          }
-          collected.push(cursor.value as DiagnosticLogEntry);
-          cursor.continue();
-        };
-        req.onerror = () => {
-          untrackTx();
-          reportLoggerSelfFailure('Diagnostic history could not be read from IndexedDB', req.error);
-          resolve(collected);
-        };
-        tx.onabort = () => {
-          untrackTx();
-          reportLoggerSelfFailure('Diagnostic history could not be read from IndexedDB', tx.error);
-          resolve(collected);
-        };
-      });
+          };
+        },
+        undefined,
+        {
+          settleOnFailure: (error) => {
+            reportLoggerSelfFailure('Diagnostic history could not be read from IndexedDB', error);
+            return [];
+          },
+        }
+      );
       for (const e of idbItems) {
         const clean = normalizeStoredDiagnosticEntry(e);
         if (clean && clean.timestampMs >= cutoff) {
@@ -989,25 +984,19 @@ export async function clearAllDiagnosticLogs(): Promise<void> {
     try {
       db = await openLogsIdb();
       untrackDb = trackActiveIdbConnection(db);
-      await new Promise<void>((resolve) => {
-        const tx = db!.transaction(LOG_STORE_NAME, 'readwrite');
-        const untrackTx = trackActiveIdbTransaction(tx);
-        tx.objectStore(LOG_STORE_NAME).clear();
-        tx.oncomplete = () => {
-          untrackTx();
-          resolve();
-        };
-        tx.onerror = () => {
-          untrackTx();
-          reportLoggerSelfFailure('Diagnostic history could not be cleared', tx.error);
-          resolve();
-        };
-        tx.onabort = () => {
-          untrackTx();
-          reportLoggerSelfFailure('Diagnostic history could not be cleared', tx.error);
-          resolve();
-        };
-      });
+      await runTrackedTx<void>(
+        db!,
+        LOG_STORE_NAME,
+        'readwrite',
+        (tx) => {
+          tx.objectStore(LOG_STORE_NAME).clear();
+        },
+        undefined,
+        {
+          settleOnFailure: (error) =>
+            reportLoggerSelfFailure('Diagnostic history could not be cleared', error),
+        }
+      );
     } catch (err) {
       // The screen clears and re-reads, so a failed clear looks like entries that came back from
       // nowhere unless the failure itself is reported.

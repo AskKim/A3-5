@@ -19,6 +19,7 @@ import type {
   StorageQuotaInfo,
   StorageTransaction,
 } from './storageAdapter.interface';
+import { runTrackedTx } from './trackedTransaction';
 
 function filterAndSliceKeys(allKeys: string[], filter?: StorageFilterOptions): string[] {
   let result = allKeys.slice();
@@ -350,14 +351,17 @@ export class IndexedDbStorageAdapter implements IStorageAdapter {
 
   public async clear(): Promise<void> {
     const db = await this.ensureDb();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(this.storeName, 'readwrite');
-      const store = tx.objectStore(this.storeName);
-      const req = store.clear();
-      req.onerror = () => reject(req.error || new Error('IndexedDB clear failed'));
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error || new Error('IndexedDB clear transaction failed'));
-    });
+    return runTrackedTx<void>(
+      db,
+      this.storeName,
+      'readwrite',
+      (tx, _resolve, reject) => {
+        const req = tx.objectStore(this.storeName).clear();
+        req.onerror = () => reject(req.error || new Error('IndexedDB clear failed'));
+      },
+      undefined,
+      { errorMessage: 'IndexedDB clear transaction failed' }
+    );
   }
 
   public async keys(filter?: StorageFilterOptions): Promise<string[]> {
@@ -391,20 +395,23 @@ export class IndexedDbStorageAdapter implements IStorageAdapter {
     if (operations.length === 0) return;
     const executeOnce = async (): Promise<void> => {
       const db = await this.ensureDb();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(this.storeName, 'readwrite');
-        const store = tx.objectStore(this.storeName);
-        for (const op of operations) {
-          if (op.type === 'delete') {
-            store.delete(op.key);
-          } else if (op.value !== undefined) {
-            store.put(op.value instanceof Uint8Array ? new Uint8Array(op.value) : op.value, op.key);
+      return runTrackedTx<void>(
+        db,
+        this.storeName,
+        'readwrite',
+        (tx) => {
+          const store = tx.objectStore(this.storeName);
+          for (const op of operations) {
+            if (op.type === 'delete') {
+              store.delete(op.key);
+            } else if (op.value !== undefined) {
+              store.put(op.value instanceof Uint8Array ? new Uint8Array(op.value) : op.value, op.key);
+            }
           }
-        }
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error || new Error('IndexedDB batch transaction failed'));
-        tx.onabort = () => reject(tx.error || new Error('IndexedDB batch transaction aborted'));
-      });
+        },
+        'IndexedDB batch transaction aborted',
+        { errorMessage: 'IndexedDB batch transaction failed' }
+      );
     };
 
     try {

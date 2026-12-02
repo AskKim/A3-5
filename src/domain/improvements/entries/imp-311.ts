@@ -28,6 +28,7 @@ export const IMP_311: ImprovementEntry = {
     {
       filePath: 'src/domain/reportGenerators.ts',
       requiredSubstrings: [
+        'ReportBodyHelpers',
         'return birthCalendarMarksReport(ctx, helpers);',
         "case 'crm-reservations-deposits-report':",
       ],

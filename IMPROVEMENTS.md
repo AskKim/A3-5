@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (504)
+## Logged Improvements (536)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1602,7 +1602,7 @@ Status:     active
 ## 2026-11-29 — Cover the HerdBoss Photo Staging and Stop Two Animals Sharing One Photo
 Id:         IMP-238
 Why:        Photos are the part of an import a breeder sees immediately, and the HerdBoss staging path — manifest rows, inline `Photo` columns, folder tokens, suffix matching, deferred attachments — was the last large uncovered block in…
-Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/__tests__/herdBossPhotoStaging.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
+Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/importers/herdBossRunState.ts`, `src/domain/__tests__/herdBossPhotoStaging.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-11-29 — Cover HerdBoss Re-Import Merges and the Breeder Vocabulary
@@ -2863,7 +2863,7 @@ Status:     active
 ## 2026-12-02 — One Runner Owns The Tracked IndexedDB Transaction
 Id:         IMP-461
 Why:        Keep the active-transaction bookkeeping in one place so a new sync-channel write cannot forget to untrack on one of the three arms.
-Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/runTrackedTx.test.ts`, `src/domain/improvements/entries/imp-461.ts`, `src/domain/improvements/prose/imp-461.ts`, `src/domain/improvements/claims/IMP-461.json`
+Changed:    `src/engine/storage/trackedTransaction.ts`, `src/storage/localSyncChannels.ts`, `src/storage/__tests__/runTrackedTx.test.ts`, `src/domain/improvements/entries/imp-461.ts`, `src/domain/improvements/prose/imp-461.ts`, `src/domain/improvements/claims/IMP-461.json`
 Status:     active
 
 ## 2026-12-02 — The Outbox Envelope Is Built In One Place
@@ -2899,7 +2899,7 @@ Status:     active
 ## 2026-12-02 — Getting Started And One-Click Sample Data
 Id:         IMP-469
 Why:        The owner’s memo said the sample workspace is a testing convenience, not the new-user experience: a new keeper chooses, and sample and real records never mix silently.…
-Changed:    `src/components/GettingStartedScreen.tsx`, `src/components/SampleDataNotice.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/HerdScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/herdScreenStoreProps.ts`, `src/components/development/DestructiveResetLab.tsx`, `src/components/developmentScreenStoreProps.ts`, `src/components/WipedStorageRecoveryModal.tsx`, `src/components/routes/home.tsx`, `src/components/settingsScreenStoreProps.ts`, `src/App.tsx`, `src/domain/onboarding.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSpeciesDataActions.ts`, `src/hooks/workspaceStore/useBackupFileTransfers.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/hooks/workspaceStore/storeFacades.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/sampleSeedSnapshot.ts`, `src/components/__tests__/gettingStarted.render.test.tsx`, `src/components/__tests__/tierARecoveryAndEditor.render.test.tsx`, `src/domain/__tests__/onboarding.test.ts`, `src/domain/improvements/claims/IMP-469.json`, `src/domain/improvements/entries/imp-469.ts`, `src/domain/improvements/prose/imp-469.ts`, `IMPROVEMENTS.md`, `MODULES.md`
+Changed:    `src/components/GettingStartedScreen.tsx`, `src/components/SampleDataNotice.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/HerdScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/herd/herdSelectors.ts`, `src/components/herdScreenStoreProps.ts`, `src/components/development/DestructiveResetLab.tsx`, `src/components/developmentScreenStoreProps.ts`, `src/components/WipedStorageRecoveryModal.tsx`, `src/components/routes/home.tsx`, `src/components/settingsScreenStoreProps.ts`, `src/App.tsx`, `src/domain/onboarding.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSpeciesDataActions.ts`, `src/hooks/workspaceStore/useBackupFileTransfers.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/hooks/workspaceStore/storeFacades.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/sampleSeedSnapshot.ts`, `src/components/__tests__/gettingStarted.render.test.tsx`, `src/components/__tests__/tierARecoveryAndEditor.render.test.tsx`, `src/domain/__tests__/onboarding.test.ts`, `src/domain/improvements/claims/IMP-469.json`, `src/domain/improvements/entries/imp-469.ts`, `src/domain/improvements/prose/imp-469.ts`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active
 
 ## 2026-12-02 — Rule Cost Back In Budget, Every Route Figure Measured, Roo On The Current Format
@@ -3031,7 +3031,7 @@ Status:     active
 ## 2026-12-02 — The Sync Channels Leave Transaction Arms To One Runner
 Id:         IMP-501
 Why:        Keep transaction tracking in one place, so a call site cannot replace the untracking arms by accident and the two legitimate non-default settlements are stated instead of hand-coded.
-Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/runTrackedTx.test.ts`, `src/domain/improvements/entries/imp-501.ts`, `src/domain/improvements/prose/imp-501.ts`, `src/domain/improvements/claims/IMP-501.json`
+Changed:    `src/engine/storage/trackedTransaction.ts`, `src/storage/localSyncChannels.ts`, `src/storage/__tests__/runTrackedTx.test.ts`, `src/domain/improvements/entries/imp-501.ts`, `src/domain/improvements/prose/imp-501.ts`, `src/domain/improvements/claims/IMP-501.json`
 Status:     active
 
 ## 2026-12-02 — Dialogs Share One Shell
@@ -3175,7 +3175,7 @@ Status:     active
 ## 2026-12-02 — The HerdBoss Import Is One Runner Over Named Passes
 Id:         IMP-529
 Why:        Keep the HerdBoss import reviewable — one named pass per CSV family — without changing a single imported value, and without a reader having to hold 1,698 lines in their head to check one pass.
-Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/improvements/entries/imp-529.ts`, `src/domain/improvements/prose/imp-529.ts`, `src/domain/improvements/claims/IMP-529.json`
+Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/importers/herdBossRunState.ts`, `src/domain/improvements/entries/imp-529.ts`, `src/domain/improvements/prose/imp-529.ts`, `src/domain/improvements/claims/IMP-529.json`
 Status:     active
 
 ## 2026-12-02 — Every Species Names Its Own Variety
@@ -3190,6 +3190,12 @@ Why:        A reader pressing a workflow button, staging a hosted build or packa
 Changed:    `.github/WORKFLOWS_GUIDE.md`, `.github/README.md`, `README.md`, `scripts/README.md`, `sites/README.md`, `android-wrapper/README.md`, `fastlane/README.md`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/run/release-plan.md`, `src/domain/humanAttentionRegister.ts`, `docs/HUMAN_ACK.md`, `docs/README.md`, `docs/plans/handoff-docs-peripheral-currency.yaml`, `src/domain/improvements/claims/IMP-531.json`, `src/domain/improvements/entries/imp-531.ts`, `src/domain/improvements/prose/imp-531.ts`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active
 
+## 2026-12-02 — The Security Audit, the Install and the 404 Assertion Can Fail
+Id:         IMP-532
+Why:        The owner asked for a second pass over the work agents quietly step around. These were the items where the fix is a line and the risk is nil, so they were taken here rather than handed off;…
+Changed:    `.github/workflows/security-audit.yml`, `.github/workflows/ci.yml`, `.github/workflows/deploy-pages.yml`, `.npmrc`, `AGENTS.md`, `package.json`, `package-lock.json`, `docs/agent/AGENT_READING_MAP.md`, `docs/plans/handoff-quiet-debt-mechanical.yaml`, `docs/plans/handoff-antigravity-structural-debt.yaml`, `src/domain/improvements/claims/IMP-532.json`, `src/domain/improvements/entries/imp-532.ts`, `src/domain/improvements/prose/imp-532.ts`, `IMPROVEMENTS.md`
+Status:     active
+
 ## 2026-12-02 — The Hub Block Map Is One Module Over One Typed Deps
 Id:         IMP-533
 Why:        Break the board’s biggest function into named parts without changing a single pixel or a single handler, so an agent or a reader can work on the pen card without holding the whole board in view.
@@ -3200,6 +3206,24 @@ Status:     active
 Id:         IMP-534
 Why:        These are the three places where a failure previously had no test at all, and each one is a moment where a user is already in trouble: a print summary that will not copy, a photo that will not load, an error report that will not package.…
 Changed:    `src/components/__tests__/printPreviewCopyFailure.render.test.tsx`, `src/components/__tests__/animalPhotoGalleryHydrationFailure.render.test.tsx`, `src/components/__tests__/crashErrorBoundaryBundleFailure.render.test.tsx`, `src/domain/improvements/claims/IMP-534.json`, `src/domain/improvements/entries/imp-534.ts`, `src/domain/improvements/prose/imp-534.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Native Bridge Failure Arms Actually Run
+Id:         IMP-535
+Why:        A native call that fails on the phone is the one place a user cannot open a console: if the arm silently returns, the export or the print looks like a no-op.…
+Changed:    `src/native/pedigreeBridgeDeadArms.test.ts`, `src/domain/improvements/claims/IMP-535.json`, `src/domain/improvements/entries/imp-532.ts`, `src/domain/improvements/prose/imp-532.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Storage, Sync And Worker Failure Arms Actually Run
+Id:         IMP-536
+Why:        Every one of these arms exists because the fallback is what keeps a user's data reachable on a bad day. An untested fallback is a promise nobody has checked, and the persistence reporter is how the support bundle learns the storage layer…
+Changed:    `src/storage/__tests__/opfsDeadArms.test.ts`, `src/storage/__tests__/webSqliteAdapterRecovery.test.ts`, `src/storage/__tests__/archiveWorkerFallback.test.ts`, `src/storage/__tests__/capturedIdeasReadFailure.test.ts`, `src/storage/__tests__/localSyncHandleStoreFailure.test.ts`, `src/engine/storage/__tests__/opfsStream.test.ts`, `src/engine/storage/__tests__/storageOperationParity.test.ts`, `src/domain/improvements/claims/IMP-536.json`, `src/domain/improvements/entries/imp-533.ts`, `src/domain/improvements/prose/imp-533.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Wiring Guide Cannot Drift Silently
+Id:         IMP-537
+Why:        The wiring guide is only useful while its pointers land on real sections; the gate now fails the build when one stops doing that, instead of waiting for a reader to notice.
+Changed:    `scripts/audit-docs.ts`, `scripts/README.md`, `docs/WIRING_GUIDE.md`, `src/app/pedigreeAppWiring.ts`, `src/domain/improvements/claims/IMP-537.json`, `src/domain/improvements/entries/imp-537.ts`, `src/domain/improvements/prose/imp-537.ts`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active
 
 ## 2026-12-02 — A Merge Cannot Inherit A Red It Could Have Caught
@@ -3218,4 +3242,172 @@ Status:     active
 Id:         IMP-541
 Why:        Finish clearing app-level chrome out of the boot-locked shell so the header popover can change without rehashing `src/App.tsx`, with its rendering untouched.
 Changed:    `src/App.tsx`, `src/components/ShellModals.tsx`, `src/domain/improvements/entries/imp-541.ts`, `src/domain/improvements/prose/imp-541.ts`, `src/domain/improvements/claims/IMP-541.json`
+Status:     active
+
+## 2026-12-02 — Each Report Family Builds Its Own Body
+Id:         IMP-542
+Why:        Break the report generator into the modules its builders actually cluster into, so a reader or an agent can work on one report family without loading three thousand lines, and prove the generated reports did not change.
+Changed:    `src/domain/reportGenerators.ts`, `src/domain/reportGenerators/reportContext.ts`, `src/domain/reportGenerators/reportHelpers.ts`, `src/domain/reportGenerators/reports/birthCalendarReports.ts`, `src/domain/reportGenerators/reports/rosterReports.ts`, `src/domain/reportGenerators/reports/incomeReports.ts`, `src/domain/reportGenerators/reports/weightReports.ts`, `src/domain/reportGenerators/reports/breedingReports.ts`, `src/domain/reportGenerators/reports/healthReports.ts`, `src/domain/reportGenerators/reports/stockReports.ts`, `src/domain/reportGenerators/reports/economicsReports.ts`, `src/domain/reportGenerators/reports/crmReports.ts`, `src/domain/__tests__/reportModules.test.ts`, `src/domain/improvements/entries/imp-542.ts`, `src/domain/improvements/prose/imp-542.ts`, `src/domain/improvements/claims/IMP-542.json`
+Status:     active
+
+## 2026-12-02 — Every Half-Filled Allele And Every Predicted Litter Is Proven
+Id:         IMP-543
+Why:        These are the sentences a breeder acts on: which parent an allele came from decides whether a pedigree is believed, and the pairing odds decide whether a mating is worth doing.…
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineProvenanceAutosomal.test.ts`, `src/domain/__tests__/geneticsEnginePairingSimulation.test.ts`, `docs/plans/handoff-coverage-connectivity-pwa.yaml`, `src/domain/improvements/claims/IMP-543.json`, `src/domain/improvements/entries/imp-543.ts`, `src/domain/improvements/prose/imp-543.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The `receipts` Trigger Opens A Reply With Its Evidence And Never Gates It
+Id:         IMP-544
+Why:        Answer from evidence, and say what that evidence is before the conclusion — without ever turning a reporting habit into a check that can fail or block a mission.
+Changed:    `AGENTS.md`, `docs/RECEIPTS_SKILL.md`, `docs/README.md`, `docs/agent/AGENT_READING_MAP.md`, `scripts/audit-docs.ts`, `src/domain/improvements/entries/imp-544.ts`, `src/domain/improvements/prose/imp-544.ts`, `src/domain/improvements/claims/IMP-544.json`
+Status:     active
+
+## 2026-12-02 — The PDF Writer Byte Helpers And File Tail Are Two Modules
+Id:         IMP-545
+Why:        Take the byte-level plumbing out of the PDF exporter so a reader can work on the pedigree layout without scrolling past ASCII folding and xref offsets, without changing a single byte of a printed pedigree.
+Changed:    `src/domain/pdfExporter.ts`, `src/domain/pdf/pdfPrimitives.ts`, `src/domain/pdf/pdfDocument.ts`, `src/domain/__tests__/pdfPrimitives.test.ts`, `src/domain/__tests__/pdfDocument.test.ts`, `src/domain/improvements/entries/imp-545.ts`, `src/domain/improvements/prose/imp-545.ts`, `src/domain/improvements/claims/IMP-545.json`
+Status:     active
+
+## 2026-12-02 — Both Backup Builders Share One Photo Layout
+Id:         IMP-546
+Why:        Collapse the audit's photo-manifest duplication pair without changing what a photos-only or full backup archive contains, so path and manifest changes are made in one place.
+Changed:    `src/domain/backupArchive.ts`, `src/domain/improvements/entries/imp-546.ts`, `src/domain/improvements/prose/imp-546.ts`, `src/domain/improvements/claims/IMP-546.json`
+Status:     active
+
+## 2026-12-02 — One Dependency List For Both Delta-Sync Callbacks
+Id:         IMP-547
+Why:        Answer the audit's sync-action duplication row against the code: no cross-file key list exists, but the in-file duplicate forced by the same sync dependencies is gone.
+Changed:    `src/hooks/workspaceStore/useSyncActions.ts`, `src/domain/improvements/entries/imp-547.ts`, `src/domain/improvements/prose/imp-547.ts`, `src/domain/improvements/claims/IMP-547.json`
+Status:     active
+
+## 2026-12-02 — The Sync Outbox Splits Into Its Diffing And Merge Halves
+Id:         IMP-548
+Why:        Split the sync engine along the seam it already had — computing changes versus replaying them — so the merge switch can be read and changed without scrolling past the diff, with no change to a single queued operation or merged record.
+Changed:    `src/domain/syncOutbox.ts`, `src/domain/syncOutbox/diffing.ts`, `src/domain/syncOutbox/merge.ts`, `src/domain/__tests__/syncOutboxDiffing.test.ts`, `src/domain/__tests__/syncOutboxMerge.test.ts`, `src/domain/improvements/entries/imp-548.ts`, `src/domain/improvements/prose/imp-548.ts`, `src/domain/improvements/claims/IMP-548.json`
+Status:     active
+
+## 2026-12-02 — The Last Species Name Their Varieties
+Id:         IMP-549
+Why:        A goat breeder, a pig breeder and a chinchilla breeder all read the same variety label the rabbit breeder sees; before this, five species and several rabbit colours had no test at all, so a rename or a reordered branch could mislabel an…
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineSpeciesVarieties.test.ts`, `docs/plans/handoff-coverage-genetics-remainder.yaml`, `src/domain/improvements/claims/IMP-549.json`, `src/domain/improvements/entries/imp-549.ts`, `src/domain/improvements/prose/imp-549.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes
+Id:         IMP-550
+Why:        Let someone read or change one import pass without scrolling past a species synonym table and a sex parser, with no change to a single imported animal, care log or diagnostic line.
+Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/importers/herdBossNormalization.ts`, `src/domain/importers/herdBossTables.ts`, `src/domain/__tests__/herdBossNormalization.test.ts`, `src/domain/__tests__/herdBossTables.test.ts`, `src/domain/improvements/entries/imp-550.ts`, `src/domain/improvements/prose/imp-550.ts`, `src/domain/improvements/claims/IMP-550.json`
+Status:     active
+
+## 2026-12-02 — One Transaction Runner For Five Storage Modules
+Id:         IMP-551
+Why:        Answer the plan's storage-row verdict: the copies do differ in their diagnostics, but the runner can carry those differences, so the five copies collapse onto it without changing what any failure reports.
+Changed:    `src/engine/storage/trackedTransaction.ts`, `src/engine/storage/browserStorageAdapters.ts`, `src/storage/crashLogger.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/storageProtection.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/domain/improvements/entries/imp-551.ts`, `src/domain/improvements/prose/imp-551.ts`, `src/domain/improvements/claims/IMP-551.json`
+Status:     active
+
+## 2026-12-02 — The Web SQLite Adapter Is Its Migrations, Its Engine Loader And Its Photo Readers
+Id:         IMP-552
+Why:        Let someone change a migration column or a photo-read query without scrolling past an engine loader and six near-identical readers, with no change to a migrated database or a rendered photo.
+Changed:    `src/storage/webSqliteAdapter.ts`, `src/storage/webSqliteRuntime.ts`, `src/storage/webSqliteSchema.ts`, `src/storage/webSqlitePhotoReads.ts`, `src/storage/__tests__/webSqliteRuntime.test.ts`, `src/storage/__tests__/webSqliteSchema.test.ts`, `src/storage/__tests__/webSqlitePhotoReads.test.ts`, `src/domain/improvements/entries/imp-552.ts`, `src/domain/improvements/prose/imp-552.ts`, `src/domain/improvements/claims/IMP-552.json`
+Status:     active
+
+## 2026-12-02 — One Focal-Point Sum For Two Viewports, And The Preview Gestures Moved Out
+Id:         IMP-553
+Why:        Close the plan's viewport row with a seam chosen from repo precedent rather than left pending, and shrink the 1,000-line band by the one extraction the set actually holds.
+Changed:    `src/features/viewport/zoomFocalPoint.ts`, `src/components/printPreviewGestures.ts`, `src/components/PedigreeScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/domain/improvements/entries/imp-553.ts`, `src/domain/improvements/prose/imp-553.ts`, `src/domain/improvements/claims/IMP-553.json`
+Status:     active
+
+## 2026-12-02 — The Last Genetics Answers Have A Test
+Id:         IMP-554
+Why:        A breeder reads the shorthand genotype and the Coat Explorer verdict before breeding; the chinchilla lethals and the ferret deafness warning are the answers that must never be missing, and a queen’s proven X is what turns a half-filled…
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineRemainder.test.ts`, `docs/plans/handoff-coverage-genetics-rest.yaml`, `src/domain/improvements/claims/IMP-554.json`, `src/domain/improvements/entries/imp-554.ts`, `src/domain/improvements/prose/imp-554.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Adapter Writes Entities Through One Base Class
+Id:         IMP-555
+Why:        Let someone change how one record type is written, or add another, without scrolling past sixty near-identical methods for the other forty record types.
+Changed:    `src/storage/webSqliteAdapter.ts`, `src/storage/webSqliteEntityWrites.ts`, `src/storage/__tests__/webSqliteEntityWrites.test.ts`, `src/domain/improvements/entries/imp-555.ts`, `src/domain/improvements/prose/imp-555.ts`, `src/domain/improvements/claims/IMP-555.json`
+Status:     active
+
+## 2026-12-02 — The Genetics Remainder Reads Like The Screen
+Id:         IMP-556
+Why:        These are the last answers a breeder reads off a recorded pair: which parent an allele came from, which kit proved it, and whether the sex-linked percentages can be trusted yet.
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineProvenanceRemainder.test.ts`, `docs/plans/handoff-coverage-genetics-provenance.yaml`, `src/domain/improvements/claims/IMP-556.json`, `src/domain/improvements/entries/imp-556.ts`, `src/domain/improvements/prose/imp-556.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Herd List Derives In Its Own Module
+Id:         IMP-557
+Why:        Let someone change how the herd list counts, filters or sorts without scrolling through three thousand lines of markup, and let that maths be tested without mounting the screen.
+Changed:    `src/components/HerdScreen.tsx`, `src/components/herd/herdSelectors.ts`, `src/components/__tests__/herdSelectors.test.ts`, `src/domain/improvements/entries/imp-557.ts`, `src/domain/improvements/prose/imp-557.ts`, `src/domain/improvements/claims/IMP-557.json`
+Status:     active
+
+## 2026-12-02 — The Boot Path Says What Happened
+Id:         IMP-558
+Why:        A boot that recovers, a link that points at a deleted pen and a background repair all happen before the owner reads a word — so the sentences they see when something went wrong have to be exactly the ones this suite pins.
+Changed:    `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/__tests__/startupHydrationRemainder.test.ts`, `docs/plans/handoff-coverage-startup-hydration.yaml`, `src/domain/improvements/claims/IMP-558.json`, `src/domain/improvements/entries/imp-558.ts`, `src/domain/improvements/prose/imp-558.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Herd Screen Is A Composition Shell
+Id:         IMP-559
+Why:        Let someone change how the herd list looks, or how a modal behaves, without scrolling through three thousand lines of markup, and let each panel be tested on its own without mounting the whole screen.
+Changed:    `src/components/HerdScreen.tsx`, `src/components/herd/AnimalProfileView.tsx`, `src/components/herd/HerdCarrierFilter.tsx`, `src/components/herd/HerdBulkActionBar.tsx`, `src/components/herd/HerdListCard.tsx`, `src/components/herd/HerdOverlays.tsx`, `src/components/__tests__/herdBulkActionBar.test.tsx`, `src/components/__tests__/herdCarrierFilter.test.tsx`, `src/components/__tests__/herdPanels.render.test.tsx`, `src/domain/improvements/entries/imp-559.ts`, `src/domain/improvements/prose/imp-559.ts`, `src/domain/improvements/claims/IMP-559.json`
+Status:     active
+
+## 2026-12-02 — Show Class Brackets Use Calendar Months And The Local Day
+Id:         IMP-562
+Why:        The age class printed on the entry form and on the remark cards is what a judge reads off the cage card, so a bracket that is one class young is a wrong entry, not a cosmetic label.
+Changed:    `src/domain/woolFiber.ts`, `src/domain/showDocuments.ts`, `src/domain/__tests__/showClassAgeBrackets.test.ts`, `src/domain/improvements/claims/IMP-562.json`, `src/domain/improvements/prose/imp-562.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout
+Id:         IMP-563
+Why:        The portable bundle is what a breeder carries off the device when storage is failing. Its digest is the only thing separating a real backup from a hand-edited one, so it has to bind what will be written, not a text form that stored data…
+Changed:    `src/engine/storage/resilientStorageAdapter.ts`, `src/engine/storage/__tests__/portableBundleIntegrity.test.ts`, `src/domain/improvements/claims/IMP-563.json`, `src/domain/improvements/prose/imp-563.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Calendar Exports Fold Content Lines And Normalise An Offset Stamp
+Id:         IMP-564
+Why:        A calendar feed exists to be read by another program. A file that only looks right in the app that wrote it, and loses the description or the timestamp everywhere else, is a broken export even though nothing in this app complained.
+Changed:    `src/features/ics-calendar/icsBuilder.ts`, `src/features/ics-calendar/__tests__/icsLineFolding.test.ts`, `src/domain/improvements/claims/IMP-564.json`, `src/domain/improvements/prose/imp-564.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Two Gates That Reported PASS On A Real Violation Now Fail Closed
+Id:         IMP-565
+Why:        A gate that cannot fail is worse than no gate: it is the reason nobody looks. Both of these are the only enforcement of a rule stated in prose, so a silent PASS is exactly how the rule stops being true.
+Changed:    `scripts/verify-facades.ts`, `scripts/verify-contract-changelog.ts`, `docs/contracts/store-contract.md`, `src/domain/__tests__/gateScriptsFailClosed.test.ts`, `src/domain/improvements/claims/IMP-565.json`, `src/domain/improvements/prose/imp-565.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Project Describes Itself, and the Dev Preview Is Styled
+Id:         IMP-566
+Why:        Let a new reader (person or assistant) understand the whole project from one document that cannot quietly go stale, and let a developer trust that the preview they are styling is the app they will ship.
+Changed:    `vite.config.ts`, `scripts/knowledge-base.ts`, `KNOWLEDGE_BASE.md`, `docs/knowledge/02-frontend.md`, `docs/knowledge/09-evaluation-and-review.md`, `src/domain/improvements/entries/imp-566.ts`, `src/domain/improvements/prose/imp-566.ts`, `src/domain/improvements/claims/IMP-566.json`
+Status:     active
+
+## 2026-12-02 — The Update Machinery Answers Even When Nothing Happens
+Id:         IMP-567
+Why:        A stale build that keeps loading itself, an update check fired from a tab the owner marked offline, and a cache purge that must never touch keeper data are exactly the cases nobody sees when they work — so they need tests, not hope.
+Changed:    `src/storage/pwaUpdateManager.ts`, `src/storage/__tests__/pwaUpdateRemainder.test.ts`, `docs/plans/handoff-coverage-pwa-update.yaml`, `src/domain/improvements/claims/IMP-567.json`, `src/domain/improvements/entries/imp-567.ts`, `src/domain/improvements/prose/imp-567.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Economics Screen Is A Composition Shell
+Id:         IMP-568
+Why:        Let someone change one economics section — its KPIs, its filter bar, or a modal field — without scrolling through three thousand lines of markup, and let each section be tested on its own.
+Changed:    `src/components/EconomicsLedgerScreen.tsx`, `src/components/economics/EconomicsHeaderBar.tsx`, `src/components/economics/LedgerTab.tsx`, `src/components/economics/ProcessingTab.tsx`, `src/components/economics/ProjectsTab.tsx`, `src/components/economics/EconomicsModals.tsx`, `src/components/__tests__/economicsHeaderBar.render.test.tsx`, `src/components/__tests__/ledgerTab.render.test.tsx`, `src/components/__tests__/processingTab.render.test.tsx`, `src/components/__tests__/projectsTab.render.test.tsx`, `src/components/__tests__/economicsModals.render.test.tsx`, `src/components/__tests__/support/economicsFixture.tsx`, `src/domain/improvements/entries/imp-568.ts`, `src/domain/improvements/prose/imp-568.ts`, `src/domain/improvements/claims/IMP-568.json`
+Status:     active
+
+## 2026-12-02 — An Inch Mark In A Cell Stops Swallowing The Next Row
+Id:         IMP-569
+Why:        Notes with measurements are ordinary in this data ("5\" ear span", "12\" pipe"), and a spreadsheet that quietly loses the rows after the first inch mark is worse than one that refuses the file.
+Changed:    `src/features/csv-importer/csvParser.ts`, `src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts`, `src/domain/improvements/claims/IMP-569.json`, `src/domain/improvements/prose/imp-569.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Imported Numbers Read A Decimal Comma Instead Of Rescaling It
+Id:         IMP-570
+Why:        A weight that imports ten times too heavy is invisible in the table and wrong in every downstream calculation — growth curves, dosage, judging. The import is the one place it can be caught.
+Changed:    `src/features/csv-importer/csvParser.ts`, `src/features/csv-importer/csvImporter.ts`, `src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts`, `src/domain/improvements/claims/IMP-570.json`, `src/domain/improvements/prose/imp-570.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Last Provenance Questions And The iPhone Install Guide
+Id:         IMP-571
+Why:        A breeder is told “dam” or “offspring” on an allele nobody typed in, and a phone owner is told how to install the app — both are sentences that must be right the first time, on a device where the reader cannot debug them.
+Changed:    `src/domain/__tests__/geneticsEngineFinalArms.test.ts`, `src/components/__tests__/pwaInstallDialog.render.test.tsx`, `src/domain/geneticsEngine.ts`, `src/components/PWAInstallButton.tsx`, `docs/plans/handoff-coverage-genetics-final.yaml`, `src/domain/improvements/claims/IMP-571.json`, `src/domain/improvements/entries/imp-571.ts`, `src/domain/improvements/prose/imp-571.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active

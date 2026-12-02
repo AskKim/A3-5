@@ -34,7 +34,7 @@ export const IMP_343: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/storage/webSqliteAdapter.ts',
+      filePath: 'src/storage/webSqlitePhotoReads.ts',
       requiredSubstrings: [
         'if (!photoIds || photoIds.length === 0) return out;',
         'if (!batchIds || batchIds.length === 0) return out;',
