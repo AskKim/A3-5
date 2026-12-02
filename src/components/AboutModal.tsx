@@ -61,7 +61,7 @@ export function AboutModal({
   return (
     <div
       role="presentation"
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -71,7 +71,7 @@ export function AboutModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="about-modal-title"
-        className="w-full max-w-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-3xl shadow-2xl p-6 sm:p-7 space-y-6 max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-3xl shadow-2xl p-6 sm:p-7 space-y-6 kb-sheet-90vh overflow-y-auto"
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-[var(--workspace-border)] pb-4">

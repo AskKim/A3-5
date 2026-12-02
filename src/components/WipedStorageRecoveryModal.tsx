@@ -192,9 +192,9 @@ export function WipedStorageRecoveryModal({
     <DialogShell
       dialogRef={dialogRef}
       ariaLabelledBy="wiped-recovery-title"
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 kb-overlay z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center"
     >
-      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-5 focus:outline-none">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-90vh overflow-y-auto p-6 space-y-5 focus:outline-none">
         <div className="flex items-start gap-3">
           <AlertTriangle
             className="w-5 h-5 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
