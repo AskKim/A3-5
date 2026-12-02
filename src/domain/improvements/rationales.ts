@@ -1335,14 +1335,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The sanitizers callers actually use stay; removing the unused control-character helper must not remove the live sanitizers.',
   'IMP-456#src/app/pedigreeAppWiring.ts#1':
     'The wiring entry points still referenced elsewhere must survive a future purge of this file.',
-  'IMP-028#src/domain/binderSections.ts#1':
-    'The over-capacity marker stays in the page builder that prints it, so a binder on paper carries the same capacity warning the screen shows.',
-  'IMP-041#src/domain/binderSections.ts#1':
-    'Show results reach the printed dossier through `computeAnimalShowSummary`, so GC progress on paper and on screen come from one calculator.',
-  'IMP-453#src/domain/binder.ts#1':
-    'One entry point assembles every page kind; the assembler calls the section builders rather than re-inlining their templates beside them.',
-  'IMP-453#src/domain/binderSections.ts#1':
-    'Each page kind keeps its own exported builder and the shared escape helper, so a page moves as one unit and the emitted bytes stay the printable contract.',
-  'IMP-453#src/domain/__tests__/binder.test.ts#1':
-    'The test drives the public entry point and the kinship summary, so the split cannot quietly change what a finished binder contains.',
+  'IMP-457#src/app/ports/cloudAppFolderSync.ts#1':
+    'The port is a pass-through, not a fork: if it stops re-exporting the storage module, the screens and the engine drift apart.',
+  'IMP-457#src/components/SettingsAndSyncScreen.tsx#1':
+    'The component must keep asking the app layer for the capability; a direct storage import is the coupling this slice removed.',
+  'IMP-458#src/hooks/workspaceStore/syncStateSlice.tsx#1':
+    'The handlers object is what keeps the callback list in one place; if the slice goes back to listing each callback in the value and the deps separately, the duplication returns.',
+  'IMP-028#src/domain/binderSections.ts#6':
+    'The binder section builders moved out of `binder.ts` into this module; the invariant now lives here, so the explanation must name the file the check reads.',
+  'IMP-041#src/domain/binderSections.ts#6':
+    'Same split: the section builders are only reachable through this module now, and a missing explanation would make the invariant unverifiable for a reader.',
 };

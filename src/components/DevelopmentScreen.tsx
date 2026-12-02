@@ -48,7 +48,7 @@ import {
   CURRENT_BACKUP_SCHEMA_VERSION,
   VaultBackupMetadata,
 } from '../domain/backupVault';
-import type { CloudSyncClientState } from '../storage/cloudAppFolderSync';
+import type { CloudSyncClientState } from '../app/ports/cloudAppFolderSync';
 import {
   HealthRepairResult,
   HealthReport,
