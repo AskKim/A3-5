@@ -21,6 +21,8 @@ export const IMP_282: ImprovementEntry = {
   files: [
     'src/hooks/workspaceStore/useShowAndFeedActions.ts',
     'src/hooks/workspaceStore/useCollectionActions.ts',
+    'src/hooks/workspaceStore/collectionFinanceActions.ts',
+    'src/hooks/workspaceStore/collectionBackupImportActions.ts',
     'src/hooks/workspaceStore/useSyncActions.ts',
     'src/hooks/useWorkspaceStore.ts',
     'src/hooks/workspaceStore/README.md',
