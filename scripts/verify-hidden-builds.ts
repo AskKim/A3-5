@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Builds the app with modules hidden, three ways, and checks the result the same
+ * PART 1 — FOR HUMANS: Builds the app with modules hidden, four ways, and checks the result the same
  * way a release is checked: is every omitted screen really gone, and does the chunk graph still hold?
  * Run it before shipping a release whose `MODULE_STATUS` hides anything. It takes a few minutes
  * because each flip is a full production build, and it always puts the switch back and rebuilds the
@@ -21,9 +21,13 @@
  *
  * What each flip is for: the admin cascade proves an owned screen follows its owner and that the
  * omission gate agrees; all fifteen content modules is the worst case for the chunk graph, where a
- * frozen cycle collapses into a subset of itself and must warn rather than fail (IMP-398); the
- * route-less framework module proves hiding plumbing drops its launchers, its `public/` payload and its
- * stubbed panel while the code the rest of the app imports stays.
+ * frozen cycle collapses into a subset of itself and must warn rather than fail (IMP-398);
+ * `stub-shapes` proves the route-less shapes — a lazy modal's chunk leaving through a dynamic-import
+ * redirect, and a panel shared by a format family applying only once every id in that family is off.
+ *
+ * The old `route-less` flip (ocr-parser) is retired rather than kept: that module is hidden at rest,
+ * and a flip assumes an all-active tree, so the scenario could only ever throw. Its payload proof is
+ * the all-active build's own `verify:hidden-omission`, which records the 6.8 MB engine leaving.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -57,10 +61,10 @@ const SCENARIOS: readonly Scenario[] = [
     hide: [...CONTENT_MODULE_IDS],
   },
   {
-    id: 'route-less',
+    id: 'stub-shapes',
     label:
-      'ocr-parser (route-less plumbing: launchers, public payload and panel stub go, shared code stays)',
-    hide: ['ocr-parser'],
+      'healthReference, ics-calendar and every importer (lazy modals stubbed and the shared importer panel stubbed once its whole family is off)',
+    hide: ['healthReference', 'ics-calendar', 'csv-importer', 'herdboss', 'evans-importer'],
   },
 ];
 
