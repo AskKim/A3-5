@@ -1678,12 +1678,12 @@ npm run lint && npm run build
 - `src/utils/canvasUtils.ts` must contain `decodeBlobToCanvasSource`, `buildContrastGrayscaleCanvas`, `releaseCanvas` — *Shared canvas/blob decode and OCR preprocessing helpers must remain centralized in src/utils/canvasUtils.ts.*
 - `src/storage/webSqliteAdapter.ts` must contain `try {`, `stmt.free();`, `} finally {` — *SQLite WASM prepared statements in queryObjectsFromDb must always be freed in a finally block.*
 - `.github/workflows/deploy-pages.yml` must contain `bun run verify:layers`, `bun run verify:engine`, `bun run verify:extraction` — *GitHub Pages deployment workflow must enforce layer boundary and engine extraction gates.*
-- `.github/workflows/build-android-apk.yml` must contain `npm run verify:layers`, `npm run verify:engine`, `npm run verify:extraction` — *Android APK workflow must enforce layer boundary and engine extraction gates.*
+- `.github/workflows/build-android-apk.yml` must contain `npm run verify:gates` — *Android APK workflow must enforce layer boundary and engine extraction gates.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `decodeBlobToCanvasSource`, `buildContrastGrayscaleCanvas`, and `releaseCanvas` centralized in `src/utils/canvasUtils.ts` and imported by `pedigreeOcrScanner.ts`, `feedTagOcr.ts`, and `webImageOptimizer.ts`.
 2. Keep `try/finally { stmt.free(); }` in `queryObjectsFromDb` inside `src/storage/webSqliteAdapter.ts`.
-3. Keep `verify:layers`, `verify:engine`, and `verify:extraction` active in `ci.yml`, `deploy-pages.yml`, and `build-android-apk.yml`.
+3. Keep `verify:layers`, `verify:engine`, and `verify:extraction` active in `ci.yml` and `deploy-pages.yml`, and keep `npm run verify:gates` — which runs all three — in `build-android-apk.yml`.
 
 ### IMP-074: Settings UI/UX Modernization, Logical Subunits, Title Header & System Links
 
