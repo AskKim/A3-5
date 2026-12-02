@@ -89,6 +89,11 @@ async function bootStore() {
   mountedViews.push(view);
   await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
   await waitFor(() => expect(view.result.current.snapshot).not.toBeNull(), { timeout: 10_000 });
+  // The folder status hydrates after the snapshot; a case that captured it earlier saw `null`
+  // and then compared it with the object a disconnect returns.
+  await waitFor(() => expect(view.result.current.backupSyncStatus).not.toBeNull(), {
+    timeout: 10_000,
+  });
   return view;
 }
 
@@ -160,6 +165,32 @@ describe('Backup Sync folder actions', () => {
 
     expect(view.result.current.statusMessage).toBe('Folder permission was not granted.');
     expect(channel.flush).not.toHaveBeenCalled();
+  });
+
+  it('reports a refused re-authorization instead of claiming the folder is ready', async () => {
+    channel.reauthorize.mockRejectedValue(new Error('permission prompt dismissed'));
+    const view = await bootStore();
+
+    let result: BackupSyncStatus | null = makeStatus();
+    await act(async () => {
+      result = await view.result.current.reauthorizeBackupSyncFolder();
+    });
+
+    expect(result).toBeNull();
+    expect(view.result.current.errorMessage).toContain('re-authorize Backup Sync folder');
+    expect(view.result.current.statusMessage ?? '').not.toContain('Re-authorized');
+  });
+
+  it('reports a refused disconnect without claiming the folder is gone', async () => {
+    channel.disconnect.mockRejectedValue(new Error('the OS refused to revoke the handle'));
+    const view = await bootStore();
+
+    await act(async () => {
+      await view.result.current.disconnectBackupSyncFolder();
+    });
+
+    expect(view.result.current.errorMessage).toContain('disconnect Backup Sync folder');
+    expect(view.result.current.statusMessage).not.toBe('Disconnected Backup Sync folder.');
   });
 
   it('keeps the disconnected status and says so', async () => {

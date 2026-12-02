@@ -101,14 +101,15 @@ function decodeHtmlEntities(raw: string): string {
     .replace(/&amp;/gi, '&');
 }
 
-const HTML_SCRIPT_BLOCK_RE = /<script\b[^>]*>[\s\S]*?<\/script\s*>/gi;
-const HTML_STYLE_BLOCK_RE = /<style\b[^>]*>[\s\S]*?<\/style\s*>/gi;
+const HTML_SCRIPT_BLOCK_RE = /<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi;
+const HTML_STYLE_BLOCK_RE = /<style\b[^>]*>[\s\S]*?<\/style\b[^>]*>/gi;
 
 /**
  * Removes script and style bodies before the rest of the parser reads tags.
  *
  * Repeated to a fixed point because deleting an inner block can splice a tag out of its two halves;
- * each regex also accepts `</script >`, which the HTML parser treats as the same end tag.
+ * each regex also accepts any end tag the HTML parser accepts — `</script >`, `</script data-x>`,
+ * `</script\n>` — because an end tag's attributes are ignored rather than being part of its name.
  */
 function stripScriptAndStyleBlocks(html: string): string {
   let stripped = html;

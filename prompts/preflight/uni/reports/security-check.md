@@ -303,3 +303,69 @@ another chat every couple of minutes at that point, and each of its runs was sup
 (`cancel-in-progress`) before reaching this step, so the evidence comes from the merged tree on a
 branch rather than from a run that another landing cancelled.
 
+## Run 6 — 2026-12-02, depth=release, the alert-debt handoff (IMP-517)
+
+Run 5 concluded that none of the eleven open A3-5 code-scanning alerts needed code. Re-reading all
+eleven against the tree found that seven did, and the handoff `handoff-security-alert-debt` was
+opened, claimed and executed to fix them. Verdict after it: **FLAG — 0 CRIT, 3 HIGH, 1 MED**, every
+one an owner setting, and **A3-5 code scanning 11 → 6 open, measured rather than projected**.
+
+### The queue, measured on the landed tip
+
+`GET /repos/AskKim/A3-5/code-scanning/alerts?state=open` at 15:36Z returns **6**. The analyses that
+produced it are [2298681791](https://api.github.com/repos/AskKim/A3-5/code-scanning/analyses) (0
+results) and 2298699743 (6 results), both on `refs/heads/main` at `3fb9ef06`, which contains this
+handoff's `574f9c5b`.
+
+| Rule | Before | After | Why |
+| --- | --- | --- | --- |
+| `js/bad-tag-filter` | 3 (`suggestionsBacklog.ts`, `universalPedigreeImporter.ts`, `verify-indexability.ts`) | **0** | The rule was right: `\u003c/script\s\u003e` accepts `\u003c/script \u003e` but not `\u003c/script data-x\u003e`, which the HTML parser reads as the same end tag, so a block whose end tag carried an attribute was never matched as a block. All six regexes now accept any end tag (`\b[^>]*\u003e`) |
+| `js/incomplete-url-substring-sanitization` | 2 (`healthReference.test.ts:219,226`) | **0** | Test assertions, not the sanitizer — but `url.includes('rabbit.org')` also accepts `https://evil.example/?next=rabbit.org`. They compare the parsed hostname now, and the suite proves the look-alike is rejected |
+| `js/incomplete-multi-character-sanitization` | 3 (`printStagePresenters.ts:187`) | **3** | Shape only, and now provably terminal: the strip returns `''` when it is still changing at its cap instead of the last value, and a twelve-layer payload proves it. The rule wants a different construct, not a different outcome — **dismissal-class** |
+| `js/incomplete-multi-character-sanitization` | 1 (`vite.config.ts:144`) | **1** | The plugin is `apply: 'serve'` only and transforms HTML Vite had just generated — **dismissal-class** |
+| `js/xss-through-dom` | 2 (`SettingsAndSyncScreen.tsx`, `EconomicsLedgerScreen.tsx`) | **2** | Both values are raster `data:` URLs behind `sanitizeSafeRasterImageDataUrl`; the settings sink now calls it at the point of render as well, so the guarantee is local rather than inferred from two earlier layers. CodeQL does not model the predicate — **dismissal-class** |
+
+**Dismissals recorded: still 0.** The token keeps `security_events` at read, so the four rows above
+stay open and read as work until the owner presses dismiss with the reasons in this table.
+
+### Two seams this run found by reading, not by the scanner
+
+- **Share intake buffered before it capped (MED, fixed).** `intakeSharedFiles` applied its per-file
+  and total caps to the `File` list *after* `request.formData()` had already buffered the whole body,
+  so the 2026-12-01 caps were real but late: a 3 GB share still landed in memory before the first
+  `file.size` comparison. `isDeclaredShareBodyTooLarge` now refuses a declared `content-length` over
+  the total cap plus a 64 KiB multipart allowance before the parse, with the same `too-large`
+  sentence and the same 303 redirect. Covered by unit and integration tests.
+- **The workspace logo's sink (LOW, hardened).** `breederLogoDataUrl` was sanitised at state init, at
+  the settings change and in the storage row mapper, then rendered straight into `<img src>`. The
+  render now calls `sanitizeSafeRasterImageDataUrl` itself, so a future writer that skips all three
+  layers cannot put an SVG or a non-raster `data:` URL in the DOM.
+
+### What is left, and where it lives
+
+- **A3-5:** the four dismissal-class alerts (`settings-a3-5-security-toggles`, which also carries the
+  `allowed_actions` / `sha_pinning_required` decision).
+- **Pedigree:** 20 code-scanning alerts (the same rule families, closed when that tree picks up
+  IMP-517 and the IMP-484/485 fixes), 3 Dependabot advisories — **new owner row
+  `settings-pedigree-advisories`**, because nothing in the queue asked for that refresh — and secret
+  scanning alert 1 (`settings-rotate-leaked-key`).
+- **Still could not check:** alert dismissals (needs `security_events` at write) and the APK's signing
+  fingerprint (needs JDK 17 + the Android SDK). Both are unchanged from run 5.
+
+### One inherited red, repaired twice
+
+The merge also carried a red test from another chat's landing: `src/engine/bridge/__tests__/
+platformBridgeFailureDiagnostics.test.ts` used `herd.json`, `Herd report` and `pedigree_db` fixtures
+inside `@engine`, which `alpha3ModularWiring.test.ts` refuses (the engine layer carries no livestock
+terms). Two chats repaired it within the same hour — `44d8affe` on `main` and this run's own
+`6f247fd9`, whose version the merge resolved to `main`'s — so the fixtures are content-neutral, the
+suite is 2881/2881 with the floor green, and the test still drives the same export/print/storage
+failure arms.
+
+### Handoff outcome
+
+`docs/plans/handoff-security-alert-debt.yaml` was claimed by `c907f08`, its agent rows landed as
+`454ac82f` (with `574f9c5b` re-recording the precache at 5424 KiB) and IMP-517 records the work. Its
+owner residue is the three register rows above, and the plan file is deleted in the run that finished
+it, per `AGENTS.md` §1 — the register is the only owner queue.
+
