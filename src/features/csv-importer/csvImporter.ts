@@ -13,6 +13,7 @@ import {
   isSafeHeaderKey,
   normalizeDateStringIso,
   normalizeHeaderKey,
+  parseCsvNumber,
   parseCsvTable,
 } from './csvParser';
 import type {
@@ -120,14 +121,14 @@ function coerceFieldValue<TFieldKey extends string>(
 
   switch (field.type) {
     case 'number': {
-      const n = Number(trimmed.replace(/,/g, ''));
+      const n = parseCsvNumber(trimmed);
       if (!Number.isFinite(n)) {
         return { ok: false, error: `Field "${field.label}" expects a valid number` };
       }
       return { ok: true, value: n };
     }
     case 'integer': {
-      const n = Number(trimmed.replace(/,/g, ''));
+      const n = parseCsvNumber(trimmed);
       if (!Number.isFinite(n) || !Number.isInteger(n)) {
         return { ok: false, error: `Field "${field.label}" expects an integer` };
       }
