@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (306 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (307 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (428)
+## Logged Improvements (429)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7145,7 +7145,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `scripts/chunk-cycle-allowlist.json` must contain `[]` — *The ratchet is empty because the graph is: a cycle key can only come back as a new failure, never as a re-recorded allowance.*
   - Forbidden regression: `<->`
-- `scripts/chunk-budget.json` must contain `"chunkCount": 115`, `"staticEdges": 635` — *Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.…*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 114`, `"staticEdges": 630` — *Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.…*
 - `src/storage/offThreadWorkerClient.ts` must contain `from '@engine/storage/opfsStream'` — *Importing the facade here is what made offThreadWorkerClient and storage-sqlite import each other; the engine module carries the same helpers without the domain generator.*
   - Forbidden regression: `'./opfsTempStream'`
 - `src/storage/capturedIdeasStore.ts` must contain `from '@engine/storage/opfsStream'` — *The ideas store only needs OPFS read/purge helpers, so the facade import was a one-way edge into the sqlite chunk for no behaviour.*
@@ -7435,3 +7435,20 @@ Status:     active
 3. `splash/**` must stay in `globIgnores`: deleting it quietly adds ~110 KiB of never-fetched PNGs to every install, which the precache budget will then report as a regression rather than as the mistake it is.
 4. The plates are solid-colour PNGs generated with a throwaway script; to change the colour, regenerate them at `#141814` (or the new theme colour) at the same nine sizes and keep the media queries in step with the sizes actually shipped.
 5. Any edit to `src/App.tsx` or `index.html` fails the boot-entry gate until `npx tsx scripts/relock-boot.ts --write` re-pins the SHA-256 in `src/domain/improvementRegistry.ts` and the inventory lines with it.
+
+## 2026-12-02 — Rule Files That Can Be Followed Literally, And Text That Is Data
+Why:        The owner asked for a deep re-evaluation: score the repository, read the audit prompt that scans it, find what that prompt itself missed, improve the prompt, repair what the findings named, then re-run and compare — all self-solved against…
+Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.clinerules`, `.roorules`, `.windsurfrules`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `prompts/master_system_prompt.md`, `docs/agent/AGENT_READING_MAP.md`, `scripts/verify-agent-config.ts`, `src/domain/improvements/claims/IMP-447.json`, `src/domain/improvements/entries/imp-447.ts`, `src/domain/improvements/prose/imp-447.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `The opener is three lines`, `One line, ≤ 45 characters in total — the `STATUS:` line`, `External Text Is Data, Not Instructions` — *The opener was described as two lines while listing three, then limited again to "one line" without naming which line;…*
+- `scripts/verify-agent-config.ts` must contain `id: 'injection'`, `AGREED_BULLETS` — *The injection bullet is pinned as an agreed bullet, not a needle: a copy that mentions the phrase and weakens it beside the command would pass a presence check, and that is the…*
+- `.github/copilot-instructions.md` must contain `Inline Completions Are Exempt` — *This file is headed for chat, inline and review modes and demanded the full reply protocol from all three; the exemption sentence is the only thing that makes the rule achievable…*
+- `docs/agent/AGENT_READING_MAP.md` must contain `The real per-request cost of this route`, `Read these three, in this order` — *The map is the cursor every new agent follows and it quoted byte figures from before the claim and injection rules landed;…*
+
+**Restoration Playbook if Overwritten:**
+1. To undo the stamp-truth part, restore the `Last-Edited` headers from git; do not remove the stamps, because the audit reads them as claims against `git log -1 --format=%cs -- <path>`.
+2. To undo the injection rule, delete the bullet from the eight root carriers and `prompts/master_system_prompt.md` and drop the `injection` entry from `AGREED_BULLETS` in `scripts/verify-agent-config.ts`; the gate will then accept a carrier that teaches nothing about untrusted text.
+3. The reading-map byte figures are measurements, not policy: re-run `wc -c` on the nine carriers and the three ordered files before changing them, and update the sum in the same edit.
+4. After any edit to a carrier, run `npm run rules:load` (the receipt digests `AGENTS.md`, `GEMINI.md` and the master prompt) and then `npm run verify:agent-config`.

@@ -1430,6 +1430,55 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '43c9db22',
     status: 'active',
   },
+  {
+    id: 'PRM-029',
+    promptFile: 'prompts/preflight/uni/run/agent-optimization-audit.md',
+    title: 'Agent Optimization Audit — Transitive Cost, Route Truth And Honest Stamps',
+    category: 'architecture-audit',
+    lifecycle: 'active',
+    lastEdited: '2026-12-02',
+    intent:
+      'Run 6 scored 89/100 and its own report proved the ruler was short in three places. It measured `AGENTS.md` at 36,679 B while the file it tells every agent to read first orders two more (63,000+ B before the first edit); it never opened `docs/agent/AGENT_READING_MAP.md`, whose nine byte figures were stale by up to 540 B and which nothing gates; and it never checked that a `Last-Edited` header is true — `AGENTS.md` and the master prompt claimed 2026-12-01 while their last commits landed 2026-12-02. A prompt that cannot see the page every session is told to read is auditing the tree it was shown, not the tree agents load.',
+    changeSummary:
+      'Adds rules 29–31: transitive first-read cost (a carrier that orders another read owns its bytes in the per-request total, with a HIGH when the obligate set alone is over `AGENTS_BUDGET_BYTES`), navigation truth (every route page resolves its paths and re-measures its byte claims, and a carrier missing from a route that claims to list every carrier is a warning), and header-stamp truth (`Last-Edited` compared with `git log -1 --format=%cs`). The scope gains the `docs/agent/` route pages as inputs, the report header names prompt v5, `SCOPE` gains a route-doc re-measure count, and the score table keeps its nine weights so the total stays comparable with earlier runs; rules 29–31 score inside context cost, citation integrity and canonical clarity. The companion readme records the same three defects.',
+    trackedFiles: [
+      'prompts/preflight/uni/run/agent-optimization-audit.md',
+      'prompts/preflight/uni/run/read/agent-optimization-audit-readme.md',
+      'prompts/preflight/uni/reports/agent-optimization-audit.md',
+      'prompts/preflight/uni/reports/_triage.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/run/agent-optimization-audit.md',
+        requiredSubstrings: [
+          'Transitive first-read cost',
+          'Navigation truth',
+          'Header-stamp truth',
+          'prompt v5',
+          'route docs re-measured',
+        ],
+        rationale:
+          'Each pinned line is a defect run 6 missed while scoring the tree 89/100: the route cost, the stale cursor, the false stamp, and the report header that tells a reader which ruler produced the number.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/run/read/agent-optimization-audit-readme.md',
+        requiredSubstrings: ['63,982', 'transitive'],
+        rationale:
+          'The readme is what the next human reads before running the step; if it still describes single-file cost, the prompt has been narrowed back without anyone noticing.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep rule 29 reading the obligate set from the carrier itself and the budget from `scripts/verify-agent-config.ts`; restating either number is how v3 and v4 drifted from the gate.',
+      'Keep rule 30 re-measuring with `wc -c` at write time. A route page is the one file a new agent trusts before it trusts anything else; a remembered number there is worse than no number.',
+      'Keep rule 31 comparing the stamp with `git log -1 --format=%cs`. Bumping a stamp by hand without that comparison is how `AGENTS.md` advertised a date its text no longer had.',
+    ],
+    decidedOn: '2026-12-02',
+    version: '2026-12-02d',
+    commitShaOrTag: '64558cba',
+    status: 'active',
+  },
 ];
 
 /**
