@@ -9,7 +9,7 @@ logging work means adding an entry here and regenerating — never editing the l
 | --- | --- |
 | `entries/index.ts` | **Generated** by `npm run regen:entries` from the modules beside it, which are one entry per file; two chats adding entries touch disjoint files and never this list. |
 | `entries/imp-<NNN>.ts` | One entry per file, exporting `IMP_<NNN>`. A new fix is a new module here, never an append to a legacy part. |
-| `registry-part-01.ts` … `registry-part-05.ts` | Frozen legacy history (IMP-001 … IMP-299), in id order. Never append here. |
+| `registry-part-01.ts` … `registry-part-04.ts` | Frozen legacy history (IMP-001 … IMP-068), in id order. Never append here. |
 | `granularity.ts` | Advisory fold-in detection for the current ledger day (same-category working-file overlap, entries per day). Registry parts, ledgers and renders are not counted as shared work. `verify:improvements` prints it; it never fails a gate. |
 | `types.ts` | `ImprovementEntry`, `ImprovementInvariant`, `ImprovementCategory`, ledger-field types. Shared so part modules do not import the assembling registry (a type-only cycle is still a cycle to the analyser). |
 | `rationales.ts` | Prose for each invariant, keyed `${entryId}#${filePath}#${ordinalForThatFile}`. Loaded only when explanations are displayed, so the registry chunk stays lean. |

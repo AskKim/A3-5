@@ -305,7 +305,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'App shell must mount WipedStorageRecoveryModal, Export Canary alerts, and 1-click Save to Vault on backup banners.',
   'IMP-019#vite.config.ts#1':
     'Vite build must target ES2018 / Safari 12+ (2018+ browsers) with manual prompt SW activation.',
-  'IMP-019#index.html#1':
+  'IMP-019#public/boot/guard.js#1':
     'ES5 pre-flight guard, 3-in-60s crash-loop circuit breaker, and ?emergency_reset=true recovery hatch must remain intact.',
   'IMP-019#src/utils/es2018Shims.ts#1':
     'Zero-bloat ES2018 runtime shims prevent missing globalThis/allSettled/fromEntries crashes on 2018 browsers.',
@@ -752,6 +752,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-052#.github/workflows/build-android-apk.yml#1':
     'Android APK CI must force NODE_ENV=production so jsx-dev-runtime never ships in APK assets.',
   'IMP-052#index.html#1':
+    'Brand faces ship from public/fonts and no Google Fonts CDN is contacted, so the page keeps its typeface offline and exposes no third-party font request.',
+  'IMP-052#public/boot/guard.js#1':
     'Preflight must allow Safari Lockdown/Private Ephemeral Mode, and the brand faces must stay self-hosted: IMP-376 replaced the async Google Fonts link with precached local files, so a font CDN reference is now a regression rather than a performance note.',
   'IMP-052#vite.config.ts#1':
     'Rolldown code-splitting must isolate vendor chunks and consolidate lucide-react micro-chunks.',
@@ -937,7 +939,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The Pages deploy must gate on the real base_path it is publishing, not one inferred from source.',
   'IMP-065#vite.config.ts#1':
     'Dev sourcemap stripping must only remove trailing EOF comments and skip Content-Length mutation on encoded responses.',
-  'IMP-065#index.html#1':
+  'IMP-065#public/boot/guard.js#1':
     'Pre-boot guard must separate transient module fetch/504 glitches from real ES2018 browser incompatibility and recover via cooldown-guarded reload.',
   'IMP-065#src/main.tsx#1':
     'Dev startup must reload cleanly once if a stale Service Worker controller intercepted the initial boot.',
@@ -1265,4 +1267,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.',
   'IMP-309#src/app/moduleHiderIds.ts#1':
     'A page added to the owner cluster must follow the same switch, so it is registered and owned like the two screens beside it instead of being a fourth thing to hide by hand.',
+  'IMP-422#src/components/CrashErrorBoundary.tsx#1':
+    'The crash screen is the last surface that can tell the user their records were not attached; the omission reason and its diagnostic are what stop an unreadable backup from reading as an empty workspace.',
+  'IMP-422#src/domain/supportBundle.ts#1':
+    'The report is the member a support reader actually opens, so the omission has to be printed there rather than inferred from a missing data file.',
+  'IMP-422#src/storage/storageProtection.ts#1':
+    'A rolling backup that fails to read is data loss the caller must be able to see; returning null without a diagnostic is the swallow this entry closes.',
+  'IMP-422#src/components/__tests__/crashErrorBoundarySupportSnapshot.render.test.tsx#1':
+    'The test holds both halves of the contract: the diagnostic is recorded and the bundle names the omission, so neither half can be dropped in a later refactor.',
 };

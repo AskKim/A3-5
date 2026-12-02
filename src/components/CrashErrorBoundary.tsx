@@ -58,30 +58,59 @@ interface CrashErrorBoundaryState {
     summary: DiagnosticSummary;
     includedData: boolean;
     includedPhotos: boolean;
+    snapshotOmissionReason: string | null;
   } | null;
 }
 
-async function loadBestAvailableSnapshotForSupport(
+interface SupportSnapshotResult {
+  snapshot: WorkspaceSnapshot | null;
+  omissionReason: string | null;
+}
+
+/**
+ * Adapter first, rolling backup second. When neither can produce a snapshot the reason is kept so
+ * the exported bundle says why the workspace copy is missing instead of silently shipping logs.
+ */
+export async function loadBestAvailableSnapshotForSupport(
   includePhotos: boolean
-): Promise<WorkspaceSnapshot | null> {
+): Promise<SupportSnapshotResult> {
+  let failure: unknown = null;
   try {
     const adapter = createPedigreeDomainStorageAdapter();
     const initPromise = adapter.initialize({ lightweightPhotos: !includePhotos });
     const timeoutPromise = new Promise<never>((_, reject) =>
       setTimeout(() => reject(new Error('Support snapshot adapter init timeout')), 8000)
     );
-    return await Promise.race([initPromise, timeoutPromise]);
-  } catch {
-    try {
-      const rolling = await listRollingSnapshotBackups();
-      if (rolling.length > 0) {
-        return await loadRollingSnapshotBackup(rolling[0].key);
-      }
-    } catch {
-      // Ignore fallback error
-    }
-    return null;
+    return { snapshot: await Promise.race([initPromise, timeoutPromise]), omissionReason: null };
+  } catch (adapterError) {
+    failure = adapterError;
   }
+
+  let omissionReason = 'the workspace storage adapter could not be opened';
+  try {
+    const rolling = await listRollingSnapshotBackups();
+    if (rolling.length === 0) {
+      omissionReason = 'no rolling backup was found';
+    } else {
+      const snapshot = await loadRollingSnapshotBackup(rolling[0].key);
+      if (snapshot) {
+        return { snapshot, omissionReason: null };
+      }
+      omissionReason = 'the newest rolling backup could not be read';
+    }
+  } catch (fallbackError) {
+    omissionReason = 'the rolling backup fallback failed';
+    failure = fallbackError;
+  }
+
+  getDiagnosticsPort().logDiagnosticEvent({
+    level: 'error',
+    category: 'storage',
+    message: 'Support snapshot unavailable',
+    error: failure,
+    details: omissionReason,
+  });
+  return { snapshot: null, omissionReason };
 }
 
 export class CrashErrorBoundary extends React.Component<
@@ -135,8 +164,13 @@ export class CrashErrorBoundary extends React.Component<
         import('../domain/syncAndExports'),
       ]);
       const summary = await getDiagnosticsPort().getDiagnosticSummary(entries);
-      const snapshot = await loadBestAvailableSnapshotForSupport(false);
-      const report = supportMod.formatSupportReportText(entries, summary, snapshot);
+      const { snapshot, omissionReason } = await loadBestAvailableSnapshotForSupport(false);
+      const report = supportMod.formatSupportReportText(
+        entries,
+        summary,
+        snapshot,
+        omissionReason
+      );
       const filename = `pedigree-crash-logs-${formatTimestampedBackupSlug()}.txt`;
       await downloadTextFile(filename, report, 'text/plain');
       this.setState({
@@ -160,14 +194,15 @@ export class CrashErrorBoundary extends React.Component<
       ]);
       this.buildMailtoHrefFn = supportMod.buildSupportMailtoHref;
       const summary = await getDiagnosticsPort().getDiagnosticSummary(entries);
-      const snapshot = this.state.includeData
+      const supportSnapshot = this.state.includeData
         ? await loadBestAvailableSnapshotForSupport(this.state.includePhotos)
-        : null;
+        : { snapshot: null, omissionReason: null };
 
       const built = await getDiagnosticsPort().buildSupportBundleZipOffThread({
         entries,
         summary,
-        snapshot,
+        snapshot: supportSnapshot.snapshot,
+        snapshotOmissionReason: supportSnapshot.omissionReason,
         includeData: this.state.includeData,
         includePhotos: this.state.includePhotos,
       });
@@ -178,6 +213,7 @@ export class CrashErrorBoundary extends React.Component<
         summary,
         includedData: built.includedData,
         includedPhotos: built.includedPhotos,
+        snapshotOmissionReason: supportSnapshot.omissionReason,
       };
 
       if (sendViaShare) {

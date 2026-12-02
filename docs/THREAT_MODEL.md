@@ -125,11 +125,12 @@ in §4, and `script-src` never gains `unsafe-inline` — the plugin throws when 
 
 ## 10. Owner settings a commit cannot change
 
-Read 2026-12-02 with the project's `GH_TOKEN` (a fine-grained PAT authenticated as `AskKim`). It reads
-`actions`, `issues`, `pull_requests`, `checks`, `statuses`, `contents`, `metadata` and Pedigree's
-`pages`; the calls below are the ones it still cannot make. Each answers `403 Resource not accessible
-by personal access token` and names the missing permission in `x-accepted-github-permissions`, so
-every row quotes that header and the owner action that clears it.
+Read 2026-12-02 with the project's `GH_TOKEN` (a fine-grained PAT authenticated as `AskKim`). It
+holds `contents`, `issues` and `pull_requests` at **write**, and `actions`, `checks`, `statuses`,
+`metadata`, Pedigree's `pages` and `repository_advisories` at read; the calls below are the ones it
+still cannot make. Each answers `403 Resource not accessible by personal access token` and names the
+missing permission in `x-accepted-github-permissions`, so every row quotes that header and the owner
+action that clears it.
 
 | Setting | Current state | Where | Why it matters |
 | --- | --- | --- | --- |
@@ -139,6 +140,32 @@ every row quotes that header and the owner action that clears it.
 | Private vulnerability reporting | `enabled: true` (verified 2026-12-01: a signed-out visitor sees the button, and following it lands on sign-in before the form) | *Settings → Security and quality → Advanced security* | `SECURITY.md` points at this route |
 | Secret scanning / push protection | unreadable: `GET /secret-scanning/alerts` → `403` (accepted: `secret_scanning_alerts=read`) and `GET /repos/{o}/{r}` returns `security_and_analysis: null` without `administration=read`, so push protection's state cannot be read from either call | *Settings → Security and quality → Advanced security*: turn on **Secret scanning** and **Push protection**, then give the token **Secret scanning alerts: Read** so this row can be confirmed | a committed token is caught at push |
 | Actions default token permission | unreadable: `GET /actions/permissions/workflow` and `GET /actions/permissions` → `403` (accepted: `administration=read`) | *Settings → Actions → General → Workflow permissions*: set **Read repository contents and packages permissions** and leave **Allow GitHub Actions to create and approve pull requests** unchecked | a new workflow that forgets `permissions:` inherits it |
+
+### What the token holds, and what the next one needs
+
+Granted today: `contents`, `issues` and `pull_requests` at **write** — the merge API, the
+`allow-infra-edit` label, PR comments, PR closes and `POST /actions/runs/{id}/rerun-failed-jobs` all
+answer — plus `actions`, `statuses`, `metadata`, Pedigree's `pages` and `repository_advisories` at
+read. Check-run reads work too (`GET /commits/{sha}/check-runs` answers), even though GitHub ships no
+assignable *Checks* permission on a fine-grained token: the docs list it, the token page does not
+offer it, and only a GitHub App can hold it — so there is nothing to tick at mint time.
+
+One trap worth remembering from 2026-12-02: re-running a failed guard job replays the *original*
+event payload, so a label added after that run was triggered stays invisible to it (the rerun logged
+`PR_LABELS: dependencies,java` while the PR already carried `allow-infra-edit`). The guard only sees
+the label on a fresh `pull_request` event — a Dependabot rebase, a push to the head branch, or a
+close-and-reopen — never on `labeled`, which `guardrails.yml` does not subscribe to.
+
+Missing, and named by the calls above:
+
+- **Administration: Read** — `/actions/permissions`, `/actions/permissions/workflow`,
+  `/branches/main/protection`, `/vulnerability-alerts`.
+- **Dependabot alerts: Read**, **Secret scanning alerts: Read**, **Code scanning alerts: Read**
+  (`vulnerability_alerts`, `secret_scanning_alerts`, `security_events`).
+
+Deliberately not wanted: Secrets, Environments and Pages write, Webhooks, members and teams,
+packages, repository deletion. A token's own grants cannot be read back from the API — every line
+here comes from a call that failed and the `x-accepted-github-permissions` it named.
 
 ## 9. Must-hold properties (what `hardening-check` re-verifies)
 

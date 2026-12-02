@@ -527,7 +527,14 @@ export async function loadRollingSnapshotBackup(
         // Ignore close failure
       }
     }
-  } catch {
+  } catch (err) {
+    // A failed read is not an absent backup: say so, so the caller can tell the two apart.
+    logDiagnosticEvent({
+      level: 'error',
+      category: 'storage',
+      message: 'Rolling snapshot backup could not be read',
+      error: err,
+    });
     return null;
   }
 }

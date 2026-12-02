@@ -45,7 +45,7 @@ jobs:
       NODE_OPTIONS: "--max-old-space-size=1024"
     steps:
       - name: Checkout Shallow Diff
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 2
 

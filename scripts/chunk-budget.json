@@ -1,19 +1,20 @@
 {
-  "chunkCount": 119,
-  "staticEdges": 657,
-  "largestChunkKiB": 526,
-  "precacheEntries": 147,
-  "precacheKiB": 6065,
+  "chunkCount": 118,
+  "staticEdges": 645,
+  "largestChunkKiB": 538,
+  "precacheEntries": 148,
+  "precacheKiB": 5845,
   "dataChunks": [
     "improvement-registry",
     "ledger-prose"
   ],
-  "dataChunkKiB": 1295,
+  "dataChunkKiB": 1329,
   "dataPrecacheKiB": 0,
   "boot": {
-    "maxChunks": 32,
-    "maxKiB": 1264,
+    "maxChunks": 31,
+    "maxKiB": 1262,
     "chunks": [
+      "calendarExport",
       "capturedIdeasStore",
       "crypto",
       "csvCells",
@@ -25,9 +26,7 @@
       "es2018Shims",
       "index",
       "inputSanitization",
-      "judgeNotebook",
       "lazyRoute",
-      "mileageTaxLog",
       "offThreadWorkerClient",
       "pedigreeAppWiring",
       "pedigreeBridge",

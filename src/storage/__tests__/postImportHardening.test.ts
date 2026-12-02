@@ -271,7 +271,10 @@ describe('IMP-052 — Pure binaryEncoding helpers, dialog counter, and index.htm
 
   it('keeps indexedDB advisory in index.html preflight and self-hosts the brand faces', () => {
     const html = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
-    expect(html).toContain('indexedDbAvailable');
+    // The advisory moved out of the page into the pre-paint guard (IMP-052's invariant reads
+    // `public/boot/guard.js`); `index.html` no longer carries the probe itself.
+    const bootGuard = fs.readFileSync(path.resolve(process.cwd(), 'public/boot/guard.js'), 'utf8');
+    expect(bootGuard).toContain('indexedDbAvailable');
     expect(html).not.toMatch(/missingCritical\.push\(['"]IndexedDB['"]\)/);
     // No font CDN is contacted: the three faces ship in public/fonts/ and are precached.
     expect(html).not.toMatch(/fonts\.(?:googleapis|gstatic)\.com/);

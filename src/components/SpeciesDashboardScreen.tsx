@@ -132,7 +132,6 @@ import {
 } from '../domain/showDocuments';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { countSpeciesNonTestingRecords } from '../domain/sampleData';
-import { SpeciesMigrationOptions } from '../domain/speciesMigration';
 import {
   BinderOptions,
   buildBinderFileName,
@@ -148,10 +147,10 @@ import {
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../domain/taskMaster';
 import {
-  ActiveSpeciesData,
-  BreedingTaskCheckoffAction,
-  WorkspaceRoute,
-} from '../hooks/workspaceStore/storeFacades';
+  bindSpeciesDashboardActions,
+  type SpeciesDashboardStore,
+} from './speciesDashboardStoreProps';
+import type { ActiveSpeciesData, WorkspaceRoute } from '../hooks/workspaceStore/storeFacades';
 import { P2pReconciliationSummary } from '../domain/p2pSyncProtocol';
 import { SyncConflictEntry, SyncOperation } from '../domain/syncOutbox';
 import { BackupSyncStatus } from '../app/ports/localSyncChannels';
@@ -173,137 +172,74 @@ const HUB_BLOCK_MODULE_IDS: Partial<Record<SpeciesHubBlockId, string>> = {
 };
 
 const EMPTY_WITHDRAWAL_MAP = new Map<string, AnimalWithdrawalEvaluation>();
-const EMPTY_SYNC_OPERATIONS: SyncOperation[] = [];
 const EMPTY_SYNC_CONFLICTS: SyncConflictEntry[] = [];
+const NO_CONFLICT_REVIEW = async () => {};
 
-interface SpeciesDashboardScreenProps {
+export interface SpeciesDashboardScreenProps {
+  /** The workspace store, narrowed to the keys this screen may reach. */
+  store: SpeciesDashboardStore;
   snapshot: WorkspaceSnapshot;
   activeData: ActiveSpeciesData;
-  settings: WorkspaceSettings;
   isPinned: boolean;
-  existingSpeciesNames: string[];
   onNavigate: (route: WorkspaceRoute) => void;
   onOpenAnimal: (animalId: string) => void;
-  onToggleTask: (task: WorkspaceTask) => Promise<boolean | void> | void;
-  onCompleteBreedingTask?: (
-    task: WorkspaceTask,
-    outcome: BreedingTaskCheckoffAction
-  ) => Promise<boolean | void> | void;
-  onRecalculatePostBirthTasks?: (breedingId: string) => Promise<boolean | void> | void;
-  onSaveTask: (draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'>) => Promise<boolean | void> | void;
-  onDeleteTask: (id: string) => void;
-  onSaveCage: (
-    draft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-  ) => Promise<boolean | void> | void;
-  onDeleteCage: (id: string) => void;
-  onAssignAnimalToCage?: (animalId: string, nextCageLabel: string) => Promise<boolean | void> | void;
-  onSaveShow: (
-    draft: Omit<ShowEvent, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-  ) => Promise<boolean | void> | void;
-  onDeleteShow: (id: string) => void;
-  onSeedSpeciesSample: (speciesName: string) => void;
-  onTogglePinSpecies: (speciesName: string) => void;
-  onSaveSpecies: (profile: SpeciesProfile) => Promise<boolean | void> | void;
-  onDeleteSpecies: (profile: SpeciesProfile) => void;
-  onDeleteSpeciesTestingData: (speciesName: string) => void;
-  onDeleteSpeciesNonTestingData: (speciesName: string) => void;
-  onDeleteAllSpeciesRecords: (speciesName: string) => void;
-  onDownloadTimestampedSpeciesBackup: (
-    speciesName: string,
-    reason?: SpeciesBackupReason
-  ) => Promise<void> | void;
-  onMigrateAnimalsSpecies: (
-    animalIds: string[],
-    targetSpecies: string,
-    options?: SpeciesMigrationOptions
-  ) => Promise<void> | void;
-  onMoveHubBlock?: (blockId: SpeciesHubBlockId, direction: 'up' | 'down' | 'top') => void;
-  onReorderHubBlocks?: (orderedIds: SpeciesHubBlockId[]) => void;
-  onExportTaskToCalendar?: (task: WorkspaceTask) => void;
-  onCopyTaskAppLink?: (task: WorkspaceTask) => void;
-  highlightedTaskId?: string | null;
-  onClearHighlightedTask?: () => void;
-  highlightedCageId?: string | null;
-  onClearHighlightedCage?: () => void;
-  onHideSummaryGrid?: () => void;
-  onLocateConflicts?: () => void;
   onOpenSettings: () => void;
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
-  onHydrateSnapshotForExport?: (
-    targetSnapshot?: WorkspaceSnapshot,
-    filterSpecies?: string
-  ) => Promise<WorkspaceSnapshot>;
-  deviceId?: string;
-  syncOperations?: SyncOperation[];
-  syncConflicts?: SyncConflictEntry[];
-  backupSyncStatus?: BackupSyncStatus | null;
-  onRescheduleTask?: (
-    task: WorkspaceTask,
-    nextDates: { startDateIso?: string; dueDateIso: string }
-  ) => Promise<boolean>;
-  onApplySmartEscalations?: (tasksToEscalate?: WorkspaceTask[]) => Promise<number>;
-  onReconcileOutboxOps?: (
-    incomingOps: SyncOperation[],
-    peerDeviceId?: string
-  ) => Promise<P2pReconciliationSummary>;
-  onResolveSyncConflict?: (conflictId: string, useSide: 'winning' | 'losing') => Promise<void>;
-  onDismissSyncConflict?: (conflictId: string) => Promise<void>;
-  onBuildLocalDeltaJson?: () => { filename: string; content: string };
   onOpenHealthReference?: (section?: 'all' | 'wikis' | 'pdfs') => void;
 }
 
 export function SpeciesDashboardScreen({
+  store,
   snapshot,
   activeData,
-  settings,
   isPinned,
-  existingSpeciesNames,
   onNavigate,
   onOpenAnimal,
-  onToggleTask,
-  onCompleteBreedingTask,
-  onRecalculatePostBirthTasks,
-  onSaveTask,
-  onDeleteTask,
-  onSaveCage,
-  onDeleteCage,
-  onAssignAnimalToCage,
-  onSaveShow,
-  onDeleteShow,
-  onSeedSpeciesSample,
-  onTogglePinSpecies,
-  onSaveSpecies,
-  onDeleteSpecies,
-  onDeleteSpeciesTestingData,
-  onDeleteSpeciesNonTestingData,
-  onDeleteAllSpeciesRecords,
-  onDownloadTimestampedSpeciesBackup,
-  onMigrateAnimalsSpecies,
-  onMoveHubBlock,
-  onReorderHubBlocks,
-  onExportTaskToCalendar,
-  onCopyTaskAppLink,
-  highlightedTaskId,
-  onClearHighlightedTask,
-  highlightedCageId,
-  onClearHighlightedCage,
-  onHideSummaryGrid,
-  onLocateConflicts,
   onOpenSettings,
   onOpenImportExportHub,
-  onHydrateSnapshotForExport,
-  deviceId = 'local-device',
-  syncOperations = EMPTY_SYNC_OPERATIONS,
-  syncConflicts = EMPTY_SYNC_CONFLICTS,
-  backupSyncStatus = null,
-  onRescheduleTask,
-  onApplySmartEscalations,
-  onReconcileOutboxOps,
-  onResolveSyncConflict,
-  onDismissSyncConflict,
-  onBuildLocalDeltaJson,
   onOpenHealthReference,
 }: SpeciesDashboardScreenProps) {
+  const {
+    onToggleTask,
+    onCompleteBreedingTask,
+    onRecalculatePostBirthTasks,
+    onSaveTask,
+    onDeleteTask,
+    onSaveCage,
+    onDeleteCage,
+    onAssignAnimalToCage,
+    onSaveShow,
+    onDeleteShow,
+    onSeedSpeciesSample,
+    onTogglePinSpecies,
+    onSaveSpecies,
+    onDeleteSpecies,
+    onDeleteSpeciesTestingData,
+    onDeleteSpeciesNonTestingData,
+    onDeleteAllSpeciesRecords,
+    onDownloadTimestampedSpeciesBackup,
+    onMigrateAnimalsSpecies,
+    onMoveHubBlock,
+    onReorderHubBlocks,
+    onExportTaskToCalendar,
+    onCopyTaskAppLink,
+    onClearHighlightedTask,
+    onClearHighlightedCage,
+    onHideSummaryGrid,
+    onLocateConflicts,
+    onHydrateSnapshotForExport,
+    onRescheduleTask,
+    onApplySmartEscalations,
+    onReconcileOutboxOps,
+    onBuildLocalDeltaJson,
+  } = bindSpeciesDashboardActions(store, snapshot);
+  const settings = snapshot.settings;
+  const existingSpeciesNames = snapshot.speciesProfiles.map((sp) => sp.name);
+  const { deviceId, syncOperations, highlightedTaskId, highlightedCageId, backupSyncStatus } = store;
+  // No conflict review reaches the hub: the shell supplies no conflicts and no review handlers.
+  const syncConflicts = EMPTY_SYNC_CONFLICTS;
+  const onResolveSyncConflict = NO_CONFLICT_REVIEW;
+  const onDismissSyncConflict = NO_CONFLICT_REVIEW;
   const {
     speciesProfile,
     animals,
@@ -3342,7 +3278,7 @@ export function SpeciesDashboardScreen({
                                               </span>
                                             ) : null}
                                           </button>
-                                          {onAssignAnimalToCage && (
+                                          {(
                                             <button
                                               type="button"
                                               disabled={unassignBusy}
@@ -3451,7 +3387,7 @@ export function SpeciesDashboardScreen({
                               </div>
                             )}
 
-                            {onAssignAnimalToCage && candidateAnimals.length > 0 && (
+                            {candidateAnimals.length > 0 && (
                               <div className="flex flex-wrap items-center gap-2">
                                 <div className="relative flex-1 min-w-[200px] max-w-sm">
                                   <UserPlus
