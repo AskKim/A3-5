@@ -730,10 +730,6 @@ function notifyConnectivityListeners(): void {
 }
 
 /** True when the user forced offline mode. */
-export function isManualOfflineMode(): boolean {
-  return manualOfflineState;
-}
-
 /** Online only when the browser is online and manual offline mode is off. */
 export function getEffectiveOnlineStatus(): boolean {
   return getConnectivitySnapshot().isEffectivelyOnline;

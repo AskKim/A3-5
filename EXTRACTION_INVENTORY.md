@@ -14,8 +14,8 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `ae9855839177a5f3b32b80ad729e3cc115fbc2108b8a64874ce793af8d9d4e10`
-- `index.html` — SHA-256: `9ce96175ccc501e56ac9b34ab3020747429cdde4f2cdd11ba3f2b18b01f007f3`
+- `src/App.tsx` — SHA-256: `e299191d40d0758c2aa49a09b55178640e6a1cc0eaaa382a7292553139eb39ea`
+- `index.html` — SHA-256: `f54caddb9b79694c4e3ccc70cbe8dc04b26782196a744c425e82b8b5e41b51b8`
 
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (946 Non-Test Files: 35 in `src/engine/`, 911 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (956 Non-Test Files: 35 in `src/engine/`, 921 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -70,7 +70,7 @@ The following startup/entry files are locked during the modularity pass to prese
 - `src/engine/codecs/textFormats.ts` — `extractable-engine` — Shared RFC-4180 CSV cell escaping and RFC-5545 iCalendar text/alarm encoders used by both `@features/*` and domain facades.
 - `src/engine/render/htmlDocument.ts` — `extractable-engine` — The single printable-document shell (`<!DOCTYPE html>` / head / meta lines / title / style / body) that all 21 export builders render through; styles and body are inserted verbatim so each exporter keeps its bespoke CSS without re-typing the wrapper.
 
-### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 27 files)
+### 1.2 Alpha 2 Compatibility Facades in `src/domain/` (`pedigree-domain` — 28 files)
 
 - `src/domain/improvements/entries/imp-392.ts` — `pedigree-domain` — The full suite runs two to four workers so the coverage half fits a five-minute shell: 275s to 168s measured.
 - `src/domain/humanAttentionRegister.ts` — `pedigree-domain` — The owner's attention register: 24 rows in six sections, each anchored to the file and substring that make it true. Consumed by `HumanAttentionRegisterPage` and gated by `scripts/verify-human-register.ts`.
@@ -91,8 +91,9 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/shareTargetIntake.ts` — `pedigree-domain` — Decides what a share-target POST keeps, names why it refused the rest, and prints the one sentence the worker logs and the page records (IMP-443).
 - `src/domain/improvements/entries/imp-443.ts` — `pedigree-domain` — A share into the installed app now says whether it arrived: worker console line, client notice, diagnostics entry, and the whole refusal matrix under test.
 - `src/domain/improvements/prose/imp-443.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-443.
-- `src/domain/improvements/entries/imp-452.ts` — `pedigree-domain` — A failed save now says whether the device is full, out of memory or failed some other way, and keeps a diagnostics record (IMP-452).
+- `src/domain/improvements/entries/imp-452.ts` — `pedigree-domain` — A failed save now says whether the device is full, out of memory or failed another way, and keeps a diagnostics record (IMP-452).
 - `src/domain/improvements/prose/imp-452.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-452.
+- `src/domain/improvements/entries/imp-453.ts` — `pedigree-domain` — The binder's shared shapes live in one module, so `binder.ts` and `binderSections.ts` no longer import each other (IMP-453).
 - `src/domain/deepLinkRoutes.ts` — `pedigree-domain` — Allowlist and guard for `?route=` deep links, shared by the boot landing branch and the Android `OPEN_ROUTE` handler (IMP-179).
 - `src/domain/routePaths.ts` — `pedigree-domain` — The prerendered path for each deep-linkable screen and the reverse lookup the boot resolver and the offline worker share (IMP-417).
 - `src/domain/qrCode.ts` — `pedigree-domain` — Delegates QR matrix/SVG and URL helpers to `@engine/primitives/qrCodec`.
@@ -102,7 +103,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 884 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 893 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -112,7 +113,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/bench.ts` — `pedigree-domain` — Quick-entry barn bench scoring and batch workflows.
 - `src/domain/binder.ts` — `pedigree-domain` — Printable barn binder document assembler.
 - `src/domain/binderSections.ts` — `pedigree-domain` — One printable-binder page builder per page kind (cover, species overview, per-animal dossiers, empty-scope notice, document stylesheet); consumed by binder.ts, which keeps the entry point.
-- `src/domain/binderModel.ts` — `pedigree-domain` — The binder's options, palette and kinship shapes, shared by the page builder and the section builders so neither imports the other.
 - `src/domain/journal.ts` — `pedigree-domain` — Barn journal note models and timeline grouping.
 - `src/domain/scheduler.ts` — `pedigree-domain` — Breeding and chore Gantt schedule builder.
 - `src/domain/batchPrint.ts` — `pedigree-domain` — Multi-animal batch pedigree print packager.
@@ -664,6 +664,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/milestones.ts` — `pedigree-domain` — Youth 4-H/FFA and breeder milestone trackers.
 - `src/domain/models.ts` — `pedigree-domain` — Canonical livestock/pedigree TypeScript domain interfaces.
 - `src/domain/moduleCatalog.ts` — `pedigree-domain` — Live workspace module split classifier (`engine-non-content` vs `content-specific`) and framework filename guard.
+- `src/domain/onboarding.ts` — `pedigree-domain` — First-run setup-state classifier: pristine, sample-only or real workspace, and whether Getting Started should ask.
 - `src/domain/namingPolicy.ts` — `pedigree-domain` — Retired-brand spelling rule behind `verify:naming`, with its three deliberate exemptions.
 - `src/domain/pairingMatrix.ts` — `pedigree-domain` — Multi-pair inbreeding and coat outcome comparison matrix.
 - `src/domain/pdfExporter.ts` — `pedigree-domain` — Printable HTML/PDF pedigree certificate generator.
@@ -1208,14 +1209,23 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-446.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-446.
 - `src/domain/improvements/entries/imp-448.ts` — `pedigree-domain` — The Reflow Sweep Finishes All 24 Measurements, And Its Font Crash Is Named (IMP-448).
 - `src/domain/improvements/prose/imp-448.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-448.
+- `src/domain/improvements/prose/imp-453.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-453.
 - `src/domain/improvements/prose/imp-442.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-442.
 - `src/domain/improvements/entries/imp-444.ts` — `pedigree-domain` — The Drive and OneDrive Transports and the PKCE Hand-Off Are Checked (IMP-444).
 - `src/domain/improvements/prose/imp-444.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-444.
 - `src/domain/improvements/entries/imp-449.ts` — `pedigree-domain` — The Herd Registry Takes One Store Door (IMP-449).
 - `src/domain/improvements/prose/imp-449.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-449.
 - `src/domain/improvements/entries/imp-446.ts` — `pedigree-domain` — Landscape safe-area gutters, tap targets and keyboard-over-sheet follow-ups from IMP-440, recorded as IMP-446.
+- `src/domain/improvements/prose/imp-456.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-456.
+- `src/domain/improvements/entries/imp-456.ts` — `pedigree-domain` — The eleven single-reference exports removed by the 2026-12-02 spaghetti audit, recorded as IMP-456.
+- `src/domain/improvements/prose/imp-457.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-457.
+- `src/domain/improvements/entries/imp-457.ts` — `pedigree-domain` — The four components moved onto the `@app/ports/cloudAppFolderSync` port, recorded as IMP-457.
+- `src/domain/improvements/prose/imp-458.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-458.
+- `src/domain/improvements/entries/imp-458.ts` — `pedigree-domain` — The sync slice callback list collapsed into one memoised handlers object, recorded as IMP-458.
 - `src/domain/improvements/entries/imp-451.ts` — `pedigree-domain` — The Idea Store Keeps Its IndexedDB Copy, OPFS Mirror And Native Bridge (IMP-451).
 - `src/domain/improvements/prose/imp-451.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-451.
+- `src/domain/improvements/entries/imp-454.ts` — `pedigree-domain` — A brand-new workspace starts empty: the setup-state classifier and the end of automatic sample seeding (IMP-454).
+- `src/domain/improvements/prose/imp-454.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-454.
 
 
 
@@ -1248,7 +1258,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 3. `src/app/` File-by-File Inventory (33 Non-Test Files — All `pedigree-domain`)
+## 3. `src/app/` File-by-File Inventory (34 Non-Test Files — All `pedigree-domain`)
 
 - `src/app/index.ts` — `pedigree-domain` — Application layer barrel export.
 - `src/app/appConfig.interface.ts` — `pedigree-domain` — Re-exports the sterilized `IAppConfiguration` contract from `@engine/primitives/appConfig`, keeps `AppRuntimeServices`, and adds the `IPedigreeAppConfiguration` domain fields.
@@ -1261,6 +1271,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/PlatformBridgeContext.tsx` — `pedigree-domain` — React Context provider and `usePlatformBridge()` hook for `IPlatformBridge` dependency injection across UI components.
 - `src/app/pedigreePdfActions.ts` — `pedigree-domain` — Domain PDF certificate export actions binding `src/domain/pdfExporter.ts` to content-agnostic `src/utils/webPdfActions.ts`.
 - `src/app/pedigreeCalendarClient.ts` — `pedigree-domain` — Domain Google Calendar push wrapper binding `WorkspaceTask`/`CalendarSyncSettings` to content-agnostic `src/utils/googleCalendarClient.ts`.
+- `src/app/ports/cloudAppFolderSync.ts` — `pedigree-domain` — Cloud app-folder sync capability port: owns the `src/storage/cloudAppFolderSync` import so the settings and import-hub screens reach sync through an injected port instead of storage directly.
 - `src/app/ports/installPrompt.tsx` — `pedigree-domain` — Install/offline capability port: owns the `src/storage/storageProtection` import so `PWAInstallButton`/`OfflineIndicator` render from an injected `InstallPromptPort` (IMP-145).
 - `src/app/ports/ideasBacklog.tsx` — `pedigree-domain` — Offline captured-ideas capability port: owns the `src/storage/capturedIdeasStore` import so `SuggestionsBacklogScreen` loads, saves, removes and clears ideas through an injected `IdeasBacklogPort` (IMP-147).
 - `src/app/ports/diagnostics.ts` — `pedigree-domain` — Crash/diagnostics capability port: owns the `crashLogger`, `backgroundFreezeCoordinator` and `offThreadWorkerClient` imports so `CrashErrorBoundary`, `DevelopmentErrorBoundary` and `AsyncErrorToastHost` log, summarise and dismiss through `getDiagnosticsPort()` (IMP-151).

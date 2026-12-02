@@ -1315,6 +1315,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The page converts the worker notice into a diagnostics entry and collects parked files at once, which is the only record a user or support reader can reach after an empty inbox.',
   'IMP-443#src/domain/__tests__/shareTargetIntake.test.ts#1':
     'These cases are the whole refusal matrix, and the worker cannot be booted in a test: without them a future refactor can silently turn every refusal back into an empty inbox.',
+  'IMP-453#src/domain/binder.ts#1':
+    'The page builder has to keep importing the shared shapes while the section module stops importing it back; that one-way edge is what makes the cycle impossible rather than merely absent.',
+  'IMP-453#src/domain/binderSections.ts#1':
+    'Moving the shape definitions here is what lets the section builders read them without reaching into `binder.ts`, so neither module can reintroduce the cycle by accident.',
+  'IMP-453#src/domain/__tests__/binder.test.ts#1':
+    'The binder output is what a printed page shows, so a refactor that moves the shapes must keep the rendered HTML identical — this suite is the only proof it did.',
   'IMP-452#src/hooks/useWorkspaceStore.ts#1':
     'Every write failure in the app funnels through this one reporter, so its branches decide what the screen says and what diagnostics keeps; a broken arm turns a full device into a bare "Could not save".',
   'IMP-452#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
@@ -1337,4 +1343,20 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The report is the durable half of the gate: a future run compares against `24/24` and the recorded LCP/TBT/CLS baseline, so a regression to `3 of 24` or to `UNVERIFIED` is visible in the report rather than buried in a transcript.',
   'IMP-448#prompts/preflight/uni/reports/a11y-check.md#1':
     'The a11y report must say which rows the rendered sweep actually answered; replacing those rows with `UNVERIFIED` again would hide that the 320 px pass measured titles, headings and accessible names, and the known-open count is what keeps the canvas and sorting gaps from disappearing into a green score.',
+  'IMP-456#src/domain/routePaths.ts#1':
+    'Both helpers are live: `src/sw.ts` imports `isRouteLandingPath` and `routeNameFromPathname` for the landing redirect, so deleting the unused alias beside them must not take the live pair.',
+  'IMP-456#src/engine/primitives/sanitization.ts#1':
+    'The sanitizers callers actually use stay; removing the unused control-character helper must not remove the live sanitizers.',
+  'IMP-456#src/app/pedigreeAppWiring.ts#1':
+    'The wiring entry points still referenced elsewhere must survive a future purge of this file.',
+  'IMP-457#src/app/ports/cloudAppFolderSync.ts#1':
+    'The port is a pass-through, not a fork: if it stops re-exporting the storage module, the screens and the engine drift apart.',
+  'IMP-457#src/components/SettingsAndSyncScreen.tsx#1':
+    'The component must keep asking the app layer for the capability; a direct storage import is the coupling this slice removed.',
+  'IMP-458#src/hooks/workspaceStore/syncStateSlice.tsx#1':
+    'The handlers object is what keeps the callback list in one place; if the slice goes back to listing each callback in the value and the deps separately, the duplication returns.',
+  'IMP-028#src/domain/binderSections.ts#6':
+    'The binder section builders moved out of `binder.ts` into this module; the invariant now lives here, so the explanation must name the file the check reads.',
+  'IMP-041#src/domain/binderSections.ts#6':
+    'Same split: the section builders are only reachable through this module now, and a missing explanation would make the invariant unverifiable for a reader.',
 };

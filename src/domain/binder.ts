@@ -54,22 +54,23 @@ import {
   escapeHtml,
   renderBinderDocumentStyles,
 } from './binderSections';
-import type { BinderSectionContext } from './binderSections';
 import type {
   AnimalKinshipSummary,
-  BinderOptions,
   BinderColorMode,
+  BinderOptions,
   BinderRelatedAnimalEntry,
+  BinderSectionContext,
   ResolvedBinderPalette,
-} from './binderModel';
-
+} from './binderSections';
 export type {
   AnimalKinshipSummary,
-  BinderOptions,
   BinderColorMode,
+  BinderOptions,
   BinderRelatedAnimalEntry,
   ResolvedBinderPalette,
-} from './binderModel';
+} from './binderSections';
+
+
 
 /**
  * Normalizes a `#RRGGBB` hex string and automatically ensures dark, high-contrast legibility

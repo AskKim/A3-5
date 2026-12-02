@@ -9,11 +9,11 @@
     "ledger-prose",
     "prompts-prose"
   ],
-  "dataChunkKiB": 1990,
-  "dataPrecacheKiB": 566,
+  "dataChunkKiB": 2006,
+  "dataPrecacheKiB": 565,
   "boot": {
     "maxChunks": 30,
-    "maxKiB": 1261,
+    "maxKiB": 1260,
     "chunks": [
       "calendarExport",
       "capturedIdeasStore",
