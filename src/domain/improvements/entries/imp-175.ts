@@ -39,26 +39,18 @@ export const IMP_175: ImprovementEntry = {
     {
       filePath: 'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ReminderScheduleBridge.kt',
       requiredSubstrings: ['SCHEDULE_REMINDERS', 'enqueueUniqueWork'],
-      rationale:
-        'Unique work per reminder key is what keeps a re-sent schedule from stacking duplicate wake-ups; a plain enqueue would fire the same chore twice.',
     },
     {
       filePath: 'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/IncomingFileBridge.kt',
       requiredSubstrings: ['OPEN_EXTERNAL_FILE', 'MAX_PAYLOAD_BYTES'],
-      rationale:
-        'The envelope type is the contract with the incoming-file port, and the size cap is what stops a shared multi-gigabyte file from being base64-ed into the bridge.',
     },
     {
       filePath: 'src/native/pedigreeBridge.ts',
       requiredSubstrings: ['onIncomingFile', 'scheduleNativeReminders'],
-      rationale:
-        'Both halves of the new boundary live on the singleton bridge; losing either leaves the Kotlin side talking to nobody.',
     },
     {
       filePath: 'src/app/ports/incomingFile.tsx',
       requiredSubstrings: ['readBytes', 'nativeIncomingFilePort'],
-      rationale:
-        'The port must keep decode logic out of components: file bytes arrive already parsed, once, through the injectable port.',
     },
   ],
 };

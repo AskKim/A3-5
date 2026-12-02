@@ -31,8 +31,6 @@ export const IMP_330: ImprovementEntry = {
         'evaluateGenericWorkloadForTier',
         "utilizationPercent).toBe(999)",
       ],
-      rationale:
-        'The three-tier table and the workload ceiling are the parts a refactor would quietly change; naming them keeps the test from shrinking to a smoke check.',
     },
   ],
 };

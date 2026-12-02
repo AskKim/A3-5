@@ -29,20 +29,14 @@ export const IMP_164: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/storage/**'"],
-      rationale:
-        'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the suites could be deleted while the global gate still passed.',
     },
     {
       filePath: 'src/storage/__tests__/weatherForecast.test.ts',
       requiredSubstrings: ['Manual App Offline Mode', 'Location lookup failed (HTTP 503)', 'pedigree.weatherForecast.cache.v1'],
-      rationale:
-        'The manual-offline branch, the HTTP failure branch and the real cache key are the three places where a silent change would quietly break offline behaviour for users.',
     },
     {
       filePath: 'src/engine/storage/__tests__/lanWebRtcTransport.test.ts',
       requiredSubstrings: ['FakePeerConnection', 'engine-lan-chunk-v1', 'LAN DataChannel is not open yet'],
-      rationale:
-        'The handshake, the chunk framing and the not-open guard are the transport contract; without them the tests would only prove the module imports.',
     },
   ],
 };

@@ -53,8 +53,6 @@ export const IMP_442: ImprovementEntry = {
         '"a11y-setup": ["reports/a11y-baseline.md"]',
         '"release-recovery"',
       ],
-      rationale:
-        'The coverage block is the register the new lint rules read. Without it the report and triage checks do not fail, they skip, which is the drift this fix exists to stop; the report pointer is what ties a completed step to a durable artifact, and `release-recovery` is the step that carries the one-way clock.',
     },
     {
       filePath: 'prompts/preflight/uni/scripts/preflight-lint.mjs',
@@ -65,14 +63,10 @@ export const IMP_442: ImprovementEntry = {
         'coverage.staleDays',
         'PREFLIGHT_LINT_FAILED',
       ],
-      rationale:
-        'These four fields are read by the report, triage and gate rules: renaming one without the other silences a rule while every filename still matches, and `PREFLIGHT_LINT_FAILED` is the verdict that keeps an unowned track from reading like a pass.',
     },
     {
       filePath: 'prompts/preflight/uni/reports/_triage.md',
       requiredSubstrings: ['A11Y:', 'CI:'],
-      rationale:
-        'The two families are the durable line a run verdict survives in; with them gone the report has no family and the a11y/CI track can vanish without breaking a structural check.',
     },
   ],
 };

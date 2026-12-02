@@ -38,15 +38,11 @@ export const IMP_278: ImprovementEntry = {
         'replaceSnapshot(result.snapshot)',
       ],
       forbiddenSubstrings: ["from '../../hooks/useWorkspaceStore'"],
-      rationale:
-        'A whole-species rewrite must take the safety snapshot first and never import the store it was split out of.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ['useSpeciesBackupAndMigration({'],
       forbiddenSubstrings: ['const migrateAnimalsSpecies = useCallback('],
-      rationale:
-        'A second inline migration would skip the safety snapshot and the selection cleanup the slice owns.',
     },
   ],
 };

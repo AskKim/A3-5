@@ -44,20 +44,14 @@ export const IMP_248: ImprovementEntry = {
     {
       filePath: 'src/domain/models.ts',
       requiredSubstrings: ["workspaceName: 'My Workspace'", "'Maintenance',"],
-      rationale:
-        'The workspace default and the task category are persisted values; if either drifts back to the old content word a fresh database starts with vocabulary the rest of the product no longer uses.',
     },
     {
       filePath: 'src/domain/bench.ts',
       requiredSubstrings: ['Bench Weight Check', 'Bench Note'],
-      rationale:
-        'These two titles are written into saved care logs, so they are the strings most likely to be restored by a well-meaning copy-paste from an old branch.',
     },
     {
       filePath: 'src/domain/pedigreePrintStyles.ts',
       requiredSubstrings: ['Classic Sage', 'My Theme'],
-      rationale:
-        'The print presets are shown in the style picker and stamped into generated documents; a rename that misses them leaves the old word on every printed pedigree.',
     },
   ],
 };

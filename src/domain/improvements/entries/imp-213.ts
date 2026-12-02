@@ -30,14 +30,10 @@ export const IMP_213: ImprovementEntry = {
     {
       filePath: 'docs/decisions/0002-platform-depth-gates.md',
       requiredSubstrings: ['--write-budget', 'verify:android', 'vitest.config.ts'],
-      rationale:
-        'Those three name the re-measure path, the static Android gate and the coverage floors; losing them turns the page into prose that no longer matches what CI enforces.',
     },
     {
       filePath: 'docs/README.md',
       requiredSubstrings: ['0002-platform-depth-gates.md'],
-      rationale:
-        'An ADR that is not on the documentation map is an ADR nobody finds.',
     },
   ],
 };

@@ -28,15 +28,11 @@ export const IMP_123: ImprovementEntry = {
     {
       filePath: 'src/hooks/workspaceStore/vaultSlice.tsx',
       requiredSubstrings: ['VaultSliceProvider', 'useVaultSlice', 'vaultBackupCount'],
-      rationale:
-        'The slice is the only place the vault counts are derived; losing it hands the panels back their per-render filtering.',
     },
     {
       filePath: 'src/components/ImportExportHubScreen.tsx',
       requiredSubstrings: ['useVaultSlice'],
       forbiddenSubstrings: ['onSaveManualOpfsVaultBackup?:', 'opfsVaultBackups?:'],
-      rationale:
-        'The hub reads vault state from the slice; reinstating optional vault props restarts prop drilling.',
     },
   ],
 };

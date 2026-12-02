@@ -40,15 +40,11 @@ export const IMP_327: ImprovementEntry = {
         'export const DEFAULT_CLOUD_ROLLING_RETENTION_COUNT',
         'export const CLOUD_DELTA_FILE_PREFIX',
       ],
-      rationale:
-        'These constants are read only inside their module; re-exporting them puts a knob back on the API that nothing turns.',
     },
     {
       filePath: 'src/domain/geneticsEngine.ts',
       requiredSubstrings: ['interface LocusDefinition'],
       forbiddenSubstrings: ['export interface LocusDefinition', 'export interface InheritanceMode'],
-      rationale:
-        'A local type explains the module; an exported one promises other layers may depend on it.',
     },
   ],
 };

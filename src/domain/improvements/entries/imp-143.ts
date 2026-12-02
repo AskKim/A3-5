@@ -31,32 +31,22 @@ export const IMP_143: ImprovementEntry = {
     {
       filePath: 'src/domain/ledgerContract.ts',
       requiredSubstrings: ['isRealCalendarDate', 'Date.UTC'],
-      rationale:
-        'A regex-shaped date is not a real date; only a UTC round-trip rejects an impossible month or day while keeping leap days valid.',
     },
     {
       filePath: 'src/domain/promptRegistry.ts',
       requiredSubstrings: ['isRealCalendarDate', 'knownIds'],
-      rationale:
-        'The prompt gate has to validate the value it renders into the heading and resolve `supersededBy`, or a typo becomes a permanent dangling reference.',
     },
     {
       filePath: 'src/domain/improvementRegistry.ts',
       requiredSubstrings: ['isRealCalendarDate', 'knownIds'],
-      rationale:
-        'The improvement gate needs the same two checks; otherwise only one ledger rejects impossible dates and dangling replacements.',
     },
     {
       filePath: 'src/domain/__tests__/promptRegistry.test.ts',
       requiredSubstrings: ['rejects an impossible decidedOn', 'real calendar date'],
-      rationale:
-        'The rejection has to be asserted, not assumed: the impossible month, the missing February day and the leap day pin the boundary.',
     },
     {
       filePath: 'src/domain/__tests__/improvementRegistry.test.ts',
       requiredSubstrings: ['rejects an impossible decidedOn', 'real calendar date'],
-      rationale:
-        'Both gates are separate functions, so each needs its own value-validation test rather than one shared expectation.',
     },
   ],
 };

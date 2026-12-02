@@ -29,14 +29,10 @@ export const IMP_183: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'"],
-      rationale:
-        'The floors this entry earned are now pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the pedigree suite still has to stay in place.',
     },
     {
       filePath: 'src/components/__tests__/pedigreeExplorer.render.test.tsx',
       requiredSubstrings: ['Assign Parent', 'Expand generation 4 plus ancestors', 'Zoom in pedigree'],
-      rationale:
-        'The parent dialog, the lazy branch boundary and the zoom contract are the three seams that make this a test of the explorer rather than another mount smoke test.',
     },
   ],
 };

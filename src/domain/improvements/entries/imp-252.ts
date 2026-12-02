@@ -33,14 +33,10 @@ export const IMP_252: ImprovementEntry = {
         'No full-resolution photo payloads needed compacting.',
         'All animal photos already fit cleanly inside the active optimization preset.',
       ],
-      rationale:
-        'These three are the no-op answers a breeder sees most often; if one changes the panel would claim work it did not do, so each is pinned.',
     },
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ["'src/hooks/**': { statements:", "'src/engine/**': { statements:"],
-      rationale:
-        'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
     },
   ],
 };

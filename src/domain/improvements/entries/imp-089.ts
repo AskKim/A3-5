@@ -25,20 +25,14 @@ export const IMP_089: ImprovementEntry = {
     {
       filePath: 'src/hooks/__tests__/storeContract.test.ts',
       requiredSubstrings: ['storeContract.keys.json', 'MIN_EXPECTED_KEYS', 'computed key is not allowed'],
-      rationale:
-        'The contract must keep comparing against its snapshot, keep its sanity floor, and keep refusing spread/computed keys.',
     },
     {
       filePath: 'src/hooks/__tests__/storeContract.keys.json',
       requiredSubstrings: ['"deviceId"', '"isLoading"'],
-      rationale:
-        'The snapshot is the record of the public surface; deleting it or trimming it to a stub would let a decomposition drop actions unnoticed.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ['export type WorkspaceStore = ReturnType<typeof useWorkspaceStore>'],
-      rationale:
-        'Consumers and slices must be able to type against the exported store shape rather than re-deriving it.',
     },
   ],
 };

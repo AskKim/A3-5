@@ -34,20 +34,14 @@ export const IMP_234: ImprovementEntry = {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ['export function useWorkspaceStore(', 'export type WorkspaceStore ='],
       forbiddenSubstrings: ['useBarnStore', 'from \'./barnStore/'],
-      rationale:
-        'Consumers type against the exported store shape and the folder path; a leftover old import or type name re-splits the surface the contract snapshot protects.',
     },
     {
       filePath: 'src/hooks/__tests__/storeContract.test.ts',
       requiredSubstrings: ['useWorkspaceStore.ts', 'storeContract.keys.json'],
-      rationale:
-        'The gate parses the hook literal by path; if the path and the snapshot drift apart the gate silently compares two empty sets and stops protecting the 200 keys.',
     },
     {
       filePath: 'src/hooks/__tests__/storeContract.keys.json',
       requiredSubstrings: ['"updateSettings"', '"activeSpeciesData"'],
-      rationale:
-        'The snapshot is the consumer-facing half of the contract; renaming the file must never edit this content.',
     },
   ],
 };

@@ -40,28 +40,20 @@ export const IMP_257: ImprovementEntry = {
       filePath: 'src/storage/sqliteIdbPersistence.ts',
       requiredSubstrings: ["IDB_DB_NAME = 'pedigree_local_db'"],
       forbiddenSubstrings: ['LEGACY_IDB_DB_NAME'],
-      rationale:
-        'The main database opens under its canonical name only; a legacy constant or a copy-from hop here is what would reopen the old spelling.',
     },
     {
       filePath: 'src/storage/capturedIdeasStore.ts',
       requiredSubstrings: ["IDEAS_IDB_NAME = 'pedigree_ideas_v1'"],
       forbiddenSubstrings: ['LEGACY_IDEAS_IDB_NAME'],
-      rationale:
-        'Captured ideas are the one store a user writes without noticing; the old database name coming back would send new writes to a name the app no longer reads.',
     },
     {
       filePath: 'src/domain/formatTags.ts',
       requiredSubstrings: ["FORMAT_TAG_PREFIX = 'pedigree-'"],
       forbiddenSubstrings: ['LEGACY_FORMAT_TAG_PREFIX'],
-      rationale:
-        'One canonical prefix and one matcher is what keeps every writer and reader of backups, vaults, cohorts and canaries on the same tag.',
     },
     {
       filePath: 'src/app/pedigreeAppWiring.ts',
       requiredSubstrings: ["PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1'"],
-      rationale:
-        'The portable vault is the widest restore path; accepting the retired tag again would re-introduce the compatibility branch this change removed.',
     },
   ],
 };

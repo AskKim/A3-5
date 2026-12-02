@@ -29,14 +29,10 @@ export const IMP_200: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'"],
-      rationale:
-        'The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the feed suite still has to stay in place.',
     },
     {
       filePath: 'src/components/__tests__/feedLedger.render.test.tsx',
       requiredSubstrings: ['Confirm Recall Flag', 'Save Feed Batch', 'Save Feed Allocation'],
-      rationale:
-        'The recall flag save and the two editors are the contracts this suite exists to protect.',
     },
   ],
 };

@@ -38,38 +38,26 @@ export const IMP_283: ImprovementEntry = {
     {
       filePath: 'src/app/ModuleHider.ts',
       requiredSubstrings: ['export function isAppRouteEnabled', 'isModuleEnabled(config, routeId)'],
-      rationale:
-        'One predicate is what makes a hidden module disappear everywhere; a second route list in the shell is how a card and a shortcut end up disagreeing.',
     },
     {
       filePath: 'src/App.tsx',
       requiredSubstrings: ['isAppRouteEnabled(store.route) ? store.route : ROUTES.home', 'isAppRouteEnabled(entry.route)'],
-      rationale:
-        'The guarded `route` is what stops a hidden screen rendering (and fetching its chunk); without it the store route wins the first render.',
     },
     {
       filePath: 'src/components/SpeciesDashboardScreen.tsx',
       requiredSubstrings: ['isAppRouteEnabled(moduleId)', 'HUB_BLOCK_MODULE_IDS'],
-      rationale:
-        'Cards and hub blocks are the loudest surface: a hidden module that still shows a card sends the owner to a screen the app will bounce back from.',
     },
     {
       filePath: 'src/components/herd/HerdCareJournal.tsx',
       requiredSubstrings: ["isAppRouteEnabled('healthReference')"],
-      rationale:
-        'The animal page is the second place a vet asks for a care guide; a hidden library must not leave a launcher that opens nothing.',
     },
     {
       filePath: 'src/components/SettingsAndSyncScreen.tsx',
       requiredSubstrings: ["isAppRouteEnabled('healthReference') && onOpenHealthReference", 'Health Library'],
-      rationale:
-        'Settings exposes the library twice (header action and backup section); gating only one leaves a second door into a hidden module.',
     },
     {
       filePath: 'src/domain/deepLinkRoutes.ts',
       requiredSubstrings: ['isRouteEnabled?: (route: DeepLinkableRouteName) => boolean'],
-      rationale:
-        'A `?route=` link to a shelved screen must be rejected at resolution, before the shell has a route to normalise.',
     },
   ],
 };

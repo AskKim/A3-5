@@ -34,8 +34,6 @@ export const IMP_267: ImprovementEntry = {
       filePath: 'src/storage/opfsStorage.ts',
       requiredSubstrings: ['treat it as absent and rebuild it from the archive directory below'],
       forbiddenSubstrings: ['// Rebuild below if index JSON corrupted'],
-      rationale:
-        'A corrupt index must read as "rebuild me", not as an empty archive list — the comment is the only place that distinction is written down.',
     },
   ],
 };

@@ -26,20 +26,14 @@ export const IMP_090: ImprovementEntry = {
     {
       filePath: 'src/hooks/workspaceStore/photoCacheBudget.ts',
       requiredSubstrings: ['export function getPhotoCacheBudgetForTier', 'export interface PhotoCacheBudget'],
-      rationale:
-        'The extracted slice must keep its public surface so the hook and any future slice share one policy.',
     },
     {
       filePath: 'src/hooks/workspaceStore/usePhotoCache.ts',
       requiredSubstrings: ["from './photoCacheBudget'"],
-      rationale:
-        'The photo-cache slice must consume the extracted budget policy rather than re-deriving cache sizes, which would let the two drift.',
     },
     {
       filePath: 'src/hooks/__tests__/photoCacheBudget.test.ts',
       requiredSubstrings: ['never shrinks as the tier rises', 'non-finite tiers'],
-      rationale:
-        'The slice keeps the guard rails that made it safe to move: monotonic sizing and the preserved non-finite behaviour.',
     },
   ],
 };

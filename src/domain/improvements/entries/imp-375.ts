@@ -25,20 +25,14 @@ export const IMP_375: ImprovementEntry = {
     {
       filePath: 'docs/README.md',
       requiredSubstrings: ['prompts/preflight/uni/scripts/readme.md'],
-      rationale:
-        'The docs index is the only prose pointer to the script documentation; repointing it is what keeps the rename from leaving a dead link behind.',
     },
     {
       filePath: 'scripts/chunk-budget.json',
       requiredSubstrings: ['"dataChunkKiB":'],
-      rationale:
-        'The newest entry pins the shape of the data budget, not its number: the ceiling is derived from the registry source size, so no ledger entry has to move this token.',
     },
     {
       filePath: 'prompts/preflight/uni/scripts/readme.md',
       requiredSubstrings: ['preflight-lint.mjs', 'No dependencies.'],
-      rationale:
-        'The linter name and the zero-dependency rule are what a reader opens this file for; if it loses either it no longer documents the folder it sits in.',
     },
   ],
 };

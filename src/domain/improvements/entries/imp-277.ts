@@ -32,8 +32,6 @@ export const IMP_277: ImprovementEntry = {
         'scheduleRetentionPrune()',
         'retentionPruneInFlight',
       ],
-      rationale:
-        'Without the write counter the prune runs only at boot and on a config change, so a long session grows past the cap again.',
     },
     {
       filePath: 'src/storage/__tests__/crashLoggerWritePruning.test.ts',
@@ -41,8 +39,6 @@ export const IMP_277: ImprovementEntry = {
         'prunes the IndexedDB store back to the 500-entry cap',
         'drops entries older than the retention window without waiting for a restart',
       ],
-      rationale:
-        'Both limits need a test that keeps logging inside one session — a boot-time prune passes a weaker test.',
     },
   ],
 };

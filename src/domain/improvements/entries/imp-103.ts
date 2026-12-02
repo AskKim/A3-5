@@ -31,21 +31,15 @@ export const IMP_103: ImprovementEntry = {
         'verifyRowCounts',
         'Your previous workspace was put back.',
       ],
-      rationale:
-        'Verification without a rollback is worse than none: it detects a bad restore and still leaves the user with it.',
     },
     {
       filePath: 'src/hooks/workspaceStore/useOpfsVaultActions.ts',
       requiredSubstrings: ['runDestructiveRestore'],
       forbiddenSubstrings: ['const cleanedVaultSnap'],
-      rationale:
-        'The OPFS path must not clean and replace on its own again — that is how the two restore paths drifted apart the first time.',
     },
     {
       filePath: 'docs/decisions/0001-destructive-restore.md',
       requiredSubstrings: ['Every destructive restore goes through one orchestrator', 'verify the committed row counts'],
-      rationale:
-        'The ordering is a contract, and an ADR is what stops a future path from quietly doing it differently.',
     },
   ],
 };

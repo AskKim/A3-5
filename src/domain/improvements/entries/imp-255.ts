@@ -33,14 +33,10 @@ export const IMP_255: ImprovementEntry = {
         'Delta sync checked — no new remote operations needed applying.',
         'No OPFS vault backup found to restore.',
       ],
-      rationale:
-        'The merge receipts and the empty-sync answer are what tells a breeder whether their other device reached this barn; losing them leaves delta sync untested in both directions.',
     },
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ["'src/hooks/**': { statements:", "'src/engine/**': { statements:"],
-      rationale:
-        'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
     },
   ],
 };

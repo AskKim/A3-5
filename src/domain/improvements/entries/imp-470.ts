@@ -69,20 +69,17 @@ export const IMP_470: ImprovementEntry = {
         'docs/agent/IOS_STORAGE_ROUTING.md',
         'docs/agent/FULL_SWEEP_PHASES.md',
       ],
-      rationale:
-        'The two pointers are what makes the trim safe: a rule moved out without a named destination is a rule deleted, and the pinned status and injection rules must survive the budget pass that moved everything else.',
+
     },
     {
       filePath: 'scripts/verify-agent-config.ts',
       requiredSubstrings: ['READING_MAP', '.roo/rules/project.md', 'AI crawler'],
-      rationale:
-        'These three checks are the fix for the instrument gap the audit named: a measured reading map, both Roo carriers in agreement, and the site files no other gate reads.',
+
     },
     {
       filePath: '.aider.conf.yml',
       requiredSubstrings: ['AGENTS.md', 'GEMINI.md'],
-      rationale:
-        'Aider must still load the two documents that carry the protocol; dropping the master prompt is only safe while those two remain in its read list.',
+
     },
   ],
 };

@@ -40,8 +40,6 @@ export const IMP_343: ImprovementEntry = {
         'if (!batchIds || batchIds.length === 0) return out;',
         'if (!entryIds || entryIds.length === 0) return out;',
       ],
-      rationale:
-        'An id-less call that reaches the table again restores the whole-photo-table hydration peak the audit reported.',
     },
     {
       filePath: 'src/domain/backupVault.ts',
@@ -50,14 +48,10 @@ export const IMP_343: ImprovementEntry = {
         'iterateJsonTextChunks',
         'sha256HexTextStream',
       ],
-      rationale:
-        'The streamed envelope is only bounded while it iterates the snapshot in chunks; stringifying it first brings back the copies.',
     },
     {
       filePath: 'src/engine/primitives/jsonStream.ts',
       requiredSubstrings: ['export function* iterateJsonTextChunks'],
-      rationale:
-        'The streamed document must concatenate to `JSON.stringify(value)` byte for byte, or stored checksums stop matching on load.',
     },
   ],
   rejected:

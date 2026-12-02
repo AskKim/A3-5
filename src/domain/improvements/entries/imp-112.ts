@@ -25,8 +25,6 @@ export const IMP_112: ImprovementEntry = {
         'diffSnapshotsToSyncOperations',
         'SEEDS',
       ],
-      rationale:
-        'The seeds must stay fixed: a random seed turns a reproducible failure into an intermittent one.',
     },
   ],
 };

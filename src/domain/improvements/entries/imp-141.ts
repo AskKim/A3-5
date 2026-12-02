@@ -33,26 +33,18 @@ export const IMP_141: ImprovementEntry = {
     {
       filePath: 'src/hooks/workspaceStore/slicePorts.ts',
       requiredSubstrings: ['SliceCorePorts', 'SLICE_CORE_PORT_KEYS', 'createSliceCorePorts'],
-      rationale:
-        'The shared bundle and its key list are the wiring contract; a slice that needs a new shared capability must take it from here, not from the store.',
     },
     {
       filePath: 'src/hooks/workspaceStore/entityCrudController.ts',
       requiredSubstrings: ['EntitySaveCascadeContext', 'EntityDeleteCascadeContext', 'afterSave'],
-      rationale:
-        'Cascades must run inside the same queue slot and operations batch as the row that caused them, or a crash between the two writes leaves related rows permanently out of step.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ['sliceCorePorts'],
-      rationale:
-        'The store must keep spreading the shared bundle into every slice instead of wiring one by hand.',
     },
     {
       filePath: 'src/hooks/workspaceStore/useShowAndFeedActions.ts',
       requiredSubstrings: ['applyShowLegDeltasAction'],
-      rationale:
-        'Show leg maths stays one helper used by both save and delete (IMP-282).',
     },
   ],
 };

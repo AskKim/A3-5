@@ -23,8 +23,6 @@ export const IMP_326: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['isolate: true', 'S3b trial measured'],
-      rationale:
-        'The trial result has to survive next to the setting, or the next agent re-runs the same 126-second experiment and ships 16 red files.',
     },
   ],
   decidedOn: '2026-11-30',

@@ -46,26 +46,18 @@ export const IMP_122: ImprovementEntry = {
         'export function evaluateLedgerContract',
         'export function evaluateLedgerFreshness',
       ],
-      rationale:
-        'The header, the entry-shape gate and the freshness comparison must stay in one module, or the two ledgers drift apart again.',
     },
     {
       filePath: 'scripts/verify-improvements.ts',
       requiredSubstrings: ['evaluateLedgerFreshness'],
-      rationale:
-        'A ledger checked only for its header still drifts; the improvement verifier must compare the file with the registry render.',
     },
     {
       filePath: 'scripts/verify-prompts.ts',
       requiredSubstrings: ['evaluateLedgerFreshness'],
-      rationale:
-        'The prompt changelog is generated too — stale prose there is exactly the drift this gate exists to catch.',
     },
     {
       filePath: 'package.json',
       requiredSubstrings: ['regen:ledgers'],
-      rationale:
-        'Appending means registry plus regeneration; without the command the documented workflow cannot be followed.',
     },
   ],
 };

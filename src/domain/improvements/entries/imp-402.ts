@@ -33,20 +33,14 @@ export const IMP_402: ImprovementEntry = {
     {
       filePath: 'AGENTS.md',
       requiredSubstrings: ['An open plan this chat still holds is the next request.', 'never "no next turn needed"'],
-      rationale:
-        'This is the sentence an agent reads at close-out; without it §8 offers "nothing" and "the next request to type" as equals and a slice that landed picks the wrong one.',
     },
     {
       filePath: 'prompts/master_system_prompt.md',
       requiredSubstrings: ['is the next request to type (`continue`), not an offer'],
-      rationale:
-        'The master prompt outranks the platform files, so the exception has to be there too or a model reading it first still treats the next row as an offer it must not make.',
     },
     {
       filePath: 'GEMINI.md',
       requiredSubstrings: ['Need from you: continue — next slice:'],
-      rationale:
-        'The worked example is what models copy; with only the "nothing" example in the file, the wrong line is the one demonstrated.',
     },
   ],
   rejected:

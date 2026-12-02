@@ -35,32 +35,22 @@ export const IMP_231: ImprovementEntry = {
       filePath: 'src/domain/models.ts',
       requiredSubstrings: ['export interface WorkspaceSettings', 'export interface WorkspaceSnapshot', 'export interface WorkspaceTask'],
       forbiddenSubstrings: ['export interface BarnSettings', 'export interface BarnDatabaseSnapshot', 'export interface BarnTask'],
-      rationale:
-        'These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.',
     },
     {
       filePath: 'src/domain/workspaceBackupParsing.ts',
       requiredSubstrings: ['rawSettings.workspaceName || rawSettings.warrenName', "typeof rawSettings.workspaceNameOnboarded === 'boolean'"],
-      rationale:
-        'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.',
     },
     {
       filePath: 'src/domain/syncOutbox.ts',
       requiredSubstrings: ["const fieldName = op.field_name;", 'settings as unknown as Record<string, unknown>'],
-      rationale:
-        'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
     },
     {
       filePath: 'src/storage/sqliteRowMappers.ts',
       requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.workspaceNameOnboarded'],
-      rationale:
-        'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
     },
     {
       filePath: 'src/storage/opfsStorage.ts',
       requiredSubstrings: ['snapSettings?.workspaceName', 'parsed.workspaceName', 'JSON.stringify(next)'],
-      rationale:
-        'The archive listing reads snapshots written by earlier builds, and the prior-use sentinel is the guard against mistaking a wiped database for a fresh install, so it must work in both directions.',
     },
   ],
 };

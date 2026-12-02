@@ -57,8 +57,6 @@ export const IMP_397: ImprovementEntry = {
         'export function readDeclaredSchemaVersion(',
         'export function assertSchemaNotFromFuture(',
       ],
-      rationale:
-        'The guard needs one owner: the archive ZIP path was missed precisely because three surfaces each read the stamp their own way.',
     },
     {
       filePath: 'src/domain/backupVault.ts',
@@ -66,8 +64,6 @@ export const IMP_397: ImprovementEntry = {
         'function validateArchiveBundleRoot(',
         'assertSchemaNotFromFuture(declaredSchemaVersion',
       ],
-      rationale:
-        'The synthetic `pedigree-backup` root built from an archive bundle is where a newer bundle used to become a current one.',
     },
     {
       filePath: 'src/hooks/workspaceStore/startupSchemaNotice.ts',
@@ -75,14 +71,10 @@ export const IMP_397: ImprovementEntry = {
         'export function resolveBannerMessage(',
         'export function resolveBannerDismissal(',
       ],
-      rationale:
-        'The notice shares one banner slot with real errors, so the precedence and the dismissal rule must live in one pure place instead of being re-derived in the store and in App.tsx.',
     },
     {
       filePath: 'src/storage/webSqliteAdapter.ts',
       requiredSubstrings: ['getNewerSchemaNotice(): string | null', 'assertDatabaseNotFromFuture'],
-      rationale:
-        'Boot still opens a database from a newer build, so the notice is the only thing standing between the user and editing into a loss.',
     },
   ],
 };

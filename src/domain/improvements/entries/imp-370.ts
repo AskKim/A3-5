@@ -33,14 +33,10 @@ export const IMP_370: ImprovementEntry = {
     {
       filePath: 'src/components/MarkdownLite.tsx',
       requiredSubstrings: ['INLINE_PATTERN_SOURCE', 'new RegExp(INLINE_PATTERN_SOURCE', 'PART 1 — FOR HUMANS'],
-      rationale:
-        'The per-call regex is the fix for the frozen modal: a shared `/g` pattern has its lastIndex reset by the recursive call and never terminates.',
     },
     {
       filePath: 'src/components/__tests__/markdownLite.render.test.tsx',
       requiredSubstrings: ['once-freezing path', 'without hanging'],
-      rationale:
-        'Those two cases are the regression guard; without them the freeze is only caught by opening the modal by hand.',
     },
   ],
   rejected:

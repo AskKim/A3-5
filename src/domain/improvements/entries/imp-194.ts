@@ -43,32 +43,22 @@ export const IMP_194: ImprovementEntry = {
     {
       filePath: 'prompts/preflight/uni/manifest/preflight.manifest.json',
       requiredSubstrings: ['"file": "run/core-hygiene.md"'],
-      rationale:
-        'The manifest is the source of truth the generator and the linter both read; a step still pointing at `run-uni/` would render a launcher that names a file that does not exist.',
     },
     {
       filePath: 'prompts/preflight/uni/scripts/gen-preflight.mjs',
       requiredSubstrings: ["const ROOT = 'prompts/preflight/uni'"],
-      rationale:
-        'The generator writes the launcher, release runner, wiring table and clean template; a stale root silently regenerates them over the old layout.',
     },
     {
       filePath: 'prompts/preflight/uni/scripts/preflight-lint.mjs',
       requiredSubstrings: ["const runDir = join(root, 'run')"],
-      rationale:
-        'The linter is what fails when a step loses its mate readme; pointed at the wrong folder it would pass an empty set and stop protecting anything.',
     },
     {
       filePath: 'src/domain/promptsCatalog.ts',
       requiredSubstrings: ['prompts/preflight/uni/pf-launcher-uni.md'],
-      rationale:
-        'The curated description is keyed by full path; a stale key means the launcher drops back to a scraped summary on the Prompts Directory.',
     },
     {
       filePath: 'src/domain/__tests__/promptsCatalog.test.ts',
       requiredSubstrings: ['prompts/preflight/uni/run/core-hygiene.md'],
-      rationale:
-        'The inventory test is what notices that the recursive walk stopped reaching the step prompts after a move.',
     },
   ],
 };

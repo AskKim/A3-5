@@ -43,44 +43,30 @@ export const IMP_376: ImprovementEntry = {
     {
       filePath: 'docs/HOW_TO_CREATE_A_RELEASE.md',
       requiredSubstrings: ['every release is a manual dispatch', 'Never push a `v*.*.*` tag'],
-      rationale:
-        'This is the guide a future reader opens first; without the owner decision at the top it drifts back into describing a tag push as the way to release.',
     },
     {
       filePath: 'README.md',
       requiredSubstrings: ['Manual dispatch only — never push a `v*` tag'],
-      rationale:
-        'The workflow table is what most readers see before they ever open the release guide, and it used to name the tag trigger as a supported path.',
     },
     {
       filePath: 'prompts/preflight/uni/human-review-needed.md',
       requiredSubstrings: ['Do not push the tag yourself'],
-      rationale:
-        'The sign-off step is the last instruction a human follows before releasing; an instruction to push the tag there is the one place the mistake would actually be made.',
     },
     {
       filePath: 'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
       requiredSubstrings: ['Never pin it with a pushed tag', '## Phase 5'],
-      rationale:
-        'This file is rendered inside Admin → Pre-release verification, so its Phase 5 wording is the release instruction an operator actually reads there; a bare "pin the tag" step sends them to push one.',
     },
     {
       filePath: 'prompts/preflight/uni/run/release-check.md',
       requiredSubstrings: ['created by the release dispatch', 'never push it'],
-      rationale:
-        'The tag-mechanics bullet is the prompt an agent follows at release time; without the owner of the tag named there, a passing version check reads as permission to tag the commit itself.',
     },
     {
       filePath: 'src/domain/__tests__/releaseCopyAudit.test.ts',
       requiredSubstrings: ['fails on each way a page can tell a reader to push the tag', 'passes on the warnings this repo keeps', 'finds nothing in the rendered Admin page and prompt corpus on this tree'],
-      rationale:
-        'The gate is only as good as the proof it bites: the first two cases are the instruction/warning pair the owner asked for, and the last one fails `npm test` if the real surfaces drift even when `audit:docs` is not run.',
     },
     {
       filePath: 'scripts/audit-docs.ts',
       requiredSubstrings: ['findPushTagInstructions', 'RELEASE_COPY_SCOPES', 'rendered copy telling a reader to push a tag'],
-      rationale:
-        'The two scopes are the copies the app renders, the negation rule is what separates a warning from an instruction, and the section title is what puts the finding in the report; three pinned sentences cannot cover two whole surfaces, and CI already runs this gate.',
     },
   ],
 };

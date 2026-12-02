@@ -43,26 +43,18 @@ export const IMP_406: ImprovementEntry = {
         'brandVersionFromHints',
         'crios\\/',
       ],
-      rationale:
-        'The brand × platform split is the whole change: collapsing it back to one browser name is exactly the defect that made "Firefox" advice wrong on three platforms at once.',
     },
     {
       filePath: 'src/domain/deviceCapability.ts',
       requiredSubstrings: ['buildBrowserRuntimeReport', 'BrowserRuntimeReport'],
-      rationale:
-        'Components read the guidance through the domain facade; a direct engine import from the card would break the layer rule the extraction gate enforces.',
     },
     {
       filePath: 'src/storage/deviceCapabilityDetector.ts',
       requiredSubstrings: ['displayModeStandalone', 'braveHint', 'brandPlatform'],
-      rationale:
-        'Identity needs signals a user agent cannot give: whether the app is already installed, Brave’s Chrome-shaped UA, and the client-hint platform that survives UA reduction.',
     },
     {
       filePath: 'src/components/DeviceCapabilityCard.tsx',
       requiredSubstrings: ['browserReport', 'This Browser', 'Browser Paths'],
-      rationale:
-        'The matrix is the user-facing half: without the current-browser marker and the option list the card is back to a single opaque warning.',
     },
   ],
 };

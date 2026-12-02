@@ -36,14 +36,10 @@ export const IMP_457: ImprovementEntry = {
     {
       filePath: "src/app/ports/cloudAppFolderSync.ts",
       requiredSubstrings: ["export * from '../../storage/cloudAppFolderSync'"],
-      rationale:
-        "The port is a pass-through, not a fork: if it stops re-exporting the storage module, the screens and the engine drift apart.",
     },
     {
       filePath: "src/components/SettingsAndSyncScreen.tsx",
       requiredSubstrings: ["../app/ports/cloudAppFolderSync"],
-      rationale:
-        "The component must keep asking the app layer for the capability; a direct storage import is the coupling this slice removed.",
     },
   ],
 };
