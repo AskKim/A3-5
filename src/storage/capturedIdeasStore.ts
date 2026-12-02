@@ -34,6 +34,7 @@ import {
 import {
   getSafeIndexedDb,
   getSafeLocalStorage,
+  closeTrackedDb,
   trackActiveIdbConnection,
   trackActiveIdbTransaction,
 } from './storageProbes';
@@ -146,7 +147,7 @@ async function openIdeasIndexedDb(): Promise<IDBDatabase | null> {
 async function readAllFromIdb(): Promise<CapturedIdeaEntry[] | null> {
   const db = await openIdeasIndexedDb();
   if (!db) return null;
-  const untrackDb = trackActiveIdbConnection(db);
+  trackActiveIdbConnection(db);
   try {
     const rows = await new Promise<unknown[]>((resolve, reject) => {
       const tx = db.transaction(IDEAS_STORE_NAME, 'readonly');
@@ -176,19 +177,14 @@ async function readAllFromIdb(): Promise<CapturedIdeaEntry[] | null> {
     });
     return null;
   } finally {
-    untrackDb();
-    try {
-      db.close();
-    } catch {
-      // Ignore close error
-    }
+    closeTrackedDb(db);
   }
 }
 
 async function putEntryInIdb(entry: CapturedIdeaEntry): Promise<boolean> {
   const db = await openIdeasIndexedDb();
   if (!db) return false;
-  const untrackDb = trackActiveIdbConnection(db);
+  trackActiveIdbConnection(db);
   try {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(IDEAS_STORE_NAME, 'readwrite');
@@ -209,19 +205,14 @@ async function putEntryInIdb(entry: CapturedIdeaEntry): Promise<boolean> {
     });
     return true;
   } finally {
-    untrackDb();
-    try {
-      db.close();
-    } catch {
-      // Ignore close error
-    }
+    closeTrackedDb(db);
   }
 }
 
 async function deleteEntryInIdb(id: string): Promise<boolean> {
   const db = await openIdeasIndexedDb();
   if (!db) return false;
-  const untrackDb = trackActiveIdbConnection(db);
+  trackActiveIdbConnection(db);
   try {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(IDEAS_STORE_NAME, 'readwrite');
@@ -242,19 +233,14 @@ async function deleteEntryInIdb(id: string): Promise<boolean> {
     });
     return true;
   } finally {
-    untrackDb();
-    try {
-      db.close();
-    } catch {
-      // Ignore close error
-    }
+    closeTrackedDb(db);
   }
 }
 
 async function clearAllInIdb(): Promise<boolean> {
   const db = await openIdeasIndexedDb();
   if (!db) return false;
-  const untrackDb = trackActiveIdbConnection(db);
+  trackActiveIdbConnection(db);
   try {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(IDEAS_STORE_NAME, 'readwrite');
@@ -275,12 +261,7 @@ async function clearAllInIdb(): Promise<boolean> {
     });
     return true;
   } finally {
-    untrackDb();
-    try {
-      db.close();
-    } catch {
-      // Ignore close error
-    }
+    closeTrackedDb(db);
   }
 }
 

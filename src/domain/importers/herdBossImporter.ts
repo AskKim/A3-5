@@ -35,6 +35,7 @@ import {
   ShowEvent,
   SpeciesProfile,
   todayDateIso,
+  createEmptyAnimal,
 } from '../models';
 import {
   extractVirtualEntries,
@@ -1661,32 +1662,19 @@ export const HerdBossImporter: PlatformImporter = {
 
       if (!animalsById.has(ancId)) {
         const looksLikeCode = /^[A-Z0-9#-]{1,12}$/i.test(cleanRef) && /\d/.test(cleanRef);
-        const anc: Animal = {
+        const anc: Animal = createEmptyAnimal({
           id: ancId,
           tattoo: looksLikeCode ? cleanRef : '',
           name: cleanRef,
           species,
           breed: defaultBreed,
-          variety: '',
           sex: expectedSex,
           status: 'Retired',
           archived: true,
-          birthDateIso: '',
-          weightGrams: 0,
-          genotype: [],
-          genotypeRaw: '',
-          registrationNumber: '',
-          grandChampionNumber: '',
-          legsCount: 0,
-          cageLocation: '',
-          breederName: '',
-          ownerName: '',
-          sireId: '',
-          damId: '',
           notes: 'Reference ancestor synthesized from HerdBoss pedigree link.',
           createdAt: ts,
           updatedAt: ts,
-        };
+        });
         animalsById.set(ancId, anc);
         registerLookupToken(species, cleanRef, ancId);
         placeholderAncestorsCreated++;
