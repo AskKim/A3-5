@@ -124,6 +124,8 @@ jobs:
           npm run verify:engine
           npm run verify:extraction
           npm run verify:a11y-targets
+          npm run verify:contrast
+          npm run verify:browser-floor
           npm run verify:reflow
 
       - name: Run TypeScript typecheck (lint)

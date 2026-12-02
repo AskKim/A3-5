@@ -113,24 +113,24 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1503 TypeScript/TSX/CSS files, 253,860 lines.
+- **Source files:** 1503 TypeScript/TSX/CSS files, 253,894 lines.
 - **Tests:** 389 test files, 100,702 lines, run by Vitest.
 - **Module split:** 1503 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1433 content-specific modules.
-- **npm scripts:** 73 declared in `package.json`.
+- **npm scripts:** 75 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/domain/` | 1152 | 112,620 |
-| `src/components/` | 139 | 78,168 |
+| `src/components/` | 139 | 78,172 |
 | `src/storage/` | 37 | 19,776 |
-| `src/hooks/` | 64 | 17,759 |
+| `src/hooks/` | 64 | 17,788 |
 | `src/engine/` | 37 | 11,886 |
 | `src/app/` | 36 | 3,928 |
 | `src/utils/` | 12 | 3,466 |
 | `src/features/` | 21 | 2,469 |
 | `src/App.tsx/` | 1 | 1,662 |
 | `src/native/` | 1 | 1,192 |
-| `src/index.css/` | 1 | 581 |
+| `src/index.css/` | 1 | 582 |
 | `src/sw.ts/` | 1 | 265 |
 | `src/main.tsx/` | 1 | 88 |
 
@@ -978,7 +978,7 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently chains 32 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently chains 34 commands:
 
 - `npm run lint`
 - `npm run verify:improvements`
@@ -1003,6 +1003,8 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 - `npm run verify:plans`
 - `npm run verify:plan-freshness`
 - `npm run verify:a11y-targets`
+- `npm run verify:contrast`
+- `npm run verify:browser-floor`
 - `npm run verify:reflow`
 - `npm run verify:human-ack`
 - `npm run verify:human-register`
@@ -1017,11 +1019,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-73 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+75 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (40)**
+**Verification gates (42)**
 
 | Script | Command |
 | --- | --- |
@@ -1053,6 +1055,8 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
 | `npm run verify:sweep-parity` | `tsx scripts/verify-sweep-parity.ts` |
 | `npm run verify:a11y-targets` | `tsx scripts/verify-a11y-targets.ts` |
+| `npm run verify:contrast` | `tsx scripts/verify-contrast.ts` |
+| `npm run verify:browser-floor` | `tsx scripts/verify-browser-floor.ts` |
 | `npm run verify:reflow` | `tsx scripts/verify-reflow.ts` |
 | `npm run verify:reflow-browser` | `tsx scripts/verify-reflow-browser.ts` |
 | `npm run verify:sweep-hygiene` | `tsx scripts/verify-sweep-hygiene.ts` |
