@@ -3350,4 +3350,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-512 (`The Show Withdrawal Warning Stands Alone`): these tokens (`<SpeciesShowWithdrawalWarning`, `warning={pendingShowWithdrawalWarning}`, `onSaveAnyway={() => void executeSaveShow()}`) are what keep that promise in `src/components/SpeciesDashboardScreen.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-512#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     "The check is one invariant of IMP-512 (`The Show Withdrawal Warning Stands Alone`): these tokens (`Medication Withdrawal Overlaps`) are what keep that promise in `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-513#src/components/speciesDashboard/SpeciesShowResultsEditor.tsx#1':
+    "The results rows stand alone so the show editor can lay them out without the hub, and they must keep the placement, awards, judge notes and E-Leg vault controls; the results state and every update or upload handler stay with the screen.",
+  'IMP-513#src/components/SpeciesDashboardScreen.tsx#1':
+    "The hub must mount the extracted results editor with the same results, herd lookup and upload handlers, or an edit or an E-Leg upload writes somewhere other than where it wrote before.",
+  'IMP-513#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    "The render test is what keeps the extracted show results editor reachable from the hub after the split.",
 };
