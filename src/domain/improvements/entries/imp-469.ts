@@ -29,6 +29,7 @@ export const IMP_469: ImprovementEntry = {
     'src/components/ExternalImporterPanel.tsx',
     'src/components/HerdScreen.tsx',
     'src/components/SpeciesDashboardScreen.tsx',
+    'src/components/herd/herdSelectors.ts',
     'src/components/herdScreenStoreProps.ts',
     'src/components/development/DestructiveResetLab.tsx',
     'src/components/developmentScreenStoreProps.ts',
@@ -97,7 +98,11 @@ export const IMP_469: ImprovementEntry = {
     },
     {
       filePath: 'src/components/HerdScreen.tsx',
-      requiredSubstrings: ['isSampleTestingId(a.id)', 'speciesSampleRecordCount', 'Sample'],
+      requiredSubstrings: ['speciesSampleRecordCount', 'Sample'],
+    },
+    {
+      filePath: 'src/components/herd/herdSelectors.ts',
+      requiredSubstrings: ['isSampleTestingId(a.id)'],
     },
     {
       filePath: 'src/storage/webSqliteAdapter.ts',

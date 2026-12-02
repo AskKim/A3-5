@@ -16,6 +16,9 @@ runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 
 - Adding a key is allowed. Removing or renaming one is a breaking change for consumers.
 - **Any change to the snapshot needs a changelog line below, plus an updated key count and hash.**
+  The newest line for a given snapshot must end with `sha256:<first 12 hex of the snapshot hash>` —
+  `verify:contract` requires the live fingerprint to appear in a changelog line, so a snapshot edit
+  cannot pass by updating the two declared lines alone.
   `npm run verify:contract` fails when the snapshot and this file disagree, so a key change cannot
   land without a recorded reason.
 - The hash is SHA-256 of the snapshot file's exact bytes, computed in the repo root with
@@ -28,6 +31,7 @@ runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 
 ## Changelog
 
+- 2026-12-02 · 205 keys · `verify:contract` now requires the live fingerprint in a changelog line, so this line records the present key set; no key changed · sha256:b77e6b7be59f
 - 2026-12-02 · 205 keys · `addSampleData`, `completeGettingStarted`, `removeAllSampleData` and `startOverEmptyAfterWipedRecovery` join the surface with the sample-data and wiped-recovery work on `main`; the snapshot was left behind again, so this line brings the count, the hash and the file back in step (found while landing IMP-476, no key removed).
 - 2026-11-27 · 200 keys · Initial freeze of the return surface before the facade refactor (IMP-101).
 - 2026-11-28 · 200 keys · Key set unchanged. `resolveSyncConflict` now also accepts a list of ids so the Field Collision Review Log can clear a whole queue in one merge (IMP-111, IMP-113); recorded because the consumer-facing signature widened.

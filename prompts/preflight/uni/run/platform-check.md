@@ -15,7 +15,7 @@
 ## 1. Read-Only Lock And Scope Boundaries
 
 - **Never** edit source, the wrapper, assets or a gate. The only writes are the report and the single triage line.
-- Do not restate rules another step owns: responsive geometry and target sizes belong to `a11y-check.md` and `verify:reflow-browser`; wrapper permissions and network posture belong to `security-setup.md`; allocation shape belongs to `memory-audit.md`. This step owns only *behaviour on a host*.
+- Do not restate rules another step owns: responsive geometry and target sizes belong to `a11y-check.md` and `verify:reflow-browser`; wrapper permissions and network posture belong to `security-setup.md`; allocation shape belongs to `memory-audit.md`, and the static budgets behind it (photo caches, mirror dehydration, thumbnail cap, startup payload) are asserted by `npm run verify:memory` — quote that gate's line rather than re-deriving a cap here. This step owns only *behaviour on a host*.
 - Boot-locked files (`src/main.tsx`, `src/App.tsx`, `index.html`) are read-only even when a finding names them.
 - A row you cannot drive here — no Android emulator, no iPhone, no signing key — is written `UNVERIFIED: <what would unblock it>` and is never a pass. It is also never invented as a failure.
 

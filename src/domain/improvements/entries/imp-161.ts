@@ -25,7 +25,7 @@ export const IMP_161: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/storage/webSqliteAdapter.ts',
+      filePath: 'src/storage/webSqliteRuntime.ts',
       requiredSubstrings: ["import('sql.js')", "import('sql.js/dist/sql-wasm.wasm?url')", 'createSqlJsStatic()'],
       forbiddenSubstrings: ["import initSqlJs from 'sql.js';", "import sqlWasmUrl from 'sql.js/dist/sql-wasm.wasm?url';"],
     },

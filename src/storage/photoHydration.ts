@@ -18,13 +18,178 @@
  */
 
 import { BoundedStringLruCache, revokeBlobUrlSafe } from '@engine/primitives/boundedCache';
+import { getGenericTierStoragePolicy } from '@engine/primitives/deviceCapabilityProfile';
 import { AnimalPhoto, WorkspaceSnapshot, isSameSpecies } from '../domain/models';
 
 export const BoundedPhotoDataCache = BoundedStringLruCache;
 export type BoundedPhotoDataCache = BoundedStringLruCache;
 
+/**
+ * Ceiling for a preview held in the long-lived snapshot, in base64 characters (~36 KB of bytes).
+ *
+ * A photo without a generated thumbnail must not promote its full-resolution payload into the
+ * thumbnail slot: that turns a per-photo preview into a full image retained for the whole session.
+ * Anything above this cap is dropped and the existing on-demand loaders fill it from SQLite.
+ */
+export const MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS = 48 * 1024;
+
+/** Keeps a real preview, and refuses any payload — stored preview or full-resolution image — over the cap. */
+export function compactSnapshotThumbnail(
+  preferred: string | undefined,
+  fallback: string | undefined
+): string {
+  if (preferred) {
+    return preferred.length <= MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS ? preferred : '';
+  }
+  if (!fallback) return '';
+  return fallback.length <= MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS ? fallback : '';
+}
+
+/**
+ * Total preview budget used when a caller cannot name a device tier: the strictest tier's policy.
+ *
+ * A per-photo cap is not a memory bound on its own — 400 animals × 48 KiB of previews is still
+ * ~19 MB of base64 held for the whole session on a phone whose heap is a few hundred MB. Callers
+ * that know the tier (the SQLite load path, the rolling mirror) pass it and get the real budget;
+ * the rest get the smallest one, so forgetting to pass a tier can only under-retain, never leak.
+ */
+export const DEFAULT_SNAPSHOT_THUMBNAIL_BUDGET_CHARS =
+  getGenericTierStoragePolicy(1).snapshotThumbnailBudgetChars;
+
+function normalizeThumbnailBudgetChars(budgetChars: number | undefined): number {
+  // A caller may legitimately ask for zero previews; only an absent or nonsense number is a typo
+  // that should fall back to the policy default rather than silently emptying every gallery.
+  if (budgetChars === undefined || !Number.isFinite(budgetChars) || budgetChars < 0) {
+    return DEFAULT_SNAPSHOT_THUMBNAIL_BUDGET_CHARS;
+  }
+  return Math.floor(budgetChars);
+}
+
+/**
+ * Splits a total preview budget across the media lists that have previews, water-filling from an
+ * even share so a list that needs less than its share leaves the surplus to the others.
+ *
+ * Without this a large herd's animal photos would consume the whole budget and leave the ledger's
+ * receipt previews permanently empty on a device that also has receipts to show.
+ */
+function allocateThumbnailBudgetChars(totals: number[], budgetChars: number): number[] {
+  const shares = totals.map(() => 0);
+  let active = totals.map((total, index) => index).filter((index) => totals[index] > 0);
+  let remaining = budgetChars;
+  while (active.length > 0) {
+    const even = Math.floor(remaining / active.length);
+    const satisfied = active.filter((index) => totals[index] <= even);
+    if (satisfied.length === 0) {
+      let leftover = remaining - even * active.length;
+      for (const index of active) {
+        shares[index] = even + (leftover > 0 ? 1 : 0);
+        if (leftover > 0) leftover -= 1;
+      }
+      return shares;
+    }
+    for (const index of satisfied) {
+      shares[index] = totals[index];
+      remaining -= totals[index];
+    }
+    active = active.filter((index) => !satisfied.includes(index));
+  }
+  return shares;
+}
+
+/** Base64 characters of previews a snapshot currently holds, across all three media lists. */
+export function measureSnapshotThumbnailChars(snapshot: WorkspaceSnapshot): number {
+  let total = 0;
+  for (const photo of snapshot.animalPhotos ?? []) total += photo.thumbnailDataUrl?.length ?? 0;
+  for (const feed of snapshot.feedBatches ?? []) total += feed.tagPhotoThumbnailDataUrl?.length ?? 0;
+  for (const entry of snapshot.ledgerEntries ?? []) {
+    total += entry.receiptPhotoThumbnailDataUrl?.length ?? 0;
+  }
+  return total;
+}
+
+/**
+ * Walks one media list in its stored order and blanks every preview the shared budget no longer
+ * covers. Primary photos come first in the query order, so the herd's main avatars survive.
+ */
+function trimThumbnailsToBudget<T>(
+  items: T[],
+  read: (item: T) => string | undefined,
+  write: (item: T, next: string) => T,
+  state: { usedChars: number; dropped: number },
+  budgetChars: number
+): T[] {
+  let changed = false;
+  const next = items.map((item) => {
+    const value = read(item);
+    if (!value) return item;
+    if (state.usedChars + value.length <= budgetChars) {
+      state.usedChars += value.length;
+      return item;
+    }
+    state.dropped += 1;
+    changed = true;
+    return write(item, '');
+  });
+  return changed ? next : items;
+}
+
+/**
+ * Caps the total preview memory a snapshot retains, dropping the previews that do not fit.
+ *
+ * The budget is split fairly across the lists that hold previews (water-filled, so an absent list
+ * cannot starve a present one) and each list is trimmed in its stored order — primary photos first,
+ * because the reader sorts them that way. A dropped preview is not a lost photo: the gallery loads
+ * the full payload on demand, and the list avatar falls back to the record's initials.
+ */
+export function capSnapshotThumbnails(
+  snapshot: WorkspaceSnapshot,
+  budgetChars: number = DEFAULT_SNAPSHOT_THUMBNAIL_BUDGET_CHARS
+): WorkspaceSnapshot {
+  const budget = normalizeThumbnailBudgetChars(budgetChars);
+  if (measureSnapshotThumbnailChars(snapshot) <= budget) return snapshot;
+
+  const photos = snapshot.animalPhotos ?? [];
+  const feedBatches = snapshot.feedBatches ?? [];
+  const ledgerEntries = snapshot.ledgerEntries ?? [];
+  const totals = [
+    photos.reduce((sum, photo) => sum + (photo.thumbnailDataUrl?.length ?? 0), 0),
+    feedBatches.reduce((sum, feed) => sum + (feed.tagPhotoThumbnailDataUrl?.length ?? 0), 0),
+    ledgerEntries.reduce((sum, entry) => sum + (entry.receiptPhotoThumbnailDataUrl?.length ?? 0), 0),
+  ];
+  const shares = allocateThumbnailBudgetChars(totals, budget);
+  const nextPhotos = trimThumbnailsToBudget(
+    photos,
+    (photo) => photo.thumbnailDataUrl,
+    (photo, next) => ({ ...photo, thumbnailDataUrl: next }),
+    { usedChars: 0, dropped: 0 },
+    shares[0]
+  );
+  const nextFeedBatches = trimThumbnailsToBudget(
+    feedBatches,
+    (feed) => feed.tagPhotoThumbnailDataUrl,
+    (feed, next) => ({ ...feed, tagPhotoThumbnailDataUrl: next }),
+    { usedChars: 0, dropped: 0 },
+    shares[1]
+  );
+  const nextLedgerEntries = trimThumbnailsToBudget(
+    ledgerEntries,
+    (entry) => entry.receiptPhotoThumbnailDataUrl,
+    (entry, next) => ({ ...entry, receiptPhotoThumbnailDataUrl: next }),
+    { usedChars: 0, dropped: 0 },
+    shares[2]
+  );
+
+  return {
+    ...snapshot,
+    ...(nextPhotos !== photos ? { animalPhotos: nextPhotos } : {}),
+    ...(nextFeedBatches !== feedBatches ? { feedBatches: nextFeedBatches } : {}),
+    ...(nextLedgerEntries !== ledgerEntries ? { ledgerEntries: nextLedgerEntries } : {}),
+  };
+}
+
 export function stripPhotoDataUrlsFromSnapshot(
-  snapshot: WorkspaceSnapshot
+  snapshot: WorkspaceSnapshot,
+  budgetChars: number = DEFAULT_SNAPSHOT_THUMBNAIL_BUDGET_CHARS
 ): WorkspaceSnapshot {
   const photos = snapshot.animalPhotos ?? [];
   const feedBatches = snapshot.feedBatches ?? [];
@@ -35,47 +200,55 @@ export function stripPhotoDataUrlsFromSnapshot(
   const needsLedgerStrip = ledgerEntries.some((le) => Boolean(le.receiptPhotoDataUrl));
 
   if (!needsPhotoStrip && !needsFeedStrip && !needsLedgerStrip) {
-    return snapshot;
+    return capSnapshotThumbnails(snapshot, budgetChars);
   }
-  return {
-    ...snapshot,
-    ...(needsPhotoStrip
-      ? {
-          animalPhotos: photos.map((p) => ({
-            ...p,
-            thumbnailDataUrl: p.thumbnailDataUrl || p.dataUrl || '',
-            dataUrl: '',
-          })),
-        }
-      : {}),
-    ...(needsFeedStrip
-      ? {
-          feedBatches: feedBatches.map((f) =>
-            f.tagPhotoDataUrl
-              ? {
-                  ...f,
-                  tagPhotoThumbnailDataUrl: f.tagPhotoThumbnailDataUrl || f.tagPhotoDataUrl,
-                  tagPhotoDataUrl: undefined,
-                }
-              : f
-          ),
-        }
-      : {}),
-    ...(needsLedgerStrip
-      ? {
-          ledgerEntries: ledgerEntries.map((le) =>
-            le.receiptPhotoDataUrl
-              ? {
-                  ...le,
-                  receiptPhotoThumbnailDataUrl:
-                    le.receiptPhotoThumbnailDataUrl || le.receiptPhotoDataUrl,
-                  receiptPhotoDataUrl: undefined,
-                }
-              : le
-          ),
-        }
-      : {}),
-  };
+  return capSnapshotThumbnails(
+    {
+      ...snapshot,
+      ...(needsPhotoStrip
+        ? {
+            animalPhotos: photos.map((p) => ({
+              ...p,
+              thumbnailDataUrl: compactSnapshotThumbnail(p.thumbnailDataUrl, p.dataUrl),
+              dataUrl: '',
+            })),
+          }
+        : {}),
+      ...(needsFeedStrip
+        ? {
+            feedBatches: feedBatches.map((f) =>
+              f.tagPhotoDataUrl
+                ? {
+                    ...f,
+                    tagPhotoThumbnailDataUrl: compactSnapshotThumbnail(
+                      f.tagPhotoThumbnailDataUrl,
+                      f.tagPhotoDataUrl
+                    ),
+                    tagPhotoDataUrl: undefined,
+                  }
+                : f
+            ),
+          }
+        : {}),
+      ...(needsLedgerStrip
+        ? {
+            ledgerEntries: ledgerEntries.map((le) =>
+              le.receiptPhotoDataUrl
+                ? {
+                    ...le,
+                    receiptPhotoThumbnailDataUrl: compactSnapshotThumbnail(
+                      le.receiptPhotoThumbnailDataUrl,
+                      le.receiptPhotoDataUrl
+                    ),
+                    receiptPhotoDataUrl: undefined,
+                  }
+                : le
+            ),
+          }
+        : {}),
+    },
+    budgetChars
+  );
 }
 
 export const DEFAULT_PHOTO_HYDRATION_BATCH_SIZE = 12;
@@ -98,6 +271,8 @@ export async function hydrateSnapshotWithPhotoDataUrls(
     isConstrained?: boolean;
     fetchFeedTagBatch?: (batchIds: string[]) => Promise<Record<string, string>>;
     fetchLedgerReceiptBatch?: (entryIds: string[]) => Promise<Record<string, string>>;
+    /** Total preview budget for the returned snapshot, normally this device tier's policy. */
+    snapshotThumbnailBudgetChars?: number;
   }
 ): Promise<WorkspaceSnapshot> {
   const defaultBatch = options?.isConstrained
@@ -157,7 +332,7 @@ export async function hydrateSnapshotWithPhotoDataUrls(
         return {
           ...p,
           dataUrl: resolved,
-          thumbnailDataUrl: p.thumbnailDataUrl || resolved,
+          thumbnailDataUrl: compactSnapshotThumbnail(p.thumbnailDataUrl, resolved),
         };
       });
     }
@@ -201,7 +376,10 @@ export async function hydrateSnapshotWithPhotoDataUrls(
         return {
           ...f,
           tagPhotoDataUrl: resolved,
-          tagPhotoThumbnailDataUrl: f.tagPhotoThumbnailDataUrl || resolved,
+          tagPhotoThumbnailDataUrl: compactSnapshotThumbnail(
+            f.tagPhotoThumbnailDataUrl,
+            resolved
+          ),
         };
       });
     }
@@ -245,7 +423,10 @@ export async function hydrateSnapshotWithPhotoDataUrls(
         return {
           ...le,
           receiptPhotoDataUrl: resolved,
-          receiptPhotoThumbnailDataUrl: le.receiptPhotoThumbnailDataUrl || resolved,
+          receiptPhotoThumbnailDataUrl: compactSnapshotThumbnail(
+            le.receiptPhotoThumbnailDataUrl,
+            resolved
+          ),
         };
       });
     }
@@ -255,10 +436,13 @@ export async function hydrateSnapshotWithPhotoDataUrls(
     return snapshot;
   }
 
-  return {
-    ...snapshot,
-    ...(photosUpdated ? { animalPhotos: nextPhotos } : {}),
-    ...(feedUpdated ? { feedBatches: nextFeedBatches } : {}),
-    ...(ledgerUpdated ? { ledgerEntries: nextLedgerEntries } : {}),
-  };
+  return capSnapshotThumbnails(
+    {
+      ...snapshot,
+      ...(photosUpdated ? { animalPhotos: nextPhotos } : {}),
+      ...(feedUpdated ? { feedBatches: nextFeedBatches } : {}),
+      ...(ledgerUpdated ? { ledgerEntries: nextLedgerEntries } : {}),
+    },
+    options?.snapshotThumbnailBudgetChars
+  );
 }

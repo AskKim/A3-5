@@ -40,9 +40,10 @@ export const HelpDocumentationModal = lazyNamedRoute<
   'Documentation & Species Guides'
 );
 
-
 import { ROUTES } from './routes';
 import { normalizeCalendarSyncSettings } from '../domain/models';
+// Types come through the facade, never the store module: a component that imported it directly
+// skipped the seam `verify:facades` exists to keep (and pulled the root shell into the layer check).
 import type { WorkspaceRoute, WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import { RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';

@@ -157,9 +157,11 @@ function stripViteHmrClientPlugin(): Plugin {
  * preview must not flicker.
  *
  * The middleware runs before Vite's transform middleware, so nothing else can serve the real
- * module. The exports mirror the five the real client offers; the style helpers are no-ops because
- * there is no update to propagate, and `ErrorOverlay` logs instead of rendering a dialog the app's
- * own CrashErrorBoundary would already have caught.
+ * module. The exports mirror the five the real client offers. `updateStyle`/`removeStyle` must keep
+ * their real behaviour even though HMR is off: every CSS import in dev is transformed into
+ * `import { updateStyle } from '/@vite/client'` and injects its sheet through that call, so stubbing
+ * them to no-ops served the whole dev preview unstyled while production was fine. `ErrorOverlay`
+ * logs instead of rendering a dialog the app's own CrashErrorBoundary would already have caught.
  */
 function stubViteHmrClientPlugin(): Plugin {
   const stub = `
@@ -169,8 +171,23 @@ const hot = {
   invalidate: noop, on: noop, off: noop, send: noop, data: {},
 };
 export const createHotContext = () => hot;
-export const updateStyle = noop;
-export const removeStyle = noop;
+const styleElements = new Map();
+export const updateStyle = (id, content) => {
+  let el = styleElements.get(id);
+  if (!el) {
+    el = document.createElement('style');
+    el.setAttribute('data-vite-dev-id', id);
+    document.head.appendChild(el);
+    styleElements.set(id, el);
+  }
+  if (el.textContent !== content) el.textContent = content;
+};
+export const removeStyle = (id) => {
+  const el = styleElements.get(id);
+  if (!el) return;
+  el.remove();
+  styleElements.delete(id);
+};
 export const injectQuery = (url, query) => {
   if (!query) return url;
   const [path, hash] = String(url).split('#');
@@ -789,7 +806,7 @@ export default defineConfig(() => {
                 // the modules justifies. Same bytes, one chunk, no behaviour change: the IMP-274
                 // `htmlDocument` precedent (structural-debt handoff, sqlite grouping row).
                 name: 'storage-sqlite',
-                test: /[\\/]src[\\/]storage[\\/](webSqliteAdapter|opfsStorage|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|[\\/]src[\\/]engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](webSqliteAdapter|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|[\\/]src[\\/]engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },
