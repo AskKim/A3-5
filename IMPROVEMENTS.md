@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (405)
+## Logged Improvements (406)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7059,3 +7059,19 @@ Status:     active
 1. To put a row back in the queue, remove it from nothing — it is already listed: drop it from `HUMAN_REGISTER_BYPASS.except` instead, which re-waives it, and add it back to `except` to return it to the queue.
 2. To un-waive the whole pin, delete `HUMAN_REGISTER_BYPASS` and the two page imports; the gate then fails on the missing constant, which is the intended signal to re-derive the queue by hand rather than by memory.
 3. Never tick a row to clear the page: a tick is a claim that the work happened, and `release.yml` still prints the owner checks — the waiver is the `allow_unacked` setting at dispatch, not a tick.
+
+## 2026-12-02 — The Crash Screen Says Why The Workspace Copy Is Missing
+Why:        The crash screen exists to rescue the user’s data, and it was silently shipping an empty support bundle when its own rescue read failed: support could not tell an empty workspace from a broken read, and the user had nothing to report…
+Changed:    `src/components/CrashErrorBoundary.tsx`, `src/storage/storageProtection.ts`, `src/domain/supportBundle.ts`, `src/components/__tests__/crashErrorBoundarySupportSnapshot.render.test.tsx`, `src/domain/improvements/claims/IMP-422.json`, `src/domain/improvements/entries/imp-422.ts`, `src/domain/improvements/prose/imp-422.ts`, `docs/plans/handoff-error-logging.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/CrashErrorBoundary.tsx` must contain `Support snapshot unavailable`, `snapshotOmissionReason`, `omissionReason`
+- `src/domain/supportBundle.ts` must contain `Workspace Data:     Omitted —`, `snapshotOmissionReason`
+- `src/storage/storageProtection.ts` must contain `Rolling snapshot backup could not be read`, `logDiagnosticEvent`
+- `src/components/__tests__/crashErrorBoundarySupportSnapshot.render.test.tsx` must contain `Support snapshot unavailable`, `Workspace Data:     Omitted —`, `no rolling backup was found`
+
+**Restoration Playbook if Overwritten:**
+1. Keep the fallback order adapter first, rolling backup second — the omission reason is the only addition to that path.
+2. Keep `Support snapshot unavailable` on the `logDiagnosticEvent` call and `Workspace Data:     Omitted —` in `formatSupportReportText`: the render test asserts both, and they are the only record that the bundle is incomplete.
+3. A real read failure in `loadRollingSnapshotBackup` must stay logged; returning `null` without a diagnostic is the regression this entry exists to prevent.
