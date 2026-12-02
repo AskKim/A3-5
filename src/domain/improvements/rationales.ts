@@ -3219,9 +3219,9 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-486#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
     "The suite is what proves the form still saves from the dashboard: it opens Add Chore and presses Save Chore through the screen, not the component in isolation.",
   'IMP-488#src/components/speciesDashboard/TaskCheckoffTray.tsx#1':
-    'The extracted tray owns both quick checkoffs: the plain task one and the birth-event one, and it only works while both keep the palpation choices and the single Save & Complete action.',
+    "The quick checkoff and the birth tray are one behaviour: TaskQuickCheckoff, BirthCheckoffTray and the Palpated/Missed outcomes move together, or the dashboard keeps a second copy of the breeding decisions.",
   'IMP-488#src/components/SpeciesDashboardScreen.tsx#1':
-    'The hub has to mount both trays and clear the active birth-checkoff task on submit; a missing handler leaves the tray open after the save.',
+    "The dashboard keeps the wiring for both trays, including the birth submit and setActiveBirthCheckoffTaskId(null), so the extraction changes where the markup lives and nothing about who clears the active checkoff.",
   'IMP-488#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
-    'The render test walks Palpated + through Record <birth event> to Save & Complete, which is what proves the extracted trays are still wired to the hub.',
+    "The suite is what proves both trays still save from the screen: it presses Palpated +, the species-labelled birth record and Save & Complete through the dashboard rather than the component in isolation.",
 };
