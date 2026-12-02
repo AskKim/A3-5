@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (293 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (294 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (410)
+## Logged Improvements (411)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7135,3 +7135,25 @@ Status:     active
 2. Never edit an entry while moving it: not the id, not the title, not an invariant, not a `files` path. If the ledger render changes, an entry or its prose was altered in transit — fix that rather than accepting the new render.
 3. Keep `prose/imp-NNN.ts` in place and untouched during the move; `verify:entries` fails when an entry has no prose module or when a prose module has no entry behind it.
 4. Add the inventory bullet for each migrated file before running `npx tsx scripts/verify-inventory.ts --write`, otherwise the counts and the bullet list disagree and the gate names the missing bullet.
+
+## 2026-12-02 — Zero Circular Chunks: Ownership Fixed At The Import, Allowlist Emptied
+Why:        The owner queued the structural-debt handoff for after the v3 tag; this run picked it up and worked its first block.
+Changed:    `vite.config.ts`, `src/storage/offThreadWorkerClient.ts`, `src/storage/capturedIdeasStore.ts`, `src/domain/importers/conflictResolver.ts`, `scripts/chunk-cycle-allowlist.json`, `scripts/chunk-budget.json`, `src/storage/__tests__/postImportHardening.test.ts`, `src/domain/improvements/claims/IMP-427.json`, `src/domain/improvements/entries/imp-427.ts`, `src/domain/improvements/prose/imp-427.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/chunk-cycle-allowlist.json` must contain `[]` — *The ratchet is empty because the graph is: a cycle key can only come back as a new failure, never as a re-recorded allowance.*
+  - Forbidden regression: `<->`
+- `scripts/chunk-budget.json` must contain `"chunkCount": 117`, `"staticEdges": 636` — *Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.*
+- `src/storage/offThreadWorkerClient.ts` must contain `from '@engine/storage/opfsStream'` — *Importing the facade here is what made offThreadWorkerClient and storage-sqlite import each other; the engine module carries the same helpers without the domain generator.*
+  - Forbidden regression: `'./opfsTempStream'`
+- `src/storage/capturedIdeasStore.ts` must contain `from '@engine/storage/opfsStream'` — *The ideas store only needs OPFS read/purge helpers, so the facade import was a one-way edge into the sqlite chunk for no behaviour.*
+  - Forbidden regression: `'./opfsTempStream'`
+- `src/domain/importers/conflictResolver.ts` must contain `isSampleTestingId` — *A production importer that pulls the 3,000-line demo generator cannot be reasoned about separately; the predicate lives in models.ts.*
+  - Forbidden regression: `from '../sampleData'`
+- `vite.config.ts` must contain `sqliteIdbPersistence`, `sqliteRowMappers`, `taskMaster`, `cloudAppFolderSync` — *The four groupings are the fix for the remaining cycles; dropping one from its group rebuilds the cycle without failing a type check.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo, restore the six module placements in `vite.config.ts` (the `storage-sqlite` and `domain-foundations` `test` patterns) and point `offThreadWorkerClient`, `capturedIdeasStore` and `conflictResolver` back at their previous imports; then run `npm run build` and `npm run verify:chunks -- --write-allowlist` to re-record whatever cycles that reintroduces.
+2. Keep the `storage/opfsTempStream` facade in place: it wires the domain UUID generator for the worker entry (`archiveAndImport.worker.ts`), which is why it still exists after the two callers moved.
+3. Re-record budgets only from a build: `npx tsx scripts/verify-chunk-graph.ts --write-budget`, never a hand edit, and never add an allowlist row to make a cycle pass.
