@@ -160,7 +160,7 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
   `npx tsx scripts/list-modules.ts --write` for `MODULES.md`, `npm run regen:ledgers` for the ledgers.
 - **Append-only ledgers (`IMPROVEMENTS.md`, `PROMPT_CHANGES.md`):** Both ledgers are generated files
   — their whole content is a render of their registry. To log work, add the registry entry —
-  `src/domain/improvements/registry-part-*.ts`, or `src/domain/promptRegistry.ts` for prompts — then
+  `src/domain/improvements/entries/imp-<NNN>.ts`, or `src/domain/promptRegistry.ts` for prompts — then
   run `npm run regen:ledgers`. Never hand-edit a ledger: `npm run verify` re-renders it from the
   registry and reports every line that drifts.
   - **Improvements:** `decidedOn` opts the entry into the contract shape; `status` defaults to

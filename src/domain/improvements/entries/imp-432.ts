@@ -40,11 +40,11 @@ export const IMP_432: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/domain/improvements/registry-part-05.ts',
-      requiredSubstrings: ['export const REGISTRY_PART_05: ImprovementEntry[]'],
-      forbiddenSubstrings: ["id: 'IMP-156'", "id: 'IMP-232'"],
+      filePath: 'src/domain/improvementRegistry.ts',
+      requiredSubstrings: ['...NEW_ENTRIES'],
+      forbiddenSubstrings: ['registry-part-05'],
       rationale:
-        'The part file holds only what has not moved; both edges of this slice are forbidden so a half-applied move fails, while the export token keeps the check pointed at a file that still exists.',
+        'The assembler is where a retired part would be re-attached, so forbidding its path there is the durable form of the guard the part-file token used to be; `...NEW_ENTRIES` keeps the check pointed at the line that carries every per-file entry.',
     },
     {
       filePath: 'src/domain/improvements/entries/imp-232.ts',

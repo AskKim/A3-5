@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (820 Non-Test Files: 35 in `src/engine/`, 785 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (898 Non-Test Files: 35 in `src/engine/`, 863 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -97,7 +97,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 763 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 841 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -141,7 +141,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/registry-part-02.ts` — `pedigree-domain` — Registry entries IMP-018 … IMP-034.
 - `src/domain/improvements/registry-part-03.ts` — `pedigree-domain` — Registry entries IMP-035 … IMP-051.
 - `src/domain/improvements/registry-part-04.ts` — `pedigree-domain` — Registry entries IMP-052 … IMP-068.
-- `src/domain/improvements/registry-part-05.ts` — `pedigree-domain` — Frozen legacy entries IMP-069 … IMP-299; new entries never append here.
 - `src/domain/improvements/entries/index.ts` — `pedigree-domain` — Generated import list (`NEW_ENTRIES`) of the per-entry registry modules, in id order.
 - `src/domain/improvements/entries/imp-310.ts` — `pedigree-domain` — One registry entry per file, so two chats adding entries touch disjoint files.
 - `src/domain/improvements/entries/imp-349.ts` — `pedigree-domain` — The Chat Title Names The Topic, Then The Plan.
@@ -1014,6 +1013,162 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-231.ts` — `pedigree-domain` — Rename the Application-State Model Cluster to the Workspace Vocabulary.
 
 - `src/domain/improvements/entries/imp-232.ts` — `pedigree-domain` — Pages Publishes Only On A Manual Press, So No Push Can Publish.
+- `src/domain/improvements/entries/imp-233.ts` — `pedigree-domain` — Rename the Application-State Model Cluster to the Workspace Vocabulary.
+
+- `src/domain/improvements/entries/imp-234.ts` — `pedigree-domain` — Rename the State Hook and Its Slices to the Workspace Vocabulary.
+
+- `src/domain/improvements/entries/imp-235.ts` — `pedigree-domain` — One Node.js Version: `.nvmrc` Feeds Every Workflow.
+
+- `src/domain/improvements/entries/imp-236.ts` — `pedigree-domain` — Cover the Health Wiki Sources, Vet PDF Folder and Backup Reminder.
+
+- `src/domain/improvements/entries/imp-237.ts` — `pedigree-domain` — Point the Architecture Docs at the Current Type and Adapter Names.
+
+- `src/domain/improvements/entries/imp-238.ts` — `pedigree-domain` — Cover the HerdBoss Photo Staging and Stop Two Animals Sharing One Photo.
+
+- `src/domain/improvements/entries/imp-239.ts` — `pedigree-domain` — Cover HerdBoss Re-Import Merges and the Breeder Vocabulary.
+
+- `src/domain/improvements/entries/imp-240.ts` — `pedigree-domain` — Cover the Species Schedule Editor, Milestone Rules and Breed Overrides.
+
+- `src/domain/improvements/entries/imp-241.ts` — `pedigree-domain` — Rename the SQLite Tables, Column and Print Preset to the Workspace Vocabulary.
+
+- `src/domain/improvements/entries/imp-242.ts` — `pedigree-domain` — Cover the Workspace Store Pedigree Neighborhood Load.
+
+- `src/domain/improvements/entries/imp-243.ts` — `pedigree-domain` — Exclude the Diagnostics Ledger From the Precache and Cache It on First Use.
+
+- `src/domain/improvements/entries/imp-244.ts` — `pedigree-domain` — Cover the Backup Sync Folder Connect, Reauthorize and Sync-Now Outcomes.
+
+- `src/domain/improvements/entries/imp-245.ts` — `pedigree-domain` — Cover the Developer Console Telemetry, OPFS Tools and Phrase-Gated Resets.
+
+- `src/domain/improvements/entries/imp-246.ts` — `pedigree-domain` — Cover the Growth, Rate of Gain and Litter Survival Lab.
+
+- `src/domain/improvements/entries/imp-247.ts` — `pedigree-domain` — Cover the personal barn journal timeline, editor and exports.
+
+- `src/domain/improvements/entries/imp-248.ts` — `pedigree-domain` — Finish the content-word sweep: Workspace, Facility and Bench everywhere.
+
+- `src/domain/improvements/entries/imp-249.ts` — `pedigree-domain` — Cover Calendar Export Delivery Modes and Google Calendar Sync Fallbacks.
+
+- `src/domain/improvements/entries/imp-250.ts` — `pedigree-domain` — Reword the copy the vocabulary sweep left stiff.
+
+- `src/domain/improvements/entries/imp-251.ts` — `pedigree-domain` — Cover the Platform Import Write and the Archived Herd Bundle Restore Paths.
+
+- `src/domain/improvements/entries/imp-252.ts` — `pedigree-domain` — Cover the Photo Footprint Measurement and Cleanup Actions.
+
+- `src/domain/improvements/entries/imp-253.ts` — `pedigree-domain` — Register the native file ingress the shell already implements.
+
+- `src/domain/improvements/entries/imp-254.ts` — `pedigree-domain` — Cover Chore Completion, Rescheduling and Care-Log Writes.
+
+- `src/domain/improvements/entries/imp-255.ts` — `pedigree-domain` — Cover Delta Operation Merge and the Wiped-Recovery Actions.
+
+- `src/domain/improvements/entries/imp-256.ts` — `pedigree-domain` — Cover Species Removal and Animal Migration.
+
+- `src/domain/improvements/entries/imp-257.ts` — `pedigree-domain` — Retire the Pre-Rename Brand Spellings.
+
+- `src/domain/improvements/entries/imp-258.ts` — `pedigree-domain` — Gate the Retired Pre-Rename Brand Spelling.
+
+- `src/domain/improvements/entries/imp-260.ts` — `pedigree-domain` — Finish the Pre-Rename Cleanup and Strip It From Every Artifact.
+
+- `src/domain/improvements/entries/imp-259.ts` — `pedigree-domain` — Cover the Diagnostics Repairs and Species Cleanup Writes.
+
+- `src/domain/improvements/entries/imp-261.ts` — `pedigree-domain` — Chunk Budgets Get Measured Headroom for the Registry.
+
+- `src/domain/improvements/entries/imp-275.ts` — `pedigree-domain` — Emit Each Registry Part as Its Own Lazy Data Chunk.
+
+- `src/domain/improvements/entries/imp-262.ts` — `pedigree-domain` — Clip Long Prose in the Two Generated Ledgers.
+
+- `src/domain/improvements/entries/imp-263.ts` — `pedigree-domain` — Route Feed-Ledger CSV Escaping Through a Dependency-Free Cell Codec.
+
+- `src/domain/improvements/entries/imp-264.ts` — `pedigree-domain` — Give the App Shell One Spelling per Route Name.
+
+- `src/domain/improvements/entries/imp-265.ts` — `pedigree-domain` — Unify the Three Drifted ISO Date Parsers.
+
+- `src/domain/improvements/entries/imp-266.ts` — `pedigree-domain` — Collapse Ten Species-Switch Reset Effects Into One Hook.
+
+- `src/domain/improvements/entries/imp-267.ts` — `pedigree-domain` — Classify the Comment-Only Catches That Stated No Reason.
+
+- `src/domain/improvements/entries/imp-268.ts` — `pedigree-domain` — Gate Every Optional Storage Member Behind a Capability Flag.
+
+- `src/domain/improvements/entries/imp-269.ts` — `pedigree-domain` — One Engine Page Shell for 21 Export Documents.
+
+- `src/domain/improvements/entries/imp-270.ts` — `pedigree-domain` — Split the Care-Log Mutations Out of the Workspace Store.
+
+- `src/domain/improvements/entries/imp-271.ts` — `pedigree-domain` — One Move Rule for Species Cards and Species-Hub Blocks.
+
+- `src/domain/improvements/entries/imp-272.ts` — `pedigree-domain` — Settings Writes Leave the Store Function.
+
+- `src/domain/improvements/entries/imp-273.ts` — `pedigree-domain` — Species Profile Writes Get Their Own Slice.
+
+- `src/domain/improvements/entries/imp-274.ts` — `pedigree-domain` — Ledger Prose Stops Moving the Code Budgets.
+
+- `src/domain/improvements/entries/imp-277.ts` — `pedigree-domain` — The Crash Log Stays Capped While the App Is Open.
+
+- `src/domain/improvements/entries/imp-276.ts` — `pedigree-domain` — The Suggestions Backlog Protection Is Now a Checked Invariant.
+
+- `src/domain/improvements/entries/imp-278.ts` — `pedigree-domain` — Species Backups and Migration Leave the Store Function.
+
+- `src/domain/improvements/entries/imp-279.ts` — `pedigree-domain` — Entity Adapters and Their CRUD Calls Leave the Store Function.
+
+- `src/domain/improvements/entries/imp-280.ts` — `pedigree-domain` — Breeding Writes and the Task Save Leave the Store Function.
+
+- `src/domain/improvements/entries/imp-281.ts` — `pedigree-domain` — Workspace Store Split: Species Purges and Task Calendar Surface.
+
+- `src/domain/improvements/entries/imp-282.ts` — `pedigree-domain` — Workspace Store Split: Shows, Collections and Sync Surface.
+
+- `src/domain/improvements/entries/imp-283.ts` — `pedigree-domain` — Module Status Is the Single Visibility Gate for Screens, Routes and Chunks.
+
+- `src/domain/improvements/entries/imp-284.ts` — `pedigree-domain` — The Pages Publication Pipeline Is a Gated Invariant, Not Prose.
+
+- `src/domain/improvements/entries/imp-285.ts` — `pedigree-domain` — Storage Housekeeping Is Its Own Store Slice.
+
+- `src/domain/improvements/entries/imp-286.ts` — `pedigree-domain` — Species Selection Is a Derived, Tested Slice.
+
+- `src/domain/improvements/entries/imp-287.ts` — `pedigree-domain` — Any Registered Module Can Be Hidden, Framework or Content.
+
+- `src/domain/improvements/entries/imp-288.ts` — `pedigree-domain` — Backup Hydration Is Its Own Tested Slice.
+
+- `src/domain/improvements/entries/imp-289.ts` — `pedigree-domain` — Pedigree Lookup Is Its Own Slice.
+
+- `src/domain/improvements/entries/imp-290.ts` — `pedigree-domain` — Pressure Samples and Verbose Heartbeats Stop Eating the Crash-Log Window.
+
+- `src/domain/improvements/entries/imp-291.ts` — `pedigree-domain` — Framework Capabilities Are Gated Inside the Hub and Settings.
+
+- `src/domain/improvements/entries/imp-292.ts` — `pedigree-domain` — Store Facades Get Their First Consumer.
+
+- `src/domain/improvements/entries/imp-293.ts` — `pedigree-domain` — Backup File Transfers Are Their Own Slice.
+
+- `src/domain/improvements/entries/imp-294.ts` — `pedigree-domain` — Admin Page: The Hide List Read Back as a Chart.
+
+- `src/domain/improvements/entries/imp-295.ts` — `pedigree-domain` — The Hide List Becomes the Module Hider, With a Written Contract.
+
+- `src/domain/improvements/entries/imp-296.ts` — `pedigree-domain` — Admin Owns the Prompts Directory and the Suggestion Backlog.
+
+- `src/domain/improvements/entries/imp-297.ts` — `pedigree-domain` — Herd Registry Props Builder, and Tests for the Facade Seam.
+
+- `src/domain/improvements/entries/imp-298.ts` — `pedigree-domain` — The OPFS Leaf Helpers Skip the App Facade.
+
+- `src/domain/improvements/entries/imp-299.ts` — `pedigree-domain` — The Verify Sweep Runs the Suite Once, Locally and in CI.
+
+- `src/domain/improvements/entries/imp-300.ts` — `pedigree-domain` — The Plan Status Is One Line, Not a Name List.
+
+- `src/domain/improvements/entries/imp-301.ts` — `pedigree-domain` — Diagnostics Show Their Retention and Honor a Saved Support Address.
+
+- `src/domain/improvements/entries/imp-302.ts` — `pedigree-domain` — The Sync Outbox and Conflict Log Can No Longer Grow Forever.
+
+- `src/domain/improvements/entries/imp-303.ts` — `pedigree-domain` — Milestones Are Progress Notes, Not Stopping Points.
+
+- `src/domain/improvements/entries/imp-304.ts` — `pedigree-domain` — Developer Console Props Builder.
+
+- `src/domain/improvements/entries/imp-305.ts` — `pedigree-domain` — Screens Reach the Store Only Through the Facades.
+
+- `src/domain/improvements/entries/imp-306.ts` — `pedigree-domain` — The Last App Config Compat Shim Is Gone.
+
+- `src/domain/improvements/entries/imp-307.ts` — `pedigree-domain` — Import and Export Formats Are Separate Modules.
+
+- `src/domain/improvements/entries/imp-308.ts` — `pedigree-domain` — The Two Static Audits Are Preflight Steps, Not Pasted Text.
+
+- `src/domain/improvements/entries/imp-309.ts` — `pedigree-domain` — The Module Unit Has Its Own Page.
+- `src/domain/improvements/entries/imp-433.ts` — `pedigree-domain` — The last registry part is deleted, not just shrunk.
+- `src/domain/improvements/prose/imp-433.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-433.
+
 
 
 

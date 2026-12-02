@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (297 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (298 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (415)
+## Logged Improvements (416)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6412,7 +6412,7 @@ Status:     active
 
 ## 2026-12-01 — The Per-File Entries Stop Carrying Their Own Prose
 Why:        The registry payload grows with every entry because prose is the bulk of it. Establish the seam in S1, then move the per-file entries first so the pattern — and the gate that proves the ledger did not change — is settled before the five…
-Changed:    `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/imp-310.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `scripts/registry-entries.ts`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/domain/__tests__/improvementRegistry.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Changed:    `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/imp-310.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `scripts/registry-entries.ts`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/domain/__tests__/improvementRegistry.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6429,8 +6429,6 @@ Status:     active
 - `src/domain/improvements/registry-part-03.ts` must contain `export const REGISTRY_PART_03: ImprovementEntry[]` — *S4 moved IMP-035…IMP-051 prose out; the token guards against an inline field returning to the frozen part.*
   - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
 - `src/domain/improvements/registry-part-04.ts` must contain `export const REGISTRY_PART_04: ImprovementEntry[]` — *Same guard for IMP-052…IMP-068, whose prose now lives in `improvements/prose/`.*
-  - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
-- `src/domain/improvements/registry-part-05.ts` must contain `export const REGISTRY_PART_05: ImprovementEntry[]` — *The last frozen part (IMP-069…IMP-308) is now prose-free too, so the data chunk holds ids, titles, files and invariants only.*
   - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"ledger-prose"` — *`dataChunkKiB` keeps its shape token because its ceiling is derived from registry source, and `"ledger-prose"` must stay listed in `dataChunks` — the moment the lazy prose chunk…*
 
@@ -7125,8 +7123,8 @@ Changed:    `docs/plans/handoff-file-size.yaml`, `scripts/audit-layers.ts`, `src
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/improvements/registry-part-05.ts` must contain `export const REGISTRY_PART_05: ImprovementEntry[]` — *A retired entry that lingers in the part file is a duplicate id, and `verify:entries` would reject it. This deliberately does NOT pin the first remaining id: pinning it turned the…*
-  - Forbidden regression: `id: 'IMP-069'`, `id: 'IMP-078'`
+- `src/domain/improvementRegistry.ts` must contain `...NEW_ENTRIES` — *The assembler is where a retired part would be re-attached, so forbidding its path there is the durable form of the guard the part-file token used to be;…*
+  - Forbidden regression: `registry-part-05`
 - `src/domain/improvements/entries/imp-069.ts` must contain `export const IMP_069: ImprovementEntry`, `id: 'IMP-069'` — *The migrated module is what the registry now imports for that entry — if its export name or id drifts, the registry either fails to compile or silently shows the wrong record…*
 - `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The plan is the only place that says which batches may proceed without further permission and which files still need the owner to name them;…*
 
@@ -7202,8 +7200,8 @@ Changed:    `src/domain/improvements/registry-part-05.ts`, `src/domain/improveme
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/improvements/registry-part-05.ts` must contain `export const REGISTRY_PART_05: ImprovementEntry[]` — *The part file must hold only what has not moved, so both edges of this slice are forbidden while the file's own export keeps the check pointed at a file that exists;…*
-  - Forbidden regression: `id: 'IMP-079'`, `id: 'IMP-155'`
+- `src/domain/improvementRegistry.ts` must contain `...NEW_ENTRIES` — *The assembler is where a retired part would be re-attached, so forbidding its path there is the durable form of the guard the part-file token used to be;…*
+  - Forbidden regression: `registry-part-05`
 - `src/domain/improvements/entries/imp-155.ts` must contain `export const IMP_155: ImprovementEntry`, `id: 'IMP-155'` — *The last id in the slice is the one a scripted move is most likely to truncate; pinning its export and id proves the range closed cleanly.*
 - `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The handoff is the only record of which work may proceed without a further request; losing the §5.1 split would let an agent start on a protected screen on its own.*
 
@@ -7219,8 +7217,8 @@ Changed:    `src/domain/improvements/registry-part-05.ts`, `src/domain/improveme
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/improvements/registry-part-05.ts` must contain `export const REGISTRY_PART_05: ImprovementEntry[]` — *The part file holds only what has not moved; both edges of this slice are forbidden so a half-applied move fails, while the export token keeps the check pointed at a file that…*
-  - Forbidden regression: `id: 'IMP-156'`, `id: 'IMP-232'`
+- `src/domain/improvementRegistry.ts` must contain `...NEW_ENTRIES` — *The assembler is where a retired part would be re-attached, so forbidding its path there is the durable form of the guard the part-file token used to be;…*
+  - Forbidden regression: `registry-part-05`
 - `src/domain/improvements/entries/imp-232.ts` must contain `export const IMP_232: ImprovementEntry`, `id: 'IMP-232'` — *The last id of the slice is where a scripted range is most likely to stop early; pinning its export and id proves the range closed on the id it claimed to.*
 - `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The handoff records which work needs a further request; losing the §5.1 split would let an agent start on a protected screen by itself.*
 
@@ -7228,3 +7226,20 @@ Status:     active
 1. To undo one entry, delete `src/domain/improvements/entries/imp-NNN.ts` and paste its object back into `REGISTRY_PART_05` between its neighbours, then run `npm run regen:entries` and `npm run regen:ledgers`; the render must come back unchanged.
 2. A move never renumbers an id and never edits a prose module — if the ledger changes beyond the counts and the slice entry, an object was altered in transit, so fix the migration rather than accepting the render.
 3. Add the inventory bullets before `npx tsx scripts/verify-inventory.ts --write`, or the gate names the file whose count disagrees.
+
+## 2026-12-02 — The Last Registry Part Is Deleted, Not Just Shrunk
+Why:        The owner asked for the remaining long files to be worked through from a handoff; this closes its first row by deleting the largest file in the repository.
+Changed:    `src/domain/improvements/registry-part-05.ts`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-233.ts`, `src/domain/improvements/entries/imp-309.ts`, `src/domain/improvements/entries/imp-379.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/README.md`, `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/README.md`, `src/domain/improvements/README.md`, `src/domain/improvements/claims/IMP-433.json`, `src/domain/improvements/entries/imp-433.ts`, `src/domain/improvements/prose/imp-433.ts`, `docs/plans/handoff-file-size.yaml`, `AGENTS.md`, `GEMINI.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvementRegistry.ts` must contain `...NEW_ENTRIES` — *The assembler is the one place a retired part could be re-attached; forbidding its path there keeps the deletion real, while `...NEW_ENTRIES` proves the per-file entries are still…*
+  - Forbidden regression: `registry-part-05`
+- `src/domain/improvements/entries/index.ts` must contain `GENERATED by `npm run regen:entries`` — *With every legacy part gone this generated index is the whole registry; a hand edit here would be an entry that no module owns.*
+- `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The handoff records that row 2 is done and which rows still need the owner to name the file; losing that split is how an agent starts on a protected screen alone.*
+
+**Restoration Playbook if Overwritten:**
+1. To bring a part back, create `registry-part-05.ts` exporting `REGISTRY_PART_05: ImprovementEntry[]`, paste the objects in id order, re-add its import and spread in `src/domain/improvementRegistry.ts`, and delete the `entries/imp-NNN.ts` modules it takes over; then run `npm run regen:entries` and `npm run regen:ledgers` — the render must be unchanged, which is the proof either direction of a move.
+2. `verify:entries` rejects a duplicate id across parts and modules, so never add an object to a new part without deleting the module that holds it.
+3. Keep `AGENTS.md` and `GEMINI.md` pointing at `entries/imp-<NNN>.ts`: a rule that still says `registry-part-*.ts` sends the next chat to a file whose last entry already moved.
+4. If a retired part is ever re-attached, IMP-426 and IMP-431 fail first — that is the guard working, not a broken entry: update those invariants to name the new structure and record why in a new entry.
