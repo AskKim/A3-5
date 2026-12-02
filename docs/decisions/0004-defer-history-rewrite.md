@@ -12,7 +12,7 @@ but publishing the rewrite would disturb protected branches, so the scrub is def
 ## Context
 
 The tracked tree is clean and `npm run verify:naming` bars the retired pre-rename spelling from every
-tracked file (781 scanned), inside `npm run verify` and as its own `ci.yml` step. History is the one
+tracked file (2,261 scanned on 2026-12-02), inside `npm run verify` and as its own `ci.yml` step. History is the one
 place the spelling still lives: nine commits carry it, introduced 2026-11-27 and removed by
 `d8f5bd7`, `953a0ec` and `18f38e1`. Commit **messages** contain it zero times; what remains is the
 string inside old file contents — including inside the commits that removed it, which name what they

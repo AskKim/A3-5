@@ -57,10 +57,10 @@ than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `IMPROVEMENTS.md` | 924,235 | `npm run verify:improvements`, or grep `src/domain/improvements/` |
-| `EXTRACTION_INVENTORY.md` | 122,382 | grep the file path you care about |
-| `MODULES.md` | 106,789 | `npm run list:modules` |
-| `PROMPT_CHANGES.md` | 42,757 | `npm run verify:prompts` |
+| `IMPROVEMENTS.md` | 344,206 | `npm run verify:improvements`, or grep `src/domain/improvements/` |
+| `EXTRACTION_INVENTORY.md` | 50,159 | grep the file path you care about |
+| `MODULES.md` | 165,079 | `npm run list:modules` |
+| `PROMPT_CHANGES.md` | 56,172 | `npm run verify:prompts` |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the
@@ -83,7 +83,7 @@ bundle.
 ## 5. Budgets — keep them by moving detail, not by dropping rules
 
 `AGENTS.md` is auto-loaded on every task and is gated at 40,960 B; it measured 34,743 B on
-2026-12-02, 84.2% of the ceiling. `GEMINI.md` measured 15,207 B. The pattern that keeps both honest: a rule that must
+2026-12-02, 84.8% of the ceiling. `GEMINI.md` measured 15,207 B. The pattern that keeps both honest: a rule that must
 bite in the first few tool calls stays in the always-loaded file as one line; its justification,
 tables and edge cases go to a page under `docs/` with a pointer. `docs/AGENT_RULES_GENERATED_FILES.md`,
 [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) and

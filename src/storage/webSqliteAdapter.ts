@@ -11,6 +11,9 @@
  * native Android and iOS, and saves the unencrypted `.sqlite` binary file inside the
  * browser's local IndexedDB so users have 100% offline persistence AND 1-click access
  * to download or import the raw `.sqlite` file for Google Drive / OneDrive / SyncThing.
+ *
+ * Wiring: docs/WIRING_GUIDE.md § 2 — the adapter is built by the composition root and takes the native
+ * store as `backingStore`.
  */
 
 import type { Database, SqlJsStatic } from 'sql.js';

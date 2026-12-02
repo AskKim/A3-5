@@ -4,6 +4,13 @@ The JavaScript side of the contract that the Android WebView shell, the Apple `W
 desktop wrappers call into. It translates a native message into an app action and back into a reply;
 it owns no UI, no storage and no domain rules.
 
+## Wiring
+
+The bridge is wrapped by the app layer (`createPedigreeBridgeAdapter`) and published through
+`PlatformBridgeContext`; no screen imports this folder. The seam, the wrapper contract pages and the
+check that keeps the shells in step are § 3 of
+[`docs/WIRING_GUIDE.md`](../../docs/WIRING_GUIDE.md).
+
 ## Catalog
 
 | File | Owns |
