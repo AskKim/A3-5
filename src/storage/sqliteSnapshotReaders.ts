@@ -173,7 +173,7 @@ export function readSnapshotFromDatabase(
   const photoQuerySql = options?.lightweightPhotos
     ? `SELECT id, species, animal_id, is_primary, sort_order, caption, original_file_name, mime_type,
                 width, height, original_bytes, stored_bytes,
-                CASE WHEN length(thumbnail_data_url) > 0 THEN thumbnail_data_url
+                CASE WHEN length(thumbnail_data_url) BETWEEN 1 AND ${MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS} THEN thumbnail_data_url
                      WHEN length(data_url) <= ${MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS} THEN data_url ELSE '' END AS thumbnail_data_url,
                 '' AS data_url, created_at, updated_at
          FROM animal_photos ORDER BY is_primary DESC, sort_order ASC, created_at ASC`
@@ -208,7 +208,7 @@ export function readSnapshotFromDatabase(
                 purchase_date_iso, bag_count, bag_weight_value, bag_weight_unit, total_quantity,
                 remaining_quantity, low_stock_threshold, total_cost_cents, supplier_name,
                 protein_percent, notes, '' AS tag_photo_data_url,
-                CASE WHEN length(tag_photo_thumbnail_data_url) > 0 THEN tag_photo_thumbnail_data_url
+                CASE WHEN length(tag_photo_thumbnail_data_url) BETWEEN 1 AND ${MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS} THEN tag_photo_thumbnail_data_url
                      WHEN length(tag_photo_data_url) <= ${MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS} THEN tag_photo_data_url ELSE '' END AS tag_photo_thumbnail_data_url,
                 tag_photo_mime_type, tag_photo_bytes, tag_photo_captured_date_iso,
                 tag_photo_purged_at_iso, tag_photo_bytes_reclaimed, ocr_raw_text, ocr_confidence,
@@ -229,7 +229,7 @@ export function readSnapshotFromDatabase(
     ? `SELECT id, species, date_iso, entry_type, category, amount_cents, title, vendor_or_party,
                 linked_animal_id, linked_breeding_id, linked_feed_batch_id, linked_project_id,
                 '' AS receipt_photo_data_url,
-                CASE WHEN length(receipt_photo_thumbnail_data_url) > 0 THEN receipt_photo_thumbnail_data_url
+                CASE WHEN length(receipt_photo_thumbnail_data_url) BETWEEN 1 AND ${MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS} THEN receipt_photo_thumbnail_data_url
                      WHEN length(receipt_photo_data_url) <= ${MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS} THEN receipt_photo_data_url ELSE '' END AS receipt_photo_thumbnail_data_url,
                 receipt_photo_mime_type, receipt_photo_bytes, notes, created_at, updated_at
          FROM ledger_entries ORDER BY date_iso DESC, created_at DESC`
