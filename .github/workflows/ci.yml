@@ -105,6 +105,9 @@ jobs:
       - name: Verify every module can leave the build
         run: npm run verify:module-hidability
 
+      - name: Verify the memory budget (photo caches, mirrors, snapshot thumbnails, startup payload)
+        run: npm run verify:memory
+
       - name: Verify the local sweep and CI run the same gates
         run: npm run verify:sweep-parity
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "active_branch": "freebuff/d6dff3a936a53276fc6789d3",
+  "active_branch": "freebuff/8c00f88cb8ae143ffd79afb3",
   "target_version": "0.1.0-alpha.3",
   "resume_cursor": null,
   "phase_a_scope_hash": null,
@@ -744,6 +744,25 @@
         "prompts/preflight/uni/reports/spaghetti-audit.md",
         "prompts/preflight/uni/reports/_triage.md"
       ]
+    },
+    {
+      "step_id": "memory-audit",
+      "branch": "freebuff/8c00f88cb8ae143ffd79afb3",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "b2d40fa32b128b28dae738313bc07199b2aa3727",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-02T17:05:21Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/memory-audit.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 1,
+        "med": 0,
+        "low": 0,
+        "info": 11
+      }
     }
   ],
   "last_error": null
