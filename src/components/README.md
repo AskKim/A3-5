@@ -164,7 +164,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 
 | File | Holds |
 | --- | --- |
-| `speciesDashboard/TaskCheckoffTray.tsx` | The birth check-off tray and the quick task check-off control the species dashboard renders beside its task board. |
+| `speciesDashboard/TaskCheckoffTray.tsx` | A breeding chore row's checkoff — the palpation outcome buttons and the birth tray that records live/stillborn counts — presentational, with the open tray and its fields kept by the screen. |
 | `speciesDashboard/NewTaskForm.tsx` | The Add Chore form under the task board — presentational, with the field state kept by the screen. |
 | `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, hide control and route cards. |
 | `speciesDashboard/SpeciesAttentionAlerts.tsx` | The needs-attention and over-capacity notices. |
