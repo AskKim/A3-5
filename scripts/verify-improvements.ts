@@ -154,6 +154,24 @@ async function main() {
   const measures = await measureRegistryBudget(rootDir, INVARIANT_RATIONALES);
   const budgetViolations = evaluateRegistryBudget(measures, budget);
 
+  // Every invariant needs an explanation the export can quote. The suite has always failed on a
+  // missing one, but the gate did not, so a chat that committed after running part of the gate list
+  // could land it and turn `main` red for everyone else — which happened three times in one day.
+  // The key is the invariant's `id#filePath#ordinal`, the same shape `collectUsedRationaleKeys`
+  // reads, so passing here and passing the suite are the same statement.
+  const explainedKeys = new Set(Object.keys(INVARIANT_RATIONALES));
+  const unexplained: string[] = [];
+  for (const entry of IMPROVEMENTS_REGISTRY) {
+    const seenPerFile = new Map<string, number>();
+    for (const invariant of entry.invariants) {
+      const ordinal = (seenPerFile.get(invariant.filePath) ?? 0) + 1;
+      seenPerFile.set(invariant.filePath, ordinal);
+      if (invariant.rationale) continue;
+      const key = `${entry.id}#${invariant.filePath}#${ordinal}`;
+      if (!explainedKeys.has(key)) unexplained.push(key);
+    }
+  }
+
   const granularity = auditGranularity(IMPROVEMENTS_REGISTRY, {
     today: new Date().toISOString().slice(0, 10),
   });
@@ -183,7 +201,8 @@ async function main() {
     optInViolations.length === 0 &&
     idViolations.length === 0 &&
     freshnessViolations.length === 0 &&
-    budgetViolations.length === 0
+    budgetViolations.length === 0 &&
+    unexplained.length === 0
   ) {
     const duplicates = findDuplicateInvariants(IMPROVEMENTS_REGISTRY);
     if (duplicates.length > 0) {
@@ -270,6 +289,16 @@ async function main() {
     }
     console.error(
       '    Fix: recorded budgets are a hard ceiling, never auto-raised by a script. Shrink the artifact (entry prose belongs in improvements/prose/, rationale prose in improvements/rationales.ts) or, for a deliberate change, edit budget.json by hand in the commit that owns it.'
+    );
+  }
+
+  if (unexplained.length > 0) {
+    console.error(
+      `[verify:improvements] FAIL — ${unexplained.length} invariant(s) have no explanation in improvements/rationales.ts:`
+    );
+    for (const key of unexplained) console.error(`  - ${key}`);
+    console.error(
+      '    Fix: add the key with a sentence saying what the invariant keeps true, or an inline `rationale` on the invariant. The markdown export drops an invariant without one, so a silent gap is the failure this check exists for.'
     );
   }
 
