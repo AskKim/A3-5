@@ -2580,7 +2580,7 @@ Status:     active
 ## 2026-12-01 — The HMR Client Stops Dialling A Socket It Was Never Given
 Id:         IMP-414
 Why:        A console that cries wolf on every reload trains people to ignore it, and this preview deliberately runs without live reload so the iframes do not flicker.…
-Changed:    `vite.config.ts`
+Changed:    `vite.config.ts`, `src/app/devHmrClientStub.ts`
 Status:     active
 
 ## 2026-12-01 — A Rule File Must Be One Document Before A Gate May Call It Green
@@ -3385,7 +3385,7 @@ Status:     active
 ## 2026-12-02 — The Project Describes Itself, and the Dev Preview Is Styled
 Id:         IMP-566
 Why:        Let a new reader (person or assistant) understand the whole project from one document that cannot quietly go stale, and let a developer trust that the preview they are styling is the app they will ship.
-Changed:    `vite.config.ts`, `scripts/knowledge-base.ts`, `KNOWLEDGE_BASE.md`, `docs/knowledge/02-frontend.md`, `docs/knowledge/09-evaluation-and-review.md`, `src/domain/improvements/entries/imp-566.ts`, `src/domain/improvements/prose/imp-566.ts`, `src/domain/improvements/claims/IMP-566.json`
+Changed:    `vite.config.ts`, `src/app/devHmrClientStub.ts`, `scripts/knowledge-base.ts`, `KNOWLEDGE_BASE.md`, `docs/knowledge/02-frontend.md`, `docs/knowledge/09-evaluation-and-review.md`, `src/domain/improvements/entries/imp-566.ts`, `src/domain/improvements/prose/imp-566.ts`, `src/domain/improvements/claims/IMP-566.json`
 Status:     active
 
 ## 2026-12-02 — The Update Machinery Answers Even When Nothing Happens
