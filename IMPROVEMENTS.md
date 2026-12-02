@@ -3229,7 +3229,7 @@ Status:     active
 ## 2026-12-02 — A Merge Cannot Inherit A Red It Could Have Caught
 Id:         IMP-538
 Why:        The reported cost was not one red gate; it was the repeated pattern of landing green, merging, and inheriting someone else's red with no way to tell whose it was.…
-Changed:    `scripts/registry-entries.ts`, `scripts/pre-merge-check.ts`, `scripts/merge-chunk-budget.mjs`, `scripts/install-git-hooks.mjs`, `.githooks/pre-push`, `.gitattributes`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-538.json`, `src/domain/improvements/entries/imp-538.ts`, `src/domain/improvements/prose/imp-538.ts`, `IMPROVEMENTS.md`
+Changed:    `scripts/registry-entries.ts`, `scripts/pre-merge-check.ts`, `scripts/verify-chunk-graph.ts`, `scripts/merge-chunk-budget.mjs`, `scripts/install-git-hooks.mjs`, `.githooks/pre-push`, `.gitattributes`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-538.json`, `src/domain/improvements/entries/imp-538.ts`, `src/domain/improvements/prose/imp-538.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — The Shell Dialogs Live In ShellModals, Not The Boot-Locked App

@@ -104,16 +104,16 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1482 TypeScript/TSX/CSS files, 251,955 lines.
-- **Tests:** 371 test files, 92,483 lines, run by Vitest.
+- **Source files:** 1482 TypeScript/TSX/CSS files, 251,941 lines.
+- **Tests:** 370 test files, 92,348 lines, run by Vitest.
 - **Module split:** 1482 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1412 content-specific modules.
 - **npm scripts:** 71 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1132 | 111,730 |
+| `src/domain/` | 1132 | 111,743 |
 | `src/components/` | 139 | 77,974 |
-| `src/storage/` | 37 | 19,736 |
+| `src/storage/` | 37 | 19,709 |
 | `src/hooks/` | 64 | 17,716 |
 | `src/engine/` | 37 | 11,886 |
 | `src/app/` | 35 | 3,553 |
@@ -1149,7 +1149,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `jsdom` | `^31.0.1` | 0 | The DOM environment the component and hook suites run in. |
 | `playwright` | `^1.65.1` | 3 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
-| `tsx` | `^4.21.0` | 0 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `tsx` | `^4.21.0` | 1 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 3 | The test runner for the 336 suites under `src/**/__tests__`. |

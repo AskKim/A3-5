@@ -19,6 +19,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A conflicted budget has exactly one safe resolution, so asking a person is the defect: every ceiling is compared upward, which makes max per key the only answer that cannot hide a regression, and `--write-budget` re-records the true number afterwards.',
   'IMP-538#.gitattributes#1':
     'Both files are generated and a conflict in either has one correct outcome — the larger measurement and the union of the two appends — so the attribute names that outcome instead of leaving it to whoever resolves the merge.',
+  'IMP-538#scripts/pre-merge-check.ts#1':
+    'A fetch in a clone with no tracking refspec writes only `FETCH_HEAD`, so the checker keeps the newer of the refs it resolves instead of trusting a tracking ref main may have left far behind.',
+  'IMP-538#scripts/verify-chunk-graph.ts#1':
+    'The rationale map is prose rendered from one source file, so it is measured as a data chunk with a ceiling derived from its own source, and the merged-tree check prefers the newer of the refs it resolves because a fetch without a refspec leaves the tracking ref behind.',
   'IMP-538#.githooks/pre-push#1':
     'The tree that fails is the one nobody tested: `HEAD` and `origin/main` were each green alone, and the hook runs the gate chain on their merge before the push, which is the last moment the failure is cheap to fix.',
   'IMP-569#src/features/csv-importer/csvParser.ts#1':
