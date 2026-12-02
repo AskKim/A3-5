@@ -3335,4 +3335,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   "IMP-508#scripts/silent-catch-baseline.json#1": "The check is one invariant of IMP-508 (\"A Silent Catch Has To Write Down Its Reason\"): the tokens \"platformBridge.ts\" in scripts/silent-catch-baseline.json are what keep that promise, and the check is evaluated with the entry rather than as a second copy of the same rule.",
   "IMP-508#package.json#1": "The check is one invariant of IMP-508 (\"A Silent Catch Has To Write Down Its Reason\"): the tokens \"verify:silent-catches\" in package.json are what keep that promise, and the check is evaluated with the entry rather than as a second copy of the same rule.",
   "IMP-508#.github/workflows/ci.yml#1": "The check is one invariant of IMP-508 (\"A Silent Catch Has To Write Down Its Reason\"): the tokens \"verify:silent-catches\" in .github/workflows/ci.yml are what keep that promise, and the check is evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-514#src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx#1':
+    'The fields grid is exported on its own so the show editor\'s top can render without the screen, and it clears the pending withdrawal warning at the same point the inline markup did.',
+  'IMP-514#src/components/speciesDashboard/SpeciesShowFooter.tsx#1':
+    'The footer keeps its summary hint and Save disabled state reading the same submit lock, so the split cannot let a second save through.',
+  'IMP-514#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount both extracted pieces inside the same scroll container, or the editor loses its layout and its scroll position.',
 };
