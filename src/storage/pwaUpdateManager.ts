@@ -35,6 +35,16 @@ export type PwaUpdatePolicy = 'auto' | 'notify' | 'pinned';
 
 const PWA_UPDATE_POLICY_KEY = 'pedigree_pwa_update_policy_v1';
 
+/**
+ * How long a dismissed "update ready" notice stays quiet.
+ *
+ * `dismissed` used to be permanent: a keeper who tapped "Later" on a train never heard about that
+ * waiting worker again, because only `onNeedRefresh` sets and only a reload clears the flag. The
+ * update then arrived silently at some later launch with nothing saying so. Six hours keeps the
+ * dismissal meaningful without letting the notice disappear for good.
+ */
+export const UPDATE_NOTICE_REARM_MS = 6 * 60 * 60 * 1000;
+
 export interface PwaUpdateState {
   updateAvailable: boolean;
   offlineReady: boolean;
@@ -86,6 +96,7 @@ let currentState: PwaUpdateState = {
   preUpgradeBackupVerified: false,
 };
 
+let dismissedAtMs = 0;
 let triggerSwUpdate: ((reloadPage?: boolean) => Promise<void>) | null = null;
 let waitingRegistration: ServiceWorkerRegistration | null = null;
 let controllerChangeAttached = false;
@@ -171,6 +182,7 @@ export function resetPwaUpdateManagerForTests(): void {
     gateDecision: null,
     preUpgradeBackupVerified: false,
   };
+  dismissedAtMs = 0;
   triggerSwUpdate = null;
   waitingRegistration = null;
   controllerChangeAttached = false;
@@ -321,6 +333,8 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const onFocusOrVisible = () => {
       if (document.visibilityState === 'hidden') return;
+      // Independent of policy: a pinned keeper still dismissed the notice and still deserves it back.
+      rearmDismissedUpdateNotice();
       if (currentState.policy !== 'auto') return;
       if (!getEffectiveOnlineStatus()) return;
       void checkForPwaUpdateNow();
@@ -369,7 +383,23 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
 }
 
 export function dismissPwaUpdateBanner(): void {
+  dismissedAtMs = Date.now();
   setState({ dismissed: true });
+}
+
+/**
+ * Brings a dismissed notice back once the quiet window has passed and the worker is still waiting.
+ *
+ * Called from the same focus/visibility hook that re-checks for updates, so the notice returns the
+ * next time the keeper looks at the app rather than never. Returns whether it re-armed, which the
+ * tests use to pin the boundary; it is not a state read.
+ */
+export function rearmDismissedUpdateNotice(nowMs: number = Date.now()): boolean {
+  if (!currentState.dismissed || !currentState.updateAvailable) return false;
+  if (nowMs - dismissedAtMs < UPDATE_NOTICE_REARM_MS) return false;
+  dismissedAtMs = 0;
+  setState({ dismissed: false });
+  return true;
 }
 
 export function hasBlockingModalOpen(): boolean {

@@ -3,6 +3,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Full sweep — Phase 2 and Phase 3 detail
 
+## PART 1 — FOR HUMANS
+
+A full sweep checks the whole project and reports what it finds without changing anything. This page
+holds the two phases that are too detailed for the always-loaded rule file: the repository inventory
+and the live browser measurements.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 `AGENTS.md` "Full sweep" keeps Phase 1 (the gate table that `verify:sweep-parity` reads) and the
 report contract; the repo-inventory and browser phases live here so the always-loaded file stays
 inside its budget. The portable mirror is `docs/FULL_SWEEP_SKILL.md`.

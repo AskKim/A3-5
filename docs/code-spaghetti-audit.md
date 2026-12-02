@@ -1,5 +1,13 @@
 # Code Spaghetti Audit — working findings log
 
+## PART 1 — FOR HUMANS
+
+This is the record of a deep clean-up of the app's source: the measurements taken, the structural
+problems found, and what each fix changed. Every queue item is closed. The file stays as evidence for
+the ratchets and budgets the fixes left behind.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 | Field | Value |
 | --- | --- |
 | Status | **Complete** — the Q1→Q7 queue and A1 landed (IMP-274…282), all 25 allowlisted chunk cycles are mapped (Round 7), and the ratchet rows hold the post-fix numbers |
@@ -264,7 +272,7 @@ Concentrations:
 | [storage/opfsStorage.ts](../src/storage/opfsStorage.ts) | 6 |
 | [app/pedigreeAppWiring.ts](../src/app/pedigreeAppWiring.ts) | 5 — `createPedigreeAppRuntime`, `createPedigreeBridgeAdapter`, `createPedigreeStorageRuntime`, `createPedigreePlatformBridge`, `evaluatePedigreeWorkloadForDevice` |
 | [domain/geneticsEngine.ts](../src/domain/geneticsEngine.ts) | 4 rabbit preset tables |
-| [app/pedigreeAppConfig.ts](../src/app/pedigreeAppConfig.ts) | 4 |
+| `app/pedigreeAppConfig.ts` — since split into [app/appConfig.interface.ts](../src/app/appConfig.interface.ts) and [app/pedigreeAppWiring.ts](../src/app/pedigreeAppWiring.ts) by `34098012` | 4 |
 | [domain/showResults.ts](../src/domain/showResults.ts) | 3 |
 
 ## S3 — Structural smell

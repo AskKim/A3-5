@@ -1632,11 +1632,11 @@ export function BreedingScreen({
           onClick={(e) => {
             if (e.target === e.currentTarget) closeOutcomeModal();
           }}
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
         >
           <form
             onSubmit={submitOutcome}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-90vh flex flex-col overflow-hidden"
           >
             <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-[var(--workspace-border)] shrink-0">
               <h3 className="font-display text-lg font-semibold">

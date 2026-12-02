@@ -3,6 +3,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Live hosting, branch topology and blocked checks
 
+## PART 1 — FOR HUMANS
+
+Some branches of this repository serve real people right now. This page explains which branch is
+live, which deployment files must never be edited without a request that names them, and how to report
+a check that could not run instead of quietly skipping it.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 Moved out of `AGENTS.md` on 2026-12-02 to keep that file inside its 40,960 B per-request budget;
 the rules are unchanged. `AGENTS.md` still carries the hard stop that bites within a few tool calls
 (never touch a live branch, the Pages plumbing or the release path without a request that names it).
