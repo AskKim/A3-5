@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   detectDocumentPrintOrientation,
   extractScopedPrintCssFromRawCss,
+  isUnsafePrintStageUrlAttribute,
   sanitizePrintStageHtml,
   scopePrintSelectorList,
 } from '@features/document-export';
@@ -77,5 +78,47 @@ describe('PrintPreviewModal pure CSS scoping, orientation & native share helpers
     expect(cleaned).not.toMatch(/\bonerror\s*=/i);
     expect(cleaned).not.toMatch(/javascript:/i);
     expect(cleaned).not.toMatch(/data:text\/html/i);
+  });
+
+  it('strips to a fixed point, so a tag spliced out of a nested block cannot survive', () => {
+    const dismantled = sanitizePrintStageHtml('<div><scr<script>alert(1)</script>ipt>ok</div>');
+    expect(dismantled).not.toMatch(/<script/i);
+    expect(dismantled).toContain('<div>');
+
+    // The inner tag has no pair, so only the per-pass tag strip can remove what is left of it.
+    const halved = sanitizePrintStageHtml('<p><scr<script>ipt>caption</p>');
+    expect(halved).not.toMatch(/<script/i);
+    expect(halved).toContain('caption');
+  });
+
+  it('reads a whitespace end tag as the end tag the HTML parser sees', () => {
+    const cleaned = sanitizePrintStageHtml(
+      '<div><script>window.__xss = true;</script ><p>Keep this page</p></div>'
+    );
+    expect(cleaned).not.toMatch(/<script/i);
+    expect(cleaned).not.toContain('__xss');
+    expect(cleaned).toContain('<p>Keep this page</p>');
+  });
+
+  it('refuses data: wherever it navigates and keeps a raster data URL on src', () => {
+    expect(isUnsafePrintStageUrlAttribute('href', 'data:text/html,<script>alert(1)</script>')).toBe(
+      true
+    );
+    expect(isUnsafePrintStageUrlAttribute('xlink:href', 'DATA:image/svg+xml;base64,PHN2Zz4=')).toBe(
+      true
+    );
+    expect(isUnsafePrintStageUrlAttribute('formaction', 'data:,go')).toBe(true);
+    expect(isUnsafePrintStageUrlAttribute('src', 'data:text/html,<b>x</b>')).toBe(true);
+    expect(isUnsafePrintStageUrlAttribute('src', 'data:image/png;base64,iVBORw0KGgo=')).toBe(false);
+    expect(isUnsafePrintStageUrlAttribute('href', 'https://example.org/care')).toBe(false);
+    // The HTML parser ignores the control characters inside a scheme, so this check must too.
+    expect(isUnsafePrintStageUrlAttribute('href', ' java\tscript:alert(1)')).toBe(true);
+    expect(isUnsafePrintStageUrlAttribute('href', 'java\nscript:alert(1)')).toBe(true);
+  });
+
+  it('drops a data: navigation in the string pass as well as the DOM pass', () => {
+    const cleaned = sanitizePrintStageHtml('<a href="data:text/html,<b>go</b>">Open</a>');
+    expect(cleaned).not.toMatch(/data:/i);
+    expect(cleaned).toContain('Open');
   });
 });

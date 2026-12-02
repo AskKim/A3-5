@@ -26,7 +26,7 @@ Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, 
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (317 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (319 improvements).
 
 ## Topics
 
@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (445)
+## Logged Improvements (447)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4269,4 +4269,14 @@ Status:     active
 ## 2026-12-02 — Rule Cost Back In Budget, Every Route Figure Measured, Roo On The Current Format
 Why:        The owner asked for every remaining item to be fixed until the audit could score 100, self-solving where possible, then to clean up the hand-offs and land it.
 Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.clinerules`, `.roorules`, `.roo/rules/project.md`, `.windsurfrules`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `prompts/master_system_prompt.md`, `.aider.conf.yml`, `docs/agent/AGENT_READING_MAP.md`, `docs/agent/IOS_STORAGE_ROUTING.md`, `docs/agent/FULL_SWEEP_PHASES.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `docs/agent/README.md`, `scripts/verify-agent-config.ts`, `src/domain/improvements/claims/IMP-470.json`, `src/domain/improvements/entries/imp-470.ts`, `src/domain/improvements/prose/imp-470.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Print-Stage Sanitiser Reaches A Fixed Point And Reads Schemes Like The Parser
+Why:        A printed page must not become a script host because a document was assembled one character at a time, and the person printing a pedigree should not lose their logo while that is guaranteed.
+Changed:    `src/features/document-export/printStagePresenters.ts`, `src/components/PrintPreviewModal.tsx`, `src/domain/importers/universalPedigreeImporter.ts`, `src/domain/suggestionsBacklog.ts`, `scripts/verify-indexability.ts`, `src/components/__tests__/printPreviewHelpers.test.ts`, `src/domain/__tests__/suggestionsBacklog.test.ts`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`
+Status:     active
+
+## 2026-12-02 — Tab, Session And Outbox Identifiers Come From The Platform CSPRNG
+Why:        Two tabs or two queued operations should never share an identifier, and an identifier should not be guessable from the one beside it — even on a stripped-down WebView without a crypto API.
+Changed:    `src/engine/primitives/randomToken.ts`, `src/engine/primitives/genericSync.ts`, `src/engine/primitives/index.ts`, `src/engine/storage/crossTabSync.ts`, `src/storage/crashLogger.ts`, `src/engine/__tests__/randomToken.test.ts`, `EXTRACTION_INVENTORY.md`
 Status:     active

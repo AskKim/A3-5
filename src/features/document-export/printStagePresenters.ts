@@ -156,21 +156,62 @@ const PRINT_STAGE_FORBIDDEN_SINGLE_TAGS_RE =
   /<\s*\/?\s*(script|iframe|object|embed|applet|base|meta)\b[^>]*>/gi;
 const PRINT_STAGE_INLINE_HANDLER_RE =
   /\s+on[a-z0-9_-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
-const PRINT_STAGE_DANGEROUS_URL_ATTR_RE =
-  /\s+(href|src|action|formaction|xlink:href)\s*=\s*(?:"\s*(?:javascript|vbscript|data\s*:\s*text\/html)[^"]*"|'\s*(?:javascript|vbscript|data\s*:\s*text\/html)[^']*'|(?:javascript|vbscript):[^\s>]+)/gi;
+const PRINT_STAGE_DANGEROUS_NAVIGATION_ATTR_RE =
+  /\s+(?:href|action|formaction|xlink:href)\s*=\s*(?:"\s*(?:javascript|vbscript|data)\s*:[^"]*"|'\s*(?:javascript|vbscript|data)\s*:[^']*'|(?:javascript|vbscript)\s*:[^\s>]+)/gi;
+const PRINT_STAGE_DANGEROUS_SRC_ATTR_RE =
+  /\s+(?:src|srcset)\s*=\s*(?:"\s*(?:javascript|vbscript)\s*:[^"]*"|'\s*(?:javascript|vbscript)\s*:[^']*'|(?:javascript|vbscript)\s*:[^\s>]+)/gi;
+
+/** How many strip passes a body may take before the sanitiser stops looping. */
+const PRINT_STAGE_MAX_SANITIZE_PASSES = 8;
 
 /**
- * Strips executable markup (`<script>`, `<iframe>`, `<object>`, `<embed>`, `<base>`, `<meta>`,
- * inline `on*` handlers, and `javascript:`/`vbscript:`/`data:text/html` URLs) before mounting
- * printable document bodies into the caller's print stage on the main app origin.
+ * True when a URL attribute value can run script or carry a document, whatever its spelling.
+ *
+ * The scheme is read after removing the characters an HTML parser ignores inside it (`\u0000`–`\u0020`),
+ * because `jav&#x09;ascript:` and `java\nscript:` are the same URL to the parser and to this check.
+ * A raster `data:` URL stays legal on `src`/`srcset` — that is how a logo or a photo renders — and is
+ * refused on every navigation attribute, where a `data:` payload becomes a same-origin document.
  */
-export function sanitizePrintStageHtml(rawBodyHtml: string): string {
-  if (!rawBodyHtml) return '';
-  return rawBodyHtml
+export function isUnsafePrintStageUrlAttribute(attributeName: string, rawValue: string): boolean {
+  const name = attributeName.trim().toLowerCase();
+  // eslint-disable-next-line no-control-regex -- the control range is the point: the parser drops it.
+  const value = rawValue.replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+  if (!value) return false;
+  if (value.startsWith('javascript:') || value.startsWith('vbscript:')) return true;
+  if (!value.startsWith('data:')) return false;
+  if (name === 'src' || name === 'srcset') return !value.startsWith('data:image/');
+  return true;
+}
+
+function stripPrintStageMarkup(html: string): string {
+  return html
     .replace(PRINT_STAGE_FORBIDDEN_PAIRED_TAGS_RE, '')
     .replace(PRINT_STAGE_FORBIDDEN_SINGLE_TAGS_RE, '')
     .replace(PRINT_STAGE_INLINE_HANDLER_RE, '')
-    .replace(PRINT_STAGE_DANGEROUS_URL_ATTR_RE, '');
+    .replace(PRINT_STAGE_DANGEROUS_NAVIGATION_ATTR_RE, '')
+    .replace(PRINT_STAGE_DANGEROUS_SRC_ATTR_RE, '');
+}
+
+/**
+ * Strips executable markup (`<script>`, `<iframe>`, `<object>`, `<embed>`, `<base>`, `<meta>`,
+ * inline `on*` handlers, and `javascript:`/`vbscript:`/`data:` URLs) before mounting printable
+ * document bodies into the caller's print stage on the main app origin.
+ *
+ * Stripping runs to a fixed point rather than once: removing a nested block can splice a new tag out
+ * of its two halves (`<scr<script>alert(1)</script>ipt>` leaves `<script>` behind), so a single pass
+ * is not a sanitiser. Each pass only removes text, so the loop terminates as soon as nothing matches;
+ * the cap exists for a body built to keep mutating, and the value returned after it is the last
+ * stripped one, never the caller's original input.
+ */
+export function sanitizePrintStageHtml(rawBodyHtml: string): string {
+  if (!rawBodyHtml) return '';
+  let cleaned = rawBodyHtml;
+  for (let pass = 0; pass < PRINT_STAGE_MAX_SANITIZE_PASSES; pass += 1) {
+    const next = stripPrintStageMarkup(cleaned);
+    if (next === cleaned) return next;
+    cleaned = next;
+  }
+  return cleaned;
 }
 
 export function isPrintPreviewAbortError(err: unknown): boolean {

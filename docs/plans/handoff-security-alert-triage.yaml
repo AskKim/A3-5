@@ -1,4 +1,5 @@
 # From the 2026-12-02 security re-audit run 5, made possible by the broadened project token.
+held_by: c907f08
 # The token now reads Dependabot, secret-scanning, code-scanning, branch-protection, ruleset,
 # Actions-permission and environment endpoints in both AskKim/A3-5 and AskKim/Pedigree. Everything
 # in this plan was measured with those reads, not inferred.
