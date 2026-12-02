@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (539)
+## Logged Improvements (542)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3424,8 +3424,26 @@ Why:        A coverage ratchet that never states where it stops is just a standi
 Changed:    `src/storage/__tests__/pwaUpdateFinalSeams.test.ts`, `src/storage/__tests__/pwaUpdateRemainder.test.ts`, `src/components/__tests__/pwaInstallDialog.render.test.tsx`, `src/domain/__tests__/geneticsEngineFinalArms.test.ts`, `docs/agent/COVERAGE_DARK_LINES.md`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-573.json`, `src/domain/improvements/entries/imp-573.ts`, `src/domain/improvements/prose/imp-573.ts`, `docs/plans/handoff-coverage-close.yaml`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
+## 2026-12-02 — A Metadata-Only Save Keeps The Tag And Receipt Photo Previews
+Id:         IMP-575
+Why:        A thumbnail is what the list renders; losing it turns every feed bag and receipt into a blank placeholder after an unrelated text edit, and the loss is invisible until the user scrolls that screen.
+Changed:    `src/storage/sqliteRowWriters.ts`, `src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts`, `src/domain/improvements/claims/IMP-575.json`, `src/domain/improvements/prose/imp-575.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — A Timed-Out Background Job Rejects Instead Of Hanging Forever
+Id:         IMP-576
+Why:        The timeout exists so a wedged archive job fails loudly instead of holding the UI hostage. A branch that leaves the promise pending is worse than no timeout at all: the user cannot retry, cannot see why, and the app looks frozen.
+Changed:    `src/storage/offThreadWorkerClient.ts`, `src/storage/__tests__/workerTimeoutRejectsJob.test.ts`, `src/domain/improvements/claims/IMP-576.json`, `src/domain/improvements/prose/imp-576.ts`, `IMPROVEMENTS.md`
+Status:     active
+
 ## 2026-12-02 — The Calendar Client Ships With The App, And A Returning Tab Connects Silently
 Id:         IMP-577
 Why:        The owner asked whether an end user could get a calendar connection "with the token which is a few clicks", or whether they would "have to go dig through some pages to find a key and bring it back" — and then drew the line this work has to…
 Changed:    `src/utils/googleCalendarClient.ts`, `src/app/pedigreeCalendarClient.ts`, `src/hooks/workspaceStore/useTaskCalendarActions.ts`, `src/hooks/workspaceStore/useWorkspaceShellEffects.ts`, `src/components/SettingsAndSyncScreen.tsx`, `src/utils/__tests__/googleCalendarOAuth.test.ts`, `src/hooks/__tests__/calendarExportAndGoogleSync.test.tsx`, `src/domain/improvements/claims/IMP-577.json`, `src/domain/improvements/entries/imp-577.ts`, `src/domain/improvements/prose/imp-577.ts`, `docs/knowledge/01-system-overview.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Receipt Batch Reader Keeps One Id-Only Path
+Id:         IMP-578
+Why:        A reader that claims to be id-only has to be id-only in the code a maintainer reads, and a repository that ships a file called `zzRepro…` is telling every future agent that scratch copies are acceptable there.
+Changed:    `src/storage/webSqlitePhotoReads.ts`, `src/storage/__tests__/webSqlitePhotoReads.test.ts`, `src/domain/improvements/claims/IMP-578.json`, `src/domain/improvements/entries/imp-578.ts`, `src/domain/improvements/prose/imp-578.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
 Status:     active

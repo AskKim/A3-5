@@ -113,16 +113,16 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1488 TypeScript/TSX/CSS files, 252,879 lines.
-- **Tests:** 378 test files, 96,950 lines, run by Vitest.
-- **Module split:** 1488 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1418 content-specific modules.
+- **Source files:** 1494 TypeScript/TSX/CSS files, 253,128 lines.
+- **Tests:** 380 test files, 97,133 lines, run by Vitest.
+- **Module split:** 1494 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1424 content-specific modules.
 - **npm scripts:** 70 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1138 | 112,061 |
+| `src/domain/` | 1144 | 112,286 |
 | `src/components/` | 139 | 78,168 |
-| `src/storage/` | 37 | 19,709 |
+| `src/storage/` | 37 | 19,733 |
 | `src/hooks/` | 64 | 17,759 |
 | `src/engine/` | 37 | 11,886 |
 | `src/app/` | 35 | 3,573 |
@@ -143,14 +143,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 2.5% |
 | Non-content features (`src/features/`) | 21 | 1.4% |
 | Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1138 | 76.5% |
-| App composition (`src/app/`) | 35 | 2.4% |
+| Domain engines (`src/domain/`) | 1144 | 76.6% |
+| App composition (`src/app/`) | 35 | 2.3% |
 | Storage adapters (`src/storage/`) | 37 | 2.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 64 | 4.3% |
 | UI screens (`src/components/`) | 139 | 9.3% |
 | Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1488 | 100% |
+| **Total** | 1494 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1295,11 +1295,14 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 471 entries and renders 418 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 474 entries and renders 421 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-02 | The Receipt Batch Reader Keeps One Id-Only Path |
 | 2026-12-02 | The Calendar Client Ships With The App, And A Returning Tab Connects Silently |
+| 2026-12-02 | A Timed-Out Background Job Rejects Instead Of Hanging Forever |
+| 2026-12-02 | A Metadata-Only Save Keeps The Tag And Receipt Photo Previews |
 | 2026-12-02 | The Coverage Ratchet Closes: Nothing Left Dark Without A Reason |
 | 2026-12-02 | The Last Provenance Questions And The iPhone Install Guide |
 | 2026-12-02 | Imported Numbers Read A Decimal Comma Instead Of Rescaling It |
@@ -1308,9 +1311,6 @@ The registry holds 471 entries and renders 418 contract-shaped, dated ledger ent
 | 2026-12-02 | The Update Machinery Answers Even When Nothing Happens |
 | 2026-12-02 | The Project Describes Itself, and the Dev Preview Is Styled |
 | 2026-12-02 | Two Gates That Reported PASS On A Real Violation Now Fail Closed |
-| 2026-12-02 | Calendar Exports Fold Content Lines And Normalise An Offset Stamp |
-| 2026-12-02 | The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout |
-| 2026-12-02 | Show Class Brackets Use Calendar Months And The Local Day |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 
