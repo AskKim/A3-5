@@ -3397,6 +3397,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-543#src/domain/__tests__/geneticsEnginePairingSimulation.test.ts#1': "The suite must keep the odds, the sex split and every lethal or sensory alert at the severity the screen shows.",
   'IMP-554#src/domain/geneticsEngine.ts#1': "The formatter, sandbox and inference exports are what this entry covers; renaming one removes the surface the suite drives.",
   'IMP-556#src/domain/geneticsEngine.ts#1': "The simulator and provenance exports are what this entry covers; renaming one removes the surface the suite drives.",
+  'IMP-558#src/hooks/workspaceStore/useStartupHydration.ts#1': "The landing resolver, the loader and the hook are what this entry covers; renaming one removes the boot surface the suite drives.",
+  'IMP-558#src/hooks/__tests__/startupHydrationRemainder.test.ts#1': "The suite must keep the deep-link sentences, the rolling-backup recovery message and the deferred tidy-up outcomes a boot produces.",
   'IMP-556#src/domain/__tests__/geneticsEngineProvenanceRemainder.test.ts#1': "The suite must keep the last coat names, the tentative X-linked note and the parent/offspring proofs a breeder reads.",
   'IMP-554#src/domain/__tests__/geneticsEngineRemainder.test.ts#1': "The suite must keep the lethal/health alerts, the refusals that leave a shorthand untouched, and the parent-proved X fills.",
   'IMP-549#src/domain/geneticsEngine.ts#1': "The per-species classifiers are what this entry covers; a rename removes the surface the suite drives through the species spec.",
