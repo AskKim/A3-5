@@ -460,6 +460,28 @@ will not accept as a substitute. When Actions recovers the two queued re-runs re
 become the completed CI and APK conclusions for `3990bf8c`; when run creation resumes, the newest tip
 `1e934fe7` gets its own runs, and its CI will exercise the `IMP-525` rationale keys this run landed.
 
+### After the recovery: a green CI at last, and the preflight red it exposed
+
+Actions came back at 16:36Z. The two re-runs were superseded by fresh runs for the same commit, and
+those finished:
+
+- **CI [46923658028](https://github.com/AskKim/A3-5/actions/runs/46923658028) — success at `3990bf8c`.**
+  This is the first completed green CI on a tip that carries run 6 and the handoff, and it closes the
+  gap this run existed to close.
+- **Repo Guardrails [46923658021](https://github.com/AskKim/A3-5/actions/runs/46923658021) — success**
+  at the same commit.
+- The APK re-run (attempt 2 of `46922404828`) ended `cancelled` when the fresh runs took its
+  concurrency slot; the APK conclusion stays `43183786` (success, `46920428203`), eleven tips older
+  but a descendant of the handoff.
+
+Recovery also exposed one fresh red that is not ours: **`af913a40` — Preflight CI
+[46927972911](https://github.com/AskKim/A3-5/actions/runs/46927972911) failed** with
+`PREFLIGHT_LINT_FAILED (2 issues)` on the `release-recovery` step. `d31cb80f` pointed that step's
+`report` at `run/release-recovery.md` — its own instruction file — instead of
+`reports/release-recovery.md`, which both breaks the `reports/<step>.md` rule and makes the lint
+demand a logged run for a report that was never written. Restoring the path clears both issues
+(`PREFLIGHT_LINT_OK` locally on this tree), so it is repaired in this run rather than left standing.
+
 ### A tip with no runs is not a green tip
 
 `f87f18e7` (the claims-only commit before the tip) carries **no workflow runs at all** — a push whose
