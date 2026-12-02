@@ -23,6 +23,25 @@ import { AnimalPhoto, WorkspaceSnapshot, isSameSpecies } from '../domain/models'
 export const BoundedPhotoDataCache = BoundedStringLruCache;
 export type BoundedPhotoDataCache = BoundedStringLruCache;
 
+/**
+ * Ceiling for a preview held in the long-lived snapshot, in base64 characters (~36 KB of bytes).
+ *
+ * A photo without a generated thumbnail must not promote its full-resolution payload into the
+ * thumbnail slot: that turns a per-photo preview into a full image retained for the whole session.
+ * Anything above this cap is dropped and the existing on-demand loaders fill it from SQLite.
+ */
+export const MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS = 48 * 1024;
+
+/** Keeps a real preview, and refuses to promote an oversized full-resolution payload into it. */
+export function compactSnapshotThumbnail(
+  preferred: string | undefined,
+  fallback: string | undefined
+): string {
+  if (preferred) return preferred;
+  if (!fallback) return '';
+  return fallback.length <= MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS ? fallback : '';
+}
+
 export function stripPhotoDataUrlsFromSnapshot(
   snapshot: WorkspaceSnapshot
 ): WorkspaceSnapshot {
@@ -43,7 +62,7 @@ export function stripPhotoDataUrlsFromSnapshot(
       ? {
           animalPhotos: photos.map((p) => ({
             ...p,
-            thumbnailDataUrl: p.thumbnailDataUrl || p.dataUrl || '',
+            thumbnailDataUrl: compactSnapshotThumbnail(p.thumbnailDataUrl, p.dataUrl),
             dataUrl: '',
           })),
         }
@@ -54,7 +73,10 @@ export function stripPhotoDataUrlsFromSnapshot(
             f.tagPhotoDataUrl
               ? {
                   ...f,
-                  tagPhotoThumbnailDataUrl: f.tagPhotoThumbnailDataUrl || f.tagPhotoDataUrl,
+                  tagPhotoThumbnailDataUrl: compactSnapshotThumbnail(
+                    f.tagPhotoThumbnailDataUrl,
+                    f.tagPhotoDataUrl
+                  ),
                   tagPhotoDataUrl: undefined,
                 }
               : f
@@ -67,8 +89,10 @@ export function stripPhotoDataUrlsFromSnapshot(
             le.receiptPhotoDataUrl
               ? {
                   ...le,
-                  receiptPhotoThumbnailDataUrl:
-                    le.receiptPhotoThumbnailDataUrl || le.receiptPhotoDataUrl,
+                  receiptPhotoThumbnailDataUrl: compactSnapshotThumbnail(
+                    le.receiptPhotoThumbnailDataUrl,
+                    le.receiptPhotoDataUrl
+                  ),
                   receiptPhotoDataUrl: undefined,
                 }
               : le
@@ -157,7 +181,7 @@ export async function hydrateSnapshotWithPhotoDataUrls(
         return {
           ...p,
           dataUrl: resolved,
-          thumbnailDataUrl: p.thumbnailDataUrl || resolved,
+          thumbnailDataUrl: compactSnapshotThumbnail(p.thumbnailDataUrl, resolved),
         };
       });
     }
@@ -201,7 +225,10 @@ export async function hydrateSnapshotWithPhotoDataUrls(
         return {
           ...f,
           tagPhotoDataUrl: resolved,
-          tagPhotoThumbnailDataUrl: f.tagPhotoThumbnailDataUrl || resolved,
+          tagPhotoThumbnailDataUrl: compactSnapshotThumbnail(
+            f.tagPhotoThumbnailDataUrl,
+            resolved
+          ),
         };
       });
     }
@@ -245,7 +272,10 @@ export async function hydrateSnapshotWithPhotoDataUrls(
         return {
           ...le,
           receiptPhotoDataUrl: resolved,
-          receiptPhotoThumbnailDataUrl: le.receiptPhotoThumbnailDataUrl || resolved,
+          receiptPhotoThumbnailDataUrl: compactSnapshotThumbnail(
+            le.receiptPhotoThumbnailDataUrl,
+            resolved
+          ),
         };
       });
     }
