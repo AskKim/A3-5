@@ -1270,6 +1270,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-482.ts` — `pedigree-domain` — The Module Hider is now a contract every module has to satisfy: a hidden module leaves the bundle, the crawl surface and the install manifest, and a module a...
 
 - `src/domain/improvements/prose/imp-467.ts` — `pedigree-domain` — The written explanation for IMP-467, kept out of the boot payload.
+- `src/domain/improvements/entries/imp-476.ts` — `pedigree-domain` — IMP-476: the import/export hub's encrypted exports, delta guards and folder sync, plus the store's paused-write reporter and heap monitor.
+- `src/domain/improvements/prose/imp-476.ts` — `pedigree-domain` — Lazily loaded prose for IMP-476: which hub controls and store guards were dark, and the port-level traps a rewrite has to know about.
 - `src/domain/improvements/entries/imp-467.ts` — `pedigree-domain` — The ledger is greppable and about half its former length: every entry carries its id, legacy blocks keep the decision not the checklist, and the stale milest...
 
 - `src/domain/improvements/prose/imp-468.ts` — `pedigree-domain` — The written explanation for IMP-468, kept out of the boot payload.
