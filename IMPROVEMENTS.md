@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (444)
+## Logged Improvements (445)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4219,6 +4219,11 @@ Status:     active
 ## 2026-12-02 — The Idea Store Keeps Its IndexedDB Copy, OPFS Mirror And Native Bridge
 Why:        Captured ideas are the one store where the user has typed something and not yet filed it, so losing them is invisible: nothing downstream re-derives them.…
 Changed:    `src/storage/__tests__/capturedIdeasStore.test.ts`, `src/storage/capturedIdeasStore.ts`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-451.json`, `src/domain/improvements/entries/imp-451.ts`, `src/domain/improvements/prose/imp-451.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — A Failed Save Says Why
+Why:        A save that fails on a full phone must tell the user what to do — open Recovery & Backups, switch photos to Compact, free space — and leave a record support can read.…
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/persistenceFailureReporting.test.tsx`, `src/storage/cloudAppFolderSync.ts`, `src/storage/__tests__/cloudAppFolderSync.test.ts`, `src/domain/improvements/claims/IMP-452.json`, `src/domain/improvements/entries/imp-452.ts`, `src/domain/improvements/prose/imp-452.ts`, `docs/plans/handoff-error-logging.yaml`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — The Binder Is Built One Page At A Time
