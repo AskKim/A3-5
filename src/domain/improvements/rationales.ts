@@ -23,14 +23,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-536 (`Storage, Sync And Worker Failure Arms Actually Run`): the tokens `QuotaExceededError during streamed OPFS write` in src/engine/storage/__tests__/opfsStream.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-536#src/storage/__tests__/archiveWorkerFallback.test.ts#1':
     "The check is one invariant of IMP-536 (`Storage, Sync And Worker Failure Arms Actually Run`): the tokens `Web Worker unavailable in this browser context` in src/storage/__tests__/archiveWorkerFallback.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
-  'IMP-545#src/domain/pdfExporter.ts#1':
-    "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): the tokens `import { assemblePdfDocument } from './pdf/pdfDocument';`, `return assemblePdfDocument(objects);`, `export type { PdfRasterImage };` in src/domain/pdfExporter.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
-  'IMP-545#src/domain/pdf/pdfDocument.ts#1':
-    "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): the tokens `export function assemblePdfDocument(`, `%PDF-1.4` in src/domain/pdf/pdfDocument.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
-  'IMP-545#src/domain/pdf/pdfPrimitives.ts#1':
-    "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): the tokens `export function toPdfAscii(`, `export function isValidJpegImage(` in src/domain/pdf/pdfPrimitives.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
-  'IMP-546#src/domain/backupArchive.ts#1':
-    "The check is one invariant of IMP-546 (`Both Backup Builders Share One Photo Layout`): the tokens `function selectArchivePhotos(`, `function archivePhotoPlacement(`, `const { photos, animalById } = selectArchivePhotos(snapshot, filterSpecies);` in src/domain/backupArchive.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-016#src/components/routes/index.tsx#1':
     'One total view map is what keeps every route lazily loaded after the split: a route with no entry cannot render, and the shell never imports a screen itself.',
   'IMP-033#src/components/routes/development.tsx#1':
