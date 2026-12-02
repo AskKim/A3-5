@@ -22,7 +22,6 @@
 
 import {
   Activity,
-  AlertTriangle,
   ArrowLeft,
   ArrowLeftRight,
   BookOpen,
@@ -32,19 +31,14 @@ import {
   Clock,
   Cpu,
   Database,
-  Download,
   FolderSearch,
   HardDrive,
   Lightbulb,
   Lock,
   Radio,
   RefreshCw,
-  RotateCcw,
-  ShieldAlert,
   ShieldCheck,
   Terminal,
-  Trash2,
-  Unlock,
   Wifi,
   WifiOff,
   Zap,
@@ -78,7 +72,6 @@ import type { SyncConflictEntry, SyncOperation } from '../domain/syncOutbox';
 import {
   computeSnapshotCollectionFootprint,
   createDefaultSubunitOpenMap,
-  DESTRUCTIVE_CONFIRM_PHRASES,
   DEVELOPER_CONSOLE_SUBUNIT_IDS,
   DEVELOPER_CONSOLE_TABS,
   DeveloperConsoleSubunitId,
@@ -89,6 +82,7 @@ import {
   validateDiagnosticTriggerInput,
   validatePwaUpdatePolicyOverride,
 } from '../domain/developmentGuardrails';
+import { DestructiveResetLab } from './development/DestructiveResetLab';
 import { CURRENT_APP_VERSION } from '../domain/upgradeGate';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { PlatformDiagnosticEvent } from '@engine/bridge';
@@ -2762,299 +2756,31 @@ export function DevelopmentScreen({
           />
 
           {/* Safeguarded Multi-Step Destructive Reset Lab */}
-          <section
-            aria-labelledby={`${baseId}-destructive-lab-heading`}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-danger)] rounded-2xl p-4 sm:p-5 space-y-4"
-          >
-            <button
-              type="button"
-              aria-expanded={subunitOpen.destructive_lab}
-              aria-controls={`${baseId}-destructive-lab-panel`}
-              onClick={() => toggleSubunit('destructive_lab')}
-              className="w-full text-left flex items-start justify-between gap-3 group"
-            >
-              <div className="space-y-0.5 min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--workspace-danger)]">
-                  <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>DESTRUCTIVE DEVELOPER &amp; RESET LAB</span>
-                  <span className="font-mono text-[11px] font-medium text-[var(--workspace-muted)]">
-                    · {destructiveArmed ? 'Safety Armed' : 'Locked'}
-                  </span>
-                </div>
-                <h2
-                  id={`${baseId}-destructive-lab-heading`}
-                  className="font-display text-lg font-bold text-[var(--workspace-ink)]"
-                >
-                  Safeguarded Cache, Sync &amp; Data Reset Controls
-                </h2>
-                <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
-                  All destructive resets stay locked until you toggle <strong>Safety Arm</strong>{' '}
-                  and type each exact confirmation phrase.
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
-                {destructiveArmed ? (
-                  <Unlock className="w-4 h-4 text-[var(--workspace-danger)] shrink-0" aria-hidden="true" />
-                ) : (
-                  <Lock className="w-4 h-4 text-[var(--workspace-danger)] shrink-0" aria-hidden="true" />
-                )}
-                {subunitOpen.destructive_lab ? (
-                  <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
-                )}
-              </span>
-            </button>
-
-            {subunitOpen.destructive_lab && (
-              <div id={`${baseId}-destructive-lab-panel`} className="space-y-4 pt-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={archiveExportLock.isSubmitting}
-                    onClick={() => void handleDownloadPreResetJson()}
-                    className="min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95 disabled:opacity-50"
-                  >
-                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                    {archiveExportLock.isSubmitting ? 'Preparing JSON...' : 'Download Pre-Reset JSON'}
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-pressed={destructiveArmed}
-                    onClick={() => {
-                      setDestructiveArmed((armed) => !armed);
-                      setTmpPurgePhrase('');
-                      setSyncResetPhrase('');
-                      setWipePhrase('');
-                      setFactoryResetPhrase('');
-                      setLabError(null);
-                    }}
-                    className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 ${
-                      destructiveArmed
-                        ? 'bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] border-[var(--workspace-danger)]'
-                        : 'bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
-                    }`}
-                  >
-                    {destructiveArmed ? (
-                      <>
-                        <Unlock className="w-3.5 h-3.5" aria-hidden="true" />
-                        Safety Armed (Lock Again)
-                      </>
-                    ) : (
-                      <>
-                        <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                        Arm Destructive Controls
-                      </>
-                    )}
-                  </button>
-                </div>
-
-            {labError && (
-              <div
-                role="alert"
-                className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] text-xs flex items-start gap-2"
-              >
-                <AlertTriangle className="w-4 h-4 text-[var(--workspace-danger)] shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{labError}</span>
-              </div>
-            )}
-
-            {labFeedback && (
-              <div
-                role="status"
-                aria-live="polite"
-                className="p-2.5 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs flex items-start gap-2"
-              >
-                <CheckCircle2 className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{labFeedback}</span>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-              {/* 1. Purge OPFS /tmp Scratchpad */}
-              <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5">
-                <div>
-                  <div className="font-semibold text-[var(--workspace-ink)]">
-                    1. Purge OPFS /tmp Scratchpad
-                  </div>
-                  <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                    Reclaims abandoned ZIP/PDF temporary export files without touching vault backups
-                    or herd records.
-                  </p>
-                </div>
-                {destructiveArmed && (
-                  <div className="space-y-2 pt-2 border-t border-[var(--workspace-border)]">
-                    <div className="text-[11px] text-[var(--workspace-muted)]">
-                      Type{' '}
-                      <span className="font-mono font-bold text-[var(--workspace-ink)]">
-                        {DESTRUCTIVE_CONFIRM_PHRASES.purge_opfs_tmp}
-                      </span>{' '}
-                      to execute:
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        type="text"
-                        value={tmpPurgePhrase}
-                        onChange={(e) => setTmpPurgePhrase(e.target.value)}
-                        placeholder={DESTRUCTIVE_CONFIRM_PHRASES.purge_opfs_tmp}
-                        className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs uppercase"
-                      />
-                      <button
-                        type="button"
-                        disabled={
-                          destructiveLabLock.isSubmitting ||
-                          !isDestructiveActionConfirmationValid('purge_opfs_tmp', tmpPurgePhrase)
-                        }
-                        onClick={() => void handlePurgeTmpAction()}
-                        className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white font-semibold disabled:opacity-40 inline-flex items-center gap-1"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        Purge /tmp
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* 2. Reset Delta Sync Outbox & Reminders */}
-              <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5">
-                <div>
-                  <div className="font-semibold text-[var(--workspace-ink)]">
-                    2. Reset Delta Sync Outbox &amp; Conflict Queue
-                  </div>
-                  <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                    Clears pending peer delta operations and reminder snoozes while preserving
-                    every animal record.
-                  </p>
-                </div>
-                {destructiveArmed && (
-                  <div className="space-y-2 pt-2 border-t border-[var(--workspace-border)]">
-                    <div className="text-[11px] text-[var(--workspace-muted)]">
-                      Type{' '}
-                      <span className="font-mono font-bold text-[var(--workspace-ink)]">
-                        {DESTRUCTIVE_CONFIRM_PHRASES.clear_sync_outbox}
-                      </span>{' '}
-                      to execute:
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        type="text"
-                        value={syncResetPhrase}
-                        onChange={(e) => setSyncResetPhrase(e.target.value)}
-                        placeholder={DESTRUCTIVE_CONFIRM_PHRASES.clear_sync_outbox}
-                        className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs uppercase"
-                      />
-                      <button
-                        type="button"
-                        disabled={
-                          destructiveLabLock.isSubmitting ||
-                          !isDestructiveActionConfirmationValid('clear_sync_outbox', syncResetPhrase)
-                        }
-                        onClick={() => void handleClearSyncOutboxAction()}
-                        className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta)] text-white font-semibold disabled:opacity-40 inline-flex items-center gap-1"
-                      >
-                        <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                        Reset Sync Outbox
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* 3. Wipe All Workspace Records (Keep Species Settings) */}
-              <div className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-2.5">
-                <div>
-                  <div className="font-semibold text-[var(--workspace-danger)]">
-                    3. Clear All Workspace Records (Keep Species Setup)
-                  </div>
-                  <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                    Deletes all animals, photos, breedings, tasks, logs, and shows while preserving
-                    species profiles.
-                  </p>
-                </div>
-                {destructiveArmed && (
-                  <div className="space-y-2 pt-2 border-t border-[var(--workspace-border)]">
-                    <div className="text-[11px] text-[var(--workspace-muted)]">
-                      Type{' '}
-                      <span className="font-mono font-bold text-[var(--workspace-ink)]">
-                        {DESTRUCTIVE_CONFIRM_PHRASES.wipe_all_animals}
-                      </span>{' '}
-                      to wipe:
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        type="text"
-                        value={wipePhrase}
-                        onChange={(e) => setWipePhrase(e.target.value)}
-                        placeholder={DESTRUCTIVE_CONFIRM_PHRASES.wipe_all_animals}
-                        className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-danger)] font-mono text-xs uppercase"
-                      />
-                      <button
-                        type="button"
-                        disabled={
-                          destructiveLabLock.isSubmitting ||
-                          !isDestructiveActionConfirmationValid('wipe_all_animals', wipePhrase)
-                        }
-                        onClick={() => void handleWipeAllRecordsAction()}
-                        className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] font-semibold disabled:opacity-40 inline-flex items-center gap-1"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        Wipe All Records
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* 4. Factory Reset App & Restore Default Sample Data */}
-              <div className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-2.5">
-                <div>
-                  <div className="font-semibold text-[var(--workspace-danger)]">
-                    4. Factory Reset &amp; Reload Default Starter Data
-                  </div>
-                  <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                    Resets workspace settings, custom species, and all user data back to the clean
-                    factory sample database.
-                  </p>
-                </div>
-                {destructiveArmed && (
-                  <div className="space-y-2 pt-2 border-t border-[var(--workspace-border)]">
-                    <div className="text-[11px] text-[var(--workspace-muted)]">
-                      Type{' '}
-                      <span className="font-mono font-bold text-[var(--workspace-ink)]">
-                        {DESTRUCTIVE_CONFIRM_PHRASES.factory_restore}
-                      </span>{' '}
-                      to factory reset:
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        type="text"
-                        value={factoryResetPhrase}
-                        onChange={(e) => setFactoryResetPhrase(e.target.value)}
-                        placeholder={DESTRUCTIVE_CONFIRM_PHRASES.factory_restore}
-                        className="flex-1 min-w-[130px] min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-danger)] font-mono text-xs uppercase"
-                      />
-                      <button
-                        type="button"
-                        disabled={
-                          destructiveLabLock.isSubmitting ||
-                          !isDestructiveActionConfirmationValid('factory_restore', factoryResetPhrase)
-                        }
-                        onClick={() => void handleFactoryRestoreAction()}
-                        className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] font-semibold disabled:opacity-40 inline-flex items-center gap-1"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                        Factory Reset App
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-              </div>
-            )}
-          </section>
+          <DestructiveResetLab
+            baseId={baseId}
+            isPanelOpen={subunitOpen.destructive_lab}
+            toggleSubunit={toggleSubunit}
+            destructiveArmed={destructiveArmed}
+            setDestructiveArmed={setDestructiveArmed}
+            tmpPurgePhrase={tmpPurgePhrase}
+            setTmpPurgePhrase={setTmpPurgePhrase}
+            syncResetPhrase={syncResetPhrase}
+            setSyncResetPhrase={setSyncResetPhrase}
+            wipePhrase={wipePhrase}
+            setWipePhrase={setWipePhrase}
+            factoryResetPhrase={factoryResetPhrase}
+            setFactoryResetPhrase={setFactoryResetPhrase}
+            labError={labError}
+            setLabError={setLabError}
+            labFeedback={labFeedback}
+            archiveExportLock={archiveExportLock}
+            destructiveLabLock={destructiveLabLock}
+            handleDownloadPreResetJson={handleDownloadPreResetJson}
+            handlePurgeTmpAction={handlePurgeTmpAction}
+            handleClearSyncOutboxAction={handleClearSyncOutboxAction}
+            handleWipeAllRecordsAction={handleWipeAllRecordsAction}
+            handleFactoryRestoreAction={handleFactoryRestoreAction}
+          />
         </div>
       )}
     </div>

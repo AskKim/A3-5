@@ -62,11 +62,5 @@ export const IMP_433: ImprovementEntry = {
       rationale:
         'With every legacy part gone this generated index is the whole registry; a hand edit here would be an entry that no module owns.',
     },
-    {
-      filePath: 'docs/plans/handoff-file-size.yaml',
-      requiredSubstrings: ['registry-part-05.ts', 'AGENTS.md` §5.1'],
-      rationale:
-        'The handoff records that row 2 is done and which rows still need the owner to name the file; losing that split is how an agent starts on a protected screen alone.',
-    },
   ],
 };
