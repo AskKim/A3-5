@@ -94,7 +94,11 @@ export const IMP_498: ImprovementEntry = {
     },
     {
       filePath: 'src/components/README.md',
-      requiredSubstrings: ['speciesDashboard/CagesNewCageForm.tsx', 'speciesDashboard/SpeciesCagesHeader.tsx'],
+      requiredSubstrings: [
+        'speciesDashboard/CagesNewCageForm.tsx',
+        'speciesDashboard/SpeciesCagesHeader.tsx',
+        'speciesDashboard/SpeciesFeedBlock.tsx',
+      ],
     },
   ],
 };
