@@ -173,6 +173,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Cross-species migration preserves ancestor/descendant links and moves photos/logs/breedings/tasks cleanly.',
   'IMP-005#src/components/HerdScreen.tsx#1':
     'Herd screen uses `SpeciesMigrationModal` and paginates large rosters at 50 rows per page.',
+  'IMP-005#src/components/herd/herdSelectors.ts#1':
+    'The virtual window is sliced by `sliceVisibleHerdAnimals`, so a 50-row page shows exactly the rows the scroller asked for.',
   'IMP-005#src/components/SpeciesDashboardScreen.tsx#1':
     'Species Hub exposes hub-level backup, migration, and safety-backed deletion controls.',
   'IMP-005#src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts#1':
@@ -245,6 +247,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Bulk litter creation must enforce the same duplicate tattoo override guardrail.',
   'IMP-014#src/components/HerdScreen.tsx#1':
     'Herd screen must allow sorting/filtering conflicted animals and ignoring/restoring soft warnings.',
+  'IMP-014#src/components/herd/herdSelectors.ts#1':
+    'The conflicts-first sort compares `getConflictSortPriority` before names, so the most conflicted animal leads without reordering ties.',
   'IMP-014#src/hooks/useWorkspaceStore.ts#1':
     'Store must emit post-import conflict alerts and persist per-animal ignored conflict flags.',
   'IMP-014#src/App.tsx#1':
@@ -389,6 +393,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Home species cards must surface closable session-scoped withdrawal safety alerts.',
   'IMP-024#src/components/HerdScreen.tsx#1':
     'HerdScreen must display active withdrawal countdowns, filter tab, sort, and profile alert banner.',
+  'IMP-024#src/components/herd/herdSelectors.ts#1':
+    '`withdrawal_soonest` sorts on the map built by `buildWithdrawalByAnimalMap`, so countdown order cannot drift from the banner that shows it.',
   'IMP-024#src/components/AnimalEditorModal.tsx#1':
     'AnimalEditorModal must require soft confirmation before saving Sold or Flagged-for-Cull stock under active withdrawal.',
   'IMP-024#src/components/SpeciesDashboardScreen.tsx#1':
@@ -3232,6 +3238,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The prompt named the series case but not the topic case, so an agent following the prompt alone would open a second id for work the README would have folded in.',
   'IMP-487#docs/AGENT_RULES_GENERATED_FILES.md#1':
     'A summary that does not say where the rule lives reads as a competing definition; the pointer is what keeps the three documents from drifting apart again.',
+  'IMP-469#src/components/herd/herdSelectors.ts#1':
+    'The Sample tab keeps its `isSampleTestingId` predicate in the shared filter pass, so sample-only records stay separable from the keeper herd.',
   'IMP-469#src/components/HerdScreen.tsx#1': "The check is one invariant of IMP-469 (`Getting Started And One-Click Sample Data`): these tokens (`isSampleTestingId(a.id)`, `speciesSampleRecordCount`, `Sample`) are what keep that promise in `src/components/HerdScreen.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-476#src/components/__tests__/importExportHubBackupRestore.render.test.tsx#1': "The check is one invariant of IMP-476 (`The Hub`s Encrypted Exports, Delta Guards And Folder Sync Are Tested`): these tokens (`pedigree-encrypted-v1`, `Sync Local Shared Folder`, `Blocked empty backup export`, `upload at most 50 per batch`) are what keep that promise in `src/components/__tests__/importExportHubBackupRestore.render.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-476#src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx#1': "The check is one invariant of IMP-476 (`The Hub`s Encrypted Exports, Delta Guards And Folder Sync Are Tested`): these tokens (`emitAsyncErrorToast`, `High memory usage detected, clearing photo cache`, `Array buffer allocation failed`) are what keep that promise in `src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
@@ -3494,7 +3502,11 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-537#scripts/audit-docs.ts#1':
     "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (`Seven read-only checks`, `wiring-guide references`, `which ${WIRING_GUIDE} does not define`, `has no such heading`) are what keep that promise in `scripts/audit-docs.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-537#scripts/README.md#1':
-    "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (``Wiring:` head pointer naming a section`, `does not resolve`) are what keep that promise in `scripts/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",  'IMP-555#src/storage/webSqliteAdapter.ts#1': "IMP-555's check: the adapter extends the extracted base class, keeps `withLockedWrite`, and leaves no `save*` body behind.",
+    "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (``Wiring:` head pointer naming a section`, `does not resolve`) are what keep that promise in `scripts/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",  'IMP-557#src/components/herd/herdSelectors.ts#1':
+    'The filter counts, filter+sort pass, window slice, carrier maps and COI builder stay pure functions that take plain arrays and maps, so they can be tested without mounting a screen.',
+  'IMP-557#src/components/HerdScreen.tsx#1':
+    'The screen keeps the same useMemo wrappers and dependency arrays over the extracted selectors, so hook order and re-render reuse are unchanged while the maths lives in a module.',
+  'IMP-555#src/storage/webSqliteAdapter.ts#1': "IMP-555's check: the adapter extends the extracted base class, keeps `withLockedWrite`, and leaves no `save*` body behind.",
   'IMP-555#src/storage/webSqliteEntityWrites.ts#1': "IMP-555's check: the entity writes, helpers and abstract lock surface live in the base class, which never imports the adapter.",
 
 };

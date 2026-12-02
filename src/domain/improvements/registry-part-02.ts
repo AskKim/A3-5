@@ -500,7 +500,11 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/HerdScreen.tsx',
-        requiredSubstrings: ['buildWithdrawalByAnimalMap', 'withdrawal_soonest', 'Withdrawal ('],
+        requiredSubstrings: ['buildWithdrawalByAnimalMap', 'Withdrawal ('],
+      },
+      {
+        filePath: 'src/components/herd/herdSelectors.ts',
+        requiredSubstrings: ['withdrawal_soonest', 'withdrawalByAnimalId'],
       },
       {
         filePath: 'src/components/AnimalEditorModal.tsx',

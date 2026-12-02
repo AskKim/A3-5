@@ -44,6 +44,14 @@ import {
   HerdSortOption,
   useHerdFilterState,
 } from './herd/useHerdFilterState';
+import {
+  buildCarrierAnalysisById,
+  buildFullCarrierAnalysisById,
+  buildVisibleCoiByAnimalId,
+  countHerdFilterTabCounts,
+  filterAndSortHerdAnimals,
+  sliceVisibleHerdAnimals,
+} from './herd/herdSelectors';
 import { lazyNamedRoute } from '../utils/lazyRoute';
 import { HerdModalSuspenseBoundary } from './herd/HerdModalSuspenseBoundary';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
@@ -61,11 +69,9 @@ import {
   AnimalWithdrawalEvaluation,
   buildWithdrawalByAnimalMap,
 } from '../domain/alerts';
-import { AnimalSaveDraft, getConflictSortPriority } from '../domain/animalConflicts';
+import { AnimalSaveDraft } from '../domain/animalConflicts';
 import {
-  analyzeAnimalCarrierLineage,
   AnimalCarrierLineageAnalysis,
-  doesAnimalMatchCarrierFilter,
   formatClearedProofBadge,
   getAnimalCarrierDisclosures,
   getCarrierTraitSuggestionsForSpecies,
@@ -110,10 +116,7 @@ import {
   buildPetBirthCertificateFileName,
   generatePetBirthCertificateHtml,
 } from '../domain/alternativeCertificates';
-import {
-  createSpeciesCoiEvaluator,
-  getPedigreeCompletenessSummary,
-} from '../domain/pedigreeCalculator';
+import { getPedigreeCompletenessSummary } from '../domain/pedigreeCalculator';
 import { SpeciesMigrationOptions } from '../domain/speciesMigration';
 import {
   BatchPrintOptions,
@@ -631,36 +634,10 @@ export function HerdScreen({
     archivedCount,
     needsAttentionCount,
     withdrawalCount,
-  } = useMemo(() => {
-    let male = 0;
-    let female = 0;
-    let junior = 0;
-    let active = 0;
-    let forSale = 0;
-    let archived = 0;
-    let needsAttention = 0;
-    let withdrawal = 0;
-    for (const a of animals) {
-      if (a.sex === 'Male') male++;
-      else if (a.sex === 'Female') female++;
-      if (a.status === 'Junior') junior++;
-      if (isAnimalArchived(a)) archived++;
-      else active++;
-      if (isAnimalAvailableForSale(a)) forSale++;
-      if (doesAnimalNeedAttention(a)) needsAttention++;
-      if (withdrawalByAnimalId.get(a.id)?.isActive) withdrawal++;
-    }
-    return {
-      maleCount: male,
-      femaleCount: female,
-      juniorCount: junior,
-      activeCount: active,
-      forSaleCount: forSale,
-      archivedCount: archived,
-      needsAttentionCount: needsAttention,
-      withdrawalCount: withdrawal,
-    };
-  }, [animals, withdrawalByAnimalId]);
+  } = useMemo(
+    () => countHerdFilterTabCounts(animals, withdrawalByAnimalId),
+    [animals, withdrawalByAnimalId]
+  );
 
   const speciesGeneticsSpec = useMemo(
     () => getGeneticsSpecForSpecies(speciesProfile.name),
@@ -674,90 +651,38 @@ export function HerdScreen({
 
   const hasCarrierFilter = carrierFilterMode !== 'all' || carrierTraitQuery.trim().length > 0;
 
-  const fullCarrierAnalysisById = useMemo(() => {
-    const map = new Map<string, AnimalCarrierLineageAnalysis>();
-    if (!hasCarrierFilter) return map;
-    for (const a of animals) {
-      map.set(a.id, analyzeAnimalCarrierLineage(a, herdById));
-    }
-    return map;
-  }, [animals, herdById, hasCarrierFilter]);
+  const fullCarrierAnalysisById = useMemo(
+    () => buildFullCarrierAnalysisById(animals, herdById, hasCarrierFilter),
+    [animals, herdById, hasCarrierFilter]
+  );
 
-  const filteredAnimals = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const filtered = animals.filter((a) => {
-      const archived = isAnimalArchived(a);
-      if (filterKey === 'Male' && a.sex !== 'Male') return false;
-      if (filterKey === 'Female' && a.sex !== 'Female') return false;
-      if (filterKey === 'Junior' && a.status !== 'Junior') return false;
-      if (filterKey === 'Active' && archived) return false;
-      if (filterKey === 'ForSale' && !isAnimalAvailableForSale(a)) return false;
-      if (filterKey === 'Archived' && !archived) return false;
-      if (filterKey === 'Withdrawal' && !withdrawalByAnimalId.get(a.id)?.isActive) return false;
-      if (filterKey === 'NeedsAttention' && !doesAnimalNeedAttention(a)) return false;
-      if (filterKey === 'Sample' && !isSampleTestingId(a.id)) return false;
-      if (filterKey === 'Conflicts' && !conflictsByAnimalId.get(a.id)?.hasAnyConflict) {
-        return false;
-      }
-
-      if (hasCarrierFilter) {
-        const analysis = fullCarrierAnalysisById.get(a.id);
-        if (!analysis || !doesAnimalMatchCarrierFilter(analysis, carrierFilterMode, carrierTraitQuery)) {
-          return false;
-        }
-      }
-
-      if (!q) return true;
-      return (
-        a.name.toLowerCase().includes(q) ||
-        a.id.toLowerCase().includes(q) ||
-        a.tattoo.toLowerCase().includes(q) ||
-        a.registrationNumber.toLowerCase().includes(q) ||
-        a.grandChampionNumber.toLowerCase().includes(q) ||
-        a.breed.toLowerCase().includes(q) ||
-        a.variety.toLowerCase().includes(q) ||
-        a.cageLocation.toLowerCase().includes(q)
-      );
-    });
-
-    if (sortBy === 'default') return filtered;
-
-    return [...filtered].sort((a, b) => {
-      if (sortBy === 'conflicts_first') {
-        const pa = getConflictSortPriority(conflictsByAnimalId.get(a.id));
-        const pb = getConflictSortPriority(conflictsByAnimalId.get(b.id));
-        if (pa !== pb) return pa - pb;
-        return a.name.localeCompare(b.name);
-      }
-      if (sortBy === 'withdrawal_soonest') {
-        const wa = withdrawalByAnimalId.get(a.id)?.daysRemaining ?? Number.POSITIVE_INFINITY;
-        const wb = withdrawalByAnimalId.get(b.id)?.daysRemaining ?? Number.POSITIVE_INFINITY;
-        if (wa !== wb) return wa - wb;
-        return a.name.localeCompare(b.name);
-      }
-      if (sortBy === 'name') {
-        return a.name.localeCompare(b.name);
-      }
-      if (sortBy === 'tattoo') {
-        return (a.tattoo || '').localeCompare(b.tattoo || '') || a.name.localeCompare(b.name);
-      }
-      if (sortBy === 'newest_dob') {
-        return (b.birthDateIso || '').localeCompare(a.birthDateIso || '') || a.name.localeCompare(b.name);
-      }
-      return 0;
-    });
-  }, [
-    animals,
-    query,
-    filterKey,
-    sortBy,
-    hasCarrierFilter,
-    carrierFilterMode,
-    carrierTraitQuery,
-    fullCarrierAnalysisById,
-    conflictsByAnimalId,
-    withdrawalByAnimalId,
-  ]);
+  const filteredAnimals = useMemo(
+    () =>
+      filterAndSortHerdAnimals({
+        animals,
+        query,
+        filterKey,
+        sortBy,
+        hasCarrierFilter,
+        carrierFilterMode,
+        carrierTraitQuery,
+        fullCarrierAnalysisById,
+        conflictsByAnimalId,
+        withdrawalByAnimalId,
+      }),
+    [
+      animals,
+      query,
+      filterKey,
+      sortBy,
+      hasCarrierFilter,
+      carrierFilterMode,
+      carrierTraitQuery,
+      fullCarrierAnalysisById,
+      conflictsByAnimalId,
+      withdrawalByAnimalId,
+    ]
+  );
 
   // Only show dedicated Animal Page when user explicitly opened an animal (`selectedAnimalId`)
   const activeAnimal = useMemo(() => {
@@ -860,13 +785,11 @@ export function HerdScreen({
 
   const visibleAnimals = useMemo(
     () =>
-      filteredAnimals.length > 0 &&
-      herdVirtual.windowRange.endIndex >= herdVirtual.windowRange.startIndex
-        ? filteredAnimals.slice(
-            herdVirtual.windowRange.startIndex,
-            herdVirtual.windowRange.endIndex + 1
-          )
-        : [],
+      sliceVisibleHerdAnimals(
+        filteredAnimals,
+        herdVirtual.windowRange.startIndex,
+        herdVirtual.windowRange.endIndex
+      ),
     [
       filteredAnimals,
       herdVirtual.windowRange.startIndex,
@@ -874,44 +797,27 @@ export function HerdScreen({
     ]
   );
 
-  const carrierAnalysisById = useMemo(() => {
-    if (hasCarrierFilter) return fullCarrierAnalysisById;
-    const map = new Map<string, AnimalCarrierLineageAnalysis>();
-    if (activeAnimal) {
-      map.set(activeAnimal.id, analyzeAnimalCarrierLineage(activeAnimal, herdById));
-    }
-    for (const a of visibleAnimals) {
-      if (!map.has(a.id)) {
-        map.set(a.id, analyzeAnimalCarrierLineage(a, herdById));
-      }
-    }
-    return map;
-  }, [hasCarrierFilter, fullCarrierAnalysisById, activeAnimal, visibleAnimals, herdById]);
-
+  const carrierAnalysisById = useMemo(
+    () =>
+      buildCarrierAnalysisById(
+        hasCarrierFilter,
+        fullCarrierAnalysisById,
+        activeAnimal,
+        visibleAnimals,
+        herdById
+      ),
+    [hasCarrierFilter, fullCarrierAnalysisById, activeAnimal, visibleAnimals, herdById]
+  );
   const activeLineageAnalysis = useMemo(
     () => (activeAnimal ? carrierAnalysisById.get(activeAnimal.id) ?? null : null),
     [activeAnimal, carrierAnalysisById]
   );
 
-  const visibleCoiByAnimalId = useMemo(() => {
-    if (!activeAnimal && visibleAnimals.length === 0) return coiByAnimalId;
-    const needCompute =
-      (activeAnimal && !coiByAnimalId.has(activeAnimal.id)) ||
-      visibleAnimals.some((a) => !coiByAnimalId.has(a.id));
-    if (!needCompute) return coiByAnimalId;
-    const evaluator = createSpeciesCoiEvaluator(herdById);
-    const map = new Map(coiByAnimalId);
-    if (activeAnimal && !map.has(activeAnimal.id)) {
-      map.set(activeAnimal.id, evaluator.calculateAnimalCoi(activeAnimal));
-    }
-    for (const a of visibleAnimals) {
-      if (!map.has(a.id)) {
-        map.set(a.id, evaluator.calculateAnimalCoi(a));
-      }
-    }
-    return map;
-  }, [activeAnimal, visibleAnimals, coiByAnimalId, herdById]);
-
+  const visibleCoiByAnimalId = useMemo(
+    () =>
+      buildVisibleCoiByAnimalId(activeAnimal, visibleAnimals, coiByAnimalId, herdById),
+    [activeAnimal, visibleAnimals, coiByAnimalId, herdById]
+  );
   const checkedIdSet = useMemo(() => new Set(checkedIds), [checkedIds]);
   const filteredIds = useMemo(() => filteredAnimals.map((a) => a.id), [filteredAnimals]);
   const filteredIdSet = useMemo(() => new Set(filteredIds), [filteredIds]);

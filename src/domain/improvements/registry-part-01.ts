@@ -164,6 +164,10 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['SpeciesMigrationModal', 'HERD_PAGE_SIZE'],
       },
       {
+        filePath: 'src/components/herd/herdSelectors.ts',
+        requiredSubstrings: ['sliceVisibleHerdAnimals'],
+      },
+      {
         filePath: 'src/components/SpeciesDashboardScreen.tsx',
         requiredSubstrings: ['SpeciesMigrationModal', 'exportTimestampedSpeciesBackup'],
       },
@@ -458,7 +462,11 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/HerdScreen.tsx',
-        requiredSubstrings: ['conflicts_first', 'duplicateTattooPeers'],
+        requiredSubstrings: ['duplicateTattooPeers'],
+      },
+      {
+        filePath: 'src/components/herd/herdSelectors.ts',
+        requiredSubstrings: ['conflicts_first', 'getConflictSortPriority'],
       },
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
