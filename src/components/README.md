@@ -45,6 +45,8 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `SampleDataNotice.tsx` | The sample-data strip shared by Home and Settings: counts, Explore more and one-click removal. |
 | `RouteHeading.tsx` | Renders the single page `<h1>` for the routes whose screens have no heading of their own, and drives the route title/focus chrome. |
 | `SpeciesDashboardScreen.tsx` | The at-a-glance hub for one species: pregnancies, today's chores, what needs attention. |
+| `SpeciesHubBlocks.tsx` | The hub's block map, moved out of the screen unchanged: one section per block id in the order the screen hands over; ordering and handlers stay with the screen. |
+| `SpeciesHubBlocks.tsx` | The hub's block map: each panel (attention alerts, breedings, feed, cages, shows, chores) mounted from one typed deps object, so the screen keeps state and the block markup moves out of it. |
 | `speciesDashboardStoreProps.ts` | The dashboard's store seam: narrows the facades to the screen's own key door and holds the adapter calls its panels take. |
 | `herdScreenStoreProps.ts` | The herd registry's store seam: narrows the facades to the screen's own `Pick` door, derives nothing twice, and holds the adapter calls the screen takes in `bindHerdScreenActions`. |
 | `developmentScreenStoreProps.ts` | The same seam for the developer console: shell, backup, sync, photo, species and data facades in, `DevelopmentScreen` props out. |
@@ -177,6 +179,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 
 | File | Holds |
 | --- | --- |
+| `SpeciesHubBlocks.tsx` | The Species Hub's extracted block map — the memoised header, cage, pairing, chore-row, checkoff, feed and show blocks the dashboard mounts, so each one is imported once and handed its handlers from the screen. |
 | `speciesDashboard/CagesNewCageForm.tsx` | The Cages & Pens "Add Location" card — eleven fields, the collapsible feedlot / maintenance section, Cancel and Save; field state, the section flag and the submit handler stay with the screen. |
 | `speciesDashboard/SpeciesFeedBlock.tsx` | The Feed Inventory & Lot Ledger card body — heading row, recall banner, three stock figures and the first three lots; batches, the summary memo and navigation stay with the screen. |
 | `speciesDashboard/SpeciesShowWithdrawalWarning.tsx` | The amber warning in the show editor when a medication withdrawal period overlaps the show date, with Adjust Selection and Save Show Anyway; presentational, with the pending warning and submit lock kept by the screen. |

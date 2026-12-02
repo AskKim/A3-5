@@ -40,16 +40,24 @@ export const IMP_500: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/components/SpeciesDashboardScreen.tsx',
-      requiredSubstrings: ['SpeciesDashboardScreen'],
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
+      requiredSubstrings: [
+        '<SpeciesShowsHeader',
+        'onAddShow={openNewShowEditor}',
+        'reorderControls={renderReorderControls()}',
+      ],
     },
     {
       filePath: 'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',
       requiredSubstrings: ['Add Show'],
     },
     {
-      filePath: 'src/components/SpeciesHubBlocks.tsx',
-      requiredSubstrings: ['<SpeciesShowsHeader', 'onAddShow={openNewShowEditor}', 'reorderControls={renderReorderControls()}'],
+      filePath: 'src/components/SpeciesDashboardScreen.tsx',
+      requiredSubstrings: [
+        'SpeciesHubBlocks',
+        '<SpeciesHubBlockMap',
+        'blockIds={orderedBlockIds}',
+      ],
     },
   ],
 };
