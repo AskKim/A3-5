@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (477)
+## Logged Improvements (478)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3056,4 +3056,10 @@ Status:     active
 Id:         IMP-510
 Why:        The show rows carried four different actions and an E-Leg gallery inline in the hub. Lifting them leaves the editor and the hub's render loop as the only show-related code in the screen.
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowsList.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-510.json`, `src/domain/improvements/entries/imp-510.ts`, `src/domain/improvements/prose/imp-510.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Show Editor Header Stands Alone
+Id:         IMP-511
+Why:        The editor heading is the first thing a breeder reads when logging a show, and it was buried 650 lines into the screen. Lifting it is a start on the dialog, but the panel's size is the real finding: it reads about forty state variables and…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowEditorHeader.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-511.json`, `src/domain/improvements/entries/imp-511.ts`, `src/domain/improvements/prose/imp-511.ts`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
