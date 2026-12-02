@@ -1307,6 +1307,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The logger cannot report through the channel it just failed on: the fallback binding must be captured before the interceptor installs, the re-entrancy flag must stay, and the storage messages are the only record that the history is incomplete.',
   'IMP-434#src/storage/__tests__/crashLoggerSelfReporting.test.ts#1':
     'One test per storage arm keeps the failure observable: a broken IndexedDB must reach the console once, resolve the public function, and never feed its own message back into the log.',
+  'IMP-443#src/sw.ts#1':
+    'The worker is the only code that sees a share body, so the console line, the client postMessage and the intake call have to stay in the one handler that runs before the redirect.',
+  'IMP-443#src/domain/shareTargetIntake.ts#1':
+    'The intake must return refusals as values: the worker still owes the user a redirect, and a thrown storage error would replace the import hub with an error page.',
+  'IMP-443#src/app/ports/incomingFile.tsx#1':
+    'The page converts the worker notice into a diagnostics entry and collects parked files at once, which is the only record a user or support reader can reach after an empty inbox.',
+  'IMP-443#src/domain/__tests__/shareTargetIntake.test.ts#1':
+    'These cases are the whole refusal matrix, and the worker cannot be booted in a test: without them a future refactor can silently turn every refusal back into an empty inbox.',
+  'IMP-443#src/app/ports/__tests__/incomingFilePort.test.ts#1':
+    'The notice handler is judged by the diagnostic it records, so an accepted and a refused share each have a test that fails if the page stops listening.',
   'IMP-442#prompts/preflight/uni/manifest/preflight.manifest.json#1':
     'The coverage block is the register the new lint rules read. Without it the report and triage checks do not fail, they skip, which is the drift this fix exists to stop; the report pointer is what ties a completed step to a durable artifact, and `release-recovery` is the step that carries the one-way clock.',
   'IMP-442#prompts/preflight/uni/scripts/preflight-lint.mjs#1':
