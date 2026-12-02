@@ -5,14 +5,14 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1377
+- **Total Non-Test Source Modules:** 1378
 - **Reusable Framework (non-content-specific):** 68 (4.9%)
   - Engine Foundation (`src/engine/`): 36
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1309 (95.1%)
+- **Content-Specific Modules:** 1310 (95.1%)
   - Domain Engines (`src/domain/`): 1045
-  - App Composition & Configs (`src/app/`): 35
+  - App Composition & Configs (`src/app/`): 36
   - Storage Adapters & Workers (`src/storage/`): 33
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 64
@@ -119,7 +119,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1309)
+## 2. Content-Specific Modules (1310)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (1045)
 
@@ -1171,7 +1171,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (35)
+### Application Composition & Configs (`src/app/`, `@app/*`) (36)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1180,6 +1180,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/animalProfileSchema.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/appConfig.interface.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/index.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/moduleChangelog.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ModuleHider.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleHiderIds.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleSharedCode.ts` | Application-level species/domain configuration or dependency-injection wiring. |

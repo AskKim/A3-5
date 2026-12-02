@@ -29,6 +29,11 @@
  * launchers, its declared build payloads (`MODULE_BUILD_PAYLOADS`) and the panels it owns alone
  * (`MODULE_BUILD_STUBS`), so nothing it owns alone reaches the release: only the code a staying screen
  * imports for itself remains.
+ *
+ * The changelog follows the switch, in both directions: `verify:changelog-modules` fails a release
+ * note that advertises a hidden module (or never says it is missing), and after flipping one word
+ * here `npm run changelog:modules -- --write` strips the line and adds the "not in this build" note.
+ * Terms for each hideable feature live in `./moduleChangelog.ts`.
  */
 
 /**

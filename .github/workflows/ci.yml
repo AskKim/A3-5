@@ -95,13 +95,14 @@ jobs:
       - name: Verify no silent catch swallows an error without a written reason
         run: npm run verify:silent-catches
 
-      - name: Verify module catalog, Android wrapper, contract and versions
+      - name: Verify module catalog, Android wrapper, contract, versions and changelog
         run: |
           npm run verify:modules
           npm run verify:inventory
           npm run verify:android
           npm run verify:contract
           npm run verify:versions
+          npm run verify:changelog-modules
           npm run verify:facades
 
       - name: Verify every module can leave the build
