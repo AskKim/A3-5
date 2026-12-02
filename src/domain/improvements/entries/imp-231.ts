@@ -41,7 +41,6 @@ export const IMP_231: ImprovementEntry = {
       requiredSubstrings: ['rawSettings.workspaceName || rawSettings.warrenName', "typeof rawSettings.workspaceNameOnboarded === 'boolean'"],
     },
     {
-      // The merge half of the outbox split out of syncOutbox.ts (syncOutbox/merge.ts).
       filePath: 'src/domain/syncOutbox/merge.ts',
       requiredSubstrings: ["const fieldName = op.field_name;", 'settings as unknown as Record<string, unknown>'],
     },

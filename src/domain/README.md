@@ -69,8 +69,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `encryptedExport.ts` | Password-protected export envelopes. |
 | `workspaceBackupParsing.ts` | Readers that normalize a JSON backup one entity family at a time; `syncAndExports.ts` keeps the entry point. |
 | `syncAndExports.ts` | Multi-device merging and the export formats. |
-| `syncOutbox.ts` | The pending-change queue and field-level collision settlement; the two halves below hold the pure helpers. |
-| `syncOutbox/diffing.ts` | The diff envelope builder: one place that turns a snapshot pair into queued operations. |
+| `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
+| `syncOutbox/diffing.ts` | The diff-envelope builder — per-field operations with their own logical counters, extracted from the outbox module. |
 | `syncConflictExpiry.ts` | When old sync conflicts leave the review log. |
 | `syncRetention.ts` | Trimming the sync log. |
 | `p2pSyncProtocol.ts` | The rules two devices follow when exchanging changes on a LAN. |
@@ -165,3 +165,5 @@ These are re-exported from the module they came out of, so no call site moved.
 | `pdf/pdfPrimitives.ts` | The PDF text folding, line wrapping, byte encoders and JPEG guard the exporter uses. |
 | `pdf/pdfDocument.ts` | The PDF 1.4 object, xref and trailer writer shared by the pedigree exporters. |
 | `syncAndExports/thermalCageCard.ts` | The thermal cage card and PDF-ready snapshot builders. |
+| `syncOutbox/diffing.ts` | Turning two workspace snapshots into field-level sync operations. |
+| `syncOutbox/merge.ts` | Replaying a peer delta field by field and recording same-field collisions. |
