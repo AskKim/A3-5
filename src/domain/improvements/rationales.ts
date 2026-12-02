@@ -3344,4 +3344,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The screen composes the extracted part instead of a copy, which is what keeps "the show editor header stands alone" from becoming a second inline definition.',
   'IMP-511#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The suite drives this through the dashboard, so the split is checked against the states a keeper reaches rather than by inspection.',
+  "IMP-512#src/components/speciesDashboard/SpeciesShowWithdrawalWarning.tsx#1":
+    "The Show Withdrawal Warning Stands Alone keeps this markup in SpeciesShowWithdrawalWarning.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
+  "IMP-512#src/components/SpeciesDashboardScreen.tsx#1":
+    "The Show Withdrawal Warning Stands Alone keeps this markup in SpeciesDashboardScreen.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
+  "IMP-512#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1":
+    "The Show Withdrawal Warning Stands Alone keeps this markup in speciesDashboardCageAndShow.render.test.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
 };
