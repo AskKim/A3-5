@@ -3171,35 +3171,51 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A reminder that cannot be shown is user-visible data loss; logging the due reminder keeps the failure auditable.',
   'IMP-481#src/app/ports/incomingFile.tsx#1':
     'A dropped, undecodable incoming file must be named, because otherwise a share from another app looks like it succeeded.',
+  'IMP-053#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
+    "The CRM module is only needed when a client register is written, so it has to stay a dynamic import in the family file that now owns those writes.",
+  'IMP-282#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
+    "Backup import stays in the collection slice so it keeps using the same write queue, which is why importBackupArchiveBytes has to remain reachable from the family file the split produced.",
+  'IMP-355#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
+    "The suite drives createCrmReminderTask directly, so the reminder writer has to stay exported from the family file the split made; a rename that leaves the test pointing at nothing should fail this gate, not pass silently.",
+  'IMP-476#src/components/__tests__/importExportHubBackupRestore.render.test.tsx#1':
+    "These cases are the only coverage of the encrypted export path, so the envelope name, the folder-sync control, the blocked empty backup and the 50-file delta cap all have to stay asserted rather than assumed.",
+  'IMP-476#src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx#1':
+    "The pause reporter and the heap monitor are the two guards that keep a background pause from reading as a failure and a full tab from being killed, so the toast, the low-memory sentence and the 80% photo-cache clear stay pinned.",
+  'IMP-476#vitest.config.ts#1':
+    "The components floor only ratchets if the number lives in one place: the entry records the statements, branches and lines floors this slice earned.",
+  'IMP-483#src/hooks/workspaceStore/useCollectionActions.ts#1':
+    "The composer is what the store still returns: useCollectionActions has to keep assembling every family hook, or a callback disappears from the frozen surface while all the family files still compile.",
+  'IMP-483#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
+    "Ledger entries, processing batches and youth project books move here together because they share the revision to outbox to reload order; the dress-out calculation stays behind a dynamic import.",
+  'IMP-483#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
+    "Client contacts, the waitlist and animal reservations keep their cascade in one file: a reservation save only touches its waitlist row for an Active or Matched entry.",
+  'IMP-483#src/hooks/workspaceStore/collectionLogActions.ts#1':
+    "Wool harvests, mileage and journal entries share one draft shape, so one file is what stops three copies of the same trim-and-default builder.",
+  'IMP-483#src/hooks/workspaceStore/collectionJudgeNotebookActions.ts#1':
+    "Judge clubs, assignments and expenses are read together on the judges screen; splitting them apart reintroduces the cross-family imports the split removed.",
+  'IMP-483#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
+    "The follow-up task a reminder creates is the one place a CRM reminder becomes a task, so it stays separate from the client registers it reads.",
+  'IMP-483#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
+    "JSON and archive backup import go through the same write queue as every other collection save, which is why they stay inside this slice instead of a backup-only hook.",
+  'IMP-483#src/hooks/__tests__/collectionActions.test.tsx#1':
+    "The suite is what proves the split kept the behaviour: every family is driven through the composer's surface, so a renamed or dropped callback fails here rather than in the field.",
   'IMP-475#src/domain/syncAndExports.ts#1':
     'The seven parse helpers stay reachable through the sync/export module: the exporter registry, the archive reader and the suite import them from there, so the split moved the bodies, not the public door.',
   'IMP-468#src/domain/improvements/granularity.ts#1':
     'The three halves are one behaviour: a quiet day is audited at its newest ledger day, the overlap set includes invariant paths, and a component or prompt tree resolves to a topic instead of the category default.',
   'IMP-468#src/domain/__tests__/granularity.test.ts#1':
     'The quiet-day case is exactly what the old audit reported as nothing; pinning it is what stops a later change from silently restoring the empty report.',
-  'IMP-053#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
-    'The lazy import is the boundary: client and CRM stores must keep loading on demand rather than riding the workspace store boot chunk.',
-  'IMP-282#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
-    'The archive import must stay reachable from the split hook module; moving it out of the store without this export would quietly drop .zip restore.',
-  'IMP-355#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
-    'Reminder creation lives with the CRM actions after the split; the store facade must keep delegating to it.',
-  'IMP-483#src/hooks/workspaceStore/useCollectionActions.ts#1':
-    'The facade is the only door: the dependency type and the per-domain hooks are what let a screen import actions without reaching into a store module.',
-  'IMP-483#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
-    'Ledger and youth-project actions keep their own module so a finance edit does not pull the whole collection surface into a chunk.',
-  'IMP-483#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
-    'Reservations and waitlist actions stay together here because they share the same client register state.',
-  'IMP-483#src/hooks/workspaceStore/collectionLogActions.ts#1':
-    'Wool and journal actions move together: both are append-only records edited from the same screen.',
-  'IMP-483#src/hooks/workspaceStore/collectionJudgeNotebookActions.ts#1':
-    'Judge club and expense actions belong with the notebook they edit; splitting them would duplicate the notebook lookup.',
-  'IMP-483#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
-    'The reminder action is the CRM hook outward edge; keeping it here means one module owns task creation.',
-  'IMP-483#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
-    'Both import paths stay behind one hook so a screen can offer JSON and archive restore without knowing which reader runs.',
-  'IMP-483#src/hooks/__tests__/collectionActions.test.tsx#1':
-    'The suite exercises the composed facade, which is the only shape a screen uses; per-module tests would miss a missing delegation.',
   'IMP-457#src/app/ports/cloudAppFolderSync.ts#1':
     'This file carries part of this slice; the pin is what stops a later refactor from dropping that part silently.',
 
+  'IMP-062#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/PedigreeAssetPathHandler.kt#1':
+    "The asset handler is the only place a WebView request is resolved to a file on disk, so the status.json guard has to stay: without it a crafted path reads outside the packaged assets.",
+  'IMP-457#src/components/SettingsAndSyncScreen.tsx#1':
+    "The screen must keep reaching cloud folder sync through its port, not the storage module, or the screen and the sync slice compile against different contracts.",
+  'IMP-486#src/components/speciesDashboard/NewTaskForm.tsx#1':
+    "The form is standalone now: NewTaskForm, its props interface, the Save Chore label and TASK_CATEGORIES have to live here, or the extraction leaves the dashboard carrying the form again.",
+  'IMP-486#src/components/SpeciesDashboardScreen.tsx#1':
+    "The dashboard keeps the wiring: it must still render <NewTaskForm with submitTask and setTaskCategory, so the extraction moves the markup without changing who owns the state.",
+  'IMP-486#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
+    "The suite is what proves the form still saves from the dashboard: it opens Add Chore and presses Save Chore through the screen, not the component in isolation.",
 };
