@@ -51,5 +51,13 @@ export const IMP_500: ImprovementEntry = {
       filePath: 'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',
       requiredSubstrings: ['Add Show'],
     },
+    {
+      filePath: 'src/components/SpeciesDashboardScreen.tsx',
+      requiredSubstrings: [
+        'SpeciesHubBlocks',
+        '<SpeciesHubBlockMap',
+        'blockIds={orderedBlockIds}',
+      ],
+    },
   ],
 };

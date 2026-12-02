@@ -18,7 +18,8 @@
  *
  *   1. HARD — a budget token an OPEN row quotes (chunk count, static edges, cycle count, boot
  *      chunks/KiB, precache entries/KiB, largest code chunk) must equal what
- *      `scripts/chunk-budget.json` measured, with the cycle count taken from
+ *      `scripts/chunk-budget.json` measured (a before/after pair is judged on its current value),
+ *      with the cycle count taken from
  *      `scripts/chunk-cycle-allowlist.json` (the ratchet is the record of allowed cycles, so it is
  *      the source of truth for that one, not the budget file). Only `[TODO]`/`[WIP]` rows are held
  *      to this: those are the instructions the next chat acts on, and a number the tree contradicts
@@ -177,11 +178,16 @@ const TOKEN_PATTERNS: { name: string; pattern: RegExp }[] = [
 ];
 
 function tokensIn(row: string): Token[] {
+  // A row that records a before/after pair — "pushed the largest chunk from 366 KiB to 367 KiB" —
+  // names the old measurement as history. Only the value the row says the tree has *now* can be
+  // compared, so the "from … to" half is dropped before the numbers are read; without this, a row
+  // that is exactly right fails the moment the change it describes lands.
+  const current = row.replace(/\bfrom\s+[\d,]+\s*(?:KiB|chunks?|entries|edges?)\s+to\s+/gi, 'to ');
   const found: Token[] = [];
   for (const { name, pattern } of TOKEN_PATTERNS) {
     pattern.lastIndex = 0;
     let match: RegExpExecArray | null;
-    while ((match = pattern.exec(row)) !== null) {
+    while ((match = pattern.exec(current)) !== null) {
       found.push({ name, value: num(match[1]), quoted: match[0] });
     }
   }
