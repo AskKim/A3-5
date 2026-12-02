@@ -55,7 +55,7 @@ The app ships two engines — IndexedDB and sql.js/OPFS — and `memory-audit` o
 
 ## 6. Report, Triage And Exit Contract
 
-- Write `prompts/preflight/uni/reports/data-lifecycle.md` (cap 60 lines):
+- Write `prompts/preflight/uni/reports/data-lifecycle.md` (cap 66 lines, the four required headings included):
 
 ```
 # Data Lifecycle | <ISO-8601 UTC> | <runner> | <branch>@<sha>
@@ -68,6 +68,7 @@ RETENTION: <ok|finding> | crash-logs=<n> ideas-cap=<n>
 SCOPE: <n> surfaces inspected, <owner rows> UNVERIFIED
 ```
 
+- The headings are required every run, present even when empty, and they carry the fields above instead of a second copy of them: `## Verdict` states `PASS` or `FLAG (flagged=<n> unresolved=<n>)` over `SCORE`; `## Inventory` holds `WIPE`, `QUOTA`, `PARITY` and `RETENTION`; `## Unresolved` holds the `[CRIT]`/`[HIGH]`/`[MED]` bullets and says `None.` when there are none — a missing section is not "none"; `## Files Changed` names the report and the triage line. Close with `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, the counts you pass to `preflight-log.mjs --severity`.
 - Append exactly one line to `prompts/preflight/uni/reports/_triage.md`:
   `DATA: <PASS|FLAG> (crit=<n>, high=<n>) — <YYYY-MM-DD> -> prompts/preflight/uni/reports/data-lifecycle.md`
-- Emit `OK [data-lifecycle] wipe=<n> parity=<n> crit=<n>` or `STEP_BLOCKED [data-lifecycle]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` A blocked step still writes the report.
+- Emit `OK [data-lifecycle] wipe=<n> parity=<n> crit=<n> severity=crit<n>/high<n>/med<n>/low<n>/info<n> report=prompts/preflight/uni/reports/data-lifecycle.md` or `STEP_BLOCKED [data-lifecycle]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` A blocked step still writes the report.

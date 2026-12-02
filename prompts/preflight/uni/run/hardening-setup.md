@@ -59,6 +59,12 @@ grep -rn "Content-Security-Policy" index.html public/ src/
 - `docs/THREAT_MODEL.md` is **not** a plan file: it is durable, it is not under `docs/plans/`, and the finished-plan deletion rule does not apply to it. Say so in the file's header.
 - Never weaken a rule to make the baseline easy to satisfy. If a real origin or sink is uncomfortable, record it and let the owner decide.
 
-# 5\. Exit Contract
+# 5\. Findings Report (required every run)
 
-- Emit `OK [hardening-setup] files=1 origins=<n> sinks=<n> parsers=<n>` on pass, or `STEP_BLOCKED [hardening-setup]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` after reverting only this step's file.
+- Write `prompts/preflight/uni/reports/hardening-setup.md` before the exit banner, including when you block; it is a completion record, not an audit, and it never restates the inventories `docs/THREAT_MODEL.md` owns — it points at them.
+- Headings, present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` when an origin, sink or parser could not be measured), `## Inventory` (origins, HTML sinks and parsers counted, how each was measured — command or search — and the section list written to the threat model), `## Unresolved` (`None.` or one row per unmeasurable item with the owner action), `## Files Changed` (exactly the log entry's `touched_files`).
+- Close with `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, the same counts you pass to `preflight-log.mjs --severity`.
+
+# 6\. Exit Contract
+
+- Emit `OK [hardening-setup] files=1 origins=<n> sinks=<n> parsers=<n> report=prompts/preflight/uni/reports/hardening-setup.md` on pass, or `STEP_BLOCKED [hardening-setup]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` after reverting only this step's file.

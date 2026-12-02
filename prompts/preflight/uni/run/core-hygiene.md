@@ -87,7 +87,13 @@ Scan source files, tests, sample fixtures, scripts, configs, and docs (excluding
   2. **PII Audit Result:** Items redacted/replaced (file + category) or confirmation of zero real PII remaining.
   3. **Verification:** Pass/fail status of typecheck, tests, layer/extraction checks, and production build.
 
+### Findings Report (required every run)
+
+- Write `prompts/preflight/uni/reports/core-hygiene.md` before the exit banner, including when you block; the report is never reverted.
+- Required headings, each present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` for an item you left for a person), `## Inventory` (Track A files classified as content-specific versus core, files renamed, Track B categories scanned, and the exit status of every check run), `## Unresolved` (one row per finding you could not close, with the owner action, or `None.`), `## Files Changed` (exactly the log entry's `touched_files`), and a final `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` repeating the counts passed to `preflight-log.mjs --severity`.
+- A missing report is unknown to the final report, never zero: `preflight-final-report.mjs` marks the step unknown and `preflight:report -- --gate` holds the tag until the report exists.
+
 ### Exit Contract
 
-- **Pass:** `OK [core-hygiene] clean` — with the scanned surface (paths or categories) and confirmation that the declared identity and the sample dataset were checked, not skipped.
+- **Pass:** `OK [core-hygiene] clean report=prompts/preflight/uni/reports/core-hygiene.md` — with the scanned surface (paths or categories) and confirmation that the declared identity and the sample dataset were checked, not skipped.
 - **Blocked:** `STEP_BLOCKED [core-hygiene]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` — use this when a finding needs a human decision (a real address with no safe synthetic replacement, a licence question, a locked file), never to skip the audit.

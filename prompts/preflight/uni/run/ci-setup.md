@@ -31,6 +31,12 @@
 - Confirm no workflow writes `NODE_ENV=production` onto `npm ci` and no secret is echoed.
 - `permissions:` stays least-privilege (`contents: write` only for release).
 
-# 4\. Exit Contract
+# 4\. Findings Report (required every run)
 
-- Emit `OK [ci-setup] files=<count>` with the parity table, or `STEP_BLOCKED [ci-setup]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
+- Write `prompts/preflight/uni/reports/ci-setup.md` before the exit banner, including when you block; it is a completion record, not an audit.
+- Headings, present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` when a gate stays out of CI), `## Inventory` (workflows found, every `verify` gate with wired/left-out and why, the gates outside `verify`, the hardening workflows and whether each fails or only advises), `## Unresolved` (`None.` or one row per missing gate with the owner action), `## Files Changed` (exactly the log entry's `touched_files`).
+- Close with `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, the same counts you pass to `preflight-log.mjs --severity`.
+
+# 5\. Exit Contract
+
+- Emit `OK [ci-setup] files=<count> report=prompts/preflight/uni/reports/ci-setup.md` with the parity table, or `STEP_BLOCKED [ci-setup]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`

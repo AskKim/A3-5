@@ -54,7 +54,7 @@ Record each row as `path=<name> engine=<opfs|indexeddb|native> export=<share|blo
 
 ## 6. Report, Triage And Exit Contract
 
-- Write `prompts/preflight/uni/reports/platform-audit.md` (cap 70 lines):
+- Write `prompts/preflight/uni/reports/platform-audit.md` (cap 76 lines, the four required headings included):
 
 ```
 # Platform Audit | <ISO-8601 UTC> | <runner> | <branch>@<sha>
@@ -67,6 +67,7 @@ NATIVE: back=<order|UNVERIFIED> print=<ok|fallback|UNVERIFIED> ios-routing=<pres
 SCOPE: <n> rows driven, <n> UNVERIFIED (named above), browser <yes|no>
 ```
 
+- The headings are required every run, present even when empty, and they carry the fields above instead of a second copy of them: `## Verdict` states `PASS` or `FLAG (flagged=<n> unresolved=<n>)` over the `SCORE`/`HOST` lines; `## Inventory` holds `MATRIX`, `UPDATE` and `NATIVE`; `## Unresolved` holds the `[CRIT]`/`[HIGH]`/`[MED]`/`[WARN]` bullets and says `None.` when there are none — a missing section is not "none"; `## Files Changed` names the report and the triage line. Close with `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, the counts you pass to `preflight-log.mjs --severity`, with each `UNVERIFIED` row counted at the severity you would file it at and never folded away.
 - Append exactly one line to `prompts/preflight/uni/reports/_triage.md`:
   `PLATFORM: <PASS|FLAG> (high=<n>, med=<n>) — <YYYY-MM-DD> -> prompts/preflight/uni/reports/platform-audit.md`
-- Emit `OK [platform-check] rows=<n> high=<n> unverified=<n>` or `STEP_BLOCKED [platform-check]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` A `STEP_BLOCKED` still writes the report: a blocked step that leaves no evidence is the same as a step that never ran.
+- Emit `OK [platform-check] rows=<n> high=<n> unverified=<n> severity=crit<n>/high<n>/med<n>/low<n>/info<n> report=prompts/preflight/uni/reports/platform-audit.md` or `STEP_BLOCKED [platform-check]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` A `STEP_BLOCKED` still writes the report: a blocked step that leaves no evidence is the same as a step that never ran.

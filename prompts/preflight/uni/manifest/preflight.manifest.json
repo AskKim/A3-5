@@ -7,7 +7,8 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "Seed `docs/handoff-state.json` when missing, confirm `ALIGNED` + `GUARDED`, and verify `.nojekyll`, `LICENSE` (`AGPL-3.0`), and `THIRD_PARTY_NOTICES.md`",
-      "description": "Initialize handoff state and basic repo files."
+      "description": "Initialize handoff state and basic repo files.",
+      "report": "reports/seed-handshake.md"
     },
     {
       "id": "a11y-setup",
@@ -16,7 +17,8 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "one-time accessibility structure, landmarks, focus and contrast",
-      "description": "One-time accessibility setup."
+      "description": "One-time accessibility setup.",
+      "report": "reports/a11y-baseline.md"
     },
     {
       "id": "crawl-setup",
@@ -25,7 +27,8 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "one-time crawl, manifest and share metadata",
-      "description": "Setup crawling configuration."
+      "description": "Setup crawling configuration.",
+      "report": "reports/crawl-audit.md"
     },
     {
       "id": "ci-setup",
@@ -34,7 +37,8 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "one-time CI workflow parity check against `npm run verify`; edits `.github/workflows/` only, runs no workflow",
-      "description": "Configure CI pipeline."
+      "description": "Configure CI pipeline.",
+      "report": "reports/ci-setup.md"
     },
     {
       "id": "hardening-setup",
@@ -43,7 +47,8 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "one-time hardening baseline: measure egress origins, HTML sink budget and untrusted parsers into `docs/THREAT_MODEL.md`; writes that file only",
-      "description": "Write the durable threat model and hardening baseline."
+      "description": "Write the durable threat model and hardening baseline.",
+      "report": "reports/hardening-setup.md"
     },
     {
       "id": "a11y-check",
@@ -52,7 +57,8 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "diff-scoped UI/ARIA check",
-      "description": "Reusable UI/ARIA diff check."
+      "description": "Reusable UI/ARIA diff check.",
+      "report": "reports/a11y-check.md"
     },
     {
       "id": "modularity-check",
@@ -61,7 +67,8 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "static layer/cycle/boundary audit; run the gates only if a shell exists, otherwise record `deferred_gates` (via `--deferred-gates`) for `ci-guide` to run",
-      "description": "Layer, cycle and boundary audit."
+      "description": "Layer, cycle and boundary audit.",
+      "report": "reports/modularity-audit.md"
     },
     {
       "id": "spaghetti-audit",
@@ -70,7 +77,8 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "read-only structural audit (duplication, coupling, bloat, dead code); writes `reports/spaghetti-audit.md` plus one `_triage.md` line and edits no source",
-      "description": "Duplication, coupling, bloat and dead-code audit."
+      "description": "Duplication, coupling, bloat and dead-code audit.",
+      "report": "reports/spaghetti-audit.md"
     },
     {
       "id": "memory-audit",
@@ -79,7 +87,8 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "read-only low-RAM audit (unbounded loads, leaked hooks, retained media, bundle bloat); writes `reports/memory-audit.md` plus one `_triage.md` line and edits no source",
-      "description": "Low-RAM leak and bloat audit."
+      "description": "Low-RAM leak and bloat audit.",
+      "report": "reports/memory-audit.md"
     },
     {
       "id": "agent-optimization-audit",
@@ -88,7 +97,8 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "read-only multi-agent rule audit (drift, invariant coverage including scoped carriers, claim/concurrency safety, citation integrity, per-request context cost read from the gate's own budget, gate holes); may run `npm run rules:load` and `npm run verify:agent-config` as evidence; writes `reports/agent-optimization-audit.md` plus one `_triage.md` line and edits no rule file",
-      "description": "Rule-file drift and multi-agent readiness audit."
+      "description": "Rule-file drift and multi-agent readiness audit.",
+      "report": "reports/agent-optimization-audit.md"
     },
     {
       "id": "reusability-check",
@@ -97,7 +107,8 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "static duplication/parameterisation/portability audit; run the gates only if a shell exists, otherwise record `deferred_gates` (via `--deferred-gates`) for `ci-guide` to run",
-      "description": "Duplication, parameterisation and portability audit."
+      "description": "Duplication, parameterisation and portability audit.",
+      "report": "reports/reusability-audit.md"
     },
     {
       "id": "core-hygiene",
@@ -106,7 +117,8 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "single-copy hygiene/PII audit over committed content (declared identity exemption, names, real addresses and city/state, local paths, the sample dataset); never touches runtime user data",
-      "description": "Core naming purity and PII audit."
+      "description": "Core naming purity and PII audit.",
+      "report": "reports/core-hygiene.md"
     },
     {
       "id": "hardening-check",
@@ -125,7 +137,8 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "read-only behaviour audit (domain golden values, expectation churn, upgrade from the last shipped schema); writes `reports/regression-audit.md` plus one `_triage.md` line and edits no source",
-      "description": "Domain correctness and upgrade-path regression audit."
+      "description": "Domain correctness and upgrade-path regression audit.",
+      "report": "reports/regression-audit.md"
     },
     {
       "id": "platform-check",
@@ -155,7 +168,8 @@
       "runners": ["ai-studio", "freebuff"],
       "track": "release",
       "instruction": "read ONLY `<!-- RELEASE_CHECK_1_START -->` through `<!-- RELEASE_CHECK_1_END -->`",
-      "description": "Phase-A release sanity check."
+      "description": "Phase-A release sanity check.",
+      "report": "reports/release-check-p1.md"
     },
     {
       "id": "attribution-audit",
@@ -175,7 +189,8 @@
       "runners": ["ai-studio", "freebuff"],
       "track": "release",
       "instruction": "SemVer & changelog sync; the duplicate guard stops a repeat",
-      "description": "Version bump and changelog sync."
+      "description": "Version bump and changelog sync.",
+      "report": "reports/ver-update.md"
     },
     {
       "id": "ai-baseline",
@@ -184,7 +199,8 @@
       "phase": "B",
       "runners": ["antigravity", "freebuff"],
       "instruction": "record the local environment baseline once: git, node, npm, `npm ci`, `tsc`, dev-server isolation",
-      "description": "Baseline environment checks."
+      "description": "Baseline environment checks.",
+      "report": "reports/ai-baseline.md"
     },
     {
       "id": "scripts-lint-setup",
@@ -193,7 +209,8 @@
       "phase": "B",
       "runners": ["antigravity", "freebuff"],
       "instruction": "Verify `prompts/preflight/uni/scripts/*.mjs` exist locally and pass `node prompts/preflight/uni/scripts/preflight-lint.mjs --check-prefix`",
-      "description": "Validate preflight scripts linting."
+      "description": "Validate preflight scripts linting.",
+      "report": "reports/scripts-lint.md"
     },
     {
       "id": "backup-setup",
@@ -202,7 +219,8 @@
       "phase": "B",
       "runners": ["antigravity", "freebuff"],
       "instruction": "one-time `git bundle` snapshot and documented restore command",
-      "description": "Configure backup vault."
+      "description": "Configure backup vault.",
+      "report": "reports/backup-setup.md"
     },
     {
       "id": "security-setup",
@@ -211,7 +229,8 @@
       "phase": "B",
       "runners": ["antigravity", "freebuff"],
       "instruction": "one-time security posture baseline: credential surface and history scan, the repository settings a commit cannot create, workflow/native/web hardening, disclosure route and threat model; writes `reports/security-baseline.md`, creates `SECURITY.md` only when missing, and edits no source",
-      "description": "One-time security configuration baseline."
+      "description": "One-time security configuration baseline.",
+      "report": "reports/security-baseline.md"
     },
     {
       "id": "crawl-guide",
@@ -220,7 +239,8 @@
       "phase": "B",
       "runners": ["antigravity", "freebuff"],
       "instruction": "subpath build plus `dist/` crawl and manifest check",
-      "description": "Reusable crawl manifest guide."
+      "description": "Reusable crawl manifest guide.",
+      "report": "reports/crawl-audit.md"
     },
     {
       "id": "backup-check",
@@ -229,7 +249,8 @@
       "phase": "B",
       "runners": ["antigravity", "freebuff"],
       "instruction": "pre-merge backup & scope check; on-device data round trips stay antigravity/human",
-      "description": "Pre-merge backup verification."
+      "description": "Pre-merge backup verification.",
+      "report": "reports/backup-check.md"
     },
     {
       "id": "security-check",
@@ -238,7 +259,8 @@
       "phase": "B",
       "runners": ["antigravity", "freebuff"],
       "instruction": "security regression scan (secrets, dependency supply chain, workflow permissions, web/import/native drift) at diff depth on any sweep and full depth before a tag; writes `reports/security-check.md` plus one `_triage.md` line and edits no source",
-      "description": "Reusable security regression and vulnerability check."
+      "description": "Reusable security regression and vulnerability check.",
+      "report": "reports/security-check.md"
     },
     {
       "id": "ci-guide",
@@ -247,7 +269,8 @@
       "phase": "B",
       "runners": ["antigravity", "freebuff"],
       "instruction": "CI health & `dist/` smoke gate",
-      "description": "CI health and smoke test guide."
+      "description": "CI health and smoke test guide.",
+      "report": "reports/ci-health.md"
     },
     {
       "id": "release-check-p2",
@@ -258,7 +281,8 @@
       "track": "release",
       "human_signoff": true,
       "instruction": "read ONLY `<!-- RELEASE_CHECK_2_START -->` through `<!-- RELEASE_CHECK_2_END -->`; its post-merge smoke is human-assisted",
-      "description": "Phase-B release sanity check."
+      "description": "Phase-B release sanity check.",
+      "report": "reports/release-check-p2.md"
     },
     {
       "id": "release-recovery",
@@ -280,7 +304,8 @@
       "track": "release",
       "human_signoff": true,
       "instruction": "release cut, post-deploy smoke test, human-only sign-off that is listed rather than performed",
-      "description": "Final release plan and sign-off."
+      "description": "Final release plan and sign-off.",
+      "report": "reports/release-plan.md"
     }
   ],
   "coverage": {

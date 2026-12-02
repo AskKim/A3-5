@@ -59,6 +59,8 @@ Verified already; re-flagging them wastes the run:
 
 1. Overwrite `prompts/preflight/uni/reports/spaghetti-audit.md` (create `reports/` if absent):
    - Header: `Spaghetti Audit | <ISO-8601 timestamp> | <agent>`
+   - Shared headings, all four present even when empty: `## Verdict` (`PASS` or `FLAG (flagged=<n> unresolved=<n>)`), `## Inventory` (the finding bullets and the `SCOPE:` receipt), `## Unresolved` (one row per item a later fix must handle, or `None.`), `## Files Changed` (this report and `_triage.md`). The report is a required artifact, not a transcript — a run that only prints its findings has not run.
+   - Closing line: `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, repeating the counts passed to `preflight-log.mjs --severity`; write it on the blocked path too.
    - Bullets grouped `[HIGH]`, `[MED]`, `[LOW]`: `` `path:line-range` — issue (1-line fix hint) ``
    - If clean: `PASS: No structural spaghetti or duplication found.`
    - **Coverage receipt (required, one line, after the bullets):** `SCOPE: <n> files scanned | top-3 functions <name> <lines> | duplication families checked: <n> | dead exports: <n>` — so the next reader can see whether the miss was scope or judgement.
@@ -70,5 +72,5 @@ Verified already; re-flagging them wastes the run:
 ## 7. Exit Contract
 
 - **Non-blocking by design:** a finding never halts the launcher and never blocks another step. Report and return control.
-- Print `OK [spaghetti-audit] high=<n> med=<n> low=<n>` with the report path, or `STEP_BLOCKED [spaghetti-audit]: <1-2 line reason> | Reverted: none | Resume: fix issue and re-run launcher.` when the scan itself could not run (missing tool, unreadable tree). Never report a scan as run when it was not.
+- Print `OK [spaghetti-audit] high=<n> med=<n> low=<n> report=prompts/preflight/uni/reports/spaghetti-audit.md`, or `STEP_BLOCKED [spaghetti-audit]: <1-2 line reason> | Reverted: none | Resume: fix issue and re-run launcher.` when the scan itself could not run (missing tool, unreadable tree). Never report a scan as run when it was not.
 - State plainly what was not inspected (for example `tier1-only`, or Kotlin skipped because no shell).

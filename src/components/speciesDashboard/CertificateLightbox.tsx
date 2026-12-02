@@ -6,13 +6,14 @@
  * is clicked. It moved out of the screen because it is a dialog, not dashboard content.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Presentational dialog of `SpeciesDashboardScreen`, lifted out verbatim: same `role="dialog"`,
+ * Presentational dialog of `SpeciesDashboardScreen`, lifted out verbatim: same dialog role,
  * `aria-modal`, backdrop click-to-close and keyboard handling through the ref the screen still owns
  * (it comes from `useAccessibleDialog`, so focus trapping and Escape stay where they were). It holds
  * no state of its own.
  */
 import type { RefObject } from 'react';
 import { X } from 'lucide-react';
+import { DialogShell } from '../DialogShell';
 
 interface CertificateLightboxProps {
   /** The certificate being shown; the screen renders nothing when this is null. */
@@ -29,15 +30,10 @@ export function CertificateLightbox({
 }: CertificateLightboxProps) {
   return (
     <>
-      <div
-        ref={eLegLightboxRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-label={eLegLightbox.title}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) closeELegLightbox();
-        }}
+      <DialogShell
+        dialogRef={eLegLightboxRef}
+        ariaLabel={eLegLightbox.title}
+        onBackdropDismiss={closeELegLightbox}
         className="fixed inset-0 kb-overlay z-[60] bg-black/80 backdrop-blur-xs flex items-center justify-center"
       >
         <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
@@ -67,7 +63,7 @@ export function CertificateLightbox({
             />
           </div>
         </div>
-      </div>
+      </DialogShell>
     </>
   );
 }

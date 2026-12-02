@@ -76,6 +76,7 @@ import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { downloadTextFile } from '../utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
+import { DialogShell } from './DialogShell';
 
 export interface JournalScreenProps {
   activeData: ActiveSpeciesData;
@@ -885,15 +886,10 @@ export function JournalScreen({
 
       {/* Add / Edit Journal Entry Modal */}
       {editorOpen && (
-        <div
-          ref={dialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={`${baseId}-modal-title`}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeEditor();
-          }}
+        <DialogShell
+          dialogRef={dialogRef}
+          ariaLabelledBy={`${baseId}-modal-title`}
+          onBackdropDismiss={closeEditor}
           className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
@@ -1272,7 +1268,7 @@ export function JournalScreen({
               </button>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {printOpen && (

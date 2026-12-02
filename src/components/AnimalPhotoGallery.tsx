@@ -41,6 +41,7 @@ import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { revokeBlobUrlIfNeeded } from '../app/ports/photoHydration';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 
 interface AnimalPhotoGalleryProps {
   animal: Animal;
@@ -722,13 +723,10 @@ export function AnimalPhotoGallery({
 
       {/* Full-Screen Lightbox Modal */}
       {lightboxOpen && activePhoto && (
-        <div
-          ref={lightboxDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${animal.name} photo viewer`}
-          onClick={() => setLightboxOpen(false)}
+        <DialogShell
+          dialogRef={lightboxDialogRef}
+          ariaLabel={`${animal.name} photo viewer`}
+          onBackdropDismiss={() => setLightboxOpen(false)}
           className="fixed inset-0 kb-overlay z-50 bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center"
         >
           <div
@@ -800,7 +798,7 @@ export function AnimalPhotoGallery({
               )}
             </div>
           </div>
-        </div>
+        </DialogShell>
       )}
     </div>
   );
