@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (499)
+## Logged Improvements (500)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3188,4 +3188,10 @@ Status:     active
 Id:         IMP-531
 Why:        A reader pressing a workflow button, staging a hosted build or packaging the wrapper should be following the tree that exists, not the one a page remembered.
 Changed:    `.github/WORKFLOWS_GUIDE.md`, `.github/README.md`, `README.md`, `scripts/README.md`, `sites/README.md`, `android-wrapper/README.md`, `fastlane/README.md`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/run/release-plan.md`, `src/domain/humanAttentionRegister.ts`, `docs/HUMAN_ACK.md`, `docs/README.md`, `docs/plans/handoff-docs-peripheral-currency.yaml`, `src/domain/improvements/claims/IMP-531.json`, `src/domain/improvements/entries/imp-531.ts`, `src/domain/improvements/prose/imp-531.ts`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+## 2026-12-02 — The Hub Block Map Is One Module Over One Typed Deps
+Id:         IMP-533
+Why:        Make the dashboard screen read as layout and wiring, and give the hub block map one place to live, without changing a single rendered block.
+Changed:    `src/components/SpeciesHubBlocks.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/domain/improvements/entries/imp-533.ts`, `src/domain/improvements/prose/imp-533.ts`, `src/domain/improvements/claims/IMP-533.json`
 Status:     active
