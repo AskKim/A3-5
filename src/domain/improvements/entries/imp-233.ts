@@ -45,7 +45,7 @@ export const IMP_233: ImprovementEntry = {
 
     },
     {
-      filePath: 'src/domain/syncOutbox.ts',
+      filePath: 'src/domain/syncOutbox/merge.ts',
       requiredSubstrings: ["const fieldName = op.field_name;", 'settings as unknown as Record<string, unknown>'],
 
     },
