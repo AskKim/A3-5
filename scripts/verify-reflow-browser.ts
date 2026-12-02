@@ -385,10 +385,13 @@ const run = async (): Promise<void> => {
   try {
     browser = await launchBrowser();
   } catch (error) {
-    const reason = browserLaunchProblem(error);
-    if (process.env.CI) fail(`headless Chromium will not start under CI: ${reason} — ${BROWSER_INSTALL_HINT}`);
+    const missing = /error while loading shared libraries: ([^:]+):/.exec(String(error))?.[1] ?? null;
+    const reason = `${missing === null ? '' : `system library ${missing} is missing — `}${firstReadableLine(error)}`;
+    const hint =
+      "install the browser's OS dependencies with `npx playwright install --with-deps chromium` (needs root, or an image that ships them); the binary alone is `npx playwright install chromium`";
+    if (process.env.CI) fail(`headless Chromium will not start under CI: ${reason} — ${hint}`);
     console.error(`BROWSER: BLOCKED — ${reason}`);
-    console.error(`[verify:reflow-browser] BLOCKED — no route was measured; ${BROWSER_INSTALL_HINT}`);
+    console.error(`[verify:reflow-browser] BLOCKED — no route was measured; ${hint}`);
     process.exit(2);
   }
 
