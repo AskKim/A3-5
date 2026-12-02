@@ -92,7 +92,9 @@ describe('WebSqliteAdapter + NativeBridgeStorageAdapter (iOS WKWebView without I
     expect(firstAdapter.engineName).toContain('native-bridge(ios-wkwebview)');
 
     const initial = await firstAdapter.initialize({ allowSeedFresh: true });
-    expect(initial.animals.length).toBeGreaterThan(0);
+    // A brand-new native-backed workspace starts empty; the preset species are what makes it usable.
+    expect(initial.animals).toEqual([]);
+    expect(initial.speciesProfiles.length).toBeGreaterThan(0);
 
     const updatedSettings = {
       ...initial.settings,

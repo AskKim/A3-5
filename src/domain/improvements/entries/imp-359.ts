@@ -29,7 +29,7 @@ id: 'IMP-359',
       {
         filePath: 'src/storage/__tests__/webSqliteAdapterEphemeral.test.ts',
         requiredSubstrings: [
-          'boots the sample herd in memory and says the session is ephemeral',
+          'boots an empty workspace in memory and says the session is ephemeral',
           'still exports a real SQLite file from memory',
           'imports raw SQLite bytes into a second ephemeral tab',
         ],
