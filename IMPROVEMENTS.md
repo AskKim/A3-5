@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (458)
+## Logged Improvements (459)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2912,6 +2912,12 @@ Status:     active
 Id:         IMP-475
 Why:        Restoring a backup is the one path where the app is trusted with everything a breeder has ever recorded, and it lived in a single function nobody could review one collection at a time.…
 Changed:    `src/domain/syncAndExports.ts`, `src/domain/workspaceBackupParsing.ts`, `src/domain/improvements/claims/IMP-475.json`, `src/domain/improvements/entries/imp-475.ts`, `src/domain/improvements/prose/imp-475.ts`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Hub`s Encrypted Exports, Delta Guards And Folder Sync Are Tested
+Id:         IMP-476
+Why:        The hub is the one screen where the whole herd leaves the device, and its plain download and restore handlers were the only paths with a test: every passphrase branch, the photos archive, the caution panel`s own fallback and the entire…
+Changed:    `src/components/__tests__/importExportHubBackupRestore.render.test.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/domain/improvements/rationales.ts`, `EXTRACTION_INVENTORY.md`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-476.json`, `src/domain/improvements/entries/imp-476.ts`, `src/domain/improvements/prose/imp-476.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — A Failed Save, Unreadable Import, Lost Read And Silent Bridge Say So
