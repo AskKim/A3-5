@@ -11,6 +11,10 @@
  * (`export const Name = () => null`), so the screen and its exclusive imports leave the module
  * graph, the bundle and the Workbox precache manifest.
  *
+ * The same stub covers a module with no route: `MODULE_BUILD_STUBS` names the panels only that module
+ * owns, and their imports are redirected here too, so plumbing that a staying screen mounts directly
+ * does not have to ship beside it.
+ *
  * It also writes `dist/hidden-omitted.json`, so `scripts/verify-hidden-omission.ts` can check the
  * result without re-parsing the route folder, and a build that quietly kept a hidden screen is
  * visible.
@@ -22,7 +26,7 @@
 
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds.ts';
+import { HIDDEN_MODULE_IDS, hiddenBuildStubs } from '../src/app/moduleHiderIds.ts';
 import {
   HIDDEN_STUB_PREFIX,
   hiddenStubId,
@@ -32,6 +36,7 @@ import {
   parseRouteScreens,
   planHiddenOmission,
   resolveScreenPath,
+  resolveStubModule,
   type OmittedScreen,
 } from './hidden-omission-plan.ts';
 
@@ -46,9 +51,18 @@ export const HIDDEN_OMITTED_MANIFEST = 'hidden-omitted.json';
  *
  * @returns Vite plugin
  */
+/** One `MODULE_BUILD_STUBS` row as the plugin holds it: the module that owns it and its export. */
+interface StubTarget {
+  readonly moduleId: string;
+  readonly modulePath: string;
+  readonly exportName: string;
+}
+
 export function omitHiddenScreensPlugin(): Plugin {
   let root = process.cwd();
   let screenPaths = new Map<string, string>();
+  let stubPaths = new Map<string, StubTarget>();
+  let appliedStubs = new Set<string>();
   let omitted: readonly OmittedScreen[] = [];
 
   return {
@@ -70,10 +84,32 @@ export function omitHiddenScreensPlugin(): Plugin {
           screen.exportName,
         ])
       );
+
+      stubPaths = new Map();
+      appliedStubs = new Set();
+      for (const stub of hiddenBuildStubs(HIDDEN_MODULE_IDS)) {
+        const resolved = resolveStubModule(root, stub.modulePath);
+        if (resolved === null) {
+          throw new Error(
+            `hidden-omission: "${stub.moduleId}" is hidden and declares a stub for "${stub.modulePath}", but no module is there — fix the path in MODULE_BUILD_STUBS or delete the row.`
+          );
+        }
+        stubPaths.set(resolved.key, {
+          moduleId: stub.moduleId,
+          modulePath: stub.modulePath,
+          exportName: stub.exportName,
+        });
+      }
     },
     resolveId(source, importer) {
-      if (importer === undefined || screenPaths.size === 0 || !source.startsWith('.')) return null;
+      if (importer === undefined || !source.startsWith('.')) return null;
+      if (screenPaths.size === 0 && stubPaths.size === 0) return null;
       const resolved = path.resolve(path.dirname(importer), source);
+      const stub = stubPaths.get(resolved);
+      if (stub !== undefined) {
+        appliedStubs.add(stub.modulePath);
+        return hiddenStubId(stub.exportName);
+      }
       const exportName = screenPaths.get(resolved);
       return exportName === undefined ? null : hiddenStubId(exportName);
     },
@@ -95,6 +131,15 @@ export function omitHiddenScreensPlugin(): Plugin {
               exportName: screen.exportName,
               component: screen.component,
             })),
+            // Applied stubs only: a declared one that nothing imported is reported by the gate, so a
+            // dead row cannot read as "the build dropped it".
+            stubs: hiddenBuildStubs(HIDDEN_MODULE_IDS)
+              .filter((stub) => appliedStubs.has(stub.modulePath))
+              .map((stub) => ({
+                id: stub.moduleId,
+                modulePath: stub.modulePath,
+                exportName: stub.exportName,
+              })),
           },
           null,
           2

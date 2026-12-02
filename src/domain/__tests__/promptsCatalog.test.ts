@@ -67,13 +67,17 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
         'prompts/preflight/uni/run/core-hygiene.md',
         'prompts/preflight/uni/run/crawl-guide.md',
         'prompts/preflight/uni/run/crawl-setup.md',
+        'prompts/preflight/uni/run/data-lifecycle.md',
         'prompts/preflight/uni/run/guardrails.md',
         'prompts/preflight/uni/run/hardening-check.md',
         'prompts/preflight/uni/run/hardening-setup.md',
         'prompts/preflight/uni/run/memory-audit.md',
         'prompts/preflight/uni/run/modularity-check.md',
+        'prompts/preflight/uni/run/platform-check.md',
         'prompts/preflight/uni/run/release-check.md',
+        'prompts/preflight/uni/run/release-recovery.md',
         'prompts/preflight/uni/run/release-plan.md',
+        'prompts/preflight/uni/run/release-recovery.md',
         'prompts/preflight/uni/run/regression-check.md',
         'prompts/preflight/uni/run/reusability-check.md',
         'prompts/preflight/uni/run/scripts-lint-setup.md',
@@ -84,8 +88,6 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
         'prompts/preflight/uni/run/ver-update.md',
       ])
     );
-    // 40 after the preflight release/platform tracks landed their own run prompts
-    // (`data-lifecycle`, `platform-check`, `release-recovery`).
     expect(paths).toHaveLength(40);
 
     // Readmes, the pristine launcher template and the JSON schema doc are not prompts.
