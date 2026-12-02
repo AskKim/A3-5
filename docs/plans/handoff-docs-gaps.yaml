@@ -1,0 +1,21 @@
+goal: Close every README and internal-documentation gap found by a full audit, and gate the dual-audience structure so the gaps cannot return.
+held_by: c65f273
+status:
+  - [DONE] docs/documentation-audit.md | comprehensive gap list with evidence and verdicts
+  - [DONE] src/components/README.md | verified upstream: main's f2d8f5bf (IMP-493/495) added the missing rows
+  - [DONE] docs/README.md | indexed THREAT_MODEL, HUMAN_ACK, the three agent pages, the wrapper/tooling READMEs and the audit record
+  - [DONE] docs/code-spaghetti-audit.md | stale app/pedigreeAppConfig.ts citation repointed at the modules that replaced it
+  - [DONE] docs/agent/AGENT_READING_MAP.md | duplicated budget fragment removed, 83.6% corrected to 84.2%
+  - [DONE] docs/**/*.md | PART 1 — FOR HUMANS then PART 2 — FOR AI / DEVELOPERS on all 22 pages
+  - [DONE] docs/agent/README.md | SILENT_CATCH_REASONS.md added to the page table
+  - [DONE] docs/WORKFLOW_DEPLOYMENT.md | last-edited date aligned with the recorded owner decisions
+  - [DONE] scripts/audit-docs.ts | docs-page dual-audience check and widened docs index check
+  - [DONE] src/domain/improvements | IMP-498 entry, prose and claim; inventory counts regenerated
+  - [TODO] verify | verify:gates, build, verify:chunks and coverage on the landed tip
+constraints:
+  - Never hand-edit generated files (docs/HUMAN_ACK.md, IMPROVEMENTS.md, PROMPT_CHANGES.md, MODULES.md) or docs/archive/**.
+  - Do not touch boot-locked src/main.tsx, src/App.tsx, index.html, or prompts/master_system_prompt.md.
+  - Diff-first edits only; no whole-file rewrites of existing docs.
+decisions: The dual-audience pair is applied to docs pages (prose); READMEs stay governed by verify:readmes and audit:docs because every README already opens with plain-English prose and verify:readmes owns their module coverage.
+verified: tsc=pending | test=pending | build=pending
+next_action: Commit the docs and IMP-498, merge origin/main, then run npm run verify:gates, npm run build, npm run verify:chunks and npm run verify:coverage.

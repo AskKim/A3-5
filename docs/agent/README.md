@@ -3,6 +3,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Agent rules reference pages
 
+## PART 1 — FOR HUMANS
+
+The always-loaded rule files stay short on purpose. This folder holds the longer explanations behind
+their one-line rules: reading order, plan claims, live hosting, iPhone storage and the full sweep.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 Binding detail behind the one-line rules in `AGENTS.md`, `GEMINI.md` and
 `prompts/master_system_prompt.md`. The always-loaded files keep the rules that must bite in the first
 few tool calls; these pages hold the tables, edge cases and mechanics those rules point at.
@@ -18,3 +25,4 @@ only together with the pointer to it in the always-loaded file.
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting hard stops and the blocked-check remedy format. |
 | [`IOS_STORAGE_ROUTING.md`](./IOS_STORAGE_ROUTING.md) | WebKit eviction, the mandatory native-SQLite bridge route and desktop-shell parity. |
 | [`FULL_SWEEP_PHASES.md`](./FULL_SWEEP_PHASES.md) | The repo-inventory (Phase 2) and live-agent-environment (Phase 3) tables behind the full sweep. |
+| [`SILENT_CATCH_REASONS.md`](./SILENT_CATCH_REASONS.md) | The durable classification of silent `catch` clauses, so a later sweep starts from written reasons. |

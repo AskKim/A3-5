@@ -1,5 +1,13 @@
 # Silent Catch Reasons (23 August 2026 audit, continued)
 
+## PART 1 — FOR HUMANS
+
+When code hits an error it can choose to ignore it. This page records, for each place that does, whether
+ignoring it is deliberate and why, so a later cleanup starts from written reasons instead of
+re-deriving them from scratch.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Scope:** the backlog `handoff-error-logging` started from — the 2026-12-01 audit found 663 `catch`
 clauses across 120 non-test files, 459 of which handed the failure to nothing and 103 of which no test
 ever executed. This file is that classification made durable, so a later sweep can start from reasons

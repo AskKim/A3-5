@@ -11,6 +11,14 @@
 **Single-copy rule:** this file holds the inventories. The preflight prompts and the audit reports
 point here; they never restate these lists.
 
+## PART 1 — FOR HUMANS
+
+This page lists what the app must protect — a breeder's herd records, photos, backups and
+passphrases — who could threaten them, and which hardening rules a sweep checks. It is a baseline to
+keep and re-verify, not a plan to delete when a finding is inconvenient.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 ---
 
 ## 1. What we are protecting
