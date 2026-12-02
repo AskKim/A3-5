@@ -977,6 +977,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Store must expose outbox-tracked CRUD mutators for Judge clubs, assignments, and expenses.',
   'IMP-059#src/components/JudgeNotebookScreen.tsx#1':
     'JudgeNotebookScreen must provide the opt-in gate, conflict alerts, financial tabs, and printable contract preview.',
+  'IMP-059#src/components/judge/JudgePrintPreviews.tsx#1':
+    'Both printable previews (annual summary and judging agreement) must stay mounted through PrintPreviewModal, which the shell renders only while the corresponding flag is set.',
   'IMP-060#src/domain/cloudAppFolderSync.ts#1':
     'Pure TypeScript incremental delta chunk planner, HTTP 403/507 classifier, circuit breaker state machine, and rolling backup pruner must remain DOM-free.',
   'IMP-060#src/storage/cloudAppFolderSync.ts#1':
