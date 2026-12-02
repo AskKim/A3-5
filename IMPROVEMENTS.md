@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (442)
+## Logged Improvements (443)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -427,7 +427,7 @@ npm run lint && npm run build
 - `src/hooks/workspaceStore/useIdleMaintenance.ts` must contain `runOpfsExportCanary`, `shouldRunExportCanary`, `saveOpfsVaultBackup` — *The idle backup and canary moved out of the store; the vault-orchestration guard follows the tokens to the module that now runs them.*
 - `src/components/UnifiedBackupVaultPanel.tsx` must contain `UnifiedBackupVaultPanel`, `onRestoreOpfsBackup`, `onRestoreRollingBackup` — *Settings UI must unify OPFS vault backups and IndexedDB rolling snapshots in one clean recovery panel.*
 - `src/components/ArchivedHerdsModal.tsx` must contain `ArchivedHerdsModal`, `autoOffloadRetiredToOpfs`, `onRestoreArchive` — *Archived Herds modal must support searching, downloading, deleting, and restoring offloaded Sold/Deceased bundles.*
-- `src/components/WipedStorageRecoveryModal.tsx` must contain `WipedStorageRecoveryModal`, `onRestoreLatestOpfs`, `onStartFresh` — *Blocking wiped-storage recovery dialog must offer latest OPFS restore, local file upload, and explicit two-step Start Fresh.*
+- `src/components/WipedStorageRecoveryModal.tsx` must contain `WipedStorageRecoveryModal`, `onRestoreLatestOpfs`, `onReloadSampleData`, `onStartOverEmpty` — *Blocking wiped-storage recovery dialog must offer latest OPFS restore, local file upload, and explicit two-step Start Fresh.*
 - `src/App.tsx` must contain `<WipedStorageRecoveryModal`, `store.exportCanaryWarning`, `Save to Vault` — *App shell must mount WipedStorageRecoveryModal, Export Canary alerts, and 1-click Save to Vault on backup banners.*
 
 **Restoration Playbook if Overwritten:**
@@ -4254,4 +4254,9 @@ Status:     active
 ## 2026-12-02 — Every Explanation Lives In The Lazy Map, And The Registry Cannot Take It Back
 Why:        The owner asked for the remaining cleanup in the improvement system to be carried out, and warned that every earlier attempt to shrink it was undone by the next field.…
 Changed:    `src/domain/improvements/entries/imp-001.ts`, `src/domain/improvements/entries/imp-453.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/rationales.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/__tests__/registryBudget.test.ts`, `src/domain/improvements/README.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-466.json`, `src/domain/improvements/entries/imp-466.ts`, `src/domain/improvements/prose/imp-466.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — Getting Started And One-Click Sample Data
+Why:        The owner’s memo said the sample workspace is a testing convenience, not the new-user experience: a new keeper chooses, and sample and real records never mix silently.…
+Changed:    `src/components/GettingStartedScreen.tsx`, `src/components/SampleDataNotice.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/WipedStorageRecoveryModal.tsx`, `src/components/routes/home.tsx`, `src/components/settingsScreenStoreProps.ts`, `src/App.tsx`, `src/domain/onboarding.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSpeciesDataActions.ts`, `src/hooks/workspaceStore/useBackupFileTransfers.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/hooks/workspaceStore/storeFacades.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/sampleSeedSnapshot.ts`, `src/components/__tests__/gettingStarted.render.test.tsx`, `src/components/__tests__/tierARecoveryAndEditor.render.test.tsx`, `src/domain/__tests__/onboarding.test.ts`, `src/domain/improvements/claims/IMP-469.json`, `src/domain/improvements/entries/imp-469.ts`, `src/domain/improvements/prose/imp-469.ts`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active

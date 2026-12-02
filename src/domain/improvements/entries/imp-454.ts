@@ -28,16 +28,14 @@
  * `allowSeedFresh` keeps its meaning as "this is the owner's fresh start after corruption"; it now
  * yields an empty workspace instead of reloading samples, which is what its recovery button will be
  * split into on the next row.
- */
-import type { ImprovementEntry } from '../types';
+ */import type { ImprovementEntry } from '../types';
 
 export const IMP_454: ImprovementEntry = {
   id: 'IMP-454',
   claimToken: '6a5ee77d-2758-45d9-949c-ccb04333ed0d',
   title: 'A Brand-New Workspace Starts Empty, And Says So',
   category: 'stability-pwa',
-  release: 'alpha-3',
-  source: 'session',
+  release: 'alpha-3',  source: 'session',
   decidedOn: '2026-12-02',
   status: 'active',
   files: [
@@ -63,14 +61,14 @@ export const IMP_454: ImprovementEntry = {
     'src/domain/improvements/entries/imp-454.ts',
     'src/domain/improvements/prose/imp-454.ts',
     'docs/plans/handoff-new-user-onboarding.yaml',
-    'EXTRACTION_INVENTORY.md',
-    'IMPROVEMENTS.md',
+    'EXTRACTION_INVENTORY.md',    'IMPROVEMENTS.md',
     'MODULES.md',
   ],
   invariants: [
     {
       filePath: 'src/domain/onboarding.ts',
       requiredSubstrings: ['evaluateSetupState', 'needsGettingStarted', 'sampleRecordCount'],
+
     },
     {
       filePath: 'src/storage/webSqliteAdapter.ts',
@@ -80,15 +78,18 @@ export const IMP_454: ImprovementEntry = {
         'initializeEphemeralSeed',
         'initializeSeedEmptySqlite',
       ],
+
     },
     {
       filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
       requiredSubstrings: ['buildEmptyShellSnapshot'],
       forbiddenSubstrings: ['buildFullPredefinedSampleSnapshot'],
+
     },
     {
       filePath: 'src/domain/models.ts',
       requiredSubstrings: ['setupCompletedAt', 'initialWorkspaceMode'],
+
     },
     {
       filePath: 'src/storage/sqliteRowWriters.ts',

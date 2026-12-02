@@ -10,13 +10,19 @@
  * PART 2 — FOR AI / DEVELOPERS: `evaluateSetupState()` is a pure read over `WorkspaceSnapshot`, so
  * the cases are built from the real snapshot builders rather than hand-written fixtures wherever
  * that is possible; only the mixed cases add a record, because `seed-` ids are the only thing that
- * separates sample data from the user's own.
- */
+ * separates sample data from the user's own. */
 
 import { describe, expect, it } from 'vitest';
 import { buildEmptyShellSnapshot, type WorkspaceSnapshot } from '../models';
 import { buildFullPredefinedSampleSnapshot } from '../sampleData';
-import { evaluateSetupState } from '../onboarding';
+import {
+  buildSetupCompletionPatch,
+  collectSampleSpeciesNames,
+  countSampleRecords,
+  evaluateSampleSizeBudget,
+  evaluateSetupState,
+  selectPresetSpeciesProfiles,
+} from '../onboarding';
 import { makeAnimal } from './testFixtures';
 
 function withSettings(
@@ -114,6 +120,65 @@ describe('evaluateSetupState', () => {
 
     expect(state.isPristineWorkspace).toBe(false);
     expect(state.realRecordCount).toBeGreaterThanOrEqual(2);
-    expect(state.needsGettingStarted).toBe(false);
+    expect(state.needsGettingStarted).toBe(false);  });
+});
+
+describe('sample-data helpers used by the Getting Started flow', () => {
+  it('counts every sample row in one pass, independent of species', () => {
+    const sample = buildFullPredefinedSampleSnapshot();
+    expect(countSampleRecords(sample)).toBeGreaterThan(0);
+    expect(countSampleRecords(buildEmptyShellSnapshot())).toBe(0);
+  });
+
+  it('lists the species that still hold sample rows, without duplicates', () => {
+    const names = collectSampleSpeciesNames(buildFullPredefinedSampleSnapshot());
+    expect(names.length).toBeGreaterThan(0);
+    expect(new Set(names.map((name) => name.toLowerCase())).size).toBe(names.length);
+  });
+
+  it('reports a Tier 1 sample herd as over budget and names both numbers', () => {
+    const budget = evaluateSampleSizeBudget(2192, 1000);
+    expect(budget.overBudget).toBe(true);
+    expect(budget.excessRecords).toBe(1192);
+    expect(budget.message).toContain('2,192');
+    expect(budget.message).toContain('1,000');
+  });
+
+  it('is quiet when the sample fits or the tier sets no limit', () => {
+    expect(evaluateSampleSizeBudget(2192, 25000).overBudget).toBe(false);
+    expect(evaluateSampleSizeBudget(2192, null).overBudget).toBe(false);
+  });
+
+  it('trims the workspace name and stamps the setup choice', () => {
+    expect(
+      buildSetupCompletionPatch({
+        workspaceName: '  Copper Creek  ',
+        mode: 'sample',
+        completedAtIso: '2026-12-02T01:02:03.000Z',
+      })
+    ).toEqual({
+      workspaceName: 'Copper Creek',
+      workspaceNameOnboarded: true,
+      setupCompletedAt: '2026-12-02T01:02:03.000Z',
+      initialWorkspaceMode: 'sample',
+    });
+    expect(
+      buildSetupCompletionPatch({
+        workspaceName: '   ',
+        mode: 'empty',
+        completedAtIso: '2026-12-02T00:00:00.000Z',
+      }).workspaceName
+    ).toBe('My Workspace');
+  });
+
+  it('keeps only the chosen presets and every custom species', () => {
+    const snapshot = buildEmptyShellSnapshot();
+    snapshot.speciesProfiles = [
+      ...snapshot.speciesProfiles,
+      { ...snapshot.speciesProfiles[0], id: 'species-custom', name: 'Test Custom Species' },
+    ];
+    const kept = selectPresetSpeciesProfiles(snapshot, ['Rabbit']);
+    expect(kept.map((sp) => sp.name)).toEqual(['Rabbit', 'Test Custom Species']);
+    expect(selectPresetSpeciesProfiles(snapshot, [])).toHaveLength(snapshot.speciesProfiles.length);
   });
 });

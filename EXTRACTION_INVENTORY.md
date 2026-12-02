@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (959 Non-Test Files: 35 in `src/engine/`, 924 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (961 Non-Test Files: 35 in `src/engine/`, 926 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -100,7 +100,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 899 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 901 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -144,6 +144,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/registryBudget.ts` — `pedigree-domain` — The lid on the registry's growth: compile-time field classification plus a recorded byte budget enforced by `verify:improvements`.
 - `src/domain/improvements/entries/imp-465.ts` — `pedigree-domain` — IMP-465: a new field must be classified before it multiplies.
 - `src/domain/improvements/prose/imp-465.ts` — `pedigree-domain` — Lazily loaded prose for IMP-465: why the guard is structural rather than another diet.
+- `src/domain/improvements/entries/imp-469.ts` — `pedigree-domain` — IMP-469: Getting Started and one-click sample data, with the wipe/restore modal pinned.
+- `src/domain/improvements/prose/imp-469.ts` — `pedigree-domain` — Lazily loaded prose for IMP-469: why sample data is opt-in and what the recovery modal must do.
 - `src/domain/improvements/entries/imp-466.ts` — `pedigree-domain` — IMP-466: every invariant explanation lives in the lazy rationale map, and the budget forbids inline ones.
 - `src/domain/improvements/prose/imp-466.ts` — `pedigree-domain` — Lazily loaded prose for IMP-466: the evacuation, the pruned keys and the ratchet that keeps them out.
 - `src/domain/improvements/entries/imp-450.ts` — `pedigree-domain` — IMP-450: the log reads by topic and renders by decision.
@@ -1300,7 +1302,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 4. `src/storage/` File-by-File Inventory (31 Non-Test Files — Phase 3 Storage Alignment)
+## 4. `src/storage/` File-by-File Inventory (32 Non-Test Files — Phase 3 Storage Alignment)
 
 All legacy browser/worker storage modules are classified `pedigree-domain` in Phases 1–3 (`storageProbes`, `opfsTempStream`, `passphraseCrypto`, `backgroundFreezeCoordinator`, `p2pLanChannel`, `photoHydration`, `localSyncChannels`, `storageProtection`, `cloudAppFolderSync`, and `weatherForecast` delegate engine primitives to `@engine/storage/*` & `@engine/primitives/*`):
 - `src/storage/archiveAndImport.worker.ts` — `pedigree-domain` — Off-thread `.ZIP` backup and external archive import Web Worker.
@@ -1309,6 +1311,7 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/ocrEngineAssets.ts` — `pedigree-domain` — The single `OCR_ENGINE_PATHS` object both tesseract `createWorker` call sites spread, so the engine resolves from the app origin instead of a CDN (IMP-387).
 - `src/storage/capturedIdeasStore.ts` — `pedigree-domain` — Local storage store for captured user ideas.
 - `src/storage/cloudAppFolderSync.ts` — `pedigree-domain` — File System Access API / OAuth cloud folder sync driver.
+- `src/storage/sampleSeedSnapshot.ts` — `pedigree-domain` — Builds the one-click sample snapshot in memory; nothing imports it on boot, so an empty workspace stays empty.
 - `src/storage/crashLogger.ts` — `pedigree-domain` — Boot crash loop guard and diagnostic ring buffer.
 - `src/storage/deviceCapabilityDetector.ts` — `pedigree-domain` — Browser hardware signal probe and capability hook.
 - `src/storage/feedTagOcr.ts` — `pedigree-domain` — Feed tag image OCR runner.

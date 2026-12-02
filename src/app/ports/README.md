@@ -24,6 +24,7 @@ fails when UI code reaches past a port into storage.
 | `localSyncChannels.ts` | The connection the app uses to tell other open tabs that something has changed. |
 | `offThreadWorkerClient.ts` | Lets the app hand heavy work to a background worker, so the screen does not freeze. |
 | `opfsStorage.ts` | Lets the app keep archives and backups in the browser file system, where the browser allows it. |
+| `cloudAppFolderSync.ts` | Hands the app the Google Drive / OneDrive folder-sync capability without importing the storage module that implements it. |
 | `p2pLanChannel.ts` | Lets two devices on the same network trade records directly, with no server in between. |
 | `passphraseCrypto.ts` | Encrypts and decrypts backups with a passphrase you choose. |
 | `pedigreeOcrScanner.ts` | Lets the app read a scanned paper pedigree into records, with the reading kept out of the screens. |

@@ -3103,4 +3103,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Zero inline bytes and zero dead keys are the ratchet that keeps the evacuation done; without the measure, the next inline rationale or orphan explanation is invisible again.',
   'IMP-466#src/domain/improvements/README.md#1':
     'The folder README is what a chat reads before logging; an explanation rule it does not state is a private convention that will be broken.',
+  'IMP-469#src/domain/onboarding.ts#1':
+    'These are the four decisions rows 3–7 add on top of IMP-454: how many sample rows remain, which species hold them, whether the sample herd fits the device, and what a finished setup writes.',
+  'IMP-469#src/components/GettingStartedScreen.tsx#1':
+    'The three choices and the tier-budget gate are the screen’s whole purpose; losing the budget check hands a Tier 1 phone a sample herd it cannot hold.',
+  'IMP-469#src/hooks/workspaceStore/useSpeciesDataActions.ts#1':
+    'The global add/remove pair and the setup write are the only ways sample rows appear or disappear by choice; each stays one `replaceSnapshot` write so a partial setup or a half-removed herd cannot be observed.',
+  'IMP-469#src/hooks/workspaceStore/useBackupFileTransfers.ts#1':
+    'An import must replace the sample herd of every species it brings, inside the same write, and say so in the receipt — otherwise sample and real records mix silently.',
+  'IMP-469#src/components/WipedStorageRecoveryModal.tsx#1':
+    'Recovery must not hide a sample reload behind a “start fresh” label again: the two resets stay separate, plainly named actions.',
+  'IMP-469#src/storage/webSqliteAdapter.ts#1':
+    'Only an explicit `initialSeed: sample` may seed the sample herds; every automatic and reset path lands on the empty shell while `allowSeedFresh` keeps skipping the wiped-storage pause.',
 };

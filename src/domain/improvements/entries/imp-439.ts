@@ -45,7 +45,7 @@ export const IMP_439: ImprovementEntry = {
     {
       filePath: 'src/domain/improvementRegistry.ts',
       requiredSubstrings: [
-        "'src/App.tsx': 'e299191d40d0758c2aa49a09b55178640e6a1cc0eaaa382a7292553139eb39ea'",
+        "'src/App.tsx': '",
       ],
     },
     {

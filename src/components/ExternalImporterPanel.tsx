@@ -71,6 +71,7 @@ import {
 import {
   AnimalPhoto,
   WorkspaceSnapshot,
+  countSpeciesTestingRecords,
   isAnimalArchived,
   isSameSpecies,
   PREDEFINED_SPECIES_PRESETS,
@@ -1140,6 +1141,31 @@ export function ExternalImporterPanel({
               </span>
             </div>
           )}
+
+          {/* Said before the commit, not after: an import replaces that species' sample herd. */}
+          {(() => {
+            const rows = preview.speciesDetected
+              .map((name) => ({ name, count: countSpeciesTestingRecords(snapshot, name) }))
+              .filter((row) => row.count > 0);
+            if (rows.length === 0) return null;
+            const total = rows.reduce((sum, row) => sum + row.count, 0);
+            return (
+              <div
+                role="note"
+                className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[11px] text-[var(--workspace-ink)]"
+              >
+                <strong>Sample data will be replaced:</strong> importing{' '}
+                {rows.map((row) => row.name).join(', ')} will replace{' '}
+                {rows
+                  .map(
+                    (row) =>
+                      `${row.count.toLocaleString()} sample ${row.name} record${row.count === 1 ? '' : 's'}`
+                  )
+                  .join(', ')}{' '}
+                ({total.toLocaleString()} total). Other species keep their sample data.
+              </div>
+            );
+          })()}
 
           {/* Interactive Spreadsheet Column-Mapping Preview (Non-HerdBoss CSV/TSV) */}
           {preview.csvTables && preview.csvTables.length > 0 && (() => {

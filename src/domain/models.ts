@@ -563,10 +563,9 @@ export interface WorkspaceSettings {
   imageOptimizationPreset?: ImageOptimizationPresetId;
   showHomeSummaryGrid?: boolean;
   workspaceNameOnboarded?: boolean;
-  /** ISO timestamp set when the Getting Started setup finished; absent on a brand-new workspace. */
+  /** ISO timestamp stamped when Getting Started finished; absent on older or imported workspaces. */
   setupCompletedAt?: string;
-  /** Which first-run choice initialized this workspace. Optional so older backups round-trip. */
-  initialWorkspaceMode?: InitialWorkspaceMode;
+  /** Which first-run path the keeper chose. Older builds ignore it. */  initialWorkspaceMode?: InitialWorkspaceMode;
   ignoredTaskIds?: string[];
   dismissedTaskGroupKeys?: Record<string, string | string[]>;
   dismissedMemoAlertSignatures?: Record<string, string>;

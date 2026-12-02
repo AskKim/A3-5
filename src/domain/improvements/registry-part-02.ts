@@ -95,7 +95,8 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: [
           'WipedStorageRecoveryModal',
           'onRestoreLatestOpfs',
-          'onStartFresh',
+          'onReloadSampleData',
+          'onStartOverEmpty',
         ],
       },
       {
