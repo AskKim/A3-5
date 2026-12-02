@@ -2,15 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The shape of one "two devices wrote the same field" row.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Lives beside `merge.ts` rather than in `../syncOutbox`, because the merge half needs the row it
- * writes and the barrel re-exports the merge half: importing the type from the barrel closed a
- * `syncOutbox -> merge -> syncOutbox` cycle. The barrel re-exports this module, so callers keep
- * importing the type from `../syncOutbox`.
+ * PART 1 — FOR HUMANS: The shape of one recorded collision between two devices.
+ * PART 2 — FOR AI / DEVELOPERS: Lives apart from `syncOutbox.ts` so `merge.ts` can name the
+ * type without importing the barrel that re-exports it — that import was the outbox cycle.
  */
-
 import type { SyncEntityType } from '../inputSanitization';
 
 /** Audit row recording two devices writing the same field. */

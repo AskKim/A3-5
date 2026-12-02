@@ -20,7 +20,8 @@
 
 import type { SyncEntityType, SyncOperation } from './inputSanitization';
 export type { SyncEntityType, SyncOperation };
-export type { SyncConflictEntry } from './syncOutbox/types';
+
+export type { SyncConflictEntry } from './syncOutbox/conflictTypes';
 
 /** Delta file exchanged between devices. */
 export interface DeltaExportFile {
