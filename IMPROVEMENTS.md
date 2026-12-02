@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (428)
+## Logged Improvements (429)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6322,7 +6322,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/storage/__tests__/opfsStorageSalvage.test.ts` must contain `readOpfsVaultBackupRawJson`, `rebuilds a lost or corrupt archive index`, `dumpIndexedDbDatabaseToOpfs`, `inspectOpfsNamespaces` — *These four cover the promises that only matter after a failure; a suite that drops one of them still passes and still reads as full recovery coverage.*
-- `vitest.config.ts` must contain `'src/storage/**': { statements: 72` — *The storage floor is the number this suite earned; leaving it at 70 lets a later slice remove the recovery suite without the gate noticing.*
+- `vitest.config.ts` must contain `'src/storage/**': { statements:` — *The storage floor is the number this suite earned; leaving it at 70 lets a later slice remove the recovery suite without the gate noticing.…*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The entry prose is registry data, so the data-chunk ceiling has to move with it; the pin belongs to the newest entry only.*
 
 **Restoration Playbook if Overwritten:**
@@ -7339,7 +7339,7 @@ Changed:    `src/domain/improvementRegistry.ts`, `src/domain/improvements/ration
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/improvementRegistry.ts` must contain `BOOT_ENTRY_LOCK_CHECKSUMS`, `'src/App.tsx':` — *The boot lock must name the App.tsx that is actually on disk; the test compares the recorded checksum against the file, so this invariant only has to prove the App.tsx row still…*
+- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': 'ae9855839177a5f3b32b80ad729e3cc115fbc2108b8a64874ce793af8d9d4e10'` — *The boot lock must name the App.tsx that is actually on disk; the test compares the recorded checksum against the file, so this invariant only has to prove the App.tsx row still…*
 - `src/domain/improvements/rationales.ts` must contain `'IMP-438#src/domain/models.ts#1'`, `'IMP-436#src/components/herd/HerdCareJournal.tsx#1'` — *Every invariant needs an explanation the registry test can resolve; these two keys stand for the fourteen that the extraction entries and their retargeted legacy invariants were…*
 
 **Restoration Playbook if Overwritten:**
@@ -7398,6 +7398,24 @@ Status:     active
 3. Keep `release-recovery` free of `human_signoff`: the recovery step is agent-executable by design, and its owner rows live in `release-plan`'s `HUMAN_ITEMS` block instead; making it a gate would put a human in the way of a recovery.
 4. Keep the new steps' browser rows marked `UNVERIFIED` until a real sweep writes them: `reports/a11y-baseline.md` and `reports/a11y-check.md` were rebuilt from the two machine gates, and claiming a browser pass that did not happen is the defect the report contract exists to prevent.
 5. Run `npm run preflight:gen -- --write` after any manifest edit, then `npm run preflight:lint`; the launcher, template and `pf-release-uni.md` are derived, and a hand edit there fails `verify:readmes`.
+
+## 2026-12-02 — The Drive and OneDrive Transports and the PKCE Hand-Off Are Checked
+Why:        Cloud backup is the one feature where a silent bug costs the owner the herd, and the two halves that touch the network had no test: the four existing cases ran the orchestrator through injected transports, so a wrong Drive URL, a multipart…
+Changed:    `src/storage/__tests__/cloudAppFolderSync.test.ts`, `src/storage/cloudAppFolderSync.ts`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-444.json`, `src/domain/improvements/entries/imp-444.ts`, `src/domain/improvements/prose/imp-444.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/cloudAppFolderSync.test.ts` must contain `createGoogleDriveAppFolderTransport`, `createOneDriveAppRootTransport`, `startCloudOAuthPkceRedirect`, `consumeCloudOAuthPkceCallback`, `uploadType=multipart` — *The injected-transport cases pass while every real request line stays dark; these are the factories and the PKCE pair that a stubbed `fetch` has to reach for the suite to mean…*
+- `src/storage/cloudAppFolderSync.ts` must contain `CloudSyncTransportError`, `code_challenge_method` — *A transport failure must stay a classified `CloudSyncTransportError` — the circuit breaker reads `classification`, so a plain `Error` would silently stop tripping it — and the…*
+- `vitest.config.ts` must contain `'src/storage/**': { statements: 75`, `branches: 65`, `functions: 74` — *The newest entry pins the measured storage floor; older entries keep the shape token so the next ratchet edits one place.…*
+
+**Restoration Playbook if Overwritten:**
+1. Stub `fetch` with `vi.stubGlobal` returning real `Response` objects, and read the call back with `fetchMock.mock.calls[0]`; `fetchWithTimeout` spreads the init it receives, so the method, headers and body are all observable there.
+2. A 204 cannot carry a body: build delete stubs with `new Response(null, { status: 204 })` or the constructor throws `Invalid response status code 204` before the transport ever sees it.
+3. To drive the timeout branch, stub `fetch` as a promise that rejects when `init.signal` aborts, then `vi.useFakeTimers()` and `await vi.advanceTimersByTimeAsync(20_001)`; start the assertion as a promise first so the rejection is not unhandled.
+4. This suite runs in the node environment, so `window` must be stubbed whole for PKCE: `{ crypto: globalThis.crypto, location: { origin, pathname, href, assign }, history: { replaceState } }`. `getSafeSessionStorage` reads `globalThis.sessionStorage` first, which is why the blocked-storage case swaps that object for one whose `setItem` throws.
+5. A 403 is only a quota trip when the write flag is set or the body names quota; `insufficientPermissions` in the body is the path that returns `forbidden_403_other`, so a classification case needs both bodies.
+6. Assert the memory-only rule by reading `hasCloudSyncMemoryToken` and `getCloudSyncClientState().settings`, never the persisted JSON alone: the token is supposed to be absent from both storages, and only the settings are allowed to persist.
 
 ## 2026-12-02 — Stub A Hidden Module’s Panel Out Of The Build
 Why:        After the payload channel landed, the owner asked for the hiding module to be finished properly — that everything the hidden module owns leaves the build, not just its files.
