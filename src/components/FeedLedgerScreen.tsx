@@ -2520,7 +2520,7 @@ export function FeedLedgerScreen({
           onClick={(e) => {
             if (e.target === e.currentTarget) setLightboxBatch(null);
           }}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center"
         >
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl">
             <div className="px-5 py-3.5 border-b border-[var(--workspace-border)] flex items-start justify-between gap-3">

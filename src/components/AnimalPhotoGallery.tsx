@@ -729,7 +729,7 @@ export function AnimalPhotoGallery({
           aria-modal="true"
           aria-label={`${animal.name} photo viewer`}
           onClick={() => setLightboxOpen(false)}
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/85 backdrop-blur-xs flex flex-col items-center justify-center"
         >
           <div
             onClick={(e) => e.stopPropagation()}

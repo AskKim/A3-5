@@ -38,7 +38,7 @@ export function CertificateLightbox({
         onClick={(e) => {
           if (e.target === e.currentTarget) closeELegLightbox();
         }}
-        className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+        className="fixed inset-0 kb-overlay z-[60] bg-black/80 backdrop-blur-xs flex items-center justify-center"
       >
         <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
           <div className="px-4 py-3 border-b border-[var(--workspace-border)] flex items-center justify-between gap-2">
