@@ -43,6 +43,10 @@ id: 'IMP-355',
         ],
       },
       {
+        filePath: 'src/hooks/workspaceStore/useCollectionActions.ts',
+        requiredSubstrings: ['export function useCollectionActions'],
+      },
+      {
         filePath: 'src/hooks/workspaceStore/collectionCrmReminderActions.ts',
         requiredSubstrings: ['createCrmReminderTask'],
       },

@@ -222,79 +222,147 @@ describe('seeding every predefined species', () => {
   });
 });
 
-describe('global sample data and workspace setup', () => {
-  it('removes only the sample rows in one write and reports the counts', async () => {
+describe('the global sample-data pair', () => {
+  it('loads a sample herd only for the species the owner picked', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(makeEmptySnapshot(), recorded);
+
+    await addSampleDataForSpeciesAction(deps, ['Rabbit']);
+
+    const next = recorded.replaced.at(-1)!;
+    expect(next.animals.length).toBeGreaterThan(0);
+    expect(next.animals.every((a) => isSampleTestingId(a.id) && a.species === 'Rabbit')).toBe(
+      true
+    );
+    expect(recorded.notifications).toEqual([
+      `Loaded sample data for Rabbit (${next.animals.length} sample animals).`,
+    ]);
+    expect(recorded.reloads).toBe(1);
+  });
+
+  it('asks for a species instead of writing an empty sample choice', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(makeEmptySnapshot(), recorded);
+
+    await addSampleDataForSpeciesAction(deps, ['   ']);
+
+    expect(recorded.replaced).toHaveLength(0);
+    expect(recorded.notifications).toEqual([
+      'Choose at least one species before loading sample data.',
+    ]);
+  });
+
+  it('builds a sample herd for a custom species too', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(makeEmptySnapshot(), recorded);
+
+    await addSampleDataForSpeciesAction(deps, ['Alpaca-Not-A-Preset']);
+
+    const next = recorded.replaced.at(-1)!;
+    expect(next.animals.length).toBeGreaterThan(0);
+    expect(recorded.notifications).toEqual([
+      `Loaded sample data for Alpaca-Not-A-Preset (${next.animals.length} sample animals).`,
+    ]);
+  });
+
+  it('removes every sample row in one write and leaves the keeper’s own records alone', async () => {
     const recorded = recordedState();
     const deps = makeDeps(mixedRabbitSnapshot(), recorded);
 
     await removeAllSampleDataAction(deps);
 
+    const next = recorded.replaced.at(-1)!;
+    expect(next.animals.map((a) => a.id)).toEqual(['rabbit-real-1', 'sheep-real-1']);
     expect(recorded.backups).toHaveLength(1);
-    const written = recorded.replaced.at(-1)!;
-    expect(written.animals.map((animal) => animal.id)).toEqual([
-      'rabbit-real-1',
-      'sheep-real-1',
+    expect(recorded.reloads).toBe(1);
+    // The keeper's own record was selected before the purge; a sample row is not selected, so the
+    // selection survives.
+    expect(recorded.selectedAnimalId).toBe('rabbit-real-1');
+    expect(recorded.notifications).toEqual([
+      'Removed 2 sample animals and 2 sample records across 1 species. Your own records were not touched.',
     ]);
-    expect(recorded.notifications.join(' ')).toMatch(
-      /Removed 2 sample animals and 2 sample records across 1 species/
+  });
+
+  it('clears the selection when the selected animal was a sample row', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(mixedRabbitSnapshot(), recorded);
+    deps.selectedAnimalId = 'seed-rabbit-1';
+
+    await removeAllSampleDataAction(deps);
+
+    expect(recorded.selectedAnimalId).toBeNull();
+  });
+
+  it('says there is nothing to remove when no sample rows are left', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(
+      makeEmptySnapshot({ animals: [makeAnimal('rabbit-real-1', { species: 'Rabbit' })] }),
+      recorded
     );
-  });
 
-  it('says so instead of writing when the workspace holds no sample rows', async () => {
-    const snapshot = makeEmptySnapshot({
-      animals: [makeAnimal('rabbit-real-1', { species: 'Rabbit', name: 'Real One' })],
-    });
-    const recorded = recordedState();
-    await removeAllSampleDataAction(makeDeps(snapshot, recorded));
+    await removeAllSampleDataAction(deps);
+
     expect(recorded.replaced).toHaveLength(0);
-    expect(recorded.notifications.at(-1)).toMatch(/No sample records found/);
+    expect(recorded.backups).toHaveLength(0);
+    expect(recorded.notifications).toEqual(['No sample records found to remove.']);
   });
+});
 
-  it('loads the named species sample herds through the one global action', async () => {
+describe('finishing Getting Started', () => {
+  it('records the empty choice with the workspace name and completion stamp', async () => {
     const recorded = recordedState();
-    await addSampleDataForSpeciesAction(
-      makeDeps(makeEmptySnapshot(), recorded),
-      ['Rabbit']
-    );
-    const written = recorded.replaced.at(-1)!;
-    expect(written.animals.length).toBeGreaterThan(0);
-    expect(written.animals.every((animal) => isSampleTestingId(animal.id))).toBe(true);
-    expect(recorded.notifications.at(-1)).toMatch(/Loaded sample data for Rabbit/);
-  });
+    const deps = makeDeps(makeEmptySnapshot(), recorded);
 
-  it('refuses an empty species selection without writing', async () => {
-    const recorded = recordedState();
-    await addSampleDataForSpeciesAction(makeDeps(makeEmptySnapshot(), recorded), []);
-    expect(recorded.replaced).toHaveLength(0);
-    expect(recorded.notifications.at(-1)).toMatch(/Choose at least one species/);
-  });
-
-  it('records an empty-workspace setup without seeding samples', async () => {
-    const recorded = recordedState();
-    await completeGettingStartedAction(makeDeps(makeEmptySnapshot(), recorded), {
-      workspaceName: 'Maple Hill',
+    await completeGettingStartedAction(deps, {
+      workspaceName: '  Willow   Bend ',
       speciesNames: ['Rabbit'],
       mode: 'empty',
     });
-    const written = recorded.replaced.at(-1)!;
-    expect(written.settings.workspaceName).toBe('Maple Hill');
-    expect(written.settings.setupCompletedAt).toBe('2026-11-30T00:00:00.000Z');
-    expect(written.settings.initialWorkspaceMode).toBe('empty');
-    expect(written.animals.filter((animal) => isSampleTestingId(animal.id))).toHaveLength(0);
-    expect(recorded.notifications.at(-1)).toMatch(/Workspace ready/);
+
+    const next = recorded.replaced.at(-1)!;
+    expect(next.settings.workspaceName).toBe('Willow Bend');
+    expect(next.settings.workspaceNameOnboarded).toBe(true);
+    expect(next.settings.setupCompletedAt).toBe('2026-11-30T00:00:00.000Z');
+    expect(next.settings.initialWorkspaceMode).toBe('empty');
+    expect(next.speciesProfiles.map((p) => p.name)).toEqual(['Rabbit']);
+    expect(next.animals).toHaveLength(0);
+    expect(recorded.notifications).toEqual([
+      'Workspace ready. Register your first animal when you are.',
+    ]);
   });
 
-  it('seeds the sample herds only when the keeper chose them', async () => {
+  it('seeds the chosen species when the sample herd is the choice', async () => {
     const recorded = recordedState();
-    await completeGettingStartedAction(makeDeps(makeEmptySnapshot(), recorded), {
+    const deps = makeDeps(makeEmptySnapshot(), recorded);
+
+    await completeGettingStartedAction(deps, {
       workspaceName: '',
       speciesNames: ['Rabbit'],
       mode: 'sample',
     });
-    const written = recorded.replaced.at(-1)!;
-    expect(written.settings.workspaceName).toBe('My Workspace');
-    expect(written.settings.initialWorkspaceMode).toBe('sample');
-    expect(written.animals.length).toBeGreaterThan(0);
-    expect(recorded.notifications.at(-1)).toMatch(/sample herds loaded/);
+
+    const next = recorded.replaced.at(-1)!;
+    expect(next.settings.initialWorkspaceMode).toBe('sample');
+    expect(next.settings.workspaceName).toBe('My Workspace');
+    expect(next.animals.length).toBeGreaterThan(0);
+    expect(next.animals.every((a) => isSampleTestingId(a.id) && a.species === 'Rabbit')).toBe(
+      true
+    );
+    expect(recorded.notifications.join(' ')).toContain('sample herds loaded for Rabbit');
+  });
+
+  it('reports a refused setup write and does not reload', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(makeEmptySnapshot(), recorded, { failReplace: true });
+
+    await completeGettingStartedAction(deps, {
+      workspaceName: 'Willow Bend',
+      speciesNames: ['Rabbit'],
+      mode: 'empty',
+    });
+
+    expect(recorded.failures).toHaveLength(1);
+    expect(recorded.failures[0].action).toBe('finish workspace setup');
+    expect(recorded.reloads).toBe(0);
   });
 });

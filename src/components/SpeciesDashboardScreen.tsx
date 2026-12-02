@@ -159,6 +159,7 @@ import type { ImportExportHubSection } from './ImportExportHubScreen';
 import { SpeciesAttentionAlerts } from './speciesDashboard/SpeciesAttentionAlerts';
 import { CertificateLightbox } from './speciesDashboard/CertificateLightbox';
 import { SpeciesPulseStrip } from './speciesDashboard/SpeciesPulseStrip';
+import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 
 const SchedulerGantt = lazyNamedRoute<
   ComponentProps<typeof import('./SchedulerGantt')['SchedulerGantt']>
@@ -1673,89 +1674,23 @@ export function SpeciesDashboardScreen({
                   </div>
 
                   {showNewTaskForm && (
-                    <form
-                      onSubmit={submitTask}
-                      className="border-t border-b border-[var(--workspace-border)] py-4 space-y-3"
-                    >
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input
-                          type="text"
-                          required
-                          aria-label="Chore title"
-                          placeholder={`e.g. Check water line or ${speciesProfile.femaleLabel.toLowerCase()} condition`}
-                          value={taskTitle}
-                          onChange={(e) => setTaskTitle(e.target.value)}
-                          className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                        />
-                        <input
-                          type="date"
-                          aria-label="Chore due date"
-                          value={taskDueIso}
-                          onChange={(e) => setTaskDueIso(e.target.value)}
-                          className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
-                        />
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <select
-                          aria-label="Chore category"
-                          value={taskCategory}
-                          onChange={(e) => setTaskCategory(e.target.value as TaskCategory)}
-                          className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                        >
-                          {TASK_CATEGORIES.map((c) => (
-                            <option key={c} value={c}>
-                              {c}
-                            </option>
-                          ))}
-                        </select>
-                        <select
-                          aria-label="Chore priority"
-                          value={taskPriority}
-                          onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}
-                          className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                        >
-                          {TASK_PRIORITIES.map((p) => (
-                            <option key={p} value={p}>
-                              {p} Priority
-                            </option>
-                          ))}
-                        </select>
-                        <select
-                          aria-label="Linked animal"
-                          value={taskAnimalId}
-                          onChange={(e) => setTaskAnimalId(e.target.value)}
-                          className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                        >
-                          <option value="">No linked animal</option>
-                          {activeData.activeAnimals.map((a) => (
-                            <option key={a.id} value={a.id}>
-                              {a.name} ({a.tattoo})
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="flex justify-end gap-2">
-                        <button
-                          type="button"
-                          disabled={taskSubmitLock.isSubmitting}
-                          onClick={() => setShowNewTaskForm(false)}
-                          className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs disabled:opacity-50"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="submit"
-                          disabled={taskSubmitLock.isSubmitting}
-                          aria-busy={taskSubmitLock.isSubmitting}
-                          className="min-h-[36px] px-4 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
-                        >
-                          {taskSubmitLock.isSubmitting && (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                          )}
-                          {taskSubmitLock.isSubmitting ? 'Saving...' : 'Save Chore'}
-                        </button>
-                      </div>
-                    </form>
+                    <NewTaskForm
+                      speciesProfile={speciesProfile}
+                      activeAnimals={activeData.activeAnimals}
+                      taskTitle={taskTitle}
+                      setTaskTitle={setTaskTitle}
+                      taskCategory={taskCategory}
+                      setTaskCategory={setTaskCategory}
+                      taskPriority={taskPriority}
+                      setTaskPriority={setTaskPriority}
+                      taskDueIso={taskDueIso}
+                      setTaskDueIso={setTaskDueIso}
+                      taskAnimalId={taskAnimalId}
+                      setTaskAnimalId={setTaskAnimalId}
+                      submitTask={submitTask}
+                      isSubmitting={taskSubmitLock.isSubmitting}
+                      onCancel={() => setShowNewTaskForm(false)}
+                    />
                   )}
 
                   {taskViewMode === 'gantt' ? (

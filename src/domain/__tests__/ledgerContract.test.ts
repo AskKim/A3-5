@@ -47,7 +47,6 @@ const contractImprovement: ImprovementEntry = {
   decidedOn: '2026-11-28',
   status: 'active',
   rejected: 'HTML comment header, which no longer greps as the documented `#` contract.',
-  commitSha: 'abc1234',
 };
 
 const contractPrompt: PromptChangeEntry = {
@@ -180,7 +179,8 @@ describe('ledgerContract — append-only header and entry shape', () => {
     const generated = formatImprovementsMarkdown([contractImprovement]);
     expect(generated).toContain('## 2026-11-28 — Teach the ledgers their own header');
     expect(generated).toContain('Why:        Regenerating the ledger silently dropped');
-    expect(generated).toContain('Changed:    `IMPROVEMENTS.md` @ abc1234');
+    expect(generated).toContain('Id:         IMP-117');
+    expect(generated).toContain('Changed:    `IMPROVEMENTS.md`, `src/domain/ledgerContract.ts`');
     expect(generated).toContain('Status:     active');
 
     // Compact by design: the decision stays in the ledger, the checklist stays in the registry and
