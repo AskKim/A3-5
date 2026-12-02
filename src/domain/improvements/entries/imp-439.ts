@@ -44,11 +44,9 @@ export const IMP_439: ImprovementEntry = {
   invariants: [
     {
       filePath: 'src/domain/improvementRegistry.ts',
-      requiredSubstrings: [
-        "'src/App.tsx': '615f3cccc4e5321052ab17049bd9186137e1b31282995360e754fbbd9aa553a7'",
-      ],
+      requiredSubstrings: ["'src/App.tsx': '"],
       rationale:
-        'The boot lock must name the App.tsx that is actually on disk; a stale hash turns every later test run red for a change that already landed, and hides the next real shell edit inside a known failure.',
+        'The boot lock must name the App.tsx that is actually on disk; a stale hash turns every later test run red for a change that already landed. The literal hash cannot be pinned here — any later shell edit (IMP-446 re-pinned this one) makes it stale by design — so this invariant holds the lock entry rather than one SHA, and `modularLayerArchitecture.test.ts` recomputes the digest that actually catches an unrecorded edit.',
     },
     {
       filePath: 'src/domain/improvements/rationales.ts',

@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (306 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (307 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (427)
+## Logged Improvements (428)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1828,7 +1828,8 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `vite.config.ts` must contain `lucide-react.mjs` — *devLucideDirectImportPlugin must resolve lucide-react v1+ ESM entry (.mjs) so Vite dev startup does not trigger a 2,100+ icon request waterfall.*
 - `src/domain/models.ts` must contain `export const CURRENT_BACKUP_SCHEMA_VERSION`, `export function isSampleTestingId`, `export function reconcileCarrierTraitLists` — *Lightweight boot constants and normalizers must live in models.ts so initial boot does not pull heavy backupVault, sampleData, or geneticsEngine modules.*
-- `src/storage/webSqliteAdapter.ts` must contain `Promise.all([`, `import('../domain/sampleData')` — *webSqliteAdapter must parallelize sql.js WASM init with IndexedDB reads and lazy-load sampleData only when seeding empty storage.*
+- `src/storage/webSqliteAdapter.ts` must contain `Promise.all([`, `buildEmptyShellSnapshot` — *webSqliteAdapter must parallelize sql.js WASM init with IndexedDB reads and lazy-load sampleData only when seeding empty storage.*
+  - Forbidden regression: `buildFullPredefinedSampleSnapshot`
 - `src/storage/opfsStorage.ts` must contain `import('../domain/backupVault')` — *opfsStorage must dynamically import backupVault only when OPFS vault/archive files are actively read or written.*
 - `src/domain/journal.ts` must contain `@engine/codecs/textFormats` — *journal must import CSV primitives from @engine/codecs/textFormats rather than domain csvExport.*
 - `src/domain/calendarExport.ts` must contain `@engine/primitives/crypto` — *calendarExport must import sha256HexPure from @engine/primitives/crypto rather than backupVault.*
@@ -6071,7 +6072,7 @@ Changed:    `src/storage/__tests__/webSqliteAdapterRecovery.test.ts`, `vitest.co
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/__tests__/webSqliteAdapterRecovery.test.ts` must contain `rebuilds a real SQLite file from the JSON mirror`, `pauses auto-seed on a corrupt file with no mirror`, `rebuildCleanDatabase drops the herd, reseeds` — *These are the three silent failures: a herd that never came back, a seed that overwrote the last copy, and a reset that left an unreadable file.*
+- `src/storage/__tests__/webSqliteAdapterRecovery.test.ts` must contain `rebuilds a real SQLite file from the JSON mirror`, `pauses auto-seed on a corrupt file with no mirror`, `rebuildCleanDatabase drops the herd and leaves an empty, loadable workspace` — *These are the three silent failures: a herd that never came back, a seed that overwrote the last copy, and a reset that left an unreadable file.*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:` — *Shape token, not a number: this is the newest entry that raises a floor, so an older pin would break the next ratchet.*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-351 owns the current ceiling, so the next ratchet edits one place rather than history.*
 
@@ -6225,7 +6226,7 @@ Changed:    `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts`, `vitest.c
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts` must contain `boots the sample herd in memory and says the session is ephemeral`, `still exports a real SQLite file from memory`, `imports raw SQLite bytes into a second ephemeral tab` — *Mode detection, a usable export and a working restore are the three promises Private Browsing makes to a breeder.*
+- `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts` must contain `boots an empty workspace in memory and says the session is ephemeral`, `still exports a real SQLite file from memory`, `imports raw SQLite bytes into a second ephemeral tab` — *Mode detection, a usable export and a working restore are the three promises Private Browsing makes to a breeder.*
 - `src/storage/webSqliteAdapter.ts` must contain `isEphemeralMode()`, `ephemeralMode = true` — *The suite exists to pin the ephemeral branch; if the flag or its setter disappears the tests would silently exercise the disk path instead.*
 - `vitest.config.ts` must contain `'src/storage/**': { statements:`, `'src/hooks/**': { statements:` — *Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *Shape token, not a number: IMP-349 owns the current ceiling, so the next ratchet edits one place rather than history.*
@@ -7339,7 +7340,7 @@ Changed:    `src/domain/improvementRegistry.ts`, `src/domain/improvements/ration
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '615f3cccc4e5321052ab17049bd9186137e1b31282995360e754fbbd9aa553a7'` — *The boot lock must name the App.tsx that is actually on disk; a stale hash turns every later test run red for a change that already landed, and hides the next real shell edit…*
+- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '` — *The boot lock must name the App.tsx that is actually on disk; a stale hash turns every later test run red for a change that already landed.…*
 - `src/domain/improvements/rationales.ts` must contain `'IMP-438#src/domain/models.ts#1'`, `'IMP-436#src/components/herd/HerdCareJournal.tsx#1'` — *Every invariant needs an explanation the registry test can resolve; these two keys stand for the fourteen that the extraction entries and their retargeted legacy invariants were…*
 
 **Restoration Playbook if Overwritten:**
@@ -7417,3 +7418,24 @@ Status:     active
 3. `splash/**` must stay in `globIgnores`: deleting it quietly adds ~110 KiB of never-fetched PNGs to every install, which the precache budget will then report as a regression rather than as the mistake it is.
 4. The plates are solid-colour PNGs generated with a throwaway script; to change the colour, regenerate them at `#141814` (or the new theme colour) at the same nine sizes and keep the media queries in step with the sizes actually shipped.
 5. Any edit to `src/App.tsx` or `index.html` fails the boot-entry gate until `npx tsx scripts/relock-boot.ts --write` re-pins the SHA-256 in `src/domain/improvementRegistry.ts` and the inventory lines with it.
+
+## 2026-12-02 — A Brand-New Workspace Starts Empty, And Says So
+Why:        The owner decided on 2026-12-01 that the eleven-species sample workspace is a testing convenience, not the intended new-user experience: a new user should choose between that sample herd and their own setup.…
+Changed:    `src/domain/onboarding.ts`, `src/domain/models.ts`, `src/domain/syncAndExports.ts`, `src/domain/inputSanitization.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/sqliteRowMappers.ts`, `src/storage/sqliteRowWriters.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/domain/__tests__/onboarding.test.ts`, `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts`, `src/storage/__tests__/webSqliteAdapterJsonFallback.test.ts`, `src/storage/__tests__/webSqliteAdapterRecovery.test.ts`, `src/storage/__tests__/crossTabLockAndReload.test.ts`, `src/storage/__tests__/nativeBackingStore.test.ts`, `src/storage/__tests__/restrictedBrowserAndBfcache.test.ts`, `src/domain/improvements/claims/IMP-447.json`, `src/domain/improvements/entries/imp-080.ts`, `src/domain/improvements/entries/imp-350.ts`, `src/domain/improvements/entries/imp-359.ts`, `src/domain/improvements/entries/imp-439.ts`, `src/domain/improvements/entries/imp-447.ts`, `src/domain/improvements/prose/imp-447.ts`, `docs/plans/handoff-new-user-onboarding.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/onboarding.ts` must contain `evaluateSetupState`, `needsGettingStarted`, `sampleRecordCount` — *This module is the only definition of "brand new" versus "somebody uses this"; a screen or a strip that re-implements it will drift from the prompt the user already answered.*
+- `src/storage/webSqliteAdapter.ts` must contain `initializeFreshEmptyShell`, `buildEmptyShellSnapshot` — *These are the automatic boot paths. One reintroduced sample seed fills a real breeder workspace with test animals on a crash, a private-browsing session or a corrupt database.*
+  - Forbidden regression: `initializeFreshSeed`, `initializeEphemeralSeed`, `initializeSeedEmptySqlite`
+- `src/hooks/workspaceStore/useStartupHydration.ts` must contain `buildEmptyShellSnapshot` — *Emergency startup recovery is the last place that must not invent records: it runs when the database just failed, and the owner is about to be asked what to do.*
+  - Forbidden regression: `buildFullPredefinedSampleSnapshot`
+- `src/domain/models.ts` must contain `setupCompletedAt`, `initialWorkspaceMode` — *Both settings are optional and additive on purpose: an older build must round-trip a newer backup without dropping the flag that keeps Getting Started from re-prompting.*
+- `src/storage/sqliteRowWriters.ts` must contain `setupCompletedAt`, `initialWorkspaceMode` — *The fields only survive a save and a restart if the writer emits them; the mapper alone would read a key nothing writes.*
+
+**Restoration Playbook if Overwritten:**
+1. To put sample data back in front of a new user, do it in the Getting Started screen or the Home strip — never by restoring a `buildFullPredefinedSampleSnapshot()` call to a boot or recovery path. `verify:improvements` pins the forbidden markers in `webSqliteAdapter.ts` and `useStartupHydration.ts`.
+2. The classifier is the single definition of "brand new": a new screen or badge calls `evaluateSetupState(snapshot)` instead of comparing seed ids itself, or the prompt and the label will disagree.
+3. `setupCompletedAt` and `initialWorkspaceMode` are optional on purpose. Making them required breaks older backups, and making `initialWorkspaceMode` a persisted column renames storage for no gain — the row writer already carries both in `extra_settings_json`.
+4. If a recovery flow needs to reload the sample herd, that is the explicit `Reload Sample Data` action on the next row; `allowSeedFresh` is the "start over empty" half and must stay empty.
+5. A grandfathered sample-only install deliberately does not get the setup screen: it has sample rows, so `needsGettingStarted` is false and the one-time Home sample notice is the correct surface for it.
