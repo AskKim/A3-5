@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (304 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (305 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (423)
+## Logged Improvements (424)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7347,3 +7347,20 @@ Status:     active
 2. To undo the insets, remove `safe-area-top` from the header, `safe-area-nav safe-area-bottom` from the bottom bar and `safe-area-content` from the shell wrapper, and remove `viewport-fit=cover` from the viewport meta in the same change; leaving the meta behind would put the page under the notch with no compensation.
 3. Any edit to `src/App.tsx` or `index.html` fails the boot-entry gate until `npx tsx scripts/relock-boot.ts --write` re-pins the SHA-256 and the new hash lands with the change; that is the guard working, not a broken build.
 4. If a tall modal is still covered by the keyboard, the fix belongs in that modal (`max-height` in `dvh`, or a `visualViewport` inset) rather than in this entry: IMP-440 covers the shell and the controls, not every sheet.
+
+## 2026-12-02 — Preflight Coverage Fails When A Track, Report Or Gate Loses Its Owner
+Why:        The owner asked for the whole preflight prompt collection, answered six scoping questions, and needed the steps, gates and reports to hold together while they were away from the keyboard.
+Changed:    `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/manifest/manifest.schema.json`, `prompts/preflight/uni/scripts/preflight-lint.mjs`, `prompts/preflight/uni/run/release-recovery.md`, `prompts/preflight/uni/run/platform-check.md`, `prompts/preflight/uni/run/data-lifecycle.md`, `prompts/preflight/uni/run/read/release-recovery-readme.md`, `prompts/preflight/uni/run/read/platform-check-readme.md`, `prompts/preflight/uni/run/read/data-lifecycle-readme.md`, `prompts/preflight/uni/reports/a11y-baseline.md`, `prompts/preflight/uni/reports/a11y-check.md`, `prompts/preflight/uni/reports/ci-health.md`, `prompts/preflight/uni/reports/_triage.md`, `src/domain/promptRegistry.ts`, `src/domain/improvements/entries/imp-441.ts`, `src/domain/improvements/prose/imp-441.ts`, `src/domain/improvements/rationales.ts`, `src/domain/improvements/claims/IMP-442.json`, `PROMPT_CHANGES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `prompts/preflight/uni/manifest/preflight.manifest.json` must contain `"coverage": {`, `"report": "reports/a11y-baseline.md"`, `"release-recovery"` — *The coverage block is the register the new lint rules read. Without it the report and triage checks do not fail, they skip, which is the drift this fix exists to stop;…*
+- `prompts/preflight/uni/scripts/preflight-lint.mjs` must contain `coverage.reports`, `coverage.triage`, `coverage.excludedGates`, `coverage.staleDays`, `PREFLIGHT_LINT_FAILED` — *These four fields are read by the report, triage and gate rules: renaming one without the other silences a rule while every filename still matches, and `PREFLIGHT_LINT_FAILED` is…*
+- `prompts/preflight/uni/reports/_triage.md` must contain `A11Y:`, `CI:` — *The two families are the durable line a run verdict survives in; with them gone the report has no family and the a11y/CI track can vanish without breaking a structural check.*
+
+**Restoration Playbook if Overwritten:**
+1. Restore the manifest, schema, lint, step files and reports from git as one set: the steps, the `coverage` register and the lint rules were written against each other, and a partial restore leaves a rule that names a step which no longer exists.
+2. Keep the report pointers stable: `reports/a11y-baseline.md`, `reports/a11y-check.md` and `reports/ci-health.md` are the paths a completed step and the lint both resolve, so moving one without the other breaks the pointer in the direction the lint checks.
+3. Keep `release-recovery` free of `human_signoff`: the recovery step is agent-executable by design, and its owner rows live in `release-plan`'s `HUMAN_ITEMS` block instead; making it a gate would put a human in the way of a recovery.
+4. Keep the new steps' browser rows marked `UNVERIFIED` until a real sweep writes them: `reports/a11y-baseline.md` and `reports/a11y-check.md` were rebuilt from the two machine gates, and claiming a browser pass that did not happen is the defect the report contract exists to prevent.
+5. Run `npm run preflight:gen -- --write` after any manifest edit, then `npm run preflight:lint`; the launcher, template and `pf-release-uni.md` are derived, and a hand edit there fails `verify:readmes`.

@@ -1323,6 +1323,71 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: 'fdc337e9',
     status: 'active',
   },
+  {
+    id: 'PRM-027',
+    promptFile: 'prompts/preflight/uni/manifest/preflight.manifest.json',
+    title: 'Preflight Coverage — Reports, Triage Families And Gates An Agent Can Run',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-02',
+    intent:
+      'The collection asked an agent to run it whole while three of the steps it named did not exist, and three completed steps had promised artifacts that were never written: `a11y-setup` finished with no `reports/a11y-baseline.md`, `ci-guide` printed its conclusions into the transcript, and `release-check` still recited the version sites and the `npm run verify` body it had outgrown. The lint those steps rely on checked only structure, so a completed step without a report, a report without a completed step, a triage family nobody owned and a gate no prompt could reach all read green while nothing behind them ran.',
+    changeSummary:
+      'Adds the three missing steps: `release-recovery` (`run/release-recovery.md`, no `human_signoff` by design — the recovery is the one-way clock), `platform-check` (web, PWA update, export/deep-link and native a11y on a served build) and `data-lifecycle` (erase, storage quota and engine parity); both new render rows are `UNVERIFIED`. Folds the perf re-check into `ci-guide` (§3b runs `verify:reflow-browser`, writes `reports/ci-health.md` and a `CI` triage family) and the baseline plus re-check into `a11y-check` (declares `reports/a11y-baseline.md` and `reports/a11y-check.md`, `--rearm a11y-setup`, and `verify:a11y-targets` in `a11y-setup`). Gives `security-check` the dependency-maintenance duty and names `verify:indexability`, `verify:site-identity`, `verify:reflow-browser` and `verify:hidden-builds` in `ci-setup`. The manifest gains a root `coverage` block (reports, triage families, `staleDays`, `excludedGates`), the schema gains its shape and a per-step `report`, and `preflight-lint.mjs` reads all of it: a completed step with a missing report or a report with no completed step fails, an orphan or stale triage family fails, and a gate reachable from no prompt (by expanding `npm run` chains) fails unless listed with a reason. `reports/a11y-baseline.md`, `reports/a11y-check.md`, `reports/ci-health.md` are written, the `A11Y` and `CI` triage lines are added, and `HUM-12`/`HUM-13` are rendered into `docs/HUMAN_ACK.md`.',
+    trackedFiles: [
+      'prompts/preflight/uni/manifest/preflight.manifest.json',
+      'prompts/preflight/uni/manifest/manifest.schema.json',
+      'prompts/preflight/uni/scripts/preflight-lint.mjs',
+      'prompts/preflight/uni/run/release-recovery.md',
+      'prompts/preflight/uni/run/platform-check.md',
+      'prompts/preflight/uni/run/data-lifecycle.md',
+      'prompts/preflight/uni/run/read/release-recovery-readme.md',
+      'prompts/preflight/uni/run/read/platform-check-readme.md',
+      'prompts/preflight/uni/run/read/data-lifecycle-readme.md',
+      'prompts/preflight/uni/run/a11y-check.md',
+      'prompts/preflight/uni/run/a11y.md',
+      'prompts/preflight/uni/run/ci-guide.md',
+      'prompts/preflight/uni/run/ci-setup.md',
+      'prompts/preflight/uni/run/security-check.md',
+      'prompts/preflight/uni/reports/a11y-baseline.md',
+      'prompts/preflight/uni/reports/a11y-check.md',
+      'prompts/preflight/uni/reports/ci-health.md',
+      'prompts/preflight/uni/reports/_triage.md',
+      'docs/HUMAN_ACK.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/manifest/preflight.manifest.json',
+        requiredSubstrings: ['"coverage": {', '"release-recovery"', '"platform-check"'],
+        rationale:
+          'The coverage block is the register the lint rules read, so deleting it makes the report and triage checks skip instead of fail; the two step ids are what ties a prompt to a track an agent can run.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/scripts/preflight-lint.mjs',
+        requiredSubstrings: ['coverage.reports', 'coverage.triage', 'coverage.excludedGates'],
+        rationale:
+          'These three fields are the difference between a structural pass and a coverage check: without them the lint validates names while a report, a family or a gate can lose its owner.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/reports/ci-health.md',
+        requiredSubstrings: ['REFLOW-BROWSER:', 'CHUNKS:'],
+        rationale:
+          'The report contract asks for a measured verdict per gate, not a summary; these two rows are what a later run compares and what the `CI` triage line describes.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the manifest, schema, lint and reports as one set: the `coverage` register names steps and reports that the lint and the steps resolve, so a partial restore leaves a rule pointing at a step that no longer exists.',
+      'Keep `release-recovery` free of `human_signoff`: recovery is the one-way clock an agent runs, and its owner rows belong to `release-plan`\'s `HUMAN_ITEMS` block instead of making the step a human gate.',
+      'Keep the browser rows `UNVERIFIED` until a real sweep writes them: the baseline and re-check were rebuilt from the two machine gates, and inventing a browser pass is the report contract\'s own failure.',
+      'Run `npm run preflight:gen -- --write` after a manifest edit and then `npm run preflight:lint`; the launcher, template and `pf-release-uni.md` are derived, and a hand edit there fails `verify:readmes`.',
+    ],
+    decidedOn: '2026-12-02',
+    version: '2026-12-02b',
+    commitShaOrTag: '2532c230',
+    status: 'active',
+  },
 ];
 
 /**

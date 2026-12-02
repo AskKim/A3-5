@@ -1303,4 +1303,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'CSV export stays one function, so a new report format cannot ship a second, divergent serialiser.',
   'IMP-438#src/domain/syncAndExports/thermalCageCard.ts#1':
     'The thermal cage card keeps one renderer for the printed card, the dashboard preview and the batch sheet.',
+  'IMP-442#prompts/preflight/uni/manifest/preflight.manifest.json#1':
+    'The coverage block is the register the new lint rules read. Without it the report and triage checks do not fail, they skip, which is the drift this fix exists to stop; the report pointer is what ties a completed step to a durable artifact, and `release-recovery` is the step that carries the one-way clock.',
+  'IMP-442#prompts/preflight/uni/scripts/preflight-lint.mjs#1':
+    'These four fields are read by the report, triage and gate rules: renaming one without the other silences a rule while every filename still matches, and `PREFLIGHT_LINT_FAILED` is the verdict that keeps an unowned track from reading like a pass.',
+  'IMP-442#prompts/preflight/uni/reports/_triage.md#1':
+    'The two families are the durable line a run verdict survives in; with them gone the report has no family and the a11y/CI track can vanish without breaking a structural check.',
 };
