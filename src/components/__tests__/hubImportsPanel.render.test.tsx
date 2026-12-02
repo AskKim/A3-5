@@ -1,0 +1,80 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * HubImportsPanel: the imports section keeps the native merge / replace / SQLite entries, the
+ * external importer picker, the paper OCR scanner entry and the dry-run inspector that a picked
+ * archive opens.
+ */
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { button, fileInputs, renderHub } from './support/hubFixture';
+import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
+
+const inspection: PreRestoreArchiveInspection = {
+  fileName: 'pedigree-full-backup-2026-11-28.json',
+  sourceFormat: 'json',
+  isPhotosOnly: false,
+  encrypted: false,
+  schemaVersion: 3,
+  workspaceName: 'Willow Creek Rabbitry',
+  updatedAtIso: '2026-11-28T10:00:00.000Z',
+  animalCount: 12,
+  activeAnimalCount: 10,
+  archivedAnimalCount: 2,
+  breedingCount: 3,
+  taskCount: 4,
+  cageCount: 2,
+  careLogCount: 30,
+  showCount: 1,
+  feedBatchCount: 0,
+  feedAllocationCount: 0,
+  ledgerEntryCount: 0,
+  processingLogCount: 0,
+  youthProjectBookCount: 0,
+  photoCount: 5,
+  photoBytes: 250000,
+  speciesBreakdown: [{ species: 'Rabbit', animalCount: 12, photoCount: 5, photoBytes: 250000 }],
+  duplicateTattooCount: 0,
+  parentSexMismatchCount: 0,
+  healthIssueCount: 1,
+  replaceImpact: { currentAnimalCount: 12, currentPhotoCount: 5, netAnimalDelta: 0, currentAnimalsNotInIncoming: 0 },
+  mergeImpact: { newAnimalsToAdd: 2, existingAnimalsMatched: 10, newPhotosToAdd: 1, existingPhotosMatched: 4 },
+};
+
+vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/offThreadWorkerClient')>();
+  return { ...actual, inspectBackupArchiveOffThread: vi.fn(async () => ({ inspection })) };
+});
+
+describe('HubImportsPanel', () => {
+  it('keeps the native import entries', () => {
+    renderHub({ section: 'imports' });
+    expect(button(/Merge \(\.JSON \/ \.ZIP\)/)).toBeTruthy();
+    expect(button(/Restore \/ Replace/)).toBeTruthy();
+    expect(button(/Load \.SQLITE File/)).toBeTruthy();
+  });
+
+  it('keeps the external importer picker and the HerdBoss entry', () => {
+    const { container } = renderHub({ section: 'imports' });
+    expect(container.querySelector('[id$="-platform"]')).toBeTruthy();
+    expect(button(/Select HerdBoss \.ZIP File/)).toBeTruthy();
+    expect(button(/Download Starter CSV Template/)).toBeTruthy();
+  });
+
+  it('opens the dry-run inspector for a picked archive', async () => {
+    renderHub({ section: 'imports' });
+    fireEvent.change(fileInputs()[0], {
+      target: { files: [new File(['{"schemaVersion":3}'], 'pedigree-full-backup-2026-11-28.json', { type: 'application/json' })] },
+    });
+    await waitFor(() => expect(screen.getAllByText(/Willow Creek Rabbitry/).length).toBeGreaterThan(0));
+    expect(screen.getAllByText(/Animals to add|Merge impact|Replace impact/i).length).toBeGreaterThan(0);
+  });
+
+  it('stays out of the way when another section is active', () => {
+    const { container } = renderHub({ section: 'backup' });
+    expect(container.querySelector('#hub-section-imports')).toBeNull();
+  });
+});
