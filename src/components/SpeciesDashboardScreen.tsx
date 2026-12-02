@@ -164,6 +164,7 @@ import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { TaskRowActions, TaskRowHeader } from './speciesDashboard/TaskRowChrome';
 import { SpeciesBreedingsBlock } from './speciesDashboard/SpeciesBreedingsBlock';
 import { SpeciesCagesHeader } from './speciesDashboard/SpeciesCagesHeader';
+import { CageOccupantChips } from './speciesDashboard/CageOccupantChips';
 import { BirthCheckoffTray, TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
 
 const SchedulerGantt = lazyNamedRoute<
@@ -2171,44 +2172,14 @@ export function SpeciesDashboardScreen({
                                 </div>
 
                                 {occupants.length > 0 ? (
-                                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[var(--workspace-ink)]">
-                                    {occupants.map((occ) => {
-                                      const unassignBusy = cageAssignLock.isKeyLocked(
-                                        `unassign:${occ.id}`
-                                      );
-                                      return (
-                                        <span
-                                          key={occ.id}
-                                          className="inline-flex items-center gap-1 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2 py-0.5"
-                                        >
-                                          <button
-                                            type="button"
-                                            onClick={() => onOpenAnimal(occ.id)}
-                                            className="font-medium hover:text-[var(--workspace-sage)] hover:underline text-left"
-                                          >
-                                            {occ.name}
-                                            {occ.tattoo ? (
-                                              <span className="font-mono text-[11px] text-[var(--workspace-muted)] ml-1">
-                                                ({occ.tattoo})
-                                              </span>
-                                            ) : null}
-                                          </button>
-                                          {(
-                                            <button
-                                              type="button"
-                                              disabled={unassignBusy}
-                                              onClick={() => void handleUnassignFromCage(c.id, occ.id)}
-                                              aria-label={`Remove ${occ.name} from ${c.label}`}
-                                              title={`Remove ${occ.name} from ${c.label}`}
-                                              className="min-h-[24px] min-w-[24px] rounded text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center disabled:opacity-45"
-                                            >
-                                              <X className="w-3 h-3" aria-hidden="true" />
-                                            </button>
-                                          )}
-                                        </span>
-                                      );
-                                    })}
-                                  </div>
+                                  <CageOccupantChips
+                                    occupants={occupants}
+                                    cageId={c.id}
+                                    cageLabel={c.label}
+                                    isUnassignBusy={(animalId) => cageAssignLock.isKeyLocked(`unassign:${animalId}`)}
+                                    onOpenAnimal={onOpenAnimal}
+                                    onUnassign={handleUnassignFromCage}
+                                  />
                                 ) : (
                                   <div className="text-[var(--workspace-muted)]">Open / Unassigned</div>
                                 )}
