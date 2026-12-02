@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (466)
+## Logged Improvements (467)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2990,4 +2990,10 @@ Status:     active
 Id:         IMP-493
 Why:        The cages block is where a breeder changes housing most often, and its header row carried every control while sitting above a 500-line board. Lifting the header means a change to the Board/List switch or the Add Location button no longer…
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesCagesHeader.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-493.json`, `src/domain/improvements/entries/imp-493.ts`, `src/domain/improvements/prose/imp-493.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Backup Archive Proves Its Species Scope, Streaming And Photo Merge
+Id:         IMP-494
+Why:        The coverage plan that preceded this run was closed by its owner, and the successor handoff was live in another chat, so this slice took the largest unclaimed pool that protects breeder data.…
+Changed:    `src/domain/__tests__/backupArchive.test.ts`, `src/domain/backupArchive.ts`, `src/domain/improvements/claims/IMP-494.json`, `src/domain/improvements/entries/imp-492.ts`, `src/domain/improvements/prose/imp-492.ts`, `IMPROVEMENTS.md`
 Status:     active
