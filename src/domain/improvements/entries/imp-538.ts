@@ -23,6 +23,7 @@ export const IMP_538: ImprovementEntry = {
   files: [
     'scripts/registry-entries.ts',
     'scripts/pre-merge-check.ts',
+    'scripts/verify-chunk-graph.ts',
     'scripts/merge-chunk-budget.mjs',
     'scripts/install-git-hooks.mjs',
     '.githooks/pre-push',
@@ -48,6 +49,14 @@ export const IMP_538: ImprovementEntry = {
     {
       filePath: '.githooks/pre-push',
       requiredSubstrings: ['pre-merge:check -- --merged'],
+    },
+    {
+      filePath: 'scripts/verify-chunk-graph.ts',
+      requiredSubstrings: ['rationales: 1.0', 'rationalesSourceTotal'],
+    },
+    {
+      filePath: 'scripts/pre-merge-check.ts',
+      requiredSubstrings: ['--is-ancestor', 'FETCH_HEAD'],
     },
   ],
 };
