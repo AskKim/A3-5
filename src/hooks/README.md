@@ -12,6 +12,7 @@ The one hook the React tree reads barn state through. Screens never touch `src/s
 | `useLastRouteMemory.ts` | Remembers the screen you were on, so a reload returns you there instead of to All Species; a share link still wins while it is being followed. |
 | `useKeyboardInset.ts` | Publishes how much of the viewport the on-screen keyboard covers as `--kb-inset` on `<html>`, so form-bearing sheets can shrink above it where Safari ignores `interactive-widget=resizes-content`. |
 | `useRouteChrome.ts` | Sets `document.title` per route and moves focus to the route heading after a navigation, so a screen change is announced (WCAG 2.4.2 / 2.4.3). |
+| `useKeyboardInset.ts` | Shrinks a tall sheet by the on-screen keyboard's height on browsers that ignore `interactive-widget=resizes-content`, so the field being typed in stays visible. |
 | `useLastRouteMemory.ts` | Keeps the last deep-linkable workspace route in `localStorage`, so a reload returns to the screen you left instead of the landing screen; a stored value that is not a route the app ships is ignored. |
 
 ## `workspaceStore/` slices

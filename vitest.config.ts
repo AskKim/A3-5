@@ -86,7 +86,7 @@ const config = defineConfig({
         // rise; this refresh only records what the tree measures now.
         'src/domain/**': { statements: 87, branches: 72, functions: 86, lines: 89 },
         'src/components/**': { statements: 63, branches: 55, functions: 55, lines: 65 },
-        'src/storage/**': { statements: 72, branches: 63, functions: 72, lines: 74 },
+        'src/storage/**': { statements: 75, branches: 65, functions: 74, lines: 77 },
         'src/hooks/**': { statements: 80, branches: 65, functions: 74, lines: 82 },
         'src/engine/**': { statements: 75, branches: 66, functions: 81, lines: 78 },
       },
