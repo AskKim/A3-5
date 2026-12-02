@@ -1467,7 +1467,7 @@ repository's static target/reflow gates. Those remain the owner's device checks 
 and the pre-release sweep.
 
 **Follow-ups, and what the next pass did with them.** The six gaps this pass named were closed in
-IMP-575; none is still open:
+IMP-577; none is still open:
 
 - **Dev-only CSS.** The HMR stub now lives in `src/app/devHmrClientStub.ts` and
   `devHmrClientStub.test.ts` evaluates the exact string Vite serves, so a no-op `updateStyle` fails a
