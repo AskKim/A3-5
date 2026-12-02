@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (536)
+## Logged Improvements (537)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3410,4 +3410,10 @@ Status:     active
 Id:         IMP-571
 Why:        A breeder is told “dam” or “offspring” on an allele nobody typed in, and a phone owner is told how to install the app — both are sentences that must be right the first time, on a device where the reader cannot debug them.
 Changed:    `src/domain/__tests__/geneticsEngineFinalArms.test.ts`, `src/components/__tests__/pwaInstallDialog.render.test.tsx`, `src/domain/geneticsEngine.ts`, `src/components/PWAInstallButton.tsx`, `docs/plans/handoff-coverage-genetics-final.yaml`, `src/domain/improvements/claims/IMP-571.json`, `src/domain/improvements/entries/imp-571.ts`, `src/domain/improvements/prose/imp-571.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Calendar Client Ships With The App, And A Returning Tab Connects Silently
+Id:         IMP-577
+Why:        The owner asked whether an end user could get a calendar connection "with the token which is a few clicks", or whether they would "have to go dig through some pages to find a key and bring it back" — and then drew the line this work has to…
+Changed:    `src/utils/googleCalendarClient.ts`, `src/app/pedigreeCalendarClient.ts`, `src/hooks/workspaceStore/useTaskCalendarActions.ts`, `src/hooks/workspaceStore/useWorkspaceShellEffects.ts`, `src/components/SettingsAndSyncScreen.tsx`, `src/utils/__tests__/googleCalendarOAuth.test.ts`, `src/hooks/__tests__/calendarExportAndGoogleSync.test.tsx`, `src/domain/improvements/claims/IMP-577.json`, `src/domain/improvements/entries/imp-577.ts`, `src/domain/improvements/prose/imp-577.ts`, `docs/knowledge/01-system-overview.md`, `IMPROVEMENTS.md`
 Status:     active

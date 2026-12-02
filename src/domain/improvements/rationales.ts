@@ -15,6 +15,14 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-577#src/utils/googleCalendarClient.ts#1':
+    'The shipped client and the silent-retry gate are what make Connect a click; a forced consent screen or a settings-only client would put the key hunt back in the user hands.',
+  'IMP-577#src/hooks/workspaceStore/useTaskCalendarActions.ts#1':
+    'The silent attempt is reachable only from this click handler, so no launch or reload can start a network navigation on a device that is offline.',
+  'IMP-577#src/components/SettingsAndSyncScreen.tsx#1':
+    'A build that carries a client must not ask for one, and the screen must say what a connection sends before the user presses the button that sends it.',
+  'IMP-577#docs/knowledge/01-system-overview.md#1':
+    'The doctrine is the reason this module may reach the network at all, so the knowledge base keeps the distinction and names the calendar as its example.',
   'IMP-538#scripts/merge-chunk-budget.mjs#1':
     'A conflicted budget has exactly one safe resolution, so asking a person is the defect: every ceiling is compared upward, which makes max per key the only answer that cannot hide a regression, and `--write-budget` re-records the true number afterwards.',
   'IMP-538#.gitattributes#1':
