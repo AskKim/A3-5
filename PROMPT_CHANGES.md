@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 28
+- **Active Prompt Trackers:** 29
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (29)
+## Logged Prompt Revisions (30)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -464,7 +464,22 @@ Status:     active
 3. Keep the browser rows `UNVERIFIED` until a real sweep writes them: the baseline and re-check were rebuilt from the two machine gates, and inventing a browser pass is the report contract's own failure.
 4. Run `npm run preflight:gen -- --write` after a manifest edit and then `npm run preflight:lint`; the launcher, template and `pf-release-uni.md` are derived, and a hand edit there fails `verify:readmes`.
 
-## agent-optimization-audit 2026-12-02c — Agent Optimization Audit — Transitive Cost, Route Truth And Honest Stamps
+## master_system_prompt 2026-12-01e — Self-Solve Is the Default, Failures Included
+Prompt:     prompts/master_system_prompt.md @ 43c9db22
+Why:        The canonical prompt resolved ambiguities for an agent but said nothing about a failure it could fix itself, so an owner running long or judge-driven work re-entered every red gate by hand.…
+Changed:    §1's self-solve bullet now covers failures as well as ambiguities: a red gate, a failing test, a type error, a broken build, a flaky spec and a resolvable merge conflict are the next thing to fix, and not asking is the default.…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/master_system_prompt.md` must contain `Self-Solve First — Failures Included`, `docs/MISSION_GOALS.md` — *The whole point is that a failure is fixed rather than reported; a rewrite that drops the phrase or the pointer puts the ask-first habit back in every chat.*
+- `docs/MISSION_GOALS.md` must contain `STEP 0 — before claiming anything`, `SELF-SOLVE — default` — *The template is the paste-ready copy of the rule: the step that clears the tree before the claim, and the clause the judge reads as the agent's standing instruction.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the §1 bullet from git, keeping both halves: the default (fix what you can) and the closed stop list. A version with the default alone lets a run guess past a missing credential.
+2. Keep the pointer to `docs/MISSION_GOALS.md`; the template and the rule drift apart if only one of them names the other.
+3. Run `npm run regen:ledgers`, `npm run verify:prompts` and `npm run verify:agent-config` after any edit here.
+
+## agent-optimization-audit 2026-12-02d — Agent Optimization Audit — Transitive Cost, Route Truth And Honest Stamps
 Prompt:     prompts/preflight/uni/run/agent-optimization-audit.md @ 64558cba
 Why:        Run 6 scored 89/100 and its own report proved the ruler was short in three places. It measured `AGENTS.md` at 36,679 B while the file it tells every agent to read first orders two more (63,000+ B before the first edit);…
 Changed:    Adds rules 29–31: transitive first-read cost (a carrier that orders another read owns its bytes in the per-request total, with a HIGH when the obligate set alone is over `AGENTS_BUDGET_BYTES`), navigation truth (every route page resolves its paths and re-measures its byte claims, and a carrier missing from a route…
