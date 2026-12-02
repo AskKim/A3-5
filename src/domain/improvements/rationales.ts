@@ -179,7 +179,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The migration slice delegates to the tested `migrateAnimalsToSpecies` engine.',
   'IMP-006#src/domain/models.ts#1':
     'Canonical Archived status and importer helpers must stay exported from `models.ts`.',
-  'IMP-006#src/domain/importers/herdBossImporter.ts#1':
+  'IMP-006#src/domain/importers/herdBossNormalization.ts#1':
     'CSV `Archived` / `Active` flags must map cleanly to `Archived` instead of collapsing into `Retired` or `Active`.',
   'IMP-007#vite.config.ts#1':
     'Workbox devOptions enabled=true inside preview iframes causes stale chunk/SW crash loops on mobile.',
@@ -2865,7 +2865,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Both records are total over `WorkspaceRoute`, so a new route id without a module or a label fails the typecheck instead of rendering nothing.',
   'IMP-410#scripts/hidden-omission-plan.ts#1':
     'The hider reads the route folder, not `src/App.tsx`; reverting to the shell parse would leave every hidden module shipping its screen while the gate still passed.',
-  'IMP-411#src/domain/importers/herdBossImporter.ts#1':
+  'IMP-411#src/domain/importers/herdBossNormalization.ts#1':
     'The pedigree rule matches on separators rather than `\\\\b`: `_` is a word character in JS, so `\\\\bpedigree\\\\b` silently skipped `pedigree_links.csv` and everything downstream inherited an animals-shaped table.',
   'IMP-411#src/domain/__tests__/exportersRegistry.test.ts#1':
     'One animals table per bundle is the assertion that would have failed before the fix: two of them meant the link rows rebuilt the animals they reference with no sex and no birth date.',
@@ -3157,7 +3157,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A full disk must surface as a message naming the action, not a silent no-op; the safeguard keeps the session usable while making the failed write visible.',
   'IMP-481#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
     'The test is the proof this path stays covered: it forces the scheduler throw and asserts the local write survives while the failure is reported.',
-  'IMP-481#src/domain/importers/herdBossImporter.ts#1':
+  'IMP-481#src/domain/importers/herdBossNormalization.ts#1':
     'One unreadable entry must be counted and reported without discarding the rest of the file; a silent skip turns a corrupt import into missing animals.',
   'IMP-481#src/storage/localSyncChannels.ts#1':
     'A checkpoint that cannot be read is a resync, not a crash; logging it is what distinguishes a lost handle from a lost workspace.',
@@ -3460,4 +3460,11 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-548#src/domain/syncOutbox.ts#1': "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): it names the tokens that keep that promise in `src/domain/syncOutbox.ts`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-548#src/domain/syncOutbox/diffing.ts#1': "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): it names the tokens that keep that promise in `src/domain/syncOutbox/diffing.ts`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-548#src/domain/syncOutbox/merge.ts#1': "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): it names the tokens that keep that promise in `src/domain/syncOutbox/merge.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-551#src/engine/storage/trackedTransaction.ts#1': "The runner is the one place a storage transaction is tracked and settled now: if `runTrackedTx` or its `errorMessage` option disappear, each site would be wiring `tx.oncomplete`/`onerror`/`onabort` by hand again and a failed write would report nothing.",
+  'IMP-551#src/storage/crashLogger.ts#1': "The diagnostic logger is the sharpest case: its four transactions resolve on failure so logging never throws, and the only thing that still proves the fold is that each call goes through `runTrackedTx` with its own message.",
+  'IMP-550#src/domain/importers/herdBossImporter.ts#1': "The check is one invariant of IMP-550 (`The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes`): it names the tokens that keep that promise in `src/domain/importers/herdBossImporter.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-550#src/domain/importers/herdBossNormalization.ts#1': "The check is one invariant of IMP-550 (`The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes`): it names the tokens that keep that promise in `src/domain/importers/herdBossNormalization.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-550#src/domain/importers/herdBossTables.ts#1': "The check is one invariant of IMP-550 (`The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes`): it names the tokens that keep that promise in `src/domain/importers/herdBossTables.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-481#src/domain/importers/herdBossTables.ts#1': "The check is one invariant of IMP-481 (`One Unreadable Table Must Not Throw Away The Rest Of The Import`): it names the tokens that keep that promise in `src/domain/importers/herdBossTables.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-529#src/domain/importers/herdBossTables.ts#1': "The check is one invariant of IMP-529 (`Read The Importer Before The Passes Move`): it names the tokens that keep that promise in `src/domain/importers/herdBossTables.ts`, and it is evaluated with the entry rather than duplicated beside it.",
 };
