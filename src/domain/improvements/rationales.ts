@@ -3258,4 +3258,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-492#src/components/speciesDashboard/SpeciesBreedingsBlock.tsx#1': "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): the pairings block keeps its own component and labels so the species hub cannot re-inline the table and quietly lose the empty and active states. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-492#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): the hub must keep rendering the extracted pairings block rather than its own copy, which is what the entry promises. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-492#src/components/__tests__/speciesDashboardHub.render.test.tsx#1': "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): the visible `Active Pairings` heading is the render proof that the block reached the screen. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-493#src/components/speciesDashboard/SpeciesCagesHeader.tsx#1':
+    'The cages header and its toolbar are exported on their own so the housing view can be rendered without the hub, while every toggle and dialog flag stays with the screen.',
+  'IMP-493#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted header with the same view-mode and board handlers; an inline copy is how the tested toolbar and the shipped one drift.',
+  'IMP-493#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test proves the extracted header still shows its housing-mode control and Add Location action inside the hub.',
+  'IMP-495#src/components/speciesDashboard/CageOccupantChips.tsx#1':
+    'The occupant chips are exported on their own so a cage card can be rendered without the hub, while the busy flag and unassign call stay with the screen.',
+  'IMP-495#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted chips with the same unassign handler and busy test, or a slow unassign can be pressed twice.',
+  'IMP-495#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test is what keeps the extracted chips reachable from the housing view after the split.',
 };
