@@ -21,6 +21,6 @@ export const PROSE_IMP_498: ImprovementProse = {
     'Keep `docs/HUMAN_ACK.md` out of the audience check — it is rendered by `human-ack.mjs --render` and a hand edit is drift. `docs/FULL_SWEEP_SKILL.md` is published verbatim as the account skill, so repository-only headings must not be added there.',
     'Do not move the machine-read lines in `docs/contracts/store-contract.md`: `verify:contract` matches `## Changelog`, `- Keys: <n>` and `- SHA-256: <hash>` exactly, so orientation text goes above them.',
     'When a docs page is added, add it to `docs/README.md` in the same change: the widened index check fails otherwise, which is the point.',
-    'Re-measure the budgets quoted in `docs/agent/AGENT_READING_MAP.md` rather than copying the old number; `AGENTS.md` is 34,743 B of a 40,960 B ceiling on 2026-12-02.',
+    'Re-measure the budgets quoted in `docs/agent/AGENT_READING_MAP.md` rather than copying the old number; `AGENTS.md` is 37,128 B of a 40,960 B ceiling on 2026-12-02.',
   ],
 };
