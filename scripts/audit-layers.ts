@@ -161,11 +161,16 @@ for (const file of walk(SRC)) {
   const text = fs.readFileSync(file, 'utf8');
 
   // Registry entries are human-written data: prose that *mentions* `node:path` or a DOM global is
-  // text, not an import or a call. That covers the frozen part modules, and the lazily loaded prose
-  // modules the same words moved into — import-direction rules below still apply to both.
+  // text, not an import or a call. That covers the frozen part modules, the lazily loaded prose
+  // modules the same words moved into, and the one-file-per-entry modules (`entries/imp-NNN.ts`) a
+  // retired entry moves into — an entry's `requiredSubstrings` legitimately pins a real import line
+  // in some *other* file, and reading that pin as this module's own edge fails a green tree
+  // (IMP-075's `import path from 'node:path';` pin did exactly that when it left part 05).
+  // Import-direction rules below still apply to all of them.
   const isRegistryData =
     /^src\/domain\/improvements\/(registry-part-\d+|rationales)\.ts$/.test(rel) ||
-    /^src\/domain\/improvements\/prose\/imp-\d+\.ts$/.test(rel);
+    /^src\/domain\/improvements\/prose\/imp-\d+\.ts$/.test(rel) ||
+    /^src\/domain\/improvements\/entries\/imp-\d+\.ts$/.test(rel);
 
   const specs = extractSpecifiers(text);
   for (const spec of specs) {

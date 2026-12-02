@@ -26,6 +26,16 @@ renumbered entry needs a fresh claim, and `--fix-ids` never takes a number a liv
 | File | Entry |
 | --- | --- |
 | `index.ts` | The generated import list (`NEW_ENTRIES`). |
+| `imp-069.ts` | `IMP-069` |
+| `imp-070.ts` | `IMP-070` |
+| `imp-071.ts` | `IMP-071` |
+| `imp-072.ts` | `IMP-072` |
+| `imp-073.ts` | `IMP-073` |
+| `imp-074.ts` | `IMP-074` |
+| `imp-075.ts` | `IMP-075` |
+| `imp-076.ts` | `IMP-076` |
+| `imp-077.ts` | `IMP-077` |
+| `imp-078.ts` | `IMP-078` |
 | `imp-310.ts` | `IMP-310` |
 | `imp-311.ts` | `IMP-311` |
 | `imp-312.ts` | `IMP-312` |
@@ -126,3 +136,6 @@ renumbered entry needs a fresh claim, and `--fix-ids` never takes a number a liv
 | `imp-422.ts` | `IMP-422` |
 | `imp-423.ts` | `IMP-423` |
 | `imp-424.ts` | `IMP-424` |
+| `imp-425.ts` | `IMP-425` |
+| `imp-426.ts` | `IMP-426` |
+| `imp-427.ts` | `IMP-427` |

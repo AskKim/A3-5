@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (291 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (294 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (408)
+## Logged Improvements (411)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -422,11 +422,11 @@ npm run lint && npm run build
 - **Origin:** Session Improvement
 - **User Goal:** Support 2018+ browsers gracefully without polyfill bloat, break reload/crash loops cleanly, defer PWA updates while editing, offer low-memory DB-only exports, and keep unavailable controls visible with explanation text.
 - **Summary:** Downlevels TS/Vite build to ES2018 (2018+ devices: Chrome 68+/Safari 12+/Firefox 63+/Edge 79+) with minimal zero-bloat shims, runs an ES5 pre-flight + 3-in-60s crash-loop circuit breaker & ?emergency_reset=true hatch in index.html, switches SW updates to a manual prompt gate with controllerchange handshake and…
-- **Tracked Files:** `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.tsx`, `src/utils/es2018Shims.ts`, `src/storage/pwaUpdateManager.ts`, `src/domain/deviceCapability.ts`, `src/storage/deviceCapabilityDetector.ts`, `src/utils/webFileActions.ts`, `src/components/UnifiedBackupVaultPanel.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/App.tsx`
+- **Tracked Files:** `tsconfig.json`, `vite.config.ts`, `index.html`, `public/boot/guard.js`, `src/main.tsx`, `src/utils/es2018Shims.ts`, `src/storage/pwaUpdateManager.ts`, `src/domain/deviceCapability.ts`, `src/storage/deviceCapabilityDetector.ts`, `src/utils/webFileActions.ts`, `src/components/UnifiedBackupVaultPanel.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/App.tsx`
 
 **Automated Invariants Checked:**
 - `vite.config.ts` must contain `es2018`, `safari12`, `cssTarget`, `registerType: 'prompt'` — *Vite build must target ES2018 / Safari 12+ (2018+ browsers) with manual prompt SW activation.*
-- `index.html` must contain `__PEDIGREE_PREFLIGHT__`, `pedigree-preflight-guard`, `__PEDIGREE_BOOT_OK__`, `emergency_reset=true`, `__PEDIGREE_RECORD_BOOT_CRASH__` — *ES5 pre-flight guard, 3-in-60s crash-loop circuit breaker, and ?emergency_reset=true recovery hatch must remain intact.*
+- `public/boot/guard.js` must contain `__PEDIGREE_PREFLIGHT__`, `pedigree-preflight-guard`, `__PEDIGREE_BOOT_OK__`, `emergency_reset=true`, `__PEDIGREE_RECORD_BOOT_CRASH__` — *ES5 pre-flight guard, 3-in-60s crash-loop circuit breaker, and ?emergency_reset=true recovery hatch must remain intact.*
 - `src/utils/es2018Shims.ts` must contain `ensureEs2018Globals`, `allSettled`, `fromEntries` — *Zero-bloat ES2018 runtime shims prevent missing globalThis/allSettled/fromEntries crashes on 2018 browsers.*
 - `src/storage/pwaUpdateManager.ts` must contain `usePwaUpdateStatus`, `controllerchange`, `applyPwaUpdateNow` — *Manual Service Worker update gate and single-reload controllerchange handshake must remain intact.*
 - `src/domain/deviceCapability.ts` must contain `assessBrowserCompatibility`, `getHeavyZipExportGate` — *Pure TypeScript browser compatibility classifier and Tier 1/outdated ZIP caution gate must remain intact.*
@@ -1186,8 +1186,9 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `.env.example` must contain `# No required environment variables.` — *Keep .env.example present with zero secret placeholders to satisfy IMP-008.*
 - `.github/workflows/build-android-apk.yml` must contain `NODE_ENV: production` — *Android APK CI must force NODE_ENV=production so jsx-dev-runtime never ships in APK assets.*
-- `index.html` must contain `indexedDbAvailable`, `plus-jakarta-sans-latin.woff2` — *Preflight must allow Safari Lockdown/Private Ephemeral Mode, and the brand faces must stay self-hosted: IMP-376 replaced the async Google Fonts link with precached local files, so…*
+- `index.html` must contain `plus-jakarta-sans-latin.woff2` — *Brand faces ship from public/fonts and no Google Fonts CDN is contacted, so the page keeps its typeface offline and exposes no third-party font request.*
   - Forbidden regression: `fonts.googleapis.com`, `fonts.gstatic.com`
+- `public/boot/guard.js` must contain `indexedDbAvailable` — *Preflight must allow Safari Lockdown/Private Ephemeral Mode, and the brand faces must stay self-hosted: IMP-376 replaced the async Google Fonts link with precached local files, so…*
 - `vite.config.ts` must contain `codeSplitting`, `vendor-react`, `vendor-icons`, `vendor-sql` — *Rolldown code-splitting must isolate vendor chunks and consolidate lucide-react micro-chunks.*
 - `src/engine/binaryEncoding.ts` must contain `utf8StringToBytes`, `bytesToUtf8String`, `bytesToBase64Pure`, `base64ToBytesPure`, `dataUrlToBinary`, `binaryToDataUrl` — *Pure TS binary/base64/dataURL encoding helpers must stay decoupled from fflate and DOM.*
 - `src/storage/webSqliteAdapter.ts` must contain `PRAGMA table_info(`, `BEGIN TRANSACTION;`, `ROLLBACK;`, `this.loadSnapshotUnlocked({ lightweightPhotos: true })` — *SQLite migrations must be version-gated, PRAGMA-checked, atomic, and memory-bounded during pre-upgrade backups.*
@@ -1489,17 +1490,17 @@ npm run lint && npm run build
 - **Origin:** Session Improvement
 - **User Goal:** Eliminate transient first-load boot errors after updates or dev restarts that only disappear on manual refresh.
 - **Summary:** Hardens startup resilience across 4 layers: (1) updates `stripDevSourceMapTrailer` and `devInlineSourcemapStripPlugin` in `vite.config.ts` to strip only true EOF `sourceMappingURL` trailers and guard `Content-Length` against encoded/chunked headers;…
-- **Tracked Files:** `vite.config.ts`, `index.html`, `src/main.tsx`, `src/utils/lazyRoute.tsx`, `src/utils/__tests__/lazyRoute.test.ts`
+- **Tracked Files:** `vite.config.ts`, `index.html`, `public/boot/guard.js`, `src/main.tsx`, `src/utils/lazyRoute.tsx`, `src/utils/__tests__/lazyRoute.test.ts`
 
 **Automated Invariants Checked:**
 - `vite.config.ts` must contain `export function stripDevSourceMapTrailer`, `hasEncoding` — *Dev sourcemap stripping must only remove trailing EOF comments and skip Content-Length mutation on encoded responses.*
-- `index.html` must contain `PREBOOT_RELOAD_KEY`, `attemptOneShotPreBootReload`, `handlePreBootTransientFetchFailure` — *Pre-boot guard must separate transient module fetch/504 glitches from real ES2018 browser incompatibility and recover via cooldown-guarded reload.*
+- `public/boot/guard.js` must contain `PREBOOT_RELOAD_KEY`, `attemptOneShotPreBootReload`, `handlePreBootTransientFetchFailure` — *Pre-boot guard must separate transient module fetch/504 glitches from real ES2018 browser incompatibility and recover via cooldown-guarded reload.*
 - `src/main.tsx` must contain `hadActiveController`, `pedigree_dev_sw_cleanup_reload_ts` — *Dev startup must reload cleanly once if a stale Service Worker controller intercepted the initial boot.*
 - `src/utils/lazyRoute.tsx` must contain `isRecoverableChunkError`, `attemptOneTimeChunkReload` — *Lazy route loader and RouteErrorBoundary must detect stale chunk / 504 errors and perform a guarded clean reload instead of retrying a permanently rejected ES module entry.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep EOF-only `stripDevSourceMapTrailer` checks and `hasEncoding` guard in `vite.config.ts`.
-2. Preserve `attemptOneShotPreBootReload`, `handlePreBootTransientFetchFailure`, capture-phase script `error`, and pre-boot `unhandledrejection` handlers in `index.html`.
+2. Preserve `attemptOneShotPreBootReload`, `handlePreBootTransientFetchFailure`, capture-phase script `error`, and pre-boot `unhandledrejection` handlers in `public/boot/guard.js` (IMP-425 moved the boot guard out of the boot-locked `index.html`; the guard itself is unchanged).
 3. Preserve `hadActiveController` reload guard in `src/main.tsx`.
 4. Preserve `isRecoverableChunkError` and `attemptOneTimeChunkReload` in `src/utils/lazyRoute.tsx`.
 
@@ -5320,8 +5321,6 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/storage/localSyncChannels.ts` must contain `safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream'` — *The sync channel only closes and flushes handles; reaching those helpers through the app facade is what put pedigree domain code on its side of the chunk boundary.*
 - `src/storage/storageProtection.ts` must contain `import { isOpfsSupported } from '@engine/storage/opfsStream'` — *A storage guard that asks one capability question must not pull the entry chunk in to answer it, so the probe comes from the engine leaf.*
-- `scripts/chunk-cycle-allowlist.json` must contain `"offThreadWorkerClient <-> storage-sqlite <-> storage-sync"` — *A ratchet row is deleted by the change that removes its cycle; the two storage-sync rows lost theirs when the facade stopped being the only route to the leaf helpers.*
-  - Forbidden regression: `"storage-sqlite <-> storage-sync"`, `"storage-sqlite <-> storage-sync <-> storageProtection"`
 
 **Restoration Playbook if Overwritten:**
 1. Leaf helpers live in `@engine/storage/opfsStream`; the app facade `src/storage/opfsTempStream.ts` is for the temp-file API that needs pedigree UUIDs, so a consumer that needs only capability or handle hygiene imports the engine directly.
@@ -7103,3 +7102,58 @@ Status:     active
 1. To undo the split, move the body of `docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md` back under the live-hosting section of `AGENTS.md` and the body of `docs/agent/PLAN_LIFECYCLE.md` back under `GEMINI.md` § Startup Check, then delete the pointers. Expect `verify:agent-config` to pass either way: it checks that the pointers and needles exist, not which file holds the prose.
 2. Never shrink these files by deleting a rule. The pinned tokens (`Hosting plumbing is live infrastructure`, `An explicit request is required`, `Releases and tags are the owner's own procedures`, `held_by:`, `--parent handoff-<parent>`, `--with-children`) are checked by `verify:improvements` and `verify:prompts` precisely because a rewrite dropped them once.
 3. The next candidates, in this order, are `index.html` (31,326 B with 456 lines of inline preflight script and 165 lines of inline CSS, boot-locked and needing `npm run relock:boot -- --write`) and `src/components/SpeciesDashboardScreen.tsx` (4,835 lines, protected by the Alpha 2 no-unrequested-refactor rule and so needing an explicit request).
+
+## 2026-12-02 — The Boot Guard And First-Paint CSS Leave The Boot-Locked Page
+Why:        After the rules files were slimmed down, the owner named index.html as the next long file to improve and said to proceed as I saw fit.
+Changed:    `index.html`, `public/boot/guard.js`, `public/boot/first-paint.css`, `scripts/chunk-budget.json`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/claims/IMP-425.json`, `src/domain/improvements/entries/imp-425.ts`, `src/domain/improvements/prose/imp-425.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `index.html` must contain `/boot/guard.js`, `/boot/first-paint.css`, `PRERENDER_INTRO_START` — *The two external tags and the prerender marker are the whole split: a missing script tag loses the crash screen, a missing stylesheet ships an unstyled first paint, and a missing…*
+- `public/boot/guard.js` must contain `pedigree_boot_crash_ts`, `MAX_CRASHES`, `.pedigree-static-intro` — *The moved file must still own the crash-window bookkeeping and the static-intro cleanup; an extraction that keeps the tag but drops these is a silently weaker boot guard.*
+- `public/boot/first-paint.css` must contain `.pedigree-preflight-card`, `.pedigree-static-intro` — *Both first-paint surfaces are styled here — the no-JavaScript card and the crawlable introduction — so this sheet is what keeps them readable before React runs.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo the split, paste the body of `public/boot/guard.js` back between `<script>` and `</script>` in the same place in `index.html`, and the body of `public/boot/first-paint.css` back inside a `<style>` block where the stylesheet link now sits; then delete the two files and run `npm run relock:boot -- --write` followed by `npm run build` and `npm run verify:chunks`.
+2. Keep the guard a classic, synchronous, non-deferred script after `#root`: it registers the error and rejection handlers and inspects the boot markers before `/src/main.tsx` runs, so a module import or a `defer` attribute changes when the crash screen can see a failure.
+3. Do not drop the two inline JSON-LD blocks: `scripts/vite-plugin-csp.ts` refuses to emit a policy with no inline hash, and those blocks are what keep `script-src` hash-based.
+4. If either preflight file is removed, the precache count falls by one per file — re-record the budget with `npx tsx scripts/verify-chunk-graph.ts --write-budget` instead of editing `scripts/chunk-budget.json` by hand.
+
+## 2026-12-02 — The Largest Registry Part Starts Giving Its Entries Their Own Files
+Why:        The owner asked which long files still needed work, then asked for those targets to be put into a handoff so they can be worked one by one, and for me to start on one.
+Changed:    `docs/plans/handoff-file-size.yaml`, `scripts/audit-layers.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/imp-069.ts`, `src/domain/improvements/entries/imp-078.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/README.md`, `src/domain/improvements/claims/IMP-426.json`, `src/domain/improvements/entries/imp-426.ts`, `src/domain/improvements/prose/imp-426.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvements/registry-part-05.ts` must contain `id: 'IMP-079'` — *A retired entry that lingers in the part file is a duplicate id, and `verify:entries` would reject it; pinning the first remaining id and forbidding the two batch edges makes a…*
+  - Forbidden regression: `id: 'IMP-069'`, `id: 'IMP-078'`
+- `src/domain/improvements/entries/imp-069.ts` must contain `export const IMP_069: ImprovementEntry`, `id: 'IMP-069'` — *The migrated module is what the registry now imports for that entry — if its export name or id drifts, the registry either fails to compile or silently shows the wrong record…*
+- `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The plan is the only place that says which batches may proceed without further permission and which files still need the owner to name them;…*
+
+**Restoration Playbook if Overwritten:**
+1. To undo one migrated entry, delete `src/domain/improvements/entries/imp-NNN.ts` and paste its object back into `REGISTRY_PART_05`, then run `npm run regen:entries` and `npm run regen:ledgers`; the render must be unchanged again, which is the same proof that the move in the other direction was lossless.
+2. Never edit an entry while moving it: not the id, not the title, not an invariant, not a `files` path. If the ledger render changes, an entry or its prose was altered in transit — fix that rather than accepting the new render.
+3. Keep `prose/imp-NNN.ts` in place and untouched during the move; `verify:entries` fails when an entry has no prose module or when a prose module has no entry behind it.
+4. Add the inventory bullet for each migrated file before running `npx tsx scripts/verify-inventory.ts --write`, otherwise the counts and the bullet list disagree and the gate names the missing bullet.
+
+## 2026-12-02 — Zero Circular Chunks: Ownership Fixed At The Import, Allowlist Emptied
+Why:        The owner queued the structural-debt handoff for after the v3 tag; this run picked it up and worked its first block.
+Changed:    `vite.config.ts`, `src/storage/offThreadWorkerClient.ts`, `src/storage/capturedIdeasStore.ts`, `src/domain/importers/conflictResolver.ts`, `scripts/chunk-cycle-allowlist.json`, `scripts/chunk-budget.json`, `src/storage/__tests__/postImportHardening.test.ts`, `src/domain/improvements/claims/IMP-427.json`, `src/domain/improvements/entries/imp-427.ts`, `src/domain/improvements/prose/imp-427.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/chunk-cycle-allowlist.json` must contain `[]` — *The ratchet is empty because the graph is: a cycle key can only come back as a new failure, never as a re-recorded allowance.*
+  - Forbidden regression: `<->`
+- `scripts/chunk-budget.json` must contain `"chunkCount": 117`, `"staticEdges": 636` — *Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.*
+- `src/storage/offThreadWorkerClient.ts` must contain `from '@engine/storage/opfsStream'` — *Importing the facade here is what made offThreadWorkerClient and storage-sqlite import each other; the engine module carries the same helpers without the domain generator.*
+  - Forbidden regression: `'./opfsTempStream'`
+- `src/storage/capturedIdeasStore.ts` must contain `from '@engine/storage/opfsStream'` — *The ideas store only needs OPFS read/purge helpers, so the facade import was a one-way edge into the sqlite chunk for no behaviour.*
+  - Forbidden regression: `'./opfsTempStream'`
+- `src/domain/importers/conflictResolver.ts` must contain `isSampleTestingId` — *A production importer that pulls the 3,000-line demo generator cannot be reasoned about separately; the predicate lives in models.ts.*
+  - Forbidden regression: `from '../sampleData'`
+- `vite.config.ts` must contain `sqliteIdbPersistence`, `sqliteRowMappers`, `taskMaster`, `cloudAppFolderSync` — *The four groupings are the fix for the remaining cycles; dropping one from its group rebuilds the cycle without failing a type check.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo, restore the six module placements in `vite.config.ts` (the `storage-sqlite` and `domain-foundations` `test` patterns) and point `offThreadWorkerClient`, `capturedIdeasStore` and `conflictResolver` back at their previous imports; then run `npm run build` and `npm run verify:chunks -- --write-allowlist` to re-record whatever cycles that reintroduces.
+2. Keep the `storage/opfsTempStream` facade in place: it wires the domain UUID generator for the worker entry (`archiveAndImport.worker.ts`), which is why it still exists after the two callers moved.
+3. Re-record budgets only from a build: `npx tsx scripts/verify-chunk-graph.ts --write-budget`, never a hand edit, and never add an allowlist row to make a cycle pass.
