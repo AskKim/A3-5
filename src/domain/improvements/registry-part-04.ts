@@ -168,12 +168,14 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ["import('../../domain/importers/conflictResolver')"],
       },
       {
-        // The ledger and CRM modules moved into the collection slice with IMP-282.
-        filePath: 'src/hooks/workspaceStore/useCollectionActions.ts',
-        requiredSubstrings: [
-          "import('../../domain/economicsLedger')",
-          "import('../../domain/clientCrm')",
-        ],
+        // The ledger and CRM modules stayed cold dynamic imports; the entity-family split moved them
+        // into the finance and client-register slices, so each token is pinned where it now lives.
+        filePath: 'src/hooks/workspaceStore/collectionFinanceActions.ts',
+        requiredSubstrings: ["import('../../domain/economicsLedger')"],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/collectionClientRegisterActions.ts',
+        requiredSubstrings: ["import('../../domain/clientCrm')"],
       },
       {
         // The P2P protocol moved into the sync slice with IMP-282.

@@ -1239,7 +1239,8 @@ npm run lint && npm run build
 - `tsconfig.json` must contain `"noImplicitAny": true`, `"strictFunctionTypes": true`, `"useUnknownInCatchVariables": true`, `"noFallthroughCasesInSwitch": true` — *Targeted strict TypeScript checks must remain enabled to catch implicit-any and untyped catch regressions before release.*
 - `src/engine/codecs/archiveAndCsvUtils.ts` must contain `Date.UTC(1899, 11, 30 + serial)` — *Excel serial date decoding must use explicit Date.UTC calendar offset math instead of raw millisecond addition.*
 - `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `import('../../domain/importers/conflictResolver')` — *The conflict resolver is cold code; the platform import keeps importing it lazily from the slice it lives in.*
-- `src/hooks/workspaceStore/useCollectionActions.ts` must contain `import('../../domain/economicsLedger')`, `import('../../domain/clientCrm')` — *The ledger and CRM modules must stay dynamic imports wherever their caller lives, or the cold-start split this entry protects is lost.*
+- `src/hooks/workspaceStore/collectionFinanceActions.ts` must contain `import('../../domain/economicsLedger')` — *The ledger module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
+- `src/hooks/workspaceStore/collectionClientRegisterActions.ts` must contain `import('../../domain/clientCrm')` — *The CRM module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
 - `src/hooks/workspaceStore/useSyncActions.ts` must contain `import('../../domain/p2pSyncProtocol')` — *The P2P protocol module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
 - `src/hooks/workspaceStore/useShowAndFeedActions.ts` must contain `import('../../domain/feedInventory')` — *The feed inventory module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
 - `src/hooks/workspaceStore/useTaskCalendarActions.ts` must contain `import('../../domain/scheduler')` — *The scheduler module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
@@ -3435,7 +3436,7 @@ Status:     active
 
 ## 2026-11-30 — Workspace Store Split: Shows, Collections and Sync Surface
 Why:        The last three groups still inside `useWorkspaceStore` were the show/feed writes, the dozen record collections that all share one save/delete shape, and every device-transfer action.…
-Changed:    `src/hooks/workspaceStore/useShowAndFeedActions.ts`, `src/hooks/workspaceStore/useCollectionActions.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/README.md`, `MODULES.md`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`, `docs/README.md`
+Changed:    `src/hooks/workspaceStore/useShowAndFeedActions.ts`, `src/hooks/workspaceStore/useCollectionActions.ts`, `src/hooks/workspaceStore/collectionFinanceActions.ts`, `src/hooks/workspaceStore/collectionBackupImportActions.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/README.md`, `MODULES.md`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`, `docs/README.md`
 Status:     active
 
 ## 2026-11-30 — Module Status Is the Single Visibility Gate for Screens, Routes and Chunks

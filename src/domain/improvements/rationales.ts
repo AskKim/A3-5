@@ -2235,8 +2235,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Splitting the calendar surface must not move delivery back into the store.',
   'IMP-282#src/hooks/workspaceStore/useShowAndFeedActions.ts#1':
     'A show placement and its leg deltas must stay one action, so a save can never publish legs that disagree with the placement.',
-  'IMP-282#src/hooks/workspaceStore/useCollectionActions.ts#1':
-    'Every collection save still goes through the same revision → outbox → reload order; backup import must stay in this slice so it keeps using the same queue.',
+  'IMP-282#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
+    'Every collection save still goes through the same revision → outbox → reload order; the entity-family split moved the ledger write, not the queue it uses.',
+  'IMP-282#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
+    'Backup import stays a collection-slice caller so it keeps using the same revision → outbox → reload queue as every other collection save.',
   'IMP-282#src/hooks/workspaceStore/useSyncActions.ts#1':
     'The delta import is the only writer of remote operations and the pre-upgrade backup is the only path that verifies before it promises safety.',
   'IMP-283#src/app/ModuleHider.ts#1':
@@ -3083,8 +3085,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The Barn Bench commit plan is built beside the care-log write it feeds; this token proves the queue still goes through the shared planner.',
   'IMP-052#src/hooks/workspaceStore/useWorkspaceShellEffects.ts#1':
     'The outbox is hydrated only on the routes that render it; the guard follows the predicate into the slice so the scope cannot be lost.',
-  'IMP-053#src/hooks/workspaceStore/useCollectionActions.ts#1':
-    'The ledger and CRM modules must stay dynamic imports wherever their caller lives, or the cold-start split this entry protects is lost.',
+  'IMP-053#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
+    'The ledger module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
+  'IMP-053#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
+    'The CRM module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
   'IMP-053#src/hooks/workspaceStore/useSyncActions.ts#1':
     'The P2P protocol module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
   'IMP-053#src/hooks/workspaceStore/useShowAndFeedActions.ts#1':

@@ -21,6 +21,8 @@ export const IMP_282: ImprovementEntry = {
   files: [
     'src/hooks/workspaceStore/useShowAndFeedActions.ts',
     'src/hooks/workspaceStore/useCollectionActions.ts',
+    'src/hooks/workspaceStore/collectionFinanceActions.ts',
+    'src/hooks/workspaceStore/collectionBackupImportActions.ts',
     'src/hooks/workspaceStore/useSyncActions.ts',
     'src/hooks/useWorkspaceStore.ts',
     'src/hooks/workspaceStore/README.md',
@@ -36,8 +38,14 @@ export const IMP_282: ImprovementEntry = {
       requiredSubstrings: ['saveShowAction', 'applyShowLegDeltasAction'],
     },
     {
-      filePath: 'src/hooks/workspaceStore/useCollectionActions.ts',
-      requiredSubstrings: ['saveLedgerEntry', 'importBackupArchiveBytes'],
+      // The entity-family split moved the ledger write into the finance slice and the backup import
+      // into its own slice; `useCollectionActions` still composes both, so the tokens follow the code.
+      filePath: 'src/hooks/workspaceStore/collectionFinanceActions.ts',
+      requiredSubstrings: ['saveLedgerEntry'],
+    },
+    {
+      filePath: 'src/hooks/workspaceStore/collectionBackupImportActions.ts',
+      requiredSubstrings: ['importBackupArchiveBytes'],
     },
     {
       filePath: 'src/hooks/workspaceStore/useSyncActions.ts',
