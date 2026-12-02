@@ -10,7 +10,8 @@ logging work means adding an entry here and regenerating — never editing the l
 | `entries/index.ts` | **Generated** by `npm run regen:entries` from the modules beside it, which are one entry per file; two chats adding entries touch disjoint files and never this list. |
 | `entries/imp-<NNN>.ts` | One entry per file, exporting `IMP_<NNN>`. A new fix is a new module here, never an append to a legacy part. |
 | `registry-part-01.ts` … `registry-part-04.ts` | Frozen legacy history (IMP-001 … IMP-068), in id order. Never append here. |
-| `granularity.ts` | Advisory fold-in detection for the current ledger day (same-category working-file overlap, entries per day). Registry parts, ledgers and renders are not counted as shared work. `verify:improvements` prints it; it never fails a gate. |
+| `granularity.ts` | Advisory fold-in detection for the current ledger day: same-category working-file overlap, entries per day, and a shared working file with the same-topic entry of another category. Registry parts, ledgers and renders are not counted as shared work. `verify:improvements` prints it; it never fails a gate. |
+| `topics.ts` | The ten threads the log is read by (`gate-chain`, `ledger-registry`, `plan-protocol`, …), each with its scope, plus the category fallback and the ledger's topic index. `resolveImprovementTopic` lives in `granularity.ts` and classifies an entry by its `topic`, then its working files, then its category. |
 | `types.ts` | `ImprovementEntry`, `ImprovementInvariant`, `ImprovementCategory`, ledger-field types. Shared so part modules do not import the assembling registry (a type-only cycle is still a cycle to the analyser). |
 | `rationales.ts` | Prose for each invariant, keyed `${entryId}#${filePath}#${ordinalForThatFile}`. Loaded only when explanations are displayed, so the registry chunk stays lean. |
 
@@ -26,7 +27,9 @@ outcome, not one per step:
   when the series lands, with the slices named in `summary` and every file they touched in `files`.
 - **Fold in, don't add an id.** If mid-series you find the series already logged, extend that entry's
   `files` and `invariants` and note the extension in its `summary` — it is `active` and unreleased, and
-  a second id for the same files is what the advisory line below flags.
+  a second id for the same files is what the advisory line below flags. Every entry also belongs to a
+  topic (`topics.ts`); the newest active entry of that topic is the fold-in target even when the
+  earlier work sits in another category, so a thread stays one entry instead of one id per slice.
 - **A day of small fixes is one session entry.** `restorePlaybook` may be empty when nothing needs
   restoring; an invariant is only required where a check can actually be run from disk.
 - **Advice, not a gate.** `verify:improvements` prints how many entries are dated today and names any
@@ -42,6 +45,8 @@ outcome, not one per step:
 3. Ledger fields (what makes a new entry render in the documented shape):
    `decidedOn: 'YYYY-MM-DD'` always; `status` only when not `active`; `supersededBy` when
    `superseded`; `rejected` when an alternative lost; `commitSha` when the files already landed.
+   Set `topic` only when the default for the category would hide where the work belongs — the
+   threads are listed in `topics.ts` and in the ledger's own `## Topics` section.
 4. Each invariant names a `filePath` plus `requiredSubstrings` (and optional `forbiddenSubstrings`).
    Append new invariants at the **end** of an entry's list — a mid-list insert shifts rationale
    ordinals and fails `verify:improvements`.
@@ -54,6 +59,10 @@ outcome, not one per step:
   the newest `CHANGELOG.md` heading, and existing entries are never rewritten. Ids need not be dense:
   when a merge already claimed the next number, take the one after it. `verify:improvements` fails on
   a reused id, a malformed one, or a run of more than ten unused numbers (`IMPROVEMENT_ID_MAX_SKIP`).
+- **The ledger shows decisions.** A contract-shaped entry renders as its heading plus
+  Why/Changed/Status, so the log stays readable as entries accumulate. Its invariants and restoration
+  playbook stay in the registry and in the recovery bundle, and `verify:improvements` prints them for
+  the entry a check fails on. Legacy entries keep their full block; they are never rewritten.
 - **Every invariant is executable.** If `verify:improvements` cannot check it from disk, it is not an
   invariant — keep it in `summary` prose instead.
 - **Guard the guard.** When you add a gate, register an invariant that requires the gate's command in
