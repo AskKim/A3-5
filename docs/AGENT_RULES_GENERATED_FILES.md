@@ -43,3 +43,24 @@ hand and never append to `registry-part-05.ts`.
 tree. `npm run verify:entries` (inside `npm run verify` and CI) refuses a duplicate or an
 out-of-order id; `npx tsx scripts/registry-entries.ts --fix-ids` renumbers the module and renames it,
 which replaces the manual renumber a rebase used to require.
+
+## Entry shape, claim order and gate rules
+
+Moved out of `AGENTS.md` section 6 on 2026-12-02 for the same budget reason; the rules are unchanged.
+
+- **Improvements:** `decidedOn` opts the entry into the contract shape; `status` defaults to
+  `active`, and `rejected`, `supersededBy` and `commitSha` apply where relevant. Ids need not be
+  dense — a concurrent claim takes the next number. Reserve before writing:
+  `npm run improvements:id -- claim` writes `src/domain/improvements/claims/IMP-NNN.json`; push
+  that file to `main` first so the id is taken before the entry exists.
+- **Prompts:** opt in with all three of `decidedOn`, `version` and `commitShaOrTag`. `supersedes`
+  is optional — omit it for a first kept version, which has nothing to replace — but
+  `status: superseded` requires `supersededBy`.
+- **Gates:** `verify:improvements` and `verify:prompts` each check registry invariants, the ledger
+  header/entry contract and freshness against a fresh render, and both run in `npm run verify` and
+  in every gating workflow (`ci`, `deploy-pages`, `release`, `build-android-apk`). Both also reject
+  a half-opted-in entry (some ledger fields without the full opt-in), a `superseded` entry with no
+  `supersededBy`, and any entry outside the pinned legacy ID lists (`LEGACY_IMPROVEMENT_ENTRY_IDS`,
+  `LEGACY_PROMPT_ENTRY_IDS`) that omits the ledger fields, a `decidedOn` that is not a real
+  `YYYY-MM-DD` calendar date, and a `supersededBy` that names no registry entry — so a new entry
+  cannot be logged in the old shape.

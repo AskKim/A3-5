@@ -3115,4 +3115,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Recovery must not hide a sample reload behind a “start fresh” label again: the two resets stay separate, plainly named actions.',
   'IMP-469#src/storage/webSqliteAdapter.ts#1':
     'Only an explicit `initialSeed: sample` may seed the sample herds; every automatic and reset path lands on the empty shell while `allowSeedFresh` keeps skipping the wiped-storage pause.',
+  'IMP-470#AGENTS.md#1':
+    'The two pointers are what makes the trim safe: a rule moved out without a named destination is a rule deleted, and the pinned status and injection rules must survive the budget pass that moved everything else.',
+  'IMP-470#scripts/verify-agent-config.ts#1':
+    'These three checks are the fix for the instrument gap the audit named: a measured reading map, both Roo carriers in agreement, and the site files no other gate reads.',
+  'IMP-470#.aider.conf.yml#1':
+    'Aider must still load the two documents that carry the protocol; dropping the master prompt is only safe while those two remain in its read list.',
 };
