@@ -104,16 +104,16 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1438 TypeScript/TSX/CSS files, 248,070 lines.
-- **Tests:** 347 test files, 89,579 lines, run by Vitest.
-- **Module split:** 1438 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1368 content-specific modules.
+- **Source files:** 1441 TypeScript/TSX/CSS files, 248,222 lines.
+- **Tests:** 348 test files, 89,741 lines, run by Vitest.
+- **Module split:** 1441 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1371 content-specific modules.
 - **npm scripts:** 70 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1100 | 110,262 |
+| `src/domain/` | 1102 | 110,355 |
 | `src/components/` | 128 | 75,984 |
-| `src/storage/` | 36 | 19,440 |
+| `src/storage/` | 37 | 19,499 |
 | `src/hooks/` | 64 | 17,714 |
 | `src/engine/` | 37 | 11,812 |
 | `src/app/` | 35 | 3,553 |
@@ -134,14 +134,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 2.6% |
 | Non-content features (`src/features/`) | 21 | 1.5% |
 | Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1100 | 76.5% |
+| Domain engines (`src/domain/`) | 1102 | 76.5% |
 | App composition (`src/app/`) | 35 | 2.4% |
-| Storage adapters (`src/storage/`) | 36 | 2.5% |
+| Storage adapters (`src/storage/`) | 37 | 2.6% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 64 | 4.5% |
+| State hooks (`src/hooks/`) | 64 | 4.4% |
 | UI screens (`src/components/`) | 128 | 8.9% |
 | Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1438 | 100% |
+| **Total** | 1441 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1103,7 +1103,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `lucide-react` | `^1.83.0` | 92 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
 | `react` | `^19.3.1` | 176 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
-| `sql.js` | `^1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
+| `sql.js` | `^1.17.0` | 16 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 5 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
 | `vite` | `^8.4.0` | 6 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `workbox-core` | `^7.4.1` | 2 | Service-worker helpers (`clientsClaim`) in the hand-written worker. |
@@ -1264,10 +1264,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 452 entries and renders 399 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 453 entries and renders 400 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-02 | The Adapter Writes Entities Through One Base Class |
 | 2026-12-02 | The Last Genetics Answers Have A Test |
 | 2026-12-02 | One Focal-Point Sum For Two Viewports, And The Preview Gestures Moved Out |
 | 2026-12-02 | The Web SQLite Adapter Is Its Migrations, Its Engine Loader And Its Photo Readers |
@@ -1279,7 +1280,6 @@ The registry holds 452 entries and renders 399 contract-shaped, dated ledger ent
 | 2026-12-02 | Both Backup Builders Share One Photo Layout |
 | 2026-12-02 | The PDF Writer Byte Helpers And File Tail Are Two Modules |
 | 2026-12-02 | The `receipts` Trigger Opens A Reply With Its Evidence And Never Gates It |
-| 2026-12-02 | Every Half-Filled Allele And Every Predicted Litter Is Proven |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 
@@ -1325,7 +1325,7 @@ npm wrapper; neither affects the build, which succeeded.
 | `npm run lint` (`tsc --noEmit`, TS 7) | Passed. |
 | `npm run build` (Vite 8, Node 26) | Passed: main bundle built, hidden payload removed (`ocr`, 6,800 KiB), service worker built (`dist/sw.js` 21.29 kB / 7.41 kB gzip), precache 151 entries / 6,041.64 KiB. |
 | `npm run verify:gates` | Passed: 32 chain gates, including the new `verify:knowledge-base`. |
-| `npm run verify:coverage` | Passed: 347/347 files, 3,284/3,284 tests. Coverage 82.8% statements, 71.01% branches, 74.78% functions, 84.83% lines. |
+| `npm run verify:coverage` | Passed: 348/348 files, 3,292/3,292 tests. Coverage 82.8% statements, 71.01% branches, 74.79% functions, 84.83% lines. |
 | `verify:chunks` | Passed: 120 chunks, 676 static edges, 0 cycles; largest code chunk 367 KiB; precache 151 entries / 5,444 KiB; boot 31 chunks / 1,274 KiB; data chunks inside their derived ceilings. |
 | `verify:hidden-omission` | Passed: 151/151 precache entries and 120/120 chunks accounted for; the hidden `ocr` payload (6,800 KiB) is absent. |
 | `verify:indexability` | Passed: 12 pages, 12 sitemap URLs, text and anchors above the floors, valid structured data, no large non-page artifact reachable. |
