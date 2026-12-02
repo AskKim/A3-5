@@ -31,6 +31,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { DEEP_LINKABLE_ROUTE_NAMES, type DeepLinkableRouteName } from '../src/domain/deepLinkRoutes';
 import { routeHrefFor } from '../src/domain/routePaths';
+import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds';
+import { pruneSitemapRoutes, visibleDeepLinkRoutes } from './hidden-omission-plan';
 import { resolveSiteIdentity, type SiteIdentity } from './siteIdentity';
 
 /** What one prerendered page says about its screen. */
@@ -267,9 +269,10 @@ function structuredDataBlocks(
 function introRegion(
   identity: SiteIdentity,
   routeName: DeepLinkableRouteName | null,
-  copy: PrerenderPageCopy
+  copy: PrerenderPageCopy,
+  visibleRoutes: readonly DeepLinkableRouteName[]
 ): string {
-  const links = DEEP_LINKABLE_ROUTE_NAMES.map(
+  const links = visibleRoutes.map(
     (name) =>
       `            <li><a href="${routeHrefFor(name, identity.base)}">${escapeHtml(
         ROUTE_LABELS[name]
@@ -303,7 +306,8 @@ function replaceHeadTag(html: string, pattern: RegExp, value: string): string {
 function buildPageHtml(
   baseHtml: string,
   identity: SiteIdentity,
-  routeName: DeepLinkableRouteName | null
+  routeName: DeepLinkableRouteName | null,
+  visibleRoutes: readonly DeepLinkableRouteName[]
 ): string {
   const copy = routeName ? PRERENDERED_PAGE_COPY[routeName] : LANDING_PAGE_COPY;
   const pageUrl = pageUrlFor(identity, routeName);
@@ -338,7 +342,9 @@ function buildPageHtml(
     );
   }
 
-  html = replaceRegion(html, INTRO_START, INTRO_END, () => introRegion(identity, routeName, copy));
+  html = replaceRegion(html, INTRO_START, INTRO_END, () =>
+    introRegion(identity, routeName, copy, visibleRoutes)
+  );
 
   let websiteBlock = '';
   html = replaceRegion(html, JSONLD_START, JSONLD_END, (inner) => {
@@ -353,7 +359,28 @@ function buildPageHtml(
   return html;
 }
 
-/** Writes the landing page and one page per deep-linkable screen into `dist/`. */
+/**
+ * Drops a hidden screen's URL from the copied sitemap.
+ *
+ * `public/sitemap.xml` is authored once with every deep-linkable screen; the build prunes the ones
+ * a hidden module owns, so a page, its sitemap entry and `verify:indexability`'s page list are the
+ * same set. Matching is on the trailing `/<name>/` so it works whether the identity tokens have
+ * been substituted yet or not.
+ */
+async function pruneSitemap(distDir: string, hiddenRoutes: readonly string[]): Promise<void> {
+  if (hiddenRoutes.length === 0) return;
+  const sitemapPath = path.join(distDir, 'sitemap.xml');
+  let sitemap: string;
+  try {
+    sitemap = await readFile(sitemapPath, 'utf8');
+  } catch {
+    return;
+  }
+  const next = pruneSitemapRoutes(sitemap, hiddenRoutes);
+  if (next !== sitemap) await writeFile(sitemapPath, next, 'utf8');
+}
+
+/** Writes the landing page and one page per visible deep-linkable screen into `dist/`. */
 export async function emitPrerenderedPages(options: {
   distDir: string;
   identity: SiteIdentity;
@@ -363,16 +390,24 @@ export async function emitPrerenderedPages(options: {
   const baseHtml = await readFile(indexPath, 'utf8');
   assertMarkers(baseHtml);
 
-  const landing = buildPageHtml(baseHtml, identity, null);
+  const visibleRoutes = visibleDeepLinkRoutes(HIDDEN_MODULE_IDS);
+  const hiddenRoutes = DEEP_LINKABLE_ROUTE_NAMES.filter((name) => !visibleRoutes.includes(name));
+
+  const landing = buildPageHtml(baseHtml, identity, null, visibleRoutes);
   await writeFile(indexPath, landing, 'utf8');
 
-  for (const routeName of DEEP_LINKABLE_ROUTE_NAMES) {
+  for (const routeName of visibleRoutes) {
     const pageDir = path.join(distDir, routeName);
     await mkdir(pageDir, { recursive: true });
-    await writeFile(path.join(pageDir, 'index.html'), buildPageHtml(baseHtml, identity, routeName), 'utf8');
+    await writeFile(
+      path.join(pageDir, 'index.html'),
+      buildPageHtml(baseHtml, identity, routeName, visibleRoutes),
+      'utf8'
+    );
   }
 
-  return DEEP_LINKABLE_ROUTE_NAMES.length + 1;
+  await pruneSitemap(distDir, hiddenRoutes);
+  return visibleRoutes.length + 1;
 }
 
 async function main(): Promise<void> {
