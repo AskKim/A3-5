@@ -448,12 +448,25 @@ export function upsertFeedBatchRow(db: Database, f: FeedBatch): void {
   let safePhoto = f.tagPhotoDataUrl
     ? sanitizeSafeRasterImageDataUrl(f.tagPhotoDataUrl) || ''
     : '';
-  const safeThumb = f.tagPhotoThumbnailDataUrl
+  let safeThumb = f.tagPhotoThumbnailDataUrl
     ? sanitizeSafeRasterImageDataUrl(f.tagPhotoThumbnailDataUrl) || safePhoto
     : safePhoto;
-  // Preserve full-resolution tag photo in SQLite when caller saved a lightweight-hydrated row
-  if (!safePhoto && safeThumb && !f.tagPhotoPurgedAtIso) {
-    safePhoto = queryExistingImageColumnValue(db, 'feed_batches', 'tag_photo_data_url', f.id);
+  // Preserve both stored columns when the caller saved a lightweight-hydrated row: the snapshot
+  // trims the preview, so an empty incoming preview must not wipe the stored one while the
+  // full-resolution image is kept.
+  if ((!safePhoto || !safeThumb) && !f.tagPhotoPurgedAtIso) {
+    if (!safePhoto) {
+      safePhoto = queryExistingImageColumnValue(db, 'feed_batches', 'tag_photo_data_url', f.id);
+    }
+    if (!safeThumb) {
+      safeThumb = queryExistingImageColumnValue(
+        db,
+        'feed_batches',
+        'tag_photo_thumbnail_data_url',
+        f.id
+      );
+    }
+    if (!safeThumb && safePhoto) safeThumb = safePhoto;
   }
   db.run(
     `INSERT OR REPLACE INTO feed_batches
@@ -532,12 +545,24 @@ export function upsertLedgerEntryRow(db: Database, le: LedgerEntry): void {
   let safePhoto = le.receiptPhotoDataUrl
     ? sanitizeSafeRasterImageDataUrl(le.receiptPhotoDataUrl) || ''
     : '';
-  const safeThumb = le.receiptPhotoThumbnailDataUrl
+  let safeThumb = le.receiptPhotoThumbnailDataUrl
     ? sanitizeSafeRasterImageDataUrl(le.receiptPhotoThumbnailDataUrl) || safePhoto
     : safePhoto;
-  // Preserve full-resolution receipt photo in SQLite when caller saved a lightweight-hydrated row
-  if (!safePhoto && safeThumb) {
-    safePhoto = queryExistingImageColumnValue(db, 'ledger_entries', 'receipt_photo_data_url', le.id);
+  // Same rule as the tag photo: keep the stored preview when the incoming row is hydrated without
+  // one, instead of preserving the full-resolution image and blanking its thumbnail.
+  if (!safePhoto || !safeThumb) {
+    if (!safePhoto) {
+      safePhoto = queryExistingImageColumnValue(db, 'ledger_entries', 'receipt_photo_data_url', le.id);
+    }
+    if (!safeThumb) {
+      safeThumb = queryExistingImageColumnValue(
+        db,
+        'ledger_entries',
+        'receipt_photo_thumbnail_data_url',
+        le.id
+      );
+    }
+    if (!safeThumb && safePhoto) safeThumb = safePhoto;
   }
   db.run(
     `INSERT OR REPLACE INTO ledger_entries
