@@ -4,7 +4,7 @@
  *
  * PART 1 — FOR HUMANS: The "Add Location" card in Cages & Pens — label, capacity, section, type,
  * and the optional feedlot / maintenance section — with its Cancel and Save buttons.
- * PART 2 — FOR AI / DEVELOPERS: IMP-496, moved verbatim out of `SpeciesDashboardScreen`.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-499, moved verbatim out of `SpeciesDashboardScreen`.
  * Field state, the advanced-section open flag and `submitCage` all stay in the screen and arrive as
  * values, setters, `onToggleAdvanced` and `onSubmit`, so the form cannot reset an open section or
  * lose a typed field.
