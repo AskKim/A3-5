@@ -53,7 +53,11 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/HerdScreen.tsx',
-        requiredSubstrings: ['openBatchPrintPreview', 'resolveBatchPrintAnimals', 'Batch Print ('],
+        requiredSubstrings: ['openBatchPrintPreview', 'resolveBatchPrintAnimals'],
+      },
+      {
+        filePath: 'src/components/herd/HerdBulkActionBar.tsx',
+        requiredSubstrings: ['Batch Print (', 'openBatchPrintPreview'],
       },
       {
         filePath: 'src/components/herd/HerdBatchPrintPreview.tsx',
@@ -113,7 +117,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['ThermalCageCardOptions', 'buildAnimalProfileDeepLink', 'renderQrSvg'],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteSchema.ts',
         requiredSubstrings: [
           'feed_lot_name',
           'maintenance_interval_days',
@@ -396,15 +400,23 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
-        requiredSubstrings: ['results_json', 'normalizeShowResults'],
+        filePath: 'src/storage/webSqliteEntityWrites.ts',
+        requiredSubstrings: [
+          'normalizeShowResults',
+        ],
+      },
+      {
+        filePath: 'src/storage/webSqliteSchema.ts',
+        requiredSubstrings: [
+          'results_json',
+        ],
       },
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
         requiredSubstrings: ['normalizeShowResults', 'computeShowLegDeltas'],
       },
       {
-        filePath: 'src/domain/reportGenerators.ts',
+        filePath: 'src/domain/reportGenerators/reports/stockReports.ts',
         requiredSubstrings: ['computeAnimalShowSummary', 'gcProgress', 'showWins', 'showPoints'],
       },
       {
@@ -512,7 +524,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteSchema.ts',
         requiredSubstrings: ['target_weight_curve_json', 'litter_weight_milestones_json'],
       },
       {
@@ -587,7 +599,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['captureFeedTagWithPreCompressionOcr', 'optimizeImageBlob'],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteEntityWrites.ts',
         requiredSubstrings: ['feed_batches', 'feed_allocations', 'saveFeedBatchesBatch'],
       },
       {
@@ -708,7 +720,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteEntityWrites.ts',
         requiredSubstrings: [
           'ledger_entries',
           'processing_logs',
@@ -910,7 +922,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteEntityWrites.ts',
         requiredSubstrings: [
           'client_contacts',
           'waitlist_entries',
@@ -1014,7 +1026,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['family_portrait', 'iagarb_angora'],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteEntityWrites.ts',
         requiredSubstrings: ['wool_harvests', 'saveWoolHarvest', 'deleteWoolHarvest'],
       },
       {
@@ -1031,11 +1043,11 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/HerdScreen.tsx',
-        requiredSubstrings: [
-          'generatePetBirthCertificateHtml',
-          'onSaveWoolHarvest',
-          'WoolHarvestPanel',
-        ],
+        requiredSubstrings: ['generatePetBirthCertificateHtml', 'WoolHarvestPanel'],
+      },
+      {
+        filePath: 'src/components/herd/AnimalProfileView.tsx',
+        requiredSubstrings: ['onSaveWoolHarvest', 'WoolHarvestPanel'],
       },
       {
         filePath: 'src/components/BreedingScreen.tsx',
@@ -1113,7 +1125,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteSchema.ts',
         requiredSubstrings: ['start_date_iso'],
       },
       {
@@ -1149,12 +1161,8 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['FounderAndHeritabilityPanel', 'mode="breeding"'],
       },
       {
-        filePath: 'src/components/SpeciesDashboardScreen.tsx',
-        requiredSubstrings: ['SchedulerGantt', 'taskViewMode'],
-      },
-      {
         filePath: 'src/components/SpeciesHubBlocks.tsx',
-        requiredSubstrings: ['onReconcileOutboxOps'],
+        requiredSubstrings: ['SchedulerGantt', 'taskViewMode', 'onReconcileOutboxOps'],
       },
     ],
   },

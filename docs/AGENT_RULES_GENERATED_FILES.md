@@ -26,6 +26,20 @@ A render that cannot run — `node_modules` missing, or any step exiting non-zer
 `STALE RENDERS` block and exits 1 instead of warning and exiting 0, and in `--stage` mode that
 refuses the commit, so a merge cannot end looking clean with the pre-merge ledger in the tree.
 
+- **Two more generated files merge mechanically, because a conflict in either has one safe answer.**
+  `scripts/chunk-budget.json` is `merge=budget`: `scripts/merge-chunk-budget.mjs` keeps the larger
+  number per key and unions the chunk lists, so a merge between two chats' re-records cannot land a
+  loosened ceiling. Every budget is compared upward, so max never hides a regression and the next
+  `--write-budget` tightens it again. `prompts/preflight/uni/reports/_triage.md` is `merge=union`: it
+  is an append-only log, and two runs appending at the same offset should keep both lines. Both
+  attributes are inert until `npm run prepare` defines the drivers, the same as `merge=ours`.
+- **A push is gated on the tree it would land.** `.githooks/pre-push` runs
+  `npm run pre-merge:check -- --merged`, which merges the fetched `origin/main` into a throwaway
+  worktree at `HEAD` and runs the gate chain on that result — the tree nobody tested while both sides
+  were green alone. It skips (with a printed reason) when `node_modules` is missing or the remote is
+  unreachable, and refuses only a red merged tree or a merge conflict. Hosted pushes may not run local
+  hooks, so the same check stays available by hand.
+
 - **A claim is a pair, and it self-repairs.** A plan's `held_by:` with
 `docs/plans/claims/<plan>.json`, and an id's `claims/IMP-NNN.json` with its entry's `claimToken`,
 merge as separate files, so one side can come from another chat. `scripts/post-git-merge.sh` runs
@@ -50,9 +64,12 @@ hand and never append to `registry-part-05.ts`.
   are about to write, not in the ledger. `src/domain/improvements/README.md` holds the canonical
   statement of the fold-in rule; this bullet is the summary.
 - **Ids:** take the next free number above the last part id, from the remote rather than the local
-tree. `npm run verify:entries` (inside `npm run verify` and CI) refuses a duplicate or an
-out-of-order id; `npx tsx scripts/registry-entries.ts --fix-ids` renumbers the module and renames it,
-which replaces the manual renumber a rebase used to require.
+  tree. `npm run verify:entries` (inside `npm run verify` and CI) refuses a duplicate or an
+  out-of-order id; `npx tsx scripts/registry-entries.ts --fix-ids` renumbers the module and renames it,
+  and moves the entry's prose module and every `INVARIANT_RATIONALES` key with it, so a renumber cannot
+  leave unexplained invariants or dead explanation keys behind. Two chats can still claim the same
+  "next free" number within seconds of each other; the claim that reaches `main` first keeps the id,
+  and the other takes the next number.
 - **Recorded budgets are a hard ceiling, never auto-raised by a script.** `verify:improvements`
   measures and compares; it does not write `src/domain/improvements/budget.json`. A measured artifact
   over its recorded value fails the gate, and the fix is to shrink the artifact (entry prose belongs

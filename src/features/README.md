@@ -17,6 +17,7 @@ caller, and the app layer does the assembly (§ 1 and § 8 of
 | `csv-exporter` | `csvExporter.ts`, `types.ts` | RFC 4180 serialization with formula-injection escaping. |
 | `backup-vault` | `portableVault.ts` | Portable vault archive framing with SHA-256 payload verification. |
 | `document-export` | `htmlPrintPackage.ts`, `printStagePresenters.ts` | Builds a self-contained HTML print package and hands it to a platform print bridge; the presenters hold the print-stage CSS scoping, `@page` detection and export-failure wording. |
+| `viewport` | `zoomFocalPoint.ts` | The zoom-around-a-focal-point arithmetic shared by the pedigree tree and the print preview: project the focal point onto the unscaled content, then place the scaled content under it. |
 | `ics-calendar` | `icsBuilder.ts` | RFC 5545 event stream builder, including all-day entries. |
 | `ocr-parser` | `ocrTextPipeline.ts` | 2D line grouping and rule-based field extraction over OCR text. |
 | `reminders` | `reminderSchedule.ts` | Decides which reminders are due within a horizon, minus delivered ones and with snoozes pushed to their wake time. Delivery belongs to `@app/ports/reminders`, never to this feature. |

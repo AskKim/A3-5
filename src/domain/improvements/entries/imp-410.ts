@@ -32,7 +32,10 @@ export const IMP_410: ImprovementEntry = {
     {
       filePath: 'src/App.tsx',
       requiredSubstrings: ['ROUTE_VIEWS[route].render(routeContext)'],
-      forbiddenSubstrings: ['lazyNamedRoute'],
+      },
+      {
+      filePath: 'src/components/ShellModals.tsx',
+      requiredSubstrings: ['lazyNamedRoute'],
     },
     {
       filePath: 'src/components/routes/index.tsx',

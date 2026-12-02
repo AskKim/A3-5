@@ -50,7 +50,27 @@ export interface PortableStorageBundle {
   entries: PortableStorageEntry[];
 }
 
+/**
+ * The canonical bytes both digests are computed over: a JSON array of `[key, encoding, value]`
+ * triples. The previous `key:encoding:value` joined with newlines collided whenever a stored value
+ * itself contained a newline and a colon pair, so a rebuilt bundle could carry the exported digest
+ * and describe different entries.
+ */
 function canonicalEntriesBytes(entries: PortableStorageEntry[]): Uint8Array {
+  const canonical = JSON.stringify(
+    entries
+      .slice()
+      .sort((a, b) => a.key.localeCompare(b.key))
+      .map((e) => [e.key, e.encoding, e.value])
+  );
+  return utf8StringToBytes(canonical);
+}
+
+/**
+ * The pre-fix canonical form. Bundles exported before the unambiguous encoding still carry digests
+ * over these bytes, so a restore accepts them and says so rather than refusing a real backup.
+ */
+function legacyCanonicalEntriesBytes(entries: PortableStorageEntry[]): Uint8Array {
   const canonical = entries
     .slice()
     .sort((a, b) => a.key.localeCompare(b.key))
@@ -65,6 +85,26 @@ function computeEntriesChecksum(entries: PortableStorageEntry[]): string {
 
 function computeEntriesSha256(entries: PortableStorageEntry[]): string {
   return sha256HexPure(canonicalEntriesBytes(entries));
+}
+
+/** Digests a legacy bundle would carry, so an already-exported backup still restores. */
+function computeLegacyEntriesDigests(entries: PortableStorageEntry[]): {
+  checksumHex: string;
+  sha256Hex: string;
+} {
+  const bytes = legacyCanonicalEntriesBytes(entries);
+  return { checksumHex: fnv1a64Hex(bytes), sha256Hex: sha256HexPure(bytes) };
+}
+
+/** An entry the restore loop can actually write; anything else is a corrupt bundle, not a skip. */
+function isRestorableEntry(entry: PortableStorageEntry | undefined): entry is PortableStorageEntry {
+  return Boolean(
+    entry &&
+      typeof entry.key === 'string' &&
+      isSafeObjectKey(entry.key) &&
+      typeof entry.value === 'string' &&
+      (entry.encoding === 'utf8' || entry.encoding === 'base64')
+  );
 }
 
 export async function createResilientStorageAdapter(
@@ -214,14 +254,35 @@ export async function restorePortableStorageBundle(
     throw new Error('Invalid portable storage bundle format');
   }
 
-  const expectedChecksum = computeEntriesChecksum(parsed.entries);
-  if (parsed.checksumHex !== expectedChecksum) {
-    throw new Error('Portable storage bundle checksum verification failed');
+  const entries = parsed.entries;
+  for (const entry of entries) {
+    if (!isRestorableEntry(entry)) {
+      throw new Error('Portable storage bundle holds an unreadable entry');
+    }
   }
-  if (typeof parsed.sha256Hex === 'string' && parsed.sha256Hex.length > 0) {
-    const expectedSha256 = computeEntriesSha256(parsed.entries);
-    if (parsed.sha256Hex.toLowerCase() !== expectedSha256.toLowerCase()) {
-      throw new Error('Portable storage bundle SHA-256 verification failed');
+  if (typeof parsed.entryCount === 'number' && parsed.entryCount !== entries.length) {
+    throw new Error('Portable storage bundle entry count does not match its entries');
+  }
+
+  const legacyDigests = computeLegacyEntriesDigests(entries);
+  const matchedLegacyForm =
+    parsed.checksumHex === legacyDigests.checksumHex &&
+    (typeof parsed.sha256Hex !== 'string' ||
+      parsed.sha256Hex.length === 0 ||
+      parsed.sha256Hex.toLowerCase() === legacyDigests.sha256Hex.toLowerCase());
+  if (matchedLegacyForm) {
+    // Restores a backup exported before the canonical encoding changed: the digests still bind the
+    // exact entries, only the layout is the older one.
+  } else {
+    const expectedChecksum = computeEntriesChecksum(entries);
+    if (parsed.checksumHex !== expectedChecksum) {
+      throw new Error('Portable storage bundle checksum verification failed');
+    }
+    if (typeof parsed.sha256Hex === 'string' && parsed.sha256Hex.length > 0) {
+      const expectedSha256 = computeEntriesSha256(entries);
+      if (parsed.sha256Hex.toLowerCase() !== expectedSha256.toLowerCase()) {
+        throw new Error('Portable storage bundle SHA-256 verification failed');
+      }
     }
   }
 
@@ -231,14 +292,6 @@ export async function restorePortableStorageBundle(
 
   let restoredCount = 0;
   for (const entry of parsed.entries) {
-    if (
-      !entry ||
-      typeof entry.key !== 'string' ||
-      !isSafeObjectKey(entry.key) ||
-      typeof entry.value !== 'string'
-    ) {
-      continue;
-    }
     const decoded =
       entry.encoding === 'base64' ? base64ToBytesPure(entry.value) : entry.value;
     await adapter.setItem(entry.key, decoded);

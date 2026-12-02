@@ -16,6 +16,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { findModuleCycles } from '../../../scripts/lib/module-cycles';
 import type { IStorageAdapter, StorageCapabilities } from '@engine/storage';
 import type { IPlatformBridge, PlatformCapabilities } from '@engine/bridge';
 import {
@@ -535,80 +536,9 @@ describe('Modularity baseline: Boot-Entry Lock, Inventory Coverage & Shared Prim
   });
 
   it('enforces zero circular dependencies across core, features, app, utils, and storage (including engine and hooks)', () => {
-    const dirs = [
-      'src/engine',
-      'src/domain',
-      'src/features',
-      'src/app',
-      'src/hooks',
-      'src/utils',
-      'src/storage',
-    ];
-    const files = dirs.flatMap((d) => walkNonTestTsFiles(d)).map((rel) => path.join(ROOT_DIR, rel));
-    const adj = new Map<string, string[]>();
-
-    for (const absFile of files) {
-      const content = fs.readFileSync(absFile, 'utf8');
-      const deps: string[] = [];
-      const re = /(?:import|export)\s+(?:type\s+)?[\s\S]*?from\s+['"]([^'"]+)['"]/g;
-      let match: RegExpExecArray | null;
-      while ((match = re.exec(content)) !== null) {
-        const spec = match[1];
-        let target: string | null = null;
-        if (spec.startsWith('@engine/')) target = path.join(ROOT_DIR, 'src/engine', spec.slice(8));
-        else if (spec === '@engine') target = path.join(ROOT_DIR, 'src/engine/index');
-        else if (spec.startsWith('@features/')) target = path.join(ROOT_DIR, 'src/features', spec.slice(10));
-        else if (spec === '@features') target = path.join(ROOT_DIR, 'src/features/index');
-        else if (spec.startsWith('@app/')) target = path.join(ROOT_DIR, 'src/app', spec.slice(5));
-        else if (spec === '@app') target = path.join(ROOT_DIR, 'src/app/index');
-        else if (spec.startsWith('.')) target = path.resolve(path.dirname(absFile), spec);
-
-        if (target) {
-          for (const cand of [
-            target,
-            `${target}.ts`,
-            `${target}.tsx`,
-            path.join(target, 'index.ts'),
-            path.join(target, 'index.tsx'),
-          ]) {
-            if (fs.existsSync(cand) && fs.statSync(cand).isFile()) {
-              deps.push(cand);
-              break;
-            }
-          }
-        }
-      }
-      adj.set(absFile, deps);
-    }
-
-    const state = new Map<string, 1 | 2>();
-    const stack: string[] = [];
-    const cycles: string[] = [];
-
-    const dfs = (node: string) => {
-      state.set(node, 1);
-      stack.push(node);
-      for (const next of adj.get(node) ?? []) {
-        if (state.get(next) === 1) {
-          const idx = stack.indexOf(next);
-          const cycle = stack
-            .slice(idx)
-            .concat(next)
-            .map((p) => path.relative(ROOT_DIR, p).replace(/\\/g, '/'));
-          cycles.push(cycle.join(' -> '));
-        } else if (!state.get(next) && adj.has(next)) {
-          dfs(next);
-        }
-      }
-      stack.pop();
-      state.set(node, 2);
-    };
-
-    for (const file of files) {
-      if (!state.get(file)) dfs(file);
-    }
-
-    expect(cycles).toEqual([]);
+    // `verify:layers` calls the same finder before a change can land, so this cannot pass here and
+    // fail there (or the other way round).
+    expect(findModuleCycles(ROOT_DIR)).toEqual([]);
   });
 
   it('exercises pure @engine/primitives engines and @app/pedigreeAppWiring factories cleanly', () => {

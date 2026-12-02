@@ -156,7 +156,10 @@ export function parseCsvTable(
       } else {
         currentCell += ch;
       }
-    } else if (ch === '"') {
+    } else if (ch === '"' && currentCell === '') {
+      // Only a quote at the very start of a field opens a quoted region. An inch mark inside an
+      // unquoted value (`5" pipe`) used to open one that never closed, swallowing the rest of the
+      // file into that one cell.
       inQuotes = true;
     } else if (ch === delimiter) {
       currentRow.push(currentCell.trim());
@@ -192,6 +195,21 @@ function formatUtcYmd(year: number, month: number, day: number): string {
     return `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   }
   return '';
+}
+
+/**
+ * Parses an imported number without silently rescaling it. A comma is a thousands separator only
+ * when it groups three digits (`1,234`); otherwise it is the decimal mark a European export writes
+ * (`12,5`), and a dot used the same way (`1.234,56`) is a grouping dot. Stripping every comma, as
+ * this used to, turned a quoted `"12,5"` into 125 with no row error.
+ */
+export function parseCsvNumber(raw: string): number {
+  const s = raw.trim().replace(/\s+/g, '');
+  if (!s) return NaN;
+  if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) return Number(s.replace(/,/g, ''));
+  if (/^[+-]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) return Number(s.replace(/\./g, '').replace(',', '.'));
+  if (/^[+-]?\d+,\d+$/.test(s)) return Number(s.replace(',', '.'));
+  return Number(s);
 }
 
 export function normalizeDateStringIso(raw: string): string {
