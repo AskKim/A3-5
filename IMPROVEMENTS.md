@@ -26,7 +26,7 @@ Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, 
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (318 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (319 improvements).
 
 ## Topics
 
@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (445)
+## Logged Improvements (446)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4259,6 +4259,11 @@ Status:     active
 ## 2026-12-02 — One Runner Owns The Tracked IndexedDB Transaction
 Why:        Keep the active-transaction bookkeeping in one place so a new sync-channel write cannot forget to untrack on one of the three arms.
 Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/runTrackedTx.test.ts`, `src/domain/improvements/entries/imp-461.ts`, `src/domain/improvements/prose/imp-461.ts`, `src/domain/improvements/claims/IMP-461.json`
+Status:     active
+
+## 2026-12-02 — The Outbox Envelope Is Built In One Place
+Why:        Make the outbox envelope one construction, so a new entity write cannot omit the device id, logical counter, timestamp or record revision.
+Changed:    `src/domain/syncOutbox.ts`, `src/hooks/workspaceStore/useEntityAdapters.ts`, `src/hooks/workspaceStore/useSpeciesProfileWrites.ts`, `src/hooks/workspaceStore/useTaskCalendarActions.ts`, `src/domain/__tests__/buildDiffEnvelope.test.ts`, `src/domain/improvements/entries/imp-462.ts`, `src/domain/improvements/prose/imp-462.ts`, `src/domain/improvements/claims/IMP-462.json`
 Status:     active
 
 ## 2026-12-02 — Getting Started And One-Click Sample Data
