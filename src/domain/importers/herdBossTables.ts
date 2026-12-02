@@ -13,6 +13,13 @@
 import {
   addDaysIso,
   Animal,
+  BreedingRecord,
+  CageLocation,
+  CareLog,
+  ShowEvent,
+  SpeciesProfile,
+  WorkspaceSnapshot,
+  WorkspaceTask,
   BreedingStatus,
   CareLogType,
   normalizeRufusLevel,
@@ -32,11 +39,22 @@ import {
   PlatformImportPreview,
   StagedImportedPhoto
 } from './importerTypes';
-import type { NormalizedTable } from './herdBossNormalization';
+import type {
+  DetectedTableDiagnostic,
+  ImportedTableClassification,
+  ImporterRunOptions,
+  RawArchiveInput,
+  VirtualArchiveEntry,
+} from './importerTypes';
+import type { PreexistingAnimalMatch } from './conflictResolver';
+import type { HerdBossEntryParseError, NormalizedTable } from './herdBossNormalization';
 import { deterministicEntityId, parseHerdBossAnimalStatus, parseHerdBossSex, pickCell } from './herdBossNormalization';
 import { parseGenotypeString } from '../geneticsEngine';
-import type { HerdBossImportRunState } from './herdBossImporter';
-import { HerdBossImporter } from './herdBossImporter';
+import {
+  HERDBOSS_PLATFORM_ID,
+  HERDBOSS_PLATFORM_NAME,
+  type HerdBossImportRunState,
+} from './herdBossRunState';
 
 // PASS 1: process `cages_groups` and `animals` first so every primary animal is indexed.
 export function importPrimaryTables(state: HerdBossImportRunState): void {
@@ -1389,7 +1407,7 @@ if (animalsById.size === 0 && breedings.length === 0 && careLogs.length === 0 &&
       );
     }
 const reportLines: string[] = [
-      `Importer: ${HerdBossImporter.name}`,
+      `Importer: ${HERDBOSS_PLATFORM_NAME}`,
       `Archives (${archiveNames.length}): ${archiveNames.join(', ')}`,
       `Existing Animals Matched: ${matchedExistingByAnimalId.size} (${conflicts.length} with data contradictions)`,
       `Matched Animal Photos Staged for Optimization: ${stagedPhotos.length} (${stagedPhotosRawBytes} raw bytes)`,
@@ -1405,8 +1423,8 @@ const reportLines: string[] = [
       ),
     ];
 return {
-      platformId: HerdBossImporter.id,
-      platformName: HerdBossImporter.name,
+      platformId: HERDBOSS_PLATFORM_ID,
+      platformName: HERDBOSS_PLATFORM_NAME,
       archiveNames,
       diagnostics,
       stagedPhotos,

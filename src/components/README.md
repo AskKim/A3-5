@@ -102,6 +102,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | --- | --- |
 | `PedigreeScreen.tsx` | The pedigree explorer (three to six generations). |
 | `PrintPreviewModal.tsx` | Sandboxed print preview of pedigrees and cage cards. |
+| `printPreviewGestures.ts` | The print preview's pinch, Ctrl/Cmd-wheel and pan listener wiring, taking the modal's refs and zoom callbacks (IMP-553). |
 | `PedigreeOcrScannerPanel.tsx` | Paper-pedigree OCR from a photo or scanned PDF, queued for review. |
 | `ExternalImporterPanel.tsx` | Importing from other apps (including the two-file HerdBoss export) with staged files. |
 | `ImportExportHubScreen.tsx` | The single place for backups, imports, device-to-device sync and exports. |

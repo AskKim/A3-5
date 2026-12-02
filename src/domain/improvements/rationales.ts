@@ -2053,7 +2053,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The inventory is the extraction map; a contract name that does not exist makes the extraction read as if the storage boundary were already branded.',
   'IMP-238#src/domain/__tests__/herdBossPhotoStaging.test.ts#1':
     'The two folder paths are the regression for the shared-photo defect; the deferred-sample list and the missing-archive warning are the counters that stop a lost photo from being silent.',
-  'IMP-238#src/domain/importers/herdBossImporter.ts#1':
+  'IMP-238#src/domain/importers/herdBossRunState.ts#1':
     'Removing this guard silently restores one image being staged onto two animals as their primary photo, which no other test notices.',
   'IMP-238#vitest.config.ts#1':
     'The domain floors this slice raised, and the global floors it measured against, pinned once in the newest entry so a later ratchet edits one place; older entries carry shape tokens.',
@@ -3406,6 +3406,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`205-key public surface`, `1,726`) are what keep that promise in `src/hooks/workspaceStore/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-529#src/domain/importers/herdBossImporter.ts#1':
     'The importer is now a runner over named passes, so a failure names the pass that broke instead of one anonymous import body.',
+  'IMP-529#src/domain/importers/herdBossRunState.ts#1':
+    'Preparation moved to its own module so the tables can name the state it returns without importing the importer back; the exported type is what keeps both passes on one shape.',
   'IMP-531#sites/README.md#1':
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`## What each file does`, `npm run sites:stage`, `gitignored`) are what keep that promise in `sites/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-531#.github/WORKFLOWS_GUIDE.md#1':
@@ -3476,9 +3478,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-552 (`The Web SQLite Adapter Is Its Migrations, Its Engine Loader And Its Photo Readers`): it keeps the six photo readers parameterised on `db` and `fallbackSnapshot` instead of reaching back into the adapter class; it is evaluated with the entry rather than duplicated beside it.",
   'IMP-551#src/engine/storage/trackedTransaction.ts#1': "The runner is the one place a storage transaction is tracked and settled now: if `runTrackedTx` or its `errorMessage` option disappear, each site would be wiring `tx.oncomplete`/`onerror`/`onabort` by hand again and a failed write would report nothing.",
   'IMP-551#src/storage/crashLogger.ts#1': "The diagnostic logger is the sharpest case: its four transactions resolve on failure so logging never throws, and the only thing that still proves the fold is that each call goes through `runTrackedTx` with its own message.",
+  'IMP-553#src/features/viewport/zoomFocalPoint.ts#1': "The shared focal-point sum is the whole point of the seam: if `computeZoomAnchor` or `computeZoomScrollTargets` disappear, both screens go back to hand-writing the projection and scroll placement that used to drift.",
+  'IMP-553#src/components/printPreviewGestures.ts#1': "The preview's pinch and wheel wiring lives here now, so the modal cannot re-open its own listener block; the cleanup it returns is what stops a second attach from stacking handlers.",
+  'IMP-553#src/components/PrintPreviewModal.tsx#1': "The modal must reach the extracted gestures through `attachPreviewPinchAndWheelListeners`; an inlined copy would put the wiring back in the 1,900-line component the extraction was meant to shrink.",
   'IMP-550#src/domain/importers/herdBossImporter.ts#1': "The check is one invariant of IMP-550 (`The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes`): it names the tokens that keep that promise in `src/domain/importers/herdBossImporter.ts`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-550#src/domain/importers/herdBossNormalization.ts#1': "The check is one invariant of IMP-550 (`The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes`): it names the tokens that keep that promise in `src/domain/importers/herdBossNormalization.ts`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-550#src/domain/importers/herdBossTables.ts#1': "The check is one invariant of IMP-550 (`The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes`): it names the tokens that keep that promise in `src/domain/importers/herdBossTables.ts`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-481#src/domain/importers/herdBossTables.ts#1': "The check is one invariant of IMP-481 (`One Unreadable Table Must Not Throw Away The Rest Of The Import`): it names the tokens that keep that promise in `src/domain/importers/herdBossTables.ts`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-529#src/domain/importers/herdBossTables.ts#1': "The check is one invariant of IMP-529 (`Read The Importer Before The Passes Move`): it names the tokens that keep that promise in `src/domain/importers/herdBossTables.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-537#scripts/audit-docs.ts#1':
+    "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (`Seven read-only checks`, `wiring-guide references`, `which ${WIRING_GUIDE} does not define`, `has no such heading`) are what keep that promise in `scripts/audit-docs.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-537#scripts/README.md#1':
+    "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (``Wiring:` head pointer naming a section`, `does not resolve`) are what keep that promise in `scripts/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
 };
