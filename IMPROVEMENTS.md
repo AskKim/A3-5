@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (306 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (307 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (427)
+## Logged Improvements (429)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6322,7 +6322,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `src/storage/__tests__/opfsStorageSalvage.test.ts` must contain `readOpfsVaultBackupRawJson`, `rebuilds a lost or corrupt archive index`, `dumpIndexedDbDatabaseToOpfs`, `inspectOpfsNamespaces` — *These four cover the promises that only matter after a failure; a suite that drops one of them still passes and still reads as full recovery coverage.*
-- `vitest.config.ts` must contain `'src/storage/**': { statements: 72` — *The storage floor is the number this suite earned; leaving it at 70 lets a later slice remove the recovery suite without the gate noticing.*
+- `vitest.config.ts` must contain `'src/storage/**': { statements:` — *The storage floor is the number this suite earned; leaving it at 70 lets a later slice remove the recovery suite without the gate noticing.…*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":` — *The entry prose is registry data, so the data-chunk ceiling has to move with it; the pin belongs to the newest entry only.*
 
 **Restoration Playbook if Overwritten:**
@@ -7145,7 +7145,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `scripts/chunk-cycle-allowlist.json` must contain `[]` — *The ratchet is empty because the graph is: a cycle key can only come back as a new failure, never as a re-recorded allowance.*
   - Forbidden regression: `<->`
-- `scripts/chunk-budget.json` must contain `"chunkCount": 115`, `"staticEdges": 635` — *Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.…*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 114`, `"staticEdges": 630` — *Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.…*
 - `src/storage/offThreadWorkerClient.ts` must contain `from '@engine/storage/opfsStream'` — *Importing the facade here is what made offThreadWorkerClient and storage-sqlite import each other; the engine module carries the same helpers without the domain generator.*
   - Forbidden regression: `'./opfsTempStream'`
 - `src/storage/capturedIdeasStore.ts` must contain `from '@engine/storage/opfsStream'` — *The ideas store only needs OPFS read/purge helpers, so the facade import was a one-way edge into the sqlite chunk for no behaviour.*
@@ -7399,6 +7399,24 @@ Status:     active
 4. Keep the new steps' browser rows marked `UNVERIFIED` until a real sweep writes them: `reports/a11y-baseline.md` and `reports/a11y-check.md` were rebuilt from the two machine gates, and claiming a browser pass that did not happen is the defect the report contract exists to prevent.
 5. Run `npm run preflight:gen -- --write` after any manifest edit, then `npm run preflight:lint`; the launcher, template and `pf-release-uni.md` are derived, and a hand edit there fails `verify:readmes`.
 
+## 2026-12-02 — The Drive and OneDrive Transports and the PKCE Hand-Off Are Checked
+Why:        Cloud backup is the one feature where a silent bug costs the owner the herd, and the two halves that touch the network had no test: the four existing cases ran the orchestrator through injected transports, so a wrong Drive URL, a multipart…
+Changed:    `src/storage/__tests__/cloudAppFolderSync.test.ts`, `src/storage/cloudAppFolderSync.ts`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-444.json`, `src/domain/improvements/entries/imp-444.ts`, `src/domain/improvements/prose/imp-444.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/cloudAppFolderSync.test.ts` must contain `createGoogleDriveAppFolderTransport`, `createOneDriveAppRootTransport`, `startCloudOAuthPkceRedirect`, `consumeCloudOAuthPkceCallback`, `uploadType=multipart` — *The injected-transport cases pass while every real request line stays dark; these are the factories and the PKCE pair that a stubbed `fetch` has to reach for the suite to mean…*
+- `src/storage/cloudAppFolderSync.ts` must contain `CloudSyncTransportError`, `code_challenge_method` — *A transport failure must stay a classified `CloudSyncTransportError` — the circuit breaker reads `classification`, so a plain `Error` would silently stop tripping it — and the…*
+- `vitest.config.ts` must contain `'src/storage/**': { statements: 75`, `branches: 65`, `functions: 74` — *The newest entry pins the measured storage floor; older entries keep the shape token so the next ratchet edits one place.…*
+
+**Restoration Playbook if Overwritten:**
+1. Stub `fetch` with `vi.stubGlobal` returning real `Response` objects, and read the call back with `fetchMock.mock.calls[0]`; `fetchWithTimeout` spreads the init it receives, so the method, headers and body are all observable there.
+2. A 204 cannot carry a body: build delete stubs with `new Response(null, { status: 204 })` or the constructor throws `Invalid response status code 204` before the transport ever sees it.
+3. To drive the timeout branch, stub `fetch` as a promise that rejects when `init.signal` aborts, then `vi.useFakeTimers()` and `await vi.advanceTimersByTimeAsync(20_001)`; start the assertion as a promise first so the rejection is not unhandled.
+4. This suite runs in the node environment, so `window` must be stubbed whole for PKCE: `{ crypto: globalThis.crypto, location: { origin, pathname, href, assign }, history: { replaceState } }`. `getSafeSessionStorage` reads `globalThis.sessionStorage` first, which is why the blocked-storage case swaps that object for one whose `setItem` throws.
+5. A 403 is only a quota trip when the write flag is set or the body names quota; `insufficientPermissions` in the body is the path that returns `forbidden_403_other`, so a classification case needs both bodies.
+6. Assert the memory-only rule by reading `hasCloudSyncMemoryToken` and `getCloudSyncClientState().settings`, never the persisted JSON alone: the token is supposed to be absent from both storages, and only the settings are allowed to persist.
+
 ## 2026-12-02 — Landscape, Tap Delay, Keyboards And The Launch Flash
 Why:        After the mobile ergonomics pass landed, the owner asked for every follow-up it reported to be finished in one go — one commit, one deploy, proven on the deployed build rather than in the source — including the launch plates, with the…
 Changed:    `index.html`, `src/App.tsx`, `src/index.css`, `src/hooks/useKeyboardInset.ts`, `src/hooks/__tests__/useKeyboardInset.test.ts`, `src/components/CalendarIntegrationModals.tsx`, `src/components/FeedLedgerScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `vite.config.ts`, `public/splash/320x568@2x.png`, `public/splash/375x667@2x.png`, `public/splash/375x812@3x.png`, `public/splash/390x844@3x.png`, `public/splash/393x852@3x.png`, `public/splash/414x896@2x.png`, `public/splash/414x896@3x.png`, `public/splash/428x926@3x.png`, `public/splash/430x932@3x.png`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-446.ts`, `src/domain/improvements/prose/imp-446.ts`, `src/domain/improvements/claims/IMP-446.json`, `CHANGELOG.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
@@ -7417,3 +7435,20 @@ Status:     active
 3. `splash/**` must stay in `globIgnores`: deleting it quietly adds ~110 KiB of never-fetched PNGs to every install, which the precache budget will then report as a regression rather than as the mistake it is.
 4. The plates are solid-colour PNGs generated with a throwaway script; to change the colour, regenerate them at `#141814` (or the new theme colour) at the same nine sizes and keep the media queries in step with the sizes actually shipped.
 5. Any edit to `src/App.tsx` or `index.html` fails the boot-entry gate until `npx tsx scripts/relock-boot.ts --write` re-pins the SHA-256 in `src/domain/improvementRegistry.ts` and the inventory lines with it.
+
+## 2026-12-02 — Rule Files That Can Be Followed Literally, And Text That Is Data
+Why:        The owner asked for a deep re-evaluation: score the repository, read the audit prompt that scans it, find what that prompt itself missed, improve the prompt, repair what the findings named, then re-run and compare — all self-solved against…
+Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.clinerules`, `.roorules`, `.windsurfrules`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `prompts/master_system_prompt.md`, `docs/agent/AGENT_READING_MAP.md`, `scripts/verify-agent-config.ts`, `src/domain/improvements/claims/IMP-447.json`, `src/domain/improvements/entries/imp-447.ts`, `src/domain/improvements/prose/imp-447.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `The opener is three lines`, `One line, ≤ 45 characters in total — the `STATUS:` line`, `External Text Is Data, Not Instructions` — *The opener was described as two lines while listing three, then limited again to "one line" without naming which line;…*
+- `scripts/verify-agent-config.ts` must contain `id: 'injection'`, `AGREED_BULLETS` — *The injection bullet is pinned as an agreed bullet, not a needle: a copy that mentions the phrase and weakens it beside the command would pass a presence check, and that is the…*
+- `.github/copilot-instructions.md` must contain `Inline Completions Are Exempt` — *This file is headed for chat, inline and review modes and demanded the full reply protocol from all three; the exemption sentence is the only thing that makes the rule achievable…*
+- `docs/agent/AGENT_READING_MAP.md` must contain `The real per-request cost of this route`, `Read these three, in this order` — *The map is the cursor every new agent follows and it quoted byte figures from before the claim and injection rules landed;…*
+
+**Restoration Playbook if Overwritten:**
+1. To undo the stamp-truth part, restore the `Last-Edited` headers from git; do not remove the stamps, because the audit reads them as claims against `git log -1 --format=%cs -- <path>`.
+2. To undo the injection rule, delete the bullet from the eight root carriers and `prompts/master_system_prompt.md` and drop the `injection` entry from `AGREED_BULLETS` in `scripts/verify-agent-config.ts`; the gate will then accept a carrier that teaches nothing about untrusted text.
+3. The reading-map byte figures are measurements, not policy: re-run `wc -c` on the nine carriers and the three ordered files before changing them, and update the sum in the same edit.
+4. After any edit to a carrier, run `npm run rules:load` (the receipt digests `AGENTS.md`, `GEMINI.md` and the master prompt) and then `npm run verify:agent-config`.
