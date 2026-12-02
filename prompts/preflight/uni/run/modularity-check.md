@@ -85,6 +85,12 @@ Additionally audit source files statically for structural modularity gaps (using
   4. **Checks That Could Not Run:** Every gate you skipped or that could not execute here, with the missing toolchain or permission that blocked it - never presented as a pass.
   5. **Estimated Modularity:** After completing all edits (if any), output `Estimated Modularity: <0-100>%` followed by a 1-line objective basis (layer compliance, cycle-free graph, bridge/adapter seams, inventory sync, and remaining monolithic or allowlist debt).
 
+## Findings Report (required every run)
+
+- Write `prompts/preflight/uni/reports/modularity-audit.md` before the exit banner, including when you block; the report is never reverted.
+- Required headings, each present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` when a violation is left open), `## Inventory` (every check run with its exit code, the remaining allowlist count, and the layers and files inspected), `## Unresolved` (one row per violation you could not fix, with the owner action that closes it, or `None.`), `## Files Changed` (exactly the log entry's `touched_files`), and a final `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` repeating the counts passed to `preflight-log.mjs --severity`.
+- A missing report is unknown to the final report, never zero: `preflight-final-report.mjs` marks the step unknown and `preflight:report -- --gate` holds the tag until the report exists.
+
 ## Exit Contract
 
-- Print `OK [modularity-check] files=<count>` with the scorecard when the audit finishes and the tree is clean, or `STEP_BLOCKED [modularity-check]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` when a violation cannot be fixed safely in this run. Revert only the files this step touched.
+- Print `OK [modularity-check] files=<count> report=prompts/preflight/uni/reports/modularity-audit.md` with the scorecard when the audit finishes and the tree is clean, or `STEP_BLOCKED [modularity-check]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` when a violation cannot be fixed safely in this run. Revert only the files this step touched.

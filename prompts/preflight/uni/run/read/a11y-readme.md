@@ -22,6 +22,6 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 - **Run it when:** the first release run, or after a full UI rewrite; it establishes structure once.
 - **Reads:** `index.html`, `src/components/`, `src/index.css`, and the rendered app (all routes, both themes).
 - **Writes:** accessibility markup and CSS in those files only, plus `prompts/preflight/uni/reports/a11y-baseline.md` (the measured baseline `a11y-check` diffs against).
-- **Pass signal:** `OK [a11y-setup] files=<count>`.
+- **Pass signal:** `OK [a11y-setup] files=<count> report=reports/a11y-baseline.md`.
 - **Fail signal:** `STEP_BLOCKED [a11y-setup]: ...`.
 - **Notes:** `index.html` is boot-locked; any edit there needs explicit approval in the same run. Contrast, target sizes and route titles are measured in a served build (both themes), never inferred from the stylesheet. Later releases only re-run `a11y-check`.

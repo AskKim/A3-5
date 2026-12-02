@@ -29,6 +29,12 @@
 - `LICENSE`: must contain the full AGPL-3.0-or-later text. Read-only; never rewrite it.
 - `THIRD_PARTY_NOTICES.md`: when absent, create a stub containing the AGPL-3.0 network-use statement and a `## Third-Party Components` heading that says the list is generated from `package-lock.json`. Do not hand-classify licenses here; `attribution-audit` owns that.
 
-# 4\. Exit Contract
+# 4\. Findings Report (required every run)
 
-- Emit `OK [seed-handshake] files=<count>` on pass, or `STEP_BLOCKED [seed-handshake]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` on fail, after reverting only this step's files.
+- Write `prompts/preflight/uni/reports/seed-handshake.md` before the exit banner, including when you block; it is a completion record, not an audit, and it is never reverted.
+- Headings, present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` when a baseline file could not be created or validated), `## Inventory` (state file created or validated, `.nojekyll`, `LICENSE` carrying the AGPL-3.0 text, notices stub created or already present), `## Unresolved` (`None.` or one row per item with the owner action that closes it), `## Files Changed` (exactly the log entry's `touched_files`).
+- Close with `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, the same counts you pass to `preflight-log.mjs --severity`.
+
+# 5\. Exit Contract
+
+- Emit `OK [seed-handshake] files=<count> report=prompts/preflight/uni/reports/seed-handshake.md` on pass, or `STEP_BLOCKED [seed-handshake]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` on fail, after reverting only this step's files.

@@ -1542,6 +1542,71 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '77178856',
     status: 'active',
   },
+  {
+    id: 'PRM-031',
+    promptFile: 'prompts/preflight/uni/pf-launcher-uni.md',
+    title: 'PreFlight — Every Step Writes The Report The Final Report Links',
+    category: 'architecture-audit',
+    lifecycle: 'active',
+    lastEdited: '2026-12-02',
+    intent:
+      'Twenty-four of thirty steps left no report behind, and the aggregator recovered paths by matching backticked prose in each step instruction, so a step that never wrote a report looked like a step with nothing to read rather than an unmeasured one. The release tag could be cut while those steps were effectively invisible.',
+    changeSummary:
+      'Every manifest step now declares `report: reports/<step>.md`, and its prompt writes that file on every run — blocked runs included — with `## Verdict`, `## Inventory`, `## Unresolved` (an explicit `None.` when clear), `## Files Changed` and a `SEVERITY:` line reconciling with `preflight-log.mjs --severity`. `preflight-final-report.mjs` reads the path only from the manifest (no prose fallback), lists a completed step whose declared report is absent as `WARTS_REPORT_MISSING`, and exits 2 on it, so a step cannot pass on numbers it never wrote down. `preflight-lint.mjs` refuses a manifest step that declares no report, and `.github/workflows/release.yml` runs `preflight:report -- --gate` before packaging with a logged `allow_warts` override.',
+    trackedFiles: [
+      'prompts/preflight/uni/manifest/preflight.manifest.json',
+      'prompts/preflight/uni/pf-launcher-uni.md',
+      'prompts/preflight/uni/scripts/preflight-final-report.mjs',
+      'prompts/preflight/uni/scripts/preflight-lint.mjs',
+      'prompts/preflight/uni/run/audit.md',
+      'prompts/preflight/uni/run/modularity-check.md',
+      'prompts/preflight/uni/run/reusability-check.md',
+      'prompts/preflight/uni/run/core-hygiene.md',
+      'prompts/preflight/uni/run/release-plan.md',
+      'prompts/preflight/uni/run/release-check.md',
+      '.github/workflows/release.yml',
+      'src/domain/__tests__/preflightReportGate.test.ts',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/scripts/preflight-final-report.mjs',
+        requiredSubstrings: [
+          'WARTS_REPORT_MISSING=',
+          'WART_GATE: UNKNOWN',
+          'const reportPathOf = (step) => (typeof step.report === \'string\' ? step.report : null);',
+        ],
+        rationale:
+          'The gate is the only place the release learns a step left no report; a prose fallback or a warn-only line reintroduces exactly the silent pass this entry exists to prevent.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/scripts/preflight-lint.mjs',
+        requiredSubstrings: ['declares no report'],
+        rationale:
+          'A new step can be added with no report at all unless the linter refuses it, and then the final report has nothing to link for it forever.',
+      },
+      {
+        filePath: '.github/workflows/release.yml',
+        requiredSubstrings: ['Refuse the release while a PreFlight wart is open'],
+        rationale:
+          'The gate only matters where the tag is cut; leaving it to a human to run by hand is how a release ships with an unmeasured step.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/pf-launcher-uni.md',
+        requiredSubstrings: ['Every step writes the report its manifest `report` names'],
+        rationale:
+          'The launcher is the contract every runner reads; if it does not say each step owes a report, prompts drift back to writing files only when convenient.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep `report` on every manifest step and keep `coverage.reports` owning the ones lint can enforce presence for; a step without a report path cannot be linked or found missing.',
+      'Keep `preflight-final-report.mjs` failing closed on `WARTS_REPORT_MISSING` and on missing counts — unknown is not zero is the whole contract.',
+      'Keep the `preflight:report -- --gate` step in `.github/workflows/release.yml` before packaging, and keep `allow_warts` the only override, defaulting to false.',
+    ],
+    decidedOn: '2026-12-02',
+    version: '2026-12-02f',
+    commitShaOrTag: '60520c49',
+    status: 'active',
+  },
 ];
 
 /**

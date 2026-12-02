@@ -102,6 +102,8 @@ Read only the sections that state agent rules (status protocol, verify commands,
 
 1. Overwrite `prompts/preflight/uni/reports/agent-optimization-audit.md` (create `reports/` if absent):
    - Header: `Agent Optimization Audit | <ISO-8601 timestamp> | <agent> | prompt v5`
+   - Shared headings, all four present even when empty: `## Verdict` (`SCORE <n>/100` plus `PASS` or `FLAG (flagged=<n> unresolved=<n>)`), `## Inventory` (the coverage matrix, the surface table, the findings and the `SCOPE:` line), `## Unresolved` (one row per item a later fix must handle, or `None.`), `## Files Changed` (this report and `_triage.md`). The report is a required artifact, not a transcript — a run that only prints its findings has not run.
+   - Closing line: `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, repeating the counts passed to `preflight-log.mjs --severity`; write it on the blocked path too.
    - `DELTA: was <n> → now <n> | resolved <list|none> | new <list|none> | still open <list|none>` — required whenever a previous run is recorded in this file.
    - `## Score` table, then `TOTAL <n>/100`. Weights are fixed so two runs are comparable; rules 29–31 score inside existing dimensions (context cost, citation integrity, canonical clarity) rather than adding a tenth, so a v5 total is comparable with every earlier run:
      | Dimension | Weight | What earns the points |
@@ -129,5 +131,5 @@ Read only the sections that state agent rules (status protocol, verify commands,
 ## 7. Exit Contract
 
 - **Non-blocking by design:** a finding never halts the launcher and never blocks another step.
-- Print `OK [agent-optimization-audit] score=<n> high=<n> warn=<n> info=<n>` with the report path, or `STEP_BLOCKED [agent-optimization-audit]: <1-2 line reason> | Reverted: none | Resume: fix issue and re-run launcher.` when the scan could not run.
+- Print `OK [agent-optimization-audit] score=<n> high=<n> warn=<n> info=<n> report=prompts/preflight/uni/reports/agent-optimization-audit.md`, or `STEP_BLOCKED [agent-optimization-audit]: <1-2 line reason> | Reverted: none | Resume: fix issue and re-run launcher.` when the scan could not run.
 - Say plainly that nothing in the repository was changed: the report is a static argument, not a fix. The score is a comparison between runs, never a promise that a low score is fixed.

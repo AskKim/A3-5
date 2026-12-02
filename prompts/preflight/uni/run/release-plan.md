@@ -53,7 +53,13 @@ below. Do not sign them off on someone's behalf: `preflight-log.mjs` records thi
 - [ ] HUM-6 — Final go/no-go on publishing the GitHub Release and updating the live site.
 <!-- HUMAN_ITEMS_END -->
 
-# 4\. Exit Contract
+# 4\. Findings Report (required every run)
 
-- Emit `OK [release-plan] files=<count>` with the ordered cut plan, the owner checks this run queued (`docs/HUMAN_ACK.md`), and the exact tag name; or `STEP_BLOCKED [release-plan]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
+- Write `prompts/preflight/uni/reports/release-plan.md` before the exit banner, including when you block; the report is never reverted.
+- Required headings, each present even when empty: `## Verdict` (`PASS` when the cut is `ready=yes`, or `FLAG (flagged=<n> unresolved=<n>)` when a precondition, a `FLAG` report or a `preflight:report -- --gate` exit holds it), `## Inventory` (the precondition table: each earlier step's status, `verify`/`build`/`verify:chunks`, the preflight wart totals, and the exact `v<version>` tag), `## Unresolved` (one row per open precondition or owner check, naming the `HUM-<n>` row that closes it, or `None.`), `## Files Changed` (exactly the log entry's `touched_files`), and a final `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` repeating the counts passed to `preflight-log.mjs --severity`.
+- The sign-off rows in `docs/HUMAN_ACK.md` are mirrored from this report, never from the chat scrollback. A missing report is unknown to the final report, never zero.
+
+# 5\. Exit Contract
+
+- Emit `OK [release-plan] files=<count> report=prompts/preflight/uni/reports/release-plan.md` with the ordered cut plan, the owner checks this run queued (`docs/HUMAN_ACK.md`), and the exact tag name; or `STEP_BLOCKED [release-plan]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
 - After a clean release run, print `COMPLETE` plus a three-line summary (steps skipped, steps executed, next action: owner checks in `docs/HUMAN_ACK.md`, then press the release workflow). The run is complete even while those rows are unticked; the workflow is what stops.

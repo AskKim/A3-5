@@ -48,6 +48,17 @@
 
 <!-- RELEASE_CHECK_2_END -->
 
+# Report (required every run)
+
+- Each half writes its own report and neither overwrites the other: `prompts/preflight/uni/reports/release-check-p1.md` for `release-check-p1`, `prompts/preflight/uni/reports/release-check-p2.md` for `release-check-p2`. Write it before the exit banner, including when you block.
+- Required headings, each present even when empty: `## Verdict`, `## Inventory`, `## Unresolved`, `## Files Changed`.
+  - `## Verdict` states `PASS` or `FLAG (flagged=<n> unresolved=<n>)`. This gate scores nothing, so it states no score.
+  - `## Inventory` holds one line per bullet above: the check, what it read, and its result — the six version values with their files, the gate exit codes, the build and precache numbers. A check this half did not run is written `NOT RUN (<reason>)` or `DEFERRED (<gate>)`, never left blank and never reported as a pass.
+  - `## Unresolved` holds one row per item this half could not settle: what it is, why the half could not fix it, and the owner action that closes it. When nothing is outstanding it says `None.` — a missing section is not "none".
+  - `## Files Changed` lists exactly the files edited, matching the log entry's `touched_files` (normally `None.` for this read-only gate).
+  - `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` repeats the counts you pass to `preflight-log.mjs --severity`, so the report and the final report's wart table reconcile without opening the state file.
+- A human-only item that is still open (`HUM-1`, `HUM-2`, `HUM-11`) is `## Unresolved`, not a pass, and it keeps those counts nonzero.
+
 # Exit Contract
 
-- Emit `OK [<step_id>] files=0` with a one-line verdict per bullet above, or `STEP_BLOCKED [<step_id>]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
+- Emit `OK [<step_id>] files=0 severity=crit<n>/high<n>/med<n>/low<n>/info<n> report=prompts/preflight/uni/reports/<step_id>.md` with a one-line verdict per bullet above, or `STEP_BLOCKED [<step_id>]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` A blocked half still writes its report.
