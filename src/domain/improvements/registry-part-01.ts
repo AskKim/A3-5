@@ -462,6 +462,10 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/HerdScreen.tsx',
+        requiredSubstrings: ['conflicts_first', 'setSortBy'],
+      },
+      {
+        filePath: 'src/components/herd/AnimalProfileView.tsx',
         requiredSubstrings: ['duplicateTattooPeers'],
       },
       {

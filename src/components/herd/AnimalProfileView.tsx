@@ -1,0 +1,1230 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The full animal profile page — header and actions, vital cards, genetics and
+ * clearance proofs, pedigree and showcase actions, photos, the care journal, shows and sales panels.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Section extracted verbatim from `HerdScreen.tsx` on 2026-12-02 (IMP-559). The screen owns every
+ * handler, lock and piece of state; this module renders the same element tree in the same order, and
+ * keeps the same guards, thresholds and formatting.
+ */
+import React, { Suspense } from 'react';
+import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
+import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowLeft, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';
+import { lazyNamedRoute } from '../../utils/lazyRoute';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+import type {
+  Animal,
+  AnimalConflictKind,
+  CareLog,
+  CareLogType,
+  SpeciesProfile,
+  UltrasoundResult,
+  WeightUnit,
+  WorkspaceSettings,
+  WoolHarvest,
+} from '../../domain/models';
+import {
+  doesAnimalNeedAttention,
+  formatCurrencyCents,
+  formatIsoDateForDisplay,
+  formatReadableDate,
+  formatSexForSpecies,
+  formatWeight,
+  isAnimalArchived,
+  isAnimalAvailableForSale,
+  normalizeOwnershipType,
+} from '../../domain/models';
+import { formatGenotypeArray } from '../../domain/geneticsEngine';
+import type { AnimalCarrierLineageAnalysis, HerdCarrierFilterMode } from '../../domain/carrierGenetics';
+import { formatClearedProofBadge, getAnimalCarrierDisclosures } from '../../domain/carrierGenetics';
+import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
+import type { AnimalAlleleProvenanceResult, SpeciesGeneticsSpec } from '../../domain/geneticsEngine';
+import { inferHiddenAlleles } from '../../domain/geneticsEngine';
+import type { CoiAnalysis } from '../../domain/pedigreeCalculator';
+import { getPedigreeCompletenessSummary } from '../../domain/pedigreeCalculator';
+import { computeAnimalShowSummary } from '../../domain/showResults';
+import type { AnimalSaveDraft } from '../../domain/animalConflicts';
+import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
+import { generateThermalCageCardHtml } from '../../domain/syncAndExports/thermalCageCard';
+import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
+import type { HerdScreenStore } from '../herdScreenStoreProps';
+import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
+import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
+import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
+import { HerdCareJournal } from './HerdCareJournal';
+import { HerdLegLightbox } from './HerdLegLightbox';
+import { HerdBatchPrintPreview } from './HerdBatchPrintPreview';
+
+type WoolHarvestPanelProps = ComponentProps<typeof import('../WoolHarvestPanel')['WoolHarvestPanel']>;
+
+const WoolHarvestPanel = lazyNamedRoute<WoolHarvestPanelProps>(
+  () => import('../WoolHarvestPanel'),
+  'WoolHarvestPanel',
+  'Wool & Fiber Panel'
+);
+
+export interface AnimalProfileViewProps {
+  WoolHarvestPanel: LazyExoticComponent<ComponentType<WoolHarvestPanelProps>>;
+  activeAlleleProvenance: AnimalAlleleProvenanceResult | null;
+  activeAnimal: Animal;
+  activeAnimalLogs: CareLog[];
+  activeAnimalShowSummary: ReturnType<typeof computeAnimalShowSummary> | null;
+  activeAnimalWithdrawal: AnimalWithdrawalEvaluation | null;
+  activeAnimalWoolHarvests: WoolHarvest[];
+  activeCarriers: ReturnType<typeof getAnimalCarrierDisclosures>;
+  activeLineageAnalysis: AnimalCarrierLineageAnalysis | null;
+  allAnimals: Animal[];
+  alleleInference: ReturnType<typeof inferHiddenAlleles> | null;
+  appBaseUrl: string;
+  careLogSubmitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  effectiveWeightUnit: WeightUnit;
+  idLabels: { fieldLabel: string; shortLabel: string; placeholder: string; };
+  includeThermalCageCardQr: boolean;
+  inlineAnimalLock: { lockedKeys: string[]; hasAnyLocked: boolean; isKeyLocked: (key: string) => boolean; runKeyLocked: <T>(key: string, fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  logAdministrationRoute: string;
+  logBodyConditionScore: string;
+  logDateIso: string;
+  logDosage: string;
+  logFamachaScore: string;
+  logFecalEggCount: string;
+  logMedicationName: string;
+  logNotes: string;
+  logShowLeg: boolean;
+  logTitle: string;
+  logType: CareLogType;
+  logUltrasoundFetalCount: string;
+  logUltrasoundResult: UltrasoundResult;
+  logWeightInput: string;
+  logWithdrawalDays: string;
+  offspring: Animal[];
+  onDeleteCareLog: (id: string) => void;
+  onIgnoreConflicts: (animalId: string, kinds: AnimalConflictKind[]) => void;
+  onOpenHealthReference: ((section?: "all" | "pdfs" | "wikis" | undefined) => void) | undefined;
+  onOpenPedigreeForAnimal: (animalId: string) => void;
+  onRestoreConflictAlert: (animalId: string, kinds?: AnimalConflictKind[] | undefined) => void;
+  onSaveAnimal: (draft: AnimalSaveDraft, pendingPhotos?: (OptimizedImagePayload & { caption?: string | undefined; })[] | undefined) => Promise<string | null>;
+  onToggleIncludePhotoOnPedigree: (include: boolean) => void;
+  openBirthCertificatePreview: (subject: Animal) => void;
+  openFormalPedigreePreview: (subject: Animal) => void;
+  resetLogFields: () => void;
+  setELegLightbox: Dispatch<SetStateAction<{ imageUrl: string; title: string; subtitle?: string | undefined; } | null>>;
+  setEditingAnimal: Dispatch<SetStateAction<Animal | null>>;
+  setLogAdministrationRoute: Dispatch<SetStateAction<string>>;
+  setLogBodyConditionScore: Dispatch<SetStateAction<string>>;
+  setLogDateIso: Dispatch<SetStateAction<string>>;
+  setLogDosage: Dispatch<SetStateAction<string>>;
+  setLogFamachaScore: Dispatch<SetStateAction<string>>;
+  setLogFecalEggCount: Dispatch<SetStateAction<string>>;
+  setLogMedicationName: Dispatch<SetStateAction<string>>;
+  setLogNotes: Dispatch<SetStateAction<string>>;
+  setLogShowLeg: Dispatch<SetStateAction<boolean>>;
+  setLogTitle: Dispatch<SetStateAction<string>>;
+  setLogType: Dispatch<SetStateAction<CareLogType>>;
+  setLogUltrasoundFetalCount: Dispatch<SetStateAction<string>>;
+  setLogUltrasoundResult: Dispatch<SetStateAction<UltrasoundResult>>;
+  setLogWeightInput: Dispatch<SetStateAction<string>>;
+  setLogWithdrawalDays: Dispatch<SetStateAction<string>>;
+  setMigrationModalState: Dispatch<SetStateAction<{ mode: "multi-select" | "single"; animalIds: string[]; } | null>>;
+  setPreviewDoc: Dispatch<SetStateAction<{ title: string; filename: string; html: string; isPedigree?: boolean | undefined; isShowcase?: boolean | undefined; hasGenetics?: boolean | undefined; pedigreeSubject?: Animal | undefined; cageCardSubject?: Animal | undefined; birthCertSubject?: Animal | undefined; } | null>>;
+  setShowAnimalModal: Dispatch<SetStateAction<boolean>>;
+  setShowArchivedHerdsModal: Dispatch<SetStateAction<boolean>>;
+  setShowLogForm: Dispatch<SetStateAction<boolean>>;
+  setVisibleCareLogCount: Dispatch<SetStateAction<number>>;
+  settings: WorkspaceSettings;
+  showLogForm: boolean;
+  speciesGeneticsSpec: SpeciesGeneticsSpec | null;
+  speciesProfile: ActiveSpeciesData['speciesProfile'];
+  herdById: Map<string, Animal>;
+  conflictsByAnimalId: ActiveSpeciesData['conflictsByAnimalId'];
+  photosByAnimalId: ActiveSpeciesData['photosByAnimalId'];
+  primaryPhotoByAnimalId: ActiveSpeciesData['primaryPhotoByAnimalId'];
+  speciesProfiles: SpeciesProfile[];
+  store: HerdScreenStore;
+  submitCareLog: (e: FormEvent<Element>) => Promise<void>;
+  visibleCareLogCount: number;
+  visibleCoiByAnimalId: Map<string, CoiAnalysis>;
+  weightMeta: { unitLabel: string; shortUnit: string; placeholder: string; };
+  weightPoints: CareLog[];
+}
+
+export function AnimalProfileView({
+  speciesProfile,
+  herdById,
+  conflictsByAnimalId,
+  photosByAnimalId,
+  primaryPhotoByAnimalId,
+  WoolHarvestPanel,
+  activeAlleleProvenance,
+  activeAnimal,
+  activeAnimalLogs,
+  activeAnimalShowSummary,
+  activeAnimalWithdrawal,
+  activeAnimalWoolHarvests,
+  activeCarriers,
+  activeLineageAnalysis,
+  allAnimals,
+  alleleInference,
+  appBaseUrl,
+  careLogSubmitLock,
+  effectiveWeightUnit,
+  idLabels,
+  includeThermalCageCardQr,
+  inlineAnimalLock,
+  logAdministrationRoute,
+  logBodyConditionScore,
+  logDateIso,
+  logDosage,
+  logFamachaScore,
+  logFecalEggCount,
+  logMedicationName,
+  logNotes,
+  logShowLeg,
+  logTitle,
+  logType,
+  logUltrasoundFetalCount,
+  logUltrasoundResult,
+  logWeightInput,
+  logWithdrawalDays,
+  offspring,
+  onDeleteCareLog,
+  onIgnoreConflicts,
+  onOpenHealthReference,
+  onOpenPedigreeForAnimal,
+  onRestoreConflictAlert,
+  onSaveAnimal,
+  onToggleIncludePhotoOnPedigree,
+  openBirthCertificatePreview,
+  openFormalPedigreePreview,
+  resetLogFields,
+  setELegLightbox,
+  setEditingAnimal,
+  setLogAdministrationRoute,
+  setLogBodyConditionScore,
+  setLogDateIso,
+  setLogDosage,
+  setLogFamachaScore,
+  setLogFecalEggCount,
+  setLogMedicationName,
+  setLogNotes,
+  setLogShowLeg,
+  setLogTitle,
+  setLogType,
+  setLogUltrasoundFetalCount,
+  setLogUltrasoundResult,
+  setLogWeightInput,
+  setLogWithdrawalDays,
+  setMigrationModalState,
+  setPreviewDoc,
+  setShowAnimalModal,
+  setShowArchivedHerdsModal,
+  setShowLogForm,
+  setVisibleCareLogCount,
+  settings,
+  showLogForm,
+  speciesGeneticsSpec,
+  speciesProfiles,
+  store,
+  submitCareLog,
+  visibleCareLogCount,
+  visibleCoiByAnimalId,
+  weightMeta,
+  weightPoints,
+}: AnimalProfileViewProps) {
+  return (
+    <>
+<div className="space-y-4">
+  <div className="flex flex-wrap items-center justify-between gap-3">
+    <button
+      type="button"
+      onClick={() => store.setSelectedAnimalId(null)}
+      className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+    >
+      <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+      Back to {speciesProfile.name} Herd
+    </button>
+
+    <div className="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        disabled={inlineAnimalLock.isKeyLocked(`archive-${activeAnimal.id}`)}
+        onClick={() =>
+          void inlineAnimalLock.runKeyLocked(`archive-${activeAnimal.id}`, () =>
+            store.archiveAnimals([activeAnimal.id], !isAnimalArchived(activeAnimal))
+          )
+        }
+        className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-55 ${
+          isAnimalArchived(activeAnimal)
+            ? 'border-[var(--workspace-sage)] text-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
+            : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)]'
+        }`}
+      >
+        {isAnimalArchived(activeAnimal) ? (
+          <>
+            <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
+            Restore to Active Herd
+          </>
+        ) : (
+          <>
+            <Archive className="w-3.5 h-3.5" aria-hidden="true" />
+            Move to Archived
+          </>
+        )}
+      </button>
+
+      <button
+        type="button"
+        onClick={() =>
+          setMigrationModalState({ mode: 'single', animalIds: [activeAnimal.id] })
+        }
+        className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+      >
+        <ArrowRightLeft className="w-3.5 h-3.5" aria-hidden="true" />
+        Move Species
+      </button>
+    </div>
+  </div>
+
+  {activeAnimalWithdrawal?.isActive && (
+    <div
+      role="status"
+      className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+    >
+      <div className="flex items-start gap-2.5 min-w-0">
+        <ShieldAlert
+          className="w-5 h-5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+          aria-hidden="true"
+        />
+        <div className="text-xs space-y-1 min-w-0">
+          <div className="font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
+            Active Medication Withdrawal · {activeAnimalWithdrawal.countdownLabel} · Clears{' '}
+            {formatReadableDate(activeAnimalWithdrawal.clearDateIso)}
+          </div>
+          <p className="text-[var(--workspace-muted)]">
+            Medications: <strong className="text-[var(--workspace-ink)]">{activeAnimalWithdrawal.medicationSummary}</strong>.
+            Hold off on processing, sale without disclosure, or exhibition overlapping the withdrawal window.
+          </p>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {doesAnimalNeedAttention(activeAnimal) && (
+    <div className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex items-start gap-2.5 min-w-0">
+        <AlertCircle
+          className="w-5 h-5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+          aria-hidden="true"
+        />
+        <div className="text-xs space-y-0.5">
+          <div className="font-semibold text-[var(--workspace-ink)]">
+            This {speciesProfile.name.toLowerCase()} record is marked Needs Attention
+          </div>
+          <p className="text-[var(--workspace-muted)]">
+            Complete any missing details ({idLabels.shortLabel.toLowerCase()}, breed, pedigree, or owner), then resolve
+            to clear the Home &amp; Hub reminders.
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 max-w-full">
+        <button
+          type="button"
+          onClick={() => {
+            setEditingAnimal(activeAnimal);
+            setShowAnimalModal(true);
+          }}
+          className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+        >
+          <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+          Edit Details
+        </button>
+        <button
+          type="button"
+          disabled={inlineAnimalLock.isKeyLocked(`attention-${activeAnimal.id}`)}
+          onClick={() =>
+            void inlineAnimalLock.runKeyLocked(`attention-${activeAnimal.id}`, () =>
+              onSaveAnimal({ ...activeAnimal, needsAttention: false })
+            )
+          }
+          className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-60"
+        >
+          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+          Mark Attention Resolved
+        </button>
+      </div>
+    </div>
+  )}
+
+  {/* Profile Conflict Alert OR Ignored Soft Warning */}
+  {(() => {
+    const conflictSummary = conflictsByAnimalId.get(activeAnimal.id);
+    if (!conflictSummary || !conflictSummary.hasAnyConflict) return null;
+    const urgent = conflictSummary.hasActiveConflict;
+    return (
+      <div
+        role={urgent ? 'alert' : 'status'}
+        className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 ${
+          urgent
+            ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
+            : 'bg-[var(--workspace-surface)] border-[var(--workspace-terracotta)]/65 border-dashed'
+        }`}
+      >
+        <div className="flex items-start gap-2.5 min-w-0">
+          {urgent ? (
+            <ShieldAlert
+              className="w-5 h-5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+              aria-hidden="true"
+            />
+          ) : (
+            <AlertTriangle
+              className="w-5 h-5 text-[var(--workspace-terracotta)]/85 mt-0.5 shrink-0"
+              aria-hidden="true"
+            />
+          )}
+          <div className="text-xs space-y-1.5 min-w-0">
+            <div className="font-semibold text-[var(--workspace-ink)]">
+              {urgent
+                ? 'Profile Data Conflict Detected'
+                : 'Soft Warning — Conflict Alert Ignored'}
+            </div>
+            <ul className="space-y-1 text-[var(--workspace-muted)]">
+              {conflictSummary.duplicateTattooPeers.length > 0 && (
+                <li>
+                  Same {speciesProfile.name} {idLabels.shortLabel.toLowerCase()} &ldquo;
+                  <span className="font-mono font-semibold text-[var(--workspace-ink)]">
+                    {activeAnimal.tattoo}
+                  </span>
+                  &rdquo; matches:{' '}
+                  {conflictSummary.duplicateTattooPeers.map((dp, idx) => (
+                    <React.Fragment key={dp.peer.id}>
+                      {idx > 0 && ', '}
+                      <button
+                        type="button"
+                        onClick={() => store.setSelectedAnimalId(dp.peer.id)}
+                        className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
+                      >
+                        {dp.peer.name} ({formatSexForSpecies(dp.peer.sex, speciesProfile)})
+                      </button>
+                    </React.Fragment>
+                  ))}
+                </li>
+              )}
+              {conflictSummary.sireSexMismatch && (
+                <li>
+                  Linked Sire{' '}
+                  <button
+                    type="button"
+                    onClick={() => store.setSelectedAnimalId(conflictSummary.sireSexMismatch!.parent.id)}
+                    className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
+                  >
+                    {conflictSummary.sireSexMismatch.parent.name}
+                  </button>{' '}
+                  is recorded as{' '}
+                  <strong>
+                    {formatSexForSpecies(conflictSummary.sireSexMismatch.actualSex, speciesProfile)}
+                  </strong>{' '}
+                  instead of {speciesProfile.maleLabel}.
+                </li>
+              )}
+              {conflictSummary.damSexMismatch && (
+                <li>
+                  Linked Dam{' '}
+                  <button
+                    type="button"
+                    onClick={() => store.setSelectedAnimalId(conflictSummary.damSexMismatch!.parent.id)}
+                    className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
+                  >
+                    {conflictSummary.damSexMismatch.parent.name}
+                  </button>{' '}
+                  is recorded as{' '}
+                  <strong>
+                    {formatSexForSpecies(conflictSummary.damSexMismatch.actualSex, speciesProfile)}
+                  </strong>{' '}
+                  instead of {speciesProfile.femaleLabel}.
+                </li>
+              )}
+            </ul>
+            {conflictSummary.isIgnoredWithSoftWarning && (
+              <p className="text-[11px] text-[var(--workspace-muted)]">
+                Active alert is ignored, but this soft warning stays visible until the
+                underlying duplicate {idLabels.shortLabel.toLowerCase()} or parent sex mismatch is fixed.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 max-w-full">
+          <button
+            type="button"
+            onClick={() => {
+              setEditingAnimal(activeAnimal);
+              setShowAnimalModal(true);
+            }}
+            className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+            Edit Details
+          </button>
+          {urgent && onIgnoreConflicts && (
+            <button
+              type="button"
+              onClick={() => onIgnoreConflicts(activeAnimal.id, conflictSummary.activeKinds)}
+              className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+            >
+              Ignore Conflict (Keep Soft Warning)
+            </button>
+          )}
+          {!urgent && onRestoreConflictAlert && (
+            <button
+              type="button"
+              onClick={() => onRestoreConflictAlert(activeAnimal.id)}
+              className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              Re-enable Alert
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  })()}
+
+  {activeAnimal.offloadedArchiveKey && (
+    <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <div className="space-y-0.5 min-w-0">
+        <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
+          <Archive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+          <span>Pedigree Reference Stub (Photos &amp; Care Logs in OPFS /archives)</span>
+        </div>
+        <p className="text-[var(--workspace-muted)]">
+          Full-resolution photos and historical care logs were offloaded
+          {activeAnimal.offloadedAtIso
+            ? ` on ${formatIsoDateForDisplay(activeAnimal.offloadedAtIso)}`
+            : ''}{' '}
+          while keeping lineage links intact for descendants.
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 max-w-full">
+        {store.restoreArchivedHerdBundle && (
+          <button
+            type="button"
+            onClick={() =>
+              void store.restoreArchivedHerdBundle(activeAnimal.offloadedArchiveKey!, {
+                restoreToActiveStatus: false,
+                deleteArchiveAfterRestore: true,
+              })
+            }
+            className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
+            Restore Full Photos &amp; Logs
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setShowArchivedHerdsModal(true)}
+          className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+        >
+          Open /archives
+        </button>
+      </div>
+    </div>
+  )}
+
+  <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-6">
+    {/* Header & Cage-Side Print/Tree Actions */}
+    <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-[var(--workspace-border)] pb-5">
+      <div className="space-y-1">
+        <div className="text-xs text-[var(--workspace-muted)] font-mono">
+          {activeAnimal.tattoo || 'UNMARKED'} · {activeAnimal.species} ·{' '}
+          {activeAnimal.status}
+          {normalizeOwnershipType(activeAnimal.ownershipType) !== 'Owned'
+            ? ` · ${normalizeOwnershipType(activeAnimal.ownershipType)}`
+            : ''}
+          {activeAnimal.culled ? ' · Flagged for Cull' : ''}
+          {isAnimalArchived(activeAnimal) ? ' · Archived (Pedigree Retained)' : ''}
+          {activeAnimal.cageLocation ? ` · ${activeAnimal.cageLocation}` : ''}
+        </div>
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold">
+          {activeAnimal.name}
+        </h2>
+        <p className="text-sm text-[var(--workspace-muted)]">
+          {formatSexForSpecies(activeAnimal.sex, speciesProfile)} · {activeAnimal.breed}{' '}
+          {activeAnimal.variety} · DOB {formatReadableDate(activeAnimal.birthDateIso)}
+        </p>
+        {isAnimalAvailableForSale(activeAnimal) && (
+          <p className="text-xs font-medium text-[var(--workspace-sage)] font-mono tabular-nums pt-0.5 flex flex-wrap items-center gap-1.5">
+            <Tag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              Listed For Sale
+              {(activeAnimal.askingPriceCents ?? 0) > 0
+                ? ` · ${formatCurrencyCents(activeAnimal.askingPriceCents, settings.currencyCode)}`
+                : ' · Inquire for Price'}
+            </span>
+            {activeAnimal.saleNotes && (
+              <span className="font-sans text-[var(--workspace-muted)] font-normal">
+                — {activeAnimal.saleNotes}
+              </span>
+            )}
+          </p>
+        )}
+        {(activeAnimal.culled ||
+          activeAnimal.status === 'Sold' ||
+          activeAnimal.status === 'Deceased') && (
+          <p className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums pt-0.5">
+            {[
+              activeAnimal.culled
+                ? `Cull Flag${activeAnimal.cullDateIso ? ` (${formatReadableDate(activeAnimal.cullDateIso)})` : ''}${activeAnimal.cullReason ? `: ${activeAnimal.cullReason}` : ''}`
+                : '',
+              activeAnimal.status === 'Sold' &&
+              (activeAnimal.soldDateIso ||
+                (activeAnimal.salePriceCents ?? 0) > 0 ||
+                activeAnimal.buyerName)
+                ? `Sold${activeAnimal.soldDateIso ? ` ${formatReadableDate(activeAnimal.soldDateIso)}` : ''}${(activeAnimal.salePriceCents ?? 0) > 0 ? ` · ${formatCurrencyCents(activeAnimal.salePriceCents, settings.currencyCode)}` : ''}${activeAnimal.buyerName ? ` · Buyer: ${activeAnimal.buyerName}` : ''}`
+                : '',
+              activeAnimal.status === 'Deceased' &&
+              (activeAnimal.deceasedDateIso || activeAnimal.deathCause)
+                ? `Deceased${activeAnimal.deceasedDateIso ? ` ${formatReadableDate(activeAnimal.deceasedDateIso)}` : ''}${activeAnimal.deathCause ? ` · Cause: ${activeAnimal.deathCause}` : ''}`
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        )}
+      </div>
+
+      <div className="space-y-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onOpenPedigreeForAnimal(activeAnimal.id)}
+            className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <GitFork className="w-3.5 h-3.5" aria-hidden="true" />
+            Pedigree Tree
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              setPreviewDoc({
+                title: `Cage Card — ${activeAnimal.name}`,
+                filename: `cage-card-${activeAnimal.tattoo || activeAnimal.id}.htm`,
+                html: generateThermalCageCardHtml(
+                  activeAnimal,
+                  allAnimals,
+                  speciesProfiles,
+                  settings,
+                  {
+                    includeQrCode: includeThermalCageCardQr,
+                    appBaseUrl,
+                  }
+                ),
+                cageCardSubject: activeAnimal,
+                hasGenetics: Boolean(
+                  activeAnimal.genotypeRaw || activeAnimal.genotype.length > 0
+                ),
+              })
+            }
+            className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+            Cage Card
+          </button>
+          <button
+            type="button"
+            onClick={() => openFormalPedigreePreview(activeAnimal)}
+            className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+            .HTM / PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => openBirthCertificatePreview(activeAnimal)}
+            title="Print keepsake Birth Certificate (omits breeder contact & sale pricing)"
+            className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Award className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+            Birth Cert
+          </button>
+          {isAnimalAvailableForSale(activeAnimal) && (
+            <button
+              type="button"
+              onClick={() =>
+                setPreviewDoc({
+                  title: `Breeder Showcase — ${speciesProfile.name} For Sale`,
+                  filename: buildBreederShowcaseFileName(
+                    settings.workspaceName,
+                    speciesProfile.name
+                  ),
+                  html: '',
+                  isShowcase: true,
+                })
+              }
+              className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]/60 text-xs font-semibold hover:brightness-105 inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Tag className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+              Showcase
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setEditingAnimal(activeAnimal);
+              setShowAnimalModal(true);
+            }}
+            className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+            Edit
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {primaryPhotoByAnimalId.has(activeAnimal.id) && (
+            <label className="flex items-center gap-2 text-xs text-[var(--workspace-muted)] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={Boolean(settings.includePhotoOnPedigree)}
+                onChange={(e) => onToggleIncludePhotoOnPedigree(e.target.checked)}
+              />
+              <span>Print primary photo on .HTM / PDF pedigree</span>
+            </label>
+          )}
+        </div>
+      </div>
+    </div>
+
+    {/* Key Metrics Row */}
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs border-b border-[var(--workspace-border)] pb-5">
+      <div>
+        <div className="text-[var(--workspace-muted)]">Weight</div>
+        <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
+          {formatWeight(activeAnimal.weightGrams, effectiveWeightUnit)}
+        </div>
+      </div>
+      <div>
+        <div className="text-[var(--workspace-muted)]">Wright COI</div>
+        {(() => {
+          const activeCoi = visibleCoiByAnimalId.get(activeAnimal.id);
+          const comp = activeCoi ? getPedigreeCompletenessSummary(activeCoi) : null;
+          return (
+            <div className="mt-0.5">
+              <div className="font-mono text-sm font-semibold tabular-nums">
+                {(activeCoi?.coiPercent ?? 0).toFixed(2)}% (
+                {activeCoi?.risk.label || 'Outcross'})
+              </div>
+              {comp && (
+                <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+                  {comp.known3Gen}/{comp.max3Gen} 3-gen ({comp.percent3Gen}%)
+                  {comp.isIncompleteZeroOutcross ? ' · incomplete pedigree' : ''}
+                </div>
+              )}
+            </div>
+          );
+        })()}
+      </div>
+      <div>
+        <div className="text-[var(--workspace-muted)]">Registration / GC</div>
+        <div className="font-mono text-sm font-semibold mt-0.5 truncate">
+          {activeAnimal.registrationNumber || 'Unregistered'}
+          {activeAnimal.grandChampionNumber
+            ? ` · ${activeAnimal.grandChampionNumber}`
+            : ''}
+        </div>
+      </div>
+      <div>
+        <div className="text-[var(--workspace-muted)]">Show Legs / GC</div>
+        <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
+          {activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount}
+        </div>
+        {activeAnimalShowSummary && (
+          <div className="text-[11px] font-mono text-[var(--workspace-sage)] truncate">
+            {activeAnimalShowSummary.gcProgress.shortLabel}
+          </div>
+        )}
+      </div>
+    </div>
+
+    {/* Multi-Photo Optimized Animal Gallery */}
+    <AnimalPhotoGallery
+      animal={activeAnimal}
+      photos={photosByAnimalId.get(activeAnimal.id) || []}
+      optimizationPresetId={settings.imageOptimizationPreset}
+      onLoadFullPhoto={store.loadAnimalPhotoDataUrl}
+      onAddPhotos={async (payloads) => {
+        await store.addOptimizedAnimalPhotos(activeAnimal, payloads);
+      }}
+      onSetPrimary={(photoId) => store.setPrimaryAnimalPhoto(activeAnimal.id, photoId)}
+      onUpdateCaption={(photoId, caption) =>
+        store.updateAnimalPhotoCaption(photoId, caption)
+      }
+      onDeletePhoto={(photoId) => store.deleteAnimalPhoto(photoId)}
+    />
+
+    {/* Direct Lineage Links (Sire, Dam, Offspring) */}
+    <div className="space-y-3 border-b border-[var(--workspace-border)] pb-5">
+      <h3 className="text-sm font-semibold">Direct Lineage</h3>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        {(['sireId', 'damId'] as const).map((field) => {
+          const isSire = field === 'sireId';
+          const parent = activeAnimal[field] ? herdById.get(activeAnimal[field]) : null;
+          const activeConflict = conflictsByAnimalId.get(activeAnimal.id);
+          const sexMismatch = isSire
+            ? activeConflict?.sireSexMismatch
+            : activeConflict?.damSexMismatch;
+          return (
+            <div
+              key={field}
+              className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
+                sexMismatch
+                  ? 'bg-[var(--workspace-terracotta-tint)]/55 border-[var(--workspace-terracotta)]'
+                  : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
+              }`}
+            >
+              <div className="min-w-0">
+                <div className="text-[var(--workspace-muted)]">
+                  {isSire
+                    ? `Sire (${speciesProfile.maleLabel})`
+                    : `Dam (${speciesProfile.femaleLabel})`}
+                </div>
+                {parent ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => store.setSelectedAnimalId(parent.id)}
+                      className="font-medium text-sm underline hover:text-[var(--workspace-sage)] truncate block mt-0.5"
+                    >
+                      {parent.name} ({parent.tattoo || 'No ID'})
+                      {isAnimalArchived(parent) ? ' [Archived]' : ''}
+                    </button>
+                    {sexMismatch && (
+                      <div className="text-[11px] font-medium text-[var(--workspace-terracotta)] mt-0.5 flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        Sex mismatch: recorded as{' '}
+                        {formatSexForSpecies(sexMismatch.actualSex, speciesProfile)}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="text-sm text-[var(--workspace-muted)] italic mt-0.5">
+                    Unknown / Foundation
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {offspring.length > 0 && (
+        <div className="text-xs text-[var(--workspace-muted)] pt-1">
+          Recorded {speciesProfile.offspringLabel}s ({offspring.length}):{' '}
+          {offspring.map((kid, idx) => (
+            <React.Fragment key={kid.id}>
+              {idx > 0 && ' · '}
+              <button
+                type="button"
+                onClick={() => store.setSelectedAnimalId(kid.id)}
+                className="underline text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
+              >
+                {kid.name} ({kid.tattoo})
+              </button>
+            </React.Fragment>
+          ))}
+        </div>
+      )}
+    </div>
+
+    {/* Show Honors, Grand Champion Progress & E-Leg Vault */}
+    {activeAnimalShowSummary &&
+      (activeAnimalShowSummary.showsEntered > 0 ||
+        activeAnimalShowSummary.effectiveLegs > 0 ||
+        Boolean(activeAnimal.grandChampionNumber) ||
+        activeAnimalShowSummary.eLegAttachments.length > 0) && (
+        <div className="space-y-3 border-b border-[var(--workspace-border)] pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold flex items-center gap-1.5">
+              <Award className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <span>Show Honors, GC Progress &amp; E-Leg Vault</span>
+            </h3>
+            <span
+              className={`px-2 py-0.5 rounded-lg text-xs font-mono font-semibold ${
+                activeAnimalShowSummary.gcProgress.isGrandChampion ||
+                activeAnimalShowSummary.gcProgress.isEligible
+                  ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                  : 'bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-ink)]'
+              }`}
+            >
+              {activeAnimalShowSummary.gcProgress.statusLabel}
+            </span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
+              <span>
+                Shows: <strong>{activeAnimalShowSummary.showsEntered}</strong>
+                {activeAnimalShowSummary.awardsSummaryText
+                  ? ` · Awards: ${activeAnimalShowSummary.awardsSummaryText}`
+                  : ''}
+                {activeAnimalShowSummary.totalPoints > 0
+                  ? ` · Points: ${activeAnimalShowSummary.totalPoints}`
+                  : ''}
+              </span>
+              <span className="text-[var(--workspace-muted)]">
+                {activeAnimalShowSummary.gcProgress.progressPercent}% toward{' '}
+                {activeAnimalShowSummary.gcProgress.legsTarget}-leg GC
+              </span>
+            </div>
+            <div className="h-2 rounded-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] overflow-hidden">
+              <div
+                className="h-full bg-[var(--workspace-sage)] transition-all"
+                style={{
+                  width: `${activeAnimalShowSummary.gcProgress.progressPercent}%`,
+                }}
+              />
+            </div>
+          </div>
+
+          {activeAnimalShowSummary.entries.length > 0 && (
+            <div className="space-y-2 text-xs">
+              {activeAnimalShowSummary.entries.map((entry) => (
+                <div
+                  key={entry.showId}
+                  className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="font-semibold text-[var(--workspace-ink)]">
+                      {entry.showName}{' '}
+                      <span className="font-normal text-[var(--workspace-muted)]">
+                        · {entry.sanctioningBody} · {formatReadableDate(entry.eventDateIso)}
+                        {entry.location ? ` · ${entry.location}` : ''}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {entry.result?.classPlacement && (
+                        <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-medium text-[10.5px]">
+                          {entry.result.classPlacement}
+                        </span>
+                      )}
+                      {entry.result?.awards.map((code) => (
+                        <span
+                          key={code}
+                          className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono font-semibold text-[10px]"
+                        >
+                          {code}
+                        </span>
+                      ))}
+                      {(entry.result?.legsEarned ?? 0) > 0 && (
+                        <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-[10px]">
+                          +{entry.result!.legsEarned} Leg
+                          {entry.result!.legsEarned === 1 ? '' : 's'}
+                        </span>
+                      )}
+                      {(entry.result?.pointsEarned ?? 0) > 0 && (
+                        <span className="font-mono text-[10.5px] text-[var(--workspace-muted)]">
+                          {entry.result!.pointsEarned} pts
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {(entry.result?.judgeName ||
+                    entry.result?.legCertificateNumber ||
+                    entry.result?.judgeNotes) && (
+                    <div className="text-[11px] text-[var(--workspace-muted)]">
+                      {entry.result.judgeName ? `Judge: ${entry.result.judgeName}` : ''}
+                      {entry.result.judgeName && entry.result.legCertificateNumber
+                        ? ' · '
+                        : ''}
+                      {entry.result.legCertificateNumber
+                        ? `Cert #${entry.result.legCertificateNumber}`
+                        : ''}
+                      {(entry.result.judgeName || entry.result.legCertificateNumber) &&
+                      entry.result.judgeNotes
+                        ? ' — '
+                        : ''}
+                      {entry.result.judgeNotes}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeAnimalShowSummary.eLegAttachments.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="text-xs font-medium text-[var(--workspace-muted)]">
+                E-Leg Certificate Vault ({activeAnimalShowSummary.eLegAttachments.length})
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {activeAnimalShowSummary.eLegAttachments.map((att) => (
+                  <button
+                    key={att.id}
+                    type="button"
+                    onClick={() =>
+                      setELegLightbox({
+                        imageUrl: att.dataUrl || att.thumbnailDataUrl,
+                        title: `${activeAnimal.name} — ${att.showName}`,
+                        subtitle: [
+                          att.caption || att.fileName,
+                          att.legCertificateNumber
+                            ? `Cert #${att.legCertificateNumber}`
+                            : '',
+                          formatReadableDate(att.eventDateIso),
+                        ]
+                          .filter(Boolean)
+                          .join(' · '),
+                      })
+                    }
+                    className="group w-20 rounded-xl overflow-hidden border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:border-[var(--workspace-sage)] text-left"
+                  >
+                    <img
+                      src={att.thumbnailDataUrl || att.dataUrl}
+                      alt={att.caption || att.fileName}
+                      className="w-full h-16 object-cover"
+                    />
+                    <div className="px-1.5 py-1 text-[10px] truncate text-[var(--workspace-muted)]">
+                      {att.caption || att.showName}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+    {/* Coat Color Genotype, Carrier Disclosures & Allele Inference Panel */}
+    {(activeAnimal.genotypeRaw ||
+      activeAnimal.genotype.length > 0 ||
+      speciesGeneticsSpec ||
+      activeAnimal.rufusLevel ||
+      activeCarriers.hasAny ||
+      Boolean(activeLineageAnalysis?.hasAnyLineagePotential) ||
+      (activeLineageAnalysis?.genotypeCleared.length ?? 0) > 0 ||
+      (activeLineageAnalysis?.blockedBranches.length ?? 0) > 0) && (
+      <div className="space-y-3 border-b border-[var(--workspace-border)] pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm font-semibold">
+              Genetics, Carrier Disclosures &amp; Allele Inference
+            </h3>
+            <ColorGeneticsNotice compact />
+          </div>
+          {alleleInference && alleleInference.notes.length > 0 && (
+            <button
+              type="button"
+              disabled={inlineAnimalLock.isKeyLocked(`alleles-${activeAnimal.id}`)}
+              onClick={() =>
+                void inlineAnimalLock.runKeyLocked(`alleles-${activeAnimal.id}`, () =>
+                  onSaveAnimal({
+                    ...activeAnimal,
+                    genotype: alleleInference.updatedPairs,
+                    genotypeRaw: alleleInference.formatted,
+                  })
+                )
+              }
+              className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold whitespace-nowrap disabled:opacity-60"
+            >
+              Save Inferred Alleles ({alleleInference.notes.length})
+            </button>
+          )}
+        </div>
+
+        {(activeAnimal.genotypeRaw ||
+          activeAnimal.genotype.length > 0 ||
+          speciesGeneticsSpec ||
+          activeAnimal.rufusLevel) && (
+          <div className="flex flex-wrap items-start justify-between gap-3 px-3 py-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm">
+            <ColoredGenotypeDisplay
+              provenance={activeAlleleProvenance}
+              fallbackText={
+                activeAnimal.genotypeRaw ||
+                formatGenotypeArray(activeAnimal.genotype) ||
+                'No loci entered yet'
+              }
+              showLegend
+            />
+            {activeAnimal.rufusLevel && (
+              <span className="text-xs font-medium text-[var(--workspace-terracotta)] shrink-0">
+                Rufus Intensity: {activeAnimal.rufusLevel}
+              </span>
+            )}
+          </div>
+        )}
+
+        {(activeCarriers.hasAny || (activeLineageAnalysis?.genotypeCleared.length ?? 0) > 0) && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[var(--workspace-muted)] font-medium">Confirmed Carrier Of</div>
+              <div className="mt-1 font-medium text-[var(--workspace-ink)]">
+                {activeCarriers.confirmed.length > 0
+                  ? activeCarriers.confirmed.join(', ')
+                  : 'None recorded'}
+              </div>
+            </div>
+            <div className="px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[var(--workspace-muted)] font-medium">Suspected Carrier Of</div>
+              <div className="mt-1 font-medium text-[var(--workspace-terracotta)]">
+                {activeCarriers.suspected.length > 0
+                  ? activeCarriers.suspected.join(', ')
+                  : 'None recorded'}
+              </div>
+            </div>
+            <div className="px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+              <div className="text-[var(--workspace-muted)] font-medium">
+                Cleared / Verified Non-Carrier
+              </div>
+              <div className="mt-1 font-medium text-[var(--workspace-sage)]">
+                {activeCarriers.cleared.length > 0 ||
+                (activeLineageAnalysis?.genotypeCleared.length ?? 0) > 0
+                  ? [
+                      ...activeCarriers.cleared.map(
+                        (c) => `${c.trait} (${formatClearedProofBadge(c)})`
+                      ),
+                      ...(activeLineageAnalysis?.genotypeCleared || []).map(
+                        (g) => `${g.trait} (${g.pair})`
+                      ),
+                    ].join(', ')
+                  : 'None recorded'}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeLineageAnalysis && activeLineageAnalysis.lineagePotential.length > 0 && (
+          <div className="px-3 py-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)]/60 border border-[var(--workspace-terracotta)]/70 text-xs space-y-1">
+            <div className="font-semibold text-[var(--workspace-ink)]">
+              Lineage Potential Carriers (Inherited from Uncleared Pedigree Branches)
+            </div>
+            {activeLineageAnalysis.lineagePotential.map((lp) => (
+              <div key={lp.trait} className="text-[var(--workspace-ink)]">
+                <span className="font-medium">{lp.trait}</span>{' '}
+                <span className="text-[var(--workspace-muted)]">
+                  via {lp.viaBranches.join(' & ')} line (
+                  {lp.sourceAncestors
+                    .slice(0, 2)
+                    .map((s) => `${s.name} [Gen ${s.generation}, ${s.status}]`)
+                    .join(', ')}
+                  )
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {activeLineageAnalysis && activeLineageAnalysis.blockedBranches.length > 0 && (
+          <div className="px-3 py-2 rounded-xl bg-[var(--workspace-sage-tint)]/60 border border-[var(--workspace-sage)]/70 text-xs space-y-0.5">
+            <div className="font-medium text-[var(--workspace-ink)]">
+              Cleared Pedigree Branch Firewalls Active
+            </div>
+            {activeLineageAnalysis.blockedBranches.map((blk, i) => (
+              <div
+                key={`${blk.branch}-${blk.trait}-${i}`}
+                className="text-[11px] text-[var(--workspace-muted)]"
+              >
+                {blk.trait} on {blk.branch} line stopped by{' '}
+                <strong className="text-[var(--workspace-ink)]">{blk.clearedByName}</strong> (
+                {blk.proofLabel})
+              </div>
+            ))}
+          </div>
+        )}
+
+        {alleleInference && alleleInference.notes.length > 0 && (
+          <div className="space-y-1 text-xs text-[var(--workspace-sage)]">
+            {alleleInference.notes.map((n, i) => {
+              const locusDef = speciesGeneticsSpec?.loci.find((l) => l.locus === n.locus);
+              return (
+                <div key={i}>
+                  Inferred {locusDef ? `${locusDef.name} (${n.locus})` : n.locus}:{' '}
+                  <span className="font-mono">{n.before}</span> →{' '}
+                  <span className="font-mono font-semibold">{n.after}</span> — {n.reason}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {alleleInference && alleleInference.conflicts.length > 0 && (
+          <div className="space-y-1 text-xs text-[var(--workspace-danger)] font-medium">
+            {alleleInference.conflicts.map((c, i) => (
+              <div key={i}>Genetic Conflict: {c}</div>
+            ))}
+          </div>
+        )}
+      </div>
+    )}
+
+    {/* Weight Sparkline & Cage-Side Care / Show Leg Journal */}
+    <HerdCareJournal
+      activeAnimal={activeAnimal}
+      activeAnimalLogs={activeAnimalLogs}
+      weightPoints={weightPoints}
+      effectiveWeightUnit={effectiveWeightUnit}
+      weightMeta={weightMeta}
+      showLogForm={showLogForm}
+      setShowLogForm={setShowLogForm}
+      logType={logType}
+      setLogType={setLogType}
+      logDateIso={logDateIso}
+      setLogDateIso={setLogDateIso}
+      logWeightInput={logWeightInput}
+      setLogWeightInput={setLogWeightInput}
+      logTitle={logTitle}
+      setLogTitle={setLogTitle}
+      logShowLeg={logShowLeg}
+      setLogShowLeg={setLogShowLeg}
+      logNotes={logNotes}
+      setLogNotes={setLogNotes}
+      logMedicationName={logMedicationName}
+      setLogMedicationName={setLogMedicationName}
+      logDosage={logDosage}
+      setLogDosage={setLogDosage}
+      logAdministrationRoute={logAdministrationRoute}
+      setLogAdministrationRoute={setLogAdministrationRoute}
+      logWithdrawalDays={logWithdrawalDays}
+      setLogWithdrawalDays={setLogWithdrawalDays}
+      logBodyConditionScore={logBodyConditionScore}
+      setLogBodyConditionScore={setLogBodyConditionScore}
+      logFamachaScore={logFamachaScore}
+      setLogFamachaScore={setLogFamachaScore}
+      logFecalEggCount={logFecalEggCount}
+      setLogFecalEggCount={setLogFecalEggCount}
+      logUltrasoundResult={logUltrasoundResult}
+      setLogUltrasoundResult={setLogUltrasoundResult}
+      logUltrasoundFetalCount={logUltrasoundFetalCount}
+      setLogUltrasoundFetalCount={setLogUltrasoundFetalCount}
+      careLogSubmitLock={careLogSubmitLock}
+      resetLogFields={resetLogFields}
+      submitCareLog={submitCareLog}
+      visibleCareLogCount={visibleCareLogCount}
+      setVisibleCareLogCount={setVisibleCareLogCount}
+      onDeleteCareLog={onDeleteCareLog}
+      onCompareGrowthForAnimals={store.openGrowthCompareForAnimals}
+      onOpenHealthReference={onOpenHealthReference}
+    />
+
+    {/* Wool / Fiber Harvests & IAGARB Angora Evaluation */}
+    <Suspense fallback={null}>
+      <WoolHarvestPanel
+        speciesProfile={speciesProfile}
+        animalId={activeAnimal.id}
+        animalWoolHarvests={activeAnimalWoolHarvests}
+        onSaveWoolHarvest={store.saveWoolHarvest}
+        onDeleteWoolHarvest={store.deleteWoolHarvest}
+      />
+    </Suspense>
+
+    {activeAnimal.notes && (
+      <div className="border-t border-[var(--workspace-border)] pt-4 text-xs text-[var(--workspace-muted)]">
+        <strong className="text-[var(--workspace-ink)]">Notes:</strong> {activeAnimal.notes}
+      </div>
+    )}
+  </div>
+</div>
+    </>
+  );
+}
