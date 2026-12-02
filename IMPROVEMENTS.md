@@ -26,7 +26,7 @@ Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, 
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (313 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (314 improvements).
 
 ## Topics
 
@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (439)
+## Logged Improvements (440)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4239,4 +4239,9 @@ Status:     active
 ## 2026-12-02 — Cloud App-Folder Reaches The Screens Through Its Port
 Why:        Keep the app layer owning the browser-storage edge, so a shell or a test can replace the capability without editing a screen.
 Changed:    `src/app/ports/cloudAppFolderSync.ts`, `src/components/CloudAppFolderSyncPanel.tsx`, `src/components/DevelopmentScreen.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/domain/improvements/entries/imp-457.ts`, `src/domain/improvements/prose/imp-457.ts`, `src/domain/improvements/claims/IMP-457.json`
+Status:     active
+
+## 2026-12-02 — The Sync Slice Lists Its Callbacks Once
+Why:        Make adding a sync callback a one-line edit instead of three, so the value and its dependency list cannot drift apart.
+Changed:    `src/hooks/workspaceStore/syncStateSlice.tsx`, `src/domain/improvements/entries/imp-458.ts`, `src/domain/improvements/prose/imp-458.ts`, `src/domain/improvements/claims/IMP-458.json`
 Status:     active
