@@ -34,6 +34,7 @@ import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
 import type { SpeciesDashboardStore } from '../speciesDashboardStoreProps';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+import { activeDataFrom } from './activeSpeciesDataFixture';
 import type {
   CageLocation,
   CareLog,
@@ -58,49 +59,6 @@ Object.defineProperty(Element.prototype, 'scrollIntoView', {
 const snapshot = buildFullPredefinedSampleSnapshot();
 const species = snapshot.speciesProfiles[0];
 const timestamps = { createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' };
-
-function activeDataFrom(snapshot: WorkspaceSnapshot, speciesName: string): ActiveSpeciesData {
-  const speciesProfile =
-    snapshot.speciesProfiles.find((profile) => profile.name === speciesName) ??
-    snapshot.speciesProfiles[0];
-  const animals = snapshot.animals.filter((animal) => animal.species === speciesProfile.name);
-  return {
-    speciesProfile,
-    animals,
-    activeAnimals: animals.filter((animal) => animal.status !== 'Archived'),
-    archivedAnimals: animals.filter((animal) => animal.status === 'Archived'),
-    animalPhotos: snapshot.animalPhotos,
-    photosByAnimalId: new Map(),
-    primaryPhotoByAnimalId: new Map(),
-    herdById: new Map(animals.map((animal) => [animal.id, animal])),
-    conflictsByAnimalId: new Map(),
-    conflictedAnimalCount: 0,
-    activeConflictAnimalCount: 0,
-    coiByAnimalId: new Map(),
-    cages: snapshot.cages.filter((cage) => cage.species === speciesProfile.name),
-    breedings: snapshot.breedings.filter((breeding) => breeding.species === speciesProfile.name),
-    tasks: snapshot.tasks.filter((task) => task.species === speciesProfile.name),
-    careLogs: snapshot.careLogs.filter((log) => log.species === speciesProfile.name),
-    shows: snapshot.shows.filter((show) => show.species === speciesProfile.name),
-    feedBatches: snapshot.feedBatches,
-    feedAllocations: snapshot.feedAllocations,
-    ledgerEntries: snapshot.ledgerEntries ?? [],
-    processingLogs: snapshot.processingLogs ?? [],
-    youthProjectBooks: snapshot.youthProjectBooks ?? [],
-    clientContacts: snapshot.clientContacts ?? [],
-    waitlistEntries: snapshot.waitlistEntries ?? [],
-    animalReservations: snapshot.animalReservations ?? [],
-    woolHarvests: snapshot.woolHarvests ?? [],
-    mileageLogs: snapshot.mileageLogs ?? [],
-    journalEntries: snapshot.journalEntries ?? [],
-    judgeClubs: snapshot.judgeClubs ?? [],
-    judgeAssignments: snapshot.judgeAssignments ?? [],
-    judgeExpenses: snapshot.judgeExpenses ?? [],
-    testingRecordCount: 0,
-    nonTestingRecordCount: animals.length,
-    totalRecordCount: animals.length,
-  };
-}
 
 const baseActiveData = activeDataFrom(snapshot, species.name);
 
