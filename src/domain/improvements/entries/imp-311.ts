@@ -34,5 +34,9 @@ export const IMP_311: ImprovementEntry = {
       ],
       forbiddenSubstrings: ["case 'birth-calendar-marks': {"],
     },
+    {
+      filePath: 'src/domain/reportGenerators/reportContext.ts',
+      requiredSubstrings: ['interface ReportBodyHelpers {'],
+    },
   ],
 };
