@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (512)
+## Logged Improvements (513)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3266,4 +3266,10 @@ Status:     active
 Id:         IMP-547
 Why:        Answer the audit's sync-action duplication row against the code: no cross-file key list exists, but the in-file duplicate forced by the same sync dependencies is gone.
 Changed:    `src/hooks/workspaceStore/useSyncActions.ts`, `src/domain/improvements/entries/imp-547.ts`, `src/domain/improvements/prose/imp-547.ts`, `src/domain/improvements/claims/IMP-547.json`
+Status:     active
+
+## 2026-12-02 — The Last Species Name Their Varieties
+Id:         IMP-549
+Why:        A goat breeder, a pig breeder and a chinchilla breeder all read the same variety label the rabbit breeder sees; before this, five species and several rabbit colours had no test at all, so a rename or a reordered branch could mislabel an…
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineSpeciesVarieties.test.ts`, `docs/plans/handoff-coverage-genetics-remainder.yaml`, `src/domain/improvements/claims/IMP-549.json`, `src/domain/improvements/entries/imp-549.ts`, `src/domain/improvements/prose/imp-549.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active

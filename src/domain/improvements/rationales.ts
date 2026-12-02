@@ -3386,6 +3386,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-543#src/domain/geneticsEngine.ts#1': "Provenance, the pairing simulator and the sandbox evaluation are the three public answers this entry covers; a rename removes the surface the suites drive.",
   'IMP-543#src/domain/__tests__/geneticsEngineProvenanceAutosomal.test.ts#1': "The suite must keep pinning which parent each allele is credited to and when a slot is reported as uncommitted, not just that a source string is returned.",
   'IMP-543#src/domain/__tests__/geneticsEnginePairingSimulation.test.ts#1': "The suite must keep the odds, the sex split and every lethal or sensory alert at the severity the screen shows.",
+  'IMP-549#src/domain/geneticsEngine.ts#1': "The per-species classifiers are what this entry covers; a rename removes the surface the suite drives through the species spec.",
+  'IMP-549#src/domain/__tests__/geneticsEngineSpeciesVarieties.test.ts#1': "The suite must keep naming every species' varieties and keep the chinchilla lethals and guinea-pig roan verdict ahead of the coat name.",
   'IMP-534#src/components/__tests__/printPreviewCopyFailure.render.test.tsx#1': "The render test must keep driving a failed clipboard copy through the print preview so the fallback the user is offered stays covered.",
   'IMP-534#src/components/__tests__/animalPhotoGalleryHydrationFailure.render.test.tsx#1': "The render test must keep mounting the gallery with a failing photo hydration so the recovery path is pinned rather than mocked away.",
   'IMP-523#src/components/animalEditor/AnimalEditorPhotoSection.tsx#1': "IMP-523: src/components/animalEditor/AnimalEditorPhotoSection.tsx carries the tokens this check names; the rule and its playbook stay in the entry.",
@@ -3457,4 +3459,5 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): `toPdfAscii` and `isValidJpegImage` are the byte-level helpers that must stay in the primitives module, which is what keeps PDF escaping testable without building a whole document. It is evaluated with the entry and never added as a second copy of the same check.",
   "IMP-546#src/domain/backupArchive.ts#1":
     "The check is one invariant of IMP-546 (`Both Backup Builders Share One Photo Layout`): `selectArchivePhotos`, `archivePhotoPlacement` and their single call site keep both builders laying photos out through one function, so the two archives cannot disagree about where a photo lands. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-547#src/hooks/workspaceStore/useSyncActions.ts#1': "The check is one invariant of IMP-547 (`One Dependency List For Both Delta-Sync Callbacks`): it names the tokens that keep that promise in `src/hooks/workspaceStore/useSyncActions.ts`, and it is evaluated with the entry rather than duplicated beside it.",
 };
