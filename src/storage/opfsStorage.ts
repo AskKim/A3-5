@@ -336,6 +336,14 @@ function resolveEffectiveStoragePolicy(
   return override ? { ...base, ...override } : base;
 }
 
+/**
+ * A file the index names but OPFS cannot hand back is unreadable, not absent. The caller still gets
+ * its null so nothing throws, but the diagnostics log can tell the two apart afterwards.
+ */
+function reportLostOpfsRead(message: string, error: unknown): void {
+  logDiagnosticEvent({ level: 'error', category: 'storage', message, error });
+}
+
 async function readVaultIndex(backupsDir: OpfsDirectoryHandle): Promise<VaultBackupMetadata[]> {
   const indexText = await readOpfsFileText(backupsDir, VAULT_INDEX_FILE);
   if (indexText) {
@@ -715,7 +723,11 @@ export async function loadOpfsVaultBackup(
   const meta = items.find((i) => i.key === key || i.fileName === key) || null;
   const targetFile = meta?.fileName || key;
 
-  const bytes = await readOpfsFileBytes(backupsDir, targetFile);
+  const bytes = await readOpfsFileBytes(
+    backupsDir,
+    targetFile,
+    meta ? (error) => reportLostOpfsRead('Saved OPFS vault backup could not be read', error) : undefined
+  );
   if (!bytes || bytes.byteLength === 0) return null;
 
   try {
@@ -739,7 +751,11 @@ export async function readOpfsVaultBackupRawJson(key: string): Promise<string | 
   const items = await readVaultIndex(backupsDir);
   const meta = items.find((i) => i.key === key || i.fileName === key);
   const fileName = meta?.fileName || key;
-  const bytes = await readOpfsFileBytes(backupsDir, fileName);
+  const bytes = await readOpfsFileBytes(
+    backupsDir,
+    fileName,
+    meta ? (error) => reportLostOpfsRead('Saved OPFS vault backup could not be read', error) : undefined
+  );
   if (!bytes || bytes.byteLength === 0) return null;
   const { extractVaultJsonTextFromPayload } = await import('../domain/backupVault');
   return extractVaultJsonTextFromPayload(bytes, fileName);
@@ -757,7 +773,8 @@ export async function readOpfsVaultBackupBlob(
     const fh = await backupsDir.getFileHandle(fileName, { create: false });
     const file = await fh.getFile();
     return { fileName, blob: file };
-  } catch {
+  } catch (error) {
+    reportLostOpfsRead('Saved OPFS vault backup could not be read', error);
     return null;
   }
 }
@@ -895,7 +912,11 @@ export async function loadOpfsHerdArchive(
   const entry = items.find((i) => i.archiveKey === archiveKey || i.fileName === archiveKey) || null;
   const targetFile = entry?.fileName || `${archiveKey}.archive.zip`;
 
-  const bytes = await readOpfsFileBytes(archivesDir, targetFile);
+  const bytes = await readOpfsFileBytes(
+    archivesDir,
+    targetFile,
+    entry ? (error) => reportLostOpfsRead('Saved OPFS herd archive could not be read', error) : undefined
+  );
   if (!bytes) return null;
 
   const { unpackArchivedAnimalBundle } = await import('../domain/backupVault');
@@ -912,7 +933,11 @@ export async function readOpfsHerdArchiveRawBytes(archiveKey: string): Promise<{
   const items = await readArchivesIndex(archivesDir);
   const entry = items.find((i) => i.archiveKey === archiveKey || i.fileName === archiveKey);
   const fileName = entry?.fileName || `${archiveKey}.archive.zip`;
-  const bytes = await readOpfsFileBytes(archivesDir, fileName);
+  const bytes = await readOpfsFileBytes(
+    archivesDir,
+    fileName,
+    entry ? (error) => reportLostOpfsRead('Saved OPFS herd archive could not be read', error) : undefined
+  );
   if (!bytes) return null;
   return { fileName, bytes };
 }
@@ -930,7 +955,8 @@ export async function readOpfsHerdArchiveBlob(archiveKey: string): Promise<{
     const fh = await archivesDir.getFileHandle(fileName, { create: false });
     const file = await fh.getFile();
     return { fileName, blob: file };
-  } catch {
+  } catch (error) {
+    reportLostOpfsRead('Saved OPFS herd archive could not be read', error);
     return null;
   }
 }

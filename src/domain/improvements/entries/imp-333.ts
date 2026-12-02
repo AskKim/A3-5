@@ -34,8 +34,6 @@ export const IMP_333: ImprovementEntry = {
         'What stays in the store',
         'Slicing stops at the contract',
       ],
-      rationale:
-        'The boundary is the only thing that keeps this from being sliced again in six months: state, the port bundle, the wiring calls and the return literal stay, because moving any of them moves the 200-key contract rather than behaviour.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
@@ -43,8 +41,6 @@ export const IMP_333: ImprovementEntry = {
         'Public surface: the 200-key contract consumed through the store context',
         'const sliceCorePorts = useMemo<SliceCorePorts>(',
       ],
-      rationale:
-        'These two markers are the bottom of the store: the port bundle every slice is wired with and the return literal the contract freezes. A slice that reaches past them is a slice that owns state.',
     },
   ],
 };

@@ -28,14 +28,10 @@ export const IMP_171: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/storage/**'"],
-      rationale:
-        'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the pointer-coverage tests could be deleted while the global gate still passed.',
     },
     {
       filePath: 'src/components/__tests__/schedulerGantt.render.test.tsx',
       requiredSubstrings: ['COLUMN_PX', 'pointerCancel', "getByRole('separator')"],
-      rationale:
-        'The pixel-to-column constant, the cancel branch and the resize separator are the three pieces that make the drag tests exercise real commit logic instead of a click.',
     },
   ],
 };

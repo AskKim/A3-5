@@ -33,8 +33,6 @@ id: 'IMP-355',
           'Saved reservation SA-0004 (Ada Lovelace).',
           'Added Master Task: Call about deposit',
         ],
-        rationale:
-          'These receipts prove the normalisers, the agreement numbering and the CRM task name are still asserted, not just the row shape.',
       },
       {
         filePath: 'vitest.config.ts',
@@ -43,20 +41,14 @@ id: 'IMP-355',
           "'src/storage/**': { statements:",
           "'src/components/**': { statements:",
         ],
-        rationale:
-          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.',
       },
       {
         filePath: 'src/hooks/workspaceStore/useCollectionActions.ts',
         requiredSubstrings: ['export function useCollectionActions', 'createCrmReminderTask'],
-        rationale:
-          'The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.',
       },
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
-        rationale:
-          'Shape token, not a number: IMP-356 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
 };

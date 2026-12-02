@@ -38,14 +38,10 @@ export const IMP_281: ImprovementEntry = {
         'deleteSpeciesNonTestingDataAction',
         'deleteAllSpeciesRecordsAction',
       ],
-      rationale:
-        'The three purges must stay named exports so the coverage suite can drive them without mounting the store.',
     },
     {
       filePath: 'src/hooks/workspaceStore/useTaskCalendarActions.ts',
       requiredSubstrings: ['confirmGoogleCalendarSyncAction', 'rescheduleTaskAction'],
-      rationale:
-        'Splitting the calendar surface must not move delivery back into the store.',
     },
   ],
 };

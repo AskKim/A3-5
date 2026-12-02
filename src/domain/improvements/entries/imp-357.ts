@@ -33,8 +33,6 @@ id: 'IMP-357',
           'inspectRawSqliteBytes',
           'importRawSqliteBytes',
         ],
-        rationale:
-          'The photo/delete round trip and the raw-byte export-inspect-import path are the two places a regression would silently lose herd data.',
       },
       {
         filePath: 'vitest.config.ts',
@@ -43,20 +41,14 @@ id: 'IMP-357',
           "'src/storage/**': { statements:",
           "'src/components/**': { statements:",
         ],
-        rationale:
-          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.',
       },
       {
         filePath: 'src/storage/webSqliteAdapter.ts',
         requiredSubstrings: ['export class WebSqliteAdapter', 'async importRawSqliteBytes'],
-        rationale:
-          'These are the class and the raw-import entry point the suite drives; a rename must fail the ledger gate rather than leave the tests pointing at nothing.',
       },
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
-        rationale:
-          'Shape token, not a number: IMP-358 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
 };

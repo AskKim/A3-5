@@ -29,14 +29,10 @@ export const IMP_184: ImprovementEntry = {
     {
       filePath: 'ROADMAP.md',
       requiredSubstrings: ['Deferred by owner'],
-      rationale:
-        'The decision has to be readable where the next planner looks, otherwise the deferral gets re-litigated as an unfinished TODO.',
     },
     {
       filePath: 'scripts/rehearse-engine-extraction.ts',
       requiredSubstrings: ['verify'],
-      rationale:
-        'The deferral keeps its value only while the isolation gate keeps running; removing that gate would make the extraction estimate a guess again.',
     },
   ],
 };

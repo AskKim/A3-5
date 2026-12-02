@@ -33,32 +33,22 @@ export const IMP_337: ImprovementEntry = {
     {
       filePath: 'prompts/master_system_prompt.md',
       requiredSubstrings: ['never hand-edit them', 'the ledger is append-only'],
-      rationale:
-        'Both halves of the ruling live in the canonical prompt: the ledger is a render, and the only place to fix granularity is the entry that has not been written yet.',
     },
     {
       filePath: 'src/domain/improvements/README.md',
       requiredSubstrings: ['Append, never renumber', 'existing entries are never rewritten'],
-      rationale:
-        'The folder README is what a chat reads before logging; a rolling section is only impossible while that rule is still there to read.',
     },
     {
       filePath: 'scripts/regen-ledgers.ts',
       requiredSubstrings: ['evaluateLedgerFreshness'],
-      rationale:
-        'Whole-file freshness is the mechanism that makes a hand-kept section fail instead of drifting silently, so the gate has to keep comparing the entire ledger.',
     },
     {
       filePath: 'src/domain/improvements/granularity.ts',
       requiredSubstrings: ['auditGranularity', 'GRANULARITY_DEFAULTS'],
-      rationale:
-        'The advisory audit is the compliant answer to the same complaint; if it is ever removed, the declined option comes back with no cheaper alternative on the table.',
     },
     {
       filePath: 'scripts/verify-improvements.ts',
       requiredSubstrings: ['auditGranularity', 'never fails the gate'],
-      rationale:
-        'The audit is printed by the verifier and must stay advisory — advice that can fail a landing is a gate, and a gate on history is the rolling section under another name.',
     },
   ],
   rejected:

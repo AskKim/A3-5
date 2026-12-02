@@ -39,26 +39,18 @@ export const IMP_331: ImprovementEntry = {
     {
       filePath: 'src/app/moduleHiderIds.ts',
       requiredSubstrings: ['MODULE_STATUS', 'HIDDEN_MODULE_IDS'],
-      rationale:
-        'The leaf is the one place a module is switched off and the one list the build plugin reads; splitting the status word away from it puts hiding back in two places that can disagree.',
     },
     {
       filePath: 'scripts/vite-plugin-omit-hidden-screens.ts',
       requiredSubstrings: ["apply: 'build'", 'hidden-omitted.json'],
-      rationale:
-        'Build-only keeps `npm run dev` honest about the code it still serves, and the emitted manifest is what lets the gate check a build instead of trusting the plugin.',
     },
     {
       filePath: 'scripts/verify-hidden-omission.ts',
       requiredSubstrings: ['hiddenRouteIdsFor', 'precacheKiB'],
-      rationale:
-        'Ownership has to be applied on both sides or hiding admin ships its child screens, and a gate that only looks at file names would pass while the weight stayed cached.',
     },
     {
       filePath: 'vite.config.ts',
       requiredSubstrings: ['omitHiddenScreensPlugin()', 'moduleHiderIds'],
-      rationale:
-        'An unregistered plugin never runs, and without the manual chunk group the leaf became a 31st boot chunk for ids the shell already loads.',
     },
   ],
 };

@@ -32,14 +32,10 @@ export const IMP_136: ImprovementEntry = {
     {
       filePath: 'src/storage/sqliteSnapshotReaders.ts',
       requiredSubstrings: ['readSnapshotFromDatabase', 'queryObjectsFromDb', 'lightweightPhotos'],
-      rationale:
-        'The lightweight-photo projection is the difference between a fast boot and a 40 MB snapshot read; it has to stay next to the readers that apply it.',
     },
     {
       filePath: 'src/storage/webSqliteAdapter.ts',
       requiredSubstrings: ["from './sqliteSnapshotReaders'", 'deleteRowsForIds', 'writeRowsInTransaction'],
-      rationale:
-        'The adapter must keep delegating snapshot reads and batch mutations instead of growing a second copy of either loop.',
     },
   ],
 };

@@ -47,26 +47,18 @@ export const IMP_450: ImprovementEntry = {
         'DEFAULT_IMPROVEMENT_TOPIC',
         'formatImprovementTopicIndex',
       ],
-      rationale:
-        'The catalogue, the per-category fallback and the ledger index are the three pieces a fold-in lookup needs; removing any one leaves agents guessing which entry is the open thread.',
     },
     {
       filePath: 'src/domain/improvements/granularity.ts',
       requiredSubstrings: ['resolveImprovementTopic', 'TOPIC_PATH_RULES', 'bestTopic'],
-      rationale:
-        'Classification is what makes a topic actionable rather than decorative, and `bestTopic` is the cross-category widening: same thread, one shared working file, no new id.',
     },
     {
       filePath: 'src/domain/improvementRegistry.ts',
       requiredSubstrings: ['formatImprovementTopicIndex', '## Topics'],
-      rationale:
-        'The topic index is rendered into the ledger from the catalogue, so a topic that exists only in code is invisible to the agent the log is written for.',
     },
     {
       filePath: 'src/domain/improvements/types.ts',
       requiredSubstrings: ['ImprovementTopicId', 'topic?: ImprovementTopicId'],
-      rationale:
-        'An optional, typed topic is what lets a new entry correct a misleading category without touching the 422 entries that already landed.',
     },
     {
       filePath: 'src/domain/__tests__/granularity.test.ts',
@@ -74,26 +66,18 @@ export const IMP_450: ImprovementEntry = {
         'resolveImprovementTopic',
         'widens a fold-in across categories when the entries share a topic',
       ],
-      rationale:
-        'The widening is the part that could silently regress to same-category-only; the named case is what fails when it does.',
     },
     {
       filePath: 'src/domain/__tests__/ledgerContract.test.ts',
       requiredSubstrings: ['Compact by design', '**Automated Invariants Checked:**'],
-      rationale:
-        'The compact render is only safe while a test proves the contract entry no longer carries the invariant block that the registry and recovery bundle still own.',
     },
     {
       filePath: 'src/domain/improvements/README.md',
       requiredSubstrings: ['newest active entry of that topic', '`topics.ts`'],
-      rationale:
-        'The folder README is what a chat reads before logging; a topic layer it does not mention is a private convention.',
     },
     {
       filePath: 'docs/AGENT_RULES_GENERATED_FILES.md',
       requiredSubstrings: ['same-topic'],
-      rationale:
-        'The generated-files page is the canonical fold-in rule outside `AGENTS.md`; leaving it at same-category only would contradict the verifier.',
     },
   ],
 };

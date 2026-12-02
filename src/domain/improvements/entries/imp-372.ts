@@ -38,32 +38,22 @@ export const IMP_372: ImprovementEntry = {
     {
       filePath: 'scripts/verify-agent-config.ts',
       requiredSubstrings: ["id: 'layers'", 'AGENTS_BUDGET_BYTES = 40 * 1024', 'teaches the retired'],
-      rationale:
-        'The layer boundary and the one-ending check are the two rules the audit found unenforced; deleting either check leaves the file that says it verifies them, which is worse than no gate.',
     },
     {
       filePath: 'GEMINI.md',
       requiredSubstrings: ['@domain/*', '@app/*'],
-      rationale:
-        'Gemini and AI Studio read this file instead of `AGENTS.md`; without the boundary line the layout rule is unenforced on the platform that imports the repo most often.',
     },
     {
       filePath: 'package.json',
       requiredSubstrings: ['verify:agent-config'],
-      rationale:
-        'A gate outside the `verify` chain runs only when someone remembers it, which is the failure mode the gate exists to remove.',
     },
     {
       filePath: '.clinerules',
       requiredSubstrings: ['## Quick Non-Negotiables', '@domain/*', 'Need from you:'],
-      rationale:
-        'Cline reads only this file, so the boundary rule, the reporting protocol and the turn-end line all have to be here; the flat bullet list was the copy that drifted first.',
     },
     {
       filePath: '.roorules',
       requiredSubstrings: ['## Quick Non-Negotiables', '@domain/*', 'Need from you:'],
-      rationale:
-        'Roo Code reads this root file and nothing else here, so losing the heading or the boundary rule silently unenforces both on that platform — the pair is no longer a copy of `.clinerules`, so it needs its own assertion.',
     },
   ],
 };

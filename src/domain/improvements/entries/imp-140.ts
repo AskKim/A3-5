@@ -33,20 +33,14 @@ export const IMP_140: ImprovementEntry = {
     {
       filePath: 'src/hooks/workspaceStore/entityCrudController.ts',
       requiredSubstrings: ['saveEntityRecord', 'deleteEntityRecord', '__delete__'],
-      rationale:
-        'Every flat collection must write through this one path; a collection that hand-rolls its own queue/revision/outbox order is how the copies drifted apart.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ['saveEntityRecord', 'deleteEntityRecord', 'installImportedSnapshot'],
-      rationale:
-        'The store must keep delegating to the controllers rather than re-growing inline CRUD bodies or a second import install order.',
     },
     {
       filePath: 'src/hooks/workspaceStore/backupImportController.ts',
       requiredSubstrings: ['installImportedSnapshot', 'stripRestoredBackupBookkeeping', 'clearLocalSyncAndBackupReminderState'],
-      rationale:
-        'A destructive replace must always take the safety snapshot, strip backup bookkeeping and reset sync state; that order only stays correct while there is one implementation of it.',
     },
   ],
 };

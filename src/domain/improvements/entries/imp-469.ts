@@ -63,8 +63,7 @@ export const IMP_469: ImprovementEntry = {
         'buildSetupCompletionPatch',
         'selectPresetSpeciesProfiles',
       ],
-      rationale:
-        'These are the four decisions rows 3–7 add on top of IMP-454: how many sample rows remain, which species hold them, whether the sample herd fits the device, and what a finished setup writes.',
+
     },
     {
       filePath: 'src/components/GettingStartedScreen.tsx',
@@ -74,8 +73,7 @@ export const IMP_469: ImprovementEntry = {
         'Import my records',
         'Explore with a sample herd',
       ],
-      rationale:
-        'The three choices and the tier-budget gate are the screen’s whole purpose; losing the budget check hands a Tier 1 phone a sample herd it cannot hold.',
+
     },
     {
       filePath: 'src/hooks/workspaceStore/useSpeciesDataActions.ts',
@@ -85,20 +83,17 @@ export const IMP_469: ImprovementEntry = {
         'completeGettingStartedAction',
         'collectSampleSpeciesNames',
       ],
-      rationale:
-        'The global add/remove pair and the setup write are the only ways sample rows appear or disappear by choice; each stays one `replaceSnapshot` write so a partial setup or a half-removed herd cannot be observed.',
+
     },
     {
       filePath: 'src/hooks/workspaceStore/useBackupFileTransfers.ts',
       requiredSubstrings: ['purgeSpeciesTestingDataPure', 'removedSampleNote'],
-      rationale:
-        'An import must replace the sample herd of every species it brings, inside the same write, and say so in the receipt — otherwise sample and real records mix silently.',
+
     },
     {
       filePath: 'src/components/WipedStorageRecoveryModal.tsx',
       requiredSubstrings: ['onStartOverEmpty', 'onReloadSampleData'],
-      rationale:
-        'Recovery must not hide a sample reload behind a “start fresh” label again: the two resets stay separate, plainly named actions.',
+
     },
     {
       filePath: 'src/components/HerdScreen.tsx',
@@ -109,8 +104,7 @@ export const IMP_469: ImprovementEntry = {
     {
       filePath: 'src/storage/webSqliteAdapter.ts',
       requiredSubstrings: ["options?.initialSeed ?? 'empty'"],
-      rationale:
-        'Only an explicit `initialSeed: sample` may seed the sample herds; every automatic and reset path lands on the empty shell while `allowSeedFresh` keeps skipping the wiped-storage pause.',
+
     },
   ],
 };

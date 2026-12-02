@@ -18,8 +18,14 @@ import {
   parseRouteScreens,
   planHiddenOmission,
   resolveStubModule,
+  visibleDeepLinkRoutes,
 } from '../../../scripts/hidden-omission-plan';
-import { HIDDEN_MODULE_IDS, hiddenBuildPayloads, hiddenBuildStubs } from '../moduleHiderIds';
+import { DEEP_LINKABLE_ROUTE_NAMES } from '../../domain/deepLinkRoutes';
+import {
+  HIDDEN_MODULE_IDS,
+  hiddenBuildPayloads,
+  hiddenBuildStubs,
+} from '../moduleHiderIds';
 
 const routeSources = () => loadRouteSources(process.cwd());
 
@@ -172,5 +178,71 @@ describe('hidden module stubs', () => {
     expect(hiddenBuildStubs(HIDDEN_MODULE_IDS).map((stub) => stub.exportName)).toEqual([
       'PedigreeOcrScannerPanel',
     ]);
+  });
+});
+
+describe('visible deep-link routes', () => {
+  it('keeps every deep-linkable route when nothing is hidden', () => {
+    const routes = visibleDeepLinkRoutes([]);
+
+    expect(routes).toContain('dashboard');
+    expect(routes).toContain('importExport');
+    expect(routes).toHaveLength(DEEP_LINKABLE_ROUTE_NAMES.length);
+  });
+
+  it('drops a hidden deep-linkable screen from the crawl surface', () => {
+    const routes = visibleDeepLinkRoutes(['dashboard']);
+
+    expect(routes).not.toContain('dashboard');
+    expect(routes).toHaveLength(DEEP_LINKABLE_ROUTE_NAMES.length - 1);
+  });
+
+  it('leaves the crawl surface alone when the hidden id owns no route', () => {
+    expect(visibleDeepLinkRoutes(['ocr-parser'])).toHaveLength(DEEP_LINKABLE_ROUTE_NAMES.length);
+  });
+
+  it('keeps the shell settings page, which no module can hide', () => {
+    expect(visibleDeepLinkRoutes(['settings'])).toContain('settings');
+  });
+});
+
+describe('conditional and lazy module stubs', () => {
+  const stubPaths = (hidden: string[]) => hiddenBuildStubs(hidden).map((stub) => stub.modulePath);
+
+  it('leaves the shared importer panel alone while one importer stays active', () => {
+    expect(stubPaths(['csv-importer'])).not.toContain('src/components/ExternalImporterPanel');
+  });
+
+  it('stubs the shared importer panel once every importer is hidden', () => {
+    expect(stubPaths(['csv-importer', 'herdboss', 'evans-importer'])).toContain(
+      'src/components/ExternalImporterPanel'
+    );
+  });
+
+  it('stubs the exporters section only when every export format is hidden', () => {
+    expect(stubPaths(['csv-exporter'])).not.toContain('src/components/importExport/ExportersSection');
+    expect(
+      stubPaths(['csv-exporter', 'evans-export', 'pedigree-cards', 'binder-export', 'report-dto'])
+    ).toContain('src/components/importExport/ExportersSection');
+  });
+
+  it('stubs the lazy health-library modal with its one hidden id', () => {
+    expect(hiddenBuildStubs(['healthReference'])).toContainEqual(
+      expect.objectContaining({
+        moduleId: 'healthReference',
+        modulePath: 'src/components/HealthReferencePanel',
+        exportName: 'HealthReferenceModal',
+      })
+    );
+  });
+
+  it('stubs the lazy calendar modal with its one hidden id', () => {
+    expect(hiddenBuildStubs(['ics-calendar'])).toContainEqual(
+      expect.objectContaining({
+        moduleId: 'ics-calendar',
+        modulePath: 'src/components/CalendarIntegrationModals',
+        exportName: 'CalendarSyncConfirmModal',
+      })
+    );
   });
 });

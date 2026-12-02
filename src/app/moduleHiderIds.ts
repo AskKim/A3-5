@@ -165,7 +165,10 @@ export const MODULE_BUILD_PAYLOADS: Readonly<Partial<Record<AppModuleId, readonl
  * build time, which takes the panel's module — and anything only it imports — out of the graph.
  *
  * Paths are from the project root and may omit the extension (`.tsx`, `.ts`, `index.tsx` are tried); a
- * path that resolves to no file fails the build instead of quietly stubbing nothing.
+ * path that resolves to no file fails the build instead of quietly stubbing nothing. A panel shared
+ * by a family of formats carries `whenAllHidden`, so the first id switched off cannot take the
+ * siblings' UI with it, and a lazily imported modal is covered too — the redirect keys on the
+ * resolved path, which a dynamic `import()` shares with a static one.
  */
 export const MODULE_BUILD_STUBS: Readonly<
   Partial<Record<AppModuleId, readonly HiddenBuildStubSpec[]>>
@@ -176,7 +179,41 @@ export const MODULE_BUILD_STUBS: Readonly<
       exportName: 'PedigreeOcrScannerPanel',
     },
   ],
+  // The importer panel is one mount for three formats; it leaves only when no importer is left, or
+  // hiding the spreadsheet reader alone would take HerdBoss and Evans with it.
+  'csv-importer': [
+    {
+      modulePath: 'src/components/ExternalImporterPanel',
+      exportName: 'ExternalImporterPanel',
+      whenAllHidden: ['herdboss', 'evans-importer'],
+    },
+  ],
+  // Likewise the exporters section renders every format from one shared registry.
+  'csv-exporter': [
+    {
+      modulePath: 'src/components/importExport/ExportersSection',
+      exportName: 'ExportersSection',
+      whenAllHidden: ['evans-export', 'pedigree-cards', 'binder-export', 'report-dto'],
+    },
+  ],
+  // Lazy panels of a route-less module: `ShellModals` imports each of these dynamically, and a
+  // `resolveId` redirect covers a dynamic specifier exactly as it covers a static one, so the
+  // modal's chunk can leave even though its opener stays.
+  healthReference: [
+    {
+      modulePath: 'src/components/HealthReferencePanel',
+      exportName: 'HealthReferenceModal',
+    },
+  ],
+  'ics-calendar': [
+    {
+      modulePath: 'src/components/CalendarIntegrationModals',
+      exportName: 'CalendarSyncConfirmModal',
+    },
+  ],
 });
+
+// `MODULE_SHARED_CODE` lives in `./moduleSharedCode.ts` so its prose stays out of the boot graph.
 
 /** Shell screens that are not optional modules: home plus the settings and developer surfaces. */
 export const SHELL_ROUTE_IDS: readonly string[] = Object.freeze(['home', 'settings', 'development']);
@@ -200,6 +237,14 @@ export interface HiddenBuildStubSpec {
   readonly modulePath: string;
   /** Named export the importing screen uses, e.g. `PedigreeOcrScannerPanel`. */
   readonly exportName: string;
+  /**
+   * Other module ids that must all be hidden before this stub applies.
+   *
+   * A panel shared by a family of formats (the importer panel, the exporters section) cannot leave
+   * with the first id switched off — that would break the formats that stayed. The owning id is
+   * already required to be hidden; list the rest of the family here.
+   */
+  readonly whenAllHidden?: readonly AppModuleId[];
 }
 
 /** A `MODULE_BUILD_STUBS` row together with the module that owns it. */
@@ -270,7 +315,11 @@ export function hiddenBuildStubs(hiddenIds: readonly string[]): readonly HiddenB
   return Object.freeze(
     (Object.keys(MODULE_BUILD_STUBS) as AppModuleId[]).flatMap((moduleId) => {
       if (isRouteVisibleWithHidden(hiddenIds, moduleId)) return [];
-      return (MODULE_BUILD_STUBS[moduleId] ?? []).map((stub) => ({ moduleId, ...stub }));
+      return (MODULE_BUILD_STUBS[moduleId] ?? [])
+        .filter((stub) =>
+          (stub.whenAllHidden ?? []).every((id) => !isRouteVisibleWithHidden(hiddenIds, id))
+        )
+        .map((stub) => ({ moduleId, ...stub }));
     })
   );
 }

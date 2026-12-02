@@ -27,20 +27,14 @@ export const IMP_104: ImprovementEntry = {
       filePath: 'vite.config.ts',
       requiredSubstrings: ['__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS'],
       forbiddenSubstrings: ['allowedHosts: true'],
-      rationale:
-        'A blanket host allow lets any hostname reach the dev server; the env allowlist is the supported way to admit a preview origin.',
     },
     {
       filePath: 'src/components/WipedStorageRecoveryModal.tsx',
       requiredSubstrings: ['aria-label="Choose a backup file to recover from"'],
-      rationale:
-        'The input is visually hidden, so the label is the only thing that names it for assistive tech.',
     },
     {
       filePath: 'src/hooks/__tests__/animalsCrud.test.ts',
       requiredSubstrings: ['surfaces a quota failure instead of claiming the animal was saved'],
-      rationale:
-        'Storage-full is a normal state on a phone; the save path must report it rather than toast success over a failed write.',
     },
   ],
 };

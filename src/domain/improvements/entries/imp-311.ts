@@ -33,8 +33,6 @@ export const IMP_311: ImprovementEntry = {
         "case 'crm-reservations-deposits-report':",
       ],
       forbiddenSubstrings: ["case 'birth-calendar-marks': {"],
-      rationale:
-        'A case body pasted back into the switch is the state this entry replaces; the builder call is what keeps one report template readable on its own.',
     },
   ],
 };

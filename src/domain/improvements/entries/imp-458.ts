@@ -32,8 +32,6 @@ export const IMP_458: ImprovementEntry = {
     {
       filePath: 'src/hooks/workspaceStore/syncStateSlice.tsx',
       requiredSubstrings: ['BackupSyncHandlers', 'onDismissCloudCircuitBreakerWarning'],
-      rationale:
-        'The handlers object is what keeps the callback list in one place; if the slice goes back to listing each callback in the value and the deps separately, the duplication returns.',
     },
   ],
 };

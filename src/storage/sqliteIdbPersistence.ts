@@ -14,6 +14,7 @@ import { logDiagnosticEvent } from './crashLogger';
 import { dumpIndexedDbDatabaseToOpfs, isVersionError } from './opfsStorage';
 import {
   getSafeIndexedDb,
+  closeTrackedDb,
   trackActiveIdbConnection,
   trackActiveIdbTransaction,
 } from './storageProbes';
@@ -103,7 +104,7 @@ async function openSqliteIdb(): Promise<IDBDatabase> {
 
 export async function idbGet<T>(key: string): Promise<T | undefined> {
   const db = await openSqliteIdb();
-  const untrackDb = trackActiveIdbConnection(db);
+  trackActiveIdbConnection(db);
   try {
     return await new Promise<T | undefined>((resolve, reject) => {
       const tx = db.transaction(IDB_STORE_NAME, 'readonly');
@@ -123,12 +124,7 @@ export async function idbGet<T>(key: string): Promise<T | undefined> {
       };
     });
   } finally {
-    untrackDb();
-    try {
-      db.close();
-    } catch {
-      // Ignore close error
-    }
+    closeTrackedDb(db);
   }
 }
 
@@ -246,7 +242,7 @@ export async function idbSetAtomic(
 export async function idbDelete(key: string): Promise<void> {
   if (!getSafeIndexedDb()) return;
   const db = await openSqliteIdb();
-  const untrackDb = trackActiveIdbConnection(db);
+  trackActiveIdbConnection(db);
   try {
     await new Promise<void>((resolve) => {
       const tx = db.transaction(IDB_STORE_NAME, 'readwrite');
@@ -266,12 +262,7 @@ export async function idbDelete(key: string): Promise<void> {
       };
     });
   } finally {
-    untrackDb();
-    try {
-      db.close();
-    } catch {
-      // Ignore close error
-    }
+    closeTrackedDb(db);
   }
 }
 

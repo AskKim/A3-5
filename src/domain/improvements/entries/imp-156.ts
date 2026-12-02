@@ -47,14 +47,10 @@ export const IMP_156: ImprovementEntry = {
     {
       filePath: 'scripts/ui-storage-coupling-budget.json',
       requiredSubstrings: ['[]'],
-      rationale:
-        'The ledger is a ratchet: an empty array is the finished state, and any new edge belongs in an @app port instead.',
     },
     {
       filePath: 'src/components/DevelopmentScreen.tsx',
       requiredSubstrings: ['../app/ports/'],
-      rationale:
-        'The developer console reads storage, OPFS, worker and PWA state through ports, so it renders in tests without the storage layer.',
     },
   ],
 };

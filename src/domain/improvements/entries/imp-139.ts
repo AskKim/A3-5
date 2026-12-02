@@ -28,14 +28,10 @@ export const IMP_139: ImprovementEntry = {
     {
       filePath: 'src/domain/__tests__/promptRegistry.test.ts',
       requiredSubstrings: ['ratchets the pinned legacy prompt IDs', 'pinnedSnapshot'],
-      rationale:
-        'The pin list is the only exemption from the opt-in; without a frozen snapshot a new PRM ID can be appended and skip the gate silently.',
     },
     {
       filePath: 'src/domain/__tests__/improvementRegistry.test.ts',
       requiredSubstrings: ['ratchets the pinned legacy improvement IDs', 'pinnedSnapshot'],
-      rationale:
-        'The improvement pins need the same ratchet, or a `decidedOn`-less entry passes simply by being added to the list.',
     },
   ],
 };

@@ -31,15 +31,11 @@ export const IMP_121: ImprovementEntry = {
         'SyncConflictSliceProvider',
         'useSyncConflictSlice',
       ],
-      rationale:
-        'The slice is the only place the open-conflict list is derived; losing it re-introduces per-render filtering.',
     },
     {
       filePath: 'src/components/ImportExportHubScreen.tsx',
       requiredSubstrings: ['useSyncConflictSlice'],
       forbiddenSubstrings: ['onResolveSyncConflict', 'onDismissSyncConflict'],
-      rationale:
-        'The hub reads conflicts from the slice; re-adding the props restarts prop drilling for the next screen.',
     },
   ],
 };
