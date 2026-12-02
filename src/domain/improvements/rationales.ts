@@ -3344,4 +3344,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The render test keeps the extracted show editor header reachable from the housing view after the split.',
   'IMP-504#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The Cages List Body Moves Out tracks this invariant in `speciesDashboardCageAndShow.render.test.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
+  'IMP-512#src/components/speciesDashboard/SpeciesShowWithdrawalWarning.tsx#1':
+    "The check is one invariant of IMP-512 (`The Show Withdrawal Warning Stands Alone`): these tokens (`export function SpeciesShowWithdrawalWarning`, `Medication Withdrawal Overlaps Show Date`, `'Save Show Anyway'`) are what keep that promise in `src/components/speciesDashboard/SpeciesShowWithdrawalWarning.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-512#src/components/SpeciesDashboardScreen.tsx#1':
+    "The check is one invariant of IMP-512 (`The Show Withdrawal Warning Stands Alone`): these tokens (`<SpeciesShowWithdrawalWarning`, `warning={pendingShowWithdrawalWarning}`, `onSaveAnyway={() => void executeSaveShow()}`) are what keep that promise in `src/components/SpeciesDashboardScreen.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-512#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    "The check is one invariant of IMP-512 (`The Show Withdrawal Warning Stands Alone`): these tokens (`Medication Withdrawal Overlaps`) are what keep that promise in `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
 };
