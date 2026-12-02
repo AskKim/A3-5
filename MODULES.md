@@ -5,17 +5,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1234
+- **Total Non-Test Source Modules:** 1241
 - **Reusable Framework (non-content-specific):** 67 (5.4%)
   - Engine Foundation (`src/engine/`): 35
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1167 (94.6%)
+- **Content-Specific Modules:** 1174 (94.6%)
   - Domain Engines (`src/domain/`): 938
   - App Composition & Configs (`src/app/`): 35
   - Storage Adapters & Workers (`src/storage/`): 32
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 57
+  - State Store Hook (`src/hooks/`): 64
   - UI Screens & Modals (`src/components/`): 100
   - Root Entry & Styles (`src/`): 4
 
@@ -118,7 +118,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1167)
+## 2. Content-Specific Modules (1174)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (938)
 
@@ -1146,7 +1146,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (57)
+### Content-Specific State Controller Hook (`src/hooks/`) (64)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1156,6 +1156,13 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/useWorkspaceStore.ts` | Content-specific Zustand/React workspace state store orchestrating species isolation, breeding chore cascades, and persistence. |
 | `src/hooks/workspaceStore/backupImportController.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/backupReminder.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/collectionActionDeps.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/collectionBackupImportActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/collectionClientRegisterActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/collectionCrmReminderActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/collectionFinanceActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/collectionJudgeNotebookActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/collectionLogActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/entityCrudController.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/photoCacheBudget.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/restoreOrchestrator.ts` | Content-specific application state hook. |
