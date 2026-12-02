@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (511)
+## Logged Improvements (512)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3260,4 +3260,10 @@ Status:     active
 Id:         IMP-546
 Why:        Collapse the audit's photo-manifest duplication pair without changing what a photos-only or full backup archive contains, so path and manifest changes are made in one place.
 Changed:    `src/domain/backupArchive.ts`, `src/domain/improvements/entries/imp-546.ts`, `src/domain/improvements/prose/imp-546.ts`, `src/domain/improvements/claims/IMP-546.json`
+Status:     active
+
+## 2026-12-02 — One Dependency List For Both Delta-Sync Callbacks
+Id:         IMP-547
+Why:        Answer the audit's sync-action duplication row against the code: no cross-file key list exists, but the in-file duplicate forced by the same sync dependencies is gone.
+Changed:    `src/hooks/workspaceStore/useSyncActions.ts`, `src/domain/improvements/entries/imp-547.ts`, `src/domain/improvements/prose/imp-547.ts`, `src/domain/improvements/claims/IMP-547.json`
 Status:     active
