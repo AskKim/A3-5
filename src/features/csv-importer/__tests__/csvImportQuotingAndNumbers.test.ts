@@ -22,15 +22,15 @@ const weightOf = (cell: string) => {
 };
 
 /**
- * An inch mark inside an unquoted value is ordinary in livestock notes (`5" pipe`), and a European
+ * An inch mark inside an unquoted value is ordinary in measured notes (`5" pipe`), and a European
  * export quotes its decimals (`"12,5"`). Both used to be read wrong with no row error at all.
  */
 describe('csv import reads inch marks and locale numbers correctly', () => {
   it('keeps every row when a value carries an inch mark', () => {
-    const table = parseCsvTable('name,size\nRabbit,5" pipe\nOtter,3" pipe\n');
+    const table = parseCsvTable('name,size\nAlpha,5" pipe\nBeta,3" pipe\n');
     expect(table.rows).toEqual([
-      { name: 'Rabbit', size: '5" pipe' },
-      { name: 'Otter', size: '3" pipe' },
+      { name: 'Alpha', size: '5" pipe' },
+      { name: 'Beta', size: '3" pipe' },
     ]);
   });
 

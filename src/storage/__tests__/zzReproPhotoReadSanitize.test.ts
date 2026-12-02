@@ -29,8 +29,8 @@ describe('repro: animal photo reads return an unsanitised payload', () => {
        VALUES ('p1','Rabbit','a1',1,0,'','p.jpg','image/jpeg',1,1,1,1,'javascript:alert(2)','javascript:alert(1)','t','t')`
     );
     db.run(
-      `INSERT INTO feed_batches (id, species, brand, product_name, created_at, updated_at, tag_photo_data_url)
-       VALUES ('f1','Rabbit','B','P','t','t','javascript:alert(3)')`
+      `INSERT INTO feed_batches (id, species, brand, product_name, purchase_date_iso, created_at, updated_at, tag_photo_data_url)
+       VALUES ('f1','Rabbit','B','P','2026-01-01','t','t','javascript:alert(3)')`
     );
 
     const animal = await loadAnimalPhotoDataUrlFromDb(db, null, 'p1');

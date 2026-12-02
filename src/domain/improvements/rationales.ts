@@ -15,6 +15,18 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-026#src/components/ImportExportHubScreen.tsx#1':
+    'The archive export lock stays on the screen, which owns the state it guards; the extracted backup panel receives it as a binding.',
+  'IMP-026#src/components/hub/useHubBackupActions.ts#1':
+    'Every archive download in the extracted backup action group still runs through archiveExportLock.runLocked, so a double tap cannot start two exports.',
+  'IMP-030#src/components/ImportExportHubScreen.tsx#1':
+    'The screen still composes the hub and still hands BUILTIN_NON_NATIVE_EXPORTERS to the exporters section.',
+  'IMP-030#src/components/hub/HubBackupPanel.tsx#1':
+    'The unified backup vault panel is mounted by the extracted backup section, so the vault cannot drift out of the backup lane.',
+  'IMP-045#src/components/ImportExportHubScreen.tsx#1':
+    'stagedOcrPreview stays on the screen, which owns the staged preview state the extracted imports panel edits through its props.',
+  'IMP-113#src/components/ImportExportHubScreen.tsx#1':
+    'BULK_RESOLVE_LOCK_KEY stays on the screen so the bulk control and a row click share one lock identity across the extracted panel.',
   'IMP-572#src/components/hub/HubHeader.tsx#1':
     'The header is where the hub is named and where a section is chosen; its jump bar must keep marking the active tab and moving the screen.',
   'IMP-572#src/components/hub/HubSyncPanel.tsx#1':
@@ -29,18 +41,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The delta guard, the resumable folder sync and the exporter runner keep their thresholds and their port calls; only their location changed.',
   'IMP-572#src/components/ImportExportHubScreen.tsx#1':
     'The screen composes the six modules in the original order, so the hub renders one flat list of sections and no markup moved into a wrapper.',
-  'IMP-026#src/components/ImportExportHubScreen.tsx#1':
-    'The archive export lock stays on the screen, which owns the state it guards; the extracted backup panel receives it as a binding.',
-  'IMP-026#src/components/hub/useHubBackupActions.ts#1':
-    'Every archive download in the extracted backup action group still runs through archiveExportLock.runLocked, so a double tap cannot start two exports.',
-  'IMP-030#src/components/ImportExportHubScreen.tsx#1':
-    'The screen still composes the hub and still hands BUILTIN_NON_NATIVE_EXPORTERS to the exporters section.',
-  'IMP-030#src/components/hub/HubBackupPanel.tsx#1':
-    'The unified backup vault panel is mounted by the extracted backup section, so the vault cannot drift out of the backup lane.',
-  'IMP-045#src/components/ImportExportHubScreen.tsx#1':
-    'stagedOcrPreview stays on the screen, which owns the staged preview state the extracted imports panel edits through its props.',
-  'IMP-113#src/components/ImportExportHubScreen.tsx#1':
-    'BULK_RESOLVE_LOCK_KEY stays on the screen so the bulk control and a row click share one lock identity across the extracted panel.',
+  'IMP-569#src/features/csv-importer/csvParser.ts#1':
+    "The check is one invariant of IMP-569 (`An Inch Mark In A Cell Stops Swallowing The Next Row`): the tokens `else if (ch === '\"' && currentCell === '') {` in src/features/csv-importer/csvParser.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-569#src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts#1':
+    "The check is one invariant of IMP-569 (`An Inch Mark In A Cell Stops Swallowing The Next Row`): the tokens `keeps every row when a value carries an inch mark`, `still reads a quoted delimiter and a doubled quote` in src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-570#src/features/csv-importer/csvParser.ts#1':
+    "The check is one invariant of IMP-570 (`Imported Numbers Read A Decimal Comma Instead Of Rescaling It`): the tokens `export function parseCsvNumber(raw: string): number {`, `(,\\d{3})+(\\.\\d+)?$/.test(s)` in src/features/csv-importer/csvParser.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-570#src/features/csv-importer/csvImporter.ts#1':
+    "The check is one invariant of IMP-570 (`Imported Numbers Read A Decimal Comma Instead Of Rescaling It`): the tokens `const n = parseCsvNumber(trimmed);` in src/features/csv-importer/csvImporter.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-570#src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts#1':
+    "The check is one invariant of IMP-570 (`Imported Numbers Read A Decimal Comma Instead Of Rescaling It`): the tokens `treats a comma as a decimal mark unless it groups three digits`, `rejects an unreadable number instead of importing a guess` in src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-562#src/domain/showDocuments.ts#1':
     "The check is one invariant of IMP-562 (`Show Class Brackets Use Calendar Months And The Local Day`): the tokens `calendarMonthsBetweenIso(animal.birthDateIso, refDate)` in src/domain/showDocuments.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-562#src/domain/woolFiber.ts#1':
@@ -3453,6 +3463,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-558#src/hooks/__tests__/startupHydrationRemainder.test.ts#1': "The suite must keep the deep-link sentences, the rolling-backup recovery message and the deferred tidy-up outcomes a boot produces.",
   'IMP-567#src/storage/pwaUpdateManager.ts#1': "The purge, the updater init and the status hook are what this entry covers; renaming one removes the surface the suite drives.",
   'IMP-567#src/storage/__tests__/pwaUpdateRemainder.test.ts#1': "The suite must keep the precache purge scoped to build caches, the unavailable answer and the offline focus guard.",
+  'IMP-571#src/domain/geneticsEngine.ts#1': "The provenance analyser and the locus writer are the surface both suites drive; a rename removes it.",
+  'IMP-571#src/components/PWAInstallButton.tsx#1': "The install button is the only surface that renders the prompt or the iOS guide; a rename orphans the dialog suite.",
+  'IMP-571#src/domain/__tests__/geneticsEngineFinalArms.test.ts#1': "The suite must keep the sire/dam/kit credit for an inferred allele and the queen’s son proof.",
+  'IMP-571#src/components/__tests__/pwaInstallDialog.render.test.tsx#1': "The suite must keep the iOS guide openable and closable by both buttons, and the empty render where no install path exists.",
   'IMP-556#src/domain/__tests__/geneticsEngineProvenanceRemainder.test.ts#1': "The suite must keep the last coat names, the tentative X-linked note and the parent/offspring proofs a breeder reads.",
   'IMP-554#src/domain/__tests__/geneticsEngineRemainder.test.ts#1': "The suite must keep the lethal/health alerts, the refusals that leave a shorthand untouched, and the parent-proved X fills.",
   'IMP-549#src/domain/geneticsEngine.ts#1': "The per-species classifiers are what this entry covers; a rename removes the surface the suite drives through the species spec.",

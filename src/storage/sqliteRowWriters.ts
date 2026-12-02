@@ -252,13 +252,17 @@ export function upsertAnimalRow(db: Database, a: Animal): void {
 
 export function upsertAnimalPhotoRow(db: Database, p: AnimalPhoto): void {
   let resolvedDataUrl = p.dataUrl;
-  if (!resolvedDataUrl) {
-    const stmt = db.prepare('SELECT data_url FROM animal_photos WHERE id = ? LIMIT 1');
+  let resolvedThumbnail = p.thumbnailDataUrl;
+  if (!resolvedDataUrl || !resolvedThumbnail) {
+    // A caption-only edit copies the snapshot photo, whose preview the shared budget trimmed, so an
+    // empty incoming value must keep the stored one instead of wiping it.
+    const stmt = db.prepare('SELECT data_url, thumbnail_data_url FROM animal_photos WHERE id = ? LIMIT 1');
     try {
       stmt.bind([p.id]);
       if (stmt.step()) {
-        const existing = stmt.getAsObject() as { data_url?: unknown };
-        resolvedDataUrl = String(existing.data_url || '');
+        const existing = stmt.getAsObject() as { data_url?: unknown; thumbnail_data_url?: unknown };
+        if (!resolvedDataUrl) resolvedDataUrl = String(existing.data_url || '');
+        if (!resolvedThumbnail) resolvedThumbnail = String(existing.thumbnail_data_url || '');
       }
     } finally {
       stmt.free();
@@ -281,7 +285,7 @@ export function upsertAnimalPhotoRow(db: Database, p: AnimalPhoto): void {
       p.height,
       p.originalBytes,
       p.storedBytes,
-      p.thumbnailDataUrl,
+      resolvedThumbnail,
       resolvedDataUrl,
       p.createdAt,
       p.updatedAt,
