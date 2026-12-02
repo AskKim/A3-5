@@ -5,17 +5,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1487
+- **Total Non-Test Source Modules:** 1488
 - **Reusable Framework (non-content-specific):** 70 (4.7%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 21
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1417 (95.3%)
+- **Content-Specific Modules:** 1418 (95.3%)
   - Domain Engines (`src/domain/`): 1136
   - App Composition & Configs (`src/app/`): 36
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 64
+  - State Store Hook (`src/hooks/`): 65
   - UI Screens & Modals (`src/components/`): 139
   - Root Entry & Styles (`src/`): 4
 
@@ -121,7 +121,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1417)
+## 2. Content-Specific Modules (1418)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (1136)
 
@@ -1353,7 +1353,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (64)
+### Content-Specific State Controller Hook (`src/hooks/`) (65)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1370,6 +1370,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/collectionFinanceActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/collectionJudgeNotebookActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/collectionLogActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/deepLinkRouteNotice.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/entityCrudController.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/photoCacheBudget.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/restoreOrchestrator.ts` | Content-specific application state hook. |
