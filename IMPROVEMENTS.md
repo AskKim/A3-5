@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (434)
+## Logged Improvements (435)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4213,4 +4213,9 @@ Status:     active
 ## 2026-12-02 — The Idea Store Keeps Its IndexedDB Copy, OPFS Mirror And Native Bridge
 Why:        Captured ideas are the one store where the user has typed something and not yet filed it, so losing them is invisible: nothing downstream re-derives them.…
 Changed:    `src/storage/__tests__/capturedIdeasStore.test.ts`, `src/storage/capturedIdeasStore.ts`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-451.json`, `src/domain/improvements/entries/imp-451.ts`, `src/domain/improvements/prose/imp-451.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — First Run Chooses Sample, Empty Or Import
+Why:        The owner’s memo (recorded in `handoff-click-through-audit.yaml` under `deferred:`) said the 11-species sample workspace is a testing convenience, not the intended new-user experience: a new keeper should choose between that sample herd…
+Changed:    `src/domain/onboarding.ts`, `src/domain/models.ts`, `src/domain/inputSanitization.ts`, `src/domain/syncAndExports.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/storageAdapter.ts`, `src/storage/sqliteRowMappers.ts`, `src/storage/sqliteRowWriters.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/hooks/workspaceStore/useSpeciesDataActions.ts`, `src/hooks/workspaceStore/useBackupFileTransfers.ts`, `src/hooks/workspaceStore/storeFacades.ts`, `src/components/GettingStartedScreen.tsx`, `src/components/SampleDataNotice.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/WipedStorageRecoveryModal.tsx`, `src/components/routes/home.tsx`, `src/components/settingsScreenStoreProps.ts`, `src/App.tsx`, `src/domain/__tests__/onboarding.test.ts`, `src/components/__tests__/gettingStarted.render.test.tsx`, `src/components/__tests__/tierARecoveryAndEditor.render.test.tsx`, `src/domain/improvements/claims/IMP-454.json`, `src/domain/improvements/entries/imp-454.ts`, `src/domain/improvements/prose/imp-454.ts`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active

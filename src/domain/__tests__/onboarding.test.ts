@@ -55,7 +55,6 @@ describe('evaluateSetupState', () => {
         ...snapshot.animals[0],
         id: 'animal-real-1',
         name: 'Real One',
-        isSampleTesting: false,
       },
     ];
     const state = evaluateSetupState(snapshot);

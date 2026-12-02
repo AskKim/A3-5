@@ -9,10 +9,15 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildEmptyShellSnapshot } from '../../domain/models';
-import { GettingStartedScreen } from '../GettingStartedScreen';
+import { GettingStartedScreen, type GettingStartedChoice } from '../GettingStartedScreen';
 
-function renderScreen(overrides: { onComplete?: ReturnType<typeof vi.fn>; onOpenImport?: () => void } = {}) {
-  const onComplete = overrides.onComplete ?? vi.fn(async () => undefined);
+type CompleteFn = (choice: GettingStartedChoice) => void | Promise<void>;
+
+function renderScreen(
+  overrides: { onComplete?: CompleteFn & ReturnType<typeof vi.fn>; onOpenImport?: () => void } = {}
+) {
+  const onComplete: CompleteFn & ReturnType<typeof vi.fn> =
+    overrides.onComplete ?? vi.fn(async () => undefined);
   const onOpenImport = overrides.onOpenImport ?? vi.fn();
   render(
     <GettingStartedScreen
