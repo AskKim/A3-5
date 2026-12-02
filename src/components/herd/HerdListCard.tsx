@@ -1,0 +1,365 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The herd list card — the empty state, the select-all row, the virtualised
+ * animal rows with their photos and badges, and the "viewing x–y of z" footer.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Section extracted verbatim from `HerdScreen.tsx` on 2026-12-02 (IMP-559). The screen owns the
+ * windowing, the ticked-id set and the row handlers; this module renders the same element tree and
+ * keeps the same guards and formatting.
+ */
+import type React from 'react';
+import { AlertTriangle, Search, ShieldAlert, Tag } from 'lucide-react';
+import { useVirtualWindow } from '../../utils/useVirtualWindow';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+import type { Animal, WorkspaceSnapshot } from '../../domain/models';
+import {
+  formatCurrencyCents,
+  formatReadableDate,
+  formatSexForSpecies,
+  formatWeight,
+  doesAnimalNeedAttention,
+  isAnimalArchived,
+  isAnimalAvailableForSale,
+  normalizeOwnershipType,
+} from '../../domain/models';
+import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
+import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
+import type { HerdScreenStore } from '../herdScreenStoreProps';
+
+export interface HerdListCardProps {
+  allShownChecked: boolean;
+  animals: Animal[];
+  carrierAnalysisById: Map<string, AnimalCarrierLineageAnalysis>;
+  checkedIdSet: Set<string>;
+  conflictsByAnimalId: ActiveSpeciesData['conflictsByAnimalId'];
+  effectiveWeightUnit: ReturnType<typeof import('../../domain/models').resolveSpeciesWeightUnit>;
+  filteredAnimals: Animal[];
+  herdVirtual: ReturnType<typeof useVirtualWindow>;
+  photosByAnimalId: ActiveSpeciesData['photosByAnimalId'];
+  primaryPhotoByAnimalId: ActiveSpeciesData['primaryPhotoByAnimalId'];
+  query: string;
+  setQuery: React.Dispatch<React.SetStateAction<string>>;
+  settings: WorkspaceSnapshot['settings'];
+  speciesProfile: ActiveSpeciesData['speciesProfile'];
+  store: HerdScreenStore;
+  toggleChecked: (id: string) => void;
+  toggleSelectAllShown: () => void;
+  visibleAnimals: Animal[];
+  visibleCoiByAnimalId: ActiveSpeciesData['coiByAnimalId'];
+  withdrawalByAnimalId: Map<string, AnimalWithdrawalEvaluation>;
+  isSampleAnimal: (animal: { id: string }) => boolean;
+  setEditingAnimal: React.Dispatch<React.SetStateAction<Animal | null>>;
+  setShowAnimalModal: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export function HerdListCard({
+  allShownChecked,
+  animals,
+  carrierAnalysisById,
+  checkedIdSet,
+  conflictsByAnimalId,
+  effectiveWeightUnit,
+  filteredAnimals,
+  herdVirtual,
+  photosByAnimalId,
+  primaryPhotoByAnimalId,
+  query,
+  setQuery,
+  settings,
+  speciesProfile,
+  store,
+  toggleChecked,
+  toggleSelectAllShown,
+  visibleAnimals,
+  visibleCoiByAnimalId,
+  withdrawalByAnimalId,
+  isSampleAnimal,
+  setEditingAnimal,
+  setShowAnimalModal,
+}: HerdListCardProps) {
+  return (
+    <>
+  <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
+    {filteredAnimals.length === 0 ? (
+      <div className="p-8 text-center space-y-3">
+        <p className="text-sm text-[var(--workspace-muted)]">
+          No {speciesProfile.name.toLowerCase()} records match this filter.
+        </p>
+        {animals.length > 0 && query.trim() && (
+          <button
+            type="button"
+            onClick={() => setQuery('')}
+            className="min-h-[38px] px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
+          >
+            Clear Search &ldquo;{query.trim()}&rdquo;
+          </button>
+        )}
+        {animals.length === 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setEditingAnimal(null);
+              setShowAnimalModal(true);
+            }}
+            className="min-h-[40px] px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+          >
+            Register First {speciesProfile.name}
+          </button>
+        )}
+      </div>
+    ) : (
+      <>
+        <div className="px-4 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--workspace-muted)]">
+          <label className="inline-flex items-center gap-2.5 cursor-pointer font-medium text-[var(--workspace-ink)]">
+            <input
+              type="checkbox"
+              checked={allShownChecked}
+              onChange={toggleSelectAllShown}
+              className="w-4 h-4 accent-[var(--workspace-sage)]"
+            />
+            <span>Select All Shown ({filteredAnimals.length})</span>
+          </label>
+          <div className="flex flex-wrap items-center gap-3">
+            <span>Tap any animal row to open its full page</span>
+          </div>
+        </div>
+
+        <div
+          ref={herdVirtual.scrollContainerRef}
+          className="max-h-[72vh] overflow-y-auto"
+        >
+          {herdVirtual.windowRange.paddingTop > 0 && (
+            <div
+              aria-hidden="true"
+              style={{ height: `${herdVirtual.windowRange.paddingTop}px` }}
+            />
+          )}
+          <div className="divide-y divide-[var(--workspace-border)]">
+            {visibleAnimals.map((a, localIdx) => {
+              const rowIndex = herdVirtual.windowRange.startIndex + localIdx;
+              const isChecked = checkedIdSet.has(a.id);
+              const isArch = isAnimalArchived(a);
+              const coi = visibleCoiByAnimalId.get(a.id);
+              const coverPhoto = primaryPhotoByAnimalId.get(a.id);
+              const photoCount = photosByAnimalId.get(a.id)?.length || 0;
+              const sexColor =
+                a.sex === 'Male'
+                  ? 'text-[var(--workspace-slate)]'
+                  : a.sex === 'Female'
+                  ? 'text-[var(--workspace-terracotta)]'
+                  : 'text-[var(--workspace-muted)]';
+
+              return (
+                <div
+                  key={a.id}
+                  ref={herdVirtual.measureRowRef(rowIndex)}
+                  className={`flex items-center gap-2 px-4 py-3 transition-colors ${
+                    isChecked
+                      ? 'bg-[var(--workspace-sage-tint)]/60'
+                      : 'hover:bg-[var(--workspace-subtle)]/40'
+                  }`}
+                >
+                  <label
+                    className="min-h-[44px] min-w-[40px] flex items-center justify-center cursor-pointer shrink-0"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => toggleChecked(a.id)}
+                      aria-label={`Select ${a.name}`}
+                      className="w-4 h-4 accent-[var(--workspace-sage)]"
+                    />
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={() => store.setSelectedAnimalId(a.id)}
+                    className="flex-1 text-left flex items-center justify-between gap-3 min-w-0 min-h-[44px]"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="relative w-10 h-10 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] overflow-hidden flex items-center justify-center shrink-0">
+                        {coverPhoto && (coverPhoto.thumbnailDataUrl || coverPhoto.dataUrl) ? (
+                          <img
+                            src={coverPhoto.thumbnailDataUrl || coverPhoto.dataUrl}
+                            alt={a.name}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className={`font-display text-sm font-semibold ${sexColor}`}>
+                            {(a.name || '?').charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                        {photoCount > 1 && (
+                          <span className="absolute bottom-0 right-0 px-1 rounded-tl-md bg-black/75 text-white font-mono text-[9px] leading-tight">
+                            {photoCount}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span className="font-medium text-sm truncate">{a.name}</span>
+                          {a.tattoo && (
+                            <span className="font-mono text-xs text-[var(--workspace-muted)] shrink-0">
+                              {a.tattoo}
+                            </span>
+                          )}
+                          {isArch && (
+                            <span className="text-[11px] font-medium text-[var(--workspace-muted)] shrink-0">
+                              · Archived
+                            </span>
+                          )}
+                          {isSampleAnimal(a) && (
+                            <span
+                              title="This animal belongs to the built-in sample herd"
+                              className="text-[11px] font-semibold text-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 rounded-md px-1.5 py-0.5 shrink-0"
+                            >
+                              Sample
+                            </span>
+                          )}
+                          {isAnimalAvailableForSale(a) && (
+                            <span className="text-[11px] font-semibold text-[var(--workspace-sage)] inline-flex items-center gap-1 shrink-0 font-mono tabular-nums">
+                              · <Tag className="w-3 h-3" aria-hidden="true" />
+                              For Sale
+                              {(a.askingPriceCents ?? 0) > 0
+                                ? ` (${formatCurrencyCents(a.askingPriceCents, settings.currencyCode)})`
+                                : ''}
+                            </span>
+                          )}
+                          {doesAnimalNeedAttention(a) && (
+                            <span className="text-[11px] font-semibold text-[var(--workspace-terracotta)] shrink-0">
+                              · Needs Attention
+                            </span>
+                          )}
+                          {(() => {
+                            const rowWithdrawal = withdrawalByAnimalId.get(a.id);
+                            if (!rowWithdrawal?.isActive) return null;
+                            return (
+                              <span
+                                title={`Medication: ${rowWithdrawal.medicationSummary}`}
+                                className="text-[11px] font-semibold text-[var(--workspace-terracotta)] inline-flex items-center gap-1 shrink-0 font-mono tabular-nums"
+                              >
+                                · <ShieldAlert className="w-3 h-3" aria-hidden="true" />
+                                Withdrawal: {rowWithdrawal.shortCountdownLabel} (clears{' '}
+                                {formatReadableDate(rowWithdrawal.clearDateIso)})
+                              </span>
+                            );
+                          })()}
+                          {(() => {
+                            const rowConflict = conflictsByAnimalId.get(a.id);
+                            if (!rowConflict?.hasAnyConflict) return null;
+                            if (rowConflict.hasActiveConflict) {
+                              return (
+                                <span
+                                  title={rowConflict.headlineReasons.join('; ')}
+                                  className="text-[11px] font-semibold text-[var(--workspace-terracotta)] inline-flex items-center gap-1 shrink-0"
+                                >
+                                  · <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                                  Conflict Alert
+                                </span>
+                              );
+                            }
+                            return (
+                              <span
+                                title={rowConflict.headlineReasons.join('; ')}
+                                className="text-[11px] font-medium text-[var(--workspace-terracotta)]/80 inline-flex items-center gap-1 shrink-0"
+                              >
+                                · <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                                Soft Warning (Ignored)
+                              </span>
+                            );
+                          })()}
+                        </div>
+                        <div className="text-xs text-[var(--workspace-muted)] mt-0.5 truncate">
+                          <span className={`font-medium ${sexColor}`}>
+                            {formatSexForSpecies(a.sex, speciesProfile)}
+                          </span>{' '}
+                          · {a.breed} {a.variety} · {a.status}
+                          {normalizeOwnershipType(a.ownershipType) !== 'Owned'
+                            ? ` · ${normalizeOwnershipType(a.ownershipType)}`
+                            : ''}
+                          {a.culled ? ' · Flagged Cull' : ''}
+                          {a.offloadedArchiveKey ? ' · Offloaded Stub' : ''}
+                          {a.cageLocation ? ` · ${a.cageLocation}` : ''}
+                        </div>
+                        {(() => {
+                          const rowAnalysis = carrierAnalysisById.get(a.id);
+                          const parts: string[] = [];
+                          if (a.rufusLevel) parts.push(`Rufus: ${a.rufusLevel} (in dev)`);
+                          if (rowAnalysis?.confirmed.length) {
+                            parts.push(`Conf: ${rowAnalysis.confirmed.join(', ')}`);
+                          }
+                          if (rowAnalysis?.suspected.length) {
+                            parts.push(`Susp: ${rowAnalysis.suspected.join(', ')}`);
+                          }
+                          if (rowAnalysis?.lineagePotential.length) {
+                            parts.push(
+                              `Lineage: ${rowAnalysis.lineagePotential
+                                .map((l) => l.trait)
+                                .join(', ')}`
+                            );
+                          }
+                          if (rowAnalysis?.cleared.length) {
+                            parts.push(
+                              `Cleared: ${rowAnalysis.cleared.map((c) => c.trait).join(', ')}`
+                            );
+                          }
+                          if (parts.length === 0) return null;
+                          return (
+                            <div className="text-[11px] text-[var(--workspace-terracotta)] mt-0.5 truncate">
+                              {parts.join(' · ')}
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0 font-mono tabular-nums">
+                      <div className="text-xs font-medium">
+                        {formatWeight(a.weightGrams, effectiveWeightUnit)}
+                      </div>
+                      <div className="text-[11px] text-[var(--workspace-muted)]">
+                        COI {(coi?.coiPercent ?? 0).toFixed(1)}% ·{' '}
+                        {coi?.knownAncestorsIn3Gen ?? 0}/14
+                      </div>
+                    </div>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+          {herdVirtual.windowRange.paddingBottom > 0 && (
+            <div
+              aria-hidden="true"
+              style={{ height: `${herdVirtual.windowRange.paddingBottom}px` }}
+            />
+          )}
+        </div>
+
+        <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex items-center justify-between gap-3 text-xs">
+          <span className="text-[var(--workspace-muted)] font-mono tabular-nums">
+            Viewing {herdVirtual.windowRange.startIndex + 1}–
+            {herdVirtual.windowRange.endIndex + 1} of {filteredAnimals.length}
+          </span>
+          {herdVirtual.windowRange.startIndex > 0 && (
+            <button
+              type="button"
+              onClick={herdVirtual.scrollToTop}
+              className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+            >
+              Back to Top
+            </button>
+          )}
+        </div>
+      </>
+    )}
+  </div>
+    </>
+  );
+}

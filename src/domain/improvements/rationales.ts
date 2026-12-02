@@ -265,8 +265,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Single-animal editor must warn on same-sex duplicate tattoos and require explicit override typing.',
   'IMP-014#src/components/BreedingScreen.tsx#1':
     'Bulk litter creation must enforce the same duplicate tattoo override guardrail.',
+  'IMP-014#src/components/herd/AnimalProfileView.tsx#1':
+    'The herd page still surfaces and compares duplicate-tattoo peers, now from the profile module that renders the animal page.',
   'IMP-014#src/components/HerdScreen.tsx#1':
-    'Herd screen must allow sorting/filtering conflicted animals and ignoring/restoring soft warnings.',
+    'The screen still offers the conflicts-first sort and the setter that switches to it, so a conflicted herd stays reachable from the list controls.',
   'IMP-014#src/components/herd/herdSelectors.ts#1':
     'The conflicts-first sort compares `getConflictSortPriority` before names, so the most conflicted animal leads without reordering ties.',
   'IMP-014#src/hooks/useWorkspaceStore.ts#1':
@@ -545,6 +547,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Store must expose bounded on-demand batch photo hydration without retaining full-res images in reactive snapshot RAM.',
   'IMP-035#src/components/PrintPreviewModal.tsx#1':
     'Print preview modal must render live layout switcher and batch print options toolbar.',
+  'IMP-035#src/components/herd/HerdBulkActionBar.tsx#1':
+    'The bulk bar still offers the multi-select Batch Print entry point and calls the same openBatchPrintPreview handler.',
   'IMP-035#src/components/HerdScreen.tsx#1':
     'HerdScreen multi-select bulk bar must launch batch print previews and clean up hydrated photos on close.',
   'IMP-036#src/domain/qrCode.ts#1':
@@ -736,7 +740,9 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-050#src/components/WoolHarvestPanel.tsx#1':
     'WoolHarvestPanel must provide lazy-loaded Wool / Fiber logging and IAGARB 100-pt judging scorecards.',
   'IMP-050#src/components/HerdScreen.tsx#1':
-    'HerdScreen must provide Pet-Sale Birth Certificate previews and mount WoolHarvestPanel.',
+    'HerdScreen must still provide the Pet-Sale Birth Certificate preview and import the WoolHarvestPanel that IMP-050 added.',
+  'IMP-050#src/components/herd/AnimalProfileView.tsx#1':
+    'The herd page still mounts WoolHarvestPanel and wires onSaveWoolHarvest, now from the profile module the screen composes.',
   'IMP-050#src/components/BreedingScreen.tsx#1':
     'BreedingScreen must expose Breeding Certificate preview controls.',
   'IMP-050#src/components/SpeciesDashboardScreen.tsx#1':
@@ -3530,6 +3536,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The filter counts, filter+sort pass, window slice, carrier maps and COI builder stay pure functions that take plain arrays and maps, so they can be tested without mounting a screen.',
   'IMP-557#src/components/HerdScreen.tsx#1':
     'The screen keeps the same useMemo wrappers and dependency arrays over the extracted selectors, so hook order and re-render reuse are unchanged while the maths lives in a module.',
+  'IMP-559#src/components/herd/AnimalProfileView.tsx#1': 'The profile page renders bindings and never imports the screen.',
+  'IMP-559#src/components/herd/HerdListCard.tsx#1': 'The list card, rows and empty state stay a props-typed module.',
+  'IMP-559#src/components/herd/HerdBulkActionBar.tsx#1': 'The bulk bar keeps its labels and its store calls.',
+  'IMP-559#src/components/herd/HerdCarrierFilter.tsx#1': 'The carrier finder keeps its six modes and labelled search.',
+  'IMP-559#src/components/herd/HerdOverlays.tsx#1': 'Every overlay is declared once, with its lazy modal imports.',
+  'IMP-559#src/components/HerdScreen.tsx#1': 'The screen composes the panels and keeps only state and handlers.',
   'IMP-555#src/storage/webSqliteAdapter.ts#1': "IMP-555's check: the adapter extends the extracted base class, keeps `withLockedWrite`, and leaves no `save*` body behind.",
   'IMP-555#src/storage/webSqliteEntityWrites.ts#1': "IMP-555's check: the entity writes, helpers and abstract lock surface live in the base class, which never imports the adapter.",
 

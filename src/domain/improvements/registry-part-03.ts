@@ -53,7 +53,11 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/HerdScreen.tsx',
-        requiredSubstrings: ['openBatchPrintPreview', 'resolveBatchPrintAnimals', 'Batch Print ('],
+        requiredSubstrings: ['openBatchPrintPreview', 'resolveBatchPrintAnimals'],
+      },
+      {
+        filePath: 'src/components/herd/HerdBulkActionBar.tsx',
+        requiredSubstrings: ['Batch Print (', 'openBatchPrintPreview'],
       },
       {
         filePath: 'src/components/herd/HerdBatchPrintPreview.tsx',
@@ -1039,11 +1043,11 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/HerdScreen.tsx',
-        requiredSubstrings: [
-          'generatePetBirthCertificateHtml',
-          'onSaveWoolHarvest',
-          'WoolHarvestPanel',
-        ],
+        requiredSubstrings: ['generatePetBirthCertificateHtml', 'WoolHarvestPanel'],
+      },
+      {
+        filePath: 'src/components/herd/AnimalProfileView.tsx',
+        requiredSubstrings: ['onSaveWoolHarvest', 'WoolHarvestPanel'],
       },
       {
         filePath: 'src/components/BreedingScreen.tsx',
