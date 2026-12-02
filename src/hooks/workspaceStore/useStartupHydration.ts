@@ -20,6 +20,7 @@
  */
 import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import {
+  buildEmptyShellSnapshot,
   isSameSpecies,
   type PedigreeGenerationDepth,
   type WorkspaceSnapshot,
@@ -235,7 +236,7 @@ export async function loadStartupWorkspace(
     });
 
     let emergencySnapshot: WorkspaceSnapshot | null = null;
-    let recoverySource = 'starter snapshot';
+    let recoverySource = 'empty workspace shell';
     try {
       const rollingList = await listRollingSnapshotBackups();
       for (const item of rollingList) {
@@ -250,7 +251,7 @@ export async function loadStartupWorkspace(
       logDiagnosticEvent({
         level: 'warn',
         category: 'storage',
-        message: 'Emergency startup rolling backup scan failed — using clean starter snapshot',
+        message: 'Emergency startup rolling backup scan failed — using an empty workspace shell',
         error: rollingErr,
       });
     }

@@ -34,7 +34,7 @@ import type { DeviceCapabilityTierNumber } from '../domain/deviceCapability';
 import type {
   CloudSyncClientState,
   RunCloudAppFolderSyncResult,
-} from '../storage/cloudAppFolderSync';
+} from '../app/ports/cloudAppFolderSync';
 import type { StorageProtectionStatus } from '../app/ports/storageProtection';
 import { useConnectivityStatus } from '../app/ports/storageProtection';
 

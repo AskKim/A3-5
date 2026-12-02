@@ -42,6 +42,8 @@ import React, { ComponentProps, Suspense, useCallback, useEffect, useMemo, useSt
 import { lazyNamedRoute } from '../utils/lazyRoute';
 import { HerdModalSuspenseBoundary } from './herd/HerdModalSuspenseBoundary';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
+import { bindHerdScreenActions } from './herdScreenStoreProps';
+import type { HerdScreenStore } from './herdScreenStoreProps';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { HerdLegLightbox } from './herd/HerdLegLightbox';
 import { HerdCareJournal } from './herd/HerdCareJournal';
@@ -156,61 +158,15 @@ const WoolHarvestPanel = lazyNamedRoute<
 export const HERD_PAGE_SIZE = 50;
 
 interface HerdScreenProps {
+  store: HerdScreenStore;
   snapshot: WorkspaceSnapshot;
   activeData: ActiveSpeciesData;
-  allAnimals: Animal[];
-  speciesProfiles: SpeciesProfile[];
-  settings: WorkspaceSettings;
-  selectedAnimalId: string | null;
-  onSelectAnimal: (id: string | null) => void;
-  onOpenPedigreeForAnimal: (id: string) => void;
-  onSaveAnimal: (
-    draft: AnimalSaveDraft,
-    pendingPhotos?: Array<OptimizedImagePayload & { caption?: string }>
-  ) => Promise<string | null | void> | string | void;
-  onAddAnimalPhotos: (
-    animal: Animal,
-    payloads: Array<OptimizedImagePayload & { caption?: string }>
-  ) => Promise<number> | Promise<void> | void;
-  onSetPrimaryAnimalPhoto: (animalId: string, photoId: string) => Promise<void> | void;
-  onUpdateAnimalPhotoCaption: (photoId: string, caption: string) => Promise<void> | void;
-  onDeleteAnimalPhoto: (photoId: string) => Promise<void> | void;
-  onDeleteAnimal: (animal: Animal) => void;
-  onArchiveAnimals: (animalIds: string[], archived: boolean) => Promise<void> | void;
-  onDeleteAnimalsBatch: (animalIds: string[]) => void;
-  onMigrateAnimalsSpecies: (
-    animalIds: string[],
-    targetSpecies: string,
-    options?: SpeciesMigrationOptions
-  ) => Promise<void> | void;
-  onToggleIncludePhotoOnPedigree: (include: boolean) => void;
-  onAddCareLog: (draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>) => Promise<boolean | void> | boolean | void;
-  onDeleteCareLog: (id: string) => void;
-  onIgnoreConflicts?: (animalId: string, kinds: AnimalConflictKind[]) => void;
-  onRestoreConflictAlert?: (animalId: string, kinds?: AnimalConflictKind[]) => void;
-  requestedConflictFocusNonce?: number;
-  requestedWithdrawalFocusNonce?: number;
-  onConsumeWithdrawalFocus?: () => void;
-  onLoadFullPhoto?: (photoId: string) => Promise<string | null>;
-  onLoadFullPhotosBatch?: (photoIds: string[]) => Promise<Record<string, string>>;
-  opfsSupported?: boolean;
-  archivedHerdBundles?: ArchivedHerdIndexEntry[];
-  onOffloadAnimalsToOpfsArchive?: (animalIds: string[]) => Promise<unknown> | void;
-  onRestoreArchivedHerdBundle?: (
-    archiveKey: string,
-    options?: { restoreToActiveStatus?: boolean; deleteArchiveAfterRestore?: boolean }
-  ) => Promise<void>;
-  onDownloadArchivedHerdBundle?: (archiveKey: string) => Promise<void>;
-  onDeleteArchivedHerdBundle?: (archiveKey: string) => Promise<void>;
-  onOpenBench?: () => void;
-  onCompareGrowthForAnimals?: (animalIds: string[]) => void;
-  onUpdateSettings?: (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean }) => void;
-  onSaveWoolHarvest?: (
-    draft: Omit<WoolHarvest, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-  ) => Promise<string | null> | void;
-  onDeleteWoolHarvest?: (id: string) => Promise<void> | void;
-  onOpenHealthReference?: (section?: 'all' | 'wikis' | 'pdfs') => void;
-  isConstrainedDevice?: boolean;
+  onOpenPedigreeForAnimal: (animalId: string) => void;
+  requestedWithdrawalFocusNonce?: number | undefined;
+  onConsumeWithdrawalFocus?: (() => void) | undefined;
+  onOpenBench: () => void;
+  isConstrainedDevice?: boolean | undefined;
+  onOpenHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
 }
 
 type HerdFilterTab =
@@ -234,47 +190,32 @@ type HerdSortOption =
   | 'newest_dob';
 
 export function HerdScreen({
+  store,
   snapshot,
   activeData,
-  allAnimals,
-  speciesProfiles,
-  settings,
-  selectedAnimalId,
-  onSelectAnimal,
   onOpenPedigreeForAnimal,
-  onSaveAnimal,
-  onAddAnimalPhotos,
-  onSetPrimaryAnimalPhoto,
-  onUpdateAnimalPhotoCaption,
-  onDeleteAnimalPhoto,
-  onDeleteAnimal,
-  onArchiveAnimals,
-  onDeleteAnimalsBatch,
-  onMigrateAnimalsSpecies,
-  onToggleIncludePhotoOnPedigree,
-  onAddCareLog,
-  onDeleteCareLog,
-  onIgnoreConflicts,
-  onRestoreConflictAlert,
-  requestedConflictFocusNonce,
-  requestedWithdrawalFocusNonce,
+  requestedWithdrawalFocusNonce = 0,
   onConsumeWithdrawalFocus,
-  onLoadFullPhoto,
-  onLoadFullPhotosBatch,
-  opfsSupported = false,
-  archivedHerdBundles = [],
-  onOffloadAnimalsToOpfsArchive,
-  onRestoreArchivedHerdBundle,
-  onDownloadArchivedHerdBundle,
-  onDeleteArchivedHerdBundle,
   onOpenBench,
-  onCompareGrowthForAnimals,
-  onUpdateSettings,
-  onSaveWoolHarvest,
-  onDeleteWoolHarvest,
-  onOpenHealthReference,
   isConstrainedDevice = false,
+  onOpenHealthReference,
 }: HerdScreenProps) {
+  const {
+    onSaveAnimal,
+    onDeleteAnimal,
+    onDeleteAnimalsBatch,
+    onMigrateAnimalsSpecies,
+    onToggleIncludePhotoOnPedigree,
+    onDeleteCareLog,
+    onIgnoreConflicts,
+    onRestoreConflictAlert,
+    onUpdateSettings,
+  } = bindHerdScreenActions(store);
+  const settings = snapshot.settings;
+  const allAnimals = snapshot.animals;
+  const speciesProfiles = snapshot.speciesProfiles;
+  const selectedAnimalId = store.selectedAnimalId;
+  const requestedConflictFocusNonce = store.requestedHerdConflictNonce;
   const {
     speciesProfile,
     animals,
@@ -416,10 +357,10 @@ export function HerdScreen({
       return;
     }
     const primary = primaryPhotoByAnimalId.get(photoSubject.id);
-    if (!primary || primary.dataUrl || !onLoadFullPhoto) return;
+    if (!primary || primary.dataUrl || !store.loadAnimalPhotoDataUrl) return;
     if (hydratedPedigreePhoto?.photoId === primary.id) return;
     let cancelled = false;
-    void onLoadFullPhoto(primary.id).then((resolved) => {
+    void store.loadAnimalPhotoDataUrl(primary.id).then((resolved) => {
       if (!cancelled && resolved) {
         setHydratedPedigreePhoto({ photoId: primary.id, dataUrl: resolved });
       }
@@ -432,7 +373,7 @@ export function HerdScreen({
     pedigreeIncludePhotoOverride,
     birthCertOptions.includePrimaryPhoto,
     primaryPhotoByAnimalId,
-    onLoadFullPhoto,
+    store.loadAnimalPhotoDataUrl,
     hydratedPedigreePhoto,
   ]);
 
@@ -468,16 +409,14 @@ export function HerdScreen({
         nextImmediate[animalId] = rec.dataUrl;
       } else {
         if (rec.thumbnailDataUrl) nextImmediate[animalId] = rec.thumbnailDataUrl;
-        if (onLoadFullPhotosBatch) {
-          photoIdsToHydrate.push({ animalId, photoId: rec.id });
-        }
+        photoIdsToHydrate.push({ animalId, photoId: rec.id });
       }
     }
     setFamilyPortraitPhotosByAnimalId(nextImmediate);
 
-    if (photoIdsToHydrate.length === 0 || !onLoadFullPhotosBatch) return;
+    if (photoIdsToHydrate.length === 0) return;
     let cancelled = false;
-    void onLoadFullPhotosBatch(photoIdsToHydrate.map((x) => x.photoId)).then((loadedMap) => {
+    void store.loadAnimalPhotoDataUrlsBatch(photoIdsToHydrate.map((x) => x.photoId)).then((loadedMap) => {
       if (cancelled) return;
       setFamilyPortraitPhotosByAnimalId((prev) => {
         const merged = { ...prev };
@@ -497,7 +436,7 @@ export function HerdScreen({
     pedigreePrintOptions.layoutPreset,
     allAnimals,
     primaryPhotoByAnimalId,
-    onLoadFullPhotosBatch,
+    store.loadAnimalPhotoDataUrlsBatch,
   ]);
 
   useEffect(() => {
@@ -530,15 +469,15 @@ export function HerdScreen({
     const hydrate = async () => {
       try {
         const nextEntries: Record<string, string> = {};
-        if (onLoadFullPhotosBatch) {
-          const loaded = await onLoadFullPhotosBatch(missingPhotoIds);
+        if (store.loadAnimalPhotoDataUrlsBatch) {
+          const loaded = await store.loadAnimalPhotoDataUrlsBatch(missingPhotoIds);
           for (const photoId of missingPhotoIds) {
             nextEntries[photoId] = loaded[photoId] || '';
           }
-        } else if (onLoadFullPhoto) {
+        } else if (store.loadAnimalPhotoDataUrl) {
           for (const photoId of missingPhotoIds) {
             if (cancelled) return;
-            const url = await onLoadFullPhoto(photoId);
+            const url = await store.loadAnimalPhotoDataUrl(photoId);
             nextEntries[photoId] = url || '';
           }
         }
@@ -564,8 +503,8 @@ export function HerdScreen({
     batchPrintOptions.layout,
     primaryPhotoByAnimalId,
     batchHydratedPhotos,
-    onLoadFullPhotosBatch,
-    onLoadFullPhoto,
+    store.loadAnimalPhotoDataUrlsBatch,
+    store.loadAnimalPhotoDataUrl,
   ]);
 
   useEffect(() => {
@@ -591,16 +530,16 @@ export function HerdScreen({
     let cancelled = false;
     const run = async () => {
       try {
-        if (onLoadFullPhotosBatch) {
-          const loaded = await onLoadFullPhotosBatch(missingIds);
+        if (store.loadAnimalPhotoDataUrlsBatch) {
+          const loaded = await store.loadAnimalPhotoDataUrlsBatch(missingIds);
           if (!cancelled && Object.keys(loaded).length > 0) {
             setShowcaseHydratedPhotos((prev) => ({ ...prev, ...loaded }));
           }
-        } else if (onLoadFullPhoto) {
+        } else if (store.loadAnimalPhotoDataUrl) {
           const entries: Record<string, string> = {};
           for (const pid of missingIds) {
             if (cancelled) return;
-            const url = await onLoadFullPhoto(pid);
+            const url = await store.loadAnimalPhotoDataUrl(pid);
             if (url) entries[pid] = url;
           }
           if (!cancelled && Object.keys(entries).length > 0) {
@@ -624,8 +563,8 @@ export function HerdScreen({
     snapshot.animalPhotos,
     speciesProfile.name,
     showcaseHydratedPhotos,
-    onLoadFullPhotosBatch,
-    onLoadFullPhoto,
+    store.loadAnimalPhotoDataUrlsBatch,
+    store.loadAnimalPhotoDataUrl,
   ]);
 
   // Quick Cage-Side Care/Weight Log state
@@ -1007,7 +946,7 @@ export function HerdScreen({
       const isScan = logType === 'Ultrasound' || logType === 'Palpation';
       const parsedWeight = parseWeightInputToGrams(logWeightInput, effectiveWeightUnit);
 
-      const saved = await onAddCareLog({
+      const saved = await store.addCareLog({
         species: speciesProfile.name,
         animalId: activeAnimal.id,
         dateIso: effectiveDate,
@@ -1136,7 +1075,7 @@ export function HerdScreen({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
-              onClick={() => onSelectAnimal(null)}
+              onClick={() => store.setSelectedAnimalId(null)}
               className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -1149,7 +1088,7 @@ export function HerdScreen({
                 disabled={inlineAnimalLock.isKeyLocked(`archive-${activeAnimal.id}`)}
                 onClick={() =>
                   void inlineAnimalLock.runKeyLocked(`archive-${activeAnimal.id}`, () =>
-                    onArchiveAnimals([activeAnimal.id], !isAnimalArchived(activeAnimal))
+                    store.archiveAnimals([activeAnimal.id], !isAnimalArchived(activeAnimal))
                   )
                 }
                 className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-55 ${
@@ -1299,7 +1238,7 @@ export function HerdScreen({
                               {idx > 0 && ', '}
                               <button
                                 type="button"
-                                onClick={() => onSelectAnimal(dp.peer.id)}
+                                onClick={() => store.setSelectedAnimalId(dp.peer.id)}
                                 className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
                               >
                                 {dp.peer.name} ({formatSexForSpecies(dp.peer.sex, speciesProfile)})
@@ -1313,7 +1252,7 @@ export function HerdScreen({
                           Linked Sire{' '}
                           <button
                             type="button"
-                            onClick={() => onSelectAnimal(conflictSummary.sireSexMismatch!.parent.id)}
+                            onClick={() => store.setSelectedAnimalId(conflictSummary.sireSexMismatch!.parent.id)}
                             className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
                           >
                             {conflictSummary.sireSexMismatch.parent.name}
@@ -1330,7 +1269,7 @@ export function HerdScreen({
                           Linked Dam{' '}
                           <button
                             type="button"
-                            onClick={() => onSelectAnimal(conflictSummary.damSexMismatch!.parent.id)}
+                            onClick={() => store.setSelectedAnimalId(conflictSummary.damSexMismatch!.parent.id)}
                             className="underline font-medium text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
                           >
                             {conflictSummary.damSexMismatch.parent.name}
@@ -1404,11 +1343,11 @@ export function HerdScreen({
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 max-w-full">
-                {onRestoreArchivedHerdBundle && (
+                {store.restoreArchivedHerdBundle && (
                   <button
                     type="button"
                     onClick={() =>
-                      void onRestoreArchivedHerdBundle(activeAnimal.offloadedArchiveKey!, {
+                      void store.restoreArchivedHerdBundle(activeAnimal.offloadedArchiveKey!, {
                         restoreToActiveStatus: false,
                         deleteArchiveAfterRestore: true,
                       })
@@ -1650,15 +1589,15 @@ export function HerdScreen({
               animal={activeAnimal}
               photos={photosByAnimalId.get(activeAnimal.id) || []}
               optimizationPresetId={settings.imageOptimizationPreset}
-              onLoadFullPhoto={onLoadFullPhoto}
+              onLoadFullPhoto={store.loadAnimalPhotoDataUrl}
               onAddPhotos={async (payloads) => {
-                await onAddAnimalPhotos(activeAnimal, payloads);
+                await store.addOptimizedAnimalPhotos(activeAnimal, payloads);
               }}
-              onSetPrimary={(photoId) => onSetPrimaryAnimalPhoto(activeAnimal.id, photoId)}
+              onSetPrimary={(photoId) => store.setPrimaryAnimalPhoto(activeAnimal.id, photoId)}
               onUpdateCaption={(photoId, caption) =>
-                onUpdateAnimalPhotoCaption(photoId, caption)
+                store.updateAnimalPhotoCaption(photoId, caption)
               }
-              onDeletePhoto={(photoId) => onDeleteAnimalPhoto(photoId)}
+              onDeletePhoto={(photoId) => store.deleteAnimalPhoto(photoId)}
             />
 
             {/* Direct Lineage Links (Sire, Dam, Offspring) */}
@@ -1691,7 +1630,7 @@ export function HerdScreen({
                           <>
                             <button
                               type="button"
-                              onClick={() => onSelectAnimal(parent.id)}
+                              onClick={() => store.setSelectedAnimalId(parent.id)}
                               className="font-medium text-sm underline hover:text-[var(--workspace-sage)] truncate block mt-0.5"
                             >
                               {parent.name} ({parent.tattoo || 'No ID'})
@@ -1724,7 +1663,7 @@ export function HerdScreen({
                       {idx > 0 && ' · '}
                       <button
                         type="button"
-                        onClick={() => onSelectAnimal(kid.id)}
+                        onClick={() => store.setSelectedAnimalId(kid.id)}
                         className="underline text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)]"
                       >
                         {kid.name} ({kid.tattoo})
@@ -2100,7 +2039,7 @@ export function HerdScreen({
               visibleCareLogCount={visibleCareLogCount}
               setVisibleCareLogCount={setVisibleCareLogCount}
               onDeleteCareLog={onDeleteCareLog}
-              onCompareGrowthForAnimals={onCompareGrowthForAnimals}
+              onCompareGrowthForAnimals={store.openGrowthCompareForAnimals}
               onOpenHealthReference={onOpenHealthReference}
             />
 
@@ -2110,8 +2049,8 @@ export function HerdScreen({
                 speciesProfile={speciesProfile}
                 animalId={activeAnimal.id}
                 animalWoolHarvests={activeAnimalWoolHarvests}
-                onSaveWoolHarvest={onSaveWoolHarvest}
-                onDeleteWoolHarvest={onDeleteWoolHarvest}
+                onSaveWoolHarvest={store.saveWoolHarvest}
+                onDeleteWoolHarvest={store.deleteWoolHarvest}
               />
             </Suspense>
 
@@ -2334,10 +2273,10 @@ export function HerdScreen({
                     Batch Print ({checkedIds.length})
                   </button>
 
-                  {onCompareGrowthForAnimals && (
+                  {store.openGrowthCompareForAnimals && (
                     <button
                       type="button"
-                      onClick={() => onCompareGrowthForAnimals(checkedIds)}
+                      onClick={() => store.openGrowthCompareForAnimals(checkedIds)}
                       className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                     >
                       <TrendingUp className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
@@ -2348,7 +2287,7 @@ export function HerdScreen({
                   <button
                     type="button"
                     onClick={() => {
-                      onArchiveAnimals(checkedIds, true);
+                      store.archiveAnimals(checkedIds, true);
                       setCheckedIds([]);
                     }}
                     className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
@@ -2357,24 +2296,10 @@ export function HerdScreen({
                     Move to Archived
                   </button>
 
-                  {opfsSupported && onOffloadAnimalsToOpfsArchive && (
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await onOffloadAnimalsToOpfsArchive(checkedIds);
-                        setCheckedIds([]);
-                      }}
-                      className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
-                    >
-                      <Archive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                      Offload to OPFS /archives
-                    </button>
-                  )}
-
                   <button
                     type="button"
                     onClick={() => {
-                      onArchiveAnimals(checkedIds, false);
+                      store.archiveAnimals(checkedIds, false);
                       setCheckedIds([]);
                     }}
                     className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
@@ -2483,16 +2408,6 @@ export function HerdScreen({
                     <span>Select All Shown ({filteredAnimals.length})</span>
                   </label>
                   <div className="flex flex-wrap items-center gap-3">
-                    {(opfsSupported || archivedHerdBundles.length > 0) && (
-                      <button
-                        type="button"
-                        onClick={() => setShowArchivedHerdsModal(true)}
-                        className="text-xs font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1"
-                      >
-                        <Archive className="w-3.5 h-3.5" aria-hidden="true" />
-                        Archived Herds /archives ({archivedHerdBundles.length})
-                      </button>
-                    )}
                     <span>Tap any animal row to open its full page</span>
                   </div>
                 </div>
@@ -2547,7 +2462,7 @@ export function HerdScreen({
 
                           <button
                             type="button"
-                            onClick={() => onSelectAnimal(a.id)}
+                            onClick={() => store.setSelectedAnimalId(a.id)}
                             className="flex-1 text-left flex items-center justify-between gap-3 min-w-0 min-h-[44px]"
                           >
                             <div className="flex items-center gap-3 min-w-0">
@@ -2742,13 +2657,13 @@ export function HerdScreen({
             optimizationPresetId={settings.imageOptimizationPreset}
             defaultBreederName={settings.breederName}
             defaultOwnerName={settings.workspaceName}
-            opfsSupported={opfsSupported}
+            opfsSupported={false}
             autoOffloadRetiredToOpfs={Boolean(settings.autoOffloadRetiredToOpfs)}
             onSave={onSaveAnimal}
             onOffloadRetiredAnimal={
-              onOffloadAnimalsToOpfsArchive
+              store.offloadAnimalsToOpfsArchive
                 ? async (animalId) => {
-                    await onOffloadAnimalsToOpfsArchive([animalId]);
+                    await store.offloadAnimalsToOpfsArchive([animalId]);
                   }
                 : undefined
             }
@@ -2771,25 +2686,25 @@ export function HerdScreen({
         >
           <ArchivedHerdsModal
             isOpen={showArchivedHerdsModal}
-            opfsSupported={opfsSupported}
-            archives={archivedHerdBundles}
+            opfsSupported={false}
+            archives={[]}
             autoOffloadEnabled={Boolean(settings.autoOffloadRetiredToOpfs)}
             onToggleAutoOffload={(enabled) =>
               onUpdateSettings?.({ autoOffloadRetiredToOpfs: enabled }, { silent: true })
             }
             onRestoreArchive={async (archiveKey, opts) => {
-              if (onRestoreArchivedHerdBundle) {
-                await onRestoreArchivedHerdBundle(archiveKey, opts);
+              if (store.restoreArchivedHerdBundle) {
+                await store.restoreArchivedHerdBundle(archiveKey, opts);
               }
             }}
             onDownloadArchive={async (archiveKey) => {
-              if (onDownloadArchivedHerdBundle) {
-                await onDownloadArchivedHerdBundle(archiveKey);
+              if (store.downloadArchivedHerdBundle) {
+                await store.downloadArchivedHerdBundle(archiveKey);
               }
             }}
             onDeleteArchive={async (archiveKey) => {
-              if (onDeleteArchivedHerdBundle) {
-                await onDeleteArchivedHerdBundle(archiveKey);
+              if (store.deleteArchivedHerdBundle) {
+                await store.deleteArchivedHerdBundle(archiveKey);
               }
             }}
             onClose={() => setShowArchivedHerdsModal(false)}

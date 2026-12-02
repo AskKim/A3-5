@@ -537,6 +537,9 @@ export function normalizePedigreeGenerationDepth(
   return fallback;
 }
 
+/** The first-run choice behind a workspace: sample herd, empty, or an imported backup. */
+export type InitialWorkspaceMode = 'sample' | 'empty' | 'import';
+
 /** Constrains a stored default generation count to 3-6. */
 export function normalizeDefaultPedigreeGenerations(
   value: unknown,
@@ -565,8 +568,7 @@ export interface WorkspaceSettings {
   workspaceNameOnboarded?: boolean;
   /** ISO timestamp stamped when Getting Started finished; absent on older or imported workspaces. */
   setupCompletedAt?: string;
-  /** Which first-run path the keeper chose. Older builds ignore it. */
-  initialWorkspaceMode?: InitialWorkspaceMode;
+  /** Which first-run path the keeper chose. Older builds ignore it. */  initialWorkspaceMode?: InitialWorkspaceMode;
   ignoredTaskIds?: string[];
   dismissedTaskGroupKeys?: Record<string, string | string[]>;
   dismissedMemoAlertSignatures?: Record<string, string>;

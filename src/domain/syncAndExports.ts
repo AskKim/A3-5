@@ -858,8 +858,7 @@ export function parseWorkspaceBackupJsonWithStamp(
         : fallbackSettings.workspaceNameOnboarded ?? true,
     setupCompletedAt:
       typeof rawSettings.setupCompletedAt === 'string'
-        ? sanitizeSingleLineText(rawSettings.setupCompletedAt, 40) || undefined
-        : fallbackSettings.setupCompletedAt,
+        ? sanitizeSingleLineText(rawSettings.setupCompletedAt, 40) || undefined        : fallbackSettings.setupCompletedAt,
     initialWorkspaceMode:
       rawSettings.initialWorkspaceMode === 'sample' ||
       rawSettings.initialWorkspaceMode === 'empty' ||

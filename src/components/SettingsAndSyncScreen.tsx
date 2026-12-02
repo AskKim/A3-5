@@ -107,7 +107,7 @@ import { PromptsDirectoryScreen } from './PromptsDirectoryScreen';
 import type {
   CloudSyncClientState,
   RunCloudAppFolderSyncResult,
-} from '../storage/cloudAppFolderSync';
+} from '../app/ports/cloudAppFolderSync';
 
 const ANDROID_APK_RELEASES_URL = 'https://github.com/AskKim/Pedigree/releases/latest';
 

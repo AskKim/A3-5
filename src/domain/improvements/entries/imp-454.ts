@@ -2,117 +2,102 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A new keeper now chooses how the workspace starts — an empty one of their
- * own, a labelled sample herd, or an import — instead of inheriting 11 testing herds and 2,192
- * sample records they never asked for.
- * PART 2 — FOR AI / DEVELOPERS: IMP-454. Registered through `./index.ts`, which is generated; the
- * prose lives in `../prose/imp-454.ts`.
- */
-
-import type { ImprovementEntry } from '../types';
+ * PART 1 — FOR HUMANS: A brand-new install no longer opens on eleven species and 1,988 sample
+ * animals. It opens empty, with the preset species ready, and the app now knows the difference
+ * between "nobody has said what this workspace is yet" and "somebody's barn" instead of guessing.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-454, allocated from `claims/IMP-454.json` (claimToken below).
+ *
+ * The setup-state half of `handoff-new-user-onboarding`, deliberately shipped before the Getting
+ * Started screen so the screen has a decision to read rather than a guess to make.
+ *
+ * 1. `src/domain/onboarding.ts` adds `evaluateSetupState(snapshot)`: `isPristineWorkspace` from
+ *    `hasNonTestingWorkspaceData`, `sampleRecordCount` / `sampleSpeciesNames` from
+ *    `countSpeciesTestingRecords` (the badge predicate), `realRecordCount` from non-`seed-` rows,
+ *    and `needsGettingStarted` only for a workspace with no records at all, no `setupCompletedAt`
+ *    and no onboarded name. A grandfathered sample-only install has sample rows, an imported backup
+ *    carries `workspaceNameOnboarded`, so neither is re-prompted.
+ * 2. `WorkspaceSettings` gains optional `setupCompletedAt` and `initialWorkspaceMode`
+ *    (`'sample' | 'empty' | 'import'`), round-tripped through the SQLite row mapper/writer, the
+ *    backup reader and the field allowlist. Nothing persisted was renamed.
+ * 3. Every automatic seed path now writes `buildEmptyShellSnapshot()` instead of
+ *    `buildFullPredefinedSampleSnapshot()`: the ephemeral/private-browsing session, a fresh install,
+ *    an empty database, the fallback store, the read path with no database, and the emergency
+ *    startup recovery. Sample rows appear only from an explicit action (`useSpeciesDataActions`),
+ *    which still owns the seed and factory-reset calls.
+ *
+ * `allowSeedFresh` keeps its meaning as "this is the owner's fresh start after corruption"; it now
+ * yields an empty workspace instead of reloading samples, which is what its recovery button will be
+ * split into on the next row.
+ */import type { ImprovementEntry } from '../types';
 
 export const IMP_454: ImprovementEntry = {
   id: 'IMP-454',
-  claimToken: 'a834bd2f-19d6-40bd-a8a4-022b6663efaa',
-  title: 'First Run Chooses Sample, Empty Or Import',
-  category: 'species-ux',
-  topic: 'app-shell-ux',
-  release: 'post-alpha.3',
-  source: 'session',
+  claimToken: '6a5ee77d-2758-45d9-949c-ccb04333ed0d',
+  title: 'A Brand-New Workspace Starts Empty, And Says So',
+  category: 'stability-pwa',
+  release: 'alpha-3',  source: 'session',
   decidedOn: '2026-12-02',
   status: 'active',
   files: [
     'src/domain/onboarding.ts',
     'src/domain/models.ts',
-    'src/domain/inputSanitization.ts',
     'src/domain/syncAndExports.ts',
+    'src/domain/inputSanitization.ts',
     'src/storage/webSqliteAdapter.ts',
-    'src/storage/storageAdapter.ts',
     'src/storage/sqliteRowMappers.ts',
     'src/storage/sqliteRowWriters.ts',
-    'src/hooks/useWorkspaceStore.ts',
     'src/hooks/workspaceStore/useStartupHydration.ts',
-    'src/hooks/workspaceStore/useSyncActions.ts',
-    'src/hooks/workspaceStore/useSpeciesDataActions.ts',
-    'src/hooks/workspaceStore/useBackupFileTransfers.ts',
-    'src/hooks/workspaceStore/storeFacades.ts',
-    'src/components/GettingStartedScreen.tsx',
-    'src/components/SampleDataNotice.tsx',
-    'src/components/HomeSpeciesScreen.tsx',
-    'src/components/SettingsAndSyncScreen.tsx',
-    'src/components/ExternalImporterPanel.tsx',
-    'src/components/WipedStorageRecoveryModal.tsx',
-    'src/components/routes/home.tsx',
-    'src/components/settingsScreenStoreProps.ts',
-    'src/App.tsx',
     'src/domain/__tests__/onboarding.test.ts',
-    'src/components/__tests__/gettingStarted.render.test.tsx',
-    'src/components/__tests__/tierARecoveryAndEditor.render.test.tsx',
+    'src/storage/__tests__/webSqliteAdapterEphemeral.test.ts',
+    'src/storage/__tests__/webSqliteAdapterJsonFallback.test.ts',
+    'src/storage/__tests__/webSqliteAdapterRecovery.test.ts',
+    'src/storage/__tests__/crossTabLockAndReload.test.ts',
+    'src/storage/__tests__/nativeBackingStore.test.ts',
+    'src/storage/__tests__/restrictedBrowserAndBfcache.test.ts',
     'src/domain/improvements/claims/IMP-454.json',
+    'src/domain/improvements/entries/imp-080.ts',
+    'src/domain/improvements/entries/imp-350.ts',
+    'src/domain/improvements/entries/imp-359.ts',
     'src/domain/improvements/entries/imp-454.ts',
     'src/domain/improvements/prose/imp-454.ts',
-    'IMPROVEMENTS.md',
+    'docs/plans/handoff-new-user-onboarding.yaml',
+    'EXTRACTION_INVENTORY.md',    'IMPROVEMENTS.md',
     'MODULES.md',
   ],
   invariants: [
     {
       filePath: 'src/domain/onboarding.ts',
-      requiredSubstrings: [
-        'evaluateSetupState',
-        'countSampleRecords',
-        'collectSampleSpeciesNames',
-        'evaluateSampleSizeBudget',
-        'buildSetupCompletionPatch',
-        'needsGettingStarted',
-      ],
+      requiredSubstrings: ['evaluateSetupState', 'needsGettingStarted', 'sampleRecordCount'],
       rationale:
-        'The classifier is the single answer to “is this workspace new, sample-only or real”; the shell gate, the Home strip and the global remove action all read it, so one missing piece would silently split their verdicts.',
+        'This module is the only definition of "brand new" versus "somebody uses this"; a screen or a strip that re-implements it will drift from the prompt the user already answered.',
     },
     {
       filePath: 'src/storage/webSqliteAdapter.ts',
-      requiredSubstrings: ["initialSeed", 'buildEmptyShellSnapshot', "seedMode === 'sample'"],
+      requiredSubstrings: ['initializeFreshEmptyShell', 'buildEmptyShellSnapshot'],
+      forbiddenSubstrings: [
+        'initializeFreshSeed',
+        'initializeEphemeralSeed',
+        'initializeSeedEmptySqlite',
+      ],
       rationale:
-        'Every automatic path (fresh, empty, ephemeral, corrupt, fallback) must land on the empty shell; only an explicit `initialSeed: sample` reset may seed the herds.',
-    },
+        'These are the automatic boot paths. One reintroduced sample seed fills a real breeder workspace with test animals on a crash, a private-browsing session or a corrupt database.',    },
     {
       filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
       requiredSubstrings: ['buildEmptyShellSnapshot'],
+      forbiddenSubstrings: ['buildFullPredefinedSampleSnapshot'],
       rationale:
-        'Emergency startup recovery is an automatic path too: a crash must never fill a real workspace with sample records.',
+        'Emergency startup recovery is the last place that must not invent records: it runs when the database just failed, and the owner is about to be asked what to do.',
     },
     {
-      filePath: 'src/hooks/workspaceStore/useSpeciesDataActions.ts',
-      requiredSubstrings: [
-        'addSampleDataForSpeciesAction',
-        'removeAllSampleDataAction',
-        'completeGettingStartedAction',
-        'collectSampleSpeciesNames',
-      ],
+      filePath: 'src/domain/models.ts',
+      requiredSubstrings: ['setupCompletedAt', 'initialWorkspaceMode'],
       rationale:
-        'The global add/remove pair and the setup completion write are the only ways sample rows appear or disappear by choice; they must stay one write each so a partial setup cannot be observed.',
+        'Both settings are optional and additive on purpose: an older build must round-trip a newer backup without dropping the flag that keeps Getting Started from re-prompting.',
     },
     {
-      filePath: 'src/hooks/workspaceStore/useBackupFileTransfers.ts',
-      requiredSubstrings: ['purgeSpeciesTestingDataPure', 'removedSampleNote'],
+      filePath: 'src/storage/sqliteRowWriters.ts',
+      requiredSubstrings: ['setupCompletedAt', 'initialWorkspaceMode'],
       rationale:
-        'An import must replace the sample herd of every species it brings, inside the same `replaceSnapshot` write, and say so in the receipt — otherwise sample and real records mix silently.',
-    },
-    {
-      filePath: 'src/components/GettingStartedScreen.tsx',
-      requiredSubstrings: [
-        'evaluateSampleSizeBudget',
-        'Start with an empty workspace',
-        'Import my records',
-        'Explore with a sample herd',
-      ],
-      rationale:
-        'The three choices and the device-budget gate are the screen’s whole purpose; losing the budget check hands a Tier 1 phone a sample herd it cannot hold.',
-    },
-    {
-      filePath: 'src/components/WipedStorageRecoveryModal.tsx',
-      requiredSubstrings: ['onStartOverEmpty', 'onReloadSampleData'],
-      rationale:
-        'Recovery must not hide a sample reload behind a “start fresh” label again: the two resets stay separate, plainly named actions.',
-    },
+        'The fields only survive a save and a restart if the writer emits them; the mapper alone would read a key nothing writes.',    },
   ],
 };

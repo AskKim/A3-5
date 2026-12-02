@@ -943,7 +943,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-6 safe-area-inline pt-5 space-y-5 focus:outline-none"
+        className="flex-1 w-full min-w-0 max-w-7xl mx-auto safe-area-inline pt-5 space-y-5 focus:outline-none"
       >
         {showGettingStarted ? (
           <Suspense fallback={<RouteLoadingFallback label="Getting Started" />}>
@@ -1901,7 +1901,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       {/* Mobile Pocket-First Bottom Navigation Bar (< 768px) */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 safe-area-nav safe-area-bottom safe-area-inline bg-[var(--workspace-surface)]/95 backdrop-blur-md border-t border-[var(--workspace-border)] grid grid-cols-6 items-center"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 safe-area-nav safe-area-bottom safe-area-edges bg-[var(--workspace-surface)]/95 backdrop-blur-md border-t border-[var(--workspace-border)] grid grid-cols-6 items-center"
       >
         {(
           [

@@ -713,8 +713,7 @@ export class WebSqliteAdapter implements StorageAdapter {
         this.db = new this.SQL.Database();
         applySchemaMigrations(this.db);
         const seeded = await buildSeedSnapshot();
-        await this.replaceSnapshotLocked(seeded, 'initializeEphemeralSeed');
-        logDiagnosticEvent({
+        await this.replaceSnapshotLocked(seeded, 'initializeEphemeralSeed');        logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
           message:
@@ -826,8 +825,7 @@ export class WebSqliteAdapter implements StorageAdapter {
           logDiagnosticEvent({
             level: 'info',
             category: 'storage',
-            message: `Corrective action: Empty SQLite store with no backups initialized as ${seedMode === 'sample' ? 'the sample starter herds' : 'an empty workspace'} (${seeded.animals.length} animals)`,
-          });
+            message: `Corrective action: Empty SQLite store with no backups initialized as ${seedMode === 'sample' ? 'the sample starter herds' : 'an empty workspace'} (${seeded.animals.length} animals)`,          });
           return finalizeSnapshot(seeded);
         }
         return snap;
@@ -850,8 +848,7 @@ export class WebSqliteAdapter implements StorageAdapter {
           return wipedShell;
         }
         const seeded = await buildSeedSnapshot();
-        await this.replaceSnapshotLocked(seeded, 'initializeFreshSeed');
-        return finalizeSnapshot(seeded);
+        await this.replaceSnapshotLocked(seeded, 'initializeFreshSeed');        return finalizeSnapshot(seeded);
       }
     } catch (err) {
       if (!this.backingStore && (!getSafeIndexedDb() || isIndexedDbBlockedError(err))) {
@@ -878,8 +875,7 @@ export class WebSqliteAdapter implements StorageAdapter {
       }
 
       if (this.ephemeralMode) {
-        const seeded = await buildSeedSnapshot();
-        if (this.SQL) {
+        const seeded = await buildSeedSnapshot();        if (this.SQL) {
           const rebuilt = await this.tryRestoreIntoFreshSqliteDbLocked(seeded);
           if (rebuilt) {
             return finalizeSnapshot(seeded);
@@ -941,15 +937,13 @@ export class WebSqliteAdapter implements StorageAdapter {
         return finalizeSnapshot(buildEmptyShellSnapshot());
       }
 
-      const seeded = await buildSeedSnapshot();
-      this.fallbackSnapshot = seeded;
+      const seeded = await buildSeedSnapshot();      this.fallbackSnapshot = seeded;
       logDiagnosticEvent({
         level: 'warn',
         category: 'storage',
-        message: `Corrective action: Primary & fallback stores unavailable — initialized ${seedMode === 'sample' ? 'the sample starter snapshot' : 'an empty workspace'} (${seeded.animals.length} animals)`,
-      });
+        message: `Corrective action: Primary & fallback stores unavailable — initialized ${seedMode === 'sample' ? 'the sample starter snapshot' : 'an empty workspace'} (${seeded.animals.length} animals)`,      });
       try {
-        await this.persistToDiskLocked(seeded, 'initializeFallbackSeed');
+        await this.persistToDiskLocked(seeded, 'initializeFallbackEmptyShell');
       } catch {
         // Keep in-memory fallback even if quota is full
       }

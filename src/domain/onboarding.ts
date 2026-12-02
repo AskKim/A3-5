@@ -2,23 +2,28 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Works out whether this workspace is brand new, holds only the built-in
- * sample herds, or holds the keeper's own records — and therefore whether Getting Started opens.
- * PART 2 — FOR AI / DEVELOPERS:
+ * PART 1 — FOR HUMANS: Tells a brand-new workspace apart from somebody's barn. Sample records
+ * carry `seed-` ids, so a workspace that holds only sample rows is "pristine" rather than real, and
+ * only a workspace with no records at all is asked the Getting Started question. Existing sample
+ * installs therefore keep working without a prompt, and a real record of any kind ends the
+ * question for good.
+ * PART 2 — FOR AI / DEVELOPERS: The classification the onboarding handoff asked for, kept in
+ * `@domain` with no DOM so the screen, the Home strip and the tests read one definition.
  *
- * Pure setup-state classifier for the Getting Started flow. No DOM, no storage, no React: it reads
- * one `WorkspaceSnapshot` and returns counts plus the one boolean the shell gates on.
+ * `evaluateSetupState()` is a pure read of one snapshot:
+ *   - `sampleRecordCount` / `sampleSpeciesNames` come from `countSpeciesTestingRecords()`, the same
+ *     predicate the per-species sample badges already use, so the strip and the badge agree;
+ *   - `realRecordCount` counts non-`seed-` rows across every record collection plus photos that do
+ *     not belong to a sample animal, and custom or annotated species profiles;
+ *   - `isPristineWorkspace` is `!hasNonTestingWorkspaceData()` — the predicate `opfsStorage` already
+ *     uses to tell sample-only from real use;
+ *   - `needsGettingStarted` is true only for a workspace with no records at all, no completed setup
+ *     and no onboarded workspace name. A grandfathered sample-only install has
+ *     `sampleRecordCount > 0`, and an imported backup sets `workspaceNameOnboarded`, so neither is
+ *     re-prompted.
  *
- * "Sample" here means exactly what the per-species purge actions delete: rows whose id carries the
- * `seed-` prefix (`isSampleTestingId`), plus the rows that hang off a `seed-` animal, breeding or
- * feed batch (photos, chores, care logs, allocations). Records with no `seed-` id are the
- * keeper's own, imported or hand-entered data.
- *
- * `hasNonTestingWorkspaceData` (`backupStatus.ts`) stays the authority on "worth backing up": it
- * also counts photos, custom species and species memos. A workspace with none of those and no
- * sample rows is pristine, so Getting Started may still run.
+ * Nothing here writes; the caller persists `setupCompletedAt` and `initialWorkspaceMode`.
  */
-
 import { hasNonTestingWorkspaceData } from './backupStatus';
 import {
   countSpeciesTestingRecords,
@@ -30,57 +35,113 @@ import {
   type WorkspaceSnapshot,
 } from './models';
 
-/** Everything the shell and the screens need to decide what a new keeper sees. */
+export type { InitialWorkspaceMode };
+
+/** What the Getting Started screen (and the Home sample strip) needs to decide what to show. */
 export interface SetupState {
-  /** The explicit setup screen should open: nothing completed, nothing but presets present. */
-  needsGettingStarted: boolean;
-  /** No real records, no photos, no custom species, and no sample rows. */
+  /** True when the workspace holds no real records — empty or sample-only. */
   isPristineWorkspace: boolean;
-  /** True once `setupCompletedAt` was stamped or the legacy name prompt was answered. */
-  hasCompletedSetup: boolean;
-  /** Sample animals (`seed-` ids) still in the workspace. */
-  sampleAnimalCount: number;
-  /** Every sample row, counting photos, chores and care logs that hang off sample animals. */
+  /** Seeded sample records still present, summed per species the same way the badges count them. */
   sampleRecordCount: number;
-  /** Species names that still hold sample rows, in profile order. */
+  /** Seeded sample animals still present. */
+  sampleAnimalCount: number;
+  /** Species that currently hold seeded sample records, in profile order. */
   sampleSpeciesNames: string[];
-  /** Rows that are not sample data — the keeper's own, imported or hand-entered records. */
+  /** Records the user owns: anything without a `seed-` id, plus real photos and custom species. */
   realRecordCount: number;
-  /** How the workspace was started when the keeper chose it (absent on grandfathered installs). */
-  initialWorkspaceMode?: InitialWorkspaceMode;
+  /** True only for a workspace with no records at all that has never completed setup. */
+  needsGettingStarted: boolean;
 }
 
-/** Default name written when the keeper leaves the field blank. */
-export const DEFAULT_WORKSPACE_NAME = 'My Workspace';
+const PREDEFINED_SPECIES_LOWER = new Set(
+  PREDEFINED_SPECIES_PRESETS.map((preset) => preset.name.trim().toLowerCase())
+);
 
-/** Rows whose `seed-` prefix alone marks them as sample data. */
-function countPlainSampleRows(snapshot: WorkspaceSnapshot): number {
-  const collections = [
-    snapshot.ledgerEntries ?? [],
-    snapshot.processingLogs ?? [],
-    snapshot.youthProjectBooks ?? [],
-    snapshot.clientContacts ?? [],
-    snapshot.waitlistEntries ?? [],
-    snapshot.animalReservations ?? [],
-    snapshot.woolHarvests ?? [],
-    snapshot.mileageLogs ?? [],
-    snapshot.journalEntries ?? [],
-    snapshot.judgeClubs ?? [],
-    snapshot.judgeAssignments ?? [],
-    snapshot.judgeExpenses ?? [],
-  ];
-  let count = 0;
-  for (const rows of collections) {
-    for (const row of rows) {
-      if (isSampleTestingId(row.id)) count += 1;
-    }
-  }
-  return count;
+function countNonSeedIds(rows: readonly { id: string }[] | undefined): number {
+  return (rows ?? []).filter((row) => !isSampleTestingId(row.id)).length;
 }
 
 /**
- * Counts every sample row in one pass. Mirrors `countSpeciesTestingRecords` but without needing a
- * species, so a sample breed, cage or ledger row under a removed species is still counted.
+ * Classifies a snapshot for the first-run experience and the sample-data lifecycle.
+ * Pure: no storage access, no clock, no side effects.
+ */
+export function evaluateSetupState(snapshot: WorkspaceSnapshot): SetupState {
+  const sampleAnimalIds = new Set(
+    snapshot.animals.filter((animal) => isSampleTestingId(animal.id)).map((animal) => animal.id)
+  );
+  const sampleAnimalCount = sampleAnimalIds.size;
+
+  const sampleSpeciesNames = snapshot.speciesProfiles
+    .filter((profile) => countSpeciesTestingRecords(snapshot, profile.name) > 0)
+    .map((profile) => profile.name);
+  const sampleRecordCount = sampleSpeciesNames.reduce(
+    (total, speciesName) => total + countSpeciesTestingRecords(snapshot, speciesName),
+    0
+  );
+
+  const realPhotos = (snapshot.animalPhotos ?? []).filter(
+    (photo) => !isSampleTestingId(photo.id) && !sampleAnimalIds.has(photo.animalId)
+  ).length;
+  const customSpecies = snapshot.speciesProfiles.filter(
+    (profile) => !PREDEFINED_SPECIES_LOWER.has(profile.name.trim().toLowerCase())
+  ).length;
+  const annotatedSpecies = snapshot.speciesProfiles.filter(
+    (profile) => (profile.memoText || '').trim().length > 0
+  ).length;
+
+  const realRecordCount =
+    countNonSeedIds(snapshot.animals) +
+    countNonSeedIds(snapshot.breedings) +
+    countNonSeedIds(snapshot.cages) +
+    countNonSeedIds(snapshot.tasks) +
+    countNonSeedIds(snapshot.careLogs) +
+    countNonSeedIds(snapshot.shows) +
+    countNonSeedIds(snapshot.feedBatches) +
+    countNonSeedIds(snapshot.feedAllocations) +
+    countNonSeedIds(snapshot.ledgerEntries) +
+    countNonSeedIds(snapshot.processingLogs) +
+    countNonSeedIds(snapshot.youthProjectBooks) +
+    countNonSeedIds(snapshot.clientContacts) +
+    countNonSeedIds(snapshot.waitlistEntries) +
+    countNonSeedIds(snapshot.animalReservations) +
+    countNonSeedIds(snapshot.woolHarvests) +
+    countNonSeedIds(snapshot.mileageLogs) +
+    countNonSeedIds(snapshot.journalEntries) +
+    countNonSeedIds(snapshot.judgeClubs) +
+    countNonSeedIds(snapshot.judgeAssignments) +
+    countNonSeedIds(snapshot.judgeExpenses) +
+    realPhotos +
+    customSpecies +
+    annotatedSpecies;
+
+  const isPristineWorkspace = !hasNonTestingWorkspaceData(snapshot);
+  const needsGettingStarted =
+    isPristineWorkspace &&
+    sampleRecordCount === 0 &&
+    !snapshot.settings.setupCompletedAt &&
+    !snapshot.settings.workspaceNameOnboarded;
+
+  return {
+    isPristineWorkspace,
+    sampleRecordCount,
+    sampleAnimalCount,
+    sampleSpeciesNames,
+    realRecordCount,
+    needsGettingStarted,
+  };}
+
+/** Default name written when the keeper leaves the workspace-name field blank. */
+export const DEFAULT_WORKSPACE_NAME = 'My Workspace';
+
+/** True when setup finished, or when a returning or imported workspace was already onboarded. */
+export function hasCompletedSetup(settings: WorkspaceSettings): boolean {
+  return Boolean(settings.setupCompletedAt?.trim()) || settings.workspaceNameOnboarded === true;
+}
+
+/**
+ * Counts every sample row in one pass, independent of species: seed rows themselves plus the rows
+ * that hang off a seed animal, breeding or feed batch. The global remove action and the strip use
+ * this so a sample row under a species that is no longer configured is still counted and removed.
  */
 export function countSampleRecords(snapshot: WorkspaceSnapshot): number {
   const seedAnimalIds = new Set(
@@ -117,39 +178,28 @@ export function countSampleRecords(snapshot: WorkspaceSnapshot): number {
   for (const fa of snapshot.feedAllocations ?? []) {
     if (isSampleTestingId(fa.id) || seedFeedBatchIds.has(fa.feedBatchId)) count += 1;
   }
-  return count + countPlainSampleRows(snapshot);
-}
-
-/** Total stored rows across every collection, sample and real together. */
-export function countWorkspaceRecords(snapshot: WorkspaceSnapshot): number {
-  return (
-    snapshot.animals.length +
-    (snapshot.animalPhotos ?? []).length +
-    snapshot.cages.length +
-    snapshot.breedings.length +
-    snapshot.tasks.length +
-    snapshot.careLogs.length +
-    snapshot.shows.length +
-    (snapshot.feedBatches ?? []).length +
-    (snapshot.feedAllocations ?? []).length +
-    (snapshot.ledgerEntries ?? []).length +
-    (snapshot.processingLogs ?? []).length +
-    (snapshot.youthProjectBooks ?? []).length +
-    (snapshot.clientContacts ?? []).length +
-    (snapshot.waitlistEntries ?? []).length +
-    (snapshot.animalReservations ?? []).length +
-    (snapshot.woolHarvests ?? []).length +
-    (snapshot.mileageLogs ?? []).length +
-    (snapshot.journalEntries ?? []).length +
-    (snapshot.judgeClubs ?? []).length +
-    (snapshot.judgeAssignments ?? []).length +
-    (snapshot.judgeExpenses ?? []).length
-  );
+  for (const rows of [
+    snapshot.ledgerEntries ?? [],
+    snapshot.processingLogs ?? [],
+    snapshot.youthProjectBooks ?? [],
+    snapshot.clientContacts ?? [],
+    snapshot.waitlistEntries ?? [],
+    snapshot.animalReservations ?? [],
+    snapshot.woolHarvests ?? [],
+    snapshot.mileageLogs ?? [],
+    snapshot.journalEntries ?? [],
+    snapshot.judgeClubs ?? [],
+    snapshot.judgeAssignments ?? [],
+    snapshot.judgeExpenses ?? [],
+  ]) {
+    for (const row of rows) if (isSampleTestingId(row.id)) count += 1;
+  }
+  return count;
 }
 
 /**
  * Names of species that still hold sample rows, in profile order, followed by any sample species
- * that is no longer configured. Used by the Home strip and the global remove action.
+ * that is no longer configured. The global remove action folds its per-species purge over this list.
  */
 export function collectSampleSpeciesNames(snapshot: WorkspaceSnapshot): string[] {
   const names: string[] = [];
@@ -173,33 +223,6 @@ export function collectSampleSpeciesNames(snapshot: WorkspaceSnapshot): string[]
   return names;
 }
 
-/** True when setup was completed, or when a returning/imported workspace was already onboarded. */
-export function hasCompletedSetup(settings: WorkspaceSettings): boolean {
-  return Boolean(settings.setupCompletedAt?.trim()) || settings.workspaceNameOnboarded === true;
-}
-
-/** Classifies the workspace for the Getting Started gate. */
-export function evaluateSetupState(snapshot: WorkspaceSnapshot): SetupState {
-  const sampleRecordCount = countSampleRecords(snapshot);
-  const sampleAnimalCount = snapshot.animals.filter((a) => isSampleTestingId(a.id)).length;
-  const totalRecords = countWorkspaceRecords(snapshot);
-  const realRecordCount = Math.max(0, totalRecords - sampleRecordCount);
-  const completed = hasCompletedSetup(snapshot.settings);
-  const isPristineWorkspace =
-    !hasNonTestingWorkspaceData(snapshot) && sampleRecordCount === 0 && sampleAnimalCount === 0;
-
-  return {
-    needsGettingStarted: !completed && isPristineWorkspace,
-    isPristineWorkspace,
-    hasCompletedSetup: completed,
-    sampleAnimalCount,
-    sampleRecordCount,
-    sampleSpeciesNames: collectSampleSpeciesNames(snapshot),
-    realRecordCount,
-    initialWorkspaceMode: snapshot.settings.initialWorkspaceMode,
-  };
-}
-
 /** Whether a sample herd fits the device's recommended record budget. */
 export interface SampleSizeBudget {
   overBudget: boolean;
@@ -212,8 +235,8 @@ export interface SampleSizeBudget {
 /**
  * Compares the sample herd about to be seeded with the device tier's `maxRecommendedRecords`
  * (1,000 / 3,000 / 10,000 / 25,000 / none for Tiers 1–5). The 11-species sample is over Tier 1 and
- * most of Tier 2, so a phone that would crash must be told before it loads. `null` or `undefined`
- * means the tier sets no limit.
+ * most of Tier 2, so a phone that would crash is told before it loads. `null` or `undefined` means
+ * the tier sets no limit.
  */
 export function evaluateSampleSizeBudget(
   sampleRecords: number,
@@ -232,13 +255,11 @@ export function evaluateSampleSizeBudget(
 }
 
 /** The settings patch that records a finished Getting Started run. */
-export function buildSetupCompletionPatch(
-  choice: {
-    workspaceName?: string;
-    mode: InitialWorkspaceMode;
-    completedAtIso: string;
-  }
-): Pick<
+export function buildSetupCompletionPatch(choice: {
+  workspaceName?: string;
+  mode: InitialWorkspaceMode;
+  completedAtIso: string;
+}): Pick<
   WorkspaceSettings,
   'workspaceName' | 'workspaceNameOnboarded' | 'setupCompletedAt' | 'initialWorkspaceMode'
 > {
@@ -260,7 +281,7 @@ export function selectPresetSpeciesProfiles(
   snapshot: WorkspaceSnapshot,
   selectedNames: readonly string[]
 ): WorkspaceSnapshot['speciesProfiles'] {
-  const wanted = selectedNames.map((n) => n.trim()).filter(Boolean);
+  const wanted = selectedNames.map((name) => name.trim()).filter(Boolean);
   if (wanted.length === 0) return snapshot.speciesProfiles;
   const presetKeys = new Set(
     PREDEFINED_SPECIES_PRESETS.map((preset) => preset.name.trim().toLowerCase())
