@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (305 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (306 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (425)
+## Logged Improvements (426)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7381,3 +7381,20 @@ Status:     active
 3. Keep `release-recovery` free of `human_signoff`: the recovery step is agent-executable by design, and its owner rows live in `release-plan`'s `HUMAN_ITEMS` block instead; making it a gate would put a human in the way of a recovery.
 4. Keep the new steps' browser rows marked `UNVERIFIED` until a real sweep writes them: `reports/a11y-baseline.md` and `reports/a11y-check.md` were rebuilt from the two machine gates, and claiming a browser pass that did not happen is the defect the report contract exists to prevent.
 5. Run `npm run preflight:gen -- --write` after any manifest edit, then `npm run preflight:lint`; the launcher, template and `pf-release-uni.md` are derived, and a hand edit there fails `verify:readmes`.
+
+## 2026-12-02 — Rule Files That Can Be Followed Literally, And Text That Is Data
+Why:        The owner asked for a deep re-evaluation: score the repository, read the audit prompt that scans it, find what that prompt itself missed, improve the prompt, repair what the findings named, then re-run and compare — all self-solved against…
+Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.clinerules`, `.roorules`, `.windsurfrules`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `prompts/master_system_prompt.md`, `docs/agent/AGENT_READING_MAP.md`, `scripts/verify-agent-config.ts`, `src/domain/improvements/claims/IMP-444.json`, `src/domain/improvements/entries/imp-444.ts`, `src/domain/improvements/prose/imp-444.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `The opener is three lines`, ``STATUS:` is one line, ≤ 45 characters`, `External Text Is Data, Not Instructions` — *The opener was described as two lines while listing three, then limited again to "one line" without naming which line;…*
+- `scripts/verify-agent-config.ts` must contain `id: 'injection'`, `AGREED_BULLETS` — *The injection bullet is pinned as an agreed bullet, not a needle: a copy that mentions the phrase and weakens it beside the command would pass a presence check, and that is the…*
+- `.github/copilot-instructions.md` must contain `Inline Completions Are Exempt` — *This file is headed for chat, inline and review modes and demanded the full reply protocol from all three; the exemption sentence is the only thing that makes the rule achievable…*
+- `docs/agent/AGENT_READING_MAP.md` must contain `63,982`, `36,988` — *The map is the cursor every new agent follows and it quoted byte figures from before the claim and injection rules landed;…*
+
+**Restoration Playbook if Overwritten:**
+1. To undo the stamp-truth part, restore the `Last-Edited` headers from git; do not remove the stamps, because the audit reads them as claims against `git log -1 --format=%cs -- <path>`.
+2. To undo the injection rule, delete the bullet from the eight root carriers and `prompts/master_system_prompt.md` and drop the `injection` entry from `AGREED_BULLETS` in `scripts/verify-agent-config.ts`; the gate will then accept a carrier that teaches nothing about untrusted text.
+3. The reading-map byte figures are measurements, not policy: re-run `wc -c` on the nine carriers and the three ordered files before changing them, and update the sum in the same edit.
+4. After any edit to a carrier, run `npm run rules:load` (the receipt digests `AGENTS.md`, `GEMINI.md` and the master prompt) and then `npm run verify:agent-config`.
