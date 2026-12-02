@@ -27,7 +27,10 @@ vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
 
 import { markPriorUseSentinelFromSnapshot } from '../opfsStorage';
 import { IDB_FALLBACK_SNAPSHOT_KEY, IDB_PRIMARY_KEY } from '../sqliteIdbPersistence';
-import { WebSqliteAdapter } from '../webSqliteAdapter';
+import * as crashLogger from '../crashLogger';
+import * as storageProtection from '../storageProtection';
+import * as sqliteIdbPersistence from '../sqliteIdbPersistence';
+import { SQLITE_SCHEMA_VERSION, WebSqliteAdapter } from '../webSqliteAdapter';
 
 interface MockRequest<T = unknown> {
   result: T | null;
@@ -331,5 +334,97 @@ describe('WebSqliteAdapter cross-tab and reset transitions', () => {
     const reloaded = await reopened.initialize();
     expect(reloaded.animals.some((a) => a.id === 'rebuild-1')).toBe(false);
     expect(reloaded.animals).toEqual([]);
+  });
+});
+
+describe('WebSqliteAdapter failure arms that recovery depends on', () => {
+  it('reports an unreadable rolling-backup index instead of failing the recovery search', async () => {
+    const kv = installInMemoryIdb();
+    const adapter = new WebSqliteAdapter('dead-arm-rolling');
+    const diagnostic = vi.spyOn(crashLogger, 'logDiagnosticEvent');
+    vi.spyOn(storageProtection, 'listRollingSnapshotBackups').mockRejectedValueOnce(
+      new Error('rolling index unreadable')
+    );
+
+    const snapshot = await adapter.initialize({ allowSeedFresh: true });
+
+    expect(snapshot.animals).toEqual([]);
+    expect(diagnostic).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: 'warn',
+        category: 'storage',
+        message: expect.stringContaining('Rolling backup scan failed'),
+      })
+    );
+    diagnostic.mockRestore();
+    expect(kv.size).toBeGreaterThan(0);
+  });
+
+  it('falls back to the caller default and reports the row when a stored record is malformed JSON', async () => {
+    const kv = installInMemoryIdb();
+    const adapter = await bootEmpty(kv, 'dead-arm-json');
+    const internals = adapter as unknown as {
+      safeParseJson(raw: unknown, fallback: unknown, contextLabel: string): unknown;
+    };
+    const diagnostic = vi.spyOn(crashLogger, 'logDiagnosticEvent');
+
+    const parsed = internals.safeParseJson('{ not json', { safe: true }, 'animal row');
+
+    expect(parsed).toEqual({ safe: true });
+    expect(diagnostic).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining('Auto-recovered malformed JSON in animal row'),
+      })
+    );
+    diagnostic.mockRestore();
+  });
+
+  it('keeps the recovered snapshot in JSON mode and reports when the fresh SQLite rebuild fails', async () => {
+    const kv = installInMemoryIdb();
+    const adapter = await bootEmpty(kv, 'dead-arm-rebuild');
+    const snapshot = makeEmptySnapshot();
+    const internals = adapter as unknown as {
+      tryRestoreIntoFreshSqliteDbLocked(target: WorkspaceSnapshot): Promise<boolean>;
+      replaceSnapshotLocked(target: WorkspaceSnapshot, reason: string): Promise<void>;
+    };
+    internals.replaceSnapshotLocked = () =>
+      Promise.reject(new Error('the rebuild write was refused'));
+    const diagnostic = vi.spyOn(crashLogger, 'logDiagnosticEvent');
+
+    const rebuilt = await internals.tryRestoreIntoFreshSqliteDbLocked(snapshot);
+
+    expect(rebuilt).toBe(false);
+    expect(diagnostic).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining('Fresh SQLite rebuild failed'),
+      })
+    );
+    diagnostic.mockRestore();
+  });
+
+  it('rejects a database file written by a newer build instead of importing it', async () => {
+    const kv = installInMemoryIdb();
+    const adapter = await bootEmpty(kv, 'dead-arm-future');
+    const internals = adapter as unknown as {
+      SQL: {
+        Database: new () => { run(sql: string): void; export(): Uint8Array; close(): void };
+      };
+    };
+    const futureDb = new internals.SQL.Database();
+    futureDb.run(`PRAGMA user_version = ${SQLITE_SCHEMA_VERSION + 1}`);
+    const futureBytes = futureDb.export();
+    futureDb.close();
+
+    await expect(adapter.importRawSqliteBytes(futureBytes)).rejects.toThrow();
+  });
+
+  it('surfaces an IndexedDB delete refusal from the clean rebuild instead of reporting success', async () => {
+    const kv = installInMemoryIdb();
+    const adapter = await bootEmpty(kv, 'dead-arm-clean');
+    vi.spyOn(sqliteIdbPersistence, 'idbDelete').mockRejectedValueOnce(
+      new Error('the browser refused the delete')
+    );
+
+    await expect(adapter.rebuildCleanDatabase()).rejects.toThrow('the browser refused the delete');
   });
 });

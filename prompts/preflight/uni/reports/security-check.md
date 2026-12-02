@@ -467,6 +467,13 @@ workflow — two at 16:13Z and 16:37Z, one at 16:50Z, each answering `HTTP 204` 
 which is why no APK conclusion exists for a tip newer than `43183786`. The gap is the platform's, and
 the last thing it needs is another local pass dressed up as a workflow result.
 
+The outage then went all the way down: at 16:55Z `githubstatus.com` reports **Actions: major
+outage**. The five runs that had just been queued for `43ea13cd` (this record's own commit) were no
+longer readable a minute later, and the run list stops at 16:33Z. There is nothing left to read on a
+tip newer than the ones above until the platform serves runs again, so that is where this run's
+measurement ends — with the greens named, the reds diagnosed and repaired, and the outage named as
+the one thing that stands between the newest tip and its own conclusion.
+
 ### After the recovery: a green CI at last, and the preflight red it exposed
 
 Actions came back at 16:36Z. The two re-runs were superseded by fresh runs for the same commit, and
