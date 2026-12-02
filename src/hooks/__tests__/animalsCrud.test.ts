@@ -204,6 +204,54 @@ describe('archiveAnimalsAction', () => {
     await archiveAnimalsAction(deps, [], true);
     expect(deps.enqueueStoreMutation).not.toHaveBeenCalled();
   });
+
+  it('reports the archive failure and skips both toast and reload when the batch write fails', async () => {
+    const { deps } = makeDeps();
+    (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error('disk full')
+    );
+
+    await archiveAnimalsAction(deps, ['a1'], true);
+
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'archive animal(s)',
+      expect.any(Error)
+    );
+    expect(deps.reloadFromAdapter).not.toHaveBeenCalled();
+    expect(deps.notify).not.toHaveBeenCalled();
+  });
+
+  it('labels a failed restore as its own action', async () => {
+    const retired = animal({ id: 'a1', archived: true, status: 'Sold' });
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([retired]) } });
+    (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error('locked')
+    );
+
+    await archiveAnimalsAction(deps, ['a1'], false);
+
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'restore animal(s)',
+      expect.any(Error)
+    );
+    expect(deps.notify).not.toHaveBeenCalled();
+  });
+
+  it('reports when the outbox write fails after the batch was already saved', async () => {
+    const { deps } = makeDeps();
+    (deps.recordOutboxOps as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error('outbox full')
+    );
+
+    await archiveAnimalsAction(deps, ['a1'], true);
+
+    expect(deps.adapter.saveAnimalsBatch).toHaveBeenCalledTimes(1);
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'archive animal(s)',
+      expect.any(Error)
+    );
+    expect(deps.notify).not.toHaveBeenCalled();
+  });
 });
 
 describe('deleteAnimalsBatchAction', () => {

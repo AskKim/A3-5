@@ -101,6 +101,7 @@ const PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1';
 
 let cachedDefaultPedigreeBridge: IPlatformBridge | null = null;
 let runtimeDefaultsInitialized = false;
+let bridgeDiagnosticsUnsubscribe: (() => void) | null = null;
 
 export function createPedigreePlatformBridge(options: PlatformBridgeOptions = {}): IPlatformBridge {
   return createPlatformBridge({
@@ -174,6 +175,20 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
   } else {
     configureCapturedIdeasBackingStore(null);
   }
+  // The engine bridge buffers its own diagnostics because `@engine` may not import the app's crash
+  // logger. Forward them here so a failed OPFS, IndexedDB or share call reaches the diagnostics
+  // panel and the support bundle instead of dying in a ring nothing reads.
+  bridgeDiagnosticsUnsubscribe?.();
+  bridgeDiagnosticsUnsubscribe =
+    activeBridge.onDiagnostic?.((event) => {
+      logDiagnosticEvent({
+        level: event.level,
+        category: 'runtime',
+        message: `[${event.code}] ${event.message}`,
+        ...(event.meta ? { details: event.meta } : {}),
+      });
+    }) ?? null;
+
   runtimeDefaultsInitialized = true;
   return activeBridge;
 }

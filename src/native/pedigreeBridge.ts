@@ -1150,15 +1150,22 @@ export function createPedigreeBridgePlatformAdapter(
       baseBridge?.logDiagnostic(level, code, message, meta);
     },
     getDiagnosticEvents() {
-      return nativeBridge.getDiagnosticEvents().map((ev) => ({
+      const nativeEvents = nativeBridge.getDiagnosticEvents().map((ev) => ({
         timestamp: ev.timestamp,
         level: ev.level,
         code: ev.code,
         message: ev.message,
       }));
+      const engineEvents = baseBridge?.getDiagnosticEvents?.() ?? [];
+      // Two rings, one list: the native shell records what the WebView host did, the engine bridge
+      // records what the app did inside it. A reader that sees only the native ring cannot tell a
+      // missing capability from a failed call.
+      return [...engineEvents, ...nativeEvents].sort((a, b) =>
+        a.timestamp.localeCompare(b.timestamp)
+      );
     },
     onDiagnostic(listener) {
-      return nativeBridge.onDiagnostic((ev) => {
+      const unsubscribeNative = nativeBridge.onDiagnostic((ev) => {
         listener({
           timestamp: ev.timestamp,
           level: ev.level,
@@ -1166,6 +1173,11 @@ export function createPedigreeBridgePlatformAdapter(
           message: ev.message,
         });
       });
+      const unsubscribeEngine = baseBridge?.onDiagnostic?.(listener) ?? (() => {});
+      return () => {
+        unsubscribeNative();
+        unsubscribeEngine();
+      };
     },
     openDevPanel() {
       return nativeBridge.openDevPanel();

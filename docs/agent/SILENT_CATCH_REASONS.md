@@ -26,7 +26,9 @@ when it contains none of: `logDiagnosticEvent`, `recordDiagnostic`, `logDiagnost
 added.
 
 Measured 2026-12-02: **494 silent catches across 92 files**. This is a static scan, not a coverage
-run: it counts shape, not whether a test produces the error. It therefore overlaps the audit's 459
+run: it counts shape, not whether a test produces the error. §4 re-measures the same tree with the
+gate's reporter-aware token list (**472 silent, 231 without a written reason**); treat that as the
+current number and this one as the audit's original pass. It therefore overlaps the audit's 459
 without being identical (different reach, and this handoff added reporters that the audit's regex did
 not know about).
 
@@ -93,3 +95,23 @@ one-line comment saying which. Anything else must record a diagnostic (or an inj
 `@engine`), and a silent catch that hides a *write* failure — the case where the user believes data
 was saved — is never acceptable. The next sweep should extend this table rather than restart the
 count.
+
+## 5. The ratchet that holds this file to its own rule
+
+`npm run verify:silent-catches` runs in the `verify` chain and in CI. It is a static scan of tracked
+non-test `.ts`/`.tsx` under `src/` and it fails a `catch` that is **silent** (no reporter call, no
+rethrow) and carries **no comment**.
+
+- A **reporting** body calls one of: `report*`, `logDiagnostic*`, `recordDiagnostic*`, a hook name
+  (`onError`, `onReadError`, `onParseError`, `onDiagnosticEvent`), `console.*`, `notify(`, `postMessage`,
+  `setErrorMessage`, `emitAsyncErrorToast`, or it rethrows.
+- A **silent** body passes only with a `//` or `/* */` comment inside it — the §4 rule, enforced.
+- `scripts/silent-catch-baseline.json` records the uncommented silent catches per file. A file may sit
+  at or below its count, a new file may have none, and a count above the baseline fails with
+  `file:line` and the remedy. `--write-baseline` is the only way to raise one, so the raise is a
+  reviewed diff; a lowered count prints a reminder to record the shrink.
+
+Measured on 2026-12-02 (landed tree, after `verify:coverage` on the same tip): **472 silent catches,
+231 of them with no written reason across 75 files**. That supersedes the §1 figures — those were
+measured before the reporter-aware scan and before this gate existed, so they count shape the way the
+older token list did.
