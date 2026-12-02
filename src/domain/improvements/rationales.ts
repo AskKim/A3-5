@@ -1351,8 +1351,4 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The binder section builders moved out of `binder.ts` into this module; the invariant now lives here, so the explanation must name the file the check reads.',
   'IMP-041#src/domain/binderSections.ts#6':
     'Same split: the section builders are only reachable through this module now, and a missing explanation would make the invariant unverifiable for a reader.',
-  'IMP-028#src/domain/binderSections.ts#1':
-    'The over-capacity marker moved with the page builders: `binderSections.ts` renders the cage sheet, so the guard follows the words instead of watching the assembler that no longer holds them.',
-  'IMP-041#src/domain/binderSections.ts#1':
-    'Show placements, the E-Leg vault and the `Show Legs / GC Progress` heading are page-builder output, so the guard watches `binderSections.ts`, where the HTML that must keep them is written.',
 };
