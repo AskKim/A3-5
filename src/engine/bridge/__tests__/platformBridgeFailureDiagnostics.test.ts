@@ -85,13 +85,13 @@ describe('PlatformBridge failure diagnostics', () => {
 describe('PlatformBridge export, print and storage failure arms', () => {
   const bytes = new Uint8Array([1, 2, 3]);
   const exportRequest = {
-    filename: 'herd.json',
+    filename: 'data.json',
     mimeType: 'application/json',
     mode: 'save' as const,
     bytes,
   };
-  const printRequest = { title: 'Herd report', htmlContent: '<p>herd</p>' };
-  const storageOperation = { action: 'read' as const, key: 'pedigree_db' };
+  const printRequest = { title: 'Store report', htmlContent: '<p>store</p>' };
+  const storageOperation = { action: 'read' as const, key: 'app_db' };
 
   beforeEach(() => {
     vi.unstubAllGlobals();
