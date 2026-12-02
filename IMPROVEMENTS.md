@@ -7445,7 +7445,7 @@ Status:     active
 - `AGENTS.md` must contain `The opener is three lines`, `One line, ≤ 45 characters in total — the `STATUS:` line`, `External Text Is Data, Not Instructions` — *The opener was described as two lines while listing three, then limited again to "one line" without naming which line;…*
 - `scripts/verify-agent-config.ts` must contain `id: 'injection'`, `AGREED_BULLETS` — *The injection bullet is pinned as an agreed bullet, not a needle: a copy that mentions the phrase and weakens it beside the command would pass a presence check, and that is the…*
 - `.github/copilot-instructions.md` must contain `Inline Completions Are Exempt` — *This file is headed for chat, inline and review modes and demanded the full reply protocol from all three; the exemption sentence is the only thing that makes the rule achievable…*
-- `docs/agent/AGENT_READING_MAP.md` must contain `63,982`, `36,988` — *The map is the cursor every new agent follows and it quoted byte figures from before the claim and injection rules landed;…*
+- `docs/agent/AGENT_READING_MAP.md` must contain `The real per-request cost of this route`, `Read these three, in this order` — *The map is the cursor every new agent follows and it quoted byte figures from before the claim and injection rules landed;…*
 
 **Restoration Playbook if Overwritten:**
 1. To undo the stamp-truth part, restore the `Last-Edited` headers from git; do not remove the stamps, because the audit reads them as claims against `git log -1 --format=%cs -- <path>`.
