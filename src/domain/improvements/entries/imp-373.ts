@@ -40,9 +40,9 @@ export const IMP_373: ImprovementEntry = {
     },
     {
       filePath: 'vitest.config.ts',
-      requiredSubstrings: ["'src/storage/**': { statements: 72"],
+      requiredSubstrings: ["'src/storage/**': { statements:"],
       rationale:
-        'The storage floor is the number this suite earned; leaving it at 70 lets a later slice remove the recovery suite without the gate noticing.',
+        'The storage floor is the number this suite earned; leaving it at 70 lets a later slice remove the recovery suite without the gate noticing. The number itself now lives in IMP-444 so the next ratchet edits one place.',
     },
     {
       filePath: 'scripts/chunk-budget.json',
