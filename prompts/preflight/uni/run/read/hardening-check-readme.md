@@ -12,7 +12,7 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 - **How often:** every sweep. It is `REUSABLE`, so it is never retired.
 - **Which assistant runs it:** AI Studio or Freebuff (Phase A — static only).
 - **What it will not do:** fix anything, run `npm audit`, or re-derive the advisory list that the security step owns.
-- **How you know it worked:** `OK [hardening-check] crit=<n> high=<n> warn=<n> info=<n>` with a report path.
+- **How you know it worked:** `OK [hardening-check] crit=<n> high=<n> warn=<n> info=<n> severity=crit<n>/high<n>/med<n>/low<n>/info<n> report=prompts/preflight/uni/reports/hardening-audit.md`.
 
 ---
 
@@ -22,8 +22,8 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 - **Step ID:** hardening-check - **Type:** REUSABLE - **Phase:** A (ai-studio | freebuff)
 - **Run it when:** every sweep. Depends on `hardening-setup` having produced `docs/THREAT_MODEL.md`.
 - **Reads:** `docs/THREAT_MODEL.md` (as data), `src/`, `public/`, `index.html`, `src/domain/importers/`, the ZIP readers, `scripts/layer-allowlist.json`, `scripts/chunk-cycle-allowlist.json`.
-- **Writes:** `prompts/preflight/uni/reports/hardening-audit.md` and one line in `prompts/preflight/uni/reports/_triage.md`. Nothing else.
-- **Pass signal:** `OK [hardening-check] crit=0 high=0 ...`.
+- **Writes:** `prompts/preflight/uni/reports/hardening-audit.md` and one line in `prompts/preflight/uni/reports/_triage.md`. Nothing else. The report is written every run, a blocked one included, with the required headings `## Verdict`, `## Inventory`, `## Unresolved` (an explicit `None.` when clear), `## Files Changed` and a closing `SEVERITY:` line matching the counts passed to `--severity`.
+- **Pass signal:** `OK [hardening-check] crit=0 high=0 ... report=prompts/preflight/uni/reports/hardening-audit.md`.
 - **Fail signal:** `STEP_BLOCKED [hardening-check]: ...` when the scan could not run — never when it merely found something.
 - **Non-blocking, not silent:** a finding never halts the launcher, but a `[CRIT]` is named in the exit line so the triage ratchet can fail on an unowned one.
 - **Deferred to Phase B:** external URLs in `dist/`, manifest/icon/service-worker integrity and the gzip budget are recorded as `deferred_gates` and run by `ci-guide`; never reported as a pass here.

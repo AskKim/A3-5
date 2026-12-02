@@ -29,6 +29,12 @@
 
 - Update `docs/handoff-state.json` with the platform classification and clear `last_error`. Do not edit application code in this step; if a check fails, log the exact command and the first failure line.
 
-# 4\. Exit Contract
+# 4\. Findings Report (required every run)
 
-- Emit `OK [ai-baseline] files=0` plus a one-line environment summary, or `STEP_BLOCKED [ai-baseline]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
+- Write `prompts/preflight/uni/reports/ai-baseline.md` before the exit banner, including when you block; it is a completion record, not an audit.
+- Headings, present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` when a baseline check failed), `## Inventory` (runner identity, the shell observables — git, node, npm — `npm ci` status, `preflight:lint`, `lint`, `.env.example`, and the `/import/` + `/old/` 403 probes), `## Unresolved` (`None.` or one row per failing check with the exact command, first failure line and owner action), `## Files Changed` (the state file only, matching `touched_files`).
+- Close with `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, the same counts you pass to `preflight-log.mjs --severity`.
+
+# 5\. Exit Contract
+
+- Emit `OK [ai-baseline] files=0 report=prompts/preflight/uni/reports/ai-baseline.md` plus a one-line environment summary, or `STEP_BLOCKED [ai-baseline]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`

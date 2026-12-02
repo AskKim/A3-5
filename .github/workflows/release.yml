@@ -26,6 +26,11 @@ on:
         required: false
         default: false
         type: boolean
+      allow_warts:
+        description: "Release even though PreFlight has open critical/high findings or steps that reported nothing"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -63,6 +68,20 @@ jobs:
         env:
           ALLOW_UNACKED: ${{ inputs.allow_unacked }}
         run: node prompts/preflight/uni/scripts/human-ack.mjs --check --allow-unacked "$ALLOW_UNACKED"
+
+      - name: Refuse the release while a PreFlight wart is open
+        # Reads the severity each step logged in docs/handoff-state.json, plus whether the report
+        # that step declared is actually on disk. A step with no counts, a missing report, or no
+        # entry for this branch and version is unknown, and unknown is not zero — so this fails
+        # instead of letting the tag pass quietly. allow_warts is the deliberate, logged override.
+        env:
+          ALLOW_WARTS: ${{ inputs.allow_warts }}
+        run: |
+          if [ "$ALLOW_WARTS" = "true" ]; then
+            node prompts/preflight/uni/scripts/preflight-final-report.mjs --gate || echo "WART_GATE: overridden — allow_warts=true on this dispatch"
+          else
+            node prompts/preflight/uni/scripts/preflight-final-report.mjs --gate
+          fi
 
       - name: Verify cross-file version alignment
         env:

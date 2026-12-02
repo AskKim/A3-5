@@ -32,6 +32,7 @@ import AGENT_EXPECTATIONS_MARKDOWN from '../app/adminDocs/AGENT_EXPECTATIONS.md?
 import PRE_RELEASE_VERIFICATION_MARKDOWN from '../app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md?raw';
 import { HumanAttentionRegisterPage } from './HumanAttentionRegisterPage';
 import { MarkdownLite } from './MarkdownLite';
+import { DialogShell } from './DialogShell';
 
 interface AdminScreenProps {
   onBackToSettings: () => void;
@@ -232,12 +233,11 @@ export function AdminScreen({
       </section>
 
       {openDocContent ? (
-        <div
+        <DialogShell
+          ariaLabelledBy="admin-doc-title"
+          onBackdropDismiss={() => setOpenDoc(null)}
+          tabIndex={undefined}
           className="fixed inset-0 kb-overlay-lg z-50 flex items-start justify-center overflow-hidden bg-black/40"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="admin-doc-title"
-          onClick={() => setOpenDoc(null)}
         >
           <div
             className={`${CARD_CLASS} w-full max-w-3xl kb-sheet-85vh overflow-y-auto`}
@@ -269,7 +269,7 @@ export function AdminScreen({
               <MarkdownLite source={openDocContent.body} />
             </div>
           </div>
-        </div>
+        </DialogShell>
       ) : null}
     </section>
   );

@@ -96,6 +96,7 @@ import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { SearchableParentPicker } from './SearchableParentPicker';
+import { DialogShell } from './DialogShell';
 
 interface AnimalEditorModalProps {
   initialAnimal: Animal | null;
@@ -801,12 +802,9 @@ export function AnimalEditorModal({
   };
 
   return (
-    <div
-      ref={dialogRef}
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      aria-label={isEditing ? `Edit ${initialAnimal?.name}` : `Register ${speciesProfile.name}`}
+    <DialogShell
+      dialogRef={dialogRef}
+      ariaLabel={isEditing ? `Edit ${initialAnimal?.name}` : `Register ${speciesProfile.name}`}
       className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-90vh flex flex-col overflow-hidden">
@@ -1991,6 +1989,6 @@ export function AnimalEditorModal({
         </form>
         )}
       </div>
-    </div>
+    </DialogShell>
   );
 }

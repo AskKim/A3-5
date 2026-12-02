@@ -373,6 +373,13 @@ if (existsSync(handoffPath) && statSync(handoffPath).size <= MAX_FILE_SIZE) {
     // Invalid JSON is already reported above.
   }
 }
+for (const step of manifestSteps) {
+  if (typeof step.report !== 'string' || !/^reports\/[a-z0-9-]+\.md$/.test(step.report)) {
+    errors.push(
+      `Manifest step "${step.id}" declares no report; every step writes \`reports/<step>.md\` so the final report can link it and name it unknown when it is missing`
+    );
+  }
+}
 const declaredReports = coverage.reports && typeof coverage.reports === 'object' ? coverage.reports : {};
 for (const [stepId, reportPaths] of Object.entries(declaredReports)) {
   if (!manifestSteps.some((step) => step.id === stepId)) {

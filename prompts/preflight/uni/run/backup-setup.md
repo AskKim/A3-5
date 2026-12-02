@@ -28,6 +28,12 @@
 
 - Write the exact restore command for this repository into the step report (`git clone <bundle> <dir>` / `git bundle unbundle`), so a future run does not have to rediscover it.
 
-# 4\. Exit Contract
+# 4\. Findings Report (required every run)
 
-- Emit `OK [backup-setup] files=0` with the snapshot path, verified status, and restore command, or `STEP_BLOCKED [backup-setup]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
+- Write `prompts/preflight/uni/reports/backup-setup.md` before the exit banner, including when you block; it is a completion record, and it is the durable copy of the restore command.
+- Headings, present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` when no verified snapshot could be produced), `## Inventory` (HEAD sha, branch, snapshot path and byte size, the verify result, the documented restore command, the application-level export path confirmed), `## Unresolved` (`None.` or one row per missing backup surface with the owner action), `## Files Changed` (`None.` — the snapshot lives outside the repository).
+- Close with `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, the same counts you pass to `preflight-log.mjs --severity`.
+
+# 5\. Exit Contract
+
+- Emit `OK [backup-setup] files=0 report=prompts/preflight/uni/reports/backup-setup.md` with the snapshot path, verified status, and restore command, or `STEP_BLOCKED [backup-setup]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`

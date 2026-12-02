@@ -76,6 +76,7 @@ import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { downloadTextFile } from '../utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
+import { DialogShell } from './DialogShell';
 
 interface JudgeNotebookScreenProps {
   activeData: ActiveSpeciesData;
@@ -1859,15 +1860,10 @@ export function JudgeNotebookScreen({
 
       {/* ASSIGNMENT EDITOR MODAL */}
       {assignmentModalOpen && (
-        <div
-          ref={assignmentDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={`${baseId}-assign-title`}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeAssignmentModal();
-          }}
+        <DialogShell
+          dialogRef={assignmentDialogRef}
+          ariaLabelledBy={`${baseId}-assign-title`}
+          onBackdropDismiss={closeAssignmentModal}
           className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
@@ -2387,20 +2383,15 @@ export function JudgeNotebookScreen({
               </button>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {/* CLUB CONTACT EDITOR MODAL */}
       {clubModalOpen && (
-        <div
-          ref={clubDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={`${baseId}-club-title`}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeClubModal();
-          }}
+        <DialogShell
+          dialogRef={clubDialogRef}
+          ariaLabelledBy={`${baseId}-club-title`}
+          onBackdropDismiss={closeClubModal}
           className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
@@ -2565,20 +2556,15 @@ export function JudgeNotebookScreen({
               </button>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {/* EXPENSE EDITOR MODAL */}
       {expenseModalOpen && (
-        <div
-          ref={expenseDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={`${baseId}-exp-title`}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeExpenseModal();
-          }}
+        <DialogShell
+          dialogRef={expenseDialogRef}
+          ariaLabelledBy={`${baseId}-exp-title`}
+          onBackdropDismiss={closeExpenseModal}
           className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
@@ -2808,7 +2794,7 @@ export function JudgeNotebookScreen({
               </button>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {/* PRINTABLE CONTRACT PREVIEW */}
