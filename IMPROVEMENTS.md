@@ -6579,18 +6579,21 @@ Status:     active
 
 ## 2026-12-01 — A Hand-Resolved Merge Rebuilds the Renders Before It Commits
 Why:        Two merges in one session were resolved by hand and committed with `git commit`, which fires `post-merge` for neither, so the committed IMPROVEMENTS.md and MODULES.md were the pre-merge renders.…
-Changed:    `.githooks/pre-commit`, `scripts/post-git-merge.sh`, `scripts/install-git-hooks.mjs`
+Changed:    `.githooks/pre-commit`, `scripts/post-git-merge.sh`, `scripts/install-git-hooks.mjs`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/__tests__/postGitMergeHook.test.ts`
 Rejected:   Waiting for `npm run verify` to catch it: verify runs after the commit exists, so the red lands on main instead of the commit — which is exactly how two merges reddened main in one session.
 Status:     active
 
 **Automated Invariants Checked:**
 - `.githooks/pre-commit` must contain `post-git-merge.sh --stage` — *The hook is the only thing that rebuilds the renders on a commit that is not a merge; without it the post-merge path is the whole guard again.*
-- `scripts/post-git-merge.sh` must contain `--stage`, `git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md` — *Rendering without staging leaves the fresh files dirty, so the commit still carries the stale render it was meant to replace.*
+- `scripts/post-git-merge.sh` must contain `--stage`, `git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md`, `STALE RENDERS`, `exit 1` — *Rendering without staging leaves the fresh files dirty, so the commit still carries the stale render it was meant to replace.…*
+  - Forbidden regression: `node_modules missing — run`, `|| true`
+- `src/domain/__tests__/postGitMergeHook.test.ts` must contain `STALE RENDERS`, `node_modules is missing` — *The missing-dependency path is the one that left a stale ledger in the tree, so the real hook is driven in a throwaway repository with no `node_modules`, with a failing render…*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the rebuild in `pre-commit` on every commit: it is idempotent, it costs a few seconds, and it is the only hook a hand-resolved merge fires.
 2. If a commit ever lands with a stale render anyway, run `npm run regen:ledgers` and `npx tsx scripts/list-modules.ts --write` and commit the result — never hand-edit either file.
 3. A clone that never ran `npm run prepare` has no hooks at all; CI still runs `verify`, so the guard degrades from immediate to after-the-push rather than disappearing.
+4. The hook needs `node_modules`: a merge or commit made before `npm ci` now ends with the `STALE RENDERS` block instead of a quiet stale ledger. Install, run the render it names, then commit.
 
 ## 2026-12-01 — A Merged Plan Hold Rebuilds Its Marker From the Claim
 Why:        Two chats can be on different handoffs and both land, and the repo already regenerates its rendered ledgers after a merge for exactly that reason.…

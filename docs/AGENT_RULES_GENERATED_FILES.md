@@ -13,6 +13,9 @@ conflicting on it — that file is inert until the driver exists, and `scripts/i
 `.githooks/post-merge` and `post-rewrite` then call `scripts/post-git-merge.sh`, which re-renders all
 three from the merged registry and sources. **Never hand-resolve a rendered file:** regenerate it, and
 commit the result (amend the rebased commit). `npm run verify` still fails if that render never ran.
+A render that cannot run — `node_modules` missing, or any step exiting non-zero — prints a
+`STALE RENDERS` block and exits 1 instead of warning and exiting 0, and in `--stage` mode that
+refuses the commit, so a merge cannot end looking clean with the pre-merge ledger in the tree.
 
 - **A claim is a pair, and it self-repairs.** A plan's `held_by:` with
 `docs/plans/claims/<plan>.json`, and an id's `claims/IMP-NNN.json` with its entry's `claimToken`,
