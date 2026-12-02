@@ -27,7 +27,7 @@ export function HerdModalSuspenseBoundary({
     <RouteErrorBoundary routeKey={routeKey} routeLabel={label} onNavigateHome={onClose}>
       <Suspense
         fallback={
-          <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center">
             <div className="w-full max-w-md">
               <RouteLoadingFallback label={label} />
             </div>

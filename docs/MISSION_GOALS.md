@@ -1,5 +1,13 @@
 # Mission Goals
 
+## PART 1 — FOR HUMANS
+
+When this project is handed to an automated judge, the goal has to name a real file and a finish line
+the judge can actually see. A vague goal such as "finish the handoff" gives the judge nothing to
+check. This page explains why, and gives you a goal template you can paste for a `/mission` run.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 `/mission` hands the goal to a judge model that keeps an agent working until the goal is met. The
 judge runs in its own fresh context: it sees the transcript and the tool names, never file contents,
 and it never edits or runs anything. So a goal is only useful if its target and its finish line are

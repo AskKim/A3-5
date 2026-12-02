@@ -166,6 +166,9 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | File | Holds |
 | --- | --- |
 | `speciesDashboard/CagesNewCageForm.tsx` | The Cages & Pens "Add Location" card — eleven fields, the collapsible feedlot / maintenance section, Cancel and Save; field state, the section flag and the submit handler stay with the screen. |
+| `speciesDashboard/SpeciesFeedBlock.tsx` | The Feed Inventory & Lot Ledger card body — heading row, recall banner, three stock figures and the first three lots; batches, the summary memo and navigation stay with the screen. |
+| `speciesDashboard/SpeciesShowsList.tsx` | The shows list — empty state and each show row with its leg badges, details, Entry Form / Remark Cards / edit / delete actions and E-Leg thumbnails; the handlers and lightbox stay with the screen. |
+| `speciesDashboard/SpeciesShowEditorHeader.tsx` | The show editor dialog's heading row — Award title switching between Add and Edit, explanation line and the close button; the submit lock and close handler stay with the screen. |
 | `speciesDashboard/SpeciesShowsHeader.tsx` | The "Shows & Events" header row — drag handle, title with block number, species subtitle, reorder controls and Add Show; the editor state and reorder wiring stay with the screen. |
 | `speciesDashboard/SpeciesCagesList.tsx` | The Cages & Pens list body — each location's row with occupancy and occupants, edit/remove buttons, the inline edit form, the quick-assign select and the over-capacity prompt; every value, setter, lock and handler stays with the screen. |
 | `speciesDashboard/CageOccupantChips.tsx` | The animal chips inside a cage row of the Cages & Pens list — the name opens the animal, the × removes it; presentational, with the unassign lock and store call kept by the screen. |

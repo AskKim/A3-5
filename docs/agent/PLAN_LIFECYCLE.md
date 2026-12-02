@@ -3,6 +3,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Plan claims, hold lifetimes and the improvement-claim pair
 
+## PART 1 — FOR HUMANS
+
+Several chats can work on this project at once. This page explains how a chat reserves a plan, how
+long that reservation lasts, what happens when a chat goes quiet, and how the reservation is released
+and the plan deleted once the work is finished.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 Moved out of `GEMINI.md` on 2026-12-02 to keep the file Gemini / AI Studio auto-loads on every
 request small; the rules are unchanged. What an agent must do every turn — emit the `PLANS:` line,
 claim before starting, touch on later runs, release when finishing, sync at block boundaries, land

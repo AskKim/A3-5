@@ -1660,11 +1660,11 @@ export function ClientCrmScreen({
           onClick={(e) => {
             if (e.target === e.currentTarget && !clientSubmitLock.isSubmitting) setClientDraft(null);
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
             onSubmit={(e) => void handleSaveClientForm(e)}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4 focus:outline-none"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-90vh overflow-y-auto p-5 space-y-4 focus:outline-none"
           >
             <div className="flex items-start justify-between gap-3">
               <h2 id="crm-client-modal-title" className="font-display text-lg font-semibold">
@@ -1857,11 +1857,11 @@ export function ClientCrmScreen({
               setWaitlistDraft(null);
             }
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
             onSubmit={(e) => void handleSaveWaitlistForm(e)}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 space-y-4 focus:outline-none"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-90vh overflow-y-auto p-5 space-y-4 focus:outline-none"
           >
             <div className="flex items-start justify-between gap-3">
               <h2 id="crm-waitlist-modal-title" className="font-display text-lg font-semibold">
@@ -2144,11 +2144,11 @@ export function ClientCrmScreen({
               setReservationDraft(null);
             }
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
             onSubmit={(e) => void handleSaveReservationForm(e)}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 focus:outline-none"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-5 space-y-4 focus:outline-none"
           >
             <div className="flex items-start justify-between gap-3">
               <h2 id="crm-reservation-modal-title" className="font-display text-lg font-semibold">
@@ -2486,7 +2486,7 @@ export function ClientCrmScreen({
               setPaymentModalRes(null);
             }
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
             onSubmit={(e) => void handleRecordPaymentSubmit(e)}
@@ -2580,7 +2580,7 @@ export function ClientCrmScreen({
               setCompleteSaleRes(null);
             }
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
             onSubmit={(e) => void handleCompleteSaleSubmit(e)}

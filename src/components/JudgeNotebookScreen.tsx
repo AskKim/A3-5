@@ -1868,11 +1868,11 @@ export function JudgeNotebookScreen({
           onClick={(e) => {
             if (e.target === e.currentTarget) closeAssignmentModal();
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
             onSubmit={(e) => void handleSubmitAssignment(e)}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-4 focus:outline-none"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-6 space-y-4 focus:outline-none"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -2401,11 +2401,11 @@ export function JudgeNotebookScreen({
           onClick={(e) => {
             if (e.target === e.currentTarget) closeClubModal();
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
             onSubmit={(e) => void handleSubmitClub(e)}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4 focus:outline-none"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-90vh overflow-y-auto p-6 space-y-4 focus:outline-none"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -2579,11 +2579,11 @@ export function JudgeNotebookScreen({
           onClick={(e) => {
             if (e.target === e.currentTarget) closeExpenseModal();
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
             onSubmit={(e) => void handleSubmitExpense(e)}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4 focus:outline-none"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-90vh overflow-y-auto p-6 space-y-4 focus:outline-none"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
