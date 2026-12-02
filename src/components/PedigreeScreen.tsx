@@ -78,6 +78,7 @@ import { AnimalEditorModal } from './AnimalEditorModal';
 import { AlleleProvenanceLegend, ColoredGenotypeDisplay } from './ColoredGenotypeDisplay';
 import { ColorGeneticsNotice } from './ColorGeneticsNotice';
 import { PrintPreviewModal } from './PrintPreviewModal';
+import { DialogShell } from './DialogShell';
 
 const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('./FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
@@ -2208,12 +2209,9 @@ export function PedigreeScreen({
 
       {/* Link Existing or Create New Parent Modal */}
       {linkingSlot && (
-        <div
-          ref={linkingDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Assign Parent"
+        <DialogShell
+          dialogRef={linkingDialogRef}
+          ariaLabel="Assign Parent"
           className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
         >
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-md p-6 space-y-4">
@@ -2324,7 +2322,7 @@ export function PedigreeScreen({
               </button>
             </div>
           </div>
-        </div>
+        </DialogShell>
       )}
 
       {creatingParentSlot && (
