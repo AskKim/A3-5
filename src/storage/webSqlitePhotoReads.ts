@@ -13,6 +13,7 @@
 import type { Database } from 'sql.js';
 import { sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
 import type { WorkspaceSnapshot } from '../domain/models';
+import { queryObjectsFromDb } from './sqliteSnapshotReaders';
 
   export async function loadAnimalPhotoDataUrlFromDb(
   db: Database | null,
@@ -197,6 +198,19 @@ import type { WorkspaceSnapshot } from '../domain/models';
         const val = le.receiptPhotoDataUrl || le.receiptPhotoThumbnailDataUrl || '';
         const safe = val ? sanitizeSafeRasterImageDataUrl(val) : '';
         if (safe) out[le.id] = safe;
+      }
+      return out;
+    }
+
+    if (!entryIds) {
+      const rows = queryObjectsFromDb(db, 
+        'SELECT id, receipt_photo_data_url, receipt_photo_thumbnail_data_url FROM ledger_entries'
+      );
+      for (const r of rows) {
+        const id = String(r.id || '');
+        const val = String(r.receipt_photo_data_url || r.receipt_photo_thumbnail_data_url || '');
+        const safe = val ? sanitizeSafeRasterImageDataUrl(val) : '';
+        if (id && safe) out[id] = safe;
       }
       return out;
     }
