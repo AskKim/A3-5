@@ -365,6 +365,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/hooks/useWorkspaceStore.ts',
       'src/domain/reportGenerators.ts',
       'src/domain/binder.ts',
+      'src/domain/binderSections.ts',
       'src/domain/syncAndExports.ts',
       'src/domain/pdfExporter.ts',
       'src/domain/shareablePedigreeCard.ts',

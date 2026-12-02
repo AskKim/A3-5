@@ -335,11 +335,11 @@ export function DestructiveResetLab({
           <div className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-2.5">
             <div>
               <div className="font-semibold text-[var(--workspace-danger)]">
-                4. Factory Reset &amp; Reload Default Starter Data
+                4. Factory Reset &amp; Reload Sample Herds
               </div>
               <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                Resets workspace settings, custom species, and all user data back to the clean
-                factory sample database.
+                Resets workspace settings, custom species, and all user data, then loads the sample
+                herds again — the same sample data the Getting Started screen offers.
               </p>
             </div>
             {destructiveArmed && (

@@ -329,6 +329,26 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen: 'No personal or private machine detail appears in tracked files.',
         evidence: [{ path: 'prompts/preflight/uni/run/core-hygiene.md', contains: 'Track B' }],
       },
+      {
+        id: 'settings-rotate-leaked-key',
+        title: 'Rotate the leaked Google API key in the home repository',
+        summary:
+          'Secret scanning has an open alert in AskKim/Pedigree for a Google API key committed in `firebase-applet-config.json` and copied into an export bundle. It is marked publicly leaked, and GitHub cannot tell whether the key was ever revoked.',
+        action:
+          'In Google Cloud, delete or rotate that API key; then open Security → Secret scanning → the alert and resolve it as revoked. Check the old key is refused by a call before calling it revoked.',
+        doneWhen: 'The key is dead in Google Cloud and the alert reads resolved, with the resolution comment naming the rotation date.',
+        evidence: [{ path: 'docs/THREAT_MODEL.md', contains: 'Pedigree secret-scanning alert 1' }],
+      },
+      {
+        id: 'settings-a3-5-security-toggles',
+        title: 'Turn on private vulnerability reporting for the development repo',
+        summary:
+          'AskKim/Pedigree accepts private reports; AskKim/A3-5, where every agent commit lands, answers that reporting is disabled, so `SECURITY.md` sends a reporter to a route that does not exist there. The same page holds two supply-chain toggles.',
+        action:
+          'AskKim/A3-5 → Settings → Security and quality → Advanced security → enable Private vulnerability reporting. Then decide SHA pinning: `sha_pinning_required` is false and `allowed_actions` is `all` in both repos, so a mutable action tag can run.',
+        doneWhen: 'A signed-out visitor can start a private report on A3-5, and the pinning decision is recorded rather than left at its default.',
+        evidence: [{ path: 'docs/THREAT_MODEL.md', contains: 'private vulnerability reporting is off on A3-5' }],
+      },
     ],
   },
   {

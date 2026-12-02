@@ -56,6 +56,7 @@ export type HerdScreenStore = Pick<
   | 'deleteAnimalsBatch'
   | 'deleteArchivedHerdBundle'
   | 'deleteCareLog'
+  | 'deleteSpeciesTestingData'
   | 'deleteWoolHarvest'
   | 'downloadArchivedHerdBundle'
   | 'ignoreAnimalConflicts'

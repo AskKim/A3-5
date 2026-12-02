@@ -106,6 +106,17 @@ describe('suggestionsBacklog — markdown parser, idea sanitization & exports', 
     }
   });
 
+  it('removes a script block whose end tag carries whitespace before the bracket', () => {
+    const result = sanitizeIdeaInput(
+      'Check feed costs when <script>alert(1)</script > the barn is cold'
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.sanitizedText).not.toContain('<script');
+    expect(result.sanitizedText).not.toContain('alert(1)');
+    expect(result.sanitizedText).toContain('Check feed costs when');
+  });
+
   it('rejects empty/too-short idea inputs and truncates over-limit entries cleanly', () => {
     expect(sanitizeIdeaInput('').ok).toBe(false);
     expect(sanitizeIdeaInput('  ab  ').ok).toBe(false);

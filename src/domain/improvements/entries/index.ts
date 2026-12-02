@@ -396,10 +396,16 @@ import { IMP_468 } from './imp-468';
 import { IMP_469 } from './imp-469';
 import { IMP_470 } from './imp-470';
 import { IMP_475 } from './imp-475';
+import { IMP_476 } from './imp-476';
 import { IMP_481 } from './imp-481';
 import { IMP_482 } from './imp-482';
 import { IMP_483 } from './imp-483';
+import { IMP_484 } from './imp-484';
+import { IMP_485 } from './imp-485';
 import { IMP_486 } from './imp-486';
+import { IMP_487 } from './imp-487';
+import { IMP_488 } from './imp-488';
+import { IMP_489 } from './imp-489';
 
 export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_069,
@@ -787,8 +793,14 @@ export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_469,
   IMP_470,
   IMP_475,
+  IMP_476,
   IMP_481,
   IMP_482,
   IMP_483,
+  IMP_484,
+  IMP_485,
   IMP_486,
+  IMP_487,
+  IMP_488,
+  IMP_489,
 ];

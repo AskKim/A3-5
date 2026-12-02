@@ -24,7 +24,10 @@ import type { WorkspaceStore } from '../useWorkspaceStore';
 
 // The shapes a screen renders are part of the facade door too: a component that needs them must not
 // import the 2,500-line store module just to name a type.
-export type { ActiveSpeciesData, BreedingTaskCheckoffAction } from '../useWorkspaceStore';
+export type {
+  ActiveSpeciesData,
+  BreedingTaskCheckoffAction,
+} from '../useWorkspaceStore';
 export type { WorkspaceStore } from '../useWorkspaceStore';
 export type { WorkspaceRoute } from './workspaceRoutes';
 
@@ -294,17 +297,39 @@ export type WorkspaceStoreFacadeKeys =
  * Compile-time proof that the facades cover the whole surface. If the store gains a key and no
  * facade claims it, this resolves to that key instead of `never` and the build fails here.
  */
-export type WorkspaceStoreUnfacetedKeys = Exclude<keyof WorkspaceStore, WorkspaceStoreFacadeKeys>;
+export type WorkspaceStoreUnfacetedKeys = Exclude<
+  keyof WorkspaceStore,
+  WorkspaceStoreFacadeKeys
+>;
 type AssertNever<T extends never> = T;
-export type WorkspaceStoreFacadeCoverage = AssertNever<WorkspaceStoreUnfacetedKeys>;
+export type WorkspaceStoreFacadeCoverage =
+  AssertNever<WorkspaceStoreUnfacetedKeys>;
 
 /** Identity selectors. They add no behaviour; they name a part of the store for a consumer. */
-const selectShellFacade = (store: WorkspaceStore): WorkspaceStoreShellFacade => store;
-export const selectAnimalFacade = (store: WorkspaceStore): WorkspaceStoreAnimalFacade => store;
-const selectPhotoFacade = (store: WorkspaceStore): WorkspaceStorePhotoFacade => store;
-const selectBackupFacade = (store: WorkspaceStore): WorkspaceStoreBackupFacade => store;
-const selectSyncFacade = (store: WorkspaceStore): WorkspaceStoreSyncFacade => store;
-const selectSpeciesFacade = (store: WorkspaceStore): WorkspaceStoreSpeciesFacade => store;
-const selectCalendarFacade = (store: WorkspaceStore): WorkspaceStoreCalendarFacade => store;
-const selectHusbandryFacade = (store: WorkspaceStore): WorkspaceStoreHusbandryFacade => store;
-const selectDataFacade = (store: WorkspaceStore): WorkspaceStoreDataFacade => store;
+export const selectShellFacade = (
+  store: WorkspaceStore,
+): WorkspaceStoreShellFacade => store;
+export const selectAnimalFacade = (
+  store: WorkspaceStore,
+): WorkspaceStoreAnimalFacade => store;
+export const selectPhotoFacade = (
+  store: WorkspaceStore,
+): WorkspaceStorePhotoFacade => store;
+export const selectBackupFacade = (
+  store: WorkspaceStore,
+): WorkspaceStoreBackupFacade => store;
+export const selectSyncFacade = (
+  store: WorkspaceStore,
+): WorkspaceStoreSyncFacade => store;
+export const selectSpeciesFacade = (
+  store: WorkspaceStore,
+): WorkspaceStoreSpeciesFacade => store;
+export const selectCalendarFacade = (
+  store: WorkspaceStore,
+): WorkspaceStoreCalendarFacade => store;
+export const selectHusbandryFacade = (
+  store: WorkspaceStore,
+): WorkspaceStoreHusbandryFacade => store;
+export const selectDataFacade = (
+  store: WorkspaceStore,
+): WorkspaceStoreDataFacade => store;

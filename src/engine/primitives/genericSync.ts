@@ -17,6 +17,7 @@ import {
   bytesToUtf8String,
   utf8StringToBytes,
 } from '../binaryEncoding';
+import { randomHexToken } from './randomToken';
 import { isSafeObjectKey } from './sanitization';
 
 export interface GenericSyncOperation<TEntityType extends string = string> {
@@ -40,9 +41,9 @@ export function generateGenericId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID();
   }
-  const randomPart = Math.random().toString(16).slice(2, 10);
-  const timePart = Date.now().toString(16);
-  return `op-${timePart}-${randomPart}`;
+  // The fallback is the CSPRNG token helper, not `Math.random`: an outbox id decides which queued
+  // operation wins a replay, so it should not be predictable from the id beside it.
+  return `op-${Date.now().toString(16)}-${randomHexToken(8)}`;
 }
 
 export function nowIsoUtcGeneric(): string {

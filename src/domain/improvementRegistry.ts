@@ -419,6 +419,48 @@ export function evaluateImprovementInvariants(
  * Otherwise, entries up to and including IMP-064 default to 'alpha-2',
  * and entries from IMP-065 onwards default to 'alpha-3'.
  */
+/** One invariant definition plus every entry that pins exactly the same definition. */
+export interface DuplicateInvariantDefinition {
+  filePath: string;
+  requiredSubstrings: readonly string[];
+  forbiddenSubstrings: readonly string[];
+  entryIds: string[];
+}
+
+/**
+ * Groups identical invariant definitions, so each is evaluated once and reported against every
+ * owning entry instead of the checks being repeated (and counted) once per entry.
+ *
+ * A definition is the tuple of `filePath`, `requiredSubstrings` and `forbiddenSubstrings`; only
+ * those with more than one owning entry are returned, in registry order.
+ */
+export function findDuplicateInvariants(
+  entries: readonly ImprovementEntry[] = IMPROVEMENTS_REGISTRY
+): DuplicateInvariantDefinition[] {
+  const byDefinition = new Map<string, DuplicateInvariantDefinition>();
+  for (const entry of entries) {
+    for (const inv of entry.invariants) {
+      const key = JSON.stringify([
+        inv.filePath,
+        inv.requiredSubstrings,
+        inv.forbiddenSubstrings ?? [],
+      ]);
+      const existing = byDefinition.get(key);
+      if (!existing) {
+        byDefinition.set(key, {
+          filePath: inv.filePath,
+          requiredSubstrings: inv.requiredSubstrings,
+          forbiddenSubstrings: inv.forbiddenSubstrings ?? [],
+          entryIds: [entry.id],
+        });
+      } else if (!existing.entryIds.includes(entry.id)) {
+        existing.entryIds.push(entry.id);
+      }
+    }
+  }
+  return [...byDefinition.values()].filter((definition) => definition.entryIds.length > 1);
+}
+
 export function getImprovementRelease(entry: {
   id: string;
   release?: ImprovementRelease;

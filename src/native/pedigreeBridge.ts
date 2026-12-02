@@ -7,6 +7,8 @@
  * PART 2 — FOR AI / DEVELOPERS:
  */
 
+import { randomHexToken } from '../engine/primitives/randomToken';
+
 type NativePlatform = 'android' | 'ios' | 'web';
 
 interface NativeEnvelope<TPayload extends Record<string, unknown> = Record<string, unknown>> {
@@ -169,8 +171,7 @@ function uint8ArrayToBase64(bytes: Uint8Array): string {
 }
 
 function createRequestId(prefix: string): string {
-  const randomPart = Math.floor(Math.random() * 1000000000).toString(36);
-  return prefix + '_' + Date.now().toString(36) + '_' + randomPart;
+  return prefix + '_' + Date.now().toString(36) + '_' + randomHexToken(6);
 }
 
 function parseEnvelope(raw: unknown): NativeEnvelope | null {

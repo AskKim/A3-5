@@ -284,7 +284,7 @@ lockfile is stale or a dependency change is intentional.
 | 7 | Release metadata | `package.json` version = `public/version.json` `appVersion` = `CURRENT_APP_VERSION` in `src/domain/upgradeGate.ts` = `versionName` in `android-wrapper/app/build.gradle.kts` |
 | 8 | Build (root) | `npm run build` |
 | 8b | Chunk graph | `npm run verify:chunks` — must run after `npm run build`; fails on any new circular chunk import (ratchet in `scripts/chunk-cycle-allowlist.json`) |
-| 8d | Reflow | `npm run verify:reflow-browser` (build-only; needs Chromium) |
+| 8d | Reflow | `npm run verify:reflow-browser` (build-only; needs Chromium; finishes Getting Started's documented defaults — blank name, preselected species, empty workspace — on each measurement's fresh profile before reading the route) |
 | 8c | Hidden modules | `npm run verify:hidden-omission` — must run after `npm run build`; fails when `dist/hidden-omitted.json` disagrees with `MODULE_STATUS`, an omitted screen's module name survives in an emitted asset, or the service worker still precaches it |
 | 8e | Crawl surface | `npm run verify:indexability` — must run after `npm run build`; fails when a sitemap URL has no emitted page, a canonical is not self-referential, a page's no-JS text falls under the floor or loses its anchors, JSON-LD fails to parse or repeats an `@id`, the soft-404 wiring is missing, or a large non-page artifact is reachable |
 | 8f | Module hidability | `npm run verify:module-hidability` — static, before the build; fails a registered module with no route, payload, stub or `MODULE_SHARED_CODE` reason, so a new module cannot be added unhidable |

@@ -125,47 +125,41 @@ in §4, and `script-src` never gains `unsafe-inline` — the plugin throws when 
 
 ## 10. Owner settings a commit cannot change
 
-Read 2026-12-02 with the project's `GH_TOKEN` (a fine-grained PAT authenticated as `AskKim`). It
-holds `contents`, `issues` and `pull_requests` at **write**, and `actions`, `checks`, `statuses`,
-`metadata`, Pedigree's `pages` and `repository_advisories` at read; the calls below are the ones it
-still cannot make. Each answers `403 Resource not accessible by personal access token` and names the
-missing permission in `x-accepted-github-permissions`, so every row quotes that header and the owner
-action that clears it.
+Read 2026-12-02 with the project's `GH_TOKEN` (a fine-grained PAT authenticated as `AskKim`). The
+broadened grant now answers every row below, so this table records measured state instead of a list
+of 403s: `administration`, `vulnerability_alerts`, `secret_scanning_alerts` and `security_events` are
+readable, alongside `contents`, `issues` and `pull_requests` at write.
 
 | Setting | Current state | Where | Why it matters |
 | --- | --- | --- | --- |
-| `Main` / `Release` rulesets | Pedigree `main`: require a pull request and the `Test, Typecheck & Build` check; `release`, and both A3-5 branches: `deletion` + `non_fast_forward` only, 0 bypass actors | *Settings → Rules → Rulesets* | A3-5 stays loose on purpose so the parallel agent chats land directly; Pedigree's live branches are strict |
-| `v*` tag rule | present in both repos: `refs/tags/v*`, `deletion` + `non_fast_forward`, 0 bypass actors | *Settings → Rules → Rulesets* | a released tag can no longer be moved or deleted, not even by an admin |
-| Dependabot alerts / security updates | enabled in both repos, bot PRs open in each; the read still fails: `GET /dependabot/alerts` → `403` (accepted: `vulnerability_alerts=read`) | *Settings → Security and quality → Advanced security*: grant the token **Dependabot alerts: Read** to verify this row | `.github/dependabot.yml` groups the minors and ignores the gradle-wrapper and AGP-major bumps that cannot go green |
-| Private vulnerability reporting | `enabled: true` (verified 2026-12-01: a signed-out visitor sees the button, and following it lands on sign-in before the form) | *Settings → Security and quality → Advanced security* | `SECURITY.md` points at this route |
-| Secret scanning / push protection | unreadable: `GET /secret-scanning/alerts` → `403` (accepted: `secret_scanning_alerts=read`) and `GET /repos/{o}/{r}` returns `security_and_analysis: null` without `administration=read`, so push protection's state cannot be read from either call | *Settings → Security and quality → Advanced security*: turn on **Secret scanning** and **Push protection**, then give the token **Secret scanning alerts: Read** so this row can be confirmed | a committed token is caught at push |
-| Actions default token permission | unreadable: `GET /actions/permissions/workflow` and `GET /actions/permissions` → `403` (accepted: `administration=read`) | *Settings → Actions → General → Workflow permissions*: set **Read repository contents and packages permissions** and leave **Allow GitHub Actions to create and approve pull requests** unchecked | a new workflow that forgets `permissions:` inherits it |
+| `Main` / `Release` rulesets | Pedigree `main`: require a pull request and the `Test, Typecheck & Build` check; Pedigree `Release` and all three A3-5 rulesets: `deletion` + `non_fast_forward` only, 0 bypass actors | *Settings → Rules → Rulesets* | A3-5 stays loose on purpose so the parallel agent chats land directly; Pedigree's live branches are strict |
+| `v*` tag rule | present in both — A3-5 "Release Tags", Pedigree "Release tags": `refs/tags/v*`, `deletion` + `non_fast_forward`, 0 bypass actors | *Settings → Rules → Rulesets* | a released tag cannot be moved or deleted, not even by an admin |
+| Dependabot alerts / security updates | **on in both**; `GET /dependabot/alerts` answers 200 — A3-5 **0 open**, Pedigree **3 open** (CRITICAL `cross-spawn` command injection, `>=7.0.0 <7.1.0` → 7.1.0; `minimatch` `GHSA-g3hv-75wg-m249` → 11.0.1 and `GHSA-c859-jr93-m5j4` → 11.0.8) | *Settings → Security and quality → Advanced security* | A3-5's lockfile is clean (no `cross-spawn`, `minimatch` 11.0.9); the home repo's refresh is owed |
+| Private vulnerability reporting | Pedigree `enabled: true`; **private vulnerability reporting is off on A3-5** (`enabled: false`) | *Settings → Security and quality → Advanced security* | `SECURITY.md` routes a reporter to `/security/advisories`, which only exists where the feature is on — and every agent commit lands in A3-5 |
+| Secret scanning / push protection | **on in both**; A3-5 **0 open**, Pedigree **1 open — Pedigree secret-scanning alert 1**, type `google_api_key`, `validity: unknown`, `publicly_leaked: true`, `multi_repo: true`, first seen 2026-11-15 and last updated 2026-11-22. Locations: `firebase-applet-config.json:4` at `b52a5fe` and a copy in `export/part-01.md:1826` | *Settings → Security and quality → Advanced security* | the key predates the current alpha and is not referenced by the shipped app, but a leaked Google API key is live until Google says otherwise — the owner row is `settings-rotate-leaked-key` |
+| Actions default token permission | **read** in both, `can_approve_pull_request_reviews: false` | *Settings → Actions → General → Workflow permissions* | a new workflow that forgets `permissions:` inherits read, not write; the H7 finding is closed |
+| Actions policy | `allowed_actions: all`, `sha_pinning_required: false` in both | *Settings → Actions → General → Actions permissions* | a mutable action tag can run. The tracked tree pins first-party actions at a major tag and the one third-party action (`oven-sh/setup-bun@v2`) at a tag too, so the recommendation is SHA pinning or a selected-actions allowlist |
+| Code scanning | **on in both**; A3-5 **11 open** (21 at run 5 — ten cleared by IMP-484/485), Pedigree **20 open** (the same rule families; Pedigree additionally carries two `actions/missing-workflow-permissions` rows the A3-5 tree has already fixed) | *Security → Code scanning* | none of the eleven needs code: six are the rule re-reporting the new sanitiser's shape and five need a dismissal with the reason written in `prompts/preflight/uni/reports/security-check.md` run 5 |
+| Environments / webhooks / repository secrets | A3-5: 0 environments, 0 webhooks, 0 Actions secrets, 0 deployments. Pedigree: 1 environment (`github-pages`), 0 webhooks, 0 Actions secrets | *Settings → Environments / Webhooks* | no environment protection gate exists to bypass, and the release keystore secrets are still absent, which is why a release APK is debug-signed by design |
 
 ### What the token holds, and what the next one needs
 
 Granted today: `contents`, `issues` and `pull_requests` at **write** — the merge API, the
 `allow-infra-edit` label, PR comments, PR closes and `POST /actions/runs/{id}/rerun-failed-jobs` all
-answer — plus `actions`, `statuses`, `metadata`, Pedigree's `pages` and `repository_advisories` at
-read. Check-run reads work too (`GET /commits/{sha}/check-runs` answers), even though GitHub ships no
-assignable *Checks* permission on a fine-grained token: the docs list it, the token page does not
-offer it, and only a GitHub App can hold it — so there is nothing to tick at mint time.
+answer — plus `actions`, `administration`, `vulnerability_alerts`, `secret_scanning_alerts`,
+`security_events`, `statuses`, `metadata`, Pedigree's `pages` and `repository_advisories` at read.
+
+Still refused, and harmless to leave refused: `GET /dependabot/secrets` and `GET /actions/variables`
+answer 403 (the token has no Dependabot-secrets or variables scope); neither repository holds either
+kind of secret today, so the read would return an empty list. Dismissing an alert needs
+`security_events` at **write**, which is deliberately not granted: an agent records a dismissal
+recommendation in the run's report and the owner presses it.
 
 One trap worth remembering from 2026-12-02: re-running a failed guard job replays the *original*
 event payload, so a label added after that run was triggered stays invisible to it (the rerun logged
 `PR_LABELS: dependencies,java` while the PR already carried `allow-infra-edit`). The guard only sees
 the label on a fresh `pull_request` event — a Dependabot rebase, a push to the head branch, or a
 close-and-reopen — never on `labeled`, which `guardrails.yml` does not subscribe to.
-
-Missing, and named by the calls above:
-
-- **Administration: Read** — `/actions/permissions`, `/actions/permissions/workflow`,
-  `/branches/main/protection`, `/vulnerability-alerts`.
-- **Dependabot alerts: Read**, **Secret scanning alerts: Read**, **Code scanning alerts: Read**
-  (`vulnerability_alerts`, `secret_scanning_alerts`, `security_events`).
-
-Deliberately not wanted: Secrets, Environments and Pages write, Webhooks, members and teams,
-packages, repository deletion. A token's own grants cannot be read back from the API — every line
-here comes from a call that failed and the `x-accepted-github-permissions` it named.
 
 ## 9. Must-hold properties (what `hardening-check` re-verifies)
 

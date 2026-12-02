@@ -168,3 +168,129 @@ Verdict: **FLAG — 0 CRIT, 3 HIGH** (was 0 / 4).
 - §7 Release depth — **FINDING (HIGH)** ruleset without required checks; **FINDING (HIGH)** Dependabot
   alerts off; **FINDING (HIGH)** private reporting off. **OK** artefact name, **OK** disclosure
   document, **BLOCKED** signing fingerprint and APK inspection.
+
+## Run 5 — 2026-12-02, depth=release, `main` after `5192bbb`
+
+The project token was broadened (administration, Dependabot alerts, secret-scanning alerts and code
+scanning are now readable), so this run replaces the previous "could not check" list with measured
+state. Verdict: **FLAG — 0 CRIT in this tree, 3 HIGH, 1 MED, 0 LOW**, every one of them an owner
+setting or a Pedigree-side item rather than code in this repository.
+
+### The 21 A3-5 code-scanning alerts run 5 triaged (21 → 11)
+
+| Rule | Count | Where | Outcome |
+| --- | --- | --- | --- |
+| `js/incomplete-multi-character-sanitization` | 6 | `printStagePresenters.ts:169` ×3, `universalPedigreeImporter.ts:356` ×2, `vite.config.ts:144` | **2 closed, 3 still reported on the new code.** IMP-484 runs the strip to a fixed point, so a tag spliced out of a nested block cannot survive; the rule keeps flagging the strip's *shape*. `vite.config.ts` is `apply: 'serve'` only — a dev-server transform on HTML Vite just generated — so it is a dismissal, not a fix |
+| `js/bad-tag-filter` | 4 | `verify-indexability.ts:78`, `suggestionsBacklog.ts:305`, `universalPedigreeImporter.ts:103,357` | **1 closed, 3 still reported.** Every script/style regex now accepts the whitespace end tag (`</script >`) the HTML parser accepts; the rule flags the construct rather than a live hole |
+| `js/double-escaping` | 1 | `universalPedigreeImporter.ts:78` | **fixed** — `&amp;` is decoded last, so `&amp;lt;script&amp;gt;` is text after one pass, not a tag |
+| `js/incomplete-url-scheme-check` | 1 | `PrintPreviewModal.tsx:736` | **fixed** — `isUnsafePrintStageUrlAttribute` is the one predicate for the string pass and the DOM scrub, and it refuses `data:` on navigation while keeping `data:image/*` on `src` |
+| `js/insecure-randomness` | 5 | `genericSync.ts:167,193`, `crossTabSync.ts:30`, `crashLogger.ts:127`, `usePhotoMutations.ts:107` | **fixed** — `@engine/primitives/randomToken` replaces every `Math.random` fallback (IMP-485). The `usePhotoMutations` alert is line drift: the generator there is `createOutboxOperation`, which now reaches the CSPRNG helper |
+| `js/xss-through-dom` | 2 | `SettingsAndSyncScreen.tsx:1158`, `EconomicsLedgerScreen.tsx:2153` | **dismissal** — both values are already through `sanitizeSafeRasterImageDataUrl` (`SettingsAndSyncScreen.tsx:406,:465`; inline at the ledger's `src`), which admits only base64 raster types |
+| `js/incomplete-url-substring-sanitization` | 2 | `healthReference.test.ts:219,226` | **dismissal** — assertions about a blocked-source config, not a sanitiser |
+
+Twelve fixed by IMP-484, five by IMP-485, four dismissals with the reason above.
+
+**Measured on the landed tip:** 21 open → **11** at scan `58caf39b`. The three `js/insecure-randomness`
+rows cleared themselves once the `generateUuid` fix was scanned, so the CSPRNG family is now zero.
+The eleven that remain are: **six** where the rule re-reports *the new code* — `js/incomplete-multi-character-sanitization`
+triple on the fixed-point strip and `js/bad-tag-filter` on the three whitespace-tolerant regexes — which
+are shape heuristics (the rule wants a different construct; each call site already runs the strip to a
+fixed point and deletes every residual tag), and **five** dismissal-class rows: `vite.config.ts:144`
+(`apply: 'serve'` only), two `js/xss-through-dom` rows whose value is already through
+`sanitizeSafeRasterImageDataUrl`, and the two `healthReference.test.ts` assertions.
+
+**Dismissals recorded: 0.** The API returns `state: dismissed` count 0, and this token cannot write
+`security_events`, so all five still show as open and read as work. They need the owner's press with
+the reasons above; nothing in this tree can close them.
+
+### Repository reads that were 403 in run 4
+
+- **Dependabot alerts: on.** A3-5 0 open; **Pedigree 3 open** — CRITICAL `cross-spawn` command
+  injection on Windows (`>=7.0.0 <7.1.0` → 7.1.0), and two `minimatch` advisories (→ 11.0.1 and
+  11.0.8). A3-5's lockfile has no `cross-spawn` and `minimatch` 11.0.9, so this is a Pedigree refresh.
+- **Secret scanning: on.** A3-5 0 open; **Pedigree 1 open** — `google_api_key`, `validity: unknown`,
+  `publicly_leaked: true`, `multi_repo: true`, first seen 2026-11-15, last updated 2026-11-22, at
+  `firebase-applet-config.json:4` (`b52a5fe`) and `export/part-01.md:1826`. Nothing in this tree
+  references it; a leaked key is live until Google says otherwise, so it is owner row
+  `settings-rotate-leaked-key`.
+- **Code scanning: on.** A3-5 **11** open (21 when run 5 started; above), Pedigree 20 open on the older tree plus two
+  `actions/missing-workflow-permissions` rows A3-5 has already fixed.
+- **Actions default token permission: read**, `can_approve_pull_request_reviews: false` in both — the
+  H7 finding is fully closed, not just "workflows declare `permissions:`".
+- **Private vulnerability reporting**: enabled on Pedigree, **disabled on A3-5** — owner row
+  `settings-a3-5-security-toggles`.
+- **`v*` tag rules**: present in both. **Owner settings**: Pedigree has one `github-pages`
+  environment; A3-5 has none. Neither repo has webhooks, Actions secrets or deployments from agent
+  work. `dependabot/secrets` and `actions/variables` still answer 403 and are empty in both.
+
+### Still could not check
+
+APK byte-level signing fingerprint (no JDK 17 / Android SDK here), and alert **dismissals**, which
+need `security_events` at write. Both are unchanged from run 4 and both are recorded rather than
+guessed.
+
+### The five sites the alert list never showed
+
+Grepping `Math.random` after IMP-485 found five more id generators the scanner had never flagged,
+because they sit on paths CodeQL does not trace from a security-shaped sink: `generateUuid`'s
+no-`randomUUID` fallback (`models.ts`), both native/bridge request ids (`pedigreeBridge.ts`,
+`platformBridge.ts`), the OPFS temporary-file name (`opfsStream.ts`) and the e-leg attachment id
+(`SpeciesDashboardScreen.tsx`). All five now call `randomHexToken`, and IMP-485's files and
+invariants cover them. `src/` has no `Math.random` left outside tests and entry prose.
+
+### CI on the landed tip, read rather than assumed
+
+Every workflow run on `590ab6825a` was inspected: **Repo Guardrails & Workflow Validation**
+[46835460023](https://github.com/AskKim/A3-5/actions/runs/46835460023) and **Build Android APK**
+[46835459934](https://github.com/AskKim/A3-5/actions/runs/46835459934) and **Push on main**
+[46835459689](https://github.com/AskKim/A3-5/actions/runs/46835459689) passed. **Preflight CI**
+[46835459908](https://github.com/AskKim/A3-5/actions/runs/46835459908) failed on *Validate preflight
+JSON, anchors & integrity* (`npm run preflight:lint`): a triage line whose report later gained a
+`SCORE:` line must carry that score, and the 2026-12-02 CI line predated the `SCORE: 90/100` another
+run wrote into `ci-health.md`. That is a doc-drift break, fixed in `6d222f1a`; the same workflow then
+passed on `777cb071f8` ([46836751113](https://github.com/AskKim/A3-5/actions/runs/46836751113)).
+
+**CI** [46835459869](https://github.com/AskKim/A3-5/actions/runs/46835459869) failed one step,
+*Verify every screen reflows at 400% and 200% zoom* (`verify:reflow-browser`), with all 22
+measurements reporting the static `<title>` instead of the screen. This predates the security work and
+is not caused by it: the same step failed on `e0c97c06` ([46832915020](https://github.com/AskKim/A3-5/actions/runs/46832915020),
+07:28) and `3e9ff1bd` ([46831773283](https://github.com/AskKim/A3-5/actions/runs/46831773283), 07:19),
+both landed by other chats, and failed on every run where it executed at all. The cause is a gate
+assumption, not a broken build: `src/App.tsx:545` renders Getting Started for every route except
+`importExport` while `setupState.needsGettingStarted` holds, and the gate measures a fresh profile, so
+no route screen — and no route title — can ever appear for it to measure. The same `dist/` served to a
+real Chromium does mount (`#main-content` present, nav and onboarding text rendering), so this is not
+an app boot failure. Fixing it means seeding the gate's profile or scoping the gate to the onboarding
+screen; both change another track's gate semantics, so it was recorded here rather than guessed at.
+It is now fixed by the first of the two — see the closing section.
+
+### The reflow gate seeds Getting Started, and the subpath build runs again
+
+`verify:reflow-browser` failed on every run where it executed — `e0c97c06`
+([46832915020](https://github.com/AskKim/A3-5/actions/runs/46832915020)), `3e9ff1bd`
+([46831773283](https://github.com/AskKim/A3-5/actions/runs/46831773283)) and the two earlier tips —
+and each failure skipped the *Verify GitHub Pages subpath build* step behind it, so the crawl-surface
+half of the pipeline was not running at all.
+
+Fixed in `8b95193a` by giving the gate the profile it needs instead of deleting or narrowing it. Each
+measurement already runs in a browser of its own (that is what keeps one crashed page from taking the
+sweep with it), so each one now presses through Getting Started on the screen's documented defaults —
+name left blank, the species the screen preselects, "Start with an empty workspace", which the screen
+marks Recommended — waits for `#getting-started-heading` to detach, and only then reads the route. A
+step it cannot press is reported by name rather than as twenty-four bare timeouts. No `src/`
+behaviour changed, the browser-free `verify:reflow` contracts are untouched, and the gate stays
+declared in `ci.yml` and `verify:build`. `AGENTS.md` §8d and `scripts/README.md` describe the
+seeding; `495e3d1d` re-measures `docs/agent/AGENT_READING_MAP.md`, whose byte figures
+`verify:agent-config` holds to `wc -c` (the longer §8d row moved `AGENTS.md` to 34,475 B and the
+three-file route sum to 62,271 B).
+
+Read on CI [46893496166](https://github.com/AskKim/A3-5/actions/runs/46893496166) (head `495e3d1d`):
+*Verify every screen reflows at 400% and 200% zoom* **success**, 13:40:06 → 13:40:46, logged as
+`PASS — 12 route(s) x 2 viewport(s) = 24 rendered measurements, every route rendered rather than
+blank, answered to its own ROUTE_TITLES name … Each measurement finished Getting Started on its fresh
+profile (blank name, preselected species, empty workspace) before the route was read`; and *Verify
+GitHub Pages subpath build* **success**, 13:40:46 → 13:40:48, running its checks and ending on
+`[verify:site-identity] PASS — 12 canonicals, 12 sitemap URLs, robots.txt and the 404.html redirect
+all agree on https://askkim.github.io/A3-5/ (base "/A3-5/")`. The brand-new-profile cost is real and
+small: the sweep went from 20 s to 40 s with setup inside it, beside 16 s to install the browser.
+

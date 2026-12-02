@@ -38,7 +38,8 @@ hand and never append to `registry-part-05.ts`.
   target even when the earlier work sits in another `category`, so set `topic` when the category
   default would hide where the work belongs. `verify:improvements` prints same-series and same-topic
   fold-in candidates for the current day as advice and never fails on them — fix it in the entry you
-  are about to write, not in the ledger.
+  are about to write, not in the ledger. `src/domain/improvements/README.md` holds the canonical
+  statement of the fold-in rule; this bullet is the summary.
 - **Ids:** take the next free number above the last part id, from the remote rather than the local
 tree. `npm run verify:entries` (inside `npm run verify` and CI) refuses a duplicate or an
 out-of-order id; `npx tsx scripts/registry-entries.ts --fix-ids` renumbers the module and renames it,

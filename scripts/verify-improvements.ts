@@ -18,6 +18,7 @@ import {
   evaluateImprovementInvariants,
   findImprovementIdViolations,
   findImprovementLedgerOptInViolations,
+  findDuplicateInvariants,
   findImprovementLedgerPinViolations,
   formatImprovementsMarkdown,
   IMPROVEMENTS_REGISTRY,
@@ -203,6 +204,13 @@ async function main() {
     freshnessViolations.length === 0 &&
     budgetViolations.length === 0
   ) {
+    const duplicates = findDuplicateInvariants(IMPROVEMENTS_REGISTRY);
+    if (duplicates.length > 0) {
+      const sharedInvariants = duplicates.reduce((sum, d) => sum + d.entryIds.length - 1, 0);
+      console.log(
+        `[verify:improvements] ${duplicates.length} invariant definition(s) are pinned by more than one entry (${sharedInvariants} repeated check(s)); each is evaluated once and reported against every owner.`
+      );
+    }
     console.log(
       `[verify:improvements] PASS — all ${report.passedCount}/${report.totalEntries} tracked improvements are intact.`
     );
