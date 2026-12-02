@@ -6826,7 +6826,7 @@ Changed:    `src/engine/primitives/deviceCapabilityProfile.ts`, `src/domain/devi
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/engine/primitives/deviceCapabilityProfile.ts` must contain `buildBrowserRuntimeReport`, `detectBrowserIdentity`, `firefox-android`, `ios-third-party` — *The brand × platform split is the whole change: collapsing it back to one browser name is exactly the defect that made "Firefox" advice wrong on three platforms at once.*
+- `src/engine/primitives/deviceCapabilityProfile.ts` must contain `buildBrowserRuntimeReport`, `detectBrowserIdentity`, `firefox-android`, `ios-third-party`, `brandVersionMajor`, `parseBrandVersionMajor`, `brandVersionFromHints`, `crios\/` — *The brand × platform split is the whole change: collapsing it back to one browser name is exactly the defect that made "Firefox" advice wrong on three platforms at once.*
 - `src/domain/deviceCapability.ts` must contain `buildBrowserRuntimeReport`, `BrowserRuntimeReport` — *Components read the guidance through the domain facade; a direct engine import from the card would break the layer rule the extraction gate enforces.*
 - `src/storage/deviceCapabilityDetector.ts` must contain `displayModeStandalone`, `braveHint`, `brandPlatform` — *Identity needs signals a user agent cannot give: whether the app is already installed, Brave’s Chrome-shaped UA, and the client-hint platform that survives UA reduction.*
 - `src/components/DeviceCapabilityCard.tsx` must contain `browserReport`, `This Browser`, `Browser Paths` — *The matrix is the user-facing half: without the current-browser marker and the option list the card is back to a single opaque warning.*

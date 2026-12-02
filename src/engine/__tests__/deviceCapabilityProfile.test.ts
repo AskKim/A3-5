@@ -287,9 +287,66 @@ describe('Engine deviceCapabilityProfile browser identity', () => {
     expect(mac.surfaceId).toBe('safari-macos');
   });
 
+  it('names the browser on iOS and keeps the system version separate from the brand', () => {
+    // Chrome on iOS runs WebKit and its own version token is not the system version: both numbers
+    // matter, because the install path follows the system while the brand names the app.
+    const chromeIos = detectBrowserIdentity(
+      browserSignals({
+        userAgent:
+          'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/126.0.6478.54 Mobile/15E148 Safari/604.1',
+        maxTouchPoints: 5,
+      })
+    );
+    expect(chromeIos.brand).toBe('chrome');
+    expect(chromeIos.brandLabel).toBe('Chrome');
+    expect(chromeIos.brandVersionMajor).toBe(126);
+    expect(chromeIos.engine).toBe('webkit');
+    expect(chromeIos.engineVersionMajor).toBe(17);
+    expect(chromeIos.surfaceId).toBe('ios-third-party');
+    expect(chromeIos.signalSummary).toContain('Chrome 126');
+    expect(chromeIos.signalSummary).toContain('WebKit 17');
+  });
+
+  it('reads a version from the iPadOS desktop user agent', () => {
+    const ipad = detectBrowserIdentity(
+      browserSignals({ userAgent: SAFARI_IPAD_DESKTOP_UA, maxTouchPoints: 5 })
+    );
+    expect(ipad.platform).toBe('ipados');
+    expect(ipad.brandVersionMajor).toBe(17);
+    expect(ipad.engineVersionMajor).toBe(17);
+    expect(ipad.signalSummary).toContain('Safari 17');
+  });
+
+  it('does not slip a third-party iOS app into the Safari or plain-browser slot', () => {
+    // DuckDuckGo sends a full Safari user agent plus its own token; the Google app is a WebView.
+    const duckDuckGo = detectBrowserIdentity(
+      browserSignals({
+        userAgent:
+          'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1 DuckDuckGo/7',
+        maxTouchPoints: 5,
+      })
+    );
+    expect(duckDuckGo.platform).toBe('ios');
+    expect(duckDuckGo.brand).toBe('ios-other');
+    expect(duckDuckGo.surfaceId).toBe('ios-third-party');
+
+    const googleApp = detectBrowserIdentity(
+      browserSignals({
+        userAgent:
+          'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) GSA/320.0.0 Mobile/15E148 Safari/604.1',
+        maxTouchPoints: 5,
+      })
+    );
+    expect(googleApp.brand).toBe('in-app-browser');
+    expect(googleApp.isEmbedded).toBe(true);
+  });
+
   it('prefers client hints and the Brave probe when the user agent says merely Chrome', () => {
-    const brave = detectBrowserIdentity(browserSignals({ braveHint: true }));
+    const brave = detectBrowserIdentity(
+      browserSignals({ braveHint: true, brandHints: [{ brand: 'Brave', version: '126' }] })
+    );
     expect(brave.brand).toBe('brave');
+    expect(brave.brandVersionMajor).toBe(126);
     expect(brave.surfaceId).toBe('chrome-desktop');
 
     const edge = detectBrowserIdentity(
