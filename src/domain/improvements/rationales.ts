@@ -3457,4 +3457,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): `toPdfAscii` and `isValidJpegImage` are the byte-level helpers that must stay in the primitives module, which is what keeps PDF escaping testable without building a whole document. It is evaluated with the entry and never added as a second copy of the same check.",
   "IMP-546#src/domain/backupArchive.ts#1":
     "The check is one invariant of IMP-546 (`Both Backup Builders Share One Photo Layout`): `selectArchivePhotos`, `archivePhotoPlacement` and their single call site keep both builders laying photos out through one function, so the two archives cannot disagree about where a photo lands. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-547#src/hooks/workspaceStore/useSyncActions.ts#1":
+    "The check is one invariant of IMP-547 (`One Dependency List For Both Delta-Sync Callbacks`): `const deltaSyncDeps`, `rebuildMaxRevIndex` and the `deltaSyncDeps` reference keep both callbacks reading one dependency list, so a value added to one path cannot silently go stale in the other. It is evaluated with the entry and never added as a second copy of the same check.",
 };
