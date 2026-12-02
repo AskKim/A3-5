@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (991 Non-Test Files: 36 in `src/engine/`, 955 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (997 Non-Test Files: 36 in `src/engine/`, 961 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 36 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -102,7 +102,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 928 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 934 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -1214,6 +1214,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-475.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-475.
 - `src/domain/improvements/entries/imp-483.ts` — `pedigree-domain` — One Collection Action Family Per Hook (IMP-483).
 - `src/domain/improvements/prose/imp-483.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-483.
+- `src/domain/improvements/entries/imp-486.ts` — `pedigree-domain` — The Add Chore Form Stands On Its Own (IMP-486).
+- `src/domain/improvements/prose/imp-486.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-486.
 - `src/domain/improvements/entries/imp-453.ts` — `pedigree-domain` — The Binder Is Built One Page At A Time (IMP-453).
 - `src/domain/improvements/prose/imp-453.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-453.
 - `src/domain/improvements/prose/imp-442.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-442.
@@ -1271,7 +1273,13 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-482.ts` — `pedigree-domain` — The Module Hider is now a contract every module has to satisfy: a hidden module leaves the bundle, the crawl surface and the install manifest, and a module a...
 
 - `src/domain/improvements/prose/imp-467.ts` — `pedigree-domain` — The written explanation for IMP-467, kept out of the boot payload.
+- `src/domain/improvements/entries/imp-476.ts` — `pedigree-domain` — IMP-476: the import/export hub's encrypted exports, delta guards and folder sync, plus the store's paused-write reporter and heap monitor.
+- `src/domain/improvements/prose/imp-476.ts` — `pedigree-domain` — Lazily loaded prose for IMP-476: which hub controls and store guards were dark, and the port-level traps a rewrite has to know about.
 - `src/domain/improvements/entries/imp-467.ts` — `pedigree-domain` — The ledger is greppable and about half its former length: every entry carries its id, legacy blocks keep the decision not the checklist, and the stale milest...
+
+- `src/domain/improvements/prose/imp-468.ts` — `pedigree-domain` — The written explanation for IMP-468, kept out of the boot payload.
+- `src/domain/improvements/entries/imp-468.ts` — `pedigree-domain` — The fold-in advice now looks at the day the log actually ends on, counts the paths the invariants pin as well as the files the entry lists, and knows where c...
+
 
 ## 2. `src/features/` File-by-File Inventory (20 Non-Test Files — All `extractable-feature`)
 

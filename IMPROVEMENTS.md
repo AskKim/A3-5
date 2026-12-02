@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (457)
+## Logged Improvements (460)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1866,7 +1866,7 @@ Status:     active
 ## 2026-11-30 — Workspace Store Split: Shows, Collections and Sync Surface
 Id:         IMP-282
 Why:        The last three groups still inside `useWorkspaceStore` were the show/feed writes, the dozen record collections that all share one save/delete shape, and every device-transfer action.…
-Changed:    `src/hooks/workspaceStore/useShowAndFeedActions.ts`, `src/hooks/workspaceStore/useCollectionActions.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/README.md`, `MODULES.md`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`, `docs/README.md`
+Changed:    `src/hooks/workspaceStore/useShowAndFeedActions.ts`, `src/hooks/workspaceStore/useCollectionActions.ts`, `src/hooks/workspaceStore/collectionFinanceActions.ts`, `src/hooks/workspaceStore/collectionBackupImportActions.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/README.md`, `MODULES.md`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`, `docs/README.md`
 Status:     active
 
 ## 2026-11-30 — Module Status Is the Single Visibility Gate for Screens, Routes and Chunks
@@ -2890,6 +2890,12 @@ Why:        The log had become the place decisions went to disappear: a third of
 Changed:    `src/domain/ledgerContract.ts`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/types.ts`, `src/domain/improvements/registryBudget.ts`, `src/domain/improvements/rationales.ts`, `src/domain/__tests__/ledgerContract.test.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/improvements/README.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-467.json`, `src/domain/improvements/entries/imp-467.ts`, `src/domain/improvements/prose/imp-467.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
+## 2026-12-02 — The Fold-In Advice Follows The Log And Counts What The Gate Checks
+Id:         IMP-468
+Why:        The advice only fired on the day it was written: every later run compared against a date no entry carried, so the fold-in check reported nothing while entries kept arriving in the same thread.…
+Changed:    `src/domain/improvements/granularity.ts`, `src/domain/__tests__/granularity.test.ts`, `src/domain/improvements/claims/IMP-468.json`, `src/domain/improvements/entries/imp-468.ts`, `src/domain/improvements/prose/imp-468.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
 ## 2026-12-02 — Getting Started And One-Click Sample Data
 Id:         IMP-469
 Why:        The owner’s memo said the sample workspace is a testing convenience, not the new-user experience: a new keeper chooses, and sample and real records never mix silently.…
@@ -2906,6 +2912,12 @@ Status:     active
 Id:         IMP-475
 Why:        Restoring a backup is the one path where the app is trusted with everything a breeder has ever recorded, and it lived in a single function nobody could review one collection at a time.…
 Changed:    `src/domain/syncAndExports.ts`, `src/domain/workspaceBackupParsing.ts`, `src/domain/improvements/claims/IMP-475.json`, `src/domain/improvements/entries/imp-475.ts`, `src/domain/improvements/prose/imp-475.ts`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Hub`s Encrypted Exports, Delta Guards And Folder Sync Are Tested
+Id:         IMP-476
+Why:        The hub is the one screen where the whole herd leaves the device, and its plain download and restore handlers were the only paths with a test: every passphrase branch, the photos archive, the caution panel`s own fallback and the entire…
+Changed:    `src/components/__tests__/importExportHubBackupRestore.render.test.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/domain/improvements/rationales.ts`, `EXTRACTION_INVENTORY.md`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-476.json`, `src/domain/improvements/entries/imp-476.ts`, `src/domain/improvements/prose/imp-476.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — A Failed Save, Unreadable Import, Lost Read And Silent Bridge Say So
@@ -2936,4 +2948,10 @@ Status:     active
 Id:         IMP-485
 Why:        Two tabs or two queued operations should never share an identifier, and an identifier should not be guessable from the one beside it — even on a stripped-down WebView without a crypto API.
 Changed:    `src/engine/primitives/randomToken.ts`, `src/engine/primitives/genericSync.ts`, `src/engine/primitives/index.ts`, `src/engine/storage/crossTabSync.ts`, `src/storage/crashLogger.ts`, `src/engine/__tests__/randomToken.test.ts`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Add Chore Form Stands On Its Own
+Id:         IMP-486
+Why:        The dashboard is the screen a breeder opens every day, and its size is why a one-field change meant reading a 150-line block of unrelated markup.…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/NewTaskForm.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-486.json`, `src/domain/improvements/entries/imp-486.ts`, `src/domain/improvements/prose/imp-486.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active

@@ -159,6 +159,8 @@ import type { ImportExportHubSection } from './ImportExportHubScreen';
 import { SpeciesAttentionAlerts } from './speciesDashboard/SpeciesAttentionAlerts';
 import { CertificateLightbox } from './speciesDashboard/CertificateLightbox';
 import { SpeciesPulseStrip } from './speciesDashboard/SpeciesPulseStrip';
+import { NewTaskForm } from './speciesDashboard/NewTaskForm';
+import { BirthCheckoffTray, TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
 
 const SchedulerGantt = lazyNamedRoute<
   ComponentProps<typeof import('./SchedulerGantt')['SchedulerGantt']>
@@ -1663,89 +1665,23 @@ export function SpeciesDashboardScreen({
                   </div>
 
                   {showNewTaskForm && (
-                    <form
-                      onSubmit={submitTask}
-                      className="border-t border-b border-[var(--workspace-border)] py-4 space-y-3"
-                    >
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input
-                          type="text"
-                          required
-                          aria-label="Chore title"
-                          placeholder={`e.g. Check water line or ${speciesProfile.femaleLabel.toLowerCase()} condition`}
-                          value={taskTitle}
-                          onChange={(e) => setTaskTitle(e.target.value)}
-                          className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                        />
-                        <input
-                          type="date"
-                          aria-label="Chore due date"
-                          value={taskDueIso}
-                          onChange={(e) => setTaskDueIso(e.target.value)}
-                          className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
-                        />
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <select
-                          aria-label="Chore category"
-                          value={taskCategory}
-                          onChange={(e) => setTaskCategory(e.target.value as TaskCategory)}
-                          className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                        >
-                          {TASK_CATEGORIES.map((c) => (
-                            <option key={c} value={c}>
-                              {c}
-                            </option>
-                          ))}
-                        </select>
-                        <select
-                          aria-label="Chore priority"
-                          value={taskPriority}
-                          onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}
-                          className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                        >
-                          {TASK_PRIORITIES.map((p) => (
-                            <option key={p} value={p}>
-                              {p} Priority
-                            </option>
-                          ))}
-                        </select>
-                        <select
-                          aria-label="Linked animal"
-                          value={taskAnimalId}
-                          onChange={(e) => setTaskAnimalId(e.target.value)}
-                          className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                        >
-                          <option value="">No linked animal</option>
-                          {activeData.activeAnimals.map((a) => (
-                            <option key={a.id} value={a.id}>
-                              {a.name} ({a.tattoo})
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="flex justify-end gap-2">
-                        <button
-                          type="button"
-                          disabled={taskSubmitLock.isSubmitting}
-                          onClick={() => setShowNewTaskForm(false)}
-                          className="min-h-[36px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs disabled:opacity-50"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="submit"
-                          disabled={taskSubmitLock.isSubmitting}
-                          aria-busy={taskSubmitLock.isSubmitting}
-                          className="min-h-[36px] px-4 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
-                        >
-                          {taskSubmitLock.isSubmitting && (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                          )}
-                          {taskSubmitLock.isSubmitting ? 'Saving...' : 'Save Chore'}
-                        </button>
-                      </div>
-                    </form>
+                    <NewTaskForm
+                      speciesProfile={speciesProfile}
+                      activeAnimals={activeData.activeAnimals}
+                      taskTitle={taskTitle}
+                      setTaskTitle={setTaskTitle}
+                      taskCategory={taskCategory}
+                      setTaskCategory={setTaskCategory}
+                      taskPriority={taskPriority}
+                      setTaskPriority={setTaskPriority}
+                      taskDueIso={taskDueIso}
+                      setTaskDueIso={setTaskDueIso}
+                      taskAnimalId={taskAnimalId}
+                      setTaskAnimalId={setTaskAnimalId}
+                      submitTask={submitTask}
+                      isSubmitting={taskSubmitLock.isSubmitting}
+                      onCancel={() => setShowNewTaskForm(false)}
+                    />
                   )}
 
                   {taskViewMode === 'gantt' ? (
@@ -1904,82 +1840,39 @@ export function SpeciesDashboardScreen({
                                   </div>
 
                                   {canQuickCheckoff && linkedBreeding && (
-                                    <div className="flex flex-wrap items-center gap-1.5 mt-2">
-                                      {isPalpationTask(t) ? (
-                                        <>
-                                          <button
-                                            type="button"
-                                            disabled={isRowBusy}
-                                            onClick={() =>
-                                              void taskToggleLock.runKeyLocked(t.id, () =>
-                                                store.completeBreedingTaskWithOutcome(t, {
-                                                  kind: 'palpated_positive',
-                                                })
-                                              )
-                                            }
-                                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
-                                          >
-                                            <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                                            Palpated +
-                                          </button>
-                                          <button
-                                            type="button"
-                                            disabled={isRowBusy}
-                                            onClick={() =>
-                                              void taskToggleLock.runKeyLocked(t.id, () =>
-                                                store.completeBreedingTaskWithOutcome(t, { kind: 'missed' })
-                                              )
-                                            }
-                                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
-                                          >
-                                            <X className="w-3.5 h-3.5" aria-hidden="true" />
-                                            Missed / Open
-                                          </button>
-                                        </>
-                                      ) : (
-                                        <>
-                                          <button
-                                            type="button"
-                                            disabled={isRowBusy}
-                                            aria-expanded={isBirthTrayOpen}
-                                            onClick={() => {
-                                              if (isBirthTrayOpen) {
-                                                setActiveBirthCheckoffTaskId(null);
-                                              } else {
-                                                setActiveBirthCheckoffTaskId(t.id);
-                                                setQuickBirthDateIso(
-                                                  linkedBreeding.actualBirthDateIso || today
-                                                );
-                                                setQuickLiveCount(
-                                                  String(linkedBreeding.liveCount || 0)
-                                                );
-                                                setQuickStillbornCount(
-                                                  String(linkedBreeding.stillbornCount || 0)
-                                                );
-                                                setQuickShiftPostBirth(true);
-                                              }
-                                            }}
-                                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
-                                          >
-                                            <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                                            Record {speciesProfile.birthEventLabel}
-                                          </button>
-                                          <button
-                                            type="button"
-                                            disabled={isRowBusy}
-                                            onClick={() =>
-                                              void taskToggleLock.runKeyLocked(t.id, () =>
-                                                store.completeBreedingTaskWithOutcome(t, { kind: 'missed' })
-                                              )
-                                            }
-                                            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
-                                          >
-                                            <X className="w-3.5 h-3.5" aria-hidden="true" />
-                                            Missed / False
-                                          </button>
-                                        </>
-                                      )}
-                                    </div>
+                                    <TaskQuickCheckoff
+                                      isPalpation={isPalpationTask(t)}
+                                      isBirthTrayOpen={isBirthTrayOpen}
+                                      birthEventLabel={speciesProfile.birthEventLabel}
+                                      disabled={isRowBusy}
+                                      onPalpatedPositive={() =>
+                                        void taskToggleLock.runKeyLocked(t.id, () =>
+                                          store.completeBreedingTaskWithOutcome(t, {
+                                            kind: 'palpated_positive',
+                                          })
+                                        )
+                                      }
+                                      onMissed={() =>
+                                        void taskToggleLock.runKeyLocked(t.id, () =>
+                                          store.completeBreedingTaskWithOutcome(t, { kind: 'missed' })
+                                        )
+                                      }
+                                      onToggleTray={() => {
+                                        if (isBirthTrayOpen) {
+                                          setActiveBirthCheckoffTaskId(null);
+                                        } else {
+                                          setActiveBirthCheckoffTaskId(t.id);
+                                          setQuickBirthDateIso(
+                                            linkedBreeding.actualBirthDateIso || today
+                                          );
+                                          setQuickLiveCount(String(linkedBreeding.liveCount || 0));
+                                          setQuickStillbornCount(
+                                            String(linkedBreeding.stillbornCount || 0)
+                                          );
+                                          setQuickShiftPostBirth(true);
+                                        }
+                                      }}
+                                    />
                                   )}
                                 </div>
                               </div>
@@ -2022,107 +1915,38 @@ export function SpeciesDashboardScreen({
                             </div>
 
                             {isBirthTrayOpen && (
-                              <form
+                              <BirthCheckoffTray
+                                birthEventLabel={speciesProfile.birthEventLabel}
+                                idBase={baseId}
+                                taskId={t.id}
+                                isRowBusy={isRowBusy}
+                                quickBirthDateIso={quickBirthDateIso}
+                                setQuickBirthDateIso={setQuickBirthDateIso}
+                                quickLiveCount={quickLiveCount}
+                                setQuickLiveCount={setQuickLiveCount}
+                                quickStillbornCount={quickStillbornCount}
+                                setQuickStillbornCount={setQuickStillbornCount}
+                                quickShiftPostBirth={quickShiftPostBirth}
+                                setQuickShiftPostBirth={setQuickShiftPostBirth}
                                 onSubmit={(e) => {
-                                  e.preventDefault();
-                                  void taskToggleLock.runKeyLocked(t.id, async () => {
-                                    const res = await store.completeBreedingTaskWithOutcome(t, {
-                                      kind: 'birth_recorded',
-                                      actualBirthDateIso: quickBirthDateIso || today,
-                                      liveCount: Math.max(0, Math.round(Number(quickLiveCount) || 0)),
-                                      stillbornCount: Math.max(
-                                        0,
-                                        Math.round(Number(quickStillbornCount) || 0)
-                                      ),
-                                      shiftPostBirthTasks: quickShiftPostBirth,
-                                    });
-                                    if (res !== false) {
-                                      setActiveBirthCheckoffTaskId(null);
-                                    }
+                                e.preventDefault();
+                                void taskToggleLock.runKeyLocked(t.id, async () => {
+                                  const res = await store.completeBreedingTaskWithOutcome(t, {
+                                    kind: 'birth_recorded',
+                                    actualBirthDateIso: quickBirthDateIso || today,
+                                    liveCount: Math.max(0, Math.round(Number(quickLiveCount) || 0)),
+                                    stillbornCount: Math.max(
+                                      0,
+                                      Math.round(Number(quickStillbornCount) || 0)
+                                    ),
+                                    shiftPostBirthTasks: quickShiftPostBirth,
                                   });
-                                }}
-                                className="ml-8 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs"
-                              >
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                  <div>
-                                    <label
-                                      htmlFor={`${baseId}-qb-date-${t.id}`}
-                                      className="block text-[11px] text-[var(--workspace-muted)] mb-1"
-                                    >
-                                      {speciesProfile.birthEventLabel} Date
-                                    </label>
-                                    <input
-                                      id={`${baseId}-qb-date-${t.id}`}
-                                      type="date"
-                                      required
-                                      value={quickBirthDateIso}
-                                      onChange={(e) => setQuickBirthDateIso(e.target.value)}
-                                      className="w-full min-h-[36px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
-                                    />
-                                  </div>
-                                  <div>
-                                    <label
-                                      htmlFor={`${baseId}-qb-live-${t.id}`}
-                                      className="block text-[11px] text-[var(--workspace-muted)] mb-1"
-                                    >
-                                      Live Born
-                                    </label>
-                                    <input
-                                      id={`${baseId}-qb-live-${t.id}`}
-                                      type="number"
-                                      min={0}
-                                      value={quickLiveCount}
-                                      onChange={(e) => setQuickLiveCount(e.target.value)}
-                                      className="w-full min-h-[36px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
-                                    />
-                                  </div>
-                                  <div>
-                                    <label
-                                      htmlFor={`${baseId}-qb-still-${t.id}`}
-                                      className="block text-[11px] text-[var(--workspace-muted)] mb-1"
-                                    >
-                                      Stillborn
-                                    </label>
-                                    <input
-                                      id={`${baseId}-qb-still-${t.id}`}
-                                      type="number"
-                                      min={0}
-                                      value={quickStillbornCount}
-                                      onChange={(e) => setQuickStillbornCount(e.target.value)}
-                                      className="w-full min-h-[36px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
-                                    />
-                                  </div>
-                                </div>
-                                <label className="flex items-center gap-2 text-[11px] text-[var(--workspace-muted)] cursor-pointer">
-                                  <input
-                                    type="checkbox"
-                                    checked={quickShiftPostBirth}
-                                    onChange={(e) => setQuickShiftPostBirth(e.target.checked)}
-                                    className="accent-[var(--workspace-sage)]"
-                                  />
-                                  Shift pending weaning/rebreed chores to actual date
-                                </label>
-                                <div className="flex justify-end gap-2">
-                                  <button
-                                    type="button"
-                                    disabled={isRowBusy}
-                                    onClick={() => setActiveBirthCheckoffTaskId(null)}
-                                    className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs"
-                                  >
-                                    Cancel
-                                  </button>
-                                  <button
-                                    type="submit"
-                                    disabled={isRowBusy}
-                                    className="min-h-[34px] px-3.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
-                                  >
-                                    {isRowBusy && (
-                                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                                    )}
-                                    Save &amp; Complete
-                                  </button>
-                                </div>
-                              </form>
+                                  if (res !== false) {
+                                    setActiveBirthCheckoffTaskId(null);
+                                  }
+                                });}}
+                                onCancel={() => setActiveBirthCheckoffTaskId(null)}
+                              />
                             )}
                           </div>
                         );
