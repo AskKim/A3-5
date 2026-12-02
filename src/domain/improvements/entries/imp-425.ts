@@ -32,8 +32,8 @@ export const IMP_425: ImprovementEntry = {
   status: 'active',
   files: [
     'index.html',
-    'public/preflight/boot-guard.js',
-    'public/preflight/preflight.css',
+    'public/boot/guard.js',
+    'public/boot/first-paint.css',
     'scripts/chunk-budget.json',
     'EXTRACTION_INVENTORY.md',
     'src/domain/improvements/claims/IMP-425.json',
@@ -45,21 +45,21 @@ export const IMP_425: ImprovementEntry = {
     {
       filePath: 'index.html',
       requiredSubstrings: [
-        '/preflight/boot-guard.js',
-        '/preflight/preflight.css',
+        '/boot/guard.js',
+        '/boot/first-paint.css',
         'PRERENDER_INTRO_START',
       ],
       rationale:
         'The two external tags and the prerender marker are the whole split: a missing script tag loses the crash screen, a missing stylesheet ships an unstyled first paint, and a missing marker stops `scripts/prerender.ts` from emitting the twelve crawlable pages.',
     },
     {
-      filePath: 'public/preflight/boot-guard.js',
+      filePath: 'public/boot/guard.js',
       requiredSubstrings: ['pedigree_boot_crash_ts', 'MAX_CRASHES', '.pedigree-static-intro'],
       rationale:
         'The moved file must still own the crash-window bookkeeping and the static-intro cleanup; an extraction that keeps the tag but drops these is a silently weaker boot guard.',
     },
     {
-      filePath: 'public/preflight/preflight.css',
+      filePath: 'public/boot/first-paint.css',
       requiredSubstrings: ['.pedigree-preflight-card', '.pedigree-static-intro'],
       rationale:
         'Both first-paint surfaces are styled here — the no-JavaScript card and the crawlable introduction — so this sheet is what keeps them readable before React runs.',

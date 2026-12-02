@@ -422,11 +422,11 @@ npm run lint && npm run build
 - **Origin:** Session Improvement
 - **User Goal:** Support 2018+ browsers gracefully without polyfill bloat, break reload/crash loops cleanly, defer PWA updates while editing, offer low-memory DB-only exports, and keep unavailable controls visible with explanation text.
 - **Summary:** Downlevels TS/Vite build to ES2018 (2018+ devices: Chrome 68+/Safari 12+/Firefox 63+/Edge 79+) with minimal zero-bloat shims, runs an ES5 pre-flight + 3-in-60s crash-loop circuit breaker & ?emergency_reset=true hatch in index.html, switches SW updates to a manual prompt gate with controllerchange handshake and…
-- **Tracked Files:** `tsconfig.json`, `vite.config.ts`, `index.html`, `public/preflight/boot-guard.js`, `src/main.tsx`, `src/utils/es2018Shims.ts`, `src/storage/pwaUpdateManager.ts`, `src/domain/deviceCapability.ts`, `src/storage/deviceCapabilityDetector.ts`, `src/utils/webFileActions.ts`, `src/components/UnifiedBackupVaultPanel.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/App.tsx`
+- **Tracked Files:** `tsconfig.json`, `vite.config.ts`, `index.html`, `public/boot/guard.js`, `src/main.tsx`, `src/utils/es2018Shims.ts`, `src/storage/pwaUpdateManager.ts`, `src/domain/deviceCapability.ts`, `src/storage/deviceCapabilityDetector.ts`, `src/utils/webFileActions.ts`, `src/components/UnifiedBackupVaultPanel.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/App.tsx`
 
 **Automated Invariants Checked:**
 - `vite.config.ts` must contain `es2018`, `safari12`, `cssTarget`, `registerType: 'prompt'` — *Vite build must target ES2018 / Safari 12+ (2018+ browsers) with manual prompt SW activation.*
-- `public/preflight/boot-guard.js` must contain `__PEDIGREE_PREFLIGHT__`, `pedigree-preflight-guard`, `__PEDIGREE_BOOT_OK__`, `emergency_reset=true`, `__PEDIGREE_RECORD_BOOT_CRASH__`
+- `public/boot/guard.js` must contain `__PEDIGREE_PREFLIGHT__`, `pedigree-preflight-guard`, `__PEDIGREE_BOOT_OK__`, `emergency_reset=true`, `__PEDIGREE_RECORD_BOOT_CRASH__`
 - `src/utils/es2018Shims.ts` must contain `ensureEs2018Globals`, `allSettled`, `fromEntries` — *Zero-bloat ES2018 runtime shims prevent missing globalThis/allSettled/fromEntries crashes on 2018 browsers.*
 - `src/storage/pwaUpdateManager.ts` must contain `usePwaUpdateStatus`, `controllerchange`, `applyPwaUpdateNow` — *Manual Service Worker update gate and single-reload controllerchange handshake must remain intact.*
 - `src/domain/deviceCapability.ts` must contain `assessBrowserCompatibility`, `getHeavyZipExportGate` — *Pure TypeScript browser compatibility classifier and Tier 1/outdated ZIP caution gate must remain intact.*
@@ -1188,7 +1188,7 @@ npm run lint && npm run build
 - `.github/workflows/build-android-apk.yml` must contain `NODE_ENV: production` — *Android APK CI must force NODE_ENV=production so jsx-dev-runtime never ships in APK assets.*
 - `index.html` must contain `plus-jakarta-sans-latin.woff2` — *Preflight must allow Safari Lockdown/Private Ephemeral Mode, and the brand faces must stay self-hosted: IMP-376 replaced the async Google Fonts link with precached local files, so…*
   - Forbidden regression: `fonts.googleapis.com`, `fonts.gstatic.com`
-- `public/preflight/boot-guard.js` must contain `indexedDbAvailable`
+- `public/boot/guard.js` must contain `indexedDbAvailable`
 - `vite.config.ts` must contain `codeSplitting`, `vendor-react`, `vendor-icons`, `vendor-sql` — *Rolldown code-splitting must isolate vendor chunks and consolidate lucide-react micro-chunks.*
 - `src/engine/binaryEncoding.ts` must contain `utf8StringToBytes`, `bytesToUtf8String`, `bytesToBase64Pure`, `base64ToBytesPure`, `dataUrlToBinary`, `binaryToDataUrl` — *Pure TS binary/base64/dataURL encoding helpers must stay decoupled from fflate and DOM.*
 - `src/storage/webSqliteAdapter.ts` must contain `PRAGMA table_info(`, `BEGIN TRANSACTION;`, `ROLLBACK;`, `this.loadSnapshotUnlocked({ lightweightPhotos: true })` — *SQLite migrations must be version-gated, PRAGMA-checked, atomic, and memory-bounded during pre-upgrade backups.*
@@ -1490,17 +1490,17 @@ npm run lint && npm run build
 - **Origin:** Session Improvement
 - **User Goal:** Eliminate transient first-load boot errors after updates or dev restarts that only disappear on manual refresh.
 - **Summary:** Hardens startup resilience across 4 layers: (1) updates `stripDevSourceMapTrailer` and `devInlineSourcemapStripPlugin` in `vite.config.ts` to strip only true EOF `sourceMappingURL` trailers and guard `Content-Length` against encoded/chunked headers;…
-- **Tracked Files:** `vite.config.ts`, `index.html`, `public/preflight/boot-guard.js`, `src/main.tsx`, `src/utils/lazyRoute.tsx`, `src/utils/__tests__/lazyRoute.test.ts`
+- **Tracked Files:** `vite.config.ts`, `index.html`, `public/boot/guard.js`, `src/main.tsx`, `src/utils/lazyRoute.tsx`, `src/utils/__tests__/lazyRoute.test.ts`
 
 **Automated Invariants Checked:**
 - `vite.config.ts` must contain `export function stripDevSourceMapTrailer`, `hasEncoding` — *Dev sourcemap stripping must only remove trailing EOF comments and skip Content-Length mutation on encoded responses.*
-- `public/preflight/boot-guard.js` must contain `PREBOOT_RELOAD_KEY`, `attemptOneShotPreBootReload`, `handlePreBootTransientFetchFailure`
+- `public/boot/guard.js` must contain `PREBOOT_RELOAD_KEY`, `attemptOneShotPreBootReload`, `handlePreBootTransientFetchFailure`
 - `src/main.tsx` must contain `hadActiveController`, `pedigree_dev_sw_cleanup_reload_ts` — *Dev startup must reload cleanly once if a stale Service Worker controller intercepted the initial boot.*
 - `src/utils/lazyRoute.tsx` must contain `isRecoverableChunkError`, `attemptOneTimeChunkReload` — *Lazy route loader and RouteErrorBoundary must detect stale chunk / 504 errors and perform a guarded clean reload instead of retrying a permanently rejected ES module entry.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep EOF-only `stripDevSourceMapTrailer` checks and `hasEncoding` guard in `vite.config.ts`.
-2. Preserve `attemptOneShotPreBootReload`, `handlePreBootTransientFetchFailure`, capture-phase script `error`, and pre-boot `unhandledrejection` handlers in `public/preflight/boot-guard.js` (IMP-425 moved the boot guard out of the boot-locked `index.html`; the guard itself is unchanged).
+2. Preserve `attemptOneShotPreBootReload`, `handlePreBootTransientFetchFailure`, capture-phase script `error`, and pre-boot `unhandledrejection` handlers in `public/boot/guard.js` (IMP-425 moved the boot guard out of the boot-locked `index.html`; the guard itself is unchanged).
 3. Preserve `hadActiveController` reload guard in `src/main.tsx`.
 4. Preserve `isRecoverableChunkError` and `attemptOneTimeChunkReload` in `src/utils/lazyRoute.tsx`.
 
@@ -7107,16 +7107,16 @@ Status:     active
 
 ## 2026-12-02 — The Boot Guard And First-Paint CSS Leave The Boot-Locked Page
 Why:        After the rules files were slimmed down, the owner named index.html as the next long file to improve and said to proceed as I saw fit.
-Changed:    `index.html`, `public/preflight/boot-guard.js`, `public/preflight/preflight.css`, `scripts/chunk-budget.json`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/claims/IMP-425.json`, `src/domain/improvements/entries/imp-425.ts`, `src/domain/improvements/prose/imp-425.ts`, `IMPROVEMENTS.md`
+Changed:    `index.html`, `public/boot/guard.js`, `public/boot/first-paint.css`, `scripts/chunk-budget.json`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/claims/IMP-425.json`, `src/domain/improvements/entries/imp-425.ts`, `src/domain/improvements/prose/imp-425.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
-- `index.html` must contain `/preflight/boot-guard.js`, `/preflight/preflight.css`, `PRERENDER_INTRO_START` — *The two external tags and the prerender marker are the whole split: a missing script tag loses the crash screen, a missing stylesheet ships an unstyled first paint, and a missing…*
-- `public/preflight/boot-guard.js` must contain `pedigree_boot_crash_ts`, `MAX_CRASHES`, `.pedigree-static-intro` — *The moved file must still own the crash-window bookkeeping and the static-intro cleanup; an extraction that keeps the tag but drops these is a silently weaker boot guard.*
-- `public/preflight/preflight.css` must contain `.pedigree-preflight-card`, `.pedigree-static-intro` — *Both first-paint surfaces are styled here — the no-JavaScript card and the crawlable introduction — so this sheet is what keeps them readable before React runs.*
+- `index.html` must contain `/boot/guard.js`, `/boot/first-paint.css`, `PRERENDER_INTRO_START` — *The two external tags and the prerender marker are the whole split: a missing script tag loses the crash screen, a missing stylesheet ships an unstyled first paint, and a missing…*
+- `public/boot/guard.js` must contain `pedigree_boot_crash_ts`, `MAX_CRASHES`, `.pedigree-static-intro` — *The moved file must still own the crash-window bookkeeping and the static-intro cleanup; an extraction that keeps the tag but drops these is a silently weaker boot guard.*
+- `public/boot/first-paint.css` must contain `.pedigree-preflight-card`, `.pedigree-static-intro` — *Both first-paint surfaces are styled here — the no-JavaScript card and the crawlable introduction — so this sheet is what keeps them readable before React runs.*
 
 **Restoration Playbook if Overwritten:**
-1. To undo the split, paste the body of `public/preflight/boot-guard.js` back between `<script>` and `</script>` in the same place in `index.html`, and the body of `public/preflight/preflight.css` back inside a `<style>` block where the stylesheet link now sits; then delete the two files and run `npm run relock:boot -- --write` followed by `npm run build` and `npm run verify:chunks`.
+1. To undo the split, paste the body of `public/boot/guard.js` back between `<script>` and `</script>` in the same place in `index.html`, and the body of `public/boot/first-paint.css` back inside a `<style>` block where the stylesheet link now sits; then delete the two files and run `npm run relock:boot -- --write` followed by `npm run build` and `npm run verify:chunks`.
 2. Keep the guard a classic, synchronous, non-deferred script after `#root`: it registers the error and rejection handlers and inspects the boot markers before `/src/main.tsx` runs, so a module import or a `defer` attribute changes when the crash screen can see a failure.
 3. Do not drop the two inline JSON-LD blocks: `scripts/vite-plugin-csp.ts` refuses to emit a policy with no inline hash, and those blocks are what keep `script-src` hash-based.
 4. If either preflight file is removed, the precache count falls by one per file — re-record the budget with `npx tsx scripts/verify-chunk-graph.ts --write-budget` instead of editing `scripts/chunk-budget.json` by hand.

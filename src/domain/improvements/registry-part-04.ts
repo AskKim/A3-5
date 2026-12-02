@@ -56,7 +56,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         forbiddenSubstrings: ['fonts.googleapis.com', 'fonts.gstatic.com'],
       },
       {
-        filePath: 'public/preflight/boot-guard.js',
+        filePath: 'public/boot/guard.js',
         requiredSubstrings: ['indexedDbAvailable'],
       },
       {
@@ -940,7 +940,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
     files: [
       'vite.config.ts',
       'index.html',
-      'public/preflight/boot-guard.js',
+      'public/boot/guard.js',
       'src/main.tsx',
       'src/utils/lazyRoute.tsx',
       'src/utils/__tests__/lazyRoute.test.ts',
@@ -951,7 +951,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ['export function stripDevSourceMapTrailer', 'hasEncoding'],
       },
       {
-        filePath: 'public/preflight/boot-guard.js',
+        filePath: 'public/boot/guard.js',
         requiredSubstrings: [
           'PREBOOT_RELOAD_KEY',
           'attemptOneShotPreBootReload',

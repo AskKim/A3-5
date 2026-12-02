@@ -16,7 +16,7 @@ export const PROSE_IMP_065: ImprovementProse = {
   userIntent: 'Eliminate transient first-load boot errors after updates or dev restarts that only disappear on manual refresh.',
   restorePlaybook: [
     'Keep EOF-only `stripDevSourceMapTrailer` checks and `hasEncoding` guard in `vite.config.ts`.',
-    'Preserve `attemptOneShotPreBootReload`, `handlePreBootTransientFetchFailure`, capture-phase script `error`, and pre-boot `unhandledrejection` handlers in `public/preflight/boot-guard.js` (IMP-425 moved the boot guard out of the boot-locked `index.html`; the guard itself is unchanged).',
+    'Preserve `attemptOneShotPreBootReload`, `handlePreBootTransientFetchFailure`, capture-phase script `error`, and pre-boot `unhandledrejection` handlers in `public/boot/guard.js` (IMP-425 moved the boot guard out of the boot-locked `index.html`; the guard itself is unchanged).',
     'Preserve `hadActiveController` reload guard in `src/main.tsx`.',
     'Preserve `isRecoverableChunkError` and `attemptOneTimeChunkReload` in `src/utils/lazyRoute.tsx`.',
   ],

@@ -119,7 +119,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'tsconfig.json',
       'vite.config.ts',
       'index.html',
-      'public/preflight/boot-guard.js',
+      'public/boot/guard.js',
       'src/main.tsx',
       'src/utils/es2018Shims.ts',
       'src/storage/pwaUpdateManager.ts',
@@ -138,7 +138,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['es2018', 'safari12', 'cssTarget', "registerType: 'prompt'"],
       },
       {
-        filePath: 'public/preflight/boot-guard.js',
+        filePath: 'public/boot/guard.js',
         requiredSubstrings: [
           '__PEDIGREE_PREFLIGHT__',
           'pedigree-preflight-guard',
