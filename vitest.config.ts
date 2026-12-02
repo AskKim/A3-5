@@ -63,26 +63,27 @@ const config = defineConfig({
       reporter: ['text-summary', 'json-summary'],
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/__tests__/**', 'src/**/*.d.ts'],
-      // Ratchet, re-measured 2026-11-30 from the full 236-file run over all of src/** after the
-      // JSON-fallback slice (unimported files count, so a new file cannot float in untested):
-      // st 76.31, br 65.48, fn 68.61, ln 78.24. Each floor is the measured value minus one point,
-      // rounded down: close enough
-      // that a regression fails on the next run, with enough room that the one-function wobble
-      // between two runs of the same suite does not turn the gate red on its own.
+      // Floors stay where they are; the measurement beside them is refreshed so the next raise is cut
+      // from a current run instead of a stale one. 2026-12-02, the full 276-file / 2,497-test run over
+      // all of src/** (unimported files count, so a new file cannot float in untested): st 77.94,
+      // br 66.77, fn 70.21, ln 79.90 — every floor still sits below the measured value minus one
+      // point, which is what leaves room for the one-function wobble between two runs of the same
+      // suite without turning the gate red on its own.
       thresholds: {
         statements: 75,
         branches: 64,
         functions: 68,
         lines: 77,
         // Per-area floors stop one area's gains paying for another's gaps: components are the
-        // thinnest shell (64.96% st) and domain the most mature (88.18% st), so a global average
+        // thinnest shell (65.72% st) and domain the most mature (88.74% st), so a global average
         // alone would let new untested screens ride on tested domain code. Measured on the same
-        // 257-file run: domain 88.18/73.54/87.28/90.61, components 64.96/56.77/56.34/66.73,
-        // storage 73.40/64.33/73.60/75.17, hooks 80.98/66.42/75.83/82.80, engine
-        // 76.46/67.10/82.80/79.07. Every area floor sits at the measured value minus one point,
-        // rounded down: domain 87/72/86/89, components 63/55/55/65, storage 72/63/72/74, hooks
-        // 80/65/74/82, engine 75/66/81/78. The OPFS suites (IMP-373, IMP-378) and the species hub
-        // cage/show suite (IMP-386) earned the rises.
+        // 276-file run, aggregated from its own coverage-summary.json: domain 88.74/73.75/87.43/91.12,
+        // components 65.72/57.95/56.55/67.47, storage 73.80/64.90/73.48/75.61, hooks
+        // 81.63/67.15/76.45/83.48, engine 77.03/68.27/82.88/79.79. The floors are unchanged and each
+        // one still sits below its area's measured value minus one point: domain 87/72/86/89,
+        // components 63/55/55/65, storage 72/63/72/74, hooks 80/65/74/82, engine 75/66/81/78. The
+        // OPFS suites (IMP-373, IMP-378) and the species hub cage/show suite (IMP-386) earned the last
+        // rise; this refresh only records what the tree measures now.
         'src/domain/**': { statements: 87, branches: 72, functions: 86, lines: 89 },
         'src/components/**': { statements: 63, branches: 55, functions: 55, lines: 65 },
         'src/storage/**': { statements: 72, branches: 63, functions: 72, lines: 74 },
