@@ -1339,4 +1339,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The sanitizers callers actually use stay; removing the unused control-character helper must not remove the live sanitizers.',
   'IMP-456#src/app/pedigreeAppWiring.ts#1':
     'The wiring entry points still referenced elsewhere must survive a future purge of this file.',
+  'IMP-453#src/domain/binder.ts#1':
+    'The entry point keeps the dispatcher and the four section builders it composes; deleting one leaves a binder that renders a partial document instead of failing loudly.',
+  'IMP-453#src/domain/binderSections.ts#1':
+    'The extracted page builders and the shared `BinderSectionContext` live here now, so this module — not `binder.ts` — is where the renderers must stay exported.',
+  'IMP-453#src/domain/__tests__/binder.test.ts#1':
+    'The suite must keep driving the extracted builders through the public entry point, so the extraction cannot silently change a page while its own tests pass on the old path.',
 };
