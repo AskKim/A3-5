@@ -27,6 +27,11 @@ export const IMP_469: ImprovementEntry = {
     'src/components/HomeSpeciesScreen.tsx',
     'src/components/SettingsAndSyncScreen.tsx',
     'src/components/ExternalImporterPanel.tsx',
+    'src/components/HerdScreen.tsx',
+    'src/components/SpeciesDashboardScreen.tsx',
+    'src/components/herdScreenStoreProps.ts',
+    'src/components/development/DestructiveResetLab.tsx',
+    'src/components/developmentScreenStoreProps.ts',
     'src/components/WipedStorageRecoveryModal.tsx',
     'src/components/routes/home.tsx',
     'src/components/settingsScreenStoreProps.ts',
@@ -89,6 +94,10 @@ export const IMP_469: ImprovementEntry = {
       filePath: 'src/components/WipedStorageRecoveryModal.tsx',
       requiredSubstrings: ['onStartOverEmpty', 'onReloadSampleData'],
 
+    },
+    {
+      filePath: 'src/components/HerdScreen.tsx',
+      requiredSubstrings: ['isSampleTestingId(a.id)', 'speciesSampleRecordCount', 'Sample'],
     },
     {
       filePath: 'src/storage/webSqliteAdapter.ts',

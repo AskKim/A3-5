@@ -24,6 +24,7 @@ export function buildHerdStoreStub(
     deleteAnimalsBatch: vi.fn(async () => undefined),
     deleteArchivedHerdBundle: vi.fn(async () => undefined),
     deleteCareLog: vi.fn(async () => undefined),
+    deleteSpeciesTestingData: vi.fn(async () => undefined),
     deleteWoolHarvest: vi.fn(async () => undefined),
     downloadArchivedHerdBundle: vi.fn(async () => undefined),
     ignoreAnimalConflicts: vi.fn(),
