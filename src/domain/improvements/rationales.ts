@@ -1363,4 +1363,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The helper is the one place that pairs untracking with closing; if it stops deleting from the active set first, a threw close leaves the connection tracked forever.",
   'IMP-460#src/domain/models.ts#1':
     "The overrides must stay spread last; a default placed after them would silently override the caller and change what the importer and hook write.",
+  'IMP-054#src/domain/workspaceBackupParsing.ts#1':
+    'One reader per entity family keeps a re-import honest: the parser and the exporter share their field names, so a backup written here is read back without a shape guess.',
+  'IMP-475#src/domain/syncAndExports.ts#1':
+    'The entry point keeps calling the per-family readers rather than re-inlining a parse, so the two cannot drift apart silently.',
+  'IMP-475#src/domain/workspaceBackupParsing.ts#1':
+    'Per-family readers stay in their own module, so the sync/export entry keeps one import and the parse rules stay testable on their own.',
+  'IMP-475#src/domain/__tests__/syncAndExports.test.ts#1':
+    'The suite drives a real export-to-import round trip, which is what proves the split kept the backup format compatible.',
 };
