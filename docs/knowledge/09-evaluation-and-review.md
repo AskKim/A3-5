@@ -49,7 +49,7 @@ npm wrapper; neither affects the build, which succeeded.
 | `verify:indexability` | Passed: 12 pages, 12 sitemap URLs, text and anchors above the floors, valid structured data, no large non-page artifact reachable. |
 | Dev server | Started on `0.0.0.0:3006` (Node 26), `/` served `200 text/html`, `/version.json` `200 application/json`; the authenticated preview origin (see below) loaded the real app. |
 | Prerendered pages (DOM) | Parsed `dist/index.html`, `dist/herd/index.html` and `dist/pedigree/index.html` with jsdom: correct titles, self-referential canonicals on the public origin, unique JSON-LD `@id`s (website/webpage/breadcrumb), 12 internal links and 690–970 characters of no-JS text per page. |
-| Browser render (cloud browser) | Passed after the IMP-558 fix: onboarding steps 1–3 completed on the documented defaults, sample herd seeded (161 animals / 180 records), dark theme and both brand faces applied, and 20 routes loaded at 1024×768 with **zero console errors, zero page errors and zero horizontal overflow**. Herd, Pedigree, Breeding and Dashboard were re-measured at 390×844 with no horizontal overflow; a few sub-24px inline controls appeared on Breeding and Dashboard, but the static `verify:a11y-targets` gate is green and none was an unlabelled icon-only button. |
+| Browser render (cloud browser) | Passed after the IMP-566 fix: onboarding steps 1–3 completed on the documented defaults, sample herd seeded (161 animals / 180 records), dark theme and both brand faces applied, and 20 routes loaded at 1024×768 with **zero console errors, zero page errors and zero horizontal overflow**. Herd, Pedigree, Breeding and Dashboard were re-measured at 390×844 with no horizontal overflow; a few sub-24px inline controls appeared on Breeding and Dashboard, but the static `verify:a11y-targets` gate is green and none was an unlabelled icon-only button. |
 | `verify:reflow-browser` | **Not run.** No Chromium system libraries are present (the headless shell cannot load `libglib-2.0.so.0`) and the sandbox has no root/sudo to install them. The real-browser pass above exercised the same routes manually at one narrow width, but not at the gate's two exact viewports with its fresh-profile defaults; report it as not run, not as a pass. |
 | Android Gradle build | Not run: JDK 17 + Android SDK (~3–4 GB) and a licence acceptance are required; `verify:android` is the static stand-in and runs in the gate chain. |
 | Real-device / iOS / desktop shells | Not run: no device, no Xcode, no native desktop project to launch. The Apple and desktop folders are contracts, not apps. |
@@ -82,7 +82,7 @@ npm wrapper; neither affects the build, which succeeded.
    `/boot/first-paint.css`. The stub now maintains a `Map` of `<style data-vite-dev-id>` elements and
    updates/removes them. Production was never affected, which is why the build, the tests and the
    dist-reading gates all stayed green while the preview looked broken; the lesson is that a
-   dev-only compatibility shim is part of the runtime, not a comment. IMP-558 records the fix with a
+   dev-only compatibility shim is part of the runtime, not a comment. IMP-566 records the fix with a
    forbidden-substring invariant so a no-op cannot come back.
 
 **Fresh-eyes second pass.** After the first draft, the whole tree was re-read against the chapters and
@@ -121,7 +121,7 @@ and the modularity suite pass on the base without further changes.
 `verify:gates` and a `ci.yml` step; indexed the chapters in `docs/README.md`, the generator and gate in
 `scripts/README.md`, and the knowledge base in `README.md`. The generated route table gained the
 deep-link and module-status columns, and `vite.config.ts`'s dev HMR stub was fixed to inject CSS
-(IMP-558). No dependency, schema or product UI was changed; the production bundle is byte-for-byte the
+(IMP-566). No dependency, schema or product UI was changed; the production bundle is byte-for-byte the
 same shape (the fix is `apply: 'serve'`).
 
 **Why the knowledge base was not put in `AGENTS.md`.** The always-loaded rule file is a gated budget

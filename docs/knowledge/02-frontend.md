@@ -133,7 +133,7 @@ production-only one. Two dev plugins are coupled to Vite internals and must not 
 `/@vite/client` with a stub, because HMR/WebSocket are deliberately off. The stub must keep
 `updateStyle` and `removeStyle` real: every CSS import in dev is transformed into
 `import { updateStyle } from '/@vite/client'`, so no-oping them served the entire preview unstyled
-while `dist/` was fine (found and fixed in IMP-558). The first visit to a heavy route in dev compiles
+while `dist/` was fine (found and fixed in IMP-566). The first visit to a heavy route in dev compiles
 hundreds of modules — Import/Export takes several seconds before it replaces its loading line — which is
 a dev-server cost, not a production one.
 
