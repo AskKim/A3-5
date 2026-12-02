@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (531)
+## Logged Improvements (532)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3380,4 +3380,10 @@ Status:     active
 Id:         IMP-567
 Why:        A stale build that keeps loading itself, an update check fired from a tab the owner marked offline, and a cache purge that must never touch keeper data are exactly the cases nobody sees when they work — so they need tests, not hope.
 Changed:    `src/storage/pwaUpdateManager.ts`, `src/storage/__tests__/pwaUpdateRemainder.test.ts`, `docs/plans/handoff-coverage-pwa-update.yaml`, `src/domain/improvements/claims/IMP-567.json`, `src/domain/improvements/entries/imp-567.ts`, `src/domain/improvements/prose/imp-567.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Economics Screen Is A Composition Shell
+Id:         IMP-568
+Why:        Let someone change one economics section — its KPIs, its filter bar, or a modal field — without scrolling through three thousand lines of markup, and let each section be tested on its own.
+Changed:    `src/components/EconomicsLedgerScreen.tsx`, `src/components/economics/EconomicsHeaderBar.tsx`, `src/components/economics/LedgerTab.tsx`, `src/components/economics/ProcessingTab.tsx`, `src/components/economics/ProjectsTab.tsx`, `src/components/economics/EconomicsModals.tsx`, `src/components/__tests__/economicsHeaderBar.render.test.tsx`, `src/components/__tests__/ledgerTab.render.test.tsx`, `src/components/__tests__/processingTab.render.test.tsx`, `src/components/__tests__/projectsTab.render.test.tsx`, `src/components/__tests__/economicsModals.render.test.tsx`, `src/components/__tests__/support/economicsFixture.tsx`, `src/domain/improvements/entries/imp-568.ts`, `src/domain/improvements/prose/imp-568.ts`, `src/domain/improvements/claims/IMP-568.json`
 Status:     active
