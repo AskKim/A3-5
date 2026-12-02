@@ -4,7 +4,7 @@
  *
  * PART 1 — FOR HUMANS: The two checkoff affordances of a breeding chore row: the quick
  * palpation/record-birth buttons, and the birth tray that records live/stillborn counts.
- * PART 2 — FOR AI / DEVELOPERS: Presentational only (IMP-487). The screen keeps the tray's open
+ * PART 2 — FOR AI / DEVELOPERS: Presentational only (IMP-488). The screen keeps the tray's open
  * task id and its four quick-birth fields, because closing and reopening the tray restores them
  * from the linked breeding; moving that state here would reset it on unmount.
  */
