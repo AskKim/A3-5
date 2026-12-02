@@ -204,6 +204,14 @@ label:has(> input[type='checkbox']) {
    * platform, so these utilities are no-ops on desktop and in a browser with visible toolbars.
    */
   @media (max-width: 767px) {
+    /*
+     * Two spellings on purpose. The `[class]` forms out-specify the `text-xs` most tags carry, which
+     * is what a bare element selector loses to; the bare forms still catch a control with no class
+     * that inherits a small size from the card around it.
+     */
+    input[class]:not([type='checkbox']):not([type='radio']):not([type='range']),
+    select[class],
+    textarea[class],
     input:not([type='checkbox']):not([type='radio']):not([type='range']),
     select,
     textarea {
