@@ -447,8 +447,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Animal editor must display live cage occupancy feedback and soft confirmation before saving an over-capacity assignment.',
   'IMP-028#src/components/HomeSpeciesScreen.tsx#1':
     'Home species cards must surface an actionable alert when any species cage exceeds capacity.',
-  'IMP-028#src/domain/binder.ts#1':
+  'IMP-028#src/domain/binderSections.ts#1':
     'Printable Binder cage table must show occupancy/capacity ratios and over-capacity markers.',
+  'IMP-453#src/domain/binder.ts#1':
+    'One entry point assembles the binder by calling the cover, overview, dossiers, empty-scope notice and stylesheet builders, and inlines no page itself.',
+  'IMP-453#src/domain/binderSections.ts#1':
+    'Each page kind and its HTML escaping is its own exported function here, so one page can change or be tested without touching the assembly.',
+  'IMP-453#src/domain/__tests__/binder.test.ts#1':
+    'The printed binder is rendered end to end, so a page that stops being assembled or a kinship summary that stops appearing fails the suite.',
   'IMP-029#src/domain/models.ts#1':
     'SpeciesProfile must carry optional BreedScheduleOverride entries normalized deterministically in pure TypeScript.',
   'IMP-029#src/domain/taskMaster.ts#1':
@@ -587,7 +593,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Store show save/delete mutations must normalize results and reconcile Animal.legsCount deltas atomically.',
   'IMP-041#src/domain/reportGenerators.ts#1':
     'Male/Female reports must aggregate show wins, points, combined legs, and Grand Champion progress automatically.',
-  'IMP-041#src/domain/binder.ts#1':
+  'IMP-041#src/domain/binderSections.ts#1':
     'Binder must include structured show placements, judge notes, E-Leg cert numbers, and E-Leg photo thumbnails.',
   'IMP-041#src/domain/syncAndExports.ts#1':
     'Evans .HTM pedigrees and JSON backups must carry structured ShowEvent.results and display show honors.',
@@ -1329,6 +1335,22 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The report is the durable half of the gate: a future run compares against `24/24` and the recorded LCP/TBT/CLS baseline, so a regression to `3 of 24` or to `UNVERIFIED` is visible in the report rather than buried in a transcript.',
   'IMP-448#prompts/preflight/uni/reports/a11y-check.md#1':
     'The a11y report must say which rows the rendered sweep actually answered; replacing those rows with `UNVERIFIED` again would hide that the 320 px pass measured titles, headings and accessible names, and the known-open count is what keeps the canvas and sorting gaps from disappearing into a green score.',
+  'IMP-456#src/domain/routePaths.ts#1':
+    'Both helpers are live: `src/sw.ts` imports `isRouteLandingPath` and `routeNameFromPathname` for the landing redirect, so deleting the unused alias beside them must not take the live pair.',
+  'IMP-456#src/engine/primitives/sanitization.ts#1':
+    'The sanitizers callers actually use stay; removing the unused control-character helper must not remove the live sanitizers.',
+  'IMP-456#src/app/pedigreeAppWiring.ts#1':
+    'The wiring entry points still referenced elsewhere must survive a future purge of this file.',
+  'IMP-457#src/app/ports/cloudAppFolderSync.ts#1':
+    'The port is a pass-through, not a fork: if it stops re-exporting the storage module, the screens and the engine drift apart.',
+  'IMP-457#src/components/SettingsAndSyncScreen.tsx#1':
+    'The component must keep asking the app layer for the capability; a direct storage import is the coupling this slice removed.',
+  'IMP-458#src/hooks/workspaceStore/syncStateSlice.tsx#1':
+    'The handlers object is what keeps the callback list in one place; if the slice goes back to listing each callback in the value and the deps separately, the duplication returns.',
+  'IMP-028#src/domain/binderSections.ts#6':
+    'The binder section builders moved out of `binder.ts` into this module; the invariant now lives here, so the explanation must name the file the check reads.',
+  'IMP-041#src/domain/binderSections.ts#6':
+    'Same split: the section builders are only reachable through this module now, and a missing explanation would make the invariant unverifiable for a reader.',
   'IMP-028#src/domain/binderSections.ts#1':
     'The over-capacity marker moved with the page builders: `binderSections.ts` renders the cage sheet, so the guard follows the words instead of watching the assembler that no longer holds them.',
   'IMP-041#src/domain/binderSections.ts#1':
