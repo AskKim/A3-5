@@ -140,6 +140,22 @@ every row quotes that header and the owner action that clears it.
 | Secret scanning / push protection | unreadable: `GET /secret-scanning/alerts` → `403` (accepted: `secret_scanning_alerts=read`) and `GET /repos/{o}/{r}` returns `security_and_analysis: null` without `administration=read`, so push protection's state cannot be read from either call | *Settings → Security and quality → Advanced security*: turn on **Secret scanning** and **Push protection**, then give the token **Secret scanning alerts: Read** so this row can be confirmed | a committed token is caught at push |
 | Actions default token permission | unreadable: `GET /actions/permissions/workflow` and `GET /actions/permissions` → `403` (accepted: `administration=read`) | *Settings → Actions → General → Workflow permissions*: set **Read repository contents and packages permissions** and leave **Allow GitHub Actions to create and approve pull requests** unchecked | a new workflow that forgets `permissions:` inherits it |
 
+### What the token holds, and what the next one needs
+
+Granted today, read-only: `actions`, `checks`, `statuses`, `issues`, `pull_requests`, `contents`,
+`metadata` and Pedigree's `pages`. Missing, and named by the calls above:
+
+- **Administration: Read** — `/actions/permissions`, `/actions/permissions/workflow`,
+  `/branches/main/protection`, `/vulnerability-alerts`.
+- **Dependabot alerts: Read**, **Secret scanning alerts: Read**, **Code scanning alerts: Read**
+  (`vulnerability_alerts`, `secret_scanning_alerts`, `security_events`).
+- **Issues: Write** — the `allow-infra-edit` label, PR comments and PR closes; a throwaway label
+  created to probe this on 2026-12-02 still answered `403`.
+
+Deliberately not wanted: Secrets, Environments and Pages write, Webhooks, members and teams,
+packages, repository deletion. A token's own grants cannot be read back from the API — every line
+here comes from a call that failed and the `x-accepted-github-permissions` it named.
+
 ## 9. Must-hold properties (what `hardening-check` re-verifies)
 
 1. Every origin in `src/`, `public/` and `index.html` is in §4, or is a synthetic placeholder.

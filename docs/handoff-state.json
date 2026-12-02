@@ -680,6 +680,18 @@
       "touched_files": [
         "prompts/preflight/uni/reports/security-check.md"
       ]
+    },
+    {
+      "step_id": "regression-check",
+      "branch": "freebuff/907f08cbfe62a0b0e79181b0",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "07925b131ed103f3206b1c5a4caeb45600088997",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-02T00:45:11Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/regression-audit.md"
+      ]
     }
   ],
   "last_error": null
