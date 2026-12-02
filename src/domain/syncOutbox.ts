@@ -21,11 +21,7 @@
 import type { SyncEntityType, SyncOperation } from './inputSanitization';
 export type { SyncEntityType, SyncOperation };
 
-/**
- * The conflict row is declared by the module that produces it (the merge half), so the type does
- * not point back at this barrel and the two files stay a single direction.
- */
-export type { SyncConflictEntry } from './syncOutbox/merge';
+export type { SyncConflictEntry } from './syncOutbox/conflictTypes';
 
 /** Delta file exchanged between devices. */
 export interface DeltaExportFile {

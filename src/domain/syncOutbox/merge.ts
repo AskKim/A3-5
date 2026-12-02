@@ -48,28 +48,7 @@ import {
   type SyncEntityType,
   type SyncOperation,
 } from '../inputSanitization';
-/**
- * Audit row recording two devices writing the same field. Declared here, the module that writes
- * these rows, because importing it from the `syncOutbox.ts` barrel created a type-only cycle
- * (`syncOutbox.ts -> syncOutbox/merge.ts -> syncOutbox.ts`); the barrel re-exports it.
- */
-export interface SyncConflictEntry {
-  conflict_id: string;
-  entity_type: SyncEntityType;
-  entity_uuid: string;
-  entity_label: string;
-  field_name: string;
-  winning_value: unknown;
-  winning_device_id: string;
-  winning_timestamp: string;
-  losing_value: unknown;
-  losing_device_id: string;
-  losing_timestamp: string;
-  detected_at: string;
-  resolved: boolean;
-  /** When the owner resolved it. Absent on rows resolved before this field existed. */
-  resolved_at?: string;
-}
+import type { SyncConflictEntry } from './conflictTypes';
 import { compareSameEntitySyncOperations, compareSyncOperations } from './diffing';
 import {
   bumpGenericRecordRevision,
