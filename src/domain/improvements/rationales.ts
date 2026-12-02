@@ -3360,4 +3360,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Clock skew and manual offline mode change timestamps and what the app believes it can reach; the rolling-backup lifecycle is the copy that survives a quota failure, so its write/list/load/delete arms are what a restore depends on.',
   'IMP-515#src/engine/storage/__tests__/browserStorageAdapters.test.ts#1':
     'The three adapters are the only way bytes reach memory, IndexedDB or OPFS; the quota-retry and VersionError-reset arms are exactly where a write either survives or is lost, and none of them had ever run.',
+  'IMP-523#src/components/animalEditor/AnimalEditorPhotoSection.tsx#1':
+    'The photo strip keeps its select and remove buttons in one place, so a photo edit cannot drift away from the list it edits.',
+  'IMP-523#src/components/animalEditor/AnimalEditorArchivePrompt.tsx#1':
+    'The archive prompt owns its own offloading flag, so a slow photo offload cannot leave the editor believing the archive finished.',
+  'IMP-523#src/components/animalEditor/AnimalEditorSpeciesFields.tsx#1':
+    'The species fields carry the cage-capacity warning with them, so the warning still appears wherever the fields are rendered.',
+  'IMP-523#src/components/AnimalEditorModal.tsx#1':
+    'The modal now only composes the three extracted bodies, which is what makes each of them testable without a full editor mount.',
 };
