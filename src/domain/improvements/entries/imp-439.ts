@@ -8,8 +8,8 @@
  * has a measured verdict.
  * PART 2 — FOR AI / DEVELOPERS: IMP-439, allocated from `claims/IMP-439.json` (claimToken below).
  *
- * `verify:coverage` (whole suite under the coverage floors) fits this runner: 184s of test time,
- * 185s wall for the command, so the five-minute shells never needed a shard. It fails without these
+ * `verify:coverage` (whole suite under the coverage floors) fits this runner: 138-235s wall across
+ * runs, so the five-minute shells never needed a shard. It fails without these
  * two repairs, and both failures predate the coverage run — they were invisible because only the
  * gates half had been run since the last shell edits.
  *
