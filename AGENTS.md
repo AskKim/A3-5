@@ -366,7 +366,7 @@ Topology table, sweep consequences and the blocked-check remedy format:
 
 ## Receipts
 
-Trigger: `receipts`, or "use receipts" in a prompt.
+Trigger: `receipts`, "use receipts", or "receipts on" in a prompt.
 
 The portable, project-agnostic copy is mirrored in `docs/RECEIPTS_SKILL.md`. That file is pasted into
 other agents' prompts outside this repo and is **not** published as an account skill; changes that
@@ -383,7 +383,8 @@ the top of the reply — so a compacted context is visible while the result is r
   else: a missing detail is recorded as a gap and the work continues.
 - **Report first.** The block below opens the reply's results, immediately after the `STATUS:` line
   and above every other word of the reply: the `ALIGNED` / `PLANS:` / `STATUS:` opener always stays
-  above it and §8's `Need from you:` line always stays below. Once per reply, never repeated later:
+  above it and §8's `Need from you:` line always stays below. A reply that needs no status lines
+  still leads with it. Once per reply, never repeated later:
 
   ```
   RECEIPTS: direct | partial | reconstructed
