@@ -97,19 +97,26 @@ jobs:
             }
           '
 
-      - name: Run unit tests, ledger verification & TypeScript lint
+      - name: Run unit tests & every repo gate
+        # One command, not a hand-picked subset: verify:gates runs tsc plus every
+        # chain gate (ledgers, modules, inventory, layers, extraction, android,
+        # versions, contract, plans, plan freshness, a11y, human-ack, the owner
+        # register and sweep parity), so this step cannot drift from CI's list.
         run: |
           npm test
-          npm run verify:improvements
-          npm run verify:naming
-          npm run verify:prompts
-          npm run verify:dual-audience
-          npm run lint
+          npm run verify:gates
 
       - name: Build production PWA bundle (root path)
         env:
           NODE_ENV: production
         run: npm run build -- --base=/
+
+      # The artifact that ships is the build, so the two gates that read dist/ run
+      # here, on the build about to be packaged — not on a local tree.
+      - name: Verify bundle budgets and precache on the release build
+        run: |
+          npm run verify:chunks
+          npm run verify:hidden-omission
 
       - name: Package release ZIP and SHA-256 checksum
         id: package
