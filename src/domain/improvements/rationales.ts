@@ -3227,6 +3227,24 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The idle effect is invisible until it is wrong: a paused or failed monthly backup, an unreadable canary and a hidden tab all have to stay pinned here, because a regression in any of them silently stops the vault backup and nothing else in the suite would notice.",
   'IMP-469#src/components/HerdScreen.tsx#1':
     'The herd registry is where silent mixing would hurt most: sample rows keep a visible chip and filter, and the first own animal in a species that still holds sample rows is asked about before it is written.',
+  'IMP-490#src/storage/__tests__/archiveAndImportWorker.test.ts#1':
+    'The worker only ran behind the client fallback before this: an untested message kind could ship a wrong reply for a photo-heavy backup and no other suite would notice, because every caller has a working main-thread path.',
+  'IMP-490#src/storage/__tests__/archiveAndImportWorkerOpfs.test.ts#1':
+    'The OPFS branch is the one mobile uses: a staged temp file must come back with its counts and no transfer list, and the null-staging fallback must still return real bytes.',
+  'IMP-490#src/components/__tests__/herdScreenStoreProps.test.ts#1':
+    'This seam replaced 37 attributes in App.tsx; pinning the sentinel second argument and the silent settings patch is what stops the wiring drifting back into the shell.',
+  'IMP-490#src/components/__tests__/herdScreenPrintAndArchive.render.test.tsx#1':
+    'Print and archive are the paths a keeper uses offline on a phone, and they are the ones the registry suite never opened: the preview assembly, its photo hydration and the batch layout switch all lived untested.',
+  'IMP-490#src/storage/__tests__/webSqliteAdapterJsonFallbackCollections.test.ts#1':
+    'When SQLite cannot start, the fallback store is the only copy of the herd; a single writer missing from it loses a whole collection for the session, and only a real write-then-read sweep proves it does not.',
+  'IMP-490#src/storage/__tests__/support/collectionFixtures.ts#1':
+    'One row per collection shared by both suites: a fixture changed here is exercised on the SQLite path and the JSON fallback path, so the two cannot test different shapes.',
+  'IMP-490#src/components/__tests__/DevelopmentErrorBoundary.render.test.tsx#1':
+    'The boundary is the only thing between a developer-tools fault and the rest of the app; the retry and both exit paths are what a keeper actually has when that panel fails.',
+  'IMP-490#src/components/__tests__/CalendarIntegrationModals.render.test.tsx#1':
+    'The offline notice and the always-available .ICS download are the promise the dialog makes; a signed-out or offline branch that silently disappears leaves a chore with no way to reach a calendar.',
+  'IMP-490#src/app/__tests__/pedigreePdfActions.test.ts#1':
+    'The logo precedence and the farm-header opt-out decide what lands on a printed certificate, and the raster widths are what keep a phone photo from bloating the PDF.',
   'IMP-489#src/hooks/workspaceStore/storeFacades.ts#1':
     'The selectors have to stay exported for the only runtime check they have: private identity functions were unreachable, which is why the file sat at 0 % and a copying selector could have shipped unnoticed.',
   'IMP-489#src/hooks/__tests__/useKeyboardInset.test.ts#1':

@@ -1,0 +1,151 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * The app-layer wrappers that bind pure PDF generators to the browser raster and download helpers.
+ * Pins the logo precedence (explicit option over settings), the header opt-out for blank pedigrees,
+ * the raster target widths and the generator passed through to the download helper.
+ */
+
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const webPdf = vi.hoisted(() => ({
+  rasterDataUrlToPdfJpeg: vi.fn(async () => ({ bytes: 'jpeg', width: 1, height: 1 })),
+  buildAndDownloadPdfDocument: vi.fn(async () => undefined),
+}));
+
+vi.mock('../../utils/webPdfActions', () => webPdf);
+
+const pdfExporter = vi.hoisted(() => ({
+  buildPedigreePdfBytes: vi.fn(() => new Uint8Array([1, 2, 3])),
+  buildBlankPedigreePdfBytes: vi.fn(() => new Uint8Array([4, 5, 6])),
+}));
+
+vi.mock('../../domain/pdfExporter', () => pdfExporter);
+
+import { buildAndDownloadBlankPedigreePdf, buildAndDownloadPedigreePdf } from '../pedigreePdfActions';
+import {
+  makeAnimal,
+  makeSettings,
+  makeSpeciesProfile,
+} from '../../domain/__tests__/testFixtures';
+
+const PHOTO = 'data:image/png;base64,AAAA';
+const SETTINGS_LOGO = 'data:image/png;base64,BBBB';
+const OPTION_LOGO = 'data:image/png;base64,CCCC';
+
+afterEach(() => {
+  vi.clearAllMocks();
+});
+
+describe('buildAndDownloadPedigreePdf', () => {
+  it('rasterises the subject photo and the settings logo before generating the document', async () => {
+    const animal = makeAnimal('a-1', { name: 'Willow' });
+    await buildAndDownloadPedigreePdf({
+      subject: animal,
+      allAnimals: [animal],
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      settings: makeSettings({ breederLogoDataUrl: SETTINGS_LOGO }),
+      pdfFilename: 'willow.pdf',
+      primaryPhotoDataUrl: PHOTO,
+    });
+
+    expect(webPdf.rasterDataUrlToPdfJpeg).toHaveBeenNthCalledWith(1, PHOTO, 420);
+    expect(webPdf.rasterDataUrlToPdfJpeg).toHaveBeenNthCalledWith(2, SETTINGS_LOGO, 360);
+    expect(webPdf.buildAndDownloadPdfDocument).toHaveBeenCalledWith(
+      'willow.pdf',
+      expect.objectContaining({
+        subject: animal,
+        subjectPhotoJpeg: { bytes: 'jpeg', width: 1, height: 1 },
+        breederLogoJpeg: { bytes: 'jpeg', width: 1, height: 1 },
+      }),
+      pdfExporter.buildPedigreePdfBytes
+    );
+  });
+
+  it('prefers the explicit print-option logo and skips the subject photo raster', async () => {
+    const animal = makeAnimal('a-2');
+    await buildAndDownloadPedigreePdf({
+      subject: animal,
+      allAnimals: [animal],
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      settings: makeSettings({ breederLogoDataUrl: SETTINGS_LOGO }),
+      printOptions: { breederLogoDataUrl: OPTION_LOGO },
+      pdfFilename: 'logo.pdf',
+    });
+
+    expect(webPdf.rasterDataUrlToPdfJpeg).toHaveBeenCalledTimes(1);
+    expect(webPdf.rasterDataUrlToPdfJpeg).toHaveBeenCalledWith(OPTION_LOGO, 360);
+    expect(webPdf.buildAndDownloadPdfDocument).toHaveBeenCalledWith(
+      'logo.pdf',
+      expect.objectContaining({
+        subjectPhotoJpeg: undefined,
+        breederLogoJpeg: { bytes: 'jpeg', width: 1, height: 1 },
+      }),
+      pdfExporter.buildPedigreePdfBytes
+    );
+  });
+
+  it('honours an explicit empty print-option logo and a hidden breeder logo', async () => {
+    const animal = makeAnimal('a-3');
+    const base = {
+      subject: animal,
+      allAnimals: [animal],
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      settings: makeSettings({ breederLogoDataUrl: SETTINGS_LOGO }),
+      pdfFilename: 'no-logo.pdf',
+    };
+
+    await buildAndDownloadPedigreePdf({ ...base, printOptions: { breederLogoDataUrl: '' } });
+    expect(webPdf.rasterDataUrlToPdfJpeg).not.toHaveBeenCalled();
+
+    await buildAndDownloadPedigreePdf({ ...base, printOptions: { showBreederLogo: false } });
+    expect(webPdf.rasterDataUrlToPdfJpeg).not.toHaveBeenCalled();
+  });
+});
+
+describe('buildAndDownloadBlankPedigreePdf', () => {
+  it('rasterises the settings logo and passes the blank generator through', async () => {
+    await buildAndDownloadBlankPedigreePdf({
+      settings: makeSettings({ breederLogoDataUrl: SETTINGS_LOGO }),
+      speciesProfile: makeSpeciesProfile('Rabbit'),
+      options: { generations: 4 },
+      pdfFilename: 'blank.pdf',
+    });
+
+    expect(webPdf.rasterDataUrlToPdfJpeg).toHaveBeenCalledWith(SETTINGS_LOGO, 360);
+    expect(webPdf.buildAndDownloadPdfDocument).toHaveBeenCalledWith(
+      'blank.pdf',
+      expect.objectContaining({
+        speciesProfile: expect.objectContaining({ name: 'Rabbit' }),
+        breederLogoJpeg: { bytes: 'jpeg', width: 1, height: 1 },
+      }),
+      pdfExporter.buildBlankPedigreePdfBytes
+    );
+  });
+
+  it('skips the logo when the farm header is disabled', async () => {
+    await buildAndDownloadBlankPedigreePdf({
+      settings: makeSettings({ breederLogoDataUrl: SETTINGS_LOGO }),
+      options: { includeFarmHeader: false },
+      pdfFilename: 'blank-headerless.pdf',
+    });
+
+    expect(webPdf.rasterDataUrlToPdfJpeg).not.toHaveBeenCalled();
+    expect(webPdf.buildAndDownloadPdfDocument).toHaveBeenCalledWith(
+      'blank-headerless.pdf',
+      expect.objectContaining({ breederLogoJpeg: undefined }),
+      pdfExporter.buildBlankPedigreePdfBytes
+    );
+  });
+
+  it('honours an explicit print-option logo for the blank certificate', async () => {
+    await buildAndDownloadBlankPedigreePdf({
+      settings: makeSettings({ breederLogoDataUrl: SETTINGS_LOGO }),
+      options: { breederLogoDataUrl: OPTION_LOGO },
+      pdfFilename: 'blank-logo.pdf',
+    });
+
+    expect(webPdf.rasterDataUrlToPdfJpeg).toHaveBeenCalledWith(OPTION_LOGO, 360);
+  });
+});
