@@ -8,17 +8,17 @@
  * the states a keeper can reach: the card on Home, its dismissal (Home renders nothing), the
  * Settings reopen strip, both matrix toggles and the two low-memory outcomes.
  */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildEmptyFallbackSettings } from "../../domain/models";
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buildEmptyFallbackSettings } from '../../domain/models';
 import {
   assessBrowserCompatibility,
   classifyDeviceCapability,
   type BrowserFeatureSignals,
   type DeviceHardwareSignals,
-} from "../../domain/deviceCapability";
-import type { DeviceCapabilityController } from "../../storage/deviceCapabilityDetector";
-import { DeviceCapabilityCard } from "../DeviceCapabilityCard";
+} from '../../domain/deviceCapability';
+import type { DeviceCapabilityController } from '../../storage/deviceCapabilityDetector';
+import { DeviceCapabilityCard } from '../DeviceCapabilityCard';
 
 afterEach(cleanup);
 
@@ -33,7 +33,7 @@ function hardwareSignals(tier: 1 | 2 | 3): DeviceHardwareSignals {
     jsHeapLimitBytes: tier === 1 ? 96 * MB : tier === 2 ? 220 * MB : 512 * MB,
     usedHeapBytes: null,
     userAgent:
-      "Mozilla/5.0 (Linux; Android 13; SM-A155U) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+      'Mozilla/5.0 (Linux; Android 13; SM-A155U) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
     maxTouchPoints: 5,
     coarsePointer: true,
     screenWidthPx: 412,
@@ -45,7 +45,7 @@ function hardwareSignals(tier: 1 | 2 | 3): DeviceHardwareSignals {
 function browserSignals(): BrowserFeatureSignals {
   return {
     userAgent:
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
     promiseSupported: true,
     indexedDbSupported: true,
     wasmSupported: true,
@@ -88,8 +88,8 @@ function makeController(
   };
 }
 
-describe("DeviceCapabilityCard", () => {
-  it("offers the low-memory preset on a Tier 1 phone and applies it through the callback", () => {
+describe('DeviceCapabilityCard', () => {
+  it('offers the low-memory preset on a Tier 1 phone and applies it through the callback', () => {
     const controller = makeController(1);
     const onApplyLowMemorySettings = vi.fn();
 
@@ -105,24 +105,24 @@ describe("DeviceCapabilityCard", () => {
     );
 
     expect(
-      screen.getByLabelText("Device Capability & Memory Profile"),
+      screen.getByLabelText('Device Capability & Memory Profile'),
     ).toBeTruthy();
     expect(
       screen.getByText(controller.assessment.definition.title),
     ).toBeTruthy();
-    expect(screen.getByText("Device Setup Check")).toBeTruthy();
+    expect(screen.getByText('Device Setup Check')).toBeTruthy();
     // Tier 1 can never be dismissed, so the card shows no close affordance.
     expect(
-      screen.queryByLabelText("Close device capability notice"),
+      screen.queryByLabelText('Close device capability notice'),
     ).toBeNull();
 
-    fireEvent.click(screen.getByText("Apply Recommended Low-Memory Settings"));
+    fireEvent.click(screen.getByText('Apply Recommended Low-Memory Settings'));
     expect(onApplyLowMemorySettings).toHaveBeenCalledWith({
-      imageOptimizationPreset: "compact",
+      imageOptimizationPreset: 'compact',
     });
   });
 
-  it("says protection is already active instead of offering the preset twice", () => {
+  it('says protection is already active instead of offering the preset twice', () => {
     const controller = makeController(1);
     const onApplyLowMemorySettings = vi.fn();
 
@@ -132,7 +132,7 @@ describe("DeviceCapabilityCard", () => {
         controller={controller}
         settings={{
           ...buildEmptyFallbackSettings(),
-          imageOptimizationPreset: "compact",
+          imageOptimizationPreset: 'compact',
         }}
         totalWorkspaceRecords={0}
         onApplyLowMemorySettings={onApplyLowMemorySettings}
@@ -141,16 +141,16 @@ describe("DeviceCapabilityCard", () => {
 
     expect(
       screen.getByText(
-        "Low-memory protection active (Compact photos · 3-Gen default)",
+        'Low-memory protection active (Compact photos · 3-Gen default)',
       ),
     ).toBeTruthy();
     expect(
-      screen.queryByText("Apply Recommended Low-Memory Settings"),
+      screen.queryByText('Apply Recommended Low-Memory Settings'),
     ).toBeNull();
     expect(onApplyLowMemorySettings).not.toHaveBeenCalled();
   });
 
-  it("opens the tier and browser matrices on demand", () => {
+  it('opens the tier and browser matrices on demand', () => {
     const controller = makeController(2);
 
     render(
@@ -162,16 +162,16 @@ describe("DeviceCapabilityCard", () => {
       />,
     );
 
-    expect(screen.queryByText("Hide All 5 Tiers")).toBeNull();
-    fireEvent.click(screen.getByText("See All 5 Tiers"));
-    expect(screen.getByText("Hide All 5 Tiers")).toBeTruthy();
+    expect(screen.queryByText('Hide All 5 Tiers')).toBeNull();
+    fireEvent.click(screen.getByText('See All 5 Tiers'));
+    expect(screen.getByText('Hide All 5 Tiers')).toBeTruthy();
 
     const browserToggle = screen.getByText(/Browser Paths$/);
     fireEvent.click(browserToggle);
-    expect(screen.getByText("Hide Browser Paths")).toBeTruthy();
+    expect(screen.getByText('Hide Browser Paths')).toBeTruthy();
   });
 
-  it("renders nothing on Home once the notice is dismissed there", () => {
+  it('renders nothing on Home once the notice is dismissed there', () => {
     const { container } = render(
       <DeviceCapabilityCard
         location="home"
@@ -181,10 +181,10 @@ describe("DeviceCapabilityCard", () => {
       />,
     );
 
-    expect(container.innerHTML).toBe("");
+    expect(container.innerHTML).toBe('');
   });
 
-  it("keeps a compact reopen strip in Settings and reopens the full card from it", () => {
+  it('keeps a compact reopen strip in Settings and reopens the full card from it', () => {
     const controller = makeController(3, { settingsVisible: false });
     const { container } = render(
       <DeviceCapabilityCard
@@ -195,13 +195,13 @@ describe("DeviceCapabilityCard", () => {
       />,
     );
 
-    expect(screen.getByLabelText("Device Capability Profile")).toBeTruthy();
-    fireEvent.click(screen.getByText("Reopen Device Capability Details"));
+    expect(screen.getByLabelText('Device Capability Profile')).toBeTruthy();
+    fireEvent.click(screen.getByText('Reopen Device Capability Details'));
     expect(controller.reopenInSettings).toHaveBeenCalledTimes(1);
-    expect(container.innerHTML).not.toBe("");
+    expect(container.innerHTML).not.toBe('');
   });
 
-  it("closes the full card from Settings on a tier that may be dismissed", () => {
+  it('closes the full card from Settings on a tier that may be dismissed', () => {
     const controller = makeController(3);
 
     render(
@@ -213,7 +213,7 @@ describe("DeviceCapabilityCard", () => {
       />,
     );
 
-    fireEvent.click(screen.getByLabelText("Close device capability notice"));
+    fireEvent.click(screen.getByLabelText('Close device capability notice'));
     expect(controller.dismissInSettings).toHaveBeenCalledTimes(1);
     expect(controller.dismissOnHome).not.toHaveBeenCalled();
   });

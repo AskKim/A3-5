@@ -3218,4 +3218,20 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The dashboard keeps the wiring: it must still render <NewTaskForm with submitTask and setTaskCategory, so the extraction moves the markup without changing who owns the state.",
   'IMP-486#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
     "The suite is what proves the form still saves from the dashboard: it opens Add Chore and presses Save Chore through the screen, not the component in isolation.",
+  'IMP-488#src/components/speciesDashboard/TaskCheckoffTray.tsx#1':
+    'The tray is the extraction: the checkbox, its busy state and the outcome labels have to live here, or the dashboard row carries the checkoff inline again.',
+  'IMP-488#src/components/SpeciesDashboardScreen.tsx#1':
+    'The screen must still render <TaskCheckoffTray with the same handlers, so the move takes the markup and leaves who owns the breeding state unchanged.',
+  'IMP-488#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
+    'The render suite is what proves checking off a breeding task still reports the outcome from the dashboard, not from the component in isolation.',
+  'IMP-489#src/hooks/workspaceStore/storeFacades.ts#1':
+    'The selectors have to stay exported for the only runtime check they have: private identity functions were unreachable, which is why the file sat at 0 % and a copying selector could have shipped unnoticed.',
+  'IMP-489#src/hooks/__tests__/useKeyboardInset.test.ts#1':
+    'This suite is what proves the effect publishes --kb-inset and withdraws it on unmount; dropping the renderHook cases takes the hooks floor red again without any other test noticing.',
+  'IMP-489#src/components/__tests__/DeviceCapabilityCard.test.tsx#1':
+    'Tier 1/2 keepers only get the low-memory preset if the card offers it, and the reopen strip is the only way back to the details in Settings; both paths disappear from any other suite.',
+  'IMP-489#src/components/__tests__/CloudAppFolderSyncPanel.test.tsx#1':
+    'A quota failure must never render as a clean sync: the reset action and the memory-token clear are the two controls a keeper has when cloud storage stops accepting writes.',
+  'IMP-489#src/utils/__tests__/webPdfActions.test.ts#1':
+    'The printed pedigree embeds JPEG bytes only, and the filename rule is what stops an HTML report from being saved as .html; without these cases a WebP passthrough or a wrong extension would ship.',
 };
