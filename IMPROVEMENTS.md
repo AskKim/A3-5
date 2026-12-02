@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (515)
+## Logged Improvements (517)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2863,7 +2863,7 @@ Status:     active
 ## 2026-12-02 — One Runner Owns The Tracked IndexedDB Transaction
 Id:         IMP-461
 Why:        Keep the active-transaction bookkeeping in one place so a new sync-channel write cannot forget to untrack on one of the three arms.
-Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/runTrackedTx.test.ts`, `src/domain/improvements/entries/imp-461.ts`, `src/domain/improvements/prose/imp-461.ts`, `src/domain/improvements/claims/IMP-461.json`
+Changed:    `src/engine/storage/trackedTransaction.ts`, `src/storage/localSyncChannels.ts`, `src/storage/__tests__/runTrackedTx.test.ts`, `src/domain/improvements/entries/imp-461.ts`, `src/domain/improvements/prose/imp-461.ts`, `src/domain/improvements/claims/IMP-461.json`
 Status:     active
 
 ## 2026-12-02 — The Outbox Envelope Is Built In One Place
@@ -3031,7 +3031,7 @@ Status:     active
 ## 2026-12-02 — The Sync Channels Leave Transaction Arms To One Runner
 Id:         IMP-501
 Why:        Keep transaction tracking in one place, so a call site cannot replace the untracking arms by accident and the two legitimate non-default settlements are stated instead of hand-coded.
-Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/runTrackedTx.test.ts`, `src/domain/improvements/entries/imp-501.ts`, `src/domain/improvements/prose/imp-501.ts`, `src/domain/improvements/claims/IMP-501.json`
+Changed:    `src/engine/storage/trackedTransaction.ts`, `src/storage/localSyncChannels.ts`, `src/storage/__tests__/runTrackedTx.test.ts`, `src/domain/improvements/entries/imp-501.ts`, `src/domain/improvements/prose/imp-501.ts`, `src/domain/improvements/claims/IMP-501.json`
 Status:     active
 
 ## 2026-12-02 — Dialogs Share One Shell
@@ -3284,4 +3284,16 @@ Status:     active
 Id:         IMP-549
 Why:        A goat breeder, a pig breeder and a chinchilla breeder all read the same variety label the rabbit breeder sees; before this, five species and several rabbit colours had no test at all, so a rename or a reordered branch could mislabel an…
 Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineSpeciesVarieties.test.ts`, `docs/plans/handoff-coverage-genetics-remainder.yaml`, `src/domain/improvements/claims/IMP-549.json`, `src/domain/improvements/entries/imp-549.ts`, `src/domain/improvements/prose/imp-549.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes
+Id:         IMP-550
+Why:        Let someone read or change one import pass without scrolling past a species synonym table and a sex parser, with no change to a single imported animal, care log or diagnostic line.
+Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/importers/herdBossNormalization.ts`, `src/domain/importers/herdBossTables.ts`, `src/domain/__tests__/herdBossNormalization.test.ts`, `src/domain/__tests__/herdBossTables.test.ts`, `src/domain/improvements/entries/imp-550.ts`, `src/domain/improvements/prose/imp-550.ts`, `src/domain/improvements/claims/IMP-550.json`
+Status:     active
+
+## 2026-12-02 — One Transaction Runner For Five Storage Modules
+Id:         IMP-551
+Why:        Answer the plan's storage-row verdict: the copies do differ in their diagnostics, but the runner can carry those differences, so the five copies collapse onto it without changing what any failure reports.
+Changed:    `src/engine/storage/trackedTransaction.ts`, `src/engine/storage/browserStorageAdapters.ts`, `src/storage/crashLogger.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/storageProtection.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/domain/improvements/entries/imp-551.ts`, `src/domain/improvements/prose/imp-551.ts`, `src/domain/improvements/claims/IMP-551.json`
 Status:     active
