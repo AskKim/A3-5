@@ -113,7 +113,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['ThermalCageCardOptions', 'buildAnimalProfileDeepLink', 'renderQrSvg'],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteSchema.ts',
         requiredSubstrings: [
           'feed_lot_name',
           'maintenance_interval_days',
@@ -397,7 +397,15 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       },
       {
         filePath: 'src/storage/webSqliteAdapter.ts',
-        requiredSubstrings: ['results_json', 'normalizeShowResults'],
+        requiredSubstrings: [
+          'normalizeShowResults',
+        ],
+      },
+      {
+        filePath: 'src/storage/webSqliteSchema.ts',
+        requiredSubstrings: [
+          'results_json',
+        ],
       },
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
@@ -512,7 +520,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteSchema.ts',
         requiredSubstrings: ['target_weight_curve_json', 'litter_weight_milestones_json'],
       },
       {
@@ -1113,7 +1121,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteSchema.ts',
         requiredSubstrings: ['start_date_iso'],
       },
       {

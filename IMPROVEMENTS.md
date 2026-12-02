@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (516)
+## Logged Improvements (520)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1602,7 +1602,7 @@ Status:     active
 ## 2026-11-29 — Cover the HerdBoss Photo Staging and Stop Two Animals Sharing One Photo
 Id:         IMP-238
 Why:        Photos are the part of an import a breeder sees immediately, and the HerdBoss staging path — manifest rows, inline `Photo` columns, folder tokens, suffix matching, deferred attachments — was the last large uncovered block in…
-Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/__tests__/herdBossPhotoStaging.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
+Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/importers/herdBossRunState.ts`, `src/domain/__tests__/herdBossPhotoStaging.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-11-29 — Cover HerdBoss Re-Import Merges and the Breeder Vocabulary
@@ -3175,7 +3175,7 @@ Status:     active
 ## 2026-12-02 — The HerdBoss Import Is One Runner Over Named Passes
 Id:         IMP-529
 Why:        Keep the HerdBoss import reviewable — one named pass per CSV family — without changing a single imported value, and without a reader having to hold 1,698 lines in their head to check one pass.
-Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/improvements/entries/imp-529.ts`, `src/domain/improvements/prose/imp-529.ts`, `src/domain/improvements/claims/IMP-529.json`
+Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/importers/herdBossRunState.ts`, `src/domain/improvements/entries/imp-529.ts`, `src/domain/improvements/prose/imp-529.ts`, `src/domain/improvements/claims/IMP-529.json`
 Status:     active
 
 ## 2026-12-02 — Every Species Names Its Own Variety
@@ -3218,6 +3218,12 @@ Status:     active
 Id:         IMP-536
 Why:        Every one of these arms exists because the fallback is what keeps a user's data reachable on a bad day. An untested fallback is a promise nobody has checked, and the persistence reporter is how the support bundle learns the storage layer…
 Changed:    `src/storage/__tests__/opfsDeadArms.test.ts`, `src/storage/__tests__/webSqliteAdapterRecovery.test.ts`, `src/storage/__tests__/archiveWorkerFallback.test.ts`, `src/storage/__tests__/capturedIdeasReadFailure.test.ts`, `src/storage/__tests__/localSyncHandleStoreFailure.test.ts`, `src/engine/storage/__tests__/opfsStream.test.ts`, `src/engine/storage/__tests__/storageOperationParity.test.ts`, `src/domain/improvements/claims/IMP-536.json`, `src/domain/improvements/entries/imp-533.ts`, `src/domain/improvements/prose/imp-533.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Wiring Guide Cannot Drift Silently
+Id:         IMP-537
+Why:        The wiring guide is only useful while its pointers land on real sections; the gate now fails the build when one stops doing that, instead of waiting for a reader to notice.
+Changed:    `scripts/audit-docs.ts`, `scripts/README.md`, `docs/WIRING_GUIDE.md`, `src/app/pedigreeAppWiring.ts`, `src/domain/improvements/claims/IMP-537.json`, `src/domain/improvements/entries/imp-537.ts`, `src/domain/improvements/prose/imp-537.ts`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active
 
 ## 2026-12-02 — The Shell Dialogs Live In ShellModals, Not The Boot-Locked App
@@ -3290,4 +3296,22 @@ Status:     active
 Id:         IMP-551
 Why:        Answer the plan's storage-row verdict: the copies do differ in their diagnostics, but the runner can carry those differences, so the five copies collapse onto it without changing what any failure reports.
 Changed:    `src/engine/storage/trackedTransaction.ts`, `src/engine/storage/browserStorageAdapters.ts`, `src/storage/crashLogger.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/storageProtection.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/domain/improvements/entries/imp-551.ts`, `src/domain/improvements/prose/imp-551.ts`, `src/domain/improvements/claims/IMP-551.json`
+Status:     active
+
+## 2026-12-02 — The Web SQLite Adapter Is Its Migrations, Its Engine Loader And Its Photo Readers
+Id:         IMP-552
+Why:        Let someone change a migration column or a photo-read query without scrolling past an engine loader and six near-identical readers, with no change to a migrated database or a rendered photo.
+Changed:    `src/storage/webSqliteAdapter.ts`, `src/storage/webSqliteRuntime.ts`, `src/storage/webSqliteSchema.ts`, `src/storage/webSqlitePhotoReads.ts`, `src/storage/__tests__/webSqliteRuntime.test.ts`, `src/storage/__tests__/webSqliteSchema.test.ts`, `src/storage/__tests__/webSqlitePhotoReads.test.ts`, `src/domain/improvements/entries/imp-552.ts`, `src/domain/improvements/prose/imp-552.ts`, `src/domain/improvements/claims/IMP-552.json`
+Status:     active
+
+## 2026-12-02 — One Focal-Point Sum For Two Viewports, And The Preview Gestures Moved Out
+Id:         IMP-553
+Why:        Close the plan's viewport row with a seam chosen from repo precedent rather than left pending, and shrink the 1,000-line band by the one extraction the set actually holds.
+Changed:    `src/features/viewport/zoomFocalPoint.ts`, `src/components/printPreviewGestures.ts`, `src/components/PedigreeScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/domain/improvements/entries/imp-553.ts`, `src/domain/improvements/prose/imp-553.ts`, `src/domain/improvements/claims/IMP-553.json`
+Status:     active
+
+## 2026-12-02 — The Last Genetics Answers Have A Test
+Id:         IMP-554
+Why:        A breeder reads the shorthand genotype and the Coat Explorer verdict before breeding; the chinchilla lethals and the ferret deafness warning are the answers that must never be missing, and a queen’s proven X is what turns a half-filled…
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineRemainder.test.ts`, `docs/plans/handoff-coverage-genetics-rest.yaml`, `src/domain/improvements/claims/IMP-554.json`, `src/domain/improvements/entries/imp-554.ts`, `src/domain/improvements/prose/imp-554.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active

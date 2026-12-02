@@ -5,12 +5,12 @@
  * PART 1 — FOR HUMANS: The print preview's pinch, wheel and pan listener wiring, moved out of the modal so the modal keeps the markup and this keeps the gestures.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Lifted verbatim from `PrintPreviewModal` (IMP-552): the same touch metrics, iframe coordinate
+ * Lifted verbatim from `PrintPreviewModal` (IMP-553): the same touch metrics, iframe coordinate
  * mapping, requestAnimationFrame pinch flush, Ctrl/Cmd wheel zoom and listener options. The modal
  * supplies its refs and two zoom callbacks, so behaviour and cleanup are unchanged.
  */
-import { clampPreviewZoom } from './printStagePresenters';
-import { computeZoomScrollTargets } from '@engine/primitives/zoomAnchorMath';
+import { clampPreviewZoom } from '@features/document-export/printStagePresenters';
+import { computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
 
 /** The refs and zoom callbacks the preview's gestures drive. */
 export interface PreviewGestureDeps {
@@ -129,14 +129,14 @@ export function attachPreviewPinchAndWheelListeners(
         if (e.cancelable) e.preventDefault();
         latestTouchMetrics = getTouchMetrics(e.touches);
         if (pendingPinchFrame === null) {
-          pendingPinchFrame = requestAnimationFrame(flushPinchFrame);
+          pendingPinchFrame = window.requestAnimationFrame(flushPinchFrame);
         }
       };
 
       const finishPinch = (e: TouchEvent) => {
         if (e.touches.length < 2 && isPinching) {
           if (pendingPinchFrame !== null) {
-            cancelAnimationFrame(pendingPinchFrame);
+            window.cancelAnimationFrame(pendingPinchFrame);
             flushPinchFrame();
           }
           isPinching = false;
@@ -165,7 +165,7 @@ export function attachPreviewPinchAndWheelListeners(
 
       return () => {
         if (pendingPinchFrame !== null) {
-          cancelAnimationFrame(pendingPinchFrame);
+          window.cancelAnimationFrame(pendingPinchFrame);
         }
         target.removeEventListener('touchstart', onTouchStart as EventListener);
         target.removeEventListener('touchmove', onTouchMove as EventListener);

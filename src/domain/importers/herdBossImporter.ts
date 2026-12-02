@@ -15,7 +15,6 @@
 
 import { parseGenotypeString } from '../geneticsEngine';
 import { isSafeRecordKey, slugifySegment } from '../inputSanitization';
-import { HERD_BOSS_PLATFORM_ID, HERD_BOSS_PLATFORM_NAME } from './herdBossPlatform';
 import {
   addDaysIso,
   Animal,
@@ -57,9 +56,12 @@ import {
   importSecondaryRecords,
   resolveSireDamReferences,
   stagePhotosAndFinishImport,
-  prepareHerdBossImport,
-  type HerdBossImportRunState,
 } from './herdBossTables';
+import {
+  HERDBOSS_PLATFORM_ID,
+  HERDBOSS_PLATFORM_NAME,
+  prepareHerdBossImport,
+} from './herdBossRunState';
 import {
   extractVirtualEntries,
   normalizeColumnKey,
@@ -87,8 +89,8 @@ import {
 
 
 export const HerdBossImporter: PlatformImporter = {
-  id: HERD_BOSS_PLATFORM_ID,
-  name: HERD_BOSS_PLATFORM_NAME,
+  id: HERDBOSS_PLATFORM_ID,
+  name: HERDBOSS_PLATFORM_NAME,
   badge: 'Multi-ZIP Supported',
   supportsMultiZip: true,
   acceptedExtensions: ['.zip', '.csv', '.tsv', '.json'],
@@ -106,6 +108,11 @@ export const HerdBossImporter: PlatformImporter = {
   },
 };
 
+
+/**
+ * Index the archive and allocate every accumulator once, so each pass below works on the same
+ * state instead of re-reading or re-indexing the export.
+ */
 /** Runs one HerdBoss import: index, the three ordered passes, then photos and QA. */
 function runHerdBossImport(
   inputs: RawArchiveInput[],

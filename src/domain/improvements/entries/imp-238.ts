@@ -20,6 +20,7 @@ export const IMP_238: ImprovementEntry = {
   status: 'active',
   files: [
     'src/domain/importers/herdBossImporter.ts',
+    'src/domain/importers/herdBossRunState.ts',
     'src/domain/__tests__/herdBossPhotoStaging.test.ts',
     'src/domain/improvements/registry-part-05.ts',
     'docs/plans/handoff-coverage-ratchet.yaml',
@@ -37,7 +38,7 @@ export const IMP_238: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/domain/importers/herdBossTables.ts',
+      filePath: 'src/domain/importers/herdBossRunState.ts',
       requiredSubstrings: ['claimedByOtherAnimal'],
     },
     {

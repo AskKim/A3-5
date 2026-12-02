@@ -40,7 +40,6 @@ export const HelpDocumentationModal = lazyNamedRoute<
   'Documentation & Species Guides'
 );
 
-
 import { ROUTES } from './routes';
 import { normalizeCalendarSyncSettings } from '../domain/models';
 import type { WorkspaceRoute, WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
