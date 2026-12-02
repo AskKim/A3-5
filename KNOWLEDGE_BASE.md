@@ -1,0 +1,1453 @@
+# The Free Pedigree Project — Knowledge Base
+
+<!-- GENERATED FILE: do not edit by hand. The prose lives in docs/knowledge/*.md and the facts are read from the tree. Regenerate with `npm run knowledge:write`; `npm run verify:knowledge-base` fails when this file is stale. -->
+
+This is the single map of the repository at version `0.1.0-alpha.3`: what the product is, how every layer works, which dependencies it carries, how the offline build and the native shells are produced, which invariants the gates defend, and which bugs taught those lessons. It is written for two readers at once — a person new to the project and an assistant about to change it — and every chapter therefore opens with a plain-English half before the technical half.
+
+Read it top to bottom once; afterwards use the table of contents and the generated tables as the index. Nothing here replaces the binding rule files (`AGENTS.md`, `prompts/master_system_prompt.md`, `GEMINI.md`), the folder READMEs, `MODULES.md` (every source file, classified) or `IMPROVEMENTS.md` (every logged change). It is the explanation those documents assume you already have.
+
+## Contents
+
+- 01 — The system at a glance
+- 02 — The front end
+- 03 — Data, storage and recovery
+- 04 — The livestock domain
+- 05 — Engine, features and the composition root
+- 06 — Build, offline shell, native wrappers and delivery
+- 07 — The engineering system
+- 08 — History and hard lessons
+- 09 — Evaluation and review
+
+---
+
+## 01 — The system at a glance
+
+The Free Pedigree Project is a free, offline-first record book for livestock breeders: animals,
+pedigrees, breedings, chores, feed, weights, sales, shows and the money around them. It is a single
+React + Vite + TypeScript progressive web app with no account, no server and no upload. The database
+is a real SQLite file that lives on the device, which is what makes the same records usable at
+cage-side with no signal and portable to another device as a file.
+
+### PART 1 — FOR HUMANS
+
+**What it does.** You name your barn once, pick the species you keep, and the app gives each species
+its own workspace: a herd list with an animal page, a breeding lab that predicts due dates and coat
+colours, a pedigree explorer, a chore board that fills itself in when you log a breeding, a feed
+ledger, a show record, a simple client list for buyers, a journal, and reports you can print.
+
+**Where your data lives.** On your device. In a browser the app runs SQLite inside the page and keeps
+the database file in the browser's own storage. In the Android app the same file is handed to the
+native side so it survives the browser clearing its cache. There is no login, so there is nothing to
+recover from a server: the app instead offers backups (a file you keep anywhere), a vault of rolling
+copies, and a plain warning when a browser might clear storage.
+
+**What it can and cannot do offline.** Everything works offline, including printing and exports. The
+only two things that ever touch the network are both optional and both off by default: a short weather
+strip on the breeding calendar, and the one-time download of the OCR engine the first time you scan a
+paper pedigree (from the app's own address, then cached). Device-to-device sync works over your local
+network or a cloud folder you already own.
+
+**What ships.** The live app is the GitHub Pages PWA; an Android APK is built from the same bundle by
+a thin Kotlin WebView shell. The Apple (iOS/macOS) and desktop folders are contracts and blueprints,
+not released apps — they exist so the storage and print bridges can be implemented without changing
+the web app.
+
+**What is deliberately not built.** There is no account, no telemetry, no analytics and no AI service.
+Sending a whole herd phone-to-phone by scanning a QR code is planned, not implemented. Genetics output
+is labelled a prediction because it is not signed off by a breed expert.
+
+### PART 2 — FOR AI / DEVELOPERS
+
+**Stack and runtime.** React 19 + React DOM, Vite 8 (Rolldown-backed) + `@vitejs/plugin-react`,
+TypeScript 7, Tailwind CSS 4 through `@tailwindcss/vite`, and `vite-plugin-pwa` in `injectManifest`
+mode. Browser persistence is `sql.js` (SQLite compiled to WebAssembly) with the raw database image
+stored through an `IStorageAdapter` — IndexedDB by default, native SQLite through the bridge in a shell.
+There is no application backend, no database server and no required environment variable; `vite.config.ts`
+hard-codes `base: '/'` and `0.0.0.0:3000` so an import never prompts for configuration.
+
+**Shape of the source tree.** Four boundaries, enforced by `verify:layers` and the isolated typechecks:
+
+1. `src/engine/` (`@engine/*`) — content-agnostic primitives, codecs, bridges, storage contracts and
+   sync. It contains zero livestock vocabulary and may only import itself.
+2. `src/features/` (`@features/*`) — self-contained engines (CSV import/export, backup vault, document
+   export, ICS calendar, OCR parsing, reminders) that take their vocabulary from the caller. No
+   sibling-feature imports, no React, no domain imports.
+3. `src/domain/` (`@domain/*`) — the livestock and pedigree rules: records, genetics, COI, calendars,
+   tasks, importers, exporters, reports and the improvement registry. Pure TypeScript: no DOM, no
+   storage, no hooks.
+4. `src/app/` (`@app/*`) — the only composition root. It builds the storage adapter, the platform
+   bridge and the feature modules, and exposes them through ports; `src/hooks/` holds the single store
+   hook the screens read, `src/components/` holds the React screens, `src/storage/` holds the browser
+   implementations, `src/utils/` is the swappable browser edge and `src/native/` is the bridge surface
+   the shells call.
+
+**The request path, end to end.** `index.html` loads `src/main.tsx` (boot-locked by SHA-256 in
+`BOOT_ENTRY_LOCK_CHECKSUMS`), which installs crash handlers, registers the service worker in a
+production build and mounts `CrashErrorBoundary` around `src/App.tsx`. `App.tsx` reads the route from
+`?route=`/path and renders `ROUTE_VIEWS[route]` from `src/components/routes/index.tsx`; each route is a
+lazy module. Screens read `useWorkspaceStore()`, which was handed an adapter and a bridge by
+`pedigreeAppWiring.ts`. A write goes through the store's queue into the SQLite adapter, which executes
+SQL in the in-memory database and persists the resulting bytes; a read rebuilds a domain snapshot from
+the tables. The native bridge, OPFS vault, workers and sync channels hang off the same store.
+
+**Product surface.** Twenty routes: home (all-species landing), dashboard (one species), herd, bench,
+breeding, pedigree, feed, economics, CRM, reports, memo, journal, judge, import/export, settings,
+development, prompts, suggestions, admin and modules. Each species owns its data; animals, breedings,
+tasks, cages, care logs and shows all carry a `species` field and the store narrows to the active one.
+
+**Version and release identity.** `package.json` `version` is `0.1.0-alpha.3`; `public/version.json`
+carries `appVersion` 0.1.0-alpha.3, `schemaVersion` 6 and `minDirectUpgradeSchema` 4; `upgradeGate.ts`
+holds `CURRENT_APP_VERSION`, and the Android `versionName` must match. `verify:versions` fails on any
+drift, and `public/status.json` / `version.json` are fetched uncached so a stale cached shell cannot
+claim to be current.
+
+**Repository footprint (generated).**
+
+- **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
+- **Source files:** 1482 TypeScript/TSX/CSS files, 251,933 lines.
+- **Tests:** 370 test files, 92,347 lines, run by Vitest.
+- **Module split:** 1482 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1412 content-specific modules.
+- **npm scripts:** 70 declared in `package.json`.
+
+| Layer | Files | Lines |
+| --- | --- | --- |
+| `src/domain/` | 1132 | 111,735 |
+| `src/components/` | 139 | 77,974 |
+| `src/storage/` | 37 | 19,709 |
+| `src/hooks/` | 64 | 17,716 |
+| `src/engine/` | 37 | 11,886 |
+| `src/app/` | 35 | 3,553 |
+| `src/utils/` | 12 | 3,103 |
+| `src/features/` | 21 | 2,469 |
+| `src/App.tsx/` | 1 | 1,662 |
+| `src/native/` | 1 | 1,192 |
+| `src/index.css/` | 1 | 581 |
+| `src/sw.ts/` | 1 | 265 |
+| `src/main.tsx/` | 1 | 88 |
+
+**Module split (generated).**
+
+Generated from the live tree with the same classifier as `MODULES.md` (`src/domain/moduleCatalog.ts`). `MODULES.md` remains the file-by-file index; this is the shape.
+
+| Group | Modules | Share |
+| --- | --- | --- |
+| Engine foundation (`src/engine/`) | 37 | 2.5% |
+| Non-content features (`src/features/`) | 21 | 1.4% |
+| Reusable utilities (`src/utils/`) | 12 | 0.8% |
+| Domain engines (`src/domain/`) | 1132 | 76.4% |
+| App composition (`src/app/`) | 35 | 2.4% |
+| Storage adapters (`src/storage/`) | 37 | 2.5% |
+| Native bridge (`src/native/`) | 1 | 0.1% |
+| State hooks (`src/hooks/`) | 64 | 4.3% |
+| UI screens (`src/components/`) | 139 | 9.4% |
+| Root entry & styles (`src/`) | 4 | 0.3% |
+| **Total** | 1482 | 100% |
+
+**Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
+engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
+dependency, 08 the bugs that shaped the rules, and 09 the evaluation this document was written from.
+
+---
+
+## 02 — The front end
+
+The front end is one React page with twenty routes, a single store hook, a Tailwind design system and a
+deliberate offline/mobile posture. There is no router library: the route is a value in the store,
+mirrored into the URL as `?route=` and as a real path for the prerendered pages.
+
+### PART 1 — FOR HUMANS
+
+**What you see.** The app opens on a landing page that lists every species you keep, with the counts
+and the things that need attention. From there each species has a hub (pregnancies, today's chores,
+feed, cages, shows) and a row of screens: Herd, Breeding Lab, Pedigree Explorer, Bench, Feed,
+Economics, CRM, Reports, Memo, Journal, Judge's Notebook, Import/Export, Settings. Admin tools
+(Prompts, Suggestions, Module Reference) sit behind one module switch.
+
+**How it behaves on a phone.** Screens are built for a narrow window first: large touch targets, a
+bottom-safe layout that respects the notch and the home indicator, forms that shrink above the
+on-screen keyboard instead of hiding the field you are typing in, and virtualised lists so a herd of
+thousands does not freeze the page. Every screen is lazy-loaded, so opening the app does not download
+screens you never visit.
+
+**What happens when something breaks.** A crash shows a recovery screen with a downloadable support
+file rather than a blank page. A failed background job raises a dismissible toast instead of blocking
+the screen. If the browser has cleared its storage, the app notices and offers recovery instead of
+pretending the barn is empty. If a new version is available, the app tells you and reloads once, on
+your terms.
+
+**Look and feel.** A warm paper-and-forest palette with a terracotta accent, three self-hosted type
+faces (Fraunces for headings, Plus Jakarta Sans for text, JetBrains Mono for figures), and a real dark
+theme. Fonts are served from the app itself, so the first offline launch still renders correctly.
+
+### PART 2 — FOR AI / DEVELOPERS
+
+**Boot sequence.** `index.html` → `src/main.tsx`:
+
+1. `src/utils/es2018Shims` loads first (the build targets ES2018 / Chrome 68 / Safari 12).
+2. `installGlobalCrashHandlers()` (from `src/storage/crashLogger.ts`) is installed unless a preflight
+   block flag is set.
+3. In a production build `initPwaUpdater(registerSW)` owns service-worker registration and the
+   single-reload update handshake; in dev the app unregisters any worker, clears caches and reloads
+   once so a stale preview cannot serve old code.
+4. `createRoot(...).render(<CrashErrorBoundary><App /></CrashErrorBoundary>)`, then
+   `window.__PEDIGREE_BOOT_OK__ = true`.
+
+`src/App.tsx` is boot-locked and must not be edited casually. It owns the shell chrome, not screens:
+the header (route title, species switcher, theme toggle, install/offline banner, overflow menu), the
+route render, the four app-level lazy dialogs (`ShellModals`), keyboard inset, route memory, and the
+`PlatformBridgeProvider`. It reads `isAppRouteEnabled` so a hidden module's route, navigation, shortcut
+and `?route=` deep link all disappear together.
+
+**Route table (generated).**
+
+The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 20 routes exist; 11 accept an outside `?route=` link.
+
+A route that is not deep-linkable is reachable by in-app navigation only: a `?route=` for it (or for an id that does not exist) resolves to the dashboard. A `hidden` module loses its route, navigation item, shortcut and deep link together, and the build stops emitting its screen module.
+
+| Route id | Page title | Deep link | Module | Route module | Lines |
+| --- | --- | --- | --- | --- | --- |
+| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 110 |
+| `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
+| `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 51 |
+| `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 35 |
+| `breeding` | Breeding Lab | yes | active | `src/components/routes/breeding.tsx` | 43 |
+| `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
+| `feed` | Feed Ledger | no | active | `src/components/routes/feed.tsx` | 44 |
+| `economics` | Economics & 4-H Ledger | yes | active | `src/components/routes/economics.tsx` | 43 |
+| `crm` | Client CRM & Waitlist | no | active | `src/components/routes/crm.tsx` | 43 |
+| `reports` | Reports | yes | active | `src/components/routes/reports.tsx` | 35 |
+| `memo` | Species Memo | yes | active | `src/components/routes/memo.tsx` | 31 |
+| `journal` | Personal Journal | yes | active | `src/components/routes/journal.tsx` | 37 |
+| `judge` | Judge's Notebook | no | active | `src/components/routes/judge.tsx` | 40 |
+| `importExport` | Import / Export Hub | yes | active | `src/components/routes/importExport.tsx` | 89 |
+| `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 50 |
+| `development` | Development | no | shell | `src/components/routes/development.tsx` | 51 |
+| `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 32 |
+| `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 32 |
+| `admin` | Admin | no | active | `src/components/routes/admin.tsx` | 40 |
+| `modules` | Module Reference | no | active | `src/components/routes/modules.tsx` | 32 |
+
+Adding a screen is one module in `src/components/routes/` (file name = route id) plus one row in each of
+`ROUTES`, `ROUTE_VIEWS` and `ROUTE_LABELS`; `App.tsx` is never touched. `lazyRoute.tsx` wraps each module
+in `lazyNamedRoute`, which adds a loading fallback, a chunk-load retry, a one-time reload when a stale
+chunk hash 404s after a deploy, and a route-level error boundary.
+
+Two properties of a route are easy to miss because the id alone does not imply them, which is why the
+generated table has a column for each. First, only the names in `DEEP_LINKABLE_ROUTE_NAMES`
+(`src/domain/deepLinkRoutes.ts`) are accepted from an outside `?route=` link; the rest are in-app
+navigation only, and a link to one resolves to the dashboard rather than a half-empty screen. Second,
+`MODULE_STATUS` decides whether the route exists at all: a `hidden` module loses its route, nav item,
+shortcut and deep link together, and the production build omits its screen module. `home`, `settings`
+and `development` are shell routes and have no module status. In practice `?route=crm` lands on the
+dashboard while `?route=herd` opens, and that is the allowlist, not a bug.
+
+**The screens.** `src/components/` holds 64 top-level screen/modal modules plus extracted presentational
+folders. The grouping is:
+
+| Area | Screens and panels |
+| --- | --- |
+| Shell and onboarding | `HomeSpeciesScreen` (all-species landing), `GettingStartedScreen` (name, species, empty/sample/import), `RouteHeading`, `PWAInstallButton`, `SampleDataNotice`, `AboutModal`, `HelpDocumentationModal`, `DialogShell`, `CrashErrorBoundary`, `DevelopmentErrorBoundary`, `AsyncErrorToastHost`, `WipedStorageRecoveryModal`, `ShellModals` |
+| Species hub | `SpeciesDashboardScreen`, `SpeciesHubBlocks`, `speciesDashboard/*` (attention alerts, pulse strip, feed block, cages list/header/new-form, shows list/editor/results/certificates, breedings block, task rows/checkoff tray/new-task form, pen card/editor/assignment) |
+| Herd | `HerdScreen`, `AnimalEditorModal`, `AnimalPhotoGallery`, `SearchableParentPicker`, `CarrierTraitCombobox`, `SpeciesEditorModal`, `SpeciesMigrationModal`, `ArchivedHerdsModal`, `herd/*` (care journal, batch print, weight trend, leg lightbox, modal suspense) |
+| Breeding and genetics | `BreedingScreen`, `BreedingCalendarPanel`, `CalendarIntegrationModals`, `CoatExplorerSandbox`, `ColoredGenotypeDisplay`, `ColorGeneticsNotice`, `PairingComparisonMatrix`, `FounderAndHeritabilityPanel`, `GrowthAndSurvivalLab` |
+| Pedigree and print | `PedigreeScreen`, `PrintPreviewModal` (sandboxed iframe), `PedigreeOcrScannerPanel`, `ExternalImporterPanel` |
+| Records and operations | `BenchScreen`, `SchedulerGantt`, `FacilityPenBoard`, `JournalScreen`, `ReportsScreen`, `SpeciesMemoScreen`, `FeedLedgerScreen`, `WoolHarvestPanel` |
+| Money, clients, shows | `ClientCrmScreen`, `EconomicsLedgerScreen`, `MileageTaxPanel`, `JudgeNotebookScreen` |
+| Import/export and sync | `ImportExportHubScreen`, `UnifiedBackupVaultPanel`, `CloudAppFolderSyncPanel`, `importExport/ExportersSection` |
+| Settings and developer tools | `SettingsAndSyncScreen`, `HealthReferencePanel`, `DeviceCapabilityCard`, `ImageCompressionNotice`, `DevelopmentScreen`, `DiagnosticsAndSupportPanel`, `PromptsDirectoryScreen`, `AdminScreen`, `AdminBuildStamp`, `ModuleReferenceScreen`, `HumanAttentionRegisterPage`, `SuggestionsBacklogScreen`, `MarkdownLite` |
+
+Each `*StoreProps.ts` seam (`herdScreenStoreProps`, `settingsScreenStoreProps`,
+`importExportHubStoreProps`, `developmentScreenStoreProps`, `speciesDashboardStoreProps`) narrows the
+store to a `Pick` for that screen. `verify:facades` fails when a component imports the workspace store
+directly instead of going through a facade.
+
+**The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
+state plus actions with **205 frozen keys**, checked by `verify:contract` against
+`src/hooks/__tests__/storeContract.keys.json` and documented in `docs/contracts/store-contract.md`.
+Its internals are 64 modules / ~17,000 lines under `src/hooks/workspaceStore/`, split by concern rather
+than by feature: pure policy (`backupReminder`, `photoCacheBudget`, `speciesSelectors`), controllers
+(`entityCrudController`, `backupImportController`, `restoreOrchestrator`), ports and slice plumbing
+(`slicePorts`, `storePorts`, `collectionActionDeps`), context slices (`syncStateSlice`,
+`syncConflictSlice`) and the `use*` sub-hooks that each own one cluster of actions. A mutation belongs
+in a sub-hook + controller; a new storage path is not allowed — every write goes through the store's
+queue and every restore through `runDestructiveRestore`.
+
+**State rules.** Species isolation is computed with `isSameSpecies(...)`; switching species resets
+selected animal ids so one species' records cannot leak into another's screens. Route resolution itself is `routePaths.ts` (route ↔ path, the `?route=` alias and the
+deep-link allowlist), and `sampleData.ts` backs the "explore with a sample herd" path.
+`useLastRouteMemory` stores the last deep-linkable route (a share link still wins, and unknown values
+are ignored).
+`useRouteChrome` sets `document.title` and moves focus to the route heading, which is how a screen
+change is announced to a screen reader.
+
+**Design system.** Tailwind v4 is imported in `src/index.css` (`@import "tailwindcss"`), with a
+`@custom-variant dark` on `.dark`. Design tokens are CSS custom properties, not Tailwind theme colours:
+`--workspace-canvas/surface/subtle/border/control-border/ink/muted`, `--workspace-sage*`,
+`--workspace-terracotta*`, `--workspace-slate*`, `--workspace-danger*`, each with a light and a dark
+value; `--ui-*` aliases sit on top for shared components. Brand faces are self-hosted from
+`public/fonts/` with a latin `unicode-range`, so non-latin names fall through to the platform stack
+instead of rendering tofu. The in-app theme is an explicit class, not `prefers-color-scheme`;
+`themeColorSync` collapses the two pre-script `theme-color` metas into the user's choice at runtime.
+
+**Accessibility.** Every dialog renders `DialogShell` (`role="dialog"`, `aria-modal`, accessible name,
+backdrop dismissal) and uses `useAccessibleDialog` for focus trap/restore and Escape; writes use
+`useAsyncSubmitLock` (and `useAsyncKeyedLock` for per-row actions) so a double tap cannot submit twice.
+`ComboboxNav` supplies WAI-ARIA arrow/Home/End maths. `verify:a11y-targets` fails a control smaller
+than the 24px WCAG 2.5.8 floor or an icon-only control with no accessible name. `verify:reflow` and
+`verify:reflow-browser` measure every deep-linkable route at 320×512 and 640×512 for horizontal
+overflow or an empty render.
+
+**Mobile mechanics.** `viewport-fit=cover` plus `env(safe-area-inset-*)` handles the notch;
+`interactive-widget=resizes-content` asks the browser to shrink the layout for the keyboard, and
+`useKeyboardInset` publishes `--kb-inset` for browsers that ignore it. `useVirtualWindow` is a
+zero-dependency scroll virtualizer used by long lists and tables.
+
+**The dev preview is not the production build.** `npm run dev` serves every screen (nothing is hidden),
+injects no CSP, does not prerender and unregisters any service worker, so a dev-only bug cannot prove a
+production-only one. Two dev plugins are coupled to Vite internals and must not be "simplified":
+`stripViteHmrClientPlugin` removes the client script tag and `stubViteHmrClientPlugin` answers
+`/@vite/client` with a stub, because HMR/WebSocket are deliberately off. The stub must keep
+`updateStyle` and `removeStyle` real: every CSS import in dev is transformed into
+`import { updateStyle } from '/@vite/client'`, so no-oping them served the entire preview unstyled
+while `dist/` was fine (found and fixed in IMP-566). The first visit to a heavy route in dev compiles
+hundreds of modules — Import/Export takes several seconds before it replaces its loading line — which is
+a dev-server cost, not a production one.
+
+**Performance posture.** Screens are lazy routes; icons are rewritten to per-icon ESM in dev to keep the
+preview under mobile Chrome's memory ceiling; inline dev sourcemaps are stripped in the dev middleware;
+the production build groups vendor React, icons, SQLite, zip, storage, domain foundations and the
+registry into named chunks so the boot set stays flat, and `verify:chunks` ratchets boot chunk count,
+largest chunk and precache size. `photoHydration` keeps only thumbnails in the snapshot and loads full
+images through a bounded LRU.
+
+**Printing.** `PrintPreviewModal` renders generated documents in a `srcDoc` iframe with
+`sandbox="allow-same-origin"` and `referrerPolicy="no-referrer"`; script never runs, but the parent can
+still read `contentDocument` to paginate and print. Native shells instead hand styled HTML to the
+platform print bridge.
+
+**Error containment.** `CrashErrorBoundary` is the app-level net; `DevelopmentErrorBoundary` contains
+the developer console; `AsyncErrorToastHost` surfaces failed background work; `crashLogger` keeps a
+ring buffer, records memory and produces the support bundle shown on the crash screen. A crash loop is
+circuit-broken so the app does not reload forever.
+
+**Front-end invariants.** No screen imports `src/storage` or `sql.js` (use the store or an
+`@app/ports` port — `verify:layers` and the empty `ui-storage-coupling-budget.json` enforce it); no
+domain maths inline (a calculation belongs in `@domain/*` with a test); no boot-file edits (SHA-256
+lock); no new eager import into the shell.
+
+---
+
+## 03 — Data, storage and recovery
+
+Persistence is the heart of this app: it is a real SQLite database, kept on the device, with no server
+to fall back on. Every design choice here is about surviving a browser that clears storage, a phone
+that runs out of memory, a user who restores an old backup, or two devices that edit the same animal.
+
+### PART 1 — FOR HUMANS
+
+**Your database is a real file.** The app runs SQLite (the same format used by many desktop programs)
+inside the page and keeps the resulting `.sqlite` file in the browser's storage. You can export that
+file and open it with other tools; you can import one back. That is the "no lock-in" promise.
+
+**Three layers of safety.** First, the browser is asked for persistent storage, and the app warns when
+a browser may evict data. Second, a vault keeps rolling copies of the database in the browser's own
+file system (or the Android app's private folder), so a bad restore can be undone. Third, you can make
+a backup file at any time — a readable JSON file, a ZIP with photos, an encrypted archive with a
+passphrase, or the raw SQLite file — and keep it anywhere you like.
+
+**What happens if the browser wipes everything.** On the next launch the app sees an empty database
+where it expected one, says so, and offers recovery: restore from a vault copy, import a backup file, or
+start clean with sample data. It does not silently present an empty barn as if nothing was lost.
+
+**Two devices.** Files remain the primary, always-available path. On top of that, the app can sync over
+your local network (two devices on the same Wi-Fi, no server) or through a cloud folder you already own.
+Conflicts are shown to you rather than silently overwritten, and a clock that is wrong on one device
+does not let an old edit win.
+
+**Photos.** Full-size photos are not held in the app's memory all the time: the database keeps a
+thumbnail, and the full image is loaded only when opened. Photos that belong to sold or deceased
+animals can be packed into an archive file and offloaded, keeping the records but freeing the device.
+
+### PART 2 — FOR AI / DEVELOPERS
+
+**Schema.** `src/storage/sqliteSchema.ts` is the single DDL, shared 1:1 with the Android, Apple and
+desktop containers. Change the schema there or not at all: a browser-only column silently breaks the
+native shells. The current schema version is 6 (`public/version.json`), with
+`minDirectUpgradeSchema: 4`; a schema delta of 2 or more routes through the upgrade gate's
+pre-upgrade backup path.
+
+23 tables are created by `PEDIGREE_SQLITE_SCHEMA` in `src/storage/sqliteSchema.ts`. The same DDL runs in the browser (sql.js), Android SQLite and the Apple/desktop native containers, so a column added here is a cross-platform migration.
+
+| Table | What it holds |
+| --- | --- |
+| `workspace_settings` | The single settings row: barn name, theme, units, startup route, calendar and reminder preferences. |
+| `species_profiles` | One row per species: gestation/weaning/rebreeding offsets, milestone templates, breed overrides and naming defaults. |
+| `animals` | Herd records: identity, identifiers, sex/status, lineage ids, genotype, weights, ownership and sale fields. |
+| `animal_photos` | Photo bytes and thumbnails per animal, including the archived/offloaded marker. |
+| `cages` | Housing units (hutch, cage, pen, stall, pasture, colony) with capacity, row/position and feed settings. |
+| `breedings` | Pairings and their dates, outcome counts, COI at pairing time and post-birth recalculation state. |
+| `workspace_tasks` | Chores: category, priority, due date, linked animal/breeding and completion state. |
+| `care_logs` | Per-animal care, health, weight and show-leg entries, including medications and withdrawal windows. |
+| `shows` | Show events with date, sanctioning body, entry deadline and per-animal results payloads. |
+| `feed_batches` | Feed inventory lots: brand, lot number, quantity, expiry and biosecurity purge window. |
+| `feed_allocations` | Feed drawdowns against a batch, targeted at a cage, litter, animal or the barn generally. |
+| `ledger_entries` | Economics ledger: income and expense rows with category, amount, date and 4-H/FFA book linkage. |
+| `processing_logs` | Meat and pelt processing records: live/hanging weights, yields, pelt grade and status. |
+| `youth_project_books` | 4-H/FFA project books: project identity, feed logs, expenses and show participation. |
+| `client_contacts` | Client CRM contacts: buyer details, preferences, species scope and notes. |
+| `waitlist_entries` | Buyer waitlist rows, matched against upcoming litters and reservations. |
+| `animal_reservations` | Reservations and deposits tying a contact to a specific animal. |
+| `wool_harvests` | Fibre harvests with weight, staple length, method and the IAGARB scorecard. |
+| `mileage_logs` | Mileage trips for the tax report: date, purpose, distance and rate. |
+| `journal_entries` | The private, date-organised per-species journal with tags and ratings. |
+| `judge_clubs` | The judge's notebook: clubs, contacts and sanctioning bodies. |
+| `judge_assignments` | Judging engagements: show, date, ring, fee and status. |
+| `judge_expenses` | Judging-related expenses, attached to an assignment. |
+
+**The adapter.** `webSqliteAdapter.ts` is the primary store. It loads `sql.js`, runs
+`PEDIGREE_SQLITE_SCHEMA`, keeps the database in WASM memory, and persists the exported bytes. The
+adapter is split by concern so each part is testable: `sqliteIdbPersistence.ts` (image persistence,
+quota recovery, cache cleanup), `sqliteRowMappers.ts` (row → domain, numeric/enum sanitising),
+`sqliteRowWriters.ts` (domain → row upserts), `sqliteMutationHelpers.ts` (transaction envelope, batch
+write and multi-row delete shapes), `sqliteSnapshotReaders.ts` (read every table back into a snapshot)
+and `storageAdapter.ts` (the `StorageAdapter` contract the UI consumes). `applySchemaMigrations` and
+`readSqliteUserVersion` are exported for diagnostics and the upgrade gate.
+
+**Persistence routing.** The adapter takes an optional `backingStore: IStorageAdapter`. In a browser
+that is IndexedDB; inside a native shell the composition root passes the bridge-delegated adapter, so
+the database image lands in native SQLite instead of WebKit storage. This is the fix for iOS: WebKit
+purges IndexedDB and `localStorage` after seven unvisited days under ITP, so a registry living only in
+WebKit storage is not durable. The requirement and the full eviction list are in
+`docs/agent/IOS_STORAGE_ROUTING.md`; the routing decision is made once, in `pedigreeAppWiring.ts`, and
+is described in `docs/WIRING_GUIDE.md` § 2.
+
+**OPFS and workers.** `opfsStorage.ts` owns OPFS detection and the `/tmp`, `/backups` and `/archives`
+namespaces plus vault snapshots; `opfsTempStream.ts` is the worker-safe scratchpad and chunk streamer;
+`archiveAndImport.worker.ts` does ZIP compression/extraction, large external parsing and support-bundle
+packaging off the main thread, with `offThreadWorkerClient.ts` as the client and a main-thread fallback.
+`capturedIdeasStore.ts` keeps the suggestions backlog in a dedicated IndexedDB database with an OPFS
+`/ideas` mirror, a `localStorage` fallback, quota recovery and a 500-entry cap. Two lazy doors keep the
+boot bundle small: `sampleSeedSnapshot.ts` is the only path to the sample-herd builder, used by an
+explicit sample reset, and `imageOptimizationSpec.ts` in the domain holds the quality presets the
+optimizer reads.
+
+**Quota and eviction.** A `QuotaExceededError` is recoverable: purge `/tmp` and non-essential caches,
+retry once, then surface an actionable message. `storageProtection.ts` requests persistent storage,
+tracks install state, probes connectivity and keeps rolling local backups; `storageProbes.ts` checks
+what the browser really allows before the app relies on it. `verify:memory` ratchets the photo-cache
+budgets, mirror frequency and startup payload so a weaker tier never holds more than a stronger one.
+
+**Snapshot and restore.** Every table is read back into a `WorkspaceSnapshot`; the store hydrates from
+that snapshot and writes through mutation controllers. Backups are built as:
+
+| Backup path | Module | What it produces |
+| --- | --- | --- |
+| Readable JSON | `syncAndExports.ts` | A versioned `.json` backup (schema v6; imports v3/v4/v5) with deterministic ids and ISO-8601 `updatedAt`. |
+| Photo ZIP | `archiveAndImport.worker.ts` + `syncAndExports` | Records plus full-resolution photos, compressed off-thread. |
+| Raw database | `webSqliteAdapter` | The literal `.sqlite` file for other tools or another device. |
+| Portable vault | `@features/backup-vault` `portableVault.ts` | A framed archive with a SHA-256 payload digest, verified before restore. |
+| Encrypted | `encryptedExport.ts` + `passphraseCrypto.ts` | PBKDF2-SHA256 + AES-256-GCM container, with clock-skew-aware UTC timestamps. |
+| Pre-upgrade | `backupVault.ts` / `upgradeGate.ts` | A `_schemaVersion`-stamped safety copy taken before a migration. |
+
+`archiveInspector.ts` is a dry-run before restore: it reports species and record conflicts without
+writing. Every destructive restore goes through one orchestrator, `restoreOrchestrator.ts`, in one
+order (decision record `docs/decisions/0001-destructive-restore.md`), because a half-applied restore
+that fails midway is the worst outcome in the product. The Android shell additionally rotates five
+verified snapshots in `filesDir/pedigree-vault/`.
+
+**Sync.** `localSyncChannels.ts` defines `device_id`, a monotonic `logical_counter`, `sync_outbox`,
+`sync_conflicts` and the delta transport. Records carry a monotonic `_rev` plus a clock-skew-adjusted
+timestamp; `compareSameEntitySyncOperations` decides last-writer-wins per field rather than per record,
+and a genuine collision is written to the conflict log for review (`syncConflictSlice.tsx`) instead of
+being dropped. `syncOutbox.ts`, `syncConflictExpiry.ts` and `syncRetention.ts` bound the outbox and the
+log. Transports: file-based deltas, LAN WebRTC (`p2pLanChannel.ts` over
+`@engine/storage/lanWebRtcTransport`, signalling prefix `CP-LAN1:`), and an optional cloud app folder
+(`cloudAppFolderSync.ts`) with a memory-only OAuth token store and a 403/507 quota circuit breaker.
+None of them is required; the app is fully usable with all three off.
+
+**Photos.** `webImageOptimizer.ts` compresses and generates thumbnails; `photoHydration.ts` is a
+bounded LRU of full-resolution images; `photoMaintenance.ts` audits orphans and footprint. The snapshot
+carries thumbnails only — `verify:memory` fails a full-resolution payload promoted into the thumbnail
+slot. `ImageCompressionNotice` tells the user what a quality choice costs in storage before they commit.
+
+**Background and lifecycle.** `backgroundFreezeCoordinator.ts` pauses work when a phone backgrounds the
+app and resumes safely (over `@engine/storage/lifecycleCoordinator`); `crossTabSync.ts` keeps multiple
+tabs from writing over each other; `pwaUpdateManager.ts` governs updates (`auto` / `notify` / `pinned`)
+with an uncached gate check and a single reload; `crashLogger.ts` keeps the diagnostic ring and support
+bundle; `reminderScheduler.ts` persists opt-in, permission mapping, snoozes and a delivered-key
+watermark.
+
+**Data invariants.**
+
+- One schema for every platform; migrations are version-gated, atomic, and preceded by a dump.
+- Pure calendar dates are `YYYY-MM-DD`; offsets use `Date.UTC(y, m, d + offset)` — never local-time
+  arithmetic, never `new Date('YYYY-MM-DD')` comparisons across zones.
+- Ids are UUID v4; `updatedAt` is ISO-8601 UTC; a record's `_rev` only increases.
+- Short, atomic transactions; OPFS handles in `try/finally`; every temporary object URL revoked.
+- A restore never runs in place: inspect, back up, then restore through the one orchestrator.
+- Never assume browser storage is durable. On iOS, route through the native bridge.
+
+---
+
+## 04 — The livestock domain
+
+`src/domain/` is the part that knows what a pedigree is. It is pure TypeScript: no DOM, no storage, no
+React, no hooks. That purity is what makes the rules testable, portable to a native app, and safe to
+run in a worker. It is also the layer that must never be bypassed by a screen doing maths inline.
+
+### PART 1 — FOR HUMANS
+
+**The record book.** An animal has a name, species, breed, sex, identifiers (tattoo/ear tag), parents,
+a status (active, retired, sold, deceased, archived), weights, photos, coat genotype, ownership and
+optionally a sale. Around that sit cages/pens, breedings, chores, care logs, shows, feed batches,
+ledger entries, processing records, 4-H/FFA project books, wool harvests, mileage, journal entries and
+the judge's notebook. Everything is scoped to one species.
+
+**Breeding and inbreeding.** When you log a pairing the app works out the due date from that species'
+gestation length, schedules the downstream chores (palpation, nest box, expected birth, weaning,
+rebreed), and calculates the pair's inbreeding coefficient from the actual pedigree. The COI is the
+real Wright's coefficient — shared ancestors are traced through both sides, not estimated from
+"how close" the relationship looks — and the app refuses a pairing that would create a loop in the
+family tree.
+
+**Coat colour predictions.** For species with a defined locus set (rabbits have the full ARBA-style
+`A, B, C, D, E, W, En, V, Du` set; other species have their own), you enter genotypes, the app infers
+hidden recessives from parents and offspring, warns about impossible genotypes, and predicts the
+possible colours of a litter with probabilities. This is labelled a prediction, not a guarantee,
+because it is not signed off by a breed expert.
+
+**What leaves the app.** Standard CSV, readable JSON backups, a raw SQLite database, Evans-compatible
+`.HTM` pedigrees, printable PDF certificates, 4×2-inch thermal cage cards with QR codes, ICS calendar
+files for breedings and chores, and report packs (rosters, inventory, financial summaries). None of it
+needs a server.
+
+### PART 2 — FOR AI / DEVELOPERS
+
+**Models.** `src/domain/models.ts` (≈3,000 lines) is the canonical entity file. Key entities:
+`WorkspaceSettings`, `SpeciesProfile`, `Animal`, `AnimalPhoto`, `CageLocation`, `BreedingRecord`,
+`WorkspaceTask`, `CareLog`, `ShowEvent`, `FeedBatch`, `FeedAllocation`, `LedgerEntry`, `ProcessingLog`,
+`YouthProjectBook`, `WoolHarvest`, `MileageLog`, `JournalEntry`, `JudgeClubContact`, `JudgeAssignment`,
+`JudgeExpense`, and `WorkspaceSnapshot` which assembles them for persistence and export. Supporting
+types cover `WeightUnit` (`lbs_oz`, `lbs`, `grams`, `kg`), `TemperatureUnit` (`F`/`C`),
+`PedigreeGenerationDepth` (3–8), `MilestoneRelativeTo` (`AFTER_BRED` / `BEFORE_BIRTH` / `AFTER_BIRTH`),
+`ShowAwardCode` (`BOB`, `BOS`, `BIS`, `GCH`, `BOV`, `BOSV`, `RIS`), genotype allele pairs, cleared
+carrier proofs and per-species hub block ordering. `PREDEFINED_SPECIES_PRESETS` defines eleven species
+(Rabbit, Goat, Sheep, Swine/Pig, Cattle, Guinea Pig, Chinchilla, Ferret, Alpaca, Dog, Cat) plus custom
+species; each carries gestation, weaning and rebreeding offsets, milestone templates, breed overrides
+and weight-unit defaults. `src/domain/models/` holds the pieces large enough to split out.
+
+**Pedigree mathematics — `pedigreeCalculator.ts`.** `calculateAnimalCoi` / `calculatePairingCoi` use an
+exact, memoised coancestry recursion (Wright's coefficient) over the real pedigree, decomposing shared
+ancestor path contributions down to depth 8 rather than using a relationship heuristic.
+`wouldCreateCycle` is checked before a parent link is written, so a loop cannot enter the data.
+`buildPedigreeSlots` builds the 3–8 generation slot tree, `getPedigreeCompletenessSummary` reports how
+much of it is known, and `buildPedigreeBranchViewport` / `getGen3BranchIndex` provide the lazy Gen-4+
+branch view so a deep tree does not have to materialise every ancestor at once (the mobile memory rule
+in `docs/ARCHITECTURE_GUIDE.md`). `createSpeciesCoiEvaluator` memoises per species/herd, and
+`describeCoiRisk` turns a percentage into the plain-language risk band shown in the UI.
+
+**Genetics — `geneticsEngine.ts`.** `SpeciesGeneticsSpec` declares loci, alleles, inheritance and
+phenotype rules per species; `getGeneticsSpecForSpecies` returns `null` for a species without one (the
+UI then shows `ColorGeneticsNotice` and exports carry a notice rather than a false claim).
+`parseGenotypeString` / `formatGenotypeArray` / `setLocusInGenotypeString` are the canonical genotype
+codec; `buildPresetGenotypeWithConfirmations` applies a variety preset only with user confirmations.
+`inferHiddenAlleles` derives hidden recessives from sire, dam and offspring; `analyzeAlleleProvenance`
+annotates every allele with where it came from (sire, dam, offspring, manual, unknown);
+`simulatePairingGenetics` produces the Punnett distribution and `PredictedPhenotypeRow[]`, and
+`evaluateSingleGenotypeSandbox` / `buildSandboxHypotheticalAnimal` back the what-if Coat Explorer.
+`BreedingGeneticAlert` carries conflicts (impossible parent/offspring combinations, lethal combinations)
+to the UI. Everything here is marked under-development pending domain-expert sign-off where the species
+spec is incomplete — never present a prediction as certainty.
+
+**Calendar and chores — `breedingCalendar.ts`, `taskMaster.ts`, `milestones.ts`, `scheduler.ts`.**
+A breeding record stores the breeding date, expected birth, actual birth, outcome counts and status.
+`taskMaster.ts` cascades the species milestone templates into `WorkspaceTask` rows relative to the
+breeding or birth date, applies per-breed schedule overrides, and recalculates post-birth tasks when
+the actual date or litter size differs. `scheduler.ts` feeds the Gantt board and the device
+reconciliation view; `breedingCalendar.ts` builds the month calendar (moon phases, holidays, optional
+weather strip); `calendarExport.ts` produces the ICS events and Google/Outlook template links.
+
+**Analytics.** `growthAnalytics.ts` (rate of gain, comparative weight charts, litter survival curves),
+`pedigreeAnalytics.ts` / `pedigreeAnalysis.ts` (founder contribution, heritability readouts, ancestor
+concentration), `pairingMatrix.ts` (one animal against several partners), `alerts.ts` (due/overdue
+chores, arriving babies, medication withdrawals), `dataHealthCheck.ts` (orphan links, duplicate
+identifiers, missing parents, inconsistent dates) and `animalConflicts.ts` (duplicate tattoo,
+parent-sex mismatch). `bench.ts` is the fast sequential entry engine.
+
+**Shows — `showResults.ts`, `showDocuments.ts`, `alternativeCertificates.ts`.** Normalises per-animal
+`ShowAnimalResult`s, computes Grand Championship progress across legs and multiple judges,
+reconciles `Animal.legsCount` as a delta rather than an overwrite, sanitises E-Leg certificate photos
+(no script survives), and feeds the honour summaries used by pedigrees, reports and the binder.
+`binder.ts` / `binderSections.ts` assemble the printable show binder.
+
+**Other record families.** `feedInventory.ts` + `feedManufacturerDirectory.ts` (stock, lots, expiry,
+biosecurity purge window, recall lookup), `economicsLedger.ts` (income/expense, category totals, 4-H
+book figures), `clientCrm.ts` (contacts, waitlists, reservations, deposit reminders), `journal.ts`,
+`judgeNotebook.ts`, `mileageTaxLog.ts` (IRS-ready report), `woolFiber.ts` (IAGARB scorecard),
+`speciesMigration.ts` (move animals and linked records between species), `speciesMemo.ts`,
+`shareTargetInbox.ts` / `shareTargetIntake.ts` (files handed in by the OS share sheet),
+`supportBundle.ts` (one diagnostic archive), `snapshotChecksum.ts`, `backupStatus.ts`, `photoMaintenance.ts`.
+
+**Support modules that are easy to miss.** `carrierGenetics.ts` (suspected/confirmed carrier traits and
+clearance proofs), `inputSanitization.ts` (text limits and escaping before a value reaches storage),
+`formatTags.ts` (identifier labels and formatting), `namingPolicy.ts` (species name-prefix rules),
+`facilityBoard.ts` (pen-board rows and occupancy grouping), `batchPrint.ts` (batch herd/cage-card print
+jobs), `pedigreePrintStyles.ts` (print CSS), `shareablePedigreeCard.ts` (standalone HTML pedigree card),
+`breederShowcase.ts` (zero-server for-sale showcase catalogue), `healthReference.ts` (health-wiki links,
+vet-docs folder metadata and the external-backup reminder), `imageOptimizationSpec.ts` (photo quality
+presets), `importedAnimalCompleteness.ts` (what an imported record still lacks),
+`workspaceBackupParsing.ts` (backup file parse/validate before staging), `backupArchive.ts` (the one
+photo selection/folder/placement used by both ZIP builders, IMP-546), `p2pSyncProtocol.ts` (LAN wire
+messages), `ledgerContract.ts` (the dated ledger entry shape), `improvementClaims.ts` and `planClaims.ts`
+(claim files and holds), `humanAttentionRegister.ts` (the owner checklist rows behind the Admin page),
+`suggestionsBacklog.ts` (the owner's idea backlog), `sampleData.ts` (the sample herd builder),
+`promptRegistry.ts` / `promptsCatalog.ts` (which prompt pages exist and the manifest the app reads),
+`releaseCopyAudit.ts` (the rule that rendered copy never tells a reader to push a tag), `routePaths.ts`
+(route ↔ path mapping and the `?route=` alias), `developmentGuardrails.ts` (what the developer console
+may do outside a development build) and `themePalette.ts` (per-species colour tokens).
+
+**Import and export registries.** `src/domain/importers/registry.ts` registers `PLATFORM_IMPORTERS`
+(HerdBoss two-file export, Evans `.HTM`, and a universal CSV/JSON/HTM importer) through
+`@engine/primitives/genericRegistries`; `csvColumnMapper.ts` and `csvStarterTemplate.ts` drive the
+interactive column mapper; `conflictResolver.ts` stages conflicts; `pdfScanExtractor.ts` and
+`pedigreeOcrParser.ts` turn a scanned PDF/photo into an editable 15-slot three-generation draft.
+`src/domain/exporters/registry.ts` is the writer side behind the Import/Export hub, and
+`reportGenerators/` + `reportCatalog.ts` build the report packs. `pdf/` holds a dependency-free PDF
+writer (document assembly and byte primitives), and `pdfExporter.ts` binds it to pedigree and cage-card
+jobs. Every format family also has an id in `src/app/moduleHiderIds.ts`, so hiding a format removes its
+panel and its payload, not just a button.
+
+**The improvement registry — `src/domain/improvements/`.** This is the project's memory. Each logged
+change is one file, `entries/imp-<NNN>.ts`, holding the id, title, category, topic, files, and
+invariants: required substrings that must stay and forbidden substrings that must not come back.
+Prose (summary, user intent, restore playbook) lives in lazily imported `prose/imp-<NNN>.ts` so the
+ledger's words never enter the boot bundle; rationales live in `rationales.ts` keyed
+`${entryId}#${filePath}#${ordinal}`. `registry-part-01…05` are frozen historical parts; new entries go
+through `entries/index.ts`, which is generated by `npm run regen:entries`. An id must be reserved
+first (`npm run improvements:id -- claim` writes `claims/IMP-NNN.json` and the entry must carry its
+`claimToken`). `npm run regen:ledgers` renders `IMPROVEMENTS.md`; `verify:improvements` fails when an
+invariant no longer holds or the ledger drifts. The current entry count is generated in chapter 08;
+`IMPROVEMENTS.md` also carries the frozen legacy blocks. Never hand-edit the ledger.
+
+**Domain invariants.**
+
+- Pure: no `window`, `document`, `indexedDB`, storage import, React import, or Node built-in.
+- No species leakage: every record carries `species`; selectors filter with `isSameSpecies`.
+- Dates are `YYYY-MM-DD` strings for pure calendar values; offsets use `Date.UTC`.
+- A domain calculation that a screen needs must live here with a test; the component renders it.
+- A prediction (especially genetics) is labelled as one, including in exports.
+- A user-visible rule change gets a registry entry with the invariant that protects it.
+
+---
+
+## 05 — Engine, features and the composition root
+
+The lower three layers exist so the product can be extracted and reused: a content-agnostic engine
+that could ship as a package, feature modules that take their vocabulary from the caller, and one app
+layer that knows what a rabbit is. The rules are mechanical and gated; this chapter says what each piece
+actually does.
+
+### PART 1 — FOR HUMANS
+
+Think of the code as a toolbox, a set of appliances, and one kitchen.
+
+- The **toolbox** (`src/engine/`) holds general tools: hashing, encryption, ZIP and CSV handling, QR
+  codes, browser storage adapters, platform bridges, sync primitives. Nothing in it mentions animals.
+  It could be given to another project unchanged.
+- The **appliances** (`src/features/`) are self-contained jobs — read a spreadsheet, write a
+  spreadsheet, build a print document, make a calendar file, read a scanned page, decide which
+  reminders are due. They are told what the columns mean by the caller, so they do not know what a
+  "litter" is either.
+- The **kitchen** (`src/app/`) is where recipes live: which storage to use on this device, which
+  bridge exists, how a species' terminology maps onto the appliances, and how a screen reaches a
+  capability. It is the only place allowed to know everything.
+
+The reason for the split is practical: it keeps the generic parts testable without a barn, and it makes
+the eventual extraction of the toolbox a move rather than a rewrite.
+
+### PART 2 — FOR AI / DEVELOPERS
+
+#### `src/engine/` — Layer 1
+
+Import rule: `@engine/*` may import `@engine/*` and nothing else. No livestock term may appear in a
+filename or an identifier; `verify:layers`, `verify:naming` and
+`src/domain/__tests__/modularLayerArchitecture.test.ts` enforce it. `verify:engine` typechecks it in
+isolation; `verify:extraction` copies the extractable layers into a temp directory with no `src/domain`,
+`src/app`, `src/storage`, `src/hooks` or `src/components` and compiles them, which catches a dependency
+that the normal build would hide.
+
+| Path | Contents |
+| --- | --- |
+| `binaryEncoding.ts` | Byte, UTF-8 and base64 helpers used by hashing and the archive codecs. |
+| `primitives/crypto.ts` | FNV-1a (fast content fingerprints), SHA-256 (one-shot and streamed), PBKDF2 + AES-GCM framing. |
+| `primitives/sanitization.ts` | Payload limits, prototype-safe keys, zip-slip and zip-bomb guards, CSV and HTML escaping. |
+| `primitives/qrCodec.ts` | ISO 18004 QR matrix generation and SVG output for cage cards and deep links. |
+| `primitives/genericSync.ts` | Operation log, field diffing, last-writer-wins comparator and the P2P wire codec. |
+| `primitives/genericRegistries.ts` | Generic importer/exporter catalogues (get by id, list, register). |
+| `primitives/deviceCapabilityProfile.ts` | Hardware tiers, storage policy, browser identity and install guidance per platform. |
+| `primitives/jsonStream.ts` | Chunked JSON text for streamed writes and incremental hashing. |
+| `primitives/boundedCache.ts` | LRU used by photo hydration and lookup memoisation. |
+| `primitives/randomToken.ts` | CSPRNG hex tokens with a clock+sequence fallback, shared by tab, session and outbox ids. |
+| `primitives/pdfDocumentExtractor.ts` | Text-vector and embedded-image extraction from PDFs, with guards. |
+| `primitives/themeColor.ts`, `primitives/appConfig.ts` | Theme colour helpers; module categories/status and app metadata contracts. |
+| `codecs/archiveAndCsvUtils.ts`, `codecs/csvCells.ts`, `codecs/textFormats.ts` | ZIP/CSV primitives, RFC 4180 cell escaping kept out of the boot closure, RFC 5545 ICS lines. |
+| `render/htmlDocument.ts` | The one doctype/head/body wrapper every printable/exported document uses. |
+| `storage/storageAdapter.interface.ts` | `IStorageAdapter`: get/set/delete/keys/clear with optional streaming and metadata. |
+| `storage/browserStorageAdapters.ts` | `MemoryStorageAdapter`, `IndexedDbStorageAdapter`. |
+| `storage/sqliteWasmStorageAdapter.ts` | Adapter over a sql.js database image. |
+| `storage/nativeBridgeStorageAdapter.ts` | Delegates reads/writes to a native shell so WebKit cannot evict them. |
+| `storage/resilientStorageAdapter.ts` | Wraps an adapter with retry, quota recovery and fallback. |
+| `storage/opfsStream.ts`, `storage/browserProbes.ts` | OPFS streaming helpers; capability probes. |
+| `storage/crossTabSync.ts`, `storage/lifecycleCoordinator.ts` | Multi-tab coordination; background-freeze pause/resume. |
+| `storage/lanWebRtcTransport.ts` | WebRTC data-channel transport for LAN sync (`CP-LAN1:` signalling). |
+| `bridge/platformBridge.interface.ts` | `IPlatformBridge`: print, files, back, storage replies, capability detection. |
+| `bridge/platformBridge.ts` | Capability detection, back-handler stack and correlated native storage replies. |
+| `bridge/desktopBridgeAdapter.ts` | Electron/Tauri adapter over the same contract. |
+| `sync/index.ts` | Barrel re-exporting `genericSync` and `crypto` for sync callers. |
+
+#### `src/features/` — Layer 2
+
+Each folder is an engine with one public entry. No sibling imports, no React, no domain vocabulary.
+`featureModule.interface.ts` defines the optional `IFeatureModule` lifecycle (`metadata`, `initialize`,
+`dispose`, `getStateSnapshot`) for features that need it.
+
+| Feature | Entry | What it guarantees |
+| --- | --- | --- |
+| `csv-importer` | `csvImporter.ts`, `csvParser.ts` | Schema-driven import: header normalisation, column mapping, type inference, preview rows. |
+| `csv-exporter` | `csvExporter.ts` | RFC 4180 output with formula-injection escaping. |
+| `backup-vault` | `portableVault.ts` | Portable vault framing with SHA-256 payload verification before restore. |
+| `document-export` | `htmlPrintPackage.ts`, `printStagePresenters.ts` | Self-contained HTML print package handed to a platform print bridge; CSS scoping and failure wording. |
+| `ics-calendar` | `icsBuilder.ts` | RFC 5545 event streams including all-day entries. |
+| `ocr-parser` | `ocrTextPipeline.ts` | 2D line grouping and rule-based field extraction over OCR text. |
+| `reminders` | `reminderSchedule.ts` | Which reminders are due within a horizon, minus delivered ones, with snoozes pushed to their wake time. Delivery belongs to `@app/ports/reminders`. |
+
+#### `src/app/` — Layer 3 composition
+
+`src/app/` may import every layer; only `src/hooks` and `src/components` may import `src/app`. It
+contains no rules of its own: a livestock mapping goes in `@domain/*`, a generic codec in
+`@features/*`/`@engine/*`, and the assembly call here.
+
+`pedigreeAppWiring.ts` is the order everything else depends on:
+
+1. `createPedigreePlatformBridge` / `createPedigreeBridgeAdapter` — the engine bridge, optionally
+   wrapping the native one.
+2. `initializePedigreeRuntimeDefaults`, then `getDefaultPedigreeBridge`.
+3. `createPedigreeDomainStorageAdapter` — the SQLite adapter, with the platform bridge injected as
+   `backingStore` when a shell exists.
+4. `createAnimalProfileRepository` — the domain view over that adapter.
+
+Other app modules: `appConfig.interface.ts` (the app configuration contract), `moduleHiderIds.ts`
+(every module id and the one-word `MODULE_STATUS`), `ModuleHider.ts` (`isAppRouteEnabled`, the one
+visibility check), `moduleSharedCode.ts` (route-less modules whose code is genuinely shared),
+`adminModuleReference.ts` (human copy for the Admin chart, keyed by `AppModuleId` so a registry change
+fails the typecheck), `animalCsvConfig.ts`, `animalProfileSchema.ts`,
+`pedigreeCalendarClient.ts` (ICS feature bound to pedigree terms), `pedigreePdfActions.ts` (document
+export bound to pedigree/cage-card jobs) and `PlatformBridgeContext.tsx` (the React context that lets a
+screen reach the bridge without importing it).
+
+`ports/` is the capability boundary screens use: `backgroundFreezeCoordinator`,
+`cloudAppFolderSync`, `deviceCapabilityDetector`, `diagnostics`, `feedTagOcr`, `ideasBacklog`,
+`imageOptimizer`, `incomingFile`, `installPrompt`, `localSyncChannels`, `offThreadWorkerClient`,
+`opfsStorage`, `p2pLanChannel`, `passphraseCrypto`, `pedigreeOcrScanner`, `photoHydration`,
+`pwaUpdateManager`, `reminders`, `storageProbes`, `storageProtection`, `vetDocsFolder`,
+`weatherForecast`, `webSqliteMaintenance`. A port declares a contract and is injected; the browser
+implementation stays in `src/storage` or the store, and a host shell can replace it without touching a
+screen. `scripts/ui-storage-coupling-budget.json` must stay empty.
+
+**Module hiding.** `MODULE_STATUS` is the build switch. At build time
+`scripts/vite-plugin-omit-hidden-screens.ts` stubs a hidden route's module so it leaves the bundle and
+the precache; at runtime `isAppRouteEnabled` removes the route, nav, shortcuts, dashboard blocks and
+launchers, and the import/export hub and Settings read it per capability. Hiding never deletes or
+migrates data. Every registered id must be reachable by a route, a payload, a stub or a
+`MODULE_SHARED_CODE` reason (`verify:module-hidability`), and `verify:hidden-omission` proves after a
+build that a hidden screen's chunk, precache entry, prerendered page and sitemap entry are gone.
+
+#### `src/utils/` — the browser edge
+
+Permitted import direction: `utils: ['engine']`. Files: `canvasUtils` (offscreen canvas teardown and
+safe-area clamping), `comboboxNav` (WAI-ARIA index maths), `es2018Shims` (zero-dependency runtime
+patches), `googleCalendarClient` (optional API helpers with an offline fallback and no SDK),
+`lazyRoute.tsx` (route splitting, retry, chunk reload recovery, route error boundary), `perfTiming`
+(dev-only duration ring), `useAccessibleDialog`, `useAsyncSubmitLock`, `useSpeciesReset`,
+`useVirtualWindow`, `webFileActions` and `webPdfActions`.
+
+`src/utils/` is the layer a native port replaces wholesale: files and PDF output are deliberately
+concentrated in `webFileActions.ts` and `webPdfActions.ts`, so a shell swaps those two for native
+sharing/printing and keeps everything else a browser or native build unchanged.
+
+#### Layer verification
+
+`npm run verify:layers` (import direction, sibling rules, DOM globals, empty coupling budget),
+`npm run verify:engine` (isolated typecheck), `npm run verify:extraction` (compile with no app layers
+present), `npm run verify:facades` (screens use facades), `npm run verify:readmes` (each layer README
+names its modules) and `npm run verify:dual-audience` (every module header has both halves).
+
+---
+
+## 06 — Build, offline shell, native wrappers and delivery
+
+One source tree produces a GitHub Pages PWA, an Android APK and a set of native-shell contracts. The
+build is heavily customised and the deployment path is deliberately narrow; changing either without
+understanding this chapter is how a green local build ships a broken live app.
+
+### PART 1 — FOR HUMANS
+
+**The website.** A normal build produces a folder of files that a static host can serve. It includes
+the app, a small worker that makes it work offline, a real page for each screen so search engines can
+read them without JavaScript, a sitemap, a `robots.txt` and an `llms.txt` summary. GitHub Pages hosts it
+at `askkim.github.io/Pedigree`.
+
+**Offline.** The first visit downloads the app; after that it opens without a network. The worker also
+accepts a backup file shared from the phone's share sheet and parks it for the import screen. Updates
+are deliberate: the app checks, tells you, and reloads once with your consent (or automatically, if you
+chose that).
+
+**The Android app.** It is a thin Kotlin shell around the exact same web bundle — no second UI, no second
+database. It serves the files from inside the APK, gives the page native printing, a native backup
+vault, file save/open, notification reminders and the hardware back button.
+
+**The iPhone/iPad and desktop folders.** These are blueprints: the storage and bridge contracts a native
+container must implement (notably native SQLite, because WebKit deletes web storage after inactivity).
+They are not store apps today, and they never contain a copy of the UI.
+
+**Releasing.** The release workflow is started by hand. It checks that every version string agrees,
+builds the PWA zip and the APKs, writes checksums and attaches them to a GitHub Release. Nothing is
+published by pushing a tag.
+
+### PART 2 — FOR AI / DEVELOPERS
+
+#### The Vite build (`vite.config.ts`)
+
+Server: `host: '0.0.0.0'`, port `3000` (overridable with `PORT`), `hmr: false`, `ws: false`,
+`watch: null`. Those are not accidents: the preview must not flicker or reload-loop on a phone, and AI
+Studio must not be prompted for environment variables. `base` is hard-coded `/`; the Pages subpath is
+passed on the CLI (`--base=/Pedigree/`) by the deploy workflow. `fs.deny` blocks `.env*`, certificates,
+`.git`, and the `import`/`old` folders.
+
+Custom plugins, in load order:
+
+| Plugin | What it does |
+| --- | --- |
+| `devLucideDirectImportPlugin` | Dev only: rewrites `import { Icon } from 'lucide-react'` into per-icon ESM imports so the preview does not carry the whole icon barrel in memory. |
+| `devInlineSourcemapStripPlugin` | Dev only: strips multi-megabyte inline base64 sourcemaps from JS/CSS responses so a mobile Chrome iframe stays under renderer RAM limits. |
+| `stripViteHmrClientPlugin` / `stubViteHmrClientPlugin` | Dev only: removes the HMR client tag and serves a no-op `/@vite/client` (the React refresh runtime still imports it), so a disabled HMR produces no console errors. |
+| `react()`, `tailwindcss()` | JSX transform; Tailwind v4. |
+| `importFolderGuardPlugin`, `oldFolderGuardPlugin` | Refuse to resolve, serve or bundle `import/` and `old/` (read-only/parked code). |
+| `omitHiddenScreensPlugin`, `omitHiddenPayloadsPlugin` | Build only: stub a hidden route's module and drop its payload folder (the OCR engine for `ocr-parser`), so hiding is a bundle decision, not only a runtime one. |
+| `buildManifestPlugin` | Emits `dist/build.json` with the emitted entry chunk and version, so Settings can detect a stale running copy (IMP-310). Excluded from the precache. |
+| `devServiceWorkerCleanupPlugin` | Dev only: serves a self-destructing `sw.js` and unregisters/clears caches once, so a production worker never serves a dev preview. |
+| `promptsDirectoryPlugin` | Dev middleware + build asset: generates `assets/prompts-manifest.json` from `prompts/**` (outside the crawlable page root). |
+| `siteIdentityPlugin` | Injects `%SITE_URL%`, `%SITE_BASE%`, `%SITE_LASTMOD%`, canonical/OG/JSON-LD ownership tags, `robots.txt`, `sitemap.xml`, `404.html`, `BingSiteAuth.xml` and the IndexNow key from build context. |
+| `prerenderPlugin` | `writeBundle`: emits one real HTML page per deep-linkable route before the PWA globs `dist/`. |
+| `cspMetaPlugin` | Build only: computes a `<meta http-equiv="Content-Security-Policy">` from the final HTML, hashing every inline script (boot guard, JSON-LD). `style-src` keeps `'unsafe-inline'` because React writes style attributes. `connect-src` names only Open-Meteo and the user's own Drive/Graph endpoints — the "nothing leaves the device" claim as a policy. |
+
+**Chunk strategy.** `build.rolldownOptions.output.codeSplitting.groups` names the chunks the budgets are
+measured against: `vendor-react`, `vendor-icons`, `vendor-sql`, `vendor-zip`, `storage-sqlite`,
+`storage-sync`, `domain-backups`, `domain-foundations`, `prompts-prose`, the five
+`improvement-registry-part-0N` chunks, `ledger-prose` and `improvement-registry`. Each grouping comment
+records the cycle or boot-chunk regression it prevents; `verify:chunks` ratchets boot chunk count,
+largest chunk, precache size and the data-chunk ceilings derived from source size. The budget file is
+`scripts/chunk-budget.json`; the cycle ratchet is `scripts/chunk-cycle-allowlist.json` (currently empty).
+
+#### PWA and the service worker
+
+`vite-plugin-pwa` runs in `injectManifest` mode with `src/sw.ts` because the manifest declares a
+`share_target` with `method: POST`, which a generated Workbox worker cannot answer. The manifest names
+`Pedigree`, theme `#141814` (light `#f2e9da` in the page metas), standalone display, scope/start_url
+`./`, maskable icons, install screenshots, three `?route=` shortcuts (dashboard, herd, importExport),
+`file_handlers` for `.json`/`.zip`/`.sqlite` (opens the import hub), the share target, and
+`launch_handler: navigate-existing` so a QR link reuses the installed window.
+
+`src/sw.ts` owns, in precedence order: the share-target POST handler (parks accepted files in the Cache
+API under a slot key, caps 150 MB/file and 300 MB total, notifies open clients and redirects to the
+import hub), precache from `self.__WB_MANIFEST` plus outdated-cache cleanup, a CacheFirst route for the
+same-origin OCR engine, and the navigation fallback with a denylist. No cross-origin request is made or
+cached: fonts are self-hosted and precached. `globIgnores` excludes install screenshots, `splash/**`
+(iOS launch plates the app never fetches), `ocr/**` (6.8 MiB fetched on first scan), and the
+registry/rationale/ledger-prose chunks. A full build precached **151 entries / ≈6.0 MiB**.
+
+The worker is built separately (`dist/sw.js`, ≈21 KiB / 7.4 KiB gzip). `pwaUpdateManager.ts` is the
+governor: `auto` / `notify` / `pinned`, an uncached `version.json`/`status.json` check, and a
+single-reload handshake. `verify:indexability` fails if the soft-404 wiring disappears from `sw.js`.
+
+#### Crawl surface and hosting
+
+`scripts/prerender.ts` writes a real page for each of the **11 deep-linkable routes**
+(`dashboard`, `herd`, `bench`, `breeding`, `pedigree`, `economics`, `reports`, `memo`, `journal`,
+`importExport`, `settings`) plus the landing page. `src/domain/deepLinkRoutes.ts` is the allowlist: a
+screen that needs a selected record is not deep-linkable. Pages carry self-referential canonicals, a
+no-JS content floor, anchors, `WebPage`/`BreadcrumbList`/`WebApplication` JSON-LD with unique `@id`s,
+and a soft-404 redirect. `verify:indexability` checks all of it against `dist/`, and
+`verify:site-identity --base` checks the subpath build's canonicals, sitemap and 404. `robots.txt`,
+`sitemap.xml`, `llms.txt` and the ownership meta tags are emitted from `package.json#homepage` and build
+secrets, never hand-edited in `dist/`.
+
+`sites/` stages the same `dist/` for a hosted copy (`npm run sites:stage` →
+`sites/public`, gitignored) with `deploy.json` and `worker.js`. Nothing in `sites/` is imported by the
+app or the build.
+
+#### Native wrappers
+
+`android-wrapper/` is a thin AndroidX WebView shell. It serves the bundle at
+`https://appassets.androidplatform.net/` through `WebViewAssetLoader`, and implements the bridges as
+separate Kotlin classes: `MainActivity`, `PedigreeAssetPathHandler`, `PrintBridge` (offscreen render +
+system print), `NativeBackupVault` (five-snapshot rotation under `filesDir/pedigree-vault/`),
+`BackNavigationBridge` (250 ms correlated reply, 2 s double-back exit), `FileAndExportBridge` (SAF),
+`IncomingFileBridge`, `ExternalNavigationBridge`, `ReminderScheduleBridge`/`ReminderWorker`/
+`ReminderNotifications`, `DiagnosticRingBuffer`, `DeveloperPanelDialog`. It contains no screens, no
+genetics and no schema of its own. `verify:android` statically checks file completeness, version
+alignment, manifest flags and forbidden dependencies (Firebase, Play Services, Capacitor, Crashlytics,
+analytics SDKs); the APK itself needs JDK 17 + the Android SDK (~3–4 GB), which is why the real build
+runs in `build-android-apk.yml` (or `scripts/android-build-remote.mjs` with an `actions:write` token).
+
+`apple-wrapper/` and `ios-wrapper/` are the `WKWebView` contracts: `nativeStorage` /
+`pedigreeNative` message handlers routed to `NativeBridgeStorageAdapter`, because WebKit ITP purges
+IndexedDB and `localStorage` after seven unvisited days. `desktop-wrapper/` is the Electron/Tauri
+contract over `DesktopBridgeAdapter`. The web app never assumes a shell exists: it feature-detects and
+keeps a complete browser fallback.
+
+`src/native/pedigreeBridge.ts` is the JavaScript half: request/reply envelopes with correlated ids
+(late or unknown replies are dropped), the back-navigation stack, print hand-off, vault delegation and
+file-import delivery, all dispatched into app ports. Adding a verb means changing that union, the port,
+both wrappers and their contract pages, then running `verify:android`.
+
+#### CI, release and version identity
+
+`.github/workflows/` has `ci.yml` (tests with coverage floors, then every gate as its own step, then the
+build and the dist-reading gates), `preflight.yml`, `guardrails.yml`, `security-audit.yml`,
+`repo-ops.yml`, `deploy-pages.yml` (Bun-only, manual, deliberately untouched), `release.yml` (manual
+dispatch only — never a tag push), `build-android-apk.yml`, `export_repo_to_md.yml`, `unzip.yml`, plus a
+family of `reusable-*.yml` called by those. `verify:sweep-parity` compares the local `verify` chain, CI's
+steps, the full-sweep table in `AGENTS.md` and the shipping workflows, so a new gate cannot exist in one
+place only. `release.yml` and `build-android-apk.yml` must run `npm run verify:gates`; they may not pick
+gates individually.
+
+Version identity is four coordinated values plus Android's `versionCode`: `package.json#version`,
+`public/version.json` (`appVersion`, `schemaVersion`, `minDirectUpgradeSchema`), `CURRENT_APP_VERSION`
+in `src/domain/upgradeGate.ts`, and the Gradle `versionName`. `verify:versions` also checks the Fastlane
+changelog for the code and the `releaseNotes`/`status.json` contracts. `upgradeGate.ts` is pure: it
+evaluates `revokedVersions`, a schema delta of 2+ (pre-upgrade backup required) and a safe-harbour
+floor against uncached `version.json`/`status.json`, and returns a decision rather than performing one.
+
+**Runtime requirement.** The repository runs on **Node 26** (`.nvmrc` 26, `engines.node >= 26`); CI
+installs 26.x. `verify:sweep-hygiene` warns, and `preflight-run-context` reports, when the running Node
+is a different major — a green run on Node 24 is not the runtime that ships. Install is `npm ci` from
+the committed lockfile; `prepare` installs the git hooks that keep rendered ledgers in step.
+
+---
+
+## 07 — The engineering system
+
+This repository treats its own correctness as a product. Almost every rule has a script that fails when
+the rule is broken, and almost every generated document has a gate that fails when the document drifts.
+The result is a codebase that is unusually safe to change — once you know which check answers which
+question.
+
+### PART 1 — FOR HUMANS
+
+**Why there are so many checks.** The app holds someone's breeding records. A silent data loss, a
+half-applied restore or a cached old version is much worse than a failed build. So the project encodes
+each past accident as a small automatic test: "this error must never be swallowed silently", "this file
+must never be edited without re-locking it", "a hidden feature must actually be absent from the
+download". The checks are fast enough to run on every change, and CI runs the same list.
+
+**What a change looks like.** Install once, make the change, run the checks, run the build, and commit.
+If the change adds a dependency, a screen, a database table or a script, the knowledge base and the
+generated indexes must be regenerated in the same commit; a gate tells you if you forgot.
+
+**Where to look when something fails.** The failure message names the file and the rule. `scripts/README.md`
+explains every gate in one table. This chapter explains how the pieces fit and which checks need a build.
+
+### PART 2 — FOR AI / DEVELOPERS
+
+**Install and run.** `npm ci` (lockfile is the contract), `npm run prepare` (git hooks), `npm run dev`
+(`0.0.0.0:3000`). Node 26 is the supported runtime. `npm run verify` is two commands:
+`verify:gates` (typecheck + invariants, ~20 s) then `verify:coverage` (whole suite + floors, measured
+138–265 s on this tree). Neither half alone is a full pass; each prints the half it did not run.
+`npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser` and
+`verify:indexability` need `dist/` and sit outside `verify` deliberately.
+
+**The gate chain (generated).**
+
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently chains 31 commands:
+
+- `npm run lint`
+- `npm run verify:improvements`
+- `npm run verify:entries`
+- `npm run verify:naming`
+- `npm run verify:prompts`
+- `npm run verify:modules`
+- `npm run verify:module-hidability`
+- `npm run audit:docs`
+- `npm run verify:inventory`
+- `npm run verify:readmes`
+- `npm run verify:layers`
+- `npm run verify:engine`
+- `npm run verify:extraction`
+- `npm run verify:android`
+- `npm run verify:versions`
+- `npm run verify:dual-audience`
+- `npm run verify:knowledge-base`
+- `npm run verify:facades`
+- `npm run verify:contract`
+- `npm run verify:plans`
+- `npm run verify:plan-freshness`
+- `npm run verify:a11y-targets`
+- `npm run verify:reflow`
+- `npm run verify:human-ack`
+- `npm run verify:human-register`
+- `npm run verify:agent-config`
+- `npm run verify:silent-catches`
+- `npm run verify:memory`
+- `npm run verify:sweep-parity`
+- `npm run verify:sweep-hygiene`
+- `npm run verify:pages-publication`
+
+Build-dependent gates deliberately sit outside that chain because they read `dist/`: `npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser`, `verify:indexability` and the subpath `verify:site-identity` run. CI runs the same list as separate steps; `verify:sweep-parity` fails when the local chain, CI and the full-sweep table disagree.
+
+**All npm scripts (generated).**
+
+70 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+
+
+
+**Verification gates (39)**
+
+| Script | Command |
+| --- | --- |
+| `npm run verify:engine` | `tsc -p tsconfig.engine.json --noEmit` |
+| `npm run verify:improvements` | `tsx scripts/verify-improvements.ts` |
+| `npm run verify:entries` | `tsx scripts/registry-entries.ts --check` |
+| `npm run verify:prompts` | `tsx scripts/verify-prompts.ts` |
+| `npm run verify:knowledge-base` | `tsx scripts/knowledge-base.ts --check` |
+| `npm run verify:modules` | `tsx scripts/list-modules.ts --check` |
+| `npm run verify:module-hidability` | `tsx scripts/verify-module-hidability.ts` |
+| `npm run verify:inventory` | `tsx scripts/verify-inventory.ts` |
+| `npm run verify:readmes` | `tsx scripts/verify-readmes.ts` |
+| `npm run audit:docs` | `tsx scripts/audit-docs.ts` |
+| `npm run verify:dual-audience` | `tsx scripts/verify-dual-audience.ts` |
+| `npm run verify:layers` | `tsx scripts/audit-layers.ts` |
+| `npm run verify:extraction` | `tsx scripts/rehearse-engine-extraction.ts` |
+| `npm run verify:android` | `tsx scripts/verify-android.ts` |
+| `npm run verify:versions` | `tsx scripts/verify-versions.ts` |
+| `npm run verify:naming` | `tsx scripts/verify-naming.ts` |
+| `npm run verify:gates` | `npm run lint && npm run verify:improvements && npm run verify:entries && npm run verify:naming && npm run verify:prompts && npm run verify:modules && npm run verify:module-hidability && npm run audit:docs -- --check && n` |
+| `npm run verify:chunks` | `tsx scripts/verify-chunk-graph.ts` |
+| `npm run verify:hidden-omission` | `tsx scripts/verify-hidden-omission.ts` |
+| `npm run verify:build` | `npm run build && npm run verify:chunks && npm run verify:hidden-omission && npm run verify:reflow-browser` |
+| `npm run verify:hidden-builds` | `tsx scripts/verify-hidden-builds.ts` |
+| `npm run verify:contract` | `tsx scripts/verify-contract-changelog.ts` |
+| `npm run verify:plans` | `tsx scripts/verify-plans.ts` |
+| `npm run verify:plan-freshness` | `tsx scripts/verify-plan-freshness.ts` |
+| `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
+| `npm run verify:sweep-parity` | `tsx scripts/verify-sweep-parity.ts` |
+| `npm run verify:a11y-targets` | `tsx scripts/verify-a11y-targets.ts` |
+| `npm run verify:reflow` | `tsx scripts/verify-reflow.ts` |
+| `npm run verify:reflow-browser` | `tsx scripts/verify-reflow-browser.ts` |
+| `npm run verify:sweep-hygiene` | `tsx scripts/verify-sweep-hygiene.ts` |
+| `npm run verify:pages-publication` | `tsx scripts/verify-pages-publication.ts` |
+| `npm run verify:silent-catches` | `tsx scripts/verify-silent-catches.ts` |
+| `npm run verify:memory` | `tsx scripts/verify-memory-budget.ts` |
+| `npm run verify:coverage` | `vitest run --coverage && node -e "process.stdout.write('\n[verify:coverage] PASS — the suite and the coverage floor are green.\n[verify:coverage] ' + (process.env.VERIFY_GATES_SEPARATE==='1' ? 'The gate row is its own st` |
+| `npm run verify:site-identity` | `tsx scripts/verify-site-identity.ts` |
+| `npm run verify:indexability` | `tsx scripts/verify-indexability.ts` |
+| `npm run verify:facades` | `tsx scripts/verify-facades.ts` |
+| `npm run verify:human-ack` | `node prompts/preflight/uni/scripts/human-ack.mjs --verify` |
+| `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
+
+**Generators and registries (7)**
+
+| Script | Command |
+| --- | --- |
+| `npm run sites:stage` | `node scripts/sites-stage.mjs` |
+| `npm run improvements:id` | `tsx scripts/improvement-id.ts` |
+| `npm run relock:boot` | `tsx scripts/relock-boot.ts` |
+| `npm run list:modules` | `tsx scripts/list-modules.ts` |
+| `npm run knowledge:write` | `tsx scripts/knowledge-base.ts --write` |
+| `npm run regen:entries` | `tsx scripts/registry-entries.ts --write` |
+| `npm run regen:ledgers` | `tsx scripts/registry-entries.ts --write && tsx scripts/regen-ledgers.ts --write` |
+
+**Plans, handoffs and release context (9)**
+
+| Script | Command |
+| --- | --- |
+| `npm run plans:claim` | `tsx scripts/plan-claim.ts` |
+| `npm run preflight` | `node prompts/preflight/uni/scripts/preflight-run-context.mjs` |
+| `npm run preflight:gen` | `node prompts/preflight/uni/scripts/gen-preflight.mjs` |
+| `npm run preflight:lint` | `node prompts/preflight/uni/scripts/preflight-lint.mjs` |
+| `npm run preflight:report` | `node prompts/preflight/uni/scripts/preflight-final-report.mjs` |
+| `npm run rules:load` | `tsx scripts/agent-rules.ts --load` |
+| `npm run handoff:list` | `tsx scripts/handoff-list.ts` |
+| `npm run handoff:sync` | `tsx scripts/handoff-sync.ts` |
+| `npm run pre-merge:check` | `tsx scripts/pre-merge-check.ts` |
+
+**App lifecycle (9)**
+
+| Script | Command |
+| --- | --- |
+| `npm run dev` | `vite` |
+| `npm run build` | `vite build` |
+| `npm run preview` | `vite preview` |
+| `npm run prepare` | `node scripts/install-git-hooks.mjs` |
+| `npm run clean` | `rm -rf dist server.js` |
+| `npm run lint` | `tsc --noEmit` |
+| `npm run test` | `vitest run` |
+| `npm run indexnow` | `node scripts/indexnow.mjs` |
+| `npm run human-ack` | `node prompts/preflight/uni/scripts/human-ack.mjs` |
+
+**Coverage shards (5)**
+
+| Script | Command |
+| --- | --- |
+| `npm run coverage:domain` | `COVERAGE_AREA=domain vitest run src/domain --coverage && node -e "console.log('[coverage:domain] the domain shard is green: its tests pass and its coverage is in coverage/shards/domain/ — reported, not enforced, because ` |
+| `npm run coverage:components` | `COVERAGE_AREA=components vitest run src/components --coverage && node -e "console.log('[coverage:components] the components shard is green: its tests pass and its coverage is in coverage/shards/components/ — reported, no` |
+| `npm run coverage:storage` | `COVERAGE_AREA=storage vitest run src/storage --coverage && node -e "console.log('[coverage:storage] the storage shard is green: its tests pass and its coverage is in coverage/shards/storage/ — reported, not enforced, bec` |
+| `npm run coverage:hooks` | `COVERAGE_AREA=hooks vitest run src/hooks --coverage && node -e "console.log('[coverage:hooks] the hooks shard is green: its tests pass and its coverage is in coverage/shards/hooks/ — reported, not enforced, because verif` |
+| `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
+
+**Other (1)**
+
+| Script | Command |
+| --- | --- |
+| `npm run verify` | `npm run verify:gates && npm run verify:coverage` |
+
+**Dependencies (generated).**
+
+Every package in `package.json` is listed below with the reason it is there and the number of source files that name it. The install is `npm ci` from the committed lockfile; `.npmrc` sets `legacy-peer-deps=true`, `audit=false` and `fund=false`. The `workbox-build` override pins its `glob` dependency.
+
+### Runtime dependencies (13)
+
+| Package | Declared | Files naming it | Why it is here |
+| --- | --- | --- | --- |
+| `@tailwindcss/vite` | `^4.3.5` | 2 | Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain. |
+| `@vitejs/plugin-react` | `^6.3.0` | 2 | JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform. |
+| `fflate` | `^0.8.3` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
+| `lucide-react` | `^1.83.0` | 100 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 186 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
+| `sql.js` | `^1.17.0` | 16 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
+| `tesseract.js` | `^7.0.0` | 5 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
+| `vite` | `^8.4.0` | 6 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `workbox-core` | `^7.4.1` | 2 | Service-worker helpers (`clientsClaim`) in the hand-written worker. |
+| `workbox-precaching` | `^7.4.1` | 2 | Precache of the built shell from `self.__WB_MANIFEST`, plus outdated-cache cleanup. |
+| `workbox-routing` | `^7.4.1` | 2 | Runtime route registration for the OCR engine cache and the navigation fallback. |
+| `workbox-strategies` | `^7.4.1` | 2 | `CacheFirst` for the OCR engine assets the app serves from its own origin. |
+
+### Development dependencies (15)
+
+| Package | Declared | Files naming it | Why it is here |
+| --- | --- | --- | --- |
+| `@testing-library/dom` | `^10.4.2` | 1 | DOM queries for the component test suite. |
+| `@testing-library/react` | `^16.3.3` | 1 | Renders real components under Vitest/jsdom. |
+| `@types/node` | `^26.6.11` | 2 | Node types for the build config and the `scripts/` gates. |
+| `@types/react` | `^19.3.0` | 1 | React type definitions. |
+| `@types/react-dom` | `^19.3.0` | 1 | React DOM type definitions. |
+| `@types/sql.js` | `^1.16.1` | 2 | Type definitions for the `sql.js` WASM API. |
+| `@vitest/coverage-v8` | `^5.1.2` | 1 | V8 coverage provider behind `verify:coverage` and the coverage floors. |
+| `fake-indexeddb` | `^6.2.8` | 5 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
+| `jsdom` | `^31.0.1` | 0 | The DOM environment the component and hook suites run in. |
+| `playwright` | `^1.65.1` | 1 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
+| `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
+| `tsx` | `^4.21.0` | 0 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
+| `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
+| `vitest` | `^5.1.0` | 3 | The test runner for the 336 suites under `src/**/__tests__`. |
+
+`tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
+
+**Tests.** Test files live beside their subject in `__tests__/` folders (the live count is generated in chapter 01) and run under Vitest with
+jsdom + `fake-indexeddb`. Coverage is enforced by `verify:coverage` with per-area floors; the shard
+commands (`coverage:domain|components|storage|hooks|engine`) measure one area and enforce no floor, so
+they are a diagnostic, never a substitute. A change to the SQLite split, a restore path, the store
+contract or an engine should add or update a test in the matching folder; the component suites render
+real components with only ports mocked.
+
+**The conventions that are gated.**
+
+| Convention | Enforced by |
+| --- | --- |
+| Layer direction, no sibling-feature imports, no DOM in pure code | `verify:layers`, `modularLayerArchitecture.test.ts` |
+| Engine/features/utils compile with no app layers present | `verify:engine`, `verify:extraction` |
+| Every `src/**` and `scripts/*.ts` module has a `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` header, Part 1 first | `verify:dual-audience` (ratchet allowlist may only shrink) |
+| Every internal doc page has both audience halves and is indexed in `docs/README.md`; every gate is listed in `scripts/README.md` | `audit:docs --check` |
+| Every folder README names its modules; no stale file citation | `verify:readmes` |
+| Boot files (`src/main.tsx`, `src/App.tsx`, `index.html`) are SHA-256 locked | `verify:improvements` (`BOOT_ENTRY_LOCK_CHECKSUMS`) |
+| No `as any`, `@ts-ignore`, `@ts-expect-error`; root-cause typing only | review + `verify:agent-config` (rule text) |
+| A silent `catch` must report or carry a written reason; the baseline may only shrink | `verify:silent-catches` |
+| The store's 205-key surface cannot change without a changelog line | `verify:contract` |
+| Components use facades, never the store internals | `verify:facades` |
+| A registered module must be hidable by route, payload, stub or shared-code reason | `verify:module-hidability` |
+| Hidden modules must be absent from the bundle, precache, prerender and sitemap | `verify:hidden-omission` + `build` |
+| Boot chunk count, largest chunk, precache size, data chunk ceilings | `verify:chunks` + `scripts/chunk-budget.json` |
+| Memory budgets (photo caches, mirrors, snapshot thumbnails, startup payload) | `verify:memory` |
+| 24px touch targets, accessible names, forced-colors/containment CSS | `verify:a11y-targets` |
+| No horizontal overflow at 320/640 px on every deep-linkable route | `verify:reflow`, `verify:reflow-browser` |
+| Version strings agree across four files + Gradle + Fastlane | `verify:versions` |
+| Local chain, CI, the sweep table and the shipping workflows run the same gates | `verify:sweep-parity` |
+| Registry invariants and generated ledgers agree | `verify:improvements`, `verify:entries`, `regen:ledgers` |
+| The module catalogue, extraction inventory and MODULES.md agree | `verify:modules`, `verify:inventory` |
+| **The knowledge base agrees with the code** | `verify:knowledge-base` |
+
+**Generated files — never hand-edit.** `MODULES.md` (`npx tsx scripts/list-modules.ts --write`),
+`IMPROVEMENTS.md` / `PROMPT_CHANGES.md` (`npm run regen:ledgers`), `docs/HUMAN_ACK.md` (tick with
+`npm run human-ack -- sign <id>`), `src/domain/improvements/entries/index.ts` (`npm run regen:entries`),
+`dist/*` (`npm run build`) and `KNOWLEDGE_BASE.md` (`npm run knowledge:write`). The ledgers are
+append-only renders of their registries; log work by adding an entry, then regenerate.
+
+**Plans, claims and landing.** Work that spans runs is a `docs/plans/handoff-<topic>.yaml` with a
+`status:` checklist, claimed with `npm run plans:claim -- claim --plan handoff-<topic> --mine <label>`
+(this writes the hold and refuses a stale tree). `touch` keeps the 8-hour heartbeat; `release` frees it;
+`npm run handoff:sync` fails when `origin/main` moved or when commits are unlanded at a block boundary.
+A finished plan file is deleted in the run that finishes it. The owner's standing policy (2026-12-01)
+lets any agent commit, push and merge to `main` itself **after** the gates pass; `release`, the Pages
+workflow, tags and the live hosting path are out of scope without an explicit request.
+
+**Writing discipline.** Diff-first edits (`str_replace`, never whole-file rewrites), read the window not
+the file, batch tool calls, put scratch in `/tmp`, keep `AGENTS.md` under its 40,960-byte budget by
+moving detail to a `docs/` page. Report a finished turn as one line: `Verified: PASS` or
+`Verified: FAIL — <the check>`, never a command list. Pushback is expected when a premise is wrong or a
+gate is being loosened.
+
+**How to add each kind of thing.**
+
+| Adding… | Files to touch | Gates that will tell you |
+| --- | --- | --- |
+| A module | the file with a dual-audience header, its folder README row, a test if it branches | `verify:dual-audience`, `verify:readmes`, `audit:docs` |
+| A screen/route | `src/components/routes/<id>.tsx` + the three records in `routes/index.tsx`; prerender only if deep-linkable | `verify:module-hidability`, `verify:reflow`, `build`+`verify:indexability` |
+| A dependency | `package.json` + the `DEPENDENCY_PURPOSE` map in `scripts/knowledge-base.ts` + this document | `verify:knowledge-base` |
+| A SQLite table | `sqliteSchema.ts` migration + row mappers/writers/readers + the `TABLE_PURPOSE` map | `verify:knowledge-base`, storage tests, native schema guard |
+| A file format | an importer/exporter module, its registry row, a module id, the app CSV schema | `verify:module-hidability`, `verify:layers` |
+| A storage backend | an `IStorageAdapter` implementation in `@engine/storage` + the composition-root choice | `verify:engine`, `verify:extraction`, storage tests |
+| A gate | `scripts/verify-*.ts` with the dual header, the npm script, `verify:gates` **and** a `ci.yml` step, `scripts/README.md` | `verify:sweep-parity`, `audit:docs` |
+| A logged fix | `src/domain/improvements/entries/imp-<NNN>.ts` against a claimed id, prose file, `regen:entries`, `regen:ledgers` | `verify:entries`, `verify:improvements` |
+
+**The self-updating knowledge base.** `KNOWLEDGE_BASE.md` is rendered from `docs/knowledge/*.md` plus
+live facts. The loop is: change code → `npm run knowledge:write` → commit the regenerated document with
+the change. `verify:knowledge-base` runs inside `verify:gates`, so a forgotten regeneration fails the
+same way a broken layer rule does. Facts regenerate themselves; the prose is curated, and the gate
+refuses a dependency or table with no written purpose.
+
+---
+
+## 08 — History and hard lessons
+
+The improvement registry is the project's memory: every deliberate fix becomes an entry with the
+invariants that must keep holding. This chapter reads that history for the accidents that changed the
+architecture, because the reason behind a rule is what stops it being "cleaned up" later.
+
+### PART 1 — FOR HUMANS
+
+**The theme is trust.** Most of the serious bugs in this project were not wrong numbers; they were ways
+the app could appear fine while losing something. A phone browser crashing mid-save. A cached old
+version that never updates. A restore that half-applies. A silent error that hides a failed backup. An
+inbreeding calculation that loops forever on a corrupted family tree. A dependency that quietly
+downloads code from the internet while the app says "on device".
+
+Each of those is now a rule with a test. The list below is the short version of "why is the app so
+careful about that?".
+
+**A few worth knowing as a user.** The app keeps a rolling vault copy because browsers do clear
+storage. It warns instead of silently starting empty. It refuses impossible parent links. It does not
+trust a device clock when merging two copies. It makes you confirm a destructive restore and shows you
+what conflicts first. It tells you when a new version is waiting rather than reloading under you.
+
+### PART 2 — FOR AI / DEVELOPERS
+
+The entries below are the load-bearing ones — the incidents that produced an invariant, a gate or a
+structural rule still visible in the code. Each line names the entry, the failure, and what now prevents
+it. Read the full text in `IMPROVEMENTS.md` or `src/domain/improvements/entries/`.
+
+| Entry | What went wrong | What now prevents it |
+| --- | --- | --- |
+| IMP-007 | Android Chrome tabs crashed during startup and bulk work; a corrupted lineage could make the COI recursion loop. | Cycle guard before a parent link, memoised COI, batch storage writes, and a boot that does less. |
+| IMP-009 | A crash produced a blank page with no diagnosis, and a damaged database had no self-repair path. | `CrashErrorBoundary`, the persistent crash log and database health check/repair. |
+| IMP-010 | Offline edits had no durable outbox, and a ZIP backup omitted full-resolution photos. | `sync_outbox` + conflict log, and a photo-complete archive built in the worker. |
+| IMP-016 | A failed lazy chunk (usually after a deploy) left a blank screen. | `lazyRoute` retry, one-time reload recovery and a route-level error boundary. |
+| IMP-018 | Browser-cleared storage looked like an empty barn; OPFS had no vault; an IndexedDB migration could strand data. | Wiped-storage detection and recovery, OPFS vault, archived herds, migration guard. |
+| IMP-019 | A crash loop could reload forever; an old service worker could pin an old app. | Crash-loop circuit breaker, manual/notified update governor, ES2018 fallbacks. |
+| IMP-023 | Clock skew let an older edit win a merge, `updatedAt` alone was not monotonic, exports could be read in transit, and a restore could not be inspected first. | Monotonic `_rev` + skew-adjusted comparison, pre-restore archive inspector, encrypted export. |
+| IMP-027 / IMP-032 | Deep pedigrees and large exports exhausted mobile memory. | Lazy branch viewport, virtualised lists, streamed exports staged through OPFS `/tmp`. |
+| IMP-052 | A GitHub import could leave a non-booting tree; SQLite migrations were not atomic. | Post-import bootability checks, atomic version-gated migrations, bundle hygiene. |
+| IMP-062 | A full disk silently failed writes; generated print HTML could execute script. | IndexedDB quota recovery, print-stage sanitisation, smaller boot chunks. |
+| IMP-063 / IMP-065 | The mobile dev preview ran out of renderer memory; a stale chunk 404 looked like a crash. | Dev sourcemap stripping and per-icon ESM; pre-boot error separation and stale-chunk reload. |
+| IMP-087 / IMP-257 / IMP-307 / IMP-427 | Dev passed while production built circular chunk imports; removing the IndexedDB migration hop and grouping modules created new cycles. | `verify:chunks` ratchet, explicit chunk groups with the cycle each prevents, and an allowlist that is now empty. |
+| IMP-088 → owner decision | Diagnostics prose was precached for offline-first reasons, then reversed when the cost was measured. | Owner decision 2026-11-29 excludes the registry/prose chunks; `verify:chunks` caps the precache. A decision can be revisited — record why. |
+| IMP-300 | Splitting the improvement-registry facade into two chunks threw "not iterable" at init. | The facade, types, contract and entry modules stay in one chunk; the parts hang off it. |
+| IMP-310 | A browser could run a stale copy while claiming to be current. | `dist/build.json` names the emitted entry chunk; Settings compares and shows "Outdated copy". |
+| IMP-387 | A deep audit found the OCR engine fetching JS and 3 MB of data from `cdn.jsdelivr.net` while the UI said "on device"; the print iframe was unsandboxed; the share-target POST was uncapped; CI lacked `permissions:`; the release APK could be debug-signed but was named `-unsigned`. | Same-origin OCR assets with a CacheFirst route, sandboxed print iframe, 150 MB/300 MB share caps, read-only CI permissions, honest artefact naming, and the security checks written into the prompts. |
+| Silent-catch ratchet | A failed backup or write could be swallowed by a bare `catch {}` with no trace. | `verify:silent-catches` requires every silent catch to report or carry a written reason, with a baseline that may only shrink. |
+| Store contract (IMP-089/101) | The one store surface changed under screens during the slice decomposition. | 205 keys frozen in `storeContract.keys.json`, `verify:contract`, and a required changelog line. |
+| Plan protocol | Two agents could claim the same handoff, or leave a finished plan as a permanent notice. | `plans:claim` with a heartbeat, `verify:plans`, `verify:plan-freshness`, and delete-on-finish. |
+
+**The recurring lesson.** Every one of these is a variant of "the app looked healthy while something
+was lost". When adding a feature, ask what its failure looks like to the user, then make that failure
+loud, recoverable and covered by a test. When a rule looks fussy, find its entry first: the fussiness is
+usually a scar.
+
+**The newest logged work (generated).**
+
+The registry holds 468 entries and renders 415 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+
+| Date | Entry |
+| --- | --- |
+| 2026-12-02 | The Last Provenance Questions And The iPhone Install Guide |
+| 2026-12-02 | Imported Numbers Read A Decimal Comma Instead Of Rescaling It |
+| 2026-12-02 | An Inch Mark In A Cell Stops Swallowing The Next Row |
+| 2026-12-02 | The Economics Screen Is A Composition Shell |
+| 2026-12-02 | The Update Machinery Answers Even When Nothing Happens |
+| 2026-12-02 | The Project Describes Itself, and the Dev Preview Is Styled |
+| 2026-12-02 | Two Gates That Reported PASS On A Real Violation Now Fail Closed |
+| 2026-12-02 | Calendar Exports Fold Content Lines And Normalise An Offset Stamp |
+| 2026-12-02 | The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout |
+| 2026-12-02 | Show Class Brackets Use Calendar Months And The Local Day |
+| 2026-12-02 | The Herd Screen Is A Composition Shell |
+| 2026-12-02 | The Boot Path Says What Happened |
+
+A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
+
+---
+
+## 09 — Evaluation and review
+
+This chapter is the evidence pass behind the rest of the knowledge base: what was actually run on the
+tree, what passed, what was found, what was fixed, and what was not checked. It is dated so a later
+reader can tell which claims were observed and which were inherited from the repository's own
+documentation.
+
+### PART 1 — FOR HUMANS
+
+**What this pass did.** It installed the project from its lockfile on the runtime the project asks for,
+typechecked it, built it, ran the checks, opened the built app in a browser and read the code layer by
+layer. It then wrote this knowledge base and made the repository keep it current automatically.
+
+**What it found.** The build, the typecheck and the whole test suite are healthy, and the app is
+unusually well defended against the failure modes that matter here (storage eviction, stale caches,
+half-restores, silent errors). One real defect surfaced only in the browser: the development preview
+served every screen with no stylesheet at all. The cause was the dev-only stand-in for Vite's HMR
+client, whose `updateStyle` had been made a no-op; every dev CSS import injects through it, so the app
+rendered as an unstyled document while the production build (which links a real stylesheet) was fine.
+The stub now keeps real style injection, and a reload showed the intended dark paper-and-forest theme,
+Fraunces headings and Plus Jakarta body text. Smaller findings were a build-time optimisation that no
+longer splits anything and a documented runtime requirement the default environment did not meet.
+
+**What it did not do.** It did not test on a real phone, did not run the Android Gradle build (the SDK
+is several gigabytes and not installed here), did not sign in anywhere (there is no account), and did
+not exercise every form and modal in every screen. It walked the twenty routes and the onboarding flow
+in a real browser, not every interaction. The checks that need those environments are named below.
+
+### PART 2 — FOR AI / DEVELOPERS
+
+**Environment.** The image ships Node 24.22.1; the repository requires Node 26 (`.nvmrc` 26,
+`engines.node >= 26`). Node **26.14.0** was installed for this pass and put first on `PATH`, so the
+typecheck, build and gates ran on the runtime CI uses. `npm ci` installed 438 packages from the
+committed lockfile and ran the `prepare` hook (git merge mechanics). Two install scripts
+(`esbuild`, `tesseract.js`'s donation notice) were reported as not allow-listed by the environment's
+npm wrapper; neither affects the build, which succeeded.
+
+**Checks run.**
+
+| Check | Result |
+| --- | --- |
+| `npm ci` | Passed, 438 packages, lockfile honoured. |
+| `npm run lint` (`tsc --noEmit`, TS 7) | Passed. |
+| `npm run build` (Vite 8, Node 26) | Passed: the main bundle, the hidden-payload removal (`ocr`, 6,800 KiB), the service worker and the precache were all produced. Exact sizes are in the build log; the chunk gate below is the one that enforces them. |
+| `npm run verify:gates` | Passed: 32 chain gates, including the new `verify:knowledge-base`. |
+| `npm run verify:coverage` | Passed on Node 26.14.0 both on this pass's tree and on the landed tip (351 files first, 361 after the merges that arrived while it ran; the gate reports the live count): statements 83.00%, branches 71.17%, functions 74.86%, lines 85.01% — above every floor. |
+| `verify:chunks` | Passed: no new circular chunk import, and every bundle budget held (boot chunks/KiB, largest chunk, precache and the derived data-chunk ceilings). |
+| `verify:hidden-omission` | Passed: 151/151 precache entries and 120/120 chunks accounted for; the hidden `ocr` payload (6,800 KiB) is absent. |
+| `verify:indexability` | Passed: 12 pages, 12 sitemap URLs, text and anchors above the floors, valid structured data, no large non-page artifact reachable. |
+| Dev server | Started on `0.0.0.0:3006` (Node 26), `/` served `200 text/html`, `/version.json` `200 application/json`; the authenticated preview origin (see below) loaded the real app. |
+| Prerendered pages (DOM) | Parsed `dist/index.html`, `dist/herd/index.html` and `dist/pedigree/index.html` with jsdom: correct titles, self-referential canonicals on the public origin, unique JSON-LD `@id`s (website/webpage/breadcrumb), 12 internal links and 690–970 characters of no-JS text per page. |
+| Browser render (cloud browser) | Passed after the IMP-566 fix: onboarding steps 1–3 completed on the documented defaults, sample herd seeded (161 animals / 180 records), dark theme and both brand faces applied, and 20 routes loaded at 1024×768 with **zero console errors, zero page errors and zero horizontal overflow**. Herd, Pedigree, Breeding and Dashboard were re-measured at 390×844 with no horizontal overflow; a few sub-24px inline controls appeared on Breeding and Dashboard, but the static `verify:a11y-targets` gate is green and none was an unlabelled icon-only button. |
+| `verify:reflow-browser` | **Not run.** No Chromium system libraries are present (the headless shell cannot load `libglib-2.0.so.0`) and the sandbox has no root/sudo to install them. The real-browser pass above exercised the same routes manually at one narrow width, but not at the gate's two exact viewports with its fresh-profile defaults; report it as not run, not as a pass. |
+| Android Gradle build | Not run: JDK 17 + Android SDK (~3–4 GB) and a licence acceptance are required; `verify:android` is the static stand-in and runs in the gate chain. |
+| Real-device / iOS / desktop shells | Not run: no device, no Xcode, no native desktop project to launch. The Apple and desktop folders are contracts, not apps. |
+
+**Code findings.**
+
+1. **Ineffective dynamic import (real, harmless).** The production build reports
+   `[INEFFECTIVE_DYNAMIC_IMPORT] src/domain/onboarding.ts is dynamically imported by
+   src/hooks/workspaceStore/useSpeciesDataActions.ts but also statically imported by src/App.tsx,
+   src/components/GettingStartedScreen.tsx, src/components/HerdScreen.tsx,
+   src/components/SampleDataNotice.tsx`, so the dynamic import cannot move the module into its own
+   chunk. It is not a bug — the module is small and boot-resident by design — but the `import()` in
+   `useSpeciesDataActions.ts` is a split that never happens. Left as-is: changing it is a behaviour-neutral
+   refactor outside this request's scope, and the build already reports it.
+2. **Runtime requirement vs default image.** The default Node 24 produces `EBADENGINE` warnings on
+   install and is explicitly "unsupported, not merely different" by the repository's own rule. This is
+   an environment fact, not a repository defect; the knowledge base records it so the next runner does
+   not misread a Node 24 pass as a shipping-runtime pass.
+3. **Declared-but-vendored dependency.** `tesseract.js` is a runtime dependency but no app module
+   imports its bundle: the worker, WASM core and English data are served from `public/ocr/` through
+   `src/storage/ocrEngineAssets.ts` (the IMP-387 fix), and the package is the source of those files.
+   The dependency table marks this rather than calling it unused.
+4. **Generated-document freshness is the real drift risk.** `MODULES.md`, `IMPROVEMENTS.md`,
+   `EXTRACTION_INVENTORY.md` and the human-ack register are renders. They are gated, so they cannot
+   silently drift, but they must never be hand-edited. This knowledge base follows the same pattern.
+5. **One merged test tripped its own layer gate (real, fixed).** A test that arrived with
+   `origin/main` in `src/features/ics-calendar/__tests__/icsLineFolding.test.ts` imported its subject
+   through `'../icsBuilder'`. The cross-feature rule in `alpha3ModularWiring.test.ts` forbids every
+   `../` import from a feature (except the shared `featureModule.interface`), so the check reported a
+   sibling-feature import that was really the feature's own builder. The import now uses the feature's
+   public barrel (`@features/ics-calendar`), which the rule allows by design; the check was correct to
+   fire and the test was the thing out of convention. `origin/main` was red on this one file before
+   this pass landed; nothing else failed.
+6. **The dev preview was unstyled (real, fixed).** `stubViteHmrClientPlugin` in `vite.config.ts`
+   answers `/@vite/client` with a hand-written module so the deliberately disabled HMR client cannot
+   open dead WebSockets. Its `updateStyle`/`removeStyle` were `noop`, but Vite's dev CSS transform
+   injects every imported sheet through exactly that function, so the document kept only
+   `/boot/first-paint.css`. The stub now maintains a `Map` of `<style data-vite-dev-id>` elements and
+   updates/removes them. Production was never affected, which is why the build, the tests and the
+   dist-reading gates all stayed green while the preview looked broken; the lesson is that a
+   dev-only compatibility shim is part of the runtime, not a comment. IMP-566 records the fix with a
+   forbidden-substring invariant so a no-op cannot come back.
+
+**Fresh-eyes second pass.** After the first draft, the whole tree was re-read against the chapters and
+the following were missing or thin, and were added:
+
+- the **improvement registry mechanism** (claim → entry → prose → ledger, invariants as anti-regression
+  checks), which is the project's actual memory and deserves its own explanation;
+- the **module hider** as both a runtime and a build switch, including `MODULE_SHARED_CODE` and the
+  hidden-omission proof;
+- the **prerender / crawl surface** (11 deep-linkable pages, JSON-LD, soft-404, `llms.txt`,
+  `verify:indexability`) — the "site" is more than the SPA shell;
+- **ports** as the capability boundary and the empty UI-storage coupling budget;
+- **memory and chunk budgets** as first-class constraints (photo cache tiers, boot chunks, data chunks);
+- the **CSP** and what `connect-src` actually permits, which turns the privacy claim into a policy;
+- the **silent-catch ratchet**, the store-contract changelog and the plan/claim protocol;
+- **`sites/`** staging and the manual, Bun-only Pages workflow that must not be "tidied";
+- the difference between the **PWA (real)**, the **Android APK (built)** and the **Apple/desktop
+  blueprints (contracts)**, which the README states but is easy to misread as three shipped apps;
+- **deep-linkable vs in-app-only routes and hidden modules** — the generated route table now carries
+  both columns, because `?route=crm` landing on the dashboard looks like a defect until the allowlist
+  and `MODULE_STATUS` explain it;
+- **dev/production differences** that make the preview untrustworthy as a production oracle: no
+  hidden-screen stubbing, no CSP, no prerender, no service worker, a compile-on-first-visit cost, and
+  the HMR stub whose style helpers turned out to be load-bearing (the defect this pass fixed).
+
+**What the merge required.** `origin/main` moved twice while this pass ran. The tree merged here already
+carries its own fixes for the two structural reds an earlier merge surfaced: the print-preview gesture
+wiring now lives in `src/components/printPreviewGestures.ts` (a component may touch the DOM, a feature
+may not), and the HerdBoss run-state type lives in `herdBossRunState.ts`, which removes the
+`herdBossImporter <-> herdBossTables` static cycle without moving the index step. This pass therefore
+landed on that tree as-is and added only the knowledge base, its generator and its gate; `verify:layers`
+and the modularity suite pass on the base without further changes.
+
+**What was changed in this pass.** Added `KNOWLEDGE_BASE.md` and its nine source chapters; added
+`scripts/knowledge-base.ts` with `knowledge:write` and `verify:knowledge-base`; wired the gate into
+`verify:gates` and a `ci.yml` step; indexed the chapters in `docs/README.md`, the generator and gate in
+`scripts/README.md`, and the knowledge base in `README.md`. The generated route table gained the
+deep-link and module-status columns, and `vite.config.ts`'s dev HMR stub was fixed to inject CSS
+(IMP-566). No dependency, schema or product UI was changed; the production bundle is byte-for-byte the
+same shape (the fix is `apply: 'serve'`).
+
+**Why the knowledge base was not put in `AGENTS.md`.** The always-loaded rule file is a gated budget
+(37,128 B of 40,960 B) and its measurements are pinned by an existing invariant; a 322-byte pointer
+broke that invariant, so the entry point is the root README, the docs index and the scripts index
+instead. Detail belongs in `docs/`, which is exactly what the repository's own budget rule says.
+
+**Not checked, stated plainly.** No pixel-level render (missing Chromium libraries, no root), no Android
+APK build, no iOS/macOS or desktop launch, no physical device, no signed-in third-party calendar/cloud
+flow (there is no account), no exhaustive click-through of all twenty routes, and no accessibility
+audit beyond the repository's static target/reflow gates. Those remain the owner's device checks in
+`docs/HUMAN_ACK.md` and the pre-release sweep.

@@ -18,7 +18,8 @@
  *
  *   1. HARD — a budget token an OPEN row quotes (chunk count, static edges, cycle count, boot
  *      chunks/KiB, precache entries/KiB, largest code chunk) must equal what
- *      `scripts/chunk-budget.json` measured, with the cycle count taken from
+ *      `scripts/chunk-budget.json` measured (a before/after pair is judged on its current value),
+ *      with the cycle count taken from
  *      `scripts/chunk-cycle-allowlist.json` (the ratchet is the record of allowed cycles, so it is
  *      the source of truth for that one, not the budget file). Only `[TODO]`/`[WIP]` rows are held
  *      to this: those are the instructions the next chat acts on, and a number the tree contradicts
@@ -26,7 +27,10 @@
  *      tree measured when it ran, so its numbers are history and stay as written.
  *   2. HARD — a `[DONE]` row naming a path that is gone now and was not in the plan's own first
  *      commit fails: a row cannot have completed work on a file the plan never saw, which means it
- *      was copied from another plan or edited after the fact.
+ *      was copied from another plan or edited after the fact. The one exception is a row that
+ *      records the deletion itself — "the claim file, deleted at 4fa53596" — because a finished plan
+ *      should say what it removed. That row has to name both the deletion and a commit `git` can
+ *      resolve, so a path that was simply mistyped still fails.
  *   3. ADVICE — a `[TODO]` row naming a path that does not exist is reported, not failed, because
  *      naming the file you are about to create is exactly what such a row should do. The report
  *      ignores a row that states the creation (`add`, `create`, `new`, `introduce`, `write`) and
@@ -54,6 +58,33 @@ const STATUS_ROW = /^\s*-\s*\[(DONE|WIP|TODO)\]\s*(.+)$/;
 const PATH_TOKEN = /\b(?:src|scripts|public|prompts|docs|android-wrapper|\.github)\/[\w./@+-]+/g;
 /** A row that says it will create the file it names is not naming a missing file. */
 const CREATION_VERB = /\b(?:add|adds|create|creates|created|creating|new|introduce|introduces|write|writes|build|builds|ship|ships|deliverable)\b/i;
+/**
+ * A finished row may record what it removed, which is the honest way to name a path that is gone.
+ * Both halves are required: the verb says the path was deleted, and a resolvable commit says when —
+ * a row that only drops the path still reads like the copy-paste this gate exists to catch.
+ */
+const DELETION_VERB =
+  /\b(?:deleted?|deletes|deleting|removed?|removes|removing|dropped?|drops|retired|superseded)\b|\bno longer (?:exists|present|there)\b|\b(?:does|no longer) not exist\b/i;
+const COMMIT_TOKEN = /\b[0-9a-f]{7,40}\b/g;
+const knownCommit = (() => {
+  const cache = new Map<string, boolean>();
+  return (sha: string): boolean => {
+    const cached = cache.get(sha);
+    if (cached !== undefined) return cached;
+    let ok = false;
+    try {
+      execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { stdio: 'ignore' });
+      ok = true;
+    } catch {
+      // A sha this clone does not have is the answer we want ("not a commit"), not an error to raise.
+      ok = false;
+    }
+    cache.set(sha, ok);
+    return ok;
+  };
+})();
+const recordsDeletion = (body: string): boolean =>
+  DELETION_VERB.test(body) && [...body.matchAll(COMMIT_TOKEN)].some((match) => knownCommit(match[0]));
 
 const args = process.argv.slice(2);
 const VERBOSE = args.includes('--verbose');
@@ -148,11 +179,16 @@ const TOKEN_PATTERNS: { name: string; pattern: RegExp }[] = [
 ];
 
 function tokensIn(row: string): Token[] {
+  // A row that records a before/after pair — "pushed the largest chunk from 366 KiB to 367 KiB" —
+  // names the old measurement as history. Only the value the row says the tree has *now* can be
+  // compared, so the "from … to" half is dropped before the numbers are read; without this, a row
+  // that is exactly right fails the moment the change it describes lands.
+  const current = row.replace(/\bfrom\s+[\d,]+\s*(?:KiB|chunks?|entries|edges?)\s+to\s+/gi, 'to ');
   const found: Token[] = [];
   for (const { name, pattern } of TOKEN_PATTERNS) {
     pattern.lastIndex = 0;
     let match: RegExpExecArray | null;
-    while ((match = pattern.exec(row)) !== null) {
+    while ((match = pattern.exec(current)) !== null) {
       found.push({ name, value: num(match[1]), quoted: match[0] });
     }
   }
@@ -258,6 +294,12 @@ for (const file of plans) {
       }
       if (existsNow) continue;
       if (createdTree?.has(candidate)) continue;
+      if (recordsDeletion(body)) {
+        advice.push(
+          `${where} is DONE and names ${candidate}, which is gone — the row records the deletion, so this is history; drop the path from the label if a later reader should not look for it`
+        );
+        continue;
+      }
       problems.push(
         `${where} is DONE but names ${candidate}, which is gone now and was never in this plan's first commit — a DONE row cannot have completed work on a path the plan never saw; check the row against the commit that did the work`
       );

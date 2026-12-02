@@ -500,7 +500,11 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/HerdScreen.tsx',
-        requiredSubstrings: ['buildWithdrawalByAnimalMap', 'withdrawal_soonest', 'Withdrawal ('],
+        requiredSubstrings: ['buildWithdrawalByAnimalMap', 'Withdrawal ('],
+      },
+      {
+        filePath: 'src/components/herd/herdSelectors.ts',
+        requiredSubstrings: ['withdrawal_soonest', 'withdrawalByAnimalId'],
       },
       {
         filePath: 'src/components/AnimalEditorModal.tsx',
@@ -745,7 +749,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteSchema.ts',
         requiredSubstrings: ['breed_overrides_json'],
       },
       {
@@ -771,12 +775,12 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/SpeciesDashboardScreen.tsx',
-        requiredSubstrings: ['isPalpationTask', 'isBirthCheckTask'],
-      },
-      {
         filePath: 'src/components/SpeciesHubBlocks.tsx',
-        requiredSubstrings: ['completeBreedingTaskWithOutcome'],
+        requiredSubstrings: [
+          'completeBreedingTaskWithOutcome',
+          'isPalpationTask',
+          'isBirthCheckTask',
+        ],
       },
     ],
   },
@@ -1010,7 +1014,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteEntityWrites.ts',
         requiredSubstrings: ['saveCareLogsBatch'],
       },
       {

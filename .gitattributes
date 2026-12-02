@@ -5,3 +5,14 @@
 IMPROVEMENTS.md    merge=ours
 PROMPT_CHANGES.md  merge=ours
 MODULES.md         merge=ours
+
+# A measured budget is a ceiling that gates compare upward, so two chats re-recording at once have
+# exactly one safe resolution: the larger number per key. `scripts/merge-chunk-budget.mjs` does that
+# and unions the chunk lists; `scripts/install-git-hooks.mjs` (npm prepare) defines the driver. A
+# hand edit here is how a ceiling gets loosened, so never resolve this file by hand.
+scripts/chunk-budget.json  merge=budget
+
+# Append-only audit log: a run appends one line, and two runs appending at the same offset is a
+# textual conflict whose only correct resolution keeps both lines. Union does exactly that, so a
+# concurrent audit stops turning an append into a rewrite.
+prompts/preflight/uni/reports/_triage.md  merge=union

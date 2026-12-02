@@ -1,0 +1,520 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds the one written map of this whole project, and can tell you the moment it has gone out of date.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Knowledge-base generator and freshness gate (`npm run knowledge:write` / `npm run verify:knowledge-base`).
+ *
+ * `KNOWLEDGE_BASE.md` is one document for two readers: a person who wants to understand the product
+ * and an assistant that has to change it safely. The prose lives in `docs/knowledge/*.md`, one chapter
+ * per subject, hand-written and reviewed; the facts that drift on their own — the dependency list, the
+ * route table, the SQLite table list, the npm script inventory, the gate chain, the module split, the
+ * newest ledger entries and the repository footprint — are generated from the live tree and spliced
+ * into the chapters at `<!-- KB:GENERATED:NAME -->` markers.
+ *
+ * Why a gate and not a wiki: a knowledge base written by hand is wrong within a week. The `--check`
+ * mode re-renders the document in memory and fails when `KNOWLEDGE_BASE.md` differs, so any change
+ * that adds a dependency, a route, a table, a script or a module fails `verify:gates` until the
+ * document is regenerated. Two further checks make the *content* keep up rather than only the counts:
+ * every declared dependency and every SQLite table must have a written purpose in the maps below, so a
+ * new one fails with the row it needs, and every chapter listed here must exist and carry both
+ * audience halves.
+ *
+ * The book is deliberately prose-plus-tables rather than a module dump: `MODULES.md` already lists
+ * every source file, and duplicating it here would be a second thing to keep in sync for no reader.
+ *
+ * Flags:
+ *   --write  Regenerate KNOWLEDGE_BASE.md on disk
+ *   --check  Fail when the document is stale, a chapter is missing, or a purpose is missing
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { MODULE_STATUS } from '../src/app/moduleHiderIds';
+import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
+import { buildModuleCatalog } from '../src/domain/moduleCatalog';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const OUTPUT = path.join(ROOT, 'KNOWLEDGE_BASE.md');
+
+/** Chapters in reading order; the render concatenates them under one title and TOC. */
+const CHAPTERS = [
+  'docs/knowledge/01-system-overview.md',
+  'docs/knowledge/02-frontend.md',
+  'docs/knowledge/03-data-and-storage.md',
+  'docs/knowledge/04-domain-engines.md',
+  'docs/knowledge/05-engine-features-app.md',
+  'docs/knowledge/06-platform-build-release.md',
+  'docs/knowledge/07-engineering-system.md',
+  'docs/knowledge/08-history-and-hard-lessons.md',
+  'docs/knowledge/09-evaluation-and-review.md',
+] as const;
+
+/**
+ * What each runtime and development package is for, and where it is allowed to be used. A dependency
+ * without a row fails the gate: the point of the table is that adding one is a decision someone wrote
+ * down, not something the lockfile carried in.
+ */
+const DEPENDENCY_PURPOSE: Readonly<Record<string, string>> = {
+  '@tailwindcss/vite': 'Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain.',
+  '@vitejs/plugin-react': 'JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform.',
+  fflate: 'ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker).',
+  'lucide-react': 'The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light.',
+  react: 'The UI runtime. The web app is React and must stay React (AGENTS.md §2).',
+  'react-dom': 'React rendering into the DOM, imported as `react-dom/client` at the boot entry.',
+  'sql.js': 'SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes.',
+  'tesseract.js': 'The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387).',
+  vite: 'Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`.',
+  'workbox-core': 'Service-worker helpers (`clientsClaim`) in the hand-written worker.',
+  'workbox-precaching': 'Precache of the built shell from `self.__WB_MANIFEST`, plus outdated-cache cleanup.',
+  'workbox-routing': 'Runtime route registration for the OCR engine cache and the navigation fallback.',
+  'workbox-strategies': '`CacheFirst` for the OCR engine assets the app serves from its own origin.',
+  '@testing-library/dom': 'DOM queries for the component test suite.',
+  '@testing-library/react': 'Renders real components under Vitest/jsdom.',
+  '@types/node': 'Node types for the build config and the `scripts/` gates.',
+  '@types/react': 'React type definitions.',
+  '@types/react-dom': 'React DOM type definitions.',
+  '@types/sql.js': 'Type definitions for the `sql.js` WASM API.',
+  '@vitest/coverage-v8': 'V8 coverage provider behind `verify:coverage` and the coverage floors.',
+  'fake-indexeddb': 'An in-memory IndexedDB implementation so adapter and restore tests run in Node.',
+  jsdom: 'The DOM environment the component and hook suites run in.',
+  playwright: 'Headless Chromium for `verify:reflow-browser`, the build-only layout sweep.',
+  tailwindcss: 'The Tailwind v4 engine loaded by the Vite plugin; not imported by app code.',
+  tsx: 'Runs the TypeScript gates and generators under `scripts/` without a separate build step.',
+  typescript: 'The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal.',
+  'vite-plugin-pwa': 'PWA manifest, service-worker packaging (`injectManifest`) and precache injection.',
+  vitest: 'The test runner for the 336 suites under `src/**/__tests__`.',
+};
+
+/** What each SQLite table holds. A schema table with no row fails the gate. */
+const TABLE_PURPOSE: Readonly<Record<string, string>> = {
+  workspace_settings: 'The single settings row: barn name, theme, units, startup route, calendar and reminder preferences.',
+  species_profiles: 'One row per species: gestation/weaning/rebreeding offsets, milestone templates, breed overrides and naming defaults.',
+  animals: 'Herd records: identity, identifiers, sex/status, lineage ids, genotype, weights, ownership and sale fields.',
+  animal_photos: 'Photo bytes and thumbnails per animal, including the archived/offloaded marker.',
+  cages: 'Housing units (hutch, cage, pen, stall, pasture, colony) with capacity, row/position and feed settings.',
+  breedings: 'Pairings and their dates, outcome counts, COI at pairing time and post-birth recalculation state.',
+  workspace_tasks: 'Chores: category, priority, due date, linked animal/breeding and completion state.',
+  care_logs: 'Per-animal care, health, weight and show-leg entries, including medications and withdrawal windows.',
+  shows: 'Show events with date, sanctioning body, entry deadline and per-animal results payloads.',
+  feed_batches: 'Feed inventory lots: brand, lot number, quantity, expiry and biosecurity purge window.',
+  feed_allocations: 'Feed drawdowns against a batch, targeted at a cage, litter, animal or the barn generally.',
+  ledger_entries: 'Economics ledger: income and expense rows with category, amount, date and 4-H/FFA book linkage.',
+  processing_logs: 'Meat and pelt processing records: live/hanging weights, yields, pelt grade and status.',
+  youth_project_books: '4-H/FFA project books: project identity, feed logs, expenses and show participation.',
+  client_contacts: 'Client CRM contacts: buyer details, preferences, species scope and notes.',
+  waitlist_entries: 'Buyer waitlist rows, matched against upcoming litters and reservations.',
+  animal_reservations: 'Reservations and deposits tying a contact to a specific animal.',
+  wool_harvests: 'Fibre harvests with weight, staple length, method and the IAGARB scorecard.',
+  mileage_logs: 'Mileage trips for the tax report: date, purpose, distance and rate.',
+  journal_entries: 'The private, date-organised per-species journal with tags and ratings.',
+  judge_clubs: "The judge's notebook: clubs, contacts and sanctioning bodies.",
+  judge_assignments: 'Judging engagements: show, date, ring, fee and status.',
+  judge_expenses: 'Judging-related expenses, attached to an assignment.',
+};
+
+const TOKEN = /<!-- KB:GENERATED:([A-Z_]+) -->/g;
+
+function read(relative: string): string {
+  return fs.readFileSync(path.join(ROOT, relative), 'utf8');
+}
+
+function readIfExists(relative: string): string {
+  const absolute = path.join(ROOT, relative);
+  return fs.existsSync(absolute) ? fs.readFileSync(absolute, 'utf8') : '';
+}
+
+function walk(dir: string, out: string[] = [], includeTests = false): string[] {
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules') continue;
+      if (entry.name === '__tests__' && !includeTests) continue;
+      walk(full, out, includeTests);
+    } else {
+      out.push(path.relative(ROOT, full).split(path.sep).join('/'));
+    }
+  }
+  return out;
+}
+
+interface PackageJson {
+  version: string;
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+  overrides?: Record<string, unknown>;
+  scripts: Record<string, string>;
+}
+
+const pkg = JSON.parse(read('package.json')) as PackageJson;
+
+/** Files that mention a package as a module specifier, so a reader can see the real reach of a dependency. */
+function importCount(name: string): number {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`['"]${escaped}(?:/[^'"]*)?['"]`);
+  const files = [
+    ...walk(path.join(ROOT, 'src')),
+    ...walk(path.join(ROOT, 'scripts')),
+    'vite.config.ts',
+    'index.html',
+  ].filter((file) => /\.(?:[cm]?[jt]sx?|css|html)$/.test(file));
+  return files.filter((file) => pattern.test(readIfExists(file))).length;
+}
+
+function escapeCell(value: string): string {
+  return value.replace(/\|/g, '\\|').replace(/\n/g, ' ');
+}
+
+function generatedInventory(): string {
+  const files = walk(path.join(ROOT, 'src'), [], true).filter((file) => /\.(?:ts|tsx|css)$/.test(file));
+  const testFiles = files.filter((file) => /\.(?:test|spec)\.tsx?$/.test(file));
+  const sourceFiles = files.filter(
+    (file) => !file.includes('/__tests__/') && !/\.(?:test|spec)\.tsx?$/.test(file)
+  );
+  const lines = sourceFiles.reduce((total, file) => total + read(file).split('\n').length, 0);
+  const testLines = testFiles.reduce((total, file) => total + read(file).split('\n').length, 0);
+
+  const catalog = buildModuleCatalog(sourceFiles);
+
+  const byLayer = new Map<string, { files: number; loc: number }>();
+  for (const file of sourceFiles) {
+    const layer = file.split('/')[1] ?? '(root)';
+    const current = byLayer.get(layer) ?? { files: 0, loc: 0 };
+    current.files += 1;
+    current.loc += read(file).split('\n').length;
+    byLayer.set(layer, current);
+  }
+
+  const rows = [...byLayer.entries()]
+    .sort((a, b) => b[1].loc - a[1].loc)
+    .map(([layer, stats]) => `| \`src/${layer === '(root)' ? '' : `${layer}/`}\` | ${stats.files} | ${stats.loc.toLocaleString('en-US')} |`)
+    .join('\n');
+
+  return [
+    `- **Version:** \`${pkg.version}\` (check \`public/version.json\`, \`src/domain/upgradeGate.ts\` and the Gradle \`versionName\` agree).`,
+    `- **Source files:** ${sourceFiles.length} TypeScript/TSX/CSS files, ${lines.toLocaleString('en-US')} lines.`,
+    `- **Tests:** ${testFiles.length} test files, ${testLines.toLocaleString('en-US')} lines, run by Vitest.`,
+    `- **Module split:** ${catalog.totalModules} non-test modules — ${catalog.nonContentCount} reusable framework modules (engine, features, reusable utils) and ${catalog.contentSpecificCount} content-specific modules.`,
+    `- **npm scripts:** ${Object.keys(pkg.scripts).length} declared in \`package.json\`.`,
+    '',
+    '| Layer | Files | Lines |',
+    '| --- | --- | --- |',
+    rows,
+  ].join('\n');
+}
+
+interface RouteRow {
+  id: string;
+  label: string;
+  module: string;
+  lines: number;
+  deepLink: boolean;
+  status: string;
+}
+
+function routeRows(): RouteRow[] {
+  const table = read('src/components/routes/index.tsx');
+  const block = /export const ROUTES = \{([\s\S]*?)\} as const satisfies/.exec(table)?.[1] ?? '';
+  const ids = [...block.matchAll(/^\s{2}(\w+):/gm)].map((match) => match[1]);
+  const deepLinks = new Set<string>(DEEP_LINKABLE_ROUTE_NAMES);
+  const statuses = MODULE_STATUS as unknown as Readonly<Record<string, string>>;
+  return ids.map((id) => {
+    const file = `src/components/routes/${id}.tsx`;
+    const text = readIfExists(file);
+    const label = /label:\s*(['"])(.*?)\1/.exec(text)?.[2] ?? id;
+    return {
+      id,
+      label,
+      module: file,
+      lines: text ? text.split('\n').length : 0,
+      deepLink: deepLinks.has(id),
+      // home / settings / development are shell routes, not hideable modules.
+      status: statuses[id] ?? 'shell',
+    };
+  });
+}
+
+function generatedRoutes(): string {
+  const rows = routeRows();
+  const deepLinkCount = rows.filter((row) => row.deepLink).length;
+  return [
+    `The table below is generated from \`src/components/routes/index.tsx\` (the ids), each route module's \`label\`, \`src/domain/deepLinkRoutes.ts\` and \`MODULE_STATUS\`. ${rows.length} routes exist; ${deepLinkCount} accept an outside \`?route=\` link.`,
+    '',
+    'A route that is not deep-linkable is reachable by in-app navigation only: a `?route=` for it (or for an id that does not exist) resolves to the dashboard. A `hidden` module loses its route, navigation item, shortcut and deep link together, and the build stops emitting its screen module.',
+    '',
+    '| Route id | Page title | Deep link | Module | Route module | Lines |',
+    '| --- | --- | --- | --- | --- | --- |',
+    ...rows.map(
+      (row) =>
+        `| \`${row.id}\` | ${escapeCell(row.label)} | ${row.deepLink ? 'yes' : 'no'} | ${row.status} | \`${row.module}\` | ${row.lines} |`
+    ),
+  ].join('\n');
+}
+
+function generatedSchema(): string {
+  const schema = read('src/storage/sqliteSchema.ts');
+  const names = [...schema.matchAll(/CREATE TABLE IF NOT EXISTS ([a-z_]+)/g)].map((match) => match[1]);
+  const missing = names.filter((name) => !TABLE_PURPOSE[name]);
+  if (missing.length > 0) {
+    throw new Error(
+      `SQLite table(s) with no purpose in scripts/knowledge-base.ts TABLE_PURPOSE: ${missing.join(', ')}`
+    );
+  }
+  return [
+    `${names.length} tables are created by \`PEDIGREE_SQLITE_SCHEMA\` in \`src/storage/sqliteSchema.ts\`. The same DDL runs in the browser (sql.js), Android SQLite and the Apple/desktop native containers, so a column added here is a cross-platform migration.`,
+    '',
+    '| Table | What it holds |',
+    '| --- | --- |',
+    ...names.map((name) => `| \`${name}\` | ${escapeCell(TABLE_PURPOSE[name])} |`),
+  ].join('\n');
+}
+
+function generatedDependencies(): string {
+  const runtime = Object.entries(pkg.dependencies ?? {});
+  const dev = Object.entries(pkg.devDependencies ?? {});
+  const missing = [...runtime, ...dev]
+    .map(([name]) => name)
+    .filter((name) => !DEPENDENCY_PURPOSE[name]);
+  if (missing.length > 0) {
+    throw new Error(
+      `Package(s) with no purpose in scripts/knowledge-base.ts DEPENDENCY_PURPOSE: ${missing.join(', ')}`
+    );
+  }
+
+  const row = ([name, version]: [string, string]): string =>
+    `| \`${name}\` | \`${version}\` | ${importCount(name)} | ${escapeCell(DEPENDENCY_PURPOSE[name])} |`;
+
+  return [
+    `Every package in \`package.json\` is listed below with the reason it is there and the number of source files that name it. The install is \`npm ci\` from the committed lockfile; \`.npmrc\` sets \`legacy-peer-deps=true\`, \`audit=false\` and \`fund=false\`. The \`workbox-build\` override pins its \`glob\` dependency.`,
+    '',
+    `### Runtime dependencies (${runtime.length})`,
+    '',
+    '| Package | Declared | Files naming it | Why it is here |',
+    '| --- | --- | --- | --- |',
+    ...runtime.map(row),
+    '',
+    `### Development dependencies (${dev.length})`,
+    '',
+    '| Package | Declared | Files naming it | Why it is here |',
+    '| --- | --- | --- | --- |',
+    ...dev.map(row),
+    '',
+    '`tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.',
+  ].join('\n');
+}
+
+function generatedScripts(): string {
+  const names = Object.keys(pkg.scripts);
+  const families: { title: string; test: (name: string) => boolean }[] = [
+    { title: 'Verification gates', test: (name) => /^(verify|audit):/.test(name) },
+    { title: 'Generators and registries', test: (name) => /^(regen|list|knowledge|improvements|relock|sites):/.test(name) },
+    { title: 'Plans, handoffs and release context', test: (name) => /^(plans|handoff|pre-merge|preflight|rules)/.test(name) },
+    { title: 'App lifecycle', test: (name) => /^(dev|build|preview|clean|lint|test|prepare|indexnow|human-ack)$/.test(name) },
+    { title: 'Coverage shards', test: (name) => /^coverage:/.test(name) },
+  ];
+  const assigned = new Set<string>();
+  const blocks = families.map((family) => {
+    const members = names.filter((name) => family.test(name) && !assigned.has(name));
+    members.forEach((name) => assigned.add(name));
+    return [
+      `**${family.title} (${members.length})**`,
+      '',
+      '| Script | Command |',
+      '| --- | --- |',
+      ...members.map(
+        (name) => `| \`npm run ${name}\` | \`${escapeCell(pkg.scripts[name].slice(0, 220))}\` |`
+      ),
+    ].join('\n');
+  });
+  const rest = names.filter((name) => !assigned.has(name));
+  if (rest.length > 0) {
+    blocks.push(
+      [
+        `**Other (${rest.length})**`,
+        '',
+        '| Script | Command |',
+        '| --- | --- |',
+        ...rest.map((name) => `| \`npm run ${name}\` | \`${escapeCell(pkg.scripts[name])}\` |`),
+      ].join('\n')
+    );
+  }
+  return [`${names.length} npm scripts are declared. \`scripts/README.md\` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.`, '', ...blocks].join('\n\n');
+}
+
+function generatedGates(): string {
+  const chain = pkg.scripts['verify:gates'] ?? '';
+  const gates = [...chain.matchAll(/npm run ([\w:.-]+)/g)].map((match) => match[1]);
+  const unique = [...new Set(gates)];
+  return [
+    `\`npm run verify\` is two halves so each fits a five-minute shell: \`verify:gates\` (fast, no build output) and \`verify:coverage\` (the whole suite under the coverage floors). Neither half alone is a full pass. \`verify:gates\` currently chains ${unique.length} commands:`,
+    '',
+    unique.map((gate) => `- \`npm run ${gate}\``).join('\n'),
+    '',
+    'Build-dependent gates deliberately sit outside that chain because they read `dist/`: `npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser`, `verify:indexability` and the subpath `verify:site-identity` run. CI runs the same list as separate steps; `verify:sweep-parity` fails when the local chain, CI and the full-sweep table disagree.',
+  ].join('\n');
+}
+
+function generatedLedgerRecent(): string {
+  const ledger = readIfExists('IMPROVEMENTS.md');
+  const headings = [...ledger.matchAll(/^## (\d{4}-\d{2}-\d{2}) — (.+)$/gm)].map((match) => ({
+    date: match[1],
+    title: match[2].trim(),
+  }));
+  const recent = headings.slice(-12).reverse();
+  return [
+    `The registry holds ${countEntries()} entries and renders ${headings.length} contract-shaped, dated ledger entries plus the legacy \`### IMP-0NN\` blocks. The newest twelve dated entries:`,
+    '',
+    '| Date | Entry |',
+    '| --- | --- |',
+    ...recent.map((entry) => `| ${entry.date} | ${escapeCell(entry.title)} |`),
+    '',
+    'A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.',
+  ].join('\n');
+}
+
+function generatedModuleSplit(): string {
+  const files = walk(path.join(ROOT, 'src'))
+    .filter((file) => /\.(?:ts|tsx|css)$/.test(file) && !/\.test\.tsx?$/.test(file));
+  // Same list `list-modules.ts` walks (`__tests__/` excluded), so the split matches MODULES.md.
+  const catalog = buildModuleCatalog(files);
+  const row = (label: string, count: number, share: string): string => `| ${label} | ${count} | ${share} |`;
+  const percent = (count: number): string => `${((count / catalog.totalModules) * 100).toFixed(1)}%`;
+  return [
+    `Generated from the live tree with the same classifier as \`MODULES.md\` (\`src/domain/moduleCatalog.ts\`). \`MODULES.md\` remains the file-by-file index; this is the shape.`,
+    '',
+    '| Group | Modules | Share |',
+    '| --- | --- | --- |',
+    row('Engine foundation (`src/engine/`)', catalog.nonContentModules.filter((m) => m.subCategory === 'engine-foundation').length, percent(catalog.nonContentModules.filter((m) => m.subCategory === 'engine-foundation').length)),
+    row('Non-content features (`src/features/`)', catalog.nonContentModules.filter((m) => m.subCategory === 'non-content-feature').length, percent(catalog.nonContentModules.filter((m) => m.subCategory === 'non-content-feature').length)),
+    row('Reusable utilities (`src/utils/`)', catalog.nonContentModules.filter((m) => m.subCategory === 'reusable-utility').length, percent(catalog.nonContentModules.filter((m) => m.subCategory === 'reusable-utility').length)),
+    row('Domain engines (`src/domain/`)', catalog.contentSpecificModules.filter((m) => m.subCategory === 'domain-engine').length, percent(catalog.contentSpecificModules.filter((m) => m.subCategory === 'domain-engine').length)),
+    row('App composition (`src/app/`)', catalog.contentSpecificModules.filter((m) => m.subCategory === 'app-wiring').length, percent(catalog.contentSpecificModules.filter((m) => m.subCategory === 'app-wiring').length)),
+    row('Storage adapters (`src/storage/`)', catalog.contentSpecificModules.filter((m) => m.subCategory === 'storage-adapter').length, percent(catalog.contentSpecificModules.filter((m) => m.subCategory === 'storage-adapter').length)),
+    row('Native bridge (`src/native/`)', catalog.contentSpecificModules.filter((m) => m.subCategory === 'native-wrapper').length, percent(catalog.contentSpecificModules.filter((m) => m.subCategory === 'native-wrapper').length)),
+    row('State hooks (`src/hooks/`)', catalog.contentSpecificModules.filter((m) => m.subCategory === 'state-hook').length, percent(catalog.contentSpecificModules.filter((m) => m.subCategory === 'state-hook').length)),
+    row('UI screens (`src/components/`)', catalog.contentSpecificModules.filter((m) => m.subCategory === 'ui-component').length, percent(catalog.contentSpecificModules.filter((m) => m.subCategory === 'ui-component').length)),
+    row('Root entry & styles (`src/`)', catalog.contentSpecificModules.filter((m) => m.subCategory === 'app-entry').length, percent(catalog.contentSpecificModules.filter((m) => m.subCategory === 'app-entry').length)),
+    row('**Total**', catalog.totalModules, '100%'),
+  ].join('\n');
+}
+
+function countEntries(): number {
+  const dir = path.join(ROOT, 'src/domain/improvements/entries');
+  if (!fs.existsSync(dir)) return 0;
+  return fs.readdirSync(dir).filter((file) => /^imp-\d+\.ts$/.test(file)).length;
+}
+
+const GENERATORS: Readonly<Record<string, () => string>> = {
+  INVENTORY: generatedInventory,
+  ROUTES: generatedRoutes,
+  SCHEMA: generatedSchema,
+  DEPENDENCIES: generatedDependencies,
+  SCRIPTS: generatedScripts,
+  GATES: generatedGates,
+  LEDGER_RECENT: generatedLedgerRecent,
+  MODULE_SPLIT: generatedModuleSplit,
+};
+
+/** Chapter title, used for the table of contents; the chapter's own `##` heading. */
+function chapterHeading(text: string, relative: string): string {
+  const heading = /^## (.+)$/m.exec(text)?.[1]?.trim();
+  if (!heading) throw new Error(`${relative} has no "## " chapter heading`);
+  return heading;
+}
+
+function render(): string {
+  const problems: string[] = [];
+  const bodies: string[] = [];
+  const toc: string[] = [];
+
+  for (const relative of CHAPTERS) {
+    const text = readIfExists(relative);
+    if (!text) {
+      problems.push(`${relative} is missing — every chapter listed in scripts/knowledge-base.ts must exist`);
+      continue;
+    }
+    const part1 = text.search(/^#{2,3} PART 1 — FOR HUMANS\b/m);
+    const part2 = text.search(/^#{2,3} PART 2 — FOR AI \/ DEVELOPERS\b/m);
+    if (part1 === -1 || part2 === -1) {
+      problems.push(`${relative} must carry both "PART 1 — FOR HUMANS" and "PART 2 — FOR AI / DEVELOPERS" headings`);
+    } else if (part1 > part2) {
+      problems.push(`${relative} puts Part 2 above Part 1`);
+    }
+    toc.push(`- ${chapterHeading(text, relative)}`);
+    bodies.push(text.trim());
+  }
+
+  if (problems.length > 0) {
+    throw new Error(`Knowledge-base chapters are invalid:\n- ${problems.join('\n- ')}`);
+  }
+
+  const rendered = bodies
+    .join('\n\n---\n\n')
+    .replace(TOKEN, (_match, name: string) => {
+      const generator = GENERATORS[name];
+      if (!generator) throw new Error(`Unknown knowledge-base token <!-- KB:GENERATED:${name} -->`);
+      return generator();
+    });
+
+  const leftOver = rendered.match(TOKEN);
+  if (leftOver) throw new Error(`Unresolved knowledge-base token(s): ${leftOver.join(', ')}`);
+
+  return [
+    '# The Free Pedigree Project — Knowledge Base',
+    '',
+    '<!-- GENERATED FILE: do not edit by hand. The prose lives in docs/knowledge/*.md and the facts are read from the tree. Regenerate with `npm run knowledge:write`; `npm run verify:knowledge-base` fails when this file is stale. -->',
+    '',
+    `This is the single map of the repository at version \`${pkg.version}\`: what the product is, how every layer works, which dependencies it carries, how the offline build and the native shells are produced, which invariants the gates defend, and which bugs taught those lessons. It is written for two readers at once — a person new to the project and an assistant about to change it — and every chapter therefore opens with a plain-English half before the technical half.`,
+    '',
+    'Read it top to bottom once; afterwards use the table of contents and the generated tables as the index. Nothing here replaces the binding rule files (`AGENTS.md`, `prompts/master_system_prompt.md`, `GEMINI.md`), the folder READMEs, `MODULES.md` (every source file, classified) or `IMPROVEMENTS.md` (every logged change). It is the explanation those documents assume you already have.',
+    '',
+    '## Contents',
+    '',
+    ...toc,
+    '',
+    '---',
+    '',
+    rendered,
+    '',
+  ].join('\n');
+}
+
+function main(): void {
+  const writeMode = process.argv.includes('--write');
+  let output: string;
+  try {
+    output = render();
+  } catch (error) {
+    console.error(`[knowledge-base] FAIL — ${error instanceof Error ? error.message : String(error)}`);
+    process.exit(1);
+  }
+
+  if (writeMode) {
+    fs.writeFileSync(OUTPUT, output, 'utf8');
+    console.log(
+      `[knowledge-base] Wrote KNOWLEDGE_BASE.md (${output.split('\n').length} lines, ${CHAPTERS.length} chapters, ${countEntries()} registry entries).`
+    );
+    return;
+  }
+
+  if (!fs.existsSync(OUTPUT)) {
+    console.error('[knowledge-base] FAIL — KNOWLEDGE_BASE.md does not exist. Run `npm run knowledge:write`.');
+    process.exit(1);
+  }
+  const onDisk = fs.readFileSync(OUTPUT, 'utf8');
+  if (onDisk !== output) {
+    console.error(
+      '[knowledge-base] FAIL — KNOWLEDGE_BASE.md is out of date with the code (a dependency, route, table, script, module count or chapter changed). Run `npm run knowledge:write` and commit the result.'
+    );
+    process.exit(1);
+  }
+
+  console.log(
+    `[knowledge-base] PASS — ${CHAPTERS.length} chapters, ${Object.keys(pkg.dependencies ?? {}).length + Object.keys(pkg.devDependencies ?? {}).length} dependencies, ${routeRows().length} routes and ${countEntries()} registry entries rendered and synced.`
+  );
+}
+
+main();

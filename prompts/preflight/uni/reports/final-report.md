@@ -1,6 +1,6 @@
 # PreFlight Final Report
 
-**Written:** 2026-12-02T20:16:49Z
+**Written:** 2026-12-02T20:23:51Z
 **Scope:** branch `freebuff/c6d4b256055330dd8245c665` @ `0.1.0-alpha.3` · 30 manifest steps, latest entry per step.
 
 ## Wart Report
@@ -18,7 +18,7 @@ zero: it means the step reported no counts, so its number is unknown.
 | 6 | `a11y-check` | A | completed | 0 | 0 | 2 | 1 | 0 | `reports/a11y-check.md` |
 | 7 | `modularity-check` | A | completed | 0 | 0 | 0 | 0 | 0 | `reports/modularity-audit.md` |
 | 8 | `spaghetti-audit` | A | completed | 0 | 11 | 4 | 2 | 1 | `reports/spaghetti-audit.md` |
-| 9 | `memory-audit` | A | completed | 0 | 0 | 0 | 0 | 8 | `reports/memory-audit.md` |
+| 9 | `memory-audit` | A | completed | 0 | 0 | 1 | 0 | 13 | `reports/memory-audit.md` |
 | 10 | `agent-optimization-audit` | A | completed | 0 | 0 | 1 | 0 | 0 | `reports/agent-optimization-audit.md` |
 | 11 | `reusability-check` | A | completed | 0 | 0 | 4 | 2 | 0 | `reports/reusability-audit.md` |
 | 12 | `core-hygiene` | A | completed | 0 | 0 | 0 | 2 | 0 | `reports/core-hygiene.md` |
@@ -40,9 +40,9 @@ zero: it means the step reported no counts, so its number is unknown.
 | 28 | `release-check-p2` | B | not-run | — | — | — | — | — | `reports/release-check-p2.md` |
 | 29 | `release-recovery` | B | not-run | — | — | — | — | — | `reports/release-recovery.md` |
 | 30 | `release-plan` | B | not-run | — | — | — | — | — | `reports/release-plan.md` |
-| | **Total** | | | **0** | **16** | **29** | **20** | **17** | |
+| | **Total** | | | **0** | **16** | **30** | **20** | **22** | |
 
-**Totals:** CRIT 0 · HIGH 16 · MED 29 · LOW 20 · INFO 17
+**Totals:** CRIT 0 · HIGH 16 · MED 30 · LOW 20 · INFO 22
 
 - **BLOCKERS: 0 critical, 16 high** — do not tag until each is resolved or consciously accepted.
 - **Unreported: 0** step(s) carried no counts — unknown, not zero.
@@ -84,7 +84,7 @@ None.
 ## Machine Summary
 
 ```
-WART_TOTAL crit=0 high=16 med=29 low=20 info=17
+WART_TOTAL crit=0 high=16 med=30 low=20 info=22
 WARTS_BLOCKERS=4
 WARTS_UNREPORTED=0
 WARTS_REPORT_MISSING=0

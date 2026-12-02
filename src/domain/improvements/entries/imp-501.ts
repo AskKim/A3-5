@@ -19,6 +19,7 @@ export const IMP_501: ImprovementEntry = {
   decidedOn: '2026-12-02',
   status: 'active',
   files: [
+    'src/engine/storage/trackedTransaction.ts',
     'src/storage/localSyncChannels.ts',
     'src/storage/__tests__/runTrackedTx.test.ts',
     'src/domain/improvements/entries/imp-501.ts',
@@ -27,7 +28,7 @@ export const IMP_501: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/storage/localSyncChannels.ts',
+      filePath: 'src/engine/storage/trackedTransaction.ts',
       requiredSubstrings: ['export interface RunTrackedTxOptions<T>', 'settleOnFailure'],
     },
     {

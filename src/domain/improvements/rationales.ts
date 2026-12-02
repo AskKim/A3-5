@@ -15,6 +15,50 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-538#scripts/merge-chunk-budget.mjs#1':
+    'A conflicted budget has exactly one safe resolution, so asking a person is the defect: every ceiling is compared upward, which makes max per key the only answer that cannot hide a regression, and `--write-budget` re-records the true number afterwards.',
+  'IMP-538#.gitattributes#1':
+    'Both files are generated and a conflict in either has one correct outcome — the larger measurement and the union of the two appends — so the attribute names that outcome instead of leaving it to whoever resolves the merge.',
+  'IMP-538#.githooks/pre-push#1':
+    'The tree that fails is the one nobody tested: `HEAD` and `origin/main` were each green alone, and the hook runs the gate chain on their merge before the push, which is the last moment the failure is cheap to fix.',
+  'IMP-569#src/features/csv-importer/csvParser.ts#1':
+    "The check is one invariant of IMP-569 (`An Inch Mark In A Cell Stops Swallowing The Next Row`): the tokens `else if (ch === '\"' && currentCell === '') {` in src/features/csv-importer/csvParser.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-569#src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts#1':
+    "The check is one invariant of IMP-569 (`An Inch Mark In A Cell Stops Swallowing The Next Row`): the tokens `keeps every row when a value carries an inch mark`, `still reads a quoted delimiter and a doubled quote` in src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-570#src/features/csv-importer/csvParser.ts#1':
+    "The check is one invariant of IMP-570 (`Imported Numbers Read A Decimal Comma Instead Of Rescaling It`): the tokens `export function parseCsvNumber(raw: string): number {`, `(,\\d{3})+(\\.\\d+)?$/.test(s)` in src/features/csv-importer/csvParser.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-570#src/features/csv-importer/csvImporter.ts#1':
+    "The check is one invariant of IMP-570 (`Imported Numbers Read A Decimal Comma Instead Of Rescaling It`): the tokens `const n = parseCsvNumber(trimmed);` in src/features/csv-importer/csvImporter.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-570#src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts#1':
+    "The check is one invariant of IMP-570 (`Imported Numbers Read A Decimal Comma Instead Of Rescaling It`): the tokens `treats a comma as a decimal mark unless it groups three digits`, `rejects an unreadable number instead of importing a guess` in src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-562#src/domain/showDocuments.ts#1':
+    "The check is one invariant of IMP-562 (`Show Class Brackets Use Calendar Months And The Local Day`): the tokens `calendarMonthsBetweenIso(animal.birthDateIso, refDate)` in src/domain/showDocuments.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-562#src/domain/woolFiber.ts#1':
+    "The check is one invariant of IMP-562 (`Show Class Brackets Use Calendar Months And The Local Day`): the tokens `export function calendarMonthsBetweenIso(`, `if (d2 < Math.min(d1, daysInTargetMonth)) months -= 1;` in src/domain/woolFiber.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-562#src/domain/__tests__/showClassAgeBrackets.test.ts#1':
+    "The check is one invariant of IMP-562 (`Show Class Brackets Use Calendar Months And The Local Day`): the tokens `expect(bracketOn('2025-02-10', '2025-08-10')).toBe('Intermediate')`, `expect(bracketOn('2025-12-05', '2026-03-04')).toBe('Pre-Junior')` in src/domain/__tests__/showClassAgeBrackets.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-563#src/engine/storage/resilientStorageAdapter.ts#1':
+    "The check is one invariant of IMP-563 (`The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout`): the tokens `.map((e) => [e.key, e.encoding, e.value])`, `function legacyCanonicalEntriesBytes(`, `Portable storage bundle entry count does not match its entries`, `entry.encoding === 'utf8' || entry.encoding === 'base64'` in src/engine/storage/resilientStorageAdapter.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-563#src/engine/storage/__tests__/portableBundleIntegrity.test.ts#1':
+    "The check is one invariant of IMP-563 (`The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout`): the tokens `cannot be spoofed by a value that imitates the line layout`, `still restores a backup exported under the legacy line layout`, `rejects an entry encoding it cannot decode instead of restoring the raw text` in src/engine/storage/__tests__/portableBundleIntegrity.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/features/ics-calendar/icsBuilder.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `const ICS_MAX_LINE_OCTETS = 75;`, `function foldContentLines(lines: readonly string[]): string[]`, `foldContentLines(lines).join` in src/features/ics-calendar/icsBuilder.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/features/ics-calendar/__tests__/icsLineFolding.test.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `expect(stamp).toBe('DTSTAMP:20261201T080000Z');`, `folds multi-byte text without splitting a code point` in src/features/ics-calendar/__tests__/icsLineFolding.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-565#scripts/verify-facades.ts#1':
+    "The check is one invariant of IMP-565 (`Two Gates That Reported PASS On A Real Violation Now Fail Closed`): the tokens `import\\s*\\(\\s*`, `require\\s*\\(\\s*` in scripts/verify-facades.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-565#scripts/verify-contract-changelog.ts#1':
+    "The check is one invariant of IMP-565 (`Two Gates That Reported PASS On A Real Violation Now Fail Closed`): the tokens `no changelog line carries the current snapshot fingerprint` in scripts/verify-contract-changelog.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-565#src/domain/__tests__/gateScriptsFailClosed.test.ts#1':
+    "The check is one invariant of IMP-565 (`Two Gates That Reported PASS On A Real Violation Now Fail Closed`): the tokens `verify:facades fails a component that reaches the store by dynamic import`, `verify:contract fails a snapshot change with no fingerprint in the changelog` in src/domain/__tests__/gateScriptsFailClosed.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-535#src/native/pedigreeBridgeDeadArms.test.ts#1':
+    "The check is one invariant of IMP-535 (`The Native Bridge Failure Arms Actually Run`): the tokens `BACK_HANDLER_ERROR`, `IOS_SYNC_SNAPSHOT_FAILED`, `ANDROID_POST_MESSAGE_FAILED`, `WEB_SHARE_FALLBACK` in src/native/pedigreeBridgeDeadArms.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-536#src/storage/__tests__/opfsDeadArms.test.ts#1':
+    "The check is one invariant of IMP-536 (`Storage, Sync And Worker Failure Arms Actually Run`): the tokens `Could not list OPFS /backups vault entries safely`, `Failed writing OPFS recovery dump` in src/storage/__tests__/opfsDeadArms.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-536#src/engine/storage/__tests__/opfsStream.test.ts#1':
+    "The check is one invariant of IMP-536 (`Storage, Sync And Worker Failure Arms Actually Run`): the tokens `QuotaExceededError during streamed OPFS write` in src/engine/storage/__tests__/opfsStream.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-536#src/storage/__tests__/archiveWorkerFallback.test.ts#1':
+    "The check is one invariant of IMP-536 (`Storage, Sync And Worker Failure Arms Actually Run`): the tokens `Web Worker unavailable in this browser context` in src/storage/__tests__/archiveWorkerFallback.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-016#src/components/routes/index.tsx#1':
     'One total view map is what keeps every route lazily loaded after the split: a route with no entry cannot render, and the shell never imports a screen itself.',
   'IMP-033#src/components/routes/development.tsx#1':
@@ -165,13 +209,15 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Cross-species migration preserves ancestor/descendant links and moves photos/logs/breedings/tasks cleanly.',
   'IMP-005#src/components/HerdScreen.tsx#1':
     'Herd screen uses `SpeciesMigrationModal` and paginates large rosters at 50 rows per page.',
+  'IMP-005#src/components/herd/herdSelectors.ts#1':
+    'The virtual window is sliced by `sliceVisibleHerdAnimals`, so a 50-row page shows exactly the rows the scroller asked for.',
   'IMP-005#src/components/SpeciesDashboardScreen.tsx#1':
     'Species Hub exposes hub-level backup, migration, and safety-backed deletion controls.',
   'IMP-005#src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts#1':
     'The migration slice delegates to the tested `migrateAnimalsToSpecies` engine.',
   'IMP-006#src/domain/models.ts#1':
     'Canonical Archived status and importer helpers must stay exported from `models.ts`.',
-  'IMP-006#src/domain/importers/herdBossImporter.ts#1':
+  'IMP-006#src/domain/importers/herdBossNormalization.ts#1':
     'CSV `Archived` / `Active` flags must map cleanly to `Archived` instead of collapsing into `Retired` or `Active`.',
   'IMP-007#vite.config.ts#1':
     'Workbox devOptions enabled=true inside preview iframes causes stale chunk/SW crash loops on mobile.',
@@ -179,7 +225,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Dev mode must unregister lingering service workers and clear caches instead of registering Workbox.',
   'IMP-007#src/domain/pedigreeCalculator.ts#1':
     'Cycle guard prevents stack overflow if an imported pedigree has an ancestral loop.',
-  'IMP-007#src/storage/webSqliteAdapter.ts#1':
+  'IMP-007#src/storage/webSqliteEntityWrites.ts#1':
     'Single-transaction SQLite batch methods prevent O(N) disk/IDB flushes on bulk edits.',
   'IMP-008#vite.config.ts#1':
     'Hardcoding `basePath = \\\\\'/\\\\\'`, `hmr: false`, and `watch: null` prevents AI Studio from prompting for `VITE_BASE_PATH` or `DISABLE_HMR`.',
@@ -235,8 +281,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Single-animal editor must warn on same-sex duplicate tattoos and require explicit override typing.',
   'IMP-014#src/components/BreedingScreen.tsx#1':
     'Bulk litter creation must enforce the same duplicate tattoo override guardrail.',
+  'IMP-014#src/components/herd/AnimalProfileView.tsx#1':
+    'The herd page still surfaces and compares duplicate-tattoo peers, now from the profile module that renders the animal page.',
   'IMP-014#src/components/HerdScreen.tsx#1':
-    'Herd screen must allow sorting/filtering conflicted animals and ignoring/restoring soft warnings.',
+    'The screen still offers the conflicts-first sort and the setter that switches to it, so a conflicted herd stays reachable from the list controls.',
+  'IMP-014#src/components/herd/herdSelectors.ts#1':
+    'The conflicts-first sort compares `getConflictSortPriority` before names, so the most conflicted animal leads without reordering ties.',
   'IMP-014#src/hooks/useWorkspaceStore.ts#1':
     'Store must emit post-import conflict alerts and persist per-animal ignored conflict flags.',
   'IMP-014#src/App.tsx#1':
@@ -381,6 +431,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Home species cards must surface closable session-scoped withdrawal safety alerts.',
   'IMP-024#src/components/HerdScreen.tsx#1':
     'HerdScreen must display active withdrawal countdowns, filter tab, sort, and profile alert banner.',
+  'IMP-024#src/components/herd/herdSelectors.ts#1':
+    '`withdrawal_soonest` sorts on the map built by `buildWithdrawalByAnimalMap`, so countdown order cannot drift from the banner that shows it.',
   'IMP-024#src/components/AnimalEditorModal.tsx#1':
     'AnimalEditorModal must require soft confirmation before saving Sold or Flagged-for-Cull stock under active withdrawal.',
   'IMP-024#src/components/SpeciesDashboardScreen.tsx#1':
@@ -445,7 +497,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'SpeciesProfile must carry optional BreedScheduleOverride entries normalized deterministically in pure TypeScript.',
   'IMP-029#src/domain/taskMaster.ts#1':
     'Breed override resolution, AFTER_BIRTH task date recalculation, and Missed breeding task cleanup helpers must remain pure and reusable.',
-  'IMP-029#src/storage/webSqliteAdapter.ts#1':
+  'IMP-029#src/storage/webSqliteSchema.ts#1':
     'SQLite schema and migrations must persist species breedOverrides across reloads.',
   'IMP-029#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose queued FIFO mutations for post-birth task recalculation and one-click breeding task outcome checkoffs with cleanup.',
@@ -453,7 +505,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Species Editor must allow configuring optional per-breed gestation, weaning, rebreed, maturity, and milestone day overrides.',
   'IMP-029#src/components/BreedingScreen.tsx#1':
     'Breeding Lab must resolve breed overrides in previews, offer one-tap post-birth chore shifting, and surface automatic Missed cleanup notice.',
-  'IMP-029#src/components/SpeciesDashboardScreen.tsx#1':
+  'IMP-029#src/components/SpeciesHubBlocks.tsx#1':
     'Species Hub task list must support one-click Palpation & Birth Check checkoffs and inline post-birth chore shifting on active pairings.',
   'IMP-030#src/domain/exporters/exporterTypes.ts#1':
     'Pure TypeScript exporter interface contracts must remain DOM-free for cross-platform reuse.',
@@ -497,7 +549,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Root shell must lazy-load DevelopmentScreen inside Suspense + DevelopmentErrorBoundary.',
   'IMP-034#src/domain/bench.ts#1':
     'Pure TS Barn Bench queue builder, commit planner, and auto-advance selector must remain DOM-free and species-isolated.',
-  'IMP-034#src/storage/webSqliteAdapter.ts#1':
+  'IMP-034#src/storage/webSqliteEntityWrites.ts#1':
     'Transactional batch CareLog persistence prevents multi-flush overhead when logging combined bench entries.',
   'IMP-034#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose the bench route and queued atomic commitBenchEntry action with outbox sync ops.',
@@ -511,6 +563,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Store must expose bounded on-demand batch photo hydration without retaining full-res images in reactive snapshot RAM.',
   'IMP-035#src/components/PrintPreviewModal.tsx#1':
     'Print preview modal must render live layout switcher and batch print options toolbar.',
+  'IMP-035#src/components/herd/HerdBulkActionBar.tsx#1':
+    'The bulk bar still offers the multi-select Batch Print entry point and calls the same openBatchPrintPreview handler.',
   'IMP-035#src/components/HerdScreen.tsx#1':
     'HerdScreen multi-select bulk bar must launch batch print previews and clean up hydrated photos on close.',
   'IMP-036#src/domain/qrCode.ts#1':
@@ -519,7 +573,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TS facility board grouping, feedlot rollups, and UTC calendar maintenance evaluators must remain DOM-free.',
   'IMP-036#src/domain/batchPrint.ts#1':
     '8-up batch cage cards must support scannable QR profile codes via includeQrCodes.',
-  'IMP-036#src/storage/webSqliteAdapter.ts#1':
+  'IMP-036#src/storage/webSqliteSchema.ts#1':
     'SQLite cages table and idempotent migrations must persist housing type, feedlot inventory, and maintenance schedule columns.',
   'IMP-036#src/components/FacilityPenBoard.tsx#1':
     'Visual Hutch-Row & Pasture Board must display grouped pens, feedlot controls, maintenance checkoffs, and QR cage card printing.',
@@ -567,7 +621,9 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Canonical show award codes, E-Leg attachment types, and ShowEvent.results schema must stay intact.',
   'IMP-041#src/domain/showResults.ts#1':
     'Pure TS show results normalization, XSS-safe E-Leg attachment sanitization, leg delta reconciliation, and GC progress calculation must remain zero-DOM.',
-  'IMP-041#src/storage/webSqliteAdapter.ts#1':
+  'IMP-041#src/storage/webSqliteSchema.ts#1':
+    "The `results_json` column is part of the shipped schema, so the invariant now names it in `src/storage/webSqliteSchema.ts` where the column list and the ALTER pass live; the adapter half of the same promise keeps `normalizeShowResults`.",
+  'IMP-041#src/storage/webSqliteEntityWrites.ts#1':
     'SQLite shows table and idempotent schema migration must persist and normalize results_json.',
   'IMP-041#src/hooks/useWorkspaceStore.ts#1':
     'Store show save/delete mutations must normalize results and reconcile Animal.legsCount deltas atomically.',
@@ -597,7 +653,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Target weight curve points and litter weight-gain milestone types/normalizers must remain intact on SpeciesProfile and BreedingRecord.',
   'IMP-043#src/domain/growthAnalytics.ts#1':
     'Pure TS growth, seasonal litter survival, cohort benchmark, and comparative ADG engine must stay zero-DOM.',
-  'IMP-043#src/storage/webSqliteAdapter.ts#1':
+  'IMP-043#src/storage/webSqliteSchema.ts#1':
     'SQLite schema and idempotent migrations must persist species target curves and breeding litter milestones.',
   'IMP-043#src/hooks/useWorkspaceStore.ts#1':
     'Store must persist species target weight curves, litter milestones, and launch preselected multi-animal growth comparisons.',
@@ -615,7 +671,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Bundled offline manufacturer emergency & recall directory must stay accessible with zero network.',
   'IMP-044#src/storage/feedTagOcr.ts#1':
     'Feed tag OCR must decode and analyze full-resolution images BEFORE compact image compression.',
-  'IMP-044#src/storage/webSqliteAdapter.ts#1':
+  'IMP-044#src/storage/webSqliteEntityWrites.ts#1':
     'SQLite persistence schema and adapter methods must store and hydrate feed batches and intake allocations.',
   'IMP-044#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose species-isolated feed ledger mutations, cage stock sync, and idle biosecurity auto-purge.',
@@ -637,7 +693,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'LedgerEntry, ProcessingLog, and YouthProjectBook domain models and normalizers must remain intact.',
   'IMP-046#src/domain/economicsLedger.ts#1':
     'Pure TS economics margins, yield analytics, CSV exporters, and printable youth completion report builder must remain zero-DOM.',
-  'IMP-046#src/storage/webSqliteAdapter.ts#1':
+  'IMP-046#src/storage/webSqliteEntityWrites.ts#1':
     'SQLite persistence schema v4 and adapter CRUD methods must store and hydrate ledger entries, processing logs, and youth project books.',
   'IMP-046#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose species-isolated economics, processing, and 4-H/FFA project mutations with delta outbox sync.',
@@ -677,7 +733,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'ClientContact, WaitlistEntry, and AnimalReservation domain models and normalizers must remain intact.',
   'IMP-049#src/domain/clientCrm.ts#1':
     'Pure TS CRM financial evaluation, automated follow-up reminders, waitlist matching, CSV export, and printable Sales Agreement generator must stay zero-DOM.',
-  'IMP-049#src/storage/webSqliteAdapter.ts#1':
+  'IMP-049#src/storage/webSqliteEntityWrites.ts#1':
     'SQLite schema v5 and adapter CRUD methods must store and hydrate CRM contacts, waitlist entries, and reservations.',
   'IMP-049#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose species-isolated CRM mutations, atomic sale completion, and reminder task creation with delta outbox sync.',
@@ -693,14 +749,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TS ARBA Show Entry Form, emailable plain-text/mailto dispatchers, and 4-up/1-up Remark Card generators must remain zero-DOM.',
   'IMP-050#src/domain/pedigreePrintStyles.ts#1':
     'Family Portrait and IAGARB German Angora pedigree presets must stay registered.',
-  'IMP-050#src/storage/webSqliteAdapter.ts#1':
+  'IMP-050#src/storage/webSqliteEntityWrites.ts#1':
     'SQLite schema v6 must store and hydrate wool_harvests cleanly.',
   'IMP-050#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose species-isolated wool harvest mutations with delta outbox sync.',
   'IMP-050#src/components/WoolHarvestPanel.tsx#1':
     'WoolHarvestPanel must provide lazy-loaded Wool / Fiber logging and IAGARB 100-pt judging scorecards.',
   'IMP-050#src/components/HerdScreen.tsx#1':
-    'HerdScreen must provide Pet-Sale Birth Certificate previews and mount WoolHarvestPanel.',
+    'HerdScreen must still provide the Pet-Sale Birth Certificate preview and import the WoolHarvestPanel that IMP-050 added.',
+  'IMP-050#src/components/herd/AnimalProfileView.tsx#1':
+    'The herd page still mounts WoolHarvestPanel and wires onSaveWoolHarvest, now from the profile module the screen composes.',
   'IMP-050#src/components/BreedingScreen.tsx#1':
     'BreedingScreen must expose Breeding Certificate preview controls.',
   'IMP-050#src/components/SpeciesDashboardScreen.tsx#1':
@@ -713,7 +771,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TS LAN P2P CP-LAN1 signaling codec, wire delta framing, and reconciliation summary helpers must remain intact.',
   'IMP-051#src/storage/p2pLanChannel.ts#1':
     'Zero-server WebRTC DataChannel (iceServers: []) and Sync Folder reconciliation bridge must remain wired.',
-  'IMP-051#src/storage/webSqliteAdapter.ts#1':
+  'IMP-051#src/storage/webSqliteSchema.ts#1':
     'SQLite barn_tasks table must persist and hydrate startDateIso across reloads.',
   'IMP-051#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose serialized mutations for Gantt rescheduling, smart priority escalation, and P2P outbox reconciliation.',
@@ -725,7 +783,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'PedigreeScreen must lazy-mount FounderAndHeritabilityPanel in pedigree mode.',
   'IMP-051#src/components/BreedingScreen.tsx#1':
     'BreedingScreen must lazy-mount FounderAndHeritabilityPanel in breeding mode.',
-  'IMP-051#src/components/SpeciesDashboardScreen.tsx#1':
+  'IMP-051#src/components/SpeciesHubBlocks.tsx#1':
     'SpeciesDashboardScreen must expose List/Gantt chore view switching and mount lazy-loaded SchedulerGantt.',
   'IMP-052#.env.example#1':
     'Keep .env.example present with zero secret placeholders to satisfy IMP-008.',
@@ -739,6 +797,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Rolldown code-splitting must isolate vendor chunks and consolidate lucide-react micro-chunks.',
   'IMP-052#src/engine/binaryEncoding.ts#1':
     'Pure TS binary/base64/dataURL encoding helpers must stay decoupled from fflate and DOM.',
+  'IMP-052#src/storage/webSqliteSchema.ts#1':
+    "The atomic-migration tokens (`PRAGMA table_info(`, `BEGIN TRANSACTION;`, `ROLLBACK;`) live in the extracted migration module, so this invariant names them in `src/storage/webSqliteSchema.ts`; the adapter half still proves the lightweight snapshot load.",
   'IMP-052#src/storage/webSqliteAdapter.ts#1':
     'SQLite migrations must be version-gated, PRAGMA-checked, atomic, and memory-bounded during pre-upgrade backups.',
   'IMP-052#src/storage/storageProbes.ts#1':
@@ -771,7 +831,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TypeScript zero-server showcase HTML + stock sheet generator must stay decoupled from DOM.',
   'IMP-054#src/domain/exporters/registry.ts#1':
     'Import/Export Hub exporter registry must retain breeder-showcase-html.',
-  'IMP-054#src/storage/webSqliteAdapter.ts#1':
+  'IMP-054#src/storage/webSqliteSchema.ts#1':
     'SQLite schema v7+ must persist and migrate For-Sale columns and contact settings atomically.',
   'IMP-054#src/components/AnimalEditorModal.tsx#1':
     'Animal editor must expose For-Sale toggle, asking price, and buyer-facing listing notes.',
@@ -835,6 +895,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'BarnSettings must preserve the optional enableJudgeNotebook flag alongside Judge domain interfaces.',
   'IMP-059#src/domain/judgeNotebook.ts#1':
     'Pure TypeScript Judge Notebook conflict checks, mileage/expense calculations, CSV exports, and XSS-safe HTML contracts must remain DOM-free.',
+  'IMP-059#src/storage/webSqliteSchema.ts#1':
+    "The version stamp is now defined in `src/storage/webSqliteSchema.ts`, so this invariant names `SQLITE_SCHEMA_VERSION = 10` there; the adapter half still names the three judge tables it clears and rehydrates.",
   'IMP-059#src/storage/webSqliteAdapter.ts#1':
     'SQLite schema v9 must create and migrate judge_clubs, judge_assignments, and judge_expenses.',
   'IMP-059#src/storage/sqliteSnapshotReaders.ts#1':
@@ -1525,6 +1587,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Species isolation is the domain invariant; a switch that keeps the old selection leaks one herd into another.',
   'IMP-136#src/storage/sqliteSnapshotReaders.ts#1':
     'The lightweight-photo projection is the difference between a fast boot and a 40 MB snapshot read; it has to stay next to the readers that apply it.',
+  'IMP-136#src/storage/webSqliteEntityWrites.ts#1': "IMP-136's entity-write half now names the extracted module where the save/delete methods moved.",
   'IMP-136#src/storage/webSqliteAdapter.ts#1':
     'The adapter must keep delegating snapshot reads and batch mutations instead of growing a second copy of either loop.',
   'IMP-137#GEMINI.md#1':
@@ -1621,7 +1684,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the two suites could be deleted while the global gate still passed.',
   'IMP-160#src/components/__tests__/healthAndSettingsPanels.render.test.tsx#1':
     'These assertions are the only proof that the guide filter widens, the identity field writes through and the add-species handoff is consumed; without them the suite would only count mounts.',
-  'IMP-161#src/storage/webSqliteAdapter.ts#1':
+  'IMP-161#src/storage/webSqliteRuntime.ts#1':
     'A static import of sql.js or its WASM URL puts the 58 KB vendor-sql chunk back in the modulepreload graph and starts the WASM download with the boot shell; both must stay dynamic imports resolved on the first storage call.',
   'IMP-162#vitest.config.ts#1':
     'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the suites could be deleted while the global gate still passed.',
@@ -1827,7 +1890,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The permission footprint is a literal allowlist, so the parked lock can only add USE_BIOMETRIC by editing this list deliberately — a manifest permission added without that edit fails the gate instead of shipping silently.',
   'IMP-204#src/storage/__tests__/quotaRecovery.test.ts#1':
     'These four cases are the decisions this suite exists to protect — which cleanup a failed write triggers, that a non-primary write leaves the fallback alone, that a non-quota abort is not retried, and that a never-granted lock still lets the write through. Deleting or renaming one would drop the proof while the suite still passed.',
-  'IMP-205#src/storage/webSqliteAdapter.ts#1':
+  'IMP-205#src/storage/webSqliteSchema.ts#1':
     'The matrix builds its fixtures from these two exports; without them the test would have to duplicate the ALTER list, and a new migration column could ship without the suite seeing it.',
   'IMP-205#src/storage/__tests__/schemaMigrations.test.ts#1':
     'These three cases are the contract: every historical version converges, a newer database is never downgraded, and a failed migration still leaves the rows the pre-reset dump would salvage.',
@@ -1993,8 +2056,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The duplicate-tattoo override, the stale-chore shift flag and the average-vs-total milestone mode are the three decisions whose silent loss would write wrong herd records or leave scheduled chores on the wrong dates.',
   'IMP-231#src/domain/models.ts#1':
     'These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.',
-  'IMP-231#src/domain/syncOutbox.ts#1':
-    'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
   'IMP-231#src/storage/sqliteRowMappers.ts#1':
     'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
   'IMP-231#src/storage/opfsStorage.ts#1':
@@ -2003,8 +2064,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Any push trigger - `main` or `release` - turns a commit into a live publish; publishing is a manual press because this copy becomes the release branch.',
   'IMP-233#src/domain/models.ts#1':
     'These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.',
-  'IMP-233#src/domain/syncOutbox.ts#1':
-    'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
   'IMP-233#src/storage/sqliteRowMappers.ts#1':
     'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
   'IMP-233#src/storage/opfsStorage.ts#1':
@@ -2043,7 +2102,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The inventory is the extraction map; a contract name that does not exist makes the extraction read as if the storage boundary were already branded.',
   'IMP-238#src/domain/__tests__/herdBossPhotoStaging.test.ts#1':
     'The two folder paths are the regression for the shared-photo defect; the deferred-sample list and the missing-archive warning are the counters that stop a lost photo from being silent.',
-  'IMP-238#src/domain/importers/herdBossImporter.ts#1':
+  'IMP-238#src/domain/importers/herdBossRunState.ts#1':
     'Removing this guard silently restores one image being staged onto two animals as their primary photo, which no other test notices.',
   'IMP-238#vitest.config.ts#1':
     'The domain floors this slice raised, and the global floors it measured against, pinned once in the newest entry so a later ratchet edits one place; older entries carry shape tokens.',
@@ -2055,7 +2114,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The breed-override save, the empty-species removal gate and the confirmed delete are the three writes that change schedules or remove a species; a renamed button should fail the suite rather than let those paths go unexercised.',
   'IMP-241#src/storage/sqliteSchema.ts#1':
     'This DDL is shared with the native SQLite adapters; a legacy table name reappearing here would create an empty table beside the renamed one and silently empty a herd.',
-  'IMP-241#src/storage/webSqliteAdapter.ts#1':
+  'IMP-241#src/storage/webSqliteSchema.ts#1':
     'The rename must run before the DDL, must be existence-guarded so a second boot is a no-op, and must invalidate the column cache or the ALTER pass re-adds a column that already exists.',
   'IMP-241#src/storage/__tests__/schemaMigrations.test.ts#1':
     'The matrix is the only proof that a pre-rename database survives; if the fixtures stop being built with the old names the rename path is never exercised again.',
@@ -2327,6 +2386,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The documented append target has to name the per-entry file, or the next reader recreates the conflict on registry-part-05.ts.',
   'IMP-310#AGENTS.md#1':
     'The slice rule is the portable part of the handoff: every agent platform reads AGENTS.md, and none of them reads a plan file it was not told to open.',
+  'IMP-311#src/domain/reportGenerators/reportContext.ts#1':
+    'The shared closures a builder may use are a typed interface in the report context module, so a new shared dependency is added in one place instead of being reached for inside a builder.',
   'IMP-311#src/domain/reportGenerators.ts#1':
     'A case body pasted back into the switch is the state this entry replaces; the builder call is what keeps one report template readable on its own.',
   'IMP-312#src/storage/opfsStorage.ts#1':
@@ -2437,7 +2498,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Read-only by default and opt-in to write, so a stale hash is reported with its replacement instead of being silently pinned.',
   'IMP-342#scripts/verify-sweep-hygiene.ts#1':
     'A named /tmp file is what made one sweep report another process result, and the Node range is what CI and the package must agree on.',
-  'IMP-343#src/storage/webSqliteAdapter.ts#1':
+  'IMP-343#src/storage/webSqlitePhotoReads.ts#1':
     'An id-less call that reaches the table again restores the whole-photo-table hydration peak the audit reported.',
   'IMP-343#src/domain/backupVault.ts#1':
     'The streamed envelope is only bounded while it iterates the snapshot in chunks; stringifying it first brings back the copies.',
@@ -2861,7 +2922,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Both records are total over `WorkspaceRoute`, so a new route id without a module or a label fails the typecheck instead of rendering nothing.',
   'IMP-410#scripts/hidden-omission-plan.ts#1':
     'The hider reads the route folder, not `src/App.tsx`; reverting to the shell parse would leave every hidden module shipping its screen while the gate still passed.',
-  'IMP-411#src/domain/importers/herdBossImporter.ts#1':
+  'IMP-411#src/domain/importers/herdBossNormalization.ts#1':
     'The pedigree rule matches on separators rather than `\\\\b`: `_` is a word character in JS, so `\\\\bpedigree\\\\b` silently skipped `pedigree_links.csv` and everything downstream inherited an animals-shaped table.',
   'IMP-411#src/domain/__tests__/exportersRegistry.test.ts#1':
     'One animals table per bundle is the assertion that would have failed before the fix: two of them meant the link rows rebuilt the animals they reference with no sex and no birth date.',
@@ -3121,10 +3182,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The two renamed marketplace fields have to survive the move into the parser module: an older backup that still says breederEmail or askingPriceCents must import without losing the seller contact or the asking price.',
   'IMP-231#src/domain/workspaceBackupParsing.ts#1':
     'The workspace-vocabulary rename is only safe if the reader accepts both names and a real boolean for the onboarding flag; anything stricter drops an existing workspace\\\\\'s name on restore.',
-  'IMP-461#src/storage/localSyncChannels.ts#1':
+  'IMP-461#src/engine/storage/trackedTransaction.ts#1':
     'The runner is the only place the transaction is tracked now; if that call disappears, nothing aborts or untracks these transactions and a save can hang on a stalled write.',
-  'IMP-462#src/domain/syncOutbox.ts#1':
-    'The allocator must stay a function reference so each operation gets its own counter; calling it while building the envelope would hand every field in one write the same counter.',
   'IMP-482#scripts/verify-module-hidability.ts#1':
     'The gate is what makes a new module declare a way out of the build; dropping the gaps call turns it into a stub-path linter.',
   'IMP-482#scripts/prerender.ts#1':
@@ -3155,7 +3214,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A full disk must surface as a message naming the action, not a silent no-op; the safeguard keeps the session usable while making the failed write visible.',
   'IMP-481#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
     'The test is the proof this path stays covered: it forces the scheduler throw and asserts the local write survives while the failure is reported.',
-  'IMP-481#src/domain/importers/herdBossImporter.ts#1':
+  'IMP-481#src/domain/importers/herdBossNormalization.ts#1':
     'One unreadable entry must be counted and reported without discarding the rest of the file; a silent skip turns a corrupt import into missing animals.',
   'IMP-481#src/storage/localSyncChannels.ts#1':
     'A checkpoint that cannot be read is a resync, not a crash; logging it is what distinguishes a lost handle from a lost workspace.',
@@ -3207,6 +3266,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Settings has to reach cloud sync through the `../app/ports/cloudAppFolderSync` door, so a later adapter swap never makes the screen import `storage/` directly.',
   'IMP-486#src/components/speciesDashboard/NewTaskForm.tsx#1':
     'The chore form is its own component now, and it only stays usable while it keeps the exported props interface, the category and priority lists, and the Save Chore action together.',
+  'IMP-486#src/components/SpeciesHubBlocks.tsx#1':
+    'The hub must mount the extracted form with the submit, category and priority handlers it owns; a prop dropped in the move makes Add Chore save the wrong field.',
   'IMP-486#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
     'The render test drives Add Chore through Save Chore, which is what proves the extracted form is still wired into the hub rather than merely imported.',
   'IMP-487#src/domain/improvementRegistry.ts#1':
@@ -3221,6 +3282,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The prompt named the series case but not the topic case, so an agent following the prompt alone would open a second id for work the README would have folded in.',
   'IMP-487#docs/AGENT_RULES_GENERATED_FILES.md#1':
     'A summary that does not say where the rule lives reads as a competing definition; the pointer is what keeps the three documents from drifting apart again.',
+  'IMP-469#src/components/herd/herdSelectors.ts#1':
+    'The Sample tab keeps its `isSampleTestingId` predicate in the shared filter pass, so sample-only records stay separable from the keeper herd.',
   'IMP-469#src/components/HerdScreen.tsx#1': "The check is one invariant of IMP-469 (`Getting Started And One-Click Sample Data`): these tokens (`isSampleTestingId(a.id)`, `speciesSampleRecordCount`, `Sample`) are what keep that promise in `src/components/HerdScreen.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-476#src/components/__tests__/importExportHubBackupRestore.render.test.tsx#1': "The check is one invariant of IMP-476 (`The Hub`s Encrypted Exports, Delta Guards And Folder Sync Are Tested`): these tokens (`pedigree-encrypted-v1`, `Sync Local Shared Folder`, `Blocked empty backup export`, `upload at most 50 per batch`) are what keep that promise in `src/components/__tests__/importExportHubBackupRestore.render.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-476#src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx#1': "The check is one invariant of IMP-476 (`The Hub`s Encrypted Exports, Delta Guards And Folder Sync Are Tested`): these tokens (`emitAsyncErrorToast`, `High memory usage detected, clearing photo cache`, `Array buffer allocation failed`) are what keep that promise in `src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
@@ -3241,22 +3304,25 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-485#src/native/pedigreeBridge.ts#1': "The check is one invariant of IMP-485 (`Tab, Session And Outbox Identifiers Come From The Platform CSPRNG`): these tokens (`randomHexToken(6)`) are what keep that promise in `src/native/pedigreeBridge.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-485#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-485 (`Tab, Session And Outbox Identifiers Come From The Platform CSPRNG`): these tokens (`randomHexToken(3)`) are what keep that promise in `src/components/SpeciesDashboardScreen.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-488#src/components/speciesDashboard/TaskCheckoffTray.tsx#1': "The check is one invariant of IMP-488 (`The Breeding Checkoff Stands On Its Own`): these tokens (`export function TaskQuickCheckoff`, `export function BirthCheckoffTray`, `Palpated +`, `Missed / False`, `Save &amp; Complete`) are what keep that promise in `src/components/speciesDashboard/TaskCheckoffTray.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
-  'IMP-488#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-488 (`The Breeding Checkoff Stands On Its Own`): these tokens (`<TaskQuickCheckoff`, `<BirthCheckoffTray`, `onSubmit={(e) => {`, `setActiveBirthCheckoffTaskId(null)`) are what keep that promise in `src/components/SpeciesDashboardScreen.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-488#src/components/SpeciesHubBlocks.tsx#1': "The check is one invariant of IMP-488 (`The Breeding Checkoff Stands On Its Own`): these tokens (`<TaskQuickCheckoff`, `<BirthCheckoffTray`, `onSubmit={(e) => {`, `setActiveBirthCheckoffTaskId(null)`) are what keep that promise in `src/components/SpeciesHubBlocks.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-488#src/components/__tests__/speciesDashboardHub.render.test.tsx#1': "The check is one invariant of IMP-488 (`The Breeding Checkoff Stands On Its Own`): these tokens (`Palpated +`, `Record ${species.birthEventLabel}`, `Save & Complete`) are what keep that promise in `src/components/__tests__/speciesDashboardHub.render.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-489#src/hooks/workspaceStore/storeFacades.ts#1': "The check is one invariant of IMP-489 (`The Hooks Floor Holds, And Four Untested Screens Speak For Themselves`): these tokens (`export const selectShellFacade`, `export const selectDataFacade`, `export type WorkspaceStoreFacadeCoverage`) are what keep that promise in `src/hooks/workspaceStore/storeFacades.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-489#src/hooks/__tests__/useKeyboardInset.test.ts#1': "The check is one invariant of IMP-489 (`The Hooks Floor Holds, And Four Untested Screens Speak For Themselves`): these tokens (`--kb-inset`, `publishes the covered height once mounted`, `renderHook`) are what keep that promise in `src/hooks/__tests__/useKeyboardInset.test.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-489#src/components/__tests__/DeviceCapabilityCard.test.tsx#1': "The check is one invariant of IMP-489 (`The Hooks Floor Holds, And Four Untested Screens Speak For Themselves`): these tokens (`Apply Recommended Low-Memory Settings`, `Reopen Device Capability Details`) are what keep that promise in `src/components/__tests__/DeviceCapabilityCard.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-489#src/components/__tests__/CloudAppFolderSyncPanel.test.tsx#1': "The check is one invariant of IMP-489 (`The Hooks Floor Holds, And Four Untested Screens Speak For Themselves`): these tokens (`Reset Circuit Breaker & Retry Sync`, `Clear Memory Token`) are what keep that promise in `src/components/__tests__/CloudAppFolderSyncPanel.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
-  'IMP-489#src/utils/__tests__/webPdfActions.test.ts#1': "The check is one invariant of IMP-489 (`The Hooks Floor Holds, And Four Untested Screens Speak For Themselves`): these tokens (`rasterDataUrlToPdfJpeg`, `buildAndDownloadPdfDocument`) are what keep that promise in `src/utils/__tests__/webPdfActions.test.ts`. It is evaluated with the entry and never added as a second copy of the same check.",  'IMP-487#scripts/verify-inventory.ts#1': 'The count is the gate: a grouped bullet whose declared number stops matching the walk is red, so grouping cannot hide a module and a new batch cannot pass silently.',
+  'IMP-489#src/utils/__tests__/webPdfActions.test.ts#1': "The check is one invariant of IMP-489 (`The Hooks Floor Holds, And Four Untested Screens Speak For Themselves`): these tokens (`rasterDataUrlToPdfJpeg`, `buildAndDownloadPdfDocument`) are what keep that promise in `src/utils/__tests__/webPdfActions.test.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-487#src/domain/__tests__/modularLayerArchitecture.test.ts#1': 'The expectation moved to the group line for the files the group covers, and it is stated here rather than the test inventing a second rule.',
 
   'IMP-491#src/components/speciesDashboard/TaskRowChrome.tsx#1': "The check is one invariant of IMP-491 (`The Chore Row's Calendar Trail Has Its Own Chrome`): these tokens (`export function TaskRowHeader`, `export function TaskRowActions`, `Opened from calendar (dismiss)`, `Add chore to system calendar (.ICS)`, `Delete chore`) are what keep that promise in `src/components/speciesDashboard/TaskRowChrome.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-491#src/components/SpeciesHubBlocks.tsx#1': "The check is one invariant of IMP-491 (`The Chore Row's Calendar Trail Has Its Own Chrome`): these tokens (`<TaskRowHeader`, `<TaskRowActions`, `onDismissHighlight={() => store.setHighlightedTaskId(null)}`, `store.deleteTask(t.id)`) are what keep that promise in `src/components/SpeciesHubBlocks.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-491#src/components/__tests__/speciesDashboardHub.render.test.tsx#1': "The check is one invariant of IMP-491 (`The Chore Row's Calendar Trail Has Its Own Chrome`): these tokens (`Opened from calendar (dismiss)`, `Delete chore`) are what keep that promise in the hub render suite. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-492#src/components/speciesDashboard/SpeciesBreedingsBlock.tsx#1': "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): the pairings block keeps its own component and labels so the species hub cannot re-inline the table and quietly lose the empty and active states. It is evaluated with the entry and never added as a second copy of the same check.",
-  'IMP-492#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): the hub must keep rendering the extracted pairings block rather than its own copy, which is what the entry promises. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-492#src/components/SpeciesHubBlocks.tsx#1': "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): the hub must keep rendering the extracted pairings block rather than its own copy, which is what the entry promises. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-492#src/components/__tests__/speciesDashboardHub.render.test.tsx#1': "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): the visible `Active Pairings` heading is the render proof that the block reached the screen. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-493#src/components/speciesDashboard/SpeciesCagesHeader.tsx#1':
     'The cages header and its toolbar are exported on their own so the housing view can be rendered without the hub, while every toggle and dialog flag stays with the screen.',
+  'IMP-493#src/components/SpeciesHubBlocks.tsx#1':
+    'The dashboard must mount the extracted header with the same view-mode and board handlers; an inline copy is how the tested toolbar and the shipped one drift.',
   'IMP-493#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The render test proves the extracted header still shows its housing-mode control and Add Location action inside the hub.',
   'IMP-495#src/components/speciesDashboard/CageOccupantChips.tsx#1':
@@ -3264,14 +3330,17 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-494#src/domain/__tests__/backupArchive.test.ts#1': "The check is one invariant of IMP-494 (`The Backup Archive Proves Its Species Scope, Streaming And Photo Merge`): the suite must keep calling the buffered and streamed builders, keep the stray-photo folder path and the plain refusal sentence, so a rewrite cannot quietly drop the flows this entry claims. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-494#src/domain/backupArchive.ts#1': "The check is one invariant of IMP-494 (`The Backup Archive Proves Its Species Scope, Streaming And Photo Merge`): `mergePhotosOnlyIntoSnapshot` and `sliceUtf16Safe` are the two guards the suite exercises, and naming them here stops a refactor from deleting the behaviour and leaving the test green. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-499#src/components/speciesDashboard/CagesNewCageForm.tsx#1': "The check is one invariant of IMP-499 (`The New Location Form Stands Alone`): the extracted Add Location card keeps its feedlot/maintenance section and its Saving.../Save Location button, so the screen cannot re-inline the form and lose the busy state. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-499#src/components/SpeciesHubBlocks.tsx#1': "The check is one invariant of IMP-499 (`The New Location Form Stands Alone`): the hub must pass the advanced-section flag and `submitCage` into the extracted form rather than owning a second copy of it. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-499#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1': "The check is one invariant of IMP-499 (`The New Location Form Stands Alone`): the visible `Add Location` control is the render proof that the form reached the screen. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-500#src/components/speciesDashboard/SpeciesShowsHeader.tsx#1': "The check is one invariant of IMP-500 (`The Shows Header Stands Alone`): the extracted shows header keeps its title-with-deadline sentence and the `Add Show` control, so the screen cannot re-inline the header and drop them. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-500#src/components/SpeciesHubBlocks.tsx#1': "The check is one invariant of IMP-500 (`The Shows Header Stands Alone`): the hub must keep handing the add-show and reorder controls to the extracted header rather than rendering its own copy. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1': "The check is one invariant of IMP-500 (`The Shows Header Stands Alone`): the visible `Add Show` control is the render proof that the header reached the screen. It is evaluated with the entry and never added as a second copy of the same check.",
-  'IMP-501#src/storage/localSyncChannels.ts#1': "The check is one invariant of IMP-501 (`The Sync Channels Leave Transaction Arms To One Runner`): the shared `RunTrackedTxOptions` contract and its `settleOnFailure` arm are what the channels hand their transaction to, so a channel cannot quietly re-open its own settle block. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-501#src/engine/storage/trackedTransaction.ts#1': "The check is one invariant of IMP-501 (`The Sync Channels Leave Transaction Arms To One Runner`): the shared `RunTrackedTxOptions` contract and its `settleOnFailure` arm are what the channels hand their transaction to, so a channel cannot quietly re-open its own settle block. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-501#src/storage/__tests__/runTrackedTx.test.ts#1': "The check is one invariant of IMP-501 (`The Sync Channels Leave Transaction Arms To One Runner`): the runner suite pins the value delivered on complete, the phase it reports and the failure settle, which is the behaviour every channel now relies on. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-502#src/components/DialogShell.tsx#1': "The check is one invariant of IMP-502 (`Dialogs Share One Shell`): the shell keeps the shared focus/labelling/backdrop wiring that every dialog would otherwise repeat, so a new dialog cannot grow a second, divergent copy. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-503#src/components/__tests__/activeSpeciesDataFixture.ts#1': "The check is one invariant of IMP-503 (`The Component Suites Share One ActiveSpeciesData Builder`): `activeDataFrom` builds the fixture from a real snapshot, and `totalRecordCount` keeps its derivation, so the render suites cannot drift back to hand-copied literals. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-504#src/components/speciesDashboard/SpeciesCagesList.tsx#1': "The check is one invariant of IMP-504 (`The Cages List Body Moves Out`): the extracted list keeps its own row body and the `Assign animal to <cage>` label, so the screen cannot re-inline the board and lose the disclosure. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-504#src/components/SpeciesHubBlocks.tsx#1': "The check is one invariant of IMP-504 (`The Cages List Body Moves Out`): the hub must keep rendering the extracted list rather than a second copy of the rows. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-504#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1': "The check is one invariant of IMP-504 (`The Cages List Body Moves Out`): the cage and show render suite is the proof that the extracted list reaches the screen. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-495#src/components/speciesDashboard/SpeciesCagesList.tsx#1': "The list body renders the extracted occupant chips, so the housing view keeps the unassign control after the split. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-498#scripts/audit-docs.ts#1': "The check is one invariant of IMP-498 (`Internal Docs Carry Both Halves, And The Gate Says So`): it names the tokens that keep that promise in `scripts/audit-docs.ts`, and it is evaluated with the entry rather than duplicated beside it.",
@@ -3281,9 +3350,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-498#scripts/README.md#1': "The check is one invariant of IMP-498 (`Internal Docs Carry Both Halves, And The Gate Says So`): it names the tokens that keep that promise in `scripts/README.md`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-498#src/components/README.md#1': "The check is one invariant of IMP-498 (`Internal Docs Carry Both Halves, And The Gate Says So`): it names the tokens that keep that promise in `src/components/README.md`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-509#src/components/speciesDashboard/SpeciesFeedBlock.tsx#1': "The check is one invariant of IMP-509 (`The Feed Inventory Card Stands Alone`): it names the tokens that keep that promise in `src/components/speciesDashboard/SpeciesFeedBlock.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-509#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-509 (`The Feed Inventory Card Stands Alone`): it names the tokens that keep that promise in `src/components/SpeciesDashboardScreen.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-509#src/components/SpeciesHubBlocks.tsx#1': "The check is one invariant of IMP-509 (`The Feed Inventory Card Stands Alone`): it names the tokens that keep that promise in `src/components/SpeciesHubBlocks.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-509#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1': "The check is one invariant of IMP-509 (`The Feed Inventory Card Stands Alone`): it names the tokens that keep that promise in `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-510#src/components/speciesDashboard/SpeciesShowsList.tsx#1': "The check is one invariant of IMP-510 (`The Shows List Moves Out`): it names the tokens that keep that promise in `src/components/speciesDashboard/SpeciesShowsList.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-510#src/components/SpeciesHubBlocks.tsx#1': "The check is one invariant of IMP-510 (`The Shows List Moves Out`): it names the tokens that keep that promise in `src/components/SpeciesHubBlocks.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-510#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1': "The check is one invariant of IMP-510 (`The Shows List Moves Out`): it names the tokens that keep that promise in `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-511#src/components/speciesDashboard/SpeciesShowEditorHeader.tsx#1': "The check is one invariant of IMP-511 (`The Show Editor Header Stands Alone`): it names the tokens that keep that promise in `src/components/speciesDashboard/SpeciesShowEditorHeader.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-511#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-511 (`The Show Editor Header Stands Alone`): it names the tokens that keep that promise in `src/components/SpeciesDashboardScreen.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
@@ -3328,33 +3398,21 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   "IMP-508#.github/workflows/ci.yml#1": "The check is one invariant of IMP-508 (\"A Silent Catch Has To Write Down Its Reason\"): the tokens \"verify:silent-catches\" in .github/workflows/ci.yml are what keep that promise, and the check is evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-516#src/storage/storageProtection.ts#1': "The four rolling-backup exports and their retention cap are the contract the suite drives: rename one and the backup path disappears, so the entry names them.",
   'IMP-516#src/storage/__tests__/storageProtectionRollingBackups.test.ts#1': "The suite must keep running against a real IndexedDB factory and keep the retention and no-IndexedDB cases; the strings are the proof it was not reduced to a smoke test.",
-  'IMP-514#src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx#1': "The check is one invariant of IMP-514 (`The Show Editor Panel Is Finally Out`): it names the tokens that keep that promise in `src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-514#src/components/speciesDashboard/SpeciesShowFooter.tsx#1': "The check is one invariant of IMP-514 (`The Show Editor Panel Is Finally Out`): it names the tokens that keep that promise in `src/components/speciesDashboard/SpeciesShowFooter.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-514#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-514 (`The Show Editor Panel Is Finally Out`): it names the tokens that keep that promise in `src/components/SpeciesDashboardScreen.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-520#src/engine/bridge/__tests__/platformBridgeFailureDiagnostics.test.ts#1': "The check is one invariant of IMP-520 (`Ten Bridge Failure Arms Finally Run`): it names the tokens that keep that promise in `src/engine/bridge/__tests__/platformBridgeFailureDiagnostics.test.ts`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-521#src/hooks/__tests__/startupHydrationRecovery.test.ts#1': "The check is one invariant of IMP-521 (`Startup Recovery And Folder Refusals Say What Happened`): it names the tokens that keep that promise in `src/hooks/__tests__/startupHydrationRecovery.test.ts`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-521#src/hooks/__tests__/backupSyncFolderActions.test.tsx#1': "The check is one invariant of IMP-521 (`Startup Recovery And Folder Refusals Say What Happened`): it names the tokens that keep that promise in `src/hooks/__tests__/backupSyncFolderActions.test.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-522#scripts/verify-silent-catches.ts#1': "The check is one invariant of IMP-522 (`The Silent-Catch Rule Covers The Tooling Too`): it names the tokens that keep that promise in `scripts/verify-silent-catches.ts`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-522#scripts/silent-catch-baseline.json#1': "The check is one invariant of IMP-522 (`The Silent-Catch Rule Covers The Tooling Too`): it names the tokens that keep that promise in `scripts/silent-catch-baseline.json`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-522#docs/agent/SILENT_CATCH_REASONS.md#1': "The check is one invariant of IMP-522 (`The Silent-Catch Rule Covers The Tooling Too`): it names the tokens that keep that promise in `docs/agent/SILENT_CATCH_REASONS.md`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-514#src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx#1': "IMP-514: src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx carries the tokens this check names; the rule and its playbook stay in the entry.",
+  'IMP-514#src/components/speciesDashboard/SpeciesShowFooter.tsx#1': "IMP-514: src/components/speciesDashboard/SpeciesShowFooter.tsx carries the tokens this check names; the rule and its playbook stay in the entry.",
+  'IMP-514#src/components/SpeciesDashboardScreen.tsx#1': "IMP-514: src/components/SpeciesDashboardScreen.tsx carries the tokens this check names; the rule and its playbook stay in the entry.",
+  'IMP-520#src/engine/bridge/__tests__/platformBridgeFailureDiagnostics.test.ts#1': "IMP-520: src/engine/bridge/__tests__/platformBridgeFailureDiagnostics.test.ts carries the tokens this check names; the rule and its playbook stay in the entry.",
+  'IMP-521#src/hooks/__tests__/startupHydrationRecovery.test.ts#1': "IMP-521: src/hooks/__tests__/startupHydrationRecovery.test.ts carries the tokens this check names; the rule and its playbook stay in the entry.",
+  'IMP-521#src/hooks/__tests__/backupSyncFolderActions.test.tsx#1': "IMP-521: src/hooks/__tests__/backupSyncFolderActions.test.tsx carries the tokens this check names; the rule and its playbook stay in the entry.",
+  'IMP-522#scripts/verify-silent-catches.ts#1': "IMP-522: scripts/verify-silent-catches.ts carries the tokens this check names; the rule and its playbook stay in the entry.",
+  'IMP-522#scripts/silent-catch-baseline.json#1': "IMP-522: scripts/silent-catch-baseline.json carries the tokens this check names; the rule and its playbook stay in the entry.",
+  'IMP-522#docs/agent/SILENT_CATCH_REASONS.md#1': "IMP-522: docs/agent/SILENT_CATCH_REASONS.md carries the tokens this check names; the rule and its playbook stay in the entry.",
   'IMP-541#src/components/ShellModals.tsx#1':
     'The header overflow popover must keep one typed deps object and one component in ShellModals, so the boot-locked entry file stays small and the popover cannot drift back into it.',
   'IMP-541#src/App.tsx#1':
     'The entry file must mount the popover through one AppHeaderOverflowMenu element with a headerOverflowDeps object, which is what keeps src/App.tsx under the boot-entry lock.',
   "IMP-539#src/components/ShellModals.tsx#1": "The check is one invariant of IMP-539 (`The Shell Dialogs Live In ShellModals, Not The Boot-Locked App`): `export interface AppShellModalDeps {` and `export function AppShellModals({ deps }: { deps: AppShellModalDeps })` in src/components/ShellModals.tsx are the whole point of the move — one typed deps object and one component — so the dialogs cannot drift back into the boot-locked entry file.",
   "IMP-539#src/App.tsx#1": "The check is one invariant of IMP-539 (`The Shell Dialogs Live In ShellModals, Not The Boot-Locked App`): `<AppShellModals deps={shellModalDeps} />` in src/App.tsx proves the boot-locked entry renders one element and hands over one deps object, which is what keeps `src/App.tsx` small enough to stay under the boot-entry lock.",
-  "IMP-029#src/components/SpeciesHubBlocks.tsx#1": "The check is one invariant of IMP-029 (`Breeding Lab & Master Task List Refinements`): `completeBreedingTaskWithOutcome` in src/components/SpeciesHubBlocks.tsx is the post-birth recalculation path the entry added, so the token proves the breeding task still closes through it after the block left the screen.",
-  "IMP-051#src/components/SpeciesHubBlocks.tsx#1": "The check is one invariant of IMP-051 (`Founder Loss / Heritability Analytics, Interactive Barn Scheduler Gantt & LAN P2P Outbox Sync`): `onReconcileOutboxOps` in src/components/SpeciesHubBlocks.tsx is the LAN outbox reconciliation handler the entry wired into the hub, so the token proves the sync action survived the move rather than being dropped with the JSX.",
-  "IMP-486#src/components/SpeciesHubBlocks.tsx#1": "The check is one invariant of IMP-486 (`The Add Chore Form Stands On Its Own`): `<NewTaskForm`, `submitTask={submitTask}` and `setTaskCategory={setTaskCategory}` in src/components/SpeciesHubBlocks.tsx prove the moved map still renders the extracted Add Chore form with the screen's own handlers threaded through deps.",
-  "IMP-488#src/components/SpeciesHubBlocks.tsx#1": "The check is one invariant of IMP-488 (`The Breeding Checkoff Stands On Its Own`): `<TaskQuickCheckoff`, `<BirthCheckoffTray` and `onSubmit={(e) => {` in src/components/SpeciesHubBlocks.tsx prove both checkoff surfaces are composed in the map with their inline submit behaviour intact.",
-  "IMP-491#src/components/SpeciesHubBlocks.tsx#1": "The check is one invariant of IMP-491 (`A Chore Row Owns Its Header And Buttons`): `<TaskRowHeader`, `<TaskRowActions` and `store.deleteTask(t.id)` in src/components/SpeciesHubBlocks.tsx prove the row still delegates its header and buttons and keeps the delete wired to the store.",
-  "IMP-492#src/components/SpeciesHubBlocks.tsx#1": "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): `<SpeciesBreedingsBlock` and `onRecalculatePostBirth={(breedingId) =>` in src/components/SpeciesHubBlocks.tsx prove the pairings card is still composed with the post-birth recalculation callback the entry introduced.",
-  "IMP-493#src/components/SpeciesHubBlocks.tsx#1": "The check is one invariant of IMP-493 (`The Cages Header And Toolbar Stand Alone`): `<SpeciesCagesHeader` and `onChangeViewMode={setCageViewMode}` in src/components/SpeciesHubBlocks.tsx prove the extracted cages header is still rendered with the screen's view-mode setter.",
-  "IMP-499#src/components/SpeciesHubBlocks.tsx#1": "The check is one invariant of IMP-499 (`The New Location Form Stands Alone`): `<CagesNewCageForm`, `showCageAdvancedFields={showCageAdvancedFields}` and `onSubmit={submitCage}` in src/components/SpeciesHubBlocks.tsx prove the extracted form keeps the advanced-fields state and the submit handler the screen owns.",
-  "IMP-500#src/components/SpeciesHubBlocks.tsx#1": "The check is one invariant of IMP-500 (`The Shows Header Stands Alone`): `<SpeciesShowsHeader`, `onAddShow={openNewShowEditor}` and `reorderControls={renderReorderControls()}` in src/components/SpeciesHubBlocks.tsx prove the shows header still receives the add and reorder controls from the screen.",
-  "IMP-504#src/components/SpeciesHubBlocks.tsx#1": "The check is one invariant of IMP-504 (`The Cages List Body Moves Out`): `<SpeciesCagesList`, `editingCageId={editingCageId}` and `cageAssignLock={cageAssignLock}` in src/components/SpeciesHubBlocks.tsx prove the moved list body still gets the editing and locking state that gates cage assignment.",
-  "IMP-509#src/components/SpeciesHubBlocks.tsx#1": "The check is one invariant of IMP-509 (`The Feed Inventory Card Stands Alone`): `<SpeciesFeedBlock` in src/components/SpeciesHubBlocks.tsx proves the extracted feed inventory card is still composed into the hub block map rather than left orphaned by the extraction.",
-  "IMP-510#src/components/SpeciesHubBlocks.tsx#1": "The check is one invariant of IMP-510 (`The Shows List Moves Out`): `<SpeciesShowsList`, `onEditShow={openEditShowEditor}` and `onDeleteShow={store.deleteShow}` in src/components/SpeciesHubBlocks.tsx prove the moved shows list still receives the edit and delete handlers it had inline.",
   "IMP-533#src/components/SpeciesHubBlocks.tsx#1": "The check is one invariant of IMP-533 (`The Hub Block Map Is One Module Over One Typed Deps`): `export interface SpeciesHubBlockDeps {`, `export function SpeciesHubBlockMap({` and `} = deps;` in src/components/SpeciesHubBlocks.tsx are the contract that makes the move safe — one typed deps object and one destructure, so the body cannot quietly read a binding the screen never passed.",
   "IMP-533#src/components/SpeciesDashboardScreen.tsx#1": "The check is one invariant of IMP-533 (`The Hub Block Map Is One Module Over One Typed Deps`): `const hubBlockDeps: SpeciesHubBlockDeps = {` and `<SpeciesHubBlockMap deps={hubBlockDeps} blockIds={orderedBlockIds} />` in src/components/SpeciesDashboardScreen.tsx prove the screen hands over one typed deps object and renders one element, keeping the ordering in the screen where it belongs.",
   "IMP-525#src/components/animalEditor/AnimalEditorGeneticsSection.tsx#1": "The check is one invariant of IMP-525 (`The Animal Editor Genetics Leave, and the Form State Becomes One Reducer`): the tokens `export const AnimalEditorGeneticsSection`, `Hidden Genetic Traits, Carrier Disclosures &amp; Branch Clearances` and `setLocusInGenotypeString` in src/components/animalEditor/AnimalEditorGeneticsSection.tsx are what keep the genetics body out of the modal without losing a locus editor, and the check is evaluated with the entry rather than as a second copy of the same rule.",
@@ -3378,16 +3436,25 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-524#src/domain/__tests__/geneticsEngineProvenance.test.ts#1': "The suite must keep pinning the parent credit, the X-chromosome rules and the sandbox refusal to invent a variety, which are the behaviours a breeder acts on.",
   'IMP-530#src/domain/geneticsEngine.ts#1': "The per-species classifiers, the preset builder and hidden-allele inference are the three public answers this entry covers; a rename removes the surface the suite drives.",
   'IMP-530#src/domain/__tests__/geneticsEngineTaxonomy.test.ts#1': "The suite must keep pinning the variety each species prints and the contradictions inference reports, not just that the functions return a string.",
+  'IMP-543#src/domain/geneticsEngine.ts#1': "Provenance, the pairing simulator and the sandbox evaluation are the three public answers this entry covers; a rename removes the surface the suites drive.",
+  'IMP-543#src/domain/__tests__/geneticsEngineProvenanceAutosomal.test.ts#1': "The suite must keep pinning which parent each allele is credited to and when a slot is reported as uncommitted, not just that a source string is returned.",
+  'IMP-543#src/domain/__tests__/geneticsEnginePairingSimulation.test.ts#1': "The suite must keep the odds, the sex split and every lethal or sensory alert at the severity the screen shows.",
+  'IMP-554#src/domain/geneticsEngine.ts#1': "The formatter, sandbox and inference exports are what this entry covers; renaming one removes the surface the suite drives.",
+  'IMP-556#src/domain/geneticsEngine.ts#1': "The simulator and provenance exports are what this entry covers; renaming one removes the surface the suite drives.",
+  'IMP-558#src/hooks/workspaceStore/useStartupHydration.ts#1': "The landing resolver, the loader and the hook are what this entry covers; renaming one removes the boot surface the suite drives.",
+  'IMP-558#src/hooks/__tests__/startupHydrationRemainder.test.ts#1': "The suite must keep the deep-link sentences, the rolling-backup recovery message and the deferred tidy-up outcomes a boot produces.",
+  'IMP-567#src/storage/pwaUpdateManager.ts#1': "The purge, the updater init and the status hook are what this entry covers; renaming one removes the surface the suite drives.",
+  'IMP-567#src/storage/__tests__/pwaUpdateRemainder.test.ts#1': "The suite must keep the precache purge scoped to build caches, the unavailable answer and the offline focus guard.",
+  'IMP-571#src/domain/geneticsEngine.ts#1': "The provenance analyser and the locus writer are the surface both suites drive; a rename removes it.",
+  'IMP-571#src/components/PWAInstallButton.tsx#1': "The install button is the only surface that renders the prompt or the iOS guide; a rename orphans the dialog suite.",
+  'IMP-571#src/domain/__tests__/geneticsEngineFinalArms.test.ts#1': "The suite must keep the sire/dam/kit credit for an inferred allele and the queen’s son proof.",
+  'IMP-571#src/components/__tests__/pwaInstallDialog.render.test.tsx#1': "The suite must keep the iOS guide openable and closable by both buttons, and the empty render where no install path exists.",
+  'IMP-556#src/domain/__tests__/geneticsEngineProvenanceRemainder.test.ts#1': "The suite must keep the last coat names, the tentative X-linked note and the parent/offspring proofs a breeder reads.",
+  'IMP-554#src/domain/__tests__/geneticsEngineRemainder.test.ts#1': "The suite must keep the lethal/health alerts, the refusals that leave a shorthand untouched, and the parent-proved X fills.",
+  'IMP-549#src/domain/geneticsEngine.ts#1': "The per-species classifiers are what this entry covers; a rename removes the surface the suite drives through the species spec.",
+  'IMP-549#src/domain/__tests__/geneticsEngineSpeciesVarieties.test.ts#1': "The suite must keep naming every species' varieties and keep the chinchilla lethals and guinea-pig roan verdict ahead of the coat name.",
   'IMP-534#src/components/__tests__/printPreviewCopyFailure.render.test.tsx#1': "The render test must keep driving a failed clipboard copy through the print preview so the fallback the user is offered stays covered.",
   'IMP-534#src/components/__tests__/animalPhotoGalleryHydrationFailure.render.test.tsx#1': "The render test must keep mounting the gallery with a failing photo hydration so the recovery path is pinned rather than mocked away.",
-  'IMP-523#src/components/animalEditor/AnimalEditorPhotoSection.tsx#1':
-    'The photo block moved out of the modal whole, so the three things that made it work in place still have to be in the file: the exported component, the select-photo label a person reads, and the remove handler that acts on the index the modal owns. A split that drops any of them returns a silent, unremovable thumbnail.',
-  'IMP-523#src/components/animalEditor/AnimalEditorArchivePrompt.tsx#1':
-    'The archive prompt replaces the editor only while an animal is Sold or Deceased, and it exists to get full photos and logs into OPFS before the save completes. Keeping the export, the offload label and the `onOffloadingChange(false)` reset in this module is what lets the modal treat it as one presentational switch instead of owning its state again.',
-  'IMP-523#src/components/animalEditor/AnimalEditorSpeciesFields.tsx#1':
-    'Breed, variety and cage/pen are one identity block: the cage field is the only place the live occupancy warning is shown, so the warning prop, its label and the capacity verdict belong together. Moving the markup without that reading is how a cage becomes over capacity while the form stays quiet.',
-  'IMP-523#src/components/AnimalEditorModal.tsx#1':
-    'The modal is the composition root for this slice: it keeps the state, the image optimiser and the file input ref, and composes the three extracted blocks. That the three child tags are still rendered here is the invariant — a module written but never mounted would leave the old inline block as the real UI.',
   'IMP-527#docs/WIRING_GUIDE.md#1':
     "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`## PART 1 — FOR HUMANS`, `## PART 2 — FOR AI / DEVELOPERS`, `### 4. Routes and module hiding`, `### 8. Importer and exporter registry`) are what keep that promise in `docs/WIRING_GUIDE.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-527#docs/README.md#1':
@@ -3400,6 +3467,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`205-key public surface`, `1,726`) are what keep that promise in `src/hooks/workspaceStore/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-529#src/domain/importers/herdBossImporter.ts#1':
     'The importer is now a runner over named passes, so a failure names the pass that broke instead of one anonymous import body.',
+  'IMP-529#src/domain/importers/herdBossRunState.ts#1':
+    'Preparation moved to its own module so the tables can name the state it returns without importing the importer back; the exported type is what keeps both passes on one shape.',
   'IMP-531#sites/README.md#1':
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`## What each file does`, `npm run sites:stage`, `gitignored`) are what keep that promise in `sites/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-531#.github/WORKFLOWS_GUIDE.md#1':
@@ -3408,18 +3477,110 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`stage-web-assets.sh`, `Step 3: Package the thin Android APK shell`) are what keep that promise in `android-wrapper/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-531#docs/HUMAN_ACK.md#1':
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`prompts/preflight/uni/run/release-recovery.md`) are what keep that promise in `docs/HUMAN_ACK.md`. It is evaluated with the entry and never added as a second copy of the same check.",
-  'IMP-532#.github/workflows/security-audit.yml#1': "The check is one invariant of IMP-532 (`The Security Audit, the Install and the 404 Assertion Can Fail`): it names the tokens that keep that promise in `.github/workflows/security-audit.yml`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-532#.github/workflows/ci.yml#1': "The check is one invariant of IMP-532 (`The Security Audit, the Install and the 404 Assertion Can Fail`): it names the tokens that keep that promise in `.github/workflows/ci.yml`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-532#.github/workflows/deploy-pages.yml#1': "The check is one invariant of IMP-532 (`The Security Audit, the Install and the 404 Assertion Can Fail`): it names the tokens that keep that promise in `.github/workflows/deploy-pages.yml`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-532#.npmrc#1': "The check is one invariant of IMP-532 (`The Security Audit, the Install and the 404 Assertion Can Fail`): it names the tokens that keep that promise in `.npmrc`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-532#AGENTS.md#1': "The check is one invariant of IMP-532 (`The Security Audit, the Install and the 404 Assertion Can Fail`): it names the tokens that keep that promise in `AGENTS.md`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-532#package.json#1': "The check is one invariant of IMP-532 (`The Security Audit, the Install and the 404 Assertion Can Fail`): it names the tokens that keep that promise in `package.json`, and it is evaluated with the entry rather than duplicated beside it.",
+  "IMP-486#src/components/SpeciesDashboardScreen.tsx#1":
+    "The check is one invariant of IMP-486 (`The Add Chore Form Stands On Its Own`): the screen now mounts the hub block map, so `SpeciesHubBlocks`, `<SpeciesHubBlockMap` and `blockIds={orderedBlockIds}` keep the block rendered in the order the screen decides instead of a copy re-inlined beside it. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-491#src/components/SpeciesDashboardScreen.tsx#1":
+    "The check is one invariant of IMP-491 (`A Chore Row Owns Its Header And Buttons`): the screen now mounts the hub block map, so `SpeciesHubBlocks`, `<SpeciesHubBlockMap` and `blockIds={orderedBlockIds}` keep the block rendered in the order the screen decides instead of a copy re-inlined beside it. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-493#src/components/SpeciesDashboardScreen.tsx#1":
+    "The check is one invariant of IMP-493 (`The Cages Header And Toolbar Stand Alone`): the screen now mounts the hub block map, so `SpeciesHubBlocks`, `<SpeciesHubBlockMap` and `blockIds={orderedBlockIds}` keep the block rendered in the order the screen decides instead of a copy re-inlined beside it. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-499#src/components/SpeciesDashboardScreen.tsx#1":
+    "The check is one invariant of IMP-499 (`The New Location Form Stands Alone`): the screen now mounts the hub block map, so `SpeciesHubBlocks`, `<SpeciesHubBlockMap` and `blockIds={orderedBlockIds}` keep the block rendered in the order the screen decides instead of a copy re-inlined beside it. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-500#src/components/SpeciesDashboardScreen.tsx#1":
+    "The check is one invariant of IMP-500 (`The Shows Header Stands Alone`): the screen now mounts the hub block map, so `SpeciesHubBlocks`, `<SpeciesHubBlockMap` and `blockIds={orderedBlockIds}` keep the block rendered in the order the screen decides instead of a copy re-inlined beside it. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-504#src/components/SpeciesDashboardScreen.tsx#1":
+    "The check is one invariant of IMP-504 (`The Cages List Body Moves Out`): the screen now mounts the hub block map, so `SpeciesHubBlocks`, `<SpeciesHubBlockMap` and `blockIds={orderedBlockIds}` keep the block rendered in the order the screen decides instead of a copy re-inlined beside it. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-510#src/components/SpeciesDashboardScreen.tsx#1":
+    "The check is one invariant of IMP-510 (`The Shows List Moves Out`): the screen now mounts the hub block map, so `SpeciesHubBlocks`, `<SpeciesHubBlockMap` and `blockIds={orderedBlockIds}` keep the block rendered in the order the screen decides instead of a copy re-inlined beside it. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-532#.github/workflows/security-audit.yml#1":
+    "The check is one invariant of IMP-532 (`The Security Audit, the Install and the 404 Assertion Can Fail`): `npm audit --audit-level=high` must stay with a status the step actually checks, so a high-severity advisory fails the workflow instead of scrolling past in a log nobody reads. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-532#.github/workflows/ci.yml#1":
+    "The check is one invariant of IMP-532 (`The Security Audit, the Install and the 404 Assertion Can Fail`): `Missing dist/404.html` is the assertion that fails the build when the soft-404 page was not emitted, and `npm ci` keeps the installed tree the one the lockfile records. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-532#.github/workflows/deploy-pages.yml#1":
+    "The check is one invariant of IMP-532 (`The Security Audit, the Install and the 404 Assertion Can Fail`): the publish job refuses to upload a `dist` without `Missing dist/404.html` present, so a deep link to a removed route cannot land on a Pages site with no fallback page. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-532#.npmrc#1":
+    "The check is one invariant of IMP-532 (`The Security Audit, the Install and the 404 Assertion Can Fail`): `legacy-peer-deps=true`, `audit=false` and `fund=false` keep the install reproducible and quiet on every runner, which is what made the earlier failure look like a flaky audit rather than a real one. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-532#AGENTS.md#1":
+    "The check is one invariant of IMP-532 (`The Security Audit, the Install and the 404 Assertion Can Fail`): the line about `verify:reflow-browser` needing Chromium keeps the sweep from being run on a host where that gate can only fail for the missing browser. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-532#package.json#1":
+    "The check is one invariant of IMP-532 (`The Security Audit, the Install and the 404 Assertion Can Fail`): `\"verify:build\"` stays as one script that runs the build and the post-build gates, so CI and a chat run the same sequence instead of a hand-picked subset. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-487#scripts/verify-inventory.ts#1': "The check is one invariant of IMP-487 (`One Group, One Fold-In Rule, A Hard Budget`): it names the tokens that keep that promise in `scripts/verify-inventory.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-542#src/domain/reportGenerators.ts#1': "The check is one invariant of IMP-542 (`Each Report Family Builds Its Own Body`): it names the tokens that keep that promise in `src/domain/reportGenerators.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-542#src/domain/reportGenerators/reports/rosterReports.ts#1': "The check is one invariant of IMP-542 (`Each Report Family Builds Its Own Body`): it names the tokens that keep that promise in `src/domain/reportGenerators/reports/rosterReports.ts`, and it is evaluated with the entry rather than duplicated beside it.",
 
-  'IMP-486#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-486 (`The Add Chore Form Stands On Its Own`): it names the tokens that keep that promise in `src/components/SpeciesDashboardScreen.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-491#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-491 (`A Chore Row Owns Its Header And Buttons`): it names the tokens that keep that promise in `src/components/SpeciesDashboardScreen.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-493#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-493 (`The Cages Header And Toolbar Stand Alone`): it names the tokens that keep that promise in `src/components/SpeciesDashboardScreen.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-499#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-499 (`The New Location Form Stands Alone`): it names the tokens that keep that promise in `src/components/SpeciesDashboardScreen.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-500#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-500 (`The Shows Header Stands Alone`): it names the tokens that keep that promise in `src/components/SpeciesDashboardScreen.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-504#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-504 (`The Cages List Body Moves Out`): it names the tokens that keep that promise in `src/components/SpeciesDashboardScreen.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
-  'IMP-510#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-510 (`The Shows List Moves Out`): it names the tokens that keep that promise in `src/components/SpeciesDashboardScreen.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
+  "IMP-544#AGENTS.md#1":
+    "The check is one invariant of IMP-544 (`The `receipts` Trigger Opens A Reply With Its Evidence And Never Gates It`): `## Receipts`, `Trigger: `receipts``, the non-blocking line and the `Impact:` field keep the receipts instructions complete, and the forbidden old wording keeps a pasted reply from being restored as a gate. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-544#docs/RECEIPTS_SKILL.md#1":
+    "The check is one invariant of IMP-544 (`The `receipts` Trigger Opens A Reply With Its Evidence And Never Gates It`): the generated markers and the `4. REPORT FIRST, ONCE` step keep the portable skill copy and the AGENTS.md section telling the same procedure, so publishing one cannot leave the other behind. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-544#scripts/audit-docs.ts#1":
+    "The check is one invariant of IMP-544 (`The `receipts` Trigger Opens A Reply With Its Evidence And Never Gates It`): the docs audit names the skill file, so renaming or deleting it is a reported finding instead of a skill nobody can find. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-410#src/components/ShellModals.tsx#1':
+    'One Module Per Route, Outside The Boot-Locked Shell: src/components/ShellModals.tsx keeps lazyNamedRoute, the behaviour this slice pins.',  "IMP-545#src/domain/pdfExporter.ts#1":
+    "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): the exporter must import `assemblePdfDocument` and return its result, and the forbidden `pdfChunks` name keeps the byte writer from growing back inside the exporter. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-545#src/domain/pdf/pdfDocument.ts#1":
+    "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): `assemblePdfDocument` and the `%PDF-1.4` header are what make the object table, the trailer and the header one tested unit, so the file tail cannot drift apart from the bytes it counts. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-545#src/domain/pdf/pdfPrimitives.ts#1":
+    "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): `toPdfAscii` and `isValidJpegImage` are the byte-level helpers that must stay in the primitives module, which is what keeps PDF escaping testable without building a whole document. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-546#src/domain/backupArchive.ts#1":
+    "The check is one invariant of IMP-546 (`Both Backup Builders Share One Photo Layout`): `selectArchivePhotos`, `archivePhotoPlacement` and their single call site keep both builders laying photos out through one function, so the two archives cannot disagree about where a photo lands. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-547#src/hooks/workspaceStore/useSyncActions.ts#1': "The check is one invariant of IMP-547 (`One Dependency List For Both Delta-Sync Callbacks`): it names the tokens that keep that promise in `src/hooks/workspaceStore/useSyncActions.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-231#src/domain/syncOutbox/merge.ts#1': "The check is one invariant of IMP-231 (`Rename the Application-State Model Cluster to the Workspace Vocabulary`): it names the tokens that keep that promise in `src/domain/syncOutbox/merge.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-233#src/domain/syncOutbox/merge.ts#1': "The check is one invariant of IMP-233 (`Rename the Application-State Model Cluster to the Workspace Vocabulary`): it names the tokens that keep that promise in `src/domain/syncOutbox/merge.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-462#src/domain/syncOutbox/diffing.ts#1': "The check is one invariant of IMP-462 (`IMP-462`): it names the tokens that keep that promise in `src/domain/syncOutbox/diffing.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-548#src/domain/syncOutbox.ts#1': "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): it names the tokens that keep that promise in `src/domain/syncOutbox.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-548#src/domain/syncOutbox/diffing.ts#1': "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): it names the tokens that keep that promise in `src/domain/syncOutbox/diffing.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-548#src/domain/syncOutbox/merge.ts#1': "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): it names the tokens that keep that promise in `src/domain/syncOutbox/merge.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-552#src/storage/webSqliteAdapter.ts#1':
+    "The check is one invariant of IMP-552 (`The Web SQLite Adapter Is Its Migrations, Its Engine Loader And Its Photo Readers`): it names the three module imports and re-exports that keep every call site on the adapter path while the definitions live elsewhere; it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-552#src/storage/webSqliteRuntime.ts#1':
+    "The check is one invariant of IMP-552 (`The Web SQLite Adapter Is Its Migrations, Its Engine Loader And Its Photo Readers`): it keeps both `sql.js` imports dynamic and the single memoized `createSqlJsStatic` entry point, so the WASM chunk stays out of the boot graph; it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-552#src/storage/webSqliteSchema.ts#1':
+    "The check is one invariant of IMP-552 (`The Web SQLite Adapter Is Its Migrations, Its Engine Loader And Its Photo Readers`): it keeps the schema version, the ALTER ladder and the migration entry points in the module that now owns migration order; it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-552#src/storage/webSqlitePhotoReads.ts#1':
+    "The check is one invariant of IMP-552 (`The Web SQLite Adapter Is Its Migrations, Its Engine Loader And Its Photo Readers`): it keeps the six photo readers parameterised on `db` and `fallbackSnapshot` instead of reaching back into the adapter class; it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-551#src/engine/storage/trackedTransaction.ts#1': "The runner is the one place a storage transaction is tracked and settled now: if `runTrackedTx` or its `errorMessage` option disappear, each site would be wiring `tx.oncomplete`/`onerror`/`onabort` by hand again and a failed write would report nothing.",
+  'IMP-551#src/storage/crashLogger.ts#1': "The diagnostic logger is the sharpest case: its four transactions resolve on failure so logging never throws, and the only thing that still proves the fold is that each call goes through `runTrackedTx` with its own message.",
+  'IMP-553#src/features/viewport/zoomFocalPoint.ts#1': "The shared focal-point sum is the whole point of the seam: if `computeZoomAnchor` or `computeZoomScrollTargets` disappear, both screens go back to hand-writing the projection and scroll placement that used to drift.",
+  'IMP-553#src/components/printPreviewGestures.ts#1': "The preview's pinch and wheel wiring lives here now, so the modal cannot re-open its own listener block; the cleanup it returns is what stops a second attach from stacking handlers.",
+  'IMP-553#src/components/PrintPreviewModal.tsx#1': "The modal must reach the extracted gestures through `attachPreviewPinchAndWheelListeners`; an inlined copy would put the wiring back in the 1,900-line component the extraction was meant to shrink.",
+  'IMP-550#src/domain/importers/herdBossImporter.ts#1': "The check is one invariant of IMP-550 (`The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes`): it names the tokens that keep that promise in `src/domain/importers/herdBossImporter.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-550#src/domain/importers/herdBossNormalization.ts#1': "The check is one invariant of IMP-550 (`The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes`): it names the tokens that keep that promise in `src/domain/importers/herdBossNormalization.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-550#src/domain/importers/herdBossTables.ts#1': "The check is one invariant of IMP-550 (`The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes`): it names the tokens that keep that promise in `src/domain/importers/herdBossTables.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-481#src/domain/importers/herdBossTables.ts#1': "The check is one invariant of IMP-481 (`One Unreadable Table Must Not Throw Away The Rest Of The Import`): it names the tokens that keep that promise in `src/domain/importers/herdBossTables.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-529#src/domain/importers/herdBossTables.ts#1': "The check is one invariant of IMP-529 (`Read The Importer Before The Passes Move`): it names the tokens that keep that promise in `src/domain/importers/herdBossTables.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-537#scripts/audit-docs.ts#1':
+    "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (`Seven read-only checks`, `wiring-guide references`, `which ${WIRING_GUIDE} does not define`, `has no such heading`) are what keep that promise in `scripts/audit-docs.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-537#scripts/README.md#1':
+    "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (``Wiring:` head pointer naming a section`, `does not resolve`) are what keep that promise in `scripts/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",  'IMP-557#src/components/herd/herdSelectors.ts#1':
+    'The filter counts, filter+sort pass, window slice, carrier maps and COI builder stay pure functions that take plain arrays and maps, so they can be tested without mounting a screen.',
+  'IMP-557#src/components/HerdScreen.tsx#1':
+    'The screen keeps the same useMemo wrappers and dependency arrays over the extracted selectors, so hook order and re-render reuse are unchanged while the maths lives in a module.',
+  'IMP-568#src/components/economics/EconomicsHeaderBar.tsx#1': 'The header keeps the four tabs and their selected state.',
+  'IMP-568#src/components/economics/LedgerTab.tsx#1': 'The ledger tab keeps its KPIs, filters and table in one module.',
+  'IMP-568#src/components/economics/ProcessingTab.tsx#1': 'The processing tab keeps its schedule alert and harvest list.',
+  'IMP-568#src/components/economics/ProjectsTab.tsx#1': 'The projects tab keeps the project card and its feed drawer.',
+  'IMP-568#src/components/economics/EconomicsModals.tsx#1': 'Every economics modal is declared once, in one overlay module.',
+  'IMP-568#src/components/EconomicsLedgerScreen.tsx#1': 'The screen composes the five modules and keeps only state and handlers.',
+  'IMP-559#src/components/herd/AnimalProfileView.tsx#1': 'The profile page renders bindings and never imports the screen.',
+  'IMP-559#src/components/herd/HerdListCard.tsx#1': 'The list card, rows and empty state stay a props-typed module.',
+  'IMP-559#src/components/herd/HerdBulkActionBar.tsx#1': 'The bulk bar keeps its labels and its store calls.',
+  'IMP-559#src/components/herd/HerdCarrierFilter.tsx#1': 'The carrier finder keeps its six modes and labelled search.',
+  'IMP-559#src/components/herd/HerdOverlays.tsx#1': 'Every overlay is declared once, with its lazy modal imports.',
+  'IMP-559#src/components/HerdScreen.tsx#1': 'The screen composes the panels and keeps only state and handlers.',
+  'IMP-555#src/storage/webSqliteAdapter.ts#1': "IMP-555's check: the adapter extends the extracted base class, keeps `withLockedWrite`, and leaves no `save*` body behind.",
+  'IMP-555#src/storage/webSqliteEntityWrites.ts#1': "IMP-555's check: the entity writes, helpers and abstract lock surface live in the base class, which never imports the adapter.",
+
+  'IMP-566#vite.config.ts#1':
+    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green.",
+  'IMP-566#scripts/knowledge-base.ts#1':
+    "The route table must read the deep-link allowlist and module status or it misdescribes who can open a route.",
+  'IMP-566#docs/knowledge/09-evaluation-and-review.md#1':
+    "The evidence chapter is the record of what ran and what did not; both audience halves must stay.",
+  'IMP-523#src/components/animalEditor/AnimalEditorPhotoSection.tsx#1':
+    'The photo block moved out of the modal whole, so the three things that made it work in place still have to be in the file: the exported component, the select-photo label a person reads, and the remove handler that acts on the index the modal owns. A split that drops any of them returns a silent, unremovable thumbnail.',
+  'IMP-523#src/components/animalEditor/AnimalEditorArchivePrompt.tsx#1':
+    'The archive prompt replaces the editor only while an animal is Sold or Deceased, and it exists to get full photos and logs into OPFS before the save completes. Keeping the export, the offload label and the `onOffloadingChange(false)` reset in this module is what lets the modal treat it as one presentational switch instead of owning its state again.',
+  'IMP-523#src/components/animalEditor/AnimalEditorSpeciesFields.tsx#1':
+    'Breed, variety and cage/pen are one identity block: the cage field is the only place the live occupancy warning is shown, so the warning prop, its label and the capacity verdict belong together. Moving the markup without that reading is how a cage becomes over capacity while the form stays quiet.',
+  'IMP-523#src/components/AnimalEditorModal.tsx#1':
+    'The modal is the composition root for this slice: it keeps the state, the image optimiser and the file input ref, and composes the three extracted blocks. That the three child tags are still rendered here is the invariant — a module written but never mounted would leave the old inline block as the real UI.',
 };

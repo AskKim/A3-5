@@ -32,6 +32,7 @@ import {
   GENERIC_TIER_STORAGE_POLICIES,
   getGenericHeavyZipExportGate,
   getGenericTierStoragePolicy,
+  getSnapshotThumbnailBudgetCharsForTier,
   type BrowserBrandId,
   type BrowserCompatibilityAssessment,
   type BrowserFeatureSignals,
@@ -58,6 +59,9 @@ import {
 
 /** Browser identity, install path and per-platform option guidance from the engine layer. */
 export { buildBrowserRuntimeReport, detectBrowserIdentity, getBrowserPlatformOptions };
+
+/** The one resolver for a tier's total snapshot photo-preview budget, re-exported for app callers. */
+export { getSnapshotThumbnailBudgetCharsForTier };
 
 /** Capability types re-exported from the engine layer. */
 export type {

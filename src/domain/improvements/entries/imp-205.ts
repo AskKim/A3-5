@@ -27,7 +27,7 @@ export const IMP_205: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/storage/webSqliteAdapter.ts',
+      filePath: 'src/storage/webSqliteSchema.ts',
       requiredSubstrings: [
         'export const SQLITE_SCHEMA_VERSION = 10',
         'export const SQLITE_SCHEMA_ALTER_COLUMNS',
