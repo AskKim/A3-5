@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (464)
+## Logged Improvements (467)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2974,8 +2974,26 @@ Why:        The handoff existed because a passing aggregate hid a failing area: 
 Changed:    `src/hooks/workspaceStore/storeFacades.ts`, `src/hooks/__tests__/useKeyboardInset.test.ts`, `src/hooks/workspaceStore/__tests__/storeFacades.test.ts`, `src/components/__tests__/DeviceCapabilityCard.test.tsx`, `src/components/__tests__/HelpDocumentationModal.test.tsx`, `src/components/__tests__/CloudAppFolderSyncPanel.test.tsx`, `src/utils/__tests__/webPdfActions.test.ts`, `docs/plans/handoff-coverage-gaps.yaml`, `src/domain/improvements/claims/IMP-489.json`, `src/domain/improvements/entries/imp-489.ts`, `src/domain/improvements/prose/imp-489.ts`, `IMPROVEMENTS.md`
 Status:     active
 
-## 2026-12-02 — Every Sheet Clears The Keyboard And The Notch, Not Just Three
+## 2026-12-02 — A Chore Row Owns Its Header And Buttons
 Id:         IMP-491
-Why:        The audit was run on the deployed build precisely because the previous pass had only proved the three sheets it had touched. A keeper on a phone does not care which component a modal lives in: the animal editor and the print preview are…
-Changed:    `src/index.css`, `src/hooks/useKeyboardInset.ts`, `src/hooks/workspaceStore/useWorkspaceShellEffects.ts`, `src/storage/themeColorSync.ts`, `src/storage/pwaUpdateManager.ts`, `src/storage/__tests__/themeColorSync.test.ts`, `src/storage/__tests__/pwaUpdateManager.test.ts`, `index.html`, `public/splash`, `src/domain/improvements/claims/IMP-491.json`, `src/domain/improvements/entries/imp-490.ts`, `src/domain/improvements/prose/imp-490.ts`
+Why:        This is the unit the handoff's `next_action` named: the row header with its highlight note and the calendar/copy/delete actions. With the checkoff tray already extracted, a breeder-facing tweak to the due-date line or the delete button no…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/TaskRowChrome.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-491.json`, `src/domain/improvements/entries/imp-491.ts`, `src/domain/improvements/prose/imp-491.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Pairings Card Stands On Its Own
+Id:         IMP-492
+Why:        The handoff named two families left on this row: the CRM reminder cards and the breeding panels. The reminders are not on this screen — `crmSummary` is computed here only to feed `SpeciesPulseStrip`, and the reminder cards themselves…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesBreedingsBlock.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-492.json`, `src/domain/improvements/entries/imp-492.ts`, `src/domain/improvements/prose/imp-492.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Cages Header And Toolbar Stand Alone
+Id:         IMP-493
+Why:        The cages block is where a breeder changes housing most often, and its header row carried every control while sitting above a 500-line board. Lifting the header means a change to the Board/List switch or the Add Location button no longer…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesCagesHeader.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-493.json`, `src/domain/improvements/entries/imp-493.ts`, `src/domain/improvements/prose/imp-493.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Cage Occupant Chips Stand Alone
+Id:         IMP-495
+Why:        The list view is what a breeder scans when checking who is where, and the chips were the one part of a cage row that could move without dragging editing state along.…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/CageOccupantChips.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-495.json`, `src/domain/improvements/entries/imp-495.ts`, `src/domain/improvements/prose/imp-495.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active

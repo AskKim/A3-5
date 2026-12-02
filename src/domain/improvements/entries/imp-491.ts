@@ -2,69 +2,59 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Every sheet in the app now makes room for the phone keyboard and for the
- * notch, not just the three that happened to carry the classes, and the phone's top bar follows the
- * theme chosen in the app.
- * PART 2 — FOR AI / DEVELOPERS: IMP-491, the execution of the eight findings the 2026-12-02 mobile
- * and PWA audit reported. Allocated from `claims/IMP-491.json` (claimToken below). Registered
- * through the generated `./index.ts`; do not move this entry into a `registry-0N.ts` part file.
+ * PART 1 — FOR HUMANS: A chore row's header and its action buttons live in their own file, and the
+ * row renders and behaves exactly as before.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-491, the third slice of the `SpeciesDashboardScreen` row in
+ * `handoff-component-decomposition`. Allocated from `claims/IMP-491.json` (claimToken below);
+ * registered through the generated `./index.ts`, never a `registry-0N.ts` part file.
  */
 
 import type { ImprovementEntry } from '../types';
 
 export const IMP_491: ImprovementEntry = {
   id: 'IMP-491',
-  claimToken: 'bff4ddb4-3196-4991-9809-0f05f0fca2b8',
-  title: 'Every Sheet Clears The Keyboard And The Notch, Not Just Three',
-  category: 'stability-pwa',
+  claimToken: '4a87ac02-3904-40f5-b881-eb4612a3d63a',
+  title: 'A Chore Row Owns Its Header And Buttons',
+  category: 'workflow-polish',
   release: 'post-alpha.3',
   source: 'session',
   decidedOn: '2026-12-02',
   status: 'active',
   files: [
-    'src/index.css',
-    'src/hooks/useKeyboardInset.ts',
-    'src/hooks/workspaceStore/useWorkspaceShellEffects.ts',
-    'src/storage/themeColorSync.ts',
-    'src/storage/pwaUpdateManager.ts',
-    'src/storage/__tests__/themeColorSync.test.ts',
-    'src/storage/__tests__/pwaUpdateManager.test.ts',
-    'index.html',
-    'public/splash',
+    'src/components/SpeciesDashboardScreen.tsx',
+    'src/components/speciesDashboard/TaskRowChrome.tsx',
+    'src/components/README.md',
+    'docs/plans/handoff-component-decomposition.yaml',
     'src/domain/improvements/claims/IMP-491.json',
-    'src/domain/improvements/entries/imp-490.ts',
-    'src/domain/improvements/prose/imp-490.ts',
+    'src/domain/improvements/entries/imp-491.ts',
+    'src/domain/improvements/prose/imp-491.ts',
+    'EXTRACTION_INVENTORY.md',
+    'MODULES.md',
+    'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'src/index.css',
+      filePath: 'src/components/speciesDashboard/TaskRowChrome.tsx',
       requiredSubstrings: [
-        '.kb-overlay {',
-        'min(var(--kb-inset, 0px), 45dvh)',
-        "html[data-kb-open='true'] .kb-overlay",
-        'min-height: 44px;',
-        'scroll-padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));',
+        'export function TaskRowHeader',
+        'export function TaskRowActions',
+        'Opened from calendar (dismiss)',
+        'Add chore to system calendar (.ICS)',
+        'Delete chore',
       ],
     },
     {
-      filePath: 'src/hooks/useKeyboardInset.ts',
-      requiredSubstrings: ["root.dataset.kbOpen = 'true'", 'delete root.dataset.kbOpen'],
-    },
-    {
-      filePath: 'src/storage/pwaUpdateManager.ts',
-      requiredSubstrings: ['UPDATE_NOTICE_REARM_MS', 'export function rearmDismissedUpdateNotice'],
-    },
-    {
-      filePath: 'src/storage/themeColorSync.ts',
-      requiredSubstrings: ['export function syncThemeColorMeta', "light: '#f2e9da'"],
-    },
-    {
-      filePath: 'index.html',
+      filePath: 'src/components/SpeciesDashboardScreen.tsx',
       requiredSubstrings: [
-        '(orientation: landscape)',
-        'media="(prefers-color-scheme: light)"',
-        '1024x1366-2x.png',
+        '<TaskRowHeader',
+        '<TaskRowActions',
+        'onDismissHighlight={() => store.setHighlightedTaskId(null)}',
+        'store.deleteTask(t.id)',
       ],
+    },
+    {
+      filePath: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
+      requiredSubstrings: ['Opened from calendar \\(dismiss\\)', 'Delete chore'],
     },
   ],
 };
