@@ -3391,4 +3391,18 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`stage-web-assets.sh`, `Step 3: Package the thin Android APK shell`) are what keep that promise in `android-wrapper/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-531#docs/HUMAN_ACK.md#1':
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`prompts/preflight/uni/run/release-recovery.md`) are what keep that promise in `docs/HUMAN_ACK.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-029#src/components/SpeciesHubBlocks.tsx#1':
+    'Breeding Lab & Master Task List Refinements (Post-Birth Recalculation, Quick Checkoffs & Breed Overrides): src/components/SpeciesHubBlocks.tsx keeps `completeBreedingTaskWithOutcome`, the behaviour this slice pins.',
+  'IMP-051#src/components/SpeciesHubBlocks.tsx#1':
+    'Founder Loss / Heritability Analytics, Interactive Barn Scheduler Gantt & LAN P2P Outbox Sync: src/components/SpeciesHubBlocks.tsx keeps `onReconcileOutboxOps`, the behaviour this slice pins.',
+  'IMP-488#src/components/SpeciesHubBlocks.tsx#1':
+    'The Breeding Checkoff Stands On Its Own: src/components/SpeciesHubBlocks.tsx keeps `<TaskQuickCheckoff`, the behaviour this slice pins.',
+  'IMP-492#src/components/SpeciesHubBlocks.tsx#1':
+    'The Pairings Card Stands On Its Own: src/components/SpeciesHubBlocks.tsx keeps `<SpeciesBreedingsBlock`, the behaviour this slice pins.',
+  'IMP-509#src/components/SpeciesHubBlocks.tsx#1':
+    'The Feed Inventory Card Stands Alone: src/components/SpeciesHubBlocks.tsx keeps `<SpeciesFeedBlock`, the behaviour this slice pins.',
+  'IMP-533#src/components/SpeciesHubBlocks.tsx#1':
+    'The Hub Block Map Is One Module Over One Typed Deps: src/components/SpeciesHubBlocks.tsx keeps `export interface SpeciesHubBlockDeps {`, the behaviour this slice pins.',
+  'IMP-533#src/components/SpeciesDashboardScreen.tsx#1':
+    'The Hub Block Map Is One Module Over One Typed Deps: src/components/SpeciesDashboardScreen.tsx keeps `const hubBlockDeps: SpeciesHubBlockDeps = {`, the behaviour this slice pins.',
 };
