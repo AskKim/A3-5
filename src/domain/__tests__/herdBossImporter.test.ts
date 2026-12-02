@@ -1,3 +1,4 @@
+import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { HerdBossImporter } from '../importers/herdBossImporter';
 import { isAnimalActive, isAnimalArchived, normalizeAnimalStatus } from '../models';
@@ -126,5 +127,30 @@ describe('herdBossImporter & AnimalStatus archive detection', () => {
     );
     expect(preview.animals).toHaveLength(0);
     expect(preview.speciesDetected).toHaveLength(0);
+  });
+
+  it('reports an unreadable archive entry instead of treating it as an empty table', () => {
+    const csv = [
+      'ID,Species,Name,Tag,Sex,Status',
+      '201,Rabbit,Still Imports,SI1,Doe,Active',
+    ].join('\n');
+    const zip = zipSync({
+      'animals.csv': strToU8(csv),
+      'broken.json': strToU8('{ "animals": [ this is not json'),
+    });
+
+    const preview = HerdBossImporter.parse(
+      [{ fileName: 'export.zip', bytes: zip }],
+      makeEmptySnapshot(),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+
+    // The good entry still imports...
+    expect(preview.animals.map((animal) => animal.name)).toEqual(['Still Imports']);
+    // ...and the bad one is reported exactly once, naming the entry.
+    const unreadable = preview.warnings.filter((warning) => /could not be read/.test(warning));
+    expect(unreadable).toHaveLength(1);
+    expect(unreadable[0]).toContain('broken.json');
+    expect(unreadable[0]).toContain('Every other entry was still imported');
   });
 });

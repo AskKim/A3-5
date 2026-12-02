@@ -771,8 +771,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TypeScript zero-server showcase HTML + stock sheet generator must stay decoupled from DOM.',
   'IMP-054#src/domain/exporters/registry.ts#1':
     'Import/Export Hub exporter registry must retain breeder-showcase-html.',
-  'IMP-054#src/domain/syncAndExports.ts#1':
-    'JSON backup parser must preserve breeder contact info and animal asking prices.',
   'IMP-054#src/storage/webSqliteAdapter.ts#1':
     'SQLite schema v7+ must persist and migrate For-Sale columns and contact settings atomically.',
   'IMP-054#src/components/AnimalEditorModal.tsx#1':
@@ -1259,6 +1257,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The page converts the worker notice into a diagnostics entry and collects parked files at once, which is the only record a user or support reader can reach after an empty inbox.',
   'IMP-443#src/domain/__tests__/shareTargetIntake.test.ts#1':
     'These cases are the whole refusal matrix, and the worker cannot be booted in a test: without them a future refactor can silently turn every refusal back into an empty inbox.',
+  'IMP-452#src/hooks/useWorkspaceStore.ts#1':
+    'Every write failure in the app funnels through this one reporter, so its branches decide what the screen says and what diagnostics keeps; a broken arm turns a full device into a bare "Could not save".',
+  'IMP-452#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
+    'Eleven action suites stub the port, so only a real hook against a failing adapter executes the quota and generic arms; without this test either can regress silently.',
+  'IMP-452#src/storage/cloudAppFolderSync.ts#1':
+    'A cloud state that cannot be read or written leaves "not connected" after a reload, which is a real failure; the two warnings are what tell the user and support why it happened.',
+  'IMP-452#src/storage/__tests__/cloudAppFolderSync.test.ts#1':
+    'The corrupted-entry and refused-write cases are the only tests that execute those two warnings; the success paths never touch them.',
   'IMP-443#src/app/ports/__tests__/incomingFilePort.test.ts#1':
     'The notice handler is judged by the diagnostic it records, so an accepted and a refused share each have a test that fails if the page stops listening.',
   'IMP-442#prompts/preflight/uni/manifest/preflight.manifest.json#1':
@@ -1993,8 +1999,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The duplicate-tattoo override, the stale-chore shift flag and the average-vs-total milestone mode are the three decisions whose silent loss would write wrong herd records or leave scheduled chores on the wrong dates.',
   'IMP-231#src/domain/models.ts#1':
     'These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.',
-  'IMP-231#src/domain/syncAndExports.ts#1':
-    'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.',
   'IMP-231#src/domain/syncOutbox.ts#1':
     'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
   'IMP-231#src/storage/sqliteRowMappers.ts#1':
@@ -2005,8 +2009,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Any push trigger - `main` or `release` - turns a commit into a live publish; publishing is a manual press because this copy becomes the release branch.',
   'IMP-233#src/domain/models.ts#1':
     'These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.',
-  'IMP-233#src/domain/syncAndExports.ts#1':
-    'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.',
   'IMP-233#src/domain/syncOutbox.ts#1':
     'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
   'IMP-233#src/storage/sqliteRowMappers.ts#1':
@@ -3125,4 +3127,18 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The helper is the one place that pairs untracking with closing; if it stops deleting from the active set first, a threw close leaves the connection tracked forever.',
   'IMP-460#src/domain/models.ts#1':
     'The overrides must stay spread last; a default placed after them would silently override the caller and change what the importer and hook write.',
+  'IMP-233#src/domain/workspaceBackupParsing.ts#1':
+    'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import. The reader moved here with IMP-475, so the pin follows the code.',
+  'IMP-455#AGENTS.md#1':
+    'The rule has to carry the measurement that justifies it: without the wall clock the next reader is back to guessing that the suite cannot fit, and without the *not run* wording the honest fallback line disappears with it.',
+  'IMP-475#src/domain/syncAndExports.ts#1':
+    'The seven parse helpers stay reachable through the sync/export module: the exporter registry, the archive reader and the suite import them from there, so the split moved the bodies, not the public door.',
+  'IMP-475#src/domain/workspaceBackupParsing.ts#1':
+    'Every entity-family reader lives in the new module, and the vault-envelope refusal is part of that contract: a JSON file that is not this app\'s backup must fail here, before any record family is written.',
+  'IMP-475#src/domain/__tests__/syncAndExports.test.ts#1':
+    'The suite has to keep exercising the public entry point on both sides of the split - parse in, export out - because a moved reader the test no longer reaches can silently diverge from the writer.',
+  'IMP-054#src/domain/workspaceBackupParsing.ts#1':
+    'The two renamed marketplace fields have to survive the move into the parser module: an older backup that still says breederEmail or askingPriceCents must import without losing the seller contact or the asking price.',
+  'IMP-231#src/domain/workspaceBackupParsing.ts#1':
+    'The workspace-vocabulary rename is only safe if the reader accepts both names and a real boolean for the onboarding flag; anything stricter drops an existing workspace\'s name on restore.',
 };

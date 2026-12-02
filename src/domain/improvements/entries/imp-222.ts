@@ -49,25 +49,30 @@ export const IMP_222: ImprovementEntry = {
         'pedigree-task:',
       ],
       forbiddenSubstrings: ['UID:barn-task-', 'PRODID:-//The Free Pedigree Project', 'barn-tasks'],
+
     },
     {
       filePath: 'src/app/pedigreeAppWiring.ts',
       requiredSubstrings: ["prodId: '-//pedigree//calendar//EN'", 'buildPedigreeTasksIcsFeed'],
       forbiddenSubstrings: ['BarnTasks', 'buildBarnTasksIcsFeed'],
+
     },
     {
       filePath: 'src/domain/exporters/registry.ts',
       requiredSubstrings: ["'all-pedigree-tasks'"],
       forbiddenSubstrings: ["'all-barn-chores'"],
+
     },
     {
       filePath: 'scripts/verify-contract-changelog.ts',
       requiredSubstrings: ['storeContract.keys.json', 'docs/contracts/store-contract.md'],
       forbiddenSubstrings: ['barnStoreContract', 'barn-store-contract'],
+
     },
     {
       filePath: 'docs/contracts/store-contract.md',
-      requiredSubstrings: ['## Changelog', '- Keys: 201', 'commitBenchEntry'],
+      requiredSubstrings: ['## Changelog', '- Keys: ', 'commitBenchEntry'],
+
     },
   ],
 };

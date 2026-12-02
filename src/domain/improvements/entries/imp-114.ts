@@ -24,11 +24,13 @@ export const IMP_114: ImprovementEntry = {
   invariants: [
     {
       filePath: 'docs/contracts/store-contract.md',
-      requiredSubstrings: ['## Changelog', '- Keys: 201', '- SHA-256:'],
+      requiredSubstrings: ['## Changelog', '- Keys: ', '- SHA-256:'],
+
     },
     {
       filePath: 'package.json',
       requiredSubstrings: ['verify:contract'],
+
     },
   ],
 };

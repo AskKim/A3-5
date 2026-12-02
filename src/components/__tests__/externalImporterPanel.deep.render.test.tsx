@@ -846,8 +846,11 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
       buildPreview({ animals: [incomingAnimal()], stagedPhotos: [stagedPhoto()] })
     );
 
-    const caution = screen.getByRole('note');
-    expect(caution.textContent).toMatch(/Memory Caution/i);
+    // The panel now carries a sample-data note as well, so pick the caution by its own words.
+    const caution = screen
+      .getAllByRole('note')
+      .find((el) => /Memory Caution/i.test(el.textContent ?? ''));
+    expect(caution?.textContent).toMatch(/Memory Caution/i);
 
     fireEvent.click(screen.getByRole('button', { name: /Switch Import Photos to Compact \(960px\)/i }));
 

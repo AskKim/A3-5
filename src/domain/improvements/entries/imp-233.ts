@@ -21,6 +21,7 @@ export const IMP_233: ImprovementEntry = {
   files: [
     'src/domain/models.ts',
     'src/domain/syncAndExports.ts',
+    'src/domain/workspaceBackupParsing.ts',
     'src/domain/syncOutbox.ts',
     'src/domain/inputSanitization.ts',
     'src/storage/sqliteRowMappers.ts',
@@ -35,22 +36,27 @@ export const IMP_233: ImprovementEntry = {
       filePath: 'src/domain/models.ts',
       requiredSubstrings: ['export interface WorkspaceSettings', 'export interface WorkspaceSnapshot', 'export interface WorkspaceTask'],
       forbiddenSubstrings: ['export interface BarnSettings', 'export interface BarnDatabaseSnapshot', 'export interface BarnTask'],
+
     },
     {
-      filePath: 'src/domain/syncAndExports.ts',
+      filePath: 'src/domain/workspaceBackupParsing.ts',
       requiredSubstrings: ['rawSettings.workspaceName || rawSettings.warrenName', "typeof rawSettings.workspaceNameOnboarded === 'boolean'"],
+
     },
     {
       filePath: 'src/domain/syncOutbox.ts',
       requiredSubstrings: ["const fieldName = op.field_name;", 'settings as unknown as Record<string, unknown>'],
+
     },
     {
       filePath: 'src/storage/sqliteRowMappers.ts',
       requiredSubstrings: ['String(sRow.workspace_name)', 'extraSettings.workspaceNameOnboarded'],
+
     },
     {
       filePath: 'src/storage/opfsStorage.ts',
       requiredSubstrings: ['snapSettings?.workspaceName', 'parsed.workspaceName', 'JSON.stringify(next)'],
+
     },
   ],
 };

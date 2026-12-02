@@ -265,7 +265,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ['breeder-showcase-html', 'buildBreederShowcaseResult'],
       },
       {
-        filePath: 'src/domain/syncAndExports.ts',
+        filePath: 'src/domain/workspaceBackupParsing.ts',
         requiredSubstrings: ['breederEmail', 'askingPriceCents'],
       },
       {

@@ -61,25 +61,30 @@ export const IMP_427: ImprovementEntry = {
       filePath: 'scripts/chunk-cycle-allowlist.json',
       requiredSubstrings: ['[]'],
       forbiddenSubstrings: ['<->'],
+
     },
     {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"chunkCount": 118', '"staticEdges": 646'],
+      requiredSubstrings: ['"chunkCount": 118', '"staticEdges": 648'],
+
     },
     {
       filePath: 'src/storage/offThreadWorkerClient.ts',
       requiredSubstrings: ["from '@engine/storage/opfsStream'"],
       forbiddenSubstrings: ["'./opfsTempStream'"],
+
     },
     {
       filePath: 'src/storage/capturedIdeasStore.ts',
       requiredSubstrings: ["from '@engine/storage/opfsStream'"],
       forbiddenSubstrings: ["'./opfsTempStream'"],
+
     },
     {
       filePath: 'src/domain/importers/conflictResolver.ts',
       requiredSubstrings: ['isSampleTestingId'],
       forbiddenSubstrings: ["from '../sampleData'"],
+
     },
     {
       filePath: 'vite.config.ts',
@@ -89,6 +94,7 @@ export const IMP_427: ImprovementEntry = {
         'taskMaster',
         'cloudAppFolderSync',
       ],
+
     },
   ],
 };

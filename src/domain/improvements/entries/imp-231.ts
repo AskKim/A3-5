@@ -37,7 +37,7 @@ export const IMP_231: ImprovementEntry = {
       forbiddenSubstrings: ['export interface BarnSettings', 'export interface BarnDatabaseSnapshot', 'export interface BarnTask'],
     },
     {
-      filePath: 'src/domain/syncAndExports.ts',
+      filePath: 'src/domain/workspaceBackupParsing.ts',
       requiredSubstrings: ['rawSettings.workspaceName || rawSettings.warrenName', "typeof rawSettings.workspaceNameOnboarded === 'boolean'"],
     },
     {
