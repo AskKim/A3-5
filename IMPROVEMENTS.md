@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (531)
+## Logged Improvements (533)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3380,4 +3380,16 @@ Status:     active
 Id:         IMP-567
 Why:        A stale build that keeps loading itself, an update check fired from a tab the owner marked offline, and a cache purge that must never touch keeper data are exactly the cases nobody sees when they work — so they need tests, not hope.
 Changed:    `src/storage/pwaUpdateManager.ts`, `src/storage/__tests__/pwaUpdateRemainder.test.ts`, `docs/plans/handoff-coverage-pwa-update.yaml`, `src/domain/improvements/claims/IMP-567.json`, `src/domain/improvements/entries/imp-567.ts`, `src/domain/improvements/prose/imp-567.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — An Inch Mark In A Cell Stops Swallowing The Next Row
+Id:         IMP-569
+Why:        Notes with measurements are ordinary in this data ("5\" ear span", "12\" pipe"), and a spreadsheet that quietly loses the rows after the first inch mark is worse than one that refuses the file.
+Changed:    `src/features/csv-importer/csvParser.ts`, `src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts`, `src/domain/improvements/claims/IMP-569.json`, `src/domain/improvements/prose/imp-569.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Imported Numbers Read A Decimal Comma Instead Of Rescaling It
+Id:         IMP-570
+Why:        A weight that imports ten times too heavy is invisible in the table and wrong in every downstream calculation — growth curves, dosage, judging. The import is the one place it can be caught.
+Changed:    `src/features/csv-importer/csvParser.ts`, `src/features/csv-importer/csvImporter.ts`, `src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts`, `src/domain/improvements/claims/IMP-570.json`, `src/domain/improvements/prose/imp-570.ts`, `IMPROVEMENTS.md`
 Status:     active

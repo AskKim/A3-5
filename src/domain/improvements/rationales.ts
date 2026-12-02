@@ -15,6 +15,16 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-569#src/features/csv-importer/csvParser.ts#1':
+    "The check is one invariant of IMP-569 (`An Inch Mark In A Cell Stops Swallowing The Next Row`): the tokens `else if (ch === '\"' && currentCell === '') {` in src/features/csv-importer/csvParser.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-569#src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts#1':
+    "The check is one invariant of IMP-569 (`An Inch Mark In A Cell Stops Swallowing The Next Row`): the tokens `keeps every row when a value carries an inch mark`, `still reads a quoted delimiter and a doubled quote` in src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-570#src/features/csv-importer/csvParser.ts#1':
+    "The check is one invariant of IMP-570 (`Imported Numbers Read A Decimal Comma Instead Of Rescaling It`): the tokens `export function parseCsvNumber(raw: string): number {`, `(,\\d{3})+(\\.\\d+)?$/.test(s)` in src/features/csv-importer/csvParser.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-570#src/features/csv-importer/csvImporter.ts#1':
+    "The check is one invariant of IMP-570 (`Imported Numbers Read A Decimal Comma Instead Of Rescaling It`): the tokens `const n = parseCsvNumber(trimmed);` in src/features/csv-importer/csvImporter.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-570#src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts#1':
+    "The check is one invariant of IMP-570 (`Imported Numbers Read A Decimal Comma Instead Of Rescaling It`): the tokens `treats a comma as a decimal mark unless it groups three digits`, `rejects an unreadable number instead of importing a guess` in src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-562#src/domain/showDocuments.ts#1':
     "The check is one invariant of IMP-562 (`Show Class Brackets Use Calendar Months And The Local Day`): the tokens `calendarMonthsBetweenIso(animal.birthDateIso, refDate)` in src/domain/showDocuments.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-562#src/domain/woolFiber.ts#1':
