@@ -10,7 +10,7 @@
     "prompts-prose"
   ],
   "dataChunkKiB": 2017,
-  "dataPrecacheKiB": 580,
+  "dataPrecacheKiB": 581,
   "boot": {
     "maxChunks": 31,
     "maxKiB": 1274,
