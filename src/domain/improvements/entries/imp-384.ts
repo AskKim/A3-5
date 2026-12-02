@@ -47,7 +47,7 @@ export const IMP_384: ImprovementEntry = {
     },
     {
       filePath: 'scripts/README.md',
-      requiredSubstrings: ['derived from the registry source size'],
+      requiredSubstrings: ['derived from the source size of what renders into it'],
       rationale:
         'The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.',
     },

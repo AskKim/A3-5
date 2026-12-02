@@ -12,6 +12,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
+import { buildHerdStoreStub } from './support/herdStoreStub';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
 import { EconomicsLedgerScreen } from '../EconomicsLedgerScreen';
@@ -81,43 +82,15 @@ afterEach(() => {
 describe('HerdScreen', () => {
   it('renders the herd against the sample workspace and opens an animal editor', async () => {
     render(
-      <HerdScreen
+            <HerdScreen
+        store={buildHerdStoreStub(snapshot, { selectedAnimalId: null })}
         snapshot={snapshot}
         activeData={activeData}
-        allAnimals={allAnimals}
-        speciesProfiles={snapshot.speciesProfiles}
-        settings={settings}
-        selectedAnimalId={null}
-        onSelectAnimal={vi.fn()}
         onOpenPedigreeForAnimal={vi.fn()}
-        onSaveAnimal={vi.fn()}
-        onAddAnimalPhotos={vi.fn()}
-        onSetPrimaryAnimalPhoto={vi.fn()}
-        onUpdateAnimalPhotoCaption={vi.fn()}
-        onDeleteAnimalPhoto={vi.fn()}
-        onDeleteAnimal={vi.fn()}
-        onArchiveAnimals={vi.fn()}
-        onDeleteAnimalsBatch={vi.fn()}
-        onMigrateAnimalsSpecies={vi.fn()}
-        onToggleIncludePhotoOnPedigree={vi.fn()}
-        onAddCareLog={vi.fn()}
-        onDeleteCareLog={vi.fn()}
-        onIgnoreConflicts={vi.fn()}
-        onRestoreConflictAlert={vi.fn()}
         onConsumeWithdrawalFocus={vi.fn()}
-        onLoadFullPhoto={vi.fn(async () => null)}
-        onLoadFullPhotosBatch={vi.fn(async () => ({}))}
-        onOffloadAnimalsToOpfsArchive={vi.fn(async () => undefined)}
-        onRestoreArchivedHerdBundle={vi.fn(async () => undefined)}
-        onDownloadArchivedHerdBundle={vi.fn(async () => undefined)}
-        onDeleteArchivedHerdBundle={vi.fn(async () => undefined)}
         onOpenBench={vi.fn()}
-        onCompareGrowthForAnimals={vi.fn()}
-        onUpdateSettings={vi.fn()}
-        onSaveWoolHarvest={vi.fn()}
-        onDeleteWoolHarvest={vi.fn()}
-        onOpenHealthReference={vi.fn()}
-      />
+                    onOpenHealthReference={vi.fn()}
+            />
     );
     expect(screen.getAllByRole('button').length).toBeGreaterThan(5);
     expect(activeData.animals.length).toBeGreaterThan(0);

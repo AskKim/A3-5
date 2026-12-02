@@ -6,7 +6,8 @@
   "precacheKiB": 5877,
   "dataChunks": [
     "improvement-registry",
-    "ledger-prose"
+    "ledger-prose",
+    "prompts-prose"
   ],
   "dataChunkKiB": 1416,
   "dataPrecacheKiB": 0,
