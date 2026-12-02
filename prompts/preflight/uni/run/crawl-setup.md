@@ -18,6 +18,7 @@
 - `public/robots.txt`: `Allow: /`, one absolute `Sitemap:` line built from the `%SITE_URL%` token (never a hardcoded repository name), and a `Disallow:` line for every large non-page artifact the build ships. Today that is `%SITE_BASE%prompts-manifest.json` (218 KB of prompt text the Prompts Directory fetches at runtime). A `Disallow:` on the app shell, `/assets/`, or `manifest.webmanifest` is a HIGH defect.
 - `public/sitemap.xml`: absolute `<loc>` entries only, `<lastmod>` in `YYYY-MM-DD`, and no localhost or preview hostname. Count the `<loc>` entries and report that number as the **indexable URL budget**. One `<loc>` for a multi-screen app is a finding, not a pass.
 - `public/404.html`: must exist, must send visitors to `%SITE_BASE%` (search and hash preserved), and must carry `<meta name="robots" content="noindex">`. It is a redirect stub, not a page: without `noindex` every mistyped URL is a thin/soft-404 candidate that a crawler may index.
+- **The machine form is two repo gates, not a re-read:** `verify:site-identity` (canonical/sitemap/`404.html`/robots agreement, run in `ci.yml` and `deploy-pages.yml`) and `verify:indexability` (one emitted page per `<loc>`, self-referential canonical, no-JS text floor) assert this section exactly. A Phase A sandbox cannot build, so record `deferred_gates: ["verify:site-identity", "verify:indexability"]` for `crawl-guide`; never report either gate as passing, and never derive by hand what a gate already asserts.
 - **Link graph:** count the `<a href>` elements in `dist/index.html` and in the app's navigation. A single-page app that renders zero `?route=` anchors offers a crawler no edges at all — record `anchors=<n> routeAnchors=<n>` and treat zero route anchors as HIGH.
 - **Non-content targets:** for every real `<a href>` in the document, resolve where it goes. A link that renders a blocked or empty state — a cache-reset notice, an error card — is a page a crawler can index that is not the product: MED. **Confirm the anchor is parsed markup first.** A `grep` hit on `<a href=` inside an inline `<script>` string is not a link, and reporting one as a trap is a false positive that buries the real finding.
 
@@ -28,15 +29,15 @@
 - **Metadata agreement:** the same product sentence must serve as the `meta description`, `og:description`, `twitter:description`, JSON-LD `description` and manifest `description`. Count every source that disagrees. More than one distinct sentence is a LOW finding — entity matching and snippet selection both suffer when the five sources say five things.
 - Confirm the app is fully static: no backend, no required env var, so indexing cannot leak private data.
 
-# 3\. Crawler View — What A Non-JS Crawler Actually Receives
+# 3\. Crawler View — Deferred To `crawl-guide`
 
-Run this after the subpath build and quote the line it prints:
+This measurement reads `dist/index.html`, and a Phase A sandbox builds nothing. Record `CRAWLER VIEW: UNVERIFIED (no dist/ in Phase A)` in the report and leave the measurement to `crawl-guide` §3, which runs it on the subpath build. Do not run the command below here, and do not report a number you did not measure:
 
 ```bash
 node -e "const fs=require('fs');const h=fs.readFileSync('dist/index.html','utf8');const body=h.split('<body')[1]||'';const clean=body.replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<style[\s\S]*?<\/style>/gi,'').replace(/<noscript[\s\S]*?<\/noscript>/gi,'');const txt=clean.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();const h1=(clean.match(/<h1\b/gi)||[]).length;console.log('CRAWLER_VIEW text='+txt.length+' h1='+h1)"
 ```
 
-- FAIL when `text` is under 400 characters or `h1` is `0`: the site ships a JavaScript-only shell and a non-rendering crawler receives no page content. Record it as `[CRIT] no server-rendered content` and name the fix (static copy in `index.html`, a prerendered landing page, or an SSR adapter) — never report it as fixed when it was only reported.
+- In `crawl-guide`: FAIL when `text` is under 400 characters or `h1` is `0`: the site ships a JavaScript-only shell and a non-rendering crawler receives no page content. Record it as `[CRIT] no server-rendered content` and name the fix (static copy in `index.html`, a prerendered landing page, or an SSR adapter) — never report it as fixed when it was only reported.
 - Report the **indexable URL space** beside it: `<loc>` count vs the number of app screens. When every screen sits behind a query parameter (`?route=`), say so plainly: the app is crawlable but only one URL can ever carry content.
 
 # 4\. Crawl Traps And Shipped Artifacts
