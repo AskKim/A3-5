@@ -70,8 +70,7 @@ export type {
   ResolvedBinderPalette,
 } from './binderSections';
 
-// The binder's public types are declared in `binderSections.ts` beside the page builders and
-// re-exported here unchanged, so consumers keep importing them from `@domain/binder`.
+
 
 /**
  * Normalizes a `#RRGGBB` hex string and automatically ensures dark, high-contrast legibility

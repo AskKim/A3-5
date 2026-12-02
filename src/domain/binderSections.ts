@@ -48,11 +48,7 @@ import type { PedigreeSlot } from './pedigreeCalculator';
 import { computeAnimalShowSummary } from './showResults';
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import { escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
-/**
- * Binder types live here, beside the page builders that use them, so `binder.ts` can import this
- * module without this module importing `binder.ts` back (that cycle was the one thing keeping the
- * extraction from being a one-way dependency). `binder.ts` re-exports every one of them unchanged.
- */
+/** Color PS paper mode: workspace accents on white paper, or pure black ink. */
 export type BinderColorMode = 'color' | 'ink_saver';
 
 export interface BinderOptions {
@@ -102,6 +98,7 @@ export interface AnimalKinshipSummary {
   inHerdRelatives: BinderRelatedAnimalEntry[];
   noteworthyRelatives: BinderRelatedAnimalEntry[];
 }
+
 
 /** Everything the page builders read, derived once by `generateSpeciesBinderHtml`. */
 export interface BinderSectionContext {
