@@ -2,20 +2,23 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The written explanation for IMP-529.
- * PART 2 — FOR AI / DEVELOPERS: Lazily resolved prose for one entry.
+ * PART 1 — FOR HUMANS: The written explanation for IMP-529, kept out of the boot payload.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Lazily resolved prose for one frozen-part entry: `loadImprovementsProse()` dynamic-imports the
+ * generated `./index.ts` beside this file, so the ledger renders the same words without them
+ * riding in the data chunk.
  */
 import type { ImprovementProse } from '../types';
 
 export const PROSE_IMP_529: ImprovementProse = {
   summary:
-    'The herd screen kept seven separate `useState` calls for list state — the search query, the filter tab, the sort order, the carrier filter mode and trait query, the ticked animal ids and the batch-delete confirmation. They are now one action-typed reducer in `src/components/herd/useHerdFilterState.ts`, with the same names, the same initial values (the tab still defaults to `Active` in a sample-only workspace and `all` otherwise) and memoised setters that accept a plain value or an updater, matching `useAnimalEditorForm`. `HerdFilterTab` and `HerdSortOption` moved into the hook module and are imported back into the screen, which went from 3,135 to 3,130 lines and from 46 to 39 `useState`. Equivalence was rendered from a worktree at `71a8b65d` with the herd registry\'s own fixture: the list (16,297 B `5256d872…`), a filter tab applied (10,814 B `e5c127c0…`), a search applied (9,419 B `6b3a9876…`), a sort applied (9,419 B `6b3a9876…`, identical because the search had narrowed the list to one row) and a bulk selection with the batch bar open (20,937 B `f6eaa914…`) all hash byte-identically, nothing normalised. `herdFilterState.test.tsx` covers the defaults, per-concern isolation, updater setters for the selection and flag, and setter stability. The `renderPenCard` extraction is still open and is recorded as such.',
+    '`HerdBossImporter.parse` was a 1,698-line method that indexed the export and then ran three ordered passes over the same locals. It now reads `return runHerdBossImport(inputs, existingSnapshot, options);`, and that runner names its work: `prepareHerdBossImport` indexes the archive and allocates every accumulator once, `importPrimaryTables` runs PASS 1, `resolveSireDamReferences` runs PASS 2, `importSecondaryRecords` runs PASS 3, and `stagePhotosAndFinishImport` stages photos, builds the QA diagnostics and returns the preview. The two counters the earlier passes share are getter/setter pairs on the state, so the closure that creates placeholder ancestors still reaches the final counts. No row, ordering, warning, rejection or written value changed: the four HerdBoss suites pass with their existing assertions.',
   userIntent:
-    'One hook owns what the herd list shows; the remaining HerdScreen row work is the pen-card extraction.',
+    'Keep the HerdBoss import reviewable — one named pass per CSV family — without changing a single imported value, and without a reader having to hold 1,698 lines in their head to check one pass.',
   restorePlaybook: [
-    'Keep the hook call after the sample-only memo: the tab default reads that memo, and moving it earlier would open a sample workspace on `all`.',
-    'Keep `HerdFilterTab`/`HerdSortOption` exported from the hook module: the screen and the hook must share one definition or the filter comparisons drift.',
-    'Re-run the five-snapshot comparison against a worktree at the pre-change commit before landing.',
-    'Next slice: `renderPenCard` at `FacilityPenBoard.tsx:340` — extract it as a component with a prop interface over the board bindings; that work is recorded in the handoff row.',
+    'The passes run in order: animals and cages first, then Sire/Dam resolution, then breedings, weights, care, notes and shows, then photo staging and the QA preview. Reordering them changes what an unresolved parent can link to.',
+    'The placeholder-ancestor and resolved-link counters live on the state through getters and setters, because the ancestor-creating closure is declared during preparation and still increments them.',
+    'Every accumulator is created once in `prepareHerdBossImport` and passed down; a pass that re-reads it from the archive would double the diagnostics.',
   ],
 };

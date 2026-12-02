@@ -1,9 +1,12 @@
 # `scripts/` — Verification Gates and Tooling
 
 Every script here is a gate or a generator. Gates read the repo and exit non-zero on drift; they never
-edit source. Four commands write, each behind an explicit flag: `list-modules.ts --write`,
-`regen-ledgers.ts --write`, `verify-dual-audience.ts --write-allowlist` and
-`verify-chunk-graph.ts --write-budget`.
+edit source. Several commands write, each behind an explicit flag; the most used are
+`list-modules.ts --write`, `regen-ledgers.ts --write`, `verify-dual-audience.ts --write-allowlist` and
+`verify-chunk-graph.ts --write-budget`, and the rest are marked in the table below.
+
+`sites-stage.mjs` is the one non-gate script here: it stages `dist/` for the hosted copy, described in
+[`sites/README.md`](../sites/README.md).
 
 Run the whole set with `npm run verify`, which is two steps: `npm run verify:gates` runs the chained
 gates below (about twenty seconds) and `npm run verify:coverage` runs the whole suite under the
@@ -11,7 +14,7 @@ coverage floors (minutes), so a shell with a five-minute cap can run either half
 closes by printing the half it did not run — the gates half names the coverage floor, the coverage
 half names the gates — so neither green half can be quoted as a full pass; only `npm run verify`, or
 the two halves in order, is one. The umbrella
-deliberately excludes the two build-dependent gates (`verify:chunks`,
+deliberately excludes the three build-dependent gates (`verify:chunks`,
 `verify:hidden-omission`, `verify:site-identity`), so a full local pass is:
 
 ```bash
