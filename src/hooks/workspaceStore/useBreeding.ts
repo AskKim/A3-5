@@ -28,6 +28,7 @@ import type {
 import type { LitterOffspringDraft } from '../../domain/animalConflicts';
 import {
   addDaysIso,
+  createEmptyAnimal,
   applyAnimalNamePrefix,
   generateUuid,
   normalizeCalendarSyncSettings,
@@ -137,32 +138,17 @@ export async function logBreedingAction(
     const ts = deps.nowIsoUtc();
 
     const buildQuickParent = (rawName: string, sex: 'Male' | 'Female'): Animal => ({
-      id: generateUuid(),
-      tattoo: '',
-      name: rawName.trim(),
-      species: sp.name,
-      breed: '',
-      variety: '',
-      sex,
-      status: 'Active',
-      archived: false,
-      needsAttention: true,
-      birthDateIso: '',
-      weightGrams: 0,
-      genotype: [],
-      genotypeRaw: '',
-      registrationNumber: '',
-      grandChampionNumber: '',
-      legsCount: 0,
-      cageLocation: '',
-      breederName: '',
-      ownerName: '',
-      sireId: '',
-      damId: '',
-      notes: 'Quick-added during breeding entry — review and complete record details.',
-      _rev: 1,
-      createdAt: ts,
-      updatedAt: ts,
+      ...createEmptyAnimal({
+        id: generateUuid(),
+        name: rawName.trim(),
+        species: sp.name,
+        sex,
+        needsAttention: true,
+        notes: 'Quick-added during breeding entry — review and complete record details.',
+        _rev: 1,
+        createdAt: ts,
+        updatedAt: ts,
+      }),
     });
 
     const newlyCreatedParents: Animal[] = [];

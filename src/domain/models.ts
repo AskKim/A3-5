@@ -3135,6 +3135,39 @@ export function buildEmptyFallbackSettings(): WorkspaceSettings {
 }
 
 /** Empty snapshot with fallback settings and the preset species only. */
+/**
+ * Builds an animal record with every defaulted field filled in, so a caller that only knows the
+ * identifying facts (id, name, species, sex) does not paste the same twenty-line literal. Anything a
+ * caller needs differently — status, archived, needsAttention, notes, timestamps — is an override, and
+ * overrides win in the order they are spread.
+ */
+export function createEmptyAnimal(
+  overrides: Partial<Animal> & Pick<Animal, 'id' | 'name' | 'species' | 'sex'>
+): Animal {
+  return {
+    tattoo: '',
+    breed: '',
+    variety: '',
+    status: 'Active',
+    birthDateIso: '',
+    weightGrams: 0,
+    genotype: [],
+    genotypeRaw: '',
+    registrationNumber: '',
+    grandChampionNumber: '',
+    legsCount: 0,
+    cageLocation: '',
+    breederName: '',
+    ownerName: '',
+    sireId: '',
+    damId: '',
+    notes: '',
+    createdAt: '',
+    updatedAt: '',
+    ...overrides,
+  };
+}
+
 export function buildEmptyShellSnapshot(): WorkspaceSnapshot {
   const ts = nowIsoUtc();
   return {
