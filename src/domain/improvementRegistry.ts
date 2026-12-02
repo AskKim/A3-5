@@ -461,34 +461,10 @@ export function getImprovementsByRelease(
 }
 
 /**
- * Renders one entry's automated invariants (shared by the legacy and contract-shaped blocks).
- */
-function pushInvariantLines(
-  lines: string[],
-  entry: ImprovementEntry,
-  why: readonly string[]
-): void {
-  lines.push('**Automated Invariants Checked:**');
-  for (const [invIdx, inv] of entry.invariants.entries()) {
-    const reqList = inv.requiredSubstrings.map((s) => `\`${s}\``).join(', ');
-    const suffix = why[invIdx]
-      ? ` — *${clipLedgerProse(why[invIdx], LEDGER_PROSE_LIMITS.rationale)}*`
-      : '';
-    lines.push(`- \`${inv.filePath}\` must contain ${reqList}${suffix}`);
-    if (inv.forbiddenSubstrings && inv.forbiddenSubstrings.length > 0) {
-      const forbList = inv.forbiddenSubstrings.map((s) => `\`${s}\``).join(', ');
-      lines.push(`  - Forbidden regression: ${forbList}`);
-    }
-  }
-}
-
-/**
- * `Changed:` value for a contract-shaped entry: paths, each tagged with the commit when known.
+ * `Changed:` value: the paths the entry touched.
  */
 function formatChangedPaths(entry: ImprovementEntry): string {
-  return entry.files
-    .map((file) => (entry.commitSha ? `\`${file}\` @ ${entry.commitSha}` : `\`${file}\``))
-    .join(', ');
+  return entry.files.map((file) => `\`${file}\``).join(', ');
 }
 
 /**
@@ -539,9 +515,6 @@ export function formatImprovementsMarkdown(
   rationales?: ImprovementRationaleMap,
   prose?: ImprovementProseMap
 ): string {
-  const alpha2Count = entries.filter(isAlpha2Improvement).length;
-  const alpha3Count = entries.filter(isAlpha3Improvement).length;
-
   const lines: string[] = [
     ...formatLedgerHeader('improvements'),
     '',
@@ -553,11 +526,6 @@ export function formatImprovementsMarkdown(
     'longer holds and prints that entry’s restoration playbook. Per-entry invariants and playbooks are',
     'kept whole in the registry and in the recovery bundle exported from Settings → Diagnostics &',
     'Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, not the checklist.',
-    '',
-    '## Release Milestone Classification',
-    '',
-    `- **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** \`IMP-001\` through \`IMP-064\` (${alpha2Count} improvements).`,
-    `- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** \`IMP-065\` onwards (${alpha3Count} improvements).`,
     '',
     '## Topics',
     '',
@@ -592,6 +560,7 @@ export function formatImprovementsMarkdown(
     if (entry.decidedOn) {
       const status = entry.status ?? 'active';
       lines.push(`## ${entry.decidedOn} — ${entry.title}`);
+      lines.push(`Id:         ${entry.id}`);
       lines.push(`Why:        ${clipLedgerProse(proseText.userIntent, LEDGER_PROSE_LIMITS.why)}`);
       lines.push(`Changed:    ${formatChangedPaths(entry)}`);
       if (entry.rejected) {
@@ -608,27 +577,23 @@ export function formatImprovementsMarkdown(
       continue;
     }
 
-    const rel = getImprovementRelease(entry);
-    const relLabel = IMPROVEMENT_RELEASE_LABELS[rel] ?? rel;
-    const sourceBadge =
-      entry.source === 'github-preserved' ? 'Preserved Upstream Feature' : 'Session Improvement';
+    const status = entry.status ?? 'active';
     lines.push(`### ${entry.id}: ${entry.title}`);
     lines.push('');
-    lines.push(`- **Release Milestone:** ${relLabel} (\`${rel}\`)`);
+    lines.push(`Why:        ${clipLedgerProse(proseText.userIntent, LEDGER_PROSE_LIMITS.why)}`);
+    lines.push(`Changed:    ${formatChangedPaths(entry)}`);
     lines.push(
-      `- **Category:** ${IMPROVEMENT_CATEGORY_LABELS[entry.category]} (\`${entry.category}\`)`
+      `Status:     ${
+        status === 'superseded' && entry.supersededBy
+          ? `superseded by ${entry.supersededBy}`
+          : status
+      }`
     );
-    lines.push(`- **Origin:** ${sourceBadge}`);
-    lines.push(`- **User Goal:** ${clipLedgerProse(proseText.userIntent, LEDGER_PROSE_LIMITS.why)}`);
-    lines.push(`- **Summary:** ${clipLedgerProse(proseText.summary, LEDGER_PROSE_LIMITS.summary)}`);
-    lines.push(`- **Tracked Files:** ${entry.files.map((f) => `\`${f}\``).join(', ')}`);
-    lines.push('');
-    pushInvariantLines(lines, entry, resolveEntryRationales(entry, rationales));
-    lines.push('');
-    lines.push('**Restoration Playbook if Overwritten:**');
-    proseText.restorePlaybook.forEach((step, idx) => {
-      lines.push(`${idx + 1}. ${step}`);
-    });
+    if (proseText.restorePlaybook.length > 0) {
+      lines.push(
+        'The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).'
+      );
+    }
     lines.push('');
   }
 

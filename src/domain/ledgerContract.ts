@@ -96,6 +96,7 @@ interface LedgerContractReport {
 const SHAPE_BLOCK: Record<LedgerKind, readonly string[]> = {
   improvements: [
     '#   ## YYYY-MM-DD — short imperative title',
+    '#   Id:         IMP-NNN (keeps the id grep-able under a dated heading)',
     '#   Why:        the problem this solved',
     '#   Changed:    path(s), with @ <commit-sha> where the state matters',
     '#   Rejected:   the alternative considered and why it lost (omit if none)',
@@ -154,6 +155,7 @@ const HEADER_FRAGMENTS: Record<LedgerKind, readonly string[]> = {
     'do not backfill them',
     'npm run regen:ledgers',
     '## YYYY-MM-DD — short imperative title',
+    'Id:         IMP-NNN (keeps the id grep-able under a dated heading)',
     'Rejected:   the alternative considered and why it lost',
     'Status:     active | reverted | superseded by <entry>',
     `${LEDGER_DECISIONS_DIR}/NNNN-slug.md`,
@@ -190,7 +192,7 @@ const LEGACY_ENTRY_HEADING = /^### [A-Z]{2,4}-\d{3}:/;
 
 const ADMIN_SECTION_HEADING = /^## (?:Logged|Release|Quick|Decision)\b/;
 
-const FIELD_LINE = /^(Prompt|Why|Changed|Rejected|Supersedes|Status):[ \t]*(.*)$/;
+const FIELD_LINE = /^(Prompt|Id|Why|Changed|Rejected|Supersedes|Status):[ \t]*(.*)$/;
 
 const STATUS_PATTERN: Record<LedgerKind, RegExp> = {
   improvements: /^(?:active|reverted|superseded by \S.*)$/,
@@ -348,6 +350,13 @@ export function evaluateLedgerContract(
     }
 
     if (kind === 'improvements') {
+      const idLine = entry.fields.get('Id')?.join(' ').trim();
+      if (idLine && !/^IMP-\d{3,}$/.test(idLine)) {
+        violations.push({
+          heading: entry.heading,
+          issue: `invalid Id "${idLine}" — expected IMP-NNN`,
+        });
+      }
       const changed = entry.fields.get('Changed')?.join(' ') ?? '';
       if (changed && !PATH_TOKEN.test(changed)) {
         violations.push({

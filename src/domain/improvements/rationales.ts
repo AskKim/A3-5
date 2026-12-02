@@ -3139,4 +3139,44 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The crawl surface follows the switch only while prerender reads the visible set and prunes the copied sitemap; a rebuild of both lists by hand is how a hidden screen keeps its page.',
   'IMP-482#src/app/moduleSharedCode.ts#1':
     'The shared-code register is the honest half of "why is this code still here?"; without `keptBy` the gate cannot prove the statement, and the entry becomes an excuse.',
+  'IMP-465#src/domain/improvements/registryBudget.ts#1':
+    'The policy is what makes a new field a compile error, and the per-entry allowance is what separates one more fix from one more field on all of them; removing either returns the registry to runaway growth.',
+  'IMP-465#scripts/verify-improvements.ts#1':
+    'The gate has to measure the tree itself and be the only way a cap moves, or the budget becomes a comment that drifts from the payload it describes.',
+  'IMP-465#src/domain/improvements/README.md#1':
+    'The folder README is what a chat reads before adding a field; a guard it does not mention is a surprise failure in somebody else’s commit.',
+  'IMP-466#src/domain/improvements/rationales.ts#1':
+    'The map is the only home for an explanation after this row, so an entry whose key is missing leaves its invariant unexplained and the suite fails on it.',
+  'IMP-466#src/domain/improvements/registryBudget.ts#1':
+    'Zero inline bytes and zero dead keys are the ratchet that keeps the evacuation done; without the measure, the next inline rationale or orphan explanation is invisible again.',
+  'IMP-466#src/domain/improvements/README.md#1':
+    'The folder README is what a chat reads before logging; an explanation rule it does not state is a private convention that will be broken.',
+  'IMP-467#src/domain/ledgerContract.ts#1':
+    'The contract owns the shape: if the Id line leaves the shape block or the parser, a new entry renders ungreppable again and nothing fails.',
+  'IMP-467#src/domain/improvementRegistry.ts#1':
+    'The renderer is the only place that decides what an id line looks like in both shapes; a second copy elsewhere would drift from the parser.',
+  'IMP-467#src/domain/improvements/types.ts#1':
+    'The field was never populated and its removal is what lets `Changed:` be a path list, so it must not creep back as a dead property.',
+  'IMP-467#IMPROVEMENTS.md#1':
+    'The ledger itself is the proof: a regenerated file without Id lines or with the stale milestone section means the render was bypassed.',
+  'IMP-481#src/hooks/useWorkspaceStore.ts#1':
+    'A full disk must surface as a message naming the action, not a silent no-op; the safeguard keeps the session usable while making the failed write visible.',
+  'IMP-481#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
+    'The test is the proof this path stays covered: it forces the scheduler throw and asserts the local write survives while the failure is reported.',
+  'IMP-481#src/domain/importers/herdBossImporter.ts#1':
+    'One unreadable entry must be counted and reported without discarding the rest of the file; a silent skip turns a corrupt import into missing animals.',
+  'IMP-481#src/storage/localSyncChannels.ts#1':
+    'A checkpoint that cannot be read is a resync, not a crash; logging it is what distinguishes a lost handle from a lost workspace.',
+  'IMP-481#src/storage/opfsStorage.ts#1':
+    'The backup read failure decides whether restore proceeds; a swallowed rejection would present an empty vault as a valid one.',
+  'IMP-481#src/engine/storage/opfsStream.ts#1':
+    'The stream adapter reports read errors through its callback so the caller decides; dropping the error here loses the only signal that a chunk failed.',
+  'IMP-481#src/engine/bridge/platformBridge.ts#1':
+    'Each bridge failure carries its own code so diagnostics can tell an external URL refusal from a post failure from a teardown failure.',
+  'IMP-481#src/native/pedigreeBridge.ts#1':
+    'An incoming-file listener that fails silently means the feature simply stops working; the code makes that visible in the diagnostics log.',
+  'IMP-481#src/storage/reminderScheduler.ts#1':
+    'A reminder that cannot be shown is user-visible data loss; logging the due reminder keeps the failure auditable.',
+  'IMP-481#src/app/ports/incomingFile.tsx#1':
+    'A dropped, undecodable incoming file must be named, because otherwise a share from another app looks like it succeeded.',
 };
