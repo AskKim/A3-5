@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (506)
+## Logged Improvements (507)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3230,4 +3230,10 @@ Status:     active
 Id:         IMP-544
 Why:        Answer from evidence, and say what that evidence is before the conclusion — without ever turning a reporting habit into a check that can fail or block a mission.
 Changed:    `AGENTS.md`, `docs/RECEIPTS_SKILL.md`, `docs/README.md`, `docs/agent/AGENT_READING_MAP.md`, `scripts/audit-docs.ts`, `src/domain/improvements/entries/imp-544.ts`, `src/domain/improvements/prose/imp-544.ts`, `src/domain/improvements/claims/IMP-544.json`
+Status:     active
+
+## 2026-12-02 — The PDF Writer Byte Helpers And File Tail Are Two Modules
+Id:         IMP-545
+Why:        Take the byte-level plumbing out of the PDF exporter so a reader can work on the pedigree layout without scrolling past ASCII folding and xref offsets, without changing a single byte of a printed pedigree.
+Changed:    `src/domain/pdfExporter.ts`, `src/domain/pdf/pdfPrimitives.ts`, `src/domain/pdf/pdfDocument.ts`, `src/domain/__tests__/pdfPrimitives.test.ts`, `src/domain/__tests__/pdfDocument.test.ts`, `src/domain/improvements/entries/imp-545.ts`, `src/domain/improvements/prose/imp-545.ts`, `src/domain/improvements/claims/IMP-545.json`
 Status:     active
