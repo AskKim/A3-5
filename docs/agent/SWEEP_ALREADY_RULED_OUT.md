@@ -52,23 +52,17 @@ The suite beside each fix is the witness: `src/storage/__tests__/tagAndReceiptTh
 | Plan rows point at code | Resolved the first field of every step row across `docs/plans/*.yaml` against the tree | 51 rows; the 9 that do not resolve name files the plan intends to create (`scripts/verify-zero-coverage.ts`, four planned test files), a `registry-part-*.ts` wildcard and the `verify` command — no stale anchor |
 | Zoom focal math (`zoomFocalPoint`) | Round-trip against a moving-content model | The drift the first model showed was the model's constant-height assumption, not the code |
 
-### Open leads — not defects yet
+### The three leads, each closed by running it
 
-These are the places a later sweep should point at first, with what would settle each one. None of
-them is provable without an argument this campaign has not made.
+| Lead | What was run | Verdict |
+| --- | --- | --- |
+| `allocateNextLogicalCounter` timestamp-vs-counter trim | Stubbed only the storage surface so `setItem` throws for one allocation and works either side; drove the real `allocateNextLogicalCounter`, `buildDeltaFilePayload`, `getExportedSyncCounter` and `selectExportedOperationsToTrim` | **Real defect, landed as IMP-583.** Counters 1, 2, 3, then `Date.now()` under the refused write, then 4 after recovery; a delta carrying the first four set the watermark to the timestamp, and the trim returned the counter-4 operation — a change no delta had carried. The allocator is now monotonic per tab (`lastIssuedLogicalCounter`), so the same run returns `[]`. |
+| `finiteNonNeg` fallback audit | Fed every non-zero fallback a negative through the real mappers (`mapSpeciesProfileRow`, `mapCageRow`) | **Not a defect.** `-5` gestation, `-1` rebreed and `-9` wean days come back as the species defaults 31/28/42, and `-3` capacity comes back as 1 through `Math.max(1, …)`; the wool sanitizer uses the same pattern and drops the field when the result is not positive. Every non-zero fallback is a documented default, never a plausible wrong number. |
+| Archive/OPFS salvage against a hand-built corrupt vault | Called the real `unpackArchivedAnimalBundle` with eight bytes of garbage and with a truncated ZIP local header | **Not a defect.** Both throw `Could not open ZIP archive … Ensure the file is a valid, uncorrupted .zip archive.` — a corrupt archive is refused at the boundary instead of being unpacked into a partial herd. |
 
-- `allocateNextLogicalCounter` (`src/storage/localSyncChannels.ts`) returns `Date.now()` when storage
-  is unavailable and a small counter when it is empty. A counter that fell from a timestamp to `1`
-  while the exported watermark stayed at the timestamp would let the outbox trim drop unexported
-  work — it needs a reachable sequence (site data evicted mid-session, outbox over its cap, delta
-  written before and after) before it is a bug.
-- `finiteNonNeg(raw, fallback)` in `src/storage/sqliteRowMappers.ts` returns the fallback for a
-  negative stored value. Every caller seen passes `0`; a caller passing anything else would turn a
-  corrupt negative into that number, so audit call sites before adding one.
-- Archive/restore round trips (`archiveAndImportWorker`) and OPFS salvage/prune arms are covered by
-  tests but have not been property-checked against a hand-built corrupt vault.
-- Chunk and precache budgets move whenever prose is added to a record; re-record only the budgets the
-  real growth needs, never to make a red check green.
+Still worth a later pass (no defect shown yet): chunk and precache budgets move whenever prose is
+added to a record, so re-record only the budgets the real growth needs, never to make a red check
+green.
 
 ### How to re-verify the ledger's own claims
 
