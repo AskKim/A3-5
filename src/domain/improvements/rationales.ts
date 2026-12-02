@@ -15,6 +15,12 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-548#src/domain/syncOutbox.ts#1':
+    "This invariant pins code that a rename or refactor moved; the tokens are checked where they now live so the entry keeps describing the real module rather than the file it used to share.",
+  'IMP-548#src/domain/syncOutbox/diffing.ts#1':
+    "This invariant pins code that a rename or refactor moved; the tokens are checked where they now live so the entry keeps describing the real module rather than the file it used to share.",
+  'IMP-548#src/domain/syncOutbox/merge.ts#1':
+    "This invariant pins code that a rename or refactor moved; the tokens are checked where they now live so the entry keeps describing the real module rather than the file it used to share.",
   'IMP-535#src/native/pedigreeBridgeDeadArms.test.ts#1':
     "The check is one invariant of IMP-535 (`The Native Bridge Failure Arms Actually Run`): the tokens `BACK_HANDLER_ERROR`, `IOS_SYNC_SNAPSHOT_FAILED`, `ANDROID_POST_MESSAGE_FAILED`, `WEB_SHARE_FALLBACK` in src/native/pedigreeBridgeDeadArms.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-536#src/storage/__tests__/opfsDeadArms.test.ts#1':
@@ -3458,15 +3464,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   "IMP-546#src/domain/backupArchive.ts#1":
     "The check is one invariant of IMP-546 (`Both Backup Builders Share One Photo Layout`): `selectArchivePhotos`, `archivePhotoPlacement` and their single call site keep both builders laying photos out through one function, so the two archives cannot disagree about where a photo lands. It is evaluated with the entry and never added as a second copy of the same check.",
   "IMP-547#src/hooks/workspaceStore/useSyncActions.ts#1":
-    "The check is one invariant of IMP-547 (`One Dependency List For Both Delta-Sync Callbacks`): `const deltaSyncDeps`, `rebuildMaxRevIndex` and the `deltaSyncDeps` reference keep both callbacks reading one dependency list, so a value added to one path cannot silently go stale in the other. It is evaluated with the entry and never added as a second copy of the same check.",
-  'IMP-537#scripts/audit-docs.ts#1':
+    "The check is one invariant of IMP-547 (`One Dependency List For Both Delta-Sync Callbacks`): `const deltaSyncDeps`, `rebuildMaxRevIndex` and the `deltaSyncDeps` reference keep both callbacks reading one dependency list, so a value added to one path cannot silently go stale in the other. It is evaluated with the entry and never added as a second copy of the same check.",  'IMP-537#scripts/audit-docs.ts#1':
     "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (`Seven read-only checks`, `wiring-guide references`, `which ${WIRING_GUIDE} does not define`, `has no such heading`) are what keep that promise in `scripts/audit-docs.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-537#scripts/README.md#1':
     "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (``Wiring:` head pointer naming a section`, `does not resolve`) are what keep that promise in `scripts/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
-  'IMP-548#src/domain/syncOutbox.ts#1':
-    "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): these tokens (`} from './syncOutbox/diffing';`, `export { mergeDeltaOperations } from './syncOutbox/merge';`) are what keep that promise in `src/domain/syncOutbox.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
-  'IMP-548#src/domain/syncOutbox/diffing.ts#1':
-    "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): these tokens (`export function diffSnapshotsToSyncOperations(`, `export function stripPhotoBlobsForSync(`) are what keep that promise in `src/domain/syncOutbox/diffing.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
-  'IMP-548#src/domain/syncOutbox/merge.ts#1':
-    "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): these tokens (`export function mergeDeltaOperations(`, `case 'judgeExpense':`) are what keep that promise in `src/domain/syncOutbox/merge.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
 };
