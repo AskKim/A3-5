@@ -639,12 +639,12 @@ export function useSyncActions(deps: SyncActionsDeps) {
           await refreshVaultAndArchives();
           notify(
             initialSeed === 'sample'
-              ? `Reloaded the sample herds (${fresh.animals.length} sample animals).`
+              ? `Initialized fresh starter herds (${fresh.animals.length} sample animals).`
               : 'Started over with an empty workspace — your preset species are ready.'
           );
         } catch (err) {
           reportPersistenceFailure(
-            initialSeed === 'sample' ? 'reload sample starter herds' : 'start over empty',
+            initialSeed === 'sample' ? 'start fresh starter herds' : 'start over empty',
             err
           );
         }
