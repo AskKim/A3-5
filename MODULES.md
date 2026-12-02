@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1377
+- **Total Non-Test Source Modules:** 1392
 - **Reusable Framework (non-content-specific):** 68 (4.9%)
   - Engine Foundation (`src/engine/`): 36
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1309 (95.1%)
-  - Domain Engines (`src/domain/`): 1045
+- **Content-Specific Modules:** 1324 (95.1%)
+  - Domain Engines (`src/domain/`): 1060
   - App Composition & Configs (`src/app/`): 35
   - Storage Adapters & Workers (`src/storage/`): 33
   - Native Bridge (`src/native/`): 1
@@ -119,9 +119,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1309)
+## 2. Content-Specific Modules (1324)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (1045)
+### Domain Engines & Compatibility Facades (`src/domain/`) (1060)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -606,6 +606,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-533.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-534.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-538.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-539.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-541.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/granularity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-001.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1110,6 +1112,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/prose/imp-533.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-534.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-538.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-539.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-541.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/rationales.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/registry-part-01.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1146,6 +1150,17 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/reportCatalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/reportGenerators.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/reportGenerators/exportFormats.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/reportGenerators/reportContext.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/reportGenerators/reportHelpers.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/reportGenerators/reports/birthCalendarReports.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/reportGenerators/reports/breedingReports.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/reportGenerators/reports/crmReports.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/reportGenerators/reports/economicsReports.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/reportGenerators/reports/healthReports.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/reportGenerators/reports/incomeReports.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/reportGenerators/reports/rosterReports.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/reportGenerators/reports/stockReports.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/reportGenerators/reports/weightReports.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/reportGenerators/reportTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/routePaths.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleData.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

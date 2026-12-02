@@ -84,10 +84,14 @@ const readmeText = new Map(readmes.map((file) => [file, fs.readFileSync(path.joi
 
 /**
  * The pages treated as internal documentation. A generated page is owned by its renderer, the
- * portable skill mirror is published verbatim outside this repo, archive material is superseded and
+ * portable skill mirrors are published verbatim outside this repo, archive material is superseded and
  * a plan is claim-managed — a hand edit in any of them is drift, not documentation.
  */
-const DOC_AUDIENCE_EXCLUDE = new Set(['docs/HUMAN_ACK.md', 'docs/FULL_SWEEP_SKILL.md']);
+const DOC_AUDIENCE_EXCLUDE = new Set([
+  'docs/HUMAN_ACK.md',
+  'docs/FULL_SWEEP_SKILL.md',
+  'docs/RECEIPTS_SKILL.md',
+]);
 const docPages = files.filter(
   (file) =>
     file.startsWith('docs/') &&
