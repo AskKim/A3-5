@@ -586,6 +586,10 @@ export default defineConfig(() => {
           globIgnores: [
             'screenshots/**',
             'social-card.png',
+            // iOS launch plates: the system fetches one of them while the installed app starts, the
+            // app itself never does, so precaching nine plate-sized PNGs would cost the install
+            // budget for a picture the service worker can never serve anything from.
+            'splash/**',
             // The OCR engine (worker + WASM core + English data, ~6.8 MiB) is fetched on first scan
             // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
             // every visitor download a feature most never open.
@@ -903,7 +907,7 @@ export default defineConfig(() => {
                 // small files (IMP-300). The five part chunks hang off this one as ordinary static
                 // imports. Rationale prose stays in its own lazily-imported chunk on purpose.
                 name: 'improvement-registry',
-                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/]types\.ts$|improvements[\\/]entries[\\/]|ledgerContract\.ts$)/,
+                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/](?:types|topics)\.ts$|improvements[\\/]entries[\\/]|ledgerContract\.ts$)/,
                 includeDependenciesRecursively: false,
                 priority: 10,
               },
