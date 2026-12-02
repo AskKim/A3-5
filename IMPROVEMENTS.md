@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (493)
+## Logged Improvements (494)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3152,4 +3152,10 @@ Status:     active
 Id:         IMP-523
 Why:        The animal editor is being taken apart the same way the show editor was: each self-contained block becomes a file the modal composes, without changing a single rendered attribute.
 Changed:    `src/components/AnimalEditorModal.tsx`, `src/components/animalEditor/AnimalEditorArchivePrompt.tsx`, `src/components/animalEditor/AnimalEditorPhotoSection.tsx`, `src/components/animalEditor/AnimalEditorSpeciesFields.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-523.json`, `src/domain/improvements/entries/imp-523.ts`, `src/domain/improvements/prose/imp-523.ts`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Animal Editor Genetics Leave, and the Form State Becomes One Reducer
+Id:         IMP-525
+Why:        The modal is now a composer of five animal-editor modules plus a reducer for what it edits; the row is finished and the handoff no longer carries AnimalEditorModal work.
+Changed:    `src/components/AnimalEditorModal.tsx`, `src/components/animalEditor/AnimalEditorGeneticsSection.tsx`, `src/components/animalEditor/useAnimalEditorForm.ts`, `src/components/__tests__/animalEditorForm.test.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-525.json`, `src/domain/improvements/entries/imp-525.ts`, `src/domain/improvements/prose/imp-525.ts`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
