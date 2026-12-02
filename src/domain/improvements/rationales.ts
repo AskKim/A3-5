@@ -781,14 +781,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Herd screen must expose For-Sale filter pill and live PrintPreviewModal catalog toggles.',
   'IMP-054#src/components/ImportExportHubScreen.tsx#1':
     'Import/Export Hub must hydrate photos on Tier 2+ devices for breeder-showcase-html exports.',
-  'IMP-054#src/domain/workspaceBackupParsing.ts#1':
-    'The per-family backup readers must keep carrying breeder contact info and animal asking prices, now that the parser lives outside `syncAndExports.ts`.',
-  'IMP-475#src/domain/syncAndExports.ts#1':
-    'The backup entry point must verify the envelope header and dispatch to one reader per entity family instead of parsing the whole herd inline.',
-  'IMP-475#src/domain/workspaceBackupParsing.ts#1':
-    'Every entity family keeps its own pure exported reader, so one malformed family is rejected without half-parsing the rest of the envelope.',
-  'IMP-475#src/domain/__tests__/syncAndExports.test.ts#1':
-    'The round trip has to keep importing and exporting through `parseWorkspaceBackupJson` and `exportWorkspaceBackupJson`, which is what proves the split stayed byte-identical.',
   'IMP-055#src/domain/healthReference.ts#1':
     'Pure TypeScript health wiki directory and external PDF folder backup reminder evaluator must remain DOM-free and strict https:// validated.',
   'IMP-055#src/storage/localSyncChannels.ts#1':
@@ -3147,4 +3139,36 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The crawl surface follows the switch only while prerender reads the visible set and prunes the copied sitemap; a rebuild of both lists by hand is how a hidden screen keeps its page.',
   'IMP-482#src/app/moduleSharedCode.ts#1':
     'The shared-code register is the honest half of "why is this code still here?"; without `keptBy` the gate cannot prove the statement, and the entry becomes an excuse.',
+  'IMP-465#src/domain/improvements/registryBudget.ts#1':
+    'A field that arrives without a policy line is how every entry grew a sentence nobody chose; this module turns one more field into a measured per-field cost.',
+  'IMP-465#scripts/verify-improvements.ts#1':
+    'The verifier owns both the measurement and the `--write-budget` door, so a re-record is one named command with a diff instead of a number typed by hand.',
+  'IMP-465#src/domain/improvements/README.md#1':
+    'The README is the only page that tells the next entry writer which fields are free and which need a budget line, so it has to name both files.',
+  'IMP-466#src/domain/improvements/rationales.ts#1':
+    'The map is now the only home for explanations; the first and last moved keys stay pinned so a later sweep cannot empty it silently.',
+  'IMP-466#src/domain/improvements/registryBudget.ts#1':
+    'These three calls keep the map honest: inline bytes stay at zero, dead keys are pruned, and every rendered key comes from an entry that exists.',
+  'IMP-466#src/domain/improvements/README.md#1':
+    'The page has to say that prose lives in the lazy map and that an entry must not carry its own rationale, or the next writer adds it back.',
+  'IMP-481#src/hooks/useWorkspaceStore.ts#1':
+    'A failed save has to name the action and whether it was a blocking write or a non-blocking safeguard; a silent catch leaves the keeper believing the write landed.',
+  'IMP-481#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
+    'The suite has to produce the storage-full save and the background-scheduler failure, because an unwitnessed message regresses back to a silent catch unnoticed.',
+  'IMP-481#src/domain/importers/herdBossImporter.ts#1':
+    'One unreadable entry must be reported with its count while the rest of the import still lands, so a partial import is never presented as a complete one.',
+  'IMP-481#src/storage/localSyncChannels.ts#1':
+    'A sync checkpoint or saved handle that cannot be read must say so rather than quietly starting over and losing the pairing.',
+  'IMP-481#src/storage/opfsStorage.ts#1':
+    'A vault backup that cannot be read must be reported, otherwise a failed restore is indistinguishable from an empty vault.',
+  'IMP-481#src/engine/storage/opfsStream.ts#1':
+    'The stream reader has to surface a read error through `onReadError`, not return a short stream the caller cannot tell from a finished one.',
+  'IMP-481#src/engine/bridge/platformBridge.ts#1':
+    'Opening a URL, posting to the Android bridge and tearing down a host fail differently, so each keeps its own diagnostic code.',
+  'IMP-481#src/native/pedigreeBridge.ts#1':
+    'A native file listener that fails to register has to say so, or incoming files silently never appear.',
+  'IMP-481#src/storage/reminderScheduler.ts#1':
+    'A reminder that was due and could not be shown has to be reported, or a missed reminder looks like a scheduling choice.',
+  'IMP-481#src/app/ports/incomingFile.tsx#1':
+    'A file the port cannot decode is dropped, and the drop has to be visible instead of looking like an empty selection.',
 };
