@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (497)
+## Logged Improvements (496)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3170,10 +3170,4 @@ Status:     active
 Id:         IMP-527
 Why:        A contributor adding a storage backend, a bridge verb, a screen, a format or a worker should not have to reverse-engineer the order the parts are plugged in, and a reader should not be told the store has 200 keys when it has 205.
 Changed:    `docs/WIRING_GUIDE.md`, `docs/README.md`, `src/README.md`, `src/app/README.md`, `src/app/pedigreeAppWiring.ts`, `src/storage/README.md`, `src/storage/webSqliteAdapter.ts`, `src/native/README.md`, `src/native/pedigreeBridge.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/README.md`, `src/hooks/workspaceStore/README.md`, `src/features/README.md`, `src/components/routes/index.tsx`, `src/domain/README.md`, `src/domain/improvementRegistry.ts`, `src/app/ports/README.md`, `src/components/README.md`, `docs/agent/SANDBOX_GIT_REFS.md`, `docs/agent/AGENT_READING_MAP.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `docs/ARCHITECTURE_GUIDE.md`, `docs/documentation-audit.md`, `docs/THREAT_MODEL.md`, `docs/decisions/0001-destructive-restore.md`, `docs/decisions/0004-defer-history-rewrite.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-docs-wiring-currency.yaml`, `src/domain/improvements/claims/IMP-527.json`, `src/domain/improvements/entries/imp-527.ts`, `src/domain/improvements/prose/imp-527.ts`, `IMPROVEMENTS.md`, `MODULES.md`
-Status:     active
-
-## 2026-12-02 — The Herd List State Is One Hook
-Id:         IMP-528
-Why:        One hook owns what the herd list shows; the remaining HerdScreen row work is the pen-card extraction.
-Changed:    `src/components/HerdScreen.tsx`, `src/components/herd/useHerdFilterState.ts`, `src/components/__tests__/herdFilterState.test.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-528.json`, `src/domain/improvements/entries/imp-528.ts`, `src/domain/improvements/prose/imp-528.ts`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
