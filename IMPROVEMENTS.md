@@ -7322,7 +7322,7 @@ Changed:    `src/domain/improvementRegistry.ts`, `src/domain/improvements/ration
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': 'f8171772d643bc6eaa1e258fb9edd03a9d1ee847b327c2a16ac0c702f0af28d2'` — *The boot lock must name the App.tsx that is actually on disk; a stale hash turns every later test run red for a change that already landed, and hides the next real shell edit…*
+- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '615f3cccc4e5321052ab17049bd9186137e1b31282995360e754fbbd9aa553a7'` — *The boot lock must name the App.tsx that is actually on disk; a stale hash turns every later test run red for a change that already landed, and hides the next real shell edit…*
 - `src/domain/improvements/rationales.ts` must contain `'IMP-438#src/domain/models.ts#1'`, `'IMP-436#src/components/herd/HerdCareJournal.tsx#1'` — *Every invariant needs an explanation the registry test can resolve; these two keys stand for the fourteen that the extraction entries and their retargeted legacy invariants were…*
 
 **Restoration Playbook if Overwritten:**
