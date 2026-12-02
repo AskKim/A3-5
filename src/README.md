@@ -37,6 +37,10 @@ names them; `npm run verify:improvements` fails when a lock no longer matches. T
 | `storage/` | Browser storage, SQLite/OPFS routing and the platform implementations the ports use. | [`storage/README.md`](./storage/README.md) |
 | `utils/` | Small content-agnostic helpers; the swappable browser-edge boundary. | [`utils/README.md`](./utils/README.md) |
 
+Where these layers are plugged into each other — boot and the store, the storage adapter choice, the
+native bridge, routes and module hiding, the improvement registry, the service worker, prompts and the
+importer registry — is described once in [`../docs/WIRING_GUIDE.md`](../docs/WIRING_GUIDE.md).
+
 Tests live beside their subject in `__tests__/` folders and carry no README of their own; the folder
 README of the layer they cover says what they protect.
 

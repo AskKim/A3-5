@@ -5,6 +5,8 @@
  *
  * PART 1 — FOR HUMANS: The bridge the Android and iOS shells use to reach the app code.
  * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Wiring: docs/WIRING_GUIDE.md § 3 — wrapped by the app layer, published through PlatformBridgeContext.
  */
 
 import { randomHexToken } from '../engine/primitives/randomToken';

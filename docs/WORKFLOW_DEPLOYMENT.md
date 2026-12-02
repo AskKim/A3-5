@@ -133,7 +133,7 @@ Every `run:` block in the eight secondary workflows was executed against this tr
 Two findings about the repository rather than the workflows:
 
 - **The build is not byte-reproducible.** `dist/prompts-manifest.json` embeds `scannedAtIso`, so one file of 145 differs between two builds of the same commit. The determinism check is per-file and names the differing files; `repo-ops.yml` passes `determinism-ignore: prompts-manifest.json`, which still lists the file as an ignored difference instead of hiding it.
-- **90 of 90 `uses:` entries pin a moving tag** (`actions/checkout@v4` and friends) rather than a commit SHA. The digest reports this every week by design; pinning is a supply-chain decision, not something a workflow should silently rewrite.
+- **107 of 107 `uses:` entries pin a moving tag** (`actions/checkout@v7` and friends) rather than a commit SHA. The digest reports this every week by design; pinning is a supply-chain decision, not something a workflow should silently rewrite.
 
 ## Phased Development & Rollout Sequence
 
