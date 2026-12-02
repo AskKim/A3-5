@@ -113,6 +113,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `BenchScreen.tsx` | The fast sequential chore-entry screen down a row of cages. |
 | `SchedulerGantt.tsx` | The drag-and-drop barn timeline, priority warnings and device reconciliation. |
 | `JournalScreen.tsx` | The private, date-organised journal per species. |
+| `SpeciesHubBlocks.tsx` | The species-hub block map: task, breeding, cage and show panels wired to the dashboard's handlers. |
 | `FacilityPenBoard.tsx` | The visual cage/hutch/pasture board by barn row and occupancy. |
 | `facility/FacilityPenCard.tsx` | One pen card on the board: label, capacity, occupants, feed and maintenance strips, edit and assign mounts. |
 | `facility/FacilityPenEditDraft.tsx` | The inline pen editor and `buildEditDraftFromCage`, moved out of the board verbatim. |

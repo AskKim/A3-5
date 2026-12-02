@@ -43,15 +43,15 @@ export const IMP_504: ImprovementEntry = {
     },
     {
       filePath: 'src/components/SpeciesDashboardScreen.tsx',
-      requiredSubstrings: [
-        '<SpeciesCagesList',
-        'editingCageId={editingCageId}',
-        'cageAssignLock={cageAssignLock}',
-      ],
+      requiredSubstrings: [],
     },
     {
       filePath: 'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',
       requiredSubstrings: ['Housing view mode'],
+    },
+    {
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
+      requiredSubstrings: ['<SpeciesCagesList', 'editingCageId={editingCageId}', 'cageAssignLock={cageAssignLock}'],
     },
   ],
 };
