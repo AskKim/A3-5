@@ -1,0 +1,113 @@
+## 09 — Evaluation and review
+
+This chapter is the evidence pass behind the rest of the knowledge base: what was actually run on the
+tree, what passed, what was found, what was fixed, and what was not checked. It is dated so a later
+reader can tell which claims were observed and which were inherited from the repository's own
+documentation.
+
+### PART 1 — FOR HUMANS
+
+**What this pass did.** It installed the project from its lockfile on the runtime the project asks for,
+typechecked it, built it, ran the checks, opened the built app in a browser and read the code layer by
+layer. It then wrote this knowledge base and made the repository keep it current automatically.
+
+**What it found.** The build and the typecheck are healthy. The app is unusually well defended against
+the failure modes that matter here (storage eviction, stale caches, half-restores, silent errors), and
+most of that defence is enforced by scripts rather than by memory. The issues found were small: a
+build-time optimisation that no longer splits anything, a documented runtime requirement the default
+environment did not meet, and a few documentation gaps that this document now fills.
+
+**What it did not do.** It did not test on a real phone, did not run the Android Gradle build (the SDK
+is several gigabytes and not installed here), did not sign in anywhere (there is no account), and did
+not click through every screen. The checks that need those environments are named below.
+
+### PART 2 — FOR AI / DEVELOPERS
+
+**Environment.** The image ships Node 24.22.1; the repository requires Node 26 (`.nvmrc` 26,
+`engines.node >= 26`). Node **26.14.0** was installed for this pass and put first on `PATH`, so the
+typecheck, build and gates ran on the runtime CI uses. `npm ci` installed 438 packages from the
+committed lockfile and ran the `prepare` hook (git merge mechanics). Two install scripts
+(`esbuild`, `tesseract.js`'s donation notice) were reported as not allow-listed by the environment's
+npm wrapper; neither affects the build, which succeeded.
+
+**Checks run.**
+
+| Check | Result |
+| --- | --- |
+| `npm ci` | Passed, 438 packages, lockfile honoured. |
+| `npm run lint` (`tsc --noEmit`, TS 7) | Passed. |
+| `npm run build` (Vite 8, Node 26) | Passed: main bundle built, hidden payload removed (`ocr`, 6,800 KiB), service worker built (`dist/sw.js` 21.29 kB / 7.41 kB gzip), precache 151 entries / 6,041.64 KiB. |
+| `npm run verify:gates` | Passed: 32 chain gates, including the new `verify:knowledge-base`. |
+| `npm run verify:coverage` | Passed: 347/347 files, 3,284/3,284 tests. Coverage 82.8% statements, 71.01% branches, 74.78% functions, 84.83% lines. |
+| `verify:chunks` | Passed: 120 chunks, 676 static edges, 0 cycles; largest code chunk 367 KiB; precache 151 entries / 5,444 KiB; boot 31 chunks / 1,274 KiB; data chunks inside their derived ceilings. |
+| `verify:hidden-omission` | Passed: 151/151 precache entries and 120/120 chunks accounted for; the hidden `ocr` payload (6,800 KiB) is absent. |
+| `verify:indexability` | Passed: 12 pages, 12 sitemap URLs, text and anchors above the floors, valid structured data, no large non-page artifact reachable. |
+| Dev server | Started on `0.0.0.0:3006` (Node 26), `/` served `200 text/html` (16 KB), `/src/main.tsx`, `/src/index.css`, `/version.json` and `/status.json` all served with correct types. |
+| Prerendered pages (DOM) | Parsed `dist/index.html`, `dist/herd/index.html` and `dist/pedigree/index.html` with jsdom: correct titles, self-referential canonicals on the public origin, unique JSON-LD `@id`s (website/webpage/breadcrumb), 12 internal links and 690–970 characters of no-JS text per page. |
+| Pixel render / `verify:reflow-browser` | **Not run.** No Chromium system libraries are present (the headless shell cannot load `libglib-2.0.so.0`) and the sandbox has no root/sudo to install them. The repository's own gate documents the same requirement; this is the one pre-build check reported as not run, not as a pass. |
+| Android Gradle build | Not run: JDK 17 + Android SDK (~3–4 GB) and a licence acceptance are required; `verify:android` is the static stand-in and runs in the gate chain. |
+| Real-device / iOS / desktop shells | Not run: no device, no Xcode, no native desktop project to launch. The Apple and desktop folders are contracts, not apps. |
+
+**Code findings.**
+
+1. **Ineffective dynamic import (real, harmless).** The production build reports
+   `[INEFFECTIVE_DYNAMIC_IMPORT] src/domain/onboarding.ts is dynamically imported by
+   src/hooks/workspaceStore/useSpeciesDataActions.ts but also statically imported by src/App.tsx,
+   src/components/GettingStartedScreen.tsx, src/components/HerdScreen.tsx,
+   src/components/SampleDataNotice.tsx`, so the dynamic import cannot move the module into its own
+   chunk. It is not a bug — the module is small and boot-resident by design — but the `import()` in
+   `useSpeciesDataActions.ts` is a split that never happens. Left as-is: changing it is a behaviour-neutral
+   refactor outside this request's scope, and the build already reports it.
+2. **Runtime requirement vs default image.** The default Node 24 produces `EBADENGINE` warnings on
+   install and is explicitly "unsupported, not merely different" by the repository's own rule. This is
+   an environment fact, not a repository defect; the knowledge base records it so the next runner does
+   not misread a Node 24 pass as a shipping-runtime pass.
+3. **Declared-but-vendored dependency.** `tesseract.js` is a runtime dependency but no app module
+   imports its bundle: the worker, WASM core and English data are served from `public/ocr/` through
+   `src/storage/ocrEngineAssets.ts` (the IMP-387 fix), and the package is the source of those files.
+   The dependency table marks this rather than calling it unused.
+4. **Generated-document freshness is the real drift risk.** `MODULES.md`, `IMPROVEMENTS.md`,
+   `EXTRACTION_INVENTORY.md` and the human-ack register are renders. They are gated, so they cannot
+   silently drift, but they must never be hand-edited. This knowledge base follows the same pattern.
+
+**Fresh-eyes second pass.** After the first draft, the whole tree was re-read against the chapters and
+the following were missing or thin, and were added:
+
+- the **improvement registry mechanism** (claim → entry → prose → ledger, invariants as anti-regression
+  checks), which is the project's actual memory and deserves its own explanation;
+- the **module hider** as both a runtime and a build switch, including `MODULE_SHARED_CODE` and the
+  hidden-omission proof;
+- the **prerender / crawl surface** (11 deep-linkable pages, JSON-LD, soft-404, `llms.txt`,
+  `verify:indexability`) — the "site" is more than the SPA shell;
+- **ports** as the capability boundary and the empty UI-storage coupling budget;
+- **memory and chunk budgets** as first-class constraints (photo cache tiers, boot chunks, data chunks);
+- the **CSP** and what `connect-src` actually permits, which turns the privacy claim into a policy;
+- the **silent-catch ratchet**, the store-contract changelog and the plan/claim protocol;
+- **`sites/`** staging and the manual, Bun-only Pages workflow that must not be "tidied";
+- the difference between the **PWA (real)**, the **Android APK (built)** and the **Apple/desktop
+  blueprints (contracts)**, which the README states but is easy to misread as three shipped apps.
+
+**What the merge required.** `origin/main` moved twice while this pass ran. The tree merged here already
+carries its own fixes for the two structural reds an earlier merge surfaced: the print-preview gesture
+wiring now lives in `src/components/printPreviewGestures.ts` (a component may touch the DOM, a feature
+may not), and the HerdBoss run-state type lives in `herdBossRunState.ts`, which removes the
+`herdBossImporter <-> herdBossTables` static cycle without moving the index step. This pass therefore
+landed on that tree as-is and added only the knowledge base, its generator and its gate; `verify:layers`
+and the modularity suite pass on the base without further changes.
+
+**What was changed in this pass.** Added `KNOWLEDGE_BASE.md` and its nine source chapters; added
+`scripts/knowledge-base.ts` with `knowledge:write` and `verify:knowledge-base`; wired the gate into
+`verify:gates` and a `ci.yml` step; indexed the chapters in `docs/README.md`, the generator and gate in
+`scripts/README.md`, and the knowledge base in `README.md`. No behaviour, dependency, schema or product
+UI was changed.
+
+**Why the knowledge base was not put in `AGENTS.md`.** The always-loaded rule file is a gated budget
+(37,128 B of 40,960 B) and its measurements are pinned by an existing invariant; a 322-byte pointer
+broke that invariant, so the entry point is the root README, the docs index and the scripts index
+instead. Detail belongs in `docs/`, which is exactly what the repository's own budget rule says.
+
+**Not checked, stated plainly.** No pixel-level render (missing Chromium libraries, no root), no Android
+APK build, no iOS/macOS or desktop launch, no physical device, no signed-in third-party calendar/cloud
+flow (there is no account), no exhaustive click-through of all twenty routes, and no accessibility
+audit beyond the repository's static target/reflow gates. Those remain the owner's device checks in
+`docs/HUMAN_ACK.md` and the pre-release sweep.

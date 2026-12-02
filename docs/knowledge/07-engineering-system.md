@@ -1,0 +1,114 @@
+## 07 — The engineering system
+
+This repository treats its own correctness as a product. Almost every rule has a script that fails when
+the rule is broken, and almost every generated document has a gate that fails when the document drifts.
+The result is a codebase that is unusually safe to change — once you know which check answers which
+question.
+
+### PART 1 — FOR HUMANS
+
+**Why there are so many checks.** The app holds someone's breeding records. A silent data loss, a
+half-applied restore or a cached old version is much worse than a failed build. So the project encodes
+each past accident as a small automatic test: "this error must never be swallowed silently", "this file
+must never be edited without re-locking it", "a hidden feature must actually be absent from the
+download". The checks are fast enough to run on every change, and CI runs the same list.
+
+**What a change looks like.** Install once, make the change, run the checks, run the build, and commit.
+If the change adds a dependency, a screen, a database table or a script, the knowledge base and the
+generated indexes must be regenerated in the same commit; a gate tells you if you forgot.
+
+**Where to look when something fails.** The failure message names the file and the rule. `scripts/README.md`
+explains every gate in one table. This chapter explains how the pieces fit and which checks need a build.
+
+### PART 2 — FOR AI / DEVELOPERS
+
+**Install and run.** `npm ci` (lockfile is the contract), `npm run prepare` (git hooks), `npm run dev`
+(`0.0.0.0:3000`). Node 26 is the supported runtime. `npm run verify` is two commands:
+`verify:gates` (typecheck + invariants, ~20 s) then `verify:coverage` (whole suite + floors, measured
+138–265 s on this tree). Neither half alone is a full pass; each prints the half it did not run.
+`npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser` and
+`verify:indexability` need `dist/` and sit outside `verify` deliberately.
+
+**The gate chain (generated).**
+
+<!-- KB:GENERATED:GATES -->
+
+**All npm scripts (generated).**
+
+<!-- KB:GENERATED:SCRIPTS -->
+
+**Dependencies (generated).**
+
+<!-- KB:GENERATED:DEPENDENCIES -->
+
+**Tests.** Test files live beside their subject in `__tests__/` folders (the live count is generated in chapter 01) and run under Vitest with
+jsdom + `fake-indexeddb`. Coverage is enforced by `verify:coverage` with per-area floors; the shard
+commands (`coverage:domain|components|storage|hooks|engine`) measure one area and enforce no floor, so
+they are a diagnostic, never a substitute. A change to the SQLite split, a restore path, the store
+contract or an engine should add or update a test in the matching folder; the component suites render
+real components with only ports mocked.
+
+**The conventions that are gated.**
+
+| Convention | Enforced by |
+| --- | --- |
+| Layer direction, no sibling-feature imports, no DOM in pure code | `verify:layers`, `modularLayerArchitecture.test.ts` |
+| Engine/features/utils compile with no app layers present | `verify:engine`, `verify:extraction` |
+| Every `src/**` and `scripts/*.ts` module has a `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` header, Part 1 first | `verify:dual-audience` (ratchet allowlist may only shrink) |
+| Every internal doc page has both audience halves and is indexed in `docs/README.md`; every gate is listed in `scripts/README.md` | `audit:docs --check` |
+| Every folder README names its modules; no stale file citation | `verify:readmes` |
+| Boot files (`src/main.tsx`, `src/App.tsx`, `index.html`) are SHA-256 locked | `verify:improvements` (`BOOT_ENTRY_LOCK_CHECKSUMS`) |
+| No `as any`, `@ts-ignore`, `@ts-expect-error`; root-cause typing only | review + `verify:agent-config` (rule text) |
+| A silent `catch` must report or carry a written reason; the baseline may only shrink | `verify:silent-catches` |
+| The store's 205-key surface cannot change without a changelog line | `verify:contract` |
+| Components use facades, never the store internals | `verify:facades` |
+| A registered module must be hidable by route, payload, stub or shared-code reason | `verify:module-hidability` |
+| Hidden modules must be absent from the bundle, precache, prerender and sitemap | `verify:hidden-omission` + `build` |
+| Boot chunk count, largest chunk, precache size, data chunk ceilings | `verify:chunks` + `scripts/chunk-budget.json` |
+| Memory budgets (photo caches, mirrors, snapshot thumbnails, startup payload) | `verify:memory` |
+| 24px touch targets, accessible names, forced-colors/containment CSS | `verify:a11y-targets` |
+| No horizontal overflow at 320/640 px on every deep-linkable route | `verify:reflow`, `verify:reflow-browser` |
+| Version strings agree across four files + Gradle + Fastlane | `verify:versions` |
+| Local chain, CI, the sweep table and the shipping workflows run the same gates | `verify:sweep-parity` |
+| Registry invariants and generated ledgers agree | `verify:improvements`, `verify:entries`, `regen:ledgers` |
+| The module catalogue, extraction inventory and MODULES.md agree | `verify:modules`, `verify:inventory` |
+| **The knowledge base agrees with the code** | `verify:knowledge-base` |
+
+**Generated files — never hand-edit.** `MODULES.md` (`npx tsx scripts/list-modules.ts --write`),
+`IMPROVEMENTS.md` / `PROMPT_CHANGES.md` (`npm run regen:ledgers`), `docs/HUMAN_ACK.md` (tick with
+`npm run human-ack -- sign <id>`), `src/domain/improvements/entries/index.ts` (`npm run regen:entries`),
+`dist/*` (`npm run build`) and `KNOWLEDGE_BASE.md` (`npm run knowledge:write`). The ledgers are
+append-only renders of their registries; log work by adding an entry, then regenerate.
+
+**Plans, claims and landing.** Work that spans runs is a `docs/plans/handoff-<topic>.yaml` with a
+`status:` checklist, claimed with `npm run plans:claim -- claim --plan handoff-<topic> --mine <label>`
+(this writes the hold and refuses a stale tree). `touch` keeps the 8-hour heartbeat; `release` frees it;
+`npm run handoff:sync` fails when `origin/main` moved or when commits are unlanded at a block boundary.
+A finished plan file is deleted in the run that finishes it. The owner's standing policy (2026-12-01)
+lets any agent commit, push and merge to `main` itself **after** the gates pass; `release`, the Pages
+workflow, tags and the live hosting path are out of scope without an explicit request.
+
+**Writing discipline.** Diff-first edits (`str_replace`, never whole-file rewrites), read the window not
+the file, batch tool calls, put scratch in `/tmp`, keep `AGENTS.md` under its 40,960-byte budget by
+moving detail to a `docs/` page. Report a finished turn as one line: `Verified: PASS` or
+`Verified: FAIL — <the check>`, never a command list. Pushback is expected when a premise is wrong or a
+gate is being loosened.
+
+**How to add each kind of thing.**
+
+| Adding… | Files to touch | Gates that will tell you |
+| --- | --- | --- |
+| A module | the file with a dual-audience header, its folder README row, a test if it branches | `verify:dual-audience`, `verify:readmes`, `audit:docs` |
+| A screen/route | `src/components/routes/<id>.tsx` + the three records in `routes/index.tsx`; prerender only if deep-linkable | `verify:module-hidability`, `verify:reflow`, `build`+`verify:indexability` |
+| A dependency | `package.json` + the `DEPENDENCY_PURPOSE` map in `scripts/knowledge-base.ts` + this document | `verify:knowledge-base` |
+| A SQLite table | `sqliteSchema.ts` migration + row mappers/writers/readers + the `TABLE_PURPOSE` map | `verify:knowledge-base`, storage tests, native schema guard |
+| A file format | an importer/exporter module, its registry row, a module id, the app CSV schema | `verify:module-hidability`, `verify:layers` |
+| A storage backend | an `IStorageAdapter` implementation in `@engine/storage` + the composition-root choice | `verify:engine`, `verify:extraction`, storage tests |
+| A gate | `scripts/verify-*.ts` with the dual header, the npm script, `verify:gates` **and** a `ci.yml` step, `scripts/README.md` | `verify:sweep-parity`, `audit:docs` |
+| A logged fix | `src/domain/improvements/entries/imp-<NNN>.ts` against a claimed id, prose file, `regen:entries`, `regen:ledgers` | `verify:entries`, `verify:improvements` |
+
+**The self-updating knowledge base.** `KNOWLEDGE_BASE.md` is rendered from `docs/knowledge/*.md` plus
+live facts. The loop is: change code → `npm run knowledge:write` → commit the regenerated document with
+the change. `verify:knowledge-base` runs inside `verify:gates`, so a forgotten regeneration fails the
+same way a broken layer rule does. Facts regenerate themselves; the prose is curated, and the gate
+refuses a dependency or table with no written purpose.
