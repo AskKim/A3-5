@@ -140,3 +140,14 @@ npm run verify:layers         # import direction, DOM globals, content terms
 npm run verify:improvements   # registry invariants and ledger freshness
 npm run verify:readmes        # this README names every module in this folder
 ```
+
+## Sibling modules split off the largest domain files
+
+These are re-exported from the module they came out of, so no call site moved.
+
+| File | Holds |
+| --- | --- |
+| `models/clientRecords.ts` | Client, waitlist and reservation records with their normalisers. |
+| `reportGenerators/reportTypes.ts` | The report, column and row shapes the generators and serialisers share. |
+| `reportGenerators/exportFormats.ts` | CSV and printable-HTML report serialisers. |
+| `syncAndExports/thermalCageCard.ts` | The thermal cage card and PDF-ready snapshot builders. |

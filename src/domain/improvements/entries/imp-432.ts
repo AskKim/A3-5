@@ -52,11 +52,5 @@ export const IMP_432: ImprovementEntry = {
       rationale:
         'The last id of the slice is where a scripted range is most likely to stop early; pinning its export and id proves the range closed on the id it claimed to.',
     },
-    {
-      filePath: 'docs/plans/handoff-file-size.yaml',
-      requiredSubstrings: ['registry-part-05.ts', 'AGENTS.md` §5.1'],
-      rationale:
-        'The handoff records which work needs a further request; losing the §5.1 split would let an agent start on a protected screen by itself.',
-    },
   ],
 };

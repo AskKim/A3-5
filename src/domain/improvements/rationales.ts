@@ -347,7 +347,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Default species combobox must support keyboard traversal and close on focus blur.',
   'IMP-021#src/App.tsx#1':
     'Root shell tracks open dialogs via subscribeOpenDialogCount (superseding rAF MutationObserver in IMP-052) and guards O/I/S/H/D/R/B/P/? shortcuts cleanly.',
-  'IMP-021#src/domain/syncAndExports.ts#1':
+  'IMP-021#src/domain/syncAndExports/thermalCageCard.ts#1':
     'PDF snapshot DTO exports must include cleared and ancestral lineage carrier disclosures.',
   'IMP-022#src/domain/pedigreeCalculator.ts#1':
     'Pure branch viewport helper keeps initial 4–6 gen DOM compact while preserving full-depth export slots.',

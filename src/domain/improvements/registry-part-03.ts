@@ -53,12 +53,11 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/HerdScreen.tsx',
-        requiredSubstrings: [
-          'openBatchPrintPreview',
-          'generateBatchPrintHtml',
-          'resolveBatchPrintAnimals',
-          'Batch Print (',
-        ],
+        requiredSubstrings: ['openBatchPrintPreview', 'resolveBatchPrintAnimals', 'Batch Print ('],
+      },
+      {
+        filePath: 'src/components/herd/HerdBatchPrintPreview.tsx',
+        requiredSubstrings: ['generateBatchPrintHtml'],
       },
     ],
   },
@@ -110,7 +109,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['includeQrCodes', 'supportsQrCode', 'buildAnimalProfileDeepLink'],
       },
       {
-        filePath: 'src/domain/syncAndExports.ts',
+        filePath: 'src/domain/syncAndExports/thermalCageCard.ts',
         requiredSubstrings: ['ThermalCageCardOptions', 'buildAnimalProfileDeepLink', 'renderQrSvg'],
       },
       {

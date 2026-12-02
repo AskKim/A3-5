@@ -54,7 +54,7 @@ export const IMP_283: ImprovementEntry = {
         'Cards and hub blocks are the loudest surface: a hidden module that still shows a card sends the owner to a screen the app will bounce back from.',
     },
     {
-      filePath: 'src/components/HerdScreen.tsx',
+      filePath: 'src/components/herd/HerdCareJournal.tsx',
       requiredSubstrings: ["isAppRouteEnabled('healthReference')"],
       rationale:
         'The animal page is the second place a vet asks for a care guide; a hidden library must not leave a launcher that opens nothing.',
