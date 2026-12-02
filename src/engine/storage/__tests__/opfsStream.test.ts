@@ -33,6 +33,7 @@ import {
   sweepOrphanedOpfsTmpOnBoot,
   trackActiveOpfsHandle,
   unmarkTempOpfsFileActive,
+  writeChunksToOpfsDir,
   writeFileToOpfsDir,
   writeTempOpfsFile,
   writeTempOpfsFileStreamed,
@@ -340,5 +341,43 @@ describe('Engine opfsStream tmp purge', () => {
     setOpfsRootResolverForTest(async () => makeFakeFileSystem().root);
     await expect(purgeOpfsTmp()).resolves.toEqual({ filesRemoved: 0, bytesFreed: 0 });
     await expect(sweepOrphanedOpfsTmpOnBoot()).resolves.toEqual({ filesRemoved: 0, bytesFreed: 0 });
+  });
+});
+
+describe('chunk-streamed OPFS writes under quota pressure', () => {
+  it('re-runs the producer after purging /tmp when the first chunk write hits the quota', async () => {
+    const fs = installRoot();
+    const events: string[] = [];
+    registerOpfsDiagnosticLogger((event) => events.push(`${event.level}:${event.message}`));
+    fs.nextWriteFailure.value = { name: 'QuotaExceededError' };
+    const dir = await fs.root.getDirectoryHandle('files', { create: true });
+    let runs = 0;
+
+    await writeChunksToOpfsDir(dir, 'streamed.bin', () => {
+      runs += 1;
+      return ['first', 'second'];
+    });
+
+    expect(runs).toBe(2);
+    expect(events.some((entry) => entry.includes('QuotaExceededError during streamed OPFS write'))).toBe(
+      true
+    );
+    await expect(readOpfsFileText(dir, 'streamed.bin')).resolves.toBe('firstsecond');
+  });
+});
+
+describe('whole-file OPFS writes under quota pressure', () => {
+  it('purges /tmp, retries once and still lands the file when the quota rejects the first write', async () => {
+    const fs = installRoot();
+    const events: string[] = [];
+    registerOpfsDiagnosticLogger((event) => events.push(`${event.level}:${event.message}`));
+    fs.nextWriteFailure.value = { name: 'QuotaExceededError' };
+    const dir = await fs.root.getDirectoryHandle('files', { create: true });
+
+    await writeFileToOpfsDir(dir, 'records.bin', new TextEncoder().encode('payload'));
+
+    expect(events.some((entry) => entry.includes('Corrective action'))).toBe(true);
+    expect(events.some((entry) => entry.includes('QuotaExceededError during OPFS write'))).toBe(true);
+    await expect(readOpfsFileText(dir, 'records.bin')).resolves.toBe('payload');
   });
 });

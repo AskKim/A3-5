@@ -1,4 +1,5 @@
 # Memory management handoff. Source: the 2026-12-02 evaluation of the low-RAM surface
+held_by: c8c00f8
 # (snapshot hydration, sql.js persistence, rolling mirrors, photo caches, preflight memory-audit).
 # Sized for one run on a five-minute shell; each row is its own checkpoint and lands before the next.
 target_release: v0.1.0-alpha.3

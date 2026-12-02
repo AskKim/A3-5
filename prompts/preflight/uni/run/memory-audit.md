@@ -29,12 +29,13 @@ You are auditing a React PWA with an offline SQLite/IndexedDB storage stack and 
 
 ## 2. Scan Scope (this repository)
 
-- **Scan:** `src/`, `public/`, `src/sw.ts`, `android-wrapper/**/*.kt`.
+- **Scan:** `src/`, `public/`, `src/sw.ts`, `vite.config.ts`, `index.html`, `scripts/chunk-budget.json`, `scripts/verify-memory-budget.ts`, `android-wrapper/**/*.kt`.
+- **Why the four extra inputs:** the startup payload is decided in `vite.config.ts` (precache globs and the 5 MiB per-file cap) and recorded in `scripts/chunk-budget.json`; `verify-memory-budget.ts` is where the tier caps, mirror policy and thumbnail cap are asserted. An audit that skips them cannot see the budgets it is claiming to check — the 2026-12-02 run reported PASS while all three of those files described a live cost.
 - **Skip as input:** `node_modules/`, `dist/`, `build/`, `.git/`, `prompts/` (the reports folder under it is the write target, never a source), plus `import/`, `old/` and `docs/archive/` (staging, archive, and large export dumps).
 
 ## 3. Grep First, Read Second (token budget)
 
-Target these patterns before opening any file: `useEffect`, `indexedDB`, `getAll(`, `openCursor(`, `createObjectURL`, `addEventListener`, `setInterval`, `setTimeout`, `ResizeObserver`, `MutationObserver`, `toDataURL`, `readAsDataURL`, `btoa(`, `toString('base64')`, `atob(`, `JSON.stringify(`, `structuredClone(`, `queryObjects(`, `SELECT *`, `new .*Database(`, `zipSync`, `unzipSync`, `arrayBuffer()`, `readAsArrayBuffer`, `new Map(`.
+Target these patterns before opening any file: `useEffect`, `indexedDB`, `getAll(`, `openCursor(`, `createObjectURL`, `addEventListener`, `setInterval`, `setTimeout`, `ResizeObserver`, `MutationObserver`, `toDataURL`, `readAsDataURL`, `btoa(`, `toString('base64')`, `atob(`, `JSON.stringify(`, `structuredClone(`, `queryObjects(`, `SELECT *`, `new .*Database(`, `zipSync`, `unzipSync`, `arrayBuffer()`, `readAsArrayBuffer`, `new Map(`, and the three persistence/media patterns this repository never used to list: `.export()` (a whole sql.js database image), `persistToDiskLocked` (every save path that materialises it), and `stripPhotoDataUrlsFromSnapshot` / `thumbnailDataUrl` / `dehydrateMirrorPhotos` (which payload a long-lived snapshot or a recovery mirror actually keeps).
 
 Then answer two questions the pattern list cannot: **who calls this helper**, and **does the same risk exist on the other storage engine**. A risky helper is only as safe as its worst caller — `dumpRawRecordsToOpfsRecoveryBackup` was fixed for the IndexedDB caller while the SQLite migration caller kept passing whole `SELECT *` result sets — so every shared dump/backup/sanitise helper gets its call sites enumerated (`code_search` for the name) before it is cleared.
 
@@ -49,6 +50,9 @@ Then **pair the counters per file** — `addEventListener` vs `removeEventListen
 5. **Serialize-then-hash whole payloads:** `JSON.stringify` of a snapshot or store followed by a byte-length pass and a SHA-256 pass holds two or three full copies of the same payload at once, and base64 (`toString('base64')` / `btoa`) multiplies every binary by 1.33. The shape that is not a finding is a streaming writer (`openOpfsFileChunkWriter`) plus an incremental hash (`createSha256Stream`), because the recorded size and digest then describe the bytes that actually reached disk.
 6. **Both storage engines, and every recovery path:** the same risk must be judged on the IndexedDB path *and* the SQLite/sql.js path, and inside the paths that run while the device is already in trouble — migration failure, corruption rescue, pre-upgrade snapshot, boot load of the whole SQLite file, import/export, backup writes. A recovery path that allocates the most is the finding, even when the same code on a happy path would be fine.
 7. **Pair every wait with its teardown:** a `setTimeout` id kept only in a local (`const id = setTimeout(...)`) cannot be cleared on unmount even when the author intended to; report it as a leak of the closure it holds, not just as a stray timer.
+8. **Quantity, not only shape:** a pattern can be perfectly paired and still grow without limit. For every collection retained in React state, a module cache or a recovery mirror, name its cap, `LIMIT`, LRU budget or tier policy and where that cap is enforced. A retained array whose only bound is "the user's data" is a finding even when nothing in rule 1 matches it — the 2026-12-02 run cleared a snapshot that held one base64 preview per photo because "bounded by lightweight photos" was repeated from the 2026-11-30 report instead of checked against the code.
+9. **Mirrors and backups are display-free copies:** a rolling mirror, fallback snapshot or pre-upgrade dump is read only when the primary store is gone, so it must not carry full-resolution media or a second serialised copy of the same payload. Check the per-tier dehydration policy and the rebuild cadence: a mirror rebuilt by re-reading the whole database every few seconds after every save is a data-scaled cost on the weakest tier. A full-res mirror justified by "desktop has headroom" still has to name the storage and write-peak it buys.
+10. **The gate is evidence, not decoration:** `npm run verify:memory` prints the photo-cache budgets, mirror dehydration and rebuild interval per tier, the snapshot thumbnail cap and the boot/largest-chunk/precache numbers. Run it when a shell exists and quote its line; when it does not exist, or when it no longer asserts a policy this audit relied on, that is a `WARN` against the preflight itself, not a reason to repeat the claim.
 
 ## 5. Known-Intentional Patterns (do not report)
 
@@ -60,7 +64,7 @@ Verified in the 2026-11-30 audit; re-flagging them wastes the run. Confirm the g
 - `src/storage/pwaUpdateManager.ts` `controllerchange`/`updatefound`/`statechange` — once-per-install by nature.
 - `src/storage/capturedIdeasStore.ts` `getAll()` — bounded by `MAX_CAPTURED_IDEAS_COUNT` (500).
 - `src/storage/pedigreeOcrScanner.ts` / `feedTagOcr.ts` — tesseract.js is dynamically imported inside a bounded worker with termination; that is the correct shape.
-- `src/hooks/useWorkspaceStore.ts` full-snapshot hydration — the documented design, bounded by lightweight photos and `useVirtualWindow`, with a 5 s heap watchdog that clears the photo cache above 80% of the heap limit.
+- `src/hooks/useWorkspaceStore.ts` full-snapshot hydration — the documented design, bounded by lightweight photos and `useVirtualWindow`, with a 5 s heap watchdog that clears the photo cache above 80% of the heap limit. Confirm the bounds rather than repeating them: a preview above `MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS` must not be promoted into `thumbnailDataUrl`, every tier must dehydrate its mirror, and `verify:memory` must still assert both. Any of the three missing is a finding.
 - Kotlin `postDelayed` handlers — each has a matching `removeCallbacks`/`removeCallbacksAndMessages`; `addJavascriptInterface` is rejected by design.
 - `src/storage/webSqliteAdapter.ts` loading the whole SQLite file (`idbGet<Uint8Array>(IDB_PRIMARY_KEY)` → `new SQL.Database(bytes)`) — inherent to sql.js, which has no partial-file mode. Do not report the load itself; do report every *additional* whole copy layered on top of it (a snapshot, a `SELECT *` result set, a serialised string).
 - `MAX_RAW_DUMP_BINARY_BYTES` (16 MB) in the rescue dump — a deliberate per-field cap that turns an oversized binary into `{ omitted: true }`; the cap is the guard, not a finding.
@@ -73,14 +77,17 @@ Verified in the 2026-11-30 audit; re-flagging them wastes the run. Confirm the g
    - Closing line: `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, repeating the counts passed to `preflight-log.mjs --severity`; write it on the blocked path too.
    - Bullets grouped `[CRIT]`, `[WARN]`, `[INFO]`: `` `path:line-range` — risk (1-line mitigation) ``
    - If clean: `PASS: No memory leaks or bloat patterns found.`
+   - **Budget receipt (required, one line, before `SCOPE:`):** `BUDGET: photo-cache T1=<n>/<n>MiB … T5=<n>/<n>MiB | thumbnail cap <n> KiB | mirror dehydrate <tiers> rebuild <T1=…s, T5=…s> | boot <n> KiB / largest chunk <n> KiB / precache <n> KiB (from `verify:memory`, or `UNVERIFIED (no shell)` with the reason)` — numbers, never adjectives. A report that says "bounded" without them is incomplete.
    - **Coverage receipt (required, one line, after the bullets):** `SCOPE: <n> files scanned | largest <path> <lines> | shared helpers checked: <name list> | recovery paths checked: <list>` — a reader must be able to see what was *not* looked at from the report alone.
    - **Cap: 60 lines.** One line per finding.
-2. Append exactly **one** line to `prompts/preflight/uni/reports/_triage.md` (create if missing):
-   - `CRIT` count > 0: `MEMORY: FLAG (<count> CRIT) -> prompts/preflight/uni/reports/memory-audit.md`
-   - Otherwise: `MEMORY: PASS`
+2. Append exactly **one** line to `prompts/preflight/uni/reports/_triage.md` (create if missing), dated and with the report path last (the launcher lints both):
+   - Any `CRIT` or `WARN`: `MEMORY: FLAG (crit=<n> warn=<n>) — <YYYY-MM-DD> -> prompts/preflight/uni/reports/memory-audit.md`
+   - Only `INFO`/clean: `MEMORY: PASS — <YYYY-MM-DD> -> prompts/preflight/uni/reports/memory-audit.md`
+   - A `WARN` is a flag. The 2026-12-02 run carried real data-scaled costs and still wrote `PASS` because only `CRIT` counted; that is the failure this line exists to stop.
 
 ## 7. Exit Contract
 
 - **Non-blocking by design:** a finding never halts the launcher and never blocks another step.
+- **Non-blocking, not non-reporting:** a `CRIT` or `WARN` must reach `_triage.md` as `FLAG`, and the final `OK` line must repeat the counts so a reader sees the flags without opening the report.
 - Print `OK [memory-audit] crit=<n> warn=<n> info=<n> report=prompts/preflight/uni/reports/memory-audit.md`, or `STEP_BLOCKED [memory-audit]: <1-2 line reason> | Reverted: none | Resume: fix issue and re-run launcher.` when the scan could not run.
-- Say plainly that no heap was measured: the report is a code-path argument, not a device profile.
+- Say plainly that no heap was measured: the report is a code-path argument, not a device profile, and `verify:memory` is a static-plus-policy check rather than a device profile either.
