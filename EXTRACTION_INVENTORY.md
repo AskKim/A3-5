@@ -1211,6 +1211,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — One JSON-backup reader per entity family (header/envelope, settings, species, animals, herd records, operations, client registers); `syncAndExports.ts` keeps the entry point.
 - `src/domain/improvements/entries/imp-475.ts` — `pedigree-domain` — One Backup Reader Per Entity Family (IMP-475).
 - `src/domain/improvements/prose/imp-475.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-475.
+- `src/domain/improvements/entries/imp-483.ts` — `pedigree-domain` — One Collection Action Family Per Hook (IMP-483).
+- `src/domain/improvements/prose/imp-483.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-483.
 - `src/domain/improvements/entries/imp-453.ts` — `pedigree-domain` — The Binder Is Built One Page At A Time (IMP-453).
 - `src/domain/improvements/prose/imp-453.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-453.
 - `src/domain/improvements/prose/imp-442.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-442.

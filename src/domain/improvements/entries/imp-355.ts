@@ -44,7 +44,11 @@ id: 'IMP-355',
       },
       {
         filePath: 'src/hooks/workspaceStore/useCollectionActions.ts',
-        requiredSubstrings: ['export function useCollectionActions', 'createCrmReminderTask'],
+        requiredSubstrings: ['export function useCollectionActions'],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/collectionCrmReminderActions.ts',
+        requiredSubstrings: ['createCrmReminderTask'],
       },
       {
         filePath: 'scripts/chunk-budget.json',
