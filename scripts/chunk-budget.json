@@ -1,7 +1,7 @@
 {
   "chunkCount": 120,
   "staticEdges": 679,
-  "largestChunkKiB": 374,
+  "largestChunkKiB": 375,
   "precacheEntries": 151,
   "precacheKiB": 5448,
   "dataChunks": [
@@ -9,7 +9,7 @@
     "ledger-prose",
     "prompts-prose"
   ],
-  "dataChunkKiB": 2226,
+  "dataChunkKiB": 2234,
   "dataPrecacheKiB": 646,
   "boot": {
     "maxChunks": 31,
