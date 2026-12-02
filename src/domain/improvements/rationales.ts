@@ -3642,3 +3642,4 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The hub's destructive actions are tested through their confirmations, so an import or export that skips its warning is caught before it can overwrite a workspace.",
   'IMP-540#src/storage/__tests__/webSqliteAdapterDarkPaths.test.ts#1':
     "The JSON fallback is the arm that keeps the app usable when SQLite cannot start, so every collection is driven through it rather than trusting the primary engine's tests.",
+};
