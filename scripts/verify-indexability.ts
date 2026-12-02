@@ -340,6 +340,22 @@ function main(): void {
     }
   }
 
+  // 6b. Install surface: every `?route=` the manifest offers must open a visible screen, so an
+  // installed app cannot advertise a shortcut, file handler or share target the shell refuses.
+  try {
+    const manifest = readText(path.join(distDir, 'manifest.webmanifest'));
+    for (const match of manifest.matchAll(/\?route=([A-Za-z0-9_-]+)/g)) {
+      const routeName = match[1];
+      if (!(visibleRoutes as readonly string[]).includes(routeName)) {
+        problems.push(
+          `manifest.webmanifest offers ?route=${routeName}, which is not a visible deep-linkable screen.`
+        );
+      }
+    }
+  } catch {
+    problems.push('manifest.webmanifest is missing from dist/.');
+  }
+
   // 7. Crawl budget.
   const legacyManifest = path.join(distDir, 'prompts-manifest.json');
   try {
