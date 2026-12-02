@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (490)
+## Logged Improvements (491)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3116,6 +3116,12 @@ Status:     active
 Id:         IMP-515
 Why:        One row per claimed file, each a single-run checkpoint: the scanner and its panel first because together they were the largest remaining hole and every branch is reachable without a device, then the optimizer because the batch importer is…
 Changed:    `src/storage/__tests__/pedigreeOcrScanner.test.ts`, `src/components/__tests__/pedigreeOcrScannerPanel.render.test.tsx`, `src/storage/__tests__/webImageOptimizer.test.ts`, `src/storage/__tests__/storageProtection.test.ts`, `src/engine/storage/__tests__/browserStorageAdapters.test.ts`, `docs/plans/handoff-coverage-gaps-3.yaml`, `src/domain/improvements/claims/IMP-515.json`, `src/domain/improvements/entries/imp-515.ts`, `src/domain/improvements/prose/imp-515.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Rolling Backups Prove Themselves
+Id:         IMP-516
+Why:        These snapshots are what a breeder falls back on when the main save goes wrong, and until now only their absence was tested: the retention pass, the dehydration tier and the corrupt-record refusal had never executed.…
+Changed:    `src/storage/storageProtection.ts`, `src/storage/__tests__/storageProtectionRollingBackups.test.ts`, `docs/plans/handoff-storage-protection-coverage.yaml`, `src/domain/improvements/claims/IMP-516.json`, `src/domain/improvements/entries/imp-516.ts`, `src/domain/improvements/prose/imp-516.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-02 — Ten Bridge Failure Arms Finally Run
