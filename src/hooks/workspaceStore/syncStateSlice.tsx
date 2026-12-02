@@ -52,6 +52,23 @@ interface SyncStateSliceValue {
   onDismissCloudCircuitBreakerWarning?: () => void;
 }
 
+/** The sync callbacks the slice fans out, bundled so the provider lists them once. */
+export type BackupSyncHandlers = Pick<
+  SyncStateSliceValue,
+  | 'onConnectBackupSync'
+  | 'onReauthorizeBackupSync'
+  | 'onDisconnectBackupSync'
+  | 'onSyncVaultToSyncNow'
+  | 'onDismissPruneWarning'
+  | 'onUpdateCloudSyncSettings'
+  | 'onConnectCloudSyncToken'
+  | 'onDisconnectCloudSync'
+  | 'onStartCloudSyncPkce'
+  | 'onRunManualCloudSyncNow'
+  | 'onResetAndRetryCloudSync'
+  | 'onDismissCloudCircuitBreakerWarning'
+>;
+
 const SyncStateSliceContext = createContext<SyncStateSliceValue | null>(null);
 
 type SyncStateSliceProviderProps = Omit<SyncStateSliceValue, 'pendingOperationCount'> & {
@@ -80,16 +97,10 @@ export function SyncStateSliceProvider({
   onDismissCloudCircuitBreakerWarning,
   children,
 }: SyncStateSliceProviderProps) {
-  const value = useMemo<SyncStateSliceValue>(
+  // The twelve sync callbacks live in one object, so adding a callback is one edit instead of
+  // three copies that can drift apart (the props of this provider already derive from the value).
+  const handlers = useMemo<BackupSyncHandlers>(
     () => ({
-      backupStatus,
-      syncOperations,
-      pendingOperationCount: selectPendingOperationCount(syncOperations),
-      backupSyncStatus,
-      pruneSyncWarning,
-      storageStatus,
-      cloudSyncState,
-      cloudSyncBusy,
       onConnectBackupSync,
       onReauthorizeBackupSync,
       onDisconnectBackupSync,
@@ -104,13 +115,6 @@ export function SyncStateSliceProvider({
       onDismissCloudCircuitBreakerWarning,
     }),
     [
-      backupStatus,
-      syncOperations,
-      backupSyncStatus,
-      pruneSyncWarning,
-      storageStatus,
-      cloudSyncState,
-      cloudSyncBusy,
       onConnectBackupSync,
       onReauthorizeBackupSync,
       onDisconnectBackupSync,
@@ -123,6 +127,29 @@ export function SyncStateSliceProvider({
       onRunManualCloudSyncNow,
       onResetAndRetryCloudSync,
       onDismissCloudCircuitBreakerWarning,
+    ]
+  );
+  const value = useMemo<SyncStateSliceValue>(
+    () => ({
+      backupStatus,
+      syncOperations,
+      pendingOperationCount: selectPendingOperationCount(syncOperations),
+      backupSyncStatus,
+      pruneSyncWarning,
+      storageStatus,
+      cloudSyncState,
+      cloudSyncBusy,
+      ...handlers,
+    }),
+    [
+      backupStatus,
+      syncOperations,
+      backupSyncStatus,
+      pruneSyncWarning,
+      storageStatus,
+      cloudSyncState,
+      cloudSyncBusy,
+      handlers,
     ]
   );
   return (

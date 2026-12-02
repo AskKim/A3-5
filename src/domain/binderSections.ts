@@ -48,7 +48,7 @@ import type { PedigreeSlot } from './pedigreeCalculator';
 import { computeAnimalShowSummary } from './showResults';
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import { escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
-
+/** Color PS paper mode: workspace accents on white paper, or pure black ink. */
 export type BinderColorMode = 'color' | 'ink_saver';
 
 export interface BinderOptions {
@@ -98,6 +98,7 @@ export interface AnimalKinshipSummary {
   inHerdRelatives: BinderRelatedAnimalEntry[];
   noteworthyRelatives: BinderRelatedAnimalEntry[];
 }
+
 
 /** Everything the page builders read, derived once by `generateSpeciesBinderHtml`. */
 export interface BinderSectionContext {

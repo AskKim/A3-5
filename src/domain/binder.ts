@@ -70,6 +70,8 @@ export type {
   ResolvedBinderPalette,
 } from './binderSections';
 
+
+
 /**
  * Normalizes a `#RRGGBB` hex string and automatically ensures dark, high-contrast legibility
  * against pure `#FFFFFF` white paper so light/neon Color Picker choices remain crisp in print.

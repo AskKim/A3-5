@@ -1329,4 +1329,20 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The report is the durable half of the gate: a future run compares against `24/24` and the recorded LCP/TBT/CLS baseline, so a regression to `3 of 24` or to `UNVERIFIED` is visible in the report rather than buried in a transcript.',
   'IMP-448#prompts/preflight/uni/reports/a11y-check.md#1':
     'The a11y report must say which rows the rendered sweep actually answered; replacing those rows with `UNVERIFIED` again would hide that the 320 px pass measured titles, headings and accessible names, and the known-open count is what keeps the canvas and sorting gaps from disappearing into a green score.',
+  'IMP-456#src/domain/routePaths.ts#1':
+    'Both helpers are live: `src/sw.ts` imports `isRouteLandingPath` and `routeNameFromPathname` for the landing redirect, so deleting the unused alias beside them must not take the live pair.',
+  'IMP-456#src/engine/primitives/sanitization.ts#1':
+    'The sanitizers callers actually use stay; removing the unused control-character helper must not remove the live sanitizers.',
+  'IMP-456#src/app/pedigreeAppWiring.ts#1':
+    'The wiring entry points still referenced elsewhere must survive a future purge of this file.',
+  'IMP-457#src/app/ports/cloudAppFolderSync.ts#1':
+    'The port is a pass-through, not a fork: if it stops re-exporting the storage module, the screens and the engine drift apart.',
+  'IMP-457#src/components/SettingsAndSyncScreen.tsx#1':
+    'The component must keep asking the app layer for the capability; a direct storage import is the coupling this slice removed.',
+  'IMP-458#src/hooks/workspaceStore/syncStateSlice.tsx#1':
+    'The handlers object is what keeps the callback list in one place; if the slice goes back to listing each callback in the value and the deps separately, the duplication returns.',
+  'IMP-028#src/domain/binderSections.ts#6':
+    'The binder section builders moved out of `binder.ts` into this module; the invariant now lives here, so the explanation must name the file the check reads.',
+  'IMP-041#src/domain/binderSections.ts#6':
+    'Same split: the section builders are only reachable through this module now, and a missing explanation would make the invariant unverifiable for a reader.',
 };

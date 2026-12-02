@@ -17,8 +17,6 @@
  */
 
 /** The identity fields an imported record must carry at least one of. */
-export const IMPORTED_ANIMAL_IDENTITY_FIELDS = ['name', 'tattoo'] as const;
-
 export interface ImportedAnimalIdentity {
   name?: string | null;
   tattoo?: string | null;

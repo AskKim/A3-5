@@ -24,3 +24,4 @@ A11Y: SCORE 78/100 | FLAG (regressed=0, known-open=1, unverified=2) — 2026-12-
 CI: SCORE 90/100 | PASS (reflow-browser 24/24 measured, perf baseline recorded, remote BLOCKED) — 2026-12-02 -> prompts/preflight/uni/reports/ci-health.md
 AGENT-OPT: SCORE 93/100 | PASS — 2026-12-02 -> prompts/preflight/uni/reports/agent-optimization-audit.md
 SPAGHETTI: FLAG (19 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/spaghetti-audit.md
+MEMORY: PASS — 2026-12-02 -> prompts/preflight/uni/reports/memory-audit.md
