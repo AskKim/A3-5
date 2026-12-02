@@ -270,6 +270,33 @@ for (const group of listGroups) {
   }
 }
 
+
+// The grouped bullet is a real gate: its declared count must equal the entry/prose files the
+// tree actually carries, derived here from the same walk that builds modulePaths. A module that
+// disappears or is added without the generator rewriting the number is red, not silently green.
+const groupBulletIndex = lines.findIndex((line) => {
+  const match = /^- \x60([^\x60]+)\x60/.exec(line);
+  return match ? isGroupBullet(match[1]) : false;
+});
+const treeGroupWeight = groupWeight();
+if (treeGroupWeight > 0) {
+  if (groupBulletIndex < 0) {
+    problems.push(
+      'EXTRACTION_INVENTORY.md must carry the grouped entry/prose bullet; none was found'
+    );
+  } else {
+    const groupLine = lines[groupBulletIndex];
+    const open = groupLine.lastIndexOf('(');
+    const close = groupLine.lastIndexOf(' files)');
+    const declared = open >= 0 && close > open ? groupLine.slice(open + 1, close) : '';
+    if (Number(declared) !== treeGroupWeight) {
+      problems.push(
+        'EXTRACTION_INVENTORY.md:' + (groupBulletIndex + 1) + ' grouped bullet declares ' + (declared || 'nothing') + ' files but the tree has ' + treeGroupWeight + ' entry/prose modules'
+      );
+    }
+  }
+}
+
 const staleBullets = Object.entries(sections).flatMap(([key, section]) =>
   bulletsIn(section)
     .filter((bullet) => !isGroupBullet(bullet.path) && !knownPaths.has(bullet.path))
