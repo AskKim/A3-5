@@ -380,7 +380,8 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         id: 'agents-coverage',
         title: 'Coverage — the dashboard screen and the components area',
         summary: 'Components are the thinnest coverage area, and the largest screen holds the biggest untested block.',
-        action: 'Nothing for you; the coverage thread resumes when picked up.',
+        action:
+          'Nothing for you; the coverage thread resumes when picked up. The one owner call left is on paper only: the archived-or-live verdict for the plan, if it ever comes up again.',
         doneWhen: 'The coverage plan resumes and closes.',
         evidence: [{ path: 'docs/plans/handoff-coverage-ratchet.yaml', contains: '[WIP]' }],
         plan: 'docs/plans/handoff-coverage-ratchet.yaml',

@@ -17,8 +17,9 @@ import {
   missingRouteScreens,
   parseRouteScreens,
   planHiddenOmission,
+  resolveStubModule,
 } from '../../../scripts/hidden-omission-plan';
-import { HIDDEN_MODULE_IDS, hiddenBuildPayloads } from '../moduleHiderIds';
+import { HIDDEN_MODULE_IDS, hiddenBuildPayloads, hiddenBuildStubs } from '../moduleHiderIds';
 
 const routeSources = () => loadRouteSources(process.cwd());
 
@@ -129,6 +130,47 @@ describe('hidden build payloads', () => {
     // this assertion is what turns a silently re-enabled switch into a failing test.
     expect(hiddenBuildPayloads(HIDDEN_MODULE_IDS)).toEqual([
       { moduleId: 'ocr-parser', path: 'ocr' },
+    ]);
+  });
+});
+
+describe('hidden module stubs', () => {
+  it('stubs nothing while every module is active', () => {
+    expect(hiddenBuildStubs([])).toEqual([]);
+  });
+
+  it('stubs the panel a hidden route-less module owns and nothing else', () => {
+    expect(hiddenBuildStubs(['judge'])).toEqual([]);
+    expect(hiddenBuildStubs(['ocr-parser'])).toEqual([
+      {
+        moduleId: 'ocr-parser',
+        modulePath: 'src/components/PedigreeOcrScannerPanel',
+        exportName: 'PedigreeOcrScannerPanel',
+      },
+    ]);
+  });
+
+  it('follows an owner: a child of a hidden module stubs nothing of its own', () => {
+    expect(hiddenBuildStubs(['admin'])).toEqual([]);
+  });
+
+  it('resolves a declared stub to a real file without its extension', () => {
+    for (const stub of hiddenBuildStubs(HIDDEN_MODULE_IDS)) {
+      const resolved = resolveStubModule(process.cwd(), stub.modulePath);
+
+      expect(resolved?.file.endsWith('.tsx')).toBe(true);
+      expect(resolved?.key.endsWith(stub.modulePath)).toBe(true);
+    }
+  });
+
+  it('reports a path that resolves to nothing, rather than stubbing in silence', () => {
+    expect(resolveStubModule(process.cwd(), 'src/components/NoSuchPanel')).toBeNull();
+  });
+
+  it('names the stub the shipped build applies right now', () => {
+    // A silently disabled switch is a failing test here, exactly as for the payload above.
+    expect(hiddenBuildStubs(HIDDEN_MODULE_IDS).map((stub) => stub.exportName)).toEqual([
+      'PedigreeOcrScannerPanel',
     ]);
   });
 });
