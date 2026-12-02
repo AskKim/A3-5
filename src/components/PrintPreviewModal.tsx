@@ -54,6 +54,7 @@ import {
   extractScopedPrintCssFromRawCss,
   extractScopedPrintCssFromRules,
   isPrintPreviewAbortError,
+  isUnsafePrintStageUrlAttribute,
   sanitizePrintStageHtml,
 } from '@features/document-export';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
@@ -722,20 +723,13 @@ export function PrintPreviewModal({
     stageEl
       .querySelectorAll('script, iframe, object, embed, applet, base, meta')
       .forEach((node) => node.remove());
+    // The string stripper cannot see entity-encoded schemes, so the parsed DOM is scrubbed too and
+    // both halves use one predicate: `data:` is refused wherever it navigates, kept for raster images.
     stageEl.querySelectorAll('*').forEach((el) => {
       for (const attr of Array.from(el.attributes)) {
-        const lowerName = attr.name.toLowerCase();
-        const trimmedVal = attr.value.trim().toLowerCase();
         if (
-          lowerName.startsWith('on') ||
-          ((lowerName === 'href' ||
-            lowerName === 'src' ||
-            lowerName === 'action' ||
-            lowerName === 'formaction' ||
-            lowerName === 'xlink:href') &&
-            (trimmedVal.startsWith('javascript:') ||
-              trimmedVal.startsWith('vbscript:') ||
-              trimmedVal.startsWith('data:text/html')))
+          attr.name.toLowerCase().startsWith('on') ||
+          isUnsafePrintStageUrlAttribute(attr.name, attr.value)
         ) {
           el.removeAttribute(attr.name);
         }

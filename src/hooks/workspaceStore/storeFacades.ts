@@ -20,265 +20,265 @@
  * Runtime cost is zero: everything here is erased except the identity selectors, which return the
  * store unchanged.
  */
-import type { WorkspaceStore } from "../useWorkspaceStore";
+import type { WorkspaceStore } from '../useWorkspaceStore';
 
 // The shapes a screen renders are part of the facade door too: a component that needs them must not
 // import the 2,500-line store module just to name a type.
 export type {
   ActiveSpeciesData,
   BreedingTaskCheckoffAction,
-} from "../useWorkspaceStore";
-export type { WorkspaceStore } from "../useWorkspaceStore";
-export type { WorkspaceRoute } from "./workspaceRoutes";
+} from '../useWorkspaceStore';
+export type { WorkspaceStore } from '../useWorkspaceStore';
+export type { WorkspaceRoute } from './workspaceRoutes';
 
 /** App shell: identity, loaded snapshot, routing, status and backup banner state. */
 export type WorkspaceStoreShellFacade = Pick<
   WorkspaceStore,
-  | "appConfig"
-  | "deviceId"
-  | "isLoading"
-  | "engineName"
-  | "snapshot"
-  | "activeSpeciesName"
-  | "activeSpeciesData"
-  | "route"
-  | "setRoute"
-  | "goBack"
-  | "statusMessage"
-  | "clearStatusMessage"
-  | "errorMessage"
-  | "clearErrorMessage"
-  | "backupStatus"
-  | "recordBackupExport"
-  | "snoozeBackupReminder"
+  | 'appConfig'
+  | 'deviceId'
+  | 'isLoading'
+  | 'engineName'
+  | 'snapshot'
+  | 'activeSpeciesName'
+  | 'activeSpeciesData'
+  | 'route'
+  | 'setRoute'
+  | 'goBack'
+  | 'statusMessage'
+  | 'clearStatusMessage'
+  | 'errorMessage'
+  | 'clearErrorMessage'
+  | 'backupStatus'
+  | 'recordBackupExport'
+  | 'snoozeBackupReminder'
 >;
 
 /** Animal records: selection, pedigree reads, saves and the archive/delete paths. */
 export type WorkspaceStoreAnimalFacade = Pick<
   WorkspaceStore,
-  | "selectedAnimalId"
-  | "setSelectedAnimalId"
-  | "pedigreeAnimalId"
-  | "setPedigreeAnimalId"
-  | "pedigreeGenerations"
-  | "setPedigreeGenerations"
-  | "saveAnimal"
-  | "deleteAnimal"
-  | "archiveAnimals"
-  | "deleteAnimalsBatch"
-  | "migrateAnimalsSpecies"
-  | "ignoreAnimalConflicts"
-  | "restoreAnimalConflictAlert"
-  | "loadPedigreeNeighborhood"
-  | "checkPedigreeBranchesHaveAncestors"
+  | 'selectedAnimalId'
+  | 'setSelectedAnimalId'
+  | 'pedigreeAnimalId'
+  | 'setPedigreeAnimalId'
+  | 'pedigreeGenerations'
+  | 'setPedigreeGenerations'
+  | 'saveAnimal'
+  | 'deleteAnimal'
+  | 'archiveAnimals'
+  | 'deleteAnimalsBatch'
+  | 'migrateAnimalsSpecies'
+  | 'ignoreAnimalConflicts'
+  | 'restoreAnimalConflictAlert'
+  | 'loadPedigreeNeighborhood'
+  | 'checkPedigreeBranchesHaveAncestors'
 >;
 
 /** Photo payloads: optimized uploads, lazy data-url loads and storage maintenance. */
 export type WorkspaceStorePhotoFacade = Pick<
   WorkspaceStore,
-  | "addOptimizedAnimalPhotos"
-  | "loadAnimalPhotoDataUrl"
-  | "loadAnimalPhotoDataUrlsBatch"
-  | "loadFeedBatchTagPhotoDataUrl"
-  | "loadLedgerEntryReceiptPhotoDataUrl"
-  | "setPrimaryAnimalPhoto"
-  | "updateAnimalPhotoCaption"
-  | "deleteAnimalPhoto"
-  | "analyzePhotoStorageFootprint"
-  | "pruneOrphanAnimalPhotos"
-  | "reoptimizeOversizedAnimalPhotos"
-  | "pruneFullResPhotoPayloadsKeepingThumbnails"
-  | "hydrateSnapshotForExport"
+  | 'addOptimizedAnimalPhotos'
+  | 'loadAnimalPhotoDataUrl'
+  | 'loadAnimalPhotoDataUrlsBatch'
+  | 'loadFeedBatchTagPhotoDataUrl'
+  | 'loadLedgerEntryReceiptPhotoDataUrl'
+  | 'setPrimaryAnimalPhoto'
+  | 'updateAnimalPhotoCaption'
+  | 'deleteAnimalPhoto'
+  | 'analyzePhotoStorageFootprint'
+  | 'pruneOrphanAnimalPhotos'
+  | 'reoptimizeOversizedAnimalPhotos'
+  | 'pruneFullResPhotoPayloadsKeepingThumbnails'
+  | 'hydrateSnapshotForExport'
 >;
 
 /** Backup, vault and recovery: every path that can overwrite or trim the live workspace. */
 export type WorkspaceStoreBackupFacade = Pick<
   WorkspaceStore,
-  | "storageStatus"
-  | "refreshStorageStatus"
-  | "triggerPersistentStorageRequest"
-  | "opfsSupported"
-  | "opfsVaultBackups"
-  | "rollingBackups"
-  | "archivedHerdBundles"
-  | "refreshVaultAndArchives"
-  | "saveManualOpfsVaultBackup"
-  | "createAndVerifyPreUpgradeBackup"
-  | "restoreOpfsVaultBackup"
-  | "downloadOpfsVaultBackupByKey"
-  | "deleteOpfsVaultBackupByKey"
-  | "deleteRollingIdbBackupByKey"
-  | "restoreRollingBackupByKey"
-  | "offloadAnimalsToOpfsArchive"
-  | "restoreArchivedHerdBundle"
-  | "downloadArchivedHerdBundle"
-  | "deleteArchivedHerdBundle"
-  | "wipedRecoveryContext"
-  | "restoreLatestOpfsOnWipedRecovery"
-  | "startFreshAfterWipedRecovery"
-  | "startOverEmptyAfterWipedRecovery"
-  | "exportCanaryWarning"
-  | "dismissExportCanaryWarning"
-  | "backupSyncStatus"
-  | "pruneSyncWarning"
-  | "connectBackupSyncFolder"
-  | "reauthorizeBackupSyncFolder"
-  | "disconnectBackupSyncFolder"
-  | "syncVaultBackupsToSyncNow"
-  | "dismissPruneSyncWarning"
-  | "clearLocalSyncAndBackupReminderState"
+  | 'storageStatus'
+  | 'refreshStorageStatus'
+  | 'triggerPersistentStorageRequest'
+  | 'opfsSupported'
+  | 'opfsVaultBackups'
+  | 'rollingBackups'
+  | 'archivedHerdBundles'
+  | 'refreshVaultAndArchives'
+  | 'saveManualOpfsVaultBackup'
+  | 'createAndVerifyPreUpgradeBackup'
+  | 'restoreOpfsVaultBackup'
+  | 'downloadOpfsVaultBackupByKey'
+  | 'deleteOpfsVaultBackupByKey'
+  | 'deleteRollingIdbBackupByKey'
+  | 'restoreRollingBackupByKey'
+  | 'offloadAnimalsToOpfsArchive'
+  | 'restoreArchivedHerdBundle'
+  | 'downloadArchivedHerdBundle'
+  | 'deleteArchivedHerdBundle'
+  | 'wipedRecoveryContext'
+  | 'restoreLatestOpfsOnWipedRecovery'
+  | 'startFreshAfterWipedRecovery'
+  | 'startOverEmptyAfterWipedRecovery'
+  | 'exportCanaryWarning'
+  | 'dismissExportCanaryWarning'
+  | 'backupSyncStatus'
+  | 'pruneSyncWarning'
+  | 'connectBackupSyncFolder'
+  | 'reauthorizeBackupSyncFolder'
+  | 'disconnectBackupSyncFolder'
+  | 'syncVaultBackupsToSyncNow'
+  | 'dismissPruneSyncWarning'
+  | 'clearLocalSyncAndBackupReminderState'
 >;
 
 /** LAN/P2P and cloud sync: operation log, conflicts, cloud app-folder state. */
 export type WorkspaceStoreSyncFacade = Pick<
   WorkspaceStore,
-  | "syncOperations"
-  | "syncConflicts"
-  | "buildLocalDeltaJsonPayload"
-  | "importDeltaOperations"
-  | "reconcileP2pOutboxOps"
-  | "resolveSyncConflict"
-  | "dismissSyncConflict"
-  | "importConflictAlert"
-  | "dismissImportConflictAlert"
-  | "requestedHerdConflictNonce"
-  | "locateConflictsInHerd"
-  | "cloudSyncState"
-  | "cloudSyncBusy"
-  | "updateCloudSyncSettings"
-  | "connectCloudSyncAccessToken"
-  | "disconnectCloudSync"
-  | "startCloudSyncPkce"
-  | "runManualCloudSyncNow"
-  | "resetAndRetryCloudSync"
-  | "dismissCloudCircuitBreakerWarning"
+  | 'syncOperations'
+  | 'syncConflicts'
+  | 'buildLocalDeltaJsonPayload'
+  | 'importDeltaOperations'
+  | 'reconcileP2pOutboxOps'
+  | 'resolveSyncConflict'
+  | 'dismissSyncConflict'
+  | 'importConflictAlert'
+  | 'dismissImportConflictAlert'
+  | 'requestedHerdConflictNonce'
+  | 'locateConflictsInHerd'
+  | 'cloudSyncState'
+  | 'cloudSyncBusy'
+  | 'updateCloudSyncSettings'
+  | 'connectCloudSyncAccessToken'
+  | 'disconnectCloudSync'
+  | 'startCloudSyncPkce'
+  | 'runManualCloudSyncNow'
+  | 'resetAndRetryCloudSync'
+  | 'dismissCloudCircuitBreakerWarning'
 >;
 
 /** Species workspaces and their settings, ordering and destructive resets. */
 export type WorkspaceStoreSpeciesFacade = Pick<
   WorkspaceStore,
-  | "selectSpeciesWorkspace"
-  | "openAddSpeciesInSettings"
-  | "setOpenAddSpeciesInSettings"
-  | "updateSettings"
-  | "ignoreTaskAlertsPermanently"
-  | "clearTaskAlertGroup"
-  | "dismissSpeciesMemoAlert"
-  | "togglePinSpeciesLanding"
-  | "saveSpeciesProfile"
-  | "updateSpeciesTargetWeightCurve"
-  | "saveSpeciesMemo"
-  | "preselectedGrowthAnimalIds"
-  | "setPreselectedGrowthAnimalIds"
-  | "openGrowthCompareForAnimals"
-  | "reorderSpeciesCards"
-  | "moveSpeciesCard"
-  | "reorderSpeciesHubBlocks"
-  | "moveSpeciesHubBlock"
-  | "deleteSpeciesProfile"
-  | "exportTimestampedSpeciesBackup"
-  | "seedSpeciesSampleData"
-  | "seedAllPredefinedSpecies"
-  | "addSampleData"
-  | "removeAllSampleData"
-  | "completeGettingStarted"
-  | "deleteSpeciesTestingData"
-  | "deleteSpeciesNonTestingData"
-  | "deleteAllSpeciesRecords"
-  | "clearAllRecordsKeepSpecies"
-  | "restoreFactoryDefaults"
+  | 'selectSpeciesWorkspace'
+  | 'openAddSpeciesInSettings'
+  | 'setOpenAddSpeciesInSettings'
+  | 'updateSettings'
+  | 'ignoreTaskAlertsPermanently'
+  | 'clearTaskAlertGroup'
+  | 'dismissSpeciesMemoAlert'
+  | 'togglePinSpeciesLanding'
+  | 'saveSpeciesProfile'
+  | 'updateSpeciesTargetWeightCurve'
+  | 'saveSpeciesMemo'
+  | 'preselectedGrowthAnimalIds'
+  | 'setPreselectedGrowthAnimalIds'
+  | 'openGrowthCompareForAnimals'
+  | 'reorderSpeciesCards'
+  | 'moveSpeciesCard'
+  | 'reorderSpeciesHubBlocks'
+  | 'moveSpeciesHubBlock'
+  | 'deleteSpeciesProfile'
+  | 'exportTimestampedSpeciesBackup'
+  | 'seedSpeciesSampleData'
+  | 'seedAllPredefinedSpecies'
+  | 'addSampleData'
+  | 'removeAllSampleData'
+  | 'completeGettingStarted'
+  | 'deleteSpeciesTestingData'
+  | 'deleteSpeciesNonTestingData'
+  | 'deleteAllSpeciesRecords'
+  | 'clearAllRecordsKeepSpecies'
+  | 'restoreFactoryDefaults'
 >;
 
 /** Calendar connection plus task scheduling. */
 export type WorkspaceStoreCalendarFacade = Pick<
   WorkspaceStore,
-  | "googleUserEmail"
-  | "googleAuthConnected"
-  | "googleCalendars"
-  | "googleSyncBusy"
-  | "pendingCalendarSync"
-  | "connectGoogleCalendar"
-  | "disconnectGoogleCalendar"
-  | "refreshGoogleCalendars"
-  | "confirmGoogleCalendarSync"
-  | "fallbackPendingCalendarSyncToIcs"
-  | "cancelPendingCalendarSync"
-  | "exportTasksToCalendar"
-  | "copyTaskAppLink"
-  | "highlightedTaskId"
-  | "setHighlightedTaskId"
-  | "highlightedCageId"
-  | "setHighlightedCageId"
-  | "saveTask"
-  | "deleteTask"
-  | "toggleTaskCompleted"
-  | "rescheduleTask"
-  | "applySmartTaskEscalations"
+  | 'googleUserEmail'
+  | 'googleAuthConnected'
+  | 'googleCalendars'
+  | 'googleSyncBusy'
+  | 'pendingCalendarSync'
+  | 'connectGoogleCalendar'
+  | 'disconnectGoogleCalendar'
+  | 'refreshGoogleCalendars'
+  | 'confirmGoogleCalendarSync'
+  | 'fallbackPendingCalendarSyncToIcs'
+  | 'cancelPendingCalendarSync'
+  | 'exportTasksToCalendar'
+  | 'copyTaskAppLink'
+  | 'highlightedTaskId'
+  | 'setHighlightedTaskId'
+  | 'highlightedCageId'
+  | 'setHighlightedCageId'
+  | 'saveTask'
+  | 'deleteTask'
+  | 'toggleTaskCompleted'
+  | 'rescheduleTask'
+  | 'applySmartTaskEscalations'
 >;
 
 /** Day-to-day husbandry records: housing, breeding, care, shows, feed and ledgers. */
 export type WorkspaceStoreHusbandryFacade = Pick<
   WorkspaceStore,
-  | "saveCage"
-  | "deleteCage"
-  | "assignAnimalToCage"
-  | "logBreedingWithCascade"
-  | "updateBreedingOutcome"
-  | "recalculateBreedingPostBirthTasks"
-  | "completeBreedingTaskWithOutcome"
-  | "deleteBreeding"
-  | "addCareLog"
-  | "commitBenchEntry"
-  | "deleteCareLog"
-  | "saveShow"
-  | "deleteShow"
-  | "saveFeedBatch"
-  | "deleteFeedBatch"
-  | "logFeedAllocation"
-  | "deleteFeedAllocation"
-  | "runFeedTagBiosecurityAutoPurge"
-  | "saveLedgerEntry"
-  | "deleteLedgerEntry"
-  | "saveProcessingLog"
-  | "deleteProcessingLog"
-  | "saveYouthProjectBook"
-  | "deleteYouthProjectBook"
-  | "saveClientContact"
-  | "deleteClientContact"
-  | "saveWaitlistEntry"
-  | "deleteWaitlistEntry"
-  | "saveAnimalReservation"
-  | "deleteAnimalReservation"
-  | "completeReservationSale"
-  | "createCrmReminderTask"
-  | "saveWoolHarvest"
-  | "deleteWoolHarvest"
-  | "saveMileageLog"
-  | "deleteMileageLog"
-  | "saveJournalEntry"
-  | "deleteJournalEntry"
-  | "saveJudgeClub"
-  | "deleteJudgeClub"
-  | "saveJudgeAssignment"
-  | "deleteJudgeAssignment"
-  | "saveJudgeExpense"
-  | "deleteJudgeExpense"
+  | 'saveCage'
+  | 'deleteCage'
+  | 'assignAnimalToCage'
+  | 'logBreedingWithCascade'
+  | 'updateBreedingOutcome'
+  | 'recalculateBreedingPostBirthTasks'
+  | 'completeBreedingTaskWithOutcome'
+  | 'deleteBreeding'
+  | 'addCareLog'
+  | 'commitBenchEntry'
+  | 'deleteCareLog'
+  | 'saveShow'
+  | 'deleteShow'
+  | 'saveFeedBatch'
+  | 'deleteFeedBatch'
+  | 'logFeedAllocation'
+  | 'deleteFeedAllocation'
+  | 'runFeedTagBiosecurityAutoPurge'
+  | 'saveLedgerEntry'
+  | 'deleteLedgerEntry'
+  | 'saveProcessingLog'
+  | 'deleteProcessingLog'
+  | 'saveYouthProjectBook'
+  | 'deleteYouthProjectBook'
+  | 'saveClientContact'
+  | 'deleteClientContact'
+  | 'saveWaitlistEntry'
+  | 'deleteWaitlistEntry'
+  | 'saveAnimalReservation'
+  | 'deleteAnimalReservation'
+  | 'completeReservationSale'
+  | 'createCrmReminderTask'
+  | 'saveWoolHarvest'
+  | 'deleteWoolHarvest'
+  | 'saveMileageLog'
+  | 'deleteMileageLog'
+  | 'saveJournalEntry'
+  | 'deleteJournalEntry'
+  | 'saveJudgeClub'
+  | 'deleteJudgeClub'
+  | 'saveJudgeAssignment'
+  | 'deleteJudgeAssignment'
+  | 'saveJudgeExpense'
+  | 'deleteJudgeExpense'
 >;
 
 /** Import/export and database health: the escape hatches and repair tools. */
 export type WorkspaceStoreDataFacade = Pick<
   WorkspaceStore,
-  | "importJsonBackup"
-  | "importBackupArchiveBytes"
-  | "applyPlatformImportPreview"
-  | "exportSqliteBytes"
-  | "inspectSqliteRestoreBytes"
-  | "importSqliteBytes"
-  | "scanDatabaseHealth"
-  | "runHealthCheckAndRepair"
-  | "resetDatabaseConnection"
-  | "purgeCorruptedCachesAndRecover"
-  | "purgeOpfsTempWorkspace"
+  | 'importJsonBackup'
+  | 'importBackupArchiveBytes'
+  | 'applyPlatformImportPreview'
+  | 'exportSqliteBytes'
+  | 'inspectSqliteRestoreBytes'
+  | 'importSqliteBytes'
+  | 'scanDatabaseHealth'
+  | 'runHealthCheckAndRepair'
+  | 'resetDatabaseConnection'
+  | 'purgeCorruptedCachesAndRecover'
+  | 'purgeOpfsTempWorkspace'
 >;
 
 /** Every key any facade claims. */

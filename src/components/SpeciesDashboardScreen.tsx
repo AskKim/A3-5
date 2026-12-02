@@ -57,6 +57,7 @@ import {
 } from 'lucide-react';
 import React, { ComponentProps, Suspense, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { randomHexToken } from '@engine/primitives/randomToken';
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
@@ -973,7 +974,7 @@ export function SpeciesDashboardScreen({
       for (const file of selected) {
         const optimized = await getImageOptimizerPort().optimizeImageFile(file, settings.imageOptimizationPreset);
         addedAttachments.push({
-          id: `eleg-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+          id: `eleg-${Date.now().toString(36)}-${randomHexToken(3)}`,
           fileName: optimized.originalFileName || file.name || 'e-leg-certificate',
           mimeType: optimized.mimeType,
           width: optimized.width,
@@ -1061,9 +1062,19 @@ export function SpeciesDashboardScreen({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-semibold">
-            {speciesProfile.name} Hub Settings
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-display text-lg font-semibold">
+              {speciesProfile.name} Hub Settings
+            </h2>
+            {testingRecordCount > 0 && (
+              <span
+                title="This species still holds sample records"
+                className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40"
+              >
+                Sample · {testingRecordCount.toLocaleString()}
+              </span>
+            )}
+          </div>
           <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
             Startup pin, testing dataset toggles, schedule configuration, and safe per-species
             backups
@@ -1340,8 +1351,8 @@ export function SpeciesDashboardScreen({
           <p className="text-sm text-[var(--workspace-muted)] max-w-lg mx-auto">
             No {speciesProfile.name.toLowerCase()} records are logged yet. Register your first{' '}
             {speciesProfile.maleLabel.toLowerCase()} or{' '}
-            {speciesProfile.femaleLabel.toLowerCase()}, or load testing records to try pedestals and
-            Master Task List cascading.
+            {speciesProfile.femaleLabel.toLowerCase()} to start your own herd — or load a sample herd
+            to try pedestals and Master Task List cascading.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             {isAppRouteEnabled('herd') && (
@@ -1350,7 +1361,7 @@ export function SpeciesDashboardScreen({
               onClick={() => onNavigate('herd')}
               className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
             >
-              Open {speciesProfile.name} Herd
+              Register your first {speciesProfile.femaleLabel.toLowerCase()}
             </button>
             )}
             <button
@@ -1358,7 +1369,7 @@ export function SpeciesDashboardScreen({
               onClick={() => store.seedSpeciesSampleData(speciesProfile.name)}
               className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
             >
-              Add Testing Data
+              Add sample data
             </button>
             {isAppRouteEnabled('memo') && (
             <button

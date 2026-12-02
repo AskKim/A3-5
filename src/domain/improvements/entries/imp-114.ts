@@ -25,7 +25,6 @@ export const IMP_114: ImprovementEntry = {
     {
       filePath: 'docs/contracts/store-contract.md',
       requiredSubstrings: ['## Changelog', '- Keys: ', '- SHA-256:'],
-
     },
     {
       filePath: 'package.json',

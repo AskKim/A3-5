@@ -5,6 +5,8 @@
  * PART 1 — FOR HUMANS: Opens the built app at 400% and 200% zoom and fails if any screen overflows, if
  * a screen that claims to be measured turns out to be a different screen, or if the browser dies
  * part-way — naming the route, the viewport and, when the browser will not start, the missing library.
+ * A brand-new profile opens Getting Started before any route, so each measurement finishes it the way
+ * the screen recommends (blank name, preselected species, empty workspace) and then measures the route.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * WCAG 1.4.10 reflow gate, measured in a real browser.
@@ -38,6 +40,15 @@
  * therefore also asserts the screen it landed on: a page whose title is not its own `ROUTE_TITLES`
  * name fails instead of counting as a pass. This is the authoritative sweep; `verify:reflow`'s pinned
  * list is the browser-free stand-in that shares its viewport record and its route set.
+ *
+ * Getting Started owns a fresh profile: `src/App.tsx` renders it instead of the requested screen while
+ * `evaluateSetupState(snapshot).needsGettingStarted` holds, so every `?route=` link on an unused
+ * profile opens the same onboarding page and `document.title` stays the static shell title. Each
+ * measurement runs in a browser of its own — that is what keeps one crashed page from taking the
+ * sweep with it — so each one finishes setup first, pressing through the screen's own documented
+ * defaults (name left blank, the species it preselects, "Start with an empty workspace", which the
+ * screen marks Recommended), and only then reads the route. Without that step the sweep measured
+ * onboarding twenty-four times and called it a failing sweep of the app.
  *
  * The browser is not vendored, so where it cannot even start this prints `BLOCKED` naming the library
  * or the launch line that failed, plus the command that installs it — the repo's own full-sweep
@@ -213,6 +224,66 @@ const fontFailureHint = (reason: string): string =>
 const launchBrowser = (): Promise<Browser> => chromium.launch({ args: LAUNCH_ARGS });
 
 /**
+ * The three presses that leave Getting Started on its documented defaults, in order.
+ *
+ * Step 1 keeps the name blank (the store stamps `DEFAULT_WORKSPACE_NAME`), step 2 keeps the species the
+ * screen preselects so no click can silently drop the only required choice, and step 3 finishes with
+ * the empty workspace the screen marks Recommended — the sweep measures an empty workspace rather than
+ * a sample herd the gate never asked for.
+ */
+const SETUP_CONTINUE_STEPS = [1, 2] as const;
+
+/**
+ * Finish Getting Started when this fresh profile is showing it; false when the route is already up.
+ *
+ * The heading is mounted by all three steps (`#getting-started-heading`), so its appearance is what
+ * says "this profile has never finished setup" and its removal is what says the write landed and the
+ * route beneath can be measured. A failure names the step it could not press, so a FAIL points at the
+ * onboarding screen part that changed instead of reporting twenty-four bare timeouts.
+ */
+const finishGettingStarted = async (page: Page): Promise<boolean> => {
+  const heading = page.locator('#getting-started-heading');
+  const shown = await heading
+    .waitFor({ state: 'visible', timeout: 8_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!shown) return false;
+  for (const step of SETUP_CONTINUE_STEPS) {
+    await page
+      .getByRole('button', { name: /^Continue$/ })
+      .click({ timeout: 15_000 })
+      .catch((error: unknown) => {
+        throw new Error(`could not leave Getting Started step ${step}: ${firstReadableLine(error)}`);
+      });
+  }
+  await page
+    .locator('input[name="getting-started-mode"][value="empty"]')
+    .check({ timeout: 15_000 })
+    .catch((error: unknown) => {
+      throw new Error(`could not choose the empty workspace on step 3: ${firstReadableLine(error)}`);
+    });
+  await page
+    .getByRole('button', { name: /^Finish setup$/ })
+    .click({ timeout: 15_000 })
+    .catch((error: unknown) => {
+      throw new Error(`could not press Finish setup: ${firstReadableLine(error)}`);
+    });
+  await heading.waitFor({ state: 'detached', timeout: 30_000 }).catch((error: unknown) => {
+    throw new Error(`Getting Started did not close after Finish setup: ${firstReadableLine(error)}`);
+  });
+  return true;
+};
+
+/** Poll until the page answers to its own screen name, bounded, so a slow lazy route is not a mismatch. */
+const settleOnRouteTitle = async (page: Page, screen: string, timeoutMs: number): Promise<void> => {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if ((await page.title()).startsWith(screen)) return;
+    await page.waitForTimeout(100);
+  }
+};
+
+/**
  * One route at one viewport in a browser of its own.
  *
  * This used to be a single browser and two long-lived contexts for the whole sweep: one page that
@@ -250,6 +321,12 @@ const measureRoute = async (
     page.on('pageerror', (error) => routeErrors.push(String(error).split('\n')[0].slice(0, 160)));
     await page.goto(`${origin}/?route=${route}`, { waitUntil: 'load', timeout: 30_000 });
     await page.waitForSelector('#main-content', { timeout: 15_000 }).catch(() => undefined);
+    // This browser has never loaded the app, so the route under test is behind Getting Started: finish
+    // setup first, then give the route screen a bounded moment to answer to its own name before the
+    // measurement reads it. A profile that already has a workspace skips straight to the wait.
+    if (await finishGettingStarted(page)) {
+      await settleOnRouteTitle(page, routeTitles.get(route) ?? route, 10_000);
+    }
     await page.waitForTimeout(250);
     if (crashed) throw new Error('the page crashed while rendering this route');
     return { result: await measure(page), routeErrors };
@@ -391,7 +468,7 @@ const run = async (): Promise<void> => {
       ? ''
       : ` Not measured: ${unmeasured.length} route(s) no ?route= link can open without a preselected record (${unmeasured.join(', ')}).`;
   console.log(
-    `[verify:reflow-browser] PASS — ${routes.length} route(s) x ${VIEWPORTS.length} viewport(s) = ${measured} rendered measurements, every route rendered rather than blank, answered to its own ROUTE_TITLES name, kept its content on screen with no horizontal document scroll and nothing unreachable past the viewport.${notMeasured}`
+    `[verify:reflow-browser] PASS — ${routes.length} route(s) x ${VIEWPORTS.length} viewport(s) = ${measured} rendered measurements, every route rendered rather than blank, answered to its own ROUTE_TITLES name, kept its content on screen with no horizontal document scroll and nothing unreachable past the viewport. Each measurement finished Getting Started on its fresh profile (blank name, preselected species, empty workspace) before the route was read.${notMeasured}`
   );
 };
 

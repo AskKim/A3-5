@@ -21,6 +21,7 @@
  * - IndexedDB store for full verbose history with automatic pruning
  */
 
+import { randomHexToken } from '@engine/primitives/randomToken';
 import { generateUuid, nowIsoUtc } from '../domain/models';
 import type {
   DiagnosticCategory,
@@ -124,7 +125,7 @@ interface SessionHeartbeat {
 }
 
 const SESSION_STARTED_AT_MS = Date.now();
-const SESSION_ID = `sess-${SESSION_STARTED_AT_MS.toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+const SESSION_ID = `sess-${SESSION_STARTED_AT_MS.toString(36)}-${randomHexToken(4)}`;
 
 let handlersInstalled = false;
 let currentRoute = 'boot';

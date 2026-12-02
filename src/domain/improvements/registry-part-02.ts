@@ -657,6 +657,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
     files: [
       'src/domain/alerts.ts',
       'src/domain/binder.ts',
+      'src/domain/binderSections.ts',
       'src/domain/__tests__/alerts.test.ts',
       'src/hooks/useWorkspaceStore.ts',
       'src/App.tsx',
