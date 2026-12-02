@@ -1363,4 +1363,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The helper is the one place that pairs untracking with closing; if it stops deleting from the active set first, a threw close leaves the connection tracked forever.",
   'IMP-460#src/domain/models.ts#1':
     "The overrides must stay spread last; a default placed after them would silently override the caller and change what the importer and hook write.",
+  'IMP-054#src/domain/workspaceBackupParsing.ts#1':
+    'Sale fields still come back out of a JSON backup after the reader split, so the parser that owns them has to keep naming `breederEmail` and `askingPriceCents`.',
+  'IMP-475#src/domain/syncAndExports.ts#1':
+    'The entry point must dispatch to every entity-family reader by name; folding one reader back into this file is the 995-line function the split exists to prevent.',
+  'IMP-475#src/domain/workspaceBackupParsing.ts#1':
+    'Each entity family keeps its own exported reader here, including the vault-envelope message, so the promised byte-identical parse cannot quietly lose a family.',
+  'IMP-475#src/domain/__tests__/syncAndExports.test.ts#1':
+    'The backup round-trip test is the proof that the split changed no parsed output, so it must keep covering both the parser and the exporter.',
 };
