@@ -1345,4 +1345,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The binder section builders moved out of `binder.ts` into this module; the invariant now lives here, so the explanation must name the file the check reads.',
   'IMP-041#src/domain/binderSections.ts#6':
     'Same split: the section builders are only reachable through this module now, and a missing explanation would make the invariant unverifiable for a reader.',
+  'IMP-453#src/domain/binder.ts#1':
+    'The entry point keeps the dispatcher and the four section builders it composes; deleting one leaves a binder that renders a partial document instead of failing loudly.',
+  'IMP-453#src/domain/binderSections.ts#1':
+    'The extracted page builders and the shared section context live here now, so this module — not `binder.ts` — is where the renderers must stay exported.',
+  'IMP-453#src/domain/__tests__/binder.test.ts#1':
+    'The suite must keep driving the extracted builders through the public entry point, so the extraction cannot silently change a page while its own tests pass on the old path.',
 };
