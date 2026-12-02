@@ -425,3 +425,6 @@ move any that come back into a module here, or the data chunk grows again.
 | `imp-422.ts` | `IMP-422` |
 | `imp-423.ts` | `IMP-423` |
 | `imp-424.ts` | `IMP-424` |
+| `imp-425.ts` | `IMP-425` |
+| `imp-426.ts` | `IMP-426` |
+| `imp-427.ts` | `IMP-427` |

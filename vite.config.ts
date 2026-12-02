@@ -777,8 +777,15 @@ export default defineConfig(() => {
                 priority: 15,
               },
               {
+                // The `sqlite*` helper modules live in the chunk of the adapter that calls them.
+                // Left on their own they landed in `pedigreeAppWiring`, while `webSqliteAdapter`
+                // (grouped here) imported six of them and `opfsStorage` imported
+                // `sqliteIdbPersistence` — a `storage-sqlite -> pedigreeAppWiring` edge whose return
+                // leg is `pedigreeAppWiring -> webSqliteAdapter`, i.e. a two-chunk cycle nothing in
+                // the modules justifies. Same bytes, one chunk, no behaviour change: the IMP-274
+                // `htmlDocument` precedent (structural-debt handoff, sqlite grouping row).
                 name: 'storage-sqlite',
-                test: /[\\/]src[\\/]storage[\\/](webSqliteAdapter|opfsStorage|opfsTempStream)\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](webSqliteAdapter|opfsStorage|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|[\\/]src[\\/]engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },
@@ -820,7 +827,26 @@ export default defineConfig(() => {
                 // and the lazy Admin chart imports `adminModuleReference`, which reads the leaf, so
                 // left alone rolldown gave the leaf its own chunk — a 31st boot chunk (+2 KiB) for
                 // ids boot already loads (IMP-320, build-time hidden omission).
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck|animalConflicts)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
+                // `domain/taskMaster` is grouped here rather than left where the components use it:
+                // `sampleData` (in this group) imports it for the seeded chores, so a standalone
+                // chunk made `domain-foundations -> index` — 13 allowlisted cycles on one import,
+                // with the return leg 26 imports into `models`. Same bytes, one chunk; the seeding
+                // action stays where it is (structural-debt handoff, sampleData row).
+                //
+                // `journal`, `judgeNotebook` and `mileageTaxLog` join for the repair path: their
+                // record normalizers are what `dataHealthCheck` (in this group) calls, so leaving
+                // them out built `domain-foundations <-> judgeNotebook` and `<-> mileageTaxLog`.
+                // All three are boot chunks already — the same bytes, three fewer chunk requests,
+                // and no normalizer definition is split or duplicated.
+                //
+                // `domain/backupStatus` joins because `storage/opfsStorage` (storage-sqlite) imports
+                // `hasNonTestingWorkspaceData`, and the module otherwise landed in
+                // `pedigreeAppWiring` — one import that made the two chunks import each other.
+                //
+                // `domain/cloudAppFolderSync` is the pure half of the cloud-sync transport. It is a
+                // domain module, so it belongs here rather than being moved up into `app/`; grouping
+                // it stops `storage/cloudAppFolderSync` (storage-sync) reaching into the entry chunk.
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },
