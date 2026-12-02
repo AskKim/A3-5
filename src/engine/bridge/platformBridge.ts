@@ -318,6 +318,7 @@ export class PlatformBridge implements IPlatformBridge {
   private readonly backHandlers: Array<{ id: number; priority: number; handler: PlatformBackHandler }> = [];
   private nextBackId = 1;
   private readonly diagnostics: PlatformDiagnosticEvent[] = [];
+  private readonly diagnosticListeners = new Set<(event: PlatformDiagnosticEvent) => void>();
   private readonly pendingStorageRequests = new Map<string, PendingIosStorageRequest>();
   private readonly iosReplyGlobalKey: string;
   private iosReceiverAttached = false;
@@ -790,20 +791,51 @@ export class PlatformBridge implements IPlatformBridge {
     message: string,
     meta?: Record<string, unknown>
   ): void {
-    this.diagnostics.push({
+    const event: PlatformDiagnosticEvent = {
       timestamp: new Date().toISOString(),
       level,
       code,
       message,
       ...(meta ? { meta } : {}),
-    });
+    };
+    this.diagnostics.push(event);
     if (this.diagnostics.length > 50) {
       this.diagnostics.shift();
     }
+    this.emitDiagnostic(event);
   }
 
   public getDiagnostics(): PlatformDiagnosticEvent[] {
     return this.diagnostics.slice();
+  }
+
+  /** The interface name for the same ring: callers holding an `IPlatformBridge` cannot see
+   * `getDiagnostics`, so a bridge handed out as its contract had no readable diagnostics at all. */
+  public getDiagnosticEvents(): PlatformDiagnosticEvent[] {
+    return this.getDiagnostics();
+  }
+
+  /**
+   * Subscribes to bridge diagnostics. `@engine` may not import the app's crash logger, so the app
+   * layer listens here and forwards each event into `logDiagnosticEvent`; without a subscriber the
+   * ring is only a record nothing reads.
+   */
+  public onDiagnostic(listener: (event: PlatformDiagnosticEvent) => void): () => void {
+    this.diagnosticListeners.add(listener);
+    return () => {
+      this.diagnosticListeners.delete(listener);
+    };
+  }
+
+  private emitDiagnostic(event: PlatformDiagnosticEvent): void {
+    this.diagnosticListeners.forEach((listener) => {
+      try {
+        listener(event);
+      } catch {
+        // A listener that throws must not turn a recorded diagnostic into a thrown one, and must not
+        // stop the other listeners from receiving the event.
+      }
+    });
   }
 
   public destroy(): void {
@@ -816,6 +848,7 @@ export class PlatformBridge implements IPlatformBridge {
       });
     });
     this.pendingStorageRequests.clear();
+    this.diagnosticListeners.clear();
 
     const host = getHostGlobal();
     if (this.iosReceiverAttached && host && host[this.iosReplyGlobalKey]) {

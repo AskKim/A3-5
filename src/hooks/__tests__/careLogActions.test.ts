@@ -3,6 +3,7 @@ import type { Animal, CareLog } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import {
   addCareLogAction,
+  commitBenchEntryAction,
   deleteCareLogAction,
   type CareLogActionDeps,
   type CareLogAdapterPort,
@@ -12,6 +13,7 @@ interface HarnessOptions {
   weightGrams?: number;
   showLegEarned?: boolean;
   failSave?: boolean;
+  failDelete?: boolean;
 }
 
 function createHarness(options: HarnessOptions = {}) {
@@ -29,6 +31,7 @@ function createHarness(options: HarnessOptions = {}) {
       savedAnimals.push(next);
     },
     deleteCareLog: async (id) => {
+      if (options.failDelete) throw new Error('delete refused');
       deleted.push(id);
     },
   };
@@ -126,6 +129,25 @@ describe('addCareLogAction', () => {
   });
 });
 
+describe('commitBenchEntryAction', () => {
+  it('reports a refused bench write against the animal it was saving', async () => {
+    const h = createHarness({ failSave: true });
+
+    const result = await commitBenchEntryAction(h.deps, {
+      animalId: h.animal.id,
+      weightGrams: 2500,
+    });
+
+    expect(result.ok).toBe(false);
+    expect(h.reportPersistenceFailure).toHaveBeenCalledWith(
+      `save Bench entry for ${h.animal.name}`,
+      expect.any(Error)
+    );
+    expect(h.notify).not.toHaveBeenCalled();
+    expect(h.reloadFromAdapter).not.toHaveBeenCalled();
+  });
+});
+
 describe('deleteCareLogAction', () => {
   it('deletes the row and records the delete operation', async () => {
     const h = createHarness();
@@ -136,5 +158,18 @@ describe('deleteCareLogAction', () => {
     expect(h.recordOutboxOps).toHaveBeenCalledTimes(1);
     expect(h.reloadFromAdapter).toHaveBeenCalledTimes(1);
     expect(h.reportPersistenceFailure).not.toHaveBeenCalled();
+  });
+
+  it('reports a refused delete instead of silently leaving the row', async () => {
+    const h = createHarness({ failDelete: true });
+
+    await expect(deleteCareLogAction(h.deps, 'log-9')).resolves.toBeUndefined();
+
+    expect(h.reportPersistenceFailure).toHaveBeenCalledWith(
+      'delete care log entry',
+      expect.any(Error)
+    );
+    expect(h.recordOutboxOps).not.toHaveBeenCalled();
+    expect(h.reloadFromAdapter).not.toHaveBeenCalled();
   });
 });
