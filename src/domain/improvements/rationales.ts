@@ -1339,4 +1339,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The sanitizers callers actually use stay; removing the unused control-character helper must not remove the live sanitizers.',
   'IMP-456#src/app/pedigreeAppWiring.ts#1':
     'The wiring entry points still referenced elsewhere must survive a future purge of this file.',
+  'IMP-453#src/domain/binder.ts#1':
+    'The entry point still derives one context and calls every page builder by name; folding a builder back into this file is the 1,176-line regression the split exists to prevent.',
+  'IMP-453#src/domain/binderSections.ts#1':
+    'Each page kind stays its own exported builder here, and the types these builders read live in this file too, so the section module never imports back from `binder.ts`.',
+  'IMP-453#src/domain/__tests__/binder.test.ts#1':
+    'The byte-for-byte binder test is the whole proof that the page split changed no output, so it must keep covering both the entry point and the kinship summary.',
 };
