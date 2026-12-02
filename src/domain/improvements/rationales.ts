@@ -3623,4 +3623,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-581 (`The Claim Gates Read The Newest Fetched Ref, Not A Frozen origin/main`): the tokens `'merge-base', '--is-ancestor'`, `the newer of the fetched main` in scripts/improvement-id.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-579#src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts#1':
     "The check is one invariant of IMP-579 (`A Lightweight Read Refuses A Preview Over The Cap`): the tokens `drops a stored preview over the cap the hydration helper refuses`, `keeps a preview under the cap unchanged, and promotes an under-cap full image as before` in src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-582#src/components/__tests__/pedigreeScreenModes.render.test.tsx#1':
+    "The pedigree workbench is read by a breeder deciding whether to breed, so the suite asserts the coefficient, the known-ancestor count and the generation controls the screen prints — not the chart's internals.",
+  'IMP-582#src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx#1':
+    "Settings is where a single wrong button erases a workspace, so every destructive path is asserted through its confirmation and through the store effect it leaves behind.",
+  'IMP-582#src/engine/primitives/__tests__/pdfDocumentExtractor.test.ts#1':
+    "A PDF the app cannot read has to say why in the owner's words, so the refusals and the extracted page text are asserted rather than the parser's shapes.",
+  'IMP-582#src/engine/storage/__tests__/opfsStream.test.ts#1':
+    "The OPFS sink is the path a large export takes, so its chunk boundaries, close/abort arms and the error each failure surfaces are pinned where a caller would see them.",
+  'IMP-582#src/domain/__tests__/dataHealthCheck.test.ts#1':
+    "The health report tells an owner what is broken and what the repair will do, so every finding's code, count and sentence is asserted, and each repair is re-checked by the report that follows it.",
+  'IMP-582#src/storage/__tests__/feedTagOcr.test.ts#1':
+    "The feed-tag reader decides what lands in the ledger, so the parsed lot, the confidence band and each fallback sentence are asserted instead of the engine's internal calls.",
 };
