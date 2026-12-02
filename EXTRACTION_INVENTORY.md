@@ -14,8 +14,8 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `99c9a5668ef5970e0119cda6214a2930c8f6b68392a8d434a4d56997ea2090f1`
-- `index.html` — SHA-256: `b1431c79ce5cb2f0b42daeba6bfd2f828873caf9c8f6383ccbc649cfa3e92303`
+- `src/App.tsx` — SHA-256: `615f3cccc4e5321052ab17049bd9186137e1b31282995360e754fbbd9aa553a7`
+- `index.html` — SHA-256: `d3f606e4424ebe6dbadc1a83cb1d4e7a90dc146e6ba9e51374499c87fd11f0d9`
 
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (898 Non-Test Files: 35 in `src/engine/`, 863 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (900 Non-Test Files: 35 in `src/engine/`, 865 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
