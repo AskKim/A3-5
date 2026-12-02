@@ -179,6 +179,11 @@ describe('Backup Sync folder actions', () => {
   it('reports a refused disconnect and keeps the previous folder status', async () => {
     channel.disconnect.mockRejectedValue(new Error('the OS refused to revoke the handle'));
     const view = await bootStore();
+    // The mount refresh of the folder status resolves after boot; capture the previous status only
+    // once it has settled, or a slow run compares against the pre-refresh `null`.
+    await waitFor(() => expect(view.result.current.backupSyncStatus).not.toBeNull(), {
+      timeout: 10_000,
+    });
     const before = view.result.current.backupSyncStatus;
 
     await act(async () => {
