@@ -48,7 +48,6 @@ import {
   type SyncEntityType,
   type SyncOperation,
 } from '../inputSanitization';
-import type { SyncConflictEntry } from '../syncOutbox';
 import { compareSameEntitySyncOperations, compareSyncOperations } from './diffing';
 import {
   bumpGenericRecordRevision,
@@ -157,6 +156,25 @@ function getCollectionMap<T extends { id: string }>(items: T[]): Map<string, T> 
  * merge non-destructively via set union; distinct field edits merge cleanly; and exact
  * same-field collisions across two distinct workers log a reversible `SyncConflictEntry`.
  */
+/** Audit row recording two devices writing the same field. */
+export interface SyncConflictEntry {
+  conflict_id: string;
+  entity_type: SyncEntityType;
+  entity_uuid: string;
+  entity_label: string;
+  field_name: string;
+  winning_value: unknown;
+  winning_device_id: string;
+  winning_timestamp: string;
+  losing_value: unknown;
+  losing_device_id: string;
+  losing_timestamp: string;
+  detected_at: string;
+  resolved: boolean;
+  /** When the owner resolved it. Absent on rows resolved before this field existed. */
+  resolved_at?: string;
+}
+
 export function mergeDeltaOperations(
   localSnapshot: WorkspaceSnapshot,
   existingOps: SyncOperation[],
