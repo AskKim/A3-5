@@ -3290,4 +3290,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The shell owns only the dialog role, backdrop dismissal and the one focus contract every modal already used, leaving per-modal layout and aria wiring in place.',
   'IMP-503#src/components/__tests__/activeSpeciesDataFixture.ts#1':
     'The shared builder keeps one definition of the ActiveSpeciesData literals the render suites inline, so a new field is added in one place rather than thirteen.',
+  'IMP-504#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
+    'The cages list body is exported on its own so the housing view renders without the hub, while editing state, the assign lock and the over-capacity confirm stay with the screen.',
+  'IMP-504#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted list with the same editing id, assign lock and handlers, or the Assign Anyway confirm can be bypassed.',
+  'IMP-504#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test keeps the extracted list reachable from the housing view after the split.',
 };
