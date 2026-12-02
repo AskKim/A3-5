@@ -15,11 +15,12 @@ runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 
 ## Current
 
-- Keys: 200
-- SHA-256: 92f6e40cfb3a66be1a5f433f6bb219f62c92988c6c87e7d668eb2754b7b54b3a
+- Keys: 201
+- SHA-256: b5bf28f64dbc43a74e7f2d54659e993a3174c37b5c62ada392d3916e31ca3e57
 
 ## Changelog
 
 - 2026-11-27 · 200 keys · Initial freeze of the return surface before the facade refactor (IMP-101).
 - 2026-11-28 · 200 keys · Key set unchanged. `resolveSyncConflict` now also accepts a list of ids so the Field Collision Review Log can clear a whole queue in one merge (IMP-111, IMP-113); recorded because the consumer-facing signature widened.
 - 2026-11-28 · 200 keys · `commitBarnBenchEntry` is renamed `commitBenchEntry` as the bench engine and screen drop the barn prefix; the key count is unchanged and every consumer moves in the same change (IMP-221).
+- 2026-12-01 · 201 keys · `goBack` joins the surface as the shell's own Back control: it unwinds the same navigation stack as `stepBack`, so Settings' Back returns where the keeper came from. The store change (650ebd36) landed without this snapshot, so the contract was red until the key was recorded here.
