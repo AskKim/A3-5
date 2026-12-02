@@ -199,18 +199,15 @@ describe('improvementRegistry — anti-wipeout tracking & drift verification', (
     expect(json.alpha2Total).toBe(64);
     expect(json.alpha3Total).toBeGreaterThanOrEqual(6);
 
-    // Markdown documentation reflects classification header
+    // The ledger renders compact decisions now: the milestone section is gone and legacy blocks
+    // keep their anchor heading plus Why/Changed/Status instead of a per-entry checklist.
     const md = formatImprovementsMarkdown(IMPROVEMENTS_REGISTRY, INVARIANT_RATIONALES);
-    expect(md).toContain('## Release Milestone Classification');
-    expect(md).toContain('- **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).');
-    expect(md).toContain(
-      `- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** \`IMP-065\` onwards (${alpha3List.length} improvements).`
-    );
+    expect(md).not.toContain('## Release Milestone Classification');
     expect(md).toContain('### IMP-068:');
     expect(md).toContain('### IMP-069:');
     expect(md).toContain('### IMP-070:');
-    expect(md).toContain('- **Release Milestone:** Alpha 2 (`alpha-2`)');
-    expect(md).toContain('- **Release Milestone:** Alpha 3 (`alpha-3`)');
+    expect(md).toContain('Id:         IMP-');
+    expect(md).not.toContain('**Restoration Playbook if Overwritten:**');
   });
 
   it('allows a claimed id to be skipped, but not a run longer than ten', () => {
