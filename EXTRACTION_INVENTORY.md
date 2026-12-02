@@ -14,9 +14,8 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `e299191d40d0758c2aa49a09b55178640e6a1cc0eaaa382a7292553139eb39ea`
+- `src/App.tsx` — SHA-256: `e3dfeafd012d400671cd2ce807be46fa97c6644d7f109fc35e6dc33ba4e66753`
 - `index.html` — SHA-256: `f54caddb9b79694c4e3ccc70cbe8dc04b26782196a744c425e82b8b5e41b51b8`
-
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
 - `tsconfig.engine.json`: Isolated ES2018 verification profile (`npm run verify:engine`) compiling strictly `extractable-engine`, `extractable-feature`, and `extractable-ui-util` with zero domain/app/storage dependencies.
@@ -31,8 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (956 Non-Test Files: 35 in `src/engine/`, 921 in `src/domain/`)
-
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (958 Non-Test Files: 35 in `src/engine/`, 923 in `src/domain/`)
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
 - `src/engine/binaryEncoding.ts` — `extractable-engine` — Pure byte, UTF-8, and base64 encoding/decoding utilities.
@@ -100,7 +98,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 896 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 898 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -1226,6 +1224,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-455.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-455.
 - `src/domain/improvements/entries/imp-454.ts` — `pedigree-domain` — A brand-new workspace starts empty: the setup-state classifier and the end of automatic sample seeding (IMP-454).
 - `src/domain/improvements/prose/imp-454.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-454.
+- `src/domain/improvements/entries/imp-469.ts` — `pedigree-domain` — Getting Started, one-click sample add/remove and the per-import sample purge (IMP-469).
+- `src/domain/improvements/prose/imp-469.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-469.
 
 
 
@@ -1279,7 +1279,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/ports/localSyncChannels.ts` — `pedigree-domain` — Cross-tab/local sync channel capability port for the scheduler, species dashboard, backup vault and hub screens (IMP-156).
 - `src/app/ports/offThreadWorkerClient.ts` — `pedigree-domain` — Off-main-thread worker capability port for the developer console, import hub and external importer (IMP-156).
 - `src/app/ports/opfsStorage.ts` — `pedigree-domain` — OPFS archive/vault storage capability port for the developer console, import hub and backup vault (IMP-156).
-- `src/app/ports/cloudAppFolderSync.ts` — `app` — Pass-through port exposing the cloud app-folder sync capability to the app layer.
+- `src/app/ports/cloudAppFolderSync.ts` — `pedigree-domain` — Pass-through port exposing the cloud app-folder sync capability to the app layer (IMP-457).
 - `src/app/ports/deviceCapabilityDetector.ts` — `pedigree-domain` — Device capability detection capability port for the developer console, import hub and diagnostics panel (IMP-156).
 - `src/app/ports/backgroundFreezeCoordinator.ts` — `pedigree-domain` — Background job freeze/resume capability port for the developer console and import hub (IMP-156).
 - `src/app/ports/pwaUpdateManager.ts` — `pedigree-domain` — PWA update lifecycle capability port for the developer console (IMP-156).
@@ -1297,7 +1297,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 4. `src/storage/` File-by-File Inventory (31 Non-Test Files — Phase 3 Storage Alignment)
+## 4. `src/storage/` File-by-File Inventory (32 Non-Test Files — Phase 3 Storage Alignment)
 
 All legacy browser/worker storage modules are classified `pedigree-domain` in Phases 1–3 (`storageProbes`, `opfsTempStream`, `passphraseCrypto`, `backgroundFreezeCoordinator`, `p2pLanChannel`, `photoHydration`, `localSyncChannels`, `storageProtection`, `cloudAppFolderSync`, and `weatherForecast` delegate engine primitives to `@engine/storage/*` & `@engine/primitives/*`):
 - `src/storage/archiveAndImport.worker.ts` — `pedigree-domain` — Off-thread `.ZIP` backup and external archive import Web Worker.
@@ -1325,6 +1325,7 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/sqliteSnapshotReaders.ts` — `pedigree-domain` — Snapshot row readers (`readSnapshotFromDatabase`, `queryObjectsFromDb`, `mapAnimalRow`) that rebuild every barn table into a `WorkspaceSnapshot` for `WebSqliteAdapter`.
 - `src/storage/sqliteSchema.ts` — `pedigree-domain` — Canonical SQLite schema DDL (`PEDIGREE_SQLITE_SCHEMA`) shared across SQLite adapters.
 - `src/storage/storageAdapter.ts` — `pedigree-domain` — Alpha 2 `StorageAdapter` contract.
+- `src/storage/sampleSeedSnapshot.ts` — `pedigree-domain` — The one lazy door to the sample-herd builder for storage callers (IMP-469).
 - `src/storage/storageProbes.ts` — `pedigree-domain` — Browser storage quota and probe facade over `@engine/storage/browserProbes`.
 - `src/storage/storageProtection.ts` — `pedigree-domain` — Persistent storage request and eviction guardrails (decoupled via `configureStorageProtectionBridge` and `@engine/storage/browserProbes`).
 - `src/storage/vetDocsFolder.ts` — `pedigree-domain` — Local vet document attachment folder storage.

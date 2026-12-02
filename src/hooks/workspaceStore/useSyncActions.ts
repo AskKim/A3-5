@@ -616,36 +616,56 @@ export function useSyncActions(deps: SyncActionsDeps) {
       await restoreOpfsVaultBackupUnqueued(targetKey);
     });
   }, [enqueueStoreMutation, wipedRecoveryContext, restoreOpfsVaultBackupUnqueued, notify]);
-  const startFreshAfterWipedRecovery = useCallback(async () => {
-    return enqueueStoreMutation(async () => {
-      try {
-        clearPriorUseSentinel();
-        clearPhotoCache(photoCacheRef);
-        const adapter = adapterRef.current!;
-        const fresh = adapter.rebuildCleanDatabase
-          ? await adapter.rebuildCleanDatabase({ lightweightPhotos: true, allowSeedFresh: true })
-          : await adapter.initialize({ lightweightPhotos: true, allowSeedFresh: true });
-        await clearLocalSyncAndBackupReminderState();
-        snapshotRef.current = fresh;
-        setSnapshot(fresh);
-        setWipedRecoveryContext(null);
-        setSelectedAnimalId(null);
-        setPedigreeAnimalId(null);
-        setActiveSpeciesName(fresh.settings.defaultSpecies || 'Rabbit');
-        setRoute('home');
-        await refreshVaultAndArchives();
-        notify(`Initialized fresh starter herds (${fresh.animals.length} sample animals).`);
-      } catch (err) {
-        reportPersistenceFailure('start fresh starter herds', err);
-      }
-    });
-  }, [
-    enqueueStoreMutation,
-    clearLocalSyncAndBackupReminderState,
-    refreshVaultAndArchives,
-    notify,
-    reportPersistenceFailure,
-  ]);
+  /** Rebuilds the local database after wiped storage: either with the sample herds or empty. */
+  const runWipedRecoveryReset = useCallback(
+    async (initialSeed: 'sample' | 'empty') => {
+      return enqueueStoreMutation(async () => {
+        try {
+          clearPriorUseSentinel();
+          clearPhotoCache(photoCacheRef);
+          const adapter = adapterRef.current!;
+          const options = { lightweightPhotos: true, initialSeed } as const;
+          const fresh = adapter.rebuildCleanDatabase
+            ? await adapter.rebuildCleanDatabase(options)
+            : await adapter.initialize(options);
+          await clearLocalSyncAndBackupReminderState();
+          snapshotRef.current = fresh;
+          setSnapshot(fresh);
+          setWipedRecoveryContext(null);
+          setSelectedAnimalId(null);
+          setPedigreeAnimalId(null);
+          setActiveSpeciesName(fresh.settings.defaultSpecies || 'Rabbit');
+          setRoute('home');
+          await refreshVaultAndArchives();
+          notify(
+            initialSeed === 'sample'
+              ? `Reloaded the sample herds (${fresh.animals.length} sample animals).`
+              : 'Started over with an empty workspace — your preset species are ready.'
+          );
+        } catch (err) {
+          reportPersistenceFailure(
+            initialSeed === 'sample' ? 'reload sample starter herds' : 'start over empty',
+            err
+          );
+        }
+      });
+    },
+    [
+      enqueueStoreMutation,
+      clearLocalSyncAndBackupReminderState,
+      refreshVaultAndArchives,
+      notify,
+      reportPersistenceFailure,
+    ]
+  );
+  const startFreshAfterWipedRecovery = useCallback(
+    () => runWipedRecoveryReset('sample'),
+    [runWipedRecoveryReset]
+  );
+  const startOverEmptyAfterWipedRecovery = useCallback(
+    () => runWipedRecoveryReset('empty'),
+    [runWipedRecoveryReset]
+  );
 
   return {
     importDeltaOperations,
@@ -667,5 +687,6 @@ export function useSyncActions(deps: SyncActionsDeps) {
     deleteArchivedHerdBundle,
     restoreLatestOpfsOnWipedRecovery,
     startFreshAfterWipedRecovery,
+    startOverEmptyAfterWipedRecovery,
   };
 }

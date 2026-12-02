@@ -256,6 +256,8 @@ export async function loadStartupWorkspace(
     }
 
     if (!emergencySnapshot) {
+      // A crash is not an invitation to fill a real workspace with sample records: the emergency
+      // path lands on the empty shell, and the sample herds only appear when the keeper asks.
       emergencySnapshot = buildEmptyShellSnapshot();
     }
 
