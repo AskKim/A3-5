@@ -50,10 +50,15 @@ const google = vi.hoisted(() => ({
   startRedirect: vi.fn(),
   consumeCallback: vi.fn(),
   currentUser: vi.fn(),
+  resolveClientId: vi.fn((value?: string) => (value || '').trim()),
+  shouldTrySilent: vi.fn(() => false),
 }));
 
 vi.mock('../../app/pedigreeCalendarClient', () => ({
-  startGoogleCalendarOAuthRedirect: (clientId: string) => google.startRedirect(clientId),
+  startGoogleCalendarOAuthRedirect: (clientId: string, options?: unknown) =>
+    google.startRedirect(clientId, options),
+  resolveGoogleCalendarClientId: (value?: string) => google.resolveClientId(value),
+  shouldTrySilentGoogleCalendarAuth: () => google.shouldTrySilent(),
   consumeGoogleCalendarOAuthCallback: () => google.consumeCallback(),
   listWritableGoogleCalendars: (accessToken: string) => google.list(accessToken),
   signOutGoogleCalendar: () => google.signOut(),
@@ -318,7 +323,7 @@ describe('Google Calendar connection', () => {
       returned = await view.result.current.connectGoogleCalendar('client-123.apps.googleusercontent.com');
     });
 
-    expect(google.startRedirect).toHaveBeenCalledWith('client-123.apps.googleusercontent.com');
+    expect(google.startRedirect).toHaveBeenCalledWith('client-123.apps.googleusercontent.com', {});
     expect(google.list).not.toHaveBeenCalled();
     expect(returned).toBe(false);
     expect(view.result.current.googleAuthConnected).toBe(false);
@@ -335,7 +340,7 @@ describe('Google Calendar connection', () => {
 
     expect(google.startRedirect).not.toHaveBeenCalled();
     expect(view.result.current.errorMessage).toBe(
-      'Enter your Google OAuth Client ID (or paste an access token) to connect Google Calendar.'
+      'This build ships no Google OAuth Client ID. Enter one below (self-hosted builds), or paste an access token.'
     );
   });
 

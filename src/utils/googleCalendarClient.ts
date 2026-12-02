@@ -11,6 +11,17 @@
  * - Callers fall back cleanly to offline `.ics` generation and web calendar links.
  */
 
+declare global {
+  /**
+   * Build-time public configuration this file reads. A Google OAuth client ID is public by design —
+   * it appears in every consent URL — so a release carries it in the bundle and a self-hosted build
+   * overrides it with its own.
+   */
+  interface ImportMetaEnv {
+    readonly VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID?: string;
+  }
+}
+
 interface GoogleCalendarClientHooks {
   onDiagnosticEvent?: (entry: {
     level: 'info' | 'warn' | 'error';
@@ -47,6 +58,8 @@ export const GOOGLE_CALENDAR_OAUTH_SCOPES: readonly string[] = [
 ];
 
 const GOOGLE_CALENDAR_PKCE_PENDING_SS_KEY = 'app.calendarPkcePending.v1';
+const GOOGLE_CALENDAR_CONSENTED_SS_KEY = 'app.calendarConsented.v1';
+const GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY = 'app.calendarSilentAuthFailed.v1';
 const GOOGLE_CALENDAR_OAUTH_STATE_PREFIX = 'cpcal_';
 const GOOGLE_CALENDAR_TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
 
@@ -294,6 +307,52 @@ function decodeJwtClaims(idToken: string | undefined): Record<string, unknown> |
   }
 }
 
+/**
+ * The OAuth client this build ships, so an end user never has to create one. A client ID is public by
+ * design — it travels in every consent URL — so carrying it in the bundle is normal; it is never a
+ * secret and never grants anything by itself.
+ */
+export function getShippedGoogleCalendarClientId(): string {
+  const raw = import.meta.env?.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID;
+  return typeof raw === 'string' ? raw.trim() : '';
+}
+
+export function hasShippedGoogleCalendarClientId(): boolean {
+  return getShippedGoogleCalendarClientId().length > 0;
+}
+
+/** The Client ID saved in settings wins; otherwise the one this build ships. */
+export function resolveGoogleCalendarClientId(settingsValue?: string | null): string {
+  const typed = (settingsValue || '').trim();
+  return typed || getShippedGoogleCalendarClientId();
+}
+
+function readSessionFlag(key: string): boolean {
+  try {
+    return window.sessionStorage.getItem(key) === '1';
+  } catch {
+    // Deliberately silent: a blocked session storage only costs the shortcut, never the flow.
+    return false;
+  }
+}
+
+function writeSessionFlag(key: string, on: boolean): void {
+  try {
+    if (on) window.sessionStorage.setItem(key, '1');
+    else window.sessionStorage.removeItem(key);
+  } catch {
+    // Deliberately silent: the flag is an optimisation for this tab, not state the app depends on.
+  }
+}
+
+/**
+ * Whether this tab already completed a consent, so the next connect can ask Google without any UI
+ * first. Cleared when a silent attempt fails, so the following press of Connect opens the screen.
+ */
+export function shouldTrySilentGoogleCalendarAuth(): boolean {
+  return readSessionFlag(GOOGLE_CALENDAR_CONSENTED_SS_KEY) && !readSessionFlag(GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY);
+}
+
 /** The URI Google returns to: this page, without any query string. */
 export function getGoogleCalendarRedirectUri(): string {
   if (typeof window === 'undefined') return '';
@@ -308,14 +367,27 @@ export function setGoogleCalendarAccessToken(accessToken: string): void {
   cachedUser = null;
 }
 
+export interface GoogleCalendarOAuthOptions {
+  /**
+   * `none` asks Google for a token with no UI at all; omit it for the account picker and consent
+   * screen. Only a click ever passes `none`, so no launch or reload triggers network traffic.
+   */
+  prompt?: 'none' | 'consent' | 'select_account';
+}
+
 /**
- * Starts the consent redirect for the owner-supplied Web OAuth Client ID.
+ * Starts the consent redirect for the app's Web OAuth Client ID.
  * `access_type=online` is deliberate: no refresh token, so nothing syncs in the background.
  */
-export async function startGoogleCalendarOAuthRedirect(clientId: string): Promise<void> {
+export async function startGoogleCalendarOAuthRedirect(
+  clientId: string,
+  options: GoogleCalendarOAuthOptions = {}
+): Promise<void> {
   const cleanClientId = (clientId || '').trim();
   if (!cleanClientId) {
-    throw new Error('Enter your Google OAuth Client ID first, or paste an access token.');
+    throw new Error(
+      'This build has no Google OAuth Client ID. Set one in Settings (self-hosted builds) or paste an access token.'
+    );
   }
   if (typeof window === 'undefined' || !window.crypto?.subtle) {
     throw new Error('WebCrypto PKCE is unavailable here; paste an access token instead.');
@@ -337,7 +409,7 @@ export async function startGoogleCalendarOAuthRedirect(clientId: string): Promis
   try {
     window.sessionStorage.setItem(
       GOOGLE_CALENDAR_PKCE_PENDING_SS_KEY,
-      JSON.stringify({ clientId: cleanClientId, codeVerifier, state, redirectUri })
+      JSON.stringify({ clientId: cleanClientId, codeVerifier, state, redirectUri, prompt: options.prompt })
     );
   } catch {
     throw new Error(
@@ -355,14 +427,16 @@ export async function startGoogleCalendarOAuthRedirect(clientId: string): Promis
     code_challenge_method: 'S256',
     access_type: 'online',
     include_granted_scopes: 'true',
-    prompt: 'consent',
   });
+  if (options.prompt) params.set('prompt', options.prompt);
   window.location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
 }
 
 export interface GoogleCalendarOAuthCallbackResult {
   handled: boolean;
   error?: string;
+  /** A silent attempt was refused; the next press of Connect should open the consent screen. */
+  needsInteraction?: boolean;
   user?: GoogleCalendarUser;
 }
 
@@ -408,6 +482,7 @@ export async function consumeGoogleCalendarOAuthCallback(): Promise<GoogleCalend
     codeVerifier?: string;
     state?: string;
     redirectUri?: string;
+    prompt?: string;
   } = {};
   try {
     pending = JSON.parse(rawPending) as typeof pending;
@@ -417,6 +492,11 @@ export async function consumeGoogleCalendarOAuthCallback(): Promise<GoogleCalend
   }
 
   if (oauthError) {
+    // A silent retry is expected to fail once the grant is gone; that is not an error to show.
+    if (pending.prompt === 'none') {
+      writeSessionFlag(GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY, true);
+      return { handled: true, needsInteraction: true };
+    }
     return { handled: true, error: `Google sign-in was refused (${oauthError}).` };
   }
   if (!code || !pending.clientId || !pending.codeVerifier || pending.state !== state) {
@@ -446,6 +526,8 @@ export async function consumeGoogleCalendarOAuthCallback(): Promise<GoogleCalend
     return { handled: true, error: 'Google returned no access token.' };
   }
   cachedAccessToken = json.access_token;
+  writeSessionFlag(GOOGLE_CALENDAR_CONSENTED_SS_KEY, true);
+  writeSessionFlag(GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY, false);
 
   const claims = decodeJwtClaims(json.id_token);
   cachedUser = {

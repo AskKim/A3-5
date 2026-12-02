@@ -90,6 +90,7 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 import { PEDIGREE_APP_CONFIG } from '@app/ModuleHider';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
+import { hasShippedGoogleCalendarClientId } from '../app/pedigreeCalendarClient';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import {
   RollingBackupMeta,
@@ -307,6 +308,7 @@ export function SettingsAndSyncScreen({
   const baseId = useId();
   const { settings, speciesProfiles } = snapshot;
   const calendarSync = normalizeCalendarSyncSettings(settings.calendarSync);
+  const shippedGoogleClientId = hasShippedGoogleCalendarClientId();
   // Calendar output is one module: hiding `ics-calendar` removes the integration & alarms subunit,
   // its jump link, the hand-off button and the cloud-side surfaces that only feed it.
   const calendarModuleEnabled = isAppRouteEnabled('ics-calendar');
@@ -2171,64 +2173,89 @@ export function SettingsAndSyncScreen({
                       <div className="mt-2 p-3.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-3">
                         {!googleAuthConnected ? (
                           <div className="space-y-2.5">
-                            <div className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                              Connect your own Google account — no Firebase and no background sync. The
-                              access token stays in memory for this tab, and each send or fetch is one
-                              click. A wrapped build that cannot redirect can paste a short-lived token
-                              instead.
-                            </div>
-                            <label
-                              htmlFor="google-oauth-client-id"
-                              className="text-[11px] font-semibold text-[var(--workspace-ink)] block"
-                            >
-                              Google OAuth Client ID (Web application)
-                            </label>
-                            <input
-                              id="google-oauth-client-id"
-                              type="text"
-                              value={calendarSync.googleCalendarOAuthClientId}
-                              onChange={(e) =>
-                                updateCalendarSync({ googleCalendarOAuthClientId: e.target.value })
-                              }
-                              placeholder="1234-abcd.apps.googleusercontent.com"
-                              className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
-                            />
+                            <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                              Connect your own Google account. There is no Firebase, no server and no
+                              background sync: nothing leaves this device until you press a button, and
+                              the offline .ics file and calendar links below keep working whether or
+                              not you ever connect.
+                            </p>
+                            <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                              What Google sees, only when you send or fetch: the chore titles, dates and
+                              reminders you send, and your calendar list. That happens under your own
+                              account — the consent is yours to give, the token stays in this tab, and
+                              signing out forgets it.
+                            </p>
+                            {shippedGoogleClientId ? (
+                              <p className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+                                This build ships its own Google client — press Connect and pick your
+                                account. You never need to find or paste a key.
+                              </p>
+                            ) : (
+                              <>
+                                <label
+                                  htmlFor="google-oauth-client-id"
+                                  className="text-[11px] font-semibold text-[var(--workspace-ink)] block"
+                                >
+                                  Google OAuth Client ID (Web application)
+                                </label>
+                                <input
+                                  id="google-oauth-client-id"
+                                  type="text"
+                                  value={calendarSync.googleCalendarOAuthClientId}
+                                  onChange={(e) =>
+                                    updateCalendarSync({ googleCalendarOAuthClientId: e.target.value })
+                                  }
+                                  placeholder="1234-abcd.apps.googleusercontent.com"
+                                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                                />
+                                <p className="text-[11px] text-[var(--workspace-muted)]">
+                                  Only a build without a shipped client needs this.
+                                </p>
+                              </>
+                            )}
                             <button
                               type="button"
                               onClick={() =>
-                                void connectGoogleCalendarNow(calendarSync.googleCalendarOAuthClientId)
+                                void connectGoogleCalendarNow(
+                                  calendarSync.googleCalendarOAuthClientId || undefined
+                                )
                               }
                               disabled={
-                                googleSyncBusy || !calendarSync.googleCalendarOAuthClientId.trim()
+                                googleSyncBusy ||
+                                (!calendarSync.googleCalendarOAuthClientId.trim() &&
+                                  !shippedGoogleClientId)
                               }
                               className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-50"
                             >
                               Connect Google Calendar
                             </button>
-                            <div className="pt-1 border-t border-[var(--workspace-border)] space-y-1.5">
-                              <label
-                                htmlFor="google-access-token"
-                                className="text-[11px] font-semibold text-[var(--workspace-ink)] block"
-                              >
-                                Or paste a short-lived access token
-                              </label>
-                              <input
-                                id="google-access-token"
-                                type="text"
-                                value={googleTokenDraft}
-                                onChange={(e) => setGoogleTokenDraft(e.target.value)}
-                                placeholder="ya29.…"
-                                className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-mono"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => void applyGoogleTokenDraft()}
-                                disabled={googleSyncBusy || !googleTokenDraft.trim()}
-                                className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold disabled:opacity-50"
-                              >
-                                Use access token
-                              </button>
-                            </div>
+                            <details className="pt-1 border-t border-[var(--workspace-border)]">
+                              <summary className="text-[11px] font-semibold text-[var(--workspace-ink)] cursor-pointer">
+                                Advanced: paste a short-lived access token
+                              </summary>
+                              <div className="mt-1.5 space-y-1.5">
+                                <p className="text-[11px] text-[var(--workspace-muted)]">
+                                  For a wrapped build whose origin cannot complete the redirect.
+                                </p>
+                                <input
+                                  id="google-access-token"
+                                  type="text"
+                                  value={googleTokenDraft}
+                                  onChange={(e) => setGoogleTokenDraft(e.target.value)}
+                                  placeholder="ya29.…"
+                                  aria-label="Google access token"
+                                  className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-mono"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => void applyGoogleTokenDraft()}
+                                  disabled={googleSyncBusy || !googleTokenDraft.trim()}
+                                  className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold disabled:opacity-50"
+                                >
+                                  Use access token
+                                </button>
+                              </div>
+                            </details>
                             {googleEventsError && (
                               <p className="text-[11px] text-[var(--workspace-terracotta)]">
                                 {googleEventsError}

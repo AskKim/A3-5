@@ -19,8 +19,11 @@ import {
   fetchUpcomingGoogleCalendarEvents,
   getCurrentGoogleCalendarUser,
   getGoogleCalendarAccessToken,
+  hasShippedGoogleCalendarClientId,
   resetGoogleCalendarClientConfiguration,
+  resolveGoogleCalendarClientId,
   setGoogleCalendarAccessToken,
+  shouldTrySilentGoogleCalendarAuth,
   startGoogleCalendarOAuthRedirect,
 } from '../googleCalendarClient';
 
@@ -110,9 +113,86 @@ describe('startGoogleCalendarOAuthRedirect', () => {
     expect(pending.state).toBe(target.searchParams.get('state'));
   });
 
-  it('refuses to start without an owner-supplied client ID', async () => {
+  it('refuses to start without a client ID at all', async () => {
     await expect(startGoogleCalendarOAuthRedirect('   ')).rejects.toThrow(/Client ID/);
     expect(assignMock).not.toHaveBeenCalled();
+  });
+
+  it('leaves the consent screen to Google unless a silent retry is asked for', async () => {
+    await startGoogleCalendarOAuthRedirect('client-123.apps.googleusercontent.com');
+    expect(new URL(String(assignMock.mock.calls[0][0])).searchParams.get('prompt')).toBeNull();
+
+    await startGoogleCalendarOAuthRedirect('client-123.apps.googleusercontent.com', {
+      prompt: 'none',
+    });
+    const silent = new URL(String(assignMock.mock.calls[1][0]));
+    expect(silent.searchParams.get('prompt')).toBe('none');
+    expect(JSON.parse(window.sessionStorage.getItem(PENDING_KEY) || '{}').prompt).toBe('none');
+  });
+});
+
+describe('shipped client ID', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('falls back to the build-time client so an end user needs no key', () => {
+    vi.stubEnv('VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID', ' shipped.apps.googleusercontent.com ');
+    expect(hasShippedGoogleCalendarClientId()).toBe(true);
+    expect(resolveGoogleCalendarClientId('')).toBe('shipped.apps.googleusercontent.com');
+    expect(resolveGoogleCalendarClientId('  ')).toBe('shipped.apps.googleusercontent.com');
+  });
+
+  it('prefers the ID saved in settings, which self-hosted builds use', () => {
+    vi.stubEnv('VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID', 'shipped.apps.googleusercontent.com');
+    expect(resolveGoogleCalendarClientId(' own.apps.googleusercontent.com ')).toBe(
+      'own.apps.googleusercontent.com'
+    );
+  });
+
+  it('has no shipped client when the build did not set one', () => {
+    vi.stubEnv('VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID', '');
+    expect(hasShippedGoogleCalendarClientId()).toBe(false);
+    expect(resolveGoogleCalendarClientId(undefined)).toBe('');
+  });
+});
+
+describe('silent retry', () => {
+  it('reports a refused silent attempt as needing interaction, not as an error', async () => {
+    queuePending('cpcal_state', { prompt: 'none' });
+    stubLocation(`${ORIGIN}${PATH}?state=cpcal_state&error=interaction_required`);
+    vi.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+
+    const result = await consumeGoogleCalendarOAuthCallback();
+
+    expect(result.handled).toBe(true);
+    expect(result.needsInteraction).toBe(true);
+    expect(result.error).toBeUndefined();
+    expect(shouldTrySilentGoogleCalendarAuth()).toBe(false);
+  });
+
+  it('still reports a refusal the user must see when the attempt was interactive', async () => {
+    queuePending('cpcal_state', {});
+    stubLocation(`${ORIGIN}${PATH}?state=cpcal_state&error=access_denied`);
+    vi.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+
+    const result = await consumeGoogleCalendarOAuthCallback();
+
+    expect(result.needsInteraction).toBeUndefined();
+    expect(result.error).toMatch(/refused/);
+  });
+
+  it('arms the silent retry only after this tab finished a consent', async () => {
+    expect(shouldTrySilentGoogleCalendarAuth()).toBe(false);
+    queuePending('cpcal_state', {});
+    stubLocation(`${ORIGIN}${PATH}?state=cpcal_state&code=auth-code`);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ access_token: 'tok-1', id_token: makeIdToken({}) }))
+    );
+    vi.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+
+    await consumeGoogleCalendarOAuthCallback();
+
+    expect(shouldTrySilentGoogleCalendarAuth()).toBe(true);
   });
 });
 

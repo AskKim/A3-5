@@ -79,10 +79,16 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
     let cancelled = false;
     // No-Firebase sign-in: this page is either coming back from Google's consent screen (finish the
     // PKCE exchange, which leaves the token in memory) or not, in which case there is nothing to do.
+    // A silent retry that Google refused is not an error: the next press of Connect opens the screen.
     void import('../../app/pedigreeCalendarClient')
       .then(async ({ consumeGoogleCalendarOAuthCallback }) => {
         const result = await consumeGoogleCalendarOAuthCallback();
-        if (cancelled || !result.user) return;
+        if (cancelled || !result.handled) return;
+        if (result.needsInteraction) {
+          setStatusMessage('Google Calendar needs a fresh sign-in — press Connect.');
+          return;
+        }
+        if (!result.user) return;
         setGoogleAuthConnected(true);
         setGoogleUserEmail(result.user.email || result.user.displayName || 'Google Account');
       })
@@ -92,7 +98,7 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
     return () => {
       cancelled = true;
     };
-  }, [calendarDeliveryMode, setGoogleAuthConnected, setGoogleUserEmail]);
+  }, [calendarDeliveryMode, setGoogleAuthConnected, setGoogleUserEmail, setStatusMessage]);
 
   // Hydrate full syncOperations array only on routes that render sync/outbox UI; release on other routes
   const isSyncOperationsRoute = usesSyncOperationsRoute(route);

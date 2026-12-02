@@ -103,8 +103,15 @@ function exportTasksToCalendarAction(
 
 /**
  * Connects Google Calendar without Firebase: either finishes an already-obtained token (a pasted
- * one, or one the redirect callback put in memory), or starts the PKCE redirect for the owner's own
- * OAuth Client ID. Returns `false` while the browser is leaving for Google's consent screen.
+ * one, or one the redirect callback put in memory), or starts the PKCE redirect for the client this
+ * build ships (or the one in settings, for a self-hosted build).
+ *
+ * A silent retry only happens on this click, and only when the tab already consented: asking Google
+ * for a token with no UI means one press after an expired session instead of a second consent
+ * screen. Nothing here runs on launch or on a reload, so the app stays offline-first — a device with
+ * no connection never leaves the page.
+ *
+ * Returns `false` while the browser is leaving for Google's consent screen.
  */
 async function connectGoogleCalendarAction(
   deps: TaskCalendarActionsDeps,
@@ -116,19 +123,24 @@ async function connectGoogleCalendarAction(
       getCurrentGoogleCalendarUser,
       getGoogleCalendarAccessToken,
       listWritableGoogleCalendars,
+      resolveGoogleCalendarClientId,
+      shouldTrySilentGoogleCalendarAuth,
       startGoogleCalendarOAuthRedirect,
     } = await import('../../app/pedigreeCalendarClient');
 
     const accessToken = getGoogleCalendarAccessToken();
     if (!accessToken) {
-      const cleanClientId = (clientId || '').trim();
+      const cleanClientId = resolveGoogleCalendarClientId(clientId);
       if (!cleanClientId) {
         deps.setErrorMessage(
-          'Enter your Google OAuth Client ID (or paste an access token) to connect Google Calendar.'
+          'This build ships no Google OAuth Client ID. Enter one below (self-hosted builds), or paste an access token.'
         );
         return false;
       }
-      await startGoogleCalendarOAuthRedirect(cleanClientId);
+      await startGoogleCalendarOAuthRedirect(
+        cleanClientId,
+        shouldTrySilentGoogleCalendarAuth() ? { prompt: 'none' } : {}
+      );
       return false;
     }
 
