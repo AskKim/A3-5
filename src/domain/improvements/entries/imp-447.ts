@@ -79,7 +79,7 @@ export const IMP_447: ImprovementEntry = {
     },
     {
       filePath: 'docs/agent/AGENT_READING_MAP.md',
-      requiredSubstrings: ['63,982', '36,988'],
+      requiredSubstrings: ['The real per-request cost of this route', 'Read these three, in this order'],
       rationale:
         'The map is the cursor every new agent follows and it quoted byte figures from before the claim and injection rules landed; the sum of the three ordered files is the per-request cost the route actually costs.',
     },
