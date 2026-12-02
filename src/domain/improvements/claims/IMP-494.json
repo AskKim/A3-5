@@ -1,8 +1,8 @@
 {
   "id": "IMP-494",
-  "token": "4b1214be-a96b-4a62-925b-d89a09008940",
-  "branch": "freebuff/7808f76fee15f52522ea606e",
-  "claimedAt": "2026-12-02T14:23:47.484Z",
+  "token": "9ef2807e-83e0-4e6e-9a52-01f3c9d3dc53",
+  "branch": "freebuff/20b18cce496343afafadaff4",
+  "claimedAt": "2026-12-02T14:21:39.000Z",
   "baseRef": "origin/main",
-  "baseSha": "f2d8f5bf4edbc9e5b95ca55612233ba63e855ba9"
+  "baseSha": "5524b5234bf26183d4717da44f6e75d2bce01631"
 }

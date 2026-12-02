@@ -171,6 +171,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `speciesDashboard/NewTaskForm.tsx` | The Add Chore form under the task board — presentational, with the field state kept by the screen. |
 | `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, hide control and route cards. |
 | `speciesDashboard/SpeciesAttentionAlerts.tsx` | The needs-attention and over-capacity notices. |
+| `speciesDashboard/SpeciesCagesHeader.tsx` | The "Cages & Pens" card's header row: drag handle, title and its over-capacity/maintenance/low-feed flags, the Board/List switch, Expand, QR cards and Add Location — presentational, with the view mode, new-cage flag and handlers kept by the screen. |
 | `speciesDashboard/CertificateLightbox.tsx` | The E-Leg certificate dialog, driven by the screen's accessible-dialog ref. |
 | `herd/HerdCareJournal.tsx` | The herd screen's care/show-leg log form, entry history and weight sparkline. |
 | `herd/HerdBatchPrintPreview.tsx` | The batch print preview and its HTML, page-count and file-name memos. |
