@@ -250,28 +250,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [{ path: '.github/workflows/build-android-apk.yml', contains: 'ANDROID_KEYSTORE_PATH' }],
       },
       {
-        id: 'account-google-drive-sync',
-        title: 'Prove Google Drive AppFolder sync with a real account',
-        summary:
-          'The AppFolder transport is built and unit-tested, but no OAuth-connected Google account has ever pushed a delta from one device and read it back on another — the click-through audit found it could not be exercised from an agent sandbox.',
-        action:
-          'Connect a Google account in the app on two devices, push a delta from device A, read it on device B, then restore from it. Keep the token in that environment’s secret store — never in chat or the repo.',
-        doneWhen: 'A delta written on one device appears on the second and restores cleanly, with the whole cycle run against a real account.',
-        evidence: [{ path: 'src/storage/cloudAppFolderSync.ts', contains: 'spaces=appDataFolder' }],
-      },
-      {
-        id: 'account-onedrive-sync',
-        title: 'Prove OneDrive AppRoot sync and its offline promise',
-        summary:
-          'OneDrive has the same built-but-unproven transport as Google Drive, plus a promise the panel makes: local saves commit first and never roll back for a cloud error. Whether that holds under an offline or quota failure has never been seen with a real account.',
-        action:
-          'Run the same two-device push/read/restore cycle with a Microsoft account, then take the connection offline mid-sync (or exhaust the quota) and confirm the local records are intact.',
-        doneWhen: 'The cycle works end to end and an injected offline or quota failure leaves local records untouched.',
-        evidence: [
-          { path: 'src/storage/cloudAppFolderSync.ts', contains: 'createOneDriveAppRootTransport' },
-        ],
-      },
-      {
         id: 'account-search-console',
         title: 'Verify the site in Google Search Console',
         summary:
