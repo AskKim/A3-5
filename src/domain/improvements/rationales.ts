@@ -1367,4 +1367,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The runner is the only place the transaction is tracked now; if that call disappears, nothing aborts or untracks these transactions and a save can hang on a stalled write.",
   'IMP-462#src/domain/syncOutbox.ts#1':
     "The allocator must stay a function reference so each operation gets its own counter; calling it while building the envelope would hand every field in one write the same counter.",
+  'IMP-054#src/domain/workspaceBackupParsing.ts#1':
+    'One reader per entity family keeps a re-import honest: the parser and the exporter share their field names, so a backup written here is read back without a shape guess.',
+  'IMP-475#src/domain/syncAndExports.ts#1':
+    'The entry point keeps calling the per-family readers rather than re-inlining a parse, so the two cannot drift apart silently.',
+  'IMP-475#src/domain/workspaceBackupParsing.ts#1':
+    'Per-family readers stay in their own module, so the sync/export entry keeps one import and the parse rules stay testable on their own.',
+  'IMP-475#src/domain/__tests__/syncAndExports.test.ts#1':
+    'The suite drives a real export-to-import round trip, which is what proves the split kept the backup format compatible.',
 };
