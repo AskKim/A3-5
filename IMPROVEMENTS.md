@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (507)
+## Logged Improvements (508)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3236,4 +3236,10 @@ Status:     active
 Id:         IMP-545
 Why:        Take the byte-level plumbing out of the PDF exporter so a reader can work on the pedigree layout without scrolling past ASCII folding and xref offsets, without changing a single byte of a printed pedigree.
 Changed:    `src/domain/pdfExporter.ts`, `src/domain/pdf/pdfPrimitives.ts`, `src/domain/pdf/pdfDocument.ts`, `src/domain/__tests__/pdfPrimitives.test.ts`, `src/domain/__tests__/pdfDocument.test.ts`, `src/domain/improvements/entries/imp-545.ts`, `src/domain/improvements/prose/imp-545.ts`, `src/domain/improvements/claims/IMP-545.json`
+Status:     active
+
+## 2026-12-02 — Both Backup Builders Share One Photo Layout
+Id:         IMP-546
+Why:        Collapse the audit's photo-manifest duplication pair without changing what a photos-only or full backup archive contains, so path and manifest changes are made in one place.
+Changed:    `src/domain/backupArchive.ts`, `src/domain/improvements/entries/imp-546.ts`, `src/domain/improvements/prose/imp-546.ts`, `src/domain/improvements/claims/IMP-546.json`
 Status:     active
