@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (460)
+## Logged Improvements (461)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2954,4 +2954,10 @@ Status:     active
 Id:         IMP-486
 Why:        The dashboard is the screen a breeder opens every day, and its size is why a one-field change meant reading a 150-line block of unrelated markup.…
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/NewTaskForm.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-486.json`, `src/domain/improvements/entries/imp-486.ts`, `src/domain/improvements/prose/imp-486.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Breeding Checkoff Stands On Its Own
+Id:         IMP-488
+Why:        This is the slice the handoff's `next_action` pointed at: the task rows with their palpation and birth-checkoff trays. The row markup was the reason a one-line change to the tray meant scrolling through the row's title, metadata, highlight…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/TaskCheckoffTray.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-488.json`, `src/domain/improvements/entries/imp-488.ts`, `src/domain/improvements/prose/imp-488.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
