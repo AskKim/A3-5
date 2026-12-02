@@ -19,11 +19,15 @@
  *   2. every tier dehydrates its rolling mirror and the mirror rebuild interval never exceeds 60s;
  *   3. a snapshot thumbnail is a preview — an oversized full-resolution payload is refused;
  *   4. the snapshot's previews are capped in total, per device tier, not just per photo;
- *   5. the lightweight SQLite readers still blank photo payload columns instead of selecting them;
- *   6. the committed chunk/precache budget stays inside a transcript-free ceiling.
+ *   5. a real sql.js database with a 400-photo herd stays inside that budget on the boot, inspection
+ *      and rolling-mirror paths (run as behaviour, not matched as a substring in the adapter);
+ *   6. the lightweight SQLite readers still blank photo payload columns instead of selecting them;
+ *   7. the committed chunk/precache budget stays inside a transcript-free ceiling.
  *
- * It reads committed budgets and imported policy, so it needs no build and cannot pass on prose.
+ * It reads committed budgets and imported policy and runs one focused vitest file, so it needs no
+ * build and cannot pass on prose.
  */
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getPhotoCacheBudgetForTier } from '../src/hooks/workspaceStore/photoCacheBudget';
@@ -255,16 +259,23 @@ if (promotionGuards !== 3) {
   );
 }
 
-// 6. The adapter applies the total cap on the load path, not only in the helper.
-const adapterSource = readRepoFile('src/storage/webSqliteAdapter.ts');
-for (const marker of [
-  'capSnapshotThumbnails(snap,',
-  'capSnapshotThumbnails(inspected,',
-  'getSnapshotThumbnailBudgetChars()',
-]) {
-  if (!adapterSource.includes(marker)) {
-    fail(`webSqliteAdapter.ts lost its bounded snapshot-preview load path: ${marker}`);
-  }
+// 6. The adapter applies the total cap on every snapshot entry point — proven by loading a real
+//    sql.js database with a 400-photo herd through the boot, inspection and mirror paths at every
+//    tier. A substring in the adapter would still pass after a wrong budget, a cap applied to the
+//    wrong snapshot, or a bypassed path, so the gate runs the behaviour instead of matching text.
+const adapterSuite = 'src/storage/__tests__/snapshotPreviewCapAdapter.test.ts';
+const suiteRun = spawnSync(
+  path.join(process.cwd(), 'node_modules', '.bin', 'vitest'),
+  ['run', adapterSuite, '--reporter=dot'],
+  { cwd: process.cwd(), encoding: 'utf8', timeout: 240_000 }
+);
+if (suiteRun.error || suiteRun.status !== 0) {
+  const detail = `${suiteRun.stderr ?? ''}\n${suiteRun.stdout ?? ''}`
+    .trim()
+    .split('\n')
+    .slice(-10)
+    .join('\n');
+  fail(`the adapter-level snapshot-preview suite failed:\n${detail}`);
 }
 
 // 7. Startup payload ceilings.

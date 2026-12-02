@@ -165,7 +165,6 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
   protected db: Database | null = null;
   protected fallbackSnapshot: WorkspaceSnapshot | null = null;
   private lastRollingSaveMs = 0;
-  private snapshotThumbnailBudgetCache: number | null = null;
   private wipedRecoveryContext: WipedStorageRecoveryContext | null = null;
   private corruptionRecoveryNotice: string | null = null;
   private newerSchemaNotice: string | null = null;
@@ -849,23 +848,18 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
   }
 
   /**
-   * The total photo-preview memory this device tier may hold in a snapshot, resolved once.
+   * The total photo-preview memory this device tier may hold in a snapshot.
    *
-   * Detection touches `navigator`, so it is cached and falls back to the strictest tier's budget
-   * when the runtime cannot answer (a bare Node test process, a worker without DOM globals).
+   * The tier policy is the only place the number is decided; this only resolves it and falls back
+   * to the strictest tier when the runtime cannot answer (a worker without DOM globals).
    */
   private getSnapshotThumbnailBudgetChars(): number {
-    const cached = this.snapshotThumbnailBudgetCache;
-    if (cached !== null) return cached;
-    let resolved: number;
     try {
-      resolved = getSnapshotThumbnailBudgetCharsForTier(detectCurrentDeviceCapability().tier);
+      return getSnapshotThumbnailBudgetCharsForTier(detectCurrentDeviceCapability().tier);
     } catch {
       // Detection cannot throw meaningfully; the strictest tier's budget is the safe answer.
-      resolved = DEFAULT_SNAPSHOT_THUMBNAIL_BUDGET_CHARS;
+      return DEFAULT_SNAPSHOT_THUMBNAIL_BUDGET_CHARS;
     }
-    this.snapshotThumbnailBudgetCache = resolved;
-    return resolved;
   }
 
   private queryObjects(sql: string): Record<string, unknown>[] {
