@@ -32,6 +32,7 @@ import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { WorkspaceSnapshot } from '../../domain/models';
+import { activeDataFrom } from './activeSpeciesDataFixture';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import type { StorageProtectionStatus } from '../../storage/storageProtection';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
@@ -157,47 +158,6 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
 
 const snapshot = buildFullPredefinedSampleSnapshot();
 const speciesProfile = snapshot.speciesProfiles[0];
-
-function activeDataFrom(source: WorkspaceSnapshot, speciesName: string): ActiveSpeciesData {
-  const profile = source.speciesProfiles.find((item) => item.name === speciesName) ?? speciesProfile;
-  const animals = source.animals.filter((animal) => animal.species === profile.name);
-  return {
-    speciesProfile: profile,
-    animals,
-    activeAnimals: animals.filter((animal) => animal.status !== 'Archived'),
-    archivedAnimals: animals.filter((animal) => animal.status === 'Archived'),
-    animalPhotos: source.animalPhotos,
-    photosByAnimalId: new Map(),
-    primaryPhotoByAnimalId: new Map(),
-    herdById: new Map(animals.map((animal) => [animal.id, animal])),
-    conflictsByAnimalId: new Map(),
-    conflictedAnimalCount: 0,
-    activeConflictAnimalCount: 0,
-    coiByAnimalId: new Map(),
-    cages: source.cages.filter((cage) => cage.species === profile.name),
-    breedings: source.breedings.filter((breeding) => breeding.species === profile.name),
-    tasks: source.tasks.filter((task) => task.species === profile.name),
-    careLogs: source.careLogs.filter((log) => log.species === profile.name),
-    shows: source.shows.filter((show) => show.species === profile.name),
-    feedBatches: source.feedBatches,
-    feedAllocations: source.feedAllocations,
-    ledgerEntries: source.ledgerEntries ?? [],
-    processingLogs: source.processingLogs ?? [],
-    youthProjectBooks: source.youthProjectBooks ?? [],
-    clientContacts: source.clientContacts ?? [],
-    waitlistEntries: source.waitlistEntries ?? [],
-    animalReservations: source.animalReservations ?? [],
-    woolHarvests: source.woolHarvests ?? [],
-    mileageLogs: source.mileageLogs ?? [],
-    journalEntries: source.journalEntries ?? [],
-    judgeClubs: source.judgeClubs ?? [],
-    judgeAssignments: source.judgeAssignments ?? [],
-    judgeExpenses: source.judgeExpenses ?? [],
-    testingRecordCount: 0,
-    nonTestingRecordCount: animals.length,
-    totalRecordCount: animals.length,
-  };
-}
 
 function renderHub(options?: {
   settings?: WorkspaceSnapshot['settings'];

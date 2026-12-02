@@ -32,6 +32,7 @@ import {
 } from '../domain/models';
 import { describeMilestoneOffset } from '../domain/taskMaster';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 
 interface SpeciesEditorModalProps {
@@ -348,12 +349,9 @@ export function SpeciesEditorModal({
   };
 
   return (
-    <div
-      ref={dialogRef}
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      aria-label={isEditing ? `Configure ${initialProfile?.name}` : 'Add Custom Livestock Species'}
+    <DialogShell
+      dialogRef={dialogRef}
+      ariaLabel={isEditing ? `Configure ${initialProfile?.name}` : 'Add Custom Livestock Species'}
       className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
@@ -1114,6 +1112,6 @@ export function SpeciesEditorModal({
           </div>
         </form>
       </div>
-    </div>
+    </DialogShell>
   );
 }
