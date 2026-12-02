@@ -98,8 +98,6 @@ export const IMP_469: ImprovementEntry = {
     {
       filePath: 'src/components/HerdScreen.tsx',
       requiredSubstrings: ['isSampleTestingId(a.id)', 'speciesSampleRecordCount', 'Sample'],
-      rationale:
-        'The herd registry is where silent mixing would hurt most: sample rows keep a visible chip and filter, and the first own animal in a species that still holds sample rows is asked about before it is written.',
     },
     {
       filePath: 'src/storage/webSqliteAdapter.ts',

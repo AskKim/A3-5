@@ -1259,12 +1259,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'These cases are the whole refusal matrix, and the worker cannot be booted in a test: without them a future refactor can silently turn every refusal back into an empty inbox.',
   'IMP-475#src/domain/syncAndExports.ts#1':
     'The backup reader funnels through these parsers, so the split only works while the facade keeps every entry point the callers already use.',
-  'IMP-475#src/domain/workspaceBackupParsing.ts#2':
-    'Each parser owns one table and rejects an envelope file with a sentence, which is what keeps a foreign file from being read as an empty backup.',
-  'IMP-475#src/domain/__tests__/syncAndExports.test.ts#3':
-    'The restore path is what turns a file into a workspace, so its tests are the only proof the split left every table and every refusal intact.',
-  'IMP-054#src/domain/workspaceBackupParsing.ts#5':
-    'The backup parsing module is where a vault envelope is recognised, so the wrong-envelope refusal has to stay in this file rather than drift back into the screen.',
   'IMP-452#src/hooks/useWorkspaceStore.ts#1':
     'Every write failure in the app funnels through this one reporter, so its branches decide what the screen says and what diagnostics keeps; a broken arm turns a full device into a bare "Could not save".',
   'IMP-452#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
@@ -2243,8 +2237,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Splitting the calendar surface must not move delivery back into the store.',
   'IMP-282#src/hooks/workspaceStore/useShowAndFeedActions.ts#1':
     'A show placement and its leg deltas must stay one action, so a save can never publish legs that disagree with the placement.',
-  'IMP-282#src/hooks/workspaceStore/useCollectionActions.ts#1':
-    'Every collection save still goes through the same revision → outbox → reload order; backup import must stay in this slice so it keeps using the same queue.',
+  'IMP-282#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
+    'Every collection save still goes through the same revision → outbox → reload order, including the ledger writer that moved into this finance slice.',
+  'IMP-282#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
+    'Backup import must stay on the same queue as the collection saves, so the archive importer moved with the slice rather than back into the store.',
   'IMP-282#src/hooks/workspaceStore/useSyncActions.ts#1':
     'The delta import is the only writer of remote operations and the pre-upgrade backup is the only path that verifies before it promises safety.',
   'IMP-283#src/app/ModuleHider.ts#1':
@@ -2535,7 +2531,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'These receipts prove the normalisers, the agreement numbering and the CRM task name are still asserted, not just the row shape.',
   'IMP-355#vitest.config.ts#1':
     'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.',
-  'IMP-355#src/hooks/workspaceStore/useCollectionActions.ts#1':
+  'IMP-355#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
     'The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.',
   'IMP-355#scripts/chunk-budget.json#1':
     'Shape token, not a number: IMP-356 owns the current ceiling, so the next ratchet edits one place rather than history.',
@@ -3091,8 +3087,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The Barn Bench commit plan is built beside the care-log write it feeds; this token proves the queue still goes through the shared planner.',
   'IMP-052#src/hooks/workspaceStore/useWorkspaceShellEffects.ts#1':
     'The outbox is hydrated only on the routes that render it; the guard follows the predicate into the slice so the scope cannot be lost.',
-  'IMP-053#src/hooks/workspaceStore/useCollectionActions.ts#1':
-    'The ledger and CRM modules must stay dynamic imports wherever their caller lives, or the cold-start split this entry protects is lost.',
+  'IMP-053#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
+    'The ledger module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
+  'IMP-053#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
+    'The CRM module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
   'IMP-053#src/hooks/workspaceStore/useSyncActions.ts#1':
     'The P2P protocol module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
   'IMP-053#src/hooks/workspaceStore/useShowAndFeedActions.ts#1':
@@ -3127,8 +3125,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import. The reader moved here with IMP-475, so the pin follows the code.',
   'IMP-455#AGENTS.md#1':
     'The rule has to carry the measurement that justifies it: without the wall clock the next reader is back to guessing that the suite cannot fit, and without the *not run* wording the honest fallback line disappears with it.',
-  'IMP-475#src/domain/syncAndExports.ts#1':
-    'The seven parse helpers stay reachable through the sync/export module: the exporter registry, the archive reader and the suite import them from there, so the split moved the bodies, not the public door.',
   'IMP-475#src/domain/workspaceBackupParsing.ts#1':
     'Every entity-family reader lives in the new module, and the vault-envelope refusal is part of that contract: a JSON file that is not this app\'s backup must fail here, before any record family is written.',
   'IMP-475#src/domain/__tests__/syncAndExports.test.ts#1':
@@ -3147,4 +3143,38 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The crawl surface follows the switch only while prerender reads the visible set and prunes the copied sitemap; a rebuild of both lists by hand is how a hidden screen keeps its page.',
   'IMP-482#src/app/moduleSharedCode.ts#1':
     'The shared-code register is the honest half of "why is this code still here?"; without `keptBy` the gate cannot prove the statement, and the entry becomes an excuse.',
+  'IMP-469#src/components/HerdScreen.tsx#1':
+    'The herd registry is where silent mixing would hurt most: sample rows keep a visible chip and filter, and the first own animal in a species that still holds sample rows is asked about before it is written.',
+  'IMP-465#src/domain/improvements/registryBudget.ts#1':
+    'The field policy and the byte caps are one contract: a budget check that does not read `eagerBytesPerExtraEntry` silently stops scaling with the entry count.',
+  'IMP-465#scripts/verify-improvements.ts#1':
+    'The gate must both measure and offer the recorded write path, or a measured raise is either invisible or hand-edited.',
+  'IMP-465#src/domain/improvements/README.md#1':
+    'The README has to name the budget module and `budget.json`, or the next reader edits the cap without knowing it is measured.',
+  'IMP-466#src/domain/improvements/rationales.ts#1':
+    'The rationale map is where invariant prose lives; the file must keep the map, an existing key and the ordinals the entries resolve, or every moved explanation reads as missing.',
+  'IMP-466#src/domain/improvements/registryBudget.ts#1':
+    'Inline rationale bytes and dead keys are the two ways rationale prose leaks into the eager registry or rots unused, so both are measured from the resolved key set.',
+  'IMP-466#src/domain/improvements/README.md#1':
+    'The registry README must say that entries must not carry rationale prose, because the eager budget is where that rule is enforced.',
+  'IMP-481#src/hooks/useWorkspaceStore.ts#1':
+    'A full device must name the storage failure and the action in one sentence while the write stays local, and the non-blocking safeguards must keep running instead of aborting the save.',
+  'IMP-481#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
+    'The suite pins the storage-full sentence and the cloud-scheduler failure case, so the report cannot regress into a silent catch.',
+  'IMP-481#src/domain/importers/herdBossImporter.ts#1':
+    'A partially readable file must import every entry it can and say how many could not be read, rather than failing the whole import.',
+  'IMP-481#src/storage/localSyncChannels.ts#1':
+    'A checkpoint or folder handle that cannot be read must be reported by name, so a sync pause is diagnosable instead of looking like an empty device.',
+  'IMP-481#src/storage/opfsStorage.ts#1':
+    'A saved OPFS vault backup that cannot be read must be named in the failure, or a keeper believes the backup is still restorable.',
+  'IMP-481#src/engine/storage/opfsStream.ts#1':
+    'The stream reader takes `onReadError` so a failed read reaches the caller instead of resolving as an empty stream.',
+  'IMP-481#src/engine/bridge/platformBridge.ts#1':
+    'External URL, bridge post and host teardown failures each keep their own diagnostic code, so the shell can tell which platform hop failed.',
+  'IMP-481#src/native/pedigreeBridge.ts#1':
+    'The incoming-file listener reports `INCOMING_FILE_LISTENER_FAILED` rather than swallowing the registration error, so a share hand-off that cannot start is visible.',
+  'IMP-481#src/storage/reminderScheduler.ts#1':
+    'A reminder the browser refuses to show must say so, or a missed chore looks like the scheduler never ran.',
+  'IMP-481#src/app/ports/incomingFile.tsx#1':
+    'An incoming file that cannot be decoded is dropped with a message that says so, rather than surfacing as an empty import.',
 };
