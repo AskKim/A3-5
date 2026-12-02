@@ -3732,7 +3732,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `vite.config.ts` must contain `strategies: 'injectManifest'`, `share_target:`, `file_handlers:` — *Both ingress surfaces and the worker strategy they depend on are declared in one place; losing any of them silently removes a way into the app.*
-- `src/sw.ts` must contain `self.__WB_MANIFEST`, `parkSharedFiles` — *The literal manifest injection point is what injectManifest searches for, and without it the build fails rather than shipping a worker with an empty precache.*
+- `src/sw.ts` must contain `self.__WB_MANIFEST`, `handleSharedFiles` — *The literal manifest injection point is what injectManifest searches for, and without it the build fails rather than shipping a worker with an empty precache.*
 
 **Restoration Playbook if Overwritten:**
 1. Never answer the share-target POST in generated mode: generateSW cannot, and the browser will show a blank page instead of the app.
