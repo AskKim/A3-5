@@ -161,6 +161,8 @@ import { SpeciesAttentionAlerts } from './speciesDashboard/SpeciesAttentionAlert
 import { CertificateLightbox } from './speciesDashboard/CertificateLightbox';
 import { SpeciesPulseStrip } from './speciesDashboard/SpeciesPulseStrip';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
+import { TaskRowActions, TaskRowHeader } from './speciesDashboard/TaskRowChrome';
+import { SpeciesBreedingsBlock } from './speciesDashboard/SpeciesBreedingsBlock';
 import { BirthCheckoffTray, TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
 
 const SchedulerGantt = lazyNamedRoute<
@@ -1769,88 +1771,22 @@ export function SpeciesDashboardScreen({
                             }`}
                           >
                             <div className="flex items-start justify-between gap-2 sm:gap-3">
-                              <div className="flex items-start gap-2.5 min-w-0">
-                                <button
-                                  type="button"
-                                  disabled={isRowBusy}
-                                  onClick={() => {
-                                    if (isHighlighted) store.setHighlightedTaskId(null);
-                                    void taskToggleLock.runKeyLocked(t.id, () =>
-                                      store.toggleTaskCompleted(t)
-                                    );
-                                  }}
-                                  aria-label={
-                                    t.completed
-                                      ? `Mark ${displayTitle} open`
-                                      : `Complete ${displayTitle}`
-                                  }
-                                  className="min-h-[40px] min-w-[40px] -ml-2 rounded-lg flex items-center justify-center text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] shrink-0 disabled:opacity-60"
-                                >
-                                  {t.completed ? (
-                                    <CheckSquare className="w-5 h-5" />
-                                  ) : (
-                                    <Square className="w-5 h-5" />
-                                  )}
-                                </button>
-                                <div className="min-w-0 pt-1">
-                                  <div
-                                    className={`text-sm font-medium ${
-                                      t.completed ? 'line-through text-[var(--workspace-muted)]' : ''
-                                    }`}
-                                  >
-                                    {displayTitle}
-                                  </div>
-                                  <div className="text-xs text-[var(--workspace-muted)] mt-0.5 flex flex-wrap items-center gap-1.5">
-                                    <span>{t.category}</span>
-                                    <span aria-hidden="true">·</span>
-                                    <span
-                                      className={
-                                        isOverdue
-                                          ? 'text-[var(--workspace-danger)] font-medium font-mono tabular-nums'
-                                          : 'font-mono tabular-nums'
-                                      }
-                                    >
-                                      {t.dueDateIso
-                                        ? `${isOverdue ? 'Overdue: ' : 'Due '}${formatReadableDate(
-                                            t.dueDateIso
-                                          )}`
-                                        : 'No due date'}
-                                    </span>
-                                    {t.priority === 'High' && (
-                                      <>
-                                        <span aria-hidden="true">·</span>
-                                        <span className="text-[var(--workspace-terracotta)] font-medium">
-                                          High priority
-                                        </span>
-                                      </>
-                                    )}
-                                    {t.linkedAnimalId && (
-                                      <>
-                                        <span aria-hidden="true">·</span>
-                                        <button
-                                          type="button"
-                                          onClick={() => onOpenAnimal(t.linkedAnimalId)}
-                                          className="underline hover:text-[var(--workspace-ink)]"
-                                        >
-                                          {t.linkedAnimalName || 'View animal'}
-                                        </button>
-                                      </>
-                                    )}
-                                    {isHighlighted && (
-                                      <>
-                                        <span aria-hidden="true">·</span>
-                                        <button
-                                          type="button"
-                                          onClick={() => store.setHighlightedTaskId(null)}
-                                          className="text-[var(--workspace-sage)] font-semibold underline"
-                                        >
-                                          Opened from calendar (dismiss)
-                                        </button>
-                                      </>
-                                    )}
-                                  </div>
-
-                                  {canQuickCheckoff && linkedBreeding && (
+                              <TaskRowHeader
+                                task={t}
+                                displayTitle={displayTitle}
+                                isOverdue={Boolean(isOverdue)}
+                                isHighlighted={isHighlighted}
+                                isRowBusy={isRowBusy}
+                                onToggleComplete={() => {
+                                  if (isHighlighted) store.setHighlightedTaskId(null);
+                                  void taskToggleLock.runKeyLocked(t.id, () =>
+                                    store.toggleTaskCompleted(t)
+                                  );
+                                }}
+                                onOpenAnimal={onOpenAnimal}
+                                onDismissHighlight={() => store.setHighlightedTaskId(null)}
+                                checkoff={
+                                  canQuickCheckoff && linkedBreeding ? (
                                     <TaskQuickCheckoff
                                       isPalpation={isPalpationTask(t)}
                                       isBirthTrayOpen={isBirthTrayOpen}
@@ -1884,45 +1820,25 @@ export function SpeciesDashboardScreen({
                                         }
                                       }}
                                     />
-                                  )}
-                                </div>
-                              </div>
-
-                              <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
-                                {t.dueDateIso && onExportTaskToCalendar && (
-                                  <button
-                                    type="button"
-                                    onClick={() => onExportTaskToCalendar(t)}
-                                    title="Add chore to system calendar (.ICS)"
-                                    aria-label={`Add ${displayTitle} to system calendar`}
-                                    className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-                                  >
-                                    <CalendarPlus className="w-4 h-4" />
-                                  </button>
-                                )}
-                                <button
-                                  type="button"
-                                  onClick={() => void store.copyTaskAppLink(t)}
-                                  title="Copy direct app link for calendar event"
-                                  aria-label={`Copy app link for ${displayTitle}`}
-                                  className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-                                >
-                                  <Link2 className="w-4 h-4" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (activeBirthCheckoffTaskId === t.id) {
-                                      setActiveBirthCheckoffTaskId(null);
-                                    }
-                                    store.deleteTask(t.id);
-                                  }}
-                                  aria-label={`Delete chore ${displayTitle}`}
-                                  className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              </div>
+                                  ) : null
+                                }
+                              />
+                              <TaskRowActions
+                                task={t}
+                                displayTitle={displayTitle}
+                                onExport={
+                                  t.dueDateIso && onExportTaskToCalendar
+                                    ? () => onExportTaskToCalendar(t)
+                                    : undefined
+                                }
+                                onCopyAppLink={() => void store.copyTaskAppLink(t)}
+                                onDelete={() => {
+                                  if (activeBirthCheckoffTaskId === t.id) {
+                                    setActiveBirthCheckoffTaskId(null);
+                                  }
+                                  store.deleteTask(t.id);
+                                }}
+                              />
                             </div>
 
                             {isBirthTrayOpen && (
@@ -1970,105 +1886,23 @@ export function SpeciesDashboardScreen({
 
             if (blockId === 'breedings') {
               return (
-                <section key={blockId} {...dragProps} className={cardClass}>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex items-start gap-1.5 min-w-0">
-                      <span
-                        title="Drag block to reorder"
-                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
-                        aria-hidden="true"
-                      >
-                        <GripVertical className="w-4 h-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <h2 className="font-display text-lg font-semibold truncate">
-                            Upcoming {speciesProfile.birthEventLabel}s &amp; Active Pairings
-                          </h2>
-                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                            #{index + 1}
-                          </span>
-                        </div>
-                        <p className="text-xs text-[var(--workspace-muted)]">
-                          Calculated from {speciesProfile.gestationDays}-day {speciesProfile.name}{' '}
-                          gestation
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 max-w-full">
-                      {renderReorderControls()}
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('breeding')}
-                        className="min-h-[38px] max-w-full px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
-                      >
-                        Open Breeding Lab
-                      </button>
-                    </div>
-                  </div>
-
-                  {activeGestations.length === 0 ? (
-                    <p className="text-sm text-[var(--workspace-muted)] py-2">
-                      No active {speciesProfile.name.toLowerCase()} pairings right now.
-                    </p>
-                  ) : (
-                    <>
-                      <div className="divide-y divide-[var(--workspace-border)]">
-                      {activeGestations.map((b) => {
-                        const staleCount = stalePostBirthByBreedingId.get(b.id) ?? 0;
-                        return (
-                          <div key={b.id} className="py-3.5 first:pt-1 last:pb-1 space-y-1.5">
-                            <div className="flex items-center justify-between gap-3">
-                              <div className="font-medium text-sm">
-                                {b.damName} × {b.sireName}
-                              </div>
-                              <span className="text-xs font-mono tabular-nums text-[var(--workspace-sage)] font-medium">
-                                {formatBreedingStatusForSpecies(b.status, speciesProfile)} · COI{' '}
-                                {b.projectedCoiPercent.toFixed(2)}%
-                              </span>
-                            </div>
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums">
-                                Bred {formatReadableDate(b.bredDateIso)} ·{' '}
-                                {b.actualBirthDateIso
-                                  ? `${speciesProfile.birthEventLabel}: ${formatReadableDate(
-                                      b.actualBirthDateIso
-                                    )}`
-                                  : `Expected ${speciesProfile.birthEventLabel}: ${formatReadableDate(
-                                      b.expectedDueDateIso
-                                    )}`}
-                                {b.liveCount > 0
-                                  ? ` · ${b.liveCount} live ${speciesProfile.offspringLabel}s`
-                                  : ''}
-                              </div>
-                              {staleCount > 0 && (
-                                <button
-                                  type="button"
-                                  disabled={breedingRecalcLock.isKeyLocked(b.id)}
-                                  onClick={() =>
-                                    void breedingRecalcLock.runKeyLocked(b.id, () =>
-                                      store.recalculateBreedingPostBirthTasks(b.id)
-                                    )
-                                  }
-                                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
-                                >
-                                  {breedingRecalcLock.isKeyLocked(b.id) ? (
-                                    <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
-                                  ) : (
-                                    <RefreshCw className="w-3 h-3 text-[var(--workspace-sage)]" aria-hidden="true" />
-                                  )}
-                                  Shift {staleCount} Post-Birth Chore{staleCount === 1 ? '' : 's'}
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                      </div>
-                    </>
-                  )}
-                </section>
+                <SpeciesBreedingsBlock
+                  blockKey={blockId}
+                  dragProps={dragProps}
+                  cardClass={cardClass}
+                  index={index}
+                  speciesProfile={speciesProfile}
+                  activeGestations={activeGestations}
+                  stalePostBirthByBreedingId={stalePostBirthByBreedingId}
+                  isRecalculating={(breedingId) => breedingRecalcLock.isKeyLocked(breedingId)}
+                  onRecalculatePostBirth={(breedingId) =>
+                    void breedingRecalcLock.runKeyLocked(breedingId, () =>
+                      store.recalculateBreedingPostBirthTasks(breedingId)
+                    )
+                  }
+                  onOpenBreedingLab={() => onNavigate('breeding')}
+                  reorderControls={renderReorderControls()}
+                />
               );
             }
 

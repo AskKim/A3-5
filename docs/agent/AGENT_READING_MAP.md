@@ -14,10 +14,10 @@ here replaces the rules it points at — it says which rule lives where, and wha
 | # | File | Bytes | Why |
 | --- | --- | --- | --- |
 | 1 | [`../AGENTS.md`](../../AGENTS.md) | 34,475 | Canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex / Freebuff. |
-| 2 | [`../prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | 12,589 | Binding on every platform: output protocol, execution and token rules, coding invariants. |
+| 2 | [`../prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | 12,878 | Binding on every platform: output protocol, execution and token rules, coding invariants. |
 | 3 | [`../GEMINI.md`](../../GEMINI.md) | 15,207 | Handoff and plan protocol: the `PLANS:` line, claims, auto-handoff schema, resume/cleanup. |
 
-The real per-request cost of this route is the sum of the three — **62,271 B**, not `AGENTS.md`
+The real per-request cost of this route is the sum of the three — **62,560 B**, not `AGENTS.md`
 alone — and it is what a platform pays before its first edit, so it is the number to watch when a
 rule grows.
 
@@ -37,7 +37,7 @@ skipped the load is the one shortcut nothing else can see.
 | Windsurf | `.windsurfrules` | 4,602 |
 | Cline | `.clinerules` | 5,198 |
 | Roo Code | `.roorules` | 5,276 |
-| Aider | `AGENTS.md` + `GEMINI.md` via `read:` | 49,682 |
+| Aider | `AGENTS.md` + `GEMINI.md` via `read:` | 49,516 |
 
 Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree,
 `AGENTS.md` wins and the copy is the bug.
@@ -75,7 +75,8 @@ bundle.
 ## 5. Budgets — keep them by moving detail, not by dropping rules
 
 `AGENTS.md` is auto-loaded on every task and is gated at 40,960 B; it measured 34,475 B on
-2026-12-02, 84.2% of the ceiling. `GEMINI.md` measured 15,207 B. The pattern that keeps both honest: a rule that must
+2026-12-02, 83.6% of the ceiling. `GEMINI.md` measured 15,207 B. The pattern that keeps both honest: a rule that must
+2026-12-02, 83.8% of the ceiling. `GEMINI.md` measured 15,207 B. The pattern that keeps both honest: a rule that must
 bite in the first few tool calls stays in the always-loaded file as one line; its justification,
 tables and edge cases go to a page under `docs/` with a pointer. `docs/AGENT_RULES_GENERATED_FILES.md`,
 [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) and

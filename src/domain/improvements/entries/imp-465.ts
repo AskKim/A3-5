@@ -41,7 +41,7 @@ export const IMP_465: ImprovementEntry = {
     },
     {
       filePath: 'scripts/verify-improvements.ts',
-      requiredSubstrings: ['measureRegistryBudget', '--write-budget', 'evaluateRegistryBudget'],
+      requiredSubstrings: ['measureRegistryBudget', 'evaluateRegistryBudget'],
     },
     {
       filePath: 'src/domain/improvements/README.md',

@@ -26,11 +26,17 @@ outcome, not one per step:
 
 - **A slice of a refactor is not an outcome.** Plan a multi-slice series as a single entry written
   when the series lands, with the slices named in `summary` and every file they touched in `files`.
+- **Recorded budgets are a hard ceiling, never auto-raised.** `budget.json` records what the tree
+  measured in the commit that changed it; no script in the generator or the `verify:*` pipeline writes
+  it. When an artifact grows, shrink the artifact (prose belongs in `prose/`, rationales in
+  `rationales.ts`) or make the change a deliberate, hand-edited ceiling move in its own commit.
 - **Fold in, don't add an id.** If mid-series you find the series already logged, extend that entry's
   `files` and `invariants` and note the extension in its `summary` — it is `active` and unreleased, and
   a second id for the same files is what the advisory line below flags. Every entry also belongs to a
   topic (`topics.ts`); the newest active entry of that topic is the fold-in target even when the
   earlier work sits in another category, so a thread stays one entry instead of one id per slice.
+  This paragraph is the canonical statement of the fold-in rule; `prompts/master_system_prompt.md` and
+  `docs/AGENT_RULES_GENERATED_FILES.md` summarise it rather than defining it again.
 - **A day of small fixes is one session entry.** `restorePlaybook` may be empty when nothing needs
   restoring; an invariant is only required where a check can actually be run from disk.
 - **Advice, not a gate.** `verify:improvements` prints how many entries are dated today and names any

@@ -164,6 +164,8 @@ callbacks it already read passed in as props. The screen still owns the state; t
 
 | File | Holds |
 | --- | --- |
+| `speciesDashboard/SpeciesBreedingsBlock.tsx` | The "Upcoming Births & Active Pairings" card: each active pairing, its due date and the button that shifts stale post-birth chores — presentational, with the reorder controls, the recalc lock and the store call kept by the screen. |
+| `speciesDashboard/TaskRowChrome.tsx` | One chore row's header (checkoff slot, title, due date, animal link, "opened from calendar" note) and its calendar/copy/delete buttons — presentational, with the flags and handlers kept by the screen. |
 | `speciesDashboard/TaskCheckoffTray.tsx` | A breeding chore row's checkoff — the palpation outcome buttons and the birth tray that records live/stillborn counts — presentational, with the open tray and its fields kept by the screen. |
 | `speciesDashboard/NewTaskForm.tsx` | The Add Chore form under the task board — presentational, with the field state kept by the screen. |
 | `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, hide control and route cards. |

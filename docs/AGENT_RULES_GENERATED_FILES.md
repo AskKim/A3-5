@@ -38,11 +38,22 @@ hand and never append to `registry-part-05.ts`.
   target even when the earlier work sits in another `category`, so set `topic` when the category
   default would hide where the work belongs. `verify:improvements` prints same-series and same-topic
   fold-in candidates for the current day as advice and never fails on them — fix it in the entry you
-  are about to write, not in the ledger.
+  are about to write, not in the ledger. `src/domain/improvements/README.md` holds the canonical
+  statement of the fold-in rule; this bullet is the summary.
 - **Ids:** take the next free number above the last part id, from the remote rather than the local
 tree. `npm run verify:entries` (inside `npm run verify` and CI) refuses a duplicate or an
 out-of-order id; `npx tsx scripts/registry-entries.ts --fix-ids` renumbers the module and renames it,
 which replaces the manual renumber a rebase used to require.
+- **Recorded budgets are a hard ceiling, never auto-raised by a script.** `verify:improvements`
+  measures and compares; it does not write `src/domain/improvements/budget.json`. A measured artifact
+  over its recorded value fails the gate, and the fix is to shrink the artifact (entry prose belongs
+  in `improvements/prose/`, rationale prose in `improvements/rationales.ts`) or to edit the recorded
+  ceiling by hand in the commit that owns the change — never to re-record it from the run.
+- **Grouped inventory families are gated, not softened.** `EXTRACTION_INVENTORY.md` lists one
+  entry/prose pair per improvement as a single group bullet, and `verify:inventory` checks that
+  bullet's declared count against the files the walk finds, so a missing or added module is red
+  until the generator rewrites the number. The inventory-coverage test counts a grouped family as
+  covered by that bullet for the same reason; the expectation was not weakened, it moved.
 
 ## Entry shape, claim order and gate rules
 

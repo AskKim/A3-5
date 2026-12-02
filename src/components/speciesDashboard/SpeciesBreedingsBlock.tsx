@@ -1,0 +1,145 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The "Upcoming Births & Active Pairings" card on the species hub — each
+ * active pairing, its due date and the button that shifts stale post-birth chores.
+ * PART 2 — FOR AI / DEVELOPERS: Presentational only (IMP-492). The screen still owns the reorder
+ * controls, the per-breeding recalc lock and the store call, passed in as `reorderControls`,
+ * `isRecalculating` and `onRecalculatePostBirth`, so the lock still blocks a double submit.
+ */
+
+import type { HTMLAttributes, ReactNode } from 'react';
+import { GripVertical, Loader2, RefreshCw } from 'lucide-react';
+import {
+  formatBreedingStatusForSpecies,
+  formatReadableDate,
+  type BreedingRecord,
+  type SpeciesProfile,
+} from '../../domain/models';
+
+export interface SpeciesBreedingsBlockProps {
+  blockKey: string;
+  dragProps: HTMLAttributes<HTMLElement>;
+  cardClass: string;
+  index: number;
+  speciesProfile: SpeciesProfile;
+  activeGestations: BreedingRecord[];
+  stalePostBirthByBreedingId: Map<string, number>;
+  isRecalculating: (breedingId: string) => boolean;
+  onRecalculatePostBirth: (breedingId: string) => void;
+  onOpenBreedingLab: () => void;
+  reorderControls: ReactNode;
+}
+
+export function SpeciesBreedingsBlock({
+  blockKey,
+  dragProps,
+  cardClass,
+  index,
+  speciesProfile,
+  activeGestations,
+  stalePostBirthByBreedingId,
+  isRecalculating,
+  onRecalculatePostBirth,
+  onOpenBreedingLab,
+  reorderControls,
+}: SpeciesBreedingsBlockProps) {
+  return (
+    <section key={blockKey} {...dragProps} className={cardClass}>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex items-start gap-1.5 min-w-0">
+          <span
+            title="Drag block to reorder"
+            className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
+            aria-hidden="true"
+          >
+            <GripVertical className="w-4 h-4" />
+          </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
+              <h2 className="font-display text-lg font-semibold truncate">
+                Upcoming {speciesProfile.birthEventLabel}s &amp; Active Pairings
+              </h2>
+              <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
+                #{index + 1}
+              </span>
+            </div>
+            <p className="text-xs text-[var(--workspace-muted)]">
+              Calculated from {speciesProfile.gestationDays}-day {speciesProfile.name}{' '}
+              gestation
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 max-w-full">
+          {reorderControls}
+          <button
+            type="button"
+            onClick={onOpenBreedingLab}
+            className="min-h-[38px] max-w-full px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
+          >
+            Open Breeding Lab
+          </button>
+        </div>
+      </div>
+
+      {activeGestations.length === 0 ? (
+        <p className="text-sm text-[var(--workspace-muted)] py-2">
+          No active {speciesProfile.name.toLowerCase()} pairings right now.
+        </p>
+      ) : (
+        <>
+          <div className="divide-y divide-[var(--workspace-border)]">
+          {activeGestations.map((b) => {
+            const staleCount = stalePostBirthByBreedingId.get(b.id) ?? 0;
+            return (
+              <div key={b.id} className="py-3.5 first:pt-1 last:pb-1 space-y-1.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="font-medium text-sm">
+                    {b.damName} × {b.sireName}
+                  </div>
+                  <span className="text-xs font-mono tabular-nums text-[var(--workspace-sage)] font-medium">
+                    {formatBreedingStatusForSpecies(b.status, speciesProfile)} · COI{' '}
+                    {b.projectedCoiPercent.toFixed(2)}%
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums">
+                    Bred {formatReadableDate(b.bredDateIso)} ·{' '}
+                    {b.actualBirthDateIso
+                      ? `${speciesProfile.birthEventLabel}: ${formatReadableDate(
+                          b.actualBirthDateIso
+                        )}`
+                      : `Expected ${speciesProfile.birthEventLabel}: ${formatReadableDate(
+                          b.expectedDueDateIso
+                        )}`}
+                    {b.liveCount > 0
+                      ? ` · ${b.liveCount} live ${speciesProfile.offspringLabel}s`
+                      : ''}
+                  </div>
+                  {staleCount > 0 && (
+                    <button
+                      type="button"
+                      disabled={isRecalculating(b.id)}
+                      onClick={() => onRecalculatePostBirth(b.id)}
+                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
+                    >
+                      {isRecalculating(b.id) ? (
+                        <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <RefreshCw className="w-3 h-3 text-[var(--workspace-sage)]" aria-hidden="true" />
+                      )}
+                      Shift {staleCount} Post-Birth Chore{staleCount === 1 ? '' : 's'}
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

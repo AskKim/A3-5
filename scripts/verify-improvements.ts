@@ -18,6 +18,7 @@ import {
   evaluateImprovementInvariants,
   findImprovementIdViolations,
   findImprovementLedgerOptInViolations,
+  findDuplicateInvariants,
   findImprovementLedgerPinViolations,
   formatImprovementsMarkdown,
   IMPROVEMENTS_REGISTRY,
@@ -36,7 +37,6 @@ import { evaluateLedgerContract, evaluateLedgerFreshness } from '../src/domain/l
 const LEDGER_PATH = 'IMPROVEMENTS.md';
 const REGISTRY_DIR = 'src/domain/improvements';
 const BUDGET_PATH = 'src/domain/improvements/budget.json';
-const WRITE_BUDGET = process.argv.includes('--write-budget');
 
 /**
  * Measures the eager registry payload and the ledger, exactly what the budget caps.
@@ -153,24 +153,6 @@ async function main() {
   const budget = JSON.parse(await readFile(resolve(rootDir, BUDGET_PATH), 'utf8')) as RegistryBudget;
   const measures = await measureRegistryBudget(rootDir, INVARIANT_RATIONALES);
   const budgetViolations = evaluateRegistryBudget(measures, budget);
-  if (WRITE_BUDGET) {
-    const recorded: RegistryBudget = {
-      recordedEntryCount: measures.entryCount,
-      eagerBytesAtRecord: measures.eagerBytes,
-      eagerBytesPerExtraEntry: budget.eagerBytesPerExtraEntry,
-      largestEntryBytes: measures.largestEntryBytes,
-      ledgerBytesAtRecord: measures.ledgerBytes,
-      ledgerBytesPerExtraEntry: budget.ledgerBytesPerExtraEntry,
-      inlineRationaleBytes: measures.inlineRationaleBytes,
-      deadRationaleKeys: measures.deadRationaleKeys,
-    };
-    await writeFile(resolve(rootDir, BUDGET_PATH), `${JSON.stringify(recorded, null, 2)}\n`);
-    console.log(`[verify:improvements] Budget re-recorded from the measured tree in ${BUDGET_PATH}.`);
-  } else {
-    console.log(
-      `[verify:improvements] Registry budget: ${measures.entryCount} entries, ${measures.eagerBytes} B eager, largest entry ${measures.largestEntryBytes} B, ledger ${measures.ledgerBytes} B, ${measures.inlineRationaleBytes} B inline rationale, ${measures.deadRationaleKeys} dead rationale key(s).`
-    );
-  }
 
   const granularity = auditGranularity(IMPROVEMENTS_REGISTRY, {
     today: new Date().toISOString().slice(0, 10),
@@ -203,6 +185,13 @@ async function main() {
     freshnessViolations.length === 0 &&
     budgetViolations.length === 0
   ) {
+    const duplicates = findDuplicateInvariants(IMPROVEMENTS_REGISTRY);
+    if (duplicates.length > 0) {
+      const sharedInvariants = duplicates.reduce((sum, d) => sum + d.entryIds.length - 1, 0);
+      console.log(
+        `[verify:improvements] ${duplicates.length} invariant definition(s) are pinned by more than one entry (${sharedInvariants} repeated check(s)); each is evaluated once and reported against every owner.`
+      );
+    }
     console.log(
       `[verify:improvements] PASS — all ${report.passedCount}/${report.totalEntries} tracked improvements are intact.`
     );
@@ -280,7 +269,7 @@ async function main() {
       console.error(`  - ${v.measure}: ${v.issue}`);
     }
     console.error(
-      '    Fix: a measured change is recorded in the commit that causes it (`npm run verify:improvements -- --write-budget`); keep entry prose in improvements/prose/ and rationale prose in improvements/rationales.ts.'
+      '    Fix: recorded budgets are a hard ceiling, never auto-raised by a script. Shrink the artifact (entry prose belongs in improvements/prose/, rationale prose in improvements/rationales.ts) or, for a deliberate change, edit budget.json by hand in the commit that owns it.'
     );
   }
 
