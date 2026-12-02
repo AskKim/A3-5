@@ -7,7 +7,7 @@
  *
  * Documentation drift report (`npm run audit:docs`, add `--check` to exit 1).
  *
- * Six read-only checks:
+ * Seven read-only checks:
  *   1. a module in a `src/` folder that neither its own README nor an ancestor README names;
  *   2. a code file anywhere without the `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` pair;
  *   3. a `src/**` README or a `docs/**` page missing from `docs/README.md`, or an `npm run verify:*`
@@ -18,7 +18,9 @@
  *      push, pin or tag the release — the rule is `src/domain/releaseCopyAudit.ts`;
  *   6. an internal documentation page (Markdown under `docs/`, minus generated, portable, archive and plan
  *      files) whose header lacks `PART 1 — FOR HUMANS` or `PART 2 — FOR AI / DEVELOPERS`, or that
- *      puts Part 2 above Part 1.
+ *      puts Part 2 above Part 1;
+ *   7. a `Wiring:` head pointer that names a section number `docs/WIRING_GUIDE.md` does not have, or a
+ *      README link to that guide that does not resolve (path or `#anchor`).
  *
  * Runs inside `npm run verify` with `--check`, so a new undocumented module, a header-less file, an
  * index omission or a stale citation fails the build instead of waiting for the next sweep. The
@@ -246,6 +248,63 @@ for (const page of docPages) {
 sections.push({
   title: `documentation pages without both halves (${docPages.length} pages)`,
   findings: singleAudience.sort(),
+});
+
+/** 7. Wiring guide: pointers name real sections, and README links to it resolve. */
+const WIRING_GUIDE = 'docs/WIRING_GUIDE.md';
+const wiringText = fileset.has(WIRING_GUIDE)
+  ? fs.readFileSync(path.join(ROOT, WIRING_GUIDE), 'utf8')
+  : '';
+const wiringSections = new Set<string>();
+const wiringSlugs = new Set<string>();
+const slugify = (heading: string): string =>
+  heading
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-');
+for (const match of wiringText.matchAll(/^#{2,3}\s+(.+)$/gm)) {
+  const heading = match[1].trim();
+  const number = /^(\d+)\.\s/.exec(heading);
+  if (number) wiringSections.add(number[1]);
+  wiringSlugs.add(slugify(heading));
+}
+const wiringFindings: string[] = [];
+const SECTION = /§\s*(\d+)/g;
+for (const file of files) {
+  if (!CODE_EXT.test(file)) continue;
+  const head = fs.readFileSync(path.join(ROOT, file), 'utf8').split('\n').slice(0, 40).join('\n');
+  for (const line of head.split('\n')) {
+    if (!line.includes('Wiring:') || !line.includes(WIRING_GUIDE)) continue;
+    for (const match of line.matchAll(SECTION)) {
+      if (!wiringSections.has(match[1])) {
+        wiringFindings.push(`${file} points at § ${match[1]}, which ${WIRING_GUIDE} does not define`);
+      }
+    }
+  }
+}
+const MARKDOWN_LINK = /\]\(([^)\s]+)\)/g;
+for (const [readme, text] of readmeText) {
+  for (const match of text.matchAll(MARKDOWN_LINK)) {
+    const target = match[1];
+    if (!target.includes('WIRING_GUIDE') || /^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
+    const [rawPath, anchor] = target.split('#');
+    const resolved = path
+      .relative(ROOT, path.resolve(ROOT, path.dirname(readme), rawPath || WIRING_GUIDE))
+      .split(path.sep)
+      .join('/');
+    if (!fileset.has(resolved)) {
+      wiringFindings.push(`${readme} links ${target}, which does not resolve`);
+      continue;
+    }
+    if (resolved === WIRING_GUIDE && anchor && !wiringSlugs.has(anchor)) {
+      wiringFindings.push(`${readme} links ${target}, but ${WIRING_GUIDE} has no such heading`);
+    }
+  }
+}
+sections.push({
+  title: `wiring-guide references (${wiringSections.size} sections)`,
+  findings: [...new Set(wiringFindings)].sort(),
 });
 
 let total = 0;
