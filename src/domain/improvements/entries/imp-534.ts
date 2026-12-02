@@ -12,7 +12,7 @@ export const IMP_534: ImprovementEntry = {
   id: 'IMP-534',
   claimToken: '09b3c8c1-4693-4ac6-b871-7e1da9e3dac0',
   title: 'Component Failure Arms Show The User What Failed',
-  category: 'resilience',
+  category: 'stability-pwa',
   release: 'post-alpha.3',
   source: 'session',
   decidedOn: '2026-12-02',
