@@ -3252,4 +3252,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-489#src/utils/__tests__/webPdfActions.test.ts#1': "The check is one invariant of IMP-489 (`The Hooks Floor Holds, And Four Untested Screens Speak For Themselves`): these tokens (`rasterDataUrlToPdfJpeg`, `buildAndDownloadPdfDocument`) are what keep that promise in `src/utils/__tests__/webPdfActions.test.ts`. It is evaluated with the entry and never added as a second copy of the same check.",  'IMP-487#scripts/verify-inventory.ts#1': 'The count is the gate: a grouped bullet whose declared number stops matching the walk is red, so grouping cannot hide a module and a new batch cannot pass silently.',
   'IMP-487#src/domain/__tests__/modularLayerArchitecture.test.ts#1': 'The expectation moved to the group line for the files the group covers, and it is stated here rather than the test inventing a second rule.',
 
+  'IMP-491#src/components/speciesDashboard/TaskRowChrome.tsx#1':
+    'The row header and its actions are exported on their own so a chore row can be rendered without the dashboard, while the highlight dismissal and delete-tray close stay with the screen.',
+  'IMP-491#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount both extracted row pieces with the same handlers; an inline copy is how the tested row and the shipped row drift.',
+  'IMP-491#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
+    'The render test proves the extracted row still shows its calendar note and delete action inside the hub.',
+  'IMP-492#src/components/speciesDashboard/SpeciesBreedingsBlock.tsx#1':
+    'The pairings card is exported on its own so the upcoming-births view can be rendered without the hub, while the reorder controls and recalc lock stay with the screen.',
+  'IMP-492#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted card with the same recalc and navigation handlers, or the stale-chore shift silently loses its lock.',
+  'IMP-492#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
+    'The render test proves the extracted pairings card still appears inside the hub under its Active Pairings heading.',
 };
