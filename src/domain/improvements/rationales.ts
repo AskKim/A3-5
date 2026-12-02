@@ -1363,6 +1363,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The helper is the one place that pairs untracking with closing; if it stops deleting from the active set first, a threw close leaves the connection tracked forever.",
   'IMP-460#src/domain/models.ts#1':
     "The overrides must stay spread last; a default placed after them would silently override the caller and change what the importer and hook write.",
+  'IMP-461#src/storage/localSyncChannels.ts#1':
+    "The runner is the only place the transaction is tracked now; if that call disappears, nothing aborts or untracks these transactions and a save can hang on a stalled write.",
+  'IMP-462#src/domain/syncOutbox.ts#1':
+    "The allocator must stay a function reference so each operation gets its own counter; calling it while building the envelope would hand every field in one write the same counter.",
   'IMP-054#src/domain/workspaceBackupParsing.ts#1':
     'One reader per entity family keeps a re-import honest: the parser and the exporter share their field names, so a backup written here is read back without a shape guess.',
   'IMP-475#src/domain/syncAndExports.ts#1':

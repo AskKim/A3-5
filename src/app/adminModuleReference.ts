@@ -138,7 +138,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Read by the Import / Export Hub: the Source Platform selector only offers the spreadsheet/JSON importer while this module is active, and the importer panel and OCR queue go when no importer module is left. The change lands at the next build.',
+      'Read by the Import / Export Hub: the Source Platform selector only offers the spreadsheet/JSON importer while this module is active, and the importer panel and OCR queue go when no importer module is left — the panel is stubbed out of the hub chunk then, so no format loses it early.',
   },
   'csv-exporter': {
     id: 'csv-exporter',
@@ -148,7 +148,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Two exporter cards leave the hub: Herd Roster Spreadsheet and Breed Registry & Show Worksheets. The change lands at the next build.',
+      'Two exporter cards leave the hub: Herd Roster Spreadsheet and Breed Registry & Show Worksheets. The exporter section is stubbed only once every export format is hidden.',
   },
   'backup-vault': {
     id: 'backup-vault',
@@ -159,7 +159,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The hub loses the local vault panel and its telemetry tile; the native JSON/ZIP/SQLite backup and restore stay, because that is the app\'s own disaster recovery. The change lands at the next build.',
+      'The hub loses the local vault panel and its telemetry tile, and the panel is stubbed out of the hub chunk at the next build; the native JSON/ZIP/SQLite backup and restore stay, because that is the app\'s own disaster recovery.',
   },
   'ics-calendar': {
     id: 'ics-calendar',
@@ -170,7 +170,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The calendar card leaves the hub, the Calendar Integration subunit and its jump link leave Settings, and the .ICS hand-off buttons and their confirmation modal go with it. The change lands at the next build.',
+      'The calendar card leaves the hub, the Calendar Integration subunit and its jump link leave Settings, and the .ICS hand-off buttons go with it; the confirmation modal is stubbed out of the build at the next build, while the .ics builder stays for breeding and the scheduler.',
   },
   'ocr-parser': {
     id: 'ocr-parser',
@@ -192,7 +192,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The hub loses its peer-delta workspace, encryption card and conflict review, and the All Species Gantt loses its LAN outbox trigger and drawer. The change lands at the next build.',
+      'The hub loses its peer-delta workspace, encryption card and conflict review, and the All Species Gantt loses its LAN outbox trigger and drawer. Its code stays inside those screens — there is no P2P module for the build to stub — which `MODULE_SHARED_CODE` records.',
   },
   'cloud-sync': {
     id: 'cloud-sync',
@@ -203,7 +203,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The hub loses its cloud app-folder panel, and Settings loses the cloud quota alert and the peer/cloud preview notice. The change lands at the next build.',
+      'The hub loses its cloud app-folder panel — stubbed out of the hub chunk at the next build — and Settings loses the cloud quota alert and the peer/cloud preview notice; the folder adapter stays for the Settings actions.',
   },
   herdboss: {
     id: 'herdboss',
@@ -214,7 +214,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Both directions leave together — the HerdBoss entry in the Source Platform selector and the HerdBoss Transfer Tables card. The change lands at the next build.',
+      'Both directions leave together — the HerdBoss entry in the Source Platform selector and the HerdBoss Transfer Tables card. The shared importer panel is stubbed only once every importer module is hidden.',
   },
   'evans-importer': {
     id: 'evans-importer',
@@ -225,7 +225,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The Evans entry leaves the Source Platform selector; the spreadsheet/JSON importer stays and refuses .HTM files rather than importing them through the wrong module. The change lands at the next build.',
+      'The Evans entry leaves the Source Platform selector; the spreadsheet/JSON importer stays and refuses .HTM files rather than importing them through the wrong module. The shared importer panel is stubbed only once every importer module is hidden.',
   },
   'evans-export': {
     id: 'evans-export',
@@ -236,7 +236,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Only the Evans Pedigree Certificate card leaves the hub; the other document formats stay. The change lands at the next build.',
+      'Only the Evans Pedigree Certificate card leaves the hub; the other document formats stay. The exporter section is stubbed only once every export format is hidden.',
   },
   'pedigree-cards': {
     id: 'pedigree-cards',
@@ -247,7 +247,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The two shareable document cards leave the hub together; the certificate and binder stay. The change lands at the next build.',
+      'The two shareable document cards leave the hub together; the certificate and binder stay. The exporter section is stubbed only once every export format is hidden.',
   },
   'binder-export': {
     id: 'binder-export',
@@ -258,7 +258,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'One card leaves the hub. The Binder content module and its print preview are separate and stay. The change lands at the next build.',
+      'One card leaves the hub. The Binder content module and its print preview are separate and stay. The exporter section is stubbed only once every export format is hidden.',
   },
   'report-dto': {
     id: 'report-dto',
@@ -269,7 +269,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'One card leaves the hub. The Reports screen and its own report catalogue are a separate module. The change lands at the next build.',
+      'One card leaves the hub. The Reports screen and its own report catalogue are a separate module. The exporter section is stubbed only once every export format is hidden.',
   },
   importExport: {
     id: 'importExport',
@@ -434,7 +434,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: it is a modal gated at three launchers (Settings, the animal page and the species dashboard). The change lands at the next build.',
+      'No route: it is a modal gated at three launchers (Settings, the animal page and the species dashboard), and its module is stubbed out of the build at the next build; the reminder engine stays in the shell.',
   },
   binder: {
     id: 'binder',
@@ -445,7 +445,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: a print modal gated on the species dashboard hub block. The change lands at the next build.',
+      'No route: a print modal gated on the species dashboard hub block. Nothing is stubbed — the print modal and the binder generator are shared with screens that stay, which `MODULE_SHARED_CODE` records.',
   },
 };
 
@@ -474,13 +474,15 @@ export const MODULE_EVIDENCE_LABELS: Readonly<Record<ModuleEvidence, string>> = 
 export const MODULE_HIDER_BEHAVIOUR = Object.freeze({
   hides: Object.freeze([
     'The build: the next release build leaves a hidden screen’s module out of the bundle, so its chunk is neither served nor precached. `npm run dev` still serves it — the plugin is build-only.',
+    'The crawl surface: a hidden screen’s prerendered page, its sitemap entry and the static nav link to it leave the build, so the site stops advertising a screen the app will not open.',
+    'The install surface: a hidden screen’s app shortcut, and the file handler and share target while the import hub is off, leave the install manifest.',
     'The route: the screen never mounts, and its lazy chunk is never requested — the shell resolves a hidden route to All Species first.',
     'Navigation: desktop nav, mobile bar, footer hint and the keyboard shortcut, because they all read `isAppRouteEnabled`.',
     'Cards and hub blocks on the species dashboard, plus launcher buttons on Settings, the animal page and the home species panel.',
     'Reminders and prompts whose only job is to open that module — the memo pad alert is gated this way.',
   ]),
   keeps: Object.freeze([
-    'Code another screen already uses: genetics inside breeding, the P2P protocol inside the scheduler, the import/export formats behind the hub — only a route-backed screen is dropped.',
+    'Code another screen already uses: genetics inside breeding, the P2P protocol inside the scheduler, the import/export formats behind the hub. Those keep shipping, and `MODULE_SHARED_CODE` names the staying importer that needs each one.',
     'Storage, migrations and data paths: hiding never deletes, rewrites or migrates a record.',
     'A hidden module you switch back on returns with the next build — the setting cannot bring code back that the build already left out.',
     'An id that nothing reads: the chart marks those “Is this even a thing?”, and hiding them changes nothing at runtime.',
