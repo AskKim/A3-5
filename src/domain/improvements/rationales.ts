@@ -15,6 +15,16 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-569#src/features/csv-importer/csvParser.ts#1':
+    "The check is one invariant of IMP-569 (`An Inch Mark In A Cell Stops Swallowing The Next Row`): the tokens `else if (ch === '\"' && currentCell === '') {` in src/features/csv-importer/csvParser.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-569#src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts#1':
+    "The check is one invariant of IMP-569 (`An Inch Mark In A Cell Stops Swallowing The Next Row`): the tokens `keeps every row when a value carries an inch mark`, `still reads a quoted delimiter and a doubled quote` in src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-570#src/features/csv-importer/csvParser.ts#1':
+    "The check is one invariant of IMP-570 (`Imported Numbers Read A Decimal Comma Instead Of Rescaling It`): the tokens `export function parseCsvNumber(raw: string): number {`, `(,\\d{3})+(\\.\\d+)?$/.test(s)` in src/features/csv-importer/csvParser.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-570#src/features/csv-importer/csvImporter.ts#1':
+    "The check is one invariant of IMP-570 (`Imported Numbers Read A Decimal Comma Instead Of Rescaling It`): the tokens `const n = parseCsvNumber(trimmed);` in src/features/csv-importer/csvImporter.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-570#src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts#1':
+    "The check is one invariant of IMP-570 (`Imported Numbers Read A Decimal Comma Instead Of Rescaling It`): the tokens `treats a comma as a decimal mark unless it groups three digits`, `rejects an unreadable number instead of importing a guess` in src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-562#src/domain/showDocuments.ts#1':
     "The check is one invariant of IMP-562 (`Show Class Brackets Use Calendar Months And The Local Day`): the tokens `calendarMonthsBetweenIso(animal.birthDateIso, refDate)` in src/domain/showDocuments.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-562#src/domain/woolFiber.ts#1':
@@ -3540,6 +3550,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The filter counts, filter+sort pass, window slice, carrier maps and COI builder stay pure functions that take plain arrays and maps, so they can be tested without mounting a screen.',
   'IMP-557#src/components/HerdScreen.tsx#1':
     'The screen keeps the same useMemo wrappers and dependency arrays over the extracted selectors, so hook order and re-render reuse are unchanged while the maths lives in a module.',
+  'IMP-568#src/components/economics/EconomicsHeaderBar.tsx#1': 'The header keeps the four tabs and their selected state.',
+  'IMP-568#src/components/economics/LedgerTab.tsx#1': 'The ledger tab keeps its KPIs, filters and table in one module.',
+  'IMP-568#src/components/economics/ProcessingTab.tsx#1': 'The processing tab keeps its schedule alert and harvest list.',
+  'IMP-568#src/components/economics/ProjectsTab.tsx#1': 'The projects tab keeps the project card and its feed drawer.',
+  'IMP-568#src/components/economics/EconomicsModals.tsx#1': 'Every economics modal is declared once, in one overlay module.',
+  'IMP-568#src/components/EconomicsLedgerScreen.tsx#1': 'The screen composes the five modules and keeps only state and handlers.',
   'IMP-559#src/components/herd/AnimalProfileView.tsx#1': 'The profile page renders bindings and never imports the screen.',
   'IMP-559#src/components/herd/HerdListCard.tsx#1': 'The list card, rows and empty state stay a props-typed module.',
   'IMP-559#src/components/herd/HerdBulkActionBar.tsx#1': 'The bulk bar keeps its labels and its store calls.',
