@@ -1,9 +1,9 @@
 {
-  "recordedEntryCount": 454,
-  "eagerBytesAtRecord": 831817,
+  "recordedEntryCount": 455,
+  "eagerBytesAtRecord": 835715,
   "eagerBytesPerExtraEntry": 3200,
   "largestEntryBytes": 3306,
-  "ledgerBytesAtRecord": 312807,
+  "ledgerBytesAtRecord": 313911,
   "ledgerBytesPerExtraEntry": 1200,
   "inlineRationaleBytes": 0,
   "deadRationaleKeys": 0
