@@ -237,3 +237,30 @@ already self-hosted the faces, so this run's CSP could say `font-src 'self'` wit
 policy written before that would have had to allow `fonts.gstatic.com`. Second, `imp-353`'s
 `dataChunkKiB` pin is a shape token on `main` now, so a merge no longer needs a hand-edited number
 there; the budget writer owns the value.
+
+## Run 5 — the alerts the token can finally read (2026-12-02, `main` after `5192bbb`)
+
+The broadened token read every security endpoint run 4 could not. **Counts: 0 CRIT in this tree,
+3 HIGH, 1 MED, 0 LOW** — and for the first time no *unread* row: every one is an owner setting or a
+Pedigree-side item.
+
+| Finding | Run 5 |
+| --- | --- |
+| Code scanning, A3-5 | **21 open → 0 with code work left.** Twelve closed by IMP-484 (the sanitiser family: fixed-point strip, whitespace end tags, `&amp;` decoded last, one URL-scheme predicate), five by IMP-485 (`@engine/primitives/randomToken` replaces every `Math.random` fallback), four dismissed with a written reason in `security-check.md` run 5. |
+| Code scanning, Pedigree | **20 open** on the older tree, plus two `actions/missing-workflow-permissions` rows A3-5 fixed long ago. The home repo's dev copy is the one that ships next. |
+| Dependabot, A3-5 | **on, 0 open.** `cross-spawn` is absent from the lockfile and `minimatch` is 11.0.9. |
+| Dependabot, Pedigree | **3 open**, one **CRITICAL**: `cross-spawn` command injection on Windows (`>=7.0.0 <7.1.0` → 7.1.0). Owner action on the home repo, recorded in the plan's owner row. |
+| Secret scanning, A3-5 | **on, 0 open.** |
+| Secret scanning, Pedigree | **1 open, HIGH**: `google_api_key`, `validity: unknown`, `publicly_leaked: true`, `multi_repo: true` since 2026-11-15 — `firebase-applet-config.json:4` at `b52a5fe`, copied into `export/part-01.md:1826`. Owner row `settings-rotate-leaked-key`. |
+| Private vulnerability reporting | Pedigree **on**; A3-5 **off**, so `SECURITY.md`'s route does not exist in the repo every agent commit lands in. Owner row `settings-a3-5-security-toggles`. |
+| Actions policy | default token **read**, PR approval **off** in both (H7 closed). `allowed_actions: all` and `sha_pinning_required: false` in both — **MED**, recorded in §10 of the threat model. |
+| Rulesets / tag rules | `v*` tag rules present in both (MED-1 closed). A3-5 `Main`/`Release` stay loose on purpose; Pedigree `main` requires a PR and the CI check. |
+| Webhooks / environments / secrets | No webhooks in either repo. Pedigree has one `github-pages` environment; A3-5 none. No Actions secrets in either, which is why a release APK is debug-signed by design. |
+
+### What a commit could not fix, and where it is tracked
+
+The leaked Pedigree key, that repo's three advisories, A3-5's disclosure toggle and the pinning
+decision are owner settings; they now live as two register rows (`settings-rotate-leaked-key`,
+`settings-a3-5-security-toggles`) rather than a plan, because the register is the only owner queue
+and a finished handoff is deleted. Dismissing the four false positives needs `security_events:
+write`, which this token does not hold by design.

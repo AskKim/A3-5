@@ -168,3 +168,52 @@ Verdict: **FLAG — 0 CRIT, 3 HIGH** (was 0 / 4).
 - §7 Release depth — **FINDING (HIGH)** ruleset without required checks; **FINDING (HIGH)** Dependabot
   alerts off; **FINDING (HIGH)** private reporting off. **OK** artefact name, **OK** disclosure
   document, **BLOCKED** signing fingerprint and APK inspection.
+
+## Run 5 — 2026-12-02, depth=release, `main` after `5192bbb`
+
+The project token was broadened (administration, Dependabot alerts, secret-scanning alerts and code
+scanning are now readable), so this run replaces the previous "could not check" list with measured
+state. Verdict: **FLAG — 0 CRIT in this tree, 3 HIGH, 1 MED, 0 LOW**, every one of them an owner
+setting or a Pedigree-side item rather than code in this repository.
+
+### The 21 open A3-5 code-scanning alerts, triaged to zero open work
+
+| Rule | Count | Where | Outcome |
+| --- | --- | --- | --- |
+| `js/incomplete-multi-character-sanitization` | 6 | `printStagePresenters.ts:169` ×3, `universalPedigreeImporter.ts:356` ×2, `vite.config.ts:144` | **5 fixed** (IMP-484: the strip now runs to a fixed point, so a tag spliced out of a nested block cannot survive). `vite.config.ts` is `apply: 'serve'` only — a dev-server transform on HTML Vite just generated — so it is a dismissal, not a fix |
+| `js/bad-tag-filter` | 4 | `verify-indexability.ts:78`, `suggestionsBacklog.ts:305`, `universalPedigreeImporter.ts:103,357` | **fixed** — every script/style regex now accepts the whitespace end tag (`</script >`) the HTML parser accepts |
+| `js/double-escaping` | 1 | `universalPedigreeImporter.ts:78` | **fixed** — `&amp;` is decoded last, so `&amp;lt;script&amp;gt;` is text after one pass, not a tag |
+| `js/incomplete-url-scheme-check` | 1 | `PrintPreviewModal.tsx:736` | **fixed** — `isUnsafePrintStageUrlAttribute` is the one predicate for the string pass and the DOM scrub, and it refuses `data:` on navigation while keeping `data:image/*` on `src` |
+| `js/insecure-randomness` | 5 | `genericSync.ts:167,193`, `crossTabSync.ts:30`, `crashLogger.ts:127`, `usePhotoMutations.ts:107` | **fixed** — `@engine/primitives/randomToken` replaces every `Math.random` fallback (IMP-485). The `usePhotoMutations` alert is line drift: the generator there is `createOutboxOperation`, which now reaches the CSPRNG helper |
+| `js/xss-through-dom` | 2 | `SettingsAndSyncScreen.tsx:1158`, `EconomicsLedgerScreen.tsx:2153` | **dismissal** — both values are already through `sanitizeSafeRasterImageDataUrl` (`SettingsAndSyncScreen.tsx:406,:465`; inline at the ledger's `src`), which admits only base64 raster types |
+| `js/incomplete-url-substring-sanitization` | 2 | `healthReference.test.ts:219,226` | **dismissal** — assertions about a blocked-source config, not a sanitiser |
+
+Twelve fixed by IMP-484, five by IMP-485, four dismissals with the reason above. The next scan should
+close the seventeen on its own; the four dismissals need `security_events: write`, which this token
+deliberately does not hold, so they are listed here for the owner to press.
+
+### Repository reads that were 403 in run 4
+
+- **Dependabot alerts: on.** A3-5 0 open; **Pedigree 3 open** — CRITICAL `cross-spawn` command
+  injection on Windows (`>=7.0.0 <7.1.0` → 7.1.0), and two `minimatch` advisories (→ 11.0.1 and
+  11.0.8). A3-5's lockfile has no `cross-spawn` and `minimatch` 11.0.9, so this is a Pedigree refresh.
+- **Secret scanning: on.** A3-5 0 open; **Pedigree 1 open** — `google_api_key`, `validity: unknown`,
+  `publicly_leaked: true`, `multi_repo: true`, first seen 2026-11-15, last updated 2026-11-22, at
+  `firebase-applet-config.json:4` (`b52a5fe`) and `export/part-01.md:1826`. Nothing in this tree
+  references it; a leaked key is live until Google says otherwise, so it is owner row
+  `settings-rotate-leaked-key`.
+- **Code scanning: on.** A3-5 21 open (above), Pedigree 20 open on the older tree plus two
+  `actions/missing-workflow-permissions` rows A3-5 has already fixed.
+- **Actions default token permission: read**, `can_approve_pull_request_reviews: false` in both — the
+  H7 finding is fully closed, not just "workflows declare `permissions:`".
+- **Private vulnerability reporting**: enabled on Pedigree, **disabled on A3-5** — owner row
+  `settings-a3-5-security-toggles`.
+- **`v*` tag rules**: present in both. **Owner settings**: Pedigree has one `github-pages`
+  environment; A3-5 has none. Neither repo has webhooks, Actions secrets or deployments from agent
+  work. `dependabot/secrets` and `actions/variables` still answer 403 and are empty in both.
+
+### Still could not check
+
+APK byte-level signing fingerprint (no JDK 17 / Android SDK here), and alert **dismissals**, which
+need `security_events` at write. Both are unchanged from run 4 and both are recorded rather than
+guessed.
