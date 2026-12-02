@@ -1,5 +1,14 @@
 # Generated files, ids and merges
 
+## PART 1 — FOR HUMANS
+
+Three large files in this project — the improvement log, the prompt log and the module list — are
+written by a generator from small source files and must never be edited by hand. This page explains
+how a merge keeps those files correct, how a chat reserves an improvement number before it writes an
+entry, and why a claim and its marker are two files that repair themselves.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 Moved out of `AGENTS.md` on 2026-12-01 to keep that file inside its 40,960 B per-request budget; the
 rules are unchanged. `AGENTS.md` section 6 still carries the ledger, entry and gate rules that apply
 to every edit - this page holds the merge plumbing, the claim pairing and the id procedure.
