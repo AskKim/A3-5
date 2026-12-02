@@ -92,6 +92,9 @@ jobs:
       - name: Verify the Pages build keeps Bun and the release trigger
         run: npm run verify:pages-publication
 
+      - name: Verify no silent catch swallows an error without a written reason
+        run: npm run verify:silent-catches
+
       - name: Verify module catalog, Android wrapper, contract and versions
         run: |
           npm run verify:modules

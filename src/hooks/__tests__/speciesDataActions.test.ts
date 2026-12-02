@@ -12,8 +12,16 @@
  *
  * The rows this covers in `handoff-coverage-ratchet`: `seedAllPredefinedSpecies`,
  * `deleteSpeciesNonTestingData` and `deleteAllSpeciesRecords` had no test file naming them.
+ *
+ * Row 3 of `handoff-error-reporting`: every arm that reports a refused write is produced here — a
+ * purge that cannot rewrite the snapshot must reach `reportPersistenceFailure` with its own label
+ * and must not tell the keeper the deletion succeeded. Three of the arms (`seedSpeciesSampleData`,
+ * `clearAllRecordsKeepSpecies`, `restoreFactoryDefaults`) are reachable only through the hook, so
+ * those run under `renderHook` rather than the pure action.
  */
+// @vitest-environment jsdom
 
+import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { isSampleTestingId, PREDEFINED_SPECIES_PRESETS, type WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
@@ -24,8 +32,10 @@ import {
   deleteAllSpeciesRecordsAction,
   deleteSpeciesNonTestingDataAction,
   deleteSpeciesTestingDataAction,
+  migrateAnimalsSpeciesAction,
   removeAllSampleDataAction,
   seedAllPredefinedSpeciesAction,
+  useSpeciesDataActions,
   type SpeciesDataActionsDeps,
 } from '../workspaceStore/useSpeciesDataActions';
 
@@ -177,6 +187,105 @@ describe('deleting one species’ records', () => {
     expect(recorded.failures).toHaveLength(1);
     expect(recorded.failures[0].action).toBe('delete all Rabbit records');
     expect(recorded.reloads).toBe(0);
+  });
+});
+
+describe('a purge the store refuses', () => {
+  it('reports a refused testing-data purge under its own label and reloads nothing', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(mixedRabbitSnapshot(), recorded, { failReplace: true });
+
+    await deleteSpeciesTestingDataAction(deps, 'Rabbit');
+
+    expect(recorded.failures).toHaveLength(1);
+    expect(recorded.failures[0].action).toBe('delete Rabbit testing data');
+    expect(recorded.reloads).toBe(0);
+    expect(recorded.notifications).toEqual([]);
+  });
+
+  it('reports a refused non-testing purge without claiming the removal happened', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(mixedRabbitSnapshot(), recorded, { failReplace: true });
+
+    await deleteSpeciesNonTestingDataAction(deps, 'Rabbit');
+
+    expect(recorded.failures).toHaveLength(1);
+    expect(recorded.failures[0].action).toBe('remove Rabbit non-testing data');
+    expect(recorded.reloads).toBe(0);
+    expect(recorded.notifications).toEqual([]);
+  });
+
+  it('names the destination species when a migration is refused', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(mixedRabbitSnapshot(), recorded, { failReplace: true });
+
+    await expect(
+      migrateAnimalsSpeciesAction(deps, ['rabbit-real-1'], 'Sheep')
+    ).resolves.toBeNull();
+
+    expect(recorded.failures).toHaveLength(1);
+    expect(recorded.failures[0].action).toBe('migrate stock to Sheep');
+    expect(recorded.notifications).toEqual([]);
+  });
+
+  it('reports a refused sample-herd load and a refused sample purge', async () => {
+    const loadRecorded = recordedState();
+    await addSampleDataForSpeciesAction(
+      makeDeps(mixedRabbitSnapshot(), loadRecorded, { failReplace: true }),
+      ['Rabbit']
+    );
+    const purgeRecorded = recordedState();
+    await removeAllSampleDataAction(
+      makeDeps(mixedRabbitSnapshot(), purgeRecorded, { failReplace: true })
+    );
+
+    expect(loadRecorded.failures.map((f) => f.action)).toEqual(['load sample data']);
+    expect(purgeRecorded.failures.map((f) => f.action)).toEqual(['remove all sample data']);
+    expect(loadRecorded.notifications).toEqual([]);
+    expect(purgeRecorded.notifications).toEqual([]);
+  });
+});
+
+describe('the hook-only destructive actions', () => {
+  it('reports a refused per-species dataset seed with the species in the label', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(mixedRabbitSnapshot(), recorded, { failReplace: true });
+    const { result } = renderHook(() => useSpeciesDataActions(deps));
+
+    await act(async () => {
+      await result.current.seedSpeciesSampleData('Rabbit');
+    });
+
+    expect(recorded.failures.map((f) => f.action)).toEqual(['load Rabbit testing dataset']);
+    expect(recorded.notifications).toEqual([]);
+  });
+
+  it('reports a refused clear-all and keeps the records the store still holds', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(mixedRabbitSnapshot(), recorded, { failReplace: true });
+    const { result } = renderHook(() => useSpeciesDataActions(deps));
+
+    await act(async () => {
+      await result.current.clearAllRecordsKeepSpecies();
+    });
+
+    expect(recorded.failures.map((f) => f.action)).toEqual(['clear all animal data']);
+    expect(recorded.replaced).toHaveLength(0);
+    expect(recorded.notifications).toEqual([]);
+  });
+
+  it('reports a refused factory restore instead of announcing new starter herds', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(mixedRabbitSnapshot(), recorded, { failReplace: true });
+    const { result } = renderHook(() => useSpeciesDataActions(deps));
+
+    await act(async () => {
+      await result.current.restoreFactoryDefaults();
+    });
+
+    expect(recorded.failures.map((f) => f.action)).toEqual(['restore factory defaults']);
+    expect(recorded.reloads).toBe(0);
+    expect(recorded.notifications).toEqual([]);
   });
 });
 

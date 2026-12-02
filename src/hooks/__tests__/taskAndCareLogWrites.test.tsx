@@ -161,6 +161,44 @@ describe('Chore completion and rescheduling', () => {
     expect(stored?.dueDateIso).toBe('2026-12-01');
   });
 
+  it('returns false and reports when the reschedule write fails', async () => {
+    const { view, adapter } = await bootStore({ tasks: [makeTask()] });
+    const original = adapter.saveTask;
+    adapter.saveTask = async () => {
+      throw new Error('write failed');
+    };
+
+    let ok = true;
+    await act(async () => {
+      ok = await view.result.current.rescheduleTask(makeTask(), { dueDateIso: '2026-12-09' });
+    });
+
+    adapter.saveTask = original;
+    expect(ok).toBe(false);
+    expect(view.result.current.errorMessage).toBe('Could not reschedule chore: write failed');
+    expect(view.result.current.snapshot?.tasks[0].dueDateIso).toBe('2026-12-01');
+  });
+
+  it('returns 0 and reports when the escalation batch write fails', async () => {
+    const overdue = makeTask({ category: 'Nestbox', dueDateIso: '2026-01-01', priority: 'Normal' });
+    const { view, adapter } = await bootStore({ tasks: [overdue] });
+    const original = adapter.saveTasksBatch;
+    adapter.saveTasksBatch = async () => {
+      throw new Error('write failed');
+    };
+
+    let escalated = -1;
+    await act(async () => {
+      escalated = await view.result.current.applySmartTaskEscalations();
+    });
+
+    adapter.saveTasksBatch = original;
+    expect(escalated).toBe(0);
+    expect(view.result.current.errorMessage).toBe('Could not escalate chores: write failed');
+    expect(view.result.current.snapshot?.tasks[0].priority).toBe('Normal');
+    expect(view.result.current.statusMessage ?? '').not.toContain('Escalated');
+  });
+
   it('deletes a chore from the list', async () => {
     const { view } = await bootStore({ tasks: [makeTask(), makeTask({ id: 'task-2' })] });
 
@@ -248,6 +286,27 @@ describe('Care log writes', () => {
     expect(view.result.current.errorMessage).toBe(
       'Could not save Weight Check entry: write failed'
     );
+  });
+
+  it('reports a refused care-log delete and keeps the row', async () => {
+    const { view, adapter } = await bootStore({
+      animals: [makeAnimal('animal-1')],
+      careLogs: [makeCareLog()],
+    });
+    const original = adapter.deleteCareLog;
+    adapter.deleteCareLog = async () => {
+      throw new Error('delete refused');
+    };
+
+    await act(async () => {
+      await view.result.current.deleteCareLog('log-1');
+    });
+
+    adapter.deleteCareLog = original;
+    expect(view.result.current.errorMessage).toBe(
+      'Could not delete care log entry: delete refused'
+    );
+    expect(view.result.current.snapshot?.careLogs).toHaveLength(1);
   });
 
   it('deletes a care log and leaves the animal untouched', async () => {

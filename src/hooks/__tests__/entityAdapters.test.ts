@@ -123,6 +123,37 @@ describe('ignoreAnimalConflictsAction', () => {
     expect(savedAnimals).toEqual([]);
     expect(notices).toEqual([]);
   });
+
+  it('reports a failed animal write instead of claiming the conflict was ignored', async () => {
+    const first = makeAnimal('a1', { name: 'a1', tattoo: 'DUP', needsAttention: true });
+    const { deps, reloads, notices, failures } = createDeps(snapshotWithAnimals([first]));
+    deps.adapterRef.current = {
+      ...(deps.adapterRef.current as EntityAdaptersStoragePort),
+      saveAnimal: async () => {
+        throw new Error('disk full');
+      },
+    };
+
+    await ignoreAnimalConflictsAction(deps, 'a1', ['duplicate_tattoo']);
+
+    expect(notices).toEqual([]);
+    expect(reloads).toEqual([]);
+    expect(failures[0]?.[0]).toBe('ignore conflict for a1');
+    expect(failures[0]?.[1]).toBeInstanceOf(Error);
+  });
+
+  it('reports a persistence failure when the adapter is not ready', async () => {
+    const { deps, reloads, notices, failures } = createDeps(
+      snapshotWithAnimals([makeAnimal('a1', { name: 'a1', tattoo: 'DUP' })])
+    );
+    deps.adapterRef.current = null;
+
+    await ignoreAnimalConflictsAction(deps, 'a1', ['duplicate_tattoo']);
+
+    expect(notices).toEqual([]);
+    expect(reloads).toEqual([]);
+    expect(failures[0]?.[0]).toBe('ignore conflict for a1');
+  });
 });
 
 describe('restoreAnimalConflictAlertAction', () => {
@@ -171,6 +202,31 @@ describe('restoreAnimalConflictAlertAction', () => {
     await restoreAnimalConflictAlertAction(deps, 'a1');
 
     expect(notices).toEqual([]);
+    expect(failures[0]?.[0]).toBe('restore conflict alert for a1');
+  });
+
+  it('reports a rejected animal write without toasting a re-enabled alert', async () => {
+    const { deps, reloads, notices, failures } = createDeps(
+      snapshotWithAnimals([
+        makeAnimal('a1', {
+          name: 'a1',
+          tattoo: 'DUP',
+          ignoredConflicts: ['duplicate_tattoo'],
+          needsAttention: false,
+        }),
+      ])
+    );
+    deps.adapterRef.current = {
+      ...(deps.adapterRef.current as EntityAdaptersStoragePort),
+      saveAnimal: async () => {
+        throw new Error('write refused');
+      },
+    };
+
+    await restoreAnimalConflictAlertAction(deps, 'a1', ['duplicate_tattoo']);
+
+    expect(notices).toEqual([]);
+    expect(reloads).toEqual([]);
     expect(failures[0]?.[0]).toBe('restore conflict alert for a1');
   });
 });
@@ -224,5 +280,22 @@ describe('assignAnimalToCageAction', () => {
     second.deps.adapterRef.current = null;
     expect(await assignAnimalToCageAction(second.deps, 'a2', 'Row B')).toBe(false);
     expect(second.failures[0]?.[0]).toBe('assign a2 to cage');
+  });
+
+  it('reports a rejected write and does not claim the cage assignment', async () => {
+    const animal = makeAnimal('a2', { name: 'a2', cageLocation: '' });
+    const { deps, notices, reloads, failures } = createDeps(snapshotWithAnimals([animal]));
+    deps.adapterRef.current = {
+      ...(deps.adapterRef.current as EntityAdaptersStoragePort),
+      saveAnimal: async () => {
+        throw new Error('disk full');
+      },
+    };
+
+    expect(await assignAnimalToCageAction(deps, 'a2', 'Row B')).toBe(false);
+
+    expect(notices).toEqual([]);
+    expect(reloads).toEqual([]);
+    expect(failures[0]?.[0]).toBe('assign a2 to cage');
   });
 });

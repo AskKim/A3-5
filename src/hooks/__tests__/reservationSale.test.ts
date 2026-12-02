@@ -100,6 +100,25 @@ describe('completeReservationSaleAction', () => {
     expect(deps.notify).toHaveBeenCalledWith('Completed sale for AGR-7 (Sam).');
   });
 
+  it('reports a failed sale write and returns false instead of a receipt', async () => {
+    const { deps, adapter, calls } = makeDeps();
+    (adapter.saveAnimalReservation as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error('adapter offline')
+    );
+
+    await expect(
+      completeReservationSaleAction(deps, { reservationId: 'res-1', recordLedgerIncome: true })
+    ).resolves.toBe(false);
+
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'complete sale AGR-7',
+      expect.any(Error)
+    );
+    expect(deps.recordOutboxOps).not.toHaveBeenCalled();
+    expect(deps.notify).not.toHaveBeenCalled();
+    expect(calls).not.toContain('outbox');
+  });
+
   it('returns false for an unknown reservation without touching the adapter', async () => {
     const { deps, adapter } = makeDeps();
 
