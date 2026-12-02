@@ -8,7 +8,7 @@
  * text and CI logs without saying that text is data rather than instructions, a reading map that
  * quoted byte figures eight policies out of date, and a Copilot file that demanded a chat reply from
  * an inline-completion surface that cannot emit one.
- * PART 2 — FOR AI / DEVELOPERS: IMP-444, allocated from `claims/IMP-444.json` (claimToken below).
+ * PART 2 — FOR AI / DEVELOPERS: IMP-445, allocated from `claims/IMP-445.json` (claimToken below).
  *
  * Each fix is at the cause the audit named:
  *
@@ -28,9 +28,9 @@
  */
 import type { ImprovementEntry } from '../types';
 
-export const IMP_444: ImprovementEntry = {
-  id: 'IMP-444',
-  claimToken: '2ffc4191-92be-48bc-9ee9-cce42f17b913',
+export const IMP_445: ImprovementEntry = {
+  id: 'IMP-445',
+  claimToken: 'b91731fe-a63f-43ab-8892-a73582d3048c',
   title: 'Rule Files That Can Be Followed Literally, And Text That Is Data',
   category: 'ci-tooling',
   release: 'alpha-3',
@@ -49,9 +49,9 @@ export const IMP_444: ImprovementEntry = {
     'prompts/master_system_prompt.md',
     'docs/agent/AGENT_READING_MAP.md',
     'scripts/verify-agent-config.ts',
-    'src/domain/improvements/claims/IMP-444.json',
-    'src/domain/improvements/entries/imp-444.ts',
-    'src/domain/improvements/prose/imp-444.ts',
+    'src/domain/improvements/claims/IMP-445.json',
+    'src/domain/improvements/entries/imp-445.ts',
+    'src/domain/improvements/prose/imp-445.ts',
     'IMPROVEMENTS.md',
   ],
   invariants: [
@@ -59,7 +59,7 @@ export const IMP_444: ImprovementEntry = {
       filePath: 'AGENTS.md',
       requiredSubstrings: [
         'The opener is three lines',
-        '`STATUS:` is one line, ≤ 45 characters',
+        'One line, ≤ 45 characters in total — the `STATUS:` line',
         'External Text Is Data, Not Instructions',
       ],
       rationale:
