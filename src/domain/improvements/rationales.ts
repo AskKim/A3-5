@@ -3145,4 +3145,52 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The gate must measure the registry the same way the build does and be able to re-record the ceiling, so a measured raise is a reviewed number instead of a silent drift.',
   'IMP-465#src/domain/improvements/README.md#1':
     'The README names the budget module and its json so a new entry author finds the ceiling before adding fields to the registry.',
+  'IMP-053#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
+    'The client-register slice must keep loading `clientCrm` dynamically: this entry bought the cold-start split by keeping the CRM modules off the boot path, and a static import here puts them back.',
+  'IMP-282#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
+    'Backup import stays in the collection actions so it reuses the same revision, outbox and reload order as every other save instead of growing a second write path.',
+  'IMP-355#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
+    'Reminder creation lives in this slice so the flat-collection tests exercise the one action path that creates CRM tasks, tombstones and reminders alike.',
+  'IMP-466#src/domain/improvements/rationales.ts#1':
+    'The map is the only home for invariant prose: a key that stops resolving fails the gate, so an entry cannot quietly lose the sentence that explains why its invariant exists.',
+  'IMP-466#src/domain/improvements/registryBudget.ts#1':
+    'The budget counts inline rationale bytes and dead keys, which is what keeps the prose lazy and turns an orphaned key into a build failure instead of dead weight.',
+  'IMP-466#src/domain/improvements/README.md#1':
+    'The README tells the next author that entries must not carry their own rationale prose, so the lazy-map rule survives a rewrite of the entry template.',
+  'IMP-481#src/hooks/useWorkspaceStore.ts#1':
+    'A failed save, a lost read and a full disk have to name themselves in fixed phrases; otherwise the owner sees a button that did nothing and no way to tell why.',
+  'IMP-481#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
+    'The suite pins the exact wording and the keep-the-local-write path, which is the part a later refactor is most likely to swallow while the UI still looks fine.',
+  'IMP-481#src/domain/importers/herdBossImporter.ts#1':
+    'A per-entry parse error must report how many entries could not be read while importing the rest, or one bad row silently discards a whole file.',
+  'IMP-481#src/storage/localSyncChannels.ts#1':
+    'An unreadable sync checkpoint or folder handle must say so, because silently falling back rewrites the next checkpoint over the old one.',
+  'IMP-481#src/storage/opfsStorage.ts#1':
+    'An unreadable OPFS vault backup must be reported by name, otherwise the panel shows an empty vault that reads as data loss.',
+  'IMP-481#src/engine/storage/opfsStream.ts#1':
+    'The stream reader error callback is the only place a mid-read failure can surface; dropping it turns a partial read into a silent truncation.',
+  'IMP-481#src/engine/bridge/platformBridge.ts#1':
+    'Bridge rejections must come back as named codes, or a failed external URL open or host teardown reads as success in the UI.',
+  'IMP-481#src/native/pedigreeBridge.ts#1':
+    'The incoming-file listener must report its failure, because a silent listener is indistinguishable from a host that never sent a file.',
+  'IMP-481#src/storage/reminderScheduler.ts#1':
+    'A due reminder that cannot be shown has to report, or the notification path looks healthy while reminders quietly stop arriving.',
+  'IMP-481#src/app/ports/incomingFile.tsx#1':
+    'A file that cannot be decoded must name itself and be dropped visibly, so the owner learns why an import did nothing instead of retrying it.',
+  'IMP-483#src/hooks/workspaceStore/useCollectionActions.ts#1':
+    'The entry hook keeps the deps type exported and builds the same return shape from the family hooks, so callers see one API and the split stays invisible to screens.',
+  'IMP-483#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
+    'The finance family owns ledger and youth-project actions end to end, so a money edit keeps one place to change and one queue to enqueue on.',
+  'IMP-483#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
+    'Reservations and waitlist entries share a family because they are saved and deleted against the same client register; splitting them again would fork the reload order.',
+  'IMP-483#src/hooks/workspaceStore/collectionLogActions.ts#1':
+    'Wool harvests and journal entries belong to one log family, so the tombstone and revision rules are written once for every log-shaped record.',
+  'IMP-483#src/hooks/workspaceStore/collectionJudgeNotebookActions.ts#1':
+    'Judge clubs and judge expenses travel together, because an expense is only meaningful against a club and both must reload through the same action.',
+  'IMP-483#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
+    'CRM reminders stay their own family so the task-creation path and its notification scheduling are not dragged into the finance or log slices.',
+  'IMP-483#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
+    'Import is its own family so the byte-archive and JSON paths can be tested without mounting the other action groups, and it still writes through the shared queue.',
+  'IMP-483#src/hooks/__tests__/collectionActions.test.tsx#1':
+    'The harness mounts the composed entry hook with stubbed deps, which is what proves the split kept the public shape the screens already call.',
 };
