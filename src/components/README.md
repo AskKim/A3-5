@@ -167,12 +167,8 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | --- | --- |
 | `speciesDashboard/CagesNewCageForm.tsx` | The Cages & Pens "Add Location" card — eleven fields, the collapsible feedlot / maintenance section, Cancel and Save; field state, the section flag and the submit handler stay with the screen. |
 | `speciesDashboard/SpeciesFeedBlock.tsx` | The Feed Inventory & Lot Ledger card body — heading row, recall banner, three stock figures and the first three lots; batches, the summary memo and navigation stay with the screen. |
-<<<<<<< HEAD
 | `speciesDashboard/SpeciesShowWithdrawalWarning.tsx` | The amber warning in the show editor when a medication withdrawal period overlaps the show date, with Adjust Selection and Save Show Anyway; presentational, with the pending warning and submit lock kept by the screen. |
-| `speciesDashboard/SpeciesShowResultsEditor.tsx` | The show editor's per-animal result rows — placement, awards, judge notes, legs, points and the E-Leg certificate vault — presentational, with the results state, herd lookup and every update/upload handler kept by the screen. |
-=======
 | `speciesDashboard/SpeciesShowResultsEditor.tsx` | The per-animal results rows inside the show editor — placement, awards, judge notes, legs and points, and the E-Leg certificate vault with its uploads and previews; the results state and handlers stay with the screen. |
->>>>>>> 6c94c1853eb4c0cfb6d50754814f15d91d685a6e
 | `speciesDashboard/SpeciesShowsList.tsx` | The shows list — empty state and each show row with its leg badges, details, Entry Form / Remark Cards / edit / delete actions and E-Leg thumbnails; the handlers and lightbox stay with the screen. |
 | `speciesDashboard/SpeciesShowEditorHeader.tsx` | The show editor dialog's heading row — Award title switching between Add and Edit, explanation line and the close button; the submit lock and close handler stay with the screen. |
 | `speciesDashboard/SpeciesShowWithdrawalWarning.tsx` | The show editor's medication-withdrawal alert — conflicting animals with clearance dates plus Adjust Selection / Save Show Anyway; the pending warning and submit lock stay with the screen. |
