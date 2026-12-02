@@ -1189,8 +1189,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-440.ts` — `pedigree-domain` — Mobile touch ergonomics recorded as IMP-440.
 - `src/domain/improvements/prose/imp-440.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-440.
 - `src/domain/improvements/entries/imp-442.ts` — `pedigree-domain` — Preflight Coverage Fails When A Track, Report Or Gate Loses Its Owner (IMP-442).
-- `src/domain/improvements/entries/imp-445.ts` — `pedigree-domain` — Rule Files That Can Be Followed Literally, And Text That Is Data (IMP-445).
-- `src/domain/improvements/prose/imp-445.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-445.
+- `src/domain/improvements/entries/imp-447.ts` — `pedigree-domain` — Rule Files That Can Be Followed Literally, And Text That Is Data (IMP-447).
+- `src/domain/improvements/prose/imp-447.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-447.
 - `src/domain/improvements/prose/imp-442.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-442.
 
 

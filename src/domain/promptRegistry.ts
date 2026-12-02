@@ -1389,7 +1389,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     status: 'active',
   },
   {
-    id: 'PRM-028',
+    id: 'PRM-029',
     promptFile: 'prompts/preflight/uni/run/agent-optimization-audit.md',
     title: 'Agent Optimization Audit — Transitive Cost, Route Truth And Honest Stamps',
     category: 'architecture-audit',
@@ -1433,7 +1433,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
       'Keep rule 31 comparing the stamp with `git log -1 --format=%cs`. Bumping a stamp by hand without that comparison is how `AGENTS.md` advertised a date its text no longer had.',
     ],
     decidedOn: '2026-12-02',
-    version: '2026-12-02c',
+    version: '2026-12-02d',
     commitShaOrTag: '64558cba',
     status: 'active',
   },
