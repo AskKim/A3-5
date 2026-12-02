@@ -15,17 +15,17 @@ import {
   render,
   screen,
   waitFor,
-} from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+} from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   normalizeCloudSyncPersistedState,
   type CloudSyncPersistedState,
-} from "../../domain/cloudAppFolderSync";
+} from '../../domain/cloudAppFolderSync';
 import type {
   CloudSyncClientState,
   RunCloudAppFolderSyncResult,
-} from "../../storage/cloudAppFolderSync";
-import { CloudAppFolderSyncPanel } from "../CloudAppFolderSyncPanel";
+} from '../../storage/cloudAppFolderSync';
+import { CloudAppFolderSyncPanel } from '../CloudAppFolderSyncPanel';
 
 afterEach(cleanup);
 
@@ -51,7 +51,7 @@ function syncResult(
     uploadedOpsCount: 5,
     uploadedChunksCount: 2,
     uploadedRollingBackupName: null,
-    chunkStrategy: "normal",
+    chunkStrategy: 'normal',
     state: makeState(),
     ...overrides,
   };
@@ -92,51 +92,51 @@ const enabledState = (overrides: Partial<CloudSyncClientState> = {}) =>
     ...overrides,
   });
 
-describe("CloudAppFolderSyncPanel", () => {
-  it("is off by default and enables only when the keeper asks", () => {
+describe('CloudAppFolderSyncPanel', () => {
+  it('is off by default and enables only when the keeper asks', () => {
     const { onUpdateSettings } = renderPanel(makeState());
 
-    expect(screen.getByText("Off (Zero Cloud)")).toBeTruthy();
-    expect(screen.queryByText("Sync Cloud App-Folder Now")).toBeNull();
+    expect(screen.getByText('Off (Zero Cloud)')).toBeTruthy();
+    expect(screen.queryByText('Sync Cloud App-Folder Now')).toBeNull();
 
-    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole('checkbox'));
     expect(onUpdateSettings).toHaveBeenCalledWith({ enabled: true });
   });
 
-  it("refuses a token that is too short and keeps the field open", () => {
+  it('refuses a token that is too short and keeps the field open', () => {
     const { onConnectToken } = renderPanel(enabledState());
 
     expect(
-      screen.getByText("Google Drive AppFolder Not Connected"),
+      screen.getByText('Google Drive AppFolder Not Connected'),
     ).toBeTruthy();
-    const input = screen.getByLabelText("Memory-Only OAuth Access Token");
-    fireEvent.change(input, { target: { value: "too-short" } });
-    fireEvent.click(screen.getByText("Connect Token"));
+    const input = screen.getByLabelText('Memory-Only OAuth Access Token');
+    fireEvent.change(input, { target: { value: 'too-short' } });
+    fireEvent.click(screen.getByText('Connect Token'));
 
-    expect(screen.getByRole("alert").textContent).toContain(
-      "Paste a valid OAuth Bearer access token",
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Paste a valid OAuth Bearer access token',
     );
     expect(onConnectToken).not.toHaveBeenCalled();
   });
 
-  it("connects a valid token in memory and reports it", () => {
+  it('connects a valid token in memory and reports it', () => {
     const { onConnectToken } = renderPanel(enabledState());
 
-    fireEvent.change(screen.getByLabelText("Memory-Only OAuth Access Token"), {
-      target: { value: "ya29.a0AfH6SMB-valid-memory-token" },
+    fireEvent.change(screen.getByLabelText('Memory-Only OAuth Access Token'), {
+      target: { value: 'ya29.a0AfH6SMB-valid-memory-token' },
     });
-    fireEvent.click(screen.getByText("Connect Token"));
+    fireEvent.click(screen.getByText('Connect Token'));
 
     expect(onConnectToken).toHaveBeenCalledWith(
-      "google_drive",
-      "ya29.a0AfH6SMB-valid-memory-token",
+      'google_drive',
+      'ya29.a0AfH6SMB-valid-memory-token',
     );
-    expect(screen.getByRole("status").textContent).toContain(
-      "token connected in memory",
+    expect(screen.getByRole('status').textContent).toContain(
+      'token connected in memory',
     );
   });
 
-  it("syncs on demand and reports what moved, then clears the memory token", async () => {
+  it('syncs on demand and reports what moved, then clears the memory token', async () => {
     const connected = makeState({
       settings: {
         ...normalizeCloudSyncPersistedState(undefined).settings,
@@ -147,29 +147,29 @@ describe("CloudAppFolderSyncPanel", () => {
     const { onSyncNow, onDisconnect } = renderPanel(connected);
 
     expect(
-      screen.getByText("Google Drive AppFolder Connected (Memory-Only Token)"),
+      screen.getByText('Google Drive AppFolder Connected (Memory-Only Token)'),
     ).toBeTruthy();
-    fireEvent.click(screen.getByText("Sync Cloud App-Folder Now"));
+    fireEvent.click(screen.getByText('Sync Cloud App-Folder Now'));
 
     await waitFor(() =>
-      expect(screen.getByRole("status").textContent).toContain(
-        "Synced 5 delta op(s) across 2",
+      expect(screen.getByRole('status').textContent).toContain(
+        'Synced 5 delta op(s) across 2',
       ),
     );
     expect(onSyncNow).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByText("Clear Memory Token"));
-    expect(onDisconnect).toHaveBeenCalledWith("google_drive");
+    fireEvent.click(screen.getByText('Clear Memory Token'));
+    expect(onDisconnect).toHaveBeenCalledWith('google_drive');
   });
 
-  it("surfaces a tripped circuit breaker and lets the keeper reset or dismiss it", async () => {
+  it('surfaces a tripped circuit breaker and lets the keeper reset or dismiss it', async () => {
     const tripped = makeState({
       circuitBreaker: {
         tripped: true,
-        trippedAtIso: "2026-12-02T06:00:00Z",
+        trippedAtIso: '2026-12-02T06:00:00Z',
         statusCode: 507,
-        provider: "google_drive",
-        reason: "Drive folder is full.",
+        provider: 'google_drive',
+        reason: 'Drive folder is full.',
         pausedAutomatedSync: true,
         lastPrunedCount: 4,
         warningDismissedAtIso: null,
@@ -182,17 +182,17 @@ describe("CloudAppFolderSyncPanel", () => {
     });
     const { onResetAndRetry, onDismissWarning } = renderPanel(tripped);
 
-    expect(screen.getByRole("alert").textContent).toContain("HTTP 507");
-    expect(screen.getByText("Drive folder is full.")).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('HTTP 507');
+    expect(screen.getByText('Drive folder is full.')).toBeTruthy();
 
-    fireEvent.click(screen.getByText("Reset Circuit Breaker & Retry Sync"));
+    fireEvent.click(screen.getByText('Reset Circuit Breaker & Retry Sync'));
     await waitFor(() => expect(onResetAndRetry).toHaveBeenCalledTimes(1));
 
-    fireEvent.click(screen.getByText("Dismiss Global Banner (Keep Paused)"));
+    fireEvent.click(screen.getByText('Dismiss Global Banner (Keep Paused)'));
     expect(onDismissWarning).toHaveBeenCalledTimes(1);
   });
 
-  it("reports a failed sync instead of claiming it worked", async () => {
+  it('reports a failed sync instead of claiming it worked', async () => {
     const connected = makeState({
       settings: {
         ...normalizeCloudSyncPersistedState(undefined).settings,
@@ -205,18 +205,18 @@ describe("CloudAppFolderSyncPanel", () => {
         syncResult({
           ok: false,
           circuitBreakerTripped: true,
-          error: "Cloud app folder quota exceeded.",
+          error: 'Cloud app folder quota exceeded.',
         }),
       ),
     });
 
-    fireEvent.click(screen.getByText("Sync Cloud App-Folder Now"));
+    fireEvent.click(screen.getByText('Sync Cloud App-Folder Now'));
 
     await waitFor(() =>
-      expect(screen.getByRole("alert").textContent).toContain(
-        "Cloud app folder quota exceeded.",
+      expect(screen.getByRole('alert').textContent).toContain(
+        'Cloud app folder quota exceeded.',
       ),
     );
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
   });
 });

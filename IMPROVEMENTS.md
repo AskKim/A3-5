@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (461)
+## Logged Improvements (462)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -251,7 +251,7 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-028: Cage / Pen Capacity Warnings & Quick Occupant Assignment
 
 Why:        Compare current animal occupants against CageLocation.capacity (e.g., 3/2 over capacity), allow one-click occupant assignment from housing cards, and warn before exceeding capacity.
-Changed:    `src/domain/alerts.ts`, `src/domain/binder.ts`, `src/domain/__tests__/alerts.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/AnimalEditorModal.tsx`, `src/components/HomeSpeciesScreen.tsx`
+Changed:    `src/domain/alerts.ts`, `src/domain/binder.ts`, `src/domain/binderSections.ts`, `src/domain/__tests__/alerts.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/AnimalEditorModal.tsx`, `src/components/HomeSpeciesScreen.tsx`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -342,7 +342,7 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-041: Structured Show Placements, Wins, Judge Notes & E-Leg Vault
 
 Why:        Capture structured show results, judge feedback, legs, and E-Leg certificate photos per entered animal so GC progress and show wins automatically enrich pedigrees, Binder, and breeder reports.
-Changed:    `src/domain/models.ts`, `src/domain/showResults.ts`, `src/domain/__tests__/showResults.test.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/domain/reportGenerators.ts`, `src/domain/binder.ts`, `src/domain/syncAndExports.ts`, `src/domain/pdfExporter.ts`, `src/domain/shareablePedigreeCard.ts`, `src/domain/exporters/registry.ts`, `src/domain/speciesMigration.ts`, `src/domain/syncOutbox.ts`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/HerdScreen.tsx`
+Changed:    `src/domain/models.ts`, `src/domain/showResults.ts`, `src/domain/__tests__/showResults.test.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/domain/reportGenerators.ts`, `src/domain/binder.ts`, `src/domain/binderSections.ts`, `src/domain/syncAndExports.ts`, `src/domain/pdfExporter.ts`, `src/domain/shareablePedigreeCard.ts`, `src/domain/exporters/registry.ts`, `src/domain/speciesMigration.ts`, `src/domain/syncOutbox.ts`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/HerdScreen.tsx`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -2899,7 +2899,7 @@ Status:     active
 ## 2026-12-02 — Getting Started And One-Click Sample Data
 Id:         IMP-469
 Why:        The owner’s memo said the sample workspace is a testing convenience, not the new-user experience: a new keeper chooses, and sample and real records never mix silently.…
-Changed:    `src/components/GettingStartedScreen.tsx`, `src/components/SampleDataNotice.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/WipedStorageRecoveryModal.tsx`, `src/components/routes/home.tsx`, `src/components/settingsScreenStoreProps.ts`, `src/App.tsx`, `src/domain/onboarding.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSpeciesDataActions.ts`, `src/hooks/workspaceStore/useBackupFileTransfers.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/hooks/workspaceStore/storeFacades.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/sampleSeedSnapshot.ts`, `src/components/__tests__/gettingStarted.render.test.tsx`, `src/components/__tests__/tierARecoveryAndEditor.render.test.tsx`, `src/domain/__tests__/onboarding.test.ts`, `src/domain/improvements/claims/IMP-469.json`, `src/domain/improvements/entries/imp-469.ts`, `src/domain/improvements/prose/imp-469.ts`, `IMPROVEMENTS.md`, `MODULES.md`
+Changed:    `src/components/GettingStartedScreen.tsx`, `src/components/SampleDataNotice.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/HerdScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/herdScreenStoreProps.ts`, `src/components/development/DestructiveResetLab.tsx`, `src/components/developmentScreenStoreProps.ts`, `src/components/WipedStorageRecoveryModal.tsx`, `src/components/routes/home.tsx`, `src/components/settingsScreenStoreProps.ts`, `src/App.tsx`, `src/domain/onboarding.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSpeciesDataActions.ts`, `src/hooks/workspaceStore/useBackupFileTransfers.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/hooks/workspaceStore/storeFacades.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/sampleSeedSnapshot.ts`, `src/components/__tests__/gettingStarted.render.test.tsx`, `src/components/__tests__/tierARecoveryAndEditor.render.test.tsx`, `src/domain/__tests__/onboarding.test.ts`, `src/domain/improvements/claims/IMP-469.json`, `src/domain/improvements/entries/imp-469.ts`, `src/domain/improvements/prose/imp-469.ts`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active
 
 ## 2026-12-02 — Rule Cost Back In Budget, Every Route Figure Measured, Roo On The Current Format
@@ -2960,4 +2960,10 @@ Status:     active
 Id:         IMP-488
 Why:        This is the slice the handoff's `next_action` pointed at: the task rows with their palpation and birth-checkoff trays. The row markup was the reason a one-line change to the tray meant scrolling through the row's title, metadata, highlight…
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/TaskCheckoffTray.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-488.json`, `src/domain/improvements/entries/imp-488.ts`, `src/domain/improvements/prose/imp-488.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Hooks Floor Holds, And Four Untested Screens Speak For Themselves
+Id:         IMP-489
+Why:        The handoff existed because a passing aggregate hid a failing area: anyone reading only the totals would have concluded there was nothing to do while `verify:coverage` was red on hooks.…
+Changed:    `src/hooks/workspaceStore/storeFacades.ts`, `src/hooks/__tests__/useKeyboardInset.test.ts`, `src/hooks/workspaceStore/__tests__/storeFacades.test.ts`, `src/components/__tests__/DeviceCapabilityCard.test.tsx`, `src/components/__tests__/HelpDocumentationModal.test.tsx`, `src/components/__tests__/CloudAppFolderSyncPanel.test.tsx`, `src/utils/__tests__/webPdfActions.test.ts`, `docs/plans/handoff-coverage-gaps.yaml`, `src/domain/improvements/claims/IMP-489.json`, `src/domain/improvements/entries/imp-489.ts`, `src/domain/improvements/prose/imp-489.ts`, `IMPROVEMENTS.md`
 Status:     active

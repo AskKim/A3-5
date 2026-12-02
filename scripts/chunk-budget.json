@@ -1,19 +1,19 @@
 {
-  "chunkCount": 119,
-  "staticEdges": 651,
+  "chunkCount": 118,
+  "staticEdges": 648,
   "largestChunkKiB": 365,
-  "precacheEntries": 150,
-  "precacheKiB": 5358,
+  "precacheEntries": 149,
+  "precacheKiB": 5357,
   "dataChunks": [
     "improvement-registry",
     "ledger-prose",
     "prompts-prose"
   ],
-  "dataChunkKiB": 1917,
+  "dataChunkKiB": 1918,
   "dataPrecacheKiB": 567,
   "boot": {
-    "maxChunks": 31,
-    "maxKiB": 1273,
+    "maxChunks": 30,
+    "maxKiB": 1272,
     "chunks": [
       "calendarExport",
       "capturedIdeasStore",
@@ -33,7 +33,6 @@
       "pedigreeBridge",
       "preload-helper",
       "primitives",
-      "randomToken",
       "rolldown-runtime",
       "sanitization",
       "showResults",

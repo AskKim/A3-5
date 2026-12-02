@@ -8,12 +8,12 @@
  * compiles. Each selector is pinned here against a real store mounted on the in-memory adapter, so
  * the identity is proven on a genuine 200-key surface rather than a hand-written stub.
  */
-import "fake-indexeddb/auto";
-import { cleanup, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
-import { buildFullPredefinedSampleSnapshot } from "../../../domain/sampleData";
-import { useWorkspaceStore } from "../../useWorkspaceStore";
-import { createMemoryStorageAdapter } from "../../__tests__/support/memoryStorageAdapter";
+import 'fake-indexeddb/auto';
+import { cleanup, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { buildFullPredefinedSampleSnapshot } from '../../../domain/sampleData';
+import { useWorkspaceStore } from '../../useWorkspaceStore';
+import { createMemoryStorageAdapter } from '../../__tests__/support/memoryStorageAdapter';
 import {
   selectAnimalFacade,
   selectBackupFacade,
@@ -24,7 +24,7 @@ import {
   selectShellFacade,
   selectSpeciesFacade,
   selectSyncFacade,
-} from "../storeFacades";
+} from '../storeFacades';
 
 afterEach(cleanup);
 
@@ -42,8 +42,8 @@ async function mountStore(): Promise<ReturnType<typeof useWorkspaceStore>> {
   return view.result.current;
 }
 
-describe("workspace store facades", () => {
-  it("hands every facade the live store, without copying it", async () => {
+describe('workspace store facades', () => {
+  it('hands every facade the live store, without copying it', async () => {
     const store = await mountStore();
 
     for (const select of [
@@ -61,7 +61,7 @@ describe("workspace store facades", () => {
     }
   });
 
-  it("keeps each facade pointed at its own part of the store", async () => {
+  it('keeps each facade pointed at its own part of the store', async () => {
     const store = await mountStore();
 
     expect(selectShellFacade(store).setRoute).toBe(store.setRoute);
