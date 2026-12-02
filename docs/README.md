@@ -34,6 +34,7 @@ an agent should read before changing code. Follow the one link you need rather t
 - [`agent/FULL_SWEEP_PHASES.md`](./agent/FULL_SWEEP_PHASES.md) — the repo-inventory and live-environment tables behind the full sweep.
 - [`agent/IOS_STORAGE_ROUTING.md`](./agent/IOS_STORAGE_ROUTING.md) — WebKit eviction, the native-SQLite bridge route and desktop parity.
 - [`agent/SILENT_CATCH_REASONS.md`](./agent/SILENT_CATCH_REASONS.md) — the durable classification of silent `catch` clauses.
+- [`agent/SANDBOX_GIT_REFS.md`](./agent/SANDBOX_GIT_REFS.md) — the temporary note on the bare repo having no `remote.origin.fetch`, and the explicit fetch that works around it.
 
 ### Contracts
 

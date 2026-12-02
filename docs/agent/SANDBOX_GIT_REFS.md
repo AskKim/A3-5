@@ -7,6 +7,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 [`README.md`](./README.md) once the workspace provisions a fetch refspec (see *When this note is
 done*).
 
+## PART 1 — FOR HUMANS
+
+This workspace's git is a linked worktree of a shared bare repo, and the bare repo has no
+`remote.origin.fetch`, so `origin/main` is not a ref you can compare against until one is fetched into
+place. Until the workspace provisions the refspec, fetch explicitly with
+`git fetch origin main:refs/remotes/origin/main` before any ahead/behind or merge-base check.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 ## Symptom
 
 An agent workspace here is a linked worktree of a shared bare repo (`/workspace/repo.git`) whose
