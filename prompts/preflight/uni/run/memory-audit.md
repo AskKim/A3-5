@@ -69,6 +69,8 @@ Verified in the 2026-11-30 audit; re-flagging them wastes the run. Confirm the g
 
 1. Overwrite `prompts/preflight/uni/reports/memory-audit.md` (create `reports/` if absent):
    - Header: `Memory Audit | <ISO-8601 timestamp> | <agent>`
+   - Shared headings, all four present even when empty: `## Verdict` (`PASS` or `FLAG (flagged=<n> unresolved=<n>)`), `## Inventory` (the finding bullets and the `SCOPE:` receipt), `## Unresolved` (one row per item a later fix must handle, or `None.`), `## Files Changed` (this report and `_triage.md`). The report is a required artifact, not a transcript — a run that only prints its findings has not run.
+   - Closing line: `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, repeating the counts passed to `preflight-log.mjs --severity`; write it on the blocked path too.
    - Bullets grouped `[CRIT]`, `[WARN]`, `[INFO]`: `` `path:line-range` — risk (1-line mitigation) ``
    - If clean: `PASS: No memory leaks or bloat patterns found.`
    - **Coverage receipt (required, one line, after the bullets):** `SCOPE: <n> files scanned | largest <path> <lines> | shared helpers checked: <name list> | recovery paths checked: <list>` — a reader must be able to see what was *not* looked at from the report alone.
@@ -80,5 +82,5 @@ Verified in the 2026-11-30 audit; re-flagging them wastes the run. Confirm the g
 ## 7. Exit Contract
 
 - **Non-blocking by design:** a finding never halts the launcher and never blocks another step.
-- Print `OK [memory-audit] crit=<n> warn=<n> info=<n>` with the report path, or `STEP_BLOCKED [memory-audit]: <1-2 line reason> | Reverted: none | Resume: fix issue and re-run launcher.` when the scan could not run.
+- Print `OK [memory-audit] crit=<n> warn=<n> info=<n> report=prompts/preflight/uni/reports/memory-audit.md`, or `STEP_BLOCKED [memory-audit]: <1-2 line reason> | Reverted: none | Resume: fix issue and re-run launcher.` when the scan could not run.
 - Say plainly that no heap was measured: the report is a code-path argument, not a device profile.

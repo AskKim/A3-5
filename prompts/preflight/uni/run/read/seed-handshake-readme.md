@@ -21,7 +21,7 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 - **Step ID:** seed-handshake - **Type:** FIRST_TIME - **Phase:** A (ai-studio)
 - **Run it when:** the first preflight run in a repository, or after `preflight-reset.mjs --full`.
 - **Reads:** `LICENSE`, `docs/handoff-state.json` (if present), `prompts/preflight/uni/handoff-state.schema.json`.
-- **Writes:** `docs/handoff-state.json` (create/validate only), `.nojekyll`, `THIRD_PARTY_NOTICES.md` (stub only when absent).
-- **Pass signal:** `OK [seed-handshake] files=<count>`.
+- **Writes:** `docs/handoff-state.json` (create/validate only), `.nojekyll`, `THIRD_PARTY_NOTICES.md` (stub only when absent), and `reports/seed-handshake.md` on every run.
+- **Pass signal:** `OK [seed-handshake] files=<count> report=reports/seed-handshake.md`.
 - **Fail signal:** `STEP_BLOCKED [seed-handshake]: ...`.
 - **Notes:** Never rewrite `history[]` and never invent a completion timestamp. The notices stub is deliberately unopinionated; `attribution-audit` classifies licenses per release.

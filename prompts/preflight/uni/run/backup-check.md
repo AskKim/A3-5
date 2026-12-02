@@ -35,6 +35,12 @@
 - Confirm the OPFS vault lists, downloads, and restores, and that an encrypted archive still decrypts with the same passphrase.
 - Confirm the app's wiped-storage detection and export canary behave after a simulated storage clear.
 
-# 4\. Exit Contract
+# 4\. Findings Report (required every run)
 
-- Emit `OK [backup-check] files=0` with counts before/after for each round trip, or `STEP_BLOCKED [backup-check]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
+- Write `prompts/preflight/uni/reports/backup-check.md` before the exit banner, including when you block; it is the one file this step writes, and it is never reverted.
+- Required headings, each present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` while a round trip is `UNVERIFIED` on this device), `## Inventory` (snapshot `HEAD` and size, animal/photo/breeding/barn counts before and after each round trip, and every check with its exit status), `## Unresolved` (one row per unexercised or failed path with the `HUM-3` row that carries it, or `None.`), `## Files Changed` (the log entry's `touched_files`, normally empty), and a final `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` repeating the counts passed to `preflight-log.mjs --severity`.
+- A missing report is unknown to the final report, never zero: `preflight-final-report.mjs` marks the step unknown and `preflight:report -- --gate` holds the tag until the report exists.
+
+# 5\. Exit Contract
+
+- Emit `OK [backup-check] files=0 report=prompts/preflight/uni/reports/backup-check.md` with counts before/after for each round trip, or `STEP_BLOCKED [backup-check]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`

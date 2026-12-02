@@ -22,7 +22,7 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 - **Step ID:** core-hygiene - **Type:** REUSABLE - **Phase:** A (ai-studio | freebuff)
 - **Run it when:** every sweep, before sign-off. Not release-gated: the audit protects committed content, and content is committed daily while releases are rare.
 - **Reads:** `package.json` (the declared `author` identity), `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `ARCHITECTURE.md`, `EXTRACTION_INVENTORY.md`, the tracked source tree, tests, fixtures, `src/domain/sampleData.ts`, docs and the ledgers.
-- **Writes:** only what a finding requires — a renamed core module with every caller updated, or a synthetic placeholder replacing a real detail. Nothing when the audit is clean.
+- **Writes:** only what a finding requires — a renamed core module with every caller updated, or a synthetic placeholder replacing a real detail. Nothing when the audit is clean, beyond `reports/core-hygiene.md`, which every run writes (`## Verdict`, `## Inventory`, `## Unresolved`, `## Files Changed`, `SEVERITY:` line).
 - **Pass signal:** `OK [core-hygiene] clean` with the scanned surface.
 - **Fail signal:** `STEP_BLOCKED [core-hygiene]: ...`.
 - **Human-only:** a real address with no safe synthetic replacement, any licence question, and any edit to a locked file.

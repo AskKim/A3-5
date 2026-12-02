@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 30
+- **Active Prompt Trackers:** 31
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (31)
+## Logged Prompt Revisions (32)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -510,3 +510,20 @@ Status:     active
 1. Restore `prompts/preflight/uni/run/audit.md` with the three-state exit contract, the Self-Repair Boundary, §5 Findings Report and the `SEVERITY:` line; a two-state OK/STEP_BLOCKED version is the regression this entry prevents.
 2. Keep `reports/attribution-audit.md` declared in `preflight.manifest.json` (`report`), listed in `coverage.reports`, and mapped to the `ATTRIBUTION` family in `coverage.triage` — `preflight-lint` fails when a declared report or triage family loses its owner.
 3. Keep the `## Unresolved` precondition in `prompts/preflight/uni/run/release-plan.md`: a `FLAG` from this step is not a pass, and the tag waits until a person clears it.
+
+## pf-launcher-uni 2026-12-02f — PreFlight — Every Step Writes The Report The Final Report Links
+Prompt:     prompts/preflight/uni/pf-launcher-uni.md @ 60520c49
+Why:        Twenty-four of thirty steps left no report behind, and the aggregator recovered paths by matching backticked prose in each step instruction, so a step that never wrote a report looked like a step with nothing to read rather than an…
+Changed:    Every manifest step now declares `report: reports/<step>.md`, and its prompt writes that file on every run — blocked runs included — with `## Verdict`, `## Inventory`, `## Unresolved` (an explicit `None.` when clear), `## Files Changed` and a `SEVERITY:` line reconciling with `preflight-log.mjs --severity`.…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/scripts/preflight-final-report.mjs` must contain `WARTS_REPORT_MISSING=`, `WART_GATE: UNKNOWN`, `const reportPathOf = (step) => (typeof step.report === 'string' ? step.report : null);` — *The gate is the only place the release learns a step left no report; a prose fallback or a warn-only line reintroduces exactly the silent pass this entry exists to prevent.*
+- `prompts/preflight/uni/scripts/preflight-lint.mjs` must contain `declares no report` — *A new step can be added with no report at all unless the linter refuses it, and then the final report has nothing to link for it forever.*
+- `.github/workflows/release.yml` must contain `Refuse the release while a PreFlight wart is open` — *The gate only matters where the tag is cut; leaving it to a human to run by hand is how a release ships with an unmeasured step.*
+- `prompts/preflight/uni/pf-launcher-uni.md` must contain `Every step writes the report its manifest `report` names` — *The launcher is the contract every runner reads; if it does not say each step owes a report, prompts drift back to writing files only when convenient.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Keep `report` on every manifest step and keep `coverage.reports` owning the ones lint can enforce presence for; a step without a report path cannot be linked or found missing.
+2. Keep `preflight-final-report.mjs` failing closed on `WARTS_REPORT_MISSING` and on missing counts — unknown is not zero is the whole contract.
+3. Keep the `preflight:report -- --gate` step in `.github/workflows/release.yml` before packaging, and keep `allow_warts` the only override, defaulting to false.

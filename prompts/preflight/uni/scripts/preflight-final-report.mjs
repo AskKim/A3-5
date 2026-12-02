@@ -16,6 +16,10 @@
 // None`, `SCORE 90/100`), so a regex over them would be wrong exactly when a step words its
 // verdict differently, which is the silent failure the wart report exists to prevent.
 //
+// The report path each step should write is the manifest's `report` field, nothing else. A step
+// that logged counts but left no report on disk is listed as missing and counted as unknown, so
+// a step cannot pass by reporting numbers it never wrote down.
+//
 // Usage:
 //   node prompts/preflight/uni/scripts/preflight-final-report.mjs [--write] [--json] [--gate]
 //        [--branch <name>] [--version <tag>] [--step <step-id>]
@@ -87,11 +91,8 @@ for (const entry of scoped) {
   if (entry && typeof entry.step_id === 'string') latestByStep.set(entry.step_id, entry);
 }
 
-const reportPathOf = (step) => {
-  if (typeof step.report === 'string') return step.report;
-  const match = String(step.instruction ?? '').match(/`(reports\/[a-z0-9-]+\.md)`/);
-  return match ? match[1] : null;
-};
+const reportPathOf = (step) => (typeof step.report === 'string' ? step.report : null);
+const reportOnDisk = (rel) => (rel ? fs.existsSync(`prompts/preflight/uni/${rel}`) : false);
 
 const rows = steps.map((step, index) => {
   const entry = latestByStep.get(step.id) ?? null;
@@ -106,6 +107,7 @@ const rows = steps.map((step, index) => {
     platform: entry?.platform ?? null,
     severity,
     report: reportPathOf(step),
+    reportExists: reportOnDisk(reportPathOf(step)),
     error: entry?.error ?? null,
   };
 });
@@ -126,8 +128,10 @@ if (has('--step')) {
         report: row.report,
         error: row.error,
         dig_in: row.report
-          ? `open ${row.report}`
-          : 'no report for this step; the counts above are its whole record',
+          ? row.reportExists
+            ? `open ${row.report}`
+            : `MISSING — ${row.report} was declared but never written`
+          : 'no report path declared for this step in the manifest; the counts above are its whole record',
       },
       null,
       2
@@ -146,6 +150,7 @@ const unreported = rows.filter((row) => row.severity === null && COUNTED_STATUSE
 const notRun = rows.filter((row) => row.status === 'not-run');
 const failed = rows.filter((row) => row.status === 'failed');
 const blockers = rows.filter((row) => row.severity && (row.severity.crit > 0 || row.severity.high > 0));
+const missingReports = rows.filter((row) => !row.reportExists && COUNTED_STATUSES.includes(row.status));
 
 if (has('--json')) {
   console.log(
@@ -157,6 +162,7 @@ if (has('--json')) {
         totals: total,
         blockers: blockers.map((r) => r.id),
         unreported: unreported.map((r) => r.id),
+        report_missing: missingReports.map((r) => r.id),
         not_run: notRun.map((r) => r.id),
         failed: failed.map((r) => r.id),
       },
@@ -203,6 +209,7 @@ const report = [
   '',
   `- ${blockerLine}`,
   `- **Unreported: ${unreported.length}** step(s) carried no counts — unknown, not zero.`,
+  `- **Report missing: ${missingReports.length}** step(s) logged counts but left no report on disk — unknown, not zero.`,
   `- **Not run: ${notRun.length}** step(s) have no entry for this branch and version.`,
   `- **Failed: ${failed.length}** step(s).`,
   '',
@@ -219,6 +226,14 @@ const report = [
   '',
   ...(unreported.length
     ? unreported.map((row) => `- \`${row.id}\` — ${row.status}, logged ${row.at ?? 'unknown'}${row.error ? `: ${row.error}` : ''}`)
+    : ['None.']),
+  '',
+  '### Steps Whose Declared Report Is Missing',
+  '',
+  ...(missingReports.length
+    ? missingReports.map(
+        (row) => `- \`${row.id}\` — ${row.status}, declared \`${row.report}\`, no such file`
+      )
     : ['None.']),
   '',
   '### Not Run, Failed Or Blocked',
@@ -243,6 +258,7 @@ const report = [
   `WART_TOTAL crit=${total.crit} high=${total.high} med=${total.med} low=${total.low} info=${total.info}`,
   `WARTS_BLOCKERS=${blockers.length}`,
   `WARTS_UNREPORTED=${unreported.length}`,
+  `WARTS_REPORT_MISSING=${missingReports.length}`,
   `WARTS_NOT_RUN=${notRun.length}`,
   `WARTS_FAILED=${failed.length}`,
   '```',
@@ -260,20 +276,23 @@ console.log('WART REPORT — unresolved findings left by each step');
 console.log(tableLines.join('\n'));
 console.log('');
 console.log(`WART_TOTAL crit=${total.crit} high=${total.high} med=${total.med} low=${total.low} info=${total.info}`);
-console.log(`WARTS_BLOCKERS=${blockers.length} WARTS_UNREPORTED=${unreported.length} WARTS_NOT_RUN=${notRun.length} WARTS_FAILED=${failed.length}`);
+console.log(`WARTS_BLOCKERS=${blockers.length} WARTS_UNREPORTED=${unreported.length} WARTS_REPORT_MISSING=${missingReports.length} WARTS_NOT_RUN=${notRun.length} WARTS_FAILED=${failed.length}`);
 console.log(blockerLine);
 if (has('--write')) console.log(`WROTE ${OUT}`);
 
 function gateExit() {
   if (total.crit > 0 || total.high > 0) return 1;
-  if (unreported.length > 0 || notRun.length > 0) return 2;
+  if (unreported.length > 0 || missingReports.length > 0 || notRun.length > 0) return 2;
   return 0;
 }
 
 if (has('--gate')) {
   const code = gateExit();
   if (code === 1) console.error('WART_GATE: FAIL — critical or high findings are open.');
-  else if (code === 2) console.error('WART_GATE: UNKNOWN — at least one step reported no counts or never ran; unknown is not zero.');
+  else if (code === 2)
+    console.error(
+      'WART_GATE: UNKNOWN — at least one step reported no counts, declared a report it never wrote, or never ran; unknown is not zero.'
+    );
   else console.log('WART_GATE: PASS — no critical or high findings, and every step reported counts.');
   process.exit(code);
 }

@@ -92,10 +92,11 @@ UPGRADE: schema <backup-schema-before> -> <backup-schema-after> (sqlite <n>) | <
 [CRIT] ... / [HIGH] ... / [MED] ... / [LOW] ... / PASS: ...
 ```
 
+- The same file carries the shared headings the final report reads: `## Verdict` (the `SCORE:` line plus `PASS` or `FLAG (flagged=<n> unresolved=<n>)`), `## Inventory` (the `ISSUES:`, `BEHAVIOUR:` and `UPGRADE:` lines and the findings), `## Unresolved` (one row per item a later fix must handle, or `None.`), `## Files Changed` (this report and `_triage.md`), closing with `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` repeating the counts passed to `preflight-log.mjs --severity`. All four headings are present even when empty; write them on the blocked path too, with the blocker under `## Unresolved`.
 - Every finding names the check that produced it, the wart concretely, and one plain sentence prefixed `Explain it like I'm 5:`.
 - Append exactly **one** line to `prompts/preflight/uni/reports/_triage.md`, carrying the counts the report prints
   so a 0-HIGH run with MED findings never reads like a pass:
   `REGRESSION: FLAG (<crit> CRIT, <high> HIGH) -> prompts/preflight/uni/reports/regression-audit.md` whenever
   `ISSUES` is non-zero, otherwise `REGRESSION: PASS`.
-- Print `OK [regression-check] high=<n> med=<n> low=<n> upgrades=<n>`, or `STEP_BLOCKED [regression-check]: <1-2 line reason> | Reverted: none | Resume: fix issue and re-run launcher.` when the scan could not run.
+- Print `OK [regression-check] high=<n> med=<n> low=<n> upgrades=<n> report=prompts/preflight/uni/reports/regression-audit.md`, or `STEP_BLOCKED [regression-check]: <1-2 line reason> | Reverted: none | Resume: fix issue and re-run launcher.` when the scan could not run.
 - **Non-blocking by design:** a finding never halts the launcher and never blocks another step. Report and return control.
