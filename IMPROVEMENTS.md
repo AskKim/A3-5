@@ -26,7 +26,7 @@ Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, 
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (310 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (312 improvements).
 
 ## Topics
 
@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (435)
+## Logged Improvements (438)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -664,7 +664,7 @@ npm run lint && npm run build
 - `src/components/SpeciesDashboardScreen.tsx` must contain `cagesOccupancySummary`, `handleQuickAssignSelect`, `pendingCageAssignConfirm`, `onAssignAnimalToCage` — *Cages & Pens cards must show occupancy ratios, quick occupant assignment/unassignment, inline edit, and over-capacity alerts.*
 - `src/components/AnimalEditorModal.tsx` must contain `liveCageCapacityWarning`, `pendingCapacityWarning`, `checkCapacityThenSave` — *Animal editor must display live cage occupancy feedback and soft confirmation before saving an over-capacity assignment.*
 - `src/components/HomeSpeciesScreen.tsx` must contain `evaluateSpeciesCagesOccupancy`, `shouldShowOverCapacityAlert` — *Home species cards must surface an actionable alert when any species cage exceeds capacity.*
-- `src/domain/binder.ts` must contain `(over capacity)` — *Printable Binder cage table must show occupancy/capacity ratios and over-capacity markers.*
+- `src/domain/binderSections.ts` must contain `(over capacity)`
 
 **Restoration Playbook if Overwritten:**
 1. Keep pure cage occupancy & assignment warning evaluators in `src/domain/alerts.ts` and tests in `src/domain/__tests__/alerts.test.ts`.
@@ -948,7 +948,7 @@ npm run lint && npm run build
 - `src/storage/webSqliteAdapter.ts` must contain `results_json`, `normalizeShowResults` — *SQLite shows table and idempotent schema migration must persist and normalize results_json.*
 - `src/hooks/useWorkspaceStore.ts` must contain `normalizeShowResults`, `computeShowLegDeltas` — *Store show save/delete mutations must normalize results and reconcile Animal.legsCount deltas atomically.*
 - `src/domain/reportGenerators.ts` must contain `computeAnimalShowSummary`, `gcProgress`, `showWins`, `showPoints` — *Male/Female reports must aggregate show wins, points, combined legs, and Grand Champion progress automatically.*
-- `src/domain/binder.ts` must contain `computeAnimalShowSummary`, `Show Legs / GC Progress` — *Binder must include structured show placements, judge notes, E-Leg cert numbers, and E-Leg photo thumbnails.*
+- `src/domain/binderSections.ts` must contain `computeAnimalShowSummary`, `Show Legs / GC Progress`
 - `src/domain/syncAndExports.ts` must contain `computeAnimalShowSummary`, `gcProgress.shortLabel` — *Evans .HTM pedigrees and JSON backups must carry structured ShowEvent.results and display show honors.*
 - `src/domain/pdfExporter.ts` must contain `computeAnimalShowSummary`, `gcProgress.shortLabel` — *Offline PDF 1.4 pedigrees must render show legs/GC status, awards, points, and ancestor honors.*
 - `src/domain/shareablePedigreeCard.ts` must contain `computeAnimalShowSummary`, `awardsSummaryText` — *Shareable pedigree cards must badge show legs, GC eligibility, awards, and points.*
@@ -4219,4 +4219,19 @@ Status:     active
 ## 2026-12-02 — The Idea Store Keeps Its IndexedDB Copy, OPFS Mirror And Native Bridge
 Why:        Captured ideas are the one store where the user has typed something and not yet filed it, so losing them is invisible: nothing downstream re-derives them.…
 Changed:    `src/storage/__tests__/capturedIdeasStore.test.ts`, `src/storage/capturedIdeasStore.ts`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-451.json`, `src/domain/improvements/entries/imp-451.ts`, `src/domain/improvements/prose/imp-451.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Binder Is Built One Page At A Time
+Why:        The spaghetti audit measured functions, not files, and this was the largest single function in the app: every page kind edited the same 1,176 lines, so a change to the show table risked the cover certificate and no reviewer could see one…
+Changed:    `src/domain/binder.ts`, `src/domain/binderSections.ts`, `src/domain/improvements/claims/IMP-453.json`, `src/domain/improvements/entries/imp-453.ts`, `src/domain/improvements/prose/imp-453.ts`, `docs/plans/handoff-component-decomposition.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — A Brand-New Workspace Starts Empty, And Says So
+Why:        The owner decided on 2026-12-01 that the eleven-species sample workspace is a testing convenience, not the intended new-user experience: a new user should choose between that sample herd and their own setup.…
+Changed:    `src/domain/onboarding.ts`, `src/domain/models.ts`, `src/domain/syncAndExports.ts`, `src/domain/inputSanitization.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/sqliteRowMappers.ts`, `src/storage/sqliteRowWriters.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/domain/__tests__/onboarding.test.ts`, `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts`, `src/storage/__tests__/webSqliteAdapterJsonFallback.test.ts`, `src/storage/__tests__/webSqliteAdapterRecovery.test.ts`, `src/storage/__tests__/crossTabLockAndReload.test.ts`, `src/storage/__tests__/nativeBackingStore.test.ts`, `src/storage/__tests__/restrictedBrowserAndBfcache.test.ts`, `src/domain/improvements/claims/IMP-454.json`, `src/domain/improvements/entries/imp-080.ts`, `src/domain/improvements/entries/imp-350.ts`, `src/domain/improvements/entries/imp-359.ts`, `src/domain/improvements/entries/imp-454.ts`, `src/domain/improvements/prose/imp-454.ts`, `docs/plans/handoff-new-user-onboarding.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+## 2026-12-02 — Dead Exports Removed Across App, Domain, Engine And Storage
+Why:        Keep the public surface honest: an export nothing calls reads as supported API, and the next agent may build on it instead of deleting it.
+Changed:    `src/app/pedigreeAppWiring.ts`, `src/domain/importedAnimalCompleteness.ts`, `src/domain/routePaths.ts`, `src/engine/primitives/genericSync.ts`, `src/engine/primitives/sanitization.ts`, `src/hooks/__tests__/slicePorts.test.ts`, `src/storage/localSyncChannels.ts`, `src/storage/storageProtection.ts`, `src/domain/improvements/entries/imp-455.ts`, `src/domain/improvements/prose/imp-455.ts`, `src/domain/improvements/claims/IMP-456.json`
 Status:     active
