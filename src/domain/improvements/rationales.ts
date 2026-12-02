@@ -3211,8 +3211,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The hub must mount the extracted form with the submit, category and priority handlers it owns; a prop dropped in the move makes Add Chore save the wrong field.',
   'IMP-486#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
     'The render test drives Add Chore through Save Chore, which is what proves the extracted form is still wired into the hub rather than merely imported.',
-  'IMP-487#src/components/DiagnosticsAndSupportPanel.tsx#1':
-    'Rendering the registry in a settings panel pulled the 446 KiB registry and the ledger-prose chunk in just to re-create a committed file; the committed text cannot drift the way a second renderer can.',
   'IMP-487#src/domain/improvementRegistry.ts#1':
     'One definition is checked once and reported against every owner; without the grouping, 73 repeated checks read as 73 pieces of evidence and a fix to one copy cannot be found.',
   'IMP-487#src/domain/improvements/entries/imp-233.ts#1':
@@ -3225,4 +3223,58 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The prompt named the series case but not the topic case, so an agent following the prompt alone would open a second id for work the README would have folded in.',
   'IMP-487#docs/AGENT_RULES_GENERATED_FILES.md#1':
     'A summary that does not say where the rule lives reads as a competing definition; the pointer is what keeps the three documents from drifting apart again.',
+  'IMP-469#src/components/HerdScreen.tsx#1':
+    'The herd list must label sample rows through the settings flag, because a real animal tagged as sample would be hidden by the demo-data cleanup.',
+  'IMP-476#src/components/__tests__/importExportHubBackupRestore.render.test.tsx#1':
+    'These are the hub\'s contract assertions (encrypted marker, folder sync, empty-export guard, batch ceiling); dropping one lets an export regression ship without a failing test.',
+  'IMP-476#src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx#1':
+    'Pause reporting and the heap ceiling are the paths that stop a background write from killing the tab, so the suite must pin both toasts.',
+  'IMP-476#src/hooks/__tests__/idleMaintenanceEffect.test.tsx#1':
+    'The idle scheduler falls back to a timer when requestIdleCallback is absent; without that test a browser without it silently never runs maintenance.',
+  'IMP-476#vitest.config.ts#1':
+    'The component coverage floor lives here, so a lowered number is the one change that improves every later report without adding a test.',
+  'IMP-484#src/features/document-export/printStagePresenters.ts#1':
+    'The sanitiser must reach a fixed point and read schemes like the parser, or a second pass can resurrect a URL the first pass removed.',
+  'IMP-484#src/domain/importers/universalPedigreeImporter.ts#1':
+    'The importer strips script and style blocks with the same entity decoding, so an escaped tag cannot survive into the print stage.',
+  'IMP-484#src/components/PrintPreviewModal.tsx#1':
+    'The modal runs the shared URL check before rendering print HTML, which is the last point before that markup reaches an iframe.',
+  'IMP-484#src/domain/suggestionsBacklog.ts#1':
+    'The backlog strip carries the same script regex the sanitiser uses; a divergence here means two definitions of a safe block.',
+  'IMP-484#scripts/verify-indexability.ts#1':
+    'The indexability gate must strip script blocks the same way, or it measures no-JS text that still contains executable markup.',
+  'IMP-485#src/engine/primitives/randomToken.ts#1':
+    'Identifiers come from the platform CSPRNG with a documented sequence fallback, so a tab id is not guessable and the fallback is explicit rather than silent.',
+  'IMP-485#src/engine/primitives/genericSync.ts#1':
+    'Generic sync names its peer with the shared token helper, so it cannot reintroduce a Math.random identifier.',
+  'IMP-485#src/engine/storage/crossTabSync.ts#1':
+    'Cross-tab channel ids use the shared token helper, because a collision merges two tabs\' queues.',
+  'IMP-485#src/storage/crashLogger.ts#1':
+    'Diagnostic ids use the shared helper so two crashes can be told apart without leaking a guessable counter.',
+  'IMP-485#src/domain/models.ts#1':
+    'Entity ids come from the CSPRNG helper, which is what keeps a generated id unguessable across devices.',
+  'IMP-485#src/engine/bridge/platformBridge.ts#1':
+    'Bridge message ids use the shared helper, so a retried call cannot be mistaken for the first one.',
+  'IMP-485#src/engine/storage/opfsStream.ts#1':
+    'Stream session ids use the shared helper, keeping a resumed read attached to its own temp name.',
+  'IMP-485#src/native/pedigreeBridge.ts#1':
+    'Native bridge request ids use the shared helper, so the host can match a reply to its call.',
+  'IMP-485#src/components/SpeciesDashboardScreen.tsx#1':
+    'The screen\'s transient ids use the shared helper rather than an inline random, which is how the CSPRNG rule stays true outside the engine.',
+  'IMP-488#src/components/speciesDashboard/TaskCheckoffTray.tsx#1':
+    'The checkoff buttons and the birth tray are exported on their own so they can be rendered without the dashboard, while the open-tray state stays with the screen.',
+  'IMP-488#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount both extracted pieces with the same handlers; an inline copy is how the tested tray and the shipped tray drift.',
+  'IMP-488#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
+    'The render test proves the extracted tray still appears inside the hub with its Palpated, Record and Save labels.',
+  'IMP-489#src/hooks/workspaceStore/storeFacades.ts#1':
+    'The facade selectors and their coverage type are what the hooks floor is measured through, so they must stay exported and narrow.',
+  'IMP-489#src/hooks/__tests__/useKeyboardInset.test.ts#1':
+    'The keyboard inset is the token the four untested screens read; this test is what makes the CSS variable trustworthy.',
+  'IMP-489#src/components/__tests__/DeviceCapabilityCard.test.tsx#1':
+    'The device card\'s two actions are the only way to apply or reopen the low-memory profile, so their labels are pinned here.',
+  'IMP-489#src/components/__tests__/CloudAppFolderSyncPanel.test.tsx#1':
+    'The panel\'s reset and clear actions are the recovery path for a stuck sync, so the suite pins both labels.',
+  'IMP-489#src/utils/__tests__/webPdfActions.test.ts#1':
+    'The PDF helpers are what turn a raster data URL into a downloadable file; these tests are the only coverage of that seam.',
 };
