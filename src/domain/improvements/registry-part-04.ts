@@ -100,7 +100,6 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: [
           'subscribeOpenDialogCount',
           '__PEDIGREE_MARK_BOOT_STABLE__',
-          'routeKey="calendar-sync-confirm"',
         ],
       },
       {
@@ -123,7 +122,13 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         filePath: 'src/components/AnimalPhotoGallery.tsx',
         requiredSubstrings: ['hydratedUrlsRef', 'inFlightPhotoIdsRef'],
       },
-    ],
+          {
+        filePath: 'src/components/ShellModals.tsx',
+        requiredSubstrings: [
+          'routeKey="calendar-sync-confirm"',
+        ],
+      },
+],
   },
   {
     id: 'IMP-053',
@@ -356,7 +361,6 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       {
         filePath: 'src/App.tsx',
         requiredSubstrings: [
-          'HealthReferenceModal',
           'vetDocsReminder.showBanner',
         ],
       },
@@ -376,7 +380,13 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         filePath: 'src/components/SettingsAndSyncScreen.tsx',
         requiredSubstrings: ['onOpenHealthReference'],
       },
-    ],
+          {
+        filePath: 'src/components/ShellModals.tsx',
+        requiredSubstrings: [
+          'HealthReferenceModal',
+        ],
+      },
+],
   },
   {
     id: 'IMP-056',

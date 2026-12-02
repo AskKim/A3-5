@@ -86,7 +86,7 @@ export const IMP_498: ImprovementEntry = {
     },
     {
       filePath: 'docs/agent/AGENT_READING_MAP.md',
-      requiredSubstrings: ['84.8% of the ceiling'],
+      requiredSubstrings: ['90.3% of the ceiling'],
     },
     {
       filePath: 'scripts/README.md',

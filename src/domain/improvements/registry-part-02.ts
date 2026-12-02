@@ -102,12 +102,17 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       {
         filePath: 'src/App.tsx',
         requiredSubstrings: [
-          '<WipedStorageRecoveryModal',
           'store.exportCanaryWarning',
           'Save to Vault',
         ],
       },
-    ],
+          {
+        filePath: 'src/components/ShellModals.tsx',
+        requiredSubstrings: [
+          '<WipedStorageRecoveryModal',
+        ],
+      },
+],
   },
   {
     id: 'IMP-019',

@@ -3429,4 +3429,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-539 (`The Shell Dialogs Live In ShellModals, Not The Boot-Locked App`): these tokens (`export interface AppShellModalDeps {`, `export function AppShellModals({ deps }: { deps: AppShellModalDeps })`) are what keep that promise in `src/components/ShellModals.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-539#src/App.tsx#1':
     "The check is one invariant of IMP-539 (`The Shell Dialogs Live In ShellModals, Not The Boot-Locked App`): these tokens (`<AppShellModals deps={shellModalDeps} />`) are what keep that promise in `src/App.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-018#src/components/ShellModals.tsx#1':
+    "The check is one invariant of IMP-018 (`Hybrid OPFS Storage Vault, Archived Herds, Wiped-Storage Recovery & IDB Migration Guard`): these tokens (`<WipedStorageRecoveryModal`) are what keep that promise in `src/components/ShellModals.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-052#src/components/ShellModals.tsx#1':
+    "The check is one invariant of IMP-052 (`Post-Import Bootability, Bundle Hygiene, Atomic SQLite Migrations & Memory Hardening`): these tokens (`routeKey=\"calendar-sync-confirm\"`) are what keep that promise in `src/components/ShellModals.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-055#src/components/ShellModals.tsx#1':
+    "The check is one invariant of IMP-055 (`Health Reference Wiki Links, Local Veterinary PDF Folder Pointer & External Backup Reminders`): these tokens (`HealthReferenceModal`) are what keep that promise in `src/components/ShellModals.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
 };
