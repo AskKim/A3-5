@@ -3270,4 +3270,24 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The dashboard must mount the extracted chips with the same unassign handler and busy test, or a slow unassign can be pressed twice.',
   'IMP-495#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The render test is what keeps the extracted chips reachable from the housing view after the split.',
+  'IMP-499#src/components/speciesDashboard/CagesNewCageForm.tsx#1':
+    'The new-cage form is exported on its own so the housing view can render it without the hub, while the draft fields and the submit lock stay with the screen.',
+  'IMP-499#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted form with the same submit handler and busy lock; an inline copy is how the tested form and the shipped one drift.',
+  'IMP-499#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test is what keeps the extracted cage form reachable from the housing view after the split.',
+  'IMP-500#src/components/speciesDashboard/SpeciesShowsHeader.tsx#1':
+    'The shows header is exported on its own so the show list can render without the hub, while the filter and editor flags stay with the screen.',
+  'IMP-500#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted shows header with the same add-show and filter handlers, or the toolbar drifts from the tested one.',
+  'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test proves the extracted shows header still offers its Add Show action inside the hub.',
+  'IMP-501#src/storage/localSyncChannels.ts#1':
+    'The runner owns every transaction arm, so a call site can no longer replace the untracking arm with a hand-written handler that settles the same promise.',
+  'IMP-501#src/storage/__tests__/runTrackedTx.test.ts#1':
+    'The focused test pins valueAtComplete and both settleOnFailure phases, which is what stops a future body from re-installing the arms the runner exists to own.',
+  'IMP-502#src/components/DialogShell.tsx#1':
+    'One shell is what keeps role="dialog", aria-modal, the accessible name and backdrop dismissal the same at all eight call sites instead of drifting per modal.',
+  'IMP-503#src/components/__tests__/activeSpeciesDataFixture.ts#1':
+    'One builder is what stops a new ActiveSpeciesData field from being added in fifteen test files; a suite that needs a variant passes an override.',
 };

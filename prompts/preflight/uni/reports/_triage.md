@@ -26,3 +26,4 @@ AGENT-OPT: SCORE 100/100 | PASS — 2026-12-02 -> prompts/preflight/uni/reports/
 SPAGHETTI: FLAG (19 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/spaghetti-audit.md
 MEMORY: PASS — 2026-12-02 -> prompts/preflight/uni/reports/memory-audit.md
 SPAGHETTI: FLAG (14 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/spaghetti-audit.md
+SPAGHETTI: FLAG (12 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/spaghetti-audit.md
