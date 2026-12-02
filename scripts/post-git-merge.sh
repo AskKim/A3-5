@@ -61,6 +61,8 @@ must 'inventory counts' npx tsx scripts/verify-inventory.ts --write
 # `KNOWLEDGE_BASE.md` is the same kind of render — a whole document rebuilt from the tree — so a merge
 # between two chats' landings conflicts on it every time. Let it keep the local copy and rebuild here,
 # or the conflict is resolved by hand and the document describes the pre-merge tree.
+# `npx tsx` rather than `npm run knowledge:write`: every render here runs through the one binary the
+# post-merge test can stub, so a fixture with no package.json still exercises the whole pipeline.
 must 'knowledge base' npx tsx scripts/knowledge-base.ts --write
 # A plan hold is a pair (held_by marker + claims/<plan>.json). Git can merge one side from each
 # chat without a conflict, so the marker is rebuilt from the claim's heartbeat, never by hand.
@@ -73,7 +75,7 @@ echo "[merge] Regenerated IMPROVEMENTS.md, PROMPT_CHANGES.md and MODULES.md from
 echo "[merge] Reconciled every held_by marker with its claim file, and every id claim with its entry."
 if [ "${1:-}" = "--stage" ]; then
   # Inside `pre-commit`, so the fresh renders belong to the commit being created.
-  if ! git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md EXTRACTION_INVENTORY.md; then
+  if ! git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md; then
     stale "staging the fresh renders failed."
   fi
   echo "[merge] Staged them with this commit."
