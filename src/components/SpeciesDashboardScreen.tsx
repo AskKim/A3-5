@@ -169,6 +169,8 @@ import { CageOccupantChips } from './speciesDashboard/CageOccupantChips';
 import { CagesNewCageForm } from './speciesDashboard/CagesNewCageForm';
 import { SpeciesShowsHeader } from './speciesDashboard/SpeciesShowsHeader';
 import { SpeciesCagesList } from './speciesDashboard/SpeciesCagesList';
+import { SpeciesFeedBlock } from './speciesDashboard/SpeciesFeedBlock';
+import { SpeciesShowsList } from './speciesDashboard/SpeciesShowsList';
 import { BirthCheckoffTray, TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
 
 const SchedulerGantt = lazyNamedRoute<
@@ -2032,203 +2034,15 @@ export function SpeciesDashboardScreen({
                   reorderControls={renderReorderControls()}
                 />
 
-                {shows.length === 0 ? (
-                  <p className="text-sm text-[var(--workspace-muted)]">
-                    No shows scheduled. Click &ldquo;Add Show&rdquo; to track entries, placements,
-                    awards, judge notes, and E-Leg certificates.
-                  </p>
-                ) : (
-                  <div className="divide-y divide-[var(--workspace-border)]">
-                    {shows.map((s) => {
-                      const mergedIds = mergeEnteredAnimalIdsWithResults(
-                        s.enteredAnimalIds ?? [],
-                        s.results
-                      );
-                      const resultsByAnimal = new Map(
-                        (s.results ?? []).map((r) => [r.animalId, r])
-                      );
-                      const totalLegsInShow = (s.results ?? []).reduce(
-                        (acc, r) => acc + (r.legsEarned || 0),
-                        0
-                      );
-                      const totalELegsInShow = (s.results ?? []).reduce(
-                        (acc, r) => acc + (r.eLegAttachments?.length || 0),
-                        0
-                      );
-
-                      return (
-                        <div key={s.id} className="py-3.5 first:pt-1 last:pb-1 space-y-2">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-sm font-semibold">{s.name}</span>
-                                {totalLegsInShow > 0 && (
-                                  <span className="px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono text-[10px] font-semibold">
-                                    {totalLegsInShow} Leg{totalLegsInShow === 1 ? '' : 's'}
-                                  </span>
-                                )}
-                                {totalELegsInShow > 0 && (
-                                  <span className="px-1.5 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] font-mono text-[10px]">
-                                    {totalELegsInShow} E-Leg Vault
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-xs text-[var(--workspace-muted)]">
-                                {s.sanctioningBody} · {formatReadableDate(s.eventDateIso)}
-                                {s.location ? ` · ${s.location}` : ''}
-                                {s.entryDeadlineIso
-                                  ? ` · Deadline ${formatReadableDate(s.entryDeadlineIso)}`
-                                  : ''}
-                              </div>
-                              {s.notes && (
-                                <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                                  {s.notes}
-                                </p>
-                              )}
-                            </div>
-                            <div className="flex flex-wrap items-center justify-end gap-1 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => openShowDocumentPreview(s, 'entry_form')}
-                                title="Preview, print, or email ARBA Show Entry Form"
-                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
-                              >
-                                <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                                <span>Entry Form</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => openShowDocumentPreview(s, 'remark_cards')}
-                                title="Print 4-up or 1-up Show Remark Cards"
-                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
-                              >
-                                <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                                <span>Remark Cards</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => openEditShowEditor(s)}
-                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
-                              >
-                                <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>Results</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => store.deleteShow(s.id)}
-                                aria-label={`Remove ${s.name}`}
-                                className="h-[34px] w-[34px] min-h-[24px] min-w-[24px] shrink-0 rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                              </button>
-                            </div>
-                          </div>
-
-                          {mergedIds.length > 0 && (
-                            <div className="space-y-1.5 pt-0.5">
-                              {mergedIds.map((animalId) => {
-                                const animal = herdById.get(animalId);
-                                const res = resultsByAnimal.get(animalId);
-                                if (!animal && !res) return null;
-                                return (
-                                  <div
-                                    key={animalId}
-                                    className="px-2.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs space-y-1"
-                                  >
-                                    <div className="flex flex-wrap items-center justify-between gap-2">
-                                      <button
-                                        type="button"
-                                        onClick={() => onOpenAnimal(animalId)}
-                                        className="font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)] underline text-left inline-flex items-center min-h-[24px] py-0.5 -my-0.5"
-                                      >
-                                        {animal
-                                          ? `${animal.name}${animal.tattoo ? ` (${animal.tattoo})` : ''}`
-                                          : 'Unknown Animal'}
-                                      </button>
-                                      <div className="flex flex-wrap items-center gap-1.5">
-                                        {res?.classPlacement && (
-                                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-medium text-[10.5px]">
-                                            {res.classPlacement}
-                                          </span>
-                                        )}
-                                        {res?.awards.map((code) => (
-                                          <span
-                                            key={code}
-                                            className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono font-semibold text-[10px]"
-                                          >
-                                            {code}
-                                          </span>
-                                        ))}
-                                        {(res?.legsEarned ?? 0) > 0 && (
-                                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-[10px]">
-                                            +{res!.legsEarned} Leg{res!.legsEarned === 1 ? '' : 's'}
-                                          </span>
-                                        )}
-                                        {(res?.pointsEarned ?? 0) > 0 && (
-                                          <span className="font-mono text-[10.5px] text-[var(--workspace-muted)]">
-                                            {res!.pointsEarned} pts
-                                          </span>
-                                        )}
-                                      </div>
-                                    </div>
-                                    {(res?.judgeName || res?.judgeNotes || res?.legCertificateNumber) && (
-                                      <div className="text-[11px] text-[var(--workspace-muted)]">
-                                        {res.judgeName ? `Judge: ${res.judgeName}` : ''}
-                                        {res.judgeName && res.legCertificateNumber ? ' · ' : ''}
-                                        {res.legCertificateNumber
-                                          ? `Cert #${res.legCertificateNumber}`
-                                          : ''}
-                                        {(res.judgeName || res.legCertificateNumber) && res.judgeNotes
-                                          ? ' — '
-                                          : ''}
-                                        {res.judgeNotes}
-                                      </div>
-                                    )}
-                                    {(res?.eLegAttachments?.length ?? 0) > 0 && (
-                                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                                        {res!.eLegAttachments.map((att) => (
-                                          <button
-                                            key={att.id}
-                                            type="button"
-                                            onClick={() =>
-                                              setELegLightbox({
-                                                imageUrl: att.dataUrl || att.thumbnailDataUrl,
-                                                title: `${animal?.name || 'Animal'} — ${s.name}`,
-                                                subtitle: [
-                                                  att.caption || att.fileName,
-                                                  res?.legCertificateNumber
-                                                    ? `Cert #${res.legCertificateNumber}`
-                                                    : '',
-                                                  formatReadableDate(s.eventDateIso),
-                                                ]
-                                                  .filter(Boolean)
-                                                  .join(' · '),
-                                              })
-                                            }
-                                            className="group relative w-11 h-11 rounded-lg overflow-hidden border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-sage)]"
-                                            title={att.caption || att.fileName}
-                                          >
-                                            <img
-                                              src={att.thumbnailDataUrl || att.dataUrl}
-                                              alt={att.caption || att.fileName}
-                                              loading="lazy"
-                                              decoding="async"
-                                              className="w-full h-full object-cover"
-                                            />
-                                          </button>
-                                        ))}
-                                      </div>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                <SpeciesShowsList
+                  shows={shows}
+                  onEditShow={openEditShowEditor}
+                  onOpenShowDocumentPreview={openShowDocumentPreview}
+                  onDeleteShow={store.deleteShow}
+                  herdById={herdById}
+                  onOpenELegLightbox={setELegLightbox}
+                  onOpenAnimal={onOpenAnimal}
+                />
               </section>
             );
           }
@@ -2236,122 +2050,14 @@ export function SpeciesDashboardScreen({
           if (blockId === 'feed') {
             return (
               <section key={blockId} {...dragProps} className={cardClass}>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex items-start gap-1.5 min-w-0">
-                    <span
-                      title="Drag block to reorder"
-                      className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
-                      aria-hidden="true"
-                    >
-                      <GripVertical className="w-4 h-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <h2 className="font-display text-lg font-semibold truncate">
-                          Feed Inventory &amp; Lot Ledger ({feedBatches.length})
-                        </h2>
-                        <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                          #{index + 1}
-                        </span>
-                      </div>
-                      <p className="text-xs text-[var(--workspace-muted)]">
-                        Mill lot OCR stamps, intake allocations &amp; 30/60/90d tag biosecurity purge
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 max-w-full">
-                    {renderReorderControls()}
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('feed')}
-                      className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
-                    >
-                      <Package className="w-3.5 h-3.5" aria-hidden="true" />
-                      Open Feed Ledger
-                    </button>
-                  </div>
-                </div>
-
-                {feedSummary.recallFlaggedBatches.length > 0 && (
-                  <div className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)] flex items-center justify-between gap-2">
-                    <span className="font-semibold">
-                      {feedSummary.recallFlaggedBatches.length} lot(s) flagged for recall check
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('feed')}
-                      className="text-xs font-semibold underline text-[var(--workspace-danger)] shrink-0"
-                    >
-                      Trace Lots
-                    </button>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-3 gap-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3 text-xs">
-                  <div>
-                    <div className="text-[10.5px] text-[var(--workspace-muted)]">Active Stock</div>
-                    <div className="font-mono font-semibold tabular-nums truncate">
-                      {feedSummary.totalsByUnit.length > 0
-                        ? feedSummary.totalsByUnit.map((t) => `${t.remaining} ${t.unit}`).join(' · ')
-                        : '0 lbs'}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10.5px] text-[var(--workspace-muted)]">Indexed Lots</div>
-                    <div className="font-mono font-semibold tabular-nums">
-                      {feedSummary.lotsIndexedCount} / {feedSummary.totalBatches}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10.5px] text-[var(--workspace-muted)]">Tag Photos</div>
-                    <div className="font-mono font-semibold tabular-nums inline-flex items-center gap-1">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                      {feedSummary.retainedTagPhotosCount} kept
-                    </div>
-                  </div>
-                </div>
-
-                {feedBatches.length === 0 ? (
-                  <p className="text-xs text-[var(--workspace-muted)]">
-                    No {speciesProfile.name} feed batches logged yet. Scan a sewn bag tag or record a
-                    purchase to track mill lots and cage intake.
-                  </p>
-                ) : (
-                  <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
-                    {feedBatches.slice(0, 3).map((b) => {
-                      const low = isFeedBatchLowStock(b);
-                      return (
-                        <div
-                          key={b.id}
-                          className="px-3 py-2 flex items-center justify-between gap-2 text-xs"
-                        >
-                          <div className="min-w-0">
-                            <div className="font-semibold text-[var(--workspace-ink)] truncate">
-                              {[b.brand, b.productName].filter(Boolean).join(' · ')}
-                            </div>
-                            <div className="text-[11px] font-mono text-[var(--workspace-muted)] truncate">
-                              {b.lotNumber ? `Lot ${b.lotNumber}` : 'No lot indexed'} ·{' '}
-                              {formatReadableDate(b.purchaseDateIso)}
-                            </div>
-                          </div>
-                          <div className="text-right shrink-0">
-                            <div
-                              className={`font-mono tabular-nums font-semibold ${
-                                b.recallFlagged
-                                  ? 'text-[var(--workspace-danger)]'
-                                  : low
-                                    ? 'text-[var(--workspace-terracotta)]'
-                                    : 'text-[var(--workspace-ink)]'
-                              }`}
-                            >
-                              {b.remainingQuantity} {b.bagWeightUnit}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                <SpeciesFeedBlock
+                  feedBatches={feedBatches}
+                  feedSummary={feedSummary}
+                  speciesName={speciesProfile.name}
+                  index={index}
+                  reorderControls={renderReorderControls()}
+                  onNavigate={onNavigate}
+                />
               </section>
             );
           }

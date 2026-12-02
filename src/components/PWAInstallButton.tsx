@@ -68,7 +68,7 @@ export function PWAInstallButton({
           <DialogShell
             dialogRef={iosDialogRef}
             ariaLabel="Install on iPhone or iPad"
-            className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+            className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
           >
             <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-sm p-6 space-y-4 shadow-xl">
               <div className="flex items-start justify-between gap-2">

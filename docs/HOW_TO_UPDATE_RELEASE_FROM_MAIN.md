@@ -4,7 +4,13 @@ In this repository:
 - **`main`** is where new features, fixes, and workflows live. A push to it never publishes anything: AI Studio can only write code there, so it is always mid-change.
 - **`release`** is the stable production branch. Pushing to it does not publish either — `deploy-pages.yml` has no `push` trigger at all. Promoting to `release` is step one; step two is pressing **Run workflow**, and that press is the only thing that publishes.
 
-> **Do This First If Needed:** If your current `release` branch holds an older milestone you want to preserve (like Alpha.1), follow [How to Create a GitHub Release](./HOW_TO_CREATE_A_RELEASE.md) (**Part 1**) *before* updating `release` from `main`. That saves a permanent snapshot first.
+> **Do This First If Needed:** If your current `release` branch holds an older milestone you want to preserve (like Alpha.1), follow [How to Create a GitHub Release](./HOW_TO_CREATE_A_RELEASE.md) (**Path 1**) *before* updating `release` from `main`. That saves a permanent snapshot first.
+
+## PART 1 — FOR HUMANS
+
+This page walks you through copying the finished work on `main` onto the stable `release` branch and
+then publishing it to the live site. Nothing publishes by itself: promoting the branch is step one,
+and pressing **Run workflow** is step two. The steps below need no terminal.
 
 ---
 
@@ -65,3 +71,13 @@ Pushing `release` publishes nothing by itself — press **Run workflow** afterwa
 1. Make sure you actually started a run (**Actions → Deploy to GitHub Pages → Run workflow**) and wait until it shows a green checkmark; a push to `release` starts none.
 2. Open your GitHub Pages URL.
 3. Because this app is an offline-first PWA, your browser may show the previous cached version for a moment until the Service Worker updates — accept the in-app update prompt or do a hard refresh (`Ctrl+Shift+R` / `Cmd+Shift+R`).
+
+## PART 2 — FOR AI / DEVELOPERS
+
+- `deploy-pages.yml` is `workflow_dispatch`-only and Bun-only; `npm run verify:pages-publication`
+  fails if a push trigger or another toolchain returns.
+- Pages serves the `release` branch. Promoting `main` changes nothing until **Run workflow** is
+  pressed.
+- The subpath build must pass `npm run verify:site-identity -- --base="/<repo-name>/"`; the same gate
+  runs inside the workflow under Bun.
+- `npm run verify:versions` is the cross-file version check; it must be green before the tag exists.
