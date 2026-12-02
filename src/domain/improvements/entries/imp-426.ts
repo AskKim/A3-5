@@ -56,10 +56,10 @@ export const IMP_426: ImprovementEntry = {
   invariants: [
     {
       filePath: 'src/domain/improvements/registry-part-05.ts',
-      requiredSubstrings: ["id: 'IMP-079'"],
+      requiredSubstrings: ['export const REGISTRY_PART_05: ImprovementEntry[]'],
       forbiddenSubstrings: ["id: 'IMP-069'", "id: 'IMP-078'"],
       rationale:
-        'A retired entry that lingers in the part file is a duplicate id, and `verify:entries` would reject it; pinning the first remaining id and forbidding the two batch edges makes a half-done move fail instead of landing.',
+        'A retired entry that lingers in the part file is a duplicate id, and `verify:entries` would reject it. This deliberately does NOT pin the first remaining id: pinning it turned the next slice into a false failure the moment IMP-079 moved, so the guard names the part file\'s own export (durable until the file is deleted) plus the ids this batch owns (permanently true).',
     },
     {
       filePath: 'src/domain/improvements/entries/imp-069.ts',

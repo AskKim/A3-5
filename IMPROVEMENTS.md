@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (295 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (296 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (413)
+## Logged Improvements (414)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7125,7 +7125,7 @@ Changed:    `docs/plans/handoff-file-size.yaml`, `scripts/audit-layers.ts`, `src
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/improvements/registry-part-05.ts` must contain `id: 'IMP-079'` — *A retired entry that lingers in the part file is a duplicate id, and `verify:entries` would reject it; pinning the first remaining id and forbidding the two batch edges makes a…*
+- `src/domain/improvements/registry-part-05.ts` must contain `export const REGISTRY_PART_05: ImprovementEntry[]` — *A retired entry that lingers in the part file is a duplicate id, and `verify:entries` would reject it. This deliberately does NOT pin the first remaining id: pinning it turned the…*
   - Forbidden regression: `id: 'IMP-069'`, `id: 'IMP-078'`
 - `src/domain/improvements/entries/imp-069.ts` must contain `export const IMP_069: ImprovementEntry`, `id: 'IMP-069'` — *The migrated module is what the registry now imports for that entry — if its export name or id drifts, the registry either fails to compile or silently shows the wrong record…*
 - `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The plan is the only place that says which batches may proceed without further permission and which files still need the owner to name them;…*
@@ -7195,3 +7195,20 @@ Status:     active
 1. Keep `SpeciesDashboardStore` a `Pick` of the facades, never a widening to `WorkspaceStore`: the narrow type is what makes the stub and the screen agree on the hub's surface.
 2. Keep the adapters in `bindSpeciesDashboardActions`; a `void` wrapper written inline at a call site is how one action ends up maintained as two copies.
 3. Run `npm run verify:facades` and `npm run verify:contract` after touching the seam, and the five hub suites (`speciesDashboardStoreProps`, `speciesDashboardHub`, `speciesDashboardCageAndShow`, `moduleGating`, `screensSmoke`) before landing.
+
+## 2026-12-02 — Seventy-Six More Fixes Leave the Largest Registry Part
+Why:        The owner asked for the remaining long files to be worked through from a handoff, starting wherever I chose; this is the second slice of the first row.
+Changed:    `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/imp-079.ts`, `src/domain/improvements/entries/imp-155.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/README.md`, `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/README.md`, `src/domain/improvements/claims/IMP-431.json`, `src/domain/improvements/entries/imp-431.ts`, `src/domain/improvements/prose/imp-431.ts`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvements/registry-part-05.ts` must contain `export const REGISTRY_PART_05: ImprovementEntry[]` — *The part file must hold only what has not moved, so both edges of this slice are forbidden while the file's own export keeps the check pointed at a file that exists;…*
+  - Forbidden regression: `id: 'IMP-079'`, `id: 'IMP-155'`
+- `src/domain/improvements/entries/imp-155.ts` must contain `export const IMP_155: ImprovementEntry`, `id: 'IMP-155'` — *The last id in the slice is the one a scripted move is most likely to truncate; pinning its export and id proves the range closed cleanly.*
+- `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The handoff is the only record of which work may proceed without a further request; losing the §5.1 split would let an agent start on a protected screen on its own.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo a single entry, delete `src/domain/improvements/entries/imp-NNN.ts` and paste its object back into `REGISTRY_PART_05` between the ids on either side, then run `npm run regen:entries` and `npm run regen:ledgers`; the render must come back unchanged, which is the same proof in the other direction.
+2. Never let a move renumber an id or edit a prose module: `verify:improvements` compares the ledger against the registry, and the only acceptable diff after a migration slice is the count lines and the new slice entry.
+3. The move is a dedent, not a reformat — if a migrated object stops matching its original minus two spaces per line, fix the migration rather than the ledger.
+4. Keep the inventory bullets and the counts in step: add the bullets first, then run `npx tsx scripts/verify-inventory.ts --write`, or the gate names the file whose count disagrees.
