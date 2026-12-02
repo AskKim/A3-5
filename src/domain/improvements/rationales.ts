@@ -3292,22 +3292,40 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The dashboard must mount the extracted shows header with the same handlers; an inline copy would let the tested header and the shipped one diverge.',
   'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The render test proves the extracted shows header still reaches the housing view after the split.',
+  'IMP-490#src/storage/__tests__/archiveAndImportWorker.test.ts#1':
+    'The worker only ran behind the client fallback before this: an untested message kind could ship a wrong reply for a photo-heavy backup and no other suite would notice, because every caller has a working main-thread path.',
+  'IMP-490#src/storage/__tests__/archiveAndImportWorkerOpfs.test.ts#1':
+    'The OPFS branch is the one mobile uses: a staged temp file must come back with its counts and no transfer list, and the null-staging fallback must still return real bytes.',
+  'IMP-490#src/components/__tests__/herdScreenStoreProps.test.ts#1':
+    'This seam replaced 37 attributes in App.tsx; pinning the sentinel second argument and the silent settings patch is what stops the wiring drifting back into the shell.',
+  'IMP-490#src/components/__tests__/herdScreenPrintAndArchive.render.test.tsx#1':
+    'Print and archive are the paths a keeper uses offline on a phone, and they are the ones the registry suite never opened: the preview assembly, its photo hydration and the batch layout switch all lived untested.',
+  'IMP-490#src/storage/__tests__/webSqliteAdapterJsonFallbackCollections.test.ts#1':
+    'When SQLite cannot start, the fallback store is the only copy of the herd; a single writer missing from it loses a whole collection for the session, and only a real write-then-read sweep proves it does not.',
+  'IMP-490#src/storage/__tests__/support/collectionFixtures.ts#1':
+    'One row per collection shared by both suites: a fixture changed here is exercised on the SQLite path and the JSON fallback path, so the two cannot test different shapes.',
+  'IMP-490#src/components/__tests__/DevelopmentErrorBoundary.render.test.tsx#1':
+    'The boundary is the only thing between a developer-tools fault and the rest of the app; the retry and both exit paths are what a keeper actually has when that panel fails.',
+  'IMP-490#src/components/__tests__/CalendarIntegrationModals.render.test.tsx#1':
+    'The offline notice and the always-available .ICS download are the promise the dialog makes; a signed-out or offline branch that silently disappears leaves a chore with no way to reach a calendar.',
+  'IMP-490#src/app/__tests__/pedigreePdfActions.test.ts#1':
+    'The logo precedence and the farm-header opt-out decide what lands on a printed certificate, and the raster widths are what keep a phone photo from bloating the PDF.',
   'IMP-495#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
-    "The list body is exported on its own, and the assign action label is the accessible name the housing render test queries to prove the control survived the split.",
+    'The occupant chips row is the only place a cage\'s animals are rendered; leaving it inline in the list is what would duplicate the chip markup for every cage.',
   'IMP-501#src/storage/localSyncChannels.ts#1':
-    "The options interface is what lets one runner own every arm: `valueAtComplete` replaces the last hand-written completion override, and `settleOnFailure` is the explicit opt-in for the read paths that deliberately report and resolve instead of rejecting.",
+    'Eleven transaction bodies re-assigned the handlers runTrackedTx already settles, so the helper\'s own arms were inert and each site carried the block the helper exists to delete.',
   'IMP-501#src/storage/__tests__/runTrackedTx.test.ts#1':
-    "The focused test is the only proof that both options keep their contract: a value at complete, and the `error`/`abort` phase a swallowing caller receives.",
+    'The runner suite pins the settle, abort and swallow paths in one place, which is what makes deleting the eleven copies a behaviour-preserving change rather than a hope.',
   'IMP-502#src/components/DialogShell.tsx#1':
-    "The shell must keep `role=\"dialog\"` and close only on a backdrop click that targets the overlay itself; `onBackdropDismiss` stays optional because two modals never closed that way, and the accessible name is passed in so it cannot change under a conversion.",
+    'Eight modals repeat the same dialog skeleton with varying focus, labelling and backdrop behaviour; the shell keeps the skeleton and the aria wiring in one place while each modal keeps its own props.',
   'IMP-503#src/components/__tests__/activeSpeciesDataFixture.ts#1':
-    "The shared builder must keep deriving the totals from `animals`, or a suite that overrides the herd gets counters that disagree with the records it passed.",
+    'Thirteen render suites hand-build the same ActiveSpeciesData literal; the builder keeps those fixtures from drifting while leaving the deriving helpers (activeDataFrom) alone.',
   'IMP-504#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
-    "The extracted list body still owns the assign action and the duplicate-assignment confirmation, so both must stay reachable from the module rather than only from the screen.",
+    'The Cages List Body Moves Out tracks this invariant in `SpeciesCagesList.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
   'IMP-504#src/components/SpeciesDashboardScreen.tsx#1':
-    "The hub must mount the extracted list with the same editing and assign-lock props, or an open edit form resets and a locked assignment can be pressed again.",
+    'The Cages List Body Moves Out tracks this invariant in `SpeciesDashboardScreen.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
   'IMP-504#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    "The render test proves the housing view still reaches the extracted list body after the move.",
+    'The Cages List Body Moves Out tracks this invariant in `speciesDashboardCageAndShow.render.test.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
   'IMP-509#src/components/speciesDashboard/SpeciesFeedBlock.tsx#1':
     "The feed card stands alone so the inventory summary renders without the hub, and it must keep the recall warning and the Open Feed Ledger action or a flagged lot loses its only surface on the dashboard.",
   'IMP-509#src/components/SpeciesDashboardScreen.tsx#1':
