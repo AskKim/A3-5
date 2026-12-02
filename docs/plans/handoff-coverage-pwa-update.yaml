@@ -1,0 +1,13 @@
+target_release: v0.1.0-alpha.4
+held_by: 20b18cc
+goal: "Take the largest still-dark, unclaimed real-behaviour surface measured fresh on this tree — `src/storage/pwaUpdateManager.ts` with 22 dark statements (109, 198-200, 245, 300, 316-323, 339, 357-367, 464/467) — against the residual `src/domain/geneticsEngine.ts` arms (17) and `src/components/PWAInstallButton.tsx` (5), and raise it with honest public-entry-point tests, touching no floor, exclusion or include-list."
+status:
+  - [TODO] src/storage/__tests__/pwaUpdateRemainder.test.ts | `pwaUpdateManager.ts` still has 22 dark statements across the update-policy/governor arms, the waiting-worker swap, the uncached version gate and the precache purge. Read the module, the `src/app/ports/pwaUpdateManager.ts` port, its callers and the existing suite, then drive the missing outcomes through the exported functions and assert what the app shows.
+constraints:
+  - Never weaken a gate, floor, include-list or exclusion to make a row pass, and never silence a compiler error with `as any` / `@ts-ignore` / `@ts-expect-error`.
+  - No snapshots and no guessed expectations: every expected value is read from the real export before it is asserted.
+  - Leave every live hold alone — this slice adds one test file and its registry entry only.
+  - The boot-lock files (`src/main.tsx`, `src/App.tsx`, `index.html`) stay untouched.
+decisions: "Fresh full measurement at a201e966 (357 files / 3357 tests, 1 sibling-owned alpha3ModularWiring failure): pwaUpdateManager 22 dark, geneticsEngine 17, PWAInstallButton 5."
+verified: "pending"
+next_action: "pending"
