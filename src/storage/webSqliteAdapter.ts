@@ -147,264 +147,37 @@ export {
   type PersistedWriteEpochMeta,
 };
 
-const purgePrimaryQuotaCaches = async (): Promise<void> => {
-  await purgeOpfsTmp().catch(() => null);
-};
+import { createSqlJsStatic } from './webSqliteRuntime';
+import {
+  loadAnimalPhotoDataUrlFromDb,
+  loadAnimalPhotoDataUrlsBatchFromDb,
+  loadFeedBatchTagPhotoDataUrlFromDb,
+  loadFeedBatchTagPhotoDataUrlsBatchFromDb,
+  loadLedgerEntryReceiptPhotoDataUrlFromDb,
+  loadLedgerEntryReceiptPhotoDataUrlsBatchFromDb,
+} from './webSqlitePhotoReads';
+import {
+  SQLITE_SCHEMA_VERSION,
+  applySchemaMigrations,
+  assertDatabaseNotFromFuture,
+  readSqliteUserVersion,
+} from './webSqliteSchema';
 
-export const SQLITE_SCHEMA_VERSION = 10;
+export {
+  SQLITE_SCHEMA_ALTER_COLUMNS,
+  SQLITE_SCHEMA_VERSION,
+  applySchemaMigrations,
+  readSqliteUserVersion,
+  type SqliteSchemaAlterColumn,
+} from './webSqliteSchema';
 
 /** Tables the migration-failure rescue streams out, in this order, when no snapshot can be read. */
 const SALVAGE_TABLE_NAMES = ['animals', 'species_profiles'] as const;
 
-type InitSqlJs = (typeof import('sql.js'))['default'];
-
-type SqlJsInitConfig = NonNullable<Parameters<InitSqlJs>[0]> & {
-  useOldExtensionFunctions: boolean;
+const purgePrimaryQuotaCaches = async (): Promise<void> => {
+  await purgeOpfsTmp().catch(() => null);
 };
 
-// The SQLite WASM build (~670 KB) is loaded lazily on the first storage call instead of at
-// module import, so it stays out of the first-paint graph and only downloads when the app
-// actually opens its local database. Both promises are memoized and reset on failure so a
-// transient chunk/WASM fetch error can be retried by the next storage call.
-let sqlJsRuntimePromise: Promise<InitSqlJs> | null = null;
-let sqlWasmUrlPromise: Promise<string> | null = null;
-
-function loadSqlJsRuntime(): Promise<InitSqlJs> {
-  if (!sqlJsRuntimePromise) {
-    sqlJsRuntimePromise = import('sql.js')
-      .then((module) => module.default)
-      .catch((error: unknown) => {
-        sqlJsRuntimePromise = null;
-        throw error;
-      });
-  }
-  const pending = sqlJsRuntimePromise;
-  return pending;
-}
-
-function loadSqlWasmUrl(): Promise<string> {
-  if (!sqlWasmUrlPromise) {
-    sqlWasmUrlPromise = import('sql.js/dist/sql-wasm.wasm?url')
-      .then((mod) => mod.default)
-      .catch((error: unknown) => {
-        sqlWasmUrlPromise = null;
-        throw error;
-      });
-  }
-  const pending = sqlWasmUrlPromise;
-  return pending;
-}
-
-async function createSqlJsStatic(): Promise<SqlJsStatic> {
-  const [initSqlJs, wasmUrl] = await Promise.all([loadSqlJsRuntime(), loadSqlWasmUrl()]);
-  const config: SqlJsInitConfig = {
-    locateFile: () => wasmUrl,
-    useOldExtensionFunctions: false,
-  };
-  return initSqlJs(config);
-}
-
-// DDL schema and IndexedDB quota-safe persistence are imported from ./sqliteSchema and ./sqliteIdbPersistence.
-
-const ALTER_TABLE_ADD_COLUMN_RE =
-  /^ALTER TABLE\s+([a-zA-Z_][a-zA-Z0-9_]*)\s+ADD COLUMN\s+([a-zA-Z_][a-zA-Z0-9_]*)\b/i;
-
-/**
- * Every column the schema has grown since the first shipped database, in the order it was added.
- * They live outside the migration so a forward-only test can rebuild an older table shape and prove
- * these same statements put it back.
- */
-const ALTER_STATEMENTS: readonly string[] = [
-    "ALTER TABLE workspace_settings ADD COLUMN custom_colors_json TEXT NOT NULL DEFAULT '{}';",
-    "ALTER TABLE workspace_settings ADD COLUMN image_optimization_preset TEXT NOT NULL DEFAULT 'balanced';",
-    "ALTER TABLE workspace_settings ADD COLUMN extra_settings_json TEXT NOT NULL DEFAULT '{}';",
-    "ALTER TABLE workspace_settings ADD COLUMN currency_code TEXT NOT NULL DEFAULT 'USD';",
-    'ALTER TABLE species_profiles ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE species_profiles ADD COLUMN default_animal_prefix TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE species_profiles ADD COLUMN preferred_unit TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE species_profiles ADD COLUMN memo_text TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE species_profiles ADD COLUMN memo_updated_at TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE species_profiles ADD COLUMN maturity_days INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE species_profiles ADD COLUMN breed_overrides_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE species_profiles ADD COLUMN target_weight_curve_json TEXT NOT NULL DEFAULT '[]';",
-    'ALTER TABLE animals ADD COLUMN archived INTEGER NOT NULL DEFAULT 0;',
-    'ALTER TABLE animals ADD COLUMN needs_attention INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE animals ADD COLUMN ignored_conflicts_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE animals ADD COLUMN suspected_carrier_of_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE animals ADD COLUMN confirmed_carrier_of_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE animals ADD COLUMN cleared_carrier_of_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE animals ADD COLUMN rufus_level TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE animals ADD COLUMN ownership_type TEXT NOT NULL DEFAULT 'Owned';",
-    'ALTER TABLE animals ADD COLUMN culled INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE animals ADD COLUMN cull_date_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE animals ADD COLUMN cull_reason TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE animals ADD COLUMN deceased_date_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE animals ADD COLUMN death_cause TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE animals ADD COLUMN sold_date_iso TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE animals ADD COLUMN sale_price_cents INTEGER NOT NULL DEFAULT 0;',
-    'ALTER TABLE animals ADD COLUMN purchase_cost_cents INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE animals ADD COLUMN buyer_name TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE animals ADD COLUMN for_sale INTEGER NOT NULL DEFAULT 0;',
-    'ALTER TABLE animals ADD COLUMN asking_price_cents INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE animals ADD COLUMN sale_notes TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE breedings ADD COLUMN service_fee_cents INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE breedings ADD COLUMN service_fee_direction TEXT NOT NULL DEFAULT 'none';",
-    "ALTER TABLE breedings ADD COLUMN ultrasound_date_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE breedings ADD COLUMN ultrasound_result TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE breedings ADD COLUMN ultrasound_fetal_count INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE breedings ADD COLUMN ultrasound_projected_due_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE breedings ADD COLUMN litter_weight_milestones_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE care_logs ADD COLUMN medication_name TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE care_logs ADD COLUMN dosage TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE care_logs ADD COLUMN administration_route TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE care_logs ADD COLUMN withdrawal_days INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE care_logs ADD COLUMN withdrawal_clear_date_iso TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE care_logs ADD COLUMN body_condition_score REAL NOT NULL DEFAULT 0;',
-    'ALTER TABLE care_logs ADD COLUMN famacha_score INTEGER NOT NULL DEFAULT 0;',
-    'ALTER TABLE care_logs ADD COLUMN fecal_egg_count INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE care_logs ADD COLUMN ultrasound_result TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE care_logs ADD COLUMN ultrasound_fetal_count INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE animals ADD COLUMN offloaded_archive_key TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE animals ADD COLUMN offloaded_at_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE cages ADD COLUMN unit_type TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE cages ADD COLUMN feed_lot_name TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE cages ADD COLUMN feed_stock_remaining REAL NOT NULL DEFAULT 0;',
-    "ALTER TABLE cages ADD COLUMN feed_stock_unit TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE cages ADD COLUMN daily_ration_note TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE cages ADD COLUMN feed_low_threshold REAL NOT NULL DEFAULT 0;',
-    'ALTER TABLE cages ADD COLUMN maintenance_interval_days INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE cages ADD COLUMN maintenance_task_label TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE cages ADD COLUMN last_maintenance_date_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE shows ADD COLUMN results_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE workspace_tasks ADD COLUMN start_date_iso TEXT NOT NULL DEFAULT '';",
-];
-
-export interface SqliteSchemaAlterColumn {
-  table: string;
-  column: string;
-  ddl: string;
-}
-
-/** The same statements, parsed, so tests can rebuild a pre-column table shape without a second list. */
-export const SQLITE_SCHEMA_ALTER_COLUMNS: readonly SqliteSchemaAlterColumn[] =
-  ALTER_STATEMENTS.flatMap((ddl) => {
-    const match = ALTER_TABLE_ADD_COLUMN_RE.exec(ddl.trim());
-    return match ? [{ table: match[1].toLowerCase(), column: match[2].toLowerCase(), ddl }] : [];
-  });
-
-export function applySchemaMigrations(
-  db: Database,
-  options?: { force?: boolean }
-): boolean {
-  const currentVersion = readSqliteUserVersion(db);
-  if (!options?.force && currentVersion >= SQLITE_SCHEMA_VERSION) {
-    return false;
-  }
-
-  const tableColumnsCache = new Map<string, Set<string>>();
-  const getTableColumns = (tableName: string): Set<string> => {
-    let cols = tableColumnsCache.get(tableName);
-    if (!cols) {
-      cols = new Set<string>();
-      const pragmaStmt = db.prepare(`PRAGMA table_info(${tableName});`);
-      try {
-        while (pragmaStmt.step()) {
-          const row = pragmaStmt.getAsObject() as { name?: unknown };
-          if (typeof row.name === 'string' && row.name) {
-            cols.add(row.name.toLowerCase());
-          }
-        }
-      } finally {
-        pragmaStmt.free();
-      }
-      tableColumnsCache.set(tableName, cols);
-    }
-    return cols;
-  };
-
-  let inTransaction = false;
-  try {
-    db.run('BEGIN TRANSACTION;');
-    inTransaction = true;
-
-    // Schema v10 renamed the two tables that still carried the old content word. The rename runs
-    // before the DDL: `CREATE TABLE IF NOT EXISTS workspace_*` would otherwise leave the legacy
-    // rows in a table nothing reads, which looks exactly like a wiped herd.
-    const renameLegacyTable = (from: string, to: string): void => {
-      if (getTableColumns(from).size === 0 || getTableColumns(to).size > 0) return;
-      db.run(`ALTER TABLE ${from} RENAME TO ${to};`);
-      tableColumnsCache.delete(from);
-      tableColumnsCache.delete(to);
-    };
-    renameLegacyTable('barn_settings', 'workspace_settings');
-    renameLegacyTable('barn_tasks', 'workspace_tasks');
-    const settingsColumns = getTableColumns('workspace_settings');
-    if (settingsColumns.has('barn_name') && !settingsColumns.has('workspace_name')) {
-      db.run('ALTER TABLE workspace_settings RENAME COLUMN barn_name TO workspace_name;');
-      tableColumnsCache.delete('workspace_settings');
-    }
-
-    db.run(PEDIGREE_SQLITE_SCHEMA);
-    // The rename pass above inspected tables that may not have existed yet, so the column cache is
-    // stale now that the DDL has created them; a stale empty set would re-add an existing column.
-    tableColumnsCache.clear();
-
-    for (const stmt of ALTER_STATEMENTS) {
-      const match = ALTER_TABLE_ADD_COLUMN_RE.exec(stmt.trim());
-      if (match) {
-        const tableName = match[1];
-        const colName = match[2].toLowerCase();
-        const existingCols = getTableColumns(tableName);
-        if (existingCols.has(colName)) continue;
-        db.run(stmt);
-        existingCols.add(colName);
-      } else {
-        db.run(stmt);
-      }
-    }
-
-    // A settings row written before v10 still carries the old primary key; the mapper reads either,
-    // but the row itself moves so a fresh insert cannot create a second settings row.
-    db.run("UPDATE workspace_settings SET id = 'workspace_settings' WHERE id = 'barn_settings';");
-
-    db.run(`PRAGMA user_version = ${SQLITE_SCHEMA_VERSION};`);
-    db.run('COMMIT;');
-    inTransaction = false;
-    return true;
-  } catch (err) {
-    if (inTransaction) {
-      try {
-        db.run('ROLLBACK;');
-      } catch {
-        // Ignore rollback failure if SQLite already rolled back
-      }
-    }
-    throw err;
-  }
-}
-
-export function readSqliteUserVersion(db: Database): number {
-  try {
-    const stmt = db.prepare('PRAGMA user_version;');
-    try {
-      if (stmt.step()) {
-        const row = stmt.getAsObject() as { user_version?: unknown };
-        const val = Number(row.user_version);
-        return Number.isFinite(val) ? val : 0;
-      }
-    } finally {
-      stmt.free();
-    }
-  } catch {
-    // Ignore PRAGMA query failure
-  }
-  return 0;
-}
-
-/** A database stamped by a newer build has columns this build cannot see; refuse it, intact. */
-function assertDatabaseNotFromFuture(db: Database): void {
-  assertSchemaNotFromFuture(readSqliteUserVersion(db), 'database', SQLITE_SCHEMA_VERSION);
-}
 
 export class WebSqliteAdapter implements StorageAdapter {
   private SQL: SqlJsStatic | null = null;
@@ -1144,210 +917,34 @@ export class WebSqliteAdapter implements StorageAdapter {
   async loadAnimalPhotoDataUrl(photoId: string): Promise<string | null> {
     if (!photoId) return null;
     await this.syncFromPersistedStorageIfStale();
-    if (!this.db) {
-      const found = (this.fallbackSnapshot?.animalPhotos ?? []).find((p) => p.id === photoId);
-      return found?.dataUrl || found?.thumbnailDataUrl || null;
-    }
-    const stmt = this.db.prepare('SELECT data_url, thumbnail_data_url FROM animal_photos WHERE id = ? LIMIT 1');
-    try {
-      stmt.bind([photoId]);
-      if (!stmt.step()) return null;
-      const row = stmt.getAsObject() as { data_url?: unknown; thumbnail_data_url?: unknown };
-      const resolved = String(row.data_url || row.thumbnail_data_url || '');
-      return resolved || null;
-    } finally {
-      stmt.free();
-    }
+    return loadAnimalPhotoDataUrlFromDb(this.db, this.fallbackSnapshot, photoId);
   }
 
   async loadAnimalPhotoDataUrlsBatch(photoIds?: string[]): Promise<Record<string, string>> {
-    const out: Record<string, string> = {};
-    // IDs are required. Reading the whole table would hold every full-resolution data URL in
-    // one map, so an id-less call returns nothing instead of hydrating the entire photo table.
-    if (!photoIds || photoIds.length === 0) return out;
     await this.syncFromPersistedStorageIfStale();
-
-    if (!this.db) {
-      const wanted = new Set(photoIds);
-      for (const p of this.fallbackSnapshot?.animalPhotos ?? []) {
-        if (!wanted.has(p.id)) continue;
-        const val = p.dataUrl || p.thumbnailDataUrl || '';
-        if (val) out[p.id] = val;
-      }
-      return out;
-    }
-
-    // Query in chunks of 200 to stay comfortably within SQLite parameter limits
-    for (let i = 0; i < photoIds.length; i += 200) {
-      const chunk = photoIds.slice(i, i + 200);
-      const placeholders = chunk.map(() => '?').join(', ');
-      const stmt = this.db.prepare(
-        `SELECT id, data_url, thumbnail_data_url FROM animal_photos WHERE id IN (${placeholders})`
-      );
-      try {
-        stmt.bind(chunk);
-        while (stmt.step()) {
-          const r = stmt.getAsObject() as { id?: unknown; data_url?: unknown; thumbnail_data_url?: unknown };
-          const id = String(r.id || '');
-          const val = String(r.data_url || r.thumbnail_data_url || '');
-          if (id && val) out[id] = val;
-        }
-      } finally {
-        stmt.free();
-      }
-    }
-    return out;
+    return loadAnimalPhotoDataUrlsBatchFromDb(this.db, this.fallbackSnapshot, photoIds);
   }
 
   async loadFeedBatchTagPhotoDataUrl(batchId: string): Promise<string | null> {
-    if (!batchId) return null;
     await this.syncFromPersistedStorageIfStale();
-    if (!this.db) {
-      const found = (this.fallbackSnapshot?.feedBatches ?? []).find((b) => b.id === batchId);
-      return found?.tagPhotoDataUrl || found?.tagPhotoThumbnailDataUrl || null;
-    }
-    const stmt = this.db.prepare(
-      'SELECT tag_photo_data_url, tag_photo_thumbnail_data_url FROM feed_batches WHERE id = ? LIMIT 1'
-    );
-    try {
-      stmt.bind([batchId]);
-      if (!stmt.step()) return null;
-      const row = stmt.getAsObject() as {
-        tag_photo_data_url?: unknown;
-        tag_photo_thumbnail_data_url?: unknown;
-      };
-      const resolved = String(row.tag_photo_data_url || row.tag_photo_thumbnail_data_url || '');
-      return resolved ? sanitizeSafeRasterImageDataUrl(resolved) || null : null;
-    } finally {
-      stmt.free();
-    }
+    return loadFeedBatchTagPhotoDataUrlFromDb(this.db, this.fallbackSnapshot, batchId);
   }
 
   async loadFeedBatchTagPhotoDataUrlsBatch(batchIds?: string[]): Promise<Record<string, string>> {
-    const out: Record<string, string> = {};
-    // IDs are required; there is deliberately no full-table tag-photo hydration mode.
-    if (!batchIds || batchIds.length === 0) return out;
     await this.syncFromPersistedStorageIfStale();
-
-    if (!this.db) {
-      const wanted = new Set(batchIds);
-      for (const b of this.fallbackSnapshot?.feedBatches ?? []) {
-        if (!wanted.has(b.id)) continue;
-        const val = b.tagPhotoDataUrl || b.tagPhotoThumbnailDataUrl || '';
-        const safe = val ? sanitizeSafeRasterImageDataUrl(val) : '';
-        if (safe) out[b.id] = safe;
-      }
-      return out;
-    }
-
-    for (let i = 0; i < batchIds.length; i += 200) {
-      const chunk = batchIds.slice(i, i + 200);
-      const placeholders = chunk.map(() => '?').join(', ');
-      const stmt = this.db.prepare(
-        `SELECT id, tag_photo_data_url, tag_photo_thumbnail_data_url FROM feed_batches WHERE id IN (${placeholders})`
-      );
-      try {
-        stmt.bind(chunk);
-        while (stmt.step()) {
-          const r = stmt.getAsObject() as {
-            id?: unknown;
-            tag_photo_data_url?: unknown;
-            tag_photo_thumbnail_data_url?: unknown;
-          };
-          const id = String(r.id || '');
-          const val = String(r.tag_photo_data_url || r.tag_photo_thumbnail_data_url || '');
-          const safe = val ? sanitizeSafeRasterImageDataUrl(val) : '';
-          if (id && safe) out[id] = safe;
-        }
-      } finally {
-        stmt.free();
-      }
-    }
-    return out;
+    return loadFeedBatchTagPhotoDataUrlsBatchFromDb(this.db, this.fallbackSnapshot, batchIds);
   }
 
   async loadLedgerEntryReceiptPhotoDataUrl(entryId: string): Promise<string | null> {
-    if (!entryId) return null;
     await this.syncFromPersistedStorageIfStale();
-    if (!this.db) {
-      const found = (this.fallbackSnapshot?.ledgerEntries ?? []).find((le) => le.id === entryId);
-      return found?.receiptPhotoDataUrl || found?.receiptPhotoThumbnailDataUrl || null;
-    }
-    const stmt = this.db.prepare(
-      'SELECT receipt_photo_data_url, receipt_photo_thumbnail_data_url FROM ledger_entries WHERE id = ? LIMIT 1'
-    );
-    try {
-      stmt.bind([entryId]);
-      if (!stmt.step()) return null;
-      const row = stmt.getAsObject() as {
-        receipt_photo_data_url?: unknown;
-        receipt_photo_thumbnail_data_url?: unknown;
-      };
-      const resolved = String(
-        row.receipt_photo_data_url || row.receipt_photo_thumbnail_data_url || ''
-      );
-      return resolved ? sanitizeSafeRasterImageDataUrl(resolved) || null : null;
-    } finally {
-      stmt.free();
-    }
+    return loadLedgerEntryReceiptPhotoDataUrlFromDb(this.db, this.fallbackSnapshot, entryId);
   }
 
   async loadLedgerEntryReceiptPhotoDataUrlsBatch(
     entryIds?: string[]
   ): Promise<Record<string, string>> {
-    const out: Record<string, string> = {};
-    // IDs are required; there is deliberately no full-table receipt-photo hydration mode.
-    if (!entryIds || entryIds.length === 0) return out;
     await this.syncFromPersistedStorageIfStale();
-
-    if (!this.db) {
-      const wanted = new Set(entryIds);
-      for (const le of this.fallbackSnapshot?.ledgerEntries ?? []) {
-        if (!wanted.has(le.id)) continue;
-        const val = le.receiptPhotoDataUrl || le.receiptPhotoThumbnailDataUrl || '';
-        const safe = val ? sanitizeSafeRasterImageDataUrl(val) : '';
-        if (safe) out[le.id] = safe;
-      }
-      return out;
-    }
-
-    if (!entryIds) {
-      const rows = this.queryObjects(
-        'SELECT id, receipt_photo_data_url, receipt_photo_thumbnail_data_url FROM ledger_entries'
-      );
-      for (const r of rows) {
-        const id = String(r.id || '');
-        const val = String(r.receipt_photo_data_url || r.receipt_photo_thumbnail_data_url || '');
-        const safe = val ? sanitizeSafeRasterImageDataUrl(val) : '';
-        if (id && safe) out[id] = safe;
-      }
-      return out;
-    }
-
-    for (let i = 0; i < entryIds.length; i += 200) {
-      const chunk = entryIds.slice(i, i + 200);
-      const placeholders = chunk.map(() => '?').join(', ');
-      const stmt = this.db.prepare(
-        `SELECT id, receipt_photo_data_url, receipt_photo_thumbnail_data_url FROM ledger_entries WHERE id IN (${placeholders})`
-      );
-      try {
-        stmt.bind(chunk);
-        while (stmt.step()) {
-          const r = stmt.getAsObject() as {
-            id?: unknown;
-            receipt_photo_data_url?: unknown;
-            receipt_photo_thumbnail_data_url?: unknown;
-          };
-          const id = String(r.id || '');
-          const val = String(r.receipt_photo_data_url || r.receipt_photo_thumbnail_data_url || '');
-          const safe = val ? sanitizeSafeRasterImageDataUrl(val) : '';
-          if (id && safe) out[id] = safe;
-        }
-      } finally {
-        stmt.free();
-      }
-    }
-    return out;
+    return loadLedgerEntryReceiptPhotoDataUrlsBatchFromDb(this.db, this.fallbackSnapshot, entryIds);
   }
 
   async queryPedigreeNeighborhood(rootIds: string[], maxDepth: number): Promise<Animal[]> {
