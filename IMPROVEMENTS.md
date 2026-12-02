@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (521)
+## Logged Improvements (522)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2899,7 +2899,7 @@ Status:     active
 ## 2026-12-02 — Getting Started And One-Click Sample Data
 Id:         IMP-469
 Why:        The owner’s memo said the sample workspace is a testing convenience, not the new-user experience: a new keeper chooses, and sample and real records never mix silently.…
-Changed:    `src/components/GettingStartedScreen.tsx`, `src/components/SampleDataNotice.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/HerdScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/herdScreenStoreProps.ts`, `src/components/development/DestructiveResetLab.tsx`, `src/components/developmentScreenStoreProps.ts`, `src/components/WipedStorageRecoveryModal.tsx`, `src/components/routes/home.tsx`, `src/components/settingsScreenStoreProps.ts`, `src/App.tsx`, `src/domain/onboarding.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSpeciesDataActions.ts`, `src/hooks/workspaceStore/useBackupFileTransfers.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/hooks/workspaceStore/storeFacades.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/sampleSeedSnapshot.ts`, `src/components/__tests__/gettingStarted.render.test.tsx`, `src/components/__tests__/tierARecoveryAndEditor.render.test.tsx`, `src/domain/__tests__/onboarding.test.ts`, `src/domain/improvements/claims/IMP-469.json`, `src/domain/improvements/entries/imp-469.ts`, `src/domain/improvements/prose/imp-469.ts`, `IMPROVEMENTS.md`, `MODULES.md`
+Changed:    `src/components/GettingStartedScreen.tsx`, `src/components/SampleDataNotice.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/HerdScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/herd/herdSelectors.ts`, `src/components/herdScreenStoreProps.ts`, `src/components/development/DestructiveResetLab.tsx`, `src/components/developmentScreenStoreProps.ts`, `src/components/WipedStorageRecoveryModal.tsx`, `src/components/routes/home.tsx`, `src/components/settingsScreenStoreProps.ts`, `src/App.tsx`, `src/domain/onboarding.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSpeciesDataActions.ts`, `src/hooks/workspaceStore/useBackupFileTransfers.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/hooks/workspaceStore/storeFacades.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/sampleSeedSnapshot.ts`, `src/components/__tests__/gettingStarted.render.test.tsx`, `src/components/__tests__/tierARecoveryAndEditor.render.test.tsx`, `src/domain/__tests__/onboarding.test.ts`, `src/domain/improvements/claims/IMP-469.json`, `src/domain/improvements/entries/imp-469.ts`, `src/domain/improvements/prose/imp-469.ts`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active
 
 ## 2026-12-02 — Rule Cost Back In Budget, Every Route Figure Measured, Roo On The Current Format
@@ -3320,4 +3320,10 @@ Status:     active
 Id:         IMP-555
 Why:        Let someone change how one record type is written, or add another, without scrolling past sixty near-identical methods for the other forty record types.
 Changed:    `src/storage/webSqliteAdapter.ts`, `src/storage/webSqliteEntityWrites.ts`, `src/storage/__tests__/webSqliteEntityWrites.test.ts`, `src/domain/improvements/entries/imp-555.ts`, `src/domain/improvements/prose/imp-555.ts`, `src/domain/improvements/claims/IMP-555.json`
+Status:     active
+
+## 2026-12-02 — The Herd List Derives In Its Own Module
+Id:         IMP-557
+Why:        Let someone change how the herd list counts, filters or sorts without scrolling through three thousand lines of markup, and let that maths be tested without mounting the screen.
+Changed:    `src/components/HerdScreen.tsx`, `src/components/herd/herdSelectors.ts`, `src/components/__tests__/herdSelectors.test.ts`, `src/domain/improvements/entries/imp-557.ts`, `src/domain/improvements/prose/imp-557.ts`, `src/domain/improvements/claims/IMP-557.json`
 Status:     active

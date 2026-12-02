@@ -1,0 +1,296 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Durable coverage for the herd list's derivation module: the filter-tab counts, the carrier maps,
+ * the filter+sort pass, the virtual-window slice and the COI map builder.
+ */
+import { describe, expect, it } from 'vitest';
+import { makeAnimal } from '../../domain/__tests__/testFixtures';
+import {
+  buildCarrierAnalysisById,
+  buildFullCarrierAnalysisById,
+  buildVisibleCoiByAnimalId,
+  countHerdFilterTabCounts,
+  filterAndSortHerdAnimals,
+  sliceVisibleHerdAnimals,
+} from '../herd/herdSelectors';
+import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
+
+const willow = makeAnimal('a-doe', {
+  name: 'Willow',
+  sex: 'Female',
+  status: 'Active',
+  tattoo: 'A-9',
+  breed: 'New Zealand',
+  variety: 'Red',
+  cageLocation: 'R-1',
+  birthDateIso: '2025-03-01',
+  forSale: true,
+});
+const cedar = makeAnimal('a-buck', {
+  name: 'Cedar',
+  sex: 'Male',
+  status: 'Active',
+  tattoo: 'C-2',
+  cageLocation: 'R-2',
+  birthDateIso: '2024-06-01',
+  needsAttention: true,
+});
+const pip = makeAnimal('a-junior', {
+  name: 'Pip',
+  sex: 'Female',
+  status: 'Junior',
+  tattoo: 'P-3',
+  variety: 'Blue',
+  cageLocation: 'R-3',
+  birthDateIso: '2026-01-05',
+});
+const hazel = makeAnimal('a-arch', {
+  name: 'Hazel',
+  sex: 'Female',
+  tattoo: 'H-4',
+  cageLocation: 'R-4',
+  birthDateIso: '2023-02-02',
+  status: 'Archived',
+});
+const juniper = makeAnimal('a-kin', {
+  name: 'Juniper',
+  sex: 'Male',
+  status: 'Active',
+  tattoo: 'J-5',
+  variety: 'Black',
+  cageLocation: 'S-1',
+  birthDateIso: '2025-11-11',
+  sireId: 'a-buck',
+  damId: 'a-doe',
+});
+
+const roster = [willow, cedar, pip, hazel, juniper];
+const herdById = new Map(roster.map((a) => [a.id, a]));
+const noConflicts = new Map<string, never>();
+const withdrawals = new Map<string, AnimalWithdrawalEvaluation>([
+  [
+    'a-doe',
+    {
+      animalId: 'a-doe',
+      isActive: true,
+      daysRemaining: 3,
+      clearDateIso: '2026-01-18',
+      medications: [],
+    } as unknown as AnimalWithdrawalEvaluation,
+  ],
+  [
+    'a-buck',
+    {
+      animalId: 'a-buck',
+      isActive: true,
+      daysRemaining: 0,
+      clearDateIso: '2026-01-15',
+      medications: [],
+    } as unknown as AnimalWithdrawalEvaluation,
+  ],
+]);
+
+function ids(animals: { id: string }[]) {
+  return animals.map((a) => a.id);
+}
+
+function filterInputs(overrides: Partial<Parameters<typeof filterAndSortHerdAnimals>[0]> = {}) {
+  return {
+    animals: roster,
+    query: '',
+    filterKey: 'all' as const,
+    sortBy: 'default' as const,
+    hasCarrierFilter: false,
+    carrierFilterMode: 'all' as const,
+    carrierTraitQuery: '',
+    fullCarrierAnalysisById: new Map(),
+    conflictsByAnimalId: noConflicts as unknown as Parameters<
+      typeof filterAndSortHerdAnimals
+    >[0]['conflictsByAnimalId'],
+    withdrawalByAnimalId: withdrawals,
+    ...overrides,
+  };
+}
+
+describe('countHerdFilterTabCounts', () => {
+  it('counts each tab in a single pass with the same predicates the list uses', () => {
+    expect(countHerdFilterTabCounts(roster, withdrawals)).toEqual({
+      maleCount: 2,
+      femaleCount: 3,
+      juniorCount: 1,
+      activeCount: 4,
+      forSaleCount: 1,
+      archivedCount: 1,
+      needsAttentionCount: 1,
+      withdrawalCount: 2,
+    });
+  });
+
+  it('counts nothing for an empty herd', () => {
+    expect(countHerdFilterTabCounts([], new Map())).toEqual({
+      maleCount: 0,
+      femaleCount: 0,
+      juniorCount: 0,
+      activeCount: 0,
+      forSaleCount: 0,
+      archivedCount: 0,
+      needsAttentionCount: 0,
+      withdrawalCount: 0,
+    });
+  });
+});
+
+describe('filterAndSortHerdAnimals', () => {
+  it('returns the filtered array untouched for the default sort', () => {
+    const result = filterAndSortHerdAnimals(filterInputs());
+    expect(ids(result)).toEqual(ids(roster));
+  });
+
+  it('applies every filter tab', () => {
+    expect(ids(filterAndSortHerdAnimals(filterInputs({ filterKey: 'Male' })))).toEqual([
+      'a-buck',
+      'a-kin',
+    ]);
+    expect(ids(filterAndSortHerdAnimals(filterInputs({ filterKey: 'Junior' })))).toEqual([
+      'a-junior',
+    ]);
+    expect(ids(filterAndSortHerdAnimals(filterInputs({ filterKey: 'Active' })))).toEqual([
+      'a-doe',
+      'a-buck',
+      'a-junior',
+      'a-kin',
+    ]);
+    expect(ids(filterAndSortHerdAnimals(filterInputs({ filterKey: 'Archived' })))).toEqual([
+      'a-arch',
+    ]);
+    expect(ids(filterAndSortHerdAnimals(filterInputs({ filterKey: 'ForSale' })))).toEqual([
+      'a-doe',
+    ]);
+    expect(ids(filterAndSortHerdAnimals(filterInputs({ filterKey: 'Withdrawal' })))).toEqual([
+      'a-doe',
+      'a-buck',
+    ]);
+    expect(
+      ids(filterAndSortHerdAnimals(filterInputs({ filterKey: 'NeedsAttention' })))
+    ).toEqual(['a-buck']);
+  });
+
+  it('searches every indexed field case-insensitively', () => {
+    for (const [query, expected] of [
+      ['will', ['a-doe']],
+      ['a-kin', ['a-kin']],
+      ['p-3', ['a-junior']],
+      ['blue', ['a-junior']],
+      ['s-1', ['a-kin']],
+      ['new zealand', ['a-doe', 'a-buck', 'a-junior', 'a-arch', 'a-kin']],
+    ] as const) {
+      expect(ids(filterAndSortHerdAnimals(filterInputs({ query })))).toEqual([...expected]);
+    }
+    expect(filterAndSortHerdAnimals(filterInputs({ query: 'zzz' }))).toEqual([]);
+  });
+
+  it('sorts by name, tattoo, newest birth date and namesake fallbacks', () => {
+    expect(
+      ids(filterAndSortHerdAnimals(filterInputs({ sortBy: 'name' })))
+    ).toEqual(['a-buck', 'a-arch', 'a-kin', 'a-junior', 'a-doe']);
+    expect(
+      ids(filterAndSortHerdAnimals(filterInputs({ sortBy: 'tattoo' })))
+    ).toEqual(['a-doe', 'a-buck', 'a-arch', 'a-kin', 'a-junior']);
+    expect(
+      ids(filterAndSortHerdAnimals(filterInputs({ sortBy: 'newest_dob' })))
+    ).toEqual(['a-junior', 'a-kin', 'a-doe', 'a-buck', 'a-arch']);
+    expect(
+      ids(filterAndSortHerdAnimals(filterInputs({ sortBy: 'withdrawal_soonest' })))
+    ).toEqual(['a-buck', 'a-doe', 'a-arch', 'a-kin', 'a-junior']);
+  });
+
+  it('keeps the default order stable for equal keys', () => {
+    const twins = [
+      makeAnimal('twin-b', { name: 'Aster', tattoo: '' }),
+      makeAnimal('twin-a', { name: 'Aster', tattoo: '' }),
+    ];
+    const result = filterAndSortHerdAnimals(
+      filterInputs({ animals: twins, sortBy: 'tattoo' })
+    );
+    expect(ids(result)).toEqual(['twin-b', 'twin-a']);
+  });
+
+  it('drops animals that fail an active carrier filter', () => {
+    const full = buildFullCarrierAnalysisById(roster, herdById, true);
+    const filtered = filterAndSortHerdAnimals(
+      filterInputs({
+        hasCarrierFilter: true,
+        carrierFilterMode: 'cleared',
+        carrierTraitQuery: 'no-such-trait',
+        fullCarrierAnalysisById: full,
+      })
+    );
+    expect(filtered).toEqual([]);
+  });
+});
+
+describe('sliceVisibleHerdAnimals', () => {
+  it('slices the window inclusively', () => {
+    expect(ids(sliceVisibleHerdAnimals(roster, 1, 3))).toEqual(['a-buck', 'a-junior', 'a-arch']);
+    expect(ids(sliceVisibleHerdAnimals(roster, 0, 0))).toEqual(['a-doe']);
+  });
+
+  it('returns an empty window for an inverted range or an empty list', () => {
+    expect(sliceVisibleHerdAnimals(roster, 3, 1)).toEqual([]);
+    expect(sliceVisibleHerdAnimals([], 0, 0)).toEqual([]);
+  });
+});
+
+describe('buildFullCarrierAnalysisById', () => {
+  it('is empty without an active carrier filter', () => {
+    expect(buildFullCarrierAnalysisById(roster, herdById, false).size).toBe(0);
+  });
+
+  it('analyses every animal once the filter is on', () => {
+    const full = buildFullCarrierAnalysisById(roster, herdById, true);
+    expect([...full.keys()].sort()).toEqual([...herdById.keys()].sort());
+  });
+});
+
+describe('buildCarrierAnalysisById', () => {
+  it('reuses the full map when the filter is on', () => {
+    const full = buildFullCarrierAnalysisById(roster, herdById, true);
+    expect(buildCarrierAnalysisById(true, full, null, roster, herdById)).toBe(full);
+  });
+
+  it('covers the active animal and the visible window only', () => {
+    const map = buildCarrierAnalysisById(false, new Map(), willow, [cedar], herdById);
+    expect([...map.keys()].sort()).toEqual(['a-buck', 'a-doe']);
+  });
+
+  it('computes the active animal and the visible window afresh when the filter is off', () => {
+    const full = buildFullCarrierAnalysisById(roster, herdById, true);
+    const map = buildCarrierAnalysisById(false, full, willow, [cedar], herdById);
+    expect([...map.keys()].sort()).toEqual(['a-buck', 'a-doe']);
+    expect(map.get('a-doe')).toBeDefined();
+    expect(map.get('a-buck')).toBeDefined();
+  });
+});
+
+describe('buildVisibleCoiByAnimalId', () => {
+  it('returns the shared map untouched when there is nothing to compute', () => {
+    const shared = new Map([['a-doe', { coiFraction: 0.125 } as never]]);
+    expect(buildVisibleCoiByAnimalId(null, [], shared, herdById)).toBe(shared);
+  });
+
+  it('keeps known values and computes the missing ones', () => {
+    const known = { coiFraction: 0.125, coiPercent: 12.5 } as never;
+    const shared = new Map<string, never>([['a-doe', known]]);
+    const map = buildVisibleCoiByAnimalId(
+      willow,
+      [cedar],
+      shared as never,
+      herdById
+    );
+    expect(map.get('a-doe')).toBe(known);
+    expect(typeof map.get('a-buck')).toBe('object');
+    expect(shared.has('a-buck')).toBe(false);
+  });
+});
