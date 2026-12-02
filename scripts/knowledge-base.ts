@@ -32,6 +32,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { MODULE_STATUS } from '../src/app/moduleHiderIds';
+import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
 import { buildModuleCatalog } from '../src/domain/moduleCatalog';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -209,28 +211,46 @@ interface RouteRow {
   label: string;
   module: string;
   lines: number;
+  deepLink: boolean;
+  status: string;
 }
 
 function routeRows(): RouteRow[] {
   const table = read('src/components/routes/index.tsx');
   const block = /export const ROUTES = \{([\s\S]*?)\} as const satisfies/.exec(table)?.[1] ?? '';
   const ids = [...block.matchAll(/^\s{2}(\w+):/gm)].map((match) => match[1]);
+  const deepLinks = new Set<string>(DEEP_LINKABLE_ROUTE_NAMES);
+  const statuses = MODULE_STATUS as unknown as Readonly<Record<string, string>>;
   return ids.map((id) => {
     const file = `src/components/routes/${id}.tsx`;
     const text = readIfExists(file);
     const label = /label:\s*(['"])(.*?)\1/.exec(text)?.[2] ?? id;
-    return { id, label, module: file, lines: text ? text.split('\n').length : 0 };
+    return {
+      id,
+      label,
+      module: file,
+      lines: text ? text.split('\n').length : 0,
+      deepLink: deepLinks.has(id),
+      // home / settings / development are shell routes, not hideable modules.
+      status: statuses[id] ?? 'shell',
+    };
   });
 }
 
 function generatedRoutes(): string {
   const rows = routeRows();
+  const deepLinkCount = rows.filter((row) => row.deepLink).length;
   return [
-    `The table below is generated from \`src/components/routes/index.tsx\` (the ids) and each route module's \`label\`. ${rows.length} routes exist.`,
+    `The table below is generated from \`src/components/routes/index.tsx\` (the ids), each route module's \`label\`, \`src/domain/deepLinkRoutes.ts\` and \`MODULE_STATUS\`. ${rows.length} routes exist; ${deepLinkCount} accept an outside \`?route=\` link.`,
     '',
-    '| Route id | Page title | Route module | Lines |',
-    '| --- | --- | --- | --- |',
-    ...rows.map((row) => `| \`${row.id}\` | ${escapeCell(row.label)} | \`${row.module}\` | ${row.lines} |`),
+    'A route that is not deep-linkable is reachable by in-app navigation only: a `?route=` for it (or for an id that does not exist) resolves to the dashboard. A `hidden` module loses its route, navigation item, shortcut and deep link together, and the build stops emitting its screen module.',
+    '',
+    '| Route id | Page title | Deep link | Module | Route module | Lines |',
+    '| --- | --- | --- | --- | --- | --- |',
+    ...rows.map(
+      (row) =>
+        `| \`${row.id}\` | ${escapeCell(row.label)} | ${row.deepLink ? 'yes' : 'no'} | ${row.status} | \`${row.module}\` | ${row.lines} |`
+    ),
   ].join('\n');
 }
 
