@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (456)
+## Logged Improvements (457)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2888,6 +2888,12 @@ Status:     active
 Id:         IMP-467
 Why:        The log had become the place decisions went to disappear: a third of its lines were invariant checklists duplicating the registry, no contract heading carried the id so `grep IMP-450` found nothing, and a milestone section still called…
 Changed:    `src/domain/ledgerContract.ts`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/types.ts`, `src/domain/improvements/registryBudget.ts`, `src/domain/improvements/rationales.ts`, `src/domain/__tests__/ledgerContract.test.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/improvements/README.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-467.json`, `src/domain/improvements/entries/imp-467.ts`, `src/domain/improvements/prose/imp-467.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Fold-In Advice Follows The Log And Counts What The Gate Checks
+Id:         IMP-468
+Why:        The advice only fired on the day it was written: every later run compared against a date no entry carried, so the fold-in check reported nothing while entries kept arriving in the same thread.…
+Changed:    `src/domain/improvements/granularity.ts`, `src/domain/__tests__/granularity.test.ts`, `src/domain/improvements/claims/IMP-468.json`, `src/domain/improvements/entries/imp-468.ts`, `src/domain/improvements/prose/imp-468.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-02 — Getting Started And One-Click Sample Data

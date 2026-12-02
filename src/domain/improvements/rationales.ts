@@ -1257,8 +1257,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The page converts the worker notice into a diagnostics entry and collects parked files at once, which is the only record a user or support reader can reach after an empty inbox.',
   'IMP-443#src/domain/__tests__/shareTargetIntake.test.ts#1':
     'These cases are the whole refusal matrix, and the worker cannot be booted in a test: without them a future refactor can silently turn every refusal back into an empty inbox.',
-  'IMP-475#src/domain/syncAndExports.ts#1':
-    'The seven parse helpers stay reachable through the sync/export module: the exporter registry, the archive reader and the suite import them from there, so the split moved the bodies, not the public door.',
   'IMP-452#src/hooks/useWorkspaceStore.ts#1':
     'Every write failure in the app funnels through this one reporter, so its branches decide what the screen says and what diagnostics keeps; a broken arm turns a full device into a bare "Could not save".',
   'IMP-452#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
@@ -3207,4 +3205,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "JSON and archive backup import go through the same write queue as every other collection save, which is why they stay inside this slice instead of a backup-only hook.",
   'IMP-483#src/hooks/__tests__/collectionActions.test.tsx#1':
     "The suite is what proves the split kept the behaviour: every family is driven through the composer's surface, so a renamed or dropped callback fails here rather than in the field.",
+  'IMP-475#src/domain/syncAndExports.ts#1':
+    'The seven parse helpers stay reachable through the sync/export module: the exporter registry, the archive reader and the suite import them from there, so the split moved the bodies, not the public door.',
+  'IMP-468#src/domain/improvements/granularity.ts#1':
+    'The three halves are one behaviour: a quiet day is audited at its newest ledger day, the overlap set includes invariant paths, and a component or prompt tree resolves to a topic instead of the category default.',
+  'IMP-468#src/domain/__tests__/granularity.test.ts#1':
+    'The quiet-day case is exactly what the old audit reported as nothing; pinning it is what stops a later change from silently restoring the empty report.',
 };

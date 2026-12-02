@@ -82,9 +82,11 @@ describe('resolveImprovementTopic', () => {
 describe('auditGranularity', () => {
   const today = '2026-11-30';
 
-  it('stays quiet when nothing is dated today', () => {
+  it('audits the newest ledger day when nothing is dated today', () => {
     const report = auditGranularity([entry({ decidedOn: '2026-11-29' })], { today });
-    expect(report).toEqual({ today, todayCount: 0, warnings: [], omitted: 0 });
+    expect(report.today).toBe('2026-11-29');
+    expect(report.todayCount).toBe(1);
+    expect(report.warnings).toEqual([]);
   });
 
   it('ignores entries with no decidedOn at all', () => {
