@@ -14,7 +14,7 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `d7ce6cff5227b1f730367cf2ee6d1abb01bdfbd851bd4aca70b2c2fa9a80bf15`
+- `src/App.tsx` — SHA-256: `8a1c4905c58b4a983c8be586e795e73653b302bbb483e9c8e911c11500a943b1`
 - `index.html` — SHA-256: `f9fc6c707663f77b596eb662622991595ae10265cf658ea39be90b1259d4179a`
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (1128 Non-Test Files: 37 in `src/engine/`, 1091 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (1130 Non-Test Files: 37 in `src/engine/`, 1093 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -104,8 +104,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 1064 files)
-- `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — One entry module and one prose module per improvement (964 files), listed as one group so a new entry never grows this list.
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 1066 files)
+- `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — One entry module and one prose module per improvement (966 files), listed as one group so a new entry never grows this list.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -213,7 +213,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 ### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 1053 files)
-- `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — One entry module and one prose module per improvement (964 files), listed as one group so a new entry never grows this list.
+- `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — One entry module and one prose module per improvement (966 files), listed as one group so a new entry never grows this list.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -320,7 +320,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/upgradeGate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
-## 2. `src/features/` File-by-File Inventory (22 Non-Test Files — All `extractable-feature`)
+## 2. `src/features/` File-by-File Inventory (21 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.
 - `src/features/featureModule.interface.ts` — `extractable-feature` — Reusable feature module lifecycle contract (`IFeatureModule`).
@@ -338,7 +338,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/features/reminders/index.ts` — `extractable-feature` — On-device reminders feature barrel (IMP-170).
 - `src/features/reminders/reminderSchedule.ts` — `extractable-feature` — Pure reminder schedule builder over dated tasks and milestone offsets: lead reminders, watermark dedupe, snooze deferral, grace/horizon windows and deterministic ordering (IMP-170).
 - `src/features/document-export/printStagePresenters.ts` — `extractable-feature` — Pure print-stage presenters lifted out of `PrintPreviewModal`: zoom clamping, `#barn-print-stage` CSS scoping, `@page`/orientation detection, executable-markup stripping and abort detection (IMP-168).
-- `src/features/document-export/printPreviewGestures.ts` — `extractable-feature` — The print preview's pinch, Ctrl/Cmd-wheel and pan listener wiring lifted verbatim out of `PrintPreviewModal`, taking the modal's refs and zoom callbacks (IMP-552).
 - `src/features/viewport/zoomFocalPoint.ts` — `extractable-feature` — The zoom-around-a-focal-point arithmetic the pedigree tree and the print preview both ran, with the ceilings left to each screen (IMP-552).
 - `src/features/ics-calendar/index.ts` — `extractable-feature` — iCalendar feature barrel.
 - `src/features/ics-calendar/icsBuilder.ts` — `extractable-feature` — RFC 5545 `.ics` calendar generator.

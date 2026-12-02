@@ -58,7 +58,7 @@ import {
   sanitizePrintStageHtml,
 } from '@features/document-export';
 import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
-import { attachPreviewPinchAndWheelListeners } from '@features/document-export/printPreviewGestures';
+import { attachPreviewPinchAndWheelListeners } from './printPreviewGestures';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
