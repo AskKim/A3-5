@@ -36,7 +36,7 @@ audience while the modules stayed compliant. Closing that hole is finding **D8/D
 
 | ID | Class | Finding | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| D1 | README coverage | Four screen extractions arrived unnamed by any README while the audit ran: `SpeciesBreedingsBlock.tsx` (IMP-492) on the starting branch, `SpeciesCagesHeader.tsx` (IMP-493) after the first merge, `CagesNewCageForm.tsx` (IMP-499) after the next one, and `SpeciesFeedBlock.tsx` (IMP-509) after the last. The owning chat normally adds the row in the same change; the gate catches each case where it does not — the behaviour this audit relies on. | `npm run audit:docs` | partly fixed upstream in `f2d8f5bf`; rows for `CagesNewCageForm.tsx` and `SpeciesFeedBlock.tsx` added here |
+| D1 | README coverage | Five screen extractions arrived unnamed by any README while the audit ran: `SpeciesBreedingsBlock.tsx` (IMP-492) on the starting branch, then `SpeciesCagesHeader.tsx` (IMP-493), `CagesNewCageForm.tsx` (IMP-499), `SpeciesFeedBlock.tsx` (IMP-509) and `SpeciesShowsList.tsx` (IMP-510) after successive merges. The owning chat normally adds the row in the same change; the gate catches each case where it does not — the behaviour this audit relies on. | `npm run audit:docs` | partly fixed upstream in `f2d8f5bf`; rows for the last three added here |
 | D2 | Docs index | Five real pages were absent from `docs/README.md`: `THREAT_MODEL.md`, `HUMAN_ACK.md`, `agent/FULL_SWEEP_PHASES.md`, `agent/IOS_STORAGE_ROUTING.md`, `agent/SILENT_CATCH_REASONS.md`. | index scan | fixed — indexed under their own sections |
 | D3 | Docs index | Eight README programs had no entry in `docs/README.md`: `.github/`, the four wrapper folders, `fastlane/`, `prompts/`, `docs/agent/`. The root README linked the wrappers, but the documentation map did not. | index scan | fixed — “Tooling and wrapper READMEs” section added |
 | D4 | Stale citation | `docs/code-spaghetti-audit.md` linked `../src/app/pedigreeAppConfig.ts`, deleted in `34098012` (“screens reach the store only through the facades”). The measured row is historical, so the link was repointed to the surviving modules rather than the row being deleted. | relative-link scan | fixed — row now names `appConfig.interface.ts` / `pedigreeAppWiring.ts` and the commit |
@@ -49,10 +49,10 @@ audience while the modules stayed compliant. Closing that hole is finding **D8/D
 
 ### 3. What changed
 
-- **`src/components/README.md`** — added rows for `speciesDashboard/CagesNewCageForm.tsx` (IMP-499)
-  and `speciesDashboard/SpeciesFeedBlock.tsx` (IMP-509), each of which landed without one. `main`
-  had already added `SpeciesCagesHeader.tsx` and `CageOccupantChips.tsx` in `f2d8f5bf`; the gate
-  caught the gap on every merged tip.
+- **`src/components/README.md`** — added rows for `speciesDashboard/CagesNewCageForm.tsx` (IMP-499),
+  `speciesDashboard/SpeciesFeedBlock.tsx` (IMP-509) and `speciesDashboard/SpeciesShowsList.tsx`
+  (IMP-510), each of which landed without one. `main` had already added `SpeciesCagesHeader.tsx` and
+  `CageOccupantChips.tsx` in `f2d8f5bf`; the gate caught the gap on every merged tip.
 - **`docs/README.md`** — added the five missing pages, a “Security and owner checks” section, an
   “Agent reference pages” section, the tooling/wrapper READMEs, and this audit under audit records;
   the page now carries both halves.
