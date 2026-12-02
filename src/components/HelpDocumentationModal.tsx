@@ -32,6 +32,7 @@ import {
   SpeciesProfile,
 } from '../domain/models';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 
 interface HelpDocumentationModalProps {
   speciesProfiles: SpeciesProfile[];
@@ -250,15 +251,10 @@ export function HelpDocumentationModal({
   };
 
   return (
-    <div
-      ref={modalRef}
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="help-docs-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <DialogShell
+      dialogRef={modalRef}
+      onBackdropDismiss={onClose}
+      ariaLabelledBy="help-docs-modal-title"
       className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-4xl kb-sheet-90vh flex flex-col overflow-hidden focus:outline-none">
@@ -557,6 +553,6 @@ export function HelpDocumentationModal({
           </button>
         </div>
       </div>
-    </div>
+    </DialogShell>
   );
 }
