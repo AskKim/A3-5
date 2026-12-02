@@ -6477,11 +6477,12 @@ Status:     active
 
 ## 2026-12-01 — Each Half of verify Names the Half It Did Not Run
 Why:        Splitting `verify` into `verify:gates` and `verify:coverage` let each half finish inside a five-minute shell, but it also made a green half look like a full verification: the gates half ended on its last gate and said nothing about the…
-Changed:    `package.json`, `scripts/README.md`, `.github/workflows/ci.yml`, `src/domain/improvements/prose/imp-382.ts`, `EXTRACTION_INVENTORY.md`
+Changed:    `AGENTS.md`, `package.json`, `scripts/README.md`, `.github/workflows/ci.yml`, `src/domain/improvements/prose/imp-382.ts`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `package.json` must contain `Coverage floor NOT run by this command`, `Gate half NOT run by this command` — *The whole honesty fix is the two printed lines; a future tidy-up of either script that drops its trailing print silently restores a green half that reads like a full pass.*
+- `AGENTS.md` must contain `report coverage as *not run*`, `git worktree add /tmp/baseline-<sha> <sha>`, `A budget a merge raised is re-recorded, not blamed on the local fix` — *These three are the runner reality the split half runs into, and each was written because an agent guessed wrong in a live session: a five-minute cloud shell that cannot finish…*
 - `scripts/README.md` must contain `quoted as a full pass` — *The scripts index is where a reader learns what each half proves; it must keep saying that neither green half is the full verification.*
 
 **Restoration Playbook if Overwritten:**

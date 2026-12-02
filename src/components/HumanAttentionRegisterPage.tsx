@@ -24,6 +24,8 @@
 import { ArrowLeft, CheckCircle2, ClipboardCheck, ListChecks, RotateCcw } from 'lucide-react';
 import React, { useCallback, useMemo, useState } from 'react';
 import {
+  HUMAN_REGISTER_BYPASS,
+  HUMAN_REGISTER_BYPASSED_ROW_IDS,
   HUMAN_REGISTER_REVIEWED_ON,
   HUMAN_REGISTER_OWNER_CHECKS,
   HUMAN_REGISTER_SECTIONS,
@@ -83,6 +85,8 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
   const tickedSet = useMemo(() => new Set(ticked), [ticked]);
   const tickedCount = ticked.length;
   const total = HUMAN_REGISTER_TICKABLE_ITEM_IDS.length;
+  const waivedCount = HUMAN_REGISTER_BYPASSED_ROW_IDS.length;
+  const openCount = Math.max(total - tickedCount - waivedCount, 0);
 
   const toggle = useCallback((id: string) => {
     setTicked((previous) => {
@@ -136,6 +140,27 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
         </button>
       </header>
 
+      <section className={`${CARD_CLASS} space-y-1.5`} aria-labelledby="human-attention-bypass">
+        <h2
+          id="human-attention-bypass"
+          className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+        >
+          Waived for this pin, not done
+        </h2>
+        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
+          {waivedCount} of {total} owner rows are waived for{' '}
+          <span className="font-mono">{HUMAN_REGISTER_BYPASS.release}</span> and carried to{' '}
+          <span className="font-mono">{HUMAN_REGISTER_BYPASS.carriedTo}</span> (decided{' '}
+          {HUMAN_REGISTER_BYPASS.decidedOn}). {HUMAN_REGISTER_BYPASS.reason}
+        </p>
+        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)] max-w-3xl">
+          The press stays in the queue: <span className="font-mono">release-dispatch</span> is the
+          one row this version still needs from you, and the release workflow stops unless{' '}
+          <span className="font-mono">allow_unacked</span> is set at dispatch — that setting is the
+          waiver, so it is never the default.
+        </p>
+      </section>
+
       <section className={`${CARD_CLASS} flex flex-wrap items-center justify-between gap-3`}>
         <div className="flex items-center gap-2.5">
           <ListChecks className="h-4 w-4 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
@@ -153,7 +178,7 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
         </div>
         <div className="flex items-center gap-2">
           <span className={BADGE_CLASS}>
-            {total - tickedCount === 0 ? 'nothing left' : `${total - tickedCount} open`}
+            {openCount === 0 ? 'nothing left' : `${openCount} open`}
           </span>
           <button
             type="button"
@@ -227,6 +252,12 @@ export function HumanAttentionRegisterPage({ onBackToAdmin }: HumanAttentionRegi
                           >
                             {item.title}
                           </span>
+                          {HUMAN_REGISTER_BYPASSED_ROW_IDS.includes(item.id) ? (
+                            <span className={`${BADGE_CLASS} mt-1`}>
+                              waived for {HUMAN_REGISTER_BYPASS.release}, carried to{' '}
+                              {HUMAN_REGISTER_BYPASS.carriedTo}
+                            </span>
+                          ) : null}
                           <span className="mt-1 block text-[11px] leading-relaxed text-[var(--workspace-muted)]">
                             {item.summary}
                           </span>
