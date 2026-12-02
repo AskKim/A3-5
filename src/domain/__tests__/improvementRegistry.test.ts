@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  findDuplicateInvariants,
   ALPHA_2_FINAL_IMP_ID,
   ALPHA_2_RELEASE,
   ALPHA_3_RELEASE,
@@ -353,5 +354,29 @@ describe('improvementRegistry — anti-wipeout tracking & drift verification', (
       });
     }
     expect(missing).toEqual([]);
+  });
+});
+
+describe('findDuplicateInvariants', () => {
+  it('groups one shared definition once and names every owning entry', () => {
+    const base = IMPROVEMENTS_REGISTRY[0];
+    const invariant = {
+      filePath: 'src/domain/models.ts',
+      requiredSubstrings: ['interface'],
+    };
+    const first = { ...base, id: 'IMP-900', invariants: [invariant] };
+    const second = { ...base, id: 'IMP-901', invariants: [{ ...invariant }] };
+    const third = { ...base, id: 'IMP-902', invariants: [] };
+
+    const duplicates = findDuplicateInvariants([first, second, third]);
+    expect(duplicates).toHaveLength(1);
+    expect(duplicates[0].filePath).toBe('src/domain/models.ts');
+    expect(duplicates[0].entryIds).toEqual(['IMP-900', 'IMP-901']);
+  });
+
+  it('never names the same entry twice for one definition', () => {
+    for (const duplicate of findDuplicateInvariants()) {
+      expect(new Set(duplicate.entryIds).size).toBe(duplicate.entryIds.length);
+    }
   });
 });
