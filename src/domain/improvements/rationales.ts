@@ -811,6 +811,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Herd screen must expose For-Sale filter pill and live PrintPreviewModal catalog toggles.',
   'IMP-054#src/components/ImportExportHubScreen.tsx#1':
     'Import/Export Hub must hydrate photos on Tier 2+ devices for breeder-showcase-html exports.',
+  'IMP-054#src/domain/workspaceBackupParsing.ts#1':
+    'The per-family backup readers must keep carrying breeder contact info and animal asking prices, now that the parser lives outside `syncAndExports.ts`.',
+  'IMP-475#src/domain/syncAndExports.ts#1':
+    'The backup entry point must verify the envelope header and dispatch to one reader per entity family instead of parsing the whole herd inline.',
+  'IMP-475#src/domain/workspaceBackupParsing.ts#1':
+    'Every entity family keeps its own pure exported reader, so one malformed family is rejected without half-parsing the rest of the envelope.',
+  'IMP-475#src/domain/__tests__/syncAndExports.test.ts#1':
+    'The round trip has to keep importing and exporting through `parseWorkspaceBackupJson` and `exportWorkspaceBackupJson`, which is what proves the split stayed byte-identical.',
   'IMP-055#src/domain/healthReference.ts#1':
     'Pure TypeScript health wiki directory and external PDF folder backup reminder evaluator must remain DOM-free and strict https:// validated.',
   'IMP-055#src/storage/localSyncChannels.ts#1':
