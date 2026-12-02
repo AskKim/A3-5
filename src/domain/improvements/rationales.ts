@@ -15,40 +15,20 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-576#src/storage/offThreadWorkerClient.ts#1':
-    "The check is one invariant of IMP-576 (`A Timed-Out Background Job Rejects Instead Of Hanging Forever`): the tokens `// Do NOT delete this job first`, `Archive operation timed out in background worker.` in src/storage/offThreadWorkerClient.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
-  'IMP-576#src/storage/__tests__/workerTimeoutRejectsJob.test.ts#1':
-    "The check is one invariant of IMP-576 (`A Timed-Out Background Job Rejects Instead Of Hanging Forever`): the tokens `rejects the timed-out job with the timeout reason instead of leaving it pending`, `rejects every job in flight when one of them times out` in src/storage/__tests__/workerTimeoutRejectsJob.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-575#src/storage/sqliteRowWriters.ts#1':
     "The check is one invariant of IMP-575 (`A Metadata-Only Save Keeps The Tag And Receipt Photo Previews`): the tokens `const thumbBlanked = f.tagPhotoThumbnailDataUrl === '';`, `if (!f.tagPhotoPurgedAtIso && (thumbBlanked || (!safePhoto && safeThumb))) {`, `'tag_photo_thumbnail_data_url',`, `if (thumbBlanked || (!safePhoto && safeThumb)) {` in src/storage/sqliteRowWriters.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-575#src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts#1':
-    "The check is one invariant of IMP-575 (`A Metadata-Only Save Keeps The Tag And Receipt Photo Previews`): the tokens `keeps both feed tag columns when a hydrated row comes back without images`, `keeps both receipt columns when a hydrated row comes back without images`, `still clears a purged feed tag photo and its preview` in src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+    "The check is one invariant of IMP-575 (`A Metadata-Only Save Keeps The Tag And Receipt Photo Previews`): the tokens `keeps both feed tag columns when a hydrated row comes back without images`, `keeps both receipt columns when a hydrated row comes back without images`, `still clears the image when both fields are absent, and when a tag photo is purged` in src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-566#vite.config.ts#1':
+    "The check is one invariant of IMP-566 (`The Project Describes Itself, and the Dev Preview Is Styled`): the tokens `export const updateStyle = (id, content) => {`, `el.setAttribute('data-vite-dev-id', id);`, `styleElements.set(id, el);` in vite.config.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-026#src/components/ImportExportHubScreen.tsx#1':
     'The archive export lock stays on the screen, which owns the state it guards; the extracted backup panel receives it as a binding.',
-  'IMP-026#src/components/hub/useHubBackupActions.ts#1':
-    'Every archive download in the extracted backup action group still runs through archiveExportLock.runLocked, so a double tap cannot start two exports.',
   'IMP-030#src/components/ImportExportHubScreen.tsx#1':
     'The screen still composes the hub and still hands BUILTIN_NON_NATIVE_EXPORTERS to the exporters section.',
-  'IMP-030#src/components/hub/HubBackupPanel.tsx#1':
-    'The unified backup vault panel is mounted by the extracted backup section, so the vault cannot drift out of the backup lane.',
   'IMP-045#src/components/ImportExportHubScreen.tsx#1':
     'stagedOcrPreview stays on the screen, which owns the staged preview state the extracted imports panel edits through its props.',
   'IMP-113#src/components/ImportExportHubScreen.tsx#1':
     'BULK_RESOLVE_LOCK_KEY stays on the screen so the bulk control and a row click share one lock identity across the extracted panel.',
-  'IMP-572#src/components/hub/HubHeader.tsx#1':
-    'The header is where the hub is named and where a section is chosen; its jump bar must keep marking the active tab and moving the screen.',
-  'IMP-572#src/components/hub/HubSyncPanel.tsx#1':
-    'The multi-device transports and both bulk-conflict controls live in the sync panel, so a sync change cannot leave the conflict row without a way to resolve it.',
-  'IMP-572#src/components/hub/HubBackupPanel.tsx#1':
-    'Every archive shape and the vault card stay in the backup panel, so no export entry point drifts out of the backup lane.',
-  'IMP-572#src/components/hub/HubImportsPanel.tsx#1':
-    'The native imports, the dry-run inspector, the external importers and the OCR scanner stay in the imports panel, mounted in the same order.',
-  'IMP-572#src/components/hub/useHubBackupActions.ts#1':
-    'Each archive handler keeps its own filename stamp, its lock and its emit, so the same download produces the same file and the same sentence.',
-  'IMP-572#src/components/hub/useHubImportActions.ts#1':
-    'The delta guard, the resumable folder sync and the exporter runner keep their thresholds and their port calls; only their location changed.',
-  'IMP-572#src/components/ImportExportHubScreen.tsx#1':
-    'The screen composes the six modules in the original order, so the hub renders one flat list of sections and no markup moved into a wrapper.',
   'IMP-538#scripts/merge-chunk-budget.mjs#1':
     'A conflicted budget has exactly one safe resolution, so asking a person is the defect: every ceiling is compared upward, which makes max per key the only answer that cannot hide a regression, and `--write-budget` re-records the true number afterwards.',
   'IMP-538#.gitattributes#1':
@@ -495,8 +475,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Upgrade-gate HTTP Date skew calculation must default to clock-skew-aware nowEpochMs().',
   'IMP-026#src/storage/pwaUpdateManager.ts#1':
     'Version/status manifest checks must propagate HTTP Date skew and record adjusted timestamps.',
-  'IMP-026#src/components/hub/useHubImportActions.ts#1':
-    'Archive/backup exports must lock synchronously against double-tap and record skew-adjusted pause timestamps.',
   'IMP-027#src/utils/useVirtualWindow.ts#1':
     'Zero-dependency ES2018 scroll virtualizer must remain intact with guarded ResizeObserver cleanup.',
   'IMP-027#src/storage/webSqliteAdapter.ts#1':
@@ -549,8 +527,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TypeScript exporter interface contracts must remain DOM-free for cross-platform reuse.',
   'IMP-030#src/domain/exporters/registry.ts#1':
     'Non-native exporter catalog must keep built-in formats and extensible registry hooks intact.',
-  'IMP-030#src/components/hub/HubImportsPanel.tsx#1':
-    'Hub screen must organize System Backup, Native & External Imports, and Exporters cleanly.',
   'IMP-030#src/App.tsx#1':
     'Root shell must route, lazy-load, and link banners/shortcuts cleanly to ImportExportHubScreen.',
   'IMP-030#src/components/SettingsAndSyncScreen.tsx#1':
@@ -725,8 +701,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Scanner UI must offer camera/photo/PDF capture, editable 15-slot 3-generation review, and staging into Import Review Queue.',
   'IMP-045#src/components/ExternalImporterPanel.tsx#1':
     'ExternalImporterPanel must accept staged OCR PlatformImportPreview drafts for full conflict resolution and WebP photo optimization.',
-  'IMP-045#src/components/hub/HubImportsPanel.tsx#1':
-    'ImportExportHubScreen Section 02 must mount PedigreeOcrScannerPanel connected to ExternalImporterPanel.',
   'IMP-046#src/domain/models.ts#1':
     'LedgerEntry, ProcessingLog, and YouthProjectBook domain models and normalizers must remain intact.',
   'IMP-046#src/domain/economicsLedger.ts#1':
@@ -1531,8 +1505,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The single-merge property is the entire point of this action and is invisible from the outside.',
   'IMP-112#src/domain/__tests__/mergeDeltaProperties.test.ts#1':
     'The seeds must stay fixed: a random seed turns a reproducible failure into an intermittent one.',
-  'IMP-113#src/components/hub/HubSyncPanel.tsx#1':
-    'The bulk resolver is worthless if no control reaches it, and an unlocked bulk run can interleave with a row click.',
   'IMP-113#src/hooks/workspaceStore/useSyncConflictResolution.ts#1':
     'The list form is the only route to the single-merge path; without it the bulk buttons silently fall back to one merge per conflict.',
   'IMP-114#docs/contracts/store-contract.md#1':
@@ -1698,8 +1670,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Every log read/write in the panel must go through the port; a direct crashLogger import would restore the UI→storage edge.',
   'IMP-154#src/components/AnimalEditorModal.tsx#1':
     'Photo compression is a capability, not a storage call: the editor must keep using the injectable optimiser.',
-  'IMP-155#src/components/hub/useHubImportActions.ts#1':
-    'The import hub raises async-error toasts; it must do so through the port rather than importing the log store.',
   'IMP-155#src/components/PrintPreviewModal.tsx#1':
     'Print failures are logged and toasted through the port, which keeps the modal renderable in tests without the offline log store.',
   'IMP-156#scripts/ui-storage-coupling-budget.json#1':
@@ -2860,8 +2830,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The prose chunk is data only while the budget names it; without the entry its bytes count as code and the next ledger landing needs a hand-raise again.',
   'IMP-395#scripts/verify-chunk-graph.ts#1':
     'The derived per-chunk ceiling is the whole point: a later edit that re-pins a number, or drops the source walk, puts the per-entry budget edit back on the write path.',
-  'IMP-396#src/components/hub/HubImportsPanel.tsx#1':
-    'The extension alone labelled every spreadsheet and every pedigree document the same; the registry name is the only thing that separates them — the button itself now lives in `importExport/ExportersSection.tsx`, pinned below.',
   'IMP-396#src/components/importExport/ExportersSection.tsx#1':
     'The exporter button label is the one place the registry name reaches the owner; after the section moved out of the hub screen this is where that contract has to hold.',
   'IMP-396#src/components/ExternalImporterPanel.tsx#1':
@@ -3002,8 +2970,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The pinned sweep list has to agree with what the browser can measure in both directions: a route that becomes deep-linkable and is missing from `SWEPT_ROUTES` fails until it is swept, and a `SWEPT_ROUTES` entry no `?route=` link can open fails too, because that entry claims a measurement the app would serve as the dashboard. The `link-openable route(s)` PASS line is where the routes nobody can link to are named, so a screen is never invisible by omission.',
   'IMP-418#scripts/README.md#1':
     'A gate whose table row still promises "every route in ROUTE_TITLES" is how the sweep came to be trusted for coverage it never had; the row names the route set and the failures it actually reports.',
-  'IMP-419#src/components/hub/useHubImportActions.ts#1':
-    'Cancelling `showDirectoryPicker()` rejects with `AbortError`, and the handler used to drop that rejection on the floor: no banner, no feedback, and the busy flag already reset, so the button looked dead. Keep the neutral branch separate from the error branch — a cancel is a choice, not a failure — and keep the status cleared when the next attempt starts.',
   'IMP-420#src/engine/primitives/deviceCapabilityProfile.ts#1':
     'A feature gap is not age. iOS Safari on every version fails the canvas WebP probe by design, so folding that probe into the version list makes "Older Browser Compatibility Mode" fire on the newest phone — the exact false positive a keeper reads as the app being broken. Version majors decide the verdict; a capability gap belongs in `unavailableFeatures`, where the card names what replaces it.',
   'IMP-420#src/domain/__tests__/deviceCapability.test.ts#1':
@@ -3607,8 +3573,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-555#src/storage/webSqliteAdapter.ts#1': "IMP-555's check: the adapter extends the extracted base class, keeps `withLockedWrite`, and leaves no `save*` body behind.",
   'IMP-555#src/storage/webSqliteEntityWrites.ts#1': "IMP-555's check: the entity writes, helpers and abstract lock surface live in the base class, which never imports the adapter.",
 
-  'IMP-566#vite.config.ts#1':
-    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green.",
   'IMP-566#scripts/knowledge-base.ts#1':
     "The route table must read the deep-link allowlist and module status or it misdescribes who can open a route.",
   'IMP-566#docs/knowledge/09-evaluation-and-review.md#1':
@@ -3633,4 +3597,37 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The hub's destructive actions are tested through their confirmations, so an import or export that skips its warning is caught before it can overwrite a workspace.",
   'IMP-540#src/storage/__tests__/webSqliteAdapterDarkPaths.test.ts#1':
     "The JSON fallback is the arm that keeps the app usable when SQLite cannot start, so every collection is driven through it rather than trusting the primary engine's tests.",
+  'IMP-572#src/components/ImportExportHubScreen.tsx#1':
+    'The header is where the hub is named and where a section is chosen; its jump bar must keep marking the active tab and moving the screen.',
+
+  'IMP-026#src/components/hub/useHubBackupActions.ts#1':
+    'Every archive download in the extracted backup action group still runs through archiveExportLock.runLocked, so a double tap cannot start two exports.',
+  'IMP-026#src/components/hub/useHubImportActions.ts#1':
+    'Archive/backup exports must lock synchronously against double-tap and record skew-adjusted pause timestamps.',
+  'IMP-030#src/components/hub/HubBackupPanel.tsx#1':
+    'The unified backup vault panel is mounted by the extracted backup section, so the vault cannot drift out of the backup lane.',
+  'IMP-030#src/components/hub/HubImportsPanel.tsx#1':
+    'Hub screen must organize System Backup, Native & External Imports, and Exporters cleanly.',
+  'IMP-045#src/components/hub/HubImportsPanel.tsx#1':
+    'ImportExportHubScreen Section 02 must mount PedigreeOcrScannerPanel connected to ExternalImporterPanel.',
+  'IMP-113#src/components/hub/HubSyncPanel.tsx#1':
+    'The bulk resolver is worthless if no control reaches it, and an unlocked bulk run can interleave with a row click.',
+  'IMP-155#src/components/hub/useHubImportActions.ts#1':
+    'The import hub raises async-error toasts; it must do so through the port rather than importing the log store.',
+  'IMP-396#src/components/hub/HubImportsPanel.tsx#1':
+    'The extension alone labelled every spreadsheet and every pedigree document the same; the registry name is the only thing that separates them — the button itself now lives in `importExport/ExportersSection.tsx`, pinned below.',
+  'IMP-419#src/components/hub/useHubImportActions.ts#1':
+    'Cancelling `showDirectoryPicker()` rejects with `AbortError`, and the handler used to drop that rejection on the floor: no banner, no feedback, and the busy flag already reset, so the button looked dead. Keep the neutral branch separate from the error branch — a cancel is a choice, not a failure — and keep the status cleared when the next attempt starts.',
+  'IMP-572#src/components/hub/HubBackupPanel.tsx#1':
+    'Every archive shape and the vault card stay in the backup panel, so no export entry point drifts out of the backup lane.',
+  'IMP-572#src/components/hub/HubHeader.tsx#1':
+    'The header is where the hub is named and where a section is chosen; its jump bar must keep marking the active tab and moving the screen.',
+  'IMP-572#src/components/hub/HubImportsPanel.tsx#1':
+    'The native imports, the dry-run inspector, the external importers and the OCR scanner stay in the imports panel, mounted in the same order.',
+  'IMP-572#src/components/hub/HubSyncPanel.tsx#1':
+    'The multi-device transports and both bulk-conflict controls live in the sync panel, so a sync change cannot leave the conflict row without a way to resolve it.',
+  'IMP-572#src/components/hub/useHubBackupActions.ts#1':
+    'Each archive handler keeps its own filename stamp, its lock and its emit, so the same download produces the same file and the same sentence.',
+  'IMP-572#src/components/hub/useHubImportActions.ts#1':
+    'The delta guard, the resumable folder sync and the exporter runner keep their thresholds and their port calls; only their location changed.',
 };
