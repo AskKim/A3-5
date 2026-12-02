@@ -407,7 +407,6 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['computeAnimalShowSummary', 'gcProgress', 'showWins', 'showPoints'],
       },
       {
-        // The per-animal show section moved to binderSections.ts with the binder extraction.
         filePath: 'src/domain/binderSections.ts',
         requiredSubstrings: ['computeAnimalShowSummary', 'Show Legs / GC Progress'],
       },
