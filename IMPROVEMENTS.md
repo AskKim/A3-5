@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (504)
+## Logged Improvements (505)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3218,4 +3218,10 @@ Status:     active
 Id:         IMP-541
 Why:        Finish clearing app-level chrome out of the boot-locked shell so the header popover can change without rehashing `src/App.tsx`, with its rendering untouched.
 Changed:    `src/App.tsx`, `src/components/ShellModals.tsx`, `src/domain/improvements/entries/imp-541.ts`, `src/domain/improvements/prose/imp-541.ts`, `src/domain/improvements/claims/IMP-541.json`
+Status:     active
+
+## 2026-12-02 — Each Report Family Builds Its Own Body
+Id:         IMP-542
+Why:        Break the report generator into the modules its builders actually cluster into, so a reader or an agent can work on one report family without loading three thousand lines, and prove the generated reports did not change.
+Changed:    `src/domain/reportGenerators.ts`, `src/domain/reportGenerators/reportContext.ts`, `src/domain/reportGenerators/reportHelpers.ts`, `src/domain/reportGenerators/reports/birthCalendarReports.ts`, `src/domain/reportGenerators/reports/rosterReports.ts`, `src/domain/reportGenerators/reports/incomeReports.ts`, `src/domain/reportGenerators/reports/weightReports.ts`, `src/domain/reportGenerators/reports/breedingReports.ts`, `src/domain/reportGenerators/reports/healthReports.ts`, `src/domain/reportGenerators/reports/stockReports.ts`, `src/domain/reportGenerators/reports/economicsReports.ts`, `src/domain/reportGenerators/reports/crmReports.ts`, `src/domain/__tests__/reportModules.test.ts`, `src/domain/improvements/entries/imp-542.ts`, `src/domain/improvements/prose/imp-542.ts`, `src/domain/improvements/claims/IMP-542.json`
 Status:     active

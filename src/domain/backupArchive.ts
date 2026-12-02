@@ -149,15 +149,9 @@ function sanitizePathSegment(raw: string, fallback: string): string {
   return cleaned || fallback;
 }
 
-function buildArchivePhotoEntries(
-  snapshot: WorkspaceSnapshot,
-  filterSpecies?: string
-): {
-  zipFiles: Zippable;
-  manifest: BackupPhotoManifestEntry[];
-  animalCount: number;
-  totalImageBinaryBytes: number;
-} {
+
+/** Picks and orders the photos an archive carries, with the animals that name their folders. */
+function selectArchivePhotos(snapshot: WorkspaceSnapshot, filterSpecies?: string) {
   const animals = filterSpecies
     ? snapshot.animals.filter((a) => isSameSpecies(a.species, filterSpecies))
     : snapshot.animals;
@@ -176,6 +170,78 @@ function buildArchivePhotoEntries(
       return a.sortOrder - b.sortOrder;
     });
 
+  return { photos, animalById };
+}
+
+/** The archive path and manifest row for one decoded photo; both builders share this layout. */
+function archivePhotoPlacement(
+  photo: AnimalPhoto,
+  animal: Animal | undefined,
+  decoded: NonNullable<ReturnType<typeof dataUrlToBinary>>,
+  countPerAnimal: Map<string, number>,
+  usedPaths: Set<string>
+): { archivePath: string; manifestEntry: BackupPhotoManifestEntry } {
+  const speciesFolder = sanitizePathSegment(
+    animal?.species || photo.species || 'Livestock',
+    'Livestock'
+  );
+  const animalFolderRaw = animal
+    ? [animal.tattoo, animal.name].filter(Boolean).join('_') || animal.id.slice(0, 8)
+    : `animal-${photo.animalId.slice(0, 8)}`;
+  const animalFolder = sanitizePathSegment(animalFolderRaw, photo.animalId.slice(0, 8));
+
+  const idx = (countPerAnimal.get(photo.animalId) || 0) + 1;
+  countPerAnimal.set(photo.animalId, idx);
+  const numPrefix = String(idx).padStart(2, '0');
+  const roleTag = photo.isPrimary ? 'cover' : 'photo';
+
+  const origBaseRaw = (photo.originalFileName || '').replace(/\.[^.]+$/, '');
+  const origBase = origBaseRaw ? `-${sanitizePathSegment(origBaseRaw, 'img')}` : '';
+  const ext = extensionForMime(decoded.mimeType, photo.originalFileName);
+
+  let archivePath = `photos/${speciesFolder}/${animalFolder}/${numPrefix}-${roleTag}${origBase}.${ext}`;
+  let collision = 2;
+  while (usedPaths.has(archivePath)) {
+    archivePath = `photos/${speciesFolder}/${animalFolder}/${numPrefix}-${roleTag}${origBase}-${collision}.${ext}`;
+    collision++;
+  }
+  usedPaths.add(archivePath);
+
+  const manifestEntry: BackupPhotoManifestEntry = {
+    id: photo.id,
+    species: animal?.species || photo.species,
+    animalId: photo.animalId,
+    animalName: animal?.name || '',
+    animalTattoo: animal?.tattoo || '',
+    isPrimary: photo.isPrimary,
+    sortOrder: photo.sortOrder,
+    caption: photo.caption,
+    originalFileName: photo.originalFileName || `${numPrefix}-${roleTag}.${ext}`,
+    mimeType: decoded.mimeType,
+    width: photo.width,
+    height: photo.height,
+    originalBytes: photo.originalBytes,
+    storedBytes: decoded.bytes.byteLength,
+    archivePath,
+    thumbnailDataUrl: photo.thumbnailDataUrl || '',
+    createdAt: photo.createdAt,
+    updatedAt: photo.updatedAt,
+  };
+
+  return { archivePath, manifestEntry };
+}
+
+function buildArchivePhotoEntries(
+  snapshot: WorkspaceSnapshot,
+  filterSpecies?: string
+): {
+  zipFiles: Zippable;
+  manifest: BackupPhotoManifestEntry[];
+  animalCount: number;
+  totalImageBinaryBytes: number;
+} {
+  const { photos, animalById } = selectArchivePhotos(snapshot, filterSpecies);
+
   const zipFiles: Zippable = {};
   const manifest: BackupPhotoManifestEntry[] = [];
   const usedPaths = new Set<string>();
@@ -188,57 +254,20 @@ function buildArchivePhotoEntries(
     if (!decoded || decoded.bytes.byteLength === 0) continue;
 
     const animal = animalById.get(photo.animalId);
-    const speciesFolder = sanitizePathSegment(
-      animal?.species || photo.species || 'Livestock',
-      'Livestock'
+    const { archivePath, manifestEntry } = archivePhotoPlacement(
+      photo,
+      animal,
+      decoded,
+      countPerAnimal,
+      usedPaths
     );
-    const animalFolderRaw = animal
-      ? [animal.tattoo, animal.name].filter(Boolean).join('_') || animal.id.slice(0, 8)
-      : `animal-${photo.animalId.slice(0, 8)}`;
-    const animalFolder = sanitizePathSegment(animalFolderRaw, photo.animalId.slice(0, 8));
-
-    const idx = (countPerAnimal.get(photo.animalId) || 0) + 1;
-    countPerAnimal.set(photo.animalId, idx);
-    const numPrefix = String(idx).padStart(2, '0');
-    const roleTag = photo.isPrimary ? 'cover' : 'photo';
-
-    const origBaseRaw = (photo.originalFileName || '').replace(/\.[^.]+$/, '');
-    const origBase = origBaseRaw ? `-${sanitizePathSegment(origBaseRaw, 'img')}` : '';
-    const ext = extensionForMime(decoded.mimeType, photo.originalFileName);
-
-    let archivePath = `photos/${speciesFolder}/${animalFolder}/${numPrefix}-${roleTag}${origBase}.${ext}`;
-    let collision = 2;
-    while (usedPaths.has(archivePath)) {
-      archivePath = `photos/${speciesFolder}/${animalFolder}/${numPrefix}-${roleTag}${origBase}-${collision}.${ext}`;
-      collision++;
-    }
-    usedPaths.add(archivePath);
 
     // Store images uncompressed (level 0) inside the ZIP — WebP/JPEG are already compressed
     zipFiles[archivePath] = [decoded.bytes, { level: 0 }];
     totalImageBinaryBytes += decoded.bytes.byteLength;
     uniqueAnimalsWithPhotos.add(photo.animalId);
 
-    manifest.push({
-      id: photo.id,
-      species: animal?.species || photo.species,
-      animalId: photo.animalId,
-      animalName: animal?.name || '',
-      animalTattoo: animal?.tattoo || '',
-      isPrimary: photo.isPrimary,
-      sortOrder: photo.sortOrder,
-      caption: photo.caption,
-      originalFileName: photo.originalFileName || `${numPrefix}-${roleTag}.${ext}`,
-      mimeType: decoded.mimeType,
-      width: photo.width,
-      height: photo.height,
-      originalBytes: photo.originalBytes,
-      storedBytes: decoded.bytes.byteLength,
-      archivePath,
-      thumbnailDataUrl: photo.thumbnailDataUrl || '',
-      createdAt: photo.createdAt,
-      updatedAt: photo.updatedAt,
-    });
+    manifest.push(manifestEntry);
   }
 
   return {
@@ -631,23 +660,7 @@ async function streamArchivePhotoEntries(
   animalCount: number;
   totalImageBinaryBytes: number;
 }> {
-  const animals = filterSpecies
-    ? snapshot.animals.filter((a) => isSameSpecies(a.species, filterSpecies))
-    : snapshot.animals;
-  const animalById = new Map(animals.map((a) => [a.id, a]));
-
-  const photos = (snapshot.animalPhotos ?? [])
-    .filter((p) =>
-      filterSpecies
-        ? isSameSpecies(p.species, filterSpecies) || animalById.has(p.animalId)
-        : true
-    )
-    .sort((a, b) => {
-      if (a.species !== b.species) return a.species.localeCompare(b.species);
-      if (a.animalId !== b.animalId) return a.animalId.localeCompare(b.animalId);
-      if (a.isPrimary !== b.isPrimary) return a.isPrimary ? -1 : 1;
-      return a.sortOrder - b.sortOrder;
-    });
+  const { photos, animalById } = selectArchivePhotos(snapshot, filterSpecies);
 
   const manifest: BackupPhotoManifestEntry[] = [];
   const usedPaths = new Set<string>();
@@ -660,31 +673,13 @@ async function streamArchivePhotoEntries(
     if (!decoded || decoded.bytes.byteLength === 0) continue;
 
     const animal = animalById.get(photo.animalId);
-    const speciesFolder = sanitizePathSegment(
-      animal?.species || photo.species || 'Livestock',
-      'Livestock'
+    const { archivePath, manifestEntry } = archivePhotoPlacement(
+      photo,
+      animal,
+      decoded,
+      countPerAnimal,
+      usedPaths
     );
-    const animalFolderRaw = animal
-      ? [animal.tattoo, animal.name].filter(Boolean).join('_') || animal.id.slice(0, 8)
-      : `animal-${photo.animalId.slice(0, 8)}`;
-    const animalFolder = sanitizePathSegment(animalFolderRaw, photo.animalId.slice(0, 8));
-
-    const idx = (countPerAnimal.get(photo.animalId) || 0) + 1;
-    countPerAnimal.set(photo.animalId, idx);
-    const numPrefix = String(idx).padStart(2, '0');
-    const roleTag = photo.isPrimary ? 'cover' : 'photo';
-
-    const origBaseRaw = (photo.originalFileName || '').replace(/\.[^.]+$/, '');
-    const origBase = origBaseRaw ? `-${sanitizePathSegment(origBaseRaw, 'img')}` : '';
-    const ext = extensionForMime(decoded.mimeType, photo.originalFileName);
-
-    let archivePath = `photos/${speciesFolder}/${animalFolder}/${numPrefix}-${roleTag}${origBase}.${ext}`;
-    let collision = 2;
-    while (usedPaths.has(archivePath)) {
-      archivePath = `photos/${speciesFolder}/${animalFolder}/${numPrefix}-${roleTag}${origBase}-${collision}.${ext}`;
-      collision++;
-    }
-    usedPaths.add(archivePath);
 
     const storedBytesLen = decoded.bytes.byteLength;
     const pass = new ZipPassThrough(archivePath);
@@ -695,26 +690,7 @@ async function streamArchivePhotoEntries(
     totalImageBinaryBytes += storedBytesLen;
     uniqueAnimalsWithPhotos.add(photo.animalId);
 
-    manifest.push({
-      id: photo.id,
-      species: animal?.species || photo.species,
-      animalId: photo.animalId,
-      animalName: animal?.name || '',
-      animalTattoo: animal?.tattoo || '',
-      isPrimary: photo.isPrimary,
-      sortOrder: photo.sortOrder,
-      caption: photo.caption,
-      originalFileName: photo.originalFileName || `${numPrefix}-${roleTag}.${ext}`,
-      mimeType: decoded.mimeType,
-      width: photo.width,
-      height: photo.height,
-      originalBytes: photo.originalBytes,
-      storedBytes: storedBytesLen,
-      archivePath,
-      thumbnailDataUrl: photo.thumbnailDataUrl || '',
-      createdAt: photo.createdAt,
-      updatedAt: photo.updatedAt,
-    });
+    manifest.push(manifestEntry);
   }
 
   return {
