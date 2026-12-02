@@ -1,0 +1,97 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Row 5 of `handoff-error-logging`: the persisted-write failure reporter.
+ *
+ * The eleven action suites stub `reportPersistenceFailure`, so the real
+ * `useWorkspaceStore.reportPersistenceFailure` never ran: a device-full save and
+ * a plain write error were both untested paths. These tests render the real hook,
+ * fail a real adapter write, and read the message the screen would show plus the
+ * diagnostics entry the device keeps.
+ */
+import 'fake-indexeddb/auto';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Animal } from '../../domain/models';
+import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { logDiagnosticEvent } from '../../storage/crashLogger';
+import { useWorkspaceStore } from '../useWorkspaceStore';
+import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
+
+vi.mock('../../storage/crashLogger', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../storage/crashLogger')>();
+  return { ...actual, logDiagnosticEvent: vi.fn() };
+});
+
+const logDiagnosticEventMock = vi.mocked(logDiagnosticEvent);
+
+afterEach(() => {
+  cleanup();
+  logDiagnosticEventMock.mockClear();
+});
+
+async function bootedStore(failWith: unknown) {
+  const adapter = createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot());
+  const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
+  await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
+  await waitFor(() => expect(view.result.current.snapshot).not.toBeNull(), { timeout: 10_000 });
+  await act(async () => {
+    view.result.current.setRoute('herd');
+  });
+  adapter.saveAnimal = async () => {
+    throw failWith;
+  };
+  logDiagnosticEventMock.mockClear();
+  return { view, adapter };
+}
+
+describe('reportPersistenceFailure — the real reporter', () => {
+  it('turns a full device into the storage-recovery message and a diagnostics entry', async () => {
+    const quotaErr = Object.assign(new Error('QuotaExceededError'), {
+      name: 'QuotaExceededError',
+    });
+    const { view } = await bootedStore(quotaErr);
+    const draft = {
+      ...view.result.current.snapshot!.animals[0],
+      id: 'row5-quota-animal',
+      name: 'Render Test Ewe',
+    } as Animal;
+
+    await act(async () => {
+      await view.result.current.saveAnimal(draft);
+    });
+
+    expect(view.result.current.errorMessage).toBe(
+      'Device storage is full while trying to save Render Test Ewe. Open Recovery & Backups to download a backup, switch photos to Compact (960px), or free device space.'
+    );
+    expect(logDiagnosticEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: 'error',
+        message: 'save Render Test Ewe failed',
+        error: quotaErr,
+      })
+    );
+  });
+
+  it('turns any other write failure into the generic message that names the cause', async () => {
+    const { view } = await bootedStore(new Error('write blocked'));
+    const draft = {
+      ...view.result.current.snapshot!.animals[0],
+      id: 'row5-generic-animal',
+      name: 'Render Test Ewe',
+    } as Animal;
+
+    await act(async () => {
+      await view.result.current.saveAnimal(draft);
+    });
+
+    expect(view.result.current.errorMessage).toBe(
+      'Could not save Render Test Ewe: write blocked'
+    );
+    expect(logDiagnosticEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({ level: 'error', message: 'save Render Test Ewe failed' })
+    );
+  });
+});
