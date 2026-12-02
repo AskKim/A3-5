@@ -97,7 +97,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 584 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 586 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -201,6 +201,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-422.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-422.
 - `src/domain/improvements/entries/imp-423.ts` — `pedigree-domain` — Every way the export canary fails now says why, and a recorded failure really cools the retry off.
 - `src/domain/improvements/prose/imp-423.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-423.
+- `src/domain/improvements/entries/imp-424.ts` — `pedigree-domain` — The always-loaded rules keep their meaning and lose their wall, with the detail on named pages under `docs/agent/`.
+- `src/domain/improvements/prose/imp-424.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-424.
 - `src/domain/improvements/entries/imp-369.ts` — `pedigree-domain` — The Admin operator documents: the pre-release sweep and the agent rules, read in place.
 - `src/domain/improvements/entries/imp-378.ts` — `pedigree-domain` — The OPFS prune warning and the backup-flush result are checked, including the count that accumulates across two prunes.
 - `src/domain/improvements/entries/imp-375.ts` — `pedigree-domain` — The preflight scripts folder keeps its lowercase rule, so `preflight:lint` is green again.

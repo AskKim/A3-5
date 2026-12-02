@@ -228,7 +228,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action:
           'If you want it, cut it and exclude the publishing and Android-build workflows so a test copy cannot release anything.',
         doneWhen: 'The branch exists with the publishing workflows excluded, or you have decided against it.',
-        evidence: [{ path: 'AGENTS.md', contains: 'Personal/test branch' }],
+        evidence: [{ path: 'docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md', contains: 'Personal/test branch' }],
       },
     ],
   },
