@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1417
+- **Total Non-Test Source Modules:** 1418
 - **Reusable Framework (non-content-specific):** 69 (4.9%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1348 (95.1%)
-  - Domain Engines (`src/domain/`): 1084
+- **Content-Specific Modules:** 1349 (95.1%)
+  - Domain Engines (`src/domain/`): 1085
   - App Composition & Configs (`src/app/`): 35
   - Storage Adapters & Workers (`src/storage/`): 33
   - Native Bridge (`src/native/`): 1
@@ -120,9 +120,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1348)
+## 2. Content-Specific Modules (1349)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (1084)
+### Domain Engines & Compatibility Facades (`src/domain/`) (1085)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1202,6 +1202,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/syncAndExports/thermalCageCard.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncConflictExpiry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncOutbox.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/syncOutbox/conflictTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncOutbox/diffing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncOutbox/merge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncRetention.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

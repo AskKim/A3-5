@@ -3127,8 +3127,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The workspace-vocabulary rename is only safe if the reader accepts both names and a real boolean for the onboarding flag; anything stricter drops an existing workspace\\\\\'s name on restore.',
   'IMP-461#src/engine/storage/trackedTransaction.ts#1':
     'The runner is the only place the transaction is tracked now; if that call disappears, nothing aborts or untracks these transactions and a save can hang on a stalled write.',
-  'IMP-462#src/domain/syncOutbox/diffing.ts#1':
-    'The allocator must stay a function reference so each operation gets its own counter; calling it while building the envelope would hand every field in one write the same counter.',
   'IMP-482#scripts/verify-module-hidability.ts#1':
     'The gate is what makes a new module declare a way out of the build; dropping the gaps call turns it into a stub-path linter.',
   'IMP-482#scripts/prerender.ts#1':
