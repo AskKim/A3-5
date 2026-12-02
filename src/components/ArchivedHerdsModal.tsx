@@ -25,6 +25,7 @@ import React, { useMemo, useState } from 'react';
 import { ArchivedHerdIndexEntry } from '../domain/backupVault';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 
 interface ArchivedHerdsModalProps {
   isOpen: boolean;
@@ -112,15 +113,10 @@ export function ArchivedHerdsModal({
   };
 
   return (
-    <div
-      ref={dialogRef}
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="archived-herds-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <DialogShell
+      dialogRef={dialogRef}
+      ariaLabelledBy="archived-herds-modal-title"
+      onBackdropDismiss={onClose}
       className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-90vh flex flex-col overflow-hidden focus:outline-none">
@@ -355,6 +351,6 @@ export function ArchivedHerdsModal({
           )}
         </div>
       </div>
-    </div>
+    </DialogShell>
   );
 }
