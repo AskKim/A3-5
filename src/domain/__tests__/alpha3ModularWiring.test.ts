@@ -149,16 +149,30 @@ describe('Alpha 3 Modular Boundary & Integration Verification', () => {
     }
 
     for (const featureDir of featureDirs) {
-      const siblingPattern = new RegExp(
-        `from\\s+['"](?:@features/(?!${featureDir}(?:['"/]))|\\.{2}/(?!featureModule\\.interface))`
-      );
-      const featureFiles = collectTsFiles(path.join(ROOT_DIR, 'src/features', featureDir));
+      const featureRoot = path.join(ROOT_DIR, 'src/features', featureDir);
+      const siblingPattern = new RegExp(`from\\s+['"]@features/(?!${featureDir}(?:['"/]))`);
+      const sharedInterface = path.join(ROOT_DIR, 'src/features', 'featureModule.interface');
+      const featureFiles = collectTsFiles(featureRoot);
       for (const filePath of featureFiles) {
         const text = fs.readFileSync(filePath, 'utf8');
         expect(text, `Forbidden @app import in ${filePath}`).not.toMatch(
           /from\s+['"](?:@app|\.\.\/\.\.\/app)/
         );
         expect(text, `Cross-feature import detected in ${filePath}`).not.toMatch(siblingPattern);
+        // A relative parent import is only a cross-feature import when it leaves this feature's
+        // folder: resolving it is what lets a test under `__tests__/` reach `../helper` while a
+        // climb into a sibling feature still fails.
+        for (const match of text.matchAll(/from\s+['"](\.[^'"]*)['"]/g)) {
+          const resolved = path.resolve(path.dirname(filePath), match[1]);
+          const staysInside =
+            resolved === featureRoot || resolved.startsWith(featureRoot + path.sep);
+          expect(
+            staysInside ||
+              resolved === sharedInterface ||
+              resolved === `${sharedInterface}.ts`,
+            `Cross-feature import detected in ${filePath}: ${match[1]} leaves src/features/${featureDir}`
+          ).toBe(true);
+        }
       }
     }
   });

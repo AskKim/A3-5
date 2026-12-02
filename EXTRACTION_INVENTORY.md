@@ -30,15 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-<<<<<<< HEAD
 ## 1. `src/engine/` & `src/domain/` File-by-File Inventory (1159 Non-Test Files: 37 in `src/engine/`, 1122 in `src/domain/`)
-=======
-<<<<<<< HEAD
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (1133 Non-Test Files: 37 in `src/engine/`, 1096 in `src/domain/`)
-=======
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (1116 Non-Test Files: 36 in `src/engine/`, 1080 in `src/domain/`)
->>>>>>> origin/main
->>>>>>> origin/main
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -112,7 +104,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-<<<<<<< HEAD
 ### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 1095 files)
 - `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — One entry module and one prose module per improvement (994 files), listed as one group so a new entry never grows this list.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -332,7 +323,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 ### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 1053 files)
-<<<<<<< HEAD
 - `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — One entry module and one prose module per improvement (994 files), listed as one group so a new entry never grows this list.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
