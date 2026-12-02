@@ -42,15 +42,18 @@ export const IMP_495: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/components/SpeciesDashboardScreen.tsx',
+      // The mount moved into the extracted list body, so the token check follows it there; keeping
+      // the screen path here would have made the entry red while the chips were still mounted.
+      filePath: 'src/components/speciesDashboard/SpeciesCagesList.tsx',
       requiredSubstrings: [
-        '<SpeciesCagesList',
-        'handleUnassignFromCage={handleUnassignFromCage}',
+        '<CageOccupantChips',
+        'onUnassign={handleUnassignFromCage}',
+        'isUnassignBusy={(animalId) =>',
       ],
     },
     {
-      filePath: 'src/components/speciesDashboard/SpeciesCagesList.tsx',
-      requiredSubstrings: ['export function SpeciesCagesList', 'Assign animal to ${c.label}'],
+      filePath: 'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',
+      requiredSubstrings: ['Housing view mode'],
     },
   ],
 };

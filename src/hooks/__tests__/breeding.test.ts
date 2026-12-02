@@ -123,6 +123,30 @@ describe('logBreedingAction', () => {
     expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
   });
 
+  it('reports a failed pairing instead of toasting success', async () => {
+    const deps = makeDeps();
+    (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error('disk full')
+    );
+
+    const ok = await logBreedingAction(deps, {
+      sire,
+      dam,
+      bredDateIso: '2026-02-01',
+      status: 'Bred',
+      notes: '',
+      autoScheduleChores: true,
+    });
+
+    expect(ok).toBe(false);
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'save breeding record',
+      expect.any(Error)
+    );
+    expect(deps.notify).not.toHaveBeenCalled();
+    expect(deps.reloadFromAdapter).not.toHaveBeenCalled();
+  });
+
   it('quick-adds a missing parent and flags it for attention', async () => {
     const deps = makeDeps();
     const ok = await logBreedingAction(deps, {
@@ -219,6 +243,32 @@ describe('recalculateBreedingPostBirthTasksAction', () => {
     expect(deps.adapter.saveTasksBatch).not.toHaveBeenCalled();
   });
 
+  it('reports a failed chore shift instead of claiming the chores moved', async () => {
+    const deps = makeDeps({
+      breedings: [breeding({ actualBirthDateIso: '2026-01-30', status: 'Born' })],
+      tasks: [
+        task({
+          id: 't1',
+          category: 'Weaning',
+          title: 'Wean kits: first litter',
+          dueDateIso: '2026-12-01',
+        }),
+      ],
+    });
+    (deps.adapter.saveTasksBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error('quota')
+    );
+
+    const ok = await recalculateBreedingPostBirthTasksAction(deps, 'b1');
+
+    expect(ok).toBe(false);
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'recalculate post-birth chores',
+      expect.any(Error)
+    );
+    expect(deps.notify).not.toHaveBeenCalled();
+  });
+
   it('says so when chores already match the birth date', async () => {
     const deps = makeDeps({ breedings: [breeding({ actualBirthDateIso: '2026-01-30' })], tasks: [] });
     const ok = await recalculateBreedingPostBirthTasksAction(deps, 'b1');
@@ -238,6 +288,24 @@ describe('completeBreedingTaskWithOutcomeAction', () => {
     expect(ok).toBe(true);
     expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
     expect(deps.notify).toHaveBeenCalledWith('Chore marked complete.');
+  });
+
+  it('reports a failed checkoff instead of marking the chore complete', async () => {
+    const deps = makeDeps();
+    (deps.adapter.saveTask as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error('locked')
+    );
+
+    const ok = await completeBreedingTaskWithOutcomeAction(deps, task(), {
+      kind: 'palpated_positive',
+    });
+
+    expect(ok).toBe(false);
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'complete breeding outcome chore',
+      expect.any(Error)
+    );
+    expect(deps.notify).not.toHaveBeenCalled();
   });
 
   it('promotes a positive palpation to Palpated Positive', async () => {
