@@ -3267,33 +3267,75 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-495#src/components/speciesDashboard/CageOccupantChips.tsx#1':
     'The occupant chips are exported on their own so a cage card can be rendered without the hub, while the busy flag and unassign call stay with the screen.',
   'IMP-495#src/components/SpeciesDashboardScreen.tsx#1':
-    'The dashboard must mount the cages list with the same unassign handler, or a chip\'s remove action and the busy lock can drift apart.',
-  'IMP-495#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
-    'The cage list is exported on its own so the housing view renders without the hub, with assignment and removal still driven by the screen\'s handlers.',
+    'The dashboard must mount the extracted chips with the same unassign handler and busy test, or a slow unassign can be pressed twice.',
+  'IMP-498#scripts/audit-docs.ts#1':
+    'The sixth check and the widened index check are the whole point of IMP-498: without them a docs page can silently lose its plain-English half or fall out of `docs/README.md` again.',
+  'IMP-498#docs/documentation-audit.md#1':
+    'The audit record is the evidence a later sweep starts from; its findings, its exclusions and the reason READMEs were not relabelled must survive so the decisions are not re-litigated from memory.',
+  'IMP-498#docs/README.md#1':
+    'The index is the only map of the internal pages; the pages this change added must stay linked, and the audience pair keeps the map readable before its tables.',
+  'IMP-498#docs/agent/AGENT_READING_MAP.md#1':
+    'The budget number is what an agent trusts when deciding whether a rule can grow; quoting a stale percentage is how the file quietly overruns its ceiling.',
+  'IMP-498#scripts/README.md#1':
+    'The gate table is where a reader learns what `audit:docs` protects; an outdated description hides the docs-page check from the next person adding a page.',
+  'IMP-498#src/components/README.md#1':
+    'The component map must name the extracted dashboard pieces, or the next screen extraction adds another module no README can point at.',
   'IMP-499#src/components/speciesDashboard/CagesNewCageForm.tsx#1':
-    'The Add Location form is exported on its own so it can be rendered without the hub, while the field state, the advanced-section flag and the submit lock stay with the screen.',
+    'The Add Location form is exported on its own so a cage can be added without rendering the whole hub, while its field state and submit stay with the screen.',
   'IMP-499#src/components/SpeciesDashboardScreen.tsx#1':
-    'The dashboard must mount the extracted form with the same submit handler and advanced flag, or a typed field or an open section is lost on re-render.',
+    'The dashboard must mount the extracted form with the same open-section and submit handlers; an inline copy is how the tested form and the shipped one drift.',
   'IMP-499#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The render test proves the extracted form is still reachable from the housing view after the split.',
+    'The render test is what keeps the extracted Add Location form reachable from the housing view after the split.',
   'IMP-500#src/components/speciesDashboard/SpeciesShowsHeader.tsx#1':
-    'The shows header is exported on its own so the show list can be rendered without the hub, while the add-show editor and reorder controls stay with the screen.',
+    'The shows header is exported on its own so the show list can be rendered without the hub, while every toggle and handler stays with the screen.',
   'IMP-500#src/components/SpeciesDashboardScreen.tsx#1':
-    'The dashboard must mount the extracted header with the same add-show and reorder wiring, or the header loses its only actions.',
+    'The dashboard must mount the extracted shows header with the same handlers; an inline copy would let the tested header and the shipped one diverge.',
   'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The render test is what keeps the extracted shows header visible with its Add Show action inside the hub.',
+    'The render test proves the extracted shows header still reaches the housing view after the split.',
+  'IMP-490#src/storage/__tests__/archiveAndImportWorker.test.ts#1':
+    'The worker only ran behind the client fallback before this: an untested message kind could ship a wrong reply for a photo-heavy backup and no other suite would notice, because every caller has a working main-thread path.',
+  'IMP-490#src/storage/__tests__/archiveAndImportWorkerOpfs.test.ts#1':
+    'The OPFS branch is the one mobile uses: a staged temp file must come back with its counts and no transfer list, and the null-staging fallback must still return real bytes.',
+  'IMP-490#src/components/__tests__/herdScreenStoreProps.test.ts#1':
+    'This seam replaced 37 attributes in App.tsx; pinning the sentinel second argument and the silent settings patch is what stops the wiring drifting back into the shell.',
+  'IMP-490#src/components/__tests__/herdScreenPrintAndArchive.render.test.tsx#1':
+    'Print and archive are the paths a keeper uses offline on a phone, and they are the ones the registry suite never opened: the preview assembly, its photo hydration and the batch layout switch all lived untested.',
+  'IMP-490#src/storage/__tests__/webSqliteAdapterJsonFallbackCollections.test.ts#1':
+    'When SQLite cannot start, the fallback store is the only copy of the herd; a single writer missing from it loses a whole collection for the session, and only a real write-then-read sweep proves it does not.',
+  'IMP-490#src/storage/__tests__/support/collectionFixtures.ts#1':
+    'One row per collection shared by both suites: a fixture changed here is exercised on the SQLite path and the JSON fallback path, so the two cannot test different shapes.',
+  'IMP-490#src/components/__tests__/DevelopmentErrorBoundary.render.test.tsx#1':
+    'The boundary is the only thing between a developer-tools fault and the rest of the app; the retry and both exit paths are what a keeper actually has when that panel fails.',
+  'IMP-490#src/components/__tests__/CalendarIntegrationModals.render.test.tsx#1':
+    'The offline notice and the always-available .ICS download are the promise the dialog makes; a signed-out or offline branch that silently disappears leaves a chore with no way to reach a calendar.',
+  'IMP-490#src/app/__tests__/pedigreePdfActions.test.ts#1':
+    'The logo precedence and the farm-header opt-out decide what lands on a printed certificate, and the raster widths are what keep a phone photo from bloating the PDF.',
+  'IMP-495#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
+    'The occupant chips row is the only place a cage\'s animals are rendered; leaving it inline in the list is what would duplicate the chip markup for every cage.',
   'IMP-501#src/storage/localSyncChannels.ts#1':
-    'One runner owns the abort, error and complete arms, so a call site cannot reintroduce a second copy of the settlement logic that the helper exists to delete.',
+    'Eleven transaction bodies re-assigned the handlers runTrackedTx already settles, so the helper\'s own arms were inert and each site carried the block the helper exists to delete.',
   'IMP-501#src/storage/__tests__/runTrackedTx.test.ts#1':
-    'The suite pins the phase and settlement the runner reports, which is the contract every migrated call site now depends on.',
+    'The runner suite pins the settle, abort and swallow paths in one place, which is what makes deleting the eleven copies a behaviour-preserving change rather than a hope.',
   'IMP-502#src/components/DialogShell.tsx#1':
-    'The shell owns only the dialog role, backdrop dismissal and the one focus contract every modal already used, leaving per-modal layout and aria wiring in place.',
+    'Eight modals repeat the same dialog skeleton with varying focus, labelling and backdrop behaviour; the shell keeps the skeleton and the aria wiring in one place while each modal keeps its own props.',
   'IMP-503#src/components/__tests__/activeSpeciesDataFixture.ts#1':
-    'The shared builder keeps one definition of the ActiveSpeciesData literals the render suites inline, so a new field is added in one place rather than thirteen.',
+    'Thirteen render suites hand-build the same ActiveSpeciesData literal; the builder keeps those fixtures from drifting while leaving the deriving helpers (activeDataFrom) alone.',
   'IMP-504#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
-    'The cages list body is exported on its own so the housing view renders without the hub, while editing state, the assign lock and the over-capacity confirm stay with the screen.',
+    'The Cages List Body Moves Out tracks this invariant in `SpeciesCagesList.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
   'IMP-504#src/components/SpeciesDashboardScreen.tsx#1':
-    'The dashboard must mount the extracted list with the same editing id, assign lock and handlers, or the Assign Anyway confirm can be bypassed.',
+    'The Cages List Body Moves Out tracks this invariant in `SpeciesDashboardScreen.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
   'IMP-504#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The render test keeps the extracted list reachable from the housing view after the split.',
+    'The Cages List Body Moves Out tracks this invariant in `speciesDashboardCageAndShow.render.test.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
+  'IMP-509#src/components/speciesDashboard/SpeciesFeedBlock.tsx#1':
+    'The feed card is exported on its own so the lot ledger can be rendered without the hub, while the batches, reorder controls and navigation stay with the screen.',
+  'IMP-509#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted card with the same summary and navigation props, or the recall flag and stock figures can disagree with the store.',
+  'IMP-509#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test keeps the extracted feed card reachable from the dashboard after the split.',
+  'IMP-510#src/components/speciesDashboard/SpeciesShowsList.tsx#1':
+    'The shows list is exported on its own so the schedule can be rendered without the hub, while edit, delete and remark-card handlers stay with the screen.',
+  'IMP-510#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted list with the same edit and delete handlers, or a row action reaches the wrong show.',
+  'IMP-510#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test is what proves the extracted shows list still renders its rows and empty state inside the hub.',
 };

@@ -79,7 +79,7 @@ page differs by. It can also run standalone (`tsx scripts/prerender.ts --dist di
 | Command | File | Writes |
 | --- | --- | --- |
 | `npm run list:modules` | `list-modules.ts` | Nothing; prints the live split. |
-| `npm run audit:docs` | `audit-docs.ts` | Documentation drift: a `src` module no README (own or ancestor) names, a code file without its `PART 1` / `PART 2` header, a `src` README missing from `docs/README.md` or a gate missing from this table, and a README citing a code file the repo does not own. Boot-locked entries are excluded by name. Runs in `npm run verify` with `--check`, so any finding fails the build. |
+| `npm run audit:docs` | `audit-docs.ts` | Documentation drift: a `src` module no README (own or ancestor) names, a code file without its `PART 1` / `PART 2` header, a `src` README or `docs/**` page missing from `docs/README.md` or a gate missing from this table, a README citing a code file the repo does not own, and an internal documentation page without both halves (Part 1 first; generated, portable, archive and plan files excluded). Boot-locked entries are excluded by name. Runs in `npm run verify` with `--check`, so any finding fails the build. |
 | `npx tsx scripts/list-modules.ts --write` | `list-modules.ts` | `MODULES.md`. |
 | `npm run regen:ledgers` | `regen-ledgers.ts` | `IMPROVEMENTS.md` and `PROMPT_CHANGES.md` from their registries. |
 | `npx tsx scripts/verify-inventory.ts --write` | `verify-inventory.ts` | The leading counts in `EXTRACTION_INVENTORY.md` only. |

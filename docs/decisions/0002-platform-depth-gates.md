@@ -1,5 +1,13 @@
 # ADR 0002 — Every platform-depth guarantee has a gate that fails on its own regression
 
+## PART 1 — FOR HUMANS
+
+A quality promise only counts if something fails when it breaks. This decision pairs each platform
+guarantee — quota recovery, migrations, the native bridge, sync, bundle size and so on — with a named
+check that goes red when the guarantee goes away.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 - **Status:** accepted (2026-11-28)
 - **Context:** Alpha 3 added a run of adversarial suites over the parts that hurt when they break —
   quota recovery, schema migrations, the native bridge, the update governor, the crash-logger ring
