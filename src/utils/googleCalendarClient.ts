@@ -46,7 +46,7 @@ export const GOOGLE_CALENDAR_OAUTH_SCOPES: readonly string[] = [
   ...GOOGLE_CALENDAR_IDENTITY_SCOPES,
 ];
 
-const GOOGLE_CALENDAR_PKCE_PENDING_SS_KEY = 'pedigree.calendarPkcePending.v1';
+const GOOGLE_CALENDAR_PKCE_PENDING_SS_KEY = 'app.calendarPkcePending.v1';
 const GOOGLE_CALENDAR_OAUTH_STATE_PREFIX = 'cpcal_';
 const GOOGLE_CALENDAR_TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
 

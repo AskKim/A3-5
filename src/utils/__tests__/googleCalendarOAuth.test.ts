@@ -26,7 +26,7 @@ import {
 
 const ORIGIN = 'https://app.test';
 const PATH = '/Pedigree/';
-const PENDING_KEY = 'pedigree.calendarPkcePending.v1';
+const PENDING_KEY = 'app.calendarPkcePending.v1';
 const realLocation = window.location;
 
 let assignMock: Mock;
