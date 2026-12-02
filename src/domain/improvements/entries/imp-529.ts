@@ -18,7 +18,7 @@ import type { ImprovementEntry } from '../types';
 
 export const IMP_529: ImprovementEntry = {
   id: 'IMP-529',
-  claimToken: '76166221-1260-49dc-b42c-066d4566a88a',
+  claimToken: '21be5674-93b5-42b7-9db1-5991d4d6e6e7',
   title: 'The HerdBoss Import Is One Runner Over Named Passes',
   category: 'diagnostics-sync',
   release: 'alpha-3',

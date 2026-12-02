@@ -3380,7 +3380,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-527#src/hooks/workspaceStore/README.md#1':
     "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`205-key public surface`, `1,726`) are what keep that promise in `src/hooks/workspaceStore/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-529#src/domain/importers/herdBossImporter.ts#1':
-    "The check is one invariant of IMP-529 (`The HerdBoss Import Is One Runner Over Named Passes`): these tokens (`function runHerdBossImport(`, `function prepareHerdBossImport(`, `function importPrimaryTables(`, `function resolveSireDamReferences(`, `function importSecondaryRecords(`, `function stagePhotosAndFinishImport(`, `return runHerdBossImport(inputs, existingSnapshot, options);`) are what keep that promise in `src/domain/importers/herdBossImporter.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
+    'The importer is now a runner over named passes, so a failure names the pass that broke instead of one anonymous import body.',
   'IMP-531#sites/README.md#1':
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`## What each file does`, `npm run sites:stage`, `gitignored`) are what keep that promise in `sites/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-531#.github/WORKFLOWS_GUIDE.md#1':
