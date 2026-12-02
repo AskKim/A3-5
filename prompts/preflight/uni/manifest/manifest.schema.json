@@ -6,6 +6,42 @@
   "additionalProperties": false,
   "required": ["steps"],
   "properties": {
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The coverage register: which step owns which report, which triage family each audit family belongs to, how old a triage line may be, and which gate-like script is deliberately owned by nobody. It exists so `preflight-lint.mjs` can fail on a report or a gate that no step owns, instead of every track silently stopping while the structural checks stay green.",
+      "properties": {
+        "reports": {
+          "type": "object",
+          "description": "Step id -> report paths that must exist once the step has a completed history entry.",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^reports/[a-z0-9-]+\\.md$" }
+          }
+        },
+        "triage": {
+          "type": "object",
+          "description": "Triage family -> the step ids that may write that family's `_triage.md` line. A completed owner must have at least one dated line; a line whose family is missing here is an orphan.",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+          }
+        },
+        "staleDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365,
+          "description": "A triage family whose newest dated line is older than this is stale, because a stale audit reads like today's verdict."
+        },
+        "excludedGates": {
+          "type": "object",
+          "description": "Gate-like script -> why no step owns it. An empty reason is not a decision.",
+          "additionalProperties": { "type": "string", "minLength": 20 }
+        }
+      }
+    },
     "steps": {
       "type": "array",
       "items": {
@@ -33,7 +69,8 @@
             "type": "string",
             "description": "The parenthetical instruction rendered onto the launcher step line."
           },
-          "description": { "type": "string" }
+          "description": { "type": "string" },
+          "report": { "type": "string", "pattern": "^reports/[a-z0-9-]+\\.md$" }
         }
       }
     }

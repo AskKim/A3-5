@@ -17,7 +17,7 @@
 - Never as part of ordinary work. `pf-launcher-uni.md` is the sweep for that, and it runs to the
   end without a human gate.
 - **After the sweep, never instead of it.** The precondition below is enforced by the logger.
-- 4 steps (2 needing no local environment, 2 needing one).
+- 5 steps (2 needing no local environment, 3 needing one).
 
 ## Precondition: A Finished Sweep
 
@@ -40,6 +40,7 @@ over one is exactly the false completion this split exists to prevent.
 - [ ] `[REUSABLE]` `[ai-studio | freebuff]` `step_id: release-check-p1` — `prompts/preflight/uni/run/release-check.md` (read ONLY `<!-- RELEASE_CHECK_1_START -->` through `<!-- RELEASE_CHECK_1_END -->`).
 - [ ] `[REUSABLE]` `[ai-studio | freebuff]` `step_id: ver-update` — `prompts/preflight/uni/run/ver-update.md` (SemVer & changelog sync; the duplicate guard stops a repeat).
 - [ ] `[REUSABLE]` `[antigravity | freebuff]` `step_id: release-check-p2` — `prompts/preflight/uni/run/release-check.md` (read ONLY `<!-- RELEASE_CHECK_2_START -->` through `<!-- RELEASE_CHECK_2_END -->`; its post-merge smoke is human-assisted). **HUMAN GATE** — logs `awaiting_human` and queues its items in `docs/HUMAN_ACK.md`; the release workflow refuses to cut until they are signed off with `npm run human-ack -- sign <id>` (or `--human-signoff "<who/how>"` on the step).
+- [ ] `[REUSABLE]` `[antigravity | freebuff]` `step_id: release-recovery` — `prompts/preflight/uni/run/release-recovery.md` (rollback anchors, forward-only site/tag/APK routes, hotfix and backport plan; owner rows HUM-12/13).
 - [ ] `[REUSABLE]` `[antigravity | freebuff]` `step_id: release-plan` — `prompts/preflight/uni/run/release-plan.md` (release cut, post-deploy smoke test, human-only sign-off that is listed rather than performed). **HUMAN GATE** — logs `awaiting_human` and queues its items in `docs/HUMAN_ACK.md`; the release workflow refuses to cut until they are signed off with `npm run human-ack -- sign <id>` (or `--human-signoff "<who/how>"` on the step).
 
 ## Human Gates

@@ -131,6 +131,8 @@ export const HUMAN_REGISTER_OWNER_CHECKS: readonly HumanOwnerCheck[] = Object.fr
   { id: 'HUM-8', label: 'v* tag rule: Settings → Rules → Rulesets → New ruleset → New tag ruleset → Target tags "v*" → Enforcement Active → tick "Restrict deletions" and "Block force pushes" → Create. Done when a published tag is never moved or deleted, which is what makes it immutable.' },
   { id: 'HUM-9', label: 'Dependabot in both repos: AskKim/A3-5 and AskKim/Pedigree → Settings → Security and quality → Advanced security → "Dependabot alerts" on, then "Dependabot security updates" on; .github/dependabot.yml adds weekly npm, gradle and actions PRs. Done when a dependabot[bot] PR exists — the alerts API answers 403 saying "disabled" only while the feature is off, and "not accessible" once it is on.' },
   { id: 'HUM-10', label: 'Private vulnerability reporting on the live repo (AskKim/Pedigree): Settings → Security and quality → Advanced security → "Private vulnerability reporting" → Enable. Done when a signed-out visitor sees "Report a vulnerability" on `/security/advisories`, which is the route SECURITY.md sends a reporter to — the owner signed in as admin sees "New draft security advisory" instead, because admins open advisories directly rather than filing reports.' },
+  { id: 'HUM-12', label: 'Rollback anchors confirmed: the last good site commit, the last shipped APK `versionCode` and the last tag in `prompts/preflight/uni/reports/release-recovery.md` are still the versions you would return to, and none of them was guessed.' },
+  { id: 'HUM-13', label: 'Recovery route accepted: you have read the unpublish/revert path, the next patch number and the signing-certificate check, and you accept cutting this release with that way back (or you have recorded why no way back is needed).' },
   { id: 'HUM-5', label: 'Legal/licensing sign-off on `THIRD_PARTY_NOTICES.md`, and Search Console submission when the sitemap changed.' },
   { id: 'HUM-6', label: 'Final go/no-go on publishing the GitHub Release and updating the live site.' },
 ]);
@@ -378,7 +380,8 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         id: 'agents-coverage',
         title: 'Coverage — the dashboard screen and the components area',
         summary: 'Components are the thinnest coverage area, and the largest screen holds the biggest untested block.',
-        action: 'Nothing for you; the coverage thread resumes when picked up.',
+        action:
+          'Nothing for you; the coverage thread resumes when picked up. The one owner call left is on paper only: the archived-or-live verdict for the plan, if it ever comes up again.',
         doneWhen: 'The coverage plan resumes and closes.',
         evidence: [{ path: 'docs/plans/handoff-coverage-ratchet.yaml', contains: '[WIP]' }],
         plan: 'docs/plans/handoff-coverage-ratchet.yaml',
