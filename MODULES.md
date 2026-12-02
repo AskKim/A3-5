@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1318
+- **Total Non-Test Source Modules:** 1319
 - **Reusable Framework (non-content-specific):** 68 (5.2%)
   - Engine Foundation (`src/engine/`): 36
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1250 (94.8%)
+- **Content-Specific Modules:** 1251 (94.8%)
   - Domain Engines (`src/domain/`): 999
   - App Composition & Configs (`src/app/`): 35
   - Storage Adapters & Workers (`src/storage/`): 33
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 64
-  - UI Screens & Modals (`src/components/`): 114
+  - UI Screens & Modals (`src/components/`): 115
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -119,7 +119,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1250)
+## 2. Content-Specific Modules (1251)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (999)
 
@@ -1278,7 +1278,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (114)
+### Content-Specific UI Screens & Modals (`src/components/`) (115)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1382,6 +1382,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/speciesDashboard/SpeciesFeedBlock.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/SpeciesPulseStrip.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/SpeciesShowEditorHeader.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesDashboard/SpeciesShowResultsEditor.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/SpeciesShowsHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/SpeciesShowsList.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/SpeciesShowWithdrawalWarning.tsx` | Content-specific React screen, panel, or modal component. |
