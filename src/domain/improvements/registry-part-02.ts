@@ -1010,7 +1010,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteEntityWrites.ts',
         requiredSubstrings: ['saveCareLogsBatch'],
       },
       {

@@ -396,7 +396,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteEntityWrites.ts',
         requiredSubstrings: [
           'normalizeShowResults',
         ],
@@ -595,7 +595,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['captureFeedTagWithPreCompressionOcr', 'optimizeImageBlob'],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteEntityWrites.ts',
         requiredSubstrings: ['feed_batches', 'feed_allocations', 'saveFeedBatchesBatch'],
       },
       {
@@ -716,7 +716,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteEntityWrites.ts',
         requiredSubstrings: [
           'ledger_entries',
           'processing_logs',
@@ -918,7 +918,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteEntityWrites.ts',
         requiredSubstrings: [
           'client_contacts',
           'waitlist_entries',
@@ -1022,7 +1022,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['family_portrait', 'iagarb_angora'],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteEntityWrites.ts',
         requiredSubstrings: ['wool_harvests', 'saveWoolHarvest', 'deleteWoolHarvest'],
       },
       {
