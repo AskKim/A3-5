@@ -846,8 +846,12 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
       buildPreview({ animals: [incomingAnimal()], stagedPhotos: [stagedPhoto()] })
     );
 
-    const caution = screen.getByRole('note');
-    expect(caution.textContent).toMatch(/Memory Caution/i);
+    // The sample-replacement notice is a second `note` once the preview detects sample rows, so the
+    // caution is found by its own wording rather than by being the only note on the page.
+    const caution = screen
+      .getAllByRole('note')
+      .find((note) => /Memory Caution/i.test(note.textContent ?? ''));
+    expect(caution?.textContent).toMatch(/Memory Caution/i);
 
     fireEvent.click(screen.getByRole('button', { name: /Switch Import Photos to Compact \(960px\)/i }));
 

@@ -699,9 +699,7 @@ describe('wiped-storage recovery', () => {
     expect(h.setActiveSpeciesName).toHaveBeenCalledWith('Rabbit');
     expect(h.clearLocalSyncAndBackupReminderState).toHaveBeenCalledTimes(1);
     expect(h.refreshVaultAndArchives).toHaveBeenCalledTimes(1);
-    expect(h.notify).toHaveBeenCalledWith(
-      'Initialized fresh starter herds (2 sample animals).'
-    );
+    expect(h.notify).toHaveBeenCalledWith('Reloaded the sample herds (2 sample animals).');
 
     const failing = createHarness();
     failing.adapter.rebuildCleanDatabase = async () => {
@@ -709,9 +707,26 @@ describe('wiped-storage recovery', () => {
     };
     await failing.actions.startFreshAfterWipedRecovery();
     expect(failing.reportPersistenceFailure).toHaveBeenCalledWith(
-      'start fresh starter herds',
+      'reload sample starter herds',
       expect.any(Error)
     );
     expect(failing.setSnapshot).not.toHaveBeenCalled();
+  });
+
+  it('starts over with an empty workspace when that is what the owner picked', async () => {
+    const h = createHarness();
+    h.adapter.rebuildCleanDatabase = vi.fn(async () => makeEmptySnapshot({ animals: [] }));
+
+    await h.actions.startOverEmptyAfterWipedRecovery();
+
+    expect(h.adapter.rebuildCleanDatabase).toHaveBeenCalledWith({
+      lightweightPhotos: true,
+      initialSeed: 'empty',
+    });
+    expect(h.setSnapshot).toHaveBeenCalledTimes(1);
+    expect(h.setRoute).toHaveBeenCalledWith('home');
+    expect(h.notify).toHaveBeenCalledWith(
+      'Started over with an empty workspace — your preset species are ready.'
+    );
   });
 });

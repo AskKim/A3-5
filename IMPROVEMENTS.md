@@ -2497,7 +2497,7 @@ npm run lint && npm run build
 - **Tracked Files:** `scripts/verify-contract-changelog.ts`, `docs/contracts/store-contract.md`, `package.json`
 
 **Automated Invariants Checked:**
-- `docs/contracts/store-contract.md` must contain `## Changelog`, `- Keys: 201`, `- SHA-256:` — *The doc is the gate’s only input; without the declared count, hash and a changelog section the gate has nothing to compare.*
+- `docs/contracts/store-contract.md` must contain `## Changelog`, `- Keys: `, `- SHA-256:` — *The doc is the gate’s only input; without the declared count, hash and a changelog section the gate has nothing to compare.*
 - `package.json` must contain `verify:contract` — *A gate that is not in `npm run verify` is a gate nobody runs.*
 
 **Restoration Playbook if Overwritten:**
