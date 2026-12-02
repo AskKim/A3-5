@@ -34,9 +34,9 @@ import {
   resolveSpeciesWeightUnit,
   SpeciesProfile,
   WeightUnit,
+  isSampleTestingId,
 } from '../models';
 import { buildSpeciesHerdMap, wouldCreateCycle } from '../pedigreeCalculator';
-import { isSampleTestingId } from '../sampleData';
 
 export type AnimalConflictFieldKey =
   | 'name'

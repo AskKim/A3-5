@@ -34,7 +34,7 @@ decisions: The memo is the owner decision recorded 2026-12-01 in `handoff-click-
 deferred:
   - Guided tours, coach marks, a demo watermark on sample rows and sample photos are not in scope: the request is the setup choice plus the sample-data lifecycle, and a watermark would collide with the existing print and export copy.
   - A shareable `?demo=1` link is not in scope. Last-route persistence already landed as IMP-405 in the deep-link row of `handoff-click-through-audit`, so a reload mid-setup is covered there; only the demo link would be new work.
-  - Android/iOS first-run parity is inherited, not re-proven: the screens are the same React PWA and `handoff-platform-device-verification` owns device runs.
+  - Android/iOS first-run parity is inherited, not re-proven: the screens are the same React PWA and the device runs are owner rows in the Human Attention Register (`device-real-device-smoke`, `device-apk-upgrade`, `device-share-sheet`). The device handoff that used to own them was deleted with its owner rows on 2026-12-02 (`ae2761cf`), so do not recreate it or add device rows here.
 
 verified: tsc=pending | test=pending | build=pending
 

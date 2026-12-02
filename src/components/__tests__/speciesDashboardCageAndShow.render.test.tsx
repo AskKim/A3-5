@@ -31,6 +31,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
+import { buildDashboardStoreStub } from './support/dashboardStoreStub';
+import type { SpeciesDashboardStore } from '../speciesDashboardStoreProps';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type {
   CageLocation,
@@ -181,119 +183,92 @@ const cagesFirstSettings: WorkspaceSnapshot['settings'] = {
   },
 };
 
-type AssignCageFn = (animalId: string, nextCageLabel: string) => void | Promise<void | boolean>;
-type SaveShowFn = (
-  draft: Omit<ShowEvent, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-) => void | Promise<void | boolean>;
-type SaveCageFn = (
-  draft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-) => void | Promise<void | boolean>;
-type DeleteCageFn = (id: string) => void;
-type BackupFn = (speciesName: string, reason?: string) => void | Promise<void>;
-type HydrateFn = (
-  targetSnapshot?: WorkspaceSnapshot,
-  filterSpecies?: string
-) => Promise<WorkspaceSnapshot>;
-
 function renderHub(options?: {
   snapshot?: WorkspaceSnapshot;
   activeData?: ActiveSpeciesData;
   settings?: WorkspaceSnapshot['settings'];
   isPinned?: boolean;
   existingSpeciesNames?: string[];
-  onAssignAnimalToCage?: Mock<AssignCageFn>;
-  onSaveShow?: Mock<SaveShowFn>;
-  onSaveCage?: Mock<SaveCageFn>;
-  onDeleteCage?: Mock<DeleteCageFn>;
-  onTogglePinSpecies?: Mock<(name: string) => void>;
-  onDeleteSpeciesTestingData?: Mock<(name: string) => void>;
-  onDeleteSpeciesNonTestingData?: Mock<(name: string) => void>;
-  onDeleteAllSpeciesRecords?: Mock<(name: string) => void>;
-  onDeleteSpecies?: Mock<(profile: SpeciesProfile) => void>;
-  onDownloadTimestampedSpeciesBackup?: Mock<BackupFn>;
-  onHydrateSnapshotForExport?: Mock<HydrateFn>;
+  onAssignAnimalToCage?: Mock<SpeciesDashboardStore['assignAnimalToCage']>;
+  onSaveShow?: Mock<SpeciesDashboardStore['saveShow']>;
+  onSaveCage?: Mock<SpeciesDashboardStore['saveCage']>;
+  onDeleteCage?: Mock<SpeciesDashboardStore['deleteCage']>;
+  onTogglePinSpecies?: Mock<SpeciesDashboardStore['togglePinSpeciesLanding']>;
+  onDeleteSpeciesTestingData?: Mock<SpeciesDashboardStore['deleteSpeciesTestingData']>;
+  onDeleteSpeciesNonTestingData?: Mock<SpeciesDashboardStore['deleteSpeciesNonTestingData']>;
+  onDeleteAllSpeciesRecords?: Mock<SpeciesDashboardStore['deleteAllSpeciesRecords']>;
+  onDeleteSpecies?: Mock<SpeciesDashboardStore['deleteSpeciesProfile']>;
+  onDownloadTimestampedSpeciesBackup?: Mock<SpeciesDashboardStore['exportTimestampedSpeciesBackup']>;
+  onHydrateSnapshotForExport?: Mock<SpeciesDashboardStore['hydrateSnapshotForExport']>;
 }) {
-  const handlers = {
-    onNavigate: vi.fn(),
-    onOpenAnimal: vi.fn(),
-    onToggleTask: vi.fn(),
-    onCompleteBreedingTask: vi.fn(),
-    onRecalculatePostBirthTasks: vi.fn(),
-    onSaveTask: vi.fn(),
-    onDeleteTask: vi.fn(),
-    onMoveHubBlock: vi.fn(),
-    onReorderHubBlocks: vi.fn(),
-    onExportTaskToCalendar: vi.fn(),
-    onCopyTaskAppLink: vi.fn(),
-    onClearHighlightedTask: vi.fn(),
-    onSeedSpeciesSample: vi.fn(),
-  };
+  const baseSnapshot = options?.snapshot ?? snapshot;
+  const viewSnapshot: WorkspaceSnapshot =
+    options?.settings || options?.existingSpeciesNames
+      ? {
+          ...baseSnapshot,
+          ...(options?.settings ? { settings: options.settings } : {}),
+          ...(options?.existingSpeciesNames
+            ? {
+                speciesProfiles: options.existingSpeciesNames.map(
+                  (name) =>
+                    baseSnapshot.speciesProfiles.find((profile) => profile.name === name) ?? {
+                      ...species,
+                      name,
+                    }
+                ),
+              }
+            : {}),
+        }
+      : baseSnapshot;
   const onAssignAnimalToCage =
-    options?.onAssignAnimalToCage ?? vi.fn<AssignCageFn>(async () => undefined);
-  const onSaveShow = options?.onSaveShow ?? vi.fn<SaveShowFn>(async () => true);
-  const onSaveCage = options?.onSaveCage ?? vi.fn<SaveCageFn>(async () => true);
-  const onDeleteCage = options?.onDeleteCage ?? vi.fn<DeleteCageFn>();
-  const onTogglePinSpecies = options?.onTogglePinSpecies ?? vi.fn<(name: string) => void>();
+    options?.onAssignAnimalToCage ??
+    vi.fn<SpeciesDashboardStore['assignAnimalToCage']>(async () => true);
+  const onSaveShow =
+    options?.onSaveShow ?? vi.fn<SpeciesDashboardStore['saveShow']>(async () => true);
+  const onSaveCage =
+    options?.onSaveCage ?? vi.fn<SpeciesDashboardStore['saveCage']>(async () => true);
+  const onDeleteCage = options?.onDeleteCage ?? vi.fn<SpeciesDashboardStore['deleteCage']>();
+  const onTogglePinSpecies =
+    options?.onTogglePinSpecies ?? vi.fn<SpeciesDashboardStore['togglePinSpeciesLanding']>();
   const onDeleteSpeciesTestingData =
-    options?.onDeleteSpeciesTestingData ?? vi.fn<(name: string) => void>();
+    options?.onDeleteSpeciesTestingData ?? vi.fn<SpeciesDashboardStore['deleteSpeciesTestingData']>();
   const onDeleteSpeciesNonTestingData =
-    options?.onDeleteSpeciesNonTestingData ?? vi.fn<(name: string) => void>();
+    options?.onDeleteSpeciesNonTestingData ??
+    vi.fn<SpeciesDashboardStore['deleteSpeciesNonTestingData']>();
   const onDeleteAllSpeciesRecords =
-    options?.onDeleteAllSpeciesRecords ?? vi.fn<(name: string) => void>();
-  const onDeleteSpecies = options?.onDeleteSpecies ?? vi.fn<(profile: SpeciesProfile) => void>();
+    options?.onDeleteAllSpeciesRecords ?? vi.fn<SpeciesDashboardStore['deleteAllSpeciesRecords']>();
+  const onDeleteSpecies =
+    options?.onDeleteSpecies ?? vi.fn<SpeciesDashboardStore['deleteSpeciesProfile']>();
   const onDownloadTimestampedSpeciesBackup =
-    options?.onDownloadTimestampedSpeciesBackup ?? vi.fn<BackupFn>();
+    options?.onDownloadTimestampedSpeciesBackup ??
+    vi.fn<SpeciesDashboardStore['exportTimestampedSpeciesBackup']>();
   const onHydrateSnapshotForExport =
-    options?.onHydrateSnapshotForExport ?? vi.fn<HydrateFn>(async () => snapshot);
+    options?.onHydrateSnapshotForExport ??
+    vi.fn<SpeciesDashboardStore['hydrateSnapshotForExport']>(async () => viewSnapshot);
+  const store = buildDashboardStoreStub(viewSnapshot, {
+    activeSpeciesName: species.name,
+    assignAnimalToCage: onAssignAnimalToCage,
+    saveShow: onSaveShow,
+    saveCage: onSaveCage,
+    deleteCage: onDeleteCage,
+    togglePinSpeciesLanding: onTogglePinSpecies,
+    deleteSpeciesTestingData: onDeleteSpeciesTestingData,
+    deleteSpeciesNonTestingData: onDeleteSpeciesNonTestingData,
+    deleteAllSpeciesRecords: onDeleteAllSpeciesRecords,
+    deleteSpeciesProfile: onDeleteSpecies,
+    exportTimestampedSpeciesBackup: onDownloadTimestampedSpeciesBackup,
+    hydrateSnapshotForExport: onHydrateSnapshotForExport,
+  });
   render(
     <SpeciesDashboardScreen
-      snapshot={options?.snapshot ?? snapshot}
+      store={store}
+      snapshot={viewSnapshot}
       activeData={options?.activeData ?? baseActiveData}
-      settings={options?.settings ?? snapshot.settings}
       isPinned={options?.isPinned ?? false}
-      existingSpeciesNames={
-        options?.existingSpeciesNames ?? snapshot.speciesProfiles.map((profile) => profile.name)
-      }
-      deviceId="test-device"
-      highlightedTaskId={null}
-      onNavigate={handlers.onNavigate}
-      onOpenAnimal={handlers.onOpenAnimal}
-      onToggleTask={handlers.onToggleTask}
-      onCompleteBreedingTask={handlers.onCompleteBreedingTask}
-      onRecalculatePostBirthTasks={handlers.onRecalculatePostBirthTasks}
-      onSaveTask={handlers.onSaveTask}
-      onDeleteTask={handlers.onDeleteTask}
-      onSaveCage={onSaveCage}
-      onDeleteCage={onDeleteCage}
-      onAssignAnimalToCage={onAssignAnimalToCage}
-      onSaveShow={onSaveShow}
-      onDeleteShow={vi.fn()}
-      onSeedSpeciesSample={handlers.onSeedSpeciesSample}
-      onTogglePinSpecies={onTogglePinSpecies}
-      onSaveSpecies={vi.fn()}
-      onDeleteSpecies={onDeleteSpecies}
-      onDeleteSpeciesTestingData={onDeleteSpeciesTestingData}
-      onDeleteSpeciesNonTestingData={onDeleteSpeciesNonTestingData}
-      onDeleteAllSpeciesRecords={onDeleteAllSpeciesRecords}
-      onDownloadTimestampedSpeciesBackup={onDownloadTimestampedSpeciesBackup}
-      onMigrateAnimalsSpecies={vi.fn()}
-      onMoveHubBlock={handlers.onMoveHubBlock}
-      onReorderHubBlocks={handlers.onReorderHubBlocks}
-      onExportTaskToCalendar={handlers.onExportTaskToCalendar}
-      onCopyTaskAppLink={handlers.onCopyTaskAppLink}
-      onClearHighlightedTask={handlers.onClearHighlightedTask}
-      onClearHighlightedCage={vi.fn()}
-      onHideSummaryGrid={vi.fn()}
-      onLocateConflicts={vi.fn()}
+      onNavigate={vi.fn()}
+      onOpenAnimal={vi.fn()}
       onOpenSettings={vi.fn()}
       onOpenImportExportHub={vi.fn()}
-      onHydrateSnapshotForExport={onHydrateSnapshotForExport}
-      onRescheduleTask={vi.fn()}
-      onApplySmartEscalations={vi.fn()}
-      onReconcileOutboxOps={vi.fn()}
-      onResolveSyncConflict={vi.fn()}
-      onDismissSyncConflict={vi.fn()}
-      onBuildLocalDeltaJson={vi.fn(() => ({ filename: 'delta.json', content: '{}' }))}
       onOpenHealthReference={vi.fn()}
     />
   );
@@ -742,7 +717,7 @@ describe('SpeciesDashboardScreen cage location editor', () => {
   });
 
   it('keeps the location form and the typed label when the save is refused', async () => {
-    const onSaveCage = vi.fn<SaveCageFn>(async () => false);
+    const onSaveCage = vi.fn<SpeciesDashboardStore['saveCage']>(async () => false);
     renderHub({ settings: cagesFirstSettings, onSaveCage });
     switchToCageList();
 

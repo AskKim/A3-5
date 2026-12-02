@@ -41,11 +41,11 @@ import type {
 } from './archiveAndImport.worker';
 import { registerFreezeLifecycleListener } from './backgroundFreezeCoordinator';
 import { logDiagnosticEvent } from './crashLogger';
-import { isOpfsSupported } from '@engine/storage/opfsStream';
 import {
+  isOpfsSupported,
   markTempOpfsFileActive,
   writeTempOpfsFileStreamed,
-} from './opfsTempStream';
+} from '@engine/storage/opfsStream';
 
 /** Zip build result type re-exported for callers. */
 export type { OpfsTempZipBuildResult };

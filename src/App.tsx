@@ -1866,7 +1866,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       >
         {(
           [
-            [ROUTES.home, 'Species', Home],
+            [ROUTES.home, 'Home', Home],
             [ROUTES.dashboard, 'Workspace', CalendarCheck],
             [ROUTES.herd, 'Herd', ListFilter],
             [ROUTES.breeding, 'Breeding', Sparkles],

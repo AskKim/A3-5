@@ -34,6 +34,55 @@ function resolveStorage(): RouteStorage | null {
   }
 }
 
+/**
+ * What this launch is, as far as resuming the last screen is concerned.
+ *
+ * `standalone` is the installed app; `navigationType` is the browser's own word for the launch
+ * (`reload`, `back_forward`, `navigate`).
+ */
+export interface RouteRestoreContext {
+  standalone: boolean;
+  navigationType: string | null;
+}
+
+/**
+ * Whether this launch may resume the remembered screen.
+ *
+ * A refresh, a Back/Forward return and an installed app's cold start resume where the keeper was —
+ * that is the reason the memory exists. A plain navigation is a deliberate arrival at the site from
+ * a link, a message or a bookmark, and opening on a screen left behind earlier reads as the app
+ * loading wrong instead of helpfully, so those launches start on the landing screen.
+ */
+export function restoreRememberedRouteFor(context: RouteRestoreContext): boolean {
+  if (context.standalone) return true;
+  return context.navigationType === 'reload' || context.navigationType === 'back_forward';
+}
+
+function readLaunchContext(): RouteRestoreContext {
+  if (typeof window === 'undefined') return { standalone: false, navigationType: null };
+  let standalone = false;
+  try {
+    standalone =
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true ||
+      window.matchMedia?.('(display-mode: standalone)').matches === true;
+  } catch {
+    standalone = false;
+  }
+  let navigationType: string | null = null;
+  try {
+    const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+    navigationType = entry?.type ?? null;
+  } catch {
+    navigationType = null;
+  }
+  return { standalone, navigationType };
+}
+
+/** Reads this launch and answers whether the remembered screen should be restored. */
+export function shouldRestoreRememberedRoute(): boolean {
+  return restoreRememberedRouteFor(readLaunchContext());
+}
+
 /** Reads the remembered route, ignoring anything this build does not ship. */
 export function readRememberedRoute(storage: RouteStorage | null = resolveStorage()): WorkspaceRoute | null {
   if (!storage) return null;
