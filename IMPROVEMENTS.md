@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (542)
+## Logged Improvements (543)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3446,4 +3446,10 @@ Status:     active
 Id:         IMP-578
 Why:        A reader that claims to be id-only has to be id-only in the code a maintainer reads, and a repository that ships a file called `zzRepro…` is telling every future agent that scratch copies are acceptable there.
 Changed:    `src/storage/webSqlitePhotoReads.ts`, `src/storage/__tests__/webSqlitePhotoReads.test.ts`, `src/domain/improvements/claims/IMP-578.json`, `src/domain/improvements/entries/imp-578.ts`, `src/domain/improvements/prose/imp-578.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — A Lightweight Read Refuses A Preview Over The Cap
+Id:         IMP-579
+Why:        The cap exists so a per-photo preview cannot quietly become a full image retained for the whole session on a phone; a read path that skips it defeats the budget the memory gate measures, and the person who pays is the one whose tab gets…
+Changed:    `src/storage/sqliteSnapshotReaders.ts`, `src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts`, `src/domain/improvements/claims/IMP-579.json`, `src/domain/improvements/entries/imp-579.ts`, `src/domain/improvements/prose/imp-579.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
