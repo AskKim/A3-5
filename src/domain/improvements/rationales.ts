@@ -1321,6 +1321,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The page converts the worker notice into a diagnostics entry and collects parked files at once, which is the only record a user or support reader can reach after an empty inbox.',
   'IMP-443#src/domain/__tests__/shareTargetIntake.test.ts#1':
     'These cases are the whole refusal matrix, and the worker cannot be booted in a test: without them a future refactor can silently turn every refusal back into an empty inbox.',
+  'IMP-475#src/domain/syncAndExports.ts#1':
+    'The backup reader funnels through these parsers, so the split only works while the facade keeps every entry point the callers already use.',
+  'IMP-475#src/domain/workspaceBackupParsing.ts#2':
+    'Each parser owns one table and rejects an envelope file with a sentence, which is what keeps a foreign file from being read as an empty backup.',
+  'IMP-475#src/domain/__tests__/syncAndExports.test.ts#3':
+    'The restore path is what turns a file into a workspace, so its tests are the only proof the split left every table and every refusal intact.',
+  'IMP-054#src/domain/workspaceBackupParsing.ts#5':
+    'The backup parsing module is where a vault envelope is recognised, so the wrong-envelope refusal has to stay in this file rather than drift back into the screen.',
   'IMP-452#src/hooks/useWorkspaceStore.ts#1':
     'Every write failure in the app funnels through this one reporter, so its branches decide what the screen says and what diagnostics keeps; a broken arm turns a full device into a bare "Could not save".',
   'IMP-452#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
