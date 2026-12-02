@@ -19,6 +19,25 @@ export type ImprovementCategory =
   | 'diagnostics-sync'
   | 'workflow-polish';
 
+/**
+ * A thread of work, wider than `category`.
+ *
+ * One topic gathers the entries a reader looks for together, so a new slice can extend the newest
+ * active entry of its topic instead of taking an id per step. The catalogue, the category defaults
+ * and the path classification live in `improvements/topics.ts` and `improvements/granularity.ts`.
+ */
+export type ImprovementTopicId =
+  | 'gate-chain'
+  | 'ledger-registry'
+  | 'plan-protocol'
+  | 'release-android'
+  | 'build-bundle'
+  | 'storage-safety'
+  | 'sync-diagnostics'
+  | 'species-domain'
+  | 'app-shell-ux'
+  | 'data-import-export';
+
 export interface ImprovementInvariant {
   /** Workspace-relative POSIX path, e.g. `src/domain/models.ts` */
   filePath: string;
@@ -59,6 +78,12 @@ export interface ImprovementEntry {
   id: string;
   title: string;
   category: ImprovementCategory;
+  /**
+   * Thread this work belongs to. Omitted, `resolveImprovementTopic` derives it from the entry's
+   * working files and, failing those, from its `category` — so an entry only names a topic when the
+   * default would hide where the work belongs.
+   */
+  topic?: ImprovementTopicId;
   release?: ImprovementRelease;
   source: 'session' | 'github-preserved';
   /**
