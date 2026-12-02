@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (543)
+## Logged Improvements (544)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3452,4 +3452,10 @@ Status:     active
 Id:         IMP-579
 Why:        The cap exists so a per-photo preview cannot quietly become a full image retained for the whole session on a phone; a read path that skips it defeats the budget the memory gate measures, and the person who pays is the one whose tab gets…
 Changed:    `src/storage/sqliteSnapshotReaders.ts`, `src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts`, `src/domain/improvements/claims/IMP-579.json`, `src/domain/improvements/entries/imp-579.ts`, `src/domain/improvements/prose/imp-579.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Claim Gates Read The Newest Fetched Ref, Not A Frozen origin/main
+Id:         IMP-581
+Why:        A tool that measures sync state against a ref it never fetched into reports the opposite of the truth on the one checkout that needs it most, and the false answer looks exactly like a real gate failure.…
+Changed:    `scripts/registry-entries.ts`, `scripts/improvement-id.ts`, `scripts/README.md`, `src/domain/improvements/claims/IMP-581.json`, `src/domain/improvements/entries/imp-581.ts`, `src/domain/improvements/prose/imp-581.ts`, `IMPROVEMENTS.md`
 Status:     active

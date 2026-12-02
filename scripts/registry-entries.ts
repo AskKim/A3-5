@@ -44,10 +44,64 @@ const PROSE_README_FILE = path.join(PROSE_DIR, 'README.md');
 const RATIONALES_FILE = path.join(IMPROVEMENTS_DIR, 'rationales.ts');
 
 /**
- * The refs a claim can be published on, most authoritative first: a normal clone's remote-tracking
- * branch, then the ref `cloud_git fetch` and `git fetch` write when no `origin/main` ref exists.
+ * The refs that can carry a published claim: this clone's remote-tracking branch, then the ref
+ * `cloud_git fetch` and `git fetch` write when no `origin/main` ref exists. A clone with no
+ * `remote.origin.fetch` refspec writes only `FETCH_HEAD` and leaves `origin/main` frozen at the
+ * commit it was cloned at, so the published tip is the newer of the two that resolve — reading the
+ * tracking ref first reported a claim unpublished that main had already carried.
  */
 const REMOTE_REFS = ['origin/main', 'FETCH_HEAD'] as const;
+
+interface RemoteTip {
+  ref: string;
+  sha: string;
+  /** Both refs, named, when they disagree — so the report says which one it read. */
+  disagreement: string | null;
+}
+
+/**
+ * The published tip: the newer of the refs that resolve, compared by ancestry. `origin/main` is not
+ * preferred, because in this clone it is the ref that never advances; a normal clone has both refs
+ * on the same commit and the comparison changes nothing. Returns `null` when neither resolves — a
+ * shallow CI checkout or a clone with no remote — so the caller reports it could not check instead
+ * of guessing.
+ */
+function resolveRemoteTip(): RemoteTip | null {
+  const resolved: { ref: string; sha: string }[] = [];
+  for (const ref of REMOTE_REFS) {
+    try {
+      const sha = execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
+        cwd: ROOT,
+        encoding: 'utf8',
+      }).trim();
+      if (sha.length > 0) resolved.push({ ref, sha });
+    } catch {
+      // This ref does not exist in this clone; the other one is still worth reading.
+    }
+  }
+  if (resolved.length === 0) return null;
+  let chosen = resolved[0];
+  for (const candidate of resolved.slice(1)) {
+    if (candidate.sha === chosen.sha) continue;
+    let candidateIsNewer = false;
+    try {
+      execFileSync('git', ['merge-base', '--is-ancestor', chosen.sha, candidate.sha], {
+        cwd: ROOT,
+        stdio: 'ignore',
+      });
+      candidateIsNewer = true;
+    } catch {
+      candidateIsNewer = false;
+    }
+    if (candidateIsNewer) chosen = candidate;
+  }
+  const shas = new Set(resolved.map((entry) => entry.sha));
+  const disagreement =
+    shas.size > 1
+      ? resolved.map((entry) => `${entry.ref} ${entry.sha.slice(0, 7)}`).join(' vs ')
+      : null;
+  return { ref: chosen.ref, sha: chosen.sha, disagreement };
+}
 
 const FIX_IDS = process.argv.includes('--fix-ids');
 const WRITE = FIX_IDS || process.argv.includes('--write');
@@ -135,36 +189,37 @@ function claimedNumbers(): number[] {
     .map(Number);
 }
 
+let notedRefDisagreement = false;
+
 /**
- * Whether `id`'s claim file is on a fetched remote tip, so a concurrent chat already sees the
+ * Whether `id`'s claim file is on the published tip, so a concurrent chat already sees the
  * reservation. A claim only protects a number once it is on `main`: while it is untracked, a chat
  * that claims and pushes the same id first wins, and the later entry has to be renumbered
- * (IMP-373 and IMP-376 both went that way in one session).
+ * (IMP-373 and IMP-376 both went that way in one session). The tip is the newer ref, not
+ * `origin/main` specifically — the stale tracking ref is what reported this claim unpublished when
+ * main already carried it.
  *
  * `null` means no remote ref could be read at all — a shallow CI checkout, or a clone with no
  * remote — so the claim cannot be checked and the gate says so instead of guessing either way.
  */
 function claimIsPublished(id: string): boolean | null {
   const relative = `src/domain/improvements/claims/${id}.json`;
-  let sawRemoteRef = false;
-  for (const ref of REMOTE_REFS) {
-    try {
-      execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
-        cwd: ROOT,
-        stdio: 'ignore',
-      });
-      sawRemoteRef = true;
-    } catch {
-      continue;
-    }
-    try {
-      execFileSync('git', ['cat-file', '-e', `${ref}:${relative}`], { cwd: ROOT, stdio: 'ignore' });
-      return true;
-    } catch {
-      // The ref resolves but does not carry this claim.
-    }
+  const tip = resolveRemoteTip();
+  if (!tip) return null;
+  if (tip.disagreement && !notedRefDisagreement) {
+    notedRefDisagreement = true;
+    console.warn(
+      `[registry-entries] NOTE — ${tip.disagreement}; reading ${tip.ref} ${tip.sha.slice(0, 7)}. ` +
+        'A stale tracking ref means `git fetch` did not update it.\n'
+    );
   }
-  return sawRemoteRef ? false : null;
+  try {
+    execFileSync('git', ['cat-file', '-e', `${tip.sha}:${relative}`], { cwd: ROOT, stdio: 'ignore' });
+    return true;
+  } catch {
+    // The published tip does not carry this claim.
+    return false;
+  }
 }
 
 function entryFileNames(): string[] {
