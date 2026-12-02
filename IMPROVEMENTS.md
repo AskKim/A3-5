@@ -798,7 +798,7 @@ npm run lint && npm run build
 - `src/hooks/useWorkspaceStore.ts` must contain `loadAnimalPhotoDataUrlsBatch` — *Store must expose bounded on-demand batch photo hydration without retaining full-res images in reactive snapshot RAM.*
 - `src/components/PrintPreviewModal.tsx` must contain `batchPrintOptions`, `onChangeBatchPrintOptions`, `BATCH_PRINT_LAYOUTS` — *Print preview modal must render live layout switcher and batch print options toolbar.*
 - `src/components/HerdScreen.tsx` must contain `openBatchPrintPreview`, `resolveBatchPrintAnimals`, `Batch Print (` — *HerdScreen multi-select bulk bar must launch batch print previews and clean up hydrated photos on close.*
-- `src/components/herd/HerdBatchPrintPreview.tsx` must contain `generateBatchPrintHtml` — *The batch print HTML call is the piece that moved out of the herd screen, so pinning it in the preview that renders it keeps multi-select batch print wired to the code that…*
+- `src/components/herd/HerdBatchPrintPreview.tsx` must contain `generateBatchPrintHtml` — *The batch print button opens this module: it must keep calling the shared batch-print builder, or the preview and the downloaded sheet come from two different renderers.*
 
 **Restoration Playbook if Overwritten:**
 1. Restore `src/domain/batchPrint.ts` and `src/domain/__tests__/batchPrint.test.ts`.
@@ -818,7 +818,7 @@ npm run lint && npm run build
 - `src/domain/qrCode.ts` must contain `encodeQrMatrix`, `renderQrSvg`, `buildAnimalProfileDeepLink`, `buildCageBoardDeepLink`, `parseAppDeepLinkParams` — *Pure TS offline QR encoder, vector SVG renderer, and deep-link helpers must remain zero-DOM and self-contained.*
 - `src/domain/facilityBoard.ts` must contain `buildFacilityBoardModel`, `evaluateCageMaintenanceStatus`, `evaluateCageFeedStatus`, `buildCageMaintenanceTaskDraft`, `matchesFacilityBoardFilter` — *Pure TS facility board grouping, feedlot rollups, and UTC calendar maintenance evaluators must remain DOM-free.*
 - `src/domain/batchPrint.ts` must contain `includeQrCodes`, `supportsQrCode`, `buildAnimalProfileDeepLink` — *8-up batch cage cards must support scannable QR profile codes via includeQrCodes.*
-- `src/domain/syncAndExports/thermalCageCard.ts` must contain `ThermalCageCardOptions`, `buildAnimalProfileDeepLink`, `renderQrSvg` — *The thermal cage card is where the QR deep link and its SVG are used; pinning both here keeps a single-card print from losing the animal profile link when the export module was…*
+- `src/domain/syncAndExports/thermalCageCard.ts` must contain `ThermalCageCardOptions`, `buildAnimalProfileDeepLink`, `renderQrSvg` — *One thermal cage card renderer only: the herd screen, the dashboard preview and the printed sheet all read this module, so a second copy is the drift this pin catches.*
 - `src/storage/webSqliteAdapter.ts` must contain `feed_lot_name`, `maintenance_interval_days`, `last_maintenance_date_iso` — *SQLite cages table and idempotent migrations must persist housing type, feedlot inventory, and maintenance schedule columns.*
 - `src/hooks/workspaceStore/useStartupHydration.ts` must contain `parseAppDeepLinkParams`, `highlightedCageId`, `setHighlightedCageId` — *The scanned animal and cage ids are resolved once, at startup, from the QR deep link; the slice owns that branch now, so the token moved with it.*
 - `src/components/FacilityPenBoard.tsx` must contain `FacilityPenBoard`, `buildCageMaintenanceTaskDraft`, `onPrintCageCardsForAnimals` — *Visual Hutch-Row & Pasture Board must display grouped pens, feedlot controls, maintenance checkoffs, and QR cage card printing.*
@@ -1678,12 +1678,12 @@ npm run lint && npm run build
 - `src/utils/canvasUtils.ts` must contain `decodeBlobToCanvasSource`, `buildContrastGrayscaleCanvas`, `releaseCanvas` — *Shared canvas/blob decode and OCR preprocessing helpers must remain centralized in src/utils/canvasUtils.ts.*
 - `src/storage/webSqliteAdapter.ts` must contain `try {`, `stmt.free();`, `} finally {` — *SQLite WASM prepared statements in queryObjectsFromDb must always be freed in a finally block.*
 - `.github/workflows/deploy-pages.yml` must contain `bun run verify:layers`, `bun run verify:engine`, `bun run verify:extraction` — *GitHub Pages deployment workflow must enforce layer boundary and engine extraction gates.*
-- `.github/workflows/build-android-apk.yml` must contain `npm run verify:layers`, `npm run verify:engine`, `npm run verify:extraction` — *Android APK workflow must enforce layer boundary and engine extraction gates.*
+- `.github/workflows/build-android-apk.yml` must contain `npm run verify:gates` — *Android APK workflow must enforce layer boundary and engine extraction gates.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `decodeBlobToCanvasSource`, `buildContrastGrayscaleCanvas`, and `releaseCanvas` centralized in `src/utils/canvasUtils.ts` and imported by `pedigreeOcrScanner.ts`, `feedTagOcr.ts`, and `webImageOptimizer.ts`.
 2. Keep `try/finally { stmt.free(); }` in `queryObjectsFromDb` inside `src/storage/webSqliteAdapter.ts`.
-3. Keep `verify:layers`, `verify:engine`, and `verify:extraction` active in `ci.yml`, `deploy-pages.yml`, and `build-android-apk.yml`.
+3. Keep `verify:layers`, `verify:engine`, and `verify:extraction` active in `ci.yml` and `deploy-pages.yml`, and keep `npm run verify:gates` — which runs all three — in `build-android-apk.yml`.
 
 ### IMP-074: Settings UI/UX Modernization, Logical Subunits, Title Header & System Links
 
@@ -7262,9 +7262,9 @@ Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/species
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/components/SpeciesDashboardScreen.tsx` must contain `from './speciesDashboard/SpeciesPulseStrip'` — *The screen must keep rendering the strip through the extracted module; an inline copy left behind would be a second, drifting pulse strip.*
-- `src/components/speciesDashboard/SpeciesPulseStrip.tsx` must contain `export function SpeciesPulseStrip(` — *The strip stays a presentational component taking the values and the navigate callback, so the dashboard keeps the only state that decides what it shows.*
-- `src/components/speciesDashboard/SpeciesAttentionAlerts.tsx` must contain `export function SpeciesAttentionAlerts(` — *The attention notices keep their own file so the eight-chip limit and the cage-block scroll target cannot quietly diverge from the counts that feed them.*
+- `src/components/SpeciesDashboardScreen.tsx` must contain `from './speciesDashboard/SpeciesPulseStrip'` — *The hub still imports the pulse strip from its own module; inlining it again puts the summary back inside the screen this entry split.*
+- `src/components/speciesDashboard/SpeciesPulseStrip.tsx` must contain `export function SpeciesPulseStrip(` — *The strip must stay an exported component so the hub mounts it as a child; without the export the split becomes dead files beside a regrown body.*
+- `src/components/speciesDashboard/SpeciesAttentionAlerts.tsx` must contain `export function SpeciesAttentionAlerts(` — *The attention alerts keep one component of their own, so the hub has a single place for the alerts it shows instead of three ad-hoc blocks.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `SpeciesPulseStrip` receiving `onNavigate` and the summary values rather than reading the store: it is a presentational strip, and a store hook there re-couples the screen to storage.
@@ -7277,9 +7277,9 @@ Changed:    `src/components/HerdScreen.tsx`, `src/components/herd/HerdCareJourna
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/components/HerdScreen.tsx` must contain `HerdCareJournal`, `HerdBatchPrintPreview` — *The screen still mounts both extracted pieces; a section dropped in the move would leave the herd page missing its log or its batch preview without any test noticing the gap.*
-- `src/components/herd/HerdCareJournal.tsx` must contain `export function HerdCareJournal(` — *The journal stays presentational with the form state in the screen, so the care, health, BCS and ultrasound branches keep one source of truth for what is being logged.*
-- `src/components/herd/HerdBatchPrintPreview.tsx` must contain `export function HerdBatchPrintPreview(`, `generateBatchPrintHtml` — *Batch printing lives in the preview that hydrates photos and calls the page builder; pinning both keeps the close-time cleanup and the printed pages in one file.*
+- `src/components/HerdScreen.tsx` must contain `HerdCareJournal`, `HerdBatchPrintPreview` — *The registry must compose the modules it was split into; a screen that stops importing them is a screen that regrew the body the split removed.*
+- `src/components/herd/HerdCareJournal.tsx` must contain `export function HerdCareJournal(` — *The care journal stays its own exported component, so the registry mounts it rather than re-implementing the list inline.*
+- `src/components/herd/HerdBatchPrintPreview.tsx` must contain `export function HerdBatchPrintPreview(`, `generateBatchPrintHtml` — *The preview must keep calling the shared batch-print builder, so what the user previews and what the download contains stay one renderer.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `HerdCareJournal` presentational: the submit lock, log type and form state stay in the screen so the care/health/BCS/ultrasound branches share one source of truth.
@@ -7292,9 +7292,9 @@ Changed:    `src/components/DevelopmentScreen.tsx`, `src/components/ImportExport
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/components/DevelopmentScreen.tsx` must contain `DestructiveResetLab` — *The developer console still renders the extracted lab, so the destructive reset keeps exactly one entry point inside the console that arms it.*
-- `src/components/importExport/ExportersSection.tsx` must contain `export function ExportersSection(`, `exp.name` — *The exporter grid and the registry name on its button are what tell five similar exports apart, so both stay pinned in the section that renders them.*
-- `src/components/economics/ledgerDrafts.ts` must contain `export function ledgerToDraft(` — *The ledger draft conversions are pure, which is why they can be pinned here and tested without mounting the ledger screen.*
+- `src/components/DevelopmentScreen.tsx` must contain `DestructiveResetLab` — *The destructive reset lab stays a mounted child of the console rather than a copy of its confirmations inside the shell.*
+- `src/components/importExport/ExportersSection.tsx` must contain `export function ExportersSection(`, `exp.name` — *The exporters list renders from the registry entries (`exp.name`), so adding an exporter stays data instead of markup edits.*
+- `src/components/economics/ledgerDrafts.ts` must contain `export function ledgerToDraft(` — *Draft building leaves the screen with `ledgerToDraft` exported, so the ledger form and the imported rows share one mapping.*
 
 **Restoration Playbook if Overwritten:**
 1. `DestructiveResetLab` is presentational on purpose: the arming flag and confirmation phrases stay in the screen, so the reset can only fire from one place.
@@ -7307,9 +7307,9 @@ Changed:    `src/domain/models.ts`, `src/domain/reportGenerators.ts`, `src/domai
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/models.ts` must contain `from './models/clientRecords'` — *models.ts must keep re-exporting the client records it no longer defines; a call site forced onto the new path is the sign of a broken seam, not a tidy-up.*
-- `src/domain/reportGenerators/exportFormats.ts` must contain `export function exportReportToCsv(` — *The CSV and printable serialisers are the export surface, so pinning them in the module that holds them keeps the report export from depending on the generator internals.*
-- `src/domain/syncAndExports/thermalCageCard.ts` must contain `export function generateThermalCageCardHtml(` — *The cage card builder is the printed artefact the owner keeps for a cage, so it stays pinned in the module that now owns it rather than the module it left.*
+- `src/domain/models.ts` must contain `from './models/clientRecords'` — *The client records live in their own module and models re-exports the shape; a second local definition is exactly the drift the split removes.*
+- `src/domain/reportGenerators/exportFormats.ts` must contain `export function exportReportToCsv(` — *CSV export stays one function, so a new report format cannot ship a second, divergent serialiser.*
+- `src/domain/syncAndExports/thermalCageCard.ts` must contain `export function generateThermalCageCardHtml(` — *The thermal cage card keeps one renderer for the printed card, the dashboard preview and the batch sheet.*
 
 **Restoration Playbook if Overwritten:**
 1. Every moved symbol is re-exported from its original module: an import that suddenly needs the new path is a broken seam, not a tidy-up.
