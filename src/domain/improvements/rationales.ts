@@ -3272,4 +3272,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The offline notice and the always-available .ICS download are the promise the dialog makes; a signed-out or offline branch that silently disappears leaves a chore with no way to reach a calendar.',
   'IMP-490#src/app/__tests__/pedigreePdfActions.test.ts#1':
     'The logo precedence and the farm-header opt-out decide what lands on a printed certificate, and the raster widths are what keep a phone photo from bloating the PDF.',
+  'IMP-491#src/components/speciesDashboard/TaskRowChrome.tsx#1':
+    'The row chrome is where a chore\'s complete toggle, highlight note and calendar/copy/delete actions live; keeping them in one component is what stops the dashboard carrying a second copy of the row.',
+  'IMP-491#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard keeps the state that drives the row and passes its handlers down, so the extraction changes where the markup lives and nothing about which state clears an open tray.',
+  'IMP-491#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
+    'The suite presses the row controls through the rendered dashboard, which is the only proof the extracted chrome still saves and deletes from the screen a keeper actually uses.',
 };
