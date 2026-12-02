@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (464)
+## Logged Improvements (465)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2978,4 +2978,10 @@ Status:     active
 Id:         IMP-491
 Why:        This is the unit the handoff's `next_action` named: the row header with its highlight note and the calendar/copy/delete actions. With the checkoff tray already extracted, a breeder-facing tweak to the due-date line or the delete button no…
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/TaskRowChrome.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-491.json`, `src/domain/improvements/entries/imp-491.ts`, `src/domain/improvements/prose/imp-491.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Backup Archive Proves Its Species Scope, Streaming And Photo Merge
+Id:         IMP-492
+Why:        The coverage plan that preceded this run was closed by its owner, and the successor handoff was live in another chat, so this slice took the largest unclaimed pool that protects breeder data.…
+Changed:    `src/domain/__tests__/backupArchive.test.ts`, `src/domain/backupArchive.ts`, `src/domain/improvements/claims/IMP-492.json`, `src/domain/improvements/entries/imp-492.ts`, `src/domain/improvements/prose/imp-492.ts`, `IMPROVEMENTS.md`
 Status:     active
