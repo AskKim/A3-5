@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (467)
+## Logged Improvements (468)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2996,4 +2996,10 @@ Status:     active
 Id:         IMP-495
 Why:        The list view is what a breeder scans when checking who is where, and the chips were the one part of a cage row that could move without dragging editing state along.…
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/CageOccupantChips.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-495.json`, `src/domain/improvements/entries/imp-495.ts`, `src/domain/improvements/prose/imp-495.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Internal Docs Carry Both Halves, And The Gate Says So
+Id:         IMP-498
+Why:        A reader who does not know this codebase should be able to stop after the first section of any internal page and still understand what it is for, and an agent landing new work should get a red build instead of silently adding another…
+Changed:    `scripts/audit-docs.ts`, `scripts/README.md`, `docs/README.md`, `docs/documentation-audit.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `docs/ARCHITECTURE_GUIDE.md`, `docs/HOW_TO_CREATE_A_RELEASE.md`, `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`, `docs/MISSION_GOALS.md`, `docs/THREAT_MODEL.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `docs/code-spaghetti-audit.md`, `docs/contracts/store-contract.md`, `docs/agent/AGENT_READING_MAP.md`, `docs/agent/FULL_SWEEP_PHASES.md`, `docs/agent/IOS_STORAGE_ROUTING.md`, `docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`, `docs/agent/PLAN_LIFECYCLE.md`, `docs/agent/README.md`, `docs/agent/SILENT_CATCH_REASONS.md`, `docs/decisions/0001-destructive-restore.md`, `docs/decisions/0002-platform-depth-gates.md`, `docs/decisions/0003-retire-pre-rename-storage-names.md`, `docs/decisions/0004-defer-history-rewrite.md`, `src/domain/improvements/claims/IMP-498.json`, `src/domain/improvements/entries/imp-498.ts`, `src/domain/improvements/prose/imp-498.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active

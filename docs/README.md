@@ -3,6 +3,14 @@
 Where to read and where to write. The top-level `README.md` is the front door; this page is the map
 for everything behind it.
 
+## PART 1 — FOR HUMANS
+
+Start with the top-level `README.md` to install and run the app. This page is the map of everything
+else: which document answers which question, where the contracts and decision records live, and where
+an agent should read before changing code. Follow the one link you need rather than reading the list.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 ## Read this first
 
 | Document | What it answers |
@@ -20,11 +28,25 @@ for everything behind it.
 
 ## Working documents
 
+### Agent reference pages
+
+- [`agent/README.md`](./agent/README.md) — the index of the pages that hold the detail behind the always-loaded rules.
+- [`agent/FULL_SWEEP_PHASES.md`](./agent/FULL_SWEEP_PHASES.md) — the repo-inventory and live-environment tables behind the full sweep.
+- [`agent/IOS_STORAGE_ROUTING.md`](./agent/IOS_STORAGE_ROUTING.md) — WebKit eviction, the native-SQLite bridge route and desktop parity.
+- [`agent/SILENT_CATCH_REASONS.md`](./agent/SILENT_CATCH_REASONS.md) — the durable classification of silent `catch` clauses.
+
 ### Contracts
 
 - [`contracts/store-contract.md`](./contracts/store-contract.md) — the `useWorkspaceStore`
   public surface, its 200-key snapshot and the required changelog. `npm run verify:contract` fails
   when the snapshot and this file disagree.
+
+### Security and owner checks
+
+- [`THREAT_MODEL.md`](./THREAT_MODEL.md) — the durable asset, adversary, trust-boundary and
+  hardening baseline; the sweep's `hardening-check` re-verifies it.
+- [`HUMAN_ACK.md`](./HUMAN_ACK.md) — the generated list of owner-only checks and their sign-offs;
+  never edit it by hand, tick a row with `npm run human-ack -- sign <id>`.
 
 ### Decisions (ADRs)
 
@@ -39,6 +61,9 @@ for everything behind it.
 
 ### Audit records
 
+- [`documentation-audit.md`](./documentation-audit.md) — the README and internal-page gap audit:
+  the specification found in the code, every finding with its evidence, the fixes, and the
+  deliberate exclusions.
 - [`code-spaghetti-audit.md`](./code-spaghetti-audit.md) — evidence-backed map of the structural
   tangles found in `src/` (measurements, duplicate sites, corrections, clean list) and what each fix
   changed. Complete: the Q1→Q7 queue landed as IMP-274…282, and the ratchet rows hold the post-fix
@@ -122,6 +147,16 @@ The layer and folder READMEs describe the code inside them:
 - [`../android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/README.md`](../android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/README.md) — the Kotlin bridges.
 - [`../prompts/preflight/uni/scripts/readme.md`](../prompts/preflight/uni/scripts/readme.md) — the preflight tooling scripts.
 - [`../scripts/README.md`](../scripts/README.md) — what each verification gate does.
+
+### Tooling, wrappers and storefront
+
+- [`../.github/README.md`](../.github/README.md) — what the CI workflows, guardrails and assistant instructions are.
+- [`../prompts/README.md`](../prompts/README.md) — which prompt file binds an agent and which copies are superseded.
+- [`../fastlane/README.md`](../fastlane/README.md) — the Play Store listing copy the APK ships with.
+- [`../android-wrapper/README.md`](../android-wrapper/README.md) — the thin Android WebView shell and its bridges.
+- [`../apple-wrapper/README.md`](../apple-wrapper/README.md) — the iOS/macOS `WKWebView` contract blueprint.
+- [`../ios-wrapper/README.md`](../ios-wrapper/README.md) — the placeholder for future iOS build files.
+- [`../desktop-wrapper/README.md`](../desktop-wrapper/README.md) — the Windows/macOS/Linux desktop blueprint.
 
 ## Archive
 

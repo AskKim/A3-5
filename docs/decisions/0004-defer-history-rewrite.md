@@ -1,5 +1,12 @@
 # 0004 — Defer the historical naming scrub indefinitely
 
+## PART 1 — FOR HUMANS
+
+Old versions of the brand name still sit inside nine historical commits. Rewriting them was measured,
+but publishing the rewrite would disturb protected branches, so the scrub is deferred indefinitely.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Status:** deferred (2026-11-30) — open-ended, no scheduled revisit.
 
 ## Context
