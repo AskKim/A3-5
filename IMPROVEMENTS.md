@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (413)
+## Logged Improvements (414)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -6518,7 +6518,7 @@ Status:     active
 - `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIOS`, `typescriptSourceBytes`, `dataChunkCeilings` — *The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"dataChunks": [` — *The chunk is still named and its last measurement still recorded, so a reader can see what the ceiling was derived against; the number is no longer what the gate enforces.*
 - `scripts/README.md` must contain `derived from the registry source size` — *The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.*
-- `docs/plans/handoff-structural-debt.yaml` must contain `In use, not dead`, `developmentScreenStoreProps.ts` — *That plan instructed a chat to adopt or delete a layer three builders already import; the corrected premise is what stops the deletion from being attempted.*
+- `src/components/speciesDashboardStoreProps.ts` must contain `bindSpeciesDashboardActions` — *That plan instructed a chat to adopt or delete a layer three builders already import; the corrected premise is why it was adopted instead of deleted.…*
 
 **Restoration Playbook if Overwritten:**
 1. Remember the ceiling is derived: never re-add a numeric `dataChunkKiB` token to a registry entry, and never raise `scripts/chunk-budget.json` to make one entry pass.
@@ -7195,3 +7195,18 @@ Status:     active
 1. Keep `SpeciesDashboardStore` a `Pick` of the facades, never a widening to `WorkspaceStore`: the narrow type is what makes the stub and the screen agree on the hub's surface.
 2. Keep the adapters in `bindSpeciesDashboardActions`; a `void` wrapper written inline at a call site is how one action ends up maintained as two copies.
 3. Run `npm run verify:facades` and `npm run verify:contract` after touching the seam, and the five hub suites (`speciesDashboardStoreProps`, `speciesDashboardHub`, `speciesDashboardCageAndShow`, `moduleGating`, `screensSmoke`) before landing.
+
+## 2026-12-02 — The Import/Export Hub Gets Its Store Builder Too
+Why:        Finish the structural-debt handoff completely: the chunk-cycle ratchet was already emptied, and the remaining row was the facade adoption, whose dashboard half landed concurrently as IMP-429.
+Changed:    `src/components/importExportHubStoreProps.ts`, `src/components/routes/importExport.tsx`, `src/components/README.md`, `MODULES.md`, `src/domain/humanAttentionRegister.ts`, `docs/plans/handoff-structural-debt.yaml`, `src/domain/improvements/claims/IMP-430.json`, `src/domain/improvements/entries/imp-430.ts`, `src/domain/improvements/prose/imp-430.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/routes/importExport.tsx` must contain `buildImportExportHubStoreProps({` — *The route hands the builder its sources, not the 25 hub attributes; the hand-wired settings patch coming back is the state this entry replaces.*
+  - Forbidden regression: `onUpdateSettings={(patch, options) => {`
+- `src/components/importExportHubStoreProps.ts` must contain `export function buildImportExportHubStoreProps`, `export type ImportExportHubStore = Pick<`, `from '../hooks/workspaceStore/storeFacades'` — *The door must stay a narrow Pick mapped through the facades; accepting the whole store would put every key back in reach of the hub, which is what the facade gate exists to stop.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo, put the 25 attributes back in `src/components/routes/importExport.tsx` and delete `src/components/importExportHubStoreProps.ts`, then regenerate `MODULES.md` with `npx tsx scripts/list-modules.ts --write` and drop the README row.
+2. Keep the settings patch wrapped in `void`: `updateSettings` returns a promise and the hub prop type is `void`, so a direct pass-through would change what the screen receives even though the call is the same.
+3. Leave the three slice providers in the route. Moving them into the builder turns a selection seam into a component tree and gives the hub provider state it never asked for.

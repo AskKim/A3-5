@@ -374,15 +374,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         plan: 'docs/plans/handoff-component-decomposition.yaml',
       },
       {
-        id: 'agents-structural-debt',
-        title: 'Structural debt — circular chunks and leaked layers',
-        summary: 'Eighteen circular chunk cycles remain against a zero target, plus one storage-to-domain crossing and a dead facade layer.',
-        action: 'Nothing for you; the plan is queued behind the release.',
-        doneWhen: 'The plan closes with a lower ratchet.',
-        evidence: [{ path: 'docs/plans/handoff-structural-debt.yaml', contains: 'opfsTempStream' }],
-        plan: 'docs/plans/handoff-structural-debt.yaml',
-      },
-      {
         id: 'agents-coverage',
         title: 'Coverage — the dashboard screen and the components area',
         summary: 'Components are the thinnest coverage area, and the largest screen holds the biggest untested block.',
