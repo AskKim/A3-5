@@ -4,7 +4,7 @@
 // PART 2 — FOR AI / DEVELOPERS:
 //
 // prompts/preflight/uni/scripts/preflight-run-context.mjs — Zero-dependency preflight context & readiness inspector
-// Last Updated: 2026-11-27T08:32:00-08:00
+// Last Updated: 2026-12-02T05:00:00-08:00
 
 import { existsSync, readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
@@ -19,6 +19,16 @@ const getArg = (flag) => {
 const branchArg = getArg('--branch');
 const versionArg = getArg('--version');
 const dryRun = args.includes('--dry-run');
+
+function readTextSafe(relPath) {
+  const abs = path.resolve(relPath);
+  if (!existsSync(abs)) return null;
+  try {
+    return readFileSync(abs, 'utf8').trim();
+  } catch {
+    return null;
+  }
+}
 
 function readJsonSafe(relPath) {
   const abs = path.resolve(relPath);
@@ -50,6 +60,27 @@ const manifest = readJsonSafe('prompts/preflight/uni/manifest/preflight.manifest
 const schema = readJsonSafe('prompts/preflight/uni/handoff-state.schema.json');
 const state = readJsonSafe('docs/handoff-state.json');
 
+// The runtime is part of the answer, not an afterthought. `.nvmrc` and `engines.node` name the one
+// supported major, and a runner on any other one gets a green suite that is not the runtime CI ships —
+// say so here, before a five-minute suite, instead of only in the sweep's last gate.
+const nvmrc = readTextSafe('.nvmrc');
+const requiredMajor = nvmrc ? nvmrc.replace(/^v/, '').split('.')[0] : null;
+const runningMajor = process.versions.node.split('.')[0];
+const nodeSupported = requiredMajor === null ? true : runningMajor === requiredMajor;
+const warnings = [];
+if (nvmrc === null) {
+  warnings.push('.nvmrc is missing — ci.yml reads the runtime through `node-version-file`');
+}
+if (!nodeSupported) {
+  const engines = pkg.data?.engines?.node ?? 'unset';
+  warnings.push(
+    `Node ${process.versions.node} is UNSUPPORTED, not merely different: .nvmrc names ${requiredMajor}` +
+      ` and engines.node is "${engines}", so CI installs ${requiredMajor}.x — a green run on this` +
+      ` major is not the runtime that ships. Re-run the suite on ${requiredMajor}.x before trusting a` +
+      ' gate result.'
+  );
+}
+
 const validationErrors = [];
 for (const [label, res] of [
   ['prompts/preflight/uni/preflight.config.json', config],
@@ -65,6 +96,11 @@ const summary = {
   ok: validationErrors.length === 0,
   dry_run: dryRun,
   environment: gitAvailable ? 'local-cli' : 'sandbox',
+  runtime: {
+    node: process.versions.node,
+    required_major: requiredMajor,
+    supported: nodeSupported,
+  },
   git_available: gitAvailable,
   head_sha: gitHead,
   branch: branchArg ?? state.data?.active_branch ?? 'unknown',
@@ -75,8 +111,12 @@ const summary = {
   resume_cursor: state.data?.resume_cursor ?? null,
   manifest_steps: Array.isArray(manifest.data?.steps) ? manifest.data.steps.length : 0,
   validation_errors: validationErrors,
+  warnings,
 };
 
+for (const warning of warnings) {
+  console.warn(`[preflight-run-context] WARN — ${warning}`);
+}
 console.log(JSON.stringify(summary, null, 2));
 if (!summary.ok) {
   process.exit(1);
