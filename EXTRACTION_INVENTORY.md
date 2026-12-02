@@ -14,7 +14,7 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `d7ce6cff5227b1f730367cf2ee6d1abb01bdfbd851bd4aca70b2c2fa9a80bf15`
+- `src/App.tsx` — SHA-256: `8a1c4905c58b4a983c8be586e795e73653b302bbb483e9c8e911c11500a943b1`
 - `index.html` — SHA-256: `f9fc6c707663f77b596eb662622991595ae10265cf658ea39be90b1259d4179a`
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -320,7 +320,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/upgradeGate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
-## 2. `src/features/` File-by-File Inventory (20 Non-Test Files — All `extractable-feature`)
+## 2. `src/features/` File-by-File Inventory (21 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.
 - `src/features/featureModule.interface.ts` — `extractable-feature` — Reusable feature module lifecycle contract (`IFeatureModule`).
@@ -338,6 +338,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/features/reminders/index.ts` — `extractable-feature` — On-device reminders feature barrel (IMP-170).
 - `src/features/reminders/reminderSchedule.ts` — `extractable-feature` — Pure reminder schedule builder over dated tasks and milestone offsets: lead reminders, watermark dedupe, snooze deferral, grace/horizon windows and deterministic ordering (IMP-170).
 - `src/features/document-export/printStagePresenters.ts` — `extractable-feature` — Pure print-stage presenters lifted out of `PrintPreviewModal`: zoom clamping, `#barn-print-stage` CSS scoping, `@page`/orientation detection, executable-markup stripping and abort detection (IMP-168).
+- `src/features/viewport/zoomFocalPoint.ts` — `extractable-feature` — The zoom-around-a-focal-point arithmetic the pedigree tree and the print preview both ran, with the ceilings left to each screen (IMP-552).
 - `src/features/ics-calendar/index.ts` — `extractable-feature` — iCalendar feature barrel.
 - `src/features/ics-calendar/icsBuilder.ts` — `extractable-feature` — RFC 5545 `.ics` calendar generator.
 - `src/features/ocr-parser/index.ts` — `extractable-feature` — OCR parser feature barrel.
