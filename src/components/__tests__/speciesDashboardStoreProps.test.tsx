@@ -4,12 +4,13 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * The dashboard's store seam has two halves: `buildSpeciesDashboardScreenProps` narrows the shell's
- * facades to the screen's door, and `bindSpeciesDashboardActions` answers the props its panels take.
- * Most of the binding is a rename the compiler checks, but three things are not. The adapters that
- * close over the active species can forward the wrong name and still typecheck; the `void` wrappers
- * can start returning a promise the screen never awaits; and the settings patch hidden in
- * `onHideSummaryGrid` can lose its `silent` option. Those are pinned here, against a real store
- * mounted on the in-memory adapter so the facade type stays honest.
+ * facades to the screen's door, and `bindSpeciesDashboardActions` answers the few calls a panel
+ * cannot take straight from the store. Most of the old binding is now a plain `store.*` call at its
+ * use site, so what stays here is what a typecheck cannot protect: the adapters that close over the
+ * active species can forward the wrong name; the migration result must not reach its modal; and the
+ * settings patch hidden in `onHideSummaryGrid` can lose its `silent` option. Those are pinned here,
+ * against a real store mounted on the in-memory adapter so the facade type stays honest, together
+ * with the seam's own surface, so the flat action list cannot grow back.
  */
 import 'fake-indexeddb/auto';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
@@ -107,51 +108,26 @@ describe('the dashboard store seam', () => {
     expect(migrateAnimalsSpecies).toHaveBeenCalledWith(['a1'], 'Other', undefined);
   });
 
-  it('keeps the void wrappers fire-and-forget and the summary-grid patch silent', async () => {
+  it('keeps the summary-grid patch silent and answers only the calls that are not a rename', async () => {
     const mounted = await mountDashboard();
-    const profile = mounted.snapshot.speciesProfiles[0];
-    if (!profile) throw new Error('the sample snapshot carries no species profile');
-
-    const togglePinSpecies = vi.fn<SpeciesDashboardStore['togglePinSpeciesLanding']>();
-    const deleteSpecies = vi.fn<SpeciesDashboardStore['deleteSpeciesProfile']>();
-    const deleteSpeciesTestingData =
-      vi.fn<SpeciesDashboardStore['deleteSpeciesTestingData']>();
-    const deleteAllSpeciesRecords = vi.fn<SpeciesDashboardStore['deleteAllSpeciesRecords']>();
     const updateSettings = vi.fn<SpeciesDashboardStore['updateSettings']>();
-    const setHighlightedTaskId = vi.fn<SpeciesDashboardStore['setHighlightedTaskId']>();
-    const setHighlightedCageId = vi.fn<SpeciesDashboardStore['setHighlightedCageId']>();
 
     const actions = bindSpeciesDashboardActions(
-      {
-        ...mounted.store,
-        togglePinSpeciesLanding: togglePinSpecies,
-        deleteSpeciesProfile: deleteSpecies,
-        deleteSpeciesTestingData,
-        deleteAllSpeciesRecords,
-        updateSettings,
-        setHighlightedTaskId,
-        setHighlightedCageId,
-      },
+      { ...mounted.store, updateSettings },
       mounted.snapshot
     );
 
-    expect(actions.onTogglePinSpecies(SPECIES)).toBeUndefined();
-    expect(togglePinSpecies).toHaveBeenCalledWith(SPECIES);
-
-    expect(actions.onDeleteSpecies(profile)).toBeUndefined();
-    expect(deleteSpecies).toHaveBeenCalledWith(profile);
-    expect(actions.onDeleteSpeciesTestingData(SPECIES)).toBeUndefined();
-    expect(deleteSpeciesTestingData).toHaveBeenCalledWith(SPECIES);
-    expect(actions.onDeleteAllSpeciesRecords(SPECIES)).toBeUndefined();
-    expect(deleteAllSpeciesRecords).toHaveBeenCalledWith(SPECIES);
-
-    expect(actions.onClearHighlightedTask()).toBeUndefined();
-    expect(setHighlightedTaskId).toHaveBeenCalledWith(null);
-    expect(actions.onClearHighlightedCage()).toBeUndefined();
-    expect(setHighlightedCageId).toHaveBeenCalledWith(null);
-
     expect(actions.onHideSummaryGrid()).toBeUndefined();
     expect(updateSettings).toHaveBeenCalledWith({ showHomeSummaryGrid: false }, { silent: true });
+
+    expect(Object.keys(actions).sort()).toEqual([
+      'onExportTaskToCalendar',
+      'onHideSummaryGrid',
+      'onLocateConflicts',
+      'onMigrateAnimalsSpecies',
+      'onMoveHubBlock',
+      'onReorderHubBlocks',
+    ]);
   });
 
   it('narrows the facades to the screen door and hands plain store calls through untouched', async () => {
@@ -162,8 +138,7 @@ describe('the dashboard store seam', () => {
     expect(props.snapshot).toBe(mounted.snapshot);
     expect(props.activeData).toBe(mounted.activeSpeciesData);
 
-    const actions = bindSpeciesDashboardActions(mounted.store, mounted.snapshot);
-    expect(actions.onSaveTask).toBe(mounted.store.saveTask);
-    expect(actions.onToggleTask).toBe(mounted.store.toggleTaskCompleted);
+    expect(props.store.saveTask).toBe(mounted.store.saveTask);
+    expect(props.store.toggleTaskCompleted).toBe(mounted.store.toggleTaskCompleted);
   });
 });
