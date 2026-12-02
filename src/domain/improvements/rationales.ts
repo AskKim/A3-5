@@ -3365,6 +3365,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The three adapters are the only way bytes reach memory, IndexedDB or OPFS; the quota-retry and VersionError-reset arms are exactly where a write either survives or is lost, and none of them had ever run.',
   'IMP-524#src/domain/geneticsEngine.ts#1': "The provenance analysis, the sandbox evaluation and the hypothetical-animal builder are the three public answers this entry covers; a rename removes the surface the suite drives.",
   'IMP-524#src/domain/__tests__/geneticsEngineProvenance.test.ts#1': "The suite must keep pinning the parent credit, the X-chromosome rules and the sandbox refusal to invent a variety, which are the behaviours a breeder acts on.",
+  'IMP-530#src/domain/geneticsEngine.ts#1': "The per-species classifiers, the preset builder and hidden-allele inference are the three public answers this entry covers; a rename removes the surface the suite drives.",
+  'IMP-530#src/domain/__tests__/geneticsEngineTaxonomy.test.ts#1': "The suite must keep pinning the variety each species prints and the contradictions inference reports, not just that the functions return a string.",
   'IMP-523#src/components/animalEditor/AnimalEditorPhotoSection.tsx#1': "The check is one invariant of IMP-523 (`The Animal Editor Loses Its Photo, Archive and Species Bodies`): it names the tokens that keep that promise in `src/components/animalEditor/AnimalEditorPhotoSection.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-523#src/components/animalEditor/AnimalEditorArchivePrompt.tsx#1': "The check is one invariant of IMP-523 (`The Animal Editor Loses Its Photo, Archive and Species Bodies`): it names the tokens that keep that promise in `src/components/animalEditor/AnimalEditorArchivePrompt.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-523#src/components/animalEditor/AnimalEditorSpeciesFields.tsx#1': "The check is one invariant of IMP-523 (`The Animal Editor Loses Its Photo, Archive and Species Bodies`): it names the tokens that keep that promise in `src/components/animalEditor/AnimalEditorSpeciesFields.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
@@ -3381,4 +3383,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`205-key public surface`, `1,726`) are what keep that promise in `src/hooks/workspaceStore/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-529#src/domain/importers/herdBossImporter.ts#1':
     'The importer is now a runner over named passes, so a failure names the pass that broke instead of one anonymous import body.',
+  'IMP-531#sites/README.md#1':
+    "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`## What each file does`, `npm run sites:stage`, `gitignored`) are what keep that promise in `sites/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-531#.github/WORKFLOWS_GUIDE.md#1':
+    "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`All 10 Workflows`, `Repository Operations`, `Manual only — press Run workflow`) are what keep that promise in `.github/WORKFLOWS_GUIDE.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-531#android-wrapper/README.md#1':
+    "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`stage-web-assets.sh`, `Step 3: Package the thin Android APK shell`) are what keep that promise in `android-wrapper/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-531#docs/HUMAN_ACK.md#1':
+    "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`prompts/preflight/uni/run/release-recovery.md`) are what keep that promise in `docs/HUMAN_ACK.md`. It is evaluated with the entry and never added as a second copy of the same check.",
 };
