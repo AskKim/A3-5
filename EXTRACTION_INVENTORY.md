@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (963 Non-Test Files: 35 in `src/engine/`, 928 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (967 Non-Test Files: 35 in `src/engine/`, 932 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -99,7 +99,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 903 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 907 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -139,7 +139,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvementRegistry.ts` — `pedigree-domain` — Anti-wipeout invariant registry, boot-entry lock checksums, and recovery log formatter.
 - `src/domain/improvementClaims.ts` — `pedigree-domain` — Reconciles an improvement claim with its landed entry after a merge, and picks which ids are free.
 - `src/domain/improvements/rationales.ts` — `pedigree-domain` — Invariant rationale prose keyed by entry/file/ordinal, loaded only for markdown and JSON export.
-- `src/domain/improvements/registryBudget.ts` — `pedigree-domain` — Field policy plus recorded byte budget for `ImprovementEntry`, enforced by `verify:improvements` so a new field or fatter entry is a measured decision.
 - `src/domain/improvements/granularity.ts` — `pedigree-domain` — Advisory detection of over-granular logging (same-day volume, same-category file overlap, same-topic cross-category slices), consumed by `scripts/verify-improvements.ts`; never fails a gate.
 - `src/domain/improvements/topics.ts` — `pedigree-domain` — The ten threads the improvement log is read by, their scopes, the category fallback and the ledger's topic index.
 - `src/domain/improvements/entries/imp-450.ts` — `pedigree-domain` — IMP-450: the log reads by topic and renders by decision.
@@ -1234,6 +1233,10 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 - `src/domain/improvements/entries/imp-470.ts` — `pedigree-domain` — Rule Cost Back In Budget, Every Route Figure Measured, Roo On The Current Format (IMP-469).
 - `src/domain/improvements/prose/imp-470.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-469.
+- `src/domain/improvements/entries/imp-459.ts` — `pedigree-domain` — One frozen-part improvement entry, its prose and its claim are registered together.
+- `src/domain/improvements/entries/imp-460.ts` — `pedigree-domain` — One frozen-part improvement entry, its prose and its claim are registered together.
+- `src/domain/improvements/prose/imp-459.ts` — `pedigree-domain` — Lazily loaded prose for one frozen-part improvement entry.
+- `src/domain/improvements/prose/imp-460.ts` — `pedigree-domain` — Lazily loaded prose for one frozen-part improvement entry.
 - `src/domain/improvements/entries/imp-465.ts` — `pedigree-domain` — IMP-465: a new field must be classified before it multiplies.
 
 - `src/domain/improvements/prose/imp-465.ts` — `pedigree-domain` — Lazily loaded prose for IMP-465: why the guard is structural rather than another diet.
@@ -1241,6 +1244,9 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-466.ts` — `pedigree-domain` — IMP-466: every invariant explanation lives in the lazy rationale map, and the budget forbids inline ones.
 
 - `src/domain/improvements/prose/imp-466.ts` — `pedigree-domain` — Lazily loaded prose for IMP-466: the evacuation, the pruned keys and the ratchet that keeps them out.
+
+- `src/domain/improvements/registryBudget.ts` — `pedigree-domain` — Field policy plus recorded byte budget for `ImprovementEntry`, enforced by `verify:improvements` so a new field or fatter entry is a measured decision.
+
 
 ## 2. `src/features/` File-by-File Inventory (20 Non-Test Files — All `extractable-feature`)
 
@@ -1267,11 +1273,12 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 3. `src/app/` File-by-File Inventory (34 Non-Test Files — All `pedigree-domain`)
+## 3. `src/app/` File-by-File Inventory (35 Non-Test Files — All `pedigree-domain`)
 
 - `src/app/index.ts` — `pedigree-domain` — Application layer barrel export.
 - `src/app/appConfig.interface.ts` — `pedigree-domain` — Re-exports the sterilized `IAppConfiguration` contract from `@engine/primitives/appConfig`, keeps `AppRuntimeServices`, and adds the `IPedigreeAppConfiguration` domain fields.
 - `src/app/moduleHiderIds.ts` — `pedigree-domain` — Dependency-free leaf: framework/content module ids, the `MODULE_STATUS` hide switch, `HIDDEN_MODULE_IDS` for the build plugin, the ownership map and the shared visibility rule.
+- `src/app/moduleSharedCode.ts` — `pedigree-domain` — `MODULE_SHARED_CODE`: the route-less modules whose code is genuinely shared with a staying screen, with the staying importers that keep it. Read only by `verify:module-hidability`, so its prose stays out of the boot graph.
 - `src/app/ModuleHider.ts` — `pedigree-domain` — The Module Hider: framework and content module registrations (`status: 'active'`) plus this app's metadata, species and terminology configuration; exports `AppModuleId`, the two id lists the Admin chart is keyed by, `isAppRouteEnabled` and `PEDIGREE_APP_CONFIG` (the two-sided hiding contract itself lives in `adminModuleReference.ts`, off the boot chunk).
 - `src/app/adminModuleReference.ts` — `pedigree-domain` — Human copy for the Admin module chart: per-module summary, hide effect, evidence class and driving suite, plus the chart/summary builders the Admin screen renders. Keyed by `AppModuleId` so registry drift is a typecheck failure.
 - `src/app/animalProfileSchema.ts` — `pedigree-domain` — Domain animal profile schema normalization and JSON serialization.

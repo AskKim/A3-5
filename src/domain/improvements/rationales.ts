@@ -3121,4 +3121,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'These three checks are the fix for the instrument gap the audit named: a measured reading map, both Roo carriers in agreement, and the site files no other gate reads.',
   'IMP-470#.aider.conf.yml#1':
     'Aider must still load the two documents that carry the protocol; dropping the master prompt is only safe while those two remain in its read list.',
+  'IMP-459#src/engine/storage/browserProbes.ts#1':
+    'The helper is the one place that pairs untracking with closing; if it stops deleting from the active set first, a threw close leaves the connection tracked forever.',
+  'IMP-460#src/domain/models.ts#1':
+    'The overrides must stay spread last; a default placed after them would silently override the caller and change what the importer and hook write.',
 };
