@@ -11,7 +11,7 @@
     "rationales"
   ],
   "dataChunkKiB": 2734,
-  "dataPrecacheKiB": 719,
+  "dataPrecacheKiB": 723,
   "boot": {
     "maxChunks": 31,
     "maxKiB": 1277,
