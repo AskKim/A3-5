@@ -948,7 +948,7 @@ npm run lint && npm run build
 - `src/storage/webSqliteAdapter.ts` must contain `results_json`, `normalizeShowResults` — *SQLite shows table and idempotent schema migration must persist and normalize results_json.*
 - `src/hooks/useWorkspaceStore.ts` must contain `normalizeShowResults`, `computeShowLegDeltas` — *Store show save/delete mutations must normalize results and reconcile Animal.legsCount deltas atomically.*
 - `src/domain/reportGenerators.ts` must contain `computeAnimalShowSummary`, `gcProgress`, `showWins`, `showPoints` — *Male/Female reports must aggregate show wins, points, combined legs, and Grand Champion progress automatically.*
-- `src/domain/binderSections.ts` must contain `computeAnimalShowSummary`, `Show Legs / GC Progress` — *Binder must include structured show placements, judge notes, E-Leg cert numbers, and E-Leg photo thumbnails, wherever the section builder that emits them lives.*
+- `src/domain/binderSections.ts` must contain `computeAnimalShowSummary`, `Show Legs / GC Progress` — *Binder must include structured show placements, judge notes, E-Leg cert numbers, and E-Leg photo thumbnails.*
 - `src/domain/syncAndExports.ts` must contain `computeAnimalShowSummary`, `gcProgress.shortLabel` — *Evans .HTM pedigrees and JSON backups must carry structured ShowEvent.results and display show honors.*
 - `src/domain/pdfExporter.ts` must contain `computeAnimalShowSummary`, `gcProgress.shortLabel` — *Offline PDF 1.4 pedigrees must render show legs/GC status, awards, points, and ancestor honors.*
 - `src/domain/shareablePedigreeCard.ts` must contain `computeAnimalShowSummary`, `awardsSummaryText` — *Shareable pedigree cards must badge show legs, GC eligibility, awards, and points.*
