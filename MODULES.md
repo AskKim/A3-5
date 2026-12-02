@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1186
+- **Total Non-Test Source Modules:** 1191
 - **Reusable Framework (non-content-specific):** 67 (5.6%)
   - Engine Foundation (`src/engine/`): 35
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1119 (94.4%)
-  - Domain Engines (`src/domain/`): 895
+- **Content-Specific Modules:** 1124 (94.4%)
+  - Domain Engines (`src/domain/`): 900
   - App Composition & Configs (`src/app/`): 33
   - Storage Adapters & Workers (`src/storage/`): 31
   - Native Bridge (`src/native/`): 1
@@ -118,9 +118,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1119)
+## 2. Content-Specific Modules (1124)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (895)
+### Domain Engines & Compatibility Facades (`src/domain/`) (900)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -528,7 +528,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-440.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-441.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-442.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-443.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-444.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-445.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-446.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-447.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-449.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -960,7 +962,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/prose/imp-440.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-441.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-442.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-443.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-444.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-445.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-446.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-447.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-449.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1003,6 +1007,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/scheduler.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/shareablePedigreeCard.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/shareTargetInbox.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/shareTargetIntake.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/showDocuments.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/showResults.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/snapshotChecksum.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

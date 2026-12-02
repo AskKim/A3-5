@@ -37,7 +37,7 @@ export const IMP_199: ImprovementEntry = {
     },
     {
       filePath: 'src/sw.ts',
-      requiredSubstrings: ['self.__WB_MANIFEST', 'parkSharedFiles'],
+      requiredSubstrings: ['self.__WB_MANIFEST', 'handleSharedFiles'],
       rationale:
         'The literal manifest injection point is what injectManifest searches for, and without it the build fails rather than shipping a worker with an empty precache.',
     },
