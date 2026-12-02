@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (496)
+## Logged Improvements (497)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3170,4 +3170,10 @@ Status:     active
 Id:         IMP-527
 Why:        A contributor adding a storage backend, a bridge verb, a screen, a format or a worker should not have to reverse-engineer the order the parts are plugged in, and a reader should not be told the store has 200 keys when it has 205.
 Changed:    `docs/WIRING_GUIDE.md`, `docs/README.md`, `src/README.md`, `src/app/README.md`, `src/app/pedigreeAppWiring.ts`, `src/storage/README.md`, `src/storage/webSqliteAdapter.ts`, `src/native/README.md`, `src/native/pedigreeBridge.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/README.md`, `src/hooks/workspaceStore/README.md`, `src/features/README.md`, `src/components/routes/index.tsx`, `src/domain/README.md`, `src/domain/improvementRegistry.ts`, `src/app/ports/README.md`, `src/components/README.md`, `docs/agent/SANDBOX_GIT_REFS.md`, `docs/agent/AGENT_READING_MAP.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `docs/ARCHITECTURE_GUIDE.md`, `docs/documentation-audit.md`, `docs/THREAT_MODEL.md`, `docs/decisions/0001-destructive-restore.md`, `docs/decisions/0004-defer-history-rewrite.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-docs-wiring-currency.yaml`, `src/domain/improvements/claims/IMP-527.json`, `src/domain/improvements/entries/imp-527.ts`, `src/domain/improvements/prose/imp-527.ts`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+## 2026-12-02 — Every Species Names Its Own Variety
+Id:         IMP-530
+Why:        These strings are what the app tells a breeder an animal looks like, and the conflict lines are what stop a contradictory pedigree from being recorded as fact.…
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineTaxonomy.test.ts`, `docs/plans/handoff-coverage-genetics-taxonomy.yaml`, `src/domain/improvements/claims/IMP-530.json`, `src/domain/improvements/entries/imp-530.ts`, `src/domain/improvements/prose/imp-530.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
