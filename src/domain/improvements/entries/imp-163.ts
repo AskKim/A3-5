@@ -40,7 +40,7 @@ export const IMP_163: ImprovementEntry = {
     },
     {
       filePath: 'src/components/__tests__/photoHomeMigration.render.test.tsx',
-      requiredSubstrings: ['Remove', 'Save Farm Name', 'Confirm Cross-Species Migration'],
+      requiredSubstrings: ['Remove', 'Save Workspace Name', 'Confirm Cross-Species Migration'],
       rationale:
         'These assert the delete confirmation gate, the first-run barn naming write and the migration review step, which are the three irreversible-looking actions in the batch.',
     },
