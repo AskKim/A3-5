@@ -19,6 +19,24 @@
  */
 const ASSET_SHAPED = /\.[a-z0-9]{1,8}$/i;
 
+/**
+ * `index.html` is the one file whose contents change while its URL does not, so it is never cached.
+ * A cached shell boots an entry chunk (`index-<hash>.js`) that the next deploy has already deleted,
+ * which is the "Could not open … · Importing a module script failed" screen; the cache is what kept
+ * handing the old shell back after a reload. Hashed assets below are untouched and stay cacheable.
+ */
+const HTML_CACHE_CONTROL = 'no-store, must-revalidate';
+
+function withoutHtmlCaching(response) {
+  const headers = new Headers(response.headers);
+  headers.set('cache-control', HTML_CACHE_CONTROL);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 function notFound(pathname) {
   return new Response(`Not found: ${pathname}\n`, {
     status: 404,
@@ -29,7 +47,10 @@ function notFound(pathname) {
 export default {
   async fetch(request, env) {
     const response = await env.ASSETS.fetch(request);
-    if (response.status !== 404) return response;
+    if (response.status !== 404) {
+      const contentType = response.headers.get('content-type') || '';
+      return contentType.startsWith('text/html') ? withoutHtmlCaching(response) : response;
+    }
 
     const url = new URL(request.url);
     if (url.pathname.startsWith('/ocr/') || ASSET_SHAPED.test(url.pathname)) {
@@ -40,7 +61,7 @@ export default {
     if (index.status !== 200) return notFound(url.pathname);
     return new Response(index.body, {
       status: 200,
-      headers: { 'content-type': 'text/html; charset=utf-8' },
+      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': HTML_CACHE_CONTROL },
     });
   },
 };
