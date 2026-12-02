@@ -1275,34 +1275,32 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A rolling backup that fails to read is data loss the caller must be able to see; returning null without a diagnostic is the swallow this entry closes.',
   'IMP-422#src/components/__tests__/crashErrorBoundarySupportSnapshot.render.test.tsx#1':
     'The test holds both halves of the contract: the diagnostic is recorded and the bundle names the omission, so neither half can be dropped in a later refactor.',
-  // The file-size splits moved these invariants onto new paths, so the sentence follows the code
-  // rather than staying behind on the old one and leaving the markdown export with a blank line.
   'IMP-035#src/components/herd/HerdBatchPrintPreview.tsx#1':
-    'The preview owns the sheet HTML it prints, so the moved module generates that document itself instead of the herd screen reconstructing it.',
+    'The batch print button opens this module: it must keep calling the shared batch-print builder, or the preview and the downloaded sheet come from two different renderers.',
   'IMP-036#src/domain/syncAndExports/thermalCageCard.ts#1':
-    'The thermal cage card keeps its QR renderer and profile deep link in its own module, so a printed card cannot ship without a scannable route back to the animal.',
+    'One thermal cage card renderer only: the herd screen, the dashboard preview and the printed sheet all read this module, so a second copy is the drift this pin catches.',
   'IMP-435#src/components/SpeciesDashboardScreen.tsx#1':
-    'The dashboard still imports its pulse strip from the extracted module: the split is a move, so an import that quietly inlined a copy back into the screen would undo it.',
+    'The hub still imports the pulse strip from its own module; inlining it again puts the summary back inside the screen this entry split.',
   'IMP-435#src/components/speciesDashboard/SpeciesPulseStrip.tsx#1':
-    'The strip stays a named export of its own file, which is what the screen imports and what its render test mounts.',
+    'The strip must stay an exported component so the hub mounts it as a child; without the export the split becomes dead files beside a regrown body.',
   'IMP-435#src/components/speciesDashboard/SpeciesAttentionAlerts.tsx#1':
-    'The notices stay a named export, so the dashboard can reorder or drop them without carrying their markup again.',
+    'The attention alerts keep one component of their own, so the hub has a single place for the alerts it shows instead of three ad-hoc blocks.',
   'IMP-436#src/components/HerdScreen.tsx#1':
-    'The herd screen still reaches both extracted pieces by name, so the care-journal and batch-print paths run through the screen the user is on rather than a second copy of it.',
+    'The registry must compose the modules it was split into; a screen that stops importing them is a screen that regrew the body the split removed.',
   'IMP-436#src/components/herd/HerdCareJournal.tsx#1':
-    'The care journal stays a named export, so its entries and stamps keep their own module and the herd screen keeps only the call.',
+    'The care journal stays its own exported component, so the registry mounts it rather than re-implementing the list inline.',
   'IMP-436#src/components/herd/HerdBatchPrintPreview.tsx#1':
-    'The preview keeps `generateBatchPrintHtml` in the extracted file, so the printed sheet is produced where the preview can be tested apart from the screen.',
+    'The preview must keep calling the shared batch-print builder, so what the user previews and what the download contains stay one renderer.',
   'IMP-437#src/components/DevelopmentScreen.tsx#1':
-    'The developer screen still hands its destructive reset to the extracted lab, so arming and confirming stay one named boundary instead of screen-local markup.',
+    'The destructive reset lab stays a mounted child of the console rather than a copy of its confirmations inside the shell.',
   'IMP-437#src/components/importExport/ExportersSection.tsx#1':
-    'The exporters section is a named export that still reads each exporter name from the registry, so the hub cannot ship a hard-coded list beside it.',
+    'The exporters list renders from the registry entries (`exp.name`), so adding an exporter stays data instead of markup edits.',
   'IMP-437#src/components/economics/ledgerDrafts.ts#1':
-    'Ledger drafts are built by the extracted function, so the cashbook edit path has one implementation instead of a screen-local copy.',
+    'Draft building leaves the screen with `ledgerToDraft` exported, so the ledger form and the imported rows share one mapping.',
   'IMP-438#src/domain/models.ts#1':
-    'Models re-exports the client records from their new module, so every existing import keeps resolving while the file shrinks.',
+    'The client records live in their own module and models re-exports the shape; a second local definition is exactly the drift the split removes.',
   'IMP-438#src/domain/reportGenerators/exportFormats.ts#1':
-    'The CSV export stays a named export of its own module, so a report format can be tested without mounting the screens that use it.',
+    'CSV export stays one function, so a new report format cannot ship a second, divergent serialiser.',
   'IMP-438#src/domain/syncAndExports/thermalCageCard.ts#1':
-    'The cage-card HTML stays a named export of the extracted module, so sync and export both call the one renderer.',
+    'The thermal cage card keeps one renderer for the printed card, the dashboard preview and the batch sheet.',
 };
