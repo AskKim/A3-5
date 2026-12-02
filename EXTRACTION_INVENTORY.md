@@ -14,8 +14,8 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `615f3cccc4e5321052ab17049bd9186137e1b31282995360e754fbbd9aa553a7`
-- `index.html` — SHA-256: `d3f606e4424ebe6dbadc1a83cb1d4e7a90dc146e6ba9e51374499c87fd11f0d9`
+- `src/App.tsx` — SHA-256: `ae9855839177a5f3b32b80ad729e3cc115fbc2108b8a64874ce793af8d9d4e10`
+- `index.html` — SHA-256: `9ce96175ccc501e56ac9b34ab3020747429cdde4f2cdd11ba3f2b18b01f007f3`
 
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (922 Non-Test Files: 35 in `src/engine/`, 887 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (924 Non-Test Files: 35 in `src/engine/`, 889 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -97,7 +97,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 865 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 867 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -1190,6 +1190,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-439.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-439.
 - `src/domain/improvements/entries/imp-440.ts` — `pedigree-domain` — Mobile touch ergonomics recorded as IMP-440.
 - `src/domain/improvements/prose/imp-440.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-440.
+- `src/domain/improvements/entries/imp-446.ts` — `pedigree-domain` — Mobile finish pass recorded as IMP-446.
+- `src/domain/improvements/prose/imp-446.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-446.
 - `src/domain/improvements/entries/imp-442.ts` — `pedigree-domain` — Preflight Coverage Fails When A Track, Report Or Gate Loses Its Owner (IMP-442).
 - `src/domain/improvements/prose/imp-442.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-442.
 
