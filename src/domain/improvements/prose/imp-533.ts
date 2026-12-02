@@ -2,23 +2,19 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The written explanation for IMP-533, kept out of the boot payload.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Lazily resolved prose for one frozen-part entry: `loadImprovementsProse()` dynamic-imports the
- * generated `./index.ts` beside this file, so the ledger renders the same words without them
- * riding in the data chunk.
+ * PART 1 — FOR HUMANS: The written explanation for IMP-533.
+ * PART 2 — FOR AI / DEVELOPERS: Lazily resolved prose, see `loadImprovementsProse()`.
  */
 import type { ImprovementProse } from '../types';
 
 export const PROSE_IMP_533: ImprovementProse = {
   summary:
-    'The dashboard screen used to render its hub blocks through an inline `orderedBlockIds.map(...)` of 572 lines that closed over about 120 of the screen\'s bindings — state, memoised derivations, async handlers and props. That map now lives in `SpeciesHubBlocks.tsx` as `SpeciesHubBlockMap`, whose `SpeciesHubBlockDeps` interface names every value the JSX reads. The callback destructures `deps` at the top, so the body below it is the inline map verbatim: the same `<section>` per block, the same keys, props, i18n strings, conditional branches, empty states, drag/reorder wiring and handlers. The screen now builds `hubBlockDeps` once and renders one element. Dashboard suites pass with no assertion edited.',
+    'Nine storage, sync, scheduler and worker catch arms were never executed by the suite, which is the same problem the bridge arms had: the fallback was written, documented and reported through the persistence channel, but no test had ever failed the thing it guards. The cases now cover a vault index and archive index that cannot be listed, a streamed recovery dump whose batches throw after partial output (the partial file is removed and the failure recorded), a quota-exceeded streamed write that purges and retries, a rolling-backup scan that fails, a malformed JSON document that falls back, a rejected future schema on import, a refused IndexedDB delete on a clean rebuild, a batch whose operation cannot be bound (rolled back and rethrown), a Worker constructor that throws (the archive still builds on the main thread, and the context is marked disabled), a refused captured-ideas read, a refused sync handle store and a wrong-passphrase delta that reports `PASSPHRASE_INCORRECT` rather than a parse error.',
   userIntent:
-    'Make the dashboard screen read as layout and wiring, and give the hub block map one place to live, without changing a single rendered block.',
+    'Every one of these arms exists because the fallback is what keeps a user\'s data reachable on a bad day. An untested fallback is a promise nobody has checked, and the persistence reporter is how the support bundle learns the storage layer was under pressure.',
   restorePlaybook: [
-    'Ordering still comes from the screen: `blockIds` is `orderedBlockIds`, so the map renders in whatever order the screen decides. Do not sort inside the module.',
-    'Every value the blocks read arrives through `SpeciesHubBlockDeps`; adding one means adding a field and threading it into `hubBlockDeps` at the call site, not reaching back into the screen.',
-    'The destructuring at the top of the callback is what keeps the moved JSX unchanged — renaming or reordering it changes which binding a block reads.',
+    'Drive the failure through the dependency the arm guards — the handle, the store, the Worker constructor, the passphrase — never by editing the production catch.',
+    'Assert the recorded label and the surviving fallback together: the label alone passes if the fallback stops working, the fallback alone passes if the reporter call is deleted.',
+    'Two arms stay open and are named in the handoff: `webSqliteAdapter.ts:797` needs a genuinely conflicting persisted schema that no fixture produces, and `lifecycleCoordinator.ts:266` is deliberate silence — its catch body is a comment saying the handler reports its own errors, so the scan counted the word, not a reporter call.',
   ],
 };
