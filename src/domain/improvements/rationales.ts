@@ -449,6 +449,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Home species cards must surface an actionable alert when any species cage exceeds capacity.',
   'IMP-028#src/domain/binder.ts#1':
     'Printable Binder cage table must show occupancy/capacity ratios and over-capacity markers.',
+  'IMP-028#src/domain/binderSections.ts#1':
+    'Printable Binder cage table must show occupancy/capacity ratios and over-capacity markers, wherever the section builder that emits it lives.',
   'IMP-029#src/domain/models.ts#1':
     'SpeciesProfile must carry optional BreedScheduleOverride entries normalized deterministically in pure TypeScript.',
   'IMP-029#src/domain/taskMaster.ts#1':
@@ -589,6 +591,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Male/Female reports must aggregate show wins, points, combined legs, and Grand Champion progress automatically.',
   'IMP-041#src/domain/binder.ts#1':
     'Binder must include structured show placements, judge notes, E-Leg cert numbers, and E-Leg photo thumbnails.',
+  'IMP-041#src/domain/binderSections.ts#1':
+    'Binder must include structured show placements, judge notes, E-Leg cert numbers, and E-Leg photo thumbnails, wherever the section builder that emits them lives.',
   'IMP-041#src/domain/syncAndExports.ts#1':
     'Evans .HTM pedigrees and JSON backups must carry structured ShowEvent.results and display show honors.',
   'IMP-041#src/domain/pdfExporter.ts#1':

@@ -28,6 +28,9 @@ export const IMP_455: ImprovementEntry = {
     'src/domain/improvements/claims/IMP-455.json',
     'src/domain/improvements/entries/imp-455.ts',
     'src/domain/improvements/prose/imp-455.ts',
+    'src/domain/binder.ts',
+    'src/domain/binderSections.ts',
+    'src/domain/improvements/rationales.ts',
     'EXTRACTION_INVENTORY.md',
     'IMPROVEMENTS.md',
   ],
@@ -36,7 +39,7 @@ export const IMP_455: ImprovementEntry = {
       filePath: 'AGENTS.md',
       requiredSubstrings: [
         'Coverage fits a five-minute shell',
-        '138-235 s',
+        '138-265 s',
         'report coverage as *not run*',
       ],
       rationale:
