@@ -26,6 +26,7 @@ import {
   LEDGER_PROSE_LIMITS,
 } from './ledgerContract';
 import { NEW_ENTRIES } from './improvements/entries';
+import { formatImprovementTopicIndex } from './improvements/topics';
 import { REGISTRY_PART_01 } from './improvements/registry-part-01';
 import { REGISTRY_PART_02 } from './improvements/registry-part-02';
 import { REGISTRY_PART_03 } from './improvements/registry-part-03';
@@ -528,6 +529,11 @@ function inlineProse(entry: ImprovementEntry): ImprovementProse {
 /**
  * Renders the improvements ledger. `prose` is the resolved map from `loadImprovementsProse`; omitted,
  * the entry's own fields are used, which is what a synchronous Node caller passes today.
+ *
+ * Contract-shaped entries render compactly — heading, Why, Changed, Rejected/Status — because the
+ * ledger's job is the decision, and the invariant list and restoration playbook for every entry stay
+ * in the registry and in `buildImprovementsRecoveryJson`. Legacy entries keep their full block: their
+ * headings and detail are anchors other documents already point at, and they are never rewritten.
  */
 export function formatImprovementsMarkdown(
   entries: ImprovementEntry[] = IMPROVEMENTS_REGISTRY,
@@ -544,13 +550,24 @@ export function formatImprovementsMarkdown(
     '',
     'This document is synchronized with `src/domain/improvementRegistry.ts` and verified automatically',
     'by `npm run verify:improvements` (and GitHub Actions CI). If an upstream GitHub pull or AI Studio',
-    'sync overwrites customized files, run the verifier to pinpoint exactly which improvements were wiped',
-    'and follow the restoration playbook below.',
+    'sync overwrites customized files, run the verifier: it names every improvement whose check no',
+    'longer holds and prints that entry’s restoration playbook. Per-entry invariants and playbooks are',
+    'kept whole in the registry and in the recovery bundle exported from Settings → Diagnostics &',
+    'Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, not the checklist.',
     '',
     '## Release Milestone Classification',
     '',
     `- **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** \`IMP-001\` through \`IMP-064\` (${alpha2Count} improvements).`,
     `- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** \`IMP-065\` onwards (${alpha3Count} improvements).`,
+    '',
+    '## Topics',
+    '',
+    'Every entry below belongs to one thread of work. A new slice extends the **newest active entry of',
+    'its topic** — adding files and invariants and saying so in its summary — instead of taking another',
+    'id; a new id is for a separate outcome. `npm run verify:improvements` names that entry whenever an',
+    'entry dated today sits in the same topic.',
+    '',
+    ...formatImprovementTopicIndex(),
     '',
     '## Quick Verification & Recovery Commands',
     '',
@@ -588,13 +605,6 @@ export function formatImprovementsMarkdown(
             : status
         }`
       );
-      lines.push('');
-      pushInvariantLines(lines, entry, resolveEntryRationales(entry, rationales));
-      lines.push('');
-      lines.push('**Restoration Playbook if Overwritten:**');
-      proseText.restorePlaybook.forEach((step, idx) => {
-        lines.push(`${idx + 1}. ${step}`);
-      });
       lines.push('');
       continue;
     }

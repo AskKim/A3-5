@@ -49,6 +49,19 @@
  * the viewport it died on instead of Playwright's bare "Target page, context or browser has been
  * closed" — that sentence used to be the whole report, which reads as a broken gate rather than as a
  * screen that killed the process.
+ *
+ * A crash is not allowed to end the sweep. Every measurement gets its own browser process, launched
+ * with `--no-sandbox --disable-dev-shm-usage --disable-gpu` and given one bounded retry, so a page
+ * that kills the process costs that route the retry rather than the remaining twenty. A route that
+ * still dies is reported with the route, the viewport, the attempt count and the decisive line, and
+ * the sweep continues; only a launch that never succeeds at all is `BLOCKED`.
+ *
+ * The crash this sweep kept taking was not the page: a minimal Linux container can carry Chromium
+ * and its shared libraries but no fontconfig at all, and then Skia aborts on the first screen that
+ * asks for a font fallback — `FATAL SkFontMgr_FontConfigInterface.cpp Not implemented`, SIGTRAP —
+ * which killed bench, breeding, reports, memo and journal while home and settings rendered. When
+ * `/etc/fonts/fonts.conf` is missing the gate now uses the user's `fonts.conf` if one exists, and a
+ * Skia font FATAL is reported with the install that fixes it rather than as a bare closed browser.
  */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -169,6 +182,82 @@ const firstReadableLine = (error: unknown): string => {
   return (decisive ?? lines[0] ?? 'no message').slice(0, 240);
 };
 
+/**
+ * Flags that keep this container from killing the browser mid-sweep: no sandbox for an unprivileged
+ * runner, /dev/shm-backed memory as a file (a small shm makes the renderer die), and no GPU.
+ */
+const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'];
+
+/**
+ * A container with no `/etc/fonts/fonts.conf` aborts Chromium in Skia's FontConfig interface on any
+ * screen that needs a font fallback. CI ships the system config and fonts; a minimal runner may have
+ * only a per-user one, so point fontconfig at that instead of reporting the browser as dead.
+ */
+const applyUserFontConfig = (): void => {
+  if (process.platform !== 'linux' || process.env.FONTCONFIG_FILE) return;
+  if (fs.existsSync('/etc/fonts/fonts.conf')) return;
+  const candidates = [
+    process.env.XDG_CONFIG_HOME ? path.join(process.env.XDG_CONFIG_HOME, 'fontconfig', 'fonts.conf') : null,
+    process.env.HOME ? path.join(process.env.HOME, '.config', 'fontconfig', 'fonts.conf') : null,
+  ].filter((candidate): candidate is string => candidate !== null);
+  const found = candidates.find((candidate) => fs.existsSync(candidate));
+  if (found) process.env.FONTCONFIG_FILE = found;
+};
+
+/** The install, not the symptom, when Chromium died in Skia's font layer. */
+const fontFailureHint = (reason: string): string =>
+  /SkFontMgr_FontConfigInterface|Skia[^\n]*Not implemented/i.test(reason)
+    ? ' — the container has no usable fontconfig (/etc/fonts/fonts.conf is missing and no font directory was found); install fonts (fonts-dejavu-core) or set FONTCONFIG_FILE to a fonts.conf that points at a font directory, then re-run'
+    : '';
+
+const launchBrowser = (): Promise<Browser> => chromium.launch({ args: LAUNCH_ARGS });
+
+/**
+ * One route at one viewport in a browser of its own.
+ *
+ * This used to be a single browser and two long-lived contexts for the whole sweep: one page that
+ * killed the process took the other twenty measurements with it, which is how this gate reported
+ * `3 of 24` on a different route each run. The browser is closed whether the measurement succeeds,
+ * crashes or times out, so the next route starts from a clean process; the caller retries once and
+ * then reports the route rather than stopping the sweep.
+ */
+const measureRoute = async (
+  origin: string,
+  route: string,
+  viewport: Viewport
+): Promise<{ routeErrors: string[]; result: Awaited<ReturnType<typeof measure>> }> => {
+  const browser = await launchBrowser();
+  const routeErrors: string[] = [];
+  try {
+    const context = await browser.newContext({
+      viewport: { width: viewport.cssWidth, height: viewport.cssHeight },
+      deviceScaleFactor: viewport.devicePixelRatio,
+      // The service worker precaches this build on first load, and a navigation that arrives while
+      // it is still installing is served a shell that points at assets it has not cached yet — the
+      // app then never mounts, which the blank-render half reports as a broken screen. That is a
+      // cache race, not a layout, so each measurement serves the build with the worker off.
+      serviceWorkers: 'block',
+    });
+    const page = await context.newPage();
+    // tsx transpiles this file with named-function wrappers (`__name(...)`). The wrapper is looked
+    // up inside the page for anything handed to `page.evaluate`, where it does not exist, so define
+    // the identity helper there before the first measurement.
+    await page.addInitScript('globalThis.__name = globalThis.__name || ((fn) => fn);');
+    let crashed = false;
+    page.on('crash', () => {
+      crashed = true;
+    });
+    page.on('pageerror', (error) => routeErrors.push(String(error).split('\n')[0].slice(0, 160)));
+    await page.goto(`${origin}/?route=${route}`, { waitUntil: 'load', timeout: 30_000 });
+    await page.waitForSelector('#main-content', { timeout: 15_000 }).catch(() => undefined);
+    await page.waitForTimeout(250);
+    if (crashed) throw new Error('the page crashed while rendering this route');
+    return { result: await measure(page), routeErrors };
+  } finally {
+    await browser.close().catch(() => undefined);
+  }
+};
+
 /** The one measurement: did this page render, and does it keep its content on screen at this width? */
 const measure = async (
   page: Page
@@ -213,9 +302,10 @@ const measure = async (
   });
 
 const run = async (): Promise<void> => {
+  applyUserFontConfig();
   let browser: Browser;
   try {
-    browser = await chromium.launch();
+    browser = await launchBrowser();
   } catch (error) {
     const missing = /error while loading shared libraries: ([^:]+):/.exec(String(error))?.[1] ?? null;
     const reason = `${missing === null ? '' : `system library ${missing} is missing — `}${firstReadableLine(error)}`;
@@ -227,75 +317,59 @@ const run = async (): Promise<void> => {
     process.exit(0);
   }
 
+  await browser.close().catch(() => undefined);
+
   const server = await serve();
   const problems: string[] = [];
   const expected = routes.length * VIEWPORTS.length;
   let measured = 0;
   try {
-    sweep: for (const viewport of VIEWPORTS) {
-      const context = await browser.newContext({
-        viewport: { width: viewport.cssWidth, height: viewport.cssHeight },
-        deviceScaleFactor: viewport.devicePixelRatio,
-        // The service worker precaches this build on first load, and a navigation that arrives while
-        // it is still installing is served a shell that points at assets it has not cached yet — the
-        // app then never mounts, which the blank-render half reports as a broken screen. That is a
-        // cache race, not a layout, so each context measures the served build with the worker off.
-        serviceWorkers: 'block',
-      });
-      const page = await context.newPage();
-      // tsx transpiles this file with named-function wrappers (`__name(...)`). The wrapper is
-      // looked up inside the page for anything handed to `page.evaluate`, where it does not exist,
-      // so define the identity helper there once before the first measurement.
-      await page.addInitScript('globalThis.__name = globalThis.__name || ((fn) => fn);');
-      let routeErrors: string[] = [];
-      page.on('pageerror', (error) => routeErrors.push(String(error).split('\n')[0].slice(0, 160)));
+    for (const viewport of VIEWPORTS) {
       for (const route of routes) {
-        routeErrors = [];
         const where = `${route} @ ${viewport.label}`;
         const screen = routeTitles.get(route) ?? route;
-        let result: Awaited<ReturnType<typeof measure>>;
-        try {
-          await page.goto(`${server.origin}/?route=${route}`, { waitUntil: 'load', timeout: 30_000 });
-          await page.waitForSelector('#main-content', { timeout: 15_000 }).catch(() => undefined);
-          await page.waitForTimeout(250);
-          result = await measure(page);
-        } catch (error) {
-          // The browser exiting mid-sweep used to abort the whole run with Playwright's bare
-          // "Target page, context or browser has been closed" — no route, no viewport, no count, and
-          // nothing to act on. Name the screen it died on and stop: the rest were never measured, so
-          // a PASS line must not be reachable from here.
-          const reason = firstReadableLine(error);
+        let attempt = 0;
+        let failure = '';
+        while (attempt < 2) {
+          attempt += 1;
+          try {
+            const { result, routeErrors } = await measureRoute(server.origin, route, viewport);
+            measured += 1;
+            if (!result.title.startsWith(screen)) {
+              problems.push(
+                `${where}: the app served "${result.title}" instead of the "${screen}" screen — the ?route= link did not select this route, so this measurement is not about it`
+              );
+            }
+            const blank = blankRouteProblem(result.render);
+            if (blank) problems.push(`${where}: rendered nothing — ${blank}`);
+            if (routeErrors.length > 0) {
+              problems.push(`${where}: uncaught error while rendering — ${routeErrors[0]}`);
+            }
+            if (result.scroll[0] > result.scroll[1] + 1) {
+              problems.push(
+                `${where}: the document scrolls horizontally (${result.scroll[0]}px of content in ${result.scroll[1]}px)`
+              );
+            }
+            if (result.clipped.length > 0) {
+              problems.push(`${where}: content past the viewport — ${result.clipped.join(', ')}`);
+            }
+            failure = '';
+            break;
+          } catch (error) {
+            failure = firstReadableLine(error);
+            if (attempt < 2) {
+              console.warn(`[verify:reflow-browser] retry ${where} — ${failure}`);
+            }
+          }
+        }
+        if (failure !== '') {
           problems.push(
-            browser.isConnected()
-              ? `${where}: the page could not be measured — ${reason}`
-              : `${where}: the browser process exited while measuring this route, so the sweep stopped after ${measured} of ${expected} measurement(s) — ${reason}`
+            `${where}: the browser process exited or the page could not be measured after ${attempt} attempt(s) — ${failure}${fontFailureHint(failure)}`
           );
-          break sweep;
-        }
-        measured += 1;
-        if (!result.title.startsWith(screen)) {
-          problems.push(
-            `${where}: the app served "${result.title}" instead of the "${screen}" screen — the ?route= link did not select this route, so this measurement is not about it`
-          );
-        }
-        const blank = blankRouteProblem(result.render);
-        if (blank) problems.push(`${where}: rendered nothing — ${blank}`);
-        if (routeErrors.length > 0) {
-          problems.push(`${where}: uncaught error while rendering — ${routeErrors[0]}`);
-        }
-        if (result.scroll[0] > result.scroll[1] + 1) {
-          problems.push(
-            `${where}: the document scrolls horizontally (${result.scroll[0]}px of content in ${result.scroll[1]}px)`
-          );
-        }
-        if (result.clipped.length > 0) {
-          problems.push(`${where}: content past the viewport — ${result.clipped.join(', ')}`);
         }
       }
-      await context.close();
     }
   } finally {
-    await browser.close();
     await server.close();
   }
 
