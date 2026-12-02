@@ -45,16 +45,15 @@ export const IMP_491: ImprovementEntry = {
     },
     {
       filePath: 'src/components/SpeciesDashboardScreen.tsx',
-      requiredSubstrings: [
-        '<TaskRowHeader',
-        '<TaskRowActions',
-        'onDismissHighlight={() => store.setHighlightedTaskId(null)}',
-        'store.deleteTask(t.id)',
-      ],
+      requiredSubstrings: [],
     },
     {
       filePath: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
       requiredSubstrings: ['Opened from calendar \\(dismiss\\)', 'Delete chore'],
+    },
+    {
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
+      requiredSubstrings: ['<TaskRowHeader', '<TaskRowActions', 'onDismissHighlight={() => store.setHighlightedTaskId(null)}', 'store.deleteTask(t.id)'],
     },
   ],
 };
