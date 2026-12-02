@@ -66,6 +66,46 @@ describe('runTrackedTx', () => {
     expect(releaseOpenIdbResources().transactionsAborted).toBe(0);
   });
 
+  it('resolves the value the caller produces at complete, not the body\'s early settle', async () => {
+    const { db, tx } = makeDb();
+    const promise = runTrackedTx<string>(db, 'store', 'readwrite', () => {}, 'aborted', {
+      valueAtComplete: () => 'committed',
+    });
+
+    tx.oncomplete?.();
+
+    await expect(promise).resolves.toBe('committed');
+    expect(releaseOpenIdbResources().transactionsAborted).toBe(0);
+  });
+
+  it('resolves the caller fallback on abort instead of rejecting', async () => {
+    const { db, tx } = makeDb();
+    const promise = runTrackedTx<string | null>(db, 'store', 'readonly', () => {}, 'aborted', {
+      settleOnFailure: (error, phase) =>
+        `${phase}:${error instanceof Error ? error.message : 'none'}`,
+    });
+
+    tx.error = new Error('quota');
+    tx.onabort?.();
+
+    await expect(promise).resolves.toBe('abort:quota');
+    expect(releaseOpenIdbResources().transactionsAborted).toBe(0);
+  });
+
+  it('names the error phase when the transaction errors and the caller settles', async () => {
+    const { db, tx } = makeDb();
+    const promise = runTrackedTx<string | null>(db, 'store', 'readonly', () => {}, 'aborted', {
+      settleOnFailure: (error, phase) =>
+        `${phase}:${error instanceof Error ? error.message : 'none'}`,
+    });
+
+    tx.error = new Error('quota');
+    tx.onerror?.();
+
+    await expect(promise).resolves.toBe('error:quota');
+    expect(releaseOpenIdbResources().transactionsAborted).toBe(0);
+  });
+
   it('keeps the value the body settles with, even after complete fires', async () => {
     const { db, tx } = makeDb();
     const promise = runTrackedTx<string | null>(db, 'store', 'readonly', (t, resolve) => {
