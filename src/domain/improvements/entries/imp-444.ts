@@ -84,9 +84,9 @@ export const IMP_444: ImprovementEntry = {
     },
     {
       filePath: 'vitest.config.ts',
-      requiredSubstrings: ["'src/storage/**': { statements: 75", 'branches: 65', 'functions: 74'],
+      requiredSubstrings: ["'src/storage/**': { statements:"],
       rationale:
-        'The newest entry pins the measured storage floor; older entries keep the shape token so the next ratchet edits one place. A floor is raised only in the commit that adds the tests earning it.',
+        'This suite earned the storage floor and this entry pinned it; the number itself now lives in the newest entry (IMP-451) so the next ratchet edits one place. A floor is raised only in the commit that adds the tests earning it.',
     },
   ],
 };
