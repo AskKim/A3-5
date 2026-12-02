@@ -3218,9 +3218,9 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-476#vitest.config.ts#1':
     "The components floor only ratchets if the number lives in one place: the entry records the statements, branches and lines floors this slice earned.",
   'IMP-488#src/components/speciesDashboard/TaskCheckoffTray.tsx#1':
-    'The tray is the only place a chore or birth check is ticked off, so its two exporters and the three outcomes it offers have to stay here where the dashboard can mount them.',
+    "The quick checkoff and the birth tray are one behaviour: TaskQuickCheckoff, BirthCheckoffTray and the Palpated/Missed outcomes move together, or the dashboard keeps a second copy of the breeding decisions.",
   'IMP-488#src/components/SpeciesDashboardScreen.tsx#1':
-    'The dashboard must mount both trays and close the birth tray on submit, or a checked-off birth keeps an open dialog over a saved record.',
+    "The dashboard keeps the wiring for both trays, including the birth submit and setActiveBirthCheckoffTaskId(null), so the extraction changes where the markup lives and nothing about who clears the active checkoff.",
   'IMP-488#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
-    'The render suite drives the real labels through the dashboard, so a rename that leaves the tray unmounted fails here instead of shipping a dead button.',
+    "The suite is what proves both trays still save from the screen: it presses Palpated +, the species-labelled birth record and Save & Complete through the dashboard rather than the component in isolation.",
 };
