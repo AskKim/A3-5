@@ -33,8 +33,6 @@ id: 'IMP-353',
           'stops scanning after the peer-file batch limit',
           'skips encrypted peers without a passphrase and decrypts them when it matches',
         ],
-        rationale:
-          'These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.',
       },
       {
         filePath: 'src/storage/__tests__/localSyncChannelsFolderSync.test.ts',
@@ -42,8 +40,6 @@ id: 'IMP-353',
           "'pedigree-vault-archive:true'",
           'Archive sync file handle does not support createWritable().',
         ],
-        rationale:
-          'The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.',
       },
       {
         filePath: 'src/storage/__tests__/localSyncChannelsFolderSync.test.ts',
@@ -51,20 +47,14 @@ id: 'IMP-353',
           'resumes a persisted folder sync only while permission is granted',
           "reason: 'permission_required', folderName: 'Farm Sync'",
         ],
-        rationale:
-          'A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.',
       },
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ['"dataChunkKiB":'],
-        rationale:
-          'The budget file must keep a data-chunk ceiling of its own; the number is re-measured by `--write-budget`, so pinning the key keeps this invariant true across every ratchet instead of forcing a hand edit.',
       },
       {
         filePath: 'vitest.config.ts',
         requiredSubstrings: ["'src/storage/**': { statements:", 'thresholds: {'],
-        rationale:
-          'Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.',
       },
     ],
 };

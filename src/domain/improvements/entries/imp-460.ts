@@ -32,8 +32,7 @@ export const IMP_460: ImprovementEntry = {
     {
       filePath: 'src/domain/models.ts',
       requiredSubstrings: ["export function createEmptyAnimal", "...overrides"],
-      rationale:
-        "The overrides must stay spread last; a default placed after them would silently override the caller and change what the importer and hook write.",
+
     },
   ],
 };

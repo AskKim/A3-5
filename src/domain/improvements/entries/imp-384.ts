@@ -36,26 +36,18 @@ export const IMP_384: ImprovementEntry = {
     {
       filePath: 'scripts/verify-chunk-graph.ts',
       requiredSubstrings: ['DATA_CHUNK_SOURCE_RATIOS', 'typescriptSourceBytes', 'dataChunkCeilings'],
-      rationale:
-        'The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.',
     },
     {
       filePath: 'scripts/chunk-budget.json',
       requiredSubstrings: ['"dataChunkKiB":', '"dataChunks": ['],
-      rationale:
-        'The chunk is still named and its last measurement still recorded, so a reader can see what the ceiling was derived against; the number is no longer what the gate enforces.',
     },
     {
       filePath: 'scripts/README.md',
       requiredSubstrings: ['derived from the source size of what renders into it'],
-      rationale:
-        'The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.',
     },
     {
       filePath: 'src/components/speciesDashboardStoreProps.ts',
       requiredSubstrings: ['bindSpeciesDashboardActions'],
-      rationale:
-        'That plan instructed a chat to adopt or delete a layer three builders already import; the corrected premise is why it was adopted instead of deleted. The plan finished and was deleted (IMP-430), so the pin follows the code that proves the layer is in use.',
     },
   ],
 };

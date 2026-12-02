@@ -27,20 +27,14 @@ export const IMP_105: ImprovementEntry = {
     {
       filePath: 'prompts/start_new_backlog_prompt.md',
       requiredSubstrings: ['handoff-*.yaml', 'open handoff'],
-      rationale:
-        'Without the handoff branch the precheck only guards plans, which is exactly how an unfinished handoff got abandoned for a fresh backlog item.',
     },
     {
       filePath: 'prompts/resume_backlog_plan_prompt.md',
       requiredSubstrings: ['handoff-*.yaml'],
-      rationale:
-        'The resume path is the one that decides what to work on when no plan exists; it must see handoffs before falling through to the starter.',
     },
     {
       filePath: 'docs/plans/suggestions-backlog.md',
       requiredSubstrings: ['no open plan and no open handoff', 'scratch pad'],
-      rationale:
-        'The backlog file itself has to say that it is a one-at-a-time scratch pad behind an open-work gate, or the next reader treats an empty list as an invitation.',
     },
   ],
 };

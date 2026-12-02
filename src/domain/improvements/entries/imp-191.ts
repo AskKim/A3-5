@@ -33,8 +33,6 @@ export const IMP_191: ImprovementEntry = {
         'committed versus entered',
         'src/domain/sampleData.ts',
       ],
-      rationale:
-        'Without the scope line the track reads as "all data": the sample dataset goes unexamined while a user\'s own records look like a finding, which is the one outcome that would make the app worse.',
     },
   ],
 };

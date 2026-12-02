@@ -33,8 +33,6 @@ export const IMP_239: ImprovementEntry = {
         'Original HerdBoss photo files (7)',
         'Recorded sex/status in HerdBoss: wether',
       ],
-      rationale:
-        'These four strings are the merge match, the contradiction naming, the photo note and the castration note; without them a re-import can duplicate or overwrite a breeder record silently.',
     },
   ],
 };

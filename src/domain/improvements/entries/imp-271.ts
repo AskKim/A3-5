@@ -37,15 +37,11 @@ export const IMP_271: ImprovementEntry = {
         'reorderSpeciesCardsUnqueued',
         'moveSpeciesHubBlockAction',
       ],
-      rationale:
-        'One move rule only: `moveItemInOrder` is the only place the boundary math may live, and its no-op return stays `null` so a boundary move writes nothing.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ['useSpeciesOrdering({'],
       forbiddenSubstrings: ['const moveSpeciesCard = useCallback('],
-      rationale:
-        'An inline card-mover again would bypass the shared boundary check that keeps no-op moves from writing.',
     },
   ],
 };

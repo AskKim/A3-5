@@ -27,14 +27,10 @@ export const IMP_138: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', 'src/domain/**', 'src/components/**', 'src/hooks/**'],
-      rationale:
-        'The ratchet is the only thing that stops an untested module from diluting the render and storage gains; a floor left below the measurement is a silent allowance. These tokens track the latest ratchet, raised with IMP-146.',
     },
     {
       filePath: 'src/components/__tests__/backupExportSurfaces.render.test.tsx',
       requiredSubstrings: ['downloadTextFileMock', 'Herd Roster Spreadsheet', "getByRole('status')"],
-      rationale:
-        'Only a click that reaches the download layer proves the exporter runs; asserting the registry list alone would pass with every exporter broken.',
     },
   ],
 };

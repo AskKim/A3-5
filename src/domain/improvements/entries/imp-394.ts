@@ -42,8 +42,6 @@ export const IMP_394: ImprovementEntry = {
       filePath: 'index.html',
       requiredSubstrings: ['/fonts/plus-jakarta-sans-latin.woff2', '/fonts/fraunces-latin.woff2'],
       forbiddenSubstrings: ['fonts.googleapis.com', 'fonts.gstatic.com'],
-      rationale:
-        'The forbidden pair is the whole point: a CDN `<link>` reintroduced "just for a new weight" would pass every other gate in the repository.',
     },
     {
       filePath: 'src/index.css',
@@ -55,21 +53,15 @@ export const IMP_394: ImprovementEntry = {
         'plus-jakarta-sans-latin.woff2',
         'jetbrains-mono-latin.woff2',
       ],
-      rationale:
-        'All three families must keep a self-hosted face with a latin `unicode-range`; without the range a non-latin glyph is claimed by the subset and renders as tofu, and nothing else in the suite would notice.',
     },
     {
       filePath: 'src/sw.ts',
       requiredSubstrings: ['precacheAndRoute'],
       forbiddenSubstrings: ['google-fonts-cache', 'fonts.googleapis'],
-      rationale:
-        'A runtime font cache is dead weight once the files are precached, and its presence would re-open the third-party route it was written for.',
     },
     {
       filePath: 'THIRD_PARTY_NOTICES.md',
       requiredSubstrings: ['SIL Open Font License 1.1', 'public/fonts/OFL.txt'],
-      rationale:
-        'Self-hosting turns a runtime load into a redistribution, so the licence text must travel with the app; the notices previously claimed the app shipped no web fonts.',
     },
   ],
 };

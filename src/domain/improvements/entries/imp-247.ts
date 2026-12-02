@@ -30,14 +30,10 @@ export const IMP_247: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds: {', "'src/components/**': { statements:"],
-      rationale:
-        'This entry carries the current component floors; without them the journal suite could be deleted while the gate still passed at the old, lower numbers.',
     },
     {
       filePath: 'src/components/__tests__/journalScreen.deep.render.test.tsx',
       requiredSubstrings: ['Create Journal Entry', 'Reset All Filters', 'Confirm'],
-      rationale:
-        'Creating an entry, resetting a dead-end filter and confirming a delete are the three paths here that write or destroy stored data; a renamed control should fail the suite rather than stop being exercised.',
     },
   ],
 };

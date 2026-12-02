@@ -28,20 +28,14 @@ export const IMP_152: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/storage/**'"],
-      rationale:
-        'A later entry pins the current numbers, so this one only guards the shape: per-area thresholds for components and storage must keep existing, because without them the two suites could be deleted while the global gate still passed.',
     },
     {
       filePath: 'src/components/__tests__/developmentConsole.render.test.tsx',
       requiredSubstrings: ['Arm Destructive Controls', 'PURGE TMP', 'onPurgeOpfsTmp'],
-      rationale:
-        'The phrase gate is the only thing between an operator and a wiped barn; a suite that stops asserting the lock, the wrong-phrase arm and the executed purge would leave that guard unverified.',
     },
     {
       filePath: 'src/components/__tests__/externalImporterPanel.render.test.tsx',
       requiredSubstrings: ['parseExternalImportOffThread', 'onCommitImport'],
-      rationale:
-        'Imports are the only way external records enter the barn; the stub keeps the test on the panel contract, and the commit assertion is what proves the parsed preview is what gets merged.',
     },
   ],
 };

@@ -40,14 +40,10 @@ export const IMP_145: ImprovementEntry = {
     {
       filePath: 'scripts/audit-layers.ts',
       requiredSubstrings: ['ui-storage-coupling-budget.json'],
-      rationale:
-        'The burn-down ledger must stay wired into the layer audit; unwiring it would let component coupling creep back unmeasured.',
     },
     {
       filePath: 'src/components/PWAInstallButton.tsx',
       requiredSubstrings: ['useInstallPromptPort'],
-      rationale:
-        'The install button must consume the @app port rather than importing the storage layer directly.',
     },
   ],
 };

@@ -32,28 +32,20 @@ export const IMP_224: ImprovementEntry = {
       filePath: 'src/app/pedigreeAppWiring.ts',
       requiredSubstrings: ['ENCRYPTED_ENVELOPE_FORMAT'],
       forbiddenSubstrings: ['PEDIGREE_ENCRYPTED_ENVELOPE_FORMAT', 'PEDIGREE_LEGACY_ENCRYPTED_ENVELOPE_FORMAT', 'LEGACY_ENCRYPTED_ENVELOPE_FORMAT'],
-      rationale:
-        'The app must consume the domain format constant, not own a second literal; IMP-229 then deleted the pre-rename tag entirely, so the app reads exactly one value.',
     },
     {
       filePath: 'src/domain/encryptedExport.ts',
       requiredSubstrings: ["ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'"],
-      rationale:
-        'This module is the only place the envelope value is written down; IMP-229 removed the pre-rename tag once the owner confirmed no encrypted file from this app has ever existed outside it.',
     },
     {
       filePath: 'src/domain/syncAndExports.ts',
       requiredSubstrings: ['generateEvansPedigreeHtml'],
       forbiddenSubstrings: ['generateEvansHtmPedigree'],
-      rationale:
-        'The Evans printable is the only generator that abbreviated the output format and reversed the noun order; keeping the rename stops the family from splitting again.',
     },
     {
       filePath: 'src/features/backup-vault/portableVault.ts',
       requiredSubstrings: ["'engine-portable-vault-v1'"],
       forbiddenSubstrings: ['core-portable-vault-v1'],
-      rationale:
-        'The portable-vault envelope tag is a persisted id that used the reserved word core; it was never released, so it is safe to keep on the layer vocabulary rather than the old core prefix.',
     },
   ],
 };

@@ -25,14 +25,10 @@ export const IMP_113: ImprovementEntry = {
     {
       filePath: 'src/components/ImportExportHubScreen.tsx',
       requiredSubstrings: ['BULK_RESOLVE_LOCK_KEY', 'Keep all applied', 'Use all alternate'],
-      rationale:
-        'The bulk resolver is worthless if no control reaches it, and an unlocked bulk run can interleave with a row click.',
     },
     {
       filePath: 'src/hooks/workspaceStore/useSyncConflictResolution.ts',
       requiredSubstrings: ['typeof conflictId !== \'string\'', 'resolveAllSyncConflictsAction'],
-      rationale:
-        'The list form is the only route to the single-merge path; without it the bulk buttons silently fall back to one merge per conflict.',
     },
   ],
 };

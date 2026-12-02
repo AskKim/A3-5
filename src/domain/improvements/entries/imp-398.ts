@@ -40,20 +40,14 @@ export const IMP_398: ImprovementEntry = {
         'a frozen cycle shortened by a hidden build',
         'stale allowlist entry, allowed because',
       ],
-      rationale:
-        'The subset rule and the stale-entry warning are one mechanism: deleting either leaves the gate reporting a hidden-build failure it says it allows, and dropping the subset test turns "may shorten a cycle" into "may invent one". They live in the pure module so `chunkCycleRules.test.ts` can pin them without a `dist/` build.',
     },
     {
       filePath: 'scripts/verify-chunk-graph.ts',
       requiredSubstrings: ['classifyCycles', 'cycleOutcome.failureCount'],
-      rationale:
-        'A gate that stopped calling the rule would pass every hidden build while the rule sat there tested and unused; the wiring is as load-bearing as the rule itself.',
     },
     {
       filePath: 'scripts/verify-hidden-builds.ts',
       requiredSubstrings: ['admin-cascade', 'all-content', 'route-less'],
-      rationale:
-        'The three flips are the scenarios a hidden release actually takes: an owned-screen cascade, every content module, and route-less plumbing. Losing one silently narrows what a pre-release check claims to cover.',
     },
   ],
 };

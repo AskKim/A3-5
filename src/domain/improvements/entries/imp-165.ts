@@ -39,20 +39,14 @@ export const IMP_165: ImprovementEntry = {
         'An explicit request is required',
         'a failing live-side check is reported, not fixed',
       ],
-      rationale:
-        'This is the only place the rule is stated in full; without the explicit-request clause an agent working in a dev copy treats the live deploy path as scaffolding and deletes or retargets it.',
     },
     {
       filePath: 'GEMINI.md',
       requiredSubstrings: ['## Live Hosting: Never Without A Request', 'not permission to clean up the live path'],
-      rationale:
-        'GEMINI.md is loaded alongside AGENTS.md on every task, so the short form must stay to catch agents that only read the handoff rules.',
     },
     {
       filePath: 'CLAUDE.md',
       requiredSubstrings: ['Live Hosting Off-Limits'],
-      rationale:
-        'The one-line non-negotiables are what inline editors load; dropping this bullet silently narrows the rule back to the long files they never read.',
     },
   ],
 };

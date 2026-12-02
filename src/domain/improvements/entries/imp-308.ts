@@ -36,26 +36,18 @@ export const IMP_308: ImprovementEntry = {
     {
       filePath: 'prompts/preflight/uni/manifest/preflight.manifest.json',
       requiredSubstrings: ['"id": "spaghetti-audit"', '"id": "memory-audit"'],
-      rationale:
-        'The manifest is the single source of truth for the launcher: dropping either id removes the step from every generated file at once.',
     },
     {
       filePath: 'prompts/preflight/uni/run/spaghetti-audit.md',
       requiredSubstrings: ['Read-Only Lock', 'SPAGHETTI: FLAG', 'reports/spaghetti-audit.md'],
-      rationale:
-        'The lock line and the report path are the whole contract: without them the step starts editing source or writes nowhere reproducible.',
     },
     {
       filePath: 'prompts/preflight/uni/run/memory-audit.md',
       requiredSubstrings: ['Read-Only Lock', 'MEMORY: FLAG', 'reports/memory-audit.md'],
-      rationale:
-        'Same contract for the memory audit, plus its own triage wording so the two audits cannot overwrite each other\'s status line.',
     },
     {
       filePath: 'src/domain/promptsCatalog.ts',
       requiredSubstrings: ["'reports'"],
-      rationale:
-        'Audit output is not a prompt: without the exclusion the Prompts Directory lists reports as executable instructions and the inventory test fails.',
     },
   ],
 };

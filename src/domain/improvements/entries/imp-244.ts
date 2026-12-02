@@ -34,14 +34,10 @@ export const IMP_244: ImprovementEntry = {
         "skippedReason: 'permission_required'",
         'Could not sync vault backups',
       ],
-      rationale:
-        'These are the four outcomes a breeder acts on — where backups land, a refused permission, a folder needing re-authorization and a failing flush; removing any leaves a false belief that backups were copied.',
     },
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ["'src/hooks/**': { statements:", "'src/storage/**': { statements:"],
-      rationale:
-        'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
     },
   ],
 };

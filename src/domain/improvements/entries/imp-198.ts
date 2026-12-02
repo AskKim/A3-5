@@ -29,14 +29,10 @@ export const IMP_198: ImprovementEntry = {
     {
       filePath: 'package.json',
       requiredSubstrings: ['"dev": "vite"'],
-      rationale:
-        'The pinned port flag was the lock: it outranks `vite.config.ts`, so changing the port meant editing the script. Keeping the script bare is what makes the config authoritative.',
     },
     {
       filePath: 'vite.config.ts',
       requiredSubstrings: ['process.env.PORT', "name: 'strip-vite-hmr-client'"],
-      rationale:
-        'The env-driven port is the reusability half; the strip plugin is the only place `hmr: false` can be enforced on the page, since Vite injects the client regardless of that flag.',
     },
   ],
 };

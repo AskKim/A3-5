@@ -29,8 +29,7 @@ export const IMP_461: ImprovementEntry = {
     {
       filePath: 'src/storage/localSyncChannels.ts',
       requiredSubstrings: ["export function runTrackedTx", "trackActiveIdbTransaction(tx)"],
-      rationale:
-        "The runner is the only place the transaction is tracked now; if that call disappears, nothing aborts or untracks these transactions and a save can hang on a stalled write.",
+
     },
   ],
 };

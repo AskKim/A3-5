@@ -40,14 +40,10 @@ export const IMP_250: ImprovementEntry = {
     {
       filePath: 'src/components/BenchScreen.tsx',
       requiredSubstrings: ['Quick Updates', 'Row / Section'],
-      rationale:
-        'The eyebrow and the filter label are the two pieces of Bench copy that named a show order and a building; a revert would quietly restore both.',
     },
     {
       filePath: 'src/components/SettingsAndSyncScreen.tsx',
       requiredSubstrings: ['Active Species', 'Farm & Breeder Details'],
-      rationale:
-        'The status ribbon previously labelled the active species as the active workspace, which is a wrong fact rather than a style choice.',
     },
   ],
 };

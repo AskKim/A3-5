@@ -41,14 +41,11 @@ export const IMP_266: ImprovementEntry = {
       filePath: 'src/utils/useSpeciesReset.ts',
       requiredSubstrings: ['export function useSpeciesReset', 'resetRef.current = reset', '[speciesName]'],
       forbiddenSubstrings: ['[speciesName, reset]'],
-      rationale:
-        'The ref is why no caller needs a suppression: listing `reset` instead would re-run the reset on every render.',
     },
     {
       filePath: 'src/components/GrowthAndSurvivalLab.tsx',
       requiredSubstrings: ['useSpeciesReset('],
       forbiddenSubstrings: ['eslint-disable-line react-hooks/exhaustive-deps'],
-      rationale: 'The suppressed-dependency reset is the bug this hook removed; a re-added disable is a regression.',
     },
   ],
 };

@@ -29,15 +29,11 @@ export const IMP_099: ImprovementEntry = {
         'ROLLING_BACKUP_STORAGE_PORT',
         'runDestructiveRestore',
       ],
-      rationale:
-        'Both restore paths must strip `lastBackupMeta` and the reminder snooze; a local copy of that cleaning step is how a restored backup immediately triggers “backup overdue” again.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ["from './workspaceStore/useRollingBackupActions'"],
       forbiddenSubstrings: ['const restoreRollingBackupByKey = useCallback('],
-      rationale:
-        'Re-inlining the rolling restore would let it drift from the OPFS ordering, which is the pair users rely on when one storage backend fails.',
     },
     {
       filePath: 'src/hooks/__tests__/rollingBackupActions.test.ts',
@@ -45,8 +41,6 @@ export const IMP_099: ImprovementEntry = {
         'restores in safety order inside the mutation queue',
         'keeps the selected species',
       ],
-      rationale:
-        'Order is the safety contract, and the species difference from the OPFS path is deliberate — asserting it stops a future “unify these two” edit from changing behaviour.',
     },
   ],
 };

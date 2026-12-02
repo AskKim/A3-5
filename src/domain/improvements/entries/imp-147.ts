@@ -32,8 +32,6 @@ export const IMP_147: ImprovementEntry = {
     {
       filePath: 'src/components/SuggestionsBacklogScreen.tsx',
       requiredSubstrings: ['useIdeasBacklogPort'],
-      rationale:
-        'The screen must keep reading the offline idea list through the @app port rather than importing capturedIdeasStore directly.',
     },
   ],
 };

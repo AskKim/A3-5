@@ -34,8 +34,6 @@ export const IMP_189: ImprovementEntry = {
     {
       filePath: 'prompts/preflight/uni/run/core-hygiene.md',
       requiredSubstrings: ['real city/state', 'every contributor', 'never exempt'],
-      rationale:
-        'The address rule is the whole change: a real city/state pair has to be a finding on its own, it has to name contributors as well as the owner, and it has to stay outside the declared-identity exemption.',
     },
   ],
 };

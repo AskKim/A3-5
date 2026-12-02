@@ -29,15 +29,11 @@ export const IMP_124: ImprovementEntry = {
     {
       filePath: 'src/hooks/workspaceStore/syncStateSlice.tsx',
       requiredSubstrings: ['SyncStateSliceProvider', 'useSyncStateSlice', 'pendingOperationCount'],
-      rationale:
-        'The slice is the only place the outbox count is derived; losing it hands the sync panel back its per-render length.',
     },
     {
       filePath: 'src/components/ImportExportHubScreen.tsx',
       requiredSubstrings: ['useSyncStateSlice'],
       forbiddenSubstrings: ['syncOperations?:', 'cloudSyncBusy?:', 'backupSyncStatus?:'],
-      rationale:
-        'The hub reads sync state from the slice; reinstating optional sync props restarts prop drilling.',
     },
   ],
 };

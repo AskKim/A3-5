@@ -362,8 +362,6 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         // The outbox's startup recovery log moved with the revision index (IMP-334 sync-outbox slice).
         filePath: 'src/hooks/workspaceStore/useSyncOutbox.ts',
         requiredSubstrings: ['Corrective action:'],
-        rationale:
-          'A failed outbox hydration is what leaves a device with records but no queued writes; the corrective-action log line is how that recovery is visible afterwards.',
       },
       {
         // The startup's all-settled reads moved into the storage slice with IMP-294.
@@ -624,8 +622,6 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       {
         filePath: 'src/hooks/workspaceStore/usePhotoCache.ts',
         requiredSubstrings: ['BoundedPhotoDataCache', 'loadAnimalPhotoDataUrlWith'],
-        rationale:
-          'The bounded photo cache and its loaders now live in the barn-store photo slice; losing them there would silently disable on-demand full-resolution hydration.',
       },
     ],
   },

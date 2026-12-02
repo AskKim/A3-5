@@ -40,8 +40,6 @@ export const IMP_423: ImprovementEntry = {
         "vi.stubGlobal('document'",
         'shouldRunExportCanary',
       ],
-      rationale:
-        'Each substring pins one branch that was dark: the empty read-back, the verifier-supplied reason, the hidden-tab skip (a stubbed document, because the suite runs in node) and the cooldown that only a recorded failure can prove. Delete one and the suite still reports green while the branch goes silent again.',
     },
   ],
 };

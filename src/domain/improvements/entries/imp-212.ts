@@ -34,14 +34,10 @@ export const IMP_212: ImprovementEntry = {
         'src/hooks/**',
         'src/engine/**',
       ],
-      rationale:
-        'Losing an area glob turns its share of the suite back into global average, which is exactly how one area\u2019s gains pay for another\u2019s gaps.',
     },
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds: {', 'statements: '],
-      rationale:
-        'The global numbers are pinned here, once, by the newest entry to raise them: an older entry that also pinned them would break on every raise and train the next hand to edit history instead of reading it.',
     },
   ],
 };

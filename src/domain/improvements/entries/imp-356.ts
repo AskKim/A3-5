@@ -33,8 +33,6 @@ id: 'IMP-356',
           'Verified Pre-Upgrade Safety Backup saved (1 animals',
           'Deleted archive bundle from OPFS /archives.',
         ],
-        rationale:
-          'These receipts prove the peer merge, the verified backup and the archive cleanup are still asserted instead of only their returned values.',
       },
       {
         filePath: 'vitest.config.ts',
@@ -43,20 +41,14 @@ id: 'IMP-356',
           "'src/storage/**': { statements:",
           "'src/components/**': { statements:",
         ],
-        rationale:
-          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.',
       },
       {
         filePath: 'src/hooks/workspaceStore/useSyncActions.ts',
         requiredSubstrings: ['export function useSyncActions', 'reconcileP2pOutboxOps'],
-        rationale:
-          'The suite drives these entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.',
       },
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
-        rationale:
-          'Shape token, not a number: IMP-357 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
 };

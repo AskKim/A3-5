@@ -31,15 +31,11 @@ export const IMP_097: ImprovementEntry = {
         'buildResolvedSyncConflict',
         'markSyncConflictResolved',
       ],
-      rationale:
-        'Both cleared-conflict paths must build the same resolved record; a local `resolved: true` guess in either caller is how the list and IndexedDB drift apart.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ["from './workspaceStore/useSyncConflictDismissal'"],
       forbiddenSubstrings: ['const dismissSyncConflict = useCallback('],
-      rationale:
-        'Dismissal is the quiet path: it must not grow a delta operation or a toast of its own, which is exactly what re-inlining it next to resolve invites.',
     },
     {
       filePath: 'src/hooks/__tests__/syncConflictDismissal.test.ts',
@@ -47,8 +43,6 @@ export const IMP_097: ImprovementEntry = {
         'persists the resolved copy before updating the list',
         'leaves the workspace-data fields alone',
       ],
-      rationale:
-        'Dismissal must write before it mutates UI state, and it must never touch winning/losing values — those two facts are what make it a dismissal rather than a resolution.',
     },
   ],
 };
