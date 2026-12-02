@@ -116,10 +116,10 @@ const baseLogs: CareLog[] = [
   }),
 ];
 
-function buildWorkspace(logs: CareLog[]) {
+function buildWorkspace(logs: CareLog[], roster: WorkspaceSnapshot['animals'] = [willow, cedar, pip, hazel]) {
   const settings = makeSettings({ preferredUnit: 'grams' });
   const speciesProfile = makeSpeciesProfile('Rabbit');
-  const animals = [willow, cedar, pip, hazel];
+  const animals = roster;
   const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
     settings,
     speciesProfiles: [speciesProfile],
@@ -165,8 +165,17 @@ function buildWorkspace(logs: CareLog[]) {
   return { activeData, snapshot, settings, speciesProfile };
 }
 
-function renderHerd(options: { selectedAnimalId?: string | null; logs?: CareLog[] } = {}) {
-  const { activeData, snapshot, settings, speciesProfile } = buildWorkspace(options.logs ?? baseLogs);
+function renderHerd(
+  options: {
+    selectedAnimalId?: string | null;
+    logs?: CareLog[];
+    roster?: WorkspaceSnapshot['animals'];
+  } = {}
+) {
+  const { activeData, snapshot, settings, speciesProfile } = buildWorkspace(
+    options.logs ?? baseLogs,
+    options.roster
+  );
   const spies = {
     onSelectAnimal: vi.fn(),
     onSaveAnimal: vi.fn(),
@@ -175,6 +184,7 @@ function renderHerd(options: { selectedAnimalId?: string | null; logs?: CareLog[
     onCompareGrowthForAnimals: vi.fn(),
     onDeleteCareLog: vi.fn(),
     onAddCareLog: vi.fn(async () => true),
+    onDeleteSpeciesTestingData: vi.fn(async () => undefined),
   };
   const view = render(
     <HerdScreen
@@ -187,6 +197,7 @@ function renderHerd(options: { selectedAnimalId?: string | null; logs?: CareLog[
         openGrowthCompareForAnimals: spies.onCompareGrowthForAnimals,
         deleteCareLog: spies.onDeleteCareLog,
         addCareLog: spies.onAddCareLog,
+        deleteSpeciesTestingData: spies.onDeleteSpeciesTestingData,
       })}
       snapshot={snapshot}
       activeData={activeData}
@@ -507,5 +518,53 @@ describe('HerdScreen animal page care log', () => {
         undefined
       )
     );
+  });
+});
+
+describe('HerdScreen sample data', () => {
+  const seedDoe = makeAnimal('seed-rabbit-1', {
+    name: 'Sample Willow',
+    sex: 'Female',
+    status: 'Active',
+    birthDateIso: '2025-03-01',
+  });
+  const seedAncestor = makeAnimal('seed-rabbit-2', {
+    name: 'Sample Hazel',
+    sex: 'Female',
+    status: 'Archived',
+    birthDateIso: '2023-04-01',
+  });
+  const ownDoe = makeAnimal('own-doe-1', {
+    name: 'My Doe',
+    sex: 'Female',
+    status: 'Active',
+    birthDateIso: '2025-05-01',
+  });
+
+  it('marks sample rows with a chip and filters the herd down to them', () => {
+    renderHerd({ logs: [], roster: [ownDoe, seedDoe] });
+    expect(screen.getAllByText('Sample').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Sample' }));
+    expect(rowNames()).toEqual(['Sample Willow']);
+  });
+
+  it('opens the archived ancestors only after the active herd in a sample-only workspace', () => {
+    renderHerd({ logs: [], roster: [seedDoe, seedAncestor] });
+    expect(rowNames()).toEqual(['Sample Willow']);
+    fireEvent.click(screen.getByRole('button', { name: /Archived \(1\)/ }));
+    expect(rowNames()).toEqual(['Sample Hazel']);
+  });
+
+  it('asks before writing an own animal into a species that still holds sample rows', async () => {
+    const view = renderHerd({ logs: [], roster: [seedDoe] });
+    fireEvent.click(screen.getByRole('button', { name: /Add Rabbit/ }));
+    expect(screen.getByRole('dialog', { name: /Sample rabbit data is still here/ })).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole('button', { name: /Remove 1 sample record, then add/ })
+    );
+    await waitFor(() =>
+      expect(view.onDeleteSpeciesTestingData).toHaveBeenCalledWith('Rabbit')
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

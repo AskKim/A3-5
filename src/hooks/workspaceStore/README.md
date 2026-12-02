@@ -106,6 +106,15 @@ store may gain a wiring call and a key, never a body.
 | `collectionCrmReminderActions.ts` | The master task a CRM follow-up reminder creates. |
 | `collectionBackupImportActions.ts` | The JSON and archive backup installers behind a restore. |
 | `useCollectionActions.ts` | The record collections that share one shape — ledgers, processing logs, project books, contacts, waitlists, reservations, wool, mileage, journal, judges — plus JSON/ZIP backup import and the reservation sale hand-off. |
+<<<<<<< HEAD
+| `collectionActionDeps.ts` | The port bundle the collection families share: one queue → revision → persist → outbox → reload path, handed to every family slice instead of the 80-member store. |
+| `collectionFinanceActions.ts` | Ledger, mileage, wool and processing saves, with the ledger module kept a cold dynamic import. |
+| `collectionLogActions.ts` | Processing-log and project-book saves on the shared collection queue. |
+| `collectionBackupImportActions.ts` | JSON/ZIP backup import into the flat collections, on the same queue as every other collection write. |
+| `collectionClientRegisterActions.ts` | Contact, waitlist and reservation saves plus the reservation sale hand-off, with the CRM module kept a cold dynamic import. |
+| `collectionCrmReminderActions.ts` | The CRM reminder task the client register creates, kept beside the collection it belongs to. |
+| `collectionJudgeNotebookActions.ts` | Judge clubs, assignments and expenses on the shared collection queue. |
+=======
 | `collectionActionDeps.ts` | The port bundle every collection action family takes, so the composer and the per-family hooks cannot drift apart. |
 | `collectionFinanceActions.ts` | The ledger entries, processing batches and youth project books family of collection actions. |
 | `collectionLogActions.ts` | The wool harvests, mileage and journal entries family of collection actions. |
@@ -113,6 +122,7 @@ store may gain a wiring call and a key, never a body.
 | `collectionCrmReminderActions.ts` | The CRM follow-up task a reminder creates, as one collection action family. |
 | `collectionJudgeNotebookActions.ts` | The judge clubs, assignments and expenses family of collection actions. |
 | `collectionBackupImportActions.ts` | The JSON and archive backup import installers half of the collection actions. |
+>>>>>>> origin/main
 | `useBackupFileTransfers.ts` | The four file entry points: platform import apply (merge plus conflict flags), SQLite export with the empty-database guard, pre-restore inspection and the import that writes a safety rolling backup before replacing the workspace. |
 | `useStorageStatus.ts` | The storage panel: status check, OPFS temp purge, the four vault/archive listings settled together, and the persistent-storage request with both of its answers reported. |
 | `useStartupHydration.ts` | Boot: the load with its rolling-backup and sample-snapshot recovery, the pure first-screen landing decision (scanned link, route hint, pinned species), and the deferred probes that must not block first paint. |
