@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (539)
+## Logged Improvements (540)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3428,4 +3428,10 @@ Status:     active
 Id:         IMP-575
 Why:        A thumbnail is what the list renders; losing it turns every feed bag and receipt into a blank placeholder after an unrelated text edit, and the loss is invisible until the user scrolls that screen.
 Changed:    `src/storage/sqliteRowWriters.ts`, `src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts`, `src/domain/improvements/claims/IMP-575.json`, `src/domain/improvements/prose/imp-575.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — A Timed-Out Background Job Rejects Instead Of Hanging Forever
+Id:         IMP-576
+Why:        The timeout exists so a wedged archive job fails loudly instead of holding the UI hostage. A branch that leaves the promise pending is worse than no timeout at all: the user cannot retry, cannot see why, and the app looks frozen.
+Changed:    `src/storage/offThreadWorkerClient.ts`, `src/storage/__tests__/workerTimeoutRejectsJob.test.ts`, `src/domain/improvements/claims/IMP-576.json`, `src/domain/improvements/prose/imp-576.ts`, `IMPROVEMENTS.md`
 Status:     active
