@@ -307,6 +307,13 @@ lockfile is stale or a dependency change is intentional.
 | 9 | Pages subpath build | `npm run build -- --base="/<repo-name>/"` then assert `dist/robots.txt`, `dist/sitemap.xml`, manifest `start_url`/`scope`/`id` of `./`, subpath asset + manifest references in `index.html`; re-run the root build afterwards to leave `dist/` in root form |
 | 9b | Site identity | `npm run verify:site-identity -- --base="/<repo-name>/"` — run on step 9's subpath build, before the root rebuild; fails when the canonical link, the `robots.txt` sitemap URL, the `sitemap.xml` `<loc>` or the `404.html` redirect (meta refresh, script redirect or fallback link) disagrees with `--base`. `deploy-pages.yml` runs the same gate under Bun: `bun scripts/verify-site-identity.ts --base="…"` |
 
+Per-area coverage shards, for a runner that cannot finish the aggregate inside one shell:
+`npm run coverage:domain|components|storage|hooks|engine` each run one area's tests with coverage
+scoped to that area and enforce no floor — a slice measures less than the whole suite (engine 38.23%
+statements alone vs 76.46% in the aggregate), so `verify:coverage` stays the only coverage gate.
+Measured 2026-12-01 on Node 24.22.1: domain 31s, components 118s, hooks 39s, storage 54s, engine 3s,
+whole suite 238s.
+
 Every Phase 1 row reports one status, even when its tool is absent from this environment:
 `RAN <exit code>`, `FAILED <first failing line>`, or `BLOCKED <missing tool, permission or SDK> → <what unblocks it>`.
 Never omit a row because a tool is missing, never report `RAN` without running the command,

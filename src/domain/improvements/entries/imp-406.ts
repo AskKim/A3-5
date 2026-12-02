@@ -38,6 +38,10 @@ export const IMP_406: ImprovementEntry = {
         'detectBrowserIdentity',
         'firefox-android',
         'ios-third-party',
+        'brandVersionMajor',
+        'parseBrandVersionMajor',
+        'brandVersionFromHints',
+        'crios\\/',
       ],
       rationale:
         'The brand × platform split is the whole change: collapsing it back to one browser name is exactly the defect that made "Firefox" advice wrong on three platforms at once.',
