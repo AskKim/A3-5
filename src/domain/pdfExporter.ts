@@ -18,6 +18,23 @@
  */
 
 import { formatCompactCarrierDisclosure } from './carrierGenetics';
+import { assemblePdfDocument } from './pdf/pdfDocument';
+import {
+  GEN_COLUMN_TITLES,
+  PT_LETTER_LONG,
+  PT_LETTER_SHORT,
+  concatUint8Arrays,
+  encodeAsciiBytes,
+  escapePdfLiteral,
+  estimateTextWidthPt,
+  fmtPt,
+  formatAncestorLabel,
+  isValidJpegImage,
+  toPdfAscii,
+  wrapPdfLines,
+} from './pdf/pdfPrimitives';
+import type { PdfRasterImage } from './pdf/pdfPrimitives';
+export type { PdfRasterImage };
 import { formatGenotypeArray } from './geneticsEngine';
 import {
   Animal,
@@ -53,13 +70,6 @@ import {
   summarizeAnimalWoolHarvests,
 } from './woolFiber';
 
-export interface PdfRasterImage {
-  /** Raw JPEG bytes (`FF D8 ... FF D9`) for native PDF `/DCTDecode` embedding. */
-  bytes: Uint8Array;
-  width: number;
-  height: number;
-}
-
 export interface PedigreePdfExportParams {
   subject: Animal;
   allAnimals: Animal[];
@@ -69,141 +79,6 @@ export interface PedigreePdfExportParams {
   printOptions?: PedigreePrintOptions;
   subjectPhotoJpeg?: PdfRasterImage;
   breederLogoJpeg?: PdfRasterImage;
-}
-
-const PT_LETTER_SHORT = 612; // 8.5 in * 72 pt/in
-const PT_LETTER_LONG = 792; // 11.0 in * 72 pt/in
-
-function toPdfAscii(raw: string): string {
-  return (raw || '')
-    .replace(/[\u2014\u2013]/g, '-')
-    .replace(/[\u2018\u2019]/g, "'")
-    .replace(/[\u201C\u201D]/g, '"')
-    .replace(/\u00B7|\u2022/g, '|')
-    .replace(/\u2192/g, '->')
-    .replace(/\u00D7/g, 'x')
-    .replace(/[^\x20-\x7E]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function escapePdfLiteral(raw: string): string {
-  return toPdfAscii(raw)
-    .replace(/\\/g, '\\\\')
-    .replace(/\(/g, '\\(')
-    .replace(/\)/g, '\\)');
-}
-
-function estimateTextWidthPt(text: string, fontSize: number, isBold = false): number {
-  const avgFactor = isBold ? 0.56 : 0.52;
-  return text.length * fontSize * avgFactor;
-}
-
-function wrapPdfLines(
-  rawText: string,
-  maxWidthPt: number,
-  fontSize: number,
-  maxLines: number,
-  isBold = false
-): string[] {
-  const clean = toPdfAscii(rawText);
-  if (!clean || maxLines <= 0 || maxWidthPt <= 8) return [];
-  const maxCharsPerLine = Math.max(4, Math.floor(maxWidthPt / (fontSize * (isBold ? 0.56 : 0.52))));
-  const words = clean.split(' ');
-  const lines: string[] = [];
-  let current = '';
-
-  const pushTruncated = (text: string) => {
-    if (text.length <= maxCharsPerLine) {
-      lines.push(text);
-    } else {
-      lines.push(`${text.slice(0, Math.max(1, maxCharsPerLine - 3))}...`);
-    }
-  };
-
-  for (const word of words) {
-    if (!current) {
-      if (word.length <= maxCharsPerLine) {
-        current = word;
-      } else {
-        current = word.slice(0, maxCharsPerLine);
-      }
-      continue;
-    }
-    const candidate = `${current} ${word}`;
-    if (candidate.length <= maxCharsPerLine) {
-      current = candidate;
-    } else {
-      lines.push(current);
-      if (lines.length >= maxLines) {
-        const last = lines[lines.length - 1];
-        if (last.length > maxCharsPerLine - 3) {
-          lines[lines.length - 1] = `${last.slice(0, Math.max(1, maxCharsPerLine - 3))}...`;
-        } else {
-          lines[lines.length - 1] = `${last}...`;
-        }
-        return lines;
-      }
-      current = word.length <= maxCharsPerLine ? word : word.slice(0, maxCharsPerLine);
-    }
-  }
-
-  if (current && lines.length < maxLines) {
-    pushTruncated(current);
-  }
-  return lines.slice(0, maxLines);
-}
-
-function encodeAsciiBytes(str: string): Uint8Array {
-  const out = new Uint8Array(str.length);
-  for (let i = 0; i < str.length; i++) {
-    out[i] = str.charCodeAt(i) & 0xff;
-  }
-  return out;
-}
-
-function concatUint8Arrays(chunks: Uint8Array[]): Uint8Array {
-  let total = 0;
-  for (const c of chunks) total += c.byteLength;
-  const result = new Uint8Array(total);
-  let offset = 0;
-  for (const c of chunks) {
-    result.set(c, offset);
-    offset += c.byteLength;
-  }
-  return result;
-}
-
-function fmtPt(n: number): string {
-  return Number.isFinite(n) ? n.toFixed(2) : '0.00';
-}
-
-function isValidJpegImage(img?: PdfRasterImage): img is PdfRasterImage {
-  return Boolean(
-    img &&
-      img.bytes &&
-      img.bytes.byteLength >= 4 &&
-      img.width > 0 &&
-      img.height > 0 &&
-      img.bytes[0] === 0xff &&
-      img.bytes[1] === 0xd8
-  );
-}
-
-const GEN_COLUMN_TITLES: readonly string[] = [
-  'Parents (Gen 1)',
-  'Grandparents (Gen 2)',
-  'Great-Grandparents (Gen 3)',
-  '4th Gen (Gen 4)',
-  '5th Gen (Gen 5)',
-  '6th Gen (Gen 6)',
-  '7th Gen (Gen 7)',
-  '8th Gen (Gen 8)',
-];
-
-function formatAncestorLabel(animal: Animal | null | undefined, roleFallback: string): string {
-  if (!animal) return `${roleFallback} (Unknown)`;
-  return animal.tattoo ? `${animal.name} (${animal.tattoo})` : animal.name;
 }
 
 /**
@@ -945,32 +820,7 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
     ...extraPageObjects,
   ];
 
-  const pdfChunks: Uint8Array[] = [encodeAsciiBytes('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')];
-  let byteOffset = pdfChunks[0].byteLength;
-  const xrefOffsets: number[] = [0];
-
-  for (const obj of objects) {
-    xrefOffsets.push(byteOffset);
-    const objHead = encodeAsciiBytes(`${obj.id} 0 obj\n`);
-    const objTail = encodeAsciiBytes('\nendobj\n');
-    pdfChunks.push(objHead, obj.bytes, objTail);
-    byteOffset += objHead.byteLength + obj.bytes.byteLength + objTail.byteLength;
-  }
-
-  const xrefStartOffset = byteOffset;
-  const xrefLines: string[] = [
-    `xref\n0 ${objects.length + 1}\n`,
-    '0000000000 65535 f \n',
-  ];
-  for (let i = 1; i <= objects.length; i++) {
-    xrefLines.push(`${String(xrefOffsets[i]).padStart(10, '0')} 00000 n \n`);
-  }
-  xrefLines.push(
-    `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStartOffset}\n%%EOF\n`
-  );
-  pdfChunks.push(encodeAsciiBytes(xrefLines.join('')));
-
-  return concatUint8Arrays(pdfChunks);
+  return assemblePdfDocument(objects);
 }
 
 export interface BlankPedigreePdfExportParams {
@@ -1227,22 +1077,5 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
     ...extraObjs,
   ];
 
-  const pdfChunks: Uint8Array[] = [encodeAsciiBytes('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')];
-  let byteOffset = pdfChunks[0].byteLength;
-  const xrefOffsets: number[] = [0];
-  for (const obj of objects) {
-    xrefOffsets.push(byteOffset);
-    const objHead = encodeAsciiBytes(`${obj.id} 0 obj\n`);
-    const objTail = encodeAsciiBytes('\nendobj\n');
-    pdfChunks.push(objHead, obj.bytes, objTail);
-    byteOffset += objHead.byteLength + obj.bytes.byteLength + objTail.byteLength;
-  }
-  const xrefStart = byteOffset;
-  const xrefLines = [`xref\n0 ${objects.length + 1}\n`, '0000000000 65535 f \n'];
-  for (let i = 1; i <= objects.length; i++) {
-    xrefLines.push(`${String(xrefOffsets[i]).padStart(10, '0')} 00000 n \n`);
-  }
-  xrefLines.push(`trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`);
-  pdfChunks.push(encodeAsciiBytes(xrefLines.join('')));
-  return concatUint8Arrays(pdfChunks);
+  return assemblePdfDocument(objects);
 }

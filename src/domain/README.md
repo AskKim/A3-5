@@ -161,4 +161,6 @@ These are re-exported from the module they came out of, so no call site moved.
 | `reportGenerators/reports/stockReports.ts` | The non-adult, male, female, cull, ID cross-reference and owned/reference stock reports. |
 | `reportGenerators/reports/economicsReports.ts` | The economics, meat-and-pelt-yield and youth-project reports. |
 | `reportGenerators/reports/crmReports.ts` | The CRM waitlist and reservation-deposit reports. |
+| `pdf/pdfPrimitives.ts` | The PDF text folding, line wrapping, byte encoders and JPEG guard the exporter uses. |
+| `pdf/pdfDocument.ts` | The PDF 1.4 object, xref and trailer writer shared by the pedigree exporters. |
 | `syncAndExports/thermalCageCard.ts` | The thermal cage card and PDF-ready snapshot builders. |
