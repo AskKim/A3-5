@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 25
+- **Active Prompt Trackers:** 26
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (26)
+## Logged Prompt Revisions (27)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -431,3 +431,18 @@ Status:     active
 1. Restore the prose from git rather than re-deriving it: the compressed wording was chosen against the pinned tokens, not from a style rule.
 2. Keep every prohibition and limit that was there before the trim; only synonym lists, repeated qualifiers and framing sentences were removed.
 3. Check the budget after any edit with `npm run verify:agent-config`, which prints the byte count against the 40 KB ceiling.
+
+## agent-optimization-audit 2026-12-02a — Agent Optimization Audit — Concurrency, Scoped Carriers And A Gate Cell Per Finding
+Prompt:     prompts/preflight/uni/run/agent-optimization-audit.md @ fdc337e9
+Why:        Run 4 scored this multi-agent configuration 84/100 while every one of the six summary rule files omitted the claim protocol — two agents on two platforms could take the same plan, and the audit had no column in which that could appear.…
+Changed:    Rule 6 now reads `AGENTS_BUDGET_BYTES` from `scripts/verify-agent-config.ts` instead of remembering a number, and warns at 85% of budget before failing above it. The scope gains the scoped rule files, Aider as a carrier, and the instruments themselves as inputs.…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/run/agent-optimization-audit.md` must contain `Concurrency safety (the point of a multi-agent tree)`, `Collision simulation`, `AGENTS_BUDGET_BYTES`, `Instrument parity with the gate's constants`, `gate: <invariant id|none>` — *Each pinned line is a defect run 4 missed and nothing else in the repository measures: claim coverage across platforms, a collision a reader can replay, a budget taken from the…*
+- `prompts/preflight/uni/run/read/agent-optimization-audit-readme.md` must contain `matrix rows`, `concurrency` — *The companion readme is what the next human reads before the prompt; if it still describes eight root files the matrix has been quietly narrowed again.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the prompt from git rather than re-deriving it: rules 21–28, the `C`/`S` columns and the nine-dimension score table were chosen against the findings run 4 produced.
+2. Keep rule 24 reading `AGENTS_BUDGET_BYTES` from `scripts/verify-agent-config.ts`; restating a byte number is what made the audit contradict its own gate.
+3. Keep the two permitted commands in §1. A read-only audit that may not run the read-only gate can only report opinions about enforcement.
