@@ -1,0 +1,13 @@
+target_release: v0.1.0-alpha.4
+held_by: 20b18cc
+goal: "Take the largest still-dark, unclaimed real-behaviour surface measured fresh on this tree — `src/domain/geneticsEngine.ts` with 30 dark statements (97.07% statements, 87.33% branches, 100% functions, 98.30% lines) against `useStartupHydration` (23), `pwaUpdateManager` (22) and `PWAInstallButton` (5) — and raise it with honest public-entry-point tests, touching no floor, exclusion or include-list."
+status:
+  - [TODO] src/domain/__tests__/geneticsEngineProvenanceRemainder.test.ts | `geneticsEngine.ts` still has 30 dark statements: provenance assignment arms (1953-2089), the phenotype display helper (2162-2165), the X-linked uncertainty note (2232-2233), inference skip/conflict arms (1274-1528), the formatter/normaliser corners (1069-1073) and the last classifier names (274, 306, 318, 459, 562). Drive each through its exported entry point and assert what a breeder reads.
+constraints:
+  - Never weaken a gate, floor, include-list or exclusion to make a row pass, and never silence a compiler error with `as any` / `@ts-ignore` / `@ts-expect-error`.
+  - No snapshots and no guessed expectations: every expected value is read from the real exported function before it is asserted.
+  - Leave every live hold alone — this slice adds one test file and its registry entry only.
+  - The boot-lock files (`src/main.tsx`, `src/App.tsx`, `index.html`) stay untouched.
+decisions: "Fresh full measurement at 2671b85e (347 files / 3284 tests) preferred geneticsEngine (30 dark) over useStartupHydration (23), pwaUpdateManager (22) and PWAInstallButton (5)."
+verified: "pending"
+next_action: "pending"
