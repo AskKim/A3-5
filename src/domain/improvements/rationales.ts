@@ -3635,4 +3635,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The health report tells an owner what is broken and what the repair will do, so every finding's code, count and sentence is asserted, and each repair is re-checked by the report that follows it.",
   'IMP-582#src/storage/__tests__/feedTagOcr.test.ts#1':
     "The feed-tag reader decides what lands in the ledger, so the parsed lot, the confidence band and each fallback sentence are asserted instead of the engine's internal calls.",
+  'IMP-583#src/storage/localSyncChannels.ts#1':
+    "The check is one invariant of IMP-583 (`A Logical Counter Never Reverses Under A Refused Storage Write`): the tokens `const next = Math.max(candidate, lastIssuedLogicalCounter + 1);`, `let lastIssuedLogicalCounter = 0;` in src/storage/localSyncChannels.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-583#src/storage/__tests__/logicalCounterMonotonic.test.ts#1':
+    "The check is one invariant of IMP-583 (`A Logical Counter Never Reverses Under A Refused Storage Write`): the tokens `keeps an operation clear of the watermark a delta file already carried`, `hands out strictly increasing counters across refusal, recovery and no-storage` in src/storage/__tests__/logicalCounterMonotonic.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
 };
