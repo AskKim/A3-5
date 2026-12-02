@@ -2950,6 +2950,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'One path-filtered log with `--no-merges` plus the reflog is what keeps the report at three git calls and keeps a landing merge from counting as an edit; dropping either reverts to one call per plan or to flagging this chat own work.',
   'IMP-412#scripts/plan-claim.ts#1':
     '`list` must enumerate every open plan rather than only claims, and `claim` must warn before taking a plan edited minutes ago; both depend on this pair, so removing it silently restores the claims-only view.',
+  'IMP-414#src/app/devHmrClientStub.ts#1':
+    'The stub module is what every JSX module and CSS import reaches through `/@vite/client`; a hot context that dials a socket would put the two per-load errors back.',
   'IMP-414#vite.config.ts#1':
     'Removing the script tag is not enough: the refresh runtime imports `injectQuery` from this module, so the only place the socket can be refused is the module itself. Keep the stub ahead of Viteu2019s transform middleware.',
   'IMP-415#scripts/verify-agent-config.ts#1':
@@ -3589,8 +3591,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-555#src/storage/webSqliteAdapter.ts#1': "IMP-555's check: the adapter extends the extracted base class, keeps `withLockedWrite`, and leaves no `save*` body behind.",
   'IMP-555#src/storage/webSqliteEntityWrites.ts#1': "IMP-555's check: the entity writes, helpers and abstract lock surface live in the base class, which never imports the adapter.",
 
-  'IMP-566#vite.config.ts#1':
-    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green.",
+  'IMP-566#src/app/devHmrClientStub.ts#1':
+    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green, so the pin follows the stub text to the module that now owns it.",
   'IMP-566#scripts/knowledge-base.ts#1':
     "The route table must read the deep-link allowlist and module status or it misdescribes who can open a route.",
   'IMP-566#docs/knowledge/09-evaluation-and-review.md#1':

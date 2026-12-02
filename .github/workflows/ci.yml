@@ -96,6 +96,9 @@ jobs:
       - name: Verify no silent catch swallows an error without a written reason
         run: npm run verify:silent-catches
 
+      - name: Verify no landing merge dropped a file main already had
+        run: npm run verify:merge-integrity
+
       - name: Verify module catalog, Android wrapper, contract and versions
         run: |
           npm run verify:modules

@@ -5,17 +5,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1498
+- **Total Non-Test Source Modules:** 1500
 - **Reusable Framework (non-content-specific):** 70 (4.7%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 21
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1428 (95.3%)
+- **Content-Specific Modules:** 1430 (95.3%)
   - Domain Engines (`src/domain/`): 1148
-  - App Composition & Configs (`src/app/`): 35
+  - App Composition & Configs (`src/app/`): 36
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 64
+  - State Store Hook (`src/hooks/`): 65
   - UI Screens & Modals (`src/components/`): 139
   - Root Entry & Styles (`src/`): 4
 
@@ -121,7 +121,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1428)
+## 2. Content-Specific Modules (1430)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (1148)
 
@@ -1276,7 +1276,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (35)
+### Application Composition & Configs (`src/app/`, `@app/*`) (36)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1284,6 +1284,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/animalCsvConfig.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/animalProfileSchema.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/appConfig.interface.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/devHmrClientStub.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/index.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ModuleHider.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleHiderIds.ts` | Application-level species/domain configuration or dependency-injection wiring. |
@@ -1364,7 +1365,7 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (64)
+### Content-Specific State Controller Hook (`src/hooks/`) (65)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1381,6 +1382,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/collectionFinanceActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/collectionJudgeNotebookActions.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/collectionLogActions.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/deepLinkRouteNotice.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/entityCrudController.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/photoCacheBudget.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/restoreOrchestrator.ts` | Content-specific application state hook. |

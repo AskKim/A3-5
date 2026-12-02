@@ -28,6 +28,7 @@ import {
 import type { AppDeepLinkTarget } from '../../domain/qrCode';
 import { parseAppDeepLinkParams } from '../../domain/qrCode';
 import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
+import { explainUnavailableRouteHint } from './deepLinkRouteNotice';
 import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
 import { readRememberedRoute, shouldRestoreRememberedRoute } from '../useLastRouteMemory';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
@@ -462,6 +463,10 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
           ? routeNameFromPathname(window.location.pathname, import.meta.env.BASE_URL)
           : null;
       const aliasRouteName = resolveDeepLinkableRouteName(deepTarget.route, isAppRouteEnabled);
+      // A refused `?route=` hint used to open the first screen silently, which reads as a broken
+      // link. Name the screen the link asked for when the vocabulary knows it and this build will
+      // not open it; an unknown or foreign parameter stays quiet.
+      const unavailableRouteNotice = explainUnavailableRouteHint(deepTarget.route);
       const requestedRoute: WorkspaceRoute | null =
         pathRouteName ??
         aliasRouteName ??
@@ -483,6 +488,8 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       setRoute(landing.route);
       if (landing.statusMessage) {
         setStatusMessage(landing.statusMessage);
+      } else if (unavailableRouteNotice) {
+        setStatusMessage(unavailableRouteNotice);
       }
 
       if (

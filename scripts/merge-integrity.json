@@ -1,0 +1,13 @@
+{
+  "cutoff": "8956134b191463a40d29ee4ec19a944d0ca254a6",
+  "mustExist": [
+    "docs/agent/BROWSER_GATES_ROOTLESS.md",
+    "src/app/devHmrClientStub.ts",
+    "src/app/__tests__/devHmrClientStub.test.ts",
+    "src/hooks/workspaceStore/deepLinkRouteNotice.ts",
+    "src/hooks/__tests__/deepLinkRouteNotice.test.ts",
+    "src/domain/improvements/entries/imp-580.ts",
+    "src/domain/improvements/prose/imp-580.ts"
+  ],
+  "allowedDrops": []
+}
