@@ -21,7 +21,7 @@ export const IMP_155: ImprovementEntry = {
   files: [
     'src/app/ports/diagnostics.ts',
     'src/components/DevelopmentScreen.tsx',
-    'src/components/ImportExportHubScreen.tsx',
+    'src/components/hub/useHubImportActions.ts',
     'src/components/PrintPreviewModal.tsx',
     'src/components/AnimalPhotoGallery.tsx',
     'scripts/ui-storage-coupling-budget.json',

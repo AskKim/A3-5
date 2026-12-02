@@ -1,35 +1,31 @@
-# Attribution Audit — Run Record
+# Attribution And Licensing Audit | 2026-12-02 | freebuff
 
-**Last Updated:** December 2, 2026
-**Step:** `attribution-audit` · **Runner:** freebuff · **Branch:** `main` · **Version:** `0.1.0-alpha.3` · **Commit:** `8eb7bf2`
-**Logged run:** 2026-11-28T12:09:04Z — backfilled 2026-12-02, because that run predates this report requirement and wrote none.
+**Step:** `attribution-audit` · **Branch:** `freebuff/c6d4b256055330dd8245c665` · **Version:** `0.1.0-alpha.3` · **HEAD:** `b935c9c0`
+**Depth:** full tree + `package-lock.json`. Report-only sweep: nothing in the tree needed repair, so no tree file was edited.
 
 ## Verdict
 
-FLAG (flagged=1, unresolved=1) — the notices tree now matches `package-lock.json`; one licence remains outside the compatible list and needs a person. This is not a pass and not a release sign-off.
-
-SEVERITY: crit=0 high=1 med=0 low=0 info=0
+FLAG (flagged=1, unresolved=1) — the notices already match `package-lock.json` exactly (100 production packages, 100 rows), the AGPL source offer is in place and no font is fetched from a CDN; one licence family stays outside the compatible list and needs a person. This is not a pass and not a release sign-off.
 
 ## Inventory
 
-- **Production packages:** 100 in `package-lock.json` (dev tree excluded); `THIRD_PARTY_NOTICES.md` listed 94 before this run and lists the same 100 after it.
-- **Added (7):** `idb` 7.1.1 (ISC), `lucide-react` 1.83.0 (ISC), `workbox-core` 7.4.1 (MIT), `workbox-expiration` 7.4.1 (MIT), `workbox-precaching` 7.4.1 (MIT), `workbox-routing` 7.4.1 (MIT), `workbox-strategies` 7.4.1 (MIT).
-- **Refreshed (1):** `lucide-react` 1.82.0 → 1.83.0, which was the only stale row.
-- **Removed (0):** every row the notices carried still exists in the lockfile.
-- **Licences seen:** MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD, BlueOak-1.0.0, MPL-2.0 — all but MPL-2.0 on the compatible list.
-- **Runtime assets:** sql.js WASM (MIT), the three Tesseract OCR files in `public/ocr/` (Apache-2.0), and three self-hosted latin faces in `public/fonts/` with `public/fonts/OFL.txt` beside them; no `fonts.googleapis.com` or `fonts.gstatic.com` reference in `src/`, `public/` or `index.html`.
-- **Licence and disclosure:** full AGPL-3.0-or-later text in `LICENSE`; public source linked from `README.md`.
+- **Lockfile parse** — `node` over `package-lock.json`, `dev: true` entries excluded: **100 production packages**. `THIRD_PARTY_NOTICES.md` carries **102 matched table rows = 2 header rows + 100 data rows**, so the set matches; rows added 0, refreshed 0, removed 0, and a re-parse after the check produced no diff (nothing was written).
+- **Path form (INFO, not a gap)** — six packages are nested in the lockfile as `@tailwindcss/oxide-wasm32-wasi/node_modules/<name>` and listed by bare name in the notices: `@emnapi/core` 1.11.3, `@emnapi/runtime` 1.11.3, `@emnapi/wasi-threads` 1.2.3, `@napi-rs/wasm-runtime` 1.2.2, `@tybys/wasm-util` 0.10.3, `tslib` 2.8.1. Same package, one row each.
+- **Licences seen (100)** — MIT 76, MPL-2.0 12, Apache-2.0 5, ISC 3, 0BSD 1, BlueOak-1.0.0 1, BSD-3-Clause 1, BSD-2-Clause 1. All but MPL-2.0 are on the compatible list in `audit.md` §2.
+- **MPL-2.0 set** — `lightningcss` plus its 11 platform packages, all 1.33.0, the build-time CSS transformer the Tailwind Vite plugin pulls in.
+- **`## Flagged For Review`** — `THIRD_PARTY_NOTICES.md` already carries one entry, `lightningcss / lightningcss-*` (MPL-2.0, licence text must travel with distributed files), which is the same item as the row below. Report and notices agree.
+- **Runtime assets** — `public/ocr/` (tesseract worker, SIMD LSTM core, eng data), `public/fonts/` (`fraunces-latin.woff2`, `plus-jakarta-sans-latin.woff2`, `jetbrains-mono-latin.woff2`, `OFL.txt` beside them, three families named in the notices), sql.js WASM. `fonts.googleapis.com` / `fonts.gstatic.com` appear only in ledger prose recording their removal (IMP-394), never in a load path.
+- **Project licence** — `LICENSE` is the full AGPL-3.0 text (661 lines); `package.json` `license` is `AGPL-3.0-or-later`; `README.md` names `AskKim/Pedigree` as the permanent home and states the network-use source offer.
+- **`public/THIRD_PARTY_NOTICES.txt`** — absent, so there is no second copy to keep byte-identical: N/A.
 
 ## Unresolved
 
 | Item | Why this step cannot close it | Owner action |
 | --- | --- | --- |
-| `lightningcss` / `lightningcss-*` 1.33.0 — MPL-2.0 | File-level copyleft pulled in by the Tailwind Vite plugin; whether it is compatible is a legal call, and this step may not widen its own compatible list to silence it | HUM-5 legal sign-off: confirm the MPL-2.0 text travels with the distributed files, or drop the plugin |
+| `lightningcss` / `lightningcss-*` 1.33.0 — MPL-2.0 (12 packages) | File-level copyleft pulled in by the Tailwind Vite plugin; whether the distributed CSS carries the obligation is a legal call, and this step may not widen its own compatible list to silence it | HUM-5: confirm the MPL-2.0 text travels with the distributed files, or drop the plugin |
 
 ## Files Changed
 
-- `THIRD_PARTY_NOTICES.md`
-- `prompts/preflight/uni/reports/attribution-audit.md`
-- `prompts/preflight/uni/reports/_triage.md`
+None. The notices, `LICENSE` and `README.md` needed no edit; this report is the only file this run wrote, and its re-parse confirmed no diff.
 
-The logged 2026-11-28 entry records `touched_files: []` — that run wrote nothing, which is the gap the new `touched_files` rule closes. The list above is this backfill's; the next completed run records its own.
+SEVERITY: crit=0 high=1 med=0 low=0 info=1

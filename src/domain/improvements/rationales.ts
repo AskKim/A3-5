@@ -15,6 +15,16 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-113#src/components/ImportExportHubScreen.tsx#1':
+    "The check is one invariant of IMP-113 (`Bulk Conflict Resolution Is Reachable From the Review Log`): the tokens `BULK_RESOLVE_LOCK_KEY` in src/components/ImportExportHubScreen.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-575#src/storage/sqliteRowWriters.ts#1':
+    "The check is one invariant of IMP-575 (`A Metadata-Only Save Keeps The Tag And Receipt Photo Previews`): the tokens `const thumbBlanked = f.tagPhotoThumbnailDataUrl === '';`, `if (!f.tagPhotoPurgedAtIso && (thumbBlanked || (!safePhoto && safeThumb))) {`, `'tag_photo_thumbnail_data_url',`, `if (thumbBlanked || (!safePhoto && safeThumb)) {` in src/storage/sqliteRowWriters.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-575#src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts#1':
+    "The check is one invariant of IMP-575 (`A Metadata-Only Save Keeps The Tag And Receipt Photo Previews`): the tokens `keeps both feed tag columns when a hydrated row comes back without images`, `keeps both receipt columns when a hydrated row comes back without images`, `still clears the image when both fields are absent, and when a tag photo is purged` in src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-576#src/storage/offThreadWorkerClient.ts#1':
+    "The check is one invariant of IMP-576 (`A Timed-Out Background Job Rejects Instead Of Hanging Forever`): the tokens `// Do NOT delete this job first`, `Archive operation timed out in background worker.` in src/storage/offThreadWorkerClient.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-576#src/storage/__tests__/workerTimeoutRejectsJob.test.ts#1':
+    "The check is one invariant of IMP-576 (`A Timed-Out Background Job Rejects Instead Of Hanging Forever`): the tokens `rejects the timed-out job with the timeout reason instead of leaving it pending`, `rejects every job in flight when one of them times out` in src/storage/__tests__/workerTimeoutRejectsJob.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-566#vite.config.ts#1':
     "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green.",
   'IMP-026#src/components/ImportExportHubScreen.tsx#1':
@@ -3623,34 +3633,4 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Each archive handler keeps its own filename stamp, its lock and its emit, so the same download produces the same file and the same sentence.',
   'IMP-572#src/components/hub/useHubImportActions.ts#1':
     'The delta guard, the resumable folder sync and the exporter runner keep their thresholds and their port calls; only their location changed.',
-  'IMP-574#src/components/judge/JudgeHeader.tsx#1':
-    'The header keeps the re-enable banner, the double-booking warning, the overview metrics and the tab bar in one panel; the screen no longer holds that markup.',
-  'IMP-574#src/components/judge/JudgeShowsTab.tsx#1':
-    'The shows panel keeps the search, status, timeframe and year filters in their original order and the per-row bid and contract actions.',
-  'IMP-574#src/components/judge/JudgeContractsTab.tsx#1':
-    'The contracts panel keeps the pipeline table and the per-row agreement preview button that opens PrintPreviewModal.',
-  'IMP-574#src/components/judge/JudgeExpensesTab.tsx#1':
-    'The expenses panel keeps the register, its search and category filters, the mileage-tax link and the editor entry points.',
-  'IMP-574#src/components/judge/JudgeClubsTab.tsx#1':
-    'The clubs panel keeps the contact register, its search and the two-step delete, so the delete confirm still renders in place.',
-  'IMP-574#src/components/judge/JudgeAssignmentModal.tsx#1':
-    'The show/bid editor keeps its own validation order, error message, submit lock and dialog ref wiring; it is the largest panel because the form is long.',
-  'IMP-574#src/components/judge/JudgeClubModal.tsx#1':
-    'The contact editor keeps its own form state bindings and submit label, so a rename orphans the club editor suite.',
-  'IMP-574#src/components/judge/JudgeExpenseModal.tsx#1':
-    'The expense editor keeps its own form state bindings and save hand-off, so a rename orphans the expense editor suite.',
-  'IMP-574#src/components/judge/JudgePrintPreviews.tsx#1':
-    'Both printable previews stay behind PrintPreviewModal and their own open flags, so no preview renders when the flag is null or false.',
-  'IMP-574#src/components/judge/judgeNotebookTypes.ts#1':
-    'The section union and the three form states are the shared type surface of the panels and the shell; they are types only and hold no runtime state.',
-  'IMP-574#src/components/judge/judgeStatusTone.ts#1':
-    'The bid-status tint switch is the single source of the pill colours used by the show cards and the header.',
-  'IMP-574#src/components/JudgeNotebookScreen.tsx#1':
-    'The screen composes the nine panels and keeps the section guard inside each one, so the rendered tree stays flat and no wrapper element is added.',
-  'IMP-059#src/components/judge/JudgePrintPreviews.tsx#1':
-    'Both printable previews (annual summary and judging agreement) must stay mounted through PrintPreviewModal, which the shell renders only while the corresponding flag is set.',
-  'IMP-419#src/components/ImportExportHubScreen.tsx#1':
-    "The screen clears the neutral sync line with the error and feedback lines, so a cancelled picker cannot leave a stale neutral banner beside a fresh result.",
-  'IMP-448#scripts/browser-harness.ts#1':
-    'The launch flags, fontconfig fallback and font-crash hint moved into the shared harness so both browser gates start Chromium the same way; keeping them only in the reflow script would let the click-through gate fail differently on the same machine.',
 };
