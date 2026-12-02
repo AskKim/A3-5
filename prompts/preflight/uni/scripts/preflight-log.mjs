@@ -37,6 +37,27 @@ const filesCsv = getArg('--files') ?? '';
 // ci-guide reads them back out of history and runs them where a shell exists.
 const deferredCsv = getArg('--deferred-gates') ?? '';
 const errorMsg = getArg('--error');
+// Unresolved findings this step leaves behind, by the severity it assigned them. Required on
+// `completed`: the final report and its wart table are only trustworthy if no step can finish
+// without saying what it left open, zeros included. `skipped` and `failed` may omit it.
+const SEVERITY_KEYS = ['crit', 'high', 'med', 'low', 'info'];
+const severityArg = getArg('--severity');
+function parseSeverity(csv) {
+  const out = {};
+  for (const part of csv.split(',').map((s) => s.trim()).filter(Boolean)) {
+    const match = part.match(/^([a-z]+)=(\d+)$/);
+    if (!match || !SEVERITY_KEYS.includes(match[1])) {
+      return { error: `--severity token "${part}" must look like crit=0 and use ${SEVERITY_KEYS.join('/')}` };
+    }
+    if (match[1] in out) return { error: `--severity names "${match[1]}" twice` };
+    out[match[1]] = Number(match[2]);
+  }
+  const missing = SEVERITY_KEYS.filter((key) => !(key in out));
+  if (missing.length > 0) {
+    return { error: `--severity is missing ${missing.join(', ')}; state all five, zeros included` };
+  }
+  return { value: out };
+}
 
 const cleanError = errorMsg
   ? errorMsg.replace(/(\/Users\/|\/home\/|[A-Za-z]:\\Users\\)[^\s"'`]+/g, '<local-path>')
@@ -75,7 +96,21 @@ if (status === 'completed' && step?.human_signoff && !humanSignoff) {
 
 if (!stepId || !['completed', 'failed', 'skipped'].includes(status) || !PLATFORMS.includes(platform)) {
   console.error(
-    'Usage: node prompts/preflight/uni/scripts/preflight-log.mjs --step <id> --status completed|failed|skipped --platform ai-studio|antigravity|freebuff [--files a,b] [--error "<msg>"] [--next <id>] [--deferred-gates verify:layers,npm-test] [--human-signoff "<who/how>"]'
+    'Usage: node prompts/preflight/uni/scripts/preflight-log.mjs --step <id> --status completed|failed|skipped --platform ai-studio|antigravity|freebuff --severity crit=0,high=0,med=0,low=0,info=0 [--files a,b] [--error "<msg>"] [--next <id>] [--deferred-gates verify:layers,npm-test] [--human-signoff "<who/how>"]'
+  );
+  process.exit(1);
+}
+
+const severity = severityArg ? parseSeverity(severityArg) : null;
+if (severity?.error) {
+  console.error(`SEVERITY_INVALID: ${severity.error}`);
+  process.exit(1);
+}
+if (status === 'completed' && !severity) {
+  console.error(
+    `SEVERITY_REQUIRED [${stepId}]: a completed step states what it leaves unresolved — ` +
+      '--severity crit=<n>,high=<n>,med=<n>,low=<n>,info=<n>, zeros included. Without it the final ' +
+      'report cannot tell a clean run from one nobody measured.'
   );
   process.exit(1);
 }
@@ -205,6 +240,7 @@ try {
     touched_files: touched,
   };
 
+  if (severity?.value) entry.severity = severity.value;
   if (humanSignoff) entry.signed_off_by = humanSignoff;
   if (cleanError) entry.error = cleanError;
   if (deferredCsv) {
@@ -272,7 +308,10 @@ try {
       // No prompt modules in this workspace (a fixture): the state record is still written.
     }
   }
-  console.log(`OK [${stepId}] status=${effectiveStatus} files=${touched.length}`);
+  const severityLine = severity?.value
+    ? ` crit=${severity.value.crit} high=${severity.value.high} med=${severity.value.med} low=${severity.value.low} info=${severity.value.info}`
+    : '';
+  console.log(`OK [${stepId}] status=${effectiveStatus} files=${touched.length}${severityLine}`);
 } finally {
   if (existsSync(lockPath)) unlinkSync(lockPath);
 }

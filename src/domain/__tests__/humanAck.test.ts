@@ -169,6 +169,8 @@ describe('owner-check queue', () => {
       'completed',
       '--platform',
       'freebuff',
+      '--severity',
+      'crit=0,high=0,med=0,low=0,info=0',
     ]);
 
     expect(res.status).toBe(0);

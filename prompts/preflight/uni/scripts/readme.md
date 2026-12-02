@@ -12,6 +12,7 @@ They write only through the state writer, and every write is atomic (temp file, 
 | --- | --- |
 | `gen-preflight.mjs` | Generates the launcher steps from the preflight manifest, so the checklist has one source of truth. |
 | `preflight-lint.mjs` | Checks the preflight prompts and manifest for broken links, naming drift and missing pieces. |
+| `preflight-final-report.mjs` | Builds the final report and its wart table: the unresolved crit/high/med/low/info counts each step logged, so the owner can see what is left before tagging. |
 | `preflight-log.mjs` | Writes the preflight state file safely, with a lock so two runs cannot corrupt it. |
 | `preflight-reset.mjs` | Resets or re-arms the preflight state, with backups, instead of editing it by hand. |
 | `preflight-rollback.mjs` | Captures and restores per-step rollback references so a failed step can be undone. |
@@ -24,6 +25,8 @@ They write only through the state writer, and every write is atomic (temp file, 
 ```bash
 npm run preflight:lint
 npm run preflight:gen -- --write        # regenerate launcher steps after editing the manifest
+npm run preflight:report -- --write     # final report + wart table (reports/final-report.md)
+npm run preflight:report -- --gate      # exit 1 on crit/high, 2 when a step reported no counts
 node prompts/preflight/uni/scripts/preflight-run-context.mjs --dry-run
 ```
 

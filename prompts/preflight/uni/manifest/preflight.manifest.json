@@ -115,7 +115,7 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "re-verify `docs/THREAT_MODEL.md` §9 (egress allowlist, no third-party resource load, sink budget, parser inventory, zip-slip, control integrity); writes the report plus one `_triage.md` line and edits no source",
-      "report": "reports/hardening-check.md",
+      "report": "reports/hardening-audit.md",
       "description": "Re-verify the hardening baseline every sweep."
     },
     {
@@ -164,7 +164,8 @@
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
       "instruction": "AGPL-3.0 & `THIRD_PARTY_NOTICES.md` audit from `package-lock.json` (use `npm ls --json` only if a shell exists)",
-      "description": "AGPL-3 attribution audit."
+      "description": "AGPL-3 attribution audit.",
+      "report": "reports/attribution-audit.md"
     },
     {
       "id": "ver-update",
@@ -284,6 +285,7 @@
   ],
   "coverage": {
     "reports": {
+      "attribution-audit": ["reports/attribution-audit.md"],
       "a11y-setup": ["reports/a11y-baseline.md"],
       "a11y-check": ["reports/a11y-check.md"],
       "ci-guide": ["reports/ci-health.md"],
@@ -292,6 +294,7 @@
       "release-recovery": ["reports/release-recovery.md"]
     },
     "triage": {
+      "ATTRIBUTION": ["attribution-audit"],
       "AGENT-OPT": ["agent-optimization-audit"],
       "A11Y": ["a11y-check"],
       "CI": ["ci-guide"],
