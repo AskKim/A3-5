@@ -45,7 +45,8 @@ export const IMP_233: ImprovementEntry = {
 
     },
     {
-      filePath: 'src/domain/syncOutbox.ts',
+      // The merge half of the outbox split out of syncOutbox.ts (syncOutbox/merge.ts).
+      filePath: 'src/domain/syncOutbox/merge.ts',
       requiredSubstrings: ["const fieldName = op.field_name;", 'settings as unknown as Record<string, unknown>'],
 
     },

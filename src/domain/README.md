@@ -69,7 +69,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `encryptedExport.ts` | Password-protected export envelopes. |
 | `workspaceBackupParsing.ts` | Readers that normalize a JSON backup one entity family at a time; `syncAndExports.ts` keeps the entry point. |
 | `syncAndExports.ts` | Multi-device merging and the export formats. |
-| `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
+| `syncOutbox.ts` | The pending-change queue and field-level collision settlement; the two halves below hold the pure helpers. |
+| `syncOutbox/diffing.ts` | The diff envelope builder: one place that turns a snapshot pair into queued operations. |
 | `syncConflictExpiry.ts` | When old sync conflicts leave the review log. |
 | `syncRetention.ts` | Trimming the sync log. |
 | `p2pSyncProtocol.ts` | The rules two devices follow when exchanging changes on a LAN. |
