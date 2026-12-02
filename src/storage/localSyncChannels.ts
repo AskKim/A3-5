@@ -84,60 +84,10 @@ const LOGICAL_COUNTER_LS_KEY = 'pedigree_logical_counter_v1';
 const SYNC_IDB_TIMEOUT_MS = 7000;
 const SYNC_OUTBOX_LOCK_NAME = 'pedigree_sync_outbox_v1';
 const LOGICAL_COUNTER_LOCK_NAME = 'pedigree_logical_counter_v1';
-/**
- * Runs one IndexedDB transaction in a promise that settles on the transaction's own arms, with the
- * active-transaction tracking every call site used to repeat by hand. `body` performs the reads or
- * writes and may settle early through the given `resolve` / `reject`; the transaction still untracks
- * itself on complete, error and abort either way. The abort message is what a bare abort rejects with
- * when the transaction carries no error of its own.
- *
- * `options` carries the two settlements a body cannot express through `resolve`/`reject`:
- * `valueAtComplete` produces the result once the transaction commits (a write whose value is only
- * final at commit), and `settleOnFailure` turns a failed transaction into a resolved value instead of
- * a rejection (a read that treats a failed transaction as "no row"). Every call site leaves the
- * transaction's own arms to the runner; a body that reassigns `oncomplete`/`onerror`/`onabort`
- * replaces the untracking arms this function installs.
- */
-export interface RunTrackedTxOptions<T> {
-  valueAtComplete?: () => T;
-  settleOnFailure?: (error: unknown, phase: 'error' | 'abort') => T;
-}
+import { runTrackedTx } from '@engine/storage/trackedTransaction';
 
-export function runTrackedTx<T>(
-  db: IDBDatabase,
-  storeNames: string | string[],
-  mode: IDBTransactionMode,
-  body: (tx: IDBTransaction, resolve: (value: T) => void, reject: (reason?: unknown) => void) => void,
-  abortMessage = 'Transaction aborted',
-  options?: RunTrackedTxOptions<T>
-): Promise<T> {
-  return new Promise<T>((resolvePromise, rejectPromise) => {
-    const tx = db.transaction(storeNames, mode);
-    const untrackTx = trackActiveIdbTransaction(tx);
-    let settled = false;
-    const settle = (finish: () => void) => {
-      if (settled) return;
-      settled = true;
-      untrackTx();
-      finish();
-    };
-    const resolve = (value: T) => settle(() => resolvePromise(value));
-    const reject = (reason?: unknown) => settle(() => rejectPromise(reason));
-    tx.oncomplete = () =>
-      resolve(options?.valueAtComplete ? options.valueAtComplete() : (undefined as T));
-    tx.onerror = () => {
-      const error = tx.error;
-      if (options?.settleOnFailure) resolve(options.settleOnFailure(error, 'error'));
-      else reject(error);
-    };
-    tx.onabort = () => {
-      const error = tx.error;
-      if (options?.settleOnFailure) resolve(options.settleOnFailure(error, 'abort'));
-      else reject(error || new Error(abortMessage));
-    };
-    body(tx, resolve, reject);
-  });
-}
+export { runTrackedTx };
+export type { RunTrackedTxOptions } from '@engine/storage/trackedTransaction';
 
 export const TAB_SYNC_CHANNEL_NAME = 'pedigree_tab_sync_v1';
 export const DB_WRITE_EPOCH_LS_KEY = 'pedigree.dbWriteEpoch.v1';
@@ -270,17 +220,33 @@ export function getOrCreateLocalDeviceId(): string {
   }
 }
 
+/**
+ * Highest logical counter this tab has handed out. The exported watermark is the highest counter a
+ * written delta carried, and `selectExportedOperationsToTrim` treats every local operation at or
+ * below it as already exported — so counters must never go backwards. They did: a refused
+ * localStorage write (quota, or a storage policy that allows reads but not writes) falls back to
+ * `Date.now()`, and the next successful write resumes from the small stored value, handing out a
+ * counter far below the timestamp a delta has already recorded. This keeps the sequence monotonic.
+ */
+let lastIssuedLogicalCounter = 0;
+
 export function allocateNextLogicalCounter(): number {
   const ls = getSafeLocalStorage();
-  if (!ls) return Date.now();
-  try {
-    const curr = Number(ls.getItem(LOGICAL_COUNTER_LS_KEY) || '0') || 0;
-    const next = curr + 1;
-    ls.setItem(LOGICAL_COUNTER_LS_KEY, String(next));
-    return next;
-  } catch {
-    return Date.now();
+  let candidate: number;
+  if (!ls) {
+    candidate = Date.now();
+  } else {
+    try {
+      const curr = Number(ls.getItem(LOGICAL_COUNTER_LS_KEY) || '0') || 0;
+      candidate = curr + 1;
+      ls.setItem(LOGICAL_COUNTER_LS_KEY, String(candidate));
+    } catch {
+      candidate = Date.now();
+    }
   }
+  const next = Math.max(candidate, lastIssuedLogicalCounter + 1);
+  lastIssuedLogicalCounter = next;
+  return next;
 }
 
 async function openSyncIdb(): Promise<IDBDatabase> {

@@ -41,12 +41,67 @@ const README_FILE = path.join(ENTRIES_DIR, 'README.md');
 const PROSE_DIR = path.join(IMPROVEMENTS_DIR, 'prose');
 const PROSE_INDEX_FILE = path.join(PROSE_DIR, 'index.ts');
 const PROSE_README_FILE = path.join(PROSE_DIR, 'README.md');
+const RATIONALES_FILE = path.join(IMPROVEMENTS_DIR, 'rationales.ts');
 
 /**
- * The refs a claim can be published on, most authoritative first: a normal clone's remote-tracking
- * branch, then the ref `cloud_git fetch` and `git fetch` write when no `origin/main` ref exists.
+ * The refs that can carry a published claim: this clone's remote-tracking branch, then the ref
+ * `cloud_git fetch` and `git fetch` write when no `origin/main` ref exists. A clone with no
+ * `remote.origin.fetch` refspec writes only `FETCH_HEAD` and leaves `origin/main` frozen at the
+ * commit it was cloned at, so the published tip is the newer of the two that resolve — reading the
+ * tracking ref first reported a claim unpublished that main had already carried.
  */
 const REMOTE_REFS = ['origin/main', 'FETCH_HEAD'] as const;
+
+interface RemoteTip {
+  ref: string;
+  sha: string;
+  /** Both refs, named, when they disagree — so the report says which one it read. */
+  disagreement: string | null;
+}
+
+/**
+ * The published tip: the newer of the refs that resolve, compared by ancestry. `origin/main` is not
+ * preferred, because in this clone it is the ref that never advances; a normal clone has both refs
+ * on the same commit and the comparison changes nothing. Returns `null` when neither resolves — a
+ * shallow CI checkout or a clone with no remote — so the caller reports it could not check instead
+ * of guessing.
+ */
+function resolveRemoteTip(): RemoteTip | null {
+  const resolved: { ref: string; sha: string }[] = [];
+  for (const ref of REMOTE_REFS) {
+    try {
+      const sha = execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
+        cwd: ROOT,
+        encoding: 'utf8',
+      }).trim();
+      if (sha.length > 0) resolved.push({ ref, sha });
+    } catch {
+      // This ref does not exist in this clone; the other one is still worth reading.
+    }
+  }
+  if (resolved.length === 0) return null;
+  let chosen = resolved[0];
+  for (const candidate of resolved.slice(1)) {
+    if (candidate.sha === chosen.sha) continue;
+    let candidateIsNewer = false;
+    try {
+      execFileSync('git', ['merge-base', '--is-ancestor', chosen.sha, candidate.sha], {
+        cwd: ROOT,
+        stdio: 'ignore',
+      });
+      candidateIsNewer = true;
+    } catch {
+      candidateIsNewer = false;
+    }
+    if (candidateIsNewer) chosen = candidate;
+  }
+  const shas = new Set(resolved.map((entry) => entry.sha));
+  const disagreement =
+    shas.size > 1
+      ? resolved.map((entry) => `${entry.ref} ${entry.sha.slice(0, 7)}`).join(' vs ')
+      : null;
+  return { ref: chosen.ref, sha: chosen.sha, disagreement };
+}
 
 const FIX_IDS = process.argv.includes('--fix-ids');
 const WRITE = FIX_IDS || process.argv.includes('--write');
@@ -56,6 +111,10 @@ const PART_ENTRY_ID = /^ {2,6}id: 'IMP-(\d{3,})',?\s*$/gm;
 const ENTRY_ID_LINE = /^\s*id:\s*'IMP-\d{3,}',?\s*$/m;
 const ENTRY_EXPORT = /^export const (IMP_\d{3,}): ImprovementEntry = \{/m;
 const ENTRY_CLAIM_TOKEN = /^\s*claimToken:\s*'([^']+)',?\s*$/m;
+/** An `INVARIANT_RATIONALES` key, quote included, so a move keeps the file's style. */
+const RATIONALE_KEY = /(['"])IMP-(\d{3,})#/g;
+/** One whole key line, for the duplicate scan that must run when `tsc` cannot parse the file. */
+const RATIONALE_LINE = /^ {2}'(IMP-\d{3,}#[^']+)':/gm;
 
 /**
  * The first id allocated under the claim rule. Entries below it predate `improvements:id -- claim`;
@@ -76,6 +135,33 @@ const pad = (value: number) => String(value).padStart(3, '0');
 const exportNameFor = (number: number) => `IMP_${pad(number)}`;
 
 const problems: string[] = [];
+
+/**
+ * A duplicated `INVARIANT_RATIONALES` key is a TypeScript error (TS1117) with no context: the reader
+ * gets "an object literal cannot have multiple properties with the same name" and no idea which entry
+ * to open. It happens when two chats' explanation blocks are both kept through a merge, and the tree
+ * cannot compile while it lasts — so this scan runs here, in the one tool that reads the file as
+ * text and still runs on a red tree, and names the keys.
+ *
+ * It is a problem rather than a fix: which of two different sentences should survive is a decision
+ * about the entry, not something a generator may guess.
+ */
+function duplicateRationaleKeys(): string[] {
+  if (!fs.existsSync(RATIONALES_FILE)) return [];
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const match of fs.readFileSync(RATIONALES_FILE, 'utf8').matchAll(RATIONALE_LINE)) {
+    if (seen.has(match[1])) duplicates.add(match[1]);
+    else seen.add(match[1]);
+  }
+  return [...duplicates].sort();
+}
+
+for (const key of duplicateRationaleKeys()) {
+  problems.push(
+    `rationales.ts holds ${key} twice — keep the sentence that matches the entry and delete the other line (a duplicate key fails \`tsc\`, so no gate can run until it is gone)`
+  );
+}
 
 /** Ids owned by the frozen `registry-part-0N.ts` arrays; a new entry must sort after all of them. */
 function partEntryNumbers(): number[] {
@@ -103,36 +189,37 @@ function claimedNumbers(): number[] {
     .map(Number);
 }
 
+let notedRefDisagreement = false;
+
 /**
- * Whether `id`'s claim file is on a fetched remote tip, so a concurrent chat already sees the
+ * Whether `id`'s claim file is on the published tip, so a concurrent chat already sees the
  * reservation. A claim only protects a number once it is on `main`: while it is untracked, a chat
  * that claims and pushes the same id first wins, and the later entry has to be renumbered
- * (IMP-373 and IMP-376 both went that way in one session).
+ * (IMP-373 and IMP-376 both went that way in one session). The tip is the newer ref, not
+ * `origin/main` specifically — the stale tracking ref is what reported this claim unpublished when
+ * main already carried it.
  *
  * `null` means no remote ref could be read at all — a shallow CI checkout, or a clone with no
  * remote — so the claim cannot be checked and the gate says so instead of guessing either way.
  */
 function claimIsPublished(id: string): boolean | null {
   const relative = `src/domain/improvements/claims/${id}.json`;
-  let sawRemoteRef = false;
-  for (const ref of REMOTE_REFS) {
-    try {
-      execFileSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
-        cwd: ROOT,
-        stdio: 'ignore',
-      });
-      sawRemoteRef = true;
-    } catch {
-      continue;
-    }
-    try {
-      execFileSync('git', ['cat-file', '-e', `${ref}:${relative}`], { cwd: ROOT, stdio: 'ignore' });
-      return true;
-    } catch {
-      // The ref resolves but does not carry this claim.
-    }
+  const tip = resolveRemoteTip();
+  if (!tip) return null;
+  if (tip.disagreement && !notedRefDisagreement) {
+    notedRefDisagreement = true;
+    console.warn(
+      `[registry-entries] NOTE — ${tip.disagreement}; reading ${tip.ref} ${tip.sha.slice(0, 7)}. ` +
+        'A stale tracking ref means `git fetch` did not update it.\n'
+    );
   }
-  return sawRemoteRef ? false : null;
+  try {
+    execFileSync('git', ['cat-file', '-e', `${tip.sha}:${relative}`], { cwd: ROOT, stdio: 'ignore' });
+    return true;
+  } catch {
+    // The published tip does not carry this claim.
+    return false;
+  }
 }
 
 function entryFileNames(): string[] {
@@ -374,6 +461,8 @@ function fixIds(entries: EntryModule[]): EntryModule[] {
   let next = Math.max(...used) + 1;
   const keep = new Set<number>();
   const renamed: EntryModule[] = [];
+  /** Old number → new number, so the entry's prose and explanation keys move with it. */
+  const moves = new Map<number, number>();
 
   for (const entry of entries.slice().sort((a, b) => a.number - b.number || a.fileName.localeCompare(b.fileName))) {
     if (entry.number > highestPartId && !keep.has(entry.number)) {
@@ -394,11 +483,80 @@ function fixIds(entries: EntryModule[]): EntryModule[] {
     fs.writeFileSync(to, text, 'utf8');
     if (to !== from) fs.unlinkSync(from);
     used.add(next);
+    // Never move the prose or the explanation keys of a number a frozen registry part already
+    // owns: `prose/imp-<NNN>.ts` and every `IMP-NNN#…` key then belong to that legacy entry, and
+    // moving them would strip the surviving entry of its own text. The renamed module is left with
+    // no prose, which the prose check below reports as the next thing to write.
+    if (!partNumbers.includes(entry.number)) moves.set(entry.number, next);
     renamed.push({ fileName, number: next, id, exportName });
     console.log(`[registry-entries] renumbered ${entry.id} → ${id} (${entry.fileName} → ${fileName})`);
   }
 
+  moveRenamedProse(moves);
+  moveRationaleKeys(moves);
+
   return renamed.sort((a, b) => a.number - b.number);
+}
+
+/**
+ * The prose module is named after the entry's number and exports `PROSE_IMP_<NNN>`, so a renumber
+ * that only moved `entries/imp-<NNN>.ts` left the prose behind: the new number had no prose module
+ * (`verify:entries` fails "every per-file entry needs a prose module") and the old one became an
+ * orphan. Moving both keeps the pair the folder README describes.
+ */
+function moveRenamedProse(moves: Map<number, number>): void {
+  for (const [from, to] of moves) {
+    const source = path.join(PROSE_DIR, `imp-${pad(from)}.ts`);
+    const target = path.join(PROSE_DIR, `imp-${pad(to)}.ts`);
+    if (!fs.existsSync(source)) continue;
+    if (fs.existsSync(target)) {
+      console.error(
+        `[registry-entries] FAIL — prose/imp-${pad(to)}.ts already exists, so renaming IMP-${pad(from)} onto IMP-${pad(to)} would overwrite it. Renumber by hand.`
+      );
+      process.exit(1);
+    }
+    const text = fs
+      .readFileSync(source, 'utf8')
+      .replace(new RegExp(`\\bPROSE_IMP_${pad(from)}\\b`, 'g'), `PROSE_IMP_${pad(to)}`);
+    fs.writeFileSync(target, text, 'utf8');
+    fs.unlinkSync(source);
+    console.log(`[registry-entries] moved prose/imp-${pad(from)}.ts → prose/imp-${pad(to)}.ts`);
+  }
+}
+
+/**
+ * `INVARIANT_RATIONALES` is keyed `${entryId}#${filePath}#${ordinal}`, so a renumber that leaves the
+ * keys under the old id leaves every invariant unexplained (`improvementRegistry.test.ts` red) and
+ * every old key dead (`deadRationaleKeys` over budget) — the repair that used to be a hand edit
+ * after `--fix-ids`. Moving the prefix is the whole fix; the path and ordinal are unchanged.
+ *
+ * A target id that already has keys is refused rather than merged: two entries' explanations under
+ * one id is the duplicate-key state that fails `tsc` for everyone, and guessing which sentences to
+ * keep is not the generator's decision.
+ */
+function moveRationaleKeys(moves: Map<number, number>): void {
+  if (moves.size === 0 || !fs.existsSync(RATIONALES_FILE)) return;
+  const before = fs.readFileSync(RATIONALES_FILE, 'utf8');
+  const taken = [...moves.values()].filter((to) =>
+    new RegExp(`(['"])IMP-${pad(to)}#`).test(before)
+  );
+  if (taken.length > 0) {
+    console.error(
+      `[registry-entries] FAIL — rationales.ts already explains ${taken.map((n) => `IMP-${pad(n)}`).join(', ')}, so moving a renamed entry's keys there would duplicate them. Delete those keys by hand, then re-run.`
+    );
+    process.exit(1);
+  }
+  let moved = 0;
+  const after = before.replace(RATIONALE_KEY, (whole, quote: string, digits: string) => {
+    const to = moves.get(Number(digits));
+    if (to === undefined) return whole;
+    moved += 1;
+    return `${quote}IMP-${pad(to)}#`;
+  });
+  if (after !== before) {
+    fs.writeFileSync(RATIONALES_FILE, after, 'utf8');
+    console.log(`[registry-entries] moved ${moved} rationale key(s) onto the renumbered ids`);
+  }
 }
 
 let entries = entryFileNames()
@@ -438,6 +596,8 @@ for (const entry of entries) {
 }
 
 if (FIX_IDS && problems.length > 0 && problems.every((problem) => /reuses|in step/.test(problem))) {
+  // Refused while anything else is red: a renumber on a tree with duplicate keys or a bad module
+  // would move files onto ids whose ownership has not been settled yet.
   entries = fixIds(entries);
   problems.length = 0;
 }

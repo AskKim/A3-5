@@ -36,8 +36,8 @@ import {
   getSafeLocalStorage,
   closeTrackedDb,
   trackActiveIdbConnection,
-  trackActiveIdbTransaction,
 } from './storageProbes';
+import { runTrackedTx } from '@engine/storage/trackedTransaction';
 import { isQuotaExceededError } from './storageProtection';
 import type { IStorageAdapter } from '@engine/storage';
 import { readBlobAsText } from '../utils/es2018Shims';
@@ -62,6 +62,24 @@ export function configureCapturedIdeasBackingStore(adapter: IStorageAdapter | nu
 
 function sortIdeasNewestFirst(ideas: readonly CapturedIdeaEntry[]): CapturedIdeaEntry[] {
   return [...ideas].sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
+}
+
+/**
+ * `createdAtIso` is the only ordering key a captured idea carries, so two saves inside one
+ * millisecond used to tie and `sort` kept whichever store answered first — green on a fast local
+ * machine, newest-first inverted on a CI runner (`capturedIdeasStore` CI 46964412185, and again as
+ * APK 46987741461 when a merge reverted this). A save that lands at or before the newest stored idea
+ * is therefore stamped 1 ms after it: monotonic without changing the clock's meaning.
+ */
+function nextCapturedIdeaTimestamp(existing: readonly CapturedIdeaEntry[]): string {
+  const now = nowIsoUtc();
+  const newest = existing.reduce<string>((latest, idea) =>
+    idea.createdAtIso > latest ? idea.createdAtIso : latest
+  , '');
+  if (!newest || now > newest) return now;
+  const newestMs = Date.parse(newest);
+  if (Number.isNaN(newestMs)) return now;
+  return new Date(newestMs + 1).toISOString();
 }
 
 function parseIdeaList(raw: unknown): CapturedIdeaEntry[] {
@@ -149,24 +167,17 @@ async function readAllFromIdb(): Promise<CapturedIdeaEntry[] | null> {
   if (!db) return null;
   trackActiveIdbConnection(db);
   try {
-    const rows = await new Promise<unknown[]>((resolve, reject) => {
-      const tx = db.transaction(IDEAS_STORE_NAME, 'readonly');
-      const untrackTx = trackActiveIdbTransaction(tx);
-      const store = tx.objectStore(IDEAS_STORE_NAME);
-      const req = store.getAll();
-      req.onsuccess = () => {
-        untrackTx();
-        resolve(Array.isArray(req.result) ? req.result : []);
-      };
-      req.onerror = () => {
-        untrackTx();
-        reject(req.error || new Error('IndexedDB read failed.'));
-      };
-      tx.onabort = () => {
-        untrackTx();
-        reject(tx.error || new Error('IndexedDB read aborted.'));
-      };
-    });
+    const rows = await runTrackedTx<unknown[]>(
+      db,
+      IDEAS_STORE_NAME,
+      'readonly',
+      (tx, resolve, reject) => {
+        const req = tx.objectStore(IDEAS_STORE_NAME).getAll();
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+        req.onerror = () => reject(req.error || new Error('IndexedDB read failed.'));
+      },
+      'IndexedDB read aborted.'
+    );
     return parseIdeaList(rows);
   } catch (err) {
     logDiagnosticEvent({
@@ -186,23 +197,16 @@ async function putEntryInIdb(entry: CapturedIdeaEntry): Promise<boolean> {
   if (!db) return false;
   trackActiveIdbConnection(db);
   try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(IDEAS_STORE_NAME, 'readwrite');
-      const untrackTx = trackActiveIdbTransaction(tx);
-      tx.oncomplete = () => {
-        untrackTx();
-        resolve();
-      };
-      tx.onerror = () => {
-        untrackTx();
-        reject(tx.error || new Error('IndexedDB write failed.'));
-      };
-      tx.onabort = () => {
-        untrackTx();
-        reject(tx.error || new Error('IndexedDB write aborted.'));
-      };
-      tx.objectStore(IDEAS_STORE_NAME).put(entry);
-    });
+    await runTrackedTx<void>(
+      db,
+      IDEAS_STORE_NAME,
+      'readwrite',
+      (tx) => {
+        tx.objectStore(IDEAS_STORE_NAME).put(entry);
+      },
+      'IndexedDB write aborted.',
+      { errorMessage: 'IndexedDB write failed.' }
+    );
     return true;
   } finally {
     closeTrackedDb(db);
@@ -214,23 +218,16 @@ async function deleteEntryInIdb(id: string): Promise<boolean> {
   if (!db) return false;
   trackActiveIdbConnection(db);
   try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(IDEAS_STORE_NAME, 'readwrite');
-      const untrackTx = trackActiveIdbTransaction(tx);
-      tx.oncomplete = () => {
-        untrackTx();
-        resolve();
-      };
-      tx.onerror = () => {
-        untrackTx();
-        reject(tx.error || new Error('IndexedDB delete failed.'));
-      };
-      tx.onabort = () => {
-        untrackTx();
-        reject(tx.error || new Error('IndexedDB delete aborted.'));
-      };
-      tx.objectStore(IDEAS_STORE_NAME).delete(id);
-    });
+    await runTrackedTx<void>(
+      db,
+      IDEAS_STORE_NAME,
+      'readwrite',
+      (tx) => {
+        tx.objectStore(IDEAS_STORE_NAME).delete(id);
+      },
+      'IndexedDB delete aborted.',
+      { errorMessage: 'IndexedDB delete failed.' }
+    );
     return true;
   } finally {
     closeTrackedDb(db);
@@ -242,23 +239,16 @@ async function clearAllInIdb(): Promise<boolean> {
   if (!db) return false;
   trackActiveIdbConnection(db);
   try {
-    await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(IDEAS_STORE_NAME, 'readwrite');
-      const untrackTx = trackActiveIdbTransaction(tx);
-      tx.oncomplete = () => {
-        untrackTx();
-        resolve();
-      };
-      tx.onerror = () => {
-        untrackTx();
-        reject(tx.error || new Error('IndexedDB clear failed.'));
-      };
-      tx.onabort = () => {
-        untrackTx();
-        reject(tx.error || new Error('IndexedDB clear aborted.'));
-      };
-      tx.objectStore(IDEAS_STORE_NAME).clear();
-    });
+    await runTrackedTx<void>(
+      db,
+      IDEAS_STORE_NAME,
+      'readwrite',
+      (tx) => {
+        tx.objectStore(IDEAS_STORE_NAME).clear();
+      },
+      'IndexedDB clear aborted.',
+      { errorMessage: 'IndexedDB clear failed.' }
+    );
     return true;
   } finally {
     closeTrackedDb(db);
@@ -370,7 +360,7 @@ export async function saveCapturedIdea(rawText: string): Promise<{
   const entry: CapturedIdeaEntry = {
     id: generateUuid(),
     text: sanitized.sanitizedText,
-    createdAtIso: nowIsoUtc(),
+    createdAtIso: nextCapturedIdeaTimestamp(existing),
   };
 
   const nextIdeas = sortIdeasNewestFirst([entry, ...existing]).slice(0, MAX_CAPTURED_IDEAS_COUNT);

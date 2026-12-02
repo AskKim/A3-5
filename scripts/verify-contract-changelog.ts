@@ -36,6 +36,15 @@ if (problems.length === 0) {
   if (entries.length === 0) {
     problems.push('contract changelog has no entries — record why the key set changed');
   }
+  // "At least one entry ever" was the whole check, so a snapshot edit plus the two declared lines
+  // passed with no new reason. The current fingerprint must appear in a changelog line, which ties
+  // the recorded reason to the snapshot that is actually frozen now.
+  const fingerprint = hash.slice(0, 12);
+  if (entries.length > 0 && !entries.some((line) => line.includes(fingerprint))) {
+    problems.push(
+      `no changelog line carries the current snapshot fingerprint ${fingerprint}… — append one that ends with sha256:${fingerprint} and says why the key set changed`
+    );
+  }
 
   const declaredKeys = doc.match(/^- Keys: (\d+)$/m);
   if (!declaredKeys) problems.push('contract doc has no `- Keys: <n>` line');

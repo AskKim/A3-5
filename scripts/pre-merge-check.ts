@@ -4,7 +4,9 @@
  *
  * PART 1 — FOR HUMANS: `npm run handoff:sync` runs this for you whenever `origin/main` is ahead, so
  * the normal route is to read its report and merge. Run `npm run pre-merge:check` on its own to check
- * main without syncing. It checks out the fetched main commit in a throwaway worktree and runs every
+ * main without syncing, or `npm run pre-merge:check -- --merged` to check the tree a merge would
+ * actually land (your commit and main together) — that is the tree an inherited red lives in, and the
+ * one `.githooks/pre-push` checks before a push. It checks out the fetched main commit in a throwaway worktree and runs every
  * gate against it, so a gate that is already red because another chat landed it red is named
  * *before* the merge instead of showing up afterwards as if your merge broke it. A gate that dies on a
  * dependency the fetched commit declares is reported as a stale local install (exit 2), not as a red
@@ -38,9 +40,15 @@
  *     fetched commit is not red, the install is behind, and the run closes with exit 2 (unevaluated)
  *     naming `npm ci` instead of sending the reader to repair a tree that is fine.
  *
- * Exit codes: 0 `origin/main` is green, 1 `origin/main` is already red (the merge will carry it),
- * 2 the check could not be evaluated (fetch failed, no `node_modules`, worktree refused) — a skip is
- * not a pass, and the caller must not read 2 as green. `handoff:sync` runs this with `--no-fetch`
+ * `--merged` changes what is tested, not how: the worktree is created at `HEAD` and the fetched commit
+ * is merged into it there (hooks off, so nothing is regenerated), then the same gate chain runs on the
+ * result. A merge conflict is a red answer (exit 1) naming the conflicted paths, because that tree
+ * cannot land and the gates have nothing to test. When `HEAD` already contains the fetched commit the
+ * mode degrades to a check of `HEAD`, which is exactly what a pre-push hook wants.
+ *
+ * Exit codes: 0 `origin/main` is green, 1 `origin/main` is already red (the merge will carry it) or
+ * `--merged` produced a conflict, 2 the check could not be evaluated (fetch failed, no `node_modules`,
+ * worktree refused) — a skip is not a pass, and the caller must not read 2 as green. `handoff:sync` runs this with `--no-fetch`
  * when a merge is pending and exits 2 itself when this exits 2.
  */
 import { spawnSync } from 'node:child_process';
@@ -56,6 +64,7 @@ const REF = ((): string => {
 })();
 const NO_FETCH = args.includes('--no-fetch');
 const KEEP = args.includes('--keep');
+const MERGED = args.includes('--merged');
 
 function git(argv: string[]): { status: number; output: string } {
   const result = spawnSync('git', argv, { cwd: ROOT, encoding: 'utf8' });
@@ -77,22 +86,51 @@ if (!NO_FETCH) {
 // A clone made from a bare fetch has no `origin/main` tracking ref, only `FETCH_HEAD`, so the
 // default falls through to it rather than refusing to run in exactly the checkout that needs it.
 const refs = REF === 'origin/main' ? [REF, 'FETCH_HEAD'] : [REF];
-let sha = '';
-let refLabel = REF;
-for (const candidate of refs) {
-  const resolved = git(['rev-parse', '--verify', '--quiet', `${candidate}^{commit}`]);
-  if (resolved.status === 0 && resolved.output.trim()) {
-    sha = resolved.output.trim();
-    refLabel = candidate;
-    break;
-  }
+const candidates = refs
+  .map((ref) => {
+    const resolved = git(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
+    return resolved.status === 0 && resolved.output.trim()
+      ? { ref, sha: resolved.output.trim() }
+      : null;
+  })
+  .filter((entry): entry is { ref: string; sha: string } => entry !== null);
+
+/**
+ * A clone with no `remote.origin.fetch` refspec — this one, and every bare `git fetch` checkout —
+ * writes the fetched commit to `FETCH_HEAD` and leaves the `origin/main` tracking ref where it was.
+ * Reading `origin/main` first then tests a commit main may have left hundreds of commits behind, and
+ * a green run on that tree is the worst answer this check can give: it approves a merge nobody ran.
+ * Pick the newer of the refs that resolve, and say so when they disagree.
+ */
+function newer(left: { ref: string; sha: string }, right: { ref: string; sha: string }) {
+  if (left.sha === right.sha) return left;
+  return git(['merge-base', '--is-ancestor', left.sha, right.sha]).status === 0 ? right : left;
 }
-if (!sha) {
+
+let chosen = candidates[0];
+for (const candidate of candidates.slice(1)) {
+  if (chosen) chosen = newer(chosen, candidate);
+}
+if (!chosen) {
   fail(2, `${REF} does not resolve after the fetch. Pass --ref <commit> to check one by hand.`);
+}
+const sha = chosen.sha;
+const refLabel = chosen.ref;
+if (candidates.length > 1 && new Set(candidates.map((entry) => entry.sha)).size > 1) {
+  process.stdout.write(
+    `[pre-merge] NOTE — ${candidates.map((entry) => `${entry.ref} ${entry.sha.slice(0, 7)}`).join(' vs ')}; ` +
+      `testing ${refLabel}. A stale tracking ref means \`git fetch\` did not update it.\n`
+  );
 }
 const head = git(['rev-parse', 'HEAD']).output.trim();
 const behind = Number(git(['rev-list', '--count', `HEAD..${sha}`]).output.trim() || '0');
 const ahead = Number(git(['rev-list', '--count', `${sha}..HEAD`]).output.trim() || '0');
+/**
+ * `--merged` tests the tree a merge produces. With no local commit there is no merge to build and the
+ * fetched commit's own tree is that tree, so it is checked directly instead of staging a no-op merge.
+ */
+const RUN_MERGE = MERGED && ahead > 0;
+const worktreeBase = RUN_MERGE ? head : sha;
 const subject = git(['log', '-1', '--format=%s', sha]).output.trim();
 
 const modulesPath = path.join(ROOT, 'node_modules');
@@ -181,9 +219,34 @@ function cleanup(): void {
 }
 
 try {
-  const added = git(['worktree', 'add', '--detach', worktree, sha]);
+  const added = git(['worktree', 'add', '--detach', worktree, worktreeBase]);
   if (added.status !== 0) {
-    fail(2, `could not create a worktree at ${sha}.\n${added.output.trim()}`);
+    fail(2, `could not create a worktree at ${worktreeBase}.\n${added.output.trim()}`);
+  }
+  if (RUN_MERGE) {
+    // Hooks are off for this merge: the throwaway worktree must not run the ledger regeneration, and
+    // the real merge result (attributes, merge drivers and all) is what the gates should judge.
+    const merge = spawnSync(
+      'git',
+      ['-c', 'core.hooksPath=/dev/null', 'merge', '--no-commit', '--no-ff', '--no-edit', sha],
+      { cwd: worktree, encoding: 'utf8' }
+    );
+    if ((merge.status ?? 1) !== 0) {
+      const conflicted = (spawnSync('git', ['diff', '--name-only', '--diff-filter=U'], {
+        cwd: worktree,
+        encoding: 'utf8',
+      }).stdout ?? '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+      cleanup();
+      fail(
+        1,
+        `HEAD does not merge cleanly with ${refLabel} ${sha.slice(0, 7)}: ` +
+          `${conflicted.length > 0 ? conflicted.join(', ') : `${merge.stdout ?? ''}${merge.stderr ?? ''}`.trim() || 'unknown conflict'}. ` +
+          'Resolve the merge first, then re-run.'
+      );
+    }
   }
   fs.symlinkSync(modulesPath, path.join(worktree, 'node_modules'), 'dir');
   // The symlink is untracked and `verify:agent-config` reads an untracked file as work in progress,
@@ -199,8 +262,11 @@ try {
     GIT_CONFIG_VALUE_0: ignoreFile,
   };
 
+  const target = MERGED
+    ? `HEAD merged with ${refLabel} ${sha.slice(0, 7)}`
+    : `${refLabel} ${sha.slice(0, 7)}`;
   process.stdout.write(
-    `[pre-merge] checking ${refLabel} ${sha.slice(0, 7)} "${subject}" — ` +
+    `[pre-merge] checking ${target} "${subject}" — ` +
       `${behind} commit(s) ahead of HEAD, ${ahead} local commit(s) to land\n`
   );
 
@@ -273,7 +339,7 @@ try {
     process.exitCode = 2;
   } else if (failed.length === 0) {
     process.stdout.write(
-      `[pre-merge] PASS — ${refLabel} is green on all ${gates.length} gate(s); anything red after the merge is this branch's.\n`
+      `[pre-merge] PASS — ${target} is green on all ${gates.length} gate(s); anything red after the merge is this branch's.\n`
     );
     process.exitCode = 0;
   } else {

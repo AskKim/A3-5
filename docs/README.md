@@ -19,13 +19,31 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) | The three-layer boundaries, the hybrid wrapper rule, and the domain guardrails. |
 | [`ARCHITECTURE_GUIDE.md`](./ARCHITECTURE_GUIDE.md) | The same architecture in plain English, plus the storage routing matrix. |
 | [`WIRING_GUIDE.md`](./WIRING_GUIDE.md) | The joints: how boot, storage, the native bridge, routes, the registry, the service worker, prompts and the importer registry are plugged into each other, and the gate each seam answers to. |
-| [`../AGENTS.md`](../AGENTS.md) | Binding rules for every assistant, including the full-sweep routine. |
+| [`../AGENTS.md`](../AGENTS.md) | Binding rules for every assistant, including the full-sweep routine and the receipts report. |
 | [`AGENT_READING_MAP.md`](./agent/AGENT_READING_MAP.md) | What an assistant should read on a coding task, in what order, what to skip, and where each rule lives. |
 | [`PLAN_LIFECYCLE.md`](./agent/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and the improvement-claim pair. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
 | [`../ROADMAP.md`](../ROADMAP.md) | Milestones, the current release scope, and the extraction strategy. |
 | [`../EXTRACTION_INVENTORY.md`](../EXTRACTION_INVENTORY.md) | File-by-file classification of what is content-agnostic and what is pedigree domain. |
 | [`../MODULES.md`](../MODULES.md) | Generated module split: every non-test source file, classified. |
+
+## Knowledge base
+
+[`../KNOWLEDGE_BASE.md`](../KNOWLEDGE_BASE.md) is the whole-repository map, written for a person and an
+assistant at once. It is generated from the chapters below plus live facts, so edit the chapter —
+never the render — and run `npm run knowledge:write`; `npm run verify:knowledge-base` fails when the
+render is stale.
+
+- [`../KNOWLEDGE_BASE.md`](../KNOWLEDGE_BASE.md) — the single-document render (start here).
+- [`knowledge/01-system-overview.md`](./knowledge/01-system-overview.md) — what the product is, the stack, the layers, the request path and the footprint.
+- [`knowledge/02-frontend.md`](./knowledge/02-frontend.md) — boot, routes, screens, the store contract, design tokens, accessibility and performance posture.
+- [`knowledge/03-data-and-storage.md`](./knowledge/03-data-and-storage.md) — the SQLite schema, persistence routing, OPFS, backups, restore order, sync and memory budgets.
+- [`knowledge/04-domain-engines.md`](./knowledge/04-domain-engines.md) — every entity, COI/pedigree maths, genetics, calendars, analytics, shows, import/export and the improvement registry.
+- [`knowledge/05-engine-features-app.md`](./knowledge/05-engine-features-app.md) — the content-agnostic engine, feature modules, composition root, ports, module hiding and the browser edge.
+- [`knowledge/06-platform-build-release.md`](./knowledge/06-platform-build-release.md) — every Vite plugin, chunking, the service worker, prerendering, native wrappers, CI and release identity.
+- [`knowledge/07-engineering-system.md`](./knowledge/07-engineering-system.md) — dependencies, scripts, every gate, conventions, and how to add each kind of thing.
+- [`knowledge/08-history-and-hard-lessons.md`](./knowledge/08-history-and-hard-lessons.md) — the past bugs that produced today's invariants.
+- [`knowledge/09-evaluation-and-review.md`](./knowledge/09-evaluation-and-review.md) — the dated evidence pass: what was run, what passed, what was found and what was not checked.
 
 ## Working documents
 
@@ -36,6 +54,8 @@ an agent should read before changing code. Follow the one link you need rather t
 - [`agent/FULL_SWEEP_PHASES.md`](./agent/FULL_SWEEP_PHASES.md) — the repo-inventory and live-environment tables behind the full sweep.
 - [`agent/IOS_STORAGE_ROUTING.md`](./agent/IOS_STORAGE_ROUTING.md) — WebKit eviction, the native-SQLite bridge route and desktop parity.
 - [`agent/SILENT_CATCH_REASONS.md`](./agent/SILENT_CATCH_REASONS.md) — the durable classification of silent `catch` clauses.
+- [`agent/COVERAGE_DARK_LINES.md`](./agent/COVERAGE_DARK_LINES.md) — which coverage dark lines are closed by tests and which are unreachable by design, with the reason.
+- [`agent/SWEEP_ALREADY_RULED_OUT.md`](./agent/SWEEP_ALREADY_RULED_OUT.md) — the storage sweep's written results: each check that ruled a surface out, the open leads, and the tripwire for a record a merge stripped.
 - [`agent/SANDBOX_GIT_REFS.md`](./agent/SANDBOX_GIT_REFS.md) — the temporary note on the bare repo having no `remote.origin.fetch`, and the explicit fetch that works around it.
 
 ### Contracts
@@ -92,6 +112,8 @@ an agent should read before changing code. Follow the one link you need rather t
   beginner's click-by-click guide.
 - [`FULL_SWEEP_SKILL.md`](./FULL_SWEEP_SKILL.md) — the portable audit routine mirrored by
   `AGENTS.md` §"Full sweep".
+- [`RECEIPTS_SKILL.md`](./RECEIPTS_SKILL.md) — the portable, non-blocking evidence-report rule
+  mirrored by `AGENTS.md` §"Receipts" and pasted into prompts outside this repo.
 - [`AGENT_RULES_GENERATED_FILES.md`](./AGENT_RULES_GENERATED_FILES.md) — the ledger merge plumbing,
   the claim pairing and the entry-id procedure that used to sit in `AGENTS.md` §6.
 

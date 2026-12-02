@@ -442,8 +442,53 @@ import { IMP_527 } from './imp-527';
 import { IMP_529 } from './imp-529';
 import { IMP_530 } from './imp-530';
 import { IMP_531 } from './imp-531';
+import { IMP_532 } from './imp-532';
 import { IMP_533 } from './imp-533';
 import { IMP_534 } from './imp-534';
+import { IMP_535 } from './imp-535';
+import { IMP_536 } from './imp-536';
+import { IMP_537 } from './imp-537';
+import { IMP_538 } from './imp-538';
+import { IMP_539 } from './imp-539';
+import { IMP_540 } from './imp-540';
+import { IMP_541 } from './imp-541';
+import { IMP_542 } from './imp-542';
+import { IMP_543 } from './imp-543';
+import { IMP_544 } from './imp-544';
+import { IMP_545 } from './imp-545';
+import { IMP_546 } from './imp-546';
+import { IMP_547 } from './imp-547';
+import { IMP_548 } from './imp-548';
+import { IMP_549 } from './imp-549';
+import { IMP_550 } from './imp-550';
+import { IMP_551 } from './imp-551';
+import { IMP_552 } from './imp-552';
+import { IMP_553 } from './imp-553';
+import { IMP_554 } from './imp-554';
+import { IMP_555 } from './imp-555';
+import { IMP_556 } from './imp-556';
+import { IMP_557 } from './imp-557';
+import { IMP_558 } from './imp-558';
+import { IMP_559 } from './imp-559';
+import { IMP_562 } from './imp-562';
+import { IMP_563 } from './imp-563';
+import { IMP_564 } from './imp-564';
+import { IMP_565 } from './imp-565';
+import { IMP_566 } from './imp-566';
+import { IMP_567 } from './imp-567';
+import { IMP_568 } from './imp-568';
+import { IMP_569 } from './imp-569';
+import { IMP_570 } from './imp-570';
+import { IMP_571 } from './imp-571';
+import { IMP_573 } from './imp-573';
+import { IMP_575 } from './imp-575';
+import { IMP_576 } from './imp-576';
+import { IMP_577 } from './imp-577';
+import { IMP_578 } from './imp-578';
+import { IMP_579 } from './imp-579';
+import { IMP_581 } from './imp-581';
+import { IMP_582 } from './imp-582';
+import { IMP_583 } from './imp-583';
 
 export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_069,
@@ -877,6 +922,51 @@ export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_529,
   IMP_530,
   IMP_531,
+  IMP_532,
   IMP_533,
   IMP_534,
+  IMP_535,
+  IMP_536,
+  IMP_537,
+  IMP_538,
+  IMP_539,
+  IMP_540,
+  IMP_541,
+  IMP_542,
+  IMP_543,
+  IMP_544,
+  IMP_545,
+  IMP_546,
+  IMP_547,
+  IMP_548,
+  IMP_549,
+  IMP_550,
+  IMP_551,
+  IMP_552,
+  IMP_553,
+  IMP_554,
+  IMP_555,
+  IMP_556,
+  IMP_557,
+  IMP_558,
+  IMP_559,
+  IMP_562,
+  IMP_563,
+  IMP_564,
+  IMP_565,
+  IMP_566,
+  IMP_567,
+  IMP_568,
+  IMP_569,
+  IMP_570,
+  IMP_571,
+  IMP_573,
+  IMP_575,
+  IMP_576,
+  IMP_577,
+  IMP_578,
+  IMP_579,
+  IMP_581,
+  IMP_582,
+  IMP_583,
 ];

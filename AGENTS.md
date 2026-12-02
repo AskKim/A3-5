@@ -113,7 +113,7 @@ The application must execute reliably across diverse host environments:
 - **No Type Escapes:** Never silence compiler errors with `as any`, `@ts-ignore` or `@ts-expect-error`; resolve the root types.
 - **Automated Invariant Verification:** Every file modification must preserve existing invariants verified by `npm run verify:improvements`, `npm run verify:naming` and layer checks (`npm run verify:layers`, `npm run verify:engine`, `npm run verify:extraction`).
 - **Verification Reporting (One Verdict Line):** end a finished turn with `Verified: PASS` or `Verified: FAIL — <the check that failed>` — never a gate list, command lines, test counts, timings or run order; a number appears only when it changes a decision (a moved bundle budget). The rule lives in `prompts/master_system_prompt.md` §1.
-- **Pre-Completion Build Verification:** Run `npm run verify` (two steps — `verify:gates` runs `tsc --noEmit` and every `verify:*` gate in ~20 s, `verify:coverage` runs the whole suite under the coverage floors; run them as separate commands on a short shell, since each half names the half it did not run and a green half is never the full pass; `verify:sweep-parity` fails if CI drops a gate) plus `npm run build` before declaring tasks complete. Run `npm run verify:build` (`build` + `verify:chunks` + `verify:hidden-omission`) whenever imports changed; the last two need `dist/`, hence outside `verify`.
+- **Pre-Completion Build Verification:** Run `npm run verify` (two steps — `verify:gates` runs `tsc --noEmit` and every `verify:*` gate in ~20 s, `verify:coverage` runs the whole suite under the coverage floors; run them as separate commands on a short shell, since each half names the half it did not run and a green half is never the full pass; `verify:sweep-parity` fails if CI drops a gate) plus `npm run build` before declaring tasks complete. Run `npm run verify:build` (`build` + `verify:chunks` + `verify:hidden-omission` + `verify:reflow-browser`) whenever imports changed; the last three need `dist/`, hence outside `verify`, and `verify:reflow-browser` also needs Chromium — skip it only by naming it in the verdict, never silently.
 - **Coverage fits a five-minute shell — measure before skipping it:** measured on the Freebuff cloud runner (Node 24.22.1, default two-to-four forks), `verify:coverage` took 138-265 s wall across runs on 2026-12-02 — 265 s on the 282-file merged tree, still inside a five-minute cap. A five-minute command cap is therefore not a reason to skip it, and "the suite is too slow" is a guess, not a finding. Skipping is justified only after this runner has actually overrun — a run observed at or near the shell cap on this tree, or a shell cap below the measured wall — and the shard fallback (`coverage:domain|components|storage|hooks|engine`) is a report, never the floor. When it is genuinely skipped, run `verify:gates`, `build`, `verify:chunks` and `verify:hidden-omission`, run the test file that covers the change, and report coverage as *not run* — CI owns the floor. A timeout is not a pass and a green gates half is never the full verification. Re-measure after a runner or tree change; never re-pin a floor or a shard to dodge a slow run.
 
 ---
@@ -361,4 +361,45 @@ not be the one you are in — in any repo, branch or dev copy:
 
 Topology table, sweep consequences and the blocked-check remedy format:
 [`docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`](docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md).
+
+---
+
+## Receipts
+
+Trigger: `receipts`, "use receipts", or "receipts on" in a prompt.
+
+The portable, project-agnostic copy is mirrored in `docs/RECEIPTS_SKILL.md`. That file is pasted into
+other agents' prompts outside this repo and is **not** published as an account skill; changes that
+apply to every project belong in the mirror, repo-specific refinements belong here.
+
+Purpose: the evidence behind an answer is collected before the answer is written, and reported at
+the top of the reply — so a compacted context is visible while the result is read, not after it.
+
+- **Collect first.** Before answering, note the specific details the answer depends on — exact
+  strings, numbers, names, paths, versions, earlier decisions — each with where it was read.
+- **Not a gate. Non-blocking, always.** Receipts never stops a run, never asks permission, never
+  fails or abandons a mission, never refuses or narrows the work, and never changes the stopping
+  conditions of the prompt it arrives in. Inside a larger mission it adds one report and nothing
+  else: a missing detail is recorded as a gap and the work continues.
+- **Report first.** The block below opens the reply's results, immediately after the `STATUS:` line
+  and above every other word of the reply: the `ALIGNED` / `PLANS:` / `STATUS:` opener always stays
+  above it and §8's `Need from you:` line always stays below. A reply that needs no status lines
+  still leads with it. Once per reply, never repeated later:
+
+  ```
+  RECEIPTS: direct | partial | reconstructed
+  Compaction: none observed | already active at start | occurred mid-run | not observable here
+  Read: <thread, files, commands actually read>
+  Gaps: <details missing or rebuilt from memory, or "none">
+  Impact: <none, or what the gap changes in this answer>
+  ```
+
+- **Say only what is observable.** Where compaction cannot be detected, report `not observable
+  here` rather than guessing a status; a detail rebuilt from memory is marked, never passed off as
+  read.
+- **Warn early only when it matters.** If a mid-run gap would change the result, say so in one line
+  in that turn and keep going. A warning is a warning, never a stop.
+
+Omission is this rule's only real failure mode, and it is cosmetic: a mission's own gates and
+stopping conditions are untouched by it either way.
 

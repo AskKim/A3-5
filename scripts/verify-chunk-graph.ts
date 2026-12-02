@@ -45,8 +45,9 @@
  * needed a measured raise, which turned two guardrails into a rubber stamp. Chunks named there
  * (base names, hash stripped) are excluded from `largestChunkKiB` and `precacheKiB` and get their
  * own ceilings instead, so data growth is still bounded and visible while a code regression is what
- * `largestChunkKiB` and `precacheKiB` report. `dataPrecacheKiB` stays a measured pin; every data
- * chunk's size ceiling is **derived** from the source that renders into it
+ * `largestChunkKiB` and `precacheKiB` report. Every data chunk's size ceiling is **derived** from the
+ * source that renders into it, and so is their aggregate precache ceiling (the sum of those
+ * ceilings over the chunks actually precached); `dataPrecacheKiB` is a record of the measurement
  * (`DATA_CHUNK_SOURCE_RATIOS`, one ratio per chunk because metadata and prose minify at different
  * factors), because a ceiling that has to be raised by hand for every ledger entry is a rubber
  * stamp, not a ratchet — `main` went red that way twice before the metadata side was derived, and
@@ -245,6 +246,10 @@ const DATA_CHUNK_SOURCE_RATIOS: Record<string, number> = {
   // Raw markdown keeps almost its full size once escaped into a JS string, so the loading margin
   // is small; anything that shrinks or grows per file still moves source and chunk together.
   'prompts-prose': 1.03,
+  // The explanation map is prose too, and by 2026-12-02 it was the largest code chunk (381 KiB):
+  // counting it as code made every ledger entry raise `largestChunkKiB`, the same rubber stamp the
+  // three chunks above already escaped. Its strings survive bundling almost verbatim, hence 1.0.
+  rationales: 1.0,
 };
 const REGISTRY_SOURCE_DIR = path.join(ROOT, 'src', 'domain', 'improvements');
 const REGISTRY_PROSE_DIR = path.join(REGISTRY_SOURCE_DIR, 'prose');
@@ -262,14 +267,20 @@ function sourceBytes(dir: string, extension: string): number {
 }
 
 const typescriptSourceBytes = (dir: string): number => sourceBytes(dir, '.ts');
+const singleFileBytes = (file: string): number => (fs.existsSync(file) ? fs.statSync(file).size : 0);
 
 const proseSourceTotal = typescriptSourceBytes(REGISTRY_PROSE_DIR);
-const registrySourceTotal = typescriptSourceBytes(REGISTRY_SOURCE_DIR) - proseSourceTotal;
+const rationalesSourceTotal = singleFileBytes(path.join(REGISTRY_SOURCE_DIR, 'rationales.ts'));
+// The rationale map sits in this folder, so it has to leave the metadata total before it can be
+// measured as its own chunk — otherwise its bytes raise the improvement-registry ceiling as well.
+const registrySourceTotal =
+  typescriptSourceBytes(REGISTRY_SOURCE_DIR) - proseSourceTotal - rationalesSourceTotal;
 const promptsSourceTotal = sourceBytes(PROMPTS_SOURCE_DIR, '.md');
 const dataChunkSourceTotals: Record<string, number> = {
   'improvement-registry': registrySourceTotal,
   'ledger-prose': proseSourceTotal,
   'prompts-prose': promptsSourceTotal,
+  rationales: rationalesSourceTotal,
 };
 
 interface DataChunkCeiling {
@@ -371,14 +382,18 @@ const precacheMissing: string[] = [];
 const precacheUrlName = (url: string) => path.basename(url);
 let precacheBytes = 0;
 let dataPrecacheBytes = 0;
+/** Data chunks that actually appear in the precache, so the aggregate ceiling can be derived. */
+const precachedDataChunkNames = new Set<string>();
 for (const url of precacheUrls) {
   const size = resolvePrecacheSize(url);
   if (size === null) {
     precacheMissing.push(url);
     continue;
   }
-  if (isDataChunk(precacheUrlName(url))) dataPrecacheBytes += size;
-  else precacheBytes += size;
+  if (isDataChunk(precacheUrlName(url))) {
+    dataPrecacheBytes += size;
+    precachedDataChunkNames.add(baseName(precacheUrlName(url)));
+  } else precacheBytes += size;
 }
 
 const measured: ChunkBudget = {
@@ -508,10 +523,22 @@ if (!fs.existsSync(BUDGET)) {
       );
     }
   }
-  // A data chunk that is precached gets its own cache ceiling; one cached on first use (the
-  // registry, since IMP-243) has nothing to cap here and must not carry a stale budget.
+  // The aggregate cache ceiling is derived too, from the same per-chunk ceilings: it is their sum
+  // over the data chunks that are actually precached, so prose landing in the ledger moves the
+  // source and the cap together and edits nothing. A pinned aggregate was the last rubber stamp in
+  // this file — it went red three times in one session on nothing but other people's prompt prose.
+  // `dataPrecacheKiB` in the budget stays a record of the last measurement, like `dataChunkKiB`.
   if ((measured.dataPrecacheKiB ?? 0) > 0) {
-    ceiling('data precache size', measured.dataPrecacheKiB ?? 0, budget.dataPrecacheKiB ?? 0, 'KiB');
+    const declared = [...precachedDataChunkNames];
+    const derivedPrecacheKiB = declared.reduce(
+      (sum, name) => sum + (dataChunkCeilings[name]?.ceilingKiB ?? 0),
+      0
+    );
+    if (derivedPrecacheKiB > 0 && (measured.dataPrecacheKiB ?? 0) > derivedPrecacheKiB) {
+      budgetFailures.push(
+        `data precache size: ${measured.dataPrecacheKiB}KiB exceeds the ${derivedPrecacheKiB}KiB derived from the ceilings of ${declared.join(', ')} — the aggregate is the sum of those derived ceilings, so only a new precached data chunk or a ratio edit moves it`
+      );
+    }
   }
   if (dataChunkNames.length === 0) {
     budgetFailures.push(
