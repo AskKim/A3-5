@@ -26,7 +26,7 @@ Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, 
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (320 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (321 improvements).
 
 ## Topics
 
@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (449)
+## Logged Improvements (450)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4289,4 +4289,9 @@ Status:     active
 ## 2026-12-02 — One Backup Reader Per Entity Family
 Why:        Restoring a backup is the one path where the app is trusted with everything a breeder has ever recorded, and it lived in a single function nobody could review one collection at a time.…
 Changed:    `src/domain/syncAndExports.ts`, `src/domain/workspaceBackupParsing.ts`, `src/domain/improvements/claims/IMP-475.json`, `src/domain/improvements/entries/imp-475.ts`, `src/domain/improvements/prose/imp-475.ts`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Make Every Module Hidability A Gate, Not A Habit
+Why:        After the audit answered "which other route-less modules ship code a staying screen imports?", the owner asked for every finding to become a handoff — including the rule that a newly created module must be constructed so the hider can…
+Changed:    `src/app/moduleHiderIds.ts`, `src/app/moduleSharedCode.ts`, `src/app/adminModuleReference.ts`, `src/app/README.md`, `src/app/__tests__/moduleHidability.test.ts`, `src/app/__tests__/hiddenOmissionPlan.test.ts`, `scripts/module-hidability.ts`, `scripts/verify-module-hidability.ts`, `scripts/hidden-omission-plan.ts`, `scripts/prerender.ts`, `scripts/siteIdentity.ts`, `scripts/verify-hidden-omission.ts`, `scripts/verify-hidden-builds.ts`, `scripts/verify-indexability.ts`, `vite.config.ts`, `package.json`, `.github/workflows/ci.yml`, `AGENTS.md`, `docs/agent/AGENT_READING_MAP.md`, `scripts/README.md`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/entries/imp-482.ts`, `src/domain/improvements/prose/imp-482.ts`, `src/domain/improvements/claims/IMP-482.json`, `IMPROVEMENTS.md`
 Status:     active
