@@ -1,0 +1,122 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The animal editor's photo strip — pick photos, watch the compression
+ * savings, and remove a staged shot before saving.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational only: the modal owns the staged photos, the optimizer call and the file input ref.
+ * Markup is the block moved verbatim out of `AnimalEditorModal` (IMP-523), so the rendered DOM is
+ * unchanged by the extraction.
+ */
+
+import { Camera, Trash2 } from 'lucide-react';
+import React, { RefObject } from 'react';
+import {
+  calculateSavingsPercent,
+  formatByteSizePure,
+  OptimizedImagePayload,
+} from '../../domain/imageOptimizationSpec';
+
+export interface AnimalEditorPhotoSectionProps {
+  inputRef: RefObject<HTMLInputElement | null>;
+  stagedPhotos: OptimizedImagePayload[];
+  isOptimizingPhotos: boolean;
+  photoError: string | null;
+  maxDimension: number;
+  onSelectFiles: (files: FileList | null) => void;
+  onRemovePhoto: (index: number) => void;
+}
+
+export const AnimalEditorPhotoSection: React.FC<AnimalEditorPhotoSectionProps> = ({
+  inputRef,
+  stagedPhotos,
+  isOptimizingPhotos,
+  photoError,
+  maxDimension,
+  onSelectFiles,
+  onRemovePhoto,
+}) => (
+  <>
+          {/* Direct Photo Upload & Compression Strip */}
+          <div className="border-t border-[var(--workspace-border)] pt-4 space-y-2.5">
+            <input
+              ref={inputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                void onSelectFiles(e.target.files);
+                e.target.value = '';
+              }}
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="text-xs font-medium text-[var(--workspace-muted)]">
+                  Attach Animal Photos (Auto-Optimized to {maxDimension}px WebP)
+                </span>
+                {stagedPhotos.length > 0 && (
+                  <div className="text-[11px] font-mono text-[var(--workspace-sage)]">
+                    Staged {stagedPhotos.length} photo{stagedPhotos.length === 1 ? '' : 's'} ·{' '}
+                    {formatByteSizePure(
+                      stagedPhotos.reduce((a, b) => a + b.storedBytes, 0)
+                    )}{' '}
+                    total (saved{' '}
+                    {calculateSavingsPercent(
+                      stagedPhotos.reduce((a, b) => a + b.originalBytes, 0),
+                      stagedPhotos.reduce((a, b) => a + b.storedBytes, 0)
+                    )}
+                    %)
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                disabled={isOptimizingPhotos}
+                onClick={() => inputRef.current?.click()}
+                className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
+              >
+                <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                {isOptimizingPhotos ? 'Optimizing...' : '+ Select Photo(s)'}
+              </button>
+            </div>
+
+            {photoError && (
+              <div
+                role="alert"
+                className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs"
+              >
+                {photoError}
+              </div>
+            )}
+
+            {stagedPhotos.length > 0 && (
+              <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                {stagedPhotos.map((p, idx) => (
+                  <div
+                    key={`${p.originalFileName}-${idx}`}
+                    className="relative w-16 h-16 rounded-xl overflow-hidden border border-[var(--workspace-border)] shrink-0"
+                  >
+                    <img
+                      src={p.thumbnailDataUrl}
+                      alt={p.originalFileName}
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => onRemovePhoto(idx)}
+                      aria-label="Remove staged photo"
+                      className="absolute top-0.5 right-0.5 w-6 h-6 rounded-md bg-black/75 text-white flex items-center justify-center"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+  </>
+);
