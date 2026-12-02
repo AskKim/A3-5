@@ -199,9 +199,11 @@ function stripPrintStageMarkup(html: string): string {
  *
  * Stripping runs to a fixed point rather than once: removing a nested block can splice a new tag out
  * of its two halves (`<scr<script>alert(1)</script>ipt>` leaves `<script>` behind), so a single pass
- * is not a sanitiser. Each pass only removes text, so the loop terminates as soon as nothing matches;
- * the cap exists for a body built to keep mutating, and the value returned after it is the last
- * stripped one, never the caller's original input.
+ * is not a sanitiser. Each pass only removes text, so the loop terminates as soon as nothing matches.
+ *
+ * A body still changing when the cap is reached is refused (`''`) rather than returned: the last
+ * stripped value of a body built to keep mutating can itself still carry a forbidden tag, and an
+ * empty stage is a document that was not printed — the one answer that is never markup.
  */
 export function sanitizePrintStageHtml(rawBodyHtml: string): string {
   if (!rawBodyHtml) return '';
@@ -211,7 +213,7 @@ export function sanitizePrintStageHtml(rawBodyHtml: string): string {
     if (next === cleaned) return next;
     cleaned = next;
   }
-  return cleaned;
+  return '';
 }
 
 export function isPrintPreviewAbortError(err: unknown): boolean {
