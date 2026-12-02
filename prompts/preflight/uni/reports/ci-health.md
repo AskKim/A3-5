@@ -8,15 +8,15 @@ REMOTE: BLOCKED (no `GH_TOKEN` / private repository) — every workflow's conclu
 is unread here. `gh run list --commit <sha>` with a token is what unblocks it; a green local run is
 never a substitute for it.
 
-DIST: 8.4 MiB in `dist/`, 38 top-level entries, 148 precache entries / 5840.72 KiB (build output;
-`verify:chunks` measures 148 entries / 5886 KiB). No previous release report exists to compare
-against, so there is no delta yet.
+DIST: 8.5 MiB in `dist/`, 38 top-level entries, 146 precache entries / 5858.01 KiB (build output;
+`verify:chunks` measures 146 entries / 5904 KiB on the same tree). No previous release report
+exists to compare against, so there is no delta yet.
 
-CHUNKS: PASS — 117 chunks, 644 static edges, 0 distinct cycles; largest code chunk 579 KiB
-(`PromptsDirectoryScreen-DeJs8MI_.js`); boot 31 chunks / 1262 KiB. The two pinned tokens in
-IMP-427 (`chunkCount` 118, `staticEdges` 645) were re-recorded to 117/644 because the merge that
-deleted `registry-part-05.ts` (`41dad44f`) removed one chunk and one edge and the pin was not
-re-recorded then; this run re-pinned them with `verify-chunk-graph.ts --write-budget`.
+CHUNKS: PASS — 115 chunks, 635 static edges, 0 distinct cycles; largest code chunk 586 KiB
+(`PromptsDirectoryScreen-DeQIW89c.js`); boot 30 chunks / 1262 KiB. IMP-427's pinned tokens
+(`chunkCount` 115, `staticEdges` 635) match the measured graph: the earlier 118/645 reading was
+stale after the concurrent merges removed chunks and edges, and this run re-recorded the same
+115/635 with `verify-chunk-graph.ts --write-budget`.
 
 HIDDEN: PASS — no hidden module owns a screen; 148/148 precache entries; 1 hidden payload left in
 `dist/` (6800 KiB, `ocr`), which is the tesseract worker asset and is deliberately precached.

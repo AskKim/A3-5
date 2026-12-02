@@ -72,7 +72,7 @@ export const IMP_409: ImprovementEntry = {
       filePath: 'src/domain/__tests__/promptsCatalog.test.ts',
       requiredSubstrings: [
         "'prompts/preflight/uni/run/regression-check.md'",
-        'expect(stepPrompts).toHaveLength(',
+        'toHaveLength(30)',
       ],
       rationale:
         'The prompts catalogue is an exact inventory, so a new step prompt must appear in the literal list and the step count; that is what makes "every prompt is catalogued" a check rather than a claim.',
