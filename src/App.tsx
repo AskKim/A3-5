@@ -1619,7 +1619,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         >
           <Suspense
             fallback={
-              <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center">
                 <div className="w-full max-w-md">
                   <RouteLoadingFallback label="Calendar Sync" />
                 </div>
@@ -1661,7 +1661,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         >
           <Suspense
             fallback={
-              <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="fixed inset-0 kb-overlay z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center">
                 <div className="w-full max-w-md">
                   <RouteLoadingFallback label="Storage Recovery" />
                 </div>
@@ -1698,7 +1698,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         >
           <Suspense
             fallback={
-              <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center">
                 <div className="w-full max-w-md">
                   <RouteLoadingFallback label="Health Reference Library" />
                 </div>
@@ -1723,7 +1723,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         >
           <Suspense
             fallback={
-              <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+              <div className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center">
                 <div className="w-full max-w-md">
                   <RouteLoadingFallback label="Documentation & Species Guides" />
                 </div>
@@ -1750,7 +1750,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowHerdSpeciesPicker(false);
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg p-6 space-y-4 focus:outline-none">
             <div className="flex items-start justify-between gap-3">
@@ -1808,7 +1808,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowShortcutsHelp(false);
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-md p-6 space-y-4 focus:outline-none">
             <div className="flex items-start justify-between gap-3">

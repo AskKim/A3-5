@@ -308,8 +308,8 @@ export function nextFreeImprovementId(ids: Iterable<string>): string {
  */
 export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   'src/main.tsx': 'b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc',
-  'src/App.tsx': 'e3dfeafd012d400671cd2ce807be46fa97c6644d7f109fc35e6dc33ba4e66753',
-  'index.html': 'f54caddb9b79694c4e3ccc70cbe8dc04b26782196a744c425e82b8b5e41b51b8',};
+  'src/App.tsx': 'dfe207ee6b3788b1ba50ff7ec72ecd89a9d18d3c300d775a9ae1aae9dffd893d',
+  'index.html': 'f9fc6c707663f77b596eb662622991595ae10265cf658ea39be90b1259d4179a',};
 
 /**
  * Evaluates all `IMPROVEMENTS_REGISTRY` code invariants against an in-memory map of file contents.

@@ -354,9 +354,9 @@ export function SpeciesEditorModal({
       role="dialog"
       aria-modal="true"
       aria-label={isEditing ? `Configure ${initialProfile?.name}` : 'Add Custom Livestock Species'}
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
     >
-      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--workspace-border)]">
           <div>
             <h2 className="font-display text-lg font-semibold">

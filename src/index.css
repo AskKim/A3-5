@@ -101,6 +101,13 @@ body {
   background-color: var(--workspace-canvas);
   color: var(--workspace-ink);
   font-family: var(--font-sans);
+  /*
+   * A skip link, an in-page anchor or `scrollIntoView` must not put its target under the sticky
+   * header or behind the fixed bottom bar. The root wrapper carries the bar's clearance as padding,
+   * which a scroll offset cannot see, so the two offsets are stated here instead.
+   */
+  scroll-padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
+  scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
   -webkit-font-smoothing: antialiased;
   /*
    * A pull-to-refresh drag on a form must not reload the workspace, and the rubber band should end
@@ -297,31 +304,120 @@ label:has(> input[type='checkbox']) {
     [role='menuitem'] {
       touch-action: manipulation;
     }
+
+    /*
+     * 44px touch floor. WCAG 2.5.8 asks for 24px, Apple and Android's guidance for 44px, and the
+     * two controls a 320px sweep measured short were ordinary chips and a wordmark link that state
+     * a 34–40px minimum. Restating 44px in ~550 tags would be the same fix 550 times and would
+     * drift again; `[class]` out-specifies the `min-h-[34px]` utility those tags carry, exactly as
+     * the 16px field floor above does for `text-xs`. Anchors that are inline (prose links) ignore
+     * `min-height`, so only block and flex links grow, which is the intent: the wordmark, not a
+     * sentence's inline link.
+     */
+    button[class],
+    [role='button'][class],
+    [role='tab'][class],
+    [role='option'][class],
+    [role='menuitem'][class],
+    summary[class],
+    a[href][class] {
+      min-height: 44px;
+    }
   }
 
   /*
    * Sheets and overlays with the keyboard open. `--kb-inset` is published by `useKeyboardInset`
-   * from `window.visualViewport`; it is 0 while the viewport is stable, so these classes are the
-   * same height and padding as the utilities they replaced until a keyboard actually appears.
+   * from `window.visualViewport`, and `data-kb-open` on `<html>` says whether it is non-zero; the
+   * inset is 0 while the viewport is stable, so every class below is the same height and padding as
+   * the utility it replaced until a keyboard actually appears.
+   *
+   * The cap subtraction is deliberately clamped to 45dvh. A landscape phone is ~414px tall, so a
+   * 300px keyboard leaves an 81px sheet if the whole inset is subtracted — too short to show a label
+   * and a field — and too tall to fit inside the visible band either way. Clamping keeps the sheet
+   * usable (≈195px on the same screen) and `.kb-overlay` keeps its full-height bottom padding and
+   * scrolls, so the sheet, and the field inside it, can still be scrolled clear of the keyboard.
    */
+  .kb-sheet-70,
+  .kb-sheet-76,
+  .kb-sheet-85vh,
+  .kb-sheet-88,
+  .kb-sheet-88vh,
+  .kb-sheet-90vh,
+  .kb-sheet-92,
+  .kb-sheet-92vh {
+    max-height: calc(var(--kb-sheet-cap) - min(var(--kb-inset, 0px), 45dvh));
+  }
+
+  .kb-sheet-70 {
+    --kb-sheet-cap: 70dvh;
+  }
+
+  .kb-sheet-76 {
+    --kb-sheet-cap: 76dvh;
+  }
+
+  .kb-sheet-85vh {
+    --kb-sheet-cap: 85vh;
+  }
+
   .kb-sheet-88 {
-    max-height: calc(88dvh - var(--kb-inset, 0px));
+    --kb-sheet-cap: 88dvh;
+  }
+
+  .kb-sheet-88vh {
+    --kb-sheet-cap: 88vh;
+  }
+
+  .kb-sheet-90vh {
+    --kb-sheet-cap: 90vh;
   }
 
   .kb-sheet-92 {
-    max-height: calc(92dvh - var(--kb-inset, 0px));
+    --kb-sheet-cap: 92dvh;
   }
 
+  .kb-sheet-92vh {
+    --kb-sheet-cap: 92vh;
+  }
+
+  /* Panels that asked for a fixed height rather than a cap (`h-[92dvh] max-h-full`). */
+  .kb-h-88vh {
+    height: calc(88vh - min(var(--kb-inset, 0px), 45dvh));
+  }
+
+  .kb-h-92 {
+    height: calc(92dvh - min(var(--kb-inset, 0px), 45dvh));
+  }
+
+  /*
+   * The scrim every sheet is centred in. It replaces the old `p-*` utilities on the overlay so the
+   * same class can do three jobs a padding utility cannot: keep clear of the notch and the rounded
+   * corners on all four sides, reserve the keyboard's height at the bottom, and scroll when the
+   * sheet is taller than what is left. When a keyboard is open the sheet starts at the top instead
+   * of being centred into the keyboard, so the field the keeper tapped is the first thing visible.
+   */
   .kb-overlay {
-    padding: 0.5rem;
-    padding-bottom: calc(0.5rem + var(--kb-inset, 0px));
+    --kb-overlay-pad: 0.5rem;
+    padding: max(var(--kb-overlay-pad), env(safe-area-inset-top, 0px))
+      max(var(--kb-overlay-pad), env(safe-area-inset-right, 0px))
+      calc(var(--kb-overlay-pad) + var(--kb-inset, 0px))
+      max(var(--kb-overlay-pad), env(safe-area-inset-left, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   @media (min-width: 640px) {
     .kb-overlay {
-      padding: 1rem;
-      padding-bottom: calc(1rem + var(--kb-inset, 0px));
+      --kb-overlay-pad: 1rem;
     }
+
+    .kb-overlay-lg {
+      --kb-overlay-pad: 2rem;
+    }
+  }
+
+  html[data-kb-open='true'] .kb-overlay {
+    align-items: flex-start;
   }
 
   /* Prevent 1fr CSS Grid tracks from expanding past narrow viewports or card bounds */
@@ -390,6 +486,31 @@ label:has(> input[type='checkbox']) {
   }
   .max-h-\[70dvh\] {
     max-height: 70vh;
+  }
+
+  /* Keyboard-aware sheets and overlays, same caps in viewport-height units. */
+  .kb-sheet-70 {
+    max-height: calc(70vh - min(var(--kb-inset, 0px), 45vh));
+  }
+  .kb-sheet-76 {
+    max-height: calc(76vh - min(var(--kb-inset, 0px), 45vh));
+  }
+  .kb-sheet-88,
+  .kb-sheet-88vh {
+    max-height: calc(88vh - min(var(--kb-inset, 0px), 45vh));
+  }
+  .kb-sheet-90vh {
+    max-height: calc(90vh - min(var(--kb-inset, 0px), 45vh));
+  }
+  .kb-sheet-92,
+  .kb-sheet-92vh {
+    max-height: calc(92vh - min(var(--kb-inset, 0px), 45vh));
+  }
+  .kb-h-88vh {
+    height: calc(88vh - min(var(--kb-inset, 0px), 45vh));
+  }
+  .kb-h-92 {
+    height: calc(92vh - min(var(--kb-inset, 0px), 45vh));
   }
 }
 

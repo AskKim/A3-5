@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (460)
+## Logged Improvements (461)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2954,4 +2954,10 @@ Status:     active
 Id:         IMP-489
 Why:        The handoff existed because a passing aggregate hid a failing area: anyone reading only the totals would have concluded there was nothing to do while `verify:coverage` was red on hooks.…
 Changed:    `src/hooks/workspaceStore/storeFacades.ts`, `src/hooks/__tests__/useKeyboardInset.test.ts`, `src/hooks/workspaceStore/__tests__/storeFacades.test.ts`, `src/components/__tests__/DeviceCapabilityCard.test.tsx`, `src/components/__tests__/HelpDocumentationModal.test.tsx`, `src/components/__tests__/CloudAppFolderSyncPanel.test.tsx`, `src/utils/__tests__/webPdfActions.test.ts`, `docs/plans/handoff-coverage-gaps.yaml`, `src/domain/improvements/claims/IMP-489.json`, `src/domain/improvements/entries/imp-489.ts`, `src/domain/improvements/prose/imp-489.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Every Sheet Clears The Keyboard And The Notch, Not Just Three
+Id:         IMP-490
+Why:        The audit was run on the deployed build precisely because the previous pass had only proved the three sheets it had touched. A keeper on a phone does not care which component a modal lives in: the animal editor and the print preview are…
+Changed:    `src/index.css`, `src/hooks/useKeyboardInset.ts`, `src/hooks/workspaceStore/useWorkspaceShellEffects.ts`, `src/storage/themeColorSync.ts`, `src/storage/pwaUpdateManager.ts`, `src/storage/__tests__/themeColorSync.test.ts`, `src/storage/__tests__/pwaUpdateManager.test.ts`, `index.html`, `public/splash`, `src/domain/improvements/claims/IMP-490.json`, `src/domain/improvements/entries/imp-490.ts`, `src/domain/improvements/prose/imp-490.ts`
 Status:     active
