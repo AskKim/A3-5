@@ -411,7 +411,9 @@ renumbered entry needs a fresh claim, and `--fix-ids` never takes a number a liv
 | `imp-469.ts` | `IMP-469` |
 | `imp-470.ts` | `IMP-470` |
 | `imp-475.ts` | `IMP-475` |
+| `imp-476.ts` | `IMP-476` |
 | `imp-481.ts` | `IMP-481` |
 | `imp-482.ts` | `IMP-482` |
 | `imp-483.ts` | `IMP-483` |
 | `imp-486.ts` | `IMP-486` |
+| `imp-488.ts` | `IMP-488` |
