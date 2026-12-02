@@ -339,7 +339,7 @@ export function HomeSpeciesScreen({
                 className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Save Farm Name</span>
+                <span>Save Workspace Name</span>
               </button>
             </div>
           </form>
