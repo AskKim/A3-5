@@ -40,6 +40,8 @@ export const IMP_544: ImprovementEntry = {
         '## Receipts',
         'Trigger: `receipts`',
         '**Not a gate. Non-blocking, always.**',
+        'Report first.',
+        'immediately after the `STATUS:` line',
         'Impact: <none, or what the gap changes in this answer>',
       ],
       forbiddenSubstrings: ['Report at the end, once'],
@@ -49,12 +51,14 @@ export const IMP_544: ImprovementEntry = {
       requiredSubstrings: [
         '<!-- BEGIN SKILL -->',
         '4. REPORT FIRST, ONCE',
+        'Trigger: `receipts`',
+        'Any closing line the prompt requires',
         'Impact: <none, or what the gap changes in this answer>',
       ],
     },
     {
       filePath: 'scripts/audit-docs.ts',
-      requiredSubstrings: ["'docs/RECEIPTS_SKILL.md'"],
+      requiredSubstrings: ["'docs/RECEIPTS_SKILL.md',"],
     },
   ],
 };

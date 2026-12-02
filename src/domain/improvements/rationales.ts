@@ -15,14 +15,6 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-231#src/domain/syncOutbox/merge.ts#1':
-    "This invariant pins code that a rename or refactor moved; the tokens are checked where they now live so the entry keeps describing the real module rather than the file it used to share.",
-  'IMP-233#src/domain/syncOutbox/merge.ts#1':
-    "This invariant pins code that a rename or refactor moved; the tokens are checked where they now live so the entry keeps describing the real module rather than the file it used to share.",
-  'IMP-462#src/domain/syncOutbox/diffing.ts#1':
-    "This invariant pins code that a rename or refactor moved; the tokens are checked where they now live so the entry keeps describing the real module rather than the file it used to share.",
-  'IMP-547#src/hooks/workspaceStore/useSyncActions.ts#1':
-    "This invariant pins code that a rename or refactor moved; the tokens are checked where they now live so the entry keeps describing the real module rather than the file it used to share.",
   'IMP-535#src/native/pedigreeBridgeDeadArms.test.ts#1':
     "The check is one invariant of IMP-535 (`The Native Bridge Failure Arms Actually Run`): the tokens `BACK_HANDLER_ERROR`, `IOS_SYNC_SNAPSHOT_FAILED`, `ANDROID_POST_MESSAGE_FAILED`, `WEB_SHARE_FALLBACK` in src/native/pedigreeBridgeDeadArms.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-536#src/storage/__tests__/opfsDeadArms.test.ts#1':
@@ -2009,6 +2001,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The duplicate-tattoo override, the stale-chore shift flag and the average-vs-total milestone mode are the three decisions whose silent loss would write wrong herd records or leave scheduled chores on the wrong dates.',
   'IMP-231#src/domain/models.ts#1':
     'These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.',
+  'IMP-231#src/domain/syncOutbox/merge.ts#1':
+    'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
   'IMP-231#src/storage/sqliteRowMappers.ts#1':
     'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
   'IMP-231#src/storage/opfsStorage.ts#1':
@@ -2017,6 +2011,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Any push trigger - `main` or `release` - turns a commit into a live publish; publishing is a manual press because this copy becomes the release branch.',
   'IMP-233#src/domain/models.ts#1':
     'These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.',
+  'IMP-233#src/domain/syncOutbox/merge.ts#1':
+    'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
   'IMP-233#src/storage/sqliteRowMappers.ts#1':
     'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
   'IMP-233#src/storage/opfsStorage.ts#1':
@@ -3135,6 +3131,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The workspace-vocabulary rename is only safe if the reader accepts both names and a real boolean for the onboarding flag; anything stricter drops an existing workspace\\\\\'s name on restore.',
   'IMP-461#src/storage/localSyncChannels.ts#1':
     'The runner is the only place the transaction is tracked now; if that call disappears, nothing aborts or untracks these transactions and a save can hang on a stalled write.',
+  'IMP-462#src/domain/syncOutbox/diffing.ts#1':
+    'The allocator must stay a function reference so each operation gets its own counter; calling it while building the envelope would hand every field in one write the same counter.',
   'IMP-482#scripts/verify-module-hidability.ts#1':
     'The gate is what makes a new module declare a way out of the build; dropping the gaps call turns it into a stub-path linter.',
   'IMP-482#scripts/prerender.ts#1':
