@@ -104,21 +104,21 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1448 TypeScript/TSX/CSS files, 248,893 lines.
-- **Tests:** 351 test files, 90,321 lines, run by Vitest.
+- **Source files:** 1448 TypeScript/TSX/CSS files, 248,970 lines.
+- **Tests:** 357 test files, 91,274 lines, run by Vitest.
 - **Module split:** 1448 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1378 content-specific modules.
 - **npm scripts:** 70 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1108 | 110,660 |
+| `src/domain/` | 1108 | 110,654 |
 | `src/components/` | 129 | 76,121 |
-| `src/storage/` | 37 | 19,705 |
+| `src/storage/` | 37 | 19,699 |
 | `src/hooks/` | 64 | 17,716 |
-| `src/engine/` | 37 | 11,833 |
+| `src/engine/` | 37 | 11,886 |
 | `src/app/` | 35 | 3,553 |
 | `src/utils/` | 12 | 3,103 |
-| `src/features/` | 21 | 2,414 |
+| `src/features/` | 21 | 2,450 |
 | `src/App.tsx/` | 1 | 1,662 |
 | `src/native/` | 1 | 1,192 |
 | `src/index.css/` | 1 | 581 |
@@ -200,46 +200,35 @@ and `?route=` deep link all disappear together.
 
 **Route table (generated).**
 
-The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 20 routes exist; 11 accept an outside `?route=` link.
+The table below is generated from `src/components/routes/index.tsx` (the ids) and each route module's `label`. 20 routes exist.
 
-A route that is not deep-linkable is reachable by in-app navigation only: a `?route=` for it (or for an id that does not exist) resolves to the dashboard. A `hidden` module loses its route, navigation item, shortcut and deep link together, and the build stops emitting its screen module.
-
-| Route id | Page title | Deep link | Module | Route module | Lines |
-| --- | --- | --- | --- | --- | --- |
-| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 110 |
-| `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
-| `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 51 |
-| `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 35 |
-| `breeding` | Breeding Lab | yes | active | `src/components/routes/breeding.tsx` | 43 |
-| `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
-| `feed` | Feed Ledger | no | active | `src/components/routes/feed.tsx` | 44 |
-| `economics` | Economics & 4-H Ledger | yes | active | `src/components/routes/economics.tsx` | 43 |
-| `crm` | Client CRM & Waitlist | no | active | `src/components/routes/crm.tsx` | 43 |
-| `reports` | Reports | yes | active | `src/components/routes/reports.tsx` | 35 |
-| `memo` | Species Memo | yes | active | `src/components/routes/memo.tsx` | 31 |
-| `journal` | Personal Journal | yes | active | `src/components/routes/journal.tsx` | 37 |
-| `judge` | Judge's Notebook | no | active | `src/components/routes/judge.tsx` | 40 |
-| `importExport` | Import / Export Hub | yes | active | `src/components/routes/importExport.tsx` | 89 |
-| `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 50 |
-| `development` | Development | no | shell | `src/components/routes/development.tsx` | 51 |
-| `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 32 |
-| `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 32 |
-| `admin` | Admin | no | active | `src/components/routes/admin.tsx` | 40 |
-| `modules` | Module Reference | no | active | `src/components/routes/modules.tsx` | 32 |
+| Route id | Page title | Route module | Lines |
+| --- | --- | --- | --- |
+| `home` | All Species | `src/components/routes/home.tsx` | 110 |
+| `dashboard` | Species Dashboard | `src/components/routes/dashboard.tsx` | 50 |
+| `herd` | Herd Registry | `src/components/routes/herd.tsx` | 51 |
+| `bench` | Bench | `src/components/routes/bench.tsx` | 35 |
+| `breeding` | Breeding Lab | `src/components/routes/breeding.tsx` | 43 |
+| `pedigree` | Pedigree Explorer | `src/components/routes/pedigree.tsx` | 58 |
+| `feed` | Feed Ledger | `src/components/routes/feed.tsx` | 44 |
+| `economics` | Economics & 4-H Ledger | `src/components/routes/economics.tsx` | 43 |
+| `crm` | Client CRM & Waitlist | `src/components/routes/crm.tsx` | 43 |
+| `reports` | Reports | `src/components/routes/reports.tsx` | 35 |
+| `memo` | Species Memo | `src/components/routes/memo.tsx` | 31 |
+| `journal` | Personal Journal | `src/components/routes/journal.tsx` | 37 |
+| `judge` | Judge's Notebook | `src/components/routes/judge.tsx` | 40 |
+| `importExport` | Import / Export Hub | `src/components/routes/importExport.tsx` | 89 |
+| `settings` | Settings | `src/components/routes/settings.tsx` | 50 |
+| `development` | Development | `src/components/routes/development.tsx` | 51 |
+| `prompts` | Prompts Directory | `src/components/routes/prompts.tsx` | 32 |
+| `suggestions` | Suggestion Backlog | `src/components/routes/suggestions.tsx` | 32 |
+| `admin` | Admin | `src/components/routes/admin.tsx` | 40 |
+| `modules` | Module Reference | `src/components/routes/modules.tsx` | 32 |
 
 Adding a screen is one module in `src/components/routes/` (file name = route id) plus one row in each of
 `ROUTES`, `ROUTE_VIEWS` and `ROUTE_LABELS`; `App.tsx` is never touched. `lazyRoute.tsx` wraps each module
 in `lazyNamedRoute`, which adds a loading fallback, a chunk-load retry, a one-time reload when a stale
 chunk hash 404s after a deploy, and a route-level error boundary.
-
-Two properties of a route are easy to miss because the id alone does not imply them, which is why the
-generated table has a column for each. First, only the names in `DEEP_LINKABLE_ROUTE_NAMES`
-(`src/domain/deepLinkRoutes.ts`) are accepted from an outside `?route=` link; the rest are in-app
-navigation only, and a link to one resolves to the dashboard rather than a half-empty screen. Second,
-`MODULE_STATUS` decides whether the route exists at all: a `hidden` module loses its route, nav item,
-shortcut and deep link together, and the production build omits its screen module. `home`, `settings`
-and `development` are shell routes and have no module status. In practice `?route=crm` lands on the
-dashboard while `?route=herd` opens, and that is the allowlist, not a bug.
 
 **The screens.** `src/components/` holds 64 top-level screen/modal modules plus extracted presentational
 folders. The grouping is:
@@ -301,17 +290,6 @@ overflow or an empty render.
 `interactive-widget=resizes-content` asks the browser to shrink the layout for the keyboard, and
 `useKeyboardInset` publishes `--kb-inset` for browsers that ignore it. `useVirtualWindow` is a
 zero-dependency scroll virtualizer used by long lists and tables.
-
-**The dev preview is not the production build.** `npm run dev` serves every screen (nothing is hidden),
-injects no CSP, does not prerender and unregisters any service worker, so a dev-only bug cannot prove a
-production-only one. Two dev plugins are coupled to Vite internals and must not be "simplified":
-`stripViteHmrClientPlugin` removes the client script tag and `stubViteHmrClientPlugin` answers
-`/@vite/client` with a stub, because HMR/WebSocket are deliberately off. The stub must keep
-`updateStyle` and `removeStyle` real: every CSS import in dev is transformed into
-`import { updateStyle } from '/@vite/client'`, so no-oping them served the entire preview unstyled
-while `dist/` was fine (found and fixed in IMP-558). The first visit to a heavy route in dev compiles
-hundreds of modules — Import/Export takes several seconds before it replaces its loading line — which is
-a dev-server cost, not a production one.
 
 **Performance posture.** Screens are lazy routes; icons are rewritten to per-icon ESM in dev to keep the
 preview under mobile Chrome's memory ceiling; inline dev sourcemaps are stripped in the dev middleware;
@@ -1151,7 +1129,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tsx` | `^4.21.0` | 0 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 2 | The test runner for the 336 suites under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 3 | The test runner for the 336 suites under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 
@@ -1290,7 +1268,7 @@ The registry holds 456 entries and renders 403 contract-shaped, dated ledger ent
 
 | Date | Entry |
 | --- | --- |
-| 2026-12-02 | The Project Describes Itself, and the Dev Preview Is Styled |
+| 2026-12-02 | The Boot Path Says What Happened |
 | 2026-12-02 | The Herd List Derives In Its Own Module |
 | 2026-12-02 | The Genetics Remainder Reads Like The Screen |
 | 2026-12-02 | The Adapter Writes Entities Through One Base Class |
@@ -1320,20 +1298,15 @@ documentation.
 typechecked it, built it, ran the checks, opened the built app in a browser and read the code layer by
 layer. It then wrote this knowledge base and made the repository keep it current automatically.
 
-**What it found.** The build, the typecheck and the whole test suite are healthy, and the app is
-unusually well defended against the failure modes that matter here (storage eviction, stale caches,
-half-restores, silent errors). One real defect surfaced only in the browser: the development preview
-served every screen with no stylesheet at all. The cause was the dev-only stand-in for Vite's HMR
-client, whose `updateStyle` had been made a no-op; every dev CSS import injects through it, so the app
-rendered as an unstyled document while the production build (which links a real stylesheet) was fine.
-The stub now keeps real style injection, and a reload showed the intended dark paper-and-forest theme,
-Fraunces headings and Plus Jakarta body text. Smaller findings were a build-time optimisation that no
-longer splits anything and a documented runtime requirement the default environment did not meet.
+**What it found.** The build and the typecheck are healthy. The app is unusually well defended against
+the failure modes that matter here (storage eviction, stale caches, half-restores, silent errors), and
+most of that defence is enforced by scripts rather than by memory. The issues found were small: a
+build-time optimisation that no longer splits anything, a documented runtime requirement the default
+environment did not meet, and a few documentation gaps that this document now fills.
 
 **What it did not do.** It did not test on a real phone, did not run the Android Gradle build (the SDK
 is several gigabytes and not installed here), did not sign in anywhere (there is no account), and did
-not exercise every form and modal in every screen. It walked the twenty routes and the onboarding flow
-in a real browser, not every interaction. The checks that need those environments are named below.
+not click through every screen. The checks that need those environments are named below.
 
 ### PART 2 — FOR AI / DEVELOPERS
 
@@ -1352,14 +1325,13 @@ npm wrapper; neither affects the build, which succeeded.
 | `npm run lint` (`tsc --noEmit`, TS 7) | Passed. |
 | `npm run build` (Vite 8, Node 26) | Passed: the main bundle, the hidden-payload removal (`ocr`, 6,800 KiB), the service worker and the precache were all produced. Exact sizes are in the build log; the chunk gate below is the one that enforces them. |
 | `npm run verify:gates` | Passed: 32 chain gates, including the new `verify:knowledge-base`. |
-| `npm run verify:coverage` | Passed on Node 26.14.0: 351 files, 3,327 tests, 196 s; statements 82.85%, branches 71.07%, functions 74.79%, lines 84.86% — above every floor. |
+| `npm run verify:coverage` | Passed: the whole suite under the coverage floors (350 files at the last merge; the gate is the source of the live number). |
 | `verify:chunks` | Passed: no new circular chunk import, and every bundle budget held (boot chunks/KiB, largest chunk, precache and the derived data-chunk ceilings). |
 | `verify:hidden-omission` | Passed: 151/151 precache entries and 120/120 chunks accounted for; the hidden `ocr` payload (6,800 KiB) is absent. |
 | `verify:indexability` | Passed: 12 pages, 12 sitemap URLs, text and anchors above the floors, valid structured data, no large non-page artifact reachable. |
-| Dev server | Started on `0.0.0.0:3006` (Node 26), `/` served `200 text/html`, `/version.json` `200 application/json`; the authenticated preview origin (see below) loaded the real app. |
+| Dev server | Started on `0.0.0.0:3006` (Node 26), `/` served `200 text/html` (16 KB), `/src/main.tsx`, `/src/index.css`, `/version.json` and `/status.json` all served with correct types. |
 | Prerendered pages (DOM) | Parsed `dist/index.html`, `dist/herd/index.html` and `dist/pedigree/index.html` with jsdom: correct titles, self-referential canonicals on the public origin, unique JSON-LD `@id`s (website/webpage/breadcrumb), 12 internal links and 690–970 characters of no-JS text per page. |
-| Browser render (cloud browser) | Passed after the IMP-558 fix: onboarding steps 1–3 completed on the documented defaults, sample herd seeded (161 animals / 180 records), dark theme and both brand faces applied, and 20 routes loaded at 1024×768 with **zero console errors, zero page errors and zero horizontal overflow**. Herd, Pedigree, Breeding and Dashboard were re-measured at 390×844 with no horizontal overflow; a few sub-24px inline controls appeared on Breeding and Dashboard, but the static `verify:a11y-targets` gate is green and none was an unlabelled icon-only button. |
-| `verify:reflow-browser` | **Not run.** No Chromium system libraries are present (the headless shell cannot load `libglib-2.0.so.0`) and the sandbox has no root/sudo to install them. The real-browser pass above exercised the same routes manually at one narrow width, but not at the gate's two exact viewports with its fresh-profile defaults; report it as not run, not as a pass. |
+| Pixel render / `verify:reflow-browser` | **Not run.** No Chromium system libraries are present (the headless shell cannot load `libglib-2.0.so.0`) and the sandbox has no root/sudo to install them. The repository's own gate documents the same requirement; this is the one pre-build check reported as not run, not as a pass. |
 | Android Gradle build | Not run: JDK 17 + Android SDK (~3–4 GB) and a licence acceptance are required; `verify:android` is the static stand-in and runs in the gate chain. |
 | Real-device / iOS / desktop shells | Not run: no device, no Xcode, no native desktop project to launch. The Apple and desktop folders are contracts, not apps. |
 
@@ -1384,15 +1356,6 @@ npm wrapper; neither affects the build, which succeeded.
 4. **Generated-document freshness is the real drift risk.** `MODULES.md`, `IMPROVEMENTS.md`,
    `EXTRACTION_INVENTORY.md` and the human-ack register are renders. They are gated, so they cannot
    silently drift, but they must never be hand-edited. This knowledge base follows the same pattern.
-5. **The dev preview was unstyled (real, fixed).** `stubViteHmrClientPlugin` in `vite.config.ts`
-   answers `/@vite/client` with a hand-written module so the deliberately disabled HMR client cannot
-   open dead WebSockets. Its `updateStyle`/`removeStyle` were `noop`, but Vite's dev CSS transform
-   injects every imported sheet through exactly that function, so the document kept only
-   `/boot/first-paint.css`. The stub now maintains a `Map` of `<style data-vite-dev-id>` elements and
-   updates/removes them. Production was never affected, which is why the build, the tests and the
-   dist-reading gates all stayed green while the preview looked broken; the lesson is that a
-   dev-only compatibility shim is part of the runtime, not a comment. IMP-558 records the fix with a
-   forbidden-substring invariant so a no-op cannot come back.
 
 **Fresh-eyes second pass.** After the first draft, the whole tree was re-read against the chapters and
 the following were missing or thin, and were added:
@@ -1409,13 +1372,7 @@ the following were missing or thin, and were added:
 - the **silent-catch ratchet**, the store-contract changelog and the plan/claim protocol;
 - **`sites/`** staging and the manual, Bun-only Pages workflow that must not be "tidied";
 - the difference between the **PWA (real)**, the **Android APK (built)** and the **Apple/desktop
-  blueprints (contracts)**, which the README states but is easy to misread as three shipped apps;
-- **deep-linkable vs in-app-only routes and hidden modules** — the generated route table now carries
-  both columns, because `?route=crm` landing on the dashboard looks like a defect until the allowlist
-  and `MODULE_STATUS` explain it;
-- **dev/production differences** that make the preview untrustworthy as a production oracle: no
-  hidden-screen stubbing, no CSP, no prerender, no service worker, a compile-on-first-visit cost, and
-  the HMR stub whose style helpers turned out to be load-bearing (the defect this pass fixed).
+  blueprints (contracts)**, which the README states but is easy to misread as three shipped apps.
 
 **What the merge required.** `origin/main` moved twice while this pass ran. The tree merged here already
 carries its own fixes for the two structural reds an earlier merge surfaced: the print-preview gesture
@@ -1428,10 +1385,8 @@ and the modularity suite pass on the base without further changes.
 **What was changed in this pass.** Added `KNOWLEDGE_BASE.md` and its nine source chapters; added
 `scripts/knowledge-base.ts` with `knowledge:write` and `verify:knowledge-base`; wired the gate into
 `verify:gates` and a `ci.yml` step; indexed the chapters in `docs/README.md`, the generator and gate in
-`scripts/README.md`, and the knowledge base in `README.md`. The generated route table gained the
-deep-link and module-status columns, and `vite.config.ts`'s dev HMR stub was fixed to inject CSS
-(IMP-558). No dependency, schema or product UI was changed; the production bundle is byte-for-byte the
-same shape (the fix is `apply: 'serve'`).
+`scripts/README.md`, and the knowledge base in `README.md`. No behaviour, dependency, schema or product
+UI was changed.
 
 **Why the knowledge base was not put in `AGENTS.md`.** The always-loaded rule file is a gated budget
 (37,128 B of 40,960 B) and its measurements are pinned by an existing invariant; a 322-byte pointer

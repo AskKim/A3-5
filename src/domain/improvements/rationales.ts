@@ -3397,6 +3397,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-543#src/domain/__tests__/geneticsEnginePairingSimulation.test.ts#1': "The suite must keep the odds, the sex split and every lethal or sensory alert at the severity the screen shows.",
   'IMP-554#src/domain/geneticsEngine.ts#1': "The formatter, sandbox and inference exports are what this entry covers; renaming one removes the surface the suite drives.",
   'IMP-556#src/domain/geneticsEngine.ts#1': "The simulator and provenance exports are what this entry covers; renaming one removes the surface the suite drives.",
+  'IMP-558#src/hooks/workspaceStore/useStartupHydration.ts#1': "The landing resolver, the loader and the hook are what this entry covers; renaming one removes the boot surface the suite drives.",
+  'IMP-558#src/hooks/__tests__/startupHydrationRemainder.test.ts#1': "The suite must keep the deep-link sentences, the rolling-backup recovery message and the deferred tidy-up outcomes a boot produces.",
   'IMP-556#src/domain/__tests__/geneticsEngineProvenanceRemainder.test.ts#1': "The suite must keep the last coat names, the tentative X-linked note and the parent/offspring proofs a breeder reads.",
   'IMP-554#src/domain/__tests__/geneticsEngineRemainder.test.ts#1': "The suite must keep the lethal/health alerts, the refusals that leave a shorthand untouched, and the parent-proved X fills.",
   'IMP-549#src/domain/geneticsEngine.ts#1': "The per-species classifiers are what this entry covers; a rename removes the surface the suite drives through the species spec.",
@@ -3508,11 +3510,5 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The screen keeps the same useMemo wrappers and dependency arrays over the extracted selectors, so hook order and re-render reuse are unchanged while the maths lives in a module.',
   'IMP-555#src/storage/webSqliteAdapter.ts#1': "IMP-555's check: the adapter extends the extracted base class, keeps `withLockedWrite`, and leaves no `save*` body behind.",
   'IMP-555#src/storage/webSqliteEntityWrites.ts#1': "IMP-555's check: the entity writes, helpers and abstract lock surface live in the base class, which never imports the adapter.",
-  'IMP-558#vite.config.ts#1':
-    'The stub is the only /@vite/client the dev server has, and dev CSS injection calls its updateStyle. A no-op there renders the whole preview unstyled while every build, test and dist-reading gate stays green.',
-  'IMP-558#scripts/knowledge-base.ts#1':
-    'The route table must keep reading the deep-link allowlist and the module status, or it describes routes no outside link can open and hides which ones a module switch removes.',
-  'IMP-558#docs/knowledge/09-evaluation-and-review.md#1':
-    'The evidence chapter is the only record of what this pass actually ran and what it could not; both audience halves have to stay so a reader and an assistant can each use it.',
 
 };

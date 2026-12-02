@@ -20,12 +20,12 @@ import {
   WorkspaceSettings,
   formatReadableDate,
   formatSexForSpecies,
-  nowIsoUtc,
+  todayDateIso,
   ShowAnimalResult,
   ShowEvent,
   SpeciesProfile,
 } from './models';
-import { computeDaysBetweenDateIso } from './woolFiber';
+import { calendarMonthsBetweenIso } from './woolFiber';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export type ShowEntryDivision = 'Open' | 'Youth';
@@ -79,17 +79,16 @@ export function suggestShowClassLabel(
     return animal.status === 'Junior' ? 'Junior' : 'Open / Verify';
   }
   const refDate =
-    showDateIso && /^\d{4}-\d{2}-\d{2}$/.test(showDateIso)
-      ? showDateIso
-      : nowIsoUtc().slice(0, 10);
-  const days = computeDaysBetweenDateIso(animal.birthDateIso, refDate);
-  if (days === null || days < 0) {
+    showDateIso && /^\d{4}-\d{2}-\d{2}$/.test(showDateIso) ? showDateIso : todayDateIso();
+  const months = calendarMonthsBetweenIso(animal.birthDateIso, refDate);
+  if (months === null || months < 0) {
     return 'Open / Verify';
   }
-  const approxMonths = days / 30.4375;
-  if (approxMonths >= 8) return 'Senior';
-  if (approxMonths >= 6) return 'Intermediate';
-  if (approxMonths >= 3) return 'Junior';
+  // Calendar months, not an average-month division: on the exact 3/6/8-month anniversaries the
+  // bracket must already be the older class, since the rule is written in whole months.
+  if (months >= 8) return 'Senior';
+  if (months >= 6) return 'Intermediate';
+  if (months >= 3) return 'Junior';
   return 'Pre-Junior';
 }
 

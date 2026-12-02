@@ -3,24 +3,19 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The written explanation for IMP-558, kept out of the boot payload.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Lazily resolved prose for the knowledge-base pass: `loadImprovementsProse()` dynamic-imports the
- * generated `./index.ts` beside this file, so the ledger renders these words without them riding in
- * the data chunk.
+ * PART 2 — FOR AI / DEVELOPERS: Lazily resolved prose for one entry.
  */
 import type { ImprovementProse } from '../types';
 
 export const PROSE_IMP_558: ImprovementProse = {
   summary:
-    'Added `KNOWLEDGE_BASE.md` (one rendered map for a human reader and an assistant), nine chapters under `docs/knowledge/`, and `scripts/knowledge-base.ts` with `knowledge:write` / `verify:knowledge-base`. The render splices live facts into the chapters at `<!-- KB:GENERATED:NAME -->` markers: repository footprint, route table, SQLite table list, every dependency with its purpose and reach, the npm script inventory, the gate chain, the module split and the newest dated ledger entries. The gate re-renders in memory and fails when the committed file differs, when a chapter lacks `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS`, or when a declared dependency or SQLite table has no written purpose; it is wired into `verify:gates` and `ci.yml`. The route table now also carries `DEEP_LINKABLE_ROUTE_NAMES` and `MODULE_STATUS`, because `?route=crm` lands on the dashboard while `?route=herd` opens, and nothing in the table used to say why. The same pass opened the dev server in a real browser and found it served every screen unstyled: `stubViteHmrClientPlugin` replaces `/@vite/client`, and every dev CSS import injects its sheet through `updateStyle` from that module, which the stub had stubbed to a no-op. Production was unaffected because it links a real stylesheet. The stub now keeps a `Map` of `data-vite-dev-id` style elements and updates or removes them; a reload showed the dark paper-and-forest theme, Fraunces headings and Plus Jakarta body text, with zero console errors across twenty route loads at 1024 px and 390 px and no horizontal overflow.',
+    '`src/hooks/__tests__/startupHydrationRemainder.test.ts` (10 tests) covers the dark half of the boot path through `resolveStartupLanding` and the `useStartupHydration` hook the app mounts. Deep links: a scanned animal that no longer exists says so while still opening the named species herd, a linked pen and a linked chore each get their own sentence, and an unconfigured species gets the “on this device” wording. Crash recovery: an adapter whose `initialize` rejects with a rolling backup available opens the recovered workspace, routes to `home` and tells the owner the recovery source in the diagnostics sentence. Deferred tidy-up after first paint: an expired resolved conflict is pruned from the review log while the open one stays on screen, a refused persistent-storage probe leaves the storage status alone instead of blanking it, a negative weight is repaired and re-saved, a refused repair save keeps the repaired snapshot in memory and still finishes the boot, and unmounting before the timer fires touches no screen setter. Measured on the same tree with the suite excluded and included (full `vitest run --coverage`, same exclusion set): `useStartupHydration.ts` moved from 86.85% statements / 73.38% branches / 85.71% functions / 90.18% lines with 23 uncovered (152/175) to 95.42 / 84.67 / 90.47 / 98.77 with 8 uncovered (167/175); the suite grew from 3310 to 3337 tests and whole-tree totals moved 82.83 / 71.05 / 74.78 / 84.84 to 82.88 / 71.10 / 74.80 / 84.89. No floor, threshold, include-list or exclusion was touched.',
   userIntent:
-    'Let a new reader (person or assistant) understand the whole project from one document that cannot quietly go stale, and let a developer trust that the preview they are styling is the app they will ship.',
+    'A boot that recovers, a link that points at a deleted pen and a background repair all happen before the owner reads a word — so the sentences they see when something went wrong have to be exactly the ones this suite pins.',
   restorePlaybook: [
-    'The prose is the source: edit `docs/knowledge/*.md`, then run `npm run knowledge:write`. Never hand-edit `KNOWLEDGE_BASE.md`; `verify:knowledge-base` compares the render byte for byte and names the missing purpose when a dependency or SQLite table is new.',
-    'A new chapter must be added to `CHAPTERS` in `scripts/knowledge-base.ts`, carry both audience halves (Part 1 first) and be indexed in `docs/README.md`; `audit:docs --check` also requires that index entry.',
-    'Keep generated facts generated. If a number can drift with the tree (a count, a route, a table, a script), add a generator and a marker rather than writing the number into prose; a hand-copied count is the one kind of fact this gate cannot catch.',
-    'The dev HMR stub must keep `updateStyle` and `removeStyle` real even though HMR is off: CSS injection in dev is part of Vite\'s module contract, not a hot-update feature. The forbidden-substring invariant fails the build if they become no-ops again.',
-    'When evaluating the front end, inspect the authenticated preview origin from `cloud_show_dev_server` (the raw `*-3006.agent37.app` host answers 401), and remember the first visit to a heavy route compiles hundreds of modules: Import/Export took over five seconds before it replaced its loading line.',
+    'Drive the hook with `renderHook` and the deps object the workspace store passes — never call the private `runDeferredStartupProbes` directly.',
+    'Keep the adapter a stub whose `initialize` resolves a real-shaped snapshot or rejects: that is the whole contract `loadStartupWorkspace` relies on.',
+    'Assert the sentences (`setErrorMessage`, `setStatusMessage`) rather than that a setter was called: the wording is what the owner reads.',
+    'Still dark after this slice: the wiped-recovery branch (421/425), the missing-snapshot and empty-repair early returns (335/349/354/356) and the conflict-retention no-expiry arm (300), plus the unmount-during-timer line — defensive early returns, not gaps this entry claims.',
   ],
 };
