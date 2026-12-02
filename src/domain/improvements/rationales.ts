@@ -3437,4 +3437,5 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-544 (`The `receipts` Trigger Opens A Reply With Its Evidence And Never Gates It`): the generated markers and the `4. REPORT FIRST, ONCE` step keep the portable skill copy and the AGENTS.md section telling the same procedure, so publishing one cannot leave the other behind. It is evaluated with the entry and never added as a second copy of the same check.",
   "IMP-544#scripts/audit-docs.ts#1":
     "The check is one invariant of IMP-544 (`The `receipts` Trigger Opens A Reply With Its Evidence And Never Gates It`): the docs audit names the skill file, so renaming or deleting it is a reported finding instead of a skill nobody can find. It is evaluated with the entry and never added as a second copy of the same check.",
-};
+  'IMP-410#src/components/ShellModals.tsx#1':
+    'One Module Per Route, Outside The Boot-Locked Shell: src/components/ShellModals.tsx keeps lazyNamedRoute, the behaviour this slice pins.',};
