@@ -22,6 +22,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { CONTENT_MODULE_IDS, isRouteVisibleWithHidden } from '../src/app/moduleHiderIds.ts';
+import {
+  DEEP_LINKABLE_ROUTE_NAMES,
+  type DeepLinkableRouteName,
+} from '../src/domain/deepLinkRoutes.ts';
 
 const CONTENT_IDS: ReadonlySet<string> = new Set(CONTENT_MODULE_IDS);
 
@@ -170,6 +174,51 @@ export function hiddenRouteIdsFor(
   hiddenIds: readonly string[]
 ): readonly string[] {
   return routeIds.filter((routeId) => !isRouteVisibleWithHidden(hiddenIds, routeId));
+}
+
+/**
+ * The deep-linkable screens a build may still prerender.
+ *
+ * The crawl surface has to follow the switch the same way the bundle does: a hidden route must not
+ * keep a prerendered page, a sitemap entry or a paginated nav link, or the site advertises a screen
+ * the shell refuses to open. Prerender, the sitemap rewrite and `verify:indexability` all read this
+ * one list, so a page cannot exist without a sitemap entry or the other way round.
+ *
+ * @param hiddenIds Module ids whose status word is `hidden`
+ * @returns Deep-linkable route names that stay in the build
+ */
+export function visibleDeepLinkRoutes(
+  hiddenIds: readonly string[]
+): readonly DeepLinkableRouteName[] {
+  return Object.freeze(
+    DEEP_LINKABLE_ROUTE_NAMES.filter((name) => isRouteVisibleWithHidden(hiddenIds, name))
+  );
+}
+
+/**
+ * Removes a hidden screen's URL from a sitemap document.
+ *
+ * `public/sitemap.xml` is authored once with every deep-linkable screen, and `siteIdentity` fills
+ * its `%SITE_URL%` tokens in `closeBundle` — after prerender runs. So the prune lives here, as a
+ * pure text transform both callers share: prerender prunes its own pass, and the identity plugin
+ * prunes again after substitution, which is what makes the final file match the emitted pages.
+ * Matching is on the trailing `/<name>/`, so it works before or after token substitution.
+ *
+ * @param sitemap The sitemap document, tokenised or not
+ * @param hiddenRoutes Deep-linkable route names whose module is hidden
+ * @returns The document without those `<url>` blocks, byte-identical when nothing is hidden
+ */
+export function pruneSitemapRoutes(sitemap: string, hiddenRoutes: readonly string[]): string {
+  if (hiddenRoutes.length === 0) return sitemap;
+  let next = sitemap;
+  for (const routeName of hiddenRoutes) {
+    const block = new RegExp(`\\n?\\s*<url>\\s*<loc>[^<]*/${routeName}/</loc>[\\s\\S]*?</url>`, 'g');
+    next = next.replace(block, '');
+  }
+  return next.replace(
+    /Twelve indexable URLs/,
+    `${DEEP_LINKABLE_ROUTE_NAMES.length + 1 - hiddenRoutes.length} indexable URLs`
+  );
 }
 
 /**
