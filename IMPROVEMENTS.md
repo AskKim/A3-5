@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (504)
+## Logged Improvements (505)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3188,6 +3188,12 @@ Status:     active
 Id:         IMP-531
 Why:        A reader pressing a workflow button, staging a hosted build or packaging the wrapper should be following the tree that exists, not the one a page remembered.
 Changed:    `.github/WORKFLOWS_GUIDE.md`, `.github/README.md`, `README.md`, `scripts/README.md`, `sites/README.md`, `android-wrapper/README.md`, `fastlane/README.md`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/run/release-plan.md`, `src/domain/humanAttentionRegister.ts`, `docs/HUMAN_ACK.md`, `docs/README.md`, `docs/plans/handoff-docs-peripheral-currency.yaml`, `src/domain/improvements/claims/IMP-531.json`, `src/domain/improvements/entries/imp-531.ts`, `src/domain/improvements/prose/imp-531.ts`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+## 2026-12-02 — The Security Audit, the Install and the 404 Assertion Can Fail
+Id:         IMP-532
+Why:        The owner asked for a second pass over the work agents quietly step around. These were the items where the fix is a line and the risk is nil, so they were taken here rather than handed off;…
+Changed:    `.github/workflows/security-audit.yml`, `.github/workflows/ci.yml`, `.github/workflows/deploy-pages.yml`, `.npmrc`, `AGENTS.md`, `package.json`, `package-lock.json`, `docs/agent/AGENT_READING_MAP.md`, `docs/plans/handoff-quiet-debt-mechanical.yaml`, `docs/plans/handoff-antigravity-structural-debt.yaml`, `src/domain/improvements/claims/IMP-532.json`, `src/domain/improvements/entries/imp-532.ts`, `src/domain/improvements/prose/imp-532.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — The Hub Block Map Is One Module Over One Typed Deps
