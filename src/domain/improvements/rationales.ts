@@ -3292,8 +3292,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The dashboard must mount the extracted shows header with the same handlers; an inline copy would let the tested header and the shipped one diverge.',
   'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The render test proves the extracted shows header still reaches the housing view after the split.',
-  'IMP-495#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The render test is what keeps the extracted chips reachable from the housing view after the split.',
+  'IMP-495#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
+    'The cages list is exported on its own so the housing view can render its rows without the hub, while every toggle and dialog flag stays with the screen.',
   'IMP-501#src/storage/localSyncChannels.ts#1':
     'The runner owns every transaction arm, so a call site can no longer replace the untracking arm with a hand-written handler that settles the same promise.',
   'IMP-501#src/storage/__tests__/runTrackedTx.test.ts#1':
@@ -3302,4 +3302,22 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'One shell is what keeps role="dialog", aria-modal, the accessible name and backdrop dismissal the same at all eight call sites instead of drifting per modal.',
   'IMP-503#src/components/__tests__/activeSpeciesDataFixture.ts#1':
     'One builder is what stops a new ActiveSpeciesData field from being added in fifteen test files; a suite that needs a variant passes an override.',
+  'IMP-504#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
+    'The cages list is exported on its own so the housing view can render its rows without the hub, while the toggle handlers stay with the screen.',
+  'IMP-504#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the exported list with the same handler set, or the tested rows and the shipped ones drift.',
+  'IMP-504#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test is what keeps the extracted cage rows reachable from the housing view after the split.',
+  'IMP-509#src/components/speciesDashboard/SpeciesFeedBlock.tsx#1':
+    'The feed block is exported on its own so the hub renders it without the rest of the dashboard, while its batch and allocation handlers stay with the screen.',
+  'IMP-509#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the feed block with the same handlers, so the tested block and the rendered one cannot diverge.',
+  'IMP-509#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test proves the extracted feed block still appears in the hub after the split.',
+  'IMP-510#src/components/speciesDashboard/SpeciesShowsList.tsx#1':
+    'The shows list is exported on its own so the show rows render without the hub, while the editor and delete handlers stay with the screen.',
+  'IMP-510#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the shows list with the same edit and delete handlers, or a row action stops matching the tested one.',
+  'IMP-510#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test keeps the extracted shows list reachable from the hub after the split.',
 };
