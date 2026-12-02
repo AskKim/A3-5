@@ -26,7 +26,7 @@ Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, 
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (307 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (309 improvements).
 
 ## Topics
 
@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (430)
+## Logged Improvements (433)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4175,9 +4175,19 @@ Why:        The owner asked for the whole preflight prompt collection, answered 
 Changed:    `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/manifest/manifest.schema.json`, `prompts/preflight/uni/scripts/preflight-lint.mjs`, `prompts/preflight/uni/run/release-recovery.md`, `prompts/preflight/uni/run/platform-check.md`, `prompts/preflight/uni/run/data-lifecycle.md`, `prompts/preflight/uni/run/read/release-recovery-readme.md`, `prompts/preflight/uni/run/read/platform-check-readme.md`, `prompts/preflight/uni/run/read/data-lifecycle-readme.md`, `prompts/preflight/uni/reports/a11y-baseline.md`, `prompts/preflight/uni/reports/a11y-check.md`, `prompts/preflight/uni/reports/ci-health.md`, `prompts/preflight/uni/reports/_triage.md`, `src/domain/promptRegistry.ts`, `src/domain/improvements/entries/imp-441.ts`, `src/domain/improvements/prose/imp-441.ts`, `src/domain/improvements/rationales.ts`, `src/domain/improvements/claims/IMP-442.json`, `PROMPT_CHANGES.md`, `IMPROVEMENTS.md`
 Status:     active
 
+## 2026-12-02 — A Shared File Says Whether It Arrived
+Why:        Sharing five photos into the app and seeing none is indistinguishable from a broken app when nothing anywhere says what happened. The worker is the only code that sees the share body, so the record had to be produced there — and it had to…
+Changed:    `src/sw.ts`, `src/domain/shareTargetIntake.ts`, `src/domain/__tests__/shareTargetIntake.test.ts`, `src/app/ports/incomingFile.tsx`, `src/app/ports/__tests__/incomingFilePort.test.ts`, `src/domain/improvements/claims/IMP-443.json`, `src/domain/improvements/entries/imp-443.ts`, `src/domain/improvements/prose/imp-443.ts`, `docs/plans/handoff-error-logging.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
 ## 2026-12-02 — The Drive and OneDrive Transports and the PKCE Hand-Off Are Checked
 Why:        Cloud backup is the one feature where a silent bug costs the owner the herd, and the two halves that touch the network had no test: the four existing cases ran the orchestrator through injected transports, so a wrong Drive URL, a multipart…
 Changed:    `src/storage/__tests__/cloudAppFolderSync.test.ts`, `src/storage/cloudAppFolderSync.ts`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-444.json`, `src/domain/improvements/entries/imp-444.ts`, `src/domain/improvements/prose/imp-444.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Stub A Hidden Module’s Panel Out Of The Build
+Why:        After the payload channel landed, the owner asked for the hiding module to be finished properly — that everything the hidden module owns leaves the build, not just its files.
+Changed:    `src/app/moduleHiderIds.ts`, `scripts/hidden-omission-plan.ts`, `scripts/vite-plugin-omit-hidden-screens.ts`, `scripts/verify-hidden-omission.ts`, `scripts/verify-hidden-builds.ts`, `src/app/__tests__/hiddenOmissionPlan.test.ts`, `src/app/adminModuleReference.ts`, `src/domain/improvements/entries/imp-445.ts`, `src/domain/improvements/prose/imp-445.ts`, `src/domain/improvements/claims/IMP-445.json`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — Landscape, Tap Delay, Keyboards And The Launch Flash
@@ -4188,6 +4198,11 @@ Status:     active
 ## 2026-12-02 — Rule Files That Can Be Followed Literally, And Text That Is Data
 Why:        The owner asked for a deep re-evaluation: score the repository, read the audit prompt that scans it, find what that prompt itself missed, improve the prompt, repair what the findings named, then re-run and compare — all self-solved against…
 Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.clinerules`, `.roorules`, `.windsurfrules`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `prompts/master_system_prompt.md`, `docs/agent/AGENT_READING_MAP.md`, `scripts/verify-agent-config.ts`, `src/domain/improvements/claims/IMP-447.json`, `src/domain/improvements/entries/imp-447.ts`, `src/domain/improvements/prose/imp-447.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Reflow Sweep Finishes All 24 Measurements, And Its Font Crash Is Named
+Why:        The owner asked for the campaign’s last red gate to be repaired as a robustness problem first, and for the reports to record what was actually observed rather than defaulting to `UNVERIFIED`.
+Changed:    `scripts/verify-reflow-browser.ts`, `scripts/README.md`, `scripts/chunk-budget.json`, `src/components/HomeSpeciesScreen.tsx`, `src/components/speciesDashboard/SpeciesPulseStrip.tsx`, `prompts/preflight/uni/reports/ci-health.md`, `prompts/preflight/uni/reports/a11y-check.md`, `prompts/preflight/uni/reports/a11y-baseline.md`, `prompts/preflight/uni/reports/_triage.md`, `src/domain/improvements/entries/imp-448.ts`, `src/domain/improvements/prose/imp-448.ts`, `src/domain/improvements/rationales.ts`, `src/domain/improvements/claims/IMP-448.json`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — The Improvement Log Reads By Topic And Renders By Decision
