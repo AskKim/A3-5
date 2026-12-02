@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 28
+- **Active Prompt Trackers:** 29
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (29)
+## Logged Prompt Revisions (30)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -478,3 +478,18 @@ Status:     active
 1. Restore the §1 bullet from git, keeping both halves: the default (fix what you can) and the closed stop list. A version with the default alone lets a run guess past a missing credential.
 2. Keep the pointer to `docs/MISSION_GOALS.md`; the template and the rule drift apart if only one of them names the other.
 3. Run `npm run regen:ledgers`, `npm run verify:prompts` and `npm run verify:agent-config` after any edit here.
+
+## agent-optimization-audit 2026-12-02d — Agent Optimization Audit — Transitive Cost, Route Truth And Honest Stamps
+Prompt:     prompts/preflight/uni/run/agent-optimization-audit.md @ 64558cba
+Why:        Run 6 scored 89/100 and its own report proved the ruler was short in three places. It measured `AGENTS.md` at 36,679 B while the file it tells every agent to read first orders two more (63,000+ B before the first edit);…
+Changed:    Adds rules 29–31: transitive first-read cost (a carrier that orders another read owns its bytes in the per-request total, with a HIGH when the obligate set alone is over `AGENTS_BUDGET_BYTES`), navigation truth (every route page resolves its paths and re-measures its byte claims, and a carrier missing from a route…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/run/agent-optimization-audit.md` must contain `Transitive first-read cost`, `Navigation truth`, `Header-stamp truth`, `prompt v5`, `route docs re-measured` — *Each pinned line is a defect run 6 missed while scoring the tree 89/100: the route cost, the stale cursor, the false stamp, and the report header that tells a reader which ruler…*
+- `prompts/preflight/uni/run/read/agent-optimization-audit-readme.md` must contain `63,982`, `transitive` — *The readme is what the next human reads before running the step; if it still describes single-file cost, the prompt has been narrowed back without anyone noticing.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Keep rule 29 reading the obligate set from the carrier itself and the budget from `scripts/verify-agent-config.ts`; restating either number is how v3 and v4 drifted from the gate.
+2. Keep rule 30 re-measuring with `wc -c` at write time. A route page is the one file a new agent trusts before it trusts anything else; a remembered number there is worse than no number.
+3. Keep rule 31 comparing the stamp with `git log -1 --format=%cs`. Bumping a stamp by hand without that comparison is how `AGENTS.md` advertised a date its text no longer had.
