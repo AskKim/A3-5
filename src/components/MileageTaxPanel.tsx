@@ -45,6 +45,7 @@ import {
 } from '../domain/models';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { downloadTextFile } from '../utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
@@ -674,15 +675,10 @@ export function MileageTaxPanel({
 
       {/* Add / Edit Mileage Modal */}
       {modalOpen && (
-        <div
-          ref={dialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={`${baseId}-modal-title`}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeModal();
-          }}
+        <DialogShell
+          dialogRef={dialogRef}
+          ariaLabelledBy={`${baseId}-modal-title`}
+          onBackdropDismiss={closeModal}
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
         >
           <form
@@ -1061,7 +1057,7 @@ export function MileageTaxPanel({
               </button>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {printOpen && (
