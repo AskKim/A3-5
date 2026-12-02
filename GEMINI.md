@@ -65,12 +65,14 @@ When asked ONLY to "write a handoff" (or "handoff for X") with no build instruct
     - [DONE] <file_path> | <symbol/change>
     - [WIP]  <file_path> | <symbol/change>
     - [TODO] <file_path> | <symbol/change>
+    - [OWNER] <file_path> | owner: <register-row-id> | <what only the owner can do>
   constraints:
     - <critical rule or architectural constraint>
   decisions: <optional 1-line settled design choices; omit if none>
   verified: tsc=<pass|pending|fail> | test=<pass|pending|fail> | build=<pass|pending|fail>
   blocker: <optional 1-line failing error/test; omit if unblocked>
   next_action: <exact starting point to resume>
+  An `[OWNER]` row is never written as `[TODO]`: it must name the `humanAttentionRegister` row that owns the work (`owner: <id>`), and it is not an open agent step — a plan whose only remaining rows are `[OWNER]` is deleted, because the item already lives in that register.
 
 ## Resume & Cleanup Protocols
 - **Resume** ("resume handoff" or "resume <filename>"): Read the matching `docs/plans/handoff-*.yaml` (or the sole existing handoff if unspecified; if multiple exist and none is named, ask which topic to resume). Closing one handoff is not a wrap-up: re-scan `docs/plans/handoff-*.yaml` before claiming there is nothing pending, because another open file is still open work. To conserve tokens, read only the files named in `status:` / `next_action:` (skip `ARCHITECTURE.md`, `ROADMAP.md`, and `docs/archive/` unless needed). Run `git status -s` (when git is available) and inspect any `[WIP]` file to catch mid-file token cutoffs, then execute from the first `[WIP]` or `[TODO]` item, checkpoint `docs/plans/handoff-*.yaml` after each step, and delete it once all tasks and verification checks pass.

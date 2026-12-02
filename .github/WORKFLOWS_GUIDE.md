@@ -62,6 +62,7 @@ CI runs a subset of `npm run verify`: the registry, prompt, module, Android and 
   1. Open the finished workflow run.
   2. Scroll down to **Artifacts**.
   3. Download **`pedigree-debug-apk`** (easiest for testing on your own phone) or **`pedigree-release-apk`**.
+- **What it verifies first:** the unit suite plus `npm run verify:gates` — the same gate chain CI runs, so a gate added later reaches the APK build too (it used to name eight gates by hand and miss the rest).
 - **Optional release signing:** If you add `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` under **Settings → Secrets and variables → Actions**, the release APK will be signed automatically.
 
 ### 4. Export Codebase to Markdown (`export_repo_to_md.yml`) — *Save a Readable Snapshot*

@@ -29,12 +29,15 @@ export const IMP_396: ImprovementEntry = {
   invariants: [
     {
       filePath: 'src/components/ImportExportHubScreen.tsx',
-      requiredSubstrings: [
-        'exp.name',
-        'A matched record is replaced only when the file copy is newer',
-      ],
+      requiredSubstrings: ['A matched record is replaced only when the file copy is newer'],
       rationale:
-        'The extension alone labelled every spreadsheet and every pedigree document the same; the registry name is the only thing that separates them.',
+        'The extension alone labelled every spreadsheet and every pedigree document the same; the registry name is the only thing that separates them — the button itself now lives in `importExport/ExportersSection.tsx`, pinned below.',
+    },
+    {
+      filePath: 'src/components/importExport/ExportersSection.tsx',
+      requiredSubstrings: ['exp.name'],
+      rationale:
+        'The exporter button label is the one place the registry name reaches the owner; after the section moved out of the hub screen this is where that contract has to hold.',
     },
     {
       filePath: 'src/components/ExternalImporterPanel.tsx',

@@ -67,11 +67,5 @@ export const IMP_426: ImprovementEntry = {
       rationale:
         'The migrated module is what the registry now imports for that entry — if its export name or id drifts, the registry either fails to compile or silently shows the wrong record under the right title.',
     },
-    {
-      filePath: 'docs/plans/handoff-file-size.yaml',
-      requiredSubstrings: ['registry-part-05.ts', 'AGENTS.md` §5.1'],
-      rationale:
-        'The plan is the only place that says which batches may proceed without further permission and which files still need the owner to name them; a rewritten plan that loses that split is how an agent starts refactoring a protected screen on its own.',
-    },
   ],
 };

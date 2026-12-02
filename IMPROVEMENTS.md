@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (298 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (302 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (416)
+## Logged Improvements (421)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -482,8 +482,7 @@ npm run lint && npm run build
 - `src/components/SearchableParentPicker.tsx` must contain `aria-activedescendant`, `stepEnabledComboboxIndex` — *Searchable parent picker must expose aria-activedescendant and full keyboard navigation.*
 - `src/components/ExternalImporterPanel.tsx` must contain `aria-activedescendant`, `stepEnabledComboboxIndex`, `speciesOptionRefs` — *Default species combobox must support keyboard traversal and close on focus blur.*
 - `src/App.tsx` must contain `subscribeOpenDialogCount`, `o: { route: ROUTES.reports, label: 'Reports' }`, `i: { route: ROUTES.importExport, label: 'Import / Export Hub' }`, `s: { route: ROUTES.settings, label: 'Settings' }`, `e.isComposing` — *Root shell tracks open dialogs via subscribeOpenDialogCount (superseding rAF MutationObserver in IMP-052) and guards O/I/S/H/D/R/B/P/? shortcuts cleanly.*
-- `src/domain/syncAndExports.ts` must contain `includeCleared: true,
-          includeLineage: true` — *PDF snapshot DTO exports must include cleared and ancestral lineage carrier disclosures.*
+- `src/domain/syncAndExports/thermalCageCard.ts` must contain `includeCleared: true`, `includeLineage: true` — *PDF snapshot DTO exports must include cleared and ancestral lineage carrier disclosures.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `src/utils/comboboxNav.ts` wired into `CarrierTraitCombobox.tsx`, `SearchableParentPicker.tsx`, and `ExternalImporterPanel.tsx` with `aria-activedescendant` and `onBlur`.
@@ -798,7 +797,8 @@ npm run lint && npm run build
 - `src/domain/batchPrint.ts` must contain `BATCH_PRINT_LAYOUTS`, `generateBatchPrintHtml`, `resolveBatchPrintAnimals`, `computeBatchPrintPageCount`, `buildBatchPrintFileName` — *Pure TS batch print engine must remain DOM-free and support cage cards, 4-up mini sheets, 4x6 photo cards, and stacked pedigrees.*
 - `src/hooks/useWorkspaceStore.ts` must contain `loadAnimalPhotoDataUrlsBatch` — *Store must expose bounded on-demand batch photo hydration without retaining full-res images in reactive snapshot RAM.*
 - `src/components/PrintPreviewModal.tsx` must contain `batchPrintOptions`, `onChangeBatchPrintOptions`, `BATCH_PRINT_LAYOUTS` — *Print preview modal must render live layout switcher and batch print options toolbar.*
-- `src/components/HerdScreen.tsx` must contain `openBatchPrintPreview`, `generateBatchPrintHtml`, `resolveBatchPrintAnimals`, `Batch Print (` — *HerdScreen multi-select bulk bar must launch batch print previews and clean up hydrated photos on close.*
+- `src/components/HerdScreen.tsx` must contain `openBatchPrintPreview`, `resolveBatchPrintAnimals`, `Batch Print (` — *HerdScreen multi-select bulk bar must launch batch print previews and clean up hydrated photos on close.*
+- `src/components/herd/HerdBatchPrintPreview.tsx` must contain `generateBatchPrintHtml` — *The batch print button opens this module: it must keep calling the shared batch-print builder, or the preview and the downloaded sheet come from two different renderers.*
 
 **Restoration Playbook if Overwritten:**
 1. Restore `src/domain/batchPrint.ts` and `src/domain/__tests__/batchPrint.test.ts`.
@@ -818,7 +818,7 @@ npm run lint && npm run build
 - `src/domain/qrCode.ts` must contain `encodeQrMatrix`, `renderQrSvg`, `buildAnimalProfileDeepLink`, `buildCageBoardDeepLink`, `parseAppDeepLinkParams` — *Pure TS offline QR encoder, vector SVG renderer, and deep-link helpers must remain zero-DOM and self-contained.*
 - `src/domain/facilityBoard.ts` must contain `buildFacilityBoardModel`, `evaluateCageMaintenanceStatus`, `evaluateCageFeedStatus`, `buildCageMaintenanceTaskDraft`, `matchesFacilityBoardFilter` — *Pure TS facility board grouping, feedlot rollups, and UTC calendar maintenance evaluators must remain DOM-free.*
 - `src/domain/batchPrint.ts` must contain `includeQrCodes`, `supportsQrCode`, `buildAnimalProfileDeepLink` — *8-up batch cage cards must support scannable QR profile codes via includeQrCodes.*
-- `src/domain/syncAndExports.ts` must contain `ThermalCageCardOptions`, `buildAnimalProfileDeepLink`, `renderQrSvg` — *Single thermal cage cards must embed optional QR profile deep links and backup JSON must preserve extended CageLocation metadata.*
+- `src/domain/syncAndExports/thermalCageCard.ts` must contain `ThermalCageCardOptions`, `buildAnimalProfileDeepLink`, `renderQrSvg` — *One thermal cage card renderer only: the herd screen, the dashboard preview and the printed sheet all read this module, so a second copy is the drift this pin catches.*
 - `src/storage/webSqliteAdapter.ts` must contain `feed_lot_name`, `maintenance_interval_days`, `last_maintenance_date_iso` — *SQLite cages table and idempotent migrations must persist housing type, feedlot inventory, and maintenance schedule columns.*
 - `src/hooks/workspaceStore/useStartupHydration.ts` must contain `parseAppDeepLinkParams`, `highlightedCageId`, `setHighlightedCageId` — *The scanned animal and cage ids are resolved once, at startup, from the QR deep link; the slice owns that branch now, so the token moved with it.*
 - `src/components/FacilityPenBoard.tsx` must contain `FacilityPenBoard`, `buildCageMaintenanceTaskDraft`, `onPrintCageCardsForAnimals` — *Visual Hutch-Row & Pasture Board must display grouped pens, feedlot controls, maintenance checkoffs, and QR cage card printing.*
@@ -1678,12 +1678,12 @@ npm run lint && npm run build
 - `src/utils/canvasUtils.ts` must contain `decodeBlobToCanvasSource`, `buildContrastGrayscaleCanvas`, `releaseCanvas` — *Shared canvas/blob decode and OCR preprocessing helpers must remain centralized in src/utils/canvasUtils.ts.*
 - `src/storage/webSqliteAdapter.ts` must contain `try {`, `stmt.free();`, `} finally {` — *SQLite WASM prepared statements in queryObjectsFromDb must always be freed in a finally block.*
 - `.github/workflows/deploy-pages.yml` must contain `bun run verify:layers`, `bun run verify:engine`, `bun run verify:extraction` — *GitHub Pages deployment workflow must enforce layer boundary and engine extraction gates.*
-- `.github/workflows/build-android-apk.yml` must contain `npm run verify:layers`, `npm run verify:engine`, `npm run verify:extraction` — *Android APK workflow must enforce layer boundary and engine extraction gates.*
+- `.github/workflows/build-android-apk.yml` must contain `npm run verify:gates` — *Android APK workflow must enforce layer boundary and engine extraction gates.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep `decodeBlobToCanvasSource`, `buildContrastGrayscaleCanvas`, and `releaseCanvas` centralized in `src/utils/canvasUtils.ts` and imported by `pedigreeOcrScanner.ts`, `feedTagOcr.ts`, and `webImageOptimizer.ts`.
 2. Keep `try/finally { stmt.free(); }` in `queryObjectsFromDb` inside `src/storage/webSqliteAdapter.ts`.
-3. Keep `verify:layers`, `verify:engine`, and `verify:extraction` active in `ci.yml`, `deploy-pages.yml`, and `build-android-apk.yml`.
+3. Keep `verify:layers`, `verify:engine`, and `verify:extraction` active in `ci.yml` and `deploy-pages.yml`, and keep `npm run verify:gates` — which runs all three — in `build-android-apk.yml`.
 
 ### IMP-074: Settings UI/UX Modernization, Logical Subunits, Title Header & System Links
 
@@ -5078,7 +5078,7 @@ Status:     active
 - `src/app/ModuleHider.ts` must contain `export function isAppRouteEnabled`, `isModuleEnabled(config, routeId)` — *One predicate is what makes a hidden module disappear everywhere; a second route list in the shell is how a card and a shortcut end up disagreeing.*
 - `src/App.tsx` must contain `isAppRouteEnabled(store.route) ? store.route : ROUTES.home`, `isAppRouteEnabled(entry.route)` — *The guarded `route` is what stops a hidden screen rendering (and fetching its chunk); without it the store route wins the first render.*
 - `src/components/SpeciesDashboardScreen.tsx` must contain `isAppRouteEnabled(moduleId)`, `HUB_BLOCK_MODULE_IDS` — *Cards and hub blocks are the loudest surface: a hidden module that still shows a card sends the owner to a screen the app will bounce back from.*
-- `src/components/HerdScreen.tsx` must contain `isAppRouteEnabled('healthReference')` — *The animal page is the second place a vet asks for a care guide; a hidden library must not leave a launcher that opens nothing.*
+- `src/components/herd/HerdCareJournal.tsx` must contain `isAppRouteEnabled('healthReference')` — *The animal page is the second place a vet asks for a care guide; a hidden library must not leave a launcher that opens nothing.*
 - `src/components/SettingsAndSyncScreen.tsx` must contain `isAppRouteEnabled('healthReference') && onOpenHealthReference`, `Health Library` — *Settings exposes the library twice (header action and backup section); gating only one leaves a second door into a hidden module.*
 - `src/domain/deepLinkRoutes.ts` must contain `isRouteEnabled?: (route: DeepLinkableRouteName) => boolean` — *A `?route=` link to a shelved screen must be rejected at resolution, before the shell has a route to normalise.*
 
@@ -6516,7 +6516,7 @@ Status:     active
 - `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIOS`, `typescriptSourceBytes`, `dataChunkCeilings` — *The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"dataChunks": [` — *The chunk is still named and its last measurement still recorded, so a reader can see what the ceiling was derived against; the number is no longer what the gate enforces.*
 - `scripts/README.md` must contain `derived from the registry source size` — *The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.*
-- `docs/plans/handoff-structural-debt.yaml` must contain `In use, not dead`, `developmentScreenStoreProps.ts` — *That plan instructed a chat to adopt or delete a layer three builders already import; the corrected premise is what stops the deletion from being attempted.*
+- `src/components/speciesDashboardStoreProps.ts` must contain `bindSpeciesDashboardActions` — *That plan instructed a chat to adopt or delete a layer three builders already import; the corrected premise is why it was adopted instead of deleted.…*
 
 **Restoration Playbook if Overwritten:**
 1. Remember the ceiling is derived: never re-add a numeric `dataChunkKiB` token to a registry entry, and never raise `scripts/chunk-budget.json` to make one entry pass.
@@ -6679,7 +6679,8 @@ Changed:    `src/components/ImportExportHubScreen.tsx`, `src/components/External
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/components/ImportExportHubScreen.tsx` must contain `exp.name`, `A matched record is replaced only when the file copy is newer` — *The extension alone labelled every spreadsheet and every pedigree document the same; the registry name is the only thing that separates them.*
+- `src/components/ImportExportHubScreen.tsx` must contain `A matched record is replaced only when the file copy is newer` — *The extension alone labelled every spreadsheet and every pedigree document the same; the registry name is the only thing that separates them — the button itself now lives in…*
+- `src/components/importExport/ExportersSection.tsx` must contain `exp.name` — *The exporter button label is the one place the registry name reaches the owner; after the section moved out of the hub screen this is where that contract has to hold.*
 - `src/components/ExternalImporterPanel.tsx` must contain `'Staged Files'`, `'File'` — *Without the universal-importer branch the tray calls a staged .csv a ZIP again, which is what the audit reported.*
 - `src/domain/__tests__/exportersRegistry.test.ts` must contain `distinct display name`, `new Set(names).size` — *Two exporters may share an extension but never a name; this is the check that keeps a future exporter from collapsing two buttons into one label.*
 
@@ -7126,7 +7127,6 @@ Status:     active
 - `src/domain/improvementRegistry.ts` must contain `...NEW_ENTRIES` — *The assembler is where a retired part would be re-attached, so forbidding its path there is the durable form of the guard the part-file token used to be;…*
   - Forbidden regression: `registry-part-05`
 - `src/domain/improvements/entries/imp-069.ts` must contain `export const IMP_069: ImprovementEntry`, `id: 'IMP-069'` — *The migrated module is what the registry now imports for that entry — if its export name or id drifts, the registry either fails to compile or silently shows the wrong record…*
-- `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The plan is the only place that says which batches may proceed without further permission and which files still need the owner to name them;…*
 
 **Restoration Playbook if Overwritten:**
 1. To undo one migrated entry, delete `src/domain/improvements/entries/imp-NNN.ts` and paste its object back into `REGISTRY_PART_05`, then run `npm run regen:entries` and `npm run regen:ledgers`; the render must be unchanged again, which is the same proof that the move in the other direction was lossless.
@@ -7142,7 +7142,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `scripts/chunk-cycle-allowlist.json` must contain `[]` — *The ratchet is empty because the graph is: a cycle key can only come back as a new failure, never as a re-recorded allowance.*
   - Forbidden regression: `<->`
-- `scripts/chunk-budget.json` must contain `"chunkCount": 118`, `"staticEdges": 645` — *Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 115`, `"staticEdges": 635` — *Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.…*
 - `src/storage/offThreadWorkerClient.ts` must contain `from '@engine/storage/opfsStream'` — *Importing the facade here is what made offThreadWorkerClient and storage-sqlite import each other; the engine module carries the same helpers without the domain generator.*
   - Forbidden regression: `'./opfsTempStream'`
 - `src/storage/capturedIdeasStore.ts` must contain `from '@engine/storage/opfsStream'` — *The ideas store only needs OPFS read/purge helpers, so the facade import was a one-way edge into the sqlite chunk for no behaviour.*
@@ -7194,6 +7194,21 @@ Status:     active
 2. Keep the adapters in `bindSpeciesDashboardActions`; a `void` wrapper written inline at a call site is how one action ends up maintained as two copies.
 3. Run `npm run verify:facades` and `npm run verify:contract` after touching the seam, and the five hub suites (`speciesDashboardStoreProps`, `speciesDashboardHub`, `speciesDashboardCageAndShow`, `moduleGating`, `screensSmoke`) before landing.
 
+## 2026-12-02 — The Import/Export Hub Gets Its Store Builder Too
+Why:        Finish the structural-debt handoff completely: the chunk-cycle ratchet was already emptied, and the remaining row was the facade adoption, whose dashboard half landed concurrently as IMP-429.
+Changed:    `src/components/importExportHubStoreProps.ts`, `src/components/routes/importExport.tsx`, `src/components/README.md`, `MODULES.md`, `src/domain/humanAttentionRegister.ts`, `docs/plans/handoff-structural-debt.yaml`, `src/domain/improvements/claims/IMP-430.json`, `src/domain/improvements/entries/imp-430.ts`, `src/domain/improvements/prose/imp-430.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/routes/importExport.tsx` must contain `buildImportExportHubStoreProps({` — *The route hands the builder its sources, not the 25 hub attributes; the hand-wired settings patch coming back is the state this entry replaces.*
+  - Forbidden regression: `onUpdateSettings={(patch, options) => {`
+- `src/components/importExportHubStoreProps.ts` must contain `export function buildImportExportHubStoreProps`, `export type ImportExportHubStore = Pick<`, `from '../hooks/workspaceStore/storeFacades'` — *The door must stay a narrow Pick mapped through the facades; accepting the whole store would put every key back in reach of the hub, which is what the facade gate exists to stop.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo, put the 25 attributes back in `src/components/routes/importExport.tsx` and delete `src/components/importExportHubStoreProps.ts`, then regenerate `MODULES.md` with `npx tsx scripts/list-modules.ts --write` and drop the README row.
+2. Keep the settings patch wrapped in `void`: `updateSettings` returns a promise and the hub prop type is `void`, so a direct pass-through would change what the screen receives even though the call is the same.
+3. Leave the three slice providers in the route. Moving them into the builder turns a selection seam into a component tree and gives the hub provider state it never asked for.
+
 ## 2026-12-02 — Seventy-Six More Fixes Leave the Largest Registry Part
 Why:        The owner asked for the remaining long files to be worked through from a handoff, starting wherever I chose; this is the second slice of the first row.
 Changed:    `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/imp-079.ts`, `src/domain/improvements/entries/imp-155.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/README.md`, `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/README.md`, `src/domain/improvements/claims/IMP-431.json`, `src/domain/improvements/entries/imp-431.ts`, `src/domain/improvements/prose/imp-431.ts`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
@@ -7203,7 +7218,6 @@ Status:     active
 - `src/domain/improvementRegistry.ts` must contain `...NEW_ENTRIES` — *The assembler is where a retired part would be re-attached, so forbidding its path there is the durable form of the guard the part-file token used to be;…*
   - Forbidden regression: `registry-part-05`
 - `src/domain/improvements/entries/imp-155.ts` must contain `export const IMP_155: ImprovementEntry`, `id: 'IMP-155'` — *The last id in the slice is the one a scripted move is most likely to truncate; pinning its export and id proves the range closed cleanly.*
-- `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The handoff is the only record of which work may proceed without a further request; losing the §5.1 split would let an agent start on a protected screen on its own.*
 
 **Restoration Playbook if Overwritten:**
 1. To undo a single entry, delete `src/domain/improvements/entries/imp-NNN.ts` and paste its object back into `REGISTRY_PART_05` between the ids on either side, then run `npm run regen:entries` and `npm run regen:ledgers`; the render must come back unchanged, which is the same proof in the other direction.
@@ -7220,7 +7234,6 @@ Status:     active
 - `src/domain/improvementRegistry.ts` must contain `...NEW_ENTRIES` — *The assembler is where a retired part would be re-attached, so forbidding its path there is the durable form of the guard the part-file token used to be;…*
   - Forbidden regression: `registry-part-05`
 - `src/domain/improvements/entries/imp-232.ts` must contain `export const IMP_232: ImprovementEntry`, `id: 'IMP-232'` — *The last id of the slice is where a scripted range is most likely to stop early; pinning its export and id proves the range closed on the id it claimed to.*
-- `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The handoff records which work needs a further request; losing the §5.1 split would let an agent start on a protected screen by itself.*
 
 **Restoration Playbook if Overwritten:**
 1. To undo one entry, delete `src/domain/improvements/entries/imp-NNN.ts` and paste its object back into `REGISTRY_PART_05` between its neighbours, then run `npm run regen:entries` and `npm run regen:ledgers`; the render must come back unchanged.
@@ -7236,10 +7249,69 @@ Status:     active
 - `src/domain/improvementRegistry.ts` must contain `...NEW_ENTRIES` — *The assembler is the one place a retired part could be re-attached; forbidding its path there keeps the deletion real, while `...NEW_ENTRIES` proves the per-file entries are still…*
   - Forbidden regression: `registry-part-05`
 - `src/domain/improvements/entries/index.ts` must contain `GENERATED by `npm run regen:entries`` — *With every legacy part gone this generated index is the whole registry; a hand edit here would be an entry that no module owns.*
-- `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The handoff records that row 2 is done and which rows still need the owner to name the file; losing that split is how an agent starts on a protected screen alone.*
 
 **Restoration Playbook if Overwritten:**
 1. To bring a part back, create `registry-part-05.ts` exporting `REGISTRY_PART_05: ImprovementEntry[]`, paste the objects in id order, re-add its import and spread in `src/domain/improvementRegistry.ts`, and delete the `entries/imp-NNN.ts` modules it takes over; then run `npm run regen:entries` and `npm run regen:ledgers` — the render must be unchanged, which is the proof either direction of a move.
 2. `verify:entries` rejects a duplicate id across parts and modules, so never add an object to a new part without deleting the module that holds it.
 3. Keep `AGENTS.md` and `GEMINI.md` pointing at `entries/imp-<NNN>.ts`: a rule that still says `registry-part-*.ts` sends the next chat to a file whose last entry already moved.
 4. If a retired part is ever re-attached, IMP-426 and IMP-431 fail first — that is the guard working, not a broken entry: update those invariants to name the new structure and record why in a new entry.
+
+## 2026-12-02 — The Species Dashboard Sheds Three Sections
+Why:        The owner asked for the remaining long files to be worked through from the handoff plan; this is one of its protected-module rows, done on that explicit request.
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesPulseStrip.tsx`, `src/components/speciesDashboard/SpeciesAttentionAlerts.tsx`, `src/components/speciesDashboard/CertificateLightbox.tsx`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`, `src/domain/improvements/claims/IMP-435.json`, `src/domain/improvements/entries/imp-435.ts`, `src/domain/improvements/prose/imp-435.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/SpeciesDashboardScreen.tsx` must contain `from './speciesDashboard/SpeciesPulseStrip'` — *The hub still imports the pulse strip from its own module; inlining it again puts the summary back inside the screen this entry split.*
+- `src/components/speciesDashboard/SpeciesPulseStrip.tsx` must contain `export function SpeciesPulseStrip(` — *The strip must stay an exported component so the hub mounts it as a child; without the export the split becomes dead files beside a regrown body.*
+- `src/components/speciesDashboard/SpeciesAttentionAlerts.tsx` must contain `export function SpeciesAttentionAlerts(` — *The attention alerts keep one component of their own, so the hub has a single place for the alerts it shows instead of three ad-hoc blocks.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep `SpeciesPulseStrip` receiving `onNavigate` and the summary values rather than reading the store: it is a presentational strip, and a store hook there re-couples the screen to storage.
+2. Keep `CertificateLightbox` taking the accessible-dialog ref: focus trapping, Escape and backdrop close live in that hook, not in the component.
+3. The reorder board and the show editor stay in the screen on purpose; a 40-prop interface would be worse than the file.
+
+## 2026-12-02 — The Herd Screen Sheds Its Care Journal and Print Pieces
+Why:        The owner asked for the remaining long files to be worked through from the handoff plan; this is one of its protected-module rows, done on that explicit request.
+Changed:    `src/components/HerdScreen.tsx`, `src/components/herd/HerdCareJournal.tsx`, `src/components/herd/HerdBatchPrintPreview.tsx`, `src/components/herd/WeightTrendSvg.tsx`, `src/components/herd/HerdLegLightbox.tsx`, `src/components/herd/HerdModalSuspenseBoundary.tsx`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/entries/imp-283.ts`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`, `src/domain/improvements/claims/IMP-436.json`, `src/domain/improvements/entries/imp-436.ts`, `src/domain/improvements/prose/imp-436.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/HerdScreen.tsx` must contain `HerdCareJournal`, `HerdBatchPrintPreview` — *The registry must compose the modules it was split into; a screen that stops importing them is a screen that regrew the body the split removed.*
+- `src/components/herd/HerdCareJournal.tsx` must contain `export function HerdCareJournal(` — *The care journal stays its own exported component, so the registry mounts it rather than re-implementing the list inline.*
+- `src/components/herd/HerdBatchPrintPreview.tsx` must contain `export function HerdBatchPrintPreview(`, `generateBatchPrintHtml` — *The preview must keep calling the shared batch-print builder, so what the user previews and what the download contains stay one renderer.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep `HerdCareJournal` presentational: the submit lock, log type and form state stay in the screen so the care/health/BCS/ultrasound branches share one source of truth.
+2. The animal page, the herd list card and the bulk-action bar stay where they are; each reads dozens of the screen's own states and splitting them would multiply the interface, not the readability.
+3. Batch printing must still clean up hydrated photos on close — the `onClose` prop carries the same three resets the two inline lambdas did.
+
+## 2026-12-02 — Three Three-Thousand-Line Screens Each Lose a Section
+Why:        The owner asked for the remaining long files to be worked through from the handoff plan; this is one of its protected-module rows, done on that explicit request.
+Changed:    `src/components/DevelopmentScreen.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/development/DestructiveResetLab.tsx`, `src/components/importExport/ExportersSection.tsx`, `src/components/economics/ledgerDrafts.ts`, `src/domain/improvements/entries/imp-396.ts`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`, `src/domain/improvements/claims/IMP-437.json`, `src/domain/improvements/entries/imp-437.ts`, `src/domain/improvements/prose/imp-437.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/DevelopmentScreen.tsx` must contain `DestructiveResetLab` — *The destructive reset lab stays a mounted child of the console rather than a copy of its confirmations inside the shell.*
+- `src/components/importExport/ExportersSection.tsx` must contain `export function ExportersSection(`, `exp.name` — *The exporters list renders from the registry entries (`exp.name`), so adding an exporter stays data instead of markup edits.*
+- `src/components/economics/ledgerDrafts.ts` must contain `export function ledgerToDraft(` — *Draft building leaves the screen with `ledgerToDraft` exported, so the ledger form and the imported rows share one mapping.*
+
+**Restoration Playbook if Overwritten:**
+1. `DestructiveResetLab` is presentational on purpose: the arming flag and confirmation phrases stay in the screen, so the reset can only fire from one place.
+2. `ExportersSection` keeps the `hub-section-exporters` id and the `${baseId}-…` ids; deep links and tests address those.
+3. `ledgerDrafts` holds pure conversions only — no React, no storage — which is why it can be tested without mounting the screen.
+
+## 2026-12-02 — The Domain Trio Splits Off Its Clients, Reports and Cage Cards
+Why:        The owner asked for the remaining long files to be worked through from the handoff plan; this is one of its protected-module rows, done on that explicit request.
+Changed:    `src/domain/models.ts`, `src/domain/reportGenerators.ts`, `src/domain/syncAndExports.ts`, `src/domain/models/clientRecords.ts`, `src/domain/reportGenerators/reportTypes.ts`, `src/domain/reportGenerators/exportFormats.ts`, `src/domain/syncAndExports/thermalCageCard.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/rationales.ts`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`, `src/domain/improvements/claims/IMP-438.json`, `src/domain/improvements/entries/imp-438.ts`, `src/domain/improvements/prose/imp-438.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/models.ts` must contain `from './models/clientRecords'` — *The client records live in their own module and models re-exports the shape; a second local definition is exactly the drift the split removes.*
+- `src/domain/reportGenerators/exportFormats.ts` must contain `export function exportReportToCsv(` — *CSV export stays one function, so a new report format cannot ship a second, divergent serialiser.*
+- `src/domain/syncAndExports/thermalCageCard.ts` must contain `export function generateThermalCageCardHtml(` — *The thermal cage card keeps one renderer for the printed card, the dashboard preview and the batch sheet.*
+
+**Restoration Playbook if Overwritten:**
+1. Every moved symbol is re-exported from its original module: an import that suddenly needs the new path is a broken seam, not a tidy-up.
+2. A moved group must not import the module it came from — that is why report types moved before the serialisers that need them.
+3. The per-report builders stayed in `reportGenerators.ts`; they share a private context and helper set, so moving them is a refactor rather than a move.

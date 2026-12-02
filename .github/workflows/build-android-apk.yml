@@ -53,6 +53,9 @@ jobs:
       # Builds and verifies the TypeScript bridge + web bundle before packaging into Android assets.
       # Ensure Vite builds with `--base=/` so all asset URLs resolve cleanly from
       # https://appassets.androidplatform.net/index.html.
+      # One aggregate gate, not a hand-picked list: this step used to name eight of the chain's
+      # gates and silently stopped covering every gate added after that. `verify:sweep-parity`
+      # now fails if this workflow stops running `npm run verify:gates` or hand-picks one again.
       - name: Install PWA dependencies & run verification suite
         run: |
           if [ -f bun.lock ] || [ -f bun.lockb ]; then
@@ -62,15 +65,8 @@ jobs:
           else
             npm install --legacy-peer-deps --no-audit --no-fund
           fi
-          npm run verify:improvements
-          npm run verify:naming
-          npm run verify:prompts
-          npm run verify:layers
-          npm run verify:engine
-          npm run verify:extraction
-          npm run verify:dual-audience
           npm test
-          npm run lint
+          npm run verify:gates
 
       - name: Build production PWA bundle (root path)
         env:
