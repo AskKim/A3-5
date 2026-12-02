@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1415
-- **Reusable Framework (non-content-specific):** 68 (4.8%)
-  - Engine Foundation (`src/engine/`): 36
+- **Total Non-Test Source Modules:** 1418
+- **Reusable Framework (non-content-specific):** 69 (4.9%)
+  - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1347 (95.2%)
-  - Domain Engines (`src/domain/`): 1083
+- **Content-Specific Modules:** 1349 (95.1%)
+  - Domain Engines (`src/domain/`): 1085
   - App Composition & Configs (`src/app/`): 35
   - Storage Adapters & Workers (`src/storage/`): 33
   - Native Bridge (`src/native/`): 1
@@ -32,9 +32,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (68)
+## 1. Reusable Framework / Non-Content-Specific Modules (69)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (36)
+### Engine Foundation (`src/engine/`, `@engine/*`) (37)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -73,6 +73,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/storage/resilientStorageAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/sqliteWasmStorageAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/storageAdapter.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/storage/trackedTransaction.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/sync/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 
 ### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (20)
@@ -119,9 +120,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1347)
+## 2. Content-Specific Modules (1349)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (1083)
+### Domain Engines & Compatibility Facades (`src/domain/`) (1085)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -617,6 +618,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-546.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-547.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-548.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-549.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/granularity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-001.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1132,6 +1134,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/prose/imp-546.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-547.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-548.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-549.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/rationales.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/registry-part-01.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1199,9 +1202,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/syncAndExports/thermalCageCard.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncConflictExpiry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncOutbox.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/syncOutbox/conflictTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncOutbox/diffing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncOutbox/merge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/syncOutbox/types.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncRetention.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/taskMaster.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/themePalette.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

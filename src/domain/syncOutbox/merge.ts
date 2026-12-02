@@ -48,7 +48,7 @@ import {
   type SyncEntityType,
   type SyncOperation,
 } from '../inputSanitization';
-import type { SyncConflictEntry } from './types';
+import type { SyncConflictEntry } from './conflictTypes';
 import { compareSameEntitySyncOperations, compareSyncOperations } from './diffing';
 import {
   bumpGenericRecordRevision,

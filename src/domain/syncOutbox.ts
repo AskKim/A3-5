@@ -21,9 +21,7 @@
 import type { SyncEntityType, SyncOperation } from './inputSanitization';
 export type { SyncEntityType, SyncOperation };
 
-// Declared in `./syncOutbox/types` so the merge half can name it without importing this barrel
-// back; that import edge is a cycle in the module graph even though the type erases.
-export type { SyncConflictEntry } from './syncOutbox/types';
+export type { SyncConflictEntry } from './syncOutbox/conflictTypes';
 
 /** Delta file exchanged between devices. */
 export interface DeltaExportFile {

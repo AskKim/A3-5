@@ -2,15 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The audit row that records two devices writing the same field, kept in its
- * own module so both halves of the outbox can name it.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * `SyncConflictEntry` used to be declared in `src/domain/syncOutbox.ts`, which then imports the
- * `syncOutbox/merge.ts` half. `merge.ts` needing the type meant importing the barrel back, and the
- * architecture suite counts that import edge as a cycle (`syncOutbox.ts -> merge.ts ->
- * syncOutbox.ts`) even though the type erases at compile time. Declaring it here breaks the edge at
- * the cause: the barrel re-exports it, so every existing import keeps working.
+ * PART 1 — FOR HUMANS: The shape of one recorded collision between two devices.
+ * PART 2 — FOR AI / DEVELOPERS: Lives apart from `syncOutbox.ts` so `merge.ts` can name the
+ * type without importing the barrel that re-exports it — that import was the outbox cycle.
  */
 import type { SyncEntityType } from '../inputSanitization';
 
