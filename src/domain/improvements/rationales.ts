@@ -98,7 +98,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-309#src/components/AdminScreen.tsx#1':
     'Admin is read as a tool list, so the chart belongs one door away, where it can be long without hiding the tools.',
   'IMP-305#scripts/verify-facades.ts#1':
-    'The seam is only real if a component cannot walk around it, so the rule lives in a gate with no allowlist rather than in a reviewer\'s memory.',
+    "The seam is only real if a component cannot walk around it, so the rule lives in a gate with no allowlist rather than in a reviewer\\'s memory.",
   'IMP-305#src/hooks/workspaceStore/storeFacades.ts#1':
     'A screen that only names a shape should not import the store module to do it; exporting the shapes here keeps the facade the single door.',
   'IMP-305#package.json#1':
@@ -108,7 +108,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-306#src/app/README.md#1':
     'The folder README names every module in it; a retired shim that stays documented is a shim the next reader will import.',
   'IMP-300#scripts/verify-plans.ts#1':
-    'The default output is rendered on every reply, so it carries counts and this chat\'s topic only; the names live behind --verbose where the tokens are worth spending.',
+    "The default output is rendered on every reply, so it carries counts and this chat\\'s topic only; the names live behind --verbose where the tokens are worth spending.",
   'IMP-300#GEMINI.md#1':
     'The startup line is generated from the gate rather than remembered, so the protocol and the script cannot disagree about what is open or held.',
   'IMP-298#src/storage/localSyncChannels.ts#1':
@@ -182,7 +182,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-007#src/storage/webSqliteAdapter.ts#1':
     'Single-transaction SQLite batch methods prevent O(N) disk/IDB flushes on bulk edits.',
   'IMP-008#vite.config.ts#1':
-    'Hardcoding `basePath = \'/\'`, `hmr: false`, and `watch: null` prevents AI Studio from prompting for `VITE_BASE_PATH` or `DISABLE_HMR`.',
+    "Hardcoding `basePath = \\'/\\'`, `hmr: false`, and `watch: null` prevents AI Studio from prompting for `VITE_BASE_PATH` or `DISABLE_HMR`.",
   'IMP-008#.env.example#1':
     'Omitting `VITE_BASE_PATH` and `DISABLE_HMR` from `.env.example` prevents AI Studio from prompting for unconfigured env vars.',
   'IMP-008#.github/workflows/ci.yml#1':
@@ -865,8 +865,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'DevelopmentScreen must keep the title header open with an Open All Sections toggle, make all 15 subunits collapsible, and surface OPFS inspection, snapshot footprint, browser compatibility matrix, and live handle telemetry.',
   'IMP-062#.github/workflows/build-android-apk.yml#1':
     'Android APK CI must install devDependencies without NODE_ENV=production and apply NODE_ENV=production strictly to the Vite production build step.',
-  'IMP-062#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/PedigreeAssetPathHandler.kt#1':
-    'Android WebView asset handler must serve status.json with Cache-Control: no-cache alongside version.json.',
   'IMP-062#src/storage/webSqliteAdapter.ts#1':
     'Primary IndexedDB writes must catch QuotaExceededError, purge OPFS /tmp and non-essential fallback caches, and retry once before failing.',
   'IMP-062#src/features/document-export/printStagePresenters.ts#1':
@@ -1006,7 +1004,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-074#src/components/SettingsAndSyncScreen.tsx#1':
     'SettingsAndSyncScreen must include the title header, quick links for about, developer and help, and the About prompts link gated on that owned module.',
   'IMP-074#src/components/settingsScreenStoreProps.ts#1':
-    'The Admin entry point moved from the shell\'s settings block into the builder (IMP-393); the prop-level pin follows it so a builder that forgets it cannot compile as if Admin were reached from somewhere else.',
+    "The Admin entry point moved from the shell\\'s settings block into the builder (IMP-393); the prop-level pin follows it so a builder that forgets it cannot compile as if Admin were reached from somewhere else.",
   'IMP-074#src/components/AboutModal.tsx#1':
     'AboutModal must present app details, offline architecture, and AGPL-3.0 license.',
   'IMP-074#src/App.tsx#1':
@@ -1285,10 +1283,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The sanitizers callers actually use stay; removing the unused helper must not take the live ones with it.',
   'IMP-456#src/app/pedigreeAppWiring.ts#1':
     'The wiring entry points that are still referenced must survive a future purge of this file.',
-  'IMP-457#src/app/ports/cloudAppFolderSync.ts#1':
-    'The port is a pass-through, not a fork: if it stops re-exporting the storage module, the screens and the engine drift apart.',
-  'IMP-457#src/components/SettingsAndSyncScreen.tsx#1':
-    'The component must keep asking the app layer for the capability; a direct storage import is the coupling this slice removed.',
   'IMP-458#src/hooks/workspaceStore/syncStateSlice.tsx#1':
     'The handlers object is what keeps the callback list in one place; if the slice goes back to listing each callback in the value and the deps separately, the duplication returns.',
   'IMP-086#src/domain/improvementRegistry.ts#1':
@@ -1768,7 +1762,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-190#prompts/preflight/uni/templates/pf-launcher-uni-clean.md#1':
     'The clean template re-arms the launcher and `preflight:lint` compares the two preambles, so a reset must not restore the duplicated wording.',
   'IMP-191#prompts/preflight/uni/run/core-hygiene.md#1':
-    'Without the scope line the track reads as "all data": the sample dataset goes unexamined while a user\'s own records look like a finding, which is the one outcome that would make the app worse.',
+    'Without the scope line the track reads as "all data": the sample dataset goes unexamined while a user\\\'s own records look like a finding, which is the one outcome that would make the app worse.',
   'IMP-192#prompts/preflight/uni/manifest/preflight.manifest.json#1':
     'The step entry is what makes the audit run: remove it from the manifest and the launcher simply stops scheduling the single list of safety rules.',
   'IMP-192#prompts/preflight/uni/run/core-hygiene.md#1':
@@ -2322,7 +2316,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-308#prompts/preflight/uni/run/spaghetti-audit.md#1':
     'The lock line and the report path are the whole contract: without them the step starts editing source or writes nowhere reproducible.',
   'IMP-308#prompts/preflight/uni/run/memory-audit.md#1':
-    'Same contract for the memory audit, plus its own triage wording so the two audits cannot overwrite each other\'s status line.',
+    "Same contract for the memory audit, plus its own triage wording so the two audits cannot overwrite each other\\'s status line.",
   'IMP-308#src/domain/promptsCatalog.ts#1':
     'Audit output is not a prompt: without the exclusion the Prompts Directory lists reports as executable instructions and the inventory test fails.',
   'IMP-310#src/domain/improvements/entries/index.ts#1':
@@ -2682,7 +2676,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-382#package.json#1':
     'The whole honesty fix is the two printed lines; a future tidy-up of either script that drops its trailing print silently restores a green half that reads like a full pass.',
   'IMP-382#AGENTS.md#1':
-    'These three are the runner reality the split half runs into, and each was written because an agent guessed wrong in a live session: a five-minute cloud shell that cannot finish `verify:coverage` (a timeout is not a pass), a base commit that needs building without `git stash -u` moving the owner\'s untracked work, and a bundle budget raised by another chat\'s merge. Losing a line here sends the next agent back to the same dead ends.',
+    "These three are the runner reality the split half runs into, and each was written because an agent guessed wrong in a live session: a five-minute cloud shell that cannot finish `verify:coverage` (a timeout is not a pass), a base commit that needs building without `git stash -u` moving the owner\\'s untracked work, and a bundle budget raised by another chat\\'s merge. Losing a line here sends the next agent back to the same dead ends.",
   'IMP-382#scripts/README.md#1':
     'The scripts index is where a reader learns what each half proves; it must keep saying that neither green half is the full verification.',
   'IMP-383#AGENTS.md#1':
@@ -2736,7 +2730,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-389#src/domain/planClaims.ts#1':
     'The repair is one pure rule, so the CLI, the hook and the gate cannot disagree about which half wins; deleting it makes the marker writable by two chats again.',
   'IMP-389#scripts/plan-claim.ts#1':
-    'Without the command the only cure for a divergent pair is a hand edit of another chat\'s marker, which is the collision this removes.',
+    "Without the command the only cure for a divergent pair is a hand edit of another chat\\'s marker, which is the collision this removes.",
   'IMP-389#scripts/post-git-merge.sh#1':
     'The hook is what makes it automatic: a merge that never calls reconcile ships the stale marker and `verify:plans` fails on main for every chat.',
   'IMP-389#scripts/verify-plans.ts#1':
@@ -2750,7 +2744,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-392#vitest.config.ts#2':
     'The faster worker count is only safe while each test file still gets its own module world; turning isolation off to win more seconds fails 16 files on shared state.',
   'IMP-393#src/components/settingsScreenStoreProps.ts#1':
-    'The calendar gate is the one decision in this mapping that is not a rename: moving it into the shell would make the screen\'s launcher depend on who renders it, which is what the seam removes.',
+    "The calendar gate is the one decision in this mapping that is not a rename: moving it into the shell would make the screen\\'s launcher depend on who renders it, which is what the seam removes.",
   'IMP-393#src/components/routes/settings.tsx#1':
     'The settings route keeps one spread and no per-prop mapping; a hand-added attribute beside it is the regression this entry measures. The spread moved out of the boot shell with IMP-410.',
   'IMP-393#src/components/__tests__/settingsScreenStoreProps.test.tsx#1':
@@ -2868,7 +2862,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-410#scripts/hidden-omission-plan.ts#1':
     'The hider reads the route folder, not `src/App.tsx`; reverting to the shell parse would leave every hidden module shipping its screen while the gate still passed.',
   'IMP-411#src/domain/importers/herdBossImporter.ts#1':
-    'The pedigree rule matches on separators rather than `\\b`: `_` is a word character in JS, so `\\bpedigree\\b` silently skipped `pedigree_links.csv` and everything downstream inherited an animals-shaped table.',
+    'The pedigree rule matches on separators rather than `\\\\b`: `_` is a word character in JS, so `\\\\bpedigree\\\\b` silently skipped `pedigree_links.csv` and everything downstream inherited an animals-shaped table.',
   'IMP-411#src/domain/__tests__/exportersRegistry.test.ts#1':
     'One animals table per bundle is the assertion that would have failed before the fix: two of them meant the link rows rebuilt the animals they reference with no sex and no birth date.',
   'IMP-412#src/domain/planClaims.ts#1':
@@ -2904,7 +2898,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-417#scripts/siteIdentity.ts#1':
     'The ownership proof must come from the build environment, never the tree: a committed verification value is a leaked secret, and a placeholder file is a failed verification the owner would discover in the console.',
   'IMP-418#scripts/verify-reflow-browser.ts#1':
-    'Measured coverage has to be the coverage a link can reach: `DEEP_LINKABLE_ROUTE_NAMES` narrows the sweep to the screens a fresh profile can open, because `?route=` silently falls back to the dashboard for every other name — the difference between measuring a screen and measuring the dashboard twelve times. `routeTitles` carries each route\'s own name and `ROUTE_TITLES name` is the assertion that the page answered to it, which is what turns that fallback into a failure instead of a pass. `firstReadableLine` and `browser process exited` are the readable half: a mid-sweep crash must name the route, the viewport and the count taken, not Playwright\'s bare "Target page, context or browser has been closed".',
+    'Measured coverage has to be the coverage a link can reach: `DEEP_LINKABLE_ROUTE_NAMES` narrows the sweep to the screens a fresh profile can open, because `?route=` silently falls back to the dashboard for every other name — the difference between measuring a screen and measuring the dashboard twelve times. `routeTitles` carries each route\\\'s own name and `ROUTE_TITLES name` is the assertion that the page answered to it, which is what turns that fallback into a failure instead of a pass. `firstReadableLine` and `browser process exited` are the readable half: a mid-sweep crash must name the route, the viewport and the count taken, not Playwright\\\'s bare "Target page, context or browser has been closed".',
   'IMP-418#scripts/verify-reflow.ts#1':
     'The pinned sweep list has to agree with what the browser can measure in both directions: a route that becomes deep-linkable and is missing from `SWEPT_ROUTES` fails until it is swept, and a `SWEPT_ROUTES` entry no `?route=` link can open fails too, because that entry claims a measurement the app would serve as the dashboard. The `link-openable route(s)` PASS line is where the routes nobody can link to are named, so a screen is never invisible by omission.',
   'IMP-418#scripts/README.md#1':
@@ -2966,7 +2960,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-429#src/components/SpeciesDashboardScreen.tsx#1':
     'The screen takes the facade door and asks the seam for its adapter calls; the optional flat action prop is what the old forty-six-attribute interface looked like, so its return is the regression this pin catches.',
   'IMP-429#src/components/speciesDashboardStoreProps.ts#1':
-    'The screen\'s door is a Pick of the store rather than the whole surface, and the adapters live in one exported function: accepting `WorkspaceStore` here would put every key back in reach of the hub.',
+    "The screen\\'s door is a Pick of the store rather than the whole surface, and the adapters live in one exported function: accepting `WorkspaceStore` here would put every key back in reach of the hub.",
   'IMP-429#src/components/routes/dashboard.tsx#1':
     'The route hands the builder its sources; the species the hub is on now comes from the store, so a route-level species name would be a second copy of it.',
   'IMP-429#src/components/__tests__/speciesDashboardStoreProps.test.tsx#1':
@@ -3119,16 +3113,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import. The reader moved here with IMP-475, so the pin follows the code.',
   'IMP-455#AGENTS.md#1':
     'The rule has to carry the measurement that justifies it: without the wall clock the next reader is back to guessing that the suite cannot fit, and without the *not run* wording the honest fallback line disappears with it.',
-  'IMP-475#src/domain/syncAndExports.ts#1':
-    'The seven parse helpers stay reachable through the sync/export module: the exporter registry, the archive reader and the suite import them from there, so the split moved the bodies, not the public door.',
   'IMP-475#src/domain/workspaceBackupParsing.ts#1':
-    'Every entity-family reader lives in the new module, and the vault-envelope refusal is part of that contract: a JSON file that is not this app\'s backup must fail here, before any record family is written.',
+    "Every entity-family reader lives in the new module, and the vault-envelope refusal is part of that contract: a JSON file that is not this app\\'s backup must fail here, before any record family is written.",
   'IMP-475#src/domain/__tests__/syncAndExports.test.ts#1':
     'The suite has to keep exercising the public entry point on both sides of the split - parse in, export out - because a moved reader the test no longer reaches can silently diverge from the writer.',
   'IMP-054#src/domain/workspaceBackupParsing.ts#1':
     'The two renamed marketplace fields have to survive the move into the parser module: an older backup that still says breederEmail or askingPriceCents must import without losing the seller contact or the asking price.',
   'IMP-231#src/domain/workspaceBackupParsing.ts#1':
-    'The workspace-vocabulary rename is only safe if the reader accepts both names and a real boolean for the onboarding flag; anything stricter drops an existing workspace\'s name on restore.',
+    "The workspace-vocabulary rename is only safe if the reader accepts both names and a real boolean for the onboarding flag; anything stricter drops an existing workspace\\'s name on restore.",
   'IMP-461#src/storage/localSyncChannels.ts#1':
     'The runner is the only place the transaction is tracked now; if that call disappears, nothing aborts or untracks these transactions and a save can hang on a stalled write.',
   'IMP-462#src/domain/syncOutbox.ts#1':
@@ -3140,57 +3132,84 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-482#src/app/moduleSharedCode.ts#1':
     'The shared-code register is the honest half of "why is this code still here?"; without `keptBy` the gate cannot prove the statement, and the entry becomes an excuse.',
   'IMP-465#src/domain/improvements/registryBudget.ts#1':
-    'The registry budget has to stay a pure calculation with an explicit per-entry cost, or the next ledger growth is discovered only when the bundle gate fails on an unrelated commit.',
+    'The policy is what makes a new field a compile error, and the per-entry allowance is what separates one more fix from one more field on all of them; removing either returns the registry to runaway growth.',
   'IMP-465#scripts/verify-improvements.ts#1':
-    'The gate must measure the registry the same way the build does and be able to re-record the ceiling, so a measured raise is a reviewed number instead of a silent drift.',
+    'The gate has to measure the tree itself and be the only way a cap moves, or the budget becomes a comment that drifts from the payload it describes.',
   'IMP-465#src/domain/improvements/README.md#1':
-    'The README names the budget module and its json so a new entry author finds the ceiling before adding fields to the registry.',
-  'IMP-053#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
-    'The client-register slice must keep loading `clientCrm` dynamically: this entry bought the cold-start split by keeping the CRM modules off the boot path, and a static import here puts them back.',
-  'IMP-282#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
-    'Backup import stays in the collection actions so it reuses the same revision, outbox and reload order as every other save instead of growing a second write path.',
-  'IMP-355#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
-    'Reminder creation lives in this slice so the flat-collection tests exercise the one action path that creates CRM tasks, tombstones and reminders alike.',
+    'The folder README is what a chat reads before adding a field; a guard it does not mention is a surprise failure in somebody else’s commit.',
   'IMP-466#src/domain/improvements/rationales.ts#1':
-    'The map is the only home for invariant prose: a key that stops resolving fails the gate, so an entry cannot quietly lose the sentence that explains why its invariant exists.',
+    'The map is the only home for an explanation after this row, so an entry whose key is missing leaves its invariant unexplained and the suite fails on it.',
   'IMP-466#src/domain/improvements/registryBudget.ts#1':
-    'The budget counts inline rationale bytes and dead keys, which is what keeps the prose lazy and turns an orphaned key into a build failure instead of dead weight.',
+    'Zero inline bytes and zero dead keys are the ratchet that keeps the evacuation done; without the measure, the next inline rationale or orphan explanation is invisible again.',
   'IMP-466#src/domain/improvements/README.md#1':
-    'The README tells the next author that entries must not carry their own rationale prose, so the lazy-map rule survives a rewrite of the entry template.',
+    'The folder README is what a chat reads before logging; an explanation rule it does not state is a private convention that will be broken.',
+  'IMP-467#src/domain/ledgerContract.ts#1':
+    'The contract owns the shape: if the Id line leaves the shape block or the parser, a new entry renders ungreppable again and nothing fails.',
+  'IMP-467#src/domain/improvementRegistry.ts#1':
+    'The renderer is the only place that decides what an id line looks like in both shapes; a second copy elsewhere would drift from the parser.',
+  'IMP-467#src/domain/improvements/types.ts#1':
+    'The field was never populated and its removal is what lets `Changed:` be a path list, so it must not creep back as a dead property.',
+  'IMP-467#IMPROVEMENTS.md#1':
+    'The ledger itself is the proof: a regenerated file without Id lines or with the stale milestone section means the render was bypassed.',
   'IMP-481#src/hooks/useWorkspaceStore.ts#1':
-    'A failed save, a lost read and a full disk have to name themselves in fixed phrases; otherwise the owner sees a button that did nothing and no way to tell why.',
+    'A full disk must surface as a message naming the action, not a silent no-op; the safeguard keeps the session usable while making the failed write visible.',
   'IMP-481#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
-    'The suite pins the exact wording and the keep-the-local-write path, which is the part a later refactor is most likely to swallow while the UI still looks fine.',
+    'The test is the proof this path stays covered: it forces the scheduler throw and asserts the local write survives while the failure is reported.',
   'IMP-481#src/domain/importers/herdBossImporter.ts#1':
-    'A per-entry parse error must report how many entries could not be read while importing the rest, or one bad row silently discards a whole file.',
+    'One unreadable entry must be counted and reported without discarding the rest of the file; a silent skip turns a corrupt import into missing animals.',
   'IMP-481#src/storage/localSyncChannels.ts#1':
-    'An unreadable sync checkpoint or folder handle must say so, because silently falling back rewrites the next checkpoint over the old one.',
+    'A checkpoint that cannot be read is a resync, not a crash; logging it is what distinguishes a lost handle from a lost workspace.',
   'IMP-481#src/storage/opfsStorage.ts#1':
-    'An unreadable OPFS vault backup must be reported by name, otherwise the panel shows an empty vault that reads as data loss.',
+    'The backup read failure decides whether restore proceeds; a swallowed rejection would present an empty vault as a valid one.',
   'IMP-481#src/engine/storage/opfsStream.ts#1':
-    'The stream reader error callback is the only place a mid-read failure can surface; dropping it turns a partial read into a silent truncation.',
+    'The stream adapter reports read errors through its callback so the caller decides; dropping the error here loses the only signal that a chunk failed.',
   'IMP-481#src/engine/bridge/platformBridge.ts#1':
-    'Bridge rejections must come back as named codes, or a failed external URL open or host teardown reads as success in the UI.',
+    'Each bridge failure carries its own code so diagnostics can tell an external URL refusal from a post failure from a teardown failure.',
   'IMP-481#src/native/pedigreeBridge.ts#1':
-    'The incoming-file listener must report its failure, because a silent listener is indistinguishable from a host that never sent a file.',
+    'An incoming-file listener that fails silently means the feature simply stops working; the code makes that visible in the diagnostics log.',
   'IMP-481#src/storage/reminderScheduler.ts#1':
-    'A due reminder that cannot be shown has to report, or the notification path looks healthy while reminders quietly stop arriving.',
+    'A reminder that cannot be shown is user-visible data loss; logging the due reminder keeps the failure auditable.',
   'IMP-481#src/app/ports/incomingFile.tsx#1':
-    'A file that cannot be decoded must name itself and be dropped visibly, so the owner learns why an import did nothing instead of retrying it.',
+    'A dropped, undecodable incoming file must be named, because otherwise a share from another app looks like it succeeded.',
+  'IMP-475#src/domain/syncAndExports.ts#1':
+    'The seven parse helpers stay reachable through the sync/export module: the exporter registry, the archive reader and the suite import them from there, so the split moved the bodies, not the public door.',
+  'IMP-468#src/domain/improvements/granularity.ts#1':
+    'The three halves are one behaviour: a quiet day is audited at its newest ledger day, the overlap set includes invariant paths, and a component or prompt tree resolves to a topic instead of the category default.',
+  'IMP-468#src/domain/__tests__/granularity.test.ts#1':
+    'The quiet-day case is exactly what the old audit reported as nothing; pinning it is what stops a later change from silently restoring the empty report.',
+  'IMP-053#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
+    'The lazy import is the boundary: client and CRM stores must keep loading on demand rather than riding the workspace store boot chunk.',
+  'IMP-282#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
+    'The archive import must stay reachable from the split hook module; moving it out of the store without this export would quietly drop .zip restore.',
+  'IMP-355#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
+    'Reminder creation lives with the CRM actions after the split; the store facade must keep delegating to it.',
   'IMP-483#src/hooks/workspaceStore/useCollectionActions.ts#1':
-    'The entry hook keeps the deps type exported and builds the same return shape from the family hooks, so callers see one API and the split stays invisible to screens.',
+    'The facade is the only door: the dependency type and the per-domain hooks are what let a screen import actions without reaching into a store module.',
   'IMP-483#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
-    'The finance family owns ledger and youth-project actions end to end, so a money edit keeps one place to change and one queue to enqueue on.',
+    'Ledger and youth-project actions keep their own module so a finance edit does not pull the whole collection surface into a chunk.',
   'IMP-483#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
-    'Reservations and waitlist entries share a family because they are saved and deleted against the same client register; splitting them again would fork the reload order.',
+    'Reservations and waitlist actions stay together here because they share the same client register state.',
   'IMP-483#src/hooks/workspaceStore/collectionLogActions.ts#1':
-    'Wool harvests and journal entries belong to one log family, so the tombstone and revision rules are written once for every log-shaped record.',
+    'Wool and journal actions move together: both are append-only records edited from the same screen.',
   'IMP-483#src/hooks/workspaceStore/collectionJudgeNotebookActions.ts#1':
-    'Judge clubs and judge expenses travel together, because an expense is only meaningful against a club and both must reload through the same action.',
+    'Judge club and expense actions belong with the notebook they edit; splitting them would duplicate the notebook lookup.',
   'IMP-483#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
-    'CRM reminders stay their own family so the task-creation path and its notification scheduling are not dragged into the finance or log slices.',
+    'The reminder action is the CRM hook outward edge; keeping it here means one module owns task creation.',
   'IMP-483#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
-    'Import is its own family so the byte-archive and JSON paths can be tested without mounting the other action groups, and it still writes through the shared queue.',
+    'Both import paths stay behind one hook so a screen can offer JSON and archive restore without knowing which reader runs.',
   'IMP-483#src/hooks/__tests__/collectionActions.test.tsx#1':
-    'The harness mounts the composed entry hook with stubbed deps, which is what proves the split kept the public shape the screens already call.',
+    'The suite exercises the composed facade, which is the only shape a screen uses; per-module tests would miss a missing delegation.',
+  'IMP-457#src/app/ports/cloudAppFolderSync.ts#1':
+    'This file carries part of this slice; the pin is what stops a later refactor from dropping that part silently.',
+
+  'IMP-062#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/PedigreeAssetPathHandler.kt#1':
+    'The wrapper resolves the status page through this handler; a path it stops special-casing is how a release APK silently loses its offline status screen.',
+  'IMP-457#src/components/SettingsAndSyncScreen.tsx#1':
+    'The screen takes cloud app-folder sync through its app port rather than reaching into storage, which is what keeps the screen renderable without a real cloud folder.',
+  'IMP-486#src/components/speciesDashboard/NewTaskForm.tsx#1':
+    'The add-chore form is exported on its own so it can be rendered, typed and tested without mounting the whole species dashboard.',
+  'IMP-486#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted form with the same submit and category props; a second inline copy is how the tested form and the shipped one drift apart.',
+  'IMP-486#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
+    'The render test is the proof that the moved form still appears inside the hub with its Add Chore and Save Chore labels.',
 };
