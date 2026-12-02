@@ -3264,4 +3264,36 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The dashboard must mount the extracted header with the same view-mode and board handlers; an inline copy is how the tested toolbar and the shipped one drift.',
   'IMP-493#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The render test proves the extracted header still shows its housing-mode control and Add Location action inside the hub.',
+  'IMP-495#src/components/speciesDashboard/CageOccupantChips.tsx#1':
+    '`export function CageOccupantChips` is the one definition this slice moved, and the invariant pins it so "the cage occupant chips stand alone" cannot be undone by re-inlining the markup.',
+  'IMP-495#src/components/SpeciesDashboardScreen.tsx#1':
+    'The screen composes the extracted part (<SpeciesCagesList) rather than a copy, which is the only thing that keeps "the cage occupant chips stand alone" from becoming a second inline definition.',
+  'IMP-495#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
+    '`export function SpeciesCagesList` is the one definition this slice moved, and the invariant pins it so "the cage occupant chips stand alone" cannot be undone by re-inlining the markup.',
+  'IMP-499#src/components/speciesDashboard/CagesNewCageForm.tsx#1':
+    '`export function CagesNewCageForm` is the one definition this slice moved, and the invariant pins it so "the new location form stands alone" cannot be undone by re-inlining the markup.',
+  'IMP-499#src/components/SpeciesDashboardScreen.tsx#1':
+    'The screen composes the extracted part (<CagesNewCageForm) rather than a copy, which is the only thing that keeps "the new location form stands alone" from becoming a second inline definition.',
+  'IMP-499#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render suite drives the extraction through the dashboard, so "the new location form stands alone" is proved against the states a keeper reaches instead of only compiling.',
+  'IMP-500#src/components/speciesDashboard/SpeciesShowsHeader.tsx#1':
+    '`export function SpeciesShowsHeader` is the one definition this slice moved, and the invariant pins it so "the shows header stands alone" cannot be undone by re-inlining the markup.',
+  'IMP-500#src/components/SpeciesDashboardScreen.tsx#1':
+    'The screen composes the extracted part (<SpeciesShowsHeader) rather than a copy, which is the only thing that keeps "the shows header stands alone" from becoming a second inline definition.',
+  'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render suite drives the extraction through the dashboard, so "the shows header stands alone" is proved against the states a keeper reaches instead of only compiling.',
+  'IMP-501#src/storage/localSyncChannels.ts#1':
+    '`export interface RunTrackedTxOptions<T>` is the one definition this slice moved, and the invariant pins it so "the sync channels leave transaction arms to one runner" cannot be undone by re-inlining the markup.',
+  'IMP-501#src/storage/__tests__/runTrackedTx.test.ts#1':
+    'The render suite drives the extraction through the dashboard, so "the sync channels leave transaction arms to one runner" is proved against the states a keeper reaches instead of only compiling.',
+  'IMP-502#src/components/DialogShell.tsx#1':
+    '`export function DialogShell` is the one definition this slice moved, and the invariant pins it so "dialogs share one shell" cannot be undone by re-inlining the markup.',
+  'IMP-503#src/components/__tests__/activeSpeciesDataFixture.ts#1':
+    'The render suite drives the extraction through the dashboard, so "the component suites share one activespeciesdata builder" is proved against the states a keeper reaches instead of only compiling.',
+  'IMP-504#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
+    '`export function SpeciesCagesList` is the one definition this slice moved, and the invariant pins it so "the cages list body moves out" cannot be undone by re-inlining the markup.',
+  'IMP-504#src/components/SpeciesDashboardScreen.tsx#1':
+    'The screen composes the extracted part (<SpeciesCagesList) rather than a copy, which is the only thing that keeps "the cages list body moves out" from becoming a second inline definition.',
+  'IMP-504#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render suite drives the extraction through the dashboard, so "the cages list body moves out" is proved against the states a keeper reaches instead of only compiling.',
 };
