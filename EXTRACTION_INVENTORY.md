@@ -1275,6 +1275,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-468.ts` — `pedigree-domain` — The written explanation for IMP-468, kept out of the boot payload.
 - `src/domain/improvements/entries/imp-468.ts` — `pedigree-domain` — The fold-in advice now looks at the day the log actually ends on, counts the paths the invariants pin as well as the files the entry lists, and knows where c...
 
+
 ## 2. `src/features/` File-by-File Inventory (20 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.
