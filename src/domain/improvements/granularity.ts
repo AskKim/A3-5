@@ -13,7 +13,8 @@
  * advice is aimed at the entry that has not been written yet.
  */
 
-import type { ImprovementEntry } from './types';
+import { DEFAULT_IMPROVEMENT_TOPIC, improvementTopicLabel } from './topics';
+import type { ImprovementEntry, ImprovementTopicId } from './types';
 
 /** One advisory note about how an entry was logged. Never a gate failure. */
 export interface GranularityWarning {
@@ -92,6 +93,75 @@ function normalizePath(filePath: string): string {
   return filePath.trim().replace(/^\.?\//, '');
 }
 
+/**
+ * Where a thread of work lives on disk, most specific first.
+ *
+ * Order is the tie-break: an entry touching both `src/domain/improvements/` and a gate script is a
+ * `ledger-registry` entry, because that is the work a reader would look for there. Bookkeeping paths
+ * are already gone (`workingFiles`), so regenerating `IMPROVEMENTS.md` never classifies an entry.
+ */
+const TOPIC_PATH_RULES: readonly { topic: ImprovementTopicId; pattern: RegExp }[] = [
+  {
+    topic: 'ledger-registry',
+    pattern:
+      /^(?:src\/domain\/(?:improvements\/|improvementRegistry\.ts$|ledgerContract\.ts$|promptRegistry\.ts$)|scripts\/(?:regen-ledgers|verify-improvements|verify-prompts|verify-entries|registry-entries|improvement-id|prompt-registry)\b)/,
+  },
+  {
+    topic: 'plan-protocol',
+    pattern:
+      /^(?:docs\/plans\/|docs\/handoff-state\.json$|scripts\/(?:verify-plans|plans-claim|handoff-sync|agent-rules)\b)/,
+  },
+  {
+    topic: 'release-android',
+    pattern:
+      /^(?:android-wrapper\/|src\/domain\/upgradeGate\.ts$|public\/version\.json$|scripts\/verify-(?:versions|android)\b|\.github\/workflows\/build-android-apk)/,
+  },
+  {
+    topic: 'build-bundle',
+    pattern:
+      /^(?:vite\.config\.ts$|index\.html$|scripts\/(?:chunk|verify-chunks|verify-hidden-omission|precache)\b|scripts\/chunk-budget\.json$)/,
+  },
+  {
+    topic: 'storage-safety',
+    pattern:
+      /^(?:src\/engine\/storage\/|src\/storage\/|src\/features\/backup|src\/domain\/(?:schema|backup|.*[Bb]ackup).*\.ts$)/,
+  },
+  {
+    topic: 'sync-diagnostics',
+    pattern: /^(?:src\/domain\/syncAndExports\.ts$|src\/features\/sync|src\/components\/Diagnostics)/,
+  },
+  {
+    topic: 'data-import-export',
+    pattern:
+      /^(?:src\/domain\/.*(?:[Ii]mport|[Ee]xport)|src\/features\/.*(?:[Ii]mport|[Ee]xport)|src\/components\/.*(?:Export|Import)|(?:import|export)\/)/,
+  },
+  {
+    topic: 'species-domain',
+    pattern: /^(?:src\/domain\/(?:species|genetics|pedigree|models)\.ts$|src\/features\/species)/,
+  },
+  {
+    topic: 'app-shell-ux',
+    pattern: /^(?:src\/(?:App|main)\.tsx$|src\/components\/|src\/app\/|src\/hooks\/)/,
+  },
+];
+
+/**
+ * The thread an entry belongs to: its explicit `topic`, else where its working files live, else the
+ * default for its category. Deterministic, so the ledger index and the advisory never disagree.
+ */
+export function resolveImprovementTopic(entry: ImprovementEntry): ImprovementTopicId {
+  if (entry.topic) return entry.topic;
+
+  const files = workingFiles(entry.files);
+  let best: { topic: ImprovementTopicId; hits: number } | null = null;
+  for (const rule of TOPIC_PATH_RULES) {
+    const hits = files.filter((file) => rule.pattern.test(file)).length;
+    if (hits === 0) continue;
+    if (!best || hits > best.hits) best = { topic: rule.topic, hits };
+  }
+  return best?.topic ?? DEFAULT_IMPROVEMENT_TOPIC[entry.category];
+}
+
 /** Working files only: normalized, deduplicated, bookkeeping dropped. */
 function workingFiles(paths: readonly string[]): string[] {
   return [...new Set(paths.map(normalizePath).filter(Boolean))].filter(
@@ -127,10 +197,15 @@ export function fileOverlapRatio(a: readonly string[], b: readonly string[]): nu
 /**
  * Reports how the entries dated `today` were sliced.
  *
- * Two checks, both advisory: a day carrying more than `maxEntriesPerDay` entries, and an entry whose
+ * Three checks, all advisory: a day carrying more than `maxEntriesPerDay` entries; an entry whose
  * `files` overlap an entry of the same `category` by at least `overlapThreshold` — the signature of
- * one refactor logged as several entries. `superseded` and `reverted` entries are not offered as
- * fold-in targets, since extending them would revive a decision the log already closed.
+ * one refactor logged as several entries; and a topic that already has an open entry, named so a
+ * slice can extend it even when the files differ.
+ *
+ * The topic check is the widening: categories are seven broad areas, topics are the threads a reader
+ * actually follows, and a thread that is still open is where another slice of the work belongs.
+ * `superseded` and `reverted` entries are not offered as fold-in targets, since extending them would
+ * revive a decision the log already closed.
  */
 export function auditGranularity(
   entries: readonly ImprovementEntry[],
@@ -167,21 +242,48 @@ export function auditGranularity(
   );
 
   for (const entry of todays) {
+    const entryTopic = resolveImprovementTopic(entry);
     let best: { other: ImprovementEntry; ratio: number } | null = null;
+    let bestTopic: { other: ImprovementEntry; shared: number } | null = null;
+
     for (const other of foldInTargets) {
       // Only a strictly older entry is a fold-in target: the newer one is the entry to change.
-      if (entryOrder(other, entry) >= 0 || other.category !== entry.category) continue;
-      if (sharedWorkingFiles(entry.files, other.files).length < minSharedFiles) continue;
-      const ratio = fileOverlapRatio(entry.files, other.files);
-      if (ratio < overlapThreshold) continue;
-      if (!best || ratio > best.ratio) best = { other, ratio };
-    }
-    if (!best) continue;
+      if (entryOrder(other, entry) >= 0) continue;
+      const shared = sharedWorkingFiles(entry.files, other.files).length;
+      if (shared === 0) continue;
 
+      if (other.category === entry.category) {
+        if (shared < minSharedFiles) continue;
+        const ratio = fileOverlapRatio(entry.files, other.files);
+        if (ratio < overlapThreshold) continue;
+        if (!best || ratio > best.ratio) best = { other, ratio };
+        continue;
+      }
+
+      // A different category in the same topic is still one thread: a shared working file is the
+      // evidence, and the category an earlier author picked is not what makes the work separate.
+      if (resolveImprovementTopic(other) !== entryTopic) continue;
+      if (!bestTopic || shared > bestTopic.shared) bestTopic = { other, shared };
+    }
+
+    if (best) {
+      all.push({
+        entryId: entry.id,
+        title: entry.title,
+        issue: `shares ${Math.round(best.ratio * 100)}% of its files with ${best.other.id} (${best.other.category}) — same series, so extend that entry instead of taking a new id.`,
+      });
+      continue;
+    }
+
+    if (!bestTopic) continue;
     all.push({
       entryId: entry.id,
       title: entry.title,
-      issue: `shares ${Math.round(best.ratio * 100)}% of its files with ${best.other.id} (${best.other.category}) — same series, so extend that entry instead of taking a new id.`,
+      issue: `shares ${bestTopic.shared} working file${
+        bestTopic.shared === 1 ? '' : 's'
+      } with ${bestTopic.other.id}, which sits in the same ${entryTopic} topic (${improvementTopicLabel(
+        entryTopic
+      )}) under another category — same thread, so extend that entry instead of taking a new id.`,
     });
   }
 

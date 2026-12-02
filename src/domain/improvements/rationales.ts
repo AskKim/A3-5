@@ -1307,10 +1307,26 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The logger cannot report through the channel it just failed on: the fallback binding must be captured before the interceptor installs, the re-entrancy flag must stay, and the storage messages are the only record that the history is incomplete.',
   'IMP-434#src/storage/__tests__/crashLoggerSelfReporting.test.ts#1':
     'One test per storage arm keeps the failure observable: a broken IndexedDB must reach the console once, resolve the public function, and never feed its own message back into the log.',
+  'IMP-443#src/sw.ts#1':
+    'The worker is the only code that sees a share body, so the console line, the client postMessage and the intake call have to stay in the one handler that runs before the redirect.',
+  'IMP-443#src/domain/shareTargetIntake.ts#1':
+    'The intake must return refusals as values: the worker still owes the user a redirect, and a thrown storage error would replace the import hub with an error page.',
+  'IMP-443#src/app/ports/incomingFile.tsx#1':
+    'The page converts the worker notice into a diagnostics entry and collects parked files at once, which is the only record a user or support reader can reach after an empty inbox.',
+  'IMP-443#src/domain/__tests__/shareTargetIntake.test.ts#1':
+    'These cases are the whole refusal matrix, and the worker cannot be booted in a test: without them a future refactor can silently turn every refusal back into an empty inbox.',
+  'IMP-443#src/app/ports/__tests__/incomingFilePort.test.ts#1':
+    'The notice handler is judged by the diagnostic it records, so an accepted and a refused share each have a test that fails if the page stops listening.',
   'IMP-442#prompts/preflight/uni/manifest/preflight.manifest.json#1':
     'The coverage block is the register the new lint rules read. Without it the report and triage checks do not fail, they skip, which is the drift this fix exists to stop; the report pointer is what ties a completed step to a durable artifact, and `release-recovery` is the step that carries the one-way clock.',
   'IMP-442#prompts/preflight/uni/scripts/preflight-lint.mjs#1':
     'These four fields are read by the report, triage and gate rules: renaming one without the other silences a rule while every filename still matches, and `PREFLIGHT_LINT_FAILED` is the verdict that keeps an unowned track from reading like a pass.',
   'IMP-442#prompts/preflight/uni/reports/_triage.md#1':
     'The two families are the durable line a run verdict survives in; with them gone the report has no family and the a11y/CI track can vanish without breaking a structural check.',
+  'IMP-448#scripts/verify-reflow-browser.ts#1':
+    'A sweep that shares one browser cannot survive the first page that kills the process: `measureRoute` is the per-route process and its `finally` close, `LAUNCH_ARGS` carries the container-safe flags, `applyUserFontConfig` keeps a fontconfig-less runner from aborting Skia, and `fontFailureHint` turns that abort into the install that fixes it instead of a bare closed browser.',
+  'IMP-448#prompts/preflight/uni/reports/ci-health.md#1':
+    'The report is the durable half of the gate: a future run compares against `24/24` and the recorded LCP/TBT/CLS baseline, so a regression to `3 of 24` or to `UNVERIFIED` is visible in the report rather than buried in a transcript.',
+  'IMP-448#prompts/preflight/uni/reports/a11y-check.md#1':
+    'The a11y report must say which rows the rendered sweep actually answered; replacing those rows with `UNVERIFIED` again would hide that the 320 px pass measured titles, headings and accessible names, and the known-open count is what keeps the canvas and sorting gaps from disappearing into a green score.',
 };
