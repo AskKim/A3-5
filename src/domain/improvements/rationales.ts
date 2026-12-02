@@ -3199,11 +3199,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Both import paths stay behind one hook so a screen can offer JSON and archive restore without knowing which reader runs.',
   'IMP-483#src/hooks/__tests__/collectionActions.test.tsx#1':
     'The suite exercises the composed facade, which is the only shape a screen uses; per-module tests would miss a missing delegation.',
-  'IMP-062#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/PedigreeAssetPathHandler.kt#2':
-    'This file carries part of alpha-to-release optimization: ci & android apk hardening, indexeddb quota recovery, print stage xss sanitization & sub-500kb bundle splits; the pin is what stops a later refactor from dropping that part silently.',
   'IMP-457#src/app/ports/cloudAppFolderSync.ts#1':
-    'This file carries part of this slice; the pin is what stops a later refactor from dropping that part silently.',
-  'IMP-457#src/components/SettingsAndSyncScreen.tsx#2':
     'This file carries part of this slice; the pin is what stops a later refactor from dropping that part silently.',
 
 };
