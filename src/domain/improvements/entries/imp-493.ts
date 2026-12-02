@@ -45,7 +45,7 @@ export const IMP_493: ImprovementEntry = {
     },
     {
       filePath: 'src/components/SpeciesDashboardScreen.tsx',
-      requiredSubstrings: [],
+      requiredSubstrings: ['SpeciesDashboardScreen'],
     },
     {
       filePath: 'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',

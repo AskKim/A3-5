@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (501)
+## Logged Improvements (502)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3200,4 +3200,10 @@ Status:     active
 Id:         IMP-534
 Why:        These are the three places where a failure previously had no test at all, and each one is a moment where a user is already in trouble: a print summary that will not copy, a photo that will not load, an error report that will not package.…
 Changed:    `src/components/__tests__/printPreviewCopyFailure.render.test.tsx`, `src/components/__tests__/animalPhotoGalleryHydrationFailure.render.test.tsx`, `src/components/__tests__/crashErrorBoundaryBundleFailure.render.test.tsx`, `src/domain/improvements/claims/IMP-534.json`, `src/domain/improvements/entries/imp-534.ts`, `src/domain/improvements/prose/imp-534.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Wiring Guide Cannot Drift Silently
+Id:         IMP-537
+Why:        The wiring guide is only useful while its pointers land on real sections; the gate now fails the build when one stops doing that, instead of waiting for a reader to notice.
+Changed:    `scripts/audit-docs.ts`, `scripts/README.md`, `docs/WIRING_GUIDE.md`, `src/app/pedigreeAppWiring.ts`, `src/domain/improvements/claims/IMP-537.json`, `src/domain/improvements/entries/imp-537.ts`, `src/domain/improvements/prose/imp-537.ts`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active

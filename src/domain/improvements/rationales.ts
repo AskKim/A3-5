@@ -3391,4 +3391,40 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`stage-web-assets.sh`, `Step 3: Package the thin Android APK shell`) are what keep that promise in `android-wrapper/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-531#docs/HUMAN_ACK.md#1':
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`prompts/preflight/uni/run/release-recovery.md`) are what keep that promise in `docs/HUMAN_ACK.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-029#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-029 (`Breeding Lab & Master Task List Refinements (Post-Birth Recalculation, Quick Checkoffs & Breed Overrides)`): these tokens (`completeBreedingTaskWithOutcome`) are what keep that promise in `src/components/SpeciesHubBlocks.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-051#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-051 (`Founder Loss / Heritability Analytics, Interactive Barn Scheduler Gantt & LAN P2P Outbox Sync`): these tokens (`onReconcileOutboxOps`) are what keep that promise in `src/components/SpeciesHubBlocks.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-486#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-486 (`The Add Chore Form Stands On Its Own`): these tokens (`<NewTaskForm`, `submitTask={submitTask}`, `setTaskCategory={setTaskCategory}`) are what keep that promise in `src/components/SpeciesHubBlocks.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-488#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-488 (`The Breeding Checkoff Stands On Its Own`): these tokens (`<TaskQuickCheckoff`, `<BirthCheckoffTray`, `onSubmit={(e) => {`) are what keep that promise in `src/components/SpeciesHubBlocks.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-491#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-491 (`A Chore Row Owns Its Header And Buttons`): these tokens (`<TaskRowHeader`, `<TaskRowActions`, `onDismissHighlight={() => store.setHighlightedTaskId(null)}`, `store.deleteTask(t.id)`) are what keep that promise in `src/components/SpeciesHubBlocks.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-492#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): these tokens (`<SpeciesBreedingsBlock`, `onRecalculatePostBirth={(breedingId) =>`) are what keep that promise in `src/components/SpeciesHubBlocks.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-493#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-493 (`The Cages Header And Toolbar Stand Alone`): these tokens (`<SpeciesCagesHeader`, `onChangeViewMode={setCageViewMode}`) are what keep that promise in `src/components/SpeciesHubBlocks.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-499#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-499 (`The New Location Form Stands Alone`): these tokens (`<CagesNewCageForm`, `showCageAdvancedFields={showCageAdvancedFields}`, `onSubmit={submitCage}`) are what keep that promise in `src/components/SpeciesHubBlocks.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-500#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-500 (`The Shows Header Stands Alone`): these tokens (`<SpeciesShowsHeader`, `onAddShow={openNewShowEditor}`, `reorderControls={renderReorderControls()}`) are what keep that promise in `src/components/SpeciesHubBlocks.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-504#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-504 (`The Cages List Body Moves Out`): these tokens (`<SpeciesCagesList`, `editingCageId={editingCageId}`, `cageAssignLock={cageAssignLock}`) are what keep that promise in `src/components/SpeciesHubBlocks.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-509#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-509 (`The Feed Inventory Card Stands Alone`): these tokens (`<SpeciesFeedBlock`) are what keep that promise in `src/components/SpeciesHubBlocks.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-510#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-510 (`The Shows List Moves Out`): these tokens (`<SpeciesShowsList`, `onEditShow={openEditShowEditor}`, `onDeleteShow={store.deleteShow}`) are what keep that promise in `src/components/SpeciesHubBlocks.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-533#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-533 (`The Hub Block Map Is One Module Over One Typed Deps`): these tokens (`export interface SpeciesHubBlockDeps {`, `export function SpeciesHubBlockMap({`, `} = deps;`) are what keep that promise in `src/components/SpeciesHubBlocks.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-533#src/components/SpeciesDashboardScreen.tsx#1':
+    "The check is one invariant of IMP-533 (`The Hub Block Map Is One Module Over One Typed Deps`): these tokens (`const hubBlockDeps: SpeciesHubBlockDeps = {`, `<SpeciesHubBlockMap deps={hubBlockDeps} blockIds={orderedBlockIds} />`) are what keep that promise in `src/components/SpeciesDashboardScreen.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-534#src/components/__tests__/printPreviewCopyFailure.render.test.tsx#1':
+    "The check is one invariant of IMP-534 (`Component Failure Arms Show The User What Failed`): these tokens (`Could Not Copy Summary`) are what keep that promise in `src/components/__tests__/printPreviewCopyFailure.render.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-534#src/components/__tests__/animalPhotoGalleryHydrationFailure.render.test.tsx#1':
+    "The check is one invariant of IMP-534 (`Component Failure Arms Show The User What Failed`): these tokens (`Could not load full photo`) are what keep that promise in `src/components/__tests__/animalPhotoGalleryHydrationFailure.render.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-537#scripts/audit-docs.ts#1':
+    "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (`Seven read-only checks`, `wiring-guide references`, `which ${WIRING_GUIDE} does not define`, `has no such heading`) are what keep that promise in `scripts/audit-docs.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-537#scripts/README.md#1':
+    "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (``Wiring:` head pointer naming a section`, `does not resolve`) are what keep that promise in `scripts/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
 };

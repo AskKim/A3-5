@@ -518,3 +518,4 @@ move any that come back into a module here, or the data chunk grows again.
 | `imp-531.ts` | `IMP-531` |
 | `imp-533.ts` | `IMP-533` |
 | `imp-534.ts` | `IMP-534` |
+| `imp-537.ts` | `IMP-537` |
