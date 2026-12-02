@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1425
-- **Reusable Framework (non-content-specific):** 69 (4.8%)
+- **Total Non-Test Source Modules:** 1431
+- **Reusable Framework (non-content-specific):** 70 (4.9%)
   - Engine Foundation (`src/engine/`): 37
-  - Non-Content Features (`src/features/`): 20
+  - Non-Content Features (`src/features/`): 21
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1356 (95.2%)
-  - Domain Engines (`src/domain/`): 1092
+- **Content-Specific Modules:** 1361 (95.1%)
+  - Domain Engines (`src/domain/`): 1096
   - App Composition & Configs (`src/app/`): 35
   - Storage Adapters & Workers (`src/storage/`): 33
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 64
-  - UI Screens & Modals (`src/components/`): 127
+  - UI Screens & Modals (`src/components/`): 128
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -32,7 +32,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (69)
+## 1. Reusable Framework / Non-Content-Specific Modules (70)
 
 ### Engine Foundation (`src/engine/`, `@engine/*`) (37)
 
@@ -76,7 +76,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/storage/trackedTransaction.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/sync/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 
-### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (20)
+### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (21)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -100,6 +100,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/ocr-parser/ocrTextPipeline.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/reminders/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/reminders/reminderSchedule.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
+| `src/features/viewport/zoomFocalPoint.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 
 ### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (12)
 
@@ -120,9 +121,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1356)
+## 2. Content-Specific Modules (1361)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (1092)
+### Domain Engines & Compatibility Facades (`src/domain/`) (1096)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -612,6 +613,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-534.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-535.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-536.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-537.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-539.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-541.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-542.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -624,6 +626,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-549.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-550.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-551.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-553.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/granularity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-001.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1130,6 +1133,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/prose/imp-534.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-535.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-536.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-537.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-539.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-541.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-542.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1142,6 +1146,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/prose/imp-549.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-550.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-551.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-553.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/rationales.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/registry-part-01.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1372,7 +1377,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (127)
+### Content-Specific UI Screens & Modals (`src/components/`) (128)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1441,6 +1446,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/PairingComparisonMatrix.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PedigreeOcrScannerPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PedigreeScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreviewGestures.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrintPreviewModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PromptsDirectoryScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PWAInstallButton.tsx` | Content-specific React screen, panel, or modal component. |

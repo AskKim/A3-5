@@ -109,7 +109,6 @@ export const HerdBossImporter: PlatformImporter = {
 };
 
 
-
 /**
  * Index the archive and allocate every accumulator once, so each pass below works on the same
  * state instead of re-reading or re-indexing the export.

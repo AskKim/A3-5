@@ -13,6 +13,13 @@
 import {
   addDaysIso,
   Animal,
+  BreedingRecord,
+  CageLocation,
+  CareLog,
+  ShowEvent,
+  SpeciesProfile,
+  WorkspaceSnapshot,
+  WorkspaceTask,
   BreedingStatus,
   CareLogType,
   normalizeRufusLevel,
@@ -32,7 +39,15 @@ import {
   PlatformImportPreview,
   StagedImportedPhoto
 } from './importerTypes';
-import type { NormalizedTable } from './herdBossNormalization';
+import type {
+  DetectedTableDiagnostic,
+  ImportedTableClassification,
+  ImporterRunOptions,
+  RawArchiveInput,
+  VirtualArchiveEntry,
+} from './importerTypes';
+import type { PreexistingAnimalMatch } from './conflictResolver';
+import type { HerdBossEntryParseError, NormalizedTable } from './herdBossNormalization';
 import { deterministicEntityId, parseHerdBossAnimalStatus, parseHerdBossSex, pickCell } from './herdBossNormalization';
 import { parseGenotypeString } from '../geneticsEngine';
 import {

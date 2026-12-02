@@ -79,6 +79,7 @@ import { AlleleProvenanceLegend, ColoredGenotypeDisplay } from './ColoredGenotyp
 import { ColorGeneticsNotice } from './ColorGeneticsNotice';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { DialogShell } from './DialogShell';
+import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
 
 const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('./FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
@@ -748,19 +749,27 @@ export function PedigreeScreen({
 
       const vpRect = viewport.getBoundingClientRect();
       const sizerRect = sizerRef.current?.getBoundingClientRect();
-      const originLeft = sizerRect ? sizerRect.left - vpRect.left + viewport.scrollLeft : 12;
-      const originTop = sizerRect ? sizerRect.top - vpRect.top + viewport.scrollTop : 12;
 
       const focalVpX = clientX !== undefined ? clientX - vpRect.left : viewport.clientWidth / 2;
       const focalVpY = clientY !== undefined ? clientY - vpRect.top : viewport.clientHeight / 2;
 
-      const contentX = (viewport.scrollLeft + focalVpX - originLeft) / prevZoom;
-      const contentY = (viewport.scrollTop + focalVpY - originTop) / prevZoom;
+      const anchor = computeZoomAnchor({
+        viewportRect: vpRect,
+        sizerRect: sizerRect ?? null,
+        scrollLeft: viewport.scrollLeft,
+        scrollTop: viewport.scrollTop,
+        focalVpX,
+        focalVpY,
+        prevZoom,
+      });
+      const { scrollLeft, scrollTop } = computeZoomScrollTargets(
+        anchor,
+        nextZoom,
+        focalVpX,
+        focalVpY
+      );
 
-      const targetScrollLeft = originLeft + contentX * nextZoom - focalVpX;
-      const targetScrollTop = originTop + contentY * nextZoom - focalVpY;
-
-      applyVisualZoomFrame(nextZoom, targetScrollLeft, targetScrollTop);
+      applyVisualZoomFrame(nextZoom, scrollLeft, scrollTop);
 
       if (deferReactSync) {
         if (wheelSyncTimerRef.current !== null) {
@@ -812,10 +821,14 @@ export function PedigreeScreen({
       const midVpY = midClientY - vpRect.top;
 
       const nextZoom = clampTreeZoom(pinchStartZoom * (dist / pinchStartDist));
-      const targetScrollLeft = pinchOriginLeft + pinchContentX * nextZoom - midVpX;
-      const targetScrollTop = pinchOriginTop + pinchContentY * nextZoom - midVpY;
+      const { scrollLeft, scrollTop } = computeZoomScrollTargets(
+        { originLeft: pinchOriginLeft, originTop: pinchOriginTop, contentX: pinchContentX, contentY: pinchContentY },
+        nextZoom,
+        midVpX,
+        midVpY
+      );
 
-      applyVisualZoomFrame(nextZoom, targetScrollLeft, targetScrollTop);
+      applyVisualZoomFrame(nextZoom, scrollLeft, scrollTop);
     };
 
     const onTouchStart = (e: TouchEvent) => {
