@@ -3201,4 +3201,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Backup and import are the destructive pair in this surface, so they stay in one hook that can be reviewed on its own before a restore path changes.',
   'IMP-483#src/hooks/__tests__/collectionActions.test.tsx#1':
     'The test drives the facade through a real harness, which is what proves the six-way split left the caller-visible behaviour untouched.',
+  'IMP-468#src/domain/improvements/granularity.ts#1':
+    'The three halves are one behaviour: a quiet day is audited at its newest ledger day, the overlap set includes invariant paths, and a component or prompt tree resolves to a topic instead of the category default.',
+  'IMP-468#src/domain/__tests__/granularity.test.ts#1':
+    'The quiet-day case is exactly what the old audit reported as nothing; pinning it is what stops a later change from silently restoring the empty report.',
+  'IMP-486#src/components/speciesDashboard/NewTaskForm.tsx#1':
+    'The chore form is its own component now, and it only stays usable while it keeps the exported props interface, the category and priority lists, and the Save Chore action together.',
+  'IMP-486#src/components/SpeciesDashboardScreen.tsx#1':
+    'The hub must mount the extracted form with the submit, category and priority handlers it owns; a prop dropped in the move makes Add Chore save the wrong field.',
+  'IMP-486#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
+    'The render test drives Add Chore through Save Chore, which is what proves the extracted form is still wired into the hub rather than merely imported.',
 };

@@ -19,6 +19,10 @@
  */
 
 import { renderHook } from '@testing-library/react';
+import { parseBackupArchiveOffThread } from '../../storage/offThreadWorkerClient';
+import { mergePhotosOnlyIntoSnapshot } from '../../domain/backupArchive';
+import { parseWorkspaceBackupJson } from '../../domain/syncAndExports';
+import { installImportedSnapshot } from '../workspaceStore/backupImportController';
 import { describe, expect, it, vi } from 'vitest';
 import type { CrmFollowUpReminder } from '../../domain/clientCrm';
 import type {
@@ -45,6 +49,26 @@ import {
   useCollectionActions,
   type CollectionActionsDeps,
 } from '../workspaceStore/useCollectionActions';
+
+// The backup importers are the one family whose heavy work lives behind dynamic imports; mocking the
+// three modules keeps this suite on the hook's own branches (which notify message, which early return,
+// which rethrow) instead of re-testing the parsers and the controller they already own.
+vi.mock('../../domain/syncAndExports', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../domain/syncAndExports')>()),
+  parseWorkspaceBackupJson: vi.fn(),
+}));
+vi.mock('../../storage/offThreadWorkerClient', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../storage/offThreadWorkerClient')>()),
+  parseBackupArchiveOffThread: vi.fn(),
+}));
+vi.mock('../../domain/backupArchive', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../domain/backupArchive')>()),
+  mergePhotosOnlyIntoSnapshot: vi.fn(),
+}));
+vi.mock('../workspaceStore/backupImportController', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../workspaceStore/backupImportController')>()),
+  installImportedSnapshot: vi.fn(),
+}));
 
 /** The adapter surface the hook expects; the port itself is module-private now. */
 type CollectionActionsAdapterPort = NonNullable<
@@ -1092,6 +1116,165 @@ describe('CRM reminder tasks', () => {
       'create CRM task Call about deposit',
       expect.any(Error)
     );
+    expect(h.notify).not.toHaveBeenCalled();
+  });
+});
+
+describe('collection backup imports', () => {
+  const installed = (
+    current: WorkspaceSnapshot,
+    merged?: { animalsAdded: number; animalsUpdated: number; photosMerged: number }
+  ) => ({
+    snapshot: current,
+    merged,
+    alertMessage: '',
+  });
+
+  it('restores a JSON replace and says what arrived', async () => {
+    const h = createHarness();
+    vi.mocked(parseWorkspaceBackupJson).mockReturnValue({
+      animals: [{ id: 'a1' }, { id: 'a2' }],
+      animalPhotos: [{ id: 'p1' }],
+    } as unknown as ReturnType<typeof parseWorkspaceBackupJson>);
+    vi.mocked(installImportedSnapshot).mockResolvedValue(installed(h.snapshot!));
+
+    await h.actions.importJsonBackup('{}', 'replace');
+
+    expect(h.notify).toHaveBeenCalledWith('Restored 2 animals & 1 photos from JSON backup.');
+  });
+
+  it('reports the merge counts for a JSON merge', async () => {
+    const h = createHarness();
+    vi.mocked(parseWorkspaceBackupJson).mockReturnValue({
+      animals: [],
+      animalPhotos: [],
+      animalWeights: [],
+    } as unknown as ReturnType<typeof parseWorkspaceBackupJson>);
+    vi.mocked(installImportedSnapshot).mockResolvedValue(
+      installed(h.snapshot!, { animalsAdded: 1, animalsUpdated: 2, photosMerged: 0 })
+    );
+
+    await h.actions.importJsonBackup('{}', 'merge');
+
+    expect(h.notify).toHaveBeenCalledWith(
+      'UUID/Timestamp sync complete: +1 added, 2 updated, 0 photos merged.'
+    );
+  });
+
+  it('stays quiet when the restore installs nothing', async () => {
+    const h = createHarness();
+    vi.mocked(parseWorkspaceBackupJson).mockReturnValue({
+      animals: [],
+      animalPhotos: [],
+    } as unknown as ReturnType<typeof parseWorkspaceBackupJson>);
+    vi.mocked(installImportedSnapshot).mockResolvedValue(null);
+
+    await h.actions.importJsonBackup('{}', 'replace');
+
+    expect(h.notify).not.toHaveBeenCalled();
+  });
+
+  it('reports a JSON parse failure and rethrows it', async () => {
+    const h = createHarness();
+    const boom = new Error('not a backup');
+    vi.mocked(parseWorkspaceBackupJson).mockImplementation(() => {
+      throw boom;
+    });
+
+    await expect(h.actions.importJsonBackup('{}', 'replace')).rejects.toThrow('not a backup');
+    expect(h.reportPersistenceFailure).toHaveBeenCalledWith('import JSON backup', boom);
+  });
+
+  it('merges a photos-only archive without touching the records', async () => {
+    const h = createHarness();
+    vi.mocked(parseBackupArchiveOffThread).mockResolvedValue({
+      kind: 'photos_only',
+      photos: [],
+      manifestEntries: [],
+    } as unknown as Awaited<ReturnType<typeof parseBackupArchiveOffThread>>);
+    vi.mocked(mergePhotosOnlyIntoSnapshot).mockReturnValue({
+      nextSnapshot: h.snapshot!,
+      photosAdded: 2,
+      photosUpdated: 1,
+      unmatchedSkipped: 3,
+    } as unknown as ReturnType<typeof mergePhotosOnlyIntoSnapshot>);
+
+    await h.actions.importBackupArchiveBytes(new Uint8Array([1]), 'photos.zip', 'merge');
+
+    expect(h.replaced).toEqual([h.snapshot]);
+    expect(h.reloadFromAdapter).toHaveBeenCalled();
+    expect(h.notify).toHaveBeenCalledWith(
+      'Photos archive merged: +2 added, 1 updated (3 unmatched skipped).'
+    );
+  });
+
+  it('refuses to replace the records with a photos-only archive', async () => {
+    const h = createHarness();
+    vi.mocked(parseBackupArchiveOffThread).mockResolvedValue({
+      kind: 'photos_only',
+      photos: [],
+      manifestEntries: [],
+    } as unknown as Awaited<ReturnType<typeof parseBackupArchiveOffThread>>);
+
+    await expect(
+      h.actions.importBackupArchiveBytes(new Uint8Array([1]), 'photos.zip', 'replace')
+    ).rejects.toThrow('This ZIP contains only animal photos');
+  });
+
+  it('restores a full archive and names the source format', async () => {
+    const h = createHarness();
+    vi.mocked(parseBackupArchiveOffThread).mockResolvedValue({
+      kind: 'full',
+      snapshot: { animals: [{ id: 'a1' }, { id: 'a2' }] },
+      photosReconstructed: 3,
+      sourceFormat: 'zip',
+      photos: [],
+      manifestEntries: [],
+    } as unknown as Awaited<ReturnType<typeof parseBackupArchiveOffThread>>);
+    vi.mocked(installImportedSnapshot).mockResolvedValue(installed(h.snapshot!));
+
+    await h.actions.importBackupArchiveBytes(new Uint8Array([1]), 'herd.zip', 'replace');
+
+    expect(h.notify).toHaveBeenCalledWith('Restored 2 animals & 3 photos from ZIP backup.');
+  });
+
+  it('reports the merge counts for a full archive merge', async () => {
+    const h = createHarness();
+    vi.mocked(parseBackupArchiveOffThread).mockResolvedValue({
+      kind: 'full',
+      snapshot: { animals: [] },
+      photosReconstructed: 0,
+      sourceFormat: 'json',
+      photos: [],
+      manifestEntries: [],
+    } as unknown as Awaited<ReturnType<typeof parseBackupArchiveOffThread>>);
+    vi.mocked(installImportedSnapshot).mockResolvedValue(
+      installed(h.snapshot!, { animalsAdded: 4, animalsUpdated: 0, photosMerged: 2 })
+    );
+
+    await h.actions.importBackupArchiveBytes(new Uint8Array([1]), 'herd.json', 'merge');
+
+    expect(h.notify).toHaveBeenCalledWith('Merge complete: +4 added, 0 updated, 2 photos merged.');
+  });
+
+  it('logs and rethrows an archive that cannot be parsed', async () => {
+    const h = createHarness();
+    vi.mocked(parseBackupArchiveOffThread).mockRejectedValue(new Error('bad zip'));
+
+    await expect(
+      h.actions.importBackupArchiveBytes(new Uint8Array([1, 2]), 'bad.zip', 'merge')
+    ).rejects.toThrow('bad zip');
+    expect(h.notify).not.toHaveBeenCalled();
+  });
+
+  it('does nothing when the store has no snapshot yet', async () => {
+    const h = createHarness();
+    h.snapshotRef.current = null;
+    vi.mocked(parseWorkspaceBackupJson).mockClear();
+
+    await h.actions.importJsonBackup('{}', 'replace');
+
+    expect(parseWorkspaceBackupJson).not.toHaveBeenCalled();
     expect(h.notify).not.toHaveBeenCalled();
   });
 });
