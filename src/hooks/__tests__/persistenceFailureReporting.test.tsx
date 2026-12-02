@@ -25,10 +25,24 @@ vi.mock('../../storage/crashLogger', async (importOriginal) => {
   return { ...actual, logDiagnosticEvent: vi.fn() };
 });
 
+/** Lets one test make the background cloud scheduler throw without breaking boot. */
+const cloudState = vi.hoisted(() => ({ throwOnRead: false }));
+vi.mock('../../storage/cloudAppFolderSync', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../storage/cloudAppFolderSync')>();
+  return {
+    ...actual,
+    getCloudSyncClientState: () => {
+      if (cloudState.throwOnRead) throw new Error('cloud sync state unavailable');
+      return actual.getCloudSyncClientState();
+    },
+  };
+});
+
 const logDiagnosticEventMock = vi.mocked(logDiagnosticEvent);
 
 afterEach(() => {
   cleanup();
+  cloudState.throwOnRead = false;
   logDiagnosticEventMock.mockClear();
 });
 
@@ -93,5 +107,29 @@ describe('reportPersistenceFailure — the real reporter', () => {
     expect(logDiagnosticEventMock).toHaveBeenCalledWith(
       expect.objectContaining({ level: 'error', message: 'save Render Test Ewe failed' })
     );
+  });
+
+  it('keeps the local write when the background cloud scheduler throws', async () => {
+    const adapter = createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot());
+    const view = renderHook(() => useWorkspaceStore({ storageAdapter: adapter }));
+    await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
+    await waitFor(() => expect(view.result.current.snapshot).not.toBeNull(), { timeout: 10_000 });
+    const draft = {
+      ...view.result.current.snapshot!.animals[0],
+      id: 'row5-outbox-animal',
+      name: 'Outbox Test Ewe',
+    } as Animal;
+
+    // The post-outbox safeguard (:559-560) must swallow a scheduler failure: IndexedDB already
+    // committed, so cloud sync is best-effort and its failure may not roll the save back.
+    cloudState.throwOnRead = true;
+    await act(async () => {
+      await view.result.current.saveAnimal(draft);
+    });
+
+    expect(view.result.current.snapshot?.animals.some((a) => a.id === 'row5-outbox-animal')).toBe(
+      true
+    );
+    expect(view.result.current.errorMessage ?? '').not.toContain('cloud sync state unavailable');
   });
 });
