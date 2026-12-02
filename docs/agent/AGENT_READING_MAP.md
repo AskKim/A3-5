@@ -73,8 +73,8 @@ bundle.
 
 ## 5. Budgets — keep them by moving detail, not by dropping rules
 
-`AGENTS.md` is auto-loaded on every task and is gated at 40,960 B; it measured 34,033 B on
-2026-12-02, 83.1% of the ceiling. `GEMINI.md` measured 15,207 B. The pattern that keeps both honest: a rule that must
+`AGENTS.md` is auto-loaded on every task and is gated at 40,960 B; it measured 34,256 B on
+2026-12-02, 83.6% of the ceiling. `GEMINI.md` measured 15,207 B. The pattern that keeps both honest: a rule that must
 bite in the first few tool calls stays in the always-loaded file as one line; its justification,
 tables and edge cases go to a page under `docs/` with a pointer. `docs/AGENT_RULES_GENERATED_FILES.md`,
 [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) and
