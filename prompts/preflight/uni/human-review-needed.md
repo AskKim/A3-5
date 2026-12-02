@@ -52,7 +52,7 @@ Automated scripts can scan for license headers and generate notice files, but on
 
 Desktop browser previews cannot catch real touchscreen sizing, mobile offline quirks, or paper/PDF print formatting issues.
 
-1. **Test On A Real Phone Or Tablet:** Open `<live-url>` on an actual mobile device. Tap through the main menus, buttons, and forms to verify buttons are easy to tap without mis-tapping and the screen does not scroll sideways when zoomed in.  
+1. **Test On A Real Phone Or Tablet:** Open `<live-url>` on an actual mobile device. Tap through the main menus, buttons, and forms to verify buttons are easy to tap without mis-tapping and the screen does not scroll sideways when zoomed in. The automated `click-through` preflight step already drives first-run, add-record and edit-record in headless Chromium on desktop, so this pass is the touch-and-device half — and if it reports `BROWSER: BLOCKED`, these journeys remain unverified rather than passed.  
 2. **Test Offline Mode (Airplane Mode):** Load the app once while online, then turn on **Airplane Mode** (or disconnect Wi-Fi/cellular) and reload the page. Verify the app still opens cleanly from its offline cache without a browser "No Internet" error screen.  
 3. **Test Data Export And Import:** While offline or online, export a backup file from the app, then import it back in. Verify your records round-trip cleanly without data loss, corruption, or unexpected storage permission errors.  
 4. **Check Print And PDF Output:** Open a pedigree or main view and use **Print \-\> Save as PDF**. Open the saved PDF and verify that text is readable, navigation clutter is hidden, and nothing is cut off at the page edges.

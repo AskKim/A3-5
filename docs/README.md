@@ -53,6 +53,7 @@ render is stale.
 - [`agent/SANDBOX_GIT_REFS.md`](./agent/SANDBOX_GIT_REFS.md) — why a restored workspace has no `origin/main` and the one fetch that rebuilds it (temporary).
 - [`agent/FULL_SWEEP_PHASES.md`](./agent/FULL_SWEEP_PHASES.md) — the repo-inventory and live-environment tables behind the full sweep.
 - [`agent/IOS_STORAGE_ROUTING.md`](./agent/IOS_STORAGE_ROUTING.md) — WebKit eviction, the native-SQLite bridge route and desktop parity.
+- [`agent/CLICK_THROUGH_EVIDENCE.md`](./agent/CLICK_THROUGH_EVIDENCE.md) — the observed click-through run, the throwaway library prefix and the blocked-browser contract.
 - [`agent/SILENT_CATCH_REASONS.md`](./agent/SILENT_CATCH_REASONS.md) — the durable classification of silent `catch` clauses.
 - [`agent/SANDBOX_GIT_REFS.md`](./agent/SANDBOX_GIT_REFS.md) — the temporary note on the bare repo having no `remote.origin.fetch`, and the explicit fetch that works around it.
 
