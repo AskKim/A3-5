@@ -47,8 +47,6 @@ export const IMP_439: ImprovementEntry = {
       requiredSubstrings: [
         "'src/App.tsx': '",
       ],
-      rationale:
-        'The boot lock must name the App.tsx that is actually on disk; the test compares the recorded checksum against the file, so this invariant only has to prove the App.tsx row still exists.',
     },
     {
       filePath: 'src/domain/improvements/rationales.ts',
@@ -56,8 +54,6 @@ export const IMP_439: ImprovementEntry = {
         "'IMP-438#src/domain/models.ts#1'",
         "'IMP-436#src/components/herd/HerdCareJournal.tsx#1'",
       ],
-      rationale:
-        'Every invariant needs an explanation the registry test can resolve; these two keys stand for the fourteen that the extraction entries and their retargeted legacy invariants were missing.',
     },
   ],
 };

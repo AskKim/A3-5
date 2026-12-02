@@ -32,14 +32,10 @@ export const IMP_199: ImprovementEntry = {
     {
       filePath: 'vite.config.ts',
       requiredSubstrings: ["strategies: 'injectManifest'", 'share_target:', 'file_handlers:'],
-      rationale:
-        'Both ingress surfaces and the worker strategy they depend on are declared in one place; losing any of them silently removes a way into the app.',
     },
     {
       filePath: 'src/sw.ts',
       requiredSubstrings: ['self.__WB_MANIFEST', 'handleSharedFiles'],
-      rationale:
-        'The literal manifest injection point is what injectManifest searches for, and without it the build fails rather than shipping a worker with an empty precache.',
     },
   ],
 };

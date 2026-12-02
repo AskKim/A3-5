@@ -30,20 +30,14 @@ export const IMP_228: ImprovementEntry = {
       filePath: 'src/domain/exporters/registry.ts',
       requiredSubstrings: ['buildEvansPedigreeFileName'],
       forbiddenSubstrings: ['${depth}gen-${'],
-      rationale:
-        'An exporter that builds its own template is how the Evans name drifted from the family once already; the registry should call the document module, not re-derive the name.',
     },
     {
       filePath: 'src/domain/syncAndExports.ts',
       requiredSubstrings: ['export function buildEvansPedigreeFileName('],
-      rationale:
-        'The builder must live with the generator it names, so a change to the document and a change to its file name land in one file.',
     },
     {
       filePath: 'src/domain/__tests__/syncAndExports.test.ts',
       requiredSubstrings: ["buildEvansPedigreeFileName(subject, 3, '2026-11-16')"],
-      rationale:
-        'The date slug parameter exists so the name can be asserted without freezing the clock; an untested builder is how a template rename goes unnoticed.',
     },
   ],
 };

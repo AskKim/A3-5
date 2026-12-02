@@ -29,14 +29,10 @@ export const IMP_187: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'"],
-      rationale:
-        'The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the herd suite still has to stay in place.',
     },
     {
       filePath: 'src/components/__tests__/herdRegistry.render.test.tsx',
       requiredSubstrings: ['Select All Shown', 'Confirm Delete (4)', 'Save Entry', 'Withdrawal (2)'],
-      rationale:
-        'The select-all path, the two-step delete, the care-log submit and the withdrawal filter are the four contracts this suite exists to protect.',
     },
   ],
 };

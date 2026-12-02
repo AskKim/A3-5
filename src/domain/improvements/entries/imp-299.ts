@@ -31,21 +31,15 @@ export const IMP_299: ImprovementEntry = {
       filePath: 'package.json',
       requiredSubstrings: ['npm run lint && npm run verify:improvements', 'npm run verify:coverage'],
       forbiddenSubstrings: ['npm run lint && npm test &&'],
-      rationale:
-        'One test execution per sweep: the coverage gate already runs every test file, so the verify chain must not call the bare test script again.',
     },
     {
       filePath: '.github/workflows/ci.yml',
       requiredSubstrings: ['npm run verify:coverage', 'npm run verify:improvements'],
       forbiddenSubstrings: ['run: npm test'],
-      rationale:
-        'CI still has to run the suite and block a merge on a failing test; the coverage step does both in one execution.',
     },
     {
       filePath: 'AGENTS.md',
       requiredSubstrings: ['with the full suite running once inside `verify:coverage`'],
-      rationale:
-        'The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.',
     },
     {
       filePath: 'scripts/chunk-budget.json',
@@ -57,8 +51,6 @@ export const IMP_299: ImprovementEntry = {
         '"maxKiB"',
         '"dataChunkKiB"',
       ],
-      rationale:
-        'Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands; the numbers stay shapes so the next entry does not break them.',
     },
   ],
 };

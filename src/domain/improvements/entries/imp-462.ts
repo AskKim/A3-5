@@ -32,8 +32,7 @@ export const IMP_462: ImprovementEntry = {
     {
       filePath: 'src/domain/syncOutbox.ts',
       requiredSubstrings: ["export function buildDiffEnvelope", "nextCounter: deps.allocateNextLogicalCounter"],
-      rationale:
-        "The allocator must stay a function reference so each operation gets its own counter; calling it while building the envelope would hand every field in one write the same counter.",
+
     },
   ],
 };

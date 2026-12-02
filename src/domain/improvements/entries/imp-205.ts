@@ -32,8 +32,6 @@ export const IMP_205: ImprovementEntry = {
         'export const SQLITE_SCHEMA_VERSION = 10',
         'export const SQLITE_SCHEMA_ALTER_COLUMNS',
       ],
-      rationale:
-        'The matrix builds its fixtures from these two exports; without them the test would have to duplicate the ALTER list, and a new migration column could ship without the suite seeing it.',
     },
     {
       filePath: 'src/storage/__tests__/schemaMigrations.test.ts',
@@ -42,8 +40,6 @@ export const IMP_205: ImprovementEntry = {
         'never downgrades a database stamped by a newer build',
         'leaves the legacy rows queryable when a migration fails',
       ],
-      rationale:
-        'These three cases are the contract: every historical version converges, a newer database is never downgraded, and a failed migration still leaves the rows the pre-reset dump would salvage.',
     },
   ],
 };

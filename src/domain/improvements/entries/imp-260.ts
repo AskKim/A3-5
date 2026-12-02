@@ -32,21 +32,15 @@ export const IMP_260: ImprovementEntry = {
       filePath: 'src/storage/localSyncChannels.ts',
       requiredSubstrings: ["BACKUP_SYNC_HANDLE_KEY = 'backup_sync_folder'"],
       forbiddenSubstrings: ['backup_sink_folder'],
-      rationale:
-        'One folder-handle key and one meta key: a fallback reader for a build that never shipped is dead compatibility surface.',
     },
     {
       filePath: 'src/engine/storage/resilientStorageAdapter.ts',
       requiredSubstrings: ["PORTABLE_STORAGE_BUNDLE_FORMAT = 'engine-storage-bundle'"],
       forbiddenSubstrings: ['core-storage-bundle'],
-      rationale:
-        'The portable bundle is written and read under one tag; accepting the pre-rename tag would restore data this app never produced.',
     },
     {
       filePath: 'src/domain/namingPolicy.ts',
       requiredSubstrings: ['ALLOW_MARKER', 'ARCHIVE_DIR'],
-      rationale:
-        'The three exemptions live in one tested module; losing the marker or the archive path would either block history or widen the gate.',
     },
   ],
 };

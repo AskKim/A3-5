@@ -36,20 +36,14 @@ export const IMP_415: ImprovementEntry = {
     {
       filePath: 'scripts/verify-agent-config.ts',
       requiredSubstrings: ['CONFLICT_MARKER', 'conflictScope', 'RULES_INDEX', "id: 'rules-load'"],
-      rationale:
-        'Presence of text is not coherence: a conflicted file carries both sides, so every needle check passes while no platform can follow the result. The marker sweep, the index needles and the load-command invariant are the three ways that hole was open.',
     },
     {
       filePath: 'prompts/README.md',
       requiredSubstrings: ['master_system_prompt.md', 'not binding', 'npm run rules:load'],
-      rationale:
-        'Four files in that folder are named `master_system_prompt`, and the superseded copies are the larger ones — a listing alone points at the wrong file. The index is the only thing that says which one binds.',
     },
     {
       filePath: 'scripts/agent-rules.ts',
       requiredSubstrings: ['const CORE', 'The binding core'],
-      rationale:
-        'The core is printed before the documents, not instead of them: the load has to be cheap enough to be worth doing, or the reason to skip it survives the gate.',
     },
   ],
   rejected:

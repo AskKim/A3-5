@@ -37,8 +37,6 @@ export const IMP_441: ImprovementEntry = {
         '} = bindSpeciesDashboardActions(store, snapshot);',
       ],
       forbiddenSubstrings: ['onCompleteBreedingTask?: ('],
-      rationale:
-        'The screen reaches the store at the call site it uses; the seam answers only the calls that are not a rename, so a renamed store method must not come back as a prop-shaped binding.',
     },
     {
       filePath: 'src/components/speciesDashboardStoreProps.ts',
@@ -47,8 +45,6 @@ export const IMP_441: ImprovementEntry = {
         'export type SpeciesDashboardStore = Pick<',
       ],
       forbiddenSubstrings: ['onToggleTask:'],
-      rationale:
-        'The seam keeps the species prefix, the migration result its modal cannot take, the .ICS title and the silent settings patch; a bare rename in that object is the flat action list growing back.',
     },
     {
       filePath: 'src/components/__tests__/speciesDashboardStoreProps.test.tsx',
@@ -56,8 +52,6 @@ export const IMP_441: ImprovementEntry = {
         'Object.keys(actions).sort()',
         'showHomeSummaryGrid: false }, { silent: true }',
       ],
-      rationale:
-        'The surface pin names the six adapters, and the silent settings patch is the one adapter a typecheck cannot protect.',
     },
   ],
 };

@@ -35,20 +35,14 @@ export const IMP_373: ImprovementEntry = {
         'dumpIndexedDbDatabaseToOpfs',
         'inspectOpfsNamespaces',
       ],
-      rationale:
-        'These four cover the promises that only matter after a failure; a suite that drops one of them still passes and still reads as full recovery coverage.',
     },
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ["'src/storage/**': { statements:"],
-      rationale:
-        'The storage floor is the number this suite earned; leaving it at 70 lets a later slice remove the recovery suite without the gate noticing. The number itself now lives in IMP-444 so the next ratchet edits one place.',
     },
     {
       filePath: 'scripts/chunk-budget.json',
       requiredSubstrings: ['"dataChunkKiB":'],
-      rationale:
-        'The entry prose is registry data, so the data-chunk ceiling has to move with it; the pin belongs to the newest entry only.',
     },
   ],
 };

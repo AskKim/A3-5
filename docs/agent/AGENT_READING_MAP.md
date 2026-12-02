@@ -37,7 +37,7 @@ skipped the load is the one shortcut nothing else can see.
 | Windsurf | `.windsurfrules` | 4,602 |
 | Cline | `.clinerules` | 5,198 |
 | Roo Code | `.roorules` | 5,276 |
-| Aider | `AGENTS.md` + `GEMINI.md` via `read:` | 49,463 |
+| Aider | `AGENTS.md` + `GEMINI.md` via `read:` | 49,516 |
 
 Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree,
 `AGENTS.md` wins and the copy is the bug.
@@ -69,12 +69,17 @@ bundle.
 | Live branches, Pages plumbing, blocked checks | `AGENTS.md` "Branch topology…", [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) |
 | Generated files, ids and merges | [`AGENT_RULES_GENERATED_FILES.md`](../AGENT_RULES_GENERATED_FILES.md) |
 | Full-sweep procedure | `AGENTS.md` "Full sweep", [`FULL_SWEEP_SKILL.md`](../FULL_SWEEP_SKILL.md) |
+| Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |
 
 ## 5. Budgets — keep them by moving detail, not by dropping rules
 
 `AGENTS.md` is auto-loaded on every task and is gated at 40,960 B; it measured 34,309 B on
+<<<<<<< HEAD
+2026-12-02, 83.6% of the ceiling. `GEMINI.md` measured 15,207 B. The pattern that keeps both honest: a rule that must
+=======
 2026-12-02, 83.8% of the ceiling. `GEMINI.md` measured 15,207 B. The pattern that keeps both honest: a rule that must
+>>>>>>> 952d5e287d3aa2963a6c3b9e1d1bea59eb668ece
 bite in the first few tool calls stays in the always-loaded file as one line; its justification,
 tables and edge cases go to a page under `docs/` with a pointer. `docs/AGENT_RULES_GENERATED_FILES.md`,
 [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) and

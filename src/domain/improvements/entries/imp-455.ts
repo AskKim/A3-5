@@ -42,8 +42,7 @@ export const IMP_455: ImprovementEntry = {
         '138-265 s',
         'report coverage as *not run*',
       ],
-      rationale:
-        'The rule has to carry the measurement that justifies it: without the wall clock the next reader is back to guessing that the suite cannot fit, and without the *not run* wording the honest fallback line disappears with it.',
+
     },
   ],
 };

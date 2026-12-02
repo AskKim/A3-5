@@ -55,8 +55,6 @@ export const IMP_430: ImprovementEntry = {
       filePath: 'src/components/routes/importExport.tsx',
       requiredSubstrings: ['buildImportExportHubStoreProps({'],
       forbiddenSubstrings: ['onUpdateSettings={(patch, options) => {'],
-      rationale:
-        'The route hands the builder its sources, not the 25 hub attributes; the hand-wired settings patch coming back is the state this entry replaces.',
     },
     {
       filePath: 'src/components/importExportHubStoreProps.ts',
@@ -65,8 +63,6 @@ export const IMP_430: ImprovementEntry = {
         'export type ImportExportHubStore = Pick<',
         "from '../hooks/workspaceStore/storeFacades'",
       ],
-      rationale:
-        'The door must stay a narrow Pick mapped through the facades; accepting the whole store would put every key back in reach of the hub, which is what the facade gate exists to stop.',
     },
   ],
 };

@@ -43,14 +43,10 @@ export const IMP_432: ImprovementEntry = {
       filePath: 'src/domain/improvementRegistry.ts',
       requiredSubstrings: ['...NEW_ENTRIES'],
       forbiddenSubstrings: ['registry-part-05'],
-      rationale:
-        'The assembler is where a retired part would be re-attached, so forbidding its path there is the durable form of the guard the part-file token used to be; `...NEW_ENTRIES` keeps the check pointed at the line that carries every per-file entry.',
     },
     {
       filePath: 'src/domain/improvements/entries/imp-232.ts',
       requiredSubstrings: ['export const IMP_232: ImprovementEntry', "id: 'IMP-232'"],
-      rationale:
-        'The last id of the slice is where a scripted range is most likely to stop early; pinning its export and id proves the range closed on the id it claimed to.',
     },
   ],
 };

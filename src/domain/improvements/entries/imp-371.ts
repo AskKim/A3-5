@@ -33,14 +33,10 @@ export const IMP_371: ImprovementEntry = {
     {
       filePath: 'src/domain/milestones.ts',
       requiredSubstrings: ['claim-relationships', 'handoff-landing-check', 'verify:landed'],
-      rationale:
-        'The item id is where CP4 is scheduled, and `verify:landed` is where CP3 lives; dropping either deletes work that no longer exists in any plan file.',
     },
     {
       filePath: 'src/domain/__tests__/milestones.test.ts',
       requiredSubstrings: ['claim-relationships', 'verify:landed'],
-      rationale:
-        'A deleted plan is only safe to delete while a test reads the list that inherited its rows; without this the remainder can vanish in a refactor unnoticed.',
     },
   ],
 };

@@ -31,14 +31,10 @@ export const IMP_345: ImprovementEntry = {
     {
       filePath: 'src/domain/milestones.ts',
       requiredSubstrings: ['claim-safety', 'handoff-landing-check', '0.1.0-alpha.4'],
-      rationale:
-        'The two items and their target release are the whole change: dropping either id removes scheduled work, and a target other than Alpha 4 would silently promote tooling into the release that is already pinned.',
     },
     {
       filePath: 'src/domain/__tests__/milestones.test.ts',
       requiredSubstrings: ['claim-safety', 'handoff-landing-check'],
-      rationale:
-        'The V4 record is only preserved if a test reads it; without this the two items can vanish in a refactor and nobody notices until the friction returns.',
     },
   ],
   rejected:

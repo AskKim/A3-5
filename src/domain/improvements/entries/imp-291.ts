@@ -39,8 +39,6 @@ export const IMP_291: ImprovementEntry = {
         "const csvImportEnabled = isAppRouteEnabled('csv-importer')",
         "const peerSyncEnabled = isAppRouteEnabled('p2p-sync')",
       ],
-      rationale:
-        'The hub is where every framework capability becomes a button; a predicate missing here leaves a hidden module fully usable.',
     },
     {
       filePath: 'src/components/SettingsAndSyncScreen.tsx',
@@ -48,14 +46,10 @@ export const IMP_291: ImprovementEntry = {
         "const calendarModuleEnabled = isAppRouteEnabled('ics-calendar')",
         "const peerSyncModuleEnabled = isAppRouteEnabled('p2p-sync')",
       ],
-      rationale:
-        'Settings holds the second door into the calendar and sync modules; gating only the hub would leave its subunit and preview notice behind.',
     },
     {
       filePath: 'src/components/SchedulerGantt.tsx',
       requiredSubstrings: ['p2pSyncEnabled?: boolean', 'p2pSyncEnabled && showP2pDrawer'],
-      rationale:
-        'The scheduler drawer pairs devices over the LAN; leaving it ungated keeps the peer-sync module reachable from a content screen.',
     },
     {
       filePath: 'src/components/__tests__/backupExportSurfaces.render.test.tsx',
@@ -63,8 +57,6 @@ export const IMP_291: ImprovementEntry = {
         'ImportExportHubScreen framework-module gating',
         "HIDDEN_MODULES.add('csv-exporter')",
       ],
-      rationale:
-        'The test is what proves a framework flip reaches the hub instead of only unmounting its route.',
     },
   ],
 };

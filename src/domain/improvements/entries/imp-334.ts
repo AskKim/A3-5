@@ -48,14 +48,10 @@ export const IMP_334: ImprovementEntry = {
         "const BOUNDARY_BLOCKS = new Set(['sliceCorePorts']);",
         'REQUIRED_INLINE_BLOCKS',
       ],
-      rationale:
-        'A ceiling with no named exception would force the port bundle out of the store, and a scan with no floor could pass by measuring nothing.',
     },
     {
       filePath: 'src/hooks/workspaceStore/README.md',
       requiredSubstrings: ['The boundary (the split is closed)', 'No new body in the store.'],
-      rationale:
-        'The next author reads the map before adding a slice; the closure and the rule have to be on that page, not only in a test failure message.',
     },
   ],
 };

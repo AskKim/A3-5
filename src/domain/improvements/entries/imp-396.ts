@@ -30,26 +30,18 @@ export const IMP_396: ImprovementEntry = {
     {
       filePath: 'src/components/ImportExportHubScreen.tsx',
       requiredSubstrings: ['A matched record is replaced only when the file copy is newer'],
-      rationale:
-        'The extension alone labelled every spreadsheet and every pedigree document the same; the registry name is the only thing that separates them — the button itself now lives in `importExport/ExportersSection.tsx`, pinned below.',
     },
     {
       filePath: 'src/components/importExport/ExportersSection.tsx',
       requiredSubstrings: ['exp.name'],
-      rationale:
-        'The exporter button label is the one place the registry name reaches the owner; after the section moved out of the hub screen this is where that contract has to hold.',
     },
     {
       filePath: 'src/components/ExternalImporterPanel.tsx',
       requiredSubstrings: ["'Staged Files'", "'File'"],
-      rationale:
-        'Without the universal-importer branch the tray calls a staged .csv a ZIP again, which is what the audit reported.',
     },
     {
       filePath: 'src/domain/__tests__/exportersRegistry.test.ts',
       requiredSubstrings: ['distinct display name', 'new Set(names).size'],
-      rationale:
-        'Two exporters may share an extension but never a name; this is the check that keeps a future exporter from collapsing two buttons into one label.',
     },
   ],
 };

@@ -33,14 +33,10 @@ export const IMP_207: ImprovementEntry = {
         'attaches one controllerchange listener no matter how often the guard is installed',
         'reports offline without touching the network',
       ],
-      rationale:
-        'These four are the failure modes that cost data or trust: a double swap, a schema jump taken without a backup, a duplicate reload, and a check that leaves the device while offline. Each maps to one guard in the governor, so deleting one would drop the proof rather than the noise.',
     },
     {
       filePath: 'src/storage/pwaUpdateManager.ts',
       requiredSubstrings: ['if (refreshing) return', 'setState({ applying: true })'],
-      rationale:
-        'The suite is only meaningful while those two guards exist: the per-document reload latch and the applying latch are what make the single-reload and single-swap cases true instead of incidental.',
     },
   ],
 };

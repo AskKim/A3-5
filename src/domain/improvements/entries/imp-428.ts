@@ -61,14 +61,10 @@ export const IMP_428: ImprovementEntry = {
         '8-hour window',
         '--force',
       ],
-      rationale:
-        'The canonical claim bullet: without the release path and the heartbeat, a hold either never frees or frees silently, which is the collision the rule exists to stop.',
     },
     {
       filePath: '.cursor/rules/project.mdc',
       requiredSubstrings: ['- **Claim before you start', 'PLAN_LIFECYCLE.md'],
-      rationale:
-        'A copy with the claim command but no lifecycle pointer leaves the child-claim and release mechanics unreadable on that platform.',
     },
     {
       filePath: 'scripts/verify-agent-config.ts',
@@ -79,8 +75,6 @@ export const IMP_428: ImprovementEntry = {
         'BINDING_FILES',
         'statement',
       ],
-      rationale:
-        'The five new checks are the fix: word-for-word agreement, scoped-carrier pointers, reversed instructions, the binding carrier set, and a statement test that refuses a hard stop which names its token without stating the rule. Dropping any one returns the gate to needle presence.',
     },
     {
       filePath: 'prompts/master_system_prompt.md',
@@ -90,20 +84,14 @@ export const IMP_428: ImprovementEntry = {
         '--force',
         'BOOT_ENTRY_LOCK_CHECKSUMS',
       ],
-      rationale:
-        'Every platform loads this file and Aider loads it on every request; it was outside AGENT_FILES, so an agent that trusted it learned no claim rule while the gate stayed green.',
     },
     {
       filePath: '.cursor/rules/engine-and-features.mdc',
       requiredSubstrings: ['**Canonical source:** `AGENTS.md` §3'],
-      rationale:
-        'A path-scoped file with no canonical pointer survives an edit to AGENTS.md §3 while still teaching the old boundary.',
     },
     {
       filePath: '.github/instructions/android-wrapper.instructions.md',
       requiredSubstrings: ['**Canonical source:** `AGENTS.md` §2'],
-      rationale:
-        'Same failure mode on the wrapper side; §2 is where the thin-shell rule lives, so the pointer names that section rather than a generic file.',
     },
   ],
 };

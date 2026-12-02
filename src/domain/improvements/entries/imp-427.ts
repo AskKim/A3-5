@@ -61,35 +61,30 @@ export const IMP_427: ImprovementEntry = {
       filePath: 'scripts/chunk-cycle-allowlist.json',
       requiredSubstrings: ['[]'],
       forbiddenSubstrings: ['<->'],
-      rationale:
-        'The ratchet is empty because the graph is: a cycle key can only come back as a new failure, never as a re-recorded allowance.',
+
     },
     {
       filePath: 'scripts/chunk-budget.json',
       requiredSubstrings: ['"chunkCount": 118', '"staticEdges": 648'],
-      rationale:
-        'Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom. Re-recorded again on 2026-12-02 when the screen and domain splits took the graph to 115 chunks / 635 edges, then to 631 edges when the prompt corpus became its own `prompts-prose` data chunk — the ratchet only ever moves down.',
+
     },
     {
       filePath: 'src/storage/offThreadWorkerClient.ts',
       requiredSubstrings: ["from '@engine/storage/opfsStream'"],
       forbiddenSubstrings: ["'./opfsTempStream'"],
-      rationale:
-        'Importing the facade here is what made offThreadWorkerClient and storage-sqlite import each other; the engine module carries the same helpers without the domain generator.',
+
     },
     {
       filePath: 'src/storage/capturedIdeasStore.ts',
       requiredSubstrings: ["from '@engine/storage/opfsStream'"],
       forbiddenSubstrings: ["'./opfsTempStream'"],
-      rationale:
-        'The ideas store only needs OPFS read/purge helpers, so the facade import was a one-way edge into the sqlite chunk for no behaviour.',
+
     },
     {
       filePath: 'src/domain/importers/conflictResolver.ts',
       requiredSubstrings: ['isSampleTestingId'],
       forbiddenSubstrings: ["from '../sampleData'"],
-      rationale:
-        'A production importer that pulls the 3,000-line demo generator cannot be reasoned about separately; the predicate lives in models.ts.',
+
     },
     {
       filePath: 'vite.config.ts',
@@ -99,8 +94,7 @@ export const IMP_427: ImprovementEntry = {
         'taskMaster',
         'cloudAppFolderSync',
       ],
-      rationale:
-        'The four groupings are the fix for the remaining cycles; dropping one from its group rebuilds the cycle without failing a type check.',
+
     },
   ],
 };

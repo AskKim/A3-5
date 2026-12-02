@@ -46,20 +46,14 @@ export const IMP_421: ImprovementEntry = {
         "except: Object.freeze(['release-dispatch'])",
         'HUMAN_REGISTER_BYPASSED_ROW_IDS',
       ],
-      rationale:
-        'A waiver must keep the rows and name the version that still owes them. Dropping `carriedTo` turns the waiver into a deletion, and dropping `except` waives the one press only the owner can make — the queue then reads empty while nothing shipped.',
     },
     {
       filePath: 'scripts/verify-human-register.ts',
       requiredSubstrings: ['waived for', 'Bypass: except names'],
-      rationale:
-        'The gate counts the waived rows and refuses an `except` id that is not a tickable row, so a typo cannot silently waive nothing. Without it a stale waiver keeps a red page green after the rows it names have been renamed.',
     },
     {
       filePath: 'src/domain/milestones.ts',
       requiredSubstrings: ['waived for this pin', 'allow_unacked'],
-      rationale:
-        'The release list must say human testing was waived rather than passed, and name the dispatch setting that powers the waiver. Without both lines the milestone reads as human-tested when no person ever opened a module.',
     },
   ],
 };

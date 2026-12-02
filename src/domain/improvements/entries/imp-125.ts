@@ -32,15 +32,11 @@ export const IMP_125: ImprovementEntry = {
         'selectSpeciesAnimals',
         'selectSpeciesPhotoIndex',
       ],
-      rationale:
-        'The rev signature is what makes reuse safe; losing it either drops the memo or serves stale rows.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ['selectSpeciesAnimals', 'selectSpeciesPhotoIndex'],
       forbiddenSubstrings: ['const animals = snapshot.animals'],
-      rationale:
-        'The store must read the memoised selectors; the inline derivation is what this item removed.',
     },
   ],
 };

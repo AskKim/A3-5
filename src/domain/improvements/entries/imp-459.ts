@@ -32,8 +32,7 @@ export const IMP_459: ImprovementEntry = {
     {
       filePath: 'src/engine/storage/browserProbes.ts',
       requiredSubstrings: ["export function closeTrackedDb", "activeIdbConnections.delete(db)"],
-      rationale:
-        "The helper is the one place that pairs untracking with closing; if it stops deleting from the active set first, a threw close leaves the connection tracked forever.",
+
     },
   ],
 };

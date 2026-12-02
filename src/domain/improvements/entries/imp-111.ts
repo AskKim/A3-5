@@ -27,14 +27,10 @@ export const IMP_111: ImprovementEntry = {
         'export async function resolveAllSyncConflictsAction',
         'resolve all sync conflicts',
       ],
-      rationale:
-        'A bulk path that loops the single resolver would silently reintroduce one full merge per conflict.',
     },
     {
       filePath: 'src/hooks/__tests__/syncConflictBulkResolve.test.ts',
       requiredSubstrings: ['merges every open conflict in a single pass'],
-      rationale:
-        'The single-merge property is the entire point of this action and is invisible from the outside.',
     },
   ],
 };

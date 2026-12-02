@@ -35,21 +35,15 @@ export const IMP_093: ImprovementEntry = {
         'forgetPhoto',
         'clearPhotoCache',
       ],
-      rationale:
-        'The loaders and the budgeted cache construction must stay in this slice; the plain `*With` bodies are the only testable record of the lookup order.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ["from './workspaceStore/usePhotoCache'"],
       forbiddenSubstrings: ['const loadAnimalPhotoDataUrl = useCallback('],
-      rationale:
-        'Re-inlining a loader would fork the cache lookup order and reopen the drift this extraction closed.',
     },
     {
       filePath: 'src/hooks/__tests__/photoCache.test.ts',
       requiredSubstrings: ['survives a failing adapter batch', 'namespaced cache key'],
-      rationale:
-        'The two behaviours most likely to regress: adapter failures must not break print preview, and feed/ledger keys must not collide with animal photo ids.',
     },
   ],
 };

@@ -31,8 +31,6 @@ export const IMP_170: ImprovementEntry = {
     {
       filePath: 'src/features/reminders/reminderSchedule.ts',
       requiredSubstrings: ['export function buildReminderSchedule', 'addReminderDaysIso'],
-      rationale:
-        'Every delivery channel transports this one pure schedule; if it grows a React hook or a storage import it can no longer run in a worker or a native bridge.',
     },
   ],
 };

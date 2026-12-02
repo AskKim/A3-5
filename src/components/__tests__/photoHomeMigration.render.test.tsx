@@ -134,7 +134,7 @@ describe('HomeSpeciesScreen', () => {
     fireEvent.change(screen.getByPlaceholderText(/Copper Creek/i), {
       target: { value: 'Willow Bend Warren' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Farm Name' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Workspace Name' }));
     expect(onSaveWorkspaceName).toHaveBeenCalledWith('Willow Bend Warren');
   });
 

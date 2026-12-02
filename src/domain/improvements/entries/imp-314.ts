@@ -33,14 +33,10 @@ export const IMP_314: ImprovementEntry = {
     {
       filePath: 'src/domain/models.ts',
       requiredSubstrings: ['export function normalizeRecordStamps(', 'Number.isFinite(rev) && rev >= 0'],
-      rationale:
-        'One stamp rule: without the finite/non-negative guard a corrupt `_rev` reaches storage and sync ordering breaks.',
     },
     {
       filePath: 'src/domain/journal.ts',
       requiredSubstrings: ['...normalizeRecordStamps(obj, ts)'],
-      rationale:
-        'The call site is the dedupe: a copied block coming back here means the rule has two owners again.',
     },
   ],
 };
