@@ -6,17 +6,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 ## Summary
 
 - **Total Non-Test Source Modules:** 1428
-- **Reusable Framework (non-content-specific):** 71 (5.0%)
+- **Reusable Framework (non-content-specific):** 70 (4.9%)
   - Engine Foundation (`src/engine/`): 37
-  - Non-Content Features (`src/features/`): 22
+  - Non-Content Features (`src/features/`): 21
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1357 (95.0%)
+- **Content-Specific Modules:** 1358 (95.1%)
   - Domain Engines (`src/domain/`): 1093
   - App Composition & Configs (`src/app/`): 35
   - Storage Adapters & Workers (`src/storage/`): 33
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 64
-  - UI Screens & Modals (`src/components/`): 127
+  - UI Screens & Modals (`src/components/`): 128
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -32,7 +32,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (71)
+## 1. Reusable Framework / Non-Content-Specific Modules (70)
 
 ### Engine Foundation (`src/engine/`, `@engine/*`) (37)
 
@@ -76,7 +76,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/storage/trackedTransaction.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/sync/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 
-### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (22)
+### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (21)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -91,7 +91,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/csv-importer/types.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/document-export/htmlPrintPackage.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/document-export/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
-| `src/features/document-export/printPreviewGestures.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/document-export/printStagePresenters.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/featureModule.interface.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/ics-calendar/icsBuilder.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
@@ -122,7 +121,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1357)
+## 2. Content-Specific Modules (1358)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (1093)
 
@@ -1375,7 +1374,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (127)
+### Content-Specific UI Screens & Modals (`src/components/`) (128)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1444,6 +1443,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/PairingComparisonMatrix.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PedigreeOcrScannerPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PedigreeScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreviewGestures.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrintPreviewModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PromptsDirectoryScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PWAInstallButton.tsx` | Content-specific React screen, panel, or modal component. |

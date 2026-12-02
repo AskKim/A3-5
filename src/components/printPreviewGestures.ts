@@ -5,11 +5,11 @@
  * PART 1 — FOR HUMANS: The print preview's pinch, wheel and pan listener wiring, moved out of the modal so the modal keeps the markup and this keeps the gestures.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Lifted verbatim from `PrintPreviewModal` (IMP-552): the same touch metrics, iframe coordinate
+ * Lifted verbatim from `PrintPreviewModal` (IMP-553): the same touch metrics, iframe coordinate
  * mapping, requestAnimationFrame pinch flush, Ctrl/Cmd wheel zoom and listener options. The modal
  * supplies its refs and two zoom callbacks, so behaviour and cleanup are unchanged.
  */
-import { clampPreviewZoom } from './printStagePresenters';
+import { clampPreviewZoom } from '@features/document-export/printStagePresenters';
 import { computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
 
 /** The refs and zoom callbacks the preview's gestures drive. */

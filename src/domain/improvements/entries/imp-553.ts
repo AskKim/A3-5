@@ -28,7 +28,7 @@ export const IMP_553: ImprovementEntry = {
   status: 'active',
   files: [
     'src/features/viewport/zoomFocalPoint.ts',
-    'src/features/document-export/printPreviewGestures.ts',
+    'src/components/printPreviewGestures.ts',
     'src/components/PedigreeScreen.tsx',
     'src/components/PrintPreviewModal.tsx',
     'src/domain/improvements/entries/imp-553.ts',
@@ -41,7 +41,7 @@ export const IMP_553: ImprovementEntry = {
       requiredSubstrings: ['export function computeZoomAnchor(', 'export function computeZoomScrollTargets('],
     },
     {
-      filePath: 'src/features/document-export/printPreviewGestures.ts',
+      filePath: 'src/components/printPreviewGestures.ts',
       requiredSubstrings: ['export function attachPreviewPinchAndWheelListeners('],
     },
     {
