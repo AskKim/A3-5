@@ -3418,4 +3418,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-500#src/components/SpeciesDashboardScreen.tsx#1': "IMP-500: src/components/SpeciesDashboardScreen.tsx carries the tokens this check names; the rule and its playbook stay in the entry.",
   'IMP-504#src/components/SpeciesDashboardScreen.tsx#1': "IMP-504: src/components/SpeciesDashboardScreen.tsx carries the tokens this check names; the rule and its playbook stay in the entry.",
   'IMP-510#src/components/SpeciesDashboardScreen.tsx#1': "IMP-510: src/components/SpeciesDashboardScreen.tsx carries the tokens this check names; the rule and its playbook stay in the entry.",
+  'IMP-487#scripts/verify-inventory.ts#1': "The check is one invariant of IMP-487 (`One Group, One Fold-In Rule, A Hard Budget`): it names the tokens that keep that promise in `scripts/verify-inventory.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-542#src/domain/reportGenerators.ts#1': "The check is one invariant of IMP-542 (`Each Report Family Builds Its Own Body`): it names the tokens that keep that promise in `src/domain/reportGenerators.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-542#src/domain/reportGenerators/reports/rosterReports.ts#1': "The check is one invariant of IMP-542 (`Each Report Family Builds Its Own Body`): it names the tokens that keep that promise in `src/domain/reportGenerators/reports/rosterReports.ts`, and it is evaluated with the entry rather than duplicated beside it.",
 };
