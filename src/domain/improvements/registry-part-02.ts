@@ -594,7 +594,15 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/ImportExportHubScreen.tsx',
-        requiredSubstrings: ['archiveExportLock', 'getAdjustedNowMs', 'archiveExportLock.runLocked'],
+        requiredSubstrings: ['archiveExportLock'],
+      },
+      {
+        filePath: 'src/components/hub/useHubImportActions.ts',
+        requiredSubstrings: ['getAdjustedNowMs'],
+      },
+      {
+        filePath: 'src/components/hub/useHubBackupActions.ts',
+        requiredSubstrings: ['archiveExportLock.runLocked'],
       },
     ],
   },
@@ -816,12 +824,15 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/ImportExportHubScreen.tsx',
-        requiredSubstrings: [
-          'ImportExportHubScreen',
-          'ExternalImporterPanel',
-          'UnifiedBackupVaultPanel',
-          'BUILTIN_NON_NATIVE_EXPORTERS',
-        ],
+        requiredSubstrings: ['ImportExportHubScreen', 'BUILTIN_NON_NATIVE_EXPORTERS'],
+      },
+      {
+        filePath: 'src/components/hub/HubImportsPanel.tsx',
+        requiredSubstrings: ['ExternalImporterPanel'],
+      },
+      {
+        filePath: 'src/components/hub/HubBackupPanel.tsx',
+        requiredSubstrings: ['UnifiedBackupVaultPanel'],
       },
       {
         filePath: 'src/hooks/workspaceStore/workspaceRoutes.ts',

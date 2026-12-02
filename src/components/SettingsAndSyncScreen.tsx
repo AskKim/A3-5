@@ -96,13 +96,7 @@ import {
   StorageProtectionStatus,
   usePWAInstall,
 } from '../app/ports/storageProtection';
-import {
-  fetchUpcomingGoogleCalendarEvents,
-  getGoogleCalendarAccessToken,
-  setGoogleCalendarAccessToken,
-  type GoogleCalendarEventSummary,
-  type GoogleCalendarOption,
-} from '../utils/googleCalendarClient';
+import type { GoogleCalendarOption } from '../utils/googleCalendarClient';
 import { AdminBuildStamp } from './AdminBuildStamp';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { SampleDataNotice } from './SampleDataNotice';
@@ -241,7 +235,7 @@ interface SettingsAndSyncScreenProps {
   googleUserEmail?: string | null;
   googleCalendars?: GoogleCalendarOption[];
   googleSyncBusy?: boolean;
-  onConnectGoogleCalendar?: (clientId?: string) => Promise<boolean>;
+  onConnectGoogleCalendar?: () => Promise<boolean>;
   onDisconnectGoogleCalendar?: () => Promise<void>;
   onRefreshGoogleCalendars?: () => Promise<void>;
   deviceCapability?: DeviceCapabilityController;
@@ -285,7 +279,6 @@ export function SettingsAndSyncScreen({
   googleUserEmail = null,
   googleCalendars = [],
   googleSyncBusy = false,
-  onConnectGoogleCalendar,
   onDisconnectGoogleCalendar,
   onRefreshGoogleCalendars,
   deviceCapability,
@@ -337,60 +330,6 @@ export function SettingsAndSyncScreen({
       alarmMinutesBeforeList: normalized,
       alarmMinutesBefore: normalized[0] ?? calendarSync.alarmMinutesBefore,
     });
-  };
-
-  // Google Calendar connection without Firebase: a PKCE redirect for the owner's own OAuth Client
-  // ID, a pasted short-lived token for a build that cannot redirect, and a read-only event preview.
-  const [googleTokenDraft, setGoogleTokenDraft] = useState('');
-  const [googleEvents, setGoogleEvents] = useState<GoogleCalendarEventSummary[]>([]);
-  const [googleEventsBusy, setGoogleEventsBusy] = useState(false);
-  const [googleEventsError, setGoogleEventsError] = useState<string | null>(null);
-
-  const connectGoogleCalendarNow = async (clientId?: string) => {
-    if (!onConnectGoogleCalendar) return;
-    await onConnectGoogleCalendar(clientId);
-  };
-
-  const applyGoogleTokenDraft = async () => {
-    const clean = googleTokenDraft.trim();
-    if (!clean) return;
-    try {
-      setGoogleCalendarAccessToken(clean);
-    } catch (err) {
-      setGoogleEventsError(err instanceof Error ? err.message : 'That token could not be used.');
-      return;
-    }
-    setGoogleTokenDraft('');
-    setGoogleEventsError(null);
-    await connectGoogleCalendarNow();
-  };
-
-  const readUpcomingGoogleEvents = async () => {
-    const token = getGoogleCalendarAccessToken();
-    if (!token) {
-      setGoogleEventsError('Connect Google Calendar first.');
-      return;
-    }
-    setGoogleEventsBusy(true);
-    setGoogleEventsError(null);
-    try {
-      const events = await fetchUpcomingGoogleCalendarEvents({
-        accessToken: token,
-        calendarId: calendarSync.googleCalendarId,
-        days: 14,
-      });
-      setGoogleEvents(events);
-    } catch (err) {
-      // Reported in the panel below the button, which is the only place the owner reads it.
-      const message = err instanceof Error ? err.message : 'Could not read Google Calendar.';
-      setGoogleEventsError(
-        message === 'GOOGLE_AUTH_EXPIRED'
-          ? 'The Google session expired; reconnect or paste a fresh access token.'
-          : message
-      );
-    } finally {
-      setGoogleEventsBusy(false);
-    }
   };
 
   const openDatedTasks = snapshot.tasks.filter((t) => !t.completed && Boolean(t.dueDateIso));
@@ -637,7 +576,6 @@ export function SettingsAndSyncScreen({
       onUpdateSettings({ breederLogoDataUrl: nextUrl }, { silent: true });
       triggerSavedFeedback('Workspace logo uploaded and saved.');
     } catch (err) {
-      // Reported beside the upload control, which is where the owner retries from.
       setLogoError(err instanceof Error ? err.message : 'Could not optimize logo image.');
     } finally {
       setLogoUploading(false);
@@ -2170,70 +2108,8 @@ export function SettingsAndSyncScreen({
                     {calendarSync.deliveryMode === 'google_calendar' && (
                       <div className="mt-2 p-3.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-3">
                         {!googleAuthConnected ? (
-                          <div className="space-y-2.5">
-                            <div className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                              Connect your own Google account — no Firebase and no background sync. The
-                              access token stays in memory for this tab, and each send or fetch is one
-                              click. A wrapped build that cannot redirect can paste a short-lived token
-                              instead.
-                            </div>
-                            <label
-                              htmlFor="google-oauth-client-id"
-                              className="text-[11px] font-semibold text-[var(--workspace-ink)] block"
-                            >
-                              Google OAuth Client ID (Web application)
-                            </label>
-                            <input
-                              id="google-oauth-client-id"
-                              type="text"
-                              value={calendarSync.googleCalendarOAuthClientId}
-                              onChange={(e) =>
-                                updateCalendarSync({ googleCalendarOAuthClientId: e.target.value })
-                              }
-                              placeholder="1234-abcd.apps.googleusercontent.com"
-                              className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
-                            />
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void connectGoogleCalendarNow(calendarSync.googleCalendarOAuthClientId)
-                              }
-                              disabled={
-                                googleSyncBusy || !calendarSync.googleCalendarOAuthClientId.trim()
-                              }
-                              className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-50"
-                            >
-                              Connect Google Calendar
-                            </button>
-                            <div className="pt-1 border-t border-[var(--workspace-border)] space-y-1.5">
-                              <label
-                                htmlFor="google-access-token"
-                                className="text-[11px] font-semibold text-[var(--workspace-ink)] block"
-                              >
-                                Or paste a short-lived access token
-                              </label>
-                              <input
-                                id="google-access-token"
-                                type="text"
-                                value={googleTokenDraft}
-                                onChange={(e) => setGoogleTokenDraft(e.target.value)}
-                                placeholder="ya29.…"
-                                className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-mono"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => void applyGoogleTokenDraft()}
-                                disabled={googleSyncBusy || !googleTokenDraft.trim()}
-                                className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold disabled:opacity-50"
-                              >
-                                Use access token
-                              </button>
-                            </div>
-                            {googleEventsError && (
-                              <p className="text-[11px] text-[var(--workspace-terracotta)]">
-                                {googleEventsError}
-                              </p>
-                            )}
+                          <div className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                            Direct Google account sign-in is disabled so Pedigree stays 100% cloud- and Firebase-free. Single chores open quick Google/Outlook Web event links when online, and chores export cleanly as offline .ICS files.
                           </div>
                         ) : (
                           <div className="space-y-2.5">
@@ -2299,42 +2175,6 @@ export function SettingsAndSyncScreen({
                                 </select>
                               </div>
                             )}
-
-                            <div className="pt-2 border-t border-[var(--workspace-border)] space-y-2">
-                              <button
-                                type="button"
-                                onClick={() => void readUpcomingGoogleEvents()}
-                                disabled={googleEventsBusy}
-                                className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
-                              >
-                                <RefreshCw className="w-3 h-3" aria-hidden="true" />
-                                {googleEventsBusy ? 'Reading Google Calendar…' : 'Fetch next 14 days'}
-                              </button>
-                              {googleEventsError && (
-                                <p className="text-[11px] text-[var(--workspace-terracotta)]">
-                                  {googleEventsError}
-                                </p>
-                              )}
-                              {googleEvents.length > 0 && (
-                                <ul className="space-y-1 text-[11px] text-[var(--workspace-muted)] max-h-40 overflow-y-auto">
-                                  {googleEvents.map((event) => (
-                                    <li
-                                      key={event.id}
-                                      className="flex items-center justify-between gap-2"
-                                    >
-                                      <span className="truncate text-[var(--workspace-ink)]">
-                                        {event.summary}
-                                      </span>
-                                      <span className="font-mono tabular-nums shrink-0">
-                                        {event.allDay
-                                          ? event.startIso
-                                          : event.startIso.slice(0, 16).replace('T', ' ')}
-                                      </span>
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
-                            </div>
                           </div>
                         )}
                       </div>

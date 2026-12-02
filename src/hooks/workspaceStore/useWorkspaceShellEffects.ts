@@ -77,20 +77,23 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
       return;
     }
     let cancelled = false;
-    // No-Firebase sign-in: this page is either coming back from Google's consent screen (finish the
-    // PKCE exchange, which leaves the token in memory) or not, in which case there is nothing to do.
-    void import('../../app/pedigreeCalendarClient')
-      .then(async ({ consumeGoogleCalendarOAuthCallback }) => {
-        const result = await consumeGoogleCalendarOAuthCallback();
-        if (cancelled || !result.user) return;
-        setGoogleAuthConnected(true);
-        setGoogleUserEmail(result.user.email || result.user.displayName || 'Google Account');
-      })
-      .catch(() => {
-        // Deliberately silent: no callback in the URL is the normal case, not an error.
-      });
+    let teardown: (() => void) | undefined;
+    void import('../../app/pedigreeCalendarClient').then(({ initGoogleCalendarAuth }) => {
+      if (cancelled) return;
+      teardown = initGoogleCalendarAuth(
+        (user) => {
+          setGoogleAuthConnected(true);
+          setGoogleUserEmail(user.email || user.displayName || 'Google Account');
+        },
+        (user) => {
+          setGoogleAuthConnected(false);
+          setGoogleUserEmail(user?.email || null);
+        }
+      );
+    });
     return () => {
       cancelled = true;
+      teardown?.();
     };
   }, [calendarDeliveryMode, setGoogleAuthConnected, setGoogleUserEmail]);
 

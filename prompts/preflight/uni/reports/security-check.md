@@ -1,6 +1,53 @@
 <!-- SPDX-FileCopyrightText: 2024-2026 AskKim -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-# Security Check | 2026-12-01T17:05:00Z | Buffy (Codebuff) | depth=release | run 2 | freebuff/907f08cbfe62a0b0e79181b0 (HEAD + uncommitted prompt/report additions)
+# Security Check | 2026-12-02 | freebuff | depth=release | freebuff/c6d4b256055330dd8245c665@b935c9c0
+
+## Verdict
+
+PASS (0 CRIT, 0 HIGH) — one MED and two LOW are left open, all of them owner or release-depth items
+listed below. No new origin, sink, secret or dependency landed on this tree.
+
+## Inventory
+
+- **Secrets — OK.** Tracked-tree grep for private-key headers, `AKIA`, `ghp_`, `github_pat_`,
+  `sk_live_`, `xox[baprs]-`, `AIza` → only the security prompts and this report, which carry the
+  regexes themselves, plus `.env.local` on disk (untracked: `git ls-files` → 0). History `-S` for a
+  private-key header and `ghp_` → only `fff70a1e`, the commit that added the security prompts.
+- **Dependencies — OK.** `npm audit --audit-level=high` → **0 vulnerabilities**; lockfile committed;
+  `.npmrc` unchanged.
+- **Workflows — OK / LOW.** All 37 declare a top-level `permissions:`; every `${{ inputs.* }}` goes
+  through `env:`; third-party pins are `gradle/actions/setup-gradle@v6` and `oven-sh/setup-bun@v2`
+  (major tag, not a commit SHA).
+- **Shipped surface — OK.** `dist/index.html` carries the meta CSP with script hashes and the
+  documented `connect-src`; the OCR engine is served from `public/ocr/` with `workerPath`,
+  `corePath` and `langPath` overridden and `workerBlobURL: false`, so the `cdn.jsdelivr.net` strings
+  left in the bundle are unreachable defaults; the `srcDoc` preview frame is
+  `sandbox="allow-same-origin"` + `referrerPolicy="no-referrer"`.
+- **Build output — LOW.** `dist/assets/ledger-prose-*.js` carries a `sourceMappingURL` reference while
+  `dist/` holds **0 `.map` files**, so no source ships; the reference is dangling.
+- **Release depth** — `verify:hidden-omission` exit 0 on this build. **BLOCKED:** no `gh` CLI and no
+  GitHub token here, so Dependabot, code-scanning, secret-scanning and ruleset state were not read.
+- **Android signing** — **BLOCKED (JDK 17 + Android SDK)**; `verify:android` PASS (20 static checks).
+
+## Unresolved
+
+| Item | Why this run cannot close it | Owner action |
+| --- | --- | --- |
+| Security-tab state not read (Dependabot / code scanning / secret scanning / rulesets) | No `gh` CLI or token in this sandbox | read the Security and Settings → Rules tabs on the commit to be tagged before tagging (MED) |
+| `setup-gradle@v6` and `setup-bun@v2` are tag-pinned | moving tags can be retargeted | pin both to full commit SHAs (LOW) |
+| `sourceMappingURL` reference with no `.map` in `dist/` | harmless while no map is emitted | drop the reference in the build config (LOW) |
+
+## Files Changed
+
+None — report-only sweep.
+
+SEVERITY: crit=0 high=0 med=1 low=2 info=0
+
+---
+
+## Earlier runs (1–7)
+
+**Run 2 — 2026-12-01T17:05:00Z | Buffy (Codebuff) | depth=release | freebuff/907f08cbfe62a0b0e79181b0 (HEAD + uncommitted prompt/report additions)**
 
 Recurring scan, `release` depth, re-run after the 2026-12-01 `security-check.md` revision added the
 built-bundle origin scan, the dependency-default pass, the frame check, the label check, the
