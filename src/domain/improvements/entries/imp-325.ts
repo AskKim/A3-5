@@ -31,14 +31,10 @@ export const IMP_325: ImprovementEntry = {
         'const trimReq = store.openCursor();',
         'MAX_SYNC_CONFLICT_REVIEW_ROWS',
       ],
-      rationale:
-        'A `getAll()` back into any of the three reads restores the peak the memory audit reported.',
     },
     {
       filePath: 'src/components/FeedLedgerScreen.tsx',
       requiredSubstrings: ['copiedPhoneTimerRef', 'clearTimeout(copiedPhoneTimerRef.current)'],
-      rationale:
-        'The copy toast must keep its timer in a ref and clear it, or a fast navigation leaves the entry id retained.',
     },
   ],
   rejected:

@@ -73,20 +73,14 @@ export const IMP_444: ImprovementEntry = {
         'consumeCloudOAuthPkceCallback',
         'uploadType=multipart',
       ],
-      rationale:
-        'The injected-transport cases pass while every real request line stays dark; these are the factories and the PKCE pair that a stubbed `fetch` has to reach for the suite to mean anything.',
     },
     {
       filePath: 'src/storage/cloudAppFolderSync.ts',
       requiredSubstrings: ['CloudSyncTransportError', 'code_challenge_method'],
-      rationale:
-        'A transport failure must stay a classified `CloudSyncTransportError` — the circuit breaker reads `classification`, so a plain `Error` would silently stop tripping it — and the PKCE challenge must stay S256.',
     },
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ["'src/storage/**': { statements:"],
-      rationale:
-        'This suite earned the storage floor and this entry pinned it; the number itself now lives in the newest entry (IMP-451) so the next ratchet edits one place. A floor is raised only in the commit that adds the tests earning it.',
     },
   ],
 };

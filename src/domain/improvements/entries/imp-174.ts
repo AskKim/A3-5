@@ -28,14 +28,10 @@ export const IMP_174: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', 'statements:', 'branches:'],
-      rationale:
-        'The numeric floors themselves are pinned by the newest entry that raised them (IMP-212); this entry only asserts the gate still declares global thresholds, so the crash-logger suite cannot be deleted while the gate quietly stops checking anything.',
     },
     {
       filePath: 'src/storage/__tests__/crashLogger.test.ts',
       requiredSubstrings: ["import 'fake-indexeddb/auto'", 'writeEmergencySessionTraceSync', 'QuotaExceededError'],
-      rationale:
-        'The IDB shim, the synchronous trace write and the quota reclassification are the three behaviours that only exist because a crash destroys the normal async path.',
     },
   ],
 };

@@ -41,26 +41,18 @@ export const IMP_485: ImprovementEntry = {
     {
       filePath: 'src/engine/primitives/randomToken.ts',
       requiredSubstrings: ['randomHexToken', 'getRandomValues', 'fallbackSequence'],
-      rationale:
-        'The helper is the single place the fallback order is decided; a caller that re-implements it drifts back to `Math.random` and re-opens the alert.',
     },
     {
       filePath: 'src/engine/primitives/genericSync.ts',
       requiredSubstrings: ['randomHexToken(8)'],
-      rationale:
-        'The outbox op id is the value a replay compares, so its fallback must stay on the CSPRNG token and never return to a time-only id.',
     },
     {
       filePath: 'src/engine/storage/crossTabSync.ts',
       requiredSubstrings: ['randomHexToken(10)'],
-      rationale:
-        'The tab id is what keeps two open tabs from being deduplicated as one writer; it is only used when `crypto.randomUUID` is missing, which is why the fallback matters here.',
     },
     {
       filePath: 'src/storage/crashLogger.ts',
       requiredSubstrings: ['randomHexToken(4)'],
-      rationale:
-        'A session id appears in every diagnostic entry, so it must be unique per page load without the logger ever throwing — which is why the helper falls back instead of failing.',
     },
   ],
 };

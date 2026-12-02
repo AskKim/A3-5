@@ -61,14 +61,10 @@ export const IMP_386: ImprovementEntry = {
         'Close full-screen facility board',
         'QR Cage Cards — ',
       ],
-      rationale:
-        'These labels are the ask-first, vault, location-editor, settings and housing contracts: lose them and the suite passes while the screen over-fills a pen, saves an entry inside a withdrawal window, attaches certificates past the cap, stops saving a pen label and capacity, deletes a species dataset without its safety backup, offers to remove a species that cannot be removed, clears the real records without the non-testing backup, or stops opening the facility board and its batch cage cards.',
     },
     {
       filePath: 'scripts/chunk-budget.json',
       requiredSubstrings: ['"dataChunkKiB":'],
-      rationale:
-        'The data-chunk ceiling is derived from the registry source (IMP-384), so this entry keeps the shape token and lets `--write-budget` re-measure it instead of pinning a number that a later entry would stale.',
     },
   ],
   rejected:

@@ -38,14 +38,10 @@ export const IMP_341: ImprovementEntry = {
         'minSharedFiles',
         'overlapThreshold: 0.5',
       ],
-      rationale:
-        'All five pieces are the fix: drop bookkeeping, keep working files, require two of them, and keep the half-the-work ratio. Removing any one brings back the false alarms this entry measured.',
     },
     {
       filePath: 'src/domain/improvements/README.md',
       requiredSubstrings: ['working-file overlap', 'never fails a gate'],
-      rationale:
-        'The folder README is where a chat reads what the advisory measures; it has to say that bookkeeping is excluded and that the advice is still not a gate.',
     },
   ],
   rejected:

@@ -27,14 +27,10 @@ export const IMP_132: ImprovementEntry = {
     {
       filePath: 'src/storage/__tests__/quotaRecoveryAndIdbAdapters.test.ts',
       requiredSubstrings: ['executeIdbWriteWithQuotaRecovery', 'onQuotaExceeded', 'resetOnVersionError'],
-      rationale:
-        'The quota-retry and VersionError-reset branches are the ones that silently regress when an adapter is refactored.',
     },
     {
       filePath: 'src/storage/__tests__/opfsVaultCorruption.test.ts',
       requiredSubstrings: ['loadOpfsVaultBackup', 'detectReturningUserWipedStorage', 'dumpIndexedDbDatabaseToOpfs'],
-      rationale:
-        'A corrupt backup must fail loudly and an evicted user must still be recognised; both are data-loss paths if untested.',
     },
   ],
 };

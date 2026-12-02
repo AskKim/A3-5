@@ -55,8 +55,6 @@ export const IMP_380: ImprovementEntry = {
     {
       filePath: 'src/engine/primitives/themeColor.ts',
       requiredSubstrings: ['controlBorder', 'mixHexColor(ink, surface, 0.3)'],
-      rationale:
-        'Both themes derive muted text and the control boundary from these weights; raising either back toward the surface token is exactly the regression that produced 3.14:1 text.',
     },
     {
       filePath: 'src/index.css',
@@ -66,38 +64,26 @@ export const IMP_380: ImprovementEntry = {
         ".flex-wrap > *:not([class*='min-w-'])",
         "label:has(> input[type='checkbox'])",
       ],
-      rationale:
-        'The static pre-hydration values and the forced-colors block are the only places a high-contrast or non-JS paint gets a usable boundary; the `:not([class*=min-w-])` guard is what stops the wrapping-flex containment rule from collapsing an icon-only button below the 24px target floor.',
     },
     {
       filePath: 'src/components/RouteHeading.tsx',
       requiredSubstrings: ['SHELL_HEADING_ROUTES', 'useRouteChrome'],
-      rationale:
-        'The shell heading is what gives five routes an h1 without each screen inventing one; removing it silently restores the 1.3.1 finding.',
     },
     {
       filePath: 'src/utils/useAccessibleDialog.ts',
       requiredSubstrings: ['inertBackground', "bodyEl.style.overflow = 'hidden'"],
-      rationale:
-        'aria-modal alone leaves the page behind reachable by pointer and Tab; the inert sweep and scroll lock are the behavioural half of the dialog contract.',
     },
     {
       filePath: 'scripts/verify-reflow.ts',
       requiredSubstrings: ['SWEPT_ROUTES', 'MAX_DECLARED_FLOOR', 'min-w-0'],
-      rationale:
-        'The reflow sweep needs a rendered layout, so the gate carries the contract it found: a flex-1 form control must state its shrink policy, and the swept route list is pinned against ROUTE_TITLES so a new screen cannot ship unmeasured.',
     },
     {
       filePath: 'src/components/BenchScreen.tsx',
       requiredSubstrings: ['flex-1 min-w-0 min-h-[46px]'],
-      rationale:
-        'An input cannot shrink below its intrinsic width by default, so dropping min-w-0 pushes the weight shortcut button out of the 320px reflow viewport and the shell clips it; the class pairing is the whole guard.',
     },
     {
       filePath: 'scripts/chunk-budget.json',
       requiredSubstrings: ['"dataChunkKiB":'],
-      rationale:
-        'The data chunk is still named and its last measurement recorded, but the ceiling is derived from the registry source size, so this pin is the shape of the budget and not a number the next ratchet has to edit.',
     },
   ],
 };

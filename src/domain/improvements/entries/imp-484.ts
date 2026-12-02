@@ -52,32 +52,22 @@ export const IMP_484: ImprovementEntry = {
         'PRINT_STAGE_MAX_SANITIZE_PASSES',
         "!value.startsWith('data:image/')",
       ],
-      rationale:
-        'The loop is what makes one pass insufficient, and the `data:image/` exception is what keeps a logo or a photo renderable while every navigation attribute refuses `data:` outright.',
     },
     {
       filePath: 'src/domain/importers/universalPedigreeImporter.ts',
       requiredSubstrings: ['stripScriptAndStyleBlocks', ".replace(/&amp;/gi, '&')"],
-      rationale:
-        'The block stripper replaces the two single-pass regexes at the table and fragment reads, and decoding `&amp;` last is the whole double-unescape fix — moving it back to the top re-opens it.',
     },
     {
       filePath: 'src/components/PrintPreviewModal.tsx',
       requiredSubstrings: ['isUnsafePrintStageUrlAttribute'],
-      rationale:
-        'The parsed-DOM scrub is the only half that sees entity-decoded schemes, so it must call the shared predicate rather than keep its own list of three prefixes.',
     },
     {
       filePath: 'src/domain/suggestionsBacklog.ts',
       requiredSubstrings: ['<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>'],
-      rationale:
-        'Captured ideas are stripped before they are stored; the whitespace-tolerant end tag is what stops `</script >` from leaving a block body in the saved text.',
     },
     {
       filePath: 'scripts/verify-indexability.ts',
       requiredSubstrings: ['<\\/script\\s*>'],
-      rationale:
-        'The crawl gate measures a page\'s no-JS text with the same tag rule as the app; a looser regex there would count script source as visible copy.',
     },
   ],
 };

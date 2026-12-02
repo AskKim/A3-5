@@ -29,20 +29,14 @@ export const IMP_158: ImprovementEntry = {
       filePath: 'src/components/routes/home.tsx',
       requiredSubstrings: ['HomeSpeciesScreen = lazyNamedRoute', "() => import('../HomeSpeciesScreen')"],
       forbiddenSubstrings: ["import { HomeSpeciesScreen } from '../HomeSpeciesScreen';"],
-      rationale:
-        'A static home import puts the largest remaining screen back in the entry chunk; the home route keeps its lazy declaration in its own module (moved out of the boot shell by IMP-410).',
     },
     {
       filePath: 'src/App.tsx',
       requiredSubstrings: ['RouteLoadingFallback label={ROUTE_LABELS.home}', 'ROUTE_VIEWS.home.render(routeContext)'],
-      rationale:
-        'The shell must keep the home mount and its own skeleton fallback; the screen itself belongs to src/components/routes/home.tsx, so a screen edit no longer re-pins the boot SHA.',
     },
     {
       filePath: 'src/domain/improvementRegistry.ts',
       requiredSubstrings: ["'src/App.tsx': '"],
-      rationale:
-        'The boot-entry lock only protects the shell while its checksum matches the file; a shell edit that forgets to regenerate this line fails the boot-lock test.',
     },
   ],
 };

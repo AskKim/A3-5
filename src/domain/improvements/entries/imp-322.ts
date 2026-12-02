@@ -37,26 +37,18 @@ export const IMP_322: ImprovementEntry = {
     {
       filePath: 'src/domain/improvementRegistry.ts',
       requiredSubstrings: ['export function nextFreeImprovementId(', 'Math.max(highest, Number(match[1]))'],
-      rationale:
-        'One arithmetic function keeps allocation and its test honest; a second copy in a script would drift the moment a claim or a ref source is added.',
     },
     {
       filePath: 'scripts/improvement-id.ts',
       requiredSubstrings: ["case 'claim':", 'origin/main', 'randomUUID()'],
-      rationale:
-        'The claim command is the reservation itself, and it has to read main (or a fetch of it) and mint a token, or it reserves a number someone already took with no way to prove which claim an entry belongs to.',
     },
     {
       filePath: 'scripts/registry-entries.ts',
       requiredSubstrings: ['const CLAIMED_ID_FLOOR = 322;', '...claimedNumbers(),', 'entry.claimToken !== token'],
-      rationale:
-        'Claims in the used set stop allocation from reusing a reservation, and the token comparison is the only thing that stops an author from writing an entry on a number another chat reserved.',
     },
     {
       filePath: 'src/domain/improvements/README.md',
       requiredSubstrings: ['Reserve the id first', 'claims/IMP-NNN.json', 'claimToken'],
-      rationale:
-        'The README is what an author reads before touching the registry; the reservation and the token have to be step one there, not a footnote.',
     },
   ],
 };

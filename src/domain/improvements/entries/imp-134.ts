@@ -28,20 +28,14 @@ export const IMP_134: ImprovementEntry = {
     {
       filePath: 'src/components/__tests__/tierARecoveryAndEditor.render.test.tsx',
       requiredSubstrings: ['WipedStorageRecoveryModal', 'Confirm Restore', 'Confirm Delete'],
-      rationale:
-        'A recovery or delete that fires without its confirm step is the most expensive rendering regression in the app.',
     },
     {
       filePath: 'src/components/__tests__/backupExportSurfaces.render.test.tsx',
       requiredSubstrings: ['SyncStateSliceProvider', 'VaultSliceProvider', 'BUILTIN_NON_NATIVE_EXPORTERS'],
-      rationale:
-        'The hub reads three slice contexts; dropping one provider breaks the screen for every caller, and the exporter list is the surface users export through.',
     },
     {
       filePath: 'src/hooks/__tests__/speciesSwitch.render.test.tsx',
       requiredSubstrings: ['selectSpeciesWorkspace', 'selectedAnimalId'],
-      rationale:
-        'Species isolation is the domain invariant; a switch that keeps the old selection leaks one herd into another.',
     },
   ],
 };

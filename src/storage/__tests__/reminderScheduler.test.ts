@@ -5,6 +5,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { logDiagnosticEvent } from '../crashLogger';
 import {
   deliverDueReminders,
   getReminderPermissionState,
@@ -16,6 +17,11 @@ import {
   snoozeReminderEntry,
   type ReminderDeliveryEntry,
 } from '../reminderScheduler';
+
+// The scheduler is judged by what it records: the assertion is the diagnostic entry it asks for.
+vi.mock('../crashLogger', () => ({ logDiagnosticEvent: vi.fn() }));
+
+const logDiagnosticEventMock = vi.mocked(logDiagnosticEvent);
 
 interface FakeNotificationStatics {
   permission: NotificationPermission;
@@ -57,6 +63,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   resetReminderSchedulerForTests();
+  logDiagnosticEventMock.mockClear();
 });
 
 describe('reminder state persistence', () => {
@@ -188,5 +195,55 @@ describe('reminder delivery', () => {
     setRemindersEnabled(true);
     const result = await deliverDueReminders([entry('a')], NOW);
     expect(result).toEqual({ delivered: [], skipped: 1, permission: 'granted' });
+  });
+});
+
+describe('reminder failure reporting', () => {
+  it('records the reminder that a failing showNotification dropped', async () => {
+    stubNotification('granted');
+    stubServiceWorker(vi.fn().mockRejectedValue(new Error('notification blocked')));
+    setRemindersEnabled(true);
+
+    const result = await deliverDueReminders([entry('a')], NOW);
+
+    expect(result).toEqual({ delivered: [], skipped: 1, permission: 'granted' });
+    expect(logDiagnosticEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: 'warn',
+        category: 'lifecycle',
+        message: 'A due reminder could not be shown',
+      })
+    );
+  });
+
+  it('records a registration that never becomes ready', async () => {
+    stubNotification('granted');
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { ready: Promise.reject(new Error('no active worker')) },
+    });
+    setRemindersEnabled(true);
+
+    const result = await deliverDueReminders([entry('a')], NOW);
+
+    expect(result.skipped).toBe(1);
+    expect(logDiagnosticEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: 'warn',
+        message: 'Service worker registration unavailable for reminders',
+      })
+    );
+  });
+
+  it('records a stored state that could not be parsed', () => {
+    localStorage.setItem('pedigree.reminders.v1', '{not json');
+
+    expect(loadReminderState()).toEqual({ enabled: false, snoozes: [], deliveredKeys: [] });
+    expect(logDiagnosticEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: 'warn',
+        message: 'Reminder state could not be parsed; reset to defaults',
+      })
+    );
   });
 });

@@ -28,6 +28,7 @@ import {
 } from '../../domain/models';
 import {
   createOutboxOperation,
+  buildDiffEnvelope,
   diffEntityFieldsToOperations,
   type SyncOperation,
 } from '../../domain/syncOutbox';
@@ -89,15 +90,9 @@ export async function updateSpeciesTargetWeightCurveAction(
       if (!adapter) throw new Error('Storage adapter is not ready');
       await adapter.saveSpeciesProfile(updated);
       await deps.recordOutboxOps(
-        diffEntityFieldsToOperations({
-          entityType: 'species',
-          previous: existing,
-          next: updated,
-          deviceId: deps.deviceId,
-          nextCounter: deps.allocateNextLogicalCounter,
-          timestamp: ts,
-          recordRev: rev,
-        })
+        diffEntityFieldsToOperations(
+          buildDiffEnvelope(deps, 'species', existing, updated, ts, rev)
+        )
       );
       await deps.reloadFromAdapter();
       deps.notify(
@@ -141,15 +136,9 @@ export async function saveSpeciesMemoAction(
       if (!adapter) throw new Error('Storage adapter is not ready');
       await adapter.saveSpeciesProfile(updated);
       await deps.recordOutboxOps(
-        diffEntityFieldsToOperations({
-          entityType: 'species',
-          previous: existing,
-          next: updated,
-          deviceId: deps.deviceId,
-          nextCounter: deps.allocateNextLogicalCounter,
-          timestamp: ts,
-          recordRev: rev,
-        })
+        diffEntityFieldsToOperations(
+          buildDiffEnvelope(deps, 'species', existing, updated, ts, rev)
+        )
       );
       await deps.reloadFromAdapter();
       if (!options?.silent) {

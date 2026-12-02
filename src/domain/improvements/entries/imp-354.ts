@@ -33,8 +33,6 @@ export const IMP_354: ImprovementEntry = {
           'Biosecurity auto-purge is set to Manual Only (0 days).',
           'Feed allocation removed and batch stock restored.',
         ],
-        rationale:
-          'These are the refusals and receipts a breeder sees around feed stock; losing them would leave the abort, the manual-only window and the restore path untested.',
       },
       {
         filePath: 'vitest.config.ts',
@@ -43,20 +41,14 @@ export const IMP_354: ImprovementEntry = {
           "'src/storage/**': { statements:",
           "'src/components/**': { statements:",
         ],
-        rationale:
-          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
       },
       {
         filePath: 'src/hooks/workspaceStore/useShowAndFeedActions.ts',
         requiredSubstrings: ['export async function saveShowAction', 'purgeExpiredFeedTagPhotosPure'],
-        rationale:
-          'The suite drives these two entry points; a rename that leaves the tests pointing at nothing must fail the ledger gate rather than pass silently.',
       },
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ['"dataChunkKiB":'],
-        rationale:
-          'Shape token, not a number: IMP-355 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
 };

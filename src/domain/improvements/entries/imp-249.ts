@@ -34,14 +34,10 @@ export const IMP_249: ImprovementEntry = {
         'Could not reach Google Calendar —',
         'Added 1 to Google Calendar; saved offline .ICS fallback for remaining',
       ],
-      rationale:
-        'These four are the sentences a breeder acts on when Google is unreachable, offline, or only partly saved; losing one leaves the fallback untested and the calendar silently empty.',
     },
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ["'src/hooks/**': { statements:", "'src/components/**': { statements:"],
-      rationale:
-        'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
     },
   ],
 };

@@ -34,8 +34,6 @@ export const IMP_251: ImprovementEntry = {
         'Could not import HerdBoss data: disk full',
         'applyPlatformImportPreview',
       ],
-      rationale:
-        'The receipt is the only record of what an import took in, and the refusal path is what proves the barn is left untouched; losing either leaves the write untested.',
     },
     {
       filePath: 'src/hooks/__tests__/archivedHerdBundles.test.tsx',
@@ -44,14 +42,10 @@ export const IMP_251: ImprovementEntry = {
         'Deleted archive bundle from OPFS /archives.',
         'offloadedArchiveKey',
       ],
-      rationale:
-        'A restore that cannot read its bundle, a deleted archive, and the stubs that point at it are the three ways an offloaded herd is lost or resurrected; all three are pinned here.',
     },
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ["'src/hooks/**': { statements:", "'src/storage/**': { statements:"],
-      rationale:
-        'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
     },
   ],
 };

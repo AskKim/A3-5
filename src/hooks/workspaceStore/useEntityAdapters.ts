@@ -32,7 +32,7 @@ import {
   generateUuid,
   normalizeIgnoredConflicts,
 } from '../../domain/models';
-import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
+import { buildDiffEnvelope, diffEntityFieldsToOperations } from '../../domain/syncOutbox';
 import {
   deleteEntityRecord,
   saveEntityRecord,
@@ -123,15 +123,9 @@ export async function ignoreAnimalConflictsAction(
       if (!adapter) throw new Error('Storage adapter is not ready');
       await adapter.saveAnimal(updated);
       await deps.recordOutboxOps(
-        diffEntityFieldsToOperations({
-          entityType: 'animal',
-          previous: target,
-          next: updated,
-          deviceId: deps.deviceId,
-          nextCounter: deps.allocateNextLogicalCounter,
-          timestamp: ts,
-          recordRev: rev,
-        })
+        diffEntityFieldsToOperations(
+          buildDiffEnvelope(deps, 'animal', target, updated, ts, rev)
+        )
       );
       await deps.reloadFromAdapter();
       deps.notify(
@@ -177,15 +171,9 @@ export async function restoreAnimalConflictAlertAction(
       if (!adapter) throw new Error('Storage adapter is not ready');
       await adapter.saveAnimal(updated);
       await deps.recordOutboxOps(
-        diffEntityFieldsToOperations({
-          entityType: 'animal',
-          previous: target,
-          next: updated,
-          deviceId: deps.deviceId,
-          nextCounter: deps.allocateNextLogicalCounter,
-          timestamp: ts,
-          recordRev: rev,
-        })
+        diffEntityFieldsToOperations(
+          buildDiffEnvelope(deps, 'animal', target, updated, ts, rev)
+        )
       );
       await deps.reloadFromAdapter();
       deps.notify(`Conflict alert re-enabled for ${target.name}.`);
@@ -220,15 +208,9 @@ export async function assignAnimalToCageAction(
       if (!adapter) throw new Error('Storage adapter is not ready');
       await adapter.saveAnimal(updated);
       await deps.recordOutboxOps(
-        diffEntityFieldsToOperations({
-          entityType: 'animal',
-          previous: target,
-          next: updated,
-          deviceId: deps.deviceId,
-          nextCounter: deps.allocateNextLogicalCounter,
-          timestamp: ts,
-          recordRev: rev,
-        })
+        diffEntityFieldsToOperations(
+          buildDiffEnvelope(deps, 'animal', target, updated, ts, rev)
+        )
       );
       await deps.reloadFromAdapter();
       deps.notify(

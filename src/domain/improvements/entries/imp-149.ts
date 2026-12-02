@@ -32,14 +32,10 @@ export const IMP_149: ImprovementEntry = {
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ['useSpeciesProfileActions'],
-      rationale:
-        'The species save must stay in its own slice; the hook is a composer and must not take the rename cascade back inline.',
     },
     {
       filePath: 'src/hooks/__tests__/storeContract.keys.json',
       requiredSubstrings: ['saveSpeciesProfile'],
-      rationale:
-        'The public key stays part of the frozen 200-key surface even though its implementation now lives in barnStore/.',
     },
   ],
 };

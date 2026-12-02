@@ -34,8 +34,6 @@ export const IMP_321: ImprovementEntry = {
         "assertForegroundOrPause('Monthly OPFS Backup')",
         'shouldRunIdleMaintenance',
       ],
-      rationale:
-        'The pause checks before the backup and before the canary are what keep this effect from writing while the app is backgrounded on a phone.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
@@ -43,14 +41,10 @@ export const IMP_321: ImprovementEntry = {
         'useIdleMaintenance({',
         'hasSnapshot: hasSnapshotReady',
       ],
-      rationale:
-        'The store owns the snapshot gate and the in-flight ref; the effect must be called with them rather than reading module state.',
     },
     {
       filePath: 'src/hooks/__tests__/idleMaintenance.test.ts',
       requiredSubstrings: ['never writes a backup while wiped storage is being recovered'],
-      rationale:
-        'Writing a monthly backup over a workspace that is being recovered from wiped storage is the one destructive outcome this gate exists to prevent.',
     },
   ],
 };

@@ -33,21 +33,15 @@ export const IMP_094: ImprovementEntry = {
         'buildDismissedMemoAlertSignatures',
         'normalizeAlertSpeciesKey',
       ],
-      rationale:
-        'The three merges and the species-key normaliser are the only record of which dismissal survives and under which key; inlining them again would hide the rule inside a callback.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ["from './workspaceStore/useAlertDismissals'"],
       forbiddenSubstrings: ['const clearTaskAlertGroup = useCallback('],
-      rationale:
-        'Re-inlining a dismissal callback forks the map merge and silently changes when the alert returns.',
     },
     {
       filePath: 'src/hooks/__tests__/alertDismissals.test.ts',
       requiredSubstrings: ['Dismissed 2 task alert(s) permanently.', 'ignores a blank signature'],
-      rationale:
-        'The count-toasted message and the blank-signature no-op are the two behaviours most likely to drift; both are user-visible.',
     },
   ],
 };

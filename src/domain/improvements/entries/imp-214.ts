@@ -30,8 +30,6 @@ export const IMP_214: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'"],
-      rationale:
-        'A later entry pins the current numbers, so this one only guards the shape: the component floor must keep existing, because without it the importer review-queue suite could be deleted while the global gate still passed.',
     },
     {
       filePath: 'src/components/__tests__/externalImporterPanel.deep.render.test.tsx',
@@ -40,8 +38,6 @@ export const IMP_214: ImprovementEntry = {
         'csvColumnMapping',
         'createPlaceholderAncestorsForUnlinked',
       ],
-      rationale:
-        'The staging caps, the column remap options and the unresolved-parent toggle are the three review decisions whose silent loss would let an import write records the breeder never approved.',
     },
   ],
 };

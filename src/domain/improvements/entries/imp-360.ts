@@ -43,38 +43,26 @@ export const IMP_360: ImprovementEntry = {
     {
       filePath: 'prompts/preflight/uni/scripts/human-ack.mjs',
       requiredSubstrings: ['HUMAN_ACK_OPEN', 'HUMAN_ACK_STALE', 'openItems', 'signItemsOfStep'],
-      rationale:
-        'The queue, its gate and its freshness check live in one script; splitting them is how the checklist and the state start disagreeing.',
     },
     {
       filePath: 'prompts/preflight/uni/scripts/preflight-log.mjs',
       requiredSubstrings: ['OWNER_CHECK', 'signItemsOfStep'],
-      rationale:
-        'The writer is where the run stopped; it must record the gate and tick the rows when a person really signed, not park the cursor.',
     },
     {
       filePath: 'prompts/preflight/uni/scripts/preflight-state.mjs',
       requiredSubstrings: ['human_open', 'next_human'],
-      rationale:
-        'The reader reports the open rows so the status line can nag; it must never turn them into a blocked reason, or the run stops again.',
     },
     {
       filePath: 'docs/HUMAN_ACK.md',
       requiredSubstrings: ['HUM-1', 'HUM-6'],
-      rationale:
-        'Every owner check is rendered into the committed checklist; an item that exists only in a prompt module is one nobody ticks.',
     },
     {
       filePath: '.github/workflows/release.yml',
       requiredSubstrings: ['allow_unacked', 'human-ack.mjs --check'],
-      rationale:
-        'The release button is the only thing that can publish, so the signature belongs there — with an explicit override rather than a silent pass.',
     },
     {
       filePath: 'src/domain/__tests__/humanAck.test.ts',
       requiredSubstrings: ['HUMAN_ACK_OPEN', 'HUMAN_ACK_STALE', 'OWNER_CHECK'],
-      rationale:
-        'The claim is only real if a test drives the gate and reads the state the writer left behind.',
     },
   ],
 };

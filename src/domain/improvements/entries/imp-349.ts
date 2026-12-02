@@ -30,14 +30,10 @@ id: 'IMP-349',
           'STATUS: <state of the work now>',
           'One line, ≤ 45 characters in total',
         ],
-        rationale:
-          'The worked example and the topic budget are the rule; without them the title drifts back to free-form step prose or grows until the plan name is what the phone truncates.',
       },
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
-        rationale:
-          'Shape token, not a number: IMP-350 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
 };

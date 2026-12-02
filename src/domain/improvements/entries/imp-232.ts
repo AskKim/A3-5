@@ -24,8 +24,6 @@ export const IMP_232: ImprovementEntry = {
       filePath: '.github/workflows/deploy-pages.yml',
       requiredSubstrings: ['workflow_dispatch', 'build_type', 'needs.guard.outputs.deploy'],
       forbiddenSubstrings: ['  push:'],
-      rationale:
-        'Any push trigger - `main` or `release` - turns a commit into a live publish; publishing is a manual press because this copy becomes the release branch.',
     },
   ],
 };

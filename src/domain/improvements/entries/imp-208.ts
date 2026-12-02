@@ -33,14 +33,10 @@ export const IMP_208: ImprovementEntry = {
         'precache size',
         '--write-budget',
       ],
-      rationale:
-        'The boot allowlist failure, the precache ceiling and the documented re-measure flag are the three parts a future cleanup would most plausibly drop while the visible cycle check kept passing.',
     },
     {
       filePath: 'scripts/chunk-budget.json',
       requiredSubstrings: ['"largestChunkKiB"', '"precacheEntries"', '"boot"'],
-      rationale:
-        'The budget file is the ratchet’s data; without the per-chunk ceiling, the precache count and the boot closure in it, the gate would only be checking counts that rarely move.',
     },
   ],
 };

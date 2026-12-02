@@ -48,3 +48,23 @@
 - `src/App.tsx:86` — `AppProps` exported but used only inside its own file (drop `export`).
 
 SCOPE: 1515 files scanned (1463 src .ts/.tsx, 39 public, 13 Kotlin) | top-3 functions SpeciesDashboardScreen 3883, HerdScreen 2902, EconomicsLedgerScreen 2734 | duplication families checked: 1584 | dead exports: 12
+
+## Resolution — handoff-structural-spaghetti (2026-12-02)
+
+Landed as IMP-456..IMP-462 (one slice per commit, each with its targeted suite):
+
+| Slice | Entry | Landing |
+| --- | --- | --- |
+| 11 dead exports deleted | IMP-456 | `101028d8` |
+| components off `storage/cloudAppFolderSync` via `@app/ports` | IMP-457 | `0435a017` |
+| sync-slice callbacks in one `BackupSyncHandlers` | IMP-458 | `cefe7381` |
+| tracked-IndexedDB close via `closeTrackedDb` | IMP-459 | `87a2a843` |
+| empty-animal defaults via `createEmptyAnimal` | IMP-460 | `06ea1a29` |
+| tracked transaction runner `runTrackedTx` (16 sites) | IMP-461 | `924836a7` |
+| outbox envelope `buildDiffEnvelope` (8 sites) | IMP-462 | `23d2d11b` |
+| shared test snapshot fixture | already `makeEmptySnapshot` (72 consumers) | no change needed |
+
+Two findings are **not** refactors and were deliberately left alone:
+
+- **Empty-workspace snapshot factory (8 sites).** Built and converted; the suites rejected it because the snapshot *shape* is the contract: `backupVault.test.ts` compares the envelope as a byte-identical `JSON.stringify` stream, the seeded workspace and species view are deep-equalled, and optional arrays must stay absent. A behaviour-identical factory would have to replicate each caller's exact key set and order — no dedupe. Reverted, tree green.
+- **`DialogShell` for the four modals.** The wrappers share only `role="dialog"` / `aria-modal` / ref / tabIndex; backdrop-close, labelling (`aria-label` vs `aria-labelledby`), overlay/panel classes and each modal's focus/keyboard hook all differ, so a shell would be a ten-prop pass-through around unchanged logic — cosmetic, with real a11y/focus risk.

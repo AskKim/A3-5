@@ -44,8 +44,6 @@ export const IMP_348: ImprovementEntry = {
         '%SITE_VERSION%',
         '"@type": "WebSite"',
       ],
-      rationale:
-        'The static intro is the only content a non-rendering crawler can index; losing it puts the indexable URL back to zero characters, and the WebSite node is what separates an app page from a lookalike.',
     },
     {
       filePath: 'src/App.tsx',
@@ -53,8 +51,6 @@ export const IMP_348: ImprovementEntry = {
       // thing this invariant protects, not the query form it was first written in.
       requiredSubstrings: ['href={routeHrefFor(item.id, import.meta.env.BASE_URL)}'],
       forbiddenSubstrings: ['onClick={() => handlePrimaryNavClick(item.id)}'],
-      rationale:
-        'The anchors are the crawlable link graph; reverting navigation to plain buttons removes every edge a crawler can follow, which is the defect this entry exists to close.',
     },
     {
       filePath: 'public/robots.txt',
@@ -65,26 +61,18 @@ export const IMP_348: ImprovementEntry = {
         'User-agent: GPTBot',
       ],
       forbiddenSubstrings: ['Disallow: /'],
-      rationale:
-        'The token form keeps the block correct on a subpath build; a bare `Disallow: /` would de-index the whole app.',
     },
     {
       filePath: 'public/404.html',
       requiredSubstrings: ['<meta name="robots" content="noindex" />', '%SITE_BASE%'],
-      rationale:
-        'Without `noindex` the redirect stub is indexable thin content, and dropping the tokenised redirect breaks the Pages SPA fallback.',
     },
     {
       filePath: 'public/llms.txt',
       requiredSubstrings: ['%SITE_URL%', 'AGPL-3.0-or-later'],
-      rationale:
-        'The token form is what keeps the summary correct on a subpath build, and the licence line is the one claim a copy of this file must not lose.',
     },
     {
       filePath: 'scripts/siteIdentity.ts',
       requiredSubstrings: ["'llms.txt'"],
-      rationale:
-        '`llms.txt` is copied verbatim out of `public/`, so leaving it out of `SITE_IDENTITY_PUBLIC_FILES` ships literal `%SITE_URL%` tokens where the links should be.',
     },
   ],
 };

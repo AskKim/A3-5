@@ -543,3 +543,47 @@ describe('PedigreeBridge', () => {
     });
   });
 });
+
+describe('PedigreeBridge listener failure diagnostics', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('records INCOMING_FILE_LISTENER_FAILED and still delivers the file to the other listeners', () => {
+    setupMockDom('https://example.org');
+    const bridge = createPedigreeBridge();
+    const second = vi.fn();
+    bridge.onIncomingFile(() => {
+      throw new Error('consumer failed');
+    });
+    bridge.onIncomingFile(second);
+
+    bridge.handleIncomingNativeMessage({
+      type: 'OPEN_EXTERNAL_FILE',
+      payload: { filename: 'herd.json', mimeType: 'application/json', source: 'view' },
+    });
+
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(bridge.getDiagnosticEvents()).toContainEqual(
+      expect.objectContaining({ level: 'warn', code: 'INCOMING_FILE_LISTENER_FAILED' })
+    );
+    bridge.destroy();
+  });
+
+  it('reports a throwing diagnostics listener once without recursing into itself', () => {
+    setupMockDom('https://example.org');
+    const bridge = createPedigreeBridge();
+    const throwing = vi.fn(() => {
+      throw new Error('diagnostic consumer failed');
+    });
+    bridge.onDiagnostic(throwing);
+
+    bridge.handleIncomingNativeMessage({ type: 'OPEN_EXTERNAL_FILE', payload: {} });
+
+    const codes = bridge.getDiagnosticEvents().map((event) => event.code);
+    expect(codes).toContain('INCOMING_FILE_REJECTED');
+    expect(codes.filter((code) => code === 'DIAGNOSTIC_LISTENER_FAILED')).toHaveLength(1);
+    bridge.destroy();
+  });
+});

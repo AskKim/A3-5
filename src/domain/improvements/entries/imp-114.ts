@@ -24,15 +24,13 @@ export const IMP_114: ImprovementEntry = {
   invariants: [
     {
       filePath: 'docs/contracts/store-contract.md',
-      requiredSubstrings: ['## Changelog', '- Keys: 201', '- SHA-256:'],
-      rationale:
-        'The doc is the gate’s only input; without the declared count, hash and a changelog section the gate has nothing to compare.',
+      requiredSubstrings: ['## Changelog', '- Keys: ', '- SHA-256:'],
+
     },
     {
       filePath: 'package.json',
       requiredSubstrings: ['verify:contract'],
-      rationale:
-        'A gate that is not in `npm run verify` is a gate nobody runs.',
+
     },
   ],
 };

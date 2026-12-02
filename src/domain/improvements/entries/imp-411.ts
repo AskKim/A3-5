@@ -25,14 +25,10 @@ export const IMP_411: ImprovementEntry = {
     {
       filePath: 'src/domain/importers/herdBossImporter.ts',
       requiredSubstrings: ['(?:pedigree|lineage|parent|ancestor)s?', "'pedigree_links'"],
-      rationale:
-        'The pedigree rule matches on separators rather than `\\b`: `_` is a word character in JS, so `\\bpedigree\\b` silently skipped `pedigree_links.csv` and everything downstream inherited an animals-shaped table.',
     },
     {
       filePath: 'src/domain/__tests__/exportersRegistry.test.ts',
       requiredSubstrings: ["classification === 'animals'", "classification === 'pedigree_links'"],
-      rationale:
-        'One animals table per bundle is the assertion that would have failed before the fix: two of them meant the link rows rebuilt the animals they reference with no sex and no birth date.',
     },
   ],
 };

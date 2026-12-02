@@ -45,20 +45,14 @@ export const IMP_339: ImprovementEntry = {
         'human-level testing',
         "'automated-tested-modules'",
       ],
-      rationale:
-        'The retargeted QR item, the human-testing caveat and the tested-module list are the three things a later roadmap tidy-up would drop; naming them keeps the release list honest.',
     },
     {
       filePath: 'src/app/adminModuleReference.ts',
       requiredSubstrings: ["'LAN device-to-device sync'", 'never transfers a herd'],
-      rationale:
-        'The chart is where a reader decides what hiding `p2p-sync` removes; without the LAN wording and the QR caveat the row reads as the unbuilt QR exchange and the label drifts back.',
     },
     {
       filePath: 'src/domain/__tests__/milestones.test.ts',
       requiredSubstrings: ['human-level testing', "'alpha-4'", "'alpha-5'"],
-      rationale:
-        'The shelved versions are only preserved if a test reads them; without this the V4/V5 records can vanish in a refactor and nobody notices.',
     },
   ],
 };

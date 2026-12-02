@@ -29,22 +29,16 @@ export const IMP_126: ImprovementEntry = {
     {
       filePath: 'src/hooks/workspaceStore/speciesSelectors.ts',
       requiredSubstrings: ['invalidateSpeciesSelectorCache', 'datasetEpoch'],
-      rationale:
-        'The generation is the only guard between a restore and a stale list; losing it silently reintroduces the hazard.',
     },
     {
       filePath: 'src/hooks/workspaceStore/restoreOrchestrator.ts',
       requiredSubstrings: ['invalidateSpeciesSelectorCache'],
-      rationale:
-        'All restores share this path, so the flush belongs here rather than in each caller.',
     },
     {
       // The wholesale-entry imports live in the backup file slice now (IMP-293); the flush has to
       // travel with them or an import can render against the previous dataset's cache.
       filePath: 'src/hooks/workspaceStore/useBackupFileTransfers.ts',
       requiredSubstrings: ['invalidateSpeciesSelectorCache'],
-      rationale:
-        'Imports bypass the restore orchestrator and need their own flush.',
     },
   ],
 };
