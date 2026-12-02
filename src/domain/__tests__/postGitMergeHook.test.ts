@@ -21,13 +21,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const HOOK = join(process.cwd(), 'scripts/post-git-merge.sh');
-const RENDERED = [
-  'IMPROVEMENTS.md',
-  'PROMPT_CHANGES.md',
-  'MODULES.md',
-  'EXTRACTION_INVENTORY.md',
-  'KNOWLEDGE_BASE.md',
-];
+const RENDERED = ['IMPROVEMENTS.md', 'PROMPT_CHANGES.md', 'MODULES.md', 'EXTRACTION_INVENTORY.md'];
 
 /** A throwaway repository holding the real hook and nothing else. */
 function fixture(): string {
@@ -85,8 +79,6 @@ describe('post-merge renderer', () => {
       encoding: 'utf8',
     });
     expect(staged.stdout).toContain('IMPROVEMENTS.md');
-    // The knowledge base is a render too, so the commit that carries the others must carry it.
-    expect(staged.stdout).toContain('KNOWLEDGE_BASE.md');
   });
 
   it('refuses the commit when --stage cannot render (pre-commit teeth)', () => {

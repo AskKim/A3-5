@@ -255,7 +255,7 @@ export function createJudgeExpenseDraft(
   };
 }
 
-export interface JudgeDateConflict {
+interface JudgeDateConflict {
   assignmentIdA: string;
   assignmentIdB: string;
   showNameA: string;
@@ -401,7 +401,7 @@ export function evaluateJudgeAssignmentFinancials(
   };
 }
 
-export interface JudgeNotebookSummary {
+interface JudgeNotebookSummary {
   yearLabel: string;
   totalAssignments: number;
   upcomingAssignmentsCount: number;

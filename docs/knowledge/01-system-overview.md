@@ -20,10 +20,19 @@ recover from a server: the app instead offers backups (a file you keep anywhere)
 copies, and a plain warning when a browser might clear storage.
 
 **What it can and cannot do offline.** Everything works offline, including printing and exports. The
-only two things that ever touch the network are both optional and both off by default: a short weather
-strip on the breeding calendar, and the one-time download of the OCR engine the first time you scan a
-paper pedigree (from the app's own address, then cached). Device-to-device sync works over your local
-network or a cloud folder you already own.
+few things that ever touch the network are optional and off until asked for: a short weather strip on
+the breeding calendar, the one-time download of the OCR engine the first time you scan a paper
+pedigree (from the app's own address, then cached), and Google Calendar when the owner connects it.
+Device-to-device sync works over your local network or a cloud folder you already own.
+
+**Offline-first is not offline-only.** The promise is that no feature *needs* the network, not that the
+app refuses it. The calendar is the clearest example: chores export to an `.ics` file with no
+connection at all, and the same chores can be sent to Google Calendar — or read back — by pressing a
+button, which is the only thing that opens Google's consent screen. Nothing on that path runs on
+launch, on a reload, or in the background, so a device with no signal never leaves the page, and a
+user who never connects still has every calendar feature through the file. When a feature does reach
+the internet, it says what leaves the device before it does, and it acts as the account holder's own
+Google account rather than through a server of ours, because there is none.
 
 **What ships.** The live app is the GitHub Pages PWA; an Android APK is built from the same bundle by
 a thin Kotlin WebView shell. The Apple (iOS/macOS) and desktop folders are contracts and blueprints,

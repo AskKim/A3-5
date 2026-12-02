@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (539)
+## Logged Improvements (536)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2611,7 +2611,7 @@ Status:     active
 ## 2026-12-01 — A Cancelled Folder Picker Says So Instead Of Looking Untouched
 Id:         IMP-419
 Why:        A button that does nothing when you dismiss its dialog is indistinguishable from a button that is broken, and the fix must not cry error at someone who simply changed their mind.…
-Changed:    `src/components/ImportExportHubScreen.tsx`, `src/components/hub/useHubImportActions.ts`
+Changed:    `src/components/ImportExportHubScreen.tsx`
 Status:     active
 
 ## 2026-12-01 — A Current iPhone Is Not An Old Browser
@@ -3229,19 +3229,13 @@ Status:     active
 ## 2026-12-02 — A Merge Cannot Inherit A Red It Could Have Caught
 Id:         IMP-538
 Why:        The reported cost was not one red gate; it was the repeated pattern of landing green, merging, and inheriting someone else's red with no way to tell whose it was.…
-Changed:    `scripts/registry-entries.ts`, `scripts/pre-merge-check.ts`, `scripts/verify-chunk-graph.ts`, `scripts/merge-chunk-budget.mjs`, `scripts/install-git-hooks.mjs`, `.githooks/pre-push`, `.gitattributes`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-538.json`, `src/domain/improvements/entries/imp-538.ts`, `src/domain/improvements/prose/imp-538.ts`, `IMPROVEMENTS.md`
+Changed:    `scripts/registry-entries.ts`, `scripts/pre-merge-check.ts`, `scripts/merge-chunk-budget.mjs`, `scripts/install-git-hooks.mjs`, `.githooks/pre-push`, `.gitattributes`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-538.json`, `src/domain/improvements/entries/imp-538.ts`, `src/domain/improvements/prose/imp-538.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — The Shell Dialogs Live In ShellModals, Not The Boot-Locked App
 Id:         IMP-539
 Why:        Let a dialog change without editing — and rehashing — the boot-locked shell, while keeping every pixel and every handler exactly as it was.
 Changed:    `src/App.tsx`, `src/components/ShellModals.tsx`, `src/domain/improvements/entries/imp-539.ts`, `src/domain/improvements/prose/imp-539.ts`, `src/domain/improvements/claims/IMP-539.json`
-Status:     active
-
-## 2026-12-02 — The Sample Purges, Herd Workbench And Storage Exports Are Tested
-Id:         IMP-540
-Why:        One row per claimed file, each a single-run checkpoint, picked by dark lines on the current report rather than by the request's stale premise. The order follows what a keeper hits: the sample purges first because a wrong one erases real…
-Changed:    `src/domain/__tests__/sampleDataPurge.test.ts`, `src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx`, `src/components/__tests__/herdScreenModalsAndBatchPrint.render.test.tsx`, `src/components/__tests__/printPreviewModes.render.test.tsx`, `src/components/__tests__/importExportHubModes.render.test.tsx`, `src/storage/__tests__/webSqliteAdapterDarkPaths.test.ts`, `docs/plans/handoff-coverage-gaps-4.yaml`, `src/domain/improvements/claims/IMP-540.json`, `src/domain/improvements/entries/imp-540.ts`, `src/domain/improvements/prose/imp-540.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — The Header Overflow Popover Lives In ShellModals
@@ -3416,16 +3410,4 @@ Status:     active
 Id:         IMP-571
 Why:        A breeder is told “dam” or “offspring” on an allele nobody typed in, and a phone owner is told how to install the app — both are sentences that must be right the first time, on a device where the reader cannot debug them.
 Changed:    `src/domain/__tests__/geneticsEngineFinalArms.test.ts`, `src/components/__tests__/pwaInstallDialog.render.test.tsx`, `src/domain/geneticsEngine.ts`, `src/components/PWAInstallButton.tsx`, `docs/plans/handoff-coverage-genetics-final.yaml`, `src/domain/improvements/claims/IMP-571.json`, `src/domain/improvements/entries/imp-571.ts`, `src/domain/improvements/prose/imp-571.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
-Status:     active
-
-## 2026-12-02 — The Import/Export Hub Is A Composition Shell
-Id:         IMP-572
-Why:        Let someone change one hub section — its copy, its guard, or one download — without scrolling through nearly three thousand lines that mix markup with eight hundred lines of handlers.
-Changed:    `src/components/ImportExportHubScreen.tsx`, `src/components/hub/HubHeader.tsx`, `src/components/hub/HubSyncPanel.tsx`, `src/components/hub/HubBackupPanel.tsx`, `src/components/hub/HubImportsPanel.tsx`, `src/components/hub/useHubBackupActions.ts`, `src/components/hub/useHubImportActions.ts`, `src/components/__tests__/hubHeader.render.test.tsx`, `src/components/__tests__/hubSyncPanel.render.test.tsx`, `src/components/__tests__/hubBackupPanel.render.test.tsx`, `src/components/__tests__/hubImportsPanel.render.test.tsx`, `src/components/__tests__/useHubBackupActions.test.tsx`, `src/components/__tests__/useHubImportActions.test.tsx`, `src/components/__tests__/support/hubFixture.tsx`, `src/components/__tests__/support/hubSectionTypes.ts`, `src/components/README.md`, `src/domain/improvements/entries/imp-572.ts`, `src/domain/improvements/prose/imp-572.ts`, `src/domain/improvements/claims/IMP-572.json`
-Status:     active
-
-## 2026-12-02 — The Judge's Notebook Is A Composition Shell
-Id:         IMP-574
-Why:        Let someone change one judge-notebook panel — a filter, an editor field, a print preview — without scrolling through nearly three thousand lines that mix nine regions with the state they share.
-Changed:    `src/components/JudgeNotebookScreen.tsx`, `src/components/judge/JudgeHeader.tsx`, `src/components/judge/JudgeShowsTab.tsx`, `src/components/judge/JudgeContractsTab.tsx`, `src/components/judge/JudgeExpensesTab.tsx`, `src/components/judge/JudgeClubsTab.tsx`, `src/components/judge/JudgeAssignmentModal.tsx`, `src/components/judge/JudgeClubModal.tsx`, `src/components/judge/JudgeExpenseModal.tsx`, `src/components/judge/JudgePrintPreviews.tsx`, `src/components/judge/judgeNotebookTypes.ts`, `src/components/judge/judgeStatusTone.ts`, `src/components/__tests__/judgeHeader.render.test.tsx`, `src/components/__tests__/judgeShowsTab.render.test.tsx`, `src/components/__tests__/judgeContractsTab.render.test.tsx`, `src/components/__tests__/judgeExpensesTab.render.test.tsx`, `src/components/__tests__/judgeClubsTab.render.test.tsx`, `src/components/__tests__/judgeAssignmentModal.render.test.tsx`, `src/components/__tests__/judgeClubModal.render.test.tsx`, `src/components/__tests__/judgeExpenseModal.render.test.tsx`, `src/components/__tests__/judgePrintPreviews.render.test.tsx`, `src/components/__tests__/support/judgeFixture.tsx`, `src/components/README.md`, `src/domain/improvements/entries/imp-574.ts`, `src/domain/improvements/prose/imp-574.ts`, `src/domain/improvements/claims/IMP-574.json`
 Status:     active

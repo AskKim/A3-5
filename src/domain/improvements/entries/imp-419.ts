@@ -17,15 +17,11 @@ export const IMP_419: ImprovementEntry = {
   source: 'session',
   decidedOn: '2026-12-01',
   status: 'active',
-  files: ['src/components/ImportExportHubScreen.tsx', 'src/components/hub/useHubImportActions.ts'],
+  files: ['src/components/ImportExportHubScreen.tsx'],
   invariants: [
     {
-      filePath: 'src/components/hub/useHubImportActions.ts',
-      requiredSubstrings: ["'AbortError'"],
-    },
-    {
       filePath: 'src/components/ImportExportHubScreen.tsx',
-      requiredSubstrings: ['syncNeutral'],
+      requiredSubstrings: ['syncNeutral', "'AbortError'"],
     },
   ],
 };

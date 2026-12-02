@@ -28,7 +28,7 @@ export const IMP_396: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/components/hub/HubImportsPanel.tsx',
+      filePath: 'src/components/ImportExportHubScreen.tsx',
       requiredSubstrings: ['A matched record is replaced only when the file copy is newer'],
     },
     {

@@ -101,18 +101,55 @@ function exportTasksToCalendarAction(
   return downloadOfflineIcsForTasksAction(deps, dated, filenameHint);
 }
 
-async function connectGoogleCalendarAction(deps: TaskCalendarActionsDeps): Promise<boolean> {
+/**
+ * Connects Google Calendar without Firebase: either finishes an already-obtained token (a pasted
+ * one, or one the redirect callback put in memory), or starts the PKCE redirect for the client this
+ * build ships (or the one in settings, for a self-hosted build).
+ *
+ * A silent retry only happens on this click, and only when the tab already consented: asking Google
+ * for a token with no UI means one press after an expired session instead of a second consent
+ * screen. Nothing here runs on launch or on a reload, so the app stays offline-first — a device with
+ * no connection never leaves the page.
+ *
+ * Returns `false` while the browser is leaving for Google's consent screen.
+ */
+async function connectGoogleCalendarAction(
+  deps: TaskCalendarActionsDeps,
+  clientId?: string
+): Promise<boolean> {
   deps.setGoogleSyncBusy(true);
   try {
-    const { listWritableGoogleCalendars, signInGoogleCalendar } = await import(
-      '../../app/pedigreeCalendarClient'
-    );
-    const { user, accessToken } = await signInGoogleCalendar();
+    const {
+      getCurrentGoogleCalendarUser,
+      getGoogleCalendarAccessToken,
+      listWritableGoogleCalendars,
+      resolveGoogleCalendarClientId,
+      shouldTrySilentGoogleCalendarAuth,
+      startGoogleCalendarOAuthRedirect,
+    } = await import('../../app/pedigreeCalendarClient');
+
+    const accessToken = getGoogleCalendarAccessToken();
+    if (!accessToken) {
+      const cleanClientId = resolveGoogleCalendarClientId(clientId);
+      if (!cleanClientId) {
+        deps.setErrorMessage(
+          'This build ships no Google OAuth Client ID. Enter one below (self-hosted builds), or paste an access token.'
+        );
+        return false;
+      }
+      await startGoogleCalendarOAuthRedirect(
+        cleanClientId,
+        shouldTrySilentGoogleCalendarAuth() ? { prompt: 'none' } : {}
+      );
+      return false;
+    }
+
+    const user = getCurrentGoogleCalendarUser();
     deps.setGoogleAuthConnected(true);
-    deps.setGoogleUserEmail(user.email || user.displayName || 'Google Account');
+    deps.setGoogleUserEmail(user?.email || user?.displayName || 'Google Account');
     const cals = await listWritableGoogleCalendars(accessToken);
     deps.setGoogleCalendars(cals);
-    deps.notify(`Connected Google Calendar${user.email ? ` (${user.email})` : ''}.`);
+    deps.notify(`Connected Google Calendar${user?.email ? ` (${user.email})` : ''}.`);
     return true;
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Google Calendar sign-in cancelled.';
@@ -379,7 +416,7 @@ interface TaskCalendarActions {
     options?: { useExternalShare?: boolean; fallbackPrefix?: string }
   ) => number;
   exportTasksToCalendar: (tasks: WorkspaceTask[], filenameHint?: string) => number;
-  connectGoogleCalendar: () => Promise<boolean>;
+  connectGoogleCalendar: (clientId?: string) => Promise<boolean>;
   disconnectGoogleCalendar: () => Promise<void>;
   refreshGoogleCalendars: () => Promise<void>;
   confirmGoogleCalendarSync: () => Promise<void>;
@@ -413,7 +450,10 @@ export function useTaskCalendarActions(deps: TaskCalendarActionsDeps): TaskCalen
       exportTasksToCalendarAction(ports, tasks, filenameHint),
     [ports]
   );
-  const connectGoogleCalendar = useCallback(() => connectGoogleCalendarAction(ports), [ports]);
+  const connectGoogleCalendar = useCallback(
+    (clientId?: string) => connectGoogleCalendarAction(ports, clientId),
+    [ports]
+  );
   const disconnectGoogleCalendar = useCallback(
     () => disconnectGoogleCalendarAction(ports),
     [ports]

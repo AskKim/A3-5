@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1505
+- **Total Non-Test Source Modules:** 1482
 - **Reusable Framework (non-content-specific):** 70 (4.7%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 21
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1435 (95.3%)
-  - Domain Engines (`src/domain/`): 1138
+- **Content-Specific Modules:** 1412 (95.3%)
+  - Domain Engines (`src/domain/`): 1132
   - App Composition & Configs (`src/app/`): 35
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 64
-  - UI Screens & Modals (`src/components/`): 156
+  - UI Screens & Modals (`src/components/`): 139
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -121,9 +121,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1435)
+## 2. Content-Specific Modules (1412)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (1138)
+### Domain Engines & Compatibility Facades (`src/domain/`) (1132)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -616,7 +616,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-537.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-538.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-539.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/improvements/entries/imp-540.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-541.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-542.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-543.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -646,8 +645,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-569.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-570.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-571.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/improvements/entries/imp-572.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/improvements/entries/imp-574.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/granularity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-001.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1157,7 +1154,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/prose/imp-537.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-538.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-539.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/improvements/prose/imp-540.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-541.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-542.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-543.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1187,8 +1183,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/prose/imp-569.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-570.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-571.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/improvements/prose/imp-572.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/improvements/prose/imp-574.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/rationales.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/registry-part-01.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1423,7 +1417,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (156)
+### Content-Specific UI Screens & Modals (`src/components/`) (139)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1490,29 +1484,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/HerdScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herdScreenStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/HomeSpeciesScreen.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/hub/HubBackupPanel.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/hub/HubHeader.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/hub/HubImportsPanel.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/hub/HubSyncPanel.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/hub/useHubBackupActions.ts` | Content-specific React screen, panel, or modal component. |
-| `src/components/hub/useHubImportActions.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/HumanAttentionRegisterPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ImageCompressionNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/importExport/ExportersSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ImportExportHubScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/importExportHubStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/JournalScreen.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgeAssignmentModal.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgeClubModal.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgeClubsTab.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgeContractsTab.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgeExpenseModal.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgeExpensesTab.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgeHeader.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/judgeNotebookTypes.ts` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgePrintPreviews.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgeShowsTab.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/judgeStatusTone.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/JudgeNotebookScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MarkdownLite.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MileageTaxPanel.tsx` | Content-specific React screen, panel, or modal component. |

@@ -52,7 +52,6 @@ render is stale.
 - [`agent/README.md`](./agent/README.md) — the index of the pages that hold the detail behind the always-loaded rules.
 - [`agent/SANDBOX_GIT_REFS.md`](./agent/SANDBOX_GIT_REFS.md) — why a restored workspace has no `origin/main` and the one fetch that rebuilds it (temporary).
 - [`agent/FULL_SWEEP_PHASES.md`](./agent/FULL_SWEEP_PHASES.md) — the repo-inventory and live-environment tables behind the full sweep.
-- [`agent/BROWSER_GATES_ROOTLESS.md`](./agent/BROWSER_GATES_ROOTLESS.md) — how the browser gates run without root: the rootless Chromium flags and the fallbacks the harness allows.
 - [`agent/IOS_STORAGE_ROUTING.md`](./agent/IOS_STORAGE_ROUTING.md) — WebKit eviction, the native-SQLite bridge route and desktop parity.
 - [`agent/SILENT_CATCH_REASONS.md`](./agent/SILENT_CATCH_REASONS.md) — the durable classification of silent `catch` clauses.
 - [`agent/SANDBOX_GIT_REFS.md`](./agent/SANDBOX_GIT_REFS.md) — the temporary note on the bare repo having no `remote.origin.fetch`, and the explicit fetch that works around it.
