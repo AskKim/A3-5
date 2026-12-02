@@ -45,10 +45,10 @@ export const IMP_439: ImprovementEntry = {
     {
       filePath: 'src/domain/improvementRegistry.ts',
       requiredSubstrings: [
-        "'src/App.tsx': 'f8171772d643bc6eaa1e258fb9edd03a9d1ee847b327c2a16ac0c702f0af28d2'",
+        "'src/App.tsx': 'ae9855839177a5f3b32b80ad729e3cc115fbc2108b8a64874ce793af8d9d4e10'",
       ],
       rationale:
-        'The boot lock must name the App.tsx that is actually on disk; a stale hash turns every later test run red for a change that already landed, and hides the next real shell edit inside a known failure.',
+        'The boot lock must name the App.tsx that is actually on disk; the test compares the recorded checksum against the file, so this invariant only has to prove the App.tsx row still exists.',
     },
     {
       filePath: 'src/domain/improvements/rationales.ts',

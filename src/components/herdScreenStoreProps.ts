@@ -7,21 +7,23 @@
  *
  * The second consumer of `src/hooks/workspaceStore/storeFacades.ts`, after the species dashboard.
  *
- * `src/App.tsx` wired this screen with 37 attributes: store methods passed straight through, the
- * animal-editor and print paths wrapped in two-line adapters, and a settings patch hidden behind
+ * `src/App.tsx` used to wire this screen with 37 attributes: store methods passed straight through,
+ * the animal-editor and print paths wrapped in two-line adapters, and a settings patch hidden behind
  * `onToggleIncludePhotoOnPedigree`. The shell should not know which store key answers which prop, so
  * the mapping lives here: the input is a `Pick` intersection of the animal, photo, backup, sync,
  * species and husbandry facades (the herd registry reads no shell key — its snapshot arrives as an
- * argument), and the output is `ComponentProps<typeof HerdScreen>`, which keeps the screen's own prop
- * type authoritative.
+ * argument), and the output is `HerdScreenStoreProps`, which hands the screen the store itself
+ * rather than forty flat attributes.
  *
  * The wiring is a verbatim move out of `App.tsx`, `void` prefixes and the `undefined` second argument
  * of `saveAnimal` included: this is a seam, not a behaviour change.
  */
-import type { ComponentProps } from 'react';
 import type { WorkspaceSnapshot } from '../domain/models';
-import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
-import type { HerdScreen } from './HerdScreen';
+import type { SpeciesMigrationOptions } from '../domain/speciesMigration';
+import type {
+  ActiveSpeciesData,
+  WorkspaceStore,
+} from '../hooks/workspaceStore/storeFacades';
 import type {
   WorkspaceStoreAnimalFacade,
   WorkspaceStoreBackupFacade,
@@ -31,17 +33,52 @@ import type {
   WorkspaceStoreSyncFacade,
 } from '../hooks/workspaceStore/storeFacades';
 
-/** What the herd registry may read and write. */
-type HerdScreenStore = WorkspaceStoreAnimalFacade &
+/** The facade groups the shell hands the herd registry. */
+export type HerdScreenStoreSources = WorkspaceStoreAnimalFacade &
   WorkspaceStorePhotoFacade &
   WorkspaceStoreBackupFacade &
   WorkspaceStoreSyncFacade &
   WorkspaceStoreSpeciesFacade &
   WorkspaceStoreHusbandryFacade;
 
+/**
+ * The store keys the herd registry itself may reach: its own door through the facades, narrower
+ * than the groups the shell hands over, so the screen cannot reach a shell, calendar or sync key it
+ * never shows. A key that fits no facade means the facade groups need the decision, not this screen.
+ */
+export type HerdScreenStore = Pick<
+  WorkspaceStore,
+  | 'addCareLog'
+  | 'addOptimizedAnimalPhotos'
+  | 'archiveAnimals'
+  | 'deleteAnimal'
+  | 'deleteAnimalPhoto'
+  | 'deleteAnimalsBatch'
+  | 'deleteArchivedHerdBundle'
+  | 'deleteCareLog'
+  | 'deleteWoolHarvest'
+  | 'downloadArchivedHerdBundle'
+  | 'ignoreAnimalConflicts'
+  | 'loadAnimalPhotoDataUrl'
+  | 'loadAnimalPhotoDataUrlsBatch'
+  | 'migrateAnimalsSpecies'
+  | 'offloadAnimalsToOpfsArchive'
+  | 'openGrowthCompareForAnimals'
+  | 'requestedHerdConflictNonce'
+  | 'restoreAnimalConflictAlert'
+  | 'restoreArchivedHerdBundle'
+  | 'saveAnimal'
+  | 'saveWoolHarvest'
+  | 'selectedAnimalId'
+  | 'setPrimaryAnimalPhoto'
+  | 'setSelectedAnimalId'
+  | 'updateAnimalPhotoCaption'
+  | 'updateSettings'
+>;
+
 /** The store, the snapshot the shell already holds, and the shell's own navigation callbacks. */
 interface HerdScreenStorePropsSources {
-  store: HerdScreenStore;
+  store: HerdScreenStoreSources;
   snapshot: WorkspaceSnapshot;
   activeSpeciesData: ActiveSpeciesData;
   openPedigree: (animalId: string) => void;
@@ -52,9 +89,20 @@ interface HerdScreenStorePropsSources {
   openHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
 }
 
-type HerdScreenStoreProps = ComponentProps<typeof HerdScreen>;
+/** What the herd registry takes: the store door, the loaded snapshot and the shell's callbacks. */
+export interface HerdScreenStoreProps {
+  store: HerdScreenStore;
+  snapshot: WorkspaceSnapshot;
+  activeData: ActiveSpeciesData;
+  onOpenPedigreeForAnimal: (animalId: string) => void;
+  requestedWithdrawalFocusNonce?: number | undefined;
+  onConsumeWithdrawalFocus?: (() => void) | undefined;
+  onOpenBench: () => void;
+  isConstrainedDevice?: boolean | undefined;
+  onOpenHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
+}
 
-/** Builds the herd registry's props from the facades plus the shell callbacks. */
+/** Narrows the shell's facades to the herd registry's door and hands over the shell's callbacks. */
 export function buildHerdScreenProps(
   sources: HerdScreenStorePropsSources
 ): HerdScreenStoreProps {
@@ -71,59 +119,67 @@ export function buildHerdScreenProps(
   } = sources;
 
   return {
+    store,
     snapshot,
     activeData: activeSpeciesData,
-    allAnimals: snapshot.animals,
-    speciesProfiles: snapshot.speciesProfiles,
-    settings: snapshot.settings,
-    selectedAnimalId: store.selectedAnimalId,
-    onSelectAnimal: store.setSelectedAnimalId,
     onOpenPedigreeForAnimal: openPedigree,
-    onSaveAnimal: (draft, pendingPhotos) => store.saveAnimal(draft, undefined, pendingPhotos),
-    onAddAnimalPhotos: store.addOptimizedAnimalPhotos,
-    onSetPrimaryAnimalPhoto: store.setPrimaryAnimalPhoto,
-    onUpdateAnimalPhotoCaption: store.updateAnimalPhotoCaption,
-    onDeleteAnimalPhoto: store.deleteAnimalPhoto,
-    onDeleteAnimal: (animal) => {
-      void store.deleteAnimal(animal);
-    },
-    onArchiveAnimals: (ids, archived) => store.archiveAnimals(ids, archived),
-    onDeleteAnimalsBatch: (ids) => {
-      void store.deleteAnimalsBatch(ids);
-    },
-    onMigrateAnimalsSpecies: async (ids, targetSpecies, options) => {
-      await store.migrateAnimalsSpecies(ids, targetSpecies, options);
-    },
-    onToggleIncludePhotoOnPedigree: (include) => {
-      void store.updateSettings({ includePhotoOnPedigree: include }, { silent: true });
-    },
-    onAddCareLog: (draft) => store.addCareLog(draft),
-    onDeleteCareLog: (id) => {
-      void store.deleteCareLog(id);
-    },
-    onIgnoreConflicts: (animalId, kinds) => {
-      void store.ignoreAnimalConflicts(animalId, kinds);
-    },
-    onRestoreConflictAlert: (animalId, kinds) => {
-      void store.restoreAnimalConflictAlert(animalId, kinds);
-    },
-    requestedConflictFocusNonce: store.requestedHerdConflictNonce,
     requestedWithdrawalFocusNonce,
     onConsumeWithdrawalFocus: consumeWithdrawalFocus,
-    onLoadFullPhoto: store.loadAnimalPhotoDataUrl,
-    onLoadFullPhotosBatch: store.loadAnimalPhotoDataUrlsBatch,
-    onOffloadAnimalsToOpfsArchive: store.offloadAnimalsToOpfsArchive,
-    onRestoreArchivedHerdBundle: store.restoreArchivedHerdBundle,
-    onDownloadArchivedHerdBundle: store.downloadArchivedHerdBundle,
-    onDeleteArchivedHerdBundle: store.deleteArchivedHerdBundle,
     onOpenBench: openBench,
-    onCompareGrowthForAnimals: store.openGrowthCompareForAnimals,
-    onUpdateSettings: (patch, options) => {
+    isConstrainedDevice,
+    onOpenHealthReference: openHealthReference,
+  };
+}
+
+/**
+ * The calls the herd registry cannot take straight from the store: the ones that are not a rename.
+ *
+ * The animal editor's `undefined` second argument, the four `void` wrappers over results nothing
+ * awaits, the migration result its modal cannot see, and the two silent settings patches. They live
+ * here once, so no adapter is maintained as a second copy beside the screen.
+ */
+export function bindHerdScreenActions(store: HerdScreenStore) {
+  return {
+    onSaveAnimal: (
+      draft: Parameters<HerdScreenStore['saveAnimal']>[0],
+      pendingPhotos?: Parameters<HerdScreenStore['saveAnimal']>[2]
+    ) => store.saveAnimal(draft, undefined, pendingPhotos),
+    onDeleteAnimal: (animal: Parameters<HerdScreenStore['deleteAnimal']>[0]) => {
+      void store.deleteAnimal(animal);
+    },
+    onDeleteAnimalsBatch: (animalIds: string[]) => {
+      void store.deleteAnimalsBatch(animalIds);
+    },
+    onMigrateAnimalsSpecies: async (
+      animalIds: string[],
+      targetSpecies: string,
+      options?: SpeciesMigrationOptions
+    ) => {
+      await store.migrateAnimalsSpecies(animalIds, targetSpecies, options);
+    },
+    onToggleIncludePhotoOnPedigree: (include: boolean) => {
+      void store.updateSettings({ includePhotoOnPedigree: include }, { silent: true });
+    },
+    onDeleteCareLog: (id: string) => {
+      void store.deleteCareLog(id);
+    },
+    onIgnoreConflicts: (
+      animalId: string,
+      kinds: Parameters<HerdScreenStore['ignoreAnimalConflicts']>[1]
+    ) => {
+      void store.ignoreAnimalConflicts(animalId, kinds);
+    },
+    onRestoreConflictAlert: (
+      animalId: string,
+      kinds?: Parameters<HerdScreenStore['restoreAnimalConflictAlert']>[1]
+    ) => {
+      void store.restoreAnimalConflictAlert(animalId, kinds);
+    },
+    onUpdateSettings: (
+      patch: Parameters<HerdScreenStore['updateSettings']>[0],
+      options?: Parameters<HerdScreenStore['updateSettings']>[1]
+    ) => {
       void store.updateSettings(patch, options);
     },
-    onSaveWoolHarvest: store.saveWoolHarvest,
-    onDeleteWoolHarvest: store.deleteWoolHarvest,
-    onOpenHealthReference: openHealthReference,
-    isConstrainedDevice,
   };
 }

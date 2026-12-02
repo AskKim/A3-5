@@ -586,6 +586,10 @@ export default defineConfig(() => {
           globIgnores: [
             'screenshots/**',
             'social-card.png',
+            // iOS launch plates: the system fetches one of them while the installed app starts, the
+            // app itself never does, so precaching nine plate-sized PNGs would cost the install
+            // budget for a picture the service worker can never serve anything from.
+            'splash/**',
             // The OCR engine (worker + WASM core + English data, ~6.8 MiB) is fetched on first scan
             // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
             // every visitor download a feature most never open.
@@ -851,6 +855,19 @@ export default defineConfig(() => {
                 priority: 11,
               },
               {
+                // The prompt corpus is prose data, not code: `PromptsDirectoryScreen` inlines
+                // every `/prompts/**/*.md` raw through one eager `import.meta.glob`. Left in that
+                // screen's chunk it counted as code, so each preflight prompt addition pushed the
+                // largest-chunk budget up (586 KiB after the 2026-12-02 preflight additions).
+                // Named `prompts-prose` so the `dataChunks` prefix match in
+                // `scripts/verify-chunk-graph.ts` takes it out of `largestChunkKiB` and `precacheKiB`
+                // and caps it by a ceiling derived from the markdown source it renders.
+                name: 'prompts-prose',
+                test: /(?:^|[\\/])prompts[\\/].*\.md(?:\?|$)/,
+                includeDependenciesRecursively: false,
+                priority: 14,
+              },
+              {
                 // Every entry part is its own lazily-loaded chunk: the ledger's prose grows with
                 // each registry entry, and one shared chunk put all of that growth on the largest
                 // chunk, forcing a budget raise per entry. Parts import only `types`, which is
@@ -903,7 +920,7 @@ export default defineConfig(() => {
                 // small files (IMP-300). The five part chunks hang off this one as ordinary static
                 // imports. Rationale prose stays in its own lazily-imported chunk on purpose.
                 name: 'improvement-registry',
-                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/]types\.ts$|improvements[\\/]entries[\\/]|ledgerContract\.ts$)/,
+                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/](?:types|topics)\.ts$|improvements[\\/]entries[\\/]|ledgerContract\.ts$)/,
                 includeDependenciesRecursively: false,
                 priority: 10,
               },

@@ -53,7 +53,11 @@ export const IMP_080: ImprovementEntry = {
     },
     {
       filePath: 'src/storage/webSqliteAdapter.ts',
-      requiredSubstrings: ['Promise.all([', "import('../domain/sampleData')"],
+      // IMP-447 removed the boot-time sampleData import entirely: an empty workspace now boots as
+      // `buildEmptyShellSnapshot()`, so the lazy-load guarantee is that the adapter no longer
+      // reaches for sample data at all.
+      requiredSubstrings: ['Promise.all([', 'buildEmptyShellSnapshot'],
+      forbiddenSubstrings: ['buildFullPredefinedSampleSnapshot'],
     },
     {
       filePath: 'src/storage/opfsStorage.ts',

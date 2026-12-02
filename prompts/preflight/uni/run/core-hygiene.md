@@ -62,6 +62,7 @@ Scan source files, tests, sample fixtures, scripts, configs, and docs (excluding
 3. **Human Names:** Real personal names — the owner's or any contributor's — in comments, author attribution blocks, sample/seed records, user configs, mock contacts, or git/prompt notes (distinguishing ordinary technical words, library names, and fictional/animal identifiers from real human full names or personal handles). The declared maintainer identity in item 0 is exempt; a third party's name in an author block is still in scope.
 4. **Other PII & Secrets:** Personal social handles (`@username`), personal homepages, real SSN/EIN/passport/license formats, personal user IDs, or hardcoded API keys/tokens/passwords.
 5. **Local Paths & Machine Names:** Absolute paths that reveal a home directory or account name (`/Users/<name>/…`, `/home/<name>/…`, `C:\Users\<name>\…`), local host or device names, and exported logs that carry them — in code, tests, configs, docs or release notes. Repository-relative paths are never a finding.
+6. **Image Metadata (EXIF/GPS):** A committed photograph or screenshot can carry a camera model, a capture timestamp and GPS coordinates, which identify a person as plainly as an address. Committed images under `public/` and every committed fixture image are in scope even though the byte-level text scan excludes binary assets: read the header (`exiftool -GPSLatitude -GPSLongitude -Make -Model <file>`, or the `exifr` reader where it is installed), report a real coordinate or device identity as `HIGH`, and never re-encode the owner's sample art without an explicit request. `webImageOptimizer.ts` strips EXIF on *import*, which is exactly why a committed fixture is the one that slips through. A synthetic placeholder image, or a camera tag with no location, is not a finding.
 
 **This list is the only copy.** Preflight and the other prompts reference Track B instead of restating it, so a rule changes here once and nowhere else. If a step needs to check hygiene, it points here.
 
@@ -79,7 +80,7 @@ Scan source files, tests, sample fixtures, scripts, configs, and docs (excluding
 
 #### 4. Phase 4 — Verify & Report
 
-- Re-run all naming/layer/PII grep checks plus the project's full verification and build suite (`npm run lint`, `npm test`, `npm run verify`, `npm run build` or local equivalents).
+- Re-run all naming/layer/PII grep checks plus the project's full verification and build suite (`npm run lint`, `npm test`, `npm run verify`, `npm run build` or local equivalents). `npm run -s verify:naming` is the machine form of Track A and `npm run -s verify:inventory` is the inventory half of Phase 1; quote their exit statuses instead of describing the result from memory.
 - Update any prompt/improvement/module change logs required by repository governance (`src/domain/improvements/registry-part-*.ts`, `src/domain/promptRegistry.ts`, then `npm run regen:ledgers`).
 - Report concisely:
   1. **Core Module Classification & Renames:** Which suspected files were verified as content-specific (untouched) vs. core files renamed and all updated linkages.

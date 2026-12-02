@@ -127,9 +127,9 @@ export function CalendarSyncConfirmModal({
       role="dialog"
       aria-modal="true"
       aria-label="Confirm Online Calendar Sync"
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center kb-overlay"
     >
-      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-88 flex flex-col overflow-hidden">
         <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[var(--workspace-border)]">
           <div className="min-w-0">
             <h2 className="font-display text-lg font-semibold flex items-center gap-2">

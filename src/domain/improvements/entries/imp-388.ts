@@ -18,7 +18,13 @@ export const IMP_388: ImprovementEntry = {
   release: 'post-alpha.3',
   source: 'session',
   decidedOn: '2026-12-01',
-  files: ['.githooks/pre-commit', 'scripts/post-git-merge.sh', 'scripts/install-git-hooks.mjs'],
+  files: [
+    '.githooks/pre-commit',
+    'scripts/post-git-merge.sh',
+    'scripts/install-git-hooks.mjs',
+    'docs/AGENT_RULES_GENERATED_FILES.md',
+    'src/domain/__tests__/postGitMergeHook.test.ts',
+  ],
   invariants: [
     {
       filePath: '.githooks/pre-commit',
@@ -28,9 +34,21 @@ export const IMP_388: ImprovementEntry = {
     },
     {
       filePath: 'scripts/post-git-merge.sh',
-      requiredSubstrings: ['--stage', 'git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md'],
+      requiredSubstrings: [
+        '--stage',
+        'git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md',
+        'STALE RENDERS',
+        'exit 1',
+      ],
+      forbiddenSubstrings: ['node_modules missing — run', '|| true'],
       rationale:
-        'Rendering without staging leaves the fresh files dirty, so the commit still carries the stale render it was meant to replace.',
+        'Rendering without staging leaves the fresh files dirty, so the commit still carries the stale render it was meant to replace. The guard also has to fail instead of warn: with `node_modules` absent — or any step dying inside `|| true` — the merge printed success and left the pre-merge ledger in the tree, which is the dirty IMPROVEMENTS.md a resumed chat found.',
+    },
+    {
+      filePath: 'src/domain/__tests__/postGitMergeHook.test.ts',
+      requiredSubstrings: ['STALE RENDERS', 'node_modules is missing'],
+      rationale:
+        'The missing-dependency path is the one that left a stale ledger in the tree, so the real hook is driven in a throwaway repository with no `node_modules`, with a failing render step, and through `--stage`.',
     },
   ],
   rejected:

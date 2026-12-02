@@ -1,6 +1,7 @@
 {
   "plan": "handoff-component-decomposition",
-  "label": "cfa7bae",
-  "claimedAt": "2026-11-30T16:06:18Z",
-  "heartbeatAt": "2026-12-01T20:10:28Z"
+  "label": "c7808f7",
+  "claimedAt": "2026-12-02T05:23:20Z",
+  "heartbeatAt": "2026-12-02T05:23:20Z",
+  "baseSha": "4ad69c3aece8f91f943f486d6f7fbef9bbfccfba"
 }

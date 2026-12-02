@@ -1,5 +1,5 @@
 goal: Break up the 2026-11-30 spaghetti audit's HIGH findings — now measured by function span, not file size — largest and safest first, with one shared helper where the copies are small.
-held_by: cfa7bae
+held_by: c7808f7
 status:
   - [DONE] src/domain/models.ts | normalizeRecordStamps() replaces the 5 copied _rev/createdAt/updatedAt blocks (journal.ts, judgeNotebook.ts x3, mileageTaxLog.ts) — IMP-313
   - [DONE] src/hooks/useWorkspaceStore.ts | store body 1,711 lines, and that is the layer, not pending work: state, the port bundles, the wiring calls and the frozen 200-key return. The sync outbox lives in useSyncOutbox.ts, every slice takes the shared sliceCorePorts bundle, the two restore paths share one memoized restore bundle, and the OAuth-callback effect (with its unmount timer cleanup) is useCloudOAuthCallbackEffect.ts — so no hook body in the store exceeds 57 lines and storeSliceBoundary.test.ts holds that ceiling

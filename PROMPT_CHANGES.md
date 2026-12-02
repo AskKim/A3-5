@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 26
+- **Active Prompt Trackers:** 29
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (27)
+## Logged Prompt Revisions (30)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -446,3 +446,50 @@ Status:     active
 1. Restore the prompt from git rather than re-deriving it: rules 21–28, the `C`/`S` columns and the nine-dimension score table were chosen against the findings run 4 produced.
 2. Keep rule 24 reading `AGENTS_BUDGET_BYTES` from `scripts/verify-agent-config.ts`; restating a byte number is what made the audit contradict its own gate.
 3. Keep the two permitted commands in §1. A read-only audit that may not run the read-only gate can only report opinions about enforcement.
+
+## release-recovery 2026-12-02b — Preflight Coverage — Reports, Triage Families And Gates An Agent Can Run
+Prompt:     prompts/preflight/uni/run/release-recovery.md @ 2532c230
+Why:        The collection asked an agent to run it whole while three of the steps it named did not exist, and three completed steps had promised artifacts that were never written: `a11y-setup` finished with no `reports/a11y-baseline.md`, `ci-guide`…
+Changed:    Adds the three missing steps: `release-recovery` (`run/release-recovery.md`, no `human_signoff` by design — the recovery is the one-way clock), `platform-check` (web, PWA update, export/deep-link and native a11y on a served build) and `data-lifecycle` (erase, storage quota and engine parity);…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/manifest/preflight.manifest.json` must contain `"coverage": {`, `"release-recovery"`, `"platform-check"` — *The coverage block is the register the lint rules read, so deleting it makes the report and triage checks skip instead of fail;…*
+- `prompts/preflight/uni/scripts/preflight-lint.mjs` must contain `coverage.reports`, `coverage.triage`, `coverage.excludedGates` — *These three fields are the difference between a structural pass and a coverage check: without them the lint validates names while a report, a family or a gate can lose its owner.*
+- `prompts/preflight/uni/reports/ci-health.md` must contain `REFLOW-BROWSER:`, `CHUNKS:` — *The report contract asks for a measured verdict per gate, not a summary; these two rows are what a later run compares and what the `CI` triage line describes.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the manifest, schema, lint and reports as one set: the `coverage` register names steps and reports that the lint and the steps resolve, so a partial restore leaves a rule pointing at a step that no longer exists.
+2. Keep `release-recovery` free of `human_signoff`: recovery is the one-way clock an agent runs, and its owner rows belong to `release-plan`'s `HUMAN_ITEMS` block instead of making the step a human gate.
+3. Keep the browser rows `UNVERIFIED` until a real sweep writes them: the baseline and re-check were rebuilt from the two machine gates, and inventing a browser pass is the report contract's own failure.
+4. Run `npm run preflight:gen -- --write` after a manifest edit and then `npm run preflight:lint`; the launcher, template and `pf-release-uni.md` are derived, and a hand edit there fails `verify:readmes`.
+
+## master_system_prompt 2026-12-01e — Self-Solve Is the Default, Failures Included
+Prompt:     prompts/master_system_prompt.md @ 43c9db22
+Why:        The canonical prompt resolved ambiguities for an agent but said nothing about a failure it could fix itself, so an owner running long or judge-driven work re-entered every red gate by hand.…
+Changed:    §1's self-solve bullet now covers failures as well as ambiguities: a red gate, a failing test, a type error, a broken build, a flaky spec and a resolvable merge conflict are the next thing to fix, and not asking is the default.…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/master_system_prompt.md` must contain `Self-Solve First — Failures Included`, `docs/MISSION_GOALS.md` — *The whole point is that a failure is fixed rather than reported; a rewrite that drops the phrase or the pointer puts the ask-first habit back in every chat.*
+- `docs/MISSION_GOALS.md` must contain `STEP 0 — before claiming anything`, `SELF-SOLVE — default` — *The template is the paste-ready copy of the rule: the step that clears the tree before the claim, and the clause the judge reads as the agent's standing instruction.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the §1 bullet from git, keeping both halves: the default (fix what you can) and the closed stop list. A version with the default alone lets a run guess past a missing credential.
+2. Keep the pointer to `docs/MISSION_GOALS.md`; the template and the rule drift apart if only one of them names the other.
+3. Run `npm run regen:ledgers`, `npm run verify:prompts` and `npm run verify:agent-config` after any edit here.
+
+## agent-optimization-audit 2026-12-02d — Agent Optimization Audit — Transitive Cost, Route Truth And Honest Stamps
+Prompt:     prompts/preflight/uni/run/agent-optimization-audit.md @ 64558cba
+Why:        Run 6 scored 89/100 and its own report proved the ruler was short in three places. It measured `AGENTS.md` at 36,679 B while the file it tells every agent to read first orders two more (63,000+ B before the first edit);…
+Changed:    Adds rules 29–31: transitive first-read cost (a carrier that orders another read owns its bytes in the per-request total, with a HIGH when the obligate set alone is over `AGENTS_BUDGET_BYTES`), navigation truth (every route page resolves its paths and re-measures its byte claims, and a carrier missing from a route…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/run/agent-optimization-audit.md` must contain `Transitive first-read cost`, `Navigation truth`, `Header-stamp truth`, `prompt v5`, `route docs re-measured` — *Each pinned line is a defect run 6 missed while scoring the tree 89/100: the route cost, the stale cursor, the false stamp, and the report header that tells a reader which ruler…*
+- `prompts/preflight/uni/run/read/agent-optimization-audit-readme.md` must contain `63,982`, `transitive` — *The readme is what the next human reads before running the step; if it still describes single-file cost, the prompt has been narrowed back without anyone noticing.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Keep rule 29 reading the obligate set from the carrier itself and the budget from `scripts/verify-agent-config.ts`; restating either number is how v3 and v4 drifted from the gate.
+2. Keep rule 30 re-measuring with `wc -c` at write time. A route page is the one file a new agent trusts before it trusts anything else; a remembered number there is worse than no number.
+3. Keep rule 31 comparing the stamp with `git log -1 --format=%cs`. Bumping a stamp by hand without that comparison is how `AGENTS.md` advertised a date its text no longer had.
