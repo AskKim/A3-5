@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (498)
+## Logged Improvements (499)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3176,6 +3176,12 @@ Status:     active
 Id:         IMP-529
 Why:        Keep the HerdBoss import reviewable — one named pass per CSV family — without changing a single imported value, and without a reader having to hold 1,698 lines in their head to check one pass.
 Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/improvements/entries/imp-529.ts`, `src/domain/improvements/prose/imp-529.ts`, `src/domain/improvements/claims/IMP-529.json`
+Status:     active
+
+## 2026-12-02 — Every Species Names Its Own Variety
+Id:         IMP-530
+Why:        These strings are what the app tells a breeder an animal looks like, and the conflict lines are what stop a contradictory pedigree from being recorded as fact.…
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineTaxonomy.test.ts`, `docs/plans/handoff-coverage-genetics-taxonomy.yaml`, `src/domain/improvements/claims/IMP-530.json`, `src/domain/improvements/entries/imp-530.ts`, `src/domain/improvements/prose/imp-530.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-02 — The Pages Around The App Say What Is True

@@ -1,0 +1,874 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The species hub's block map, moved out of `SpeciesDashboardScreen` unchanged: one section per block id, in the order the screen hands over.
+ * PART 2 — FOR AI / DEVELOPERS: The screen keeps the ordering and the handlers; this unit only renders. Every value the moved JSX reads arrives through `SpeciesHubBlockDeps`, destructured at the top of the callback, so the body below is the inline map verbatim. Changing order, keys or a prop here changes the dashboard.
+ */
+import { evaluateSpeciesCagesOccupancy as evaluateSpeciesCagesOccupancy, CageAssignmentCapacityWarning as CageAssignmentCapacityWarning } from '../domain/alerts';
+import { formatSystemTaskTitle as formatSystemTaskTitle } from '../domain/calendarExport';
+import { buildFacilityBoardModel as buildFacilityBoardModel } from '../domain/facilityBoard';
+import { evaluateFeedInventorySummary as evaluateFeedInventorySummary } from '../domain/feedInventory';
+import { SpeciesHubBlockId as SpeciesHubBlockId, BreedingRecord as BreedingRecord, HousingUnitType as HousingUnitType, Animal as Animal, CageLocation as CageLocation, ShowEvent as ShowEvent, TaskCategory as TaskCategory, TaskPriority as TaskPriority, todayDateIso as todayDateIso } from '../domain/models';
+import { isBirthCheckTask as isBirthCheckTask, isPalpationTask as isPalpationTask } from '../domain/taskMaster';
+import { RouteErrorBoundary as RouteErrorBoundary, RouteLoadingFallback as RouteLoadingFallback, lazyNamedRoute as lazyNamedRoute } from '../utils/lazyRoute';
+import { useAsyncKeyedLock as useAsyncKeyedLock, useAsyncSubmitLock as useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { FacilityPenBoard as FacilityPenBoard } from './FacilityPenBoard';
+import { CagesNewCageForm as CagesNewCageForm } from './speciesDashboard/CagesNewCageForm';
+import { NewTaskForm as NewTaskForm } from './speciesDashboard/NewTaskForm';
+import { SpeciesBreedingsBlock as SpeciesBreedingsBlock } from './speciesDashboard/SpeciesBreedingsBlock';
+import { SpeciesCagesHeader as SpeciesCagesHeader } from './speciesDashboard/SpeciesCagesHeader';
+import { SpeciesCagesList as SpeciesCagesList } from './speciesDashboard/SpeciesCagesList';
+import { SpeciesFeedBlock as SpeciesFeedBlock } from './speciesDashboard/SpeciesFeedBlock';
+import { SpeciesShowsHeader as SpeciesShowsHeader } from './speciesDashboard/SpeciesShowsHeader';
+import { SpeciesShowsList as SpeciesShowsList } from './speciesDashboard/SpeciesShowsList';
+import { BirthCheckoffTray as BirthCheckoffTray, TaskQuickCheckoff as TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
+import { TaskRowActions as TaskRowActions, TaskRowHeader as TaskRowHeader } from './speciesDashboard/TaskRowChrome';
+import { bindSpeciesDashboardActions as bindSpeciesDashboardActions } from './speciesDashboardStoreProps';
+import { isAppRouteEnabled as isAppRouteEnabled } from '@app/ModuleHider';
+import { ArrowDown as ArrowDown, ArrowUp as ArrowUp, ArrowUpToLine as ArrowUpToLine, GanttChart as GanttChart, GripVertical as GripVertical, List as List, Plus as Plus } from 'lucide-react';
+import React, { Suspense as Suspense } from 'react';
+import { EMPTY_SYNC_CONFLICTS, NO_CONFLICT_REVIEW, type SpeciesDashboardScreenProps } from './SpeciesDashboardScreen';
+
+/** The screen bindings the hub block map reads: its state, derived values and handlers. */
+type ELegLightboxState = { imageUrl: string; title: string; subtitle?: string } | null;
+
+export interface SpeciesHubBlockDeps {
+  setELegLightbox: React.Dispatch<React.SetStateAction<ELegLightboxState>>;
+  setShowFullFacilityBoard: React.Dispatch<React.SetStateAction<boolean>>;
+  activeBirthCheckoffTaskId: string | null;
+  setActiveBirthCheckoffTaskId: React.Dispatch<React.SetStateAction<string | null>>;
+  activeData: SpeciesDashboardScreenProps['activeData'];
+  activeGestations: SpeciesHubBlockDeps['breedings'];
+  animals: SpeciesDashboardScreenProps['activeData']['animals'];
+  assignableAnimals: SpeciesHubBlockDeps['animals'];
+  backupSyncStatus: SpeciesDashboardScreenProps['store']['backupSyncStatus'];
+  baseId: string;
+  breedingById: Map<string, BreedingRecord>;
+  breedingRecalcLock: ReturnType<typeof useAsyncKeyedLock>;
+  breedings: SpeciesDashboardScreenProps['activeData']['breedings'];
+  cageAssignLock: ReturnType<typeof useAsyncKeyedLock>;
+  cageCapacity: string;
+  setCageCapacity: React.Dispatch<React.SetStateAction<string>>;
+  cageDailyRationNote: string;
+  setCageDailyRationNote: React.Dispatch<React.SetStateAction<string>>;
+  cageFeedLotName: string;
+  setCageFeedLotName: React.Dispatch<React.SetStateAction<string>>;
+  cageFeedLowThreshold: string;
+  setCageFeedLowThreshold: React.Dispatch<React.SetStateAction<string>>;
+  cageFeedStockRemaining: string;
+  setCageFeedStockRemaining: React.Dispatch<React.SetStateAction<string>>;
+  cageFeedStockUnit: string;
+  setCageFeedStockUnit: React.Dispatch<React.SetStateAction<string>>;
+  cageLabel: string;
+  setCageLabel: React.Dispatch<React.SetStateAction<string>>;
+  cageMaintIntervalDays: string;
+  setCageMaintIntervalDays: React.Dispatch<React.SetStateAction<string>>;
+  cageMaintLabel: string;
+  setCageMaintLabel: React.Dispatch<React.SetStateAction<string>>;
+  cages: SpeciesDashboardScreenProps['activeData']['cages'];
+  cageSection: string;
+  setCageSection: React.Dispatch<React.SetStateAction<string>>;
+  cagesOccupancySummary: ReturnType<typeof evaluateSpeciesCagesOccupancy>;
+  cageSubmitLock: ReturnType<typeof useAsyncSubmitLock>;
+  cageUnitType: HousingUnitType | '';
+  setCageUnitType: React.Dispatch<React.SetStateAction<HousingUnitType | ''>>;
+  cageViewMode: 'board' | 'list';
+  setCageViewMode: React.Dispatch<React.SetStateAction<'board' | 'list'>>;
+  deviceId: SpeciesDashboardScreenProps['store']['deviceId'];
+  draggedBlockId: SpeciesHubBlockId | null;
+  setDraggedBlockId: React.Dispatch<React.SetStateAction<SpeciesHubBlockId | null>>;
+  dragOverBlockId: SpeciesHubBlockId | null;
+  setDragOverBlockId: React.Dispatch<React.SetStateAction<SpeciesHubBlockId | null>>;
+  editingCageCapacity: string;
+  setEditingCageCapacity: React.Dispatch<React.SetStateAction<string>>;
+  editingCageId: string | null;
+  setEditingCageId: React.Dispatch<React.SetStateAction<string | null>>;
+  editingCageLabel: string;
+  setEditingCageLabel: React.Dispatch<React.SetStateAction<string>>;
+  editingCageSection: string;
+  setEditingCageSection: React.Dispatch<React.SetStateAction<string>>;
+  facilityBoardModel: ReturnType<typeof buildFacilityBoardModel>;
+  feedBatches: SpeciesDashboardScreenProps['activeData']['feedBatches'];
+  feedSummary: ReturnType<typeof evaluateFeedInventorySummary>;
+  handleConfirmOverCapacityAssign: () => Promise<void>;
+  handleDropOnBlock: (targetId: SpeciesHubBlockId) => void;
+  handlePrintCageCardsForAnimals: (targetAnimals: Animal[], titleContext: string) => void;
+  handleQuickAssignSelect: (cage: CageLocation, animalId: string) => Promise<void>;
+  handleSaveEditedCage: (cage: CageLocation) => Promise<void>;
+  handleUnassignFromCage: (cageId: string, animalId: string) => Promise<void>;
+  herdById: SpeciesDashboardScreenProps['activeData']['herdById'];
+  highlightedCageId: SpeciesDashboardScreenProps['store']['highlightedCageId'];
+  highlightedTaskId: SpeciesDashboardScreenProps['store']['highlightedTaskId'];
+  onDismissSyncConflict: typeof NO_CONFLICT_REVIEW;
+  onExportTaskToCalendar: ReturnType<typeof bindSpeciesDashboardActions>['onExportTaskToCalendar'];
+  onMoveHubBlock: ReturnType<typeof bindSpeciesDashboardActions>['onMoveHubBlock'];
+  onNavigate: SpeciesDashboardScreenProps['onNavigate'];
+  onOpenAnimal: SpeciesDashboardScreenProps['onOpenAnimal'];
+  onResolveSyncConflict: typeof NO_CONFLICT_REVIEW;
+  openEditShowEditor: (show: ShowEvent) => void;
+  openNewShowEditor: () => void;
+  openShowDocumentPreview: (show: ShowEvent, kind: 'entry_form' | 'remark_cards') => void;
+  openTasksCount: number;
+  orderedBlockIds: SpeciesHubBlockId[];
+  pendingCageAssignConfirm: {
+    cageId: string;
+    cageLabel: string;
+    animalId: string;
+    animalName: string;
+    warning: CageAssignmentCapacityWarning;
+  } | null;
+  setPendingCageAssignConfirm: React.Dispatch<React.SetStateAction<{
+    cageId: string;
+    cageLabel: string;
+    animalId: string;
+    animalName: string;
+    warning: CageAssignmentCapacityWarning;
+  } | null>>;
+  quickBirthDateIso: string;
+  setQuickBirthDateIso: React.Dispatch<React.SetStateAction<string>>;
+  quickLiveCount: string;
+  setQuickLiveCount: React.Dispatch<React.SetStateAction<string>>;
+  quickShiftPostBirth: boolean;
+  setQuickShiftPostBirth: React.Dispatch<React.SetStateAction<boolean>>;
+  quickStillbornCount: string;
+  setQuickStillbornCount: React.Dispatch<React.SetStateAction<string>>;
+  SchedulerGantt: React.LazyExoticComponent<React.ComponentType<React.ComponentProps<(typeof import('./SchedulerGantt'))['SchedulerGantt']>>>;
+  settings: SpeciesDashboardScreenProps['snapshot']['settings'];
+  showCageAdvancedFields: boolean;
+  setShowCageAdvancedFields: React.Dispatch<React.SetStateAction<boolean>>;
+  showEditorOpen: boolean;
+  setShowEditorOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  showNewCageForm: boolean;
+  setShowNewCageForm: React.Dispatch<React.SetStateAction<boolean>>;
+  showNewTaskForm: boolean;
+  setShowNewTaskForm: React.Dispatch<React.SetStateAction<boolean>>;
+  shows: SpeciesDashboardScreenProps['activeData']['shows'];
+  speciesProfile: SpeciesDashboardScreenProps['activeData']['speciesProfile'];
+  stalePostBirthByBreedingId: Map<string, number>;
+  store: SpeciesDashboardScreenProps['store'];
+  submitCage: (e: React.FormEvent) => Promise<void>;
+  submitTask: (e: React.FormEvent) => Promise<void>;
+  syncConflicts: typeof EMPTY_SYNC_CONFLICTS;
+  syncOperations: SpeciesDashboardScreenProps['store']['syncOperations'];
+  taskAnimalId: string;
+  setTaskAnimalId: React.Dispatch<React.SetStateAction<string>>;
+  taskCategory: TaskCategory;
+  setTaskCategory: React.Dispatch<React.SetStateAction<TaskCategory>>;
+  taskDueIso: string;
+  setTaskDueIso: React.Dispatch<React.SetStateAction<string>>;
+  taskFilter: 'open' | 'completed';
+  setTaskFilter: React.Dispatch<React.SetStateAction<'open' | 'completed'>>;
+  taskPriority: TaskPriority;
+  setTaskPriority: React.Dispatch<React.SetStateAction<TaskPriority>>;
+  tasks: SpeciesDashboardScreenProps['activeData']['tasks'];
+  taskSubmitLock: ReturnType<typeof useAsyncSubmitLock>;
+  taskTitle: string;
+  setTaskTitle: React.Dispatch<React.SetStateAction<string>>;
+  taskToggleLock: ReturnType<typeof useAsyncKeyedLock>;
+  taskViewMode: 'list' | 'gantt';
+  setTaskViewMode: React.Dispatch<React.SetStateAction<'list' | 'gantt'>>;
+  today: ReturnType<typeof todayDateIso>;
+  visibleTasks: SpeciesDashboardScreenProps['activeData']['tasks'];
+}
+
+/** Renders one `<section>` per hub block id, in the given order. */
+export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDeps; blockIds: readonly SpeciesHubBlockId[] }) {
+  return blockIds.map((blockId, index) => {
+    const {
+      activeBirthCheckoffTaskId,
+      activeData,
+      activeGestations,
+      animals,
+      assignableAnimals,
+      backupSyncStatus,
+      baseId,
+      breedingById,
+      breedingRecalcLock,
+      breedings,
+      cageAssignLock,
+      cageCapacity,
+      cageDailyRationNote,
+      cageFeedLotName,
+      cageFeedLowThreshold,
+      cageFeedStockRemaining,
+      cageFeedStockUnit,
+      cageLabel,
+      cageMaintIntervalDays,
+      cageMaintLabel,
+      cages,
+      cageSection,
+      cagesOccupancySummary,
+      cageSubmitLock,
+      cageUnitType,
+      cageViewMode,
+      deviceId,
+      draggedBlockId,
+      dragOverBlockId,
+      editingCageCapacity,
+      editingCageId,
+      editingCageLabel,
+      editingCageSection,
+      facilityBoardModel,
+      feedBatches,
+      feedSummary,
+      handleConfirmOverCapacityAssign,
+      handleDropOnBlock,
+      handlePrintCageCardsForAnimals,
+      handleQuickAssignSelect,
+      handleSaveEditedCage,
+      handleUnassignFromCage,
+      herdById,
+      highlightedCageId,
+      highlightedTaskId,
+      onDismissSyncConflict,
+      onExportTaskToCalendar,
+      onMoveHubBlock,
+      onNavigate,
+      onOpenAnimal,
+      onResolveSyncConflict,
+      openEditShowEditor,
+      openNewShowEditor,
+      openShowDocumentPreview,
+      openTasksCount,
+      orderedBlockIds,
+      pendingCageAssignConfirm,
+      quickBirthDateIso,
+      quickLiveCount,
+      quickShiftPostBirth,
+      quickStillbornCount,
+      SchedulerGantt,
+      setActiveBirthCheckoffTaskId,
+      setCageCapacity,
+      setCageDailyRationNote,
+      setCageFeedLotName,
+      setCageFeedLowThreshold,
+      setCageFeedStockRemaining,
+      setCageFeedStockUnit,
+      setCageLabel,
+      setCageMaintIntervalDays,
+      setCageMaintLabel,
+      setCageSection,
+      setCageUnitType,
+      setCageViewMode,
+      setDraggedBlockId,
+      setDragOverBlockId,
+      setEditingCageCapacity,
+      setEditingCageId,
+      setEditingCageLabel,
+      setEditingCageSection,
+      setELegLightbox,
+      setPendingCageAssignConfirm,
+      setQuickBirthDateIso,
+      setQuickLiveCount,
+      setQuickShiftPostBirth,
+      setQuickStillbornCount,
+      setShowCageAdvancedFields,
+      setShowFullFacilityBoard,
+      setShowNewCageForm,
+      setShowNewTaskForm,
+      setTaskAnimalId,
+      setTaskCategory,
+      setTaskDueIso,
+      setTaskFilter,
+      setTaskPriority,
+      setTaskTitle,
+      setTaskViewMode,
+      settings,
+      showCageAdvancedFields,
+      showEditorOpen,
+      showNewCageForm,
+      showNewTaskForm,
+      shows,
+      speciesProfile,
+      stalePostBirthByBreedingId,
+      store,
+      submitCage,
+      submitTask,
+      syncConflicts,
+      syncOperations,
+      taskAnimalId,
+      taskCategory,
+      taskDueIso,
+      taskFilter,
+      taskPriority,
+      tasks,
+      taskSubmitLock,
+      taskTitle,
+      taskToggleLock,
+      taskViewMode,
+      today,
+      visibleTasks,
+    } = deps;
+            const isFirst = index === 0;
+            const isLast = index === orderedBlockIds.length - 1;
+            const isDragTarget =
+              dragOverBlockId === blockId &&
+              draggedBlockId !== null &&
+              draggedBlockId !== blockId;
+
+            const blockLabelMap: Record<SpeciesHubBlockId, string> = {
+              tasks: `${speciesProfile.name} Master Task List`,
+              breedings: `Upcoming ${speciesProfile.birthEventLabel}s & Active Pairings`,
+              cages: `${speciesProfile.name} Cages & Pens`,
+              feed: `${speciesProfile.name} Feed & Lot Ledger`,
+              shows: 'Shows & Events',
+            };
+
+            const renderReorderControls = () => (
+              <div
+                role="group"
+                aria-label={`Reorder ${blockLabelMap[blockId]} block`}
+                className="inline-flex items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 shrink-0"
+              >
+                {index > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => onMoveHubBlock(blockId, 'top')}
+                    title={`Move ${blockLabelMap[blockId]} to top (#1)`}
+                    aria-label={`Move ${blockLabelMap[blockId]} to top`}
+                    className="min-h-[30px] min-w-[26px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
+                  >
+                    <ArrowUpToLine className="w-3.5 h-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={isFirst}
+                  onClick={() => onMoveHubBlock(blockId, 'up')}
+                  title={`Move ${blockLabelMap[blockId]} up`}
+                  aria-label={`Move ${blockLabelMap[blockId]} up`}
+                  className="min-h-[30px] min-w-[26px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                >
+                  <ArrowUp className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={isLast}
+                  onClick={() => onMoveHubBlock(blockId, 'down')}
+                  title={`Move ${blockLabelMap[blockId]} down`}
+                  aria-label={`Move ${blockLabelMap[blockId]} down`}
+                  className="min-h-[30px] min-w-[26px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
+                >
+                  <ArrowDown className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            );
+
+            const dragProps = {
+              draggable: true,
+              onDragStart: (e: React.DragEvent<HTMLElement>) => {
+                setDraggedBlockId(blockId);
+                e.dataTransfer.effectAllowed = 'move';
+              },
+              onDragOver: (e: React.DragEvent<HTMLElement>) => {
+                e.preventDefault();
+                if (dragOverBlockId !== blockId) {
+                  setDragOverBlockId(blockId);
+                }
+              },
+              onDragLeave: () => {
+                if (dragOverBlockId === blockId) {
+                  setDragOverBlockId(null);
+                }
+              },
+              onDrop: (e: React.DragEvent<HTMLElement>) => {
+                e.preventDefault();
+                handleDropOnBlock(blockId);
+              },
+              onDragEnd: () => {
+                setDraggedBlockId(null);
+                setDragOverBlockId(null);
+              },
+            };
+
+            const cardClass = `bg-[var(--workspace-surface)] border rounded-2xl p-5 space-y-4 transition-colors ${
+              isDragTarget
+                ? 'border-[var(--workspace-sage)] ring-2 ring-[var(--workspace-sage)]/40'
+                : 'border-[var(--workspace-border)]'
+            }`;
+
+            if (blockId === 'tasks') {
+              return (
+                <section key={blockId} {...dragProps} className={cardClass}>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="flex items-start gap-1.5 min-w-0">
+                      <span
+                        title="Drag block to reorder"
+                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
+                        aria-hidden="true"
+                      >
+                        <GripVertical className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <h2 className="font-display text-lg font-semibold truncate">
+                            {speciesProfile.name} Master Task List
+                          </h2>
+                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
+                            #{index + 1}
+                          </span>
+                        </div>
+                        <p className="text-xs text-[var(--workspace-muted)]">
+                          Tap any checkbox cage-side to mark completed
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 max-w-full">
+                      {renderReorderControls()}
+                      <div
+                        role="group"
+                        aria-label="Chore view mode"
+                        className="inline-flex rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setTaskViewMode('list')}
+                          aria-pressed={taskViewMode === 'list'}
+                          title="Compact Chore Checklist"
+                          className={`min-h-[30px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
+                            taskViewMode === 'list'
+                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                          }`}
+                        >
+                          <List className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>List</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTaskViewMode('gantt')}
+                          aria-pressed={taskViewMode === 'gantt'}
+                          title="Interactive Scheduler Gantt & LAN P2P Sync"
+                          className={`min-h-[30px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
+                            taskViewMode === 'gantt'
+                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
+                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                          }`}
+                        >
+                          <GanttChart className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Gantt</span>
+                        </button>
+                      </div>
+                      {taskViewMode === 'list' && (
+                        <div className="flex items-center p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                          <button
+                            type="button"
+                            aria-pressed={taskFilter === 'open'}
+                            onClick={() => setTaskFilter('open')}
+                            className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                              taskFilter === 'open'
+                                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                                : 'text-[var(--workspace-muted)]'
+                            }`}
+                          >
+                            Open ({openTasksCount})
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={taskFilter === 'completed'}
+                            onClick={() => setTaskFilter('completed')}
+                            className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                              taskFilter === 'completed'
+                                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                                : 'text-[var(--workspace-muted)]'
+                            }`}
+                          >
+                            Done ({tasks.length - openTasksCount})
+                          </button>
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        aria-expanded={showNewTaskForm}
+                        onClick={() => setShowNewTaskForm((v) => !v)}
+                        className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+                      >
+                        <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                        Add Chore
+                      </button>
+                    </div>
+                  </div>
+
+                  {showNewTaskForm && (
+                    <NewTaskForm
+                      speciesProfile={speciesProfile}
+                      activeAnimals={activeData.activeAnimals}
+                      taskTitle={taskTitle}
+                      setTaskTitle={setTaskTitle}
+                      taskCategory={taskCategory}
+                      setTaskCategory={setTaskCategory}
+                      taskPriority={taskPriority}
+                      setTaskPriority={setTaskPriority}
+                      taskDueIso={taskDueIso}
+                      setTaskDueIso={setTaskDueIso}
+                      taskAnimalId={taskAnimalId}
+                      setTaskAnimalId={setTaskAnimalId}
+                      submitTask={submitTask}
+                      isSubmitting={taskSubmitLock.isSubmitting}
+                      onCancel={() => setShowNewTaskForm(false)}
+                    />
+                  )}
+
+                  {taskViewMode === 'gantt' ? (
+                    <RouteErrorBoundary
+                      routeKey={`tasks-gantt:${speciesProfile.name}`}
+                      routeLabel="Scheduler Gantt"
+                      onNavigateHome={() => onNavigate('home')}
+                    >
+                      <Suspense fallback={<RouteLoadingFallback label="Scheduler Gantt" />}>
+                        <SchedulerGantt
+                          speciesProfile={speciesProfile}
+                          animals={animals}
+                          tasks={tasks}
+                          p2pSyncEnabled={isAppRouteEnabled('p2p-sync')}
+                          breedings={breedings}
+                          settings={settings}
+                          deviceId={deviceId}
+                          syncOperations={syncOperations}
+                          syncConflicts={syncConflicts}
+                          backupSyncStatus={backupSyncStatus}
+                          onToggleTask={store.toggleTaskCompleted}
+                          onRescheduleTask={store.rescheduleTask}
+                          onApplySmartEscalations={store.applySmartTaskEscalations}
+                          onDeleteTask={store.deleteTask}
+                          onOpenAnimal={onOpenAnimal}
+                          onReconcileOutboxOps={store.reconcileP2pOutboxOps}
+                          onResolveSyncConflict={
+                            onResolveSyncConflict ?? (async () => {})
+                          }
+                          onDismissSyncConflict={
+                            onDismissSyncConflict ?? (async () => {})
+                          }
+                          onBuildLocalDeltaJson={store.buildLocalDeltaJsonPayload}
+                        />
+                      </Suspense>
+                    </RouteErrorBoundary>
+                  ) : visibleTasks.length === 0 ? (
+                    <p className="text-sm text-[var(--workspace-muted)] py-3">
+                      {taskFilter === 'open'
+                        ? `All ${speciesProfile.name.toLowerCase()} chores are caught up.`
+                        : 'No completed chores yet.'}
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-[var(--workspace-border)]">
+                      {visibleTasks.map((t) => {
+                        const isOverdue = !t.completed && t.dueDateIso && t.dueDateIso < today;
+                        const isHighlighted = highlightedTaskId === t.id;
+                        const displayTitle = formatSystemTaskTitle(t, settings.calendarSync, {
+                          animals,
+                          breedings,
+                          speciesProfiles: [speciesProfile],
+                        });
+                        const linkedBreeding = t.linkedBreedingId
+                          ? breedingById.get(t.linkedBreedingId)
+                          : undefined;
+                        const canQuickCheckoff =
+                          !t.completed &&
+                          Boolean(linkedBreeding && linkedBreeding.status !== 'Missed') &&
+                          (isPalpationTask(t) || isBirthCheckTask(t));
+                        const isRowBusy = taskToggleLock.isKeyLocked(t.id);
+                        const isBirthTrayOpen =
+                          canQuickCheckoff &&
+                          isBirthCheckTask(t) &&
+                          activeBirthCheckoffTaskId === t.id;
+
+                        return (
+                          <div
+                            key={t.id}
+                            id={`pedigree-task-${t.id}`}
+                            className={`py-3 first:pt-1 last:pb-1 space-y-2 transition-colors ${
+                              isHighlighted
+                                ? 'rounded-xl px-2.5 -mx-2.5 bg-[var(--workspace-sage)]/10 ring-2 ring-[var(--workspace-sage)]'
+                                : ''
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2 sm:gap-3">
+                              <TaskRowHeader
+                                task={t}
+                                displayTitle={displayTitle}
+                                isOverdue={Boolean(isOverdue)}
+                                isHighlighted={isHighlighted}
+                                isRowBusy={isRowBusy}
+                                onToggleComplete={() => {
+                                  if (isHighlighted) store.setHighlightedTaskId(null);
+                                  void taskToggleLock.runKeyLocked(t.id, () =>
+                                    store.toggleTaskCompleted(t)
+                                  );
+                                }}
+                                onOpenAnimal={onOpenAnimal}
+                                onDismissHighlight={() => store.setHighlightedTaskId(null)}
+                                checkoff={
+                                  canQuickCheckoff && linkedBreeding ? (
+                                    <TaskQuickCheckoff
+                                      isPalpation={isPalpationTask(t)}
+                                      isBirthTrayOpen={isBirthTrayOpen}
+                                      birthEventLabel={speciesProfile.birthEventLabel}
+                                      disabled={isRowBusy}
+                                      onPalpatedPositive={() =>
+                                        void taskToggleLock.runKeyLocked(t.id, () =>
+                                          store.completeBreedingTaskWithOutcome(t, {
+                                            kind: 'palpated_positive',
+                                          })
+                                        )
+                                      }
+                                      onMissed={() =>
+                                        void taskToggleLock.runKeyLocked(t.id, () =>
+                                          store.completeBreedingTaskWithOutcome(t, { kind: 'missed' })
+                                        )
+                                      }
+                                      onToggleTray={() => {
+                                        if (isBirthTrayOpen) {
+                                          setActiveBirthCheckoffTaskId(null);
+                                        } else {
+                                          setActiveBirthCheckoffTaskId(t.id);
+                                          setQuickBirthDateIso(
+                                            linkedBreeding.actualBirthDateIso || today
+                                          );
+                                          setQuickLiveCount(String(linkedBreeding.liveCount || 0));
+                                          setQuickStillbornCount(
+                                            String(linkedBreeding.stillbornCount || 0)
+                                          );
+                                          setQuickShiftPostBirth(true);
+                                        }
+                                      }}
+                                    />
+                                  ) : null
+                                }
+                              />
+                              <TaskRowActions
+                                task={t}
+                                displayTitle={displayTitle}
+                                onExport={
+                                  t.dueDateIso && onExportTaskToCalendar
+                                    ? () => onExportTaskToCalendar(t)
+                                    : undefined
+                                }
+                                onCopyAppLink={() => void store.copyTaskAppLink(t)}
+                                onDelete={() => {
+                                  if (activeBirthCheckoffTaskId === t.id) {
+                                    setActiveBirthCheckoffTaskId(null);
+                                  }
+                                  store.deleteTask(t.id);
+                                }}
+                              />
+                            </div>
+
+                            {isBirthTrayOpen && (
+                              <BirthCheckoffTray
+                                birthEventLabel={speciesProfile.birthEventLabel}
+                                idBase={baseId}
+                                taskId={t.id}
+                                isRowBusy={isRowBusy}
+                                quickBirthDateIso={quickBirthDateIso}
+                                setQuickBirthDateIso={setQuickBirthDateIso}
+                                quickLiveCount={quickLiveCount}
+                                setQuickLiveCount={setQuickLiveCount}
+                                quickStillbornCount={quickStillbornCount}
+                                setQuickStillbornCount={setQuickStillbornCount}
+                                quickShiftPostBirth={quickShiftPostBirth}
+                                setQuickShiftPostBirth={setQuickShiftPostBirth}
+                                onSubmit={(e) => {
+                                e.preventDefault();
+                                void taskToggleLock.runKeyLocked(t.id, async () => {
+                                  const res = await store.completeBreedingTaskWithOutcome(t, {
+                                    kind: 'birth_recorded',
+                                    actualBirthDateIso: quickBirthDateIso || today,
+                                    liveCount: Math.max(0, Math.round(Number(quickLiveCount) || 0)),
+                                    stillbornCount: Math.max(
+                                      0,
+                                      Math.round(Number(quickStillbornCount) || 0)
+                                    ),
+                                    shiftPostBirthTasks: quickShiftPostBirth,
+                                  });
+                                  if (res !== false) {
+                                    setActiveBirthCheckoffTaskId(null);
+                                  }
+                                });}}
+                                onCancel={() => setActiveBirthCheckoffTaskId(null)}
+                              />
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+              );
+            }
+
+            if (blockId === 'breedings') {
+              return (
+                <SpeciesBreedingsBlock
+                  blockKey={blockId}
+                  dragProps={dragProps}
+                  cardClass={cardClass}
+                  index={index}
+                  speciesProfile={speciesProfile}
+                  activeGestations={activeGestations}
+                  stalePostBirthByBreedingId={stalePostBirthByBreedingId}
+                  isRecalculating={(breedingId) => breedingRecalcLock.isKeyLocked(breedingId)}
+                  onRecalculatePostBirth={(breedingId) =>
+                    void breedingRecalcLock.runKeyLocked(breedingId, () =>
+                      store.recalculateBreedingPostBirthTasks(breedingId)
+                    )
+                  }
+                  onOpenBreedingLab={() => onNavigate('breeding')}
+                  reorderControls={renderReorderControls()}
+                />
+              );
+            }
+
+            if (blockId === 'cages') {
+              return (
+                <section
+                  id="species-cages-block"
+                  key={blockId}
+                  {...dragProps}
+                  className={cardClass}
+                >
+                  <SpeciesCagesHeader
+                    speciesProfile={speciesProfile}
+                    cageCount={cages.length}
+                    index={index}
+                    overCapacityCount={cagesOccupancySummary.totalOverCapacityCount}
+                    shouldShowOverCapacityAlert={cagesOccupancySummary.shouldShowOverCapacityAlert}
+                    maintenanceDueOrOverdue={facilityBoardModel.totals.maintenanceDueOrOverdue}
+                    lowFeedPens={facilityBoardModel.totals.lowFeedPens}
+                    totalOccupants={facilityBoardModel.totals.totalOccupants}
+                    viewMode={cageViewMode}
+                    onChangeViewMode={setCageViewMode}
+                    onExpandBoard={() => setShowFullFacilityBoard(true)}
+                    onPrintQrCards={() => {
+                      const allHoused = facilityBoardModel.sections.flatMap((s) =>
+                        s.pens.flatMap((p) => p.occupancy.occupants)
+                      );
+                      handlePrintCageCardsForAnimals(allHoused, `${speciesProfile.name} Facility`);
+                    }}
+                    showNewCageForm={showNewCageForm}
+                    onToggleNewCageForm={() => setShowNewCageForm((v) => !v)}
+                    reorderControls={renderReorderControls()}
+                  />
+
+                  {showNewCageForm && (
+                    <CagesNewCageForm
+                      cageLabel={cageLabel}
+                      cageCapacity={cageCapacity}
+                      cageSection={cageSection}
+                      cageUnitType={cageUnitType}
+                      showCageAdvancedFields={showCageAdvancedFields}
+                      cageFeedLotName={cageFeedLotName}
+                      cageDailyRationNote={cageDailyRationNote}
+                      cageFeedStockRemaining={cageFeedStockRemaining}
+                      cageFeedStockUnit={cageFeedStockUnit}
+                      cageFeedLowThreshold={cageFeedLowThreshold}
+                      cageMaintLabel={cageMaintLabel}
+                      cageMaintIntervalDays={cageMaintIntervalDays}
+                      setCageLabel={setCageLabel}
+                      setCageCapacity={setCageCapacity}
+                      setCageSection={setCageSection}
+                      setCageUnitType={setCageUnitType}
+                      setCageFeedLotName={setCageFeedLotName}
+                      setCageDailyRationNote={setCageDailyRationNote}
+                      setCageFeedStockRemaining={setCageFeedStockRemaining}
+                      setCageFeedStockUnit={setCageFeedStockUnit}
+                      setCageFeedLowThreshold={setCageFeedLowThreshold}
+                      setCageMaintLabel={setCageMaintLabel}
+                      setCageMaintIntervalDays={setCageMaintIntervalDays}
+                      onToggleAdvanced={() => setShowCageAdvancedFields((v) => !v)}
+                      cageSubmitLock={cageSubmitLock}
+                      onSubmit={submitCage}
+                      onCancel={() => setShowNewCageForm(false)}
+                    />
+                  )}
+
+                  {cageViewMode === 'board' ? (
+                    <FacilityPenBoard
+                      speciesProfile={speciesProfile}
+                      cages={cages}
+                      animals={animals}
+                      assignableAnimals={assignableAnimals}
+                      boardModel={facilityBoardModel}
+                      highlightedCageId={highlightedCageId}
+                      onClearHighlightedCage={() => store.setHighlightedCageId(null)}
+                      onOpenAnimal={onOpenAnimal}
+                      onSaveCage={store.saveCage}
+                      onDeleteCage={store.deleteCage}
+                      onAssignAnimalToCage={store.assignAnimalToCage}
+                      onSaveTask={store.saveTask}
+                      onPrintCageCardsForAnimals={handlePrintCageCardsForAnimals}
+                      feedBatches={feedBatches}
+                      onOpenFeedLedger={() => onNavigate('feed')}
+                    />
+                  ) : (
+                    <SpeciesCagesList
+                      cages={cages}
+                      cagesOccupancySummary={cagesOccupancySummary}
+                      assignableAnimals={assignableAnimals}
+                      editingCageId={editingCageId}
+                      editingCageLabel={editingCageLabel}
+                      editingCageSection={editingCageSection}
+                      editingCageCapacity={editingCageCapacity}
+                      setEditingCageId={setEditingCageId}
+                      setEditingCageLabel={setEditingCageLabel}
+                      setEditingCageSection={setEditingCageSection}
+                      setEditingCageCapacity={setEditingCageCapacity}
+                      pendingCageAssignConfirm={pendingCageAssignConfirm}
+                      setPendingCageAssignConfirm={setPendingCageAssignConfirm}
+                      cageAssignLock={cageAssignLock}
+                      handleSaveEditedCage={handleSaveEditedCage}
+                      handleQuickAssignSelect={handleQuickAssignSelect}
+                      handleConfirmOverCapacityAssign={handleConfirmOverCapacityAssign}
+                      handleUnassignFromCage={handleUnassignFromCage}
+                      onOpenAnimal={onOpenAnimal}
+                      store={store}
+                    />
+                  )}
+                </section>
+              );
+            }
+
+            if (blockId === 'shows') {
+              return (
+                <section key={blockId} {...dragProps} className={cardClass}>
+                <SpeciesShowsHeader
+                  speciesName={speciesProfile.name}
+                  index={index}
+                  showEditorOpen={showEditorOpen}
+                  onAddShow={openNewShowEditor}
+                  reorderControls={renderReorderControls()}
+                />
+
+                <SpeciesShowsList
+                  shows={shows}
+                  onEditShow={openEditShowEditor}
+                  onOpenShowDocumentPreview={openShowDocumentPreview}
+                  onDeleteShow={store.deleteShow}
+                  herdById={herdById}
+                  onOpenELegLightbox={setELegLightbox}
+                  onOpenAnimal={onOpenAnimal}
+                />
+              </section>
+            );
+          }
+
+          if (blockId === 'feed') {
+            return (
+              <section key={blockId} {...dragProps} className={cardClass}>
+                <SpeciesFeedBlock
+                  feedBatches={feedBatches}
+                  feedSummary={feedSummary}
+                  speciesName={speciesProfile.name}
+                  index={index}
+                  reorderControls={renderReorderControls()}
+                  onNavigate={onNavigate}
+                />
+              </section>
+            );
+          }
+
+          return null;
+  });
+}
