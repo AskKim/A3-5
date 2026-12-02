@@ -449,6 +449,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Home species cards must surface an actionable alert when any species cage exceeds capacity.',
   'IMP-028#src/domain/binderSections.ts#1':
     'Printable Binder cage table must show occupancy/capacity ratios and over-capacity markers.',
+  'IMP-453#src/domain/binder.ts#1':
+    'One entry point assembles the binder by calling the cover, overview, dossiers, empty-scope notice and stylesheet builders, and inlines no page itself.',
+  'IMP-453#src/domain/binderSections.ts#1':
+    'Each page kind and its HTML escaping is its own exported function here, so one page can change or be tested without touching the assembly.',
+  'IMP-453#src/domain/__tests__/binder.test.ts#1':
+    'The printed binder is rendered end to end, so a page that stops being assembled or a kinship summary that stops appearing fails the suite.',
   'IMP-029#src/domain/models.ts#1':
     'SpeciesProfile must carry optional BreedScheduleOverride entries normalized deterministically in pure TypeScript.',
   'IMP-029#src/domain/taskMaster.ts#1':
