@@ -14,6 +14,7 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { parseWorkspaceBackupJson } from '../../domain/syncAndExports';
 import { makeAnimal, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import { activeDataFrom } from './activeSpeciesDataFixture';
 
 const TS = '2026-11-01T12:00:00.000Z';
 
@@ -91,46 +92,6 @@ function crmSnapshot(): WorkspaceSnapshot {
     ],
   };
   return parseWorkspaceBackupJson(JSON.stringify(raw), makeSettings());
-}
-
-function activeDataFrom(snapshot: WorkspaceSnapshot): ActiveSpeciesData {
-  const animals = snapshot.animals;
-  return {
-    speciesProfile: snapshot.speciesProfiles[0],
-    animals,
-    activeAnimals: animals,
-    archivedAnimals: [],
-    animalPhotos: [],
-    photosByAnimalId: new Map(),
-    primaryPhotoByAnimalId: new Map(),
-    herdById: new Map(animals.map((animal) => [animal.id, animal])),
-    conflictsByAnimalId: new Map(),
-    conflictedAnimalCount: 0,
-    activeConflictAnimalCount: 0,
-    coiByAnimalId: new Map(),
-    cages: snapshot.cages,
-    breedings: snapshot.breedings,
-    tasks: snapshot.tasks,
-    careLogs: snapshot.careLogs,
-    shows: snapshot.shows,
-    feedBatches: snapshot.feedBatches,
-    feedAllocations: snapshot.feedAllocations,
-    ledgerEntries: snapshot.ledgerEntries ?? [],
-    processingLogs: snapshot.processingLogs ?? [],
-    youthProjectBooks: snapshot.youthProjectBooks ?? [],
-    clientContacts: snapshot.clientContacts ?? [],
-    waitlistEntries: snapshot.waitlistEntries ?? [],
-    animalReservations: snapshot.animalReservations ?? [],
-    woolHarvests: snapshot.woolHarvests ?? [],
-    mileageLogs: snapshot.mileageLogs ?? [],
-    journalEntries: snapshot.journalEntries ?? [],
-    judgeClubs: snapshot.judgeClubs ?? [],
-    judgeAssignments: snapshot.judgeAssignments ?? [],
-    judgeExpenses: snapshot.judgeExpenses ?? [],
-    testingRecordCount: 0,
-    nonTestingRecordCount: animals.length,
-    totalRecordCount: animals.length,
-  };
 }
 
 function renderCrm(overrides: Partial<ActiveSpeciesData> = {}) {
