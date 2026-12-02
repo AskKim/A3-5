@@ -72,6 +72,9 @@ jobs:
       - name: Audit documentation drift
         run: npm run audit:docs -- --check
 
+      - name: Verify the knowledge base matches the code
+        run: npm run verify:knowledge-base
+
       - name: Verify no finished handoff or plan files linger
         run: npm run verify:plans
 
