@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (307 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (308 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (429)
+## Logged Improvements (430)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7452,3 +7452,21 @@ Status:     active
 2. To undo the injection rule, delete the bullet from the eight root carriers and `prompts/master_system_prompt.md` and drop the `injection` entry from `AGREED_BULLETS` in `scripts/verify-agent-config.ts`; the gate will then accept a carrier that teaches nothing about untrusted text.
 3. The reading-map byte figures are measurements, not policy: re-run `wc -c` on the nine carriers and the three ordered files before changing them, and update the sum in the same edit.
 4. After any edit to a carrier, run `npm run rules:load` (the receipt digests `AGENTS.md`, `GEMINI.md` and the master prompt) and then `npm run verify:agent-config`.
+
+## 2026-12-02 — The Herd Registry Takes One Store Door
+Why:        The owner left a handoff naming the herd registry as the last screen whose seam handed the screen flat attributes, and asked for that move to be completed with no behaviour change and the same gates.
+Changed:    `src/components/herdScreenStoreProps.ts`, `src/components/HerdScreen.tsx`, `src/components/routes/herd.tsx`, `src/components/__tests__/support/herdStoreStub.ts`, `src/components/__tests__/herdRegistry.render.test.tsx`, `src/components/__tests__/moduleGating.render.test.tsx`, `src/components/__tests__/screensSmoke.render.test.tsx`, `src/components/README.md`, `src/domain/improvements/claims/IMP-449.json`, `src/domain/improvements/entries/imp-449.ts`, `src/domain/improvements/prose/imp-449.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/herdScreenStoreProps.ts` must contain `export type HerdScreenStore = Pick<`, `export function buildHerdScreenProps`, `export function bindHerdScreenActions`, `from '../hooks/workspaceStore/storeFacades'` — *The door is a `Pick` of the store, not the facade intersection, and the adapters live in one bind function: a widened facade or a flat action list is the shape this entry replaced.*
+  - Forbidden regression: `onAddAnimalPhotos:`
+- `src/components/HerdScreen.tsx` must contain `store: HerdScreenStore;`, `} = bindHerdScreenActions(store);`, `const settings = snapshot.settings;` — *The screen takes the door and derives its snapshot slices; a flat `onSaveAnimal` adapter prop or the dead OPFS flag would put the forty attributes back.*
+  - Forbidden regression: `onSaveAnimal: (`, `opfsSupported?: boolean;`
+- `src/components/routes/herd.tsx` must contain `buildHerdScreenProps({` — *The route keeps calling the narrowing builder, so the shell still hands the seam its facades rather than the screen the store.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo the door, restore `herdScreenStoreProps.ts`, `HerdScreen.tsx`, `routes/herd.tsx` and the three suites from the commit before this one; the dead `opfsSupported` / `archivedHerdBundles` props are not worth restoring, because no caller ever supplied them and both toolbar branches were unreachable.
+2. If only the adapters move back, `bindHerdScreenActions` is the single place to change: the `undefined` second argument of `saveAnimal` and the `void` prefixes are copied from `App.tsx`, not rewritten.
+3. The new stub is the seam's compile-time guard: `buildHerdStoreStub` is typed as `Partial<HerdScreenStore>`, so re-point it at whatever door the screen then takes rather than widening it to `WorkspaceStore`.
+4. After any edit here, run `npm run verify:facades` (a `*StoreProps.ts` must keep reading the facades and a screen may import the store type only from its seam) and `npm run verify:contract` before the full `npm run verify`.

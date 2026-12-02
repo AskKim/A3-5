@@ -26,6 +26,7 @@ import {
 } from '../../domain/deepLinkRoutes';
 import App from '../../App';
 import { HerdScreen } from '../HerdScreen';
+import { buildHerdStoreStub } from './support/herdStoreStub';
 import { SettingsAndSyncScreen } from '../SettingsAndSyncScreen';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
@@ -222,43 +223,15 @@ function renderHub(options?: {
 function renderHerd() {
   const activeData = activeDataFrom(snapshot, speciesProfile.name);
   render(
-    <HerdScreen
+        <HerdScreen
+      store={buildHerdStoreStub(snapshot, { selectedAnimalId: activeData.animals[0].id })}
       snapshot={snapshot}
       activeData={activeData}
-      allAnimals={snapshot.animals}
-      speciesProfiles={snapshot.speciesProfiles}
-      settings={snapshot.settings}
-      selectedAnimalId={activeData.animals[0].id}
-      onSelectAnimal={vi.fn()}
       onOpenPedigreeForAnimal={vi.fn()}
-      onSaveAnimal={vi.fn()}
-      onAddAnimalPhotos={vi.fn()}
-      onSetPrimaryAnimalPhoto={vi.fn()}
-      onUpdateAnimalPhotoCaption={vi.fn()}
-      onDeleteAnimalPhoto={vi.fn()}
-      onDeleteAnimal={vi.fn()}
-      onArchiveAnimals={vi.fn()}
-      onDeleteAnimalsBatch={vi.fn()}
-      onMigrateAnimalsSpecies={vi.fn()}
-      onToggleIncludePhotoOnPedigree={vi.fn()}
-      onAddCareLog={vi.fn()}
-      onDeleteCareLog={vi.fn()}
-      onIgnoreConflicts={vi.fn()}
-      onRestoreConflictAlert={vi.fn()}
       onConsumeWithdrawalFocus={vi.fn()}
-      onLoadFullPhoto={vi.fn(async () => null)}
-      onLoadFullPhotosBatch={vi.fn(async () => ({}))}
-      onOffloadAnimalsToOpfsArchive={vi.fn(async () => undefined)}
-      onRestoreArchivedHerdBundle={vi.fn(async () => undefined)}
-      onDownloadArchivedHerdBundle={vi.fn(async () => undefined)}
-      onDeleteArchivedHerdBundle={vi.fn(async () => undefined)}
       onOpenBench={vi.fn()}
-      onCompareGrowthForAnimals={vi.fn()}
-      onUpdateSettings={vi.fn()}
-      onSaveWoolHarvest={vi.fn()}
-      onDeleteWoolHarvest={vi.fn()}
-      onOpenHealthReference={vi.fn()}
-    />
+              onOpenHealthReference={vi.fn()}
+        />
   );
 }
 
