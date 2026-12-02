@@ -550,6 +550,13 @@ export class PlatformBridge implements IPlatformBridge {
       try {
         return await desktop.openExternalUrl(parsed.href);
       } catch {
+        // Behaviour changed: the host claimed the capability and then failed. Report without the
+        // URL, which is user data and must not reach a support bundle.
+        this.logDiagnostic(
+          'warn',
+          'OPEN_EXTERNAL_URL_FAILED',
+          'Desktop host threw while opening an external URL'
+        );
         return false;
       }
     }
@@ -570,6 +577,11 @@ export class PlatformBridge implements IPlatformBridge {
         );
         return true;
       } catch {
+        this.logDiagnostic(
+          'warn',
+          'ANDROID_BRIDGE_POST_FAILED',
+          'Android host threw while posting an external-URL envelope'
+        );
         return false;
       }
     }
@@ -813,7 +825,11 @@ export class PlatformBridge implements IPlatformBridge {
       try {
         this.desktopBackUnsubscribe();
       } catch {
-        // Ignore host teardown error
+        this.logDiagnostic(
+          'warn',
+          'HOST_TEARDOWN_FAILED',
+          'Desktop host teardown listener threw during destroy()'
+        );
       }
       this.desktopBackUnsubscribe = null;
     }
