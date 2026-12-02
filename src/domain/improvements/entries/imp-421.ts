@@ -37,7 +37,6 @@ export const IMP_421: ImprovementEntry = {
     'scripts/verify-human-register.ts',
     'src/domain/milestones.ts',
     'src/domain/__tests__/milestones.test.ts',
-    'docs/plans/handoff-v3-pin-readiness.yaml',
   ],
   invariants: [
     {
