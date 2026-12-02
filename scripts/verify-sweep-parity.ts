@@ -27,10 +27,11 @@
  *   7. a gate CI runs that the full-sweep table never names — the aggregate row covers the `verify`
  *      chain, but a build-only gate has no aggregate, so it needs its own step;
  *   8. a gate the full-sweep table promises that CI never runs;
- *   9. a release that hand-picks gates instead of running the aggregate — `release.yml` must run
- *      `npm run verify:gates`, and must not run a chain gate on its own beside it. It shipped with
- *      five hand-picked gates and silently stopped covering every gate added after that (`build`
- *      and the two dist-reading gates stay exempt: they have to run after the build).
+ *   9. a shipping workflow that hand-picks gates instead of running the aggregate — `release.yml`
+ *      and `build-android-apk.yml` must run `npm run verify:gates`, and must not run a chain gate on
+ *      its own beside it. `release.yml` shipped with five hand-picked gates and `build-android-apk.yml`
+ *      with eight, so each silently stopped covering every gate added after that day (`build` and the
+ *      two dist-reading gates stay exempt: they have to run on the packaged build).
  *
  * Legs 6–8 read the table row by row and count only a backticked `npm run` in the **command cell**. An
  * earlier version scanned the whole section for the command text, so prose satisfied it: a sentence
@@ -44,7 +45,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const CI_WORKFLOW = path.join(process.cwd(), '.github/workflows/ci.yml');
-const RELEASE_WORKFLOW = path.join(process.cwd(), '.github/workflows/release.yml');
 
 /** Gates CI may run without them being in `verify`, each because it needs the built output. */
 const BUILD_ONLY: Readonly<Record<string, string>> = {
@@ -222,32 +222,42 @@ if (!phaseOne) {
 }
 
 /**
- * The release is the fourth list. It is the one that ships, and it was a hand-picked five gates (`tsc`,
- * `verify:versions`, `verify:contract`, `verify:a11y-targets`, `verify:reflow`) — so every gate added
- * after that day passed locally and in CI while the release never ran it. One aggregate step cannot
- * drift; a subset can. Build-only gates are exempt because they must run on the packaged build.
+ * The shipping workflows are the fourth and fifth lists, and they are the ones that put something in
+ * someone's hands. `release.yml` ran five gates and `build-android-apk.yml` eight — so every gate
+ * added afterwards passed locally and in CI while the thing that ships never ran it. One aggregate
+ * step cannot drift; a subset can. Build-only gates are exempt because they must run on the build
+ * being packaged.
+ *
+ * `deploy-pages.yml` is deliberately not checked: it is the live Pages publisher, Bun-only because
+ * switching it to npm broke Pages builds, and off limits without an owner request (AGENTS.md §11).
  */
-const releaseText = fs.existsSync(RELEASE_WORKFLOW)
-  ? fs.readFileSync(RELEASE_WORKFLOW, 'utf8')
-  : '';
-const releaseGates = workflowCommands(releaseText).flatMap((command) => npmRuns(command));
-const releaseSet = new Set(releaseGates);
+const SHIPPING_WORKFLOWS: Readonly<Record<string, string>> = {
+  'release.yml': 'the release bundle',
+  'build-android-apk.yml': 'the APK build',
+};
 
-if (!releaseText) {
-  problems.push(
-    '`.github/workflows/release.yml` is missing — the release workflow is the one list that ships, so it has to be checked'
-  );
-} else {
-  if (!releaseSet.has('verify:gates') && !releaseSet.has('verify')) {
+for (const [file, purpose] of Object.entries(SHIPPING_WORKFLOWS)) {
+  const workflowPath = path.join(process.cwd(), '.github/workflows', file);
+  if (!fs.existsSync(workflowPath)) {
     problems.push(
-      '`release.yml` never runs the aggregate gate — it must run `npm run verify:gates`, or the release covers only the gates someone remembered to list'
+      `.github/workflows/${file} is missing — it ${purpose === 'the APK build' ? 'builds a package' : 'ships a release'}, so its gate list has to be checked`
+    );
+    continue;
+  }
+  const gates = workflowCommands(fs.readFileSync(workflowPath, 'utf8')).flatMap((command) =>
+    npmRuns(command)
+  );
+  const gateSet = new Set(gates);
+  if (!gateSet.has('verify:gates') && !gateSet.has('verify')) {
+    problems.push(
+      `\`${file}\` (${purpose}) never runs the aggregate gate — it must run \`npm run verify:gates\`, or it covers only the gates someone remembered to list`
     );
   }
-  for (const gate of releaseSet) {
+  for (const gate of gateSet) {
     if (gate === 'verify' || gate === 'verify:gates') continue;
     if (BUILD_ONLY[gate] || !chainSet.has(gate)) continue;
     problems.push(
-      `\`release.yml\` runs "${gate}" on its own beside the aggregate — drop it and let \`npm run verify:gates\` cover it, so the next gate added reaches the release too`
+      `\`${file}\` (${purpose}) runs "${gate}" on its own beside the aggregate — drop it and let \`npm run verify:gates\` cover it, so the next gate added reaches it too`
     );
   }
 }

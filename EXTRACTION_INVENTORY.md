@@ -14,8 +14,8 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `99c9a5668ef5970e0119cda6214a2930c8f6b68392a8d434a4d56997ea2090f1`
-- `index.html` — SHA-256: `b1431c79ce5cb2f0b42daeba6bfd2f828873caf9c8f6383ccbc649cfa3e92303`
+- `src/App.tsx` — SHA-256: `615f3cccc4e5321052ab17049bd9186137e1b31282995360e754fbbd9aa553a7`
+- `index.html` — SHA-256: `d3f606e4424ebe6dbadc1a83cb1d4e7a90dc146e6ba9e51374499c87fd11f0d9`
 
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (900 Non-Test Files: 35 in `src/engine/`, 865 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (914 Non-Test Files: 35 in `src/engine/`, 879 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -97,7 +97,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 843 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 857 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -1170,6 +1170,20 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-309.ts` — `pedigree-domain` — The Module Unit Has Its Own Page.
 - `src/domain/improvements/entries/imp-433.ts` — `pedigree-domain` — The last registry part is deleted, not just shrunk.
 - `src/domain/improvements/prose/imp-433.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-433.
+- `src/domain/models/clientRecords.ts` — `pedigree-domain` — Client, waitlist and reservation records with their normalisers, re-exported from models.ts.
+- `src/domain/reportGenerators/reportTypes.ts` — `pedigree-domain` — The report, column and row shapes the generators and serialisers share.
+- `src/domain/reportGenerators/exportFormats.ts` — `pedigree-domain` — CSV and printable-HTML report serialisers.
+- `src/domain/syncAndExports/thermalCageCard.ts` — `pedigree-domain` — The thermal cage card and PDF-ready snapshot builders, re-exported from syncAndExports.ts.
+- `src/domain/improvements/entries/imp-435.ts` — `pedigree-domain` — Refactor slice recorded as IMP-435.
+- `src/domain/improvements/prose/imp-435.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-435.
+- `src/domain/improvements/entries/imp-436.ts` — `pedigree-domain` — Refactor slice recorded as IMP-436.
+- `src/domain/improvements/prose/imp-436.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-436.
+- `src/domain/improvements/entries/imp-437.ts` — `pedigree-domain` — Refactor slice recorded as IMP-437.
+- `src/domain/improvements/prose/imp-437.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-437.
+- `src/domain/improvements/entries/imp-438.ts` — `pedigree-domain` — Refactor slice recorded as IMP-438.
+- `src/domain/improvements/prose/imp-438.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-438.
+- `src/domain/improvements/entries/imp-439.ts` — `pedigree-domain` — Coverage-gate repair recorded as IMP-439.
+- `src/domain/improvements/prose/imp-439.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-439.
 
 
 
