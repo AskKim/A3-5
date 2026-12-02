@@ -21,6 +21,7 @@ import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import { resolveThemeCssVariables } from '../../domain/themePalette';
 import { setCurrentDiagnosticRoute } from '../../storage/crashLogger';
+import { syncThemeColorMeta } from '../../storage/themeColorSync';
 import type { WorkspaceRoute } from './workspaceRoutes';
 
 export interface WorkspaceShellEffectsDeps {
@@ -138,6 +139,8 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
     } else {
       root.classList.remove('dark');
     }
+    // The chrome (status bar, installed window) follows the app's own choice, not the OS preference.
+    syncThemeColorMeta(snapshot.settings.themeMode);
     const vars = resolveThemeCssVariables(
       snapshot.settings.themeMode,
       snapshot.settings.customColors

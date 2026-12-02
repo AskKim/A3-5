@@ -3211,8 +3211,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The hub must mount the extracted form with the submit, category and priority handlers it owns; a prop dropped in the move makes Add Chore save the wrong field.',
   'IMP-486#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
     'The render test drives Add Chore through Save Chore, which is what proves the extracted form is still wired into the hub rather than merely imported.',
-  'IMP-487#src/components/DiagnosticsAndSupportPanel.tsx#1':
-    'Rendering the registry in a settings panel pulled the 446 KiB registry and the ledger-prose chunk in just to re-create a committed file; the committed text cannot drift the way a second renderer can.',
   'IMP-487#src/domain/improvementRegistry.ts#1':
     'One definition is checked once and reported against every owner; without the grouping, 73 repeated checks read as 73 pieces of evidence and a fix to one copy cannot be found.',
   'IMP-487#src/domain/improvements/entries/imp-233.ts#1':
@@ -3257,4 +3255,102 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-491#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-491 (`A Chore Row Owns Its Header And Buttons`): these tokens (`<TaskRowHeader`, `<TaskRowActions`, `onDismissHighlight={() => store.setHighlightedTaskId(null)}`, `store.deleteTask(t.id)`) are what keep that promise in `src/components/SpeciesDashboardScreen.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-491#src/components/__tests__/speciesDashboardHub.render.test.tsx#1': "The check is one invariant of IMP-491 (`A Chore Row Owns Its Header And Buttons`): these tokens (`Opened from calendar \\(dismiss\\)`, `Delete chore`) are what keep that promise in `src/components/__tests__/speciesDashboardHub.render.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
 
+  'IMP-491#src/components/speciesDashboard/TaskRowChrome.tsx#1': "The check is one invariant of IMP-491 (`The Chore Row's Calendar Trail Has Its Own Chrome`): these tokens (`export function TaskRowHeader`, `export function TaskRowActions`, `Opened from calendar (dismiss)`, `Add chore to system calendar (.ICS)`, `Delete chore`) are what keep that promise in `src/components/speciesDashboard/TaskRowChrome.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-491#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-491 (`The Chore Row's Calendar Trail Has Its Own Chrome`): these tokens (`<TaskRowHeader`, `<TaskRowActions`, `onDismissHighlight={() => store.setHighlightedTaskId(null)}`, `store.deleteTask(t.id)`) are what keep that promise in `src/components/SpeciesDashboardScreen.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-491#src/components/__tests__/speciesDashboardHub.render.test.tsx#1': "The check is one invariant of IMP-491 (`The Chore Row's Calendar Trail Has Its Own Chrome`): these tokens (`Opened from calendar (dismiss)`, `Delete chore`) are what keep that promise in the hub render suite. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-492#src/components/speciesDashboard/SpeciesBreedingsBlock.tsx#1': "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): the pairings block keeps its own component and labels so the species hub cannot re-inline the table and quietly lose the empty and active states. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-492#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): the hub must keep rendering the extracted pairings block rather than its own copy, which is what the entry promises. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-492#src/components/__tests__/speciesDashboardHub.render.test.tsx#1': "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): the visible `Active Pairings` heading is the render proof that the block reached the screen. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-493#src/components/speciesDashboard/SpeciesCagesHeader.tsx#1':
+    'The cages header and its toolbar are exported on their own so the housing view can be rendered without the hub, while every toggle and dialog flag stays with the screen.',
+  'IMP-493#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted header with the same view-mode and board handlers; an inline copy is how the tested toolbar and the shipped one drift.',
+  'IMP-493#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test proves the extracted header still shows its housing-mode control and Add Location action inside the hub.',
+  'IMP-495#src/components/speciesDashboard/CageOccupantChips.tsx#1':
+    'The occupant chips are exported on their own so a cage card can be rendered without the hub, while the busy flag and unassign call stay with the screen.',
+  'IMP-495#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted chips with the same unassign handler and busy test, or a slow unassign can be pressed twice.',
+  'IMP-498#scripts/audit-docs.ts#1':
+    'The sixth check and the widened index check are the whole point of IMP-498: without them a docs page can silently lose its plain-English half or fall out of `docs/README.md` again.',
+  'IMP-498#docs/documentation-audit.md#1':
+    'The audit record is the evidence a later sweep starts from; its findings, its exclusions and the reason READMEs were not relabelled must survive so the decisions are not re-litigated from memory.',
+  'IMP-498#docs/README.md#1':
+    'The index is the only map of the internal pages; the pages this change added must stay linked, and the audience pair keeps the map readable before its tables.',
+  'IMP-498#docs/agent/AGENT_READING_MAP.md#1':
+    'The budget number is what an agent trusts when deciding whether a rule can grow; quoting a stale percentage is how the file quietly overruns its ceiling.',
+  'IMP-498#scripts/README.md#1':
+    'The gate table is where a reader learns what `audit:docs` protects; an outdated description hides the docs-page check from the next person adding a page.',
+  'IMP-498#src/components/README.md#1':
+    'The component map must name the extracted dashboard pieces, or the next screen extraction adds another module no README can point at.',
+  'IMP-499#src/components/speciesDashboard/CagesNewCageForm.tsx#1':
+    'The Add Location form is exported on its own so a cage can be added without rendering the whole hub, while its field state and submit stay with the screen.',
+  'IMP-499#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted form with the same open-section and submit handlers; an inline copy is how the tested form and the shipped one drift.',
+  'IMP-499#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test is what keeps the extracted Add Location form reachable from the housing view after the split.',
+  'IMP-500#src/components/speciesDashboard/SpeciesShowsHeader.tsx#1':
+    'The shows header is exported on its own so the show list can be rendered without the hub, while every toggle and handler stays with the screen.',
+  'IMP-500#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted shows header with the same handlers; an inline copy would let the tested header and the shipped one diverge.',
+  'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test proves the extracted shows header still reaches the housing view after the split.',
+  'IMP-490#src/storage/__tests__/archiveAndImportWorker.test.ts#1':
+    'The worker only ran behind the client fallback before this: an untested message kind could ship a wrong reply for a photo-heavy backup and no other suite would notice, because every caller has a working main-thread path.',
+  'IMP-490#src/storage/__tests__/archiveAndImportWorkerOpfs.test.ts#1':
+    'The OPFS branch is the one mobile uses: a staged temp file must come back with its counts and no transfer list, and the null-staging fallback must still return real bytes.',
+  'IMP-490#src/components/__tests__/herdScreenStoreProps.test.ts#1':
+    'This seam replaced 37 attributes in App.tsx; pinning the sentinel second argument and the silent settings patch is what stops the wiring drifting back into the shell.',
+  'IMP-490#src/components/__tests__/herdScreenPrintAndArchive.render.test.tsx#1':
+    'Print and archive are the paths a keeper uses offline on a phone, and they are the ones the registry suite never opened: the preview assembly, its photo hydration and the batch layout switch all lived untested.',
+  'IMP-490#src/storage/__tests__/webSqliteAdapterJsonFallbackCollections.test.ts#1':
+    'When SQLite cannot start, the fallback store is the only copy of the herd; a single writer missing from it loses a whole collection for the session, and only a real write-then-read sweep proves it does not.',
+  'IMP-490#src/storage/__tests__/support/collectionFixtures.ts#1':
+    'One row per collection shared by both suites: a fixture changed here is exercised on the SQLite path and the JSON fallback path, so the two cannot test different shapes.',
+  'IMP-490#src/components/__tests__/DevelopmentErrorBoundary.render.test.tsx#1':
+    'The boundary is the only thing between a developer-tools fault and the rest of the app; the retry and both exit paths are what a keeper actually has when that panel fails.',
+  'IMP-490#src/components/__tests__/CalendarIntegrationModals.render.test.tsx#1':
+    'The offline notice and the always-available .ICS download are the promise the dialog makes; a signed-out or offline branch that silently disappears leaves a chore with no way to reach a calendar.',
+  'IMP-490#src/app/__tests__/pedigreePdfActions.test.ts#1':
+    'The logo precedence and the farm-header opt-out decide what lands on a printed certificate, and the raster widths are what keep a phone photo from bloating the PDF.',
+  'IMP-495#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
+    'The occupant chips row is the only place a cage\'s animals are rendered; leaving it inline in the list is what would duplicate the chip markup for every cage.',
+  'IMP-501#src/storage/localSyncChannels.ts#1':
+    'Eleven transaction bodies re-assigned the handlers runTrackedTx already settles, so the helper\'s own arms were inert and each site carried the block the helper exists to delete.',
+  'IMP-501#src/storage/__tests__/runTrackedTx.test.ts#1':
+    'The runner suite pins the settle, abort and swallow paths in one place, which is what makes deleting the eleven copies a behaviour-preserving change rather than a hope.',
+  'IMP-502#src/components/DialogShell.tsx#1':
+    'Eight modals repeat the same dialog skeleton with varying focus, labelling and backdrop behaviour; the shell keeps the skeleton and the aria wiring in one place while each modal keeps its own props.',
+  'IMP-503#src/components/__tests__/activeSpeciesDataFixture.ts#1':
+    'Thirteen render suites hand-build the same ActiveSpeciesData literal; the builder keeps those fixtures from drifting while leaving the deriving helpers (activeDataFrom) alone.',
+  'IMP-504#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
+    'The Cages List Body Moves Out tracks this invariant in `SpeciesCagesList.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
+  'IMP-504#src/components/SpeciesDashboardScreen.tsx#1':
+    'The Cages List Body Moves Out tracks this invariant in `SpeciesDashboardScreen.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
+  'IMP-509#src/components/speciesDashboard/SpeciesFeedBlock.tsx#1':
+    'The feed inventory card is its own component so the stock and lot figures can render without the hub, with the batch data and handlers passed in.',
+  'IMP-509#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted feed block with the same data and reorder callbacks; an inline copy lets the tested card and the shipped one diverge.',
+  'IMP-509#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test keeps the extracted feed inventory card reachable from the housing view after the split.',
+  'IMP-510#src/components/speciesDashboard/SpeciesShowsList.tsx#1':
+    'The shows list is its own component so each show row can render without the hub, with the shows array and editor/document handlers passed in.',
+  'IMP-510#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted shows list with the same handlers; an inline copy is how the tested list and the shipped one drift.',
+  'IMP-510#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test keeps the extracted shows list reachable from the housing view after the split.',
+  'IMP-511#src/components/speciesDashboard/SpeciesShowEditorHeader.tsx#1':
+    'The show editor header is its own component so the editor chrome can render without the hub, with every value, setter and handler passed in.',
+  'IMP-511#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted editor header with the same handlers; an inline copy lets the tested header and the shipped one diverge.',
+  'IMP-511#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test keeps the extracted show editor header reachable from the housing view after the split.',
+  'IMP-504#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The Cages List Body Moves Out tracks this invariant in `speciesDashboardCageAndShow.render.test.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
+  'IMP-512#src/components/speciesDashboard/SpeciesShowWithdrawalWarning.tsx#1':
+    "The check is one invariant of IMP-512 (`The Show Withdrawal Warning Stands Alone`): these tokens (`export function SpeciesShowWithdrawalWarning`, `Medication Withdrawal Overlaps Show Date`, `'Save Show Anyway'`) are what keep that promise in `src/components/speciesDashboard/SpeciesShowWithdrawalWarning.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-512#src/components/SpeciesDashboardScreen.tsx#1':
+    "The check is one invariant of IMP-512 (`The Show Withdrawal Warning Stands Alone`): these tokens (`<SpeciesShowWithdrawalWarning`, `warning={pendingShowWithdrawalWarning}`, `onSaveAnyway={() => void executeSaveShow()}`) are what keep that promise in `src/components/SpeciesDashboardScreen.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-512#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    "The check is one invariant of IMP-512 (`The Show Withdrawal Warning Stands Alone`): these tokens (`Medication Withdrawal Overlaps`) are what keep that promise in `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
 };

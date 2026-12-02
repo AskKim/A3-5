@@ -894,11 +894,11 @@ export function JournalScreen({
           onClick={(e) => {
             if (e.target === e.currentTarget) closeEditor();
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
             onSubmit={(e) => void handleSaveEditor(e)}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-92vh overflow-y-auto p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3">
               <div>

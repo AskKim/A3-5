@@ -4,7 +4,7 @@ This guide provides a comprehensive dual-audience breakdown of how The Free Pedi
 
 ---
 
-## Part 1: Plain-English Guide (Beginner & Breeder Friendly)
+## PART 1 — FOR HUMANS (Plain-English Guide, Beginner & Breeder Friendly)
 
 ### 1. What This Application Does
 The Free Pedigree Project is a free, private livestock and pet management system. It acts like a digital binder:
@@ -37,7 +37,7 @@ Unlike modern apps that require you to create an account, log in with an email, 
 
 ---
 
-## Part 2: AI & Developer Technical Reference
+## PART 2 — FOR AI / DEVELOPERS (Technical Reference)
 
 ### 1. Three-Layer Architectural Boundaries
 The codebase enforces strict structural decoupling across three layers:

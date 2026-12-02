@@ -1,6 +1,6 @@
 # Workflow Deployment
 
-Created: November 22, 2026 (10:15 PM CST) | Last Edited: November 22, 2026 (10:15 PM CST)
+Created: November 22, 2026 (10:15 PM CST) | Last Edited: November 30, 2026 (owner decisions through that date)
 
 Saved to `docs/WORKFLOW_DEPLOYMENT.md` on 2026-11-28 and updated the same day to the owner's rollout decisions. The authoritative source for these workflows is `.github/workflows/reusable-*.yml` in this repository. Both plan files that specified them (`plan-primary-workflows.md`, `plan-secondary-workflows.md`) were folded into this guide and deleted on 2026-11-28, once every workflow they listed had shipped; the per-workflow record below replaces them.
 
@@ -12,6 +12,14 @@ Saved to `docs/WORKFLOW_DEPLOYMENT.md` on 2026-11-28 and updated the same day to
 > - **Node comes from `.nvmrc` (2026-11-29).** The runtime major is declared once, in `.nvmrc` (`26`, matching `@types/node` ^26), with `engines.node: ">=26"` in `package.json`. Every `actions/setup-node` step reads `node-version-file: .nvmrc`, and the reusable workflows take a `node-version-file` input defaulting to `.nvmrc` instead of a `node-version` string, so a future bump edits one file. The 25 hardcoded `"22"` literals are gone; `verify:improvements` (IMP-233) fails if one returns. The file deliberately holds the **major**, never a patch: `setup-node` resolves the newest 26.x LTS on every run, so a runner patch release needs no commit, and the same job's `npm test` and `npm run lint` catch any drift it brings — `26` sits one step behind the bleeding edge and three majors ahead of the Node 20 AI Studio still writes, which is why a pinned `26.13.1` was rejected (owner decision, 2026-11-29). AI Studio's own runtime does not read `.nvmrc`, so an AI Studio boot can still be on 20; CI is the authority on what ships.
 > - **`deploy-pages.yml` is manual only (owner decision, 2026-11-30).** There is no `push` trigger at all: AI Studio can only write to `main`, this copy becomes the `release` branch, and `release` is deliberately kept a version and a half behind while testing. Every publish is a `workflow_dispatch` press, and the `guard` job still skips cleanly in a repository with no Pages site or with a branch Pages source. `verify:pages-publication` fails if any `push` trigger returns.
 > - Paste corruption from the original export was repaired on save: Google Docs header removed, private-use block markers stripped, flow diagrams re-aligned, and the broken `... ]; principle` guard line restored to `... ]; then`.
+
+## PART 1 — FOR HUMANS
+
+This is the reference for every automated job in the repository: what starts each one, what it
+checks, and which local command mirrors it. It records the owner's rollout decisions, including the
+manual-only Pages publish and the single `.nvmrc` Node version every job reads.
+
+## PART 2 — FOR AI / DEVELOPERS
 
 ## Overview & Purpose
 

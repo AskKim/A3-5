@@ -1,5 +1,13 @@
 # `useWorkspaceStore` Public Contract
 
+## PART 1 — FOR HUMANS
+
+Every screen in the app reads its data through one shared object. Renaming or removing a field there
+breaks screens silently, so this page records the current set of fields, a fingerprint of that set,
+and the written reason for every change.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 Every screen reaches the store through one context value, so a dropped or renamed key is a silent
 runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 `src/hooks/__tests__/storeContract.keys.json` is the snapshot it compares against.

@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (464)
+## Logged Improvements (479)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2956,10 +2956,10 @@ Why:        The dashboard is the screen a breeder opens every day, and its size 
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/NewTaskForm.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-486.json`, `src/domain/improvements/entries/imp-486.ts`, `src/domain/improvements/prose/imp-486.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
 
-## 2026-12-02 — Duplicate Invariant Definitions Are Reported Once And The Fold-In Rule Has One Copy
+## 2026-12-02 — One Group, One Fold-In Rule, A Hard Budget
 Id:         IMP-487
 Why:        A check that appears in seven entries is one definition, not seven proofs: nobody could see the repetition, and a fix to one copy could not be found.…
-Changed:    `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-233.ts`, `src/domain/improvements/README.md`, `prompts/master_system_prompt.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `scripts/verify-improvements.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `scripts/verify-inventory.ts`, `src/domain/improvements/claims/IMP-487.json`, `src/domain/improvements/entries/imp-487.ts`, `src/domain/improvements/prose/imp-487.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
+Changed:    `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-233.ts`, `src/domain/improvements/README.md`, `prompts/master_system_prompt.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `scripts/verify-improvements.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `scripts/verify-inventory.ts`, `src/domain/improvements/claims/IMP-487.json`, `src/domain/improvements/entries/imp-487.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-02 — The Breeding Checkoff Stands On Its Own
@@ -2974,8 +2974,98 @@ Why:        The handoff existed because a passing aggregate hid a failing area: 
 Changed:    `src/hooks/workspaceStore/storeFacades.ts`, `src/hooks/__tests__/useKeyboardInset.test.ts`, `src/hooks/workspaceStore/__tests__/storeFacades.test.ts`, `src/components/__tests__/DeviceCapabilityCard.test.tsx`, `src/components/__tests__/HelpDocumentationModal.test.tsx`, `src/components/__tests__/CloudAppFolderSyncPanel.test.tsx`, `src/utils/__tests__/webPdfActions.test.ts`, `docs/plans/handoff-coverage-gaps.yaml`, `src/domain/improvements/claims/IMP-489.json`, `src/domain/improvements/entries/imp-489.ts`, `src/domain/improvements/prose/imp-489.ts`, `IMPROVEMENTS.md`
 Status:     active
 
+## 2026-12-02 — The Archive Worker, The Herd Print Paths And The Fallback Store Are Tested
+Id:         IMP-490
+Why:        The first pass cleared the hooks floor and four screens but left the worker at 0 % and the two largest files barely half tested; a green aggregate would keep hiding that.…
+Changed:    `src/storage/__tests__/archiveAndImportWorker.test.ts`, `src/storage/__tests__/archiveAndImportWorkerOpfs.test.ts`, `src/components/__tests__/herdScreenStoreProps.test.ts`, `src/components/__tests__/herdScreenPrintAndArchive.render.test.tsx`, `src/storage/__tests__/webSqliteAdapterJsonFallbackCollections.test.ts`, `src/storage/__tests__/support/collectionFixtures.ts`, `src/storage/__tests__/webSqliteAdapterCollections.test.ts`, `src/components/__tests__/DevelopmentErrorBoundary.render.test.tsx`, `src/components/__tests__/CalendarIntegrationModals.render.test.tsx`, `src/components/__tests__/herdLightboxes.render.test.tsx`, `src/app/__tests__/pedigreePdfActions.test.ts`, `docs/plans/handoff-coverage-gaps-2.yaml`, `src/domain/improvements/claims/IMP-490.json`, `src/domain/improvements/entries/imp-490.ts`, `src/domain/improvements/prose/imp-490.ts`, `IMPROVEMENTS.md`
+Status:     active
+
 ## 2026-12-02 — A Chore Row Owns Its Header And Buttons
 Id:         IMP-491
 Why:        This is the unit the handoff's `next_action` named: the row header with its highlight note and the calendar/copy/delete actions. With the checkoff tray already extracted, a breeder-facing tweak to the due-date line or the delete button no…
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/TaskRowChrome.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-491.json`, `src/domain/improvements/entries/imp-491.ts`, `src/domain/improvements/prose/imp-491.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Pairings Card Stands On Its Own
+Id:         IMP-492
+Why:        The handoff named two families left on this row: the CRM reminder cards and the breeding panels. The reminders are not on this screen — `crmSummary` is computed here only to feed `SpeciesPulseStrip`, and the reminder cards themselves…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesBreedingsBlock.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-492.json`, `src/domain/improvements/entries/imp-492.ts`, `src/domain/improvements/prose/imp-492.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Cages Header And Toolbar Stand Alone
+Id:         IMP-493
+Why:        The cages block is where a breeder changes housing most often, and its header row carried every control while sitting above a 500-line board. Lifting the header means a change to the Board/List switch or the Add Location button no longer…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesCagesHeader.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-493.json`, `src/domain/improvements/entries/imp-493.ts`, `src/domain/improvements/prose/imp-493.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Cage Occupant Chips Stand Alone
+Id:         IMP-495
+Why:        The list view is what a breeder scans when checking who is where, and the chips were the one part of a cage row that could move without dragging editing state along.…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/CageOccupantChips.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-495.json`, `src/domain/improvements/entries/imp-495.ts`, `src/domain/improvements/prose/imp-495.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Internal Docs Carry Both Halves, And The Gate Says So
+Id:         IMP-498
+Why:        A reader who does not know this codebase should be able to stop after the first section of any internal page and still understand what it is for, and an agent landing new work should get a red build instead of silently adding another…
+Changed:    `scripts/audit-docs.ts`, `scripts/README.md`, `src/components/README.md`, `docs/README.md`, `docs/documentation-audit.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `docs/ARCHITECTURE_GUIDE.md`, `docs/HOW_TO_CREATE_A_RELEASE.md`, `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`, `docs/MISSION_GOALS.md`, `docs/THREAT_MODEL.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `docs/code-spaghetti-audit.md`, `docs/contracts/store-contract.md`, `docs/agent/AGENT_READING_MAP.md`, `docs/agent/FULL_SWEEP_PHASES.md`, `docs/agent/IOS_STORAGE_ROUTING.md`, `docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`, `docs/agent/PLAN_LIFECYCLE.md`, `docs/agent/README.md`, `docs/agent/SILENT_CATCH_REASONS.md`, `docs/decisions/0001-destructive-restore.md`, `docs/decisions/0002-platform-depth-gates.md`, `docs/decisions/0003-retire-pre-rename-storage-names.md`, `docs/decisions/0004-defer-history-rewrite.md`, `src/domain/improvements/claims/IMP-498.json`, `src/domain/improvements/entries/imp-498.ts`, `src/domain/improvements/prose/imp-498.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The New Location Form Stands Alone
+Id:         IMP-499
+Why:        The new-location card was the last self-contained piece of the cages block, and it is where every housing change starts. It moves without touching the field state, so a half-typed label or an open advanced section behaves exactly as before…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/CagesNewCageForm.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-499.json`, `src/domain/improvements/entries/imp-499.ts`, `src/domain/improvements/prose/imp-499.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Shows Header Stands Alone
+Id:         IMP-500
+Why:        The shows heading carried the Add Show control and the block's drag affordance above a long list of show rows. Lifting it keeps a change to that row from meaning a scroll past every show, and leaves the editor and the row list as their own…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowsHeader.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-500.json`, `src/domain/improvements/entries/imp-500.ts`, `src/domain/improvements/prose/imp-500.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Sync Channels Leave Transaction Arms To One Runner
+Id:         IMP-501
+Why:        Keep transaction tracking in one place, so a call site cannot replace the untracking arms by accident and the two legitimate non-default settlements are stated instead of hand-coded.
+Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/runTrackedTx.test.ts`, `src/domain/improvements/entries/imp-501.ts`, `src/domain/improvements/prose/imp-501.ts`, `src/domain/improvements/claims/IMP-501.json`
+Status:     active
+
+## 2026-12-02 — Dialogs Share One Shell
+Id:         IMP-502
+Why:        Make the modal contract one component, so a new dialog cannot forget `aria-modal`, the focus target or the backdrop rule, and a change to the shell reaches every dialog at once.
+Changed:    `src/components/DialogShell.tsx`, `src/components/__tests__/DialogShell.test.tsx`, `src/components/WipedStorageRecoveryModal.tsx`, `src/components/SpeciesMigrationModal.tsx`, `src/components/SpeciesEditorModal.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/components/PWAInstallButton.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/MileageTaxPanel.tsx`, `src/domain/improvements/entries/imp-502.ts`, `src/domain/improvements/prose/imp-502.ts`, `src/domain/improvements/claims/IMP-502.json`
+Status:     active
+
+## 2026-12-02 — The Component Suites Share One ActiveSpeciesData Builder
+Id:         IMP-503
+Why:        Keep the per-species test view in one place, so a change to `ActiveSpeciesData` cannot leave ten drifting fixtures that compile but quietly disagree.
+Changed:    `src/components/__tests__/activeSpeciesDataFixture.ts`, `src/components/__tests__/clientCrm.render.test.tsx`, `src/components/__tests__/clientCrm.deep.render.test.tsx`, `src/components/__tests__/screensSmoke.render.test.tsx`, `src/components/__tests__/reportsJournalBench.render.test.tsx`, `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`, `src/components/__tests__/speciesPanels.render.test.tsx`, `src/components/__tests__/speciesDashboardHub.render.test.tsx`, `src/components/__tests__/moduleGating.render.test.tsx`, `src/components/__tests__/judgeNotebook.render.test.tsx`, `src/components/__tests__/economicsLedger.render.test.tsx`, `src/components/__tests__/pedigreeExplorer.render.test.tsx`, `src/components/__tests__/journalScreen.deep.render.test.tsx`, `src/components/__tests__/feedLedger.render.test.tsx`, `src/components/__tests__/breedingScreen.deep.render.test.tsx`, `src/components/__tests__/herdRegistry.render.test.tsx`, `src/domain/improvements/entries/imp-503.ts`, `src/domain/improvements/prose/imp-503.ts`, `src/domain/improvements/claims/IMP-503.json`
+Status:     active
+
+## 2026-12-02 — The Cages List Body Moves Out
+Id:         IMP-504
+Why:        This was the largest piece left in the screen and the one every housing edit passes through. Lifting it whole keeps edit mode, the assign flow and the over-capacity prompt travelling together, so the screen composes instead of carrying 255…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesCagesList.tsx`, `src/components/speciesDashboard/CageOccupantChips.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-504.json`, `src/domain/improvements/entries/imp-504.ts`, `src/domain/improvements/prose/imp-504.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Feed Inventory Card Stands Alone
+Id:         IMP-509
+Why:        The feed card was the last non-cages block still written inline in the hub. It reads only the summary memo and the batch list, so it moves without touching any state, and the screen's render loop keeps one branch per card.
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesFeedBlock.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-509.json`, `src/domain/improvements/entries/imp-509.ts`, `src/domain/improvements/prose/imp-509.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Shows List Moves Out
+Id:         IMP-510
+Why:        The show rows carried four different actions and an E-Leg gallery inline in the hub. Lifting them leaves the editor and the hub's render loop as the only show-related code in the screen.
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowsList.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-510.json`, `src/domain/improvements/entries/imp-510.ts`, `src/domain/improvements/prose/imp-510.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Show Editor Header Stands Alone
+Id:         IMP-511
+Why:        The editor heading is the first thing a breeder reads when logging a show, and it was buried 650 lines into the screen. Lifting it is a start on the dialog, but the panel's size is the real finding: it reads about forty state variables and…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowEditorHeader.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-511.json`, `src/domain/improvements/entries/imp-511.ts`, `src/domain/improvements/prose/imp-511.ts`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Show Withdrawal Warning Stands Alone
+Id:         IMP-512
+Why:        This is the warning a breeder must read before saving a show entry whose withdrawal period has not cleared. It was buried in a 620-line dialog that mixes show fields, per-animal results and E-Leg uploads;…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowWithdrawalWarning.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-512.json`, `src/domain/improvements/entries/imp-512.ts`, `src/domain/improvements/prose/imp-512.ts`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active

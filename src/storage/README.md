@@ -48,6 +48,7 @@ evictable IndexedDB.
 | `storageProtection.ts` | Persistent-storage requests, quota guardrails, rolling local backups, PWA install state. |
 | `storageProbes.ts` | Restricted-browser probes and the lifecycle resource registry (engine-delegated). |
 | `pwaUpdateManager.ts` | Manual service-worker update governor (`auto` / `notify` / `pinned`), uncached upgrade gate, single-reload handshake. |
+| `themeColorSync.ts` | Pins the `theme-color` meta to the app’s own light/dark choice by collapsing the pre-script `prefers-color-scheme` copies into one. |
 | `deviceCapabilityDetector.ts` | Hardware/feature signal collection and per-device dismissal state. |
 | `crashLogger.ts` | Uncaught-error capture, diagnostic ring buffer, memory logging, retention. |
 | `reminderScheduler.ts` | Persisted reminder opt-in (`pedigree.reminders.v1`), OS notification permission mapping, snoozes, the delivered-key watermark and delivery of the due batch. |

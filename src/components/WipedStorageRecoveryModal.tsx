@@ -30,6 +30,7 @@ import { ArchivedHerdIndexEntry, VAULT_KIND_LABELS } from '../domain/backupVault
 import type { WipedStorageRecoveryContext } from '../app/ports/opfsStorage';
 import type { RollingBackupMeta } from '../app/ports/storageProtection';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 import { readBlobAsArrayBuffer, readBlobAsText } from '../utils/es2018Shims';
 
 interface WipedStorageRecoveryModalProps {
@@ -188,15 +189,12 @@ export function WipedStorageRecoveryModal({
   };
 
   return (
-    <div
-      ref={dialogRef}
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="wiped-recovery-title"
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4"
+    <DialogShell
+      dialogRef={dialogRef}
+      ariaLabelledBy="wiped-recovery-title"
+      className="fixed inset-0 kb-overlay z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center"
     >
-      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-5 focus:outline-none">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-90vh overflow-y-auto p-6 space-y-5 focus:outline-none">
         <div className="flex items-start gap-3">
           <AlertTriangle
             className="w-5 h-5 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
@@ -403,6 +401,6 @@ export function WipedStorageRecoveryModal({
           )}
         </div>
       </div>
-    </div>
+    </DialogShell>
   );
 }

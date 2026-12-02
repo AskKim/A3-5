@@ -61,6 +61,7 @@ import { randomHexToken } from '@engine/primitives/randomToken';
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import {
   AnimalWithdrawalEvaluation,
@@ -162,6 +163,17 @@ import { CertificateLightbox } from './speciesDashboard/CertificateLightbox';
 import { SpeciesPulseStrip } from './speciesDashboard/SpeciesPulseStrip';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { TaskRowActions, TaskRowHeader } from './speciesDashboard/TaskRowChrome';
+import { SpeciesBreedingsBlock } from './speciesDashboard/SpeciesBreedingsBlock';
+import { SpeciesCagesHeader } from './speciesDashboard/SpeciesCagesHeader';
+import { CageOccupantChips } from './speciesDashboard/CageOccupantChips';
+import { CagesNewCageForm } from './speciesDashboard/CagesNewCageForm';
+import { SpeciesShowsHeader } from './speciesDashboard/SpeciesShowsHeader';
+import { SpeciesCagesList } from './speciesDashboard/SpeciesCagesList';
+import { SpeciesFeedBlock } from './speciesDashboard/SpeciesFeedBlock';
+import { SpeciesShowsList } from './speciesDashboard/SpeciesShowsList';
+import { SpeciesShowEditorHeader } from './speciesDashboard/SpeciesShowEditorHeader';
+import { SpeciesShowWithdrawalWarning } from './speciesDashboard/SpeciesShowWithdrawalWarning';
+import { SpeciesShowResultsEditor } from './speciesDashboard/SpeciesShowResultsEditor';
 import { BirthCheckoffTray, TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
 
 const SchedulerGantt = lazyNamedRoute<
@@ -1885,105 +1897,23 @@ export function SpeciesDashboardScreen({
 
             if (blockId === 'breedings') {
               return (
-                <section key={blockId} {...dragProps} className={cardClass}>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex items-start gap-1.5 min-w-0">
-                      <span
-                        title="Drag block to reorder"
-                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
-                        aria-hidden="true"
-                      >
-                        <GripVertical className="w-4 h-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <h2 className="font-display text-lg font-semibold truncate">
-                            Upcoming {speciesProfile.birthEventLabel}s &amp; Active Pairings
-                          </h2>
-                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                            #{index + 1}
-                          </span>
-                        </div>
-                        <p className="text-xs text-[var(--workspace-muted)]">
-                          Calculated from {speciesProfile.gestationDays}-day {speciesProfile.name}{' '}
-                          gestation
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 max-w-full">
-                      {renderReorderControls()}
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('breeding')}
-                        className="min-h-[38px] max-w-full px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
-                      >
-                        Open Breeding Lab
-                      </button>
-                    </div>
-                  </div>
-
-                  {activeGestations.length === 0 ? (
-                    <p className="text-sm text-[var(--workspace-muted)] py-2">
-                      No active {speciesProfile.name.toLowerCase()} pairings right now.
-                    </p>
-                  ) : (
-                    <>
-                      <div className="divide-y divide-[var(--workspace-border)]">
-                      {activeGestations.map((b) => {
-                        const staleCount = stalePostBirthByBreedingId.get(b.id) ?? 0;
-                        return (
-                          <div key={b.id} className="py-3.5 first:pt-1 last:pb-1 space-y-1.5">
-                            <div className="flex items-center justify-between gap-3">
-                              <div className="font-medium text-sm">
-                                {b.damName} × {b.sireName}
-                              </div>
-                              <span className="text-xs font-mono tabular-nums text-[var(--workspace-sage)] font-medium">
-                                {formatBreedingStatusForSpecies(b.status, speciesProfile)} · COI{' '}
-                                {b.projectedCoiPercent.toFixed(2)}%
-                              </span>
-                            </div>
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums">
-                                Bred {formatReadableDate(b.bredDateIso)} ·{' '}
-                                {b.actualBirthDateIso
-                                  ? `${speciesProfile.birthEventLabel}: ${formatReadableDate(
-                                      b.actualBirthDateIso
-                                    )}`
-                                  : `Expected ${speciesProfile.birthEventLabel}: ${formatReadableDate(
-                                      b.expectedDueDateIso
-                                    )}`}
-                                {b.liveCount > 0
-                                  ? ` · ${b.liveCount} live ${speciesProfile.offspringLabel}s`
-                                  : ''}
-                              </div>
-                              {staleCount > 0 && (
-                                <button
-                                  type="button"
-                                  disabled={breedingRecalcLock.isKeyLocked(b.id)}
-                                  onClick={() =>
-                                    void breedingRecalcLock.runKeyLocked(b.id, () =>
-                                      store.recalculateBreedingPostBirthTasks(b.id)
-                                    )
-                                  }
-                                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
-                                >
-                                  {breedingRecalcLock.isKeyLocked(b.id) ? (
-                                    <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
-                                  ) : (
-                                    <RefreshCw className="w-3 h-3 text-[var(--workspace-sage)]" aria-hidden="true" />
-                                  )}
-                                  Shift {staleCount} Post-Birth Chore{staleCount === 1 ? '' : 's'}
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                      </div>
-                    </>
-                  )}
-                </section>
+                <SpeciesBreedingsBlock
+                  blockKey={blockId}
+                  dragProps={dragProps}
+                  cardClass={cardClass}
+                  index={index}
+                  speciesProfile={speciesProfile}
+                  activeGestations={activeGestations}
+                  stalePostBirthByBreedingId={stalePostBirthByBreedingId}
+                  isRecalculating={(breedingId) => breedingRecalcLock.isKeyLocked(breedingId)}
+                  onRecalculatePostBirth={(breedingId) =>
+                    void breedingRecalcLock.runKeyLocked(breedingId, () =>
+                      store.recalculateBreedingPostBirthTasks(breedingId)
+                    )
+                  }
+                  onOpenBreedingLab={() => onNavigate('breeding')}
+                  reorderControls={renderReorderControls()}
+                />
               );
             }
 
@@ -1995,274 +1925,59 @@ export function SpeciesDashboardScreen({
                   {...dragProps}
                   className={cardClass}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex items-start gap-1.5 min-w-0">
-                      <span
-                        title="Drag block to reorder"
-                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
-                        aria-hidden="true"
-                      >
-                        <GripVertical className="w-4 h-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <h2 className="font-display text-lg font-semibold truncate">
-                            {speciesProfile.name} Cages &amp; Pens ({cages.length})
-                          </h2>
-                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                            #{index + 1}
-                          </span>
-                        </div>
-                        <p className="text-xs text-[var(--workspace-muted)]">
-                          Visual hutch-row board, feedlot links &amp; QR cage cards
-                          {cagesOccupancySummary.shouldShowOverCapacityAlert && (
-                            <span className="ml-1.5 font-semibold text-[var(--workspace-danger)] font-mono tabular-nums">
-                              · {cagesOccupancySummary.totalOverCapacityCount} over capacity
-                            </span>
-                          )}
-                          {facilityBoardModel.totals.maintenanceDueOrOverdue > 0 && (
-                            <span className="ml-1.5 font-semibold text-[var(--workspace-terracotta)] font-mono tabular-nums">
-                              · {facilityBoardModel.totals.maintenanceDueOrOverdue} maint due
-                            </span>
-                          )}
-                          {facilityBoardModel.totals.lowFeedPens > 0 && (
-                            <span className="ml-1.5 font-semibold text-[var(--workspace-terracotta)] font-mono tabular-nums">
-                              · {facilityBoardModel.totals.lowFeedPens} low feed
-                            </span>
-                          )}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5 max-w-full">
-                      {renderReorderControls()}
-                      <div
-                        role="group"
-                        aria-label="Housing view mode"
-                        className="inline-flex rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setCageViewMode('board')}
-                          aria-pressed={cageViewMode === 'board'}
-                          title="Visual Hutch-Row & Pen Board"
-                          className={`min-h-[32px] px-2 py-1 rounded-md text-[11px] font-medium inline-flex items-center gap-1 ${
-                            cageViewMode === 'board'
-                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                          }`}
-                        >
-                          <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Board</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setCageViewMode('list')}
-                          aria-pressed={cageViewMode === 'list'}
-                          title="Compact Cage List"
-                          className={`min-h-[32px] px-2 py-1 rounded-md text-[11px] font-medium inline-flex items-center gap-1 ${
-                            cageViewMode === 'list'
-                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                          }`}
-                        >
-                          <List className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>List</span>
-                        </button>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setShowFullFacilityBoard(true)}
-                        title="Expand full-screen Hutch-Row & Pasture Board"
-                        className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
-                      >
-                        <Maximize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span className="hidden sm:inline">Expand</span>
-                      </button>
-                      {facilityBoardModel.totals.totalOccupants > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const allHoused = facilityBoardModel.sections.flatMap((s) =>
-                              s.pens.flatMap((p) => p.occupancy.occupants)
-                            );
-                            handlePrintCageCardsForAnimals(
-                              allHoused,
-                              `${speciesProfile.name} Facility`
-                            );
-                          }}
-                          title="Print QR-coded cage cards for all housed animals"
-                          className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
-                        >
-                          <QrCode className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span className="hidden sm:inline">QR Cards</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        aria-expanded={showNewCageForm}
-                        onClick={() => setShowNewCageForm((v) => !v)}
-                        className="min-h-[38px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
-                      >
-                        <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>Add Location</span>
-                      </button>
-                    </div>
-                  </div>
+                  <SpeciesCagesHeader
+                    speciesProfile={speciesProfile}
+                    cageCount={cages.length}
+                    index={index}
+                    overCapacityCount={cagesOccupancySummary.totalOverCapacityCount}
+                    shouldShowOverCapacityAlert={cagesOccupancySummary.shouldShowOverCapacityAlert}
+                    maintenanceDueOrOverdue={facilityBoardModel.totals.maintenanceDueOrOverdue}
+                    lowFeedPens={facilityBoardModel.totals.lowFeedPens}
+                    totalOccupants={facilityBoardModel.totals.totalOccupants}
+                    viewMode={cageViewMode}
+                    onChangeViewMode={setCageViewMode}
+                    onExpandBoard={() => setShowFullFacilityBoard(true)}
+                    onPrintQrCards={() => {
+                      const allHoused = facilityBoardModel.sections.flatMap((s) =>
+                        s.pens.flatMap((p) => p.occupancy.occupants)
+                      );
+                      handlePrintCageCardsForAnimals(allHoused, `${speciesProfile.name} Facility`);
+                    }}
+                    showNewCageForm={showNewCageForm}
+                    onToggleNewCageForm={() => setShowNewCageForm((v) => !v)}
+                    reorderControls={renderReorderControls()}
+                  />
 
                   {showNewCageForm && (
-                    <form
+                    <CagesNewCageForm
+                      cageLabel={cageLabel}
+                      cageCapacity={cageCapacity}
+                      cageSection={cageSection}
+                      cageUnitType={cageUnitType}
+                      showCageAdvancedFields={showCageAdvancedFields}
+                      cageFeedLotName={cageFeedLotName}
+                      cageDailyRationNote={cageDailyRationNote}
+                      cageFeedStockRemaining={cageFeedStockRemaining}
+                      cageFeedStockUnit={cageFeedStockUnit}
+                      cageFeedLowThreshold={cageFeedLowThreshold}
+                      cageMaintLabel={cageMaintLabel}
+                      cageMaintIntervalDays={cageMaintIntervalDays}
+                      setCageLabel={setCageLabel}
+                      setCageCapacity={setCageCapacity}
+                      setCageSection={setCageSection}
+                      setCageUnitType={setCageUnitType}
+                      setCageFeedLotName={setCageFeedLotName}
+                      setCageDailyRationNote={setCageDailyRationNote}
+                      setCageFeedStockRemaining={setCageFeedStockRemaining}
+                      setCageFeedStockUnit={setCageFeedStockUnit}
+                      setCageFeedLowThreshold={setCageFeedLowThreshold}
+                      setCageMaintLabel={setCageMaintLabel}
+                      setCageMaintIntervalDays={setCageMaintIntervalDays}
+                      onToggleAdvanced={() => setShowCageAdvancedFields((v) => !v)}
+                      cageSubmitLock={cageSubmitLock}
                       onSubmit={submitCage}
-                      className="border-t border-b border-[var(--workspace-border)] py-3 space-y-2.5"
-                    >
-                      <div className="grid grid-cols-3 gap-2">
-                        <input
-                          type="text"
-                          required
-                          aria-label="Cage or pen label"
-                          placeholder="Label (Hutch R-09)"
-                          value={cageLabel}
-                          onChange={(e) => setCageLabel(e.target.value)}
-                          className="col-span-2 min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
-                        />
-                        <input
-                          type="number"
-                          min={1}
-                          max={999}
-                          value={cageCapacity}
-                          onChange={(e) => setCageCapacity(e.target.value)}
-                          aria-label="Cage capacity"
-                          className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
-                        />
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <input
-                          type="text"
-                          aria-label="Row or section"
-                          placeholder="Row / Section (e.g., Row A, North Pasture)"
-                          value={cageSection}
-                          onChange={(e) => setCageSection(e.target.value)}
-                          className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                        />
-                        <select
-                          aria-label="Housing unit type"
-                          value={cageUnitType}
-                          onChange={(e) =>
-                            setCageUnitType(e.target.value as HousingUnitType | '')
-                          }
-                          className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                        >
-                          <option value="">Unit Type (Auto-detect)</option>
-                          {HOUSING_UNIT_TYPES.map((t) => (
-                            <option key={t.value} value={t.value}>
-                              {t.label}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setShowCageAdvancedFields((v) => !v)}
-                        className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline"
-                      >
-                        {showCageAdvancedFields
-                          ? 'Hide Feedlot Inventory & Maintenance Schedule'
-                          : '+ Link Feedlot Inventory & Recurring Maintenance (Optional)'}
-                      </button>
-                      {showCageAdvancedFields && (
-                        <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <input
-                              type="text"
-                              aria-label="Feedlot or feed bin name"
-                              placeholder="Feedlot / Bin (e.g., 16% Pellet Bin)"
-                              value={cageFeedLotName}
-                              onChange={(e) => setCageFeedLotName(e.target.value)}
-                              className="sm:col-span-2 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-                            />
-                            <input
-                              type="text"
-                              aria-label="Daily ration note"
-                              placeholder="Daily ration (e.g., 4 oz/head)"
-                              value={cageDailyRationNote}
-                              onChange={(e) => setCageDailyRationNote(e.target.value)}
-                              className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-                            />
-                          </div>
-                          <div className="grid grid-cols-3 gap-2">
-                            <input
-                              type="number"
-                              min={0}
-                              step="0.5"
-                              aria-label="Feed stock remaining"
-                              placeholder="Stock qty"
-                              value={cageFeedStockRemaining}
-                              onChange={(e) => setCageFeedStockRemaining(e.target.value)}
-                              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
-                            />
-                            <input
-                              type="text"
-                              aria-label="Feed stock unit"
-                              placeholder="Unit (lbs/bales)"
-                              value={cageFeedStockUnit}
-                              onChange={(e) => setCageFeedStockUnit(e.target.value)}
-                              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-                            />
-                            <input
-                              type="number"
-                              min={0}
-                              step="0.5"
-                              aria-label="Low feed warning threshold"
-                              placeholder="Low alert at"
-                              value={cageFeedLowThreshold}
-                              onChange={(e) => setCageFeedLowThreshold(e.target.value)}
-                              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
-                            />
-                          </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <input
-                              type="text"
-                              aria-label="Recurring maintenance task label"
-                              placeholder="Maintenance task (e.g., Sanitize & bedding)"
-                              value={cageMaintLabel}
-                              onChange={(e) => setCageMaintLabel(e.target.value)}
-                              className="sm:col-span-2 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-                            />
-                            <input
-                              type="number"
-                              min={1}
-                              max={365}
-                              aria-label="Maintenance interval in days"
-                              placeholder="Every N days"
-                              value={cageMaintIntervalDays}
-                              onChange={(e) => setCageMaintIntervalDays(e.target.value)}
-                              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
-                            />
-                          </div>
-                        </div>
-                      )}
-                      <div className="flex justify-end gap-2">
-                        <button
-                          type="button"
-                          disabled={cageSubmitLock.isSubmitting}
-                          onClick={() => setShowNewCageForm(false)}
-                          className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs disabled:opacity-50"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="submit"
-                          disabled={cageSubmitLock.isSubmitting}
-                          aria-busy={cageSubmitLock.isSubmitting}
-                          className="min-h-[34px] px-3.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
-                        >
-                          {cageSubmitLock.isSubmitting && (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                          )}
-                          {cageSubmitLock.isSubmitting ? 'Saving...' : 'Save Location'}
-                        </button>
-                      </div>
-                    </form>
+                      onCancel={() => setShowNewCageForm(false)}
+                    />
                   )}
 
                   {cageViewMode === 'board' ? (
@@ -2283,291 +1998,29 @@ export function SpeciesDashboardScreen({
                       feedBatches={feedBatches}
                       onOpenFeedLedger={() => onNavigate('feed')}
                     />
-                  ) : cages.length === 0 ? (
-                    <p className="text-sm text-[var(--workspace-muted)]">No locations added yet.</p>
                   ) : (
-                    <div className="divide-y divide-[var(--workspace-border)] max-h-[28rem] overflow-y-auto">
-                      {cages.map((c) => {
-                        const evalItem = cagesOccupancySummary.byCageId.get(c.id);
-                        const occupants = evalItem?.occupants ?? [];
-                        const capacity = evalItem?.capacity ?? Math.max(1, Number(c.capacity) || 1);
-                        const isOverCapacity = evalItem?.isOverCapacity ?? false;
-                        const isAtCapacity = evalItem?.isAtCapacity ?? false;
-                        const ratioLabel =
-                          evalItem?.ratioLabel ?? `${occupants.length}/${capacity}`;
-
-                        const cageKey = normalizeCageLabelKey(c.label);
-                        const candidateAnimals = assignableAnimals.filter(
-                          (a) => normalizeCageLabelKey(a.cageLocation) !== cageKey
-                        );
-                        const unassignedCandidates = candidateAnimals.filter(
-                          (a) => !a.cageLocation.trim()
-                        );
-                        const otherCageCandidates = candidateAnimals.filter(
-                          (a) => Boolean(a.cageLocation.trim())
-                        );
-
-                        const isEditingThisCage = editingCageId === c.id;
-                        const isAssignBusy = cageAssignLock.isKeyLocked(c.id);
-                        const isEditBusy = cageAssignLock.isKeyLocked(`edit:${c.id}`);
-                        const pendingConfirmForCage =
-                          pendingCageAssignConfirm?.cageId === c.id
-                            ? pendingCageAssignConfirm
-                            : null;
-
-                        return (
-                          <div key={c.id} className="py-3 space-y-2 text-xs">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0 flex-1 space-y-1">
-                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                                  <span className="font-mono font-semibold text-sm text-[var(--workspace-ink)]">
-                                    {c.label}
-                                  </span>
-                                  <span className="text-[var(--workspace-muted)]">
-                                    · {c.section || 'Workspace'} ·
-                                  </span>
-                                  <span
-                                    className={`font-mono tabular-nums inline-flex items-center gap-1 ${
-                                      isOverCapacity
-                                        ? 'font-semibold text-[var(--workspace-danger)]'
-                                        : isAtCapacity
-                                          ? 'font-semibold text-[var(--workspace-terracotta)]'
-                                          : 'text-[var(--workspace-muted)]'
-                                    }`}
-                                  >
-                                    {isOverCapacity && (
-                                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                                    )}
-                                    {ratioLabel}
-                                  </span>
-                                </div>
-
-                                {occupants.length > 0 ? (
-                                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[var(--workspace-ink)]">
-                                    {occupants.map((occ) => {
-                                      const unassignBusy = cageAssignLock.isKeyLocked(
-                                        `unassign:${occ.id}`
-                                      );
-                                      return (
-                                        <span
-                                          key={occ.id}
-                                          className="inline-flex items-center gap-1 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2 py-0.5"
-                                        >
-                                          <button
-                                            type="button"
-                                            onClick={() => onOpenAnimal(occ.id)}
-                                            className="font-medium hover:text-[var(--workspace-sage)] hover:underline text-left"
-                                          >
-                                            {occ.name}
-                                            {occ.tattoo ? (
-                                              <span className="font-mono text-[11px] text-[var(--workspace-muted)] ml-1">
-                                                ({occ.tattoo})
-                                              </span>
-                                            ) : null}
-                                          </button>
-                                          {(
-                                            <button
-                                              type="button"
-                                              disabled={unassignBusy}
-                                              onClick={() => void handleUnassignFromCage(c.id, occ.id)}
-                                              aria-label={`Remove ${occ.name} from ${c.label}`}
-                                              title={`Remove ${occ.name} from ${c.label}`}
-                                              className="min-h-[24px] min-w-[24px] rounded text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center disabled:opacity-45"
-                                            >
-                                              <X className="w-3 h-3" aria-hidden="true" />
-                                            </button>
-                                          )}
-                                        </span>
-                                      );
-                                    })}
-                                  </div>
-                                ) : (
-                                  <div className="text-[var(--workspace-muted)]">Open / Unassigned</div>
-                                )}
-                              </div>
-
-                              <div className="flex items-center gap-1 shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (isEditingThisCage) {
-                                      setEditingCageId(null);
-                                    } else {
-                                      setEditingCageId(c.id);
-                                      setEditingCageLabel(c.label);
-                                      setEditingCageSection(c.section || '');
-                                      setEditingCageCapacity(String(capacity));
-                                    }
-                                  }}
-                                  aria-label={`Edit ${c.label} capacity or section`}
-                                  title="Edit capacity or section"
-                                  className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-                                >
-                                  <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (editingCageId === c.id) setEditingCageId(null);
-                                    if (pendingCageAssignConfirm?.cageId === c.id) {
-                                      setPendingCageAssignConfirm(null);
-                                    }
-                                    store.deleteCage(c.id);
-                                  }}
-                                  aria-label={`Remove location ${c.label}`}
-                                  title={`Remove ${c.label}`}
-                                  className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                                </button>
-                              </div>
-                            </div>
-
-                            {isEditingThisCage && (
-                              <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                  <input
-                                    type="text"
-                                    aria-label={`Edit label for ${c.label}`}
-                                    value={editingCageLabel}
-                                    onChange={(e) => setEditingCageLabel(e.target.value)}
-                                    placeholder="Label"
-                                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
-                                  />
-                                  <input
-                                    type="text"
-                                    aria-label={`Edit section for ${c.label}`}
-                                    value={editingCageSection}
-                                    onChange={(e) => setEditingCageSection(e.target.value)}
-                                    placeholder="Section"
-                                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-                                  />
-                                  <input
-                                    type="number"
-                                    min={1}
-                                    max={999}
-                                    aria-label={`Edit capacity for ${c.label}`}
-                                    value={editingCageCapacity}
-                                    onChange={(e) => setEditingCageCapacity(e.target.value)}
-                                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
-                                  />
-                                </div>
-                                <div className="flex justify-end gap-2">
-                                  <button
-                                    type="button"
-                                    disabled={isEditBusy}
-                                    onClick={() => setEditingCageId(null)}
-                                    className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs"
-                                  >
-                                    Cancel
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={isEditBusy || !editingCageLabel.trim()}
-                                    onClick={() => void handleSaveEditedCage(c)}
-                                    className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-55"
-                                  >
-                                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                                    {isEditBusy ? 'Saving...' : 'Save'}
-                                  </button>
-                                </div>
-                              </div>
-                            )}
-
-                            {candidateAnimals.length > 0 && (
-                              <div className="flex flex-wrap items-center gap-2">
-                                <div className="relative flex-1 min-w-[200px] max-w-sm">
-                                  <UserPlus
-                                    className="w-3.5 h-3.5 text-[var(--workspace-muted)] pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2"
-                                    aria-hidden="true"
-                                  />
-                                  <select
-                                    aria-label={`Assign animal to ${c.label}`}
-                                    disabled={isAssignBusy}
-                                    value=""
-                                    onChange={(e) => {
-                                      const picked = e.target.value;
-                                      if (picked) {
-                                        void handleQuickAssignSelect(c, picked);
-                                      }
-                                    }}
-                                    className="w-full min-h-[36px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)] disabled:opacity-55"
-                                  >
-                                    <option value="">
-                                      {isAssignBusy
-                                        ? 'Assigning...'
-                                        : isOverCapacity || isAtCapacity
-                                          ? `Quick assign to ${c.label} (at/over capacity)...`
-                                          : `Quick assign animal to ${c.label}...`}
-                                    </option>
-                                    {unassignedCandidates.length > 0 && (
-                                      <optgroup label="Unassigned Animals">
-                                        {unassignedCandidates.map((a) => (
-                                          <option key={a.id} value={a.id}>
-                                            {a.name}
-                                            {a.tattoo ? ` (${a.tattoo})` : ''}
-                                          </option>
-                                        ))}
-                                      </optgroup>
-                                    )}
-                                    {otherCageCandidates.length > 0 && (
-                                      <optgroup label="Move from Another Cage">
-                                        {otherCageCandidates.map((a) => (
-                                          <option key={a.id} value={a.id}>
-                                            {a.name}
-                                            {a.tattoo ? ` (${a.tattoo})` : ''} — in {a.cageLocation}
-                                          </option>
-                                        ))}
-                                      </optgroup>
-                                    )}
-                                  </select>
-                                </div>
-                              </div>
-                            )}
-
-                            {pendingConfirmForCage && (
-                              <div
-                                role="alert"
-                                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-2 text-xs"
-                              >
-                                <div className="flex items-start gap-2">
-                                  <AlertTriangle
-                                    className="w-4 h-4 text-[var(--workspace-danger)] mt-0.5 shrink-0"
-                                    aria-hidden="true"
-                                  />
-                                  <div className="space-y-0.5">
-                                    <div className="font-semibold text-[var(--workspace-ink)]">
-                                      {pendingConfirmForCage.warning.headline}
-                                    </div>
-                                    <p className="text-[var(--workspace-muted)]">
-                                      {pendingConfirmForCage.warning.detail}
-                                    </p>
-                                  </div>
-                                </div>
-                                <div className="flex flex-wrap justify-end gap-2">
-                                  <button
-                                    type="button"
-                                    disabled={isAssignBusy}
-                                    onClick={() => setPendingCageAssignConfirm(null)}
-                                    className="min-h-[32px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
-                                  >
-                                    Cancel
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={isAssignBusy}
-                                    onClick={() => void handleConfirmOverCapacityAssign()}
-                                    className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
-                                  >
-                                    {isAssignBusy ? 'Assigning...' : 'Assign Anyway'}
-                                  </button>
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
+                    <SpeciesCagesList
+                      cages={cages}
+                      cagesOccupancySummary={cagesOccupancySummary}
+                      assignableAnimals={assignableAnimals}
+                      editingCageId={editingCageId}
+                      editingCageLabel={editingCageLabel}
+                      editingCageSection={editingCageSection}
+                      editingCageCapacity={editingCageCapacity}
+                      setEditingCageId={setEditingCageId}
+                      setEditingCageLabel={setEditingCageLabel}
+                      setEditingCageSection={setEditingCageSection}
+                      setEditingCageCapacity={setEditingCageCapacity}
+                      pendingCageAssignConfirm={pendingCageAssignConfirm}
+                      setPendingCageAssignConfirm={setPendingCageAssignConfirm}
+                      cageAssignLock={cageAssignLock}
+                      handleSaveEditedCage={handleSaveEditedCage}
+                      handleQuickAssignSelect={handleQuickAssignSelect}
+                      handleConfirmOverCapacityAssign={handleConfirmOverCapacityAssign}
+                      handleUnassignFromCage={handleUnassignFromCage}
+                      onOpenAnimal={onOpenAnimal}
+                      store={store}
+                    />
                   )}
                 </section>
               );
@@ -2576,241 +2029,23 @@ export function SpeciesDashboardScreen({
             if (blockId === 'shows') {
               return (
                 <section key={blockId} {...dragProps} className={cardClass}>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex items-start gap-1.5 min-w-0">
-                    <span
-                      title="Drag block to reorder"
-                      className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
-                      aria-hidden="true"
-                    >
-                      <GripVertical className="w-4 h-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <h2 className="font-display text-lg font-semibold truncate">
-                          Shows &amp; Events
-                        </h2>
-                        <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                          #{index + 1}
-                        </span>
-                      </div>
-                      <p className="text-xs text-[var(--workspace-muted)]">
-                        Show strings &amp; entry deadlines for {speciesProfile.name}
-                      </p>
-                    </div>
-                  </div>
+                <SpeciesShowsHeader
+                  speciesName={speciesProfile.name}
+                  index={index}
+                  showEditorOpen={showEditorOpen}
+                  onAddShow={openNewShowEditor}
+                  reorderControls={renderReorderControls()}
+                />
 
-                  <div className="flex flex-wrap items-center gap-2 max-w-full">
-                    {renderReorderControls()}
-                    <button
-                      type="button"
-                      aria-expanded={showEditorOpen}
-                      onClick={openNewShowEditor}
-                      className="min-h-[38px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
-                    >
-                      <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>Add Show</span>
-                    </button>
-                  </div>
-                </div>
-
-                {shows.length === 0 ? (
-                  <p className="text-sm text-[var(--workspace-muted)]">
-                    No shows scheduled. Click &ldquo;Add Show&rdquo; to track entries, placements,
-                    awards, judge notes, and E-Leg certificates.
-                  </p>
-                ) : (
-                  <div className="divide-y divide-[var(--workspace-border)]">
-                    {shows.map((s) => {
-                      const mergedIds = mergeEnteredAnimalIdsWithResults(
-                        s.enteredAnimalIds ?? [],
-                        s.results
-                      );
-                      const resultsByAnimal = new Map(
-                        (s.results ?? []).map((r) => [r.animalId, r])
-                      );
-                      const totalLegsInShow = (s.results ?? []).reduce(
-                        (acc, r) => acc + (r.legsEarned || 0),
-                        0
-                      );
-                      const totalELegsInShow = (s.results ?? []).reduce(
-                        (acc, r) => acc + (r.eLegAttachments?.length || 0),
-                        0
-                      );
-
-                      return (
-                        <div key={s.id} className="py-3.5 first:pt-1 last:pb-1 space-y-2">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-sm font-semibold">{s.name}</span>
-                                {totalLegsInShow > 0 && (
-                                  <span className="px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono text-[10px] font-semibold">
-                                    {totalLegsInShow} Leg{totalLegsInShow === 1 ? '' : 's'}
-                                  </span>
-                                )}
-                                {totalELegsInShow > 0 && (
-                                  <span className="px-1.5 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] font-mono text-[10px]">
-                                    {totalELegsInShow} E-Leg Vault
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-xs text-[var(--workspace-muted)]">
-                                {s.sanctioningBody} · {formatReadableDate(s.eventDateIso)}
-                                {s.location ? ` · ${s.location}` : ''}
-                                {s.entryDeadlineIso
-                                  ? ` · Deadline ${formatReadableDate(s.entryDeadlineIso)}`
-                                  : ''}
-                              </div>
-                              {s.notes && (
-                                <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                                  {s.notes}
-                                </p>
-                              )}
-                            </div>
-                            <div className="flex flex-wrap items-center justify-end gap-1 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => openShowDocumentPreview(s, 'entry_form')}
-                                title="Preview, print, or email ARBA Show Entry Form"
-                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
-                              >
-                                <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                                <span>Entry Form</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => openShowDocumentPreview(s, 'remark_cards')}
-                                title="Print 4-up or 1-up Show Remark Cards"
-                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
-                              >
-                                <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                                <span>Remark Cards</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => openEditShowEditor(s)}
-                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
-                              >
-                                <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>Results</span>
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => store.deleteShow(s.id)}
-                                aria-label={`Remove ${s.name}`}
-                                className="h-[34px] w-[34px] min-h-[24px] min-w-[24px] shrink-0 rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                              </button>
-                            </div>
-                          </div>
-
-                          {mergedIds.length > 0 && (
-                            <div className="space-y-1.5 pt-0.5">
-                              {mergedIds.map((animalId) => {
-                                const animal = herdById.get(animalId);
-                                const res = resultsByAnimal.get(animalId);
-                                if (!animal && !res) return null;
-                                return (
-                                  <div
-                                    key={animalId}
-                                    className="px-2.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs space-y-1"
-                                  >
-                                    <div className="flex flex-wrap items-center justify-between gap-2">
-                                      <button
-                                        type="button"
-                                        onClick={() => onOpenAnimal(animalId)}
-                                        className="font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)] underline text-left inline-flex items-center min-h-[24px] py-0.5 -my-0.5"
-                                      >
-                                        {animal
-                                          ? `${animal.name}${animal.tattoo ? ` (${animal.tattoo})` : ''}`
-                                          : 'Unknown Animal'}
-                                      </button>
-                                      <div className="flex flex-wrap items-center gap-1.5">
-                                        {res?.classPlacement && (
-                                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-medium text-[10.5px]">
-                                            {res.classPlacement}
-                                          </span>
-                                        )}
-                                        {res?.awards.map((code) => (
-                                          <span
-                                            key={code}
-                                            className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono font-semibold text-[10px]"
-                                          >
-                                            {code}
-                                          </span>
-                                        ))}
-                                        {(res?.legsEarned ?? 0) > 0 && (
-                                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-[10px]">
-                                            +{res!.legsEarned} Leg{res!.legsEarned === 1 ? '' : 's'}
-                                          </span>
-                                        )}
-                                        {(res?.pointsEarned ?? 0) > 0 && (
-                                          <span className="font-mono text-[10.5px] text-[var(--workspace-muted)]">
-                                            {res!.pointsEarned} pts
-                                          </span>
-                                        )}
-                                      </div>
-                                    </div>
-                                    {(res?.judgeName || res?.judgeNotes || res?.legCertificateNumber) && (
-                                      <div className="text-[11px] text-[var(--workspace-muted)]">
-                                        {res.judgeName ? `Judge: ${res.judgeName}` : ''}
-                                        {res.judgeName && res.legCertificateNumber ? ' · ' : ''}
-                                        {res.legCertificateNumber
-                                          ? `Cert #${res.legCertificateNumber}`
-                                          : ''}
-                                        {(res.judgeName || res.legCertificateNumber) && res.judgeNotes
-                                          ? ' — '
-                                          : ''}
-                                        {res.judgeNotes}
-                                      </div>
-                                    )}
-                                    {(res?.eLegAttachments?.length ?? 0) > 0 && (
-                                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                                        {res!.eLegAttachments.map((att) => (
-                                          <button
-                                            key={att.id}
-                                            type="button"
-                                            onClick={() =>
-                                              setELegLightbox({
-                                                imageUrl: att.dataUrl || att.thumbnailDataUrl,
-                                                title: `${animal?.name || 'Animal'} — ${s.name}`,
-                                                subtitle: [
-                                                  att.caption || att.fileName,
-                                                  res?.legCertificateNumber
-                                                    ? `Cert #${res.legCertificateNumber}`
-                                                    : '',
-                                                  formatReadableDate(s.eventDateIso),
-                                                ]
-                                                  .filter(Boolean)
-                                                  .join(' · '),
-                                              })
-                                            }
-                                            className="group relative w-11 h-11 rounded-lg overflow-hidden border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-sage)]"
-                                            title={att.caption || att.fileName}
-                                          >
-                                            <img
-                                              src={att.thumbnailDataUrl || att.dataUrl}
-                                              alt={att.caption || att.fileName}
-                                              loading="lazy"
-                                              decoding="async"
-                                              className="w-full h-full object-cover"
-                                            />
-                                          </button>
-                                        ))}
-                                      </div>
-                                    )}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                <SpeciesShowsList
+                  shows={shows}
+                  onEditShow={openEditShowEditor}
+                  onOpenShowDocumentPreview={openShowDocumentPreview}
+                  onDeleteShow={store.deleteShow}
+                  herdById={herdById}
+                  onOpenELegLightbox={setELegLightbox}
+                  onOpenAnimal={onOpenAnimal}
+                />
               </section>
             );
           }
@@ -2818,122 +2053,14 @@ export function SpeciesDashboardScreen({
           if (blockId === 'feed') {
             return (
               <section key={blockId} {...dragProps} className={cardClass}>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex items-start gap-1.5 min-w-0">
-                    <span
-                      title="Drag block to reorder"
-                      className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
-                      aria-hidden="true"
-                    >
-                      <GripVertical className="w-4 h-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <h2 className="font-display text-lg font-semibold truncate">
-                          Feed Inventory &amp; Lot Ledger ({feedBatches.length})
-                        </h2>
-                        <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                          #{index + 1}
-                        </span>
-                      </div>
-                      <p className="text-xs text-[var(--workspace-muted)]">
-                        Mill lot OCR stamps, intake allocations &amp; 30/60/90d tag biosecurity purge
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 max-w-full">
-                    {renderReorderControls()}
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('feed')}
-                      className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
-                    >
-                      <Package className="w-3.5 h-3.5" aria-hidden="true" />
-                      Open Feed Ledger
-                    </button>
-                  </div>
-                </div>
-
-                {feedSummary.recallFlaggedBatches.length > 0 && (
-                  <div className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)] flex items-center justify-between gap-2">
-                    <span className="font-semibold">
-                      {feedSummary.recallFlaggedBatches.length} lot(s) flagged for recall check
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('feed')}
-                      className="text-xs font-semibold underline text-[var(--workspace-danger)] shrink-0"
-                    >
-                      Trace Lots
-                    </button>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-3 gap-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3 text-xs">
-                  <div>
-                    <div className="text-[10.5px] text-[var(--workspace-muted)]">Active Stock</div>
-                    <div className="font-mono font-semibold tabular-nums truncate">
-                      {feedSummary.totalsByUnit.length > 0
-                        ? feedSummary.totalsByUnit.map((t) => `${t.remaining} ${t.unit}`).join(' · ')
-                        : '0 lbs'}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10.5px] text-[var(--workspace-muted)]">Indexed Lots</div>
-                    <div className="font-mono font-semibold tabular-nums">
-                      {feedSummary.lotsIndexedCount} / {feedSummary.totalBatches}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10.5px] text-[var(--workspace-muted)]">Tag Photos</div>
-                    <div className="font-mono font-semibold tabular-nums inline-flex items-center gap-1">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                      {feedSummary.retainedTagPhotosCount} kept
-                    </div>
-                  </div>
-                </div>
-
-                {feedBatches.length === 0 ? (
-                  <p className="text-xs text-[var(--workspace-muted)]">
-                    No {speciesProfile.name} feed batches logged yet. Scan a sewn bag tag or record a
-                    purchase to track mill lots and cage intake.
-                  </p>
-                ) : (
-                  <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
-                    {feedBatches.slice(0, 3).map((b) => {
-                      const low = isFeedBatchLowStock(b);
-                      return (
-                        <div
-                          key={b.id}
-                          className="px-3 py-2 flex items-center justify-between gap-2 text-xs"
-                        >
-                          <div className="min-w-0">
-                            <div className="font-semibold text-[var(--workspace-ink)] truncate">
-                              {[b.brand, b.productName].filter(Boolean).join(' · ')}
-                            </div>
-                            <div className="text-[11px] font-mono text-[var(--workspace-muted)] truncate">
-                              {b.lotNumber ? `Lot ${b.lotNumber}` : 'No lot indexed'} ·{' '}
-                              {formatReadableDate(b.purchaseDateIso)}
-                            </div>
-                          </div>
-                          <div className="text-right shrink-0">
-                            <div
-                              className={`font-mono tabular-nums font-semibold ${
-                                b.recallFlagged
-                                  ? 'text-[var(--workspace-danger)]'
-                                  : low
-                                    ? 'text-[var(--workspace-terracotta)]'
-                                    : 'text-[var(--workspace-ink)]'
-                              }`}
-                            >
-                              {b.remainingQuantity} {b.bagWeightUnit}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                <SpeciesFeedBlock
+                  feedBatches={feedBatches}
+                  feedSummary={feedSummary}
+                  speciesName={speciesProfile.name}
+                  index={index}
+                  reorderControls={renderReorderControls()}
+                  onNavigate={onNavigate}
+                />
               </section>
             );
           }
@@ -3152,16 +2279,11 @@ export function SpeciesDashboardScreen({
 
       {/* Structured Show, Placements, Awards, Judge Notes & E-Leg Vault Editor Modal */}
       {showEditorOpen && (
-        <div
-          ref={showEditorDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-label={editingShowId ? 'Edit Show & Results' : 'Add Show & Results'}
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !showSubmitLock.isSubmitting) {
-              closeShowEditor();
-            }
+        <DialogShell
+          dialogRef={showEditorDialogRef}
+          ariaLabel={editingShowId ? 'Edit Show & Results' : 'Add Show & Results'}
+          onBackdropDismiss={() => {
+            if (!showSubmitLock.isSubmitting) closeShowEditor();
           }}
           className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto"
         >
@@ -3169,31 +2291,12 @@ export function SpeciesDashboardScreen({
             onSubmit={submitShow}
             className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-92 flex flex-col overflow-hidden shadow-xl"
           >
-            <div className="px-5 py-4 border-b border-[var(--workspace-border)] flex items-center justify-between gap-3">
-              <div>
-                <h3 className="font-display text-lg font-semibold flex items-center gap-2">
-                  <Award className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                  <span>
-                    {editingShowId
-                      ? `Edit Show & Results — ${speciesProfile.name}`
-                      : `Log ${speciesProfile.name} Show, Results & E-Legs`}
-                  </span>
-                </h3>
-                <p className="text-xs text-[var(--workspace-muted)]">
-                  Record class placements, BOB/BOS/BIS/GCH awards, judge notes, earned legs/points,
-                  and compressed E-Leg certificates.
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={showSubmitLock.isSubmitting}
-                onClick={closeShowEditor}
-                aria-label="Close show editor"
-                className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            <SpeciesShowEditorHeader
+              editingShowId={editingShowId}
+              speciesName={speciesProfile.name}
+              isSubmitting={showSubmitLock.isSubmitting}
+              onClose={closeShowEditor}
+            />
 
             <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -3369,357 +2472,27 @@ export function SpeciesDashboardScreen({
               )}
 
               {/* Per-Animal Structured Placements, Awards, Judge Notes & E-Leg Vault */}
-              {showAnimalIds.length > 0 && (
-                <div className="space-y-3 pt-1">
-                  <div className="font-semibold text-[var(--workspace-ink)]">
-                    Entered Animal Placements, Awards &amp; E-Leg Vault
-                  </div>
-                  {showAnimalIds.map((animalId) => {
-                    const animal = herdById.get(animalId);
-                    const res: ShowAnimalResult = showResultsByAnimalId[animalId] ?? {
-                      animalId,
-                      classPlacement: '',
-                      awards: [],
-                      judgeName: '',
-                      judgeNotes: '',
-                      legsEarned: 0,
-                      pointsEarned: undefined,
-                      legCertificateNumber: '',
-                      eLegAttachments: [],
-                    };
-                    const isUploading = showPhotoBusyAnimalId === animalId;
-                    const wEval = showDateWithdrawalByAnimalId.get(animalId);
+              <SpeciesShowResultsEditor
+                baseId={baseId}
+                showName={showName}
+                showPhotoBusyAnimalId={showPhotoBusyAnimalId}
+                showAnimalIds={showAnimalIds}
+                setShowAnimalIds={setShowAnimalIds}
+                showResultsByAnimalId={showResultsByAnimalId}
+                herdById={herdById}
+                showDateWithdrawalByAnimalId={showDateWithdrawalByAnimalId}
+                updateAnimalShowResult={updateAnimalShowResult}
+                toggleAnimalShowAward={toggleAnimalShowAward}
+                handleUploadELegFiles={handleUploadELegFiles}
+                onOpenELegLightbox={setELegLightbox}
+              />
 
-                    return (
-                      <div
-                        key={animalId}
-                        className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="min-w-0">
-                            <span className="font-semibold text-sm text-[var(--workspace-ink)]">
-                              {animal ? `${animal.name} (${animal.tattoo || 'No ID'})` : animalId}
-                            </span>
-                            {animal && (
-                              <span className="text-[11px] text-[var(--workspace-muted)] ml-2">
-                                {animal.variety || animal.breed} · Current legs: {animal.legsCount}
-                              </span>
-                            )}
-                            {wEval?.isActive && (
-                              <span className="text-[11px] font-semibold text-[var(--workspace-terracotta)] ml-2">
-                                Withdrawal Hold ({wEval.medicationSummary})
-                              </span>
-                            )}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setShowAnimalIds((prev) => prev.filter((id) => id !== animalId))
-                            }
-                            className="text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] underline"
-                          >
-                            Remove from Show
-                          </button>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          <input
-                            type="text"
-                            aria-label={`Class placement for ${animal?.name || animalId}`}
-                            placeholder="Class Placement (e.g. 1st Sr. Buck of 8)"
-                            value={res.classPlacement}
-                            onChange={(e) =>
-                              updateAnimalShowResult(animalId, (p) => ({
-                                ...p,
-                                classPlacement: e.target.value,
-                              }))
-                            }
-                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
-                          />
-                          <input
-                            type="text"
-                            aria-label={`Judge name for ${animal?.name || animalId}`}
-                            placeholder="Judge Name"
-                            value={res.judgeName || ''}
-                            onChange={(e) =>
-                              updateAnimalShowResult(animalId, (p) => ({
-                                ...p,
-                                judgeName: e.target.value,
-                              }))
-                            }
-                            className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
-                          />
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[11px] text-[var(--workspace-muted)] mr-1">Awards:</span>
-                          {SHOW_AWARD_OPTIONS.map((opt) => {
-                            const selected = res.awards.includes(opt.code);
-                            return (
-                              <button
-                                key={opt.code}
-                                type="button"
-                                aria-pressed={selected}
-                                title={opt.label}
-                                onClick={() => toggleAnimalShowAward(animalId, opt.code)}
-                                className={`min-h-[28px] px-2 py-0.5 rounded-lg border font-mono text-[11px] font-semibold transition-colors ${
-                                  selected
-                                    ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-transparent'
-                                    : 'bg-[var(--workspace-surface)] border-[var(--workspace-border)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                                }`}
-                              >
-                                {opt.code}
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        <div className="grid grid-cols-3 gap-2">
-                          <div>
-                            <label
-                              htmlFor={`${baseId}-legs-${animalId}`}
-                              className="block text-[10.5px] text-[var(--workspace-muted)] mb-0.5"
-                            >
-                              Legs Earned
-                            </label>
-                            <input
-                              id={`${baseId}-legs-${animalId}`}
-                              type="number"
-                              min={0}
-                              max={20}
-                              value={res.legsEarned}
-                              onChange={(e) =>
-                                updateAnimalShowResult(animalId, (p) => ({
-                                  ...p,
-                                  legsEarned: Math.max(
-                                    0,
-                                    Math.min(20, Math.round(Number(e.target.value) || 0))
-                                  ),
-                                }))
-                              }
-                              className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
-                            />
-                          </div>
-                          <div>
-                            <label
-                              htmlFor={`${baseId}-pts-${animalId}`}
-                              className="block text-[10.5px] text-[var(--workspace-muted)] mb-0.5"
-                            >
-                              Show Points
-                            </label>
-                            <input
-                              id={`${baseId}-pts-${animalId}`}
-                              type="number"
-                              min={0}
-                              step="0.5"
-                              placeholder="0"
-                              value={res.pointsEarned ?? ''}
-                              onChange={(e) => {
-                                const v = Number(e.target.value);
-                                updateAnimalShowResult(animalId, (p) => ({
-                                  ...p,
-                                  pointsEarned:
-                                    e.target.value && Number.isFinite(v) && v > 0
-                                      ? Math.round(v * 100) / 100
-                                      : undefined,
-                                }));
-                              }}
-                              className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
-                            />
-                          </div>
-                          <div>
-                            <label
-                              htmlFor={`${baseId}-cert-${animalId}`}
-                              className="block text-[10.5px] text-[var(--workspace-muted)] mb-0.5"
-                            >
-                              E-Leg Cert #
-                            </label>
-                            <input
-                              id={`${baseId}-cert-${animalId}`}
-                              type="text"
-                              placeholder="e.g. E-48219"
-                              value={res.legCertificateNumber || ''}
-                              onChange={(e) =>
-                                updateAnimalShowResult(animalId, (p) => ({
-                                  ...p,
-                                  legCertificateNumber: e.target.value,
-                                }))
-                              }
-                              className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
-                            />
-                          </div>
-                        </div>
-
-                        <textarea
-                          rows={2}
-                          aria-label={`Judge remarks for ${animal?.name || animalId}`}
-                          placeholder="Judge remarks (type, fur/fleece, hindquarters, condition...)"
-                          value={res.judgeNotes}
-                          onChange={(e) =>
-                            updateAnimalShowResult(animalId, (p) => ({
-                              ...p,
-                              judgeNotes: e.target.value,
-                            }))
-                          }
-                          className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
-                        />
-
-                        {/* E-Leg Certificate Photo Vault */}
-                        <div className="pt-1 space-y-2">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-[11px] font-medium text-[var(--workspace-muted)]">
-                              E-Leg Certificate Vault ({res.eLegAttachments.length}/
-                              {MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT})
-                            </span>
-                            <label className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-                              {isUploading ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                              ) : (
-                                <Camera className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                              )}
-                              <span>
-                                {isUploading ? 'Compressing...' : 'Attach E-Leg Photo'}
-                              </span>
-                              <input
-                                type="file"
-                                accept="image/*"
-                                multiple
-                                disabled={
-                                  isUploading ||
-                                  res.eLegAttachments.length >= MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT
-                                }
-                                onChange={(e) => {
-                                  const files = e.target.files;
-                                  void handleUploadELegFiles(animalId, files);
-                                  e.target.value = '';
-                                }}
-                                className="sr-only"
-                              />
-                            </label>
-                          </div>
-
-                          {res.eLegAttachments.length > 0 && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                              {res.eLegAttachments.map((att) => (
-                                <div
-                                  key={att.id}
-                                  className="p-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center gap-2"
-                                >
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setELegLightbox({
-                                        imageUrl: att.dataUrl || att.thumbnailDataUrl,
-                                        title: `${animal?.name || 'Animal'} — ${showName || 'Show E-Leg'}`,
-                                        subtitle: att.caption || att.fileName,
-                                      })
-                                    }
-                                    className="w-12 h-12 rounded-md overflow-hidden border border-[var(--workspace-border)] shrink-0"
-                                    title="View full E-Leg certificate"
-                                  >
-                                    <img
-                                      src={att.thumbnailDataUrl || att.dataUrl}
-                                      alt={att.caption || att.fileName}
-                                      className="w-full h-full object-cover"
-                                    />
-                                  </button>
-                                  <div className="min-w-0 flex-1 space-y-1">
-                                    <input
-                                      type="text"
-                                      aria-label={`Caption for ${att.fileName}`}
-                                      placeholder="Caption / Remark card note"
-                                      value={att.caption || ''}
-                                      onChange={(e) =>
-                                        updateAnimalShowResult(animalId, (p) => ({
-                                          ...p,
-                                          eLegAttachments: p.eLegAttachments.map((item) =>
-                                            item.id === att.id
-                                              ? { ...item, caption: e.target.value }
-                                              : item
-                                          ),
-                                        }))
-                                      }
-                                      className="w-full min-h-[28px] px-2 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[11px]"
-                                    />
-                                    <div className="text-[10px] text-[var(--workspace-muted)] font-mono truncate">
-                                      {att.width}×{att.height} ·{' '}
-                                      {Math.max(1, Math.round(att.storedBytes / 1024))} KB
-                                    </div>
-                                  </div>
-                                  <button
-                                    type="button"
-                                    aria-label={`Remove ${att.fileName}`}
-                                    onClick={() =>
-                                      updateAnimalShowResult(animalId, (p) => ({
-                                        ...p,
-                                        eLegAttachments: p.eLegAttachments.filter(
-                                          (item) => item.id !== att.id
-                                        ),
-                                      }))
-                                    }
-                                    className="min-h-[30px] min-w-[30px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
-                                  >
-                                    <X className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {pendingShowWithdrawalWarning?.hasConflict && (
-                <div
-                  role="alert"
-                  className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs"
-                >
-                  <div className="flex items-start gap-2">
-                    <ShieldAlert
-                      className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <div className="space-y-1 min-w-0">
-                      <div className="font-semibold text-[var(--workspace-ink)]">
-                        Medication Withdrawal Overlaps Show Date (
-                        {formatReadableDate(pendingShowWithdrawalWarning.showDateIso)})
-                      </div>
-                      <p className="text-[var(--workspace-muted)]">
-                        {pendingShowWithdrawalWarning.conflicts
-                          .map(
-                            (c) =>
-                              `${c.animal.name} (${c.evaluation.medicationSummary}, clears ${formatReadableDate(
-                                c.evaluation.clearDateIso
-                              )})`
-                          )
-                          .join(' · ')}
-                        . Confirm show rules / health fitness before saving.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2">
-                    <button
-                      type="button"
-                      disabled={showSubmitLock.isSubmitting}
-                      onClick={() => setPendingShowWithdrawalWarning(null)}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
-                    >
-                      Adjust Selection
-                    </button>
-                    <button
-                      type="button"
-                      disabled={showSubmitLock.isSubmitting}
-                      onClick={() => void executeSaveShow()}
-                      className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-65"
-                    >
-                      {showSubmitLock.isSubmitting ? 'Saving...' : 'Save Show Anyway'}
-                    </button>
-                  </div>
-                </div>
-              )}
+              <SpeciesShowWithdrawalWarning
+                warning={pendingShowWithdrawalWarning}
+                isSubmitting={showSubmitLock.isSubmitting}
+                onAdjustSelection={() => setPendingShowWithdrawalWarning(null)}
+                onSaveAnyway={() => void executeSaveShow()}
+              />
             </div>
 
             <div className="px-5 py-3.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/60 flex flex-wrap items-center justify-between gap-2">
@@ -3808,7 +2581,7 @@ export function SpeciesDashboardScreen({
               </div>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {eLegLightbox && (

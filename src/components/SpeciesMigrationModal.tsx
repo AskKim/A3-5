@@ -31,6 +31,7 @@ import {
   SpeciesMigrationOptions,
 } from '../domain/speciesMigration';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 
 interface SpeciesMigrationModalProps {
   snapshot: WorkspaceSnapshot;
@@ -198,15 +199,12 @@ export function SpeciesMigrationModal({
       : `Migrate ${animalsToMove.length} ${animalsToMove.length === 1 ? 'Animal' : 'Animals'}`;
 
   return (
-    <div
-      ref={dialogRef}
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      aria-label={heading}
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+    <DialogShell
+      dialogRef={dialogRef}
+      ariaLabel={heading}
+      className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
-      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-xl kb-sheet-90vh overflow-y-auto">
         <div className="sticky top-0 bg-[var(--workspace-surface)] border-b border-[var(--workspace-border)] px-6 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <ArrowRightLeft className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -592,6 +590,6 @@ export function SpeciesMigrationModal({
           </div>
         )}
       </div>
-    </div>
+    </DialogShell>
   );
 }

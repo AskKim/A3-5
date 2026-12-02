@@ -27,3 +27,4 @@ SPAGHETTI: FLAG (19 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/spaghe
 MEMORY: PASS — 2026-12-02 -> prompts/preflight/uni/reports/memory-audit.md
 SPAGHETTI: FLAG (14 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/spaghetti-audit.md
 ATTRIBUTION: FLAG (unresolved=1) — 2026-11-28 -> prompts/preflight/uni/reports/attribution-audit.md
+SPAGHETTI: FLAG (12 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/spaghetti-audit.md

@@ -45,6 +45,7 @@ import {
 } from '../domain/models';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { downloadTextFile } from '../utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
@@ -674,20 +675,15 @@ export function MileageTaxPanel({
 
       {/* Add / Edit Mileage Modal */}
       {modalOpen && (
-        <div
-          ref={dialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={`${baseId}-modal-title`}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeModal();
-          }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+        <DialogShell
+          dialogRef={dialogRef}
+          ariaLabelledBy={`${baseId}-modal-title`}
+          onBackdropDismiss={closeModal}
+          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
             onSubmit={(e) => void handleSubmit(e)}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -1061,7 +1057,7 @@ export function MileageTaxPanel({
               </button>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {printOpen && (
