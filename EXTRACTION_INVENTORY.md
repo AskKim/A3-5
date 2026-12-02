@@ -1210,6 +1210,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-449.ts` — `pedigree-domain` — The Herd Registry Takes One Store Door (IMP-449).
 - `src/domain/improvements/prose/imp-449.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-449.
 - `src/domain/improvements/entries/imp-446.ts` — `pedigree-domain` — Landscape safe-area gutters, tap targets and keyboard-over-sheet follow-ups from IMP-440, recorded as IMP-446.
+- `src/domain/improvements/entries/imp-451.ts` — `pedigree-domain` — The Idea Store Keeps Its IndexedDB Copy, OPFS Mirror And Native Bridge (IMP-451).
+- `src/domain/improvements/prose/imp-451.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-451.
 
 
 
