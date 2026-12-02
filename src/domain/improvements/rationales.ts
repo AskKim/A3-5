@@ -23,7 +23,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'stagedOcrPreview stays on the screen, which owns the staged preview state the extracted imports panel edits through its props.',
   'IMP-113#src/components/ImportExportHubScreen.tsx#1':
     'BULK_RESOLVE_LOCK_KEY stays on the screen so the bulk control and a row click share one lock identity across the extracted panel.',
-<<<<<<< HEAD
   'IMP-572#src/components/hub/HubHeader.tsx#1':
     'The header is where the hub is named and where a section is chosen; its jump bar must keep marking the active tab and moving the screen.',
   'IMP-572#src/components/hub/HubSyncPanel.tsx#1':
@@ -62,8 +61,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The bid-status tint switch is the single source of the pill colours used by the show cards and the header.',
   'IMP-574#src/components/JudgeNotebookScreen.tsx#1':
     'The screen composes the nine panels and keeps the section guard inside each one, so the rendered tree stays flat and no wrapper element is added.',
-=======
->>>>>>> origin/main
+
   'IMP-538#scripts/merge-chunk-budget.mjs#1':
     'A conflicted budget has exactly one safe resolution, so asking a person is the defect: every ceiling is compared upward, which makes max per key the only answer that cannot hide a regression, and `--write-budget` re-records the true number afterwards.',
   'IMP-538#.gitattributes#1':
@@ -3644,7 +3642,3 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The hub's destructive actions are tested through their confirmations, so an import or export that skips its warning is caught before it can overwrite a workspace.",
   'IMP-540#src/storage/__tests__/webSqliteAdapterDarkPaths.test.ts#1':
     "The JSON fallback is the arm that keeps the app usable when SQLite cannot start, so every collection is driven through it rather than trusting the primary engine's tests.",
-  'IMP-572#src/components/ImportExportHubScreen.tsx#1':
-    'The header is where the hub is named and where a section is chosen; its jump bar must keep marking the active tab and moving the screen.',
-
-};
