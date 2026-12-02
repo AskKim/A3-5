@@ -199,3 +199,20 @@ describe('Byte round-trip without flush/close support', () => {
     expect(reExported.entries).toEqual(bundle.entries);
   });
 });
+
+describe('SQLite batch failures roll back instead of half-applying', () => {
+  it('rolls the transaction back and rethrows when one operation cannot be bound', async () => {
+    const sqlite = new SqliteWasmStorageAdapter({ backingAdapter: new MemoryStorageAdapter() });
+    await sqlite.batch([{ type: 'put', key: 'kept', value: 'before' }]);
+
+    await expect(
+      sqlite.batch([
+        { type: 'put', key: 'discarded', value: 'staged' },
+        { type: 'put', key: 'broken', value: Symbol('unbindable') as unknown as string },
+      ])
+    ).rejects.toThrow();
+
+    await expect(sqlite.getItem('kept')).resolves.toBe('before');
+    await expect(sqlite.getItem('discarded')).resolves.toBeNull();
+  });
+});
