@@ -23,7 +23,7 @@ export const IMP_411: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/domain/importers/herdBossImporter.ts',
+      filePath: 'src/domain/importers/herdBossNormalization.ts',
       requiredSubstrings: ['(?:pedigree|lineage|parent|ancestor)s?', "'pedigree_links'"],
     },
     {

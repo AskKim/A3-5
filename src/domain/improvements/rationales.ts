@@ -179,7 +179,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The migration slice delegates to the tested `migrateAnimalsToSpecies` engine.',
   'IMP-006#src/domain/models.ts#1':
     'Canonical Archived status and importer helpers must stay exported from `models.ts`.',
-  'IMP-006#src/domain/importers/herdBossImporter.ts#1':
+  'IMP-006#src/domain/importers/herdBossNormalization.ts#1':
     'CSV `Archived` / `Active` flags must map cleanly to `Archived` instead of collapsing into `Retired` or `Active`.',
   'IMP-007#vite.config.ts#1':
     'Workbox devOptions enabled=true inside preview iframes causes stale chunk/SW crash loops on mobile.',
@@ -2869,7 +2869,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Both records are total over `WorkspaceRoute`, so a new route id without a module or a label fails the typecheck instead of rendering nothing.',
   'IMP-410#scripts/hidden-omission-plan.ts#1':
     'The hider reads the route folder, not `src/App.tsx`; reverting to the shell parse would leave every hidden module shipping its screen while the gate still passed.',
-  'IMP-411#src/domain/importers/herdBossImporter.ts#1':
+  'IMP-411#src/domain/importers/herdBossNormalization.ts#1':
     'The pedigree rule matches on separators rather than `\\\\b`: `_` is a word character in JS, so `\\\\bpedigree\\\\b` silently skipped `pedigree_links.csv` and everything downstream inherited an animals-shaped table.',
   'IMP-411#src/domain/__tests__/exportersRegistry.test.ts#1':
     'One animals table per bundle is the assertion that would have failed before the fix: two of them meant the link rows rebuilt the animals they reference with no sex and no birth date.',
@@ -3163,7 +3163,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A full disk must surface as a message naming the action, not a silent no-op; the safeguard keeps the session usable while making the failed write visible.',
   'IMP-481#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
     'The test is the proof this path stays covered: it forces the scheduler throw and asserts the local write survives while the failure is reported.',
-  'IMP-481#src/domain/importers/herdBossImporter.ts#1':
+  'IMP-481#src/domain/importers/herdBossNormalization.ts#1':
     'One unreadable entry must be counted and reported without discarding the rest of the file; a silent skip turns a corrupt import into missing animals.',
   'IMP-481#src/storage/localSyncChannels.ts#1':
     'A checkpoint that cannot be read is a resync, not a crash; logging it is what distinguishes a lost handle from a lost workspace.',
@@ -3459,4 +3459,20 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-546 (`Both Backup Builders Share One Photo Layout`): `selectArchivePhotos`, `archivePhotoPlacement` and their single call site keep both builders laying photos out through one function, so the two archives cannot disagree about where a photo lands. It is evaluated with the entry and never added as a second copy of the same check.",
   "IMP-547#src/hooks/workspaceStore/useSyncActions.ts#1":
     "The check is one invariant of IMP-547 (`One Dependency List For Both Delta-Sync Callbacks`): `const deltaSyncDeps`, `rebuildMaxRevIndex` and the `deltaSyncDeps` reference keep both callbacks reading one dependency list, so a value added to one path cannot silently go stale in the other. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-548#src/domain/syncOutbox/diffing.ts#1":
+    "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): the snapshot diff and the photo-blob stripper must stay in the diffing module, which is what keeps the operation factory and ordering comparators testable without the merge switch. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-548#src/domain/syncOutbox/merge.ts#1":
+    "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): `mergeDeltaOperations` and the 23 switch arms must stay in the merge module, so a conflict rule cannot lose an entity family on the way through the facade. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-550#src/domain/importers/herdBossImporter.ts#1":
+    "The check is one invariant of IMP-550 (`The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes`): the importer must still export the platform descriptor and reach both split modules, and the forbidden `importPrimaryTables` body keeps the passes from growing back into the entry file. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-550#src/domain/importers/herdBossNormalization.ts#1":
+    "The check is one invariant of IMP-550 (`The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes`): table building and classification stay in the stateless module, and the forbidden run-state type keeps that module from importing the state it was split away from. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-550#src/domain/importers/herdBossTables.ts#1":
+    "The check is one invariant of IMP-550 (`The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes`): the primary-table pass and the photo/finish pass must stay in the pass module, which is where the ordered import sequence is now read and tested. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-481#src/domain/importers/herdBossTables.ts#1":
+    "The check is one invariant of IMP-481 (`One Unreadable Table Must Not Throw Away The Rest Of The Import`): the counted-error wording and the \"every other entry was still imported\" promise live in the pass module now, so a skipped table still reads as a partial import rather than a silent loss. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-529#src/domain/importers/herdBossTables.ts#1":
+    "The check is one invariant of IMP-529 (`Read The Importer Before The Passes Move`): the four pass entry points must stay named and separate in the pass module, which is what keeps the importer's documented read order intact after the split. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-548#src/domain/syncOutbox.ts#1":
+    "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): the facade must keep re-exporting both halves and must not regain the apply switch, so a caller can still import every public name from the original path while the implementation stays split. It is evaluated with the entry and never added as a second copy of the same check.",
 };

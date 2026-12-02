@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (513)
+## Logged Improvements (514)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3272,4 +3272,10 @@ Status:     active
 Id:         IMP-548
 Why:        Split the sync engine along the seam it already had — computing changes versus replaying them — so the merge switch can be read and changed without scrolling past the diff, with no change to a single queued operation or merged record.
 Changed:    `src/domain/syncOutbox.ts`, `src/domain/syncOutbox/diffing.ts`, `src/domain/syncOutbox/merge.ts`, `src/domain/__tests__/syncOutboxDiffing.test.ts`, `src/domain/__tests__/syncOutboxMerge.test.ts`, `src/domain/improvements/entries/imp-548.ts`, `src/domain/improvements/prose/imp-548.ts`, `src/domain/improvements/claims/IMP-548.json`
+Status:     active
+
+## 2026-12-02 — The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes
+Id:         IMP-550
+Why:        Let someone read or change one import pass without scrolling past a species synonym table and a sex parser, with no change to a single imported animal, care log or diagnostic line.
+Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/importers/herdBossNormalization.ts`, `src/domain/importers/herdBossTables.ts`, `src/domain/__tests__/herdBossNormalization.test.ts`, `src/domain/__tests__/herdBossTables.test.ts`, `src/domain/improvements/entries/imp-550.ts`, `src/domain/improvements/prose/imp-550.ts`, `src/domain/improvements/claims/IMP-550.json`
 Status:     active
