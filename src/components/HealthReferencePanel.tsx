@@ -84,6 +84,7 @@ import {
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { downloadBlobDirect } from '../utils/webFileActions';
+import { DialogShell } from './DialogShell';
 
 interface ActivePdfPreview {
   id: string;
@@ -1411,12 +1412,9 @@ export function HealthReferenceModal({
       }}
       className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-[1px] flex items-center justify-center overflow-y-auto"
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Health Reference Wikis & Veterinary PDFs for ${speciesName}`}
-        tabIndex={-1}
+      <DialogShell
+        dialogRef={dialogRef}
+        ariaLabel={`Health Reference Wikis & Veterinary PDFs for ${speciesName}`}
         className="w-full max-w-3xl kb-sheet-90vh overflow-y-auto rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] shadow-xl p-5 sm:p-6 space-y-4 focus:outline-none"
       >
         <div className="flex items-center justify-between gap-2 pb-1">
@@ -1438,7 +1436,7 @@ export function HealthReferenceModal({
           initialSection={initialSection}
           onStatusNotice={onStatusNotice}
         />
-      </div>
+      </DialogShell>
     </div>
   );
 }
