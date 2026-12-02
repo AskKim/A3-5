@@ -212,6 +212,16 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `herd/HerdLegLightbox.tsx` | The herd screen's E-Leg certificate lightbox. |
 | `herd/HerdModalSuspenseBoundary.tsx` | The Suspense boundary that keeps a lazy modal from blanking the herd screen. |
 | `development/DestructiveResetLab.tsx` | The developer console's destructive-reset lab section. |
+| `development/DevelopmentHeader.tsx` | The console header: engine and schema badge, back-to-settings, the hub links and the collapse-or-open-everything control. |
+| `development/HostTelemetryStrip.tsx` | The collapsible host telemetry strip: tier, storage headroom, database footprint and the network/update/outbox counters. |
+| `development/CapabilityMatrix.tsx` | The permanent, non-closeable five-tier capability and memory hierarchy reference with its comparison table. |
+| `development/ConsoleWorkspaceTabs.tsx` | The segmented four-workspace switcher, with the unresolved-conflict count beside its icon. |
+| `development/StorageWorkspace.tsx` | Workspace 1: quota pre-flight, persistence lock, OPFS inspector and canary, prior-use sentinel and the collection footprint. |
+| `development/RuntimeSyncWorkspace.tsx` | Workspace 2: connectivity governor, clock skew, update policy and release-gate diff, feature matrix, live handles and the sync outbox. |
+| `development/LogsSupportWorkspace.tsx` | Workspace 3: the support panel, the validated manual diagnostic trigger and the sample-data seeding tool. |
+| `development/MaintenanceWorkspace.tsx` | Workspace 4: the maintenance panel and the safeguarded destructive reset lab. |
+| `development/developmentTypes.ts` | The console's shared types: its own props, the live-handle snapshot and the browser-matrix row. |
+| `development/runtimeBrowserMatrix.ts` | The pure builder behind the fourteen-signal browser compatibility matrix. |
 | `importExport/ExportersSection.tsx` | Hub section 03: the exporter grid and its category icons. |
 | `economics/ledgerDrafts.ts` | The economics ledger's draft types and pure record/form conversions. |
 | `economics/EconomicsHeaderBar.tsx` | The economics header bar and its four section tabs, with the per-section action cluster and the dismissable action notice. |
