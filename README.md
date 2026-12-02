@@ -104,7 +104,9 @@ Individual gates, their allowlists and what each one fails on are listed in
 [scripts/README.md](./scripts/README.md). A Pages-subpath build additionally runs
 `npm run verify:site-identity -- --base="/<repo-name>/"`.
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md), [ROADMAP.md](./ROADMAP.md), and
+Start with [KNOWLEDGE_BASE.md](./KNOWLEDGE_BASE.md) — the generated whole-repository map (how every layer
+works, every dependency, every route and table, and the bugs behind the rules). Then see
+[ARCHITECTURE.md](./ARCHITECTURE.md), [ROADMAP.md](./ROADMAP.md), and
 [docs/ARCHITECTURE_GUIDE.md](./docs/ARCHITECTURE_GUIDE.md) for detailed domain architecture, modularity
 boundaries, and wrapper specifications. [docs/README.md](./docs/README.md) indexes every document,
 including the store contract ([docs/contracts/store-contract.md](./docs/contracts/store-contract.md))

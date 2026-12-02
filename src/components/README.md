@@ -67,6 +67,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | --- | --- |
 | `HerdScreen.tsx` | The herd list and the full animal profile page. |
 
+| `herd/herdSelectors.ts` | The herd list's derivation maths — filter-tab counts, the filter+sort pass, the virtual-window slice, the carrier-lineage maps and the COI map — as pure functions the screen memoises. |
 | `herd/useHerdFilterState.ts` | The herd list's state — search query, filter tab, sort order, carrier filters, ticked ids and the batch-delete flag — as one action-typed reducer with memoised setters that still accept a value or an updater. |
 | `AnimalEditorModal.tsx` | Add/edit one animal, with species-matched sire and dam pickers. |
 | `animalEditor/AnimalEditorPhotoSection.tsx` | The animal editor's photo strip — the file input, the staged-count and compression-savings line, the error banner and the removable staged thumbnails; presentational, with the staged photos, optimizer busy flag and input ref owned by the modal. |
