@@ -399,7 +399,11 @@ function fixIds(entries: EntryModule[]): EntryModule[] {
     fs.writeFileSync(to, text, 'utf8');
     if (to !== from) fs.unlinkSync(from);
     used.add(next);
-    moves.set(entry.number, next);
+    // Never move the prose or the explanation keys of a number a frozen registry part already
+    // owns: `prose/imp-<NNN>.ts` and every `IMP-NNN#…` key then belong to that legacy entry, and
+    // moving them would strip the surviving entry of its own text. The renamed module is left with
+    // no prose, which the prose check below reports as the next thing to write.
+    if (!partNumbers.includes(entry.number)) moves.set(entry.number, next);
     renamed.push({ fileName, number: next, id, exportName });
     console.log(`[registry-entries] renumbered ${entry.id} → ${id} (${entry.fileName} → ${fileName})`);
   }

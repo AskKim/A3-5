@@ -579,7 +579,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'SQLite shows table and idempotent schema migration must persist and normalize results_json.',
   'IMP-041#src/hooks/useWorkspaceStore.ts#1':
     'Store show save/delete mutations must normalize results and reconcile Animal.legsCount deltas atomically.',
-  'IMP-041#src/domain/reportGenerators.ts#1':
+  'IMP-041#src/domain/reportGenerators/reports/stockReports.ts#1':
     'Male/Female reports must aggregate show wins, points, combined legs, and Grand Champion progress automatically.',
   'IMP-041#src/domain/binderSections.ts#1':
     'Binder must include structured show placements, judge notes, E-Leg cert numbers, and E-Leg photo thumbnails.',
@@ -2339,6 +2339,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The documented append target has to name the per-entry file, or the next reader recreates the conflict on registry-part-05.ts.',
   'IMP-310#AGENTS.md#1':
     'The slice rule is the portable part of the handoff: every agent platform reads AGENTS.md, and none of them reads a plan file it was not told to open.',
+  'IMP-311#src/domain/reportGenerators/reportContext.ts#1':
+    'The shared closures a builder may use are a typed interface in the report context module, so a new shared dependency is added in one place instead of being reached for inside a builder.',
   'IMP-311#src/domain/reportGenerators.ts#1':
     'A case body pasted back into the switch is the state this entry replaces; the builder call is what keeps one report template readable on its own.',
   'IMP-312#src/storage/opfsStorage.ts#1':
