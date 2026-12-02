@@ -449,6 +449,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Home species cards must surface an actionable alert when any species cage exceeds capacity.',
   'IMP-028#src/domain/binderSections.ts#1':
     'Printable Binder cage table must show occupancy/capacity ratios and over-capacity markers.',
+  'IMP-453#src/domain/binder.ts#1':
+    'One entry point assembles the binder by calling the cover, overview, dossiers, empty-scope notice and stylesheet builders, and inlines no page itself.',
+  'IMP-453#src/domain/binderSections.ts#1':
+    'Each page kind and its HTML escaping is its own exported function here, so one page can change or be tested without touching the assembly.',
+  'IMP-453#src/domain/__tests__/binder.test.ts#1':
+    'The printed binder is rendered end to end, so a page that stops being assembled or a kinship summary that stops appearing fails the suite.',
   'IMP-029#src/domain/models.ts#1':
     'SpeciesProfile must carry optional BreedScheduleOverride entries normalized deterministically in pure TypeScript.',
   'IMP-029#src/domain/taskMaster.ts#1':
@@ -1345,10 +1351,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The binder section builders moved out of `binder.ts` into this module; the invariant now lives here, so the explanation must name the file the check reads.',
   'IMP-041#src/domain/binderSections.ts#6':
     'Same split: the section builders are only reachable through this module now, and a missing explanation would make the invariant unverifiable for a reader.',
-  'IMP-453#src/domain/binder.ts#1':
-    'The entry point stays the one place that assembles a binder: it resolves the palette, settings and stock once and hands each page builder a section context, so every page reads the same snapshot instead of re-deriving its own.',
-  'IMP-453#src/domain/binderSections.ts#1':
-    'Each page builder is its own exported function, so a page can change or be tested alone and the entry point keeps no copy of the markup; the shared escaping helper keeps animal-supplied text inert on every page.',
-  'IMP-453#src/domain/__tests__/binder.test.ts#1':
-    'The binder test checks the assembled document page by page, which is what keeps the split honest: a builder that stops being called shows up as a missing section rather than as a printable page that quietly went blank.',
+  'IMP-459#src/engine/storage/browserProbes.ts#1':
+    "The helper is the one place that pairs untracking with closing; if it stops deleting from the active set first, a threw close leaves the connection tracked forever.",
+  'IMP-460#src/domain/models.ts#1':
+    "The overrides must stay spread last; a default placed after them would silently override the caller and change what the importer and hook write.",
 };

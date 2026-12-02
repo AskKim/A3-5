@@ -53,6 +53,12 @@ export interface SnapshotLoadOptions {
    * evidence (prior-use sentinel or OPFS backups) exists.
    */
   allowSeedFresh?: boolean;
+  /**
+   * What an empty database starts as. `empty` (the default for every automatic path) keeps the
+   * preset species and seeds no records; `sample` is only for an explicit reset that asks for the
+   * sample herds back. Takes precedence over `allowSeedFresh`.
+   */
+  initialSeed?: 'sample' | 'empty';
 }
 
 export interface StorageAdapter {

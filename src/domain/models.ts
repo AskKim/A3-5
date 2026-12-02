@@ -563,10 +563,9 @@ export interface WorkspaceSettings {
   imageOptimizationPreset?: ImageOptimizationPresetId;
   showHomeSummaryGrid?: boolean;
   workspaceNameOnboarded?: boolean;
-  /** ISO timestamp set when the Getting Started setup finished; absent on a brand-new workspace. */
+  /** ISO timestamp stamped when Getting Started finished; absent on older or imported workspaces. */
   setupCompletedAt?: string;
-  /** Which first-run choice initialized this workspace. Optional so older backups round-trip. */
-  initialWorkspaceMode?: InitialWorkspaceMode;
+  /** Which first-run path the keeper chose. Older builds ignore it. */  initialWorkspaceMode?: InitialWorkspaceMode;
   ignoredTaskIds?: string[];
   dismissedTaskGroupKeys?: Record<string, string | string[]>;
   dismissedMemoAlertSignatures?: Record<string, string>;
@@ -3136,6 +3135,39 @@ export function buildEmptyFallbackSettings(): WorkspaceSettings {
 }
 
 /** Empty snapshot with fallback settings and the preset species only. */
+/**
+ * Builds an animal record with every defaulted field filled in, so a caller that only knows the
+ * identifying facts (id, name, species, sex) does not paste the same twenty-line literal. Anything a
+ * caller needs differently — status, archived, needsAttention, notes, timestamps — is an override, and
+ * overrides win in the order they are spread.
+ */
+export function createEmptyAnimal(
+  overrides: Partial<Animal> & Pick<Animal, 'id' | 'name' | 'species' | 'sex'>
+): Animal {
+  return {
+    tattoo: '',
+    breed: '',
+    variety: '',
+    status: 'Active',
+    birthDateIso: '',
+    weightGrams: 0,
+    genotype: [],
+    genotypeRaw: '',
+    registrationNumber: '',
+    grandChampionNumber: '',
+    legsCount: 0,
+    cageLocation: '',
+    breederName: '',
+    ownerName: '',
+    sireId: '',
+    damId: '',
+    notes: '',
+    createdAt: '',
+    updatedAt: '',
+    ...overrides,
+  };
+}
+
 export function buildEmptyShellSnapshot(): WorkspaceSnapshot {
   const ts = nowIsoUtc();
   return {

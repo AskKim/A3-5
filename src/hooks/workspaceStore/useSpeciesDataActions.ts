@@ -456,6 +456,237 @@ async function restoreFactoryDefaultsAction(deps: SpeciesDataActionsDeps): Promi
   });
 }
 
+/**
+ * Loads the predefined sample herd for each named species in a single write. This is the one code
+ * path behind the Getting Started "sample herd" choice, the Home strip's "Load a sample herd" and
+ * the Development screen's seed action, so the 11 per-species buttons stay a fine-grained extra.
+ */
+export async function addSampleDataForSpeciesAction(
+  deps: SpeciesDataActionsDeps,
+  speciesNames: readonly string[]
+): Promise<void> {
+  return deps.enqueueStoreMutation(async () => {
+    const currentSnapshot = deps.snapshotRef.current;
+    if (!currentSnapshot) return;
+    const names = speciesNames.map((name) => name.trim()).filter(Boolean);
+    if (names.length === 0) {
+      deps.notify('Choose at least one species before loading sample data.');
+      return;
+    }
+    const { buildSampleDataForSpecies } = await import('../../domain/sampleData');
+    const bundles = names
+      .map((name) => {
+        const profile = currentSnapshot.speciesProfiles.find((sp) =>
+          isSameSpecies(sp.name, name)
+        );
+        return buildSampleDataForSpecies(name, profile);
+      })
+      .filter((bundle): bundle is NonNullable<typeof bundle> => Boolean(bundle));
+    if (bundles.length === 0) {
+      deps.notify(`No predefined sample dataset found for ${names.join(', ')}.`);
+      return;
+    }
+    try {
+      const seedTaskIds = new Set(bundles.flatMap((bundle) => bundle.tasks.map((t) => t.id)));
+      const nextIgnored = (currentSnapshot.settings.ignoredTaskIds || []).filter(
+        (id) => !seedTaskIds.has(id)
+      );
+      const nextDismissed = { ...(currentSnapshot.settings.dismissedTaskGroupKeys || {}) };
+      for (const bundle of bundles) {
+        delete nextDismissed[bundle.speciesProfile.name.trim().toLowerCase()];
+      }
+      const refreshedSettings: WorkspaceSettings = {
+        ...currentSnapshot.settings,
+        ignoredTaskIds: nextIgnored,
+        dismissedTaskGroupKeys: nextDismissed,
+        updatedAt: deps.nowIsoUtc(),
+      };
+      const { mergeWorkspaceSnapshots } = await import('../../domain/syncAndExports');
+      const report = mergeWorkspaceSnapshots(
+        { ...currentSnapshot, settings: refreshedSettings },
+        {
+          settings: refreshedSettings,
+          speciesProfiles: bundles.map((bundle) => bundle.speciesProfile),
+          animals: bundles.flatMap((bundle) => bundle.animals),
+          animalPhotos: [],
+          cages: bundles.flatMap((bundle) => bundle.cages),
+          breedings: bundles.flatMap((bundle) => bundle.breedings),
+          tasks: bundles.flatMap((bundle) => bundle.tasks),
+          careLogs: bundles.flatMap((bundle) => bundle.careLogs),
+          shows: bundles.flatMap((bundle) => bundle.shows),
+          feedBatches: [],
+          feedAllocations: [],
+          ledgerEntries: [],
+          processingLogs: [],
+          youthProjectBooks: [],
+          clientContacts: [],
+          waitlistEntries: [],
+          animalReservations: [],
+          woolHarvests: [],
+          mileageLogs: [],
+          journalEntries: [],
+          judgeClubs: [],
+          judgeAssignments: [],
+          judgeExpenses: [],
+        }
+      );
+      await deps.adapterRef.current!.replaceSnapshot(report.snapshot);
+      await deps.reloadFromAdapter();
+      const animalCount = bundles.reduce((sum, bundle) => sum + bundle.animals.length, 0);
+      deps.notify(
+        `Loaded sample data for ${bundles
+          .map((bundle) => bundle.speciesProfile.name)
+          .join(', ')} (${animalCount} sample animals).`
+      );
+    } catch (err) {
+      deps.reportPersistenceFailure('load sample data', err);
+    }
+  });
+}
+
+/**
+ * Removes every sample row in the workspace in one write. Folds the per-species purge over each
+ * species that still holds sample records; only `seed-` rows and the rows hanging off them are ever
+ * touched, so the keeper's own and imported records stay exactly as they were.
+ */
+export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): Promise<void> {
+  return deps.enqueueStoreMutation(async () => {
+    const currentSnapshot = deps.snapshotRef.current;
+    if (!currentSnapshot) return;
+    const { collectSampleSpeciesNames } = await import('../../domain/onboarding');
+    const { purgeSpeciesTestingDataPure } = await import('../../domain/sampleData');
+    const speciesNames = collectSampleSpeciesNames(currentSnapshot);
+    let nextSnapshot = currentSnapshot;
+    const removedAnimalIds = new Set<string>();
+    const removedSpecies: string[] = [];
+    let removedAnimals = 0;
+    let removedRecords = 0;
+    for (const name of speciesNames) {
+      const result = purgeSpeciesTestingDataPure(nextSnapshot, name);
+      if (result.removedTotalRecords === 0) continue;
+      nextSnapshot = result.nextSnapshot;
+      removedSpecies.push(name);
+      removedAnimals += result.removedAnimals;
+      removedRecords += result.removedTotalRecords;
+      for (const id of result.removedAnimalIds) removedAnimalIds.add(id);
+    }
+    if (removedRecords === 0) {
+      deps.notify('No sample records found to remove.');
+      return;
+    }
+    try {
+      await deps.saveSafetyRollingBackup(currentSnapshot);
+      await deps.adapterRef.current!.replaceSnapshot(nextSnapshot);
+      forgetRemovedPhotos(deps, currentSnapshot, nextSnapshot);
+      clearSelectionForRemovedAnimals(deps, removedAnimalIds);
+      await deps.reloadFromAdapter();
+      deps.notify(
+        `Removed ${removedAnimals} sample animals and ${removedRecords} sample records across ${removedSpecies.length} species. Your own records were not touched.`
+      );
+    } catch (err) {
+      deps.reportPersistenceFailure('remove all sample data', err);
+    }
+  });
+}
+
+/** What the Getting Started screen hands the store when it finishes. */
+export interface GettingStartedChoice {
+  workspaceName: string;
+  speciesNames: string[];
+  mode: 'sample' | 'empty' | 'import';
+}
+
+/**
+ * Records the finished Getting Started run: name, chosen species, how the keeper started and the
+ * completion stamp — and seeds the sample herds only when that was the choice. One write, so a
+ * crash cannot leave the stamp set with half the data in place.
+ */
+export async function completeGettingStartedAction(
+  deps: SpeciesDataActionsDeps,
+  choice: GettingStartedChoice
+): Promise<void> {
+  return deps.enqueueStoreMutation(async () => {
+    const currentSnapshot = deps.snapshotRef.current;
+    if (!currentSnapshot) return;
+    try {
+      const { buildSetupCompletionPatch, selectPresetSpeciesProfiles } =
+        await import('../../domain/onboarding');
+      const ts = deps.nowIsoUtc();
+      const settings: WorkspaceSettings = {
+        ...currentSnapshot.settings,
+        ...buildSetupCompletionPatch({
+          workspaceName: choice.workspaceName,
+          mode: choice.mode,
+          completedAtIso: ts,
+        }),
+        updatedAt: ts,
+      };
+      const speciesProfiles = selectPresetSpeciesProfiles(
+        currentSnapshot,
+        choice.speciesNames
+      );
+      let nextSnapshot: WorkspaceSnapshot = {
+        ...currentSnapshot,
+        settings,
+        speciesProfiles,
+      };
+
+      if (choice.mode === 'sample') {
+        const { buildSampleDataForSpecies } = await import('../../domain/sampleData');
+        const bundles = speciesProfiles
+          .map((profile) => buildSampleDataForSpecies(profile.name, profile))
+          .filter((bundle): bundle is NonNullable<typeof bundle> => Boolean(bundle));
+        if (bundles.length > 0) {
+          const { mergeWorkspaceSnapshots } = await import('../../domain/syncAndExports');
+          nextSnapshot = mergeWorkspaceSnapshots(nextSnapshot, {
+            settings,
+            speciesProfiles: bundles.map((bundle) => bundle.speciesProfile),
+            animals: bundles.flatMap((bundle) => bundle.animals),
+            animalPhotos: [],
+            cages: bundles.flatMap((bundle) => bundle.cages),
+            breedings: bundles.flatMap((bundle) => bundle.breedings),
+            tasks: bundles.flatMap((bundle) => bundle.tasks),
+            careLogs: bundles.flatMap((bundle) => bundle.careLogs),
+            shows: bundles.flatMap((bundle) => bundle.shows),
+            feedBatches: [],
+            feedAllocations: [],
+            ledgerEntries: [],
+            processingLogs: [],
+            youthProjectBooks: [],
+            clientContacts: [],
+            waitlistEntries: [],
+            animalReservations: [],
+            woolHarvests: [],
+            mileageLogs: [],
+            journalEntries: [],
+            judgeClubs: [],
+            judgeAssignments: [],
+            judgeExpenses: [],
+          }).snapshot;
+        }
+      }
+
+      await deps.adapterRef.current!.replaceSnapshot(nextSnapshot);
+      await deps.reloadFromAdapter();
+      if (choice.mode !== 'import' && speciesProfiles[0]) {
+        deps.setActiveSpeciesName(speciesProfiles[0].name);
+      }
+      deps.notify(
+        choice.mode === 'sample'
+          ? `Workspace ready — sample herds loaded for ${nextSnapshot.speciesProfiles
+              .filter((sp) => speciesProfiles.some((p) => p.id === sp.id))
+              .map((sp) => sp.name)
+              .join(', ')}.`
+          : choice.mode === 'import'
+            ? 'Workspace ready. Choose a file or platform to import your records.'
+            : 'Workspace ready. Register your first animal when you are.'
+      );
+    } catch (err) {
+      deps.reportPersistenceFailure('finish workspace setup', err);
+    }
+  });
+}
+
 interface SpeciesDataActions {
   exportTimestampedSpeciesBackup: (
     speciesName: string,
@@ -468,6 +699,9 @@ interface SpeciesDataActions {
   ) => Promise<SpeciesMigrationResult | null>;
   seedSpeciesSampleData: (speciesName: string) => Promise<void>;
   seedAllPredefinedSpecies: () => Promise<void>;
+  addSampleData: (speciesNames: string[]) => Promise<void>;
+  removeAllSampleData: () => Promise<void>;
+  completeGettingStarted: (choice: GettingStartedChoice) => Promise<void>;
   deleteSpeciesTestingData: (speciesName: string) => Promise<void>;
   deleteSpeciesNonTestingData: (speciesName: string) => Promise<void>;
   deleteAllSpeciesRecords: (speciesName: string) => Promise<void>;
@@ -502,6 +736,21 @@ export function useSpeciesDataActions(deps: SpeciesDataActionsDeps): SpeciesData
     [ports]
   );
 
+  const addSampleData = useCallback(
+    (speciesNames: string[]) => addSampleDataForSpeciesAction(ports, speciesNames),
+    [ports]
+  );
+
+  const removeAllSampleData = useCallback(
+    () => removeAllSampleDataAction(ports),
+    [ports]
+  );
+
+  const completeGettingStarted = useCallback(
+    (choice: GettingStartedChoice) => completeGettingStartedAction(ports, choice),
+    [ports]
+  );
+
   const deleteSpeciesTestingData = useCallback(
     (speciesName: string) => deleteSpeciesTestingDataAction(ports, speciesName),
     [ports]
@@ -532,6 +781,9 @@ export function useSpeciesDataActions(deps: SpeciesDataActionsDeps): SpeciesData
     migrateAnimalsSpecies,
     seedSpeciesSampleData,
     seedAllPredefinedSpecies,
+    addSampleData,
+    removeAllSampleData,
+    completeGettingStarted,
     deleteSpeciesTestingData,
     deleteSpeciesNonTestingData,
     deleteAllSpeciesRecords,
