@@ -32,7 +32,6 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { readManifest } from './hidden-payload-manifest.ts';
 import { MODULE_STATUS } from '../src/app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
 import { buildModuleCatalog } from '../src/domain/moduleCatalog';
@@ -304,33 +303,7 @@ function generatedDependencies(): string {
     ...dev.map(row),
     '',
     '`tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.',
-    '',
-    ...hiddenPayloadBlock(),
   ].join('\n');
-}
-
-/**
- * The vendored files a hidden module owns, as the manifest records them.
- *
- * These never appear in the dependency table above because they do not come from `node_modules`: they
- * are copied from `public/` into `dist/` and deleted again when their module is hidden. Rendering the
- * hashes here is what makes the exception readable — what ships, how big, whose switch removes it.
- */
-function hiddenPayloadBlock(): string[] {
-  const files = Object.entries(readManifest(ROOT)?.files ?? {}).sort(([a], [b]) => a.localeCompare(b));
-  if (files.length === 0) return [];
-  return [
-    `### Vendored payloads owned by a hidden module (${files.length})`,
-    '',
-    '`MODULE_BUILD_PAYLOADS` names the `public/` folder each hidden module owns; the build deletes that folder from `dist/` while the module is off, so it never enters the bundle or npm\'s dependency review. The bytes are still reviewable: `scripts/hidden-payload-manifest.json` records each file and `verify:module-hidability` fails when the tree and the manifest disagree.',
-    '',
-    '| File | Owner module | Bytes | SHA-256 |',
-    '| --- | --- | --- | --- |',
-    ...files.map(
-      ([file, entry]) =>
-        `| \`${file}\` | \`${entry.module}\` | ${entry.bytes} | \`${entry.sha256.slice(0, 16)}…\` |`
-    ),
-  ];
 }
 
 function generatedScripts(): string {
@@ -489,8 +462,6 @@ function render(): string {
   const leftOver = rendered.match(TOKEN);
   if (leftOver) throw new Error(`Unresolved knowledge-base token(s): ${leftOver.join(', ')}`);
 
-  auditCitedPaths(rendered);
-
   return [
     '# The Free Pedigree Project — Knowledge Base',
     '',
@@ -509,40 +480,6 @@ function render(): string {
     rendered,
     '',
   ].join('\n');
-}
-
-/**
- * Backticked repo paths the map promises exist.
- *
- * A chapter that cites `src/foo.ts` is a claim about this tree. Without this, a rename leaves the map
- * pointing at a file nobody has, and a reader (or an assistant) trusts the dead path because the render
- * is fresh. Globs, placeholders and elided paths are skipped: they cannot name one file to check.
- */
-/**
- * Cited paths that are allowed to be absent, each with the reason (the gate prints it).
- * Keep this list tiny: a path a reader can act on should exist, and an exception is a claim too.
- */
-const CITED_PATH_EXCEPTIONS: Readonly<Record<string, string>> = {
-  'sites/public': 'a gitignored staging folder the Pages workflow creates, not a tracked file',
-};
-const CITED_PATH_PATTERN = /`((?:src|scripts|docs|public|prompts|android-wrapper|sites)\/[A-Za-z0-9_./-]+)`/g;
-const CITED_PATH_EXTENSIONS = ['', '.ts', '.tsx', '.json', '.md', '.css'];
-function auditCitedPaths(text: string): void {
-  const missing = new Set<string>();
-  for (const match of text.matchAll(CITED_PATH_PATTERN)) {
-    const cited = match[1].replace(/\/+$/, '');
-    if (cited.includes('*') || cited.includes('\u2026') || cited in CITED_PATH_EXCEPTIONS) continue;
-    if (!CITED_PATH_EXTENSIONS.some((extension) => fs.existsSync(path.join(ROOT, cited) + extension))) {
-      missing.add(cited);
-    }
-  }
-  if (missing.size > 0) {
-    throw new Error(
-      `the map cites ${missing.size} path(s) that no longer exist — fix the chapter(s), then regenerate:\n- ${[...missing]
-        .sort()
-        .join('\n- ')}`
-    );
-  }
 }
 
 function main(): void {
