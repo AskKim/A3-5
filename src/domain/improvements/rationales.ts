@@ -2966,6 +2966,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     '`list` must enumerate every open plan rather than only claims, and `claim` must warn before taking a plan edited minutes ago; both depend on this pair, so removing it silently restores the claims-only view.',
   'IMP-414#vite.config.ts#1':
     'Removing the script tag is not enough: the refresh runtime imports `injectQuery` from this module, so the only place the socket can be refused is the module itself. Keep the stub ahead of Viteu2019s transform middleware.',
+  'IMP-414#src/app/devHmrClientStub.ts#1':
+    'The stub source moved out of the config so its exports are testable; the served module must still export the client surface the refresh runtime imports.',
   'IMP-415#scripts/verify-agent-config.ts#1':
     'Presence of text is not coherence: a conflicted file carries both sides, so every needle check passes while no platform can follow the result. The marker sweep, the index needles and the load-command invariant are the three ways that hole was open.',
   'IMP-415#prompts/README.md#1':
@@ -3599,7 +3601,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-555#src/storage/webSqliteAdapter.ts#1': "IMP-555's check: the adapter extends the extracted base class, keeps `withLockedWrite`, and leaves no `save*` body behind.",
   'IMP-555#src/storage/webSqliteEntityWrites.ts#1': "IMP-555's check: the entity writes, helpers and abstract lock surface live in the base class, which never imports the adapter.",
 
-  'IMP-566#vite.config.ts#1':
+  'IMP-566#src/app/devHmrClientStub.ts#1':
     "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green.",
   'IMP-566#scripts/knowledge-base.ts#1':
     "The route table must read the deep-link allowlist and module status or it misdescribes who can open a route.",

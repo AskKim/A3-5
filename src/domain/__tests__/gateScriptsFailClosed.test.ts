@@ -20,9 +20,16 @@ const scratchRepo = (): string => {
   return dir;
 };
 
+/**
+ * The gate's own runner, not `npx`: `npx tsx` fails on the supported Node 26 with
+ * `Class extends value undefined` before the script runs, which turned three of these tests red on the
+ * one runtime that ships. The local binary is the same tsx the npm scripts use.
+ */
+const TSX = path.join(REPO, 'node_modules', '.bin', process.platform === 'win32' ? 'tsx.cmd' : 'tsx');
+
 const runGate = (script: string, cwd: string): { code: number; output: string } => {
   try {
-    const output = execFileSync('npx', ['tsx', path.join(REPO, 'scripts', script)], {
+    const output = execFileSync(TSX, [path.join(REPO, 'scripts', script)], {
       cwd,
       encoding: 'utf8',
       stdio: 'pipe',
