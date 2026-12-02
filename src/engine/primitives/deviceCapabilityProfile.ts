@@ -85,6 +85,8 @@ export interface TierStoragePolicy {
   recoveryDumpCap: number;
   rollingIdbCap: number;
   dehydrateMirrorPhotos: boolean;
+  /** How often a save may rebuild the whole-database rolling mirror, tier-scaled to spare low-RAM devices. */
+  rollingMirrorIntervalMs: number;
   compressVaultBackups: boolean;
   maxSafeImportBytesHint: number;
   skipHeavyCanaryZip: boolean;
@@ -100,6 +102,7 @@ export const GENERIC_TIER_STORAGE_POLICIES: Record<DeviceCapabilityTierNumber, T
     recoveryDumpCap: 2,
     rollingIdbCap: 1,
     dehydrateMirrorPhotos: true,
+    rollingMirrorIntervalMs: 60_000,
     compressVaultBackups: true,
     maxSafeImportBytesHint: 8 * 1024 * 1024,
     skipHeavyCanaryZip: true,
@@ -113,6 +116,7 @@ export const GENERIC_TIER_STORAGE_POLICIES: Record<DeviceCapabilityTierNumber, T
     recoveryDumpCap: 2,
     rollingIdbCap: 2,
     dehydrateMirrorPhotos: true,
+    rollingMirrorIntervalMs: 60_000,
     compressVaultBackups: true,
     maxSafeImportBytesHint: 18 * 1024 * 1024,
     skipHeavyCanaryZip: false,
@@ -126,6 +130,7 @@ export const GENERIC_TIER_STORAGE_POLICIES: Record<DeviceCapabilityTierNumber, T
     recoveryDumpCap: 4,
     rollingIdbCap: 3,
     dehydrateMirrorPhotos: true,
+    rollingMirrorIntervalMs: 30_000,
     compressVaultBackups: true,
     maxSafeImportBytesHint: 32 * 1024 * 1024,
     skipHeavyCanaryZip: false,
@@ -138,7 +143,8 @@ export const GENERIC_TIER_STORAGE_POLICIES: Record<DeviceCapabilityTierNumber, T
     manualCap: 12,
     recoveryDumpCap: 4,
     rollingIdbCap: 3,
-    dehydrateMirrorPhotos: false,
+    dehydrateMirrorPhotos: true,
+    rollingMirrorIntervalMs: 15_000,
     compressVaultBackups: true,
     maxSafeImportBytesHint: 64 * 1024 * 1024,
     skipHeavyCanaryZip: false,
@@ -151,7 +157,8 @@ export const GENERIC_TIER_STORAGE_POLICIES: Record<DeviceCapabilityTierNumber, T
     manualCap: 12,
     recoveryDumpCap: 4,
     rollingIdbCap: 3,
-    dehydrateMirrorPhotos: false,
+    dehydrateMirrorPhotos: true,
+    rollingMirrorIntervalMs: 15_000,
     compressVaultBackups: true,
     maxSafeImportBytesHint: 64 * 1024 * 1024,
     skipHeavyCanaryZip: false,
