@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (288 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (289 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (404)
+## Logged Improvements (405)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2475,7 +2475,7 @@ npm run lint && npm run build
 - **Tracked Files:** `scripts/verify-contract-changelog.ts`, `docs/contracts/store-contract.md`, `package.json`
 
 **Automated Invariants Checked:**
-- `docs/contracts/store-contract.md` must contain `## Changelog`, `- Keys: 200`, `- SHA-256:` — *The doc is the gate’s only input; without the declared count, hash and a changelog section the gate has nothing to compare.*
+- `docs/contracts/store-contract.md` must contain `## Changelog`, `- Keys: 201`, `- SHA-256:` — *The doc is the gate’s only input; without the declared count, hash and a changelog section the gate has nothing to compare.*
 - `package.json` must contain `verify:contract` — *A gate that is not in `npm run verify` is a gate nobody runs.*
 
 **Restoration Playbook if Overwritten:**
@@ -4107,7 +4107,7 @@ Status:     active
   - Forbidden regression: `'all-barn-chores'`
 - `scripts/verify-contract-changelog.ts` must contain `storeContract.keys.json`, `docs/contracts/store-contract.md` — *The gate resolves the snapshot and the doc by literal path; renaming the artifacts without moving the constants turns the contract check into a missing-file failure.*
   - Forbidden regression: `barnStoreContract`, `barn-store-contract`
-- `docs/contracts/store-contract.md` must contain `## Changelog`, `- Keys: 200`, `commitBenchEntry` — *The renamed contract doc keeps its declared key count and the changelog line that explains the bench key rename, so the gate still proves the snapshot is intentional.*
+- `docs/contracts/store-contract.md` must contain `## Changelog`, `- Keys: 201`, `commitBenchEntry` — *The renamed contract doc keeps its declared key count and the changelog line that explains the bench key rename, so the gate still proves the snapshot is intentional.*
 
 **Restoration Playbook if Overwritten:**
 1. The calendar identity keys are frozen again at `@pedigree.local`, `pedigree-task-` and `pedigree-task:`. Another rename duplicates every event that already synced, so change them only with an explicit decision and a dedupe plan.
@@ -7044,3 +7044,18 @@ Status:     active
 1. Re-adding a capability probe to `outdatedReasons` restores the false positive; the forbidden substrings in the entry make `verify:improvements` fail if either returns.
 2. If a probe ever should count as age, prove it first: a version floor is testable from a user agent, a silent-failure probe is not — pin the browser and version where it fails and add the reason behind that check.
 3. The banner needs no edit to disappear or return: it renders from `isOutdatedBrowser`, so the fix lives entirely in the assessment.
+
+## 2026-12-01 — A Waived Owner Row Is Carried, Not Deleted
+Why:        The owner said plainly that the personal to-do rows will not be done for this version, did not want them deleted because later versions still owe them, and asked for them to be marked done-for-this-version or bypassed so the release can…
+Changed:    `src/domain/humanAttentionRegister.ts`, `src/components/HumanAttentionRegisterPage.tsx`, `src/components/__tests__/humanAttentionRegisterPage.render.test.tsx`, `scripts/verify-human-register.ts`, `src/domain/milestones.ts`, `src/domain/__tests__/milestones.test.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/humanAttentionRegister.ts` must contain `carriedTo: '0.1.0-alpha.4'`, `except: Object.freeze(['release-dispatch'])`, `HUMAN_REGISTER_BYPASSED_ROW_IDS` — *A waiver must keep the rows and name the version that still owes them. Dropping `carriedTo` turns the waiver into a deletion, and dropping `except` waives the one press only the…*
+- `scripts/verify-human-register.ts` must contain `waived for`, `Bypass: except names` — *The gate counts the waived rows and refuses an `except` id that is not a tickable row, so a typo cannot silently waive nothing.…*
+- `src/domain/milestones.ts` must contain `waived for this pin`, `allow_unacked` — *The release list must say human testing was waived rather than passed, and name the dispatch setting that powers the waiver.…*
+
+**Restoration Playbook if Overwritten:**
+1. To put a row back in the queue, remove it from nothing — it is already listed: drop it from `HUMAN_REGISTER_BYPASS.except` instead, which re-waives it, and add it back to `except` to return it to the queue.
+2. To un-waive the whole pin, delete `HUMAN_REGISTER_BYPASS` and the two page imports; the gate then fails on the missing constant, which is the intended signal to re-derive the queue by hand rather than by memory.
+3. Never tick a row to clear the page: a tick is a claim that the work happened, and `release.yml` still prints the owner checks — the waiver is the `allow_unacked` setting at dispatch, not a tick.
