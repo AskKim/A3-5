@@ -1,0 +1,13 @@
+target_release: v0.1.0-alpha.4
+held_by: 20b18cc
+goal: "Take the largest still-dark, unclaimed real-behaviour surface measured fresh on this tree — `src/domain/geneticsEngine.ts` with 17 dark statements (306, 1069, 1073, 1575-1595, 1757-1837, 1953-2089, 2162/2165) — against `src/components/PWAInstallButton.tsx` (5: 26, 56, 80, 103, 115) and `src/storage/pwaUpdateManager.ts` (2: 300, 360), and raise it with honest public-entry-point tests, touching no floor, exclusion or include-list."
+status:
+  - [TODO] src/domain/__tests__/geneticsEngineFinalArms.test.ts | `geneticsEngine.ts` still has 17 dark statements: the provenance assignment arms that fire only for an inferred (uncommitted) allele, the female-X provenance branches, the parent-without-the-locus helpers, the formatter corner where a supplied Y is not the second slot, and the defensive display helper. Drive what is genuinely reachable through `analyzeAlleleProvenance`, `setLocusInGenotypeString` and the species specs, and record the truly defensive lines as such instead of manufacturing tests for them.
+constraints:
+  - Never weaken a gate, floor, include-list or exclusion to make a row pass, and never silence a compiler error with `as any` / `@ts-ignore` / `@ts-expect-error`.
+  - No snapshots and no guessed expectations: every expected value is read from the real export before it is asserted.
+  - Leave every live hold alone — this slice adds one test file and its registry entry only.
+  - The boot-lock files (`src/main.tsx`, `src/App.tsx`, `index.html`) stay untouched.
+decisions: "Fresh full measurement at d02850c9 (361 files / 3386 tests, all green): geneticsEngine 17 dark, PWAInstallButton 5, pwaUpdateManager 2."
+verified: "pending"
+next_action: "pending"

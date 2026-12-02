@@ -214,3 +214,8 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `development/DestructiveResetLab.tsx` | The developer console's destructive-reset lab section. |
 | `importExport/ExportersSection.tsx` | Hub section 03: the exporter grid and its category icons. |
 | `economics/ledgerDrafts.ts` | The economics ledger's draft types and pure record/form conversions. |
+| `economics/EconomicsHeaderBar.tsx` | The economics header bar and its four section tabs, with the per-section action cluster and the dismissable action notice. |
+| `economics/LedgerTab.tsx` | The expenses, receipts and P&L section: KPI cards, category breakdown, filter bar, ledger table with its two-step delete, and the per-animal/litter margins. |
+| `economics/ProcessingTab.tsx` | The meat and pelt section: butcher-schedule alerts, yield KPIs, the status filter and the harvest log list. |
+| `economics/ProjectsTab.tsx` | The 4-H / FFA section: project book cards with their financial strip and inline feed-log drawer. |
+| `economics/EconomicsModals.tsx` | The economics overlay stack: ledger editor, receipt lightbox, harvest editor, project editor and the completion report preview. |

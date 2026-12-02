@@ -3546,6 +3546,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The filter counts, filter+sort pass, window slice, carrier maps and COI builder stay pure functions that take plain arrays and maps, so they can be tested without mounting a screen.',
   'IMP-557#src/components/HerdScreen.tsx#1':
     'The screen keeps the same useMemo wrappers and dependency arrays over the extracted selectors, so hook order and re-render reuse are unchanged while the maths lives in a module.',
+  'IMP-568#src/components/economics/EconomicsHeaderBar.tsx#1': 'The header keeps the four tabs and their selected state.',
+  'IMP-568#src/components/economics/LedgerTab.tsx#1': 'The ledger tab keeps its KPIs, filters and table in one module.',
+  'IMP-568#src/components/economics/ProcessingTab.tsx#1': 'The processing tab keeps its schedule alert and harvest list.',
+  'IMP-568#src/components/economics/ProjectsTab.tsx#1': 'The projects tab keeps the project card and its feed drawer.',
+  'IMP-568#src/components/economics/EconomicsModals.tsx#1': 'Every economics modal is declared once, in one overlay module.',
+  'IMP-568#src/components/EconomicsLedgerScreen.tsx#1': 'The screen composes the five modules and keeps only state and handlers.',
   'IMP-559#src/components/herd/AnimalProfileView.tsx#1': 'The profile page renders bindings and never imports the screen.',
   'IMP-559#src/components/herd/HerdListCard.tsx#1': 'The list card, rows and empty state stay a props-typed module.',
   'IMP-559#src/components/herd/HerdBulkActionBar.tsx#1': 'The bulk bar keeps its labels and its store calls.',

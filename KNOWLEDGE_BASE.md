@@ -104,15 +104,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1471 TypeScript/TSX/CSS files, 250,590 lines.
-- **Tests:** 362 test files, 91,839 lines, run by Vitest.
-- **Module split:** 1471 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1401 content-specific modules.
+- **Source files:** 1478 TypeScript/TSX/CSS files, 251,733 lines.
+- **Tests:** 367 test files, 92,094 lines, run by Vitest.
+- **Module split:** 1478 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1408 content-specific modules.
 - **npm scripts:** 70 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1126 | 111,427 |
-| `src/components/` | 134 | 76,949 |
+| `src/domain/` | 1128 | 111,547 |
+| `src/components/` | 139 | 77,972 |
 | `src/storage/` | 37 | 19,699 |
 | `src/hooks/` | 64 | 17,716 |
 | `src/engine/` | 37 | 11,886 |
@@ -134,14 +134,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 2.5% |
 | Non-content features (`src/features/`) | 21 | 1.4% |
 | Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1126 | 76.5% |
+| Domain engines (`src/domain/`) | 1128 | 76.3% |
 | App composition (`src/app/`) | 35 | 2.4% |
 | Storage adapters (`src/storage/`) | 37 | 2.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 64 | 4.4% |
-| UI screens (`src/components/`) | 134 | 9.1% |
+| State hooks (`src/hooks/`) | 64 | 4.3% |
+| UI screens (`src/components/`) | 139 | 9.4% |
 | Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1471 | 100% |
+| **Total** | 1478 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1122,8 +1122,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@tailwindcss/vite` | `^4.3.5` | 2 | Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain. |
 | `@vitejs/plugin-react` | `^6.3.0` | 2 | JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform. |
 | `fflate` | `^0.8.3` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.83.0` | 95 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 181 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.83.0` | 100 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 186 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 16 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 5 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1286,12 +1286,13 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 465 entries and renders 412 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 466 entries and renders 413 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
 | 2026-12-02 | Imported Numbers Read A Decimal Comma Instead Of Rescaling It |
 | 2026-12-02 | An Inch Mark In A Cell Stops Swallowing The Next Row |
+| 2026-12-02 | The Economics Screen Is A Composition Shell |
 | 2026-12-02 | The Update Machinery Answers Even When Nothing Happens |
 | 2026-12-02 | The Project Describes Itself, and the Dev Preview Is Styled |
 | 2026-12-02 | Two Gates That Reported PASS On A Real Violation Now Fail Closed |
@@ -1301,7 +1302,6 @@ The registry holds 465 entries and renders 412 contract-shaped, dated ledger ent
 | 2026-12-02 | The Herd Screen Is A Composition Shell |
 | 2026-12-02 | The Boot Path Says What Happened |
 | 2026-12-02 | The Herd List Derives In Its Own Module |
-| 2026-12-02 | The Genetics Remainder Reads Like The Screen |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 
