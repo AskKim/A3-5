@@ -3270,4 +3270,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The dashboard must mount the extracted chips with the same unassign handler and busy test, or a slow unassign can be pressed twice.',
   'IMP-495#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The render test is what keeps the extracted chips reachable from the housing view after the split.',
+  'IMP-499#src/components/speciesDashboard/CagesNewCageForm.tsx#1':
+    'The Add Location form is exported on its own so it can be rendered without the hub, while the field state, the advanced-section flag and the submit lock stay with the screen.',
+  'IMP-499#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted form with the same submit handler and advanced flag, or a typed field or an open section is lost on re-render.',
+  'IMP-499#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test proves the extracted form is still reachable from the housing view after the split.',
+  'IMP-500#src/components/speciesDashboard/SpeciesShowsHeader.tsx#1':
+    'The shows header is exported on its own so the show list can be rendered without the hub, while the add-show editor and reorder controls stay with the screen.',
+  'IMP-500#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted header with the same add-show and reorder wiring, or the header loses its only actions.',
+  'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test is what keeps the extracted shows header visible with its Add Show action inside the hub.',
 };
