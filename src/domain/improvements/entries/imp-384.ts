@@ -52,10 +52,10 @@ export const IMP_384: ImprovementEntry = {
         'The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.',
     },
     {
-      filePath: 'docs/plans/handoff-structural-debt.yaml',
-      requiredSubstrings: ['In use, not dead', 'developmentScreenStoreProps.ts'],
+      filePath: 'src/components/speciesDashboardStoreProps.ts',
+      requiredSubstrings: ['bindSpeciesDashboardActions'],
       rationale:
-        'That plan instructed a chat to adopt or delete a layer three builders already import; the corrected premise is what stops the deletion from being attempted.',
+        'That plan instructed a chat to adopt or delete a layer three builders already import; the corrected premise is why it was adopted instead of deleted. The plan finished and was deleted (IMP-430), so the pin follows the code that proves the layer is in use.',
     },
   ],
 };
