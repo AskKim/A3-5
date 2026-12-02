@@ -51,6 +51,17 @@ describe('PWAInstallButton — the iOS guide', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('closes the instructions on Escape, the dialog hook’s own close path', () => {
+    renderWithPort(<PWAInstallButton />, basePort({ isIos: true }));
+
+    fireEvent.click(screen.getByRole('button', { name: /install on ios/i }));
+    expect(screen.getByRole('dialog', { name: /install on iphone or ipad/i })).toBeTruthy();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('renders nothing on a browser that offers no way to install', () => {
     const { container } = renderWithPort(<PWAInstallButton />, basePort());
 
