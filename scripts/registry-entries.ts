@@ -59,6 +59,8 @@ const ENTRY_EXPORT = /^export const (IMP_\d{3,}): ImprovementEntry = \{/m;
 const ENTRY_CLAIM_TOKEN = /^\s*claimToken:\s*'([^']+)',?\s*$/m;
 /** An `INVARIANT_RATIONALES` key, quote included, so a move keeps the file's style. */
 const RATIONALE_KEY = /(['"])IMP-(\d{3,})#/g;
+/** One whole key line, for the duplicate scan that must run when `tsc` cannot parse the file. */
+const RATIONALE_LINE = /^ {2}'(IMP-\d{3,}#[^']+)':/gm;
 
 /**
  * The first id allocated under the claim rule. Entries below it predate `improvements:id -- claim`;
@@ -79,6 +81,33 @@ const pad = (value: number) => String(value).padStart(3, '0');
 const exportNameFor = (number: number) => `IMP_${pad(number)}`;
 
 const problems: string[] = [];
+
+/**
+ * A duplicated `INVARIANT_RATIONALES` key is a TypeScript error (TS1117) with no context: the reader
+ * gets "an object literal cannot have multiple properties with the same name" and no idea which entry
+ * to open. It happens when two chats' explanation blocks are both kept through a merge, and the tree
+ * cannot compile while it lasts — so this scan runs here, in the one tool that reads the file as
+ * text and still runs on a red tree, and names the keys.
+ *
+ * It is a problem rather than a fix: which of two different sentences should survive is a decision
+ * about the entry, not something a generator may guess.
+ */
+function duplicateRationaleKeys(): string[] {
+  if (!fs.existsSync(RATIONALES_FILE)) return [];
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const match of fs.readFileSync(RATIONALES_FILE, 'utf8').matchAll(RATIONALE_LINE)) {
+    if (seen.has(match[1])) duplicates.add(match[1]);
+    else seen.add(match[1]);
+  }
+  return [...duplicates].sort();
+}
+
+for (const key of duplicateRationaleKeys()) {
+  problems.push(
+    `rationales.ts holds ${key} twice — keep the sentence that matches the entry and delete the other line (a duplicate key fails \`tsc\`, so no gate can run until it is gone)`
+  );
+}
 
 /** Ids owned by the frozen `registry-part-0N.ts` arrays; a new entry must sort after all of them. */
 function partEntryNumbers(): number[] {
@@ -512,6 +541,8 @@ for (const entry of entries) {
 }
 
 if (FIX_IDS && problems.length > 0 && problems.every((problem) => /reuses|in step/.test(problem))) {
+  // Refused while anything else is red: a renumber on a tree with duplicate keys or a bad module
+  // would move files onto ids whose ownership has not been settled yet.
   entries = fixIds(entries);
   problems.length = 0;
 }
