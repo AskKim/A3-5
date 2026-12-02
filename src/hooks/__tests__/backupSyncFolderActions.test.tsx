@@ -89,6 +89,11 @@ async function bootStore() {
   mountedViews.push(view);
   await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
   await waitFor(() => expect(view.result.current.snapshot).not.toBeNull(), { timeout: 10_000 });
+  // The folder status hydrates after the snapshot; a case that captured it earlier saw `null`
+  // and then compared it with the object a disconnect returns.
+  await waitFor(() => expect(view.result.current.backupSyncStatus).not.toBeNull(), {
+    timeout: 10_000,
+  });
   return view;
 }
 
