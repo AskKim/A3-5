@@ -40,7 +40,6 @@ export const HelpDocumentationModal = lazyNamedRoute<
   'Documentation & Species Guides'
 );
 
-import type { AppProps } from '../App';
 
 import { ROUTES } from './routes';
 import { normalizeCalendarSyncSettings } from '../domain/models';
