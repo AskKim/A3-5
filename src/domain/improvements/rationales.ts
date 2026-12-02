@@ -15,24 +15,24 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-576#src/storage/offThreadWorkerClient.ts#1':
-    "The check is one invariant of IMP-576 (`A Timed-Out Background Job Rejects Instead Of Hanging Forever`): the tokens `// Do NOT delete this job first`, `Archive operation timed out in background worker.` in src/storage/offThreadWorkerClient.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
-  'IMP-576#src/storage/__tests__/workerTimeoutRejectsJob.test.ts#1':
-    "The check is one invariant of IMP-576 (`A Timed-Out Background Job Rejects Instead Of Hanging Forever`): the tokens `rejects the timed-out job with the timeout reason instead of leaving it pending`, `rejects every job in flight when one of them times out` in src/storage/__tests__/workerTimeoutRejectsJob.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-113#src/components/ImportExportHubScreen.tsx#1':
+    "The check is one invariant of IMP-113 (`Bulk Conflict Resolution Is Reachable From the Review Log`): the tokens `BULK_RESOLVE_LOCK_KEY` in src/components/ImportExportHubScreen.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-575#src/storage/sqliteRowWriters.ts#1':
     "The check is one invariant of IMP-575 (`A Metadata-Only Save Keeps The Tag And Receipt Photo Previews`): the tokens `const thumbBlanked = f.tagPhotoThumbnailDataUrl === '';`, `if (!f.tagPhotoPurgedAtIso && (thumbBlanked || (!safePhoto && safeThumb))) {`, `'tag_photo_thumbnail_data_url',`, `if (thumbBlanked || (!safePhoto && safeThumb)) {` in src/storage/sqliteRowWriters.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-575#src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts#1':
     "The check is one invariant of IMP-575 (`A Metadata-Only Save Keeps The Tag And Receipt Photo Previews`): the tokens `keeps both feed tag columns when a hydrated row comes back without images`, `keeps both receipt columns when a hydrated row comes back without images`, `still clears the image when both fields are absent, and when a tag photo is purged` in src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-576#src/storage/offThreadWorkerClient.ts#1':
+    "The check is one invariant of IMP-576 (`A Timed-Out Background Job Rejects Instead Of Hanging Forever`): the tokens `// Do NOT delete this job first`, `Archive operation timed out in background worker.` in src/storage/offThreadWorkerClient.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-576#src/storage/__tests__/workerTimeoutRejectsJob.test.ts#1':
+    "The check is one invariant of IMP-576 (`A Timed-Out Background Job Rejects Instead Of Hanging Forever`): the tokens `rejects the timed-out job with the timeout reason instead of leaving it pending`, `rejects every job in flight when one of them times out` in src/storage/__tests__/workerTimeoutRejectsJob.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-566#vite.config.ts#1':
-    "The check is one invariant of IMP-566 (`The Project Describes Itself, and the Dev Preview Is Styled`): the tokens `export const updateStyle = (id, content) => {`, `el.setAttribute('data-vite-dev-id', id);`, `styleElements.set(id, el);` in vite.config.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green.",
   'IMP-026#src/components/ImportExportHubScreen.tsx#1':
     'The archive export lock stays on the screen, which owns the state it guards; the extracted backup panel receives it as a binding.',
   'IMP-030#src/components/ImportExportHubScreen.tsx#1':
     'The screen still composes the hub and still hands BUILTIN_NON_NATIVE_EXPORTERS to the exporters section.',
   'IMP-045#src/components/ImportExportHubScreen.tsx#1':
     'stagedOcrPreview stays on the screen, which owns the staged preview state the extracted imports panel edits through its props.',
-  'IMP-113#src/components/ImportExportHubScreen.tsx#1':
-    'BULK_RESOLVE_LOCK_KEY stays on the screen so the bulk control and a row click share one lock identity across the extracted panel.',
   'IMP-538#scripts/merge-chunk-budget.mjs#1':
     'A conflicted budget has exactly one safe resolution, so asking a person is the defect: every ceiling is compared upward, which makes max per key the only answer that cannot hide a regression, and `--write-budget` re-records the true number afterwards.',
   'IMP-538#.gitattributes#1':
@@ -3602,8 +3602,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-540#src/storage/__tests__/webSqliteAdapterDarkPaths.test.ts#1':
     "The JSON fallback is the arm that keeps the app usable when SQLite cannot start, so every collection is driven through it rather than trusting the primary engine's tests.",
   'IMP-572#src/components/ImportExportHubScreen.tsx#1':
-    'The header is where the hub is named and where a section is chosen; its jump bar must keep marking the active tab and moving the screen.',
-
+    'The screen composes the six modules in the original order, so the hub renders one flat list of sections and no markup moved into a wrapper.',
   'IMP-026#src/components/hub/useHubBackupActions.ts#1':
     'Every archive download in the extracted backup action group still runs through archiveExportLock.runLocked, so a double tap cannot start two exports.',
   'IMP-026#src/components/hub/useHubImportActions.ts#1':
@@ -3615,7 +3614,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-045#src/components/hub/HubImportsPanel.tsx#1':
     'ImportExportHubScreen Section 02 must mount PedigreeOcrScannerPanel connected to ExternalImporterPanel.',
   'IMP-113#src/components/hub/HubSyncPanel.tsx#1':
-    'The bulk resolver is worthless if no control reaches it, and an unlocked bulk run can interleave with a row click.',
+    'BULK_RESOLVE_LOCK_KEY stays on the screen so the bulk control and a row click share one lock identity across the extracted panel.',
   'IMP-155#src/components/hub/useHubImportActions.ts#1':
     'The import hub raises async-error toasts; it must do so through the port rather than importing the log store.',
   'IMP-396#src/components/hub/HubImportsPanel.tsx#1':
