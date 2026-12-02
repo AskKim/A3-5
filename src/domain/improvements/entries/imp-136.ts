@@ -35,7 +35,16 @@ export const IMP_136: ImprovementEntry = {
     },
     {
       filePath: 'src/storage/webSqliteAdapter.ts',
-      requiredSubstrings: ["from './sqliteSnapshotReaders'", 'deleteRowsForIds', 'writeRowsInTransaction'],
+      requiredSubstrings: [
+        'from \'./sqliteSnapshotReaders\'',
+      ],
+    },
+      {
+      filePath: 'src/storage/webSqliteEntityWrites.ts',
+      requiredSubstrings: [
+        'deleteRowsForIds',
+        'writeRowsInTransaction',
+      ],
     },
   ],
 };

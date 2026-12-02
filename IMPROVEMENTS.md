@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (520)
+## Logged Improvements (521)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3314,4 +3314,10 @@ Status:     active
 Id:         IMP-554
 Why:        A breeder reads the shorthand genotype and the Coat Explorer verdict before breeding; the chinchilla lethals and the ferret deafness warning are the answers that must never be missing, and a queen’s proven X is what turns a half-filled…
 Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineRemainder.test.ts`, `docs/plans/handoff-coverage-genetics-rest.yaml`, `src/domain/improvements/claims/IMP-554.json`, `src/domain/improvements/entries/imp-554.ts`, `src/domain/improvements/prose/imp-554.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Adapter Writes Entities Through One Base Class
+Id:         IMP-555
+Why:        Let someone change how one record type is written, or add another, without scrolling past sixty near-identical methods for the other forty record types.
+Changed:    `src/storage/webSqliteAdapter.ts`, `src/storage/webSqliteEntityWrites.ts`, `src/storage/__tests__/webSqliteEntityWrites.test.ts`, `src/domain/improvements/entries/imp-555.ts`, `src/domain/improvements/prose/imp-555.ts`, `src/domain/improvements/claims/IMP-555.json`
 Status:     active
