@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1430
+- **Total Non-Test Source Modules:** 1431
 - **Reusable Framework (non-content-specific):** 70 (4.9%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 21
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1360 (95.1%)
-  - Domain Engines (`src/domain/`): 1095
+- **Content-Specific Modules:** 1361 (95.1%)
+  - Domain Engines (`src/domain/`): 1096
   - App Composition & Configs (`src/app/`): 35
   - Storage Adapters & Workers (`src/storage/`): 33
   - Native Bridge (`src/native/`): 1
@@ -121,9 +121,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1360)
+## 2. Content-Specific Modules (1361)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (1095)
+### Domain Engines & Compatibility Facades (`src/domain/`) (1096)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -168,6 +168,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/importers/csvStarterTemplate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/herdBossImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/herdBossNormalization.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/herdBossRunState.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/herdBossTables.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/importerTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pdfScanExtractor.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

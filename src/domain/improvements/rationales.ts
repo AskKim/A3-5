@@ -2047,7 +2047,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The inventory is the extraction map; a contract name that does not exist makes the extraction read as if the storage boundary were already branded.',
   'IMP-238#src/domain/__tests__/herdBossPhotoStaging.test.ts#1':
     'The two folder paths are the regression for the shared-photo defect; the deferred-sample list and the missing-archive warning are the counters that stop a lost photo from being silent.',
-  'IMP-238#src/domain/importers/herdBossImporter.ts#1':
+  'IMP-238#src/domain/importers/herdBossRunState.ts#1':
     'Removing this guard silently restores one image being staged onto two animals as their primary photo, which no other test notices.',
   'IMP-238#vitest.config.ts#1':
     'The domain floors this slice raised, and the global floors it measured against, pinned once in the newest entry so a later ratchet edits one place; older entries carry shape tokens.',
@@ -3400,6 +3400,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`205-key public surface`, `1,726`) are what keep that promise in `src/hooks/workspaceStore/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-529#src/domain/importers/herdBossImporter.ts#1':
     'The importer is now a runner over named passes, so a failure names the pass that broke instead of one anonymous import body.',
+  'IMP-529#src/domain/importers/herdBossRunState.ts#1':
+    'Preparation moved to its own module so the tables can name the state it returns without importing the importer back; the exported type is what keeps both passes on one shape.',
   'IMP-531#sites/README.md#1':
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`## What each file does`, `npm run sites:stage`, `gitignored`) are what keep that promise in `sites/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-531#.github/WORKFLOWS_GUIDE.md#1':
