@@ -26,7 +26,7 @@ Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, 
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (318 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (321 improvements).
 
 ## Topics
 
@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (449)
+## Logged Improvements (453)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4266,6 +4266,16 @@ Why:        Stop three callers from each carrying their own copy of the same twe
 Changed:    `src/domain/models.ts`, `src/components/BreedingScreen.tsx`, `src/domain/importers/herdBossImporter.ts`, `src/hooks/workspaceStore/useBreeding.ts`, `src/domain/__tests__/createEmptyAnimal.test.ts`, `src/domain/improvements/entries/imp-460.ts`, `src/domain/improvements/prose/imp-460.ts`, `src/domain/improvements/claims/IMP-460.json`
 Status:     active
 
+## 2026-12-02 — One Runner Owns The Tracked IndexedDB Transaction
+Why:        Keep the active-transaction bookkeeping in one place so a new sync-channel write cannot forget to untrack on one of the three arms.
+Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/runTrackedTx.test.ts`, `src/domain/improvements/entries/imp-461.ts`, `src/domain/improvements/prose/imp-461.ts`, `src/domain/improvements/claims/IMP-461.json`
+Status:     active
+
+## 2026-12-02 — The Outbox Envelope Is Built In One Place
+Why:        Make the outbox envelope one construction, so a new entity write cannot omit the device id, logical counter, timestamp or record revision.
+Changed:    `src/domain/syncOutbox.ts`, `src/hooks/workspaceStore/useEntityAdapters.ts`, `src/hooks/workspaceStore/useSpeciesProfileWrites.ts`, `src/hooks/workspaceStore/useTaskCalendarActions.ts`, `src/domain/__tests__/buildDiffEnvelope.test.ts`, `src/domain/improvements/entries/imp-462.ts`, `src/domain/improvements/prose/imp-462.ts`, `src/domain/improvements/claims/IMP-462.json`
+Status:     active
+
 ## 2026-12-02 — A New Field Must Be Classified Before It Multiplies
 Why:        The owner asked for every remaining cleanup idea to be executed, and warned about the one failure that has repeatedly made this log worse: it runs away in size whenever a field is added to it.…
 Changed:    `src/domain/improvements/registryBudget.ts`, `src/domain/improvements/budget.json`, `src/domain/__tests__/registryBudget.test.ts`, `scripts/verify-improvements.ts`, `src/domain/improvements/README.md`, `src/domain/improvements/claims/IMP-465.json`, `src/domain/improvements/entries/imp-465.ts`, `src/domain/improvements/prose/imp-465.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
@@ -4289,4 +4299,14 @@ Status:     active
 ## 2026-12-02 — One Backup Reader Per Entity Family
 Why:        Restoring a backup is the one path where the app is trusted with everything a breeder has ever recorded, and it lived in a single function nobody could review one collection at a time.…
 Changed:    `src/domain/syncAndExports.ts`, `src/domain/workspaceBackupParsing.ts`, `src/domain/improvements/claims/IMP-475.json`, `src/domain/improvements/entries/imp-475.ts`, `src/domain/improvements/prose/imp-475.ts`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — A Failed Save, Unreadable Import, Lost Read And Silent Bridge Say So
+Why:        The 2026-12-01 audit found 103 silent catches that no test executed, and these four slices were the ones where silence costs the user something they can see: a save that did not happen, animals missing after an import, a delta re-sent from…
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/persistenceFailureReporting.test.tsx`, `src/domain/importers/herdBossImporter.ts`, `src/domain/__tests__/herdBossImporter.test.ts`, `src/storage/localSyncChannels.ts`, `src/storage/opfsStorage.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/storageProtection.ts`, `src/engine/storage/opfsStream.ts`, `src/hooks/useLastRouteMemory.ts`, `src/storage/weatherForecast.ts`, `src/storage/__tests__/silentReadFailures.test.ts`, `src/engine/bridge/platformBridge.ts`, `src/engine/bridge/__tests__/platformBridgeFailureDiagnostics.test.ts`, `src/native/pedigreeBridge.ts`, `src/native/pedigreeBridge.test.ts`, `src/storage/reminderScheduler.ts`, `src/storage/__tests__/reminderScheduler.test.ts`, `src/app/ports/incomingFile.tsx`, `src/app/ports/__tests__/incomingFilePort.test.ts`, `docs/agent/SILENT_CATCH_REASONS.md`, `src/domain/improvements/claims/IMP-481.json`, `src/domain/improvements/entries/imp-481.ts`, `src/domain/improvements/prose/imp-481.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Make Every Module Hidability A Gate, Not A Habit
+Why:        After the audit answered "which other route-less modules ship code a staying screen imports?", the owner asked for every finding to become a handoff — including the rule that a newly created module must be constructed so the hider can…
+Changed:    `src/app/moduleHiderIds.ts`, `src/app/moduleSharedCode.ts`, `src/app/adminModuleReference.ts`, `src/app/README.md`, `src/app/__tests__/moduleHidability.test.ts`, `src/app/__tests__/hiddenOmissionPlan.test.ts`, `scripts/module-hidability.ts`, `scripts/verify-module-hidability.ts`, `scripts/hidden-omission-plan.ts`, `scripts/prerender.ts`, `scripts/siteIdentity.ts`, `scripts/verify-hidden-omission.ts`, `scripts/verify-hidden-builds.ts`, `scripts/verify-indexability.ts`, `vite.config.ts`, `package.json`, `.github/workflows/ci.yml`, `AGENTS.md`, `docs/agent/AGENT_READING_MAP.md`, `scripts/README.md`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/entries/imp-482.ts`, `src/domain/improvements/prose/imp-482.ts`, `src/domain/improvements/claims/IMP-482.json`, `IMPROVEMENTS.md`
 Status:     active

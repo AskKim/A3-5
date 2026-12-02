@@ -3071,12 +3071,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Both settings are optional and additive on purpose: an older build must round-trip a newer backup without dropping the flag that keeps Getting Started from re-prompting.',
   'IMP-454#src/storage/sqliteRowWriters.ts#1':
     'The fields only survive a save and a restart if the writer emits them; the mapper alone would read a key nothing writes.',
-  'IMP-465#src/domain/improvements/registryBudget.ts#1':
-    'The policy is what makes a new field a compile error, and the per-entry allowance is what separates one more fix from one more field on all of them; removing either returns the registry to runaway growth.',
-  'IMP-465#scripts/verify-improvements.ts#1':
-    'The gate has to measure the tree itself and be the only way a cap moves, or the budget becomes a comment that drifts from the payload it describes.',
-  'IMP-465#src/domain/improvements/README.md#1':
-    'The folder README is what a chat reads before adding a field; a guard it does not mention is a surprise failure in somebody else’s commit.',
   'IMP-012#src/hooks/workspaceStore/useSyncOutbox.ts#1':
     'A failed outbox hydration is what leaves a device with records but no queued writes; the corrective-action log line is how that recovery is visible afterwards.',
   'IMP-017#src/hooks/workspaceStore/usePhotoCache.ts#1':
@@ -3099,12 +3093,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The scheduler module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
   'IMP-053#src/hooks/workspaceStore/useCareLogActions.ts#1':
     'The bench module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
-  'IMP-466#src/domain/improvements/rationales.ts#1':
-    'The map is the only home for an explanation after this row, so an entry whose key is missing leaves its invariant unexplained and the suite fails on it — IMP-453 landed that way and its three keys were added here.',
-  'IMP-466#src/domain/improvements/registryBudget.ts#1':
-    'Zero inline bytes and zero dead keys are the ratchet that keeps the evacuation done; without the measure, the next inline rationale or orphan explanation is invisible again.',
-  'IMP-466#src/domain/improvements/README.md#1':
-    'The folder README is what a chat reads before logging; an explanation rule it does not state is a private convention that will be broken.',
   'IMP-469#src/domain/onboarding.ts#1':
     'These are the four decisions rows 3–7 add on top of IMP-454: how many sample rows remain, which species hold them, whether the sample herd fits the device, and what a finished setup writes.',
   'IMP-469#src/components/GettingStartedScreen.tsx#1':
@@ -3141,4 +3129,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The two renamed marketplace fields have to survive the move into the parser module: an older backup that still says breederEmail or askingPriceCents must import without losing the seller contact or the asking price.',
   'IMP-231#src/domain/workspaceBackupParsing.ts#1':
     'The workspace-vocabulary rename is only safe if the reader accepts both names and a real boolean for the onboarding flag; anything stricter drops an existing workspace\'s name on restore.',
+  'IMP-461#src/storage/localSyncChannels.ts#1':
+    'The runner is the only place the transaction is tracked now; if that call disappears, nothing aborts or untracks these transactions and a save can hang on a stalled write.',
+  'IMP-462#src/domain/syncOutbox.ts#1':
+    'The allocator must stay a function reference so each operation gets its own counter; calling it while building the envelope would hand every field in one write the same counter.',
+  'IMP-482#scripts/verify-module-hidability.ts#1':
+    'The gate is what makes a new module declare a way out of the build; dropping the gaps call turns it into a stub-path linter.',
+  'IMP-482#scripts/prerender.ts#1':
+    'The crawl surface follows the switch only while prerender reads the visible set and prunes the copied sitemap; a rebuild of both lists by hand is how a hidden screen keeps its page.',
+  'IMP-482#src/app/moduleSharedCode.ts#1':
+    'The shared-code register is the honest half of "why is this code still here?"; without `keptBy` the gate cannot prove the statement, and the entry becomes an excuse.',
 };
