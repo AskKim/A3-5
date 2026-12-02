@@ -3324,24 +3324,30 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The Cages List Body Moves Out tracks this invariant in `SpeciesCagesList.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
   'IMP-504#src/components/SpeciesDashboardScreen.tsx#1':
     'The Cages List Body Moves Out tracks this invariant in `SpeciesDashboardScreen.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
+  'IMP-509#src/components/speciesDashboard/SpeciesFeedBlock.tsx#1':
+    'The feed inventory card is its own component so the stock and lot figures can render without the hub, with the batch data and handlers passed in.',
+  'IMP-509#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted feed block with the same data and reorder callbacks; an inline copy lets the tested card and the shipped one diverge.',
+  'IMP-509#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test keeps the extracted feed inventory card reachable from the housing view after the split.',
+  'IMP-510#src/components/speciesDashboard/SpeciesShowsList.tsx#1':
+    'The shows list is its own component so each show row can render without the hub, with the shows array and editor/document handlers passed in.',
+  'IMP-510#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted shows list with the same handlers; an inline copy is how the tested list and the shipped one drift.',
+  'IMP-510#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test keeps the extracted shows list reachable from the housing view after the split.',
+  'IMP-511#src/components/speciesDashboard/SpeciesShowEditorHeader.tsx#1':
+    'The show editor header is its own component so the editor chrome can render without the hub, with every value, setter and handler passed in.',
+  'IMP-511#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted editor header with the same handlers; an inline copy lets the tested header and the shipped one diverge.',
+  'IMP-511#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test keeps the extracted show editor header reachable from the housing view after the split.',
   'IMP-504#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The Cages List Body Moves Out tracks this invariant in `speciesDashboardCageAndShow.render.test.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
-  'IMP-509#src/components/speciesDashboard/SpeciesFeedBlock.tsx#1':
-    "The feed card stands alone so the inventory summary renders without the hub, and it must keep the recall warning and the Open Feed Ledger action or a flagged lot loses its only surface on the dashboard.",
-  'IMP-509#src/components/SpeciesDashboardScreen.tsx#1':
-    "The hub must mount the extracted feed card with the same summary and navigation props, or the tested card and the shipped one drift.",
-  'IMP-509#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    "The render test proves the housing view still reaches the extracted feed card after the split.",
-  'IMP-510#src/components/speciesDashboard/SpeciesShowsList.tsx#1':
-    "The shows list is exported on its own and must keep its empty state and its Remark Cards action, which are the only paths a breeder has from the hub into a show result.",
-  'IMP-510#src/components/SpeciesDashboardScreen.tsx#1':
-    "The hub must mount the extracted list with the same edit and delete handlers, or deleting a show from the dashboard stops reaching the store.",
-  'IMP-510#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    "The render test is what keeps the extracted shows list reachable from the hub after the move.",
-  'IMP-511#src/components/speciesDashboard/SpeciesShowEditorHeader.tsx#1':
-    "The show editor header stands alone so the dialog can be laid out without the hub, and it must keep its close control and the compressed e-leg note so a converted editor still explains what the heavy attachment costs.",
-  'IMP-511#src/components/SpeciesDashboardScreen.tsx#1':
-    "The hub must mount the extracted header with the same submit lock and close handler, or a slow save can be triggered twice and a closed editor can be reopened by a stale callback.",
-  'IMP-511#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    "The render test is what keeps the extracted show editor header reachable from the hub after the split.",
+  'IMP-512#src/components/speciesDashboard/SpeciesShowWithdrawalWarning.tsx#1':
+    'The withdrawal warning is exported on its own so the show editor renders it without the hub, while its medication facts stay with the screen.',
+  'IMP-512#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted warning with the same facts, or the tested warning and the shipped one drift.',
+  'IMP-512#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render suite keeps the extracted withdrawal warning reachable from the hub after the split.',
 };

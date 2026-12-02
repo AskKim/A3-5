@@ -172,6 +172,7 @@ import { SpeciesCagesList } from './speciesDashboard/SpeciesCagesList';
 import { SpeciesFeedBlock } from './speciesDashboard/SpeciesFeedBlock';
 import { SpeciesShowsList } from './speciesDashboard/SpeciesShowsList';
 import { SpeciesShowEditorHeader } from './speciesDashboard/SpeciesShowEditorHeader';
+import { SpeciesShowWithdrawalWarning } from './speciesDashboard/SpeciesShowWithdrawalWarning';
 import { BirthCheckoffTray, TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
 
 const SchedulerGantt = lazyNamedRoute<
@@ -2773,54 +2774,12 @@ export function SpeciesDashboardScreen({
                 </div>
               )}
 
-              {pendingShowWithdrawalWarning?.hasConflict && (
-                <div
-                  role="alert"
-                  className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs"
-                >
-                  <div className="flex items-start gap-2">
-                    <ShieldAlert
-                      className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <div className="space-y-1 min-w-0">
-                      <div className="font-semibold text-[var(--workspace-ink)]">
-                        Medication Withdrawal Overlaps Show Date (
-                        {formatReadableDate(pendingShowWithdrawalWarning.showDateIso)})
-                      </div>
-                      <p className="text-[var(--workspace-muted)]">
-                        {pendingShowWithdrawalWarning.conflicts
-                          .map(
-                            (c) =>
-                              `${c.animal.name} (${c.evaluation.medicationSummary}, clears ${formatReadableDate(
-                                c.evaluation.clearDateIso
-                              )})`
-                          )
-                          .join(' · ')}
-                        . Confirm show rules / health fitness before saving.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2">
-                    <button
-                      type="button"
-                      disabled={showSubmitLock.isSubmitting}
-                      onClick={() => setPendingShowWithdrawalWarning(null)}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
-                    >
-                      Adjust Selection
-                    </button>
-                    <button
-                      type="button"
-                      disabled={showSubmitLock.isSubmitting}
-                      onClick={() => void executeSaveShow()}
-                      className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-65"
-                    >
-                      {showSubmitLock.isSubmitting ? 'Saving...' : 'Save Show Anyway'}
-                    </button>
-                  </div>
-                </div>
-              )}
+              <SpeciesShowWithdrawalWarning
+                warning={pendingShowWithdrawalWarning}
+                isSubmitting={showSubmitLock.isSubmitting}
+                onAdjustSelection={() => setPendingShowWithdrawalWarning(null)}
+                onSaveAnyway={() => void executeSaveShow()}
+              />
             </div>
 
             <div className="px-5 py-3.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/60 flex flex-wrap items-center justify-between gap-2">
