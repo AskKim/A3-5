@@ -17,7 +17,7 @@ import type { ImprovementEntry } from '../types';
 
 export const IMP_533: ImprovementEntry = {
   id: 'IMP-533',
-  claimToken: 'dadd8a59-46af-44bd-8309-0652ea4f5e9d',
+  claimToken: '8af1cd81-852c-44e1-aa5a-81b041ed9c75',
   title: 'The Hub Block Map Is One Module Over One Typed Deps',
   category: 'diagnostics-sync',
   release: 'alpha-3',

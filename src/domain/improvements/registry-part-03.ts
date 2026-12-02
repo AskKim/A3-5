@@ -1151,8 +1151,8 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       {
         filePath: 'src/components/SpeciesDashboardScreen.tsx',
         requiredSubstrings: ['SchedulerGantt', 'taskViewMode'],
-        },
-        {
+      },
+      {
         filePath: 'src/components/SpeciesHubBlocks.tsx',
         requiredSubstrings: ['onReconcileOutboxOps'],
       },

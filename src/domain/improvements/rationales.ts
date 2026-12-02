@@ -3367,6 +3367,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-524#src/domain/__tests__/geneticsEngineProvenance.test.ts#1': "The suite must keep pinning the parent credit, the X-chromosome rules and the sandbox refusal to invent a variety, which are the behaviours a breeder acts on.",
   'IMP-530#src/domain/geneticsEngine.ts#1': "The per-species classifiers, the preset builder and hidden-allele inference are the three public answers this entry covers; a rename removes the surface the suite drives.",
   'IMP-530#src/domain/__tests__/geneticsEngineTaxonomy.test.ts#1': "The suite must keep pinning the variety each species prints and the contradictions inference reports, not just that the functions return a string.",
+  'IMP-534#src/components/__tests__/printPreviewCopyFailure.render.test.tsx#1': "The render test must keep driving a failed clipboard copy through the print preview so the fallback the user is offered stays covered.",
+  'IMP-534#src/components/__tests__/animalPhotoGalleryHydrationFailure.render.test.tsx#1': "The render test must keep mounting the gallery with a failing photo hydration so the recovery path is pinned rather than mocked away.",
   'IMP-523#src/components/animalEditor/AnimalEditorPhotoSection.tsx#1': "The check is one invariant of IMP-523 (`The Animal Editor Loses Its Photo, Archive and Species Bodies`): it names the tokens that keep that promise in `src/components/animalEditor/AnimalEditorPhotoSection.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-523#src/components/animalEditor/AnimalEditorArchivePrompt.tsx#1': "The check is one invariant of IMP-523 (`The Animal Editor Loses Its Photo, Archive and Species Bodies`): it names the tokens that keep that promise in `src/components/animalEditor/AnimalEditorArchivePrompt.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-523#src/components/animalEditor/AnimalEditorSpeciesFields.tsx#1': "The check is one invariant of IMP-523 (`The Animal Editor Loses Its Photo, Archive and Species Bodies`): it names the tokens that keep that promise in `src/components/animalEditor/AnimalEditorSpeciesFields.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
@@ -3405,4 +3407,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The Hub Block Map Is One Module Over One Typed Deps: src/components/SpeciesHubBlocks.tsx keeps `export interface SpeciesHubBlockDeps {`, the behaviour this slice pins.',
   'IMP-533#src/components/SpeciesDashboardScreen.tsx#1':
     'The Hub Block Map Is One Module Over One Typed Deps: src/components/SpeciesDashboardScreen.tsx keeps `const hubBlockDeps: SpeciesHubBlockDeps = {`, the behaviour this slice pins.',
+  'IMP-018#src/components/ShellModals.tsx#1':
+    'Hybrid OPFS Storage Vault, Archived Herds, Wiped-Storage Recovery & IDB Migration Guard: src/components/ShellModals.tsx keeps `<WipedStorageRecoveryModal`, the behaviour this slice pins.',
+  'IMP-052#src/components/ShellModals.tsx#1':
+    'Post-Import Bootability, Bundle Hygiene, Atomic SQLite Migrations & Memory Hardening: src/components/ShellModals.tsx keeps `routeKey="calendar-sync-confirm"`, the behaviour this slice pins.',
+  'IMP-055#src/components/ShellModals.tsx#1':
+    'Health Reference Wiki Links, Local Veterinary PDF Folder Pointer & External Backup Reminders: src/components/ShellModals.tsx keeps `HealthReferenceModal`, the behaviour this slice pins.',
+  'IMP-410#src/components/ShellModals.tsx#1':
+    'One Module Per Route, Outside The Boot-Locked Shell: src/components/ShellModals.tsx keeps `lazyNamedRoute`, the behaviour this slice pins.',
+  'IMP-539#src/components/ShellModals.tsx#1':
+    'The Shell Dialogs Live In ShellModals, Not The Boot-Locked App: src/components/ShellModals.tsx keeps `export interface AppShellModalDeps {`, the behaviour this slice pins.',
+  'IMP-539#src/App.tsx#1':
+    'The Shell Dialogs Live In ShellModals, Not The Boot-Locked App: src/App.tsx keeps `<AppShellModals deps={shellModalDeps} />`, the behaviour this slice pins.',
 };

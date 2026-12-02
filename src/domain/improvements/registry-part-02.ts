@@ -101,11 +101,11 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: [
-          '<WipedStorageRecoveryModal',
-          'store.exportCanaryWarning',
-          'Save to Vault',
-        ],
+        requiredSubstrings: ['store.exportCanaryWarning', 'Save to Vault'],
+        },
+        {
+        filePath: 'src/components/ShellModals.tsx',
+        requiredSubstrings: ['<WipedStorageRecoveryModal'],
       },
     ],
   },
@@ -773,8 +773,8 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       {
         filePath: 'src/components/SpeciesDashboardScreen.tsx',
         requiredSubstrings: ['isPalpationTask', 'isBirthCheckTask'],
-        },
-        {
+      },
+      {
         filePath: 'src/components/SpeciesHubBlocks.tsx',
         requiredSubstrings: ['completeBreedingTaskWithOutcome'],
       },

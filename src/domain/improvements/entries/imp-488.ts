@@ -47,14 +47,14 @@ export const IMP_488: ImprovementEntry = {
     {
       filePath: 'src/components/SpeciesDashboardScreen.tsx',
       requiredSubstrings: ['setActiveBirthCheckoffTaskId(null)'],
-      },
-      {
-      filePath: 'src/components/SpeciesHubBlocks.tsx',
-      requiredSubstrings: ['<TaskQuickCheckoff', '<BirthCheckoffTray', 'onSubmit={(e) => {'],
     },
     {
       filePath: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
       requiredSubstrings: ['Palpated +', 'Record ${species.birthEventLabel}', 'Save & Complete'],
+    },
+    {
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
+      requiredSubstrings: ['<TaskQuickCheckoff', '<BirthCheckoffTray', 'onSubmit={(e) => {'],
     },
   ],
 };
