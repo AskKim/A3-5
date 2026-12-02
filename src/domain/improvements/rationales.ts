@@ -3223,4 +3223,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The dashboard keeps the wiring for both trays, including the birth submit and setActiveBirthCheckoffTaskId(null), so the extraction changes where the markup lives and nothing about who clears the active checkoff.",
   'IMP-488#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
     "The suite is what proves both trays still save from the screen: it presses Palpated +, the species-labelled birth record and Save & Complete through the dashboard rather than the component in isolation.",
+  'IMP-476#src/hooks/__tests__/idleMaintenanceEffect.test.tsx#1':
+    "The idle effect is invisible until it is wrong: a paused or failed monthly backup, an unreadable canary and a hidden tab all have to stay pinned here, because a regression in any of them silently stops the vault backup and nothing else in the suite would notice.",
 };
