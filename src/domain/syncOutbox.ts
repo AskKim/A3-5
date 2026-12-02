@@ -21,24 +21,11 @@
 import type { SyncEntityType, SyncOperation } from './inputSanitization';
 export type { SyncEntityType, SyncOperation };
 
-/** Audit row recording two devices writing the same field. */
-export interface SyncConflictEntry {
-  conflict_id: string;
-  entity_type: SyncEntityType;
-  entity_uuid: string;
-  entity_label: string;
-  field_name: string;
-  winning_value: unknown;
-  winning_device_id: string;
-  winning_timestamp: string;
-  losing_value: unknown;
-  losing_device_id: string;
-  losing_timestamp: string;
-  detected_at: string;
-  resolved: boolean;
-  /** When the owner resolved it. Absent on rows resolved before this field existed. */
-  resolved_at?: string;
-}
+/**
+ * The conflict row is declared by the module that produces it (the merge half), so the type does
+ * not point back at this barrel and the two files stay a single direction.
+ */
+export type { SyncConflictEntry } from './syncOutbox/merge';
 
 /** Delta file exchanged between devices. */
 export interface DeltaExportFile {
