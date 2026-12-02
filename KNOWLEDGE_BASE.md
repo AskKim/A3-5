@@ -104,16 +104,16 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1496 TypeScript/TSX/CSS files, 253,174 lines.
-- **Tests:** 378 test files, 93,010 lines, run by Vitest.
-- **Module split:** 1496 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1426 content-specific modules.
+- **Source files:** 1492 TypeScript/TSX/CSS files, 253,027 lines.
+- **Tests:** 382 test files, 96,857 lines, run by Vitest.
+- **Module split:** 1492 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1422 content-specific modules.
 - **npm scripts:** 70 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1140 | 112,143 |
+| `src/domain/` | 1136 | 112,035 |
 | `src/components/` | 145 | 78,768 |
-| `src/storage/` | 37 | 19,748 |
+| `src/storage/` | 37 | 19,709 |
 | `src/hooks/` | 64 | 17,716 |
 | `src/engine/` | 37 | 11,886 |
 | `src/app/` | 35 | 3,553 |
@@ -134,14 +134,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 2.5% |
 | Non-content features (`src/features/`) | 21 | 1.4% |
 | Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1140 | 76.2% |
+| Domain engines (`src/domain/`) | 1136 | 76.1% |
 | App composition (`src/app/`) | 35 | 2.3% |
 | Storage adapters (`src/storage/`) | 37 | 2.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 64 | 4.3% |
 | UI screens (`src/components/`) | 145 | 9.7% |
 | Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1496 | 100% |
+| **Total** | 1492 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1148,7 +1148,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `jsdom` | `^31.0.1` | 0 | The DOM environment the component and hook suites run in. |
 | `playwright` | `^1.65.1` | 1 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
-| `tsx` | `^4.21.0` | 0 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `tsx` | `^4.21.0` | 1 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 3 | The test runner for the 336 suites under `src/**/__tests__`. |
@@ -1286,13 +1286,10 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 472 entries and renders 419 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 470 entries and renders 417 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
-| 2026-12-02 | A Timed-Out Background Job Rejects Instead Of Hanging Forever |
-| 2026-12-02 | A Metadata-Only Save Keeps The Tag And Receipt Photo Previews |
-| 2026-12-02 | The Coverage Ratchet Closes: Nothing Left Dark Without A Reason |
 | 2026-12-02 | The Import/Export Hub Is A Composition Shell |
 | 2026-12-02 | The Last Provenance Questions And The iPhone Install Guide |
 | 2026-12-02 | Imported Numbers Read A Decimal Comma Instead Of Rescaling It |
@@ -1302,6 +1299,9 @@ The registry holds 472 entries and renders 419 contract-shaped, dated ledger ent
 | 2026-12-02 | The Project Describes Itself, and the Dev Preview Is Styled |
 | 2026-12-02 | Two Gates That Reported PASS On A Real Violation Now Fail Closed |
 | 2026-12-02 | Calendar Exports Fold Content Lines And Normalise An Offset Stamp |
+| 2026-12-02 | The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout |
+| 2026-12-02 | Show Class Brackets Use Calendar Months And The Local Day |
+| 2026-12-02 | The Herd Screen Is A Composition Shell |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 

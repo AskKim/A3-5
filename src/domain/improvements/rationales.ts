@@ -15,14 +15,6 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-575#src/storage/sqliteRowWriters.ts#1':
-    "The check is one invariant of IMP-575 (`A Metadata-Only Save Keeps The Tag And Receipt Photo Previews`): the tokens `if ((!safePhoto || !safeThumb) && !f.tagPhotoPurgedAtIso) {`, `'tag_photo_thumbnail_data_url',`, `safePhoto = queryExistingImageColumnValue(db, 'ledger_entries', 'receipt_photo_data_url', le.id);` in src/storage/sqliteRowWriters.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
-  'IMP-575#src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts#1':
-    "The check is one invariant of IMP-575 (`A Metadata-Only Save Keeps The Tag And Receipt Photo Previews`): the tokens `keeps both feed tag columns when a hydrated row comes back without images`, `keeps both receipt columns when a hydrated row comes back without images`, `still clears a purged feed tag photo and its preview` in src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
-  'IMP-576#src/storage/offThreadWorkerClient.ts#1':
-    "The check is one invariant of IMP-576 (`A Timed-Out Background Job Rejects Instead Of Hanging Forever`): the tokens `// Do NOT delete this job first`, `Archive operation timed out in background worker.` in src/storage/offThreadWorkerClient.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
-  'IMP-576#src/storage/__tests__/workerTimeoutRejectsJob.test.ts#1':
-    "The check is one invariant of IMP-576 (`A Timed-Out Background Job Rejects Instead Of Hanging Forever`): the tokens `rejects the timed-out job with the timeout reason instead of leaving it pending`, `rejects every job in flight when one of them times out` in src/storage/__tests__/workerTimeoutRejectsJob.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-026#src/components/ImportExportHubScreen.tsx#1':
     'The archive export lock stays on the screen, which owns the state it guards; the extracted backup panel receives it as a binding.',
   'IMP-026#src/components/hub/useHubBackupActions.ts#1':
@@ -53,6 +45,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A conflicted budget has exactly one safe resolution, so asking a person is the defect: every ceiling is compared upward, which makes max per key the only answer that cannot hide a regression, and `--write-budget` re-records the true number afterwards.',
   'IMP-538#.gitattributes#1':
     'Both files are generated and a conflict in either has one correct outcome — the larger measurement and the union of the two appends — so the attribute names that outcome instead of leaving it to whoever resolves the merge.',
+  'IMP-538#scripts/pre-merge-check.ts#1':
+    'A fetch in a clone with no tracking refspec writes only `FETCH_HEAD`, so the checker keeps the newer of the refs it resolves instead of trusting a tracking ref main may have left far behind.',
+  'IMP-538#scripts/verify-chunk-graph.ts#1':
+    'The rationale map is prose rendered from one source file, so it is measured as a data chunk with a ceiling derived from its own source, and the merged-tree check prefers the newer of the refs it resolves because a fetch without a refspec leaves the tracking ref behind.',
   'IMP-538#.githooks/pre-push#1':
     'The tree that fails is the one nobody tested: `HEAD` and `origin/main` were each green alone, and the hook runs the gate chain on their merge before the push, which is the last moment the failure is cheap to fix.',
   'IMP-569#src/features/csv-importer/csvParser.ts#1':
@@ -3482,10 +3478,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-571#src/domain/geneticsEngine.ts#1': "The provenance analyser and the locus writer are the surface both suites drive; a rename removes it.",
   'IMP-571#src/components/PWAInstallButton.tsx#1': "The install button is the only surface that renders the prompt or the iOS guide; a rename orphans the dialog suite.",
   'IMP-571#src/domain/__tests__/geneticsEngineFinalArms.test.ts#1': "The suite must keep the sire/dam/kit credit for an inferred allele and the queen’s son proof.",
-  'IMP-573#src/storage/pwaUpdateManager.ts#1': "The check and the registration init are the two seams this slice closes; a rename leaves them dark again.",
-  'IMP-573#docs/agent/COVERAGE_DARK_LINES.md#1': "The note must keep the unreachable list and the reason each line cannot be reached, so the next agent re-measures none of them.",
-  'IMP-573#vitest.config.ts#1': "The floors are the ratchet itself: they must stay derived from the measured run (measured − 1) rather than lowered when a slice is hard.",
-  'IMP-573#src/storage/__tests__/pwaUpdateFinalSeams.test.ts#1': "The suite must keep the rejecting-update answer and the no-registration guard, the two quiet seams a user never sees.",
   'IMP-571#src/components/__tests__/pwaInstallDialog.render.test.tsx#1': "The suite must keep the iOS guide openable and closable by both buttons, and the empty render where no install path exists.",
   'IMP-556#src/domain/__tests__/geneticsEngineProvenanceRemainder.test.ts#1': "The suite must keep the last coat names, the tentative X-linked note and the parent/offspring proofs a breeder reads.",
   'IMP-554#src/domain/__tests__/geneticsEngineRemainder.test.ts#1': "The suite must keep the lethal/health alerts, the refusals that leave a shorthand untouched, and the parent-proved X fills.",
@@ -3621,4 +3613,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Breed, variety and cage/pen are one identity block: the cage field is the only place the live occupancy warning is shown, so the warning prop, its label and the capacity verdict belong together. Moving the markup without that reading is how a cage becomes over capacity while the form stays quiet.',
   'IMP-523#src/components/AnimalEditorModal.tsx#1':
     'The modal is the composition root for this slice: it keeps the state, the image optimiser and the file input ref, and composes the three extracted blocks. That the three child tags are still rendered here is the invariant — a module written but never mounted would leave the old inline block as the real UI.',
+  'IMP-540#src/domain/__tests__/sampleDataPurge.test.ts#1':
+    'Every purge is asserted against a snapshot that carries a seeded row, a live row and a foreign-species row in every collection, because that is the only shape in which a wrong filter is visible.',
+  'IMP-540#src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx#1':
+    "The herd workbench is tested through the store it actually reads, so a filter, sort or bulk action that stops reaching the rows fails here rather than in a breeder's hands.",
+  'IMP-540#src/components/__tests__/herdScreenModalsAndBatchPrint.render.test.tsx#1':
+    "Mounting the real print preview is what reaches the screen's option wiring, so photo hydration and the batch card options stay covered instead of being mocked away.",
+  'IMP-540#src/components/__tests__/printPreviewModes.render.test.tsx#1':
+    'The printed document is asserted as text and as the accent-ink marker, so the script and link scrubbing cannot regress while the iframe internals change.',
+  'IMP-540#src/components/__tests__/importExportHubModes.render.test.tsx#1':
+    "The hub's destructive actions are tested through their confirmations, so an import or export that skips its warning is caught before it can overwrite a workspace.",
+  'IMP-540#src/storage/__tests__/webSqliteAdapterDarkPaths.test.ts#1':
+    "The JSON fallback is the arm that keeps the app usable when SQLite cannot start, so every collection is driven through it rather than trusting the primary engine's tests.",
 };

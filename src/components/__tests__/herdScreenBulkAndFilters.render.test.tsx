@@ -1,0 +1,665 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The herd workbench as a breeder uses it — the six filter tabs and their live
+ * counts, the search box that reaches every indexed field, the sort orders, selecting every shown row
+ * and the bulk bar that archives, restores, compares growth or deletes in two steps. Then the animal
+ * page's warning surfaces: a duplicate-tattoo conflict with its peer link, the ignored soft warning,
+ * the show-honors card with its awards, legs, judge and E-Leg vault, and the offspring links.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `HerdScreen`'s list and animal-page arms only. The print previews, archived-bundle stub, registry
+ * search text and care-log form own their own suites; this one drives the filter/sort/bulk matrix and
+ * the conflict/show blocks, asserting the rows and sentences a breeder reads rather than internals.
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { HerdScreen } from '../HerdScreen';
+import { buildHerdStoreStub } from './support/herdStoreStub';
+import { activeDataFrom } from './activeSpeciesDataFixture';
+import { analyzeWorkspaceAnimalConflicts } from '../../domain/animalConflicts';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+import type { Animal, CareLog, ShowEvent, WorkspaceSnapshot } from '../../domain/models';
+import { addDaysIso, todayDateIso } from '../../domain/models';
+import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+
+const TS = '2026-01-15T12:00:00.000Z';
+const PIXEL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+const willow = makeAnimal('a-doe', {
+  name: 'Willow',
+  sex: 'Female',
+  status: 'Active',
+  tattoo: 'A-9',
+  breed: 'New Zealand',
+  variety: 'Red',
+  cageLocation: 'R-1',
+  registrationNumber: 'REG-77',
+  grandChampionNumber: 'GC-4',
+  birthDateIso: '2025-03-01',
+  forSale: true,
+  askingPriceCents: 4500,
+});
+const cedar = makeAnimal('a-buck', {
+  name: 'Cedar',
+  sex: 'Male',
+  status: 'Active',
+  tattoo: 'C-2',
+  cageLocation: 'R-2',
+  birthDateIso: '2024-06-01',
+  needsAttention: true,
+});
+const pip = makeAnimal('a-junior', {
+  name: 'Pip',
+  sex: 'Female',
+  status: 'Junior',
+  tattoo: 'P-3',
+  variety: 'Blue',
+  cageLocation: 'R-3',
+  birthDateIso: '2026-01-05',
+});
+const hazel = makeAnimal('a-arch', {
+  name: 'Hazel',
+  sex: 'Female',
+  status: 'Archived',
+  tattoo: 'H-4',
+  birthDateIso: '2023-04-01',
+});
+/** Shares Willow's tattoo, so the conflict engine flags both sides of the duplicate. */
+const sage = makeAnimal('a-sage', {
+  name: 'Sage',
+  sex: 'Female',
+  status: 'Active',
+  tattoo: 'A-9',
+  birthDateIso: '2025-05-01',
+});
+/** Willow's recorded offspring. */
+const clover = makeAnimal('a-clover', {
+  name: 'Clover',
+  sex: 'Female',
+  status: 'Junior',
+  tattoo: 'K-8',
+  damId: 'a-doe',
+  birthDateIso: '2026-02-01',
+});
+
+const roster: Animal[] = [willow, cedar, pip, hazel, sage, clover];
+
+const baseLogs: CareLog[] = [
+  {
+    id: 'log-vet',
+    species: 'Rabbit',
+    animalId: 'a-buck',
+    dateIso: todayDateIso(),
+    type: 'Health / Vet',
+    title: 'Deworming',
+    weightGrams: 0,
+    showLegEarned: false,
+    medicationName: 'Ivermectin',
+    withdrawalDays: 3,
+    withdrawalClearDateIso: addDaysIso(todayDateIso(), 3),
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+  },
+];
+
+function showEvent(overrides: Partial<ShowEvent> = {}): ShowEvent {
+  return {
+    id: 'show-1',
+    species: 'Rabbit',
+    name: 'Spring Classic',
+    location: 'Hall B',
+    sanctioningBody: 'ARBA',
+    eventDateIso: '2026-04-11',
+    entryDeadlineIso: '',
+    enteredAnimalIds: ['a-doe'],
+    results: [
+      {
+        animalId: 'a-doe',
+        classPlacement: '1st of 6',
+        awards: ['BOB'],
+        judgeName: 'M. Okafor',
+        judgeNotes: 'Best coat density in the class.',
+        legsEarned: 2,
+        pointsEarned: 12,
+        legCertificateNumber: 'LC-0912',
+        eLegAttachments: [
+          {
+            id: 'eleg-1',
+            fileName: 'leg-0912.png',
+            mimeType: 'image/png',
+            width: 1,
+            height: 1,
+            storedBytes: 68,
+            thumbnailDataUrl: PIXEL,
+            dataUrl: PIXEL,
+            caption: 'Leg 2 of 3',
+            addedAtIso: TS,
+          },
+        ],
+      },
+    ],
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+    ...overrides,
+  };
+}
+
+interface HarnessOptions {
+  selectedAnimalId?: string | null;
+  animals?: Animal[];
+  logs?: CareLog[];
+  shows?: ShowEvent[];
+}
+
+function renderHerd(options: HarnessOptions = {}) {
+  const settings = makeSettings({ preferredUnit: 'grams' });
+  const speciesProfile = makeSpeciesProfile('Rabbit');
+  const animals = options.animals ?? roster;
+  const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
+    settings,
+    speciesProfiles: [speciesProfile],
+    animals,
+    careLogs: options.logs ?? baseLogs,
+    shows: options.shows ?? [],
+  });
+
+  const conflictsByAnimalId = analyzeWorkspaceAnimalConflicts(animals);
+  let conflicted = 0;
+  let activeConflicts = 0;
+  for (const summary of conflictsByAnimalId.values()) {
+    if (summary.hasAnyConflict) conflicted++;
+    if (summary.hasActiveConflict) activeConflicts++;
+  }
+
+  const activeData: ActiveSpeciesData = activeDataFrom(snapshot, 'Rabbit', {
+    animals,
+    activeAnimals: animals.filter((animal) => animal.status !== 'Archived'),
+    archivedAnimals: animals.filter((animal) => animal.status === 'Archived'),
+    herdById: new Map(animals.map((animal) => [animal.id, animal])),
+    conflictsByAnimalId,
+    conflictedAnimalCount: conflicted,
+    activeConflictAnimalCount: activeConflicts,
+  });
+
+  const spies = {
+    onSelectAnimal: vi.fn(),
+    onSaveAnimal: vi.fn(async () => null),
+    onArchiveAnimals: vi.fn(async () => undefined),
+    onDeleteAnimalsBatch: vi.fn(async () => undefined),
+    onCompareGrowthForAnimals: vi.fn(),
+    onDeleteSpeciesTestingData: vi.fn(async () => undefined),
+    onIgnoreConflicts: vi.fn(),
+    onRestoreConflictAlert: vi.fn(),
+  };
+
+  const view = render(
+    <HerdScreen
+      store={buildHerdStoreStub(snapshot, {
+        selectedAnimalId: options.selectedAnimalId ?? null,
+        setSelectedAnimalId: spies.onSelectAnimal,
+        saveAnimal: spies.onSaveAnimal,
+        archiveAnimals: spies.onArchiveAnimals,
+        deleteAnimalsBatch: spies.onDeleteAnimalsBatch,
+        openGrowthCompareForAnimals: spies.onCompareGrowthForAnimals,
+        deleteSpeciesTestingData: spies.onDeleteSpeciesTestingData,
+        ignoreAnimalConflicts: spies.onIgnoreConflicts,
+        restoreAnimalConflictAlert: spies.onRestoreConflictAlert,
+      })}
+      snapshot={snapshot}
+      activeData={activeData}
+      onOpenPedigreeForAnimal={vi.fn()}
+      onConsumeWithdrawalFocus={vi.fn()}
+      onOpenBench={vi.fn()}
+    />
+  );
+  return { ...spies, ...view, snapshot, activeData };
+}
+
+/** A span whose own text (including nested markup) matches, for sentences split by icons. */
+function spanText(pattern: RegExp): HTMLElement {
+  return screen.getByText(
+    (_content, element) => element?.tagName === 'SPAN' && pattern.test(element.textContent ?? '')
+  );
+}
+
+/** Names of the rendered herd rows, in document order. */
+function rowNames(): string[] {
+  return screen
+    .getAllByRole('button')
+    .filter((element) => element.classList.contains('text-left') && element.classList.contains('flex-1'))
+    .map((element) => element.querySelector('span.font-medium')?.textContent?.trim() ?? '');
+}
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('HerdScreen filter tabs and live counts', () => {
+  it('counts every tab from the roster and narrows the rows to the chosen one', () => {
+    renderHerd();
+
+    expect(screen.getByRole('button', { name: 'All (6)' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Does (5)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Bucks (1)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Juniors (2)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Active (5)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'For Sale (1)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Archived (1)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Needs Attention (1)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Withdrawal (1)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Conflicts (2)' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bucks (1)' }));
+    expect(rowNames()).toEqual(['Cedar']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Archived (1)' }));
+    expect(rowNames()).toEqual(['Hazel']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Withdrawal (1)' }));
+    expect(rowNames()).toEqual(['Cedar']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Needs Attention (1)' }));
+    expect(rowNames()).toEqual(['Cedar']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'For Sale (1)' }));
+    expect(rowNames()).toEqual(['Willow']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Conflicts (2)' }));
+    expect(rowNames()).toEqual(['Willow', 'Sage']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'All (6)' }));
+    expect(rowNames()).toHaveLength(6);
+  });
+
+  it('searches the registration and grand-champion fields, and clears a no-match search', () => {
+    renderHerd();
+    const search = screen.getByLabelText('Search Rabbit by name, ID, or tag');
+
+    fireEvent.change(search, { target: { value: 'REG-77' } });
+    expect(rowNames()).toEqual(['Willow']);
+
+    fireEvent.change(search, { target: { value: 'gc-4' } });
+    expect(rowNames()).toEqual(['Willow']);
+
+    fireEvent.change(search, { target: { value: 'zzz' } });
+    expect(screen.getByText('No rabbit records match this filter.')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Search “zzz”' }));
+    expect(rowNames()).toHaveLength(6);
+  });
+});
+
+describe('HerdScreen sort orders', () => {
+  it('reorders the rows by name, tattoo and newest date of birth', () => {
+    renderHerd();
+    const sort = screen.getByLabelText('Sort herd list');
+
+    fireEvent.change(sort, { target: { value: 'name' } });
+    expect(rowNames()).toEqual(['Cedar', 'Clover', 'Hazel', 'Pip', 'Sage', 'Willow']);
+
+    fireEvent.change(sort, { target: { value: 'tattoo' } });
+    // Both A-9 rows tie on tattoo, so the name orders them.
+    expect(rowNames()).toEqual(['Sage', 'Willow', 'Cedar', 'Hazel', 'Clover', 'Pip']);
+
+    fireEvent.change(sort, { target: { value: 'newest_dob' } });
+    expect(rowNames()).toEqual(['Clover', 'Pip', 'Sage', 'Willow', 'Cedar', 'Hazel']);
+
+    fireEvent.change(sort, { target: { value: 'conflicts_first' } });
+    // Both duplicate-tattoo records sort ahead of the clean ones, then tie-break by name.
+    expect(rowNames().slice(0, 2)).toEqual(['Sage', 'Willow']);
+
+    fireEvent.change(sort, { target: { value: 'withdrawal_soonest' } });
+    expect(rowNames()[0]).toBe('Cedar');
+  });
+});
+
+describe('HerdScreen multi-select bulk actions', () => {
+  it('selects every shown row, reports the count and clears the selection', () => {
+    renderHerd();
+
+    fireEvent.click(screen.getByLabelText('Select All Shown (6)'));
+    expect(screen.getByText('6 Rabbits selected')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Batch Print (6)' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.queryByText('6 Rabbits selected')).toBeNull();
+  });
+
+  it('archives the checked animals and empties the selection', async () => {
+    const harness = renderHerd();
+
+    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByRole('button', { name: 'Move to Archived' }));
+
+    await waitFor(() => expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-doe'], true));
+    expect(screen.queryByText('1 Rabbit selected')).toBeNull();
+  });
+
+  it('restores the checked animals to the active herd', async () => {
+    const harness = renderHerd();
+
+    fireEvent.click(screen.getByLabelText('Select Hazel'));
+    fireEvent.click(screen.getByRole('button', { name: 'Restore to Active' }));
+
+    await waitFor(() => expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-arch'], false));
+  });
+
+  it('hands the checked ids to the growth comparison', () => {
+    const harness = renderHerd();
+
+    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText('Select Pip'));
+    fireEvent.click(screen.getByRole('button', { name: 'Compare Rate of Gain (2)' }));
+
+    expect(harness.onCompareGrowthForAnimals).toHaveBeenCalledWith(['a-doe', 'a-junior']);
+  });
+
+  it('asks for a second press before deleting and cancels without deleting', () => {
+    const harness = renderHerd();
+
+    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
+    expect(screen.getByRole('button', { name: 'Confirm Delete (1)' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('button', { name: 'Confirm Delete (1)' })).toBeNull();
+    expect(harness.onDeleteAnimalsBatch).not.toHaveBeenCalled();
+  });
+
+  it('deletes the checked animals on the confirming press', async () => {
+    const harness = renderHerd();
+
+    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText('Select Sage'));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete (2)' }));
+
+    await waitFor(() =>
+      expect(harness.onDeleteAnimalsBatch).toHaveBeenCalledWith(['a-doe', 'a-sage'])
+    );
+    expect(screen.queryByText('2 Rabbits selected')).toBeNull();
+  });
+
+  it('clears every shown row when the select-all box is unticked', () => {
+    renderHerd();
+
+    const selectAll = screen.getByLabelText('Select All Shown (6)') as HTMLInputElement;
+    fireEvent.click(selectAll);
+    expect(selectAll.checked).toBe(true);
+
+    fireEvent.click(selectAll);
+    expect(selectAll.checked).toBe(false);
+    expect(screen.queryByText('6 Rabbits selected')).toBeNull();
+  });
+});
+
+describe('HerdScreen row warnings', () => {
+  it('labels a row with its for-sale price, attention flag, withdrawal and conflict', () => {
+    renderHerd();
+
+    expect(spanText(/For Sale \(\$45\.00\)/)).toBeTruthy();
+    expect(spanText(/· Needs Attention/)).toBeTruthy();
+    expect(screen.getByTitle('Medication: Ivermectin')).toBeTruthy();
+    const bodyText = document.body.textContent ?? '';
+    expect((bodyText.match(/Conflict Alert/g) ?? []).length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('HerdScreen animal-page conflict alert', () => {
+  it('names the duplicate-tattoo peer and opens it from the alert', () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.getByText('Profile Data Conflict Detected')).toBeTruthy();
+    expect(screen.getByText(/matches:/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Sage/ }));
+    expect(harness.onSelectAnimal).toHaveBeenCalledWith('a-sage');
+  });
+
+  it('shows the soft warning when the duplicate is ignored on both records', () => {
+    const ignored = analyzeWorkspaceAnimalConflicts([
+      { ...willow, ignoredConflicts: ['duplicate_tattoo'] },
+      { ...sage, ignoredConflicts: ['duplicate_tattoo'] },
+    ]);
+    expect(ignored.get('a-doe')?.hasActiveConflict).toBe(false);
+
+    const animals: Animal[] = [
+      { ...willow, ignoredConflicts: ['duplicate_tattoo'] },
+      { ...sage, ignoredConflicts: ['duplicate_tattoo'] },
+    ];
+    const settings = makeSettings({ preferredUnit: 'grams' });
+    const speciesProfile = makeSpeciesProfile('Rabbit');
+    const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
+      settings,
+      speciesProfiles: [speciesProfile],
+      animals,
+    });
+    const activeData = activeDataFrom(snapshot, 'Rabbit', {
+      animals,
+      herdById: new Map(animals.map((animal) => [animal.id, animal])),
+      conflictsByAnimalId: ignored,
+      conflictedAnimalCount: 2,
+      activeConflictAnimalCount: 0,
+    });
+
+    render(
+      <HerdScreen
+        store={buildHerdStoreStub(snapshot, { selectedAnimalId: 'a-doe' })}
+        snapshot={snapshot}
+        activeData={activeData}
+        onOpenPedigreeForAnimal={vi.fn()}
+        onConsumeWithdrawalFocus={vi.fn()}
+        onOpenBench={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('Soft Warning — Conflict Alert Ignored')).toBeTruthy();
+    expect(screen.getByText(/matches:/)).toBeTruthy();
+  });
+
+  it('marks the attention flag resolved through the store', async () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-buck' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mark Attention Resolved' }));
+
+    await waitFor(() =>
+      expect(harness.onSaveAnimal).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'a-buck', needsAttention: false }),
+        undefined,
+        undefined
+      )
+    );
+  });
+});
+
+describe('HerdScreen animal-page show honors', () => {
+  it('prints the show, its placement, awards, legs, points, judge notes and E-Leg vault', () => {
+    renderHerd({ selectedAnimalId: 'a-doe', shows: [showEvent()] });
+
+    expect(screen.getByText('Show Honors, GC Progress & E-Leg Vault')).toBeTruthy();
+    expect(screen.getByText('Spring Classic')).toBeTruthy();
+    expect(screen.getByText(/ARBA/)).toBeTruthy();
+    expect(screen.getByText('1st of 6')).toBeTruthy();
+    expect(screen.getByText('BOB')).toBeTruthy();
+    expect(screen.getByText('+2 Legs')).toBeTruthy();
+    expect(screen.getByText('12 pts')).toBeTruthy();
+    expect(screen.getByText(/Judge: M\. Okafor/)).toBeTruthy();
+    expect(screen.getByText(/Cert #LC-0912/)).toBeTruthy();
+    expect(screen.getByText(/Best coat density in the class\./)).toBeTruthy();
+    expect(screen.getByText('E-Leg Certificate Vault (1)')).toBeTruthy();
+    expect(spanText(/Shows: 1/)).toBeTruthy();
+    expect(spanText(/toward 3-leg GC/)).toBeTruthy();
+  });
+
+  it('opens a recorded offspring from the animal page', () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clover (K-8)' }));
+    expect(harness.onSelectAnimal).toHaveBeenCalledWith('a-clover');
+  });
+
+  it('offers to register the first animal when the species roster is empty', () => {
+    renderHerd({ animals: [] });
+
+    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(screen.getByText('No rabbit records match this filter.')).toBeTruthy();
+  });
+});
+
+describe('HerdScreen animal-page conflict actions', () => {
+  it('names a sire recorded with the wrong sex and opens it', () => {
+    const animals: Animal[] = [{ ...willow, sireId: 'a-junior' }, cedar, pip];
+    const harness = renderHerd({ selectedAnimalId: 'a-doe', animals });
+
+    expect(screen.getByText('Profile Data Conflict Detected')).toBeTruthy();
+    expect(screen.getByText(/Linked Sire/)).toBeTruthy();
+    expect(screen.getByText(/instead of Buck/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pip' }));
+    expect(harness.onSelectAnimal).toHaveBeenCalledWith('a-junior');
+  });
+
+  it('ignores the active conflict but keeps the soft warning', () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ignore Conflict (Keep Soft Warning)' }));
+
+    expect(harness.onIgnoreConflicts).toHaveBeenCalledWith('a-doe', expect.arrayContaining(['duplicate_tattoo']));
+  });
+
+  it('re-enables an alert that was previously ignored', () => {
+    const animals: Animal[] = [
+      { ...willow, ignoredConflicts: ['duplicate_tattoo'] },
+      { ...sage, ignoredConflicts: ['duplicate_tattoo'] },
+    ];
+    const ignored = analyzeWorkspaceAnimalConflicts(animals);
+    const settings = makeSettings({ preferredUnit: 'grams' });
+    const speciesProfile = makeSpeciesProfile('Rabbit');
+    const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
+      settings,
+      speciesProfiles: [speciesProfile],
+      animals,
+    });
+    const activeData = activeDataFrom(snapshot, 'Rabbit', {
+      animals,
+      herdById: new Map(animals.map((animal) => [animal.id, animal])),
+      conflictsByAnimalId: ignored,
+      conflictedAnimalCount: 2,
+      activeConflictAnimalCount: 0,
+    });
+    const onRestoreConflictAlert = vi.fn();
+
+    render(
+      <HerdScreen
+        store={buildHerdStoreStub(snapshot, {
+          selectedAnimalId: 'a-doe',
+          restoreAnimalConflictAlert: onRestoreConflictAlert,
+        })}
+        snapshot={snapshot}
+        activeData={activeData}
+        onOpenPedigreeForAnimal={vi.fn()}
+        onConsumeWithdrawalFocus={vi.fn()}
+        onOpenBench={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Re-enable Alert' }));
+    expect(onRestoreConflictAlert).toHaveBeenCalledWith('a-doe', undefined);
+  });
+
+  it('marks a soft-ignored duplicate on the row instead of blocking it', () => {
+    const animals: Animal[] = [
+      { ...willow, ignoredConflicts: ['duplicate_tattoo'] },
+      { ...sage, ignoredConflicts: ['duplicate_tattoo'] },
+      cedar,
+    ];
+    const ignored = analyzeWorkspaceAnimalConflicts(animals);
+    const settings = makeSettings({ preferredUnit: 'grams' });
+    const speciesProfile = makeSpeciesProfile('Rabbit');
+    const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
+      settings,
+      speciesProfiles: [speciesProfile],
+      animals,
+    });
+    const activeData = activeDataFrom(snapshot, 'Rabbit', {
+      animals,
+      herdById: new Map(animals.map((animal) => [animal.id, animal])),
+      conflictsByAnimalId: ignored,
+      conflictedAnimalCount: 2,
+      activeConflictAnimalCount: 0,
+    });
+
+    render(
+      <HerdScreen
+        store={buildHerdStoreStub(snapshot, { selectedAnimalId: null })}
+        snapshot={snapshot}
+        activeData={activeData}
+        onOpenPedigreeForAnimal={vi.fn()}
+        onConsumeWithdrawalFocus={vi.fn()}
+        onOpenBench={vi.fn()}
+      />
+    );
+
+    const bodyText = document.body.textContent ?? '';
+    expect((bodyText.match(/Soft Warning \(Ignored\)/g) ?? []).length).toBe(2);
+    expect(screen.getByRole('button', { name: 'Conflicts (2)' })).toBeTruthy();
+  });
+});
+
+describe('HerdScreen species migration dialog', () => {
+  it('opens the migration dialog for the checked animals', async () => {
+    renderHerd();
+
+    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByRole('button', { name: 'Move to Species' }));
+
+    expect(await screen.findByLabelText('Close migration modal')).toBeTruthy();
+  });
+});
+
+describe('HerdScreen carrier and genotype surfaces', () => {
+  it('spells out a row\'s rufus intensity and carrier picture', () => {
+    const typed = makeAnimal('a-typed', {
+      name: 'Juniper',
+      sex: 'Female',
+      status: 'Active',
+      tattoo: 'J-7',
+      rufusLevel: 'High',
+      genotype: [
+        { locus: 'B', allele1: 'B', allele2: 'B' },
+        { locus: 'C', allele1: 'C', allele2: 'C' },
+      ],
+    });
+    renderHerd({ animals: [typed, cedar] });
+
+    const bodyText = document.body.textContent ?? '';
+    expect(bodyText).toContain('Rufus: High (in dev)');
+  });
+
+  it('renders the genotype panel on the animal page', () => {
+    const typed = makeAnimal('a-typed', {
+      name: 'Juniper',
+      sex: 'Female',
+      status: 'Active',
+      tattoo: 'J-7',
+      genotype: [
+        { locus: 'B', allele1: 'B', allele2: 'B' },
+        { locus: 'C', allele1: 'C', allele2: 'C' },
+      ],
+      genotypeRaw: 'B/B C/C',
+    });
+    renderHerd({ animals: [typed, cedar], selectedAnimalId: 'a-typed' });
+
+    expect(screen.getByText('Genetics, Carrier Disclosures & Allele Inference')).toBeTruthy();
+    expect(screen.queryByText('No loci entered yet')).toBeNull();
+  });
+});

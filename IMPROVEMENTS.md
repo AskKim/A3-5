@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (540)
+## Logged Improvements (538)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3229,13 +3229,19 @@ Status:     active
 ## 2026-12-02 — A Merge Cannot Inherit A Red It Could Have Caught
 Id:         IMP-538
 Why:        The reported cost was not one red gate; it was the repeated pattern of landing green, merging, and inheriting someone else's red with no way to tell whose it was.…
-Changed:    `scripts/registry-entries.ts`, `scripts/pre-merge-check.ts`, `scripts/merge-chunk-budget.mjs`, `scripts/install-git-hooks.mjs`, `.githooks/pre-push`, `.gitattributes`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-538.json`, `src/domain/improvements/entries/imp-538.ts`, `src/domain/improvements/prose/imp-538.ts`, `IMPROVEMENTS.md`
+Changed:    `scripts/registry-entries.ts`, `scripts/pre-merge-check.ts`, `scripts/verify-chunk-graph.ts`, `scripts/merge-chunk-budget.mjs`, `scripts/install-git-hooks.mjs`, `.githooks/pre-push`, `.gitattributes`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-538.json`, `src/domain/improvements/entries/imp-538.ts`, `src/domain/improvements/prose/imp-538.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — The Shell Dialogs Live In ShellModals, Not The Boot-Locked App
 Id:         IMP-539
 Why:        Let a dialog change without editing — and rehashing — the boot-locked shell, while keeping every pixel and every handler exactly as it was.
 Changed:    `src/App.tsx`, `src/components/ShellModals.tsx`, `src/domain/improvements/entries/imp-539.ts`, `src/domain/improvements/prose/imp-539.ts`, `src/domain/improvements/claims/IMP-539.json`
+Status:     active
+
+## 2026-12-02 — The Sample Purges, Herd Workbench And Storage Exports Are Tested
+Id:         IMP-540
+Why:        One row per claimed file, each a single-run checkpoint, picked by dark lines on the current report rather than by the request's stale premise. The order follows what a keeper hits: the sample purges first because a wrong one erases real…
+Changed:    `src/domain/__tests__/sampleDataPurge.test.ts`, `src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx`, `src/components/__tests__/herdScreenModalsAndBatchPrint.render.test.tsx`, `src/components/__tests__/printPreviewModes.render.test.tsx`, `src/components/__tests__/importExportHubModes.render.test.tsx`, `src/storage/__tests__/webSqliteAdapterDarkPaths.test.ts`, `docs/plans/handoff-coverage-gaps-4.yaml`, `src/domain/improvements/claims/IMP-540.json`, `src/domain/improvements/entries/imp-540.ts`, `src/domain/improvements/prose/imp-540.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — The Header Overflow Popover Lives In ShellModals
@@ -3416,22 +3422,4 @@ Status:     active
 Id:         IMP-572
 Why:        Let someone change one hub section — its copy, its guard, or one download — without scrolling through nearly three thousand lines that mix markup with eight hundred lines of handlers.
 Changed:    `src/components/ImportExportHubScreen.tsx`, `src/components/hub/HubHeader.tsx`, `src/components/hub/HubSyncPanel.tsx`, `src/components/hub/HubBackupPanel.tsx`, `src/components/hub/HubImportsPanel.tsx`, `src/components/hub/useHubBackupActions.ts`, `src/components/hub/useHubImportActions.ts`, `src/components/__tests__/hubHeader.render.test.tsx`, `src/components/__tests__/hubSyncPanel.render.test.tsx`, `src/components/__tests__/hubBackupPanel.render.test.tsx`, `src/components/__tests__/hubImportsPanel.render.test.tsx`, `src/components/__tests__/useHubBackupActions.test.tsx`, `src/components/__tests__/useHubImportActions.test.tsx`, `src/components/__tests__/support/hubFixture.tsx`, `src/components/__tests__/support/hubSectionTypes.ts`, `src/components/README.md`, `src/domain/improvements/entries/imp-572.ts`, `src/domain/improvements/prose/imp-572.ts`, `src/domain/improvements/claims/IMP-572.json`
-Status:     active
-
-## 2026-12-02 — The Coverage Ratchet Closes: Nothing Left Dark Without A Reason
-Id:         IMP-573
-Why:        A coverage ratchet that never states where it stops is just a standing promise; this entry is the statement — the last dark lines are either tested through what the app actually calls, or named with the reason they cannot be.
-Changed:    `src/storage/__tests__/pwaUpdateFinalSeams.test.ts`, `src/storage/__tests__/pwaUpdateRemainder.test.ts`, `src/components/__tests__/pwaInstallDialog.render.test.tsx`, `src/domain/__tests__/geneticsEngineFinalArms.test.ts`, `docs/agent/COVERAGE_DARK_LINES.md`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-573.json`, `src/domain/improvements/entries/imp-573.ts`, `src/domain/improvements/prose/imp-573.ts`, `docs/plans/handoff-coverage-close.yaml`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
-Status:     active
-
-## 2026-12-02 — A Metadata-Only Save Keeps The Tag And Receipt Photo Previews
-Id:         IMP-575
-Why:        A thumbnail is what the list renders; losing it turns every feed bag and receipt into a blank placeholder after an unrelated text edit, and the loss is invisible until the user scrolls that screen.
-Changed:    `src/storage/sqliteRowWriters.ts`, `src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts`, `src/domain/improvements/claims/IMP-575.json`, `src/domain/improvements/prose/imp-575.ts`, `IMPROVEMENTS.md`
-Status:     active
-
-## 2026-12-02 — A Timed-Out Background Job Rejects Instead Of Hanging Forever
-Id:         IMP-576
-Why:        The timeout exists so a wedged archive job fails loudly instead of holding the UI hostage. A branch that leaves the promise pending is worse than no timeout at all: the user cannot retry, cannot see why, and the app looks frozen.
-Changed:    `src/storage/offThreadWorkerClient.ts`, `src/storage/__tests__/workerTimeoutRejectsJob.test.ts`, `src/domain/improvements/claims/IMP-576.json`, `src/domain/improvements/prose/imp-576.ts`, `IMPROVEMENTS.md`
 Status:     active

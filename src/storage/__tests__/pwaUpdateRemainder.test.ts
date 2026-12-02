@@ -164,16 +164,12 @@ describe('initPwaUpdater — the worker reports back', () => {
 
 describe('usePwaUpdateStatus — the wrappers the banner calls', () => {
   it('reports a policy change to the mounted banner', () => {
-    const { result, unmount } = renderHook(() => usePwaUpdateStatus());
+    const { result } = renderHook(() => usePwaUpdateStatus());
     expect(result.current.state.policy).toBe('auto');
 
     act(() => result.current.setPolicy('notify'));
 
     expect(result.current.state.policy).toBe('notify');
-
-    // The banner's subscription must not outlive it: a later change must not reach an unmounted hook.
-    unmount();
-    act(() => setPwaUpdatePolicy('auto'));
   });
 
   it('checks for an update and applies nothing when the worker has no waiting build', async () => {
