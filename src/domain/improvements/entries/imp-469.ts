@@ -27,6 +27,11 @@ export const IMP_469: ImprovementEntry = {
     'src/components/HomeSpeciesScreen.tsx',
     'src/components/SettingsAndSyncScreen.tsx',
     'src/components/ExternalImporterPanel.tsx',
+    'src/components/HerdScreen.tsx',
+    'src/components/SpeciesDashboardScreen.tsx',
+    'src/components/herdScreenStoreProps.ts',
+    'src/components/development/DestructiveResetLab.tsx',
+    'src/components/developmentScreenStoreProps.ts',
     'src/components/WipedStorageRecoveryModal.tsx',
     'src/components/routes/home.tsx',
     'src/components/settingsScreenStoreProps.ts',
@@ -94,6 +99,12 @@ export const IMP_469: ImprovementEntry = {
       requiredSubstrings: ['onStartOverEmpty', 'onReloadSampleData'],
       rationale:
         'Recovery must not hide a sample reload behind a “start fresh” label again: the two resets stay separate, plainly named actions.',
+    },
+    {
+      filePath: 'src/components/HerdScreen.tsx',
+      requiredSubstrings: ['isSampleTestingId(a.id)', 'speciesSampleRecordCount', 'Sample'],
+      rationale:
+        'The herd registry is where silent mixing would hurt most: sample rows keep a visible chip and filter, and the first own animal in a species that still holds sample rows is asked about before it is written.',
     },
     {
       filePath: 'src/storage/webSqliteAdapter.ts',

@@ -19,9 +19,12 @@ import { isSampleTestingId, PREDEFINED_SPECIES_PRESETS, type WorkspaceSnapshot }
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { createBudgetedPhotoCache } from '../workspaceStore/usePhotoCache';
 import {
+  addSampleDataForSpeciesAction,
+  completeGettingStartedAction,
   deleteAllSpeciesRecordsAction,
   deleteSpeciesNonTestingDataAction,
   deleteSpeciesTestingDataAction,
+  removeAllSampleDataAction,
   seedAllPredefinedSpeciesAction,
   type SpeciesDataActionsDeps,
 } from '../workspaceStore/useSpeciesDataActions';
@@ -216,5 +219,82 @@ describe('seeding every predefined species', () => {
     expect(recorded.failures).toHaveLength(1);
     expect(recorded.failures[0].action).toBe('load predefined testing herds');
     expect(recorded.reloads).toBe(0);
+  });
+});
+
+describe('global sample data and workspace setup', () => {
+  it('removes only the sample rows in one write and reports the counts', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(mixedRabbitSnapshot(), recorded);
+
+    await removeAllSampleDataAction(deps);
+
+    expect(recorded.backups).toHaveLength(1);
+    const written = recorded.replaced.at(-1)!;
+    expect(written.animals.map((animal) => animal.id)).toEqual([
+      'rabbit-real-1',
+      'sheep-real-1',
+    ]);
+    expect(recorded.notifications.join(' ')).toMatch(
+      /Removed 2 sample animals and 2 sample records across 1 species/
+    );
+  });
+
+  it('says so instead of writing when the workspace holds no sample rows', async () => {
+    const snapshot = makeEmptySnapshot({
+      animals: [makeAnimal('rabbit-real-1', { species: 'Rabbit', name: 'Real One' })],
+    });
+    const recorded = recordedState();
+    await removeAllSampleDataAction(makeDeps(snapshot, recorded));
+    expect(recorded.replaced).toHaveLength(0);
+    expect(recorded.notifications.at(-1)).toMatch(/No sample records found/);
+  });
+
+  it('loads the named species sample herds through the one global action', async () => {
+    const recorded = recordedState();
+    await addSampleDataForSpeciesAction(
+      makeDeps(makeEmptySnapshot(), recorded),
+      ['Rabbit']
+    );
+    const written = recorded.replaced.at(-1)!;
+    expect(written.animals.length).toBeGreaterThan(0);
+    expect(written.animals.every((animal) => isSampleTestingId(animal.id))).toBe(true);
+    expect(recorded.notifications.at(-1)).toMatch(/Loaded sample data for Rabbit/);
+  });
+
+  it('refuses an empty species selection without writing', async () => {
+    const recorded = recordedState();
+    await addSampleDataForSpeciesAction(makeDeps(makeEmptySnapshot(), recorded), []);
+    expect(recorded.replaced).toHaveLength(0);
+    expect(recorded.notifications.at(-1)).toMatch(/Choose at least one species/);
+  });
+
+  it('records an empty-workspace setup without seeding samples', async () => {
+    const recorded = recordedState();
+    await completeGettingStartedAction(makeDeps(makeEmptySnapshot(), recorded), {
+      workspaceName: 'Maple Hill',
+      speciesNames: ['Rabbit'],
+      mode: 'empty',
+    });
+    const written = recorded.replaced.at(-1)!;
+    expect(written.settings.workspaceName).toBe('Maple Hill');
+    expect(written.settings.setupCompletedAt).toBe('2026-11-30T00:00:00.000Z');
+    expect(written.settings.initialWorkspaceMode).toBe('empty');
+    expect(written.animals.filter((animal) => isSampleTestingId(animal.id))).toHaveLength(0);
+    expect(recorded.notifications.at(-1)).toMatch(/Workspace ready/);
+  });
+
+  it('seeds the sample herds only when the keeper chose them', async () => {
+    const recorded = recordedState();
+    await completeGettingStartedAction(makeDeps(makeEmptySnapshot(), recorded), {
+      workspaceName: '',
+      speciesNames: ['Rabbit'],
+      mode: 'sample',
+    });
+    const written = recorded.replaced.at(-1)!;
+    expect(written.settings.workspaceName).toBe('My Workspace');
+    expect(written.settings.initialWorkspaceMode).toBe('sample');
+    expect(written.animals.length).toBeGreaterThan(0);
+    expect(recorded.notifications.at(-1)).toMatch(/sample herds loaded/);
   });
 });

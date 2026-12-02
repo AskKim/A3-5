@@ -15,8 +15,8 @@ runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 
 ## Current
 
-- Keys: 201
-- SHA-256: b5bf28f64dbc43a74e7f2d54659e993a3174c37b5c62ada392d3916e31ca3e57
+- Keys: 205
+- SHA-256: b77e6b7be59febd1ed784c8c524ad4d766e8bd629e8f85bbd13d521d3ae61c0b
 
 ## Changelog
 
@@ -24,3 +24,4 @@ runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 - 2026-11-28 · 200 keys · Key set unchanged. `resolveSyncConflict` now also accepts a list of ids so the Field Collision Review Log can clear a whole queue in one merge (IMP-111, IMP-113); recorded because the consumer-facing signature widened.
 - 2026-11-28 · 200 keys · `commitBarnBenchEntry` is renamed `commitBenchEntry` as the bench engine and screen drop the barn prefix; the key count is unchanged and every consumer moves in the same change (IMP-221).
 - 2026-12-01 · 201 keys · `goBack` joins the surface with the Settings back fix on `main`; the snapshot was left behind, so the suite has been failing on the tip until this line and the two fields above were brought back in step (found while landing IMP-421, no key removed).
+- 2026-12-02 · 205 keys · The Getting Started flow adds `completeGettingStarted`, the one-click sample lifecycle adds `addSampleData` and `removeAllSampleData`, and the wiped-storage modal splits its single reset into `startOverEmptyAfterWipedRecovery` (IMP-469).
