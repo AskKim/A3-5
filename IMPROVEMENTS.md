@@ -1848,7 +1848,8 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `vite.config.ts` must contain `lucide-react.mjs` — *devLucideDirectImportPlugin must resolve lucide-react v1+ ESM entry (.mjs) so Vite dev startup does not trigger a 2,100+ icon request waterfall.*
 - `src/domain/models.ts` must contain `export const CURRENT_BACKUP_SCHEMA_VERSION`, `export function isSampleTestingId`, `export function reconcileCarrierTraitLists` — *Lightweight boot constants and normalizers must live in models.ts so initial boot does not pull heavy backupVault, sampleData, or geneticsEngine modules.*
-- `src/storage/webSqliteAdapter.ts` must contain `Promise.all([`, `import('../domain/sampleData')` — *webSqliteAdapter must parallelize sql.js WASM init with IndexedDB reads and lazy-load sampleData only when seeding empty storage.*
+- `src/storage/webSqliteAdapter.ts` must contain `Promise.all([`, `buildEmptyShellSnapshot` — *webSqliteAdapter must parallelize sql.js WASM init with IndexedDB reads and lazy-load sampleData only when seeding empty storage.*
+  - Forbidden regression: `buildFullPredefinedSampleSnapshot`
 - `src/storage/opfsStorage.ts` must contain `import('../domain/backupVault')` — *opfsStorage must dynamically import backupVault only when OPFS vault/archive files are actively read or written.*
 - `src/domain/journal.ts` must contain `@engine/codecs/textFormats` — *journal must import CSV primitives from @engine/codecs/textFormats rather than domain csvExport.*
 - `src/domain/calendarExport.ts` must contain `@engine/primitives/crypto` — *calendarExport must import sha256HexPure from @engine/primitives/crypto rather than backupVault.*
@@ -4192,7 +4193,7 @@ Status:     active
 
 ## 2026-12-02 — Landscape, Tap Delay, Keyboards And The Launch Flash
 Why:        After the mobile ergonomics pass landed, the owner asked for every follow-up it reported to be finished in one go — one commit, one deploy, proven on the deployed build rather than in the source — including the launch plates, with the…
-Changed:    `index.html`, `src/App.tsx`, `src/index.css`, `src/hooks/useKeyboardInset.ts`, `src/hooks/__tests__/useKeyboardInset.test.ts`, `src/components/CalendarIntegrationModals.tsx`, `src/components/FeedLedgerScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `vite.config.ts`, `public/splash/320x568@2x.png`, `public/splash/375x667@2x.png`, `public/splash/375x812@3x.png`, `public/splash/390x844@3x.png`, `public/splash/393x852@3x.png`, `public/splash/414x896@2x.png`, `public/splash/414x896@3x.png`, `public/splash/428x926@3x.png`, `public/splash/430x932@3x.png`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-446.ts`, `src/domain/improvements/prose/imp-446.ts`, `src/domain/improvements/claims/IMP-446.json`, `CHANGELOG.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Changed:    `index.html`, `src/App.tsx`, `src/index.css`, `src/hooks/useKeyboardInset.ts`, `src/hooks/__tests__/useKeyboardInset.test.ts`, `src/components/CalendarIntegrationModals.tsx`, `src/components/FeedLedgerScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `vite.config.ts`, `public/splash/320x568-2x.png`, `public/splash/375x667-2x.png`, `public/splash/375x812-3x.png`, `public/splash/390x844-3x.png`, `public/splash/393x852-3x.png`, `public/splash/414x896-2x.png`, `public/splash/414x896-3x.png`, `public/splash/428x926-3x.png`, `public/splash/430x932-3x.png`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-446.ts`, `src/domain/improvements/prose/imp-446.ts`, `src/domain/improvements/claims/IMP-446.json`, `CHANGELOG.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — Rule Files That Can Be Followed Literally, And Text That Is Data

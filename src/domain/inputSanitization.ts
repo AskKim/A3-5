@@ -282,6 +282,8 @@ const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<string>>
   settings: new Set([
     'workspaceName',
     'workspaceNameOnboarded',
+    'setupCompletedAt',
+    'initialWorkspaceMode',
     'breederName',
     'preferredUnit',
     'currencyCode',
