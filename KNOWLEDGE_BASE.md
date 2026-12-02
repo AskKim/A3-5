@@ -104,15 +104,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1488 TypeScript/TSX/CSS files, 252,799 lines.
+- **Source files:** 1490 TypeScript/TSX/CSS files, 252,893 lines.
 - **Tests:** 376 test files, 92,741 lines, run by Vitest.
-- **Module split:** 1488 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1418 content-specific modules.
+- **Module split:** 1490 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1420 content-specific modules.
 - **npm scripts:** 70 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1132 | 111,809 |
-| `src/components/` | 145 | 78,766 |
+| `src/domain/` | 1134 | 111,901 |
+| `src/components/` | 145 | 78,768 |
 | `src/storage/` | 37 | 19,709 |
 | `src/hooks/` | 64 | 17,716 |
 | `src/engine/` | 37 | 11,886 |
@@ -134,14 +134,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 2.5% |
 | Non-content features (`src/features/`) | 21 | 1.4% |
 | Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1132 | 76.1% |
-| App composition (`src/app/`) | 35 | 2.4% |
+| Domain engines (`src/domain/`) | 1134 | 76.1% |
+| App composition (`src/app/`) | 35 | 2.3% |
 | Storage adapters (`src/storage/`) | 37 | 2.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 64 | 4.3% |
 | UI screens (`src/components/`) | 145 | 9.7% |
 | Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1488 | 100% |
+| **Total** | 1490 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1286,7 +1286,7 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 468 entries and renders 415 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 469 entries and renders 416 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |

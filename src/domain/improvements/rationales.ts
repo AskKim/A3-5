@@ -41,6 +41,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The delta guard, the resumable folder sync and the exporter runner keep their thresholds and their port calls; only their location changed.',
   'IMP-572#src/components/ImportExportHubScreen.tsx#1':
     'The screen composes the six modules in the original order, so the hub renders one flat list of sections and no markup moved into a wrapper.',
+  'IMP-538#scripts/merge-chunk-budget.mjs#1':
+    'A conflicted budget has exactly one safe resolution, so asking a person is the defect: every ceiling is compared upward, which makes max per key the only answer that cannot hide a regression, and `--write-budget` re-records the true number afterwards.',
+  'IMP-538#.gitattributes#1':
+    'Both files are generated and a conflict in either has one correct outcome — the larger measurement and the union of the two appends — so the attribute names that outcome instead of leaving it to whoever resolves the merge.',
+  'IMP-538#.githooks/pre-push#1':
+    'The tree that fails is the one nobody tested: `HEAD` and `origin/main` were each green alone, and the hook runs the gate chain on their merge before the push, which is the last moment the failure is cheap to fix.',
   'IMP-569#src/features/csv-importer/csvParser.ts#1':
     "The check is one invariant of IMP-569 (`An Inch Mark In A Cell Stops Swallowing The Next Row`): the tokens `else if (ch === '\"' && currentCell === '') {` in src/features/csv-importer/csvParser.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-569#src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts#1':
@@ -2406,6 +2412,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The documented append target has to name the per-entry file, or the next reader recreates the conflict on registry-part-05.ts.',
   'IMP-310#AGENTS.md#1':
     'The slice rule is the portable part of the handoff: every agent platform reads AGENTS.md, and none of them reads a plan file it was not told to open.',
+  'IMP-311#src/domain/reportGenerators/reportContext.ts#1':
+    'The shared closures a builder may use are a typed interface in the report context module, so a new shared dependency is added in one place instead of being reached for inside a builder.',
   'IMP-311#src/domain/reportGenerators.ts#1':
     'A case body pasted back into the switch is the state this entry replaces; the builder call is what keeps one report template readable on its own.',
   'IMP-312#src/storage/opfsStorage.ts#1':
