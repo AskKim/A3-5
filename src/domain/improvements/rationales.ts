@@ -3224,4 +3224,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The dashboard must mount both trays and close the birth tray on submit, or a checked-off birth keeps an open dialog over a saved record.',
   'IMP-488#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
     'The render suite drives the real labels through the dashboard, so a rename that leaves the tray unmounted fails here instead of shipping a dead button.',
+  'IMP-469#src/components/HerdScreen.tsx#1':
+    'The herd registry is where silent mixing would hurt most: sample rows keep a visible chip and filter, and the first own animal in a species that still holds sample rows is asked about before it is written.',
 };
