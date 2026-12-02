@@ -161,6 +161,7 @@ import { SpeciesAttentionAlerts } from './speciesDashboard/SpeciesAttentionAlert
 import { CertificateLightbox } from './speciesDashboard/CertificateLightbox';
 import { SpeciesPulseStrip } from './speciesDashboard/SpeciesPulseStrip';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
+import { TaskRowActions, TaskRowHeader } from './speciesDashboard/TaskRowChrome';
 import { BirthCheckoffTray, TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
 
 const SchedulerGantt = lazyNamedRoute<
@@ -1769,88 +1770,22 @@ export function SpeciesDashboardScreen({
                             }`}
                           >
                             <div className="flex items-start justify-between gap-2 sm:gap-3">
-                              <div className="flex items-start gap-2.5 min-w-0">
-                                <button
-                                  type="button"
-                                  disabled={isRowBusy}
-                                  onClick={() => {
-                                    if (isHighlighted) store.setHighlightedTaskId(null);
-                                    void taskToggleLock.runKeyLocked(t.id, () =>
-                                      store.toggleTaskCompleted(t)
-                                    );
-                                  }}
-                                  aria-label={
-                                    t.completed
-                                      ? `Mark ${displayTitle} open`
-                                      : `Complete ${displayTitle}`
-                                  }
-                                  className="min-h-[40px] min-w-[40px] -ml-2 rounded-lg flex items-center justify-center text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] shrink-0 disabled:opacity-60"
-                                >
-                                  {t.completed ? (
-                                    <CheckSquare className="w-5 h-5" />
-                                  ) : (
-                                    <Square className="w-5 h-5" />
-                                  )}
-                                </button>
-                                <div className="min-w-0 pt-1">
-                                  <div
-                                    className={`text-sm font-medium ${
-                                      t.completed ? 'line-through text-[var(--workspace-muted)]' : ''
-                                    }`}
-                                  >
-                                    {displayTitle}
-                                  </div>
-                                  <div className="text-xs text-[var(--workspace-muted)] mt-0.5 flex flex-wrap items-center gap-1.5">
-                                    <span>{t.category}</span>
-                                    <span aria-hidden="true">·</span>
-                                    <span
-                                      className={
-                                        isOverdue
-                                          ? 'text-[var(--workspace-danger)] font-medium font-mono tabular-nums'
-                                          : 'font-mono tabular-nums'
-                                      }
-                                    >
-                                      {t.dueDateIso
-                                        ? `${isOverdue ? 'Overdue: ' : 'Due '}${formatReadableDate(
-                                            t.dueDateIso
-                                          )}`
-                                        : 'No due date'}
-                                    </span>
-                                    {t.priority === 'High' && (
-                                      <>
-                                        <span aria-hidden="true">·</span>
-                                        <span className="text-[var(--workspace-terracotta)] font-medium">
-                                          High priority
-                                        </span>
-                                      </>
-                                    )}
-                                    {t.linkedAnimalId && (
-                                      <>
-                                        <span aria-hidden="true">·</span>
-                                        <button
-                                          type="button"
-                                          onClick={() => onOpenAnimal(t.linkedAnimalId)}
-                                          className="underline hover:text-[var(--workspace-ink)]"
-                                        >
-                                          {t.linkedAnimalName || 'View animal'}
-                                        </button>
-                                      </>
-                                    )}
-                                    {isHighlighted && (
-                                      <>
-                                        <span aria-hidden="true">·</span>
-                                        <button
-                                          type="button"
-                                          onClick={() => store.setHighlightedTaskId(null)}
-                                          className="text-[var(--workspace-sage)] font-semibold underline"
-                                        >
-                                          Opened from calendar (dismiss)
-                                        </button>
-                                      </>
-                                    )}
-                                  </div>
-
-                                  {canQuickCheckoff && linkedBreeding && (
+                              <TaskRowHeader
+                                task={t}
+                                displayTitle={displayTitle}
+                                isOverdue={Boolean(isOverdue)}
+                                isHighlighted={isHighlighted}
+                                isRowBusy={isRowBusy}
+                                onToggleComplete={() => {
+                                  if (isHighlighted) store.setHighlightedTaskId(null);
+                                  void taskToggleLock.runKeyLocked(t.id, () =>
+                                    store.toggleTaskCompleted(t)
+                                  );
+                                }}
+                                onOpenAnimal={onOpenAnimal}
+                                onDismissHighlight={() => store.setHighlightedTaskId(null)}
+                                checkoff={
+                                  canQuickCheckoff && linkedBreeding ? (
                                     <TaskQuickCheckoff
                                       isPalpation={isPalpationTask(t)}
                                       isBirthTrayOpen={isBirthTrayOpen}
@@ -1884,45 +1819,25 @@ export function SpeciesDashboardScreen({
                                         }
                                       }}
                                     />
-                                  )}
-                                </div>
-                              </div>
-
-                              <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
-                                {t.dueDateIso && onExportTaskToCalendar && (
-                                  <button
-                                    type="button"
-                                    onClick={() => onExportTaskToCalendar(t)}
-                                    title="Add chore to system calendar (.ICS)"
-                                    aria-label={`Add ${displayTitle} to system calendar`}
-                                    className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-                                  >
-                                    <CalendarPlus className="w-4 h-4" />
-                                  </button>
-                                )}
-                                <button
-                                  type="button"
-                                  onClick={() => void store.copyTaskAppLink(t)}
-                                  title="Copy direct app link for calendar event"
-                                  aria-label={`Copy app link for ${displayTitle}`}
-                                  className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-                                >
-                                  <Link2 className="w-4 h-4" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (activeBirthCheckoffTaskId === t.id) {
-                                      setActiveBirthCheckoffTaskId(null);
-                                    }
-                                    store.deleteTask(t.id);
-                                  }}
-                                  aria-label={`Delete chore ${displayTitle}`}
-                                  className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              </div>
+                                  ) : null
+                                }
+                              />
+                              <TaskRowActions
+                                task={t}
+                                displayTitle={displayTitle}
+                                onExport={
+                                  t.dueDateIso && onExportTaskToCalendar
+                                    ? () => onExportTaskToCalendar(t)
+                                    : undefined
+                                }
+                                onCopyAppLink={() => void store.copyTaskAppLink(t)}
+                                onDelete={() => {
+                                  if (activeBirthCheckoffTaskId === t.id) {
+                                    setActiveBirthCheckoffTaskId(null);
+                                  }
+                                  store.deleteTask(t.id);
+                                }}
+                              />
                             </div>
 
                             {isBirthTrayOpen && (

@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (464)
+## Logged Improvements (465)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2959,7 +2959,7 @@ Status:     active
 ## 2026-12-02 — Duplicate Invariant Definitions Are Reported Once And The Fold-In Rule Has One Copy
 Id:         IMP-487
 Why:        A check that appears in seven entries is one definition, not seven proofs: nobody could see the repetition, and a fix to one copy could not be found.…
-Changed:    `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-233.ts`, `src/domain/improvements/README.md`, `prompts/master_system_prompt.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `scripts/verify-improvements.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/improvements/claims/IMP-487.json`, `src/domain/improvements/entries/imp-487.ts`, `src/domain/improvements/prose/imp-487.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
+Changed:    `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-233.ts`, `src/domain/improvements/README.md`, `prompts/master_system_prompt.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `scripts/verify-improvements.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `scripts/verify-inventory.ts`, `src/domain/improvements/claims/IMP-487.json`, `src/domain/improvements/entries/imp-487.ts`, `src/domain/improvements/prose/imp-487.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-02 — The Breeding Checkoff Stands On Its Own
@@ -2978,4 +2978,10 @@ Status:     active
 Id:         IMP-490
 Why:        The first pass cleared the hooks floor and four screens but left the worker at 0 % and the two largest files barely half tested; a green aggregate would keep hiding that.…
 Changed:    `src/storage/__tests__/archiveAndImportWorker.test.ts`, `src/storage/__tests__/archiveAndImportWorkerOpfs.test.ts`, `src/components/__tests__/herdScreenStoreProps.test.ts`, `src/components/__tests__/herdScreenPrintAndArchive.render.test.tsx`, `src/storage/__tests__/webSqliteAdapterJsonFallbackCollections.test.ts`, `src/storage/__tests__/support/collectionFixtures.ts`, `src/storage/__tests__/webSqliteAdapterCollections.test.ts`, `src/components/__tests__/DevelopmentErrorBoundary.render.test.tsx`, `src/components/__tests__/CalendarIntegrationModals.render.test.tsx`, `src/components/__tests__/herdLightboxes.render.test.tsx`, `src/app/__tests__/pedigreePdfActions.test.ts`, `docs/plans/handoff-coverage-gaps-2.yaml`, `src/domain/improvements/claims/IMP-490.json`, `src/domain/improvements/entries/imp-490.ts`, `src/domain/improvements/prose/imp-490.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — A Chore Row Owns Its Header And Buttons
+Id:         IMP-491
+Why:        This is the unit the handoff's `next_action` named: the row header with its highlight note and the calendar/copy/delete actions. With the checkoff tray already extracted, a breeder-facing tweak to the due-date line or the delete button no…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/TaskRowChrome.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-491.json`, `src/domain/improvements/entries/imp-491.ts`, `src/domain/improvements/prose/imp-491.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
