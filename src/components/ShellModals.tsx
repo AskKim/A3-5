@@ -43,7 +43,7 @@ export const HelpDocumentationModal = lazyNamedRoute<
 
 import { ROUTES } from './routes';
 import { normalizeCalendarSyncSettings } from '../domain/models';
-import { WorkspaceRoute, useWorkspaceStore } from '../hooks/useWorkspaceStore';
+import type { WorkspaceRoute, WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import { RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { isAppRouteEnabled } from '@app/ModuleHider';
@@ -67,8 +67,8 @@ export interface AppShellModalDeps {
   setShowHerdSpeciesPicker: React.Dispatch<React.SetStateAction<boolean>>;
   showShortcutsHelp: boolean;
   setShowShortcutsHelp: React.Dispatch<React.SetStateAction<boolean>>;
-  snapshot: NonNullable<ReturnType<typeof useWorkspaceStore>['snapshot']>;
-  store: ReturnType<typeof useWorkspaceStore>;
+  snapshot: NonNullable<WorkspaceStore['snapshot']>;
+  store: WorkspaceStore;
   visibleShortcutHelpEntries: ReadonlyArray<{ key: string; label: string; desc: string }>;
 }
 
