@@ -4,7 +4,7 @@
  *
  * PART 1 — FOR HUMANS: The little animal chips inside a cage row in the Cages & Pens list — each
  * name opens the animal, each × removes it from that cage.
- * PART 2 — FOR AI / DEVELOPERS: Presentational only (IMP-494), carved from the cages list body. The
+ * PART 2 — FOR AI / DEVELOPERS: Presentational only (IMP-495), carved from the cages list body. The
  * per-animal unassign lock (`cageAssignLock.isKeyLocked('unassign:<id>')`) and the store call stay
  * in the screen, passed in as `isUnassignBusy` and `onUnassign`, so the chips cannot reset state or
  * bypass the lock.
