@@ -46,7 +46,9 @@ export const IMP_073: ImprovementEntry = {
     },
     {
       filePath: '.github/workflows/build-android-apk.yml',
-      requiredSubstrings: ['npm run verify:layers', 'npm run verify:engine', 'npm run verify:extraction'],
+      // The APK build now runs the whole chain instead of naming three gates, which covers these
+      // three and every gate added later; the aggregate is the stronger token to hold.
+      requiredSubstrings: ['npm run verify:gates'],
     },
   ],
 };
