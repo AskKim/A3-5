@@ -1,35 +1,50 @@
-# Spaghetti Audit | 2026-12-02T05:33:00Z | Buffy (Codebuff)
-
-Scope: `src/` 385 hand-written `.ts`/`.tsx` (the 803 files under `src/domain/improvements/` are generated registry and excluded by contract), `public/`, `src/sw.ts`, `android-wrapper/**/*.kt` (13 files). Tier 1: per-extension sizes, comment/string-masked brace-matched function spans, case counts, `useState`/`useEffect` counts, 8-line window hashes, export census. Tier 2: windows only, never a whole file. Rerun on the 2026-12-02 tree; the previous report measured a 335-file tree on 2026-11-30.
+# Spaghetti Audit | 2026-12-02T05:14:39Z | freebuff
 
 [HIGH]
-- `src/hooks/useWorkspaceStore.ts:346-1713` — one 1,367-line hook, the largest function in hand-written source (105 imports live beside it); the file split started, the function never did (finish extracting the action families, keep only wiring here).
-- `src/domain/binder.ts:637-1812` — 1,176-line `generateSpeciesBinderHtml`: every binder page template in one body (one builder per page kind, dispatched).
-- `src/domain/syncAndExports.ts:741-1782` — 1,042-line `parseWorkspaceBackupJsonWithStamp`: validation, migration and remap in one body (split by version band).
-- `src/hooks/workspaceStore/useCollectionActions.ts:149-1140` — 991-line hook returned as one object of 40+ callbacks (split by entity family; each family is already a separate store).
-- `src/components/SpeciesDashboardScreen.tsx:1-4073` — 4,073 lines, 61 `useState`, 3 `useEffect` — task board, reminders and breeding panels still own every cell.
-- `src/components/HerdScreen.tsx:1-3139` — 3,139 lines, 44 `useState`, 8 `useEffect` — filter/sort/bulk-selection still inline.
+- `src/components/SpeciesDashboardScreen.tsx:191-4073` — one 3,883-line component holding 61 `useState` hooks (extract each dashboard panel with its state; keep only filters in a reducer).
+- `src/components/HerdScreen.tsx:236-3137` — 2,902-line component, 44 `useState`, 9 `useEffect` (split registry list / detail / editor into named components).
+- `src/components/EconomicsLedgerScreen.tsx:131-2864` — 2,734-line component, 34 `useState` (extract ledger table, toolbar and entry editor).
+- `src/components/ImportExportHubScreen.tsx:242-2823` — 2,582-line component, 31 `useState`, 29 store/port imports (one component per hub tab; stop prop-drilling the store).
+- `src/components/DevelopmentScreen.tsx:209-2788` — 2,580-line component, 31 `useState` (one subcomponent per diagnostics panel).
+- `src/components/AnimalEditorModal.tsx:130-2651` — 2,522-line modal, 54 `useState` (split identity / genotype / photo sections; lift draft state into a reducer).
+- `src/components/JudgeNotebookScreen.tsx:325-2835` — 2,511-line component, 24 `useState` (extract notebook sections plus the entry form).
+- `src/components/ClientCrmScreen.tsx:200-2691` — 2,492-line component, 20 `useState` (extract contacts, sales and ledger tabs).
+- `src/components/SettingsAndSyncScreen.tsx:262-2702` — 2,441-line component, 29 `useState` (one section per settings group).
+- `src/components/FeedLedgerScreen.tsx:207-2567` — 2,361-line component, 31 `useState` (extract feed forms and table).
+- `src/components/PedigreeScreen.tsx:120-2459` — 2,340-line component, 22 `useState`, 10 `useEffect` (extract tree canvas, toolbar and details panel).
+- `src/components/BreedingScreen.tsx:140-2412` — 2,273-line component, 37 `useState` (extract calendar and pairing panels).
+- `src/components/ExternalImporterPanel.tsx:114-2217` — 2,104-line component, 27 `useState` (one subcomponent per importer source).
+- `src/hooks/useWorkspaceStore.ts:347-1713` — 1,367-line store function (dispatch to the per-area slices already under `hooks/workspaceStore/`).
+- `src/domain/binder.ts:637-1812` — 1,176-line `generateSpeciesBinderHtml` (one builder per binder section, then join).
+- `src/storage/localSyncChannels.ts:354,618,676,760,794,1040` — the same `tx.oncomplete/untrackTx/resolve/onerror/onabort` block pasted 9× in one 1,686-line file (one `runTrackedTx(store, fn)` helper).
+- `src/domain/backupVault.ts:1187,1290` + `models.ts:3151` + `sampleData.ts:1701` + `hooks/workspaceStore/useBackupFileTransfers.ts:253` + `useSpeciesDataActions.ts:226,407` + `useSpeciesSelection.ts:153` — the 30-key empty workspace snapshot literal pasted 8× (one `emptyWorkspaceSnapshot()` factory).
+- `src/domain/reportGenerators.ts:354` — 28-case `switch (ctx.spec.id)` dispatcher (report-id → builder map).
+- `src/domain/syncOutbox.ts:597` — 23-case `switch (op.entity_type)` dispatcher (handler map keyed by entity).
+- 65 functions/spans over 300 lines and 60 files over 1,000 lines (largest 4,073) — 45 further offenders beyond the 20 named above, plus 53 of 102 components over 300 lines and 38 with 6+ `useState` (split by responsibility).
 
 [MED]
-- `src/domain/models.ts:1-3509` — 3,509 lines: record types plus the executable `normalize*` family (scanned as code, not exempt data).
-- `src/domain/reportGenerators.ts:1-2973` — 28-case dispatcher, now one routing line per case; keep it routed, do not re-inline the body.
-- `src/domain/geneticsEngine.ts:1-2723` — 2,723 lines, `inferHiddenAlleles` alone 257 (heredity tables inline).
-- 21 files over 2,000 lines and 55 over 1,000: `EconomicsLedgerScreen.tsx` 2,865, `JudgeNotebookScreen.tsx` 2,836, `ImportExportHubScreen.tsx` 2,824, `DevelopmentScreen.tsx` 2,789, `SettingsAndSyncScreen.tsx` 2,703, `ClientCrmScreen.tsx` 2,692, `AnimalEditorModal.tsx` 2,652, `FeedLedgerScreen.tsx` 2,568.
-- `src/domain/importers/herdBossImporter.ts:1-2552` — 2,552 lines of column-mapping tables plus parsing (tables in one module, logic in another).
-- `src/domain/pdfExporter.ts:215-871` — 656-line `buildPedigreePdfBytes` (+ `renderPageStream`): page layout, font metrics and byte assembly in one function.
-- `src/domain/sampleData.ts:1062-1631` — 569-line `buildSampleDataForSpecies`.
-- `src/components/FacilityPenBoard.tsx:338-887` — 548-line `renderPenCard` inside the pen board.
-- `src/hooks/workspaceStore/useSyncActions.ts:139-671` — 532-line `useSyncActions`.
-- `src/domain/speciesMigration.ts:279-748` — 469-line `migrateAnimalsToSpecies`.
-- `src/domain/dataHealthCheck.ts:490-890` — 400-line `repairWorkspaceDataHealth` beside the 296-line `analyzeWorkspaceDataHealth`.
-- `src/domain/syncOutbox.ts` — 23-case switch in `mergeDeltaOperations` (one function per operation kind).
-- `android-wrapper/.../MainActivity.kt:1-919` — 919-line WebView host; intent and file routing belong in the bridge classes that already exist.
-- 38 `.tsx` files carry six or more `useState` hooks.
+- `src/components/AnimalEditorModal.tsx:878` + `ArchivedHerdsModal.tsx:114` + `PrintPreviewModal.tsx:897` + `SpeciesEditorModal.tsx:350` — identical `role="dialog"` wrapper markup in 4 modals (extract one `DialogShell`).
+- `src/hooks/workspaceStore/useEntityAdapters.ts:129,183,226` + `useSpeciesProfileWrites.ts:95,147` + `useTaskCalendarActions.ts:273` — the sync-diff envelope (`next/deviceId/nextCounter/timestamp`) hand-built 7× (shared `buildDiffEnvelope`).
+- `src/storage/capturedIdeasStore.ts:178,211,244,277` + `src/storage/sqliteIdbPersistence.ts:125,268` — the `finally { untrackDb(); try { db.close()` epilogue repeated 6× (one `closeTrackedDb` helper).
+- `src/components/ImportExportHubScreen.tsx:293-297` + `src/hooks/workspaceStore/syncStateSlice.tsx:69-73` — the 11 backup-sync callbacks re-listed by hand in each prop type (pass one `BackupSyncHandlers` object).
+- `src/components/BreedingScreen.tsx:361,394` + `src/domain/importers/herdBossImporter.ts:1656` + `src/hooks/workspaceStore/useBreeding.ts:150` — the empty-animal default literal (`birthDateIso: ''`, `weightGrams: 0`, `genotype: []`) pasted 4× (one `createEmptyAnimal`).
+- 49 components import 4+ store/port/domain modules (`ImportExportHubScreen` 29, `DevelopmentScreen` 20, `SpeciesDashboardScreen` 17) — take narrow hooks from one container instead of fan-out.
+- `src/components/CloudAppFolderSyncPanel.tsx:37`, `DevelopmentScreen.tsx:51`, `ImportExportHubScreen.tsx:136`, `SettingsAndSyncScreen.tsx:109` — components import `../storage/cloudAppFolderSync` directly (expose it through `@app/ports`).
+- `src/components/__tests__/*.render.test.tsx` — the ~40-line workspace snapshot fixture literal is copy-pasted 16× across render tests (one `makeSnapshot()` builder).
+- `src/domain/improvements/prose/*.ts` — 428 files each repeat the same §PART 2 lazy-load stamp (308 of them one identical block); `candidate` — sibling of the skipped `entries/` ledger, flag only if prose is meant to be per-entry rather than generated.
 
 [LOW]
-- 774 duplicated 8-line families (603 at the 2026-11-30 run); the largest are the empty-collection snapshot blocks repeated 6× across `domain/backupVault.ts`, also in `domain/models.ts`, `domain/sampleData.ts`, `hooks/workspaceStore/useBackupFileTransfers.ts` and `useSpeciesDataActions.ts` (a shared `emptyWorkspaceCollections()` would cut them, low risk).
-- 11 dead-export candidates (declared once, referenced nowhere in `src/`, `scripts/` or tests): `app/pedigreeAppWiring.ts` `createPedigreeAppRuntime` and `evaluatePedigreeWorkloadForDevice`, `domain/importedAnimalCompleteness.ts` `IMPORTED_ANIMAL_IDENTITY_FIELDS`, `domain/routePaths.ts` `PRERENDERED_ROUTE_NAMES`, `domain/shareTargetIntake.ts` `inboxKeyForSlot`, `engine/primitives/genericSync.ts` `GenericSyncConflictEntry`, plus five more — label candidates, since a symbol may be consumed through a barrel or a dynamic import.
+- `src/app/pedigreeAppWiring.ts:229` — `createPedigreeAppRuntime` exported, referenced nowhere (wire it or drop the export).
+- `src/app/pedigreeAppWiring.ts:566` — `evaluatePedigreeWorkloadForDevice` exported, referenced nowhere.
+- `src/domain/importedAnimalCompleteness.ts:20` — `IMPORTED_ANIMAL_IDENTITY_FIELDS` exported, referenced nowhere.
+- `src/domain/routePaths.ts:26` — `PRERENDERED_ROUTE_NAMES` only re-aliases `DEEP_LINKABLE_ROUTE_NAMES` and is referenced nowhere.
+- `src/engine/primitives/genericSync.ts:34` — `GenericSyncConflictEntry` type referenced nowhere.
+- `src/engine/primitives/genericSync.ts:50` — `GenericDeltaExportEnvelope` type referenced nowhere.
+- `src/engine/primitives/genericSync.ts:311` — `GenericP2pAckMessage` type referenced nowhere.
+- `src/engine/primitives/sanitization.ts:65` — `stripControlChars` exported, referenced nowhere.
+- `src/storage/localSyncChannels.ts:231` — `allocateNextLogicalCounterLocked` exported, referenced nowhere.
+- `src/storage/storageProtection.ts:733` — `isManualOfflineMode` exported, referenced nowhere.
+- `src/hooks/__tests__/slicePorts.test.ts:39` — `SliceWiringCoverage` test type referenced nowhere.
+- `src/App.tsx:86` — `AppProps` exported but used only inside its own file (drop `export`).
 
-PASS: no raw IndexedDB in any `.tsx`; 0 type escapes in source (the seven textual `as any` matches are all generated ledger prose); no sibling-feature import found; `src/sw.ts` 262 lines; generated registries excluded by contract.
-
-SCOPE: 385 hand-written + 13 Kotlin files scanned (1,188 src files including 803 generated) | top-3 functions useWorkspaceStore 1367, generateSpeciesBinderHtml 1176, parseWorkspaceBackupJsonWithStamp 1042 | duplication families checked: 774 | dead exports: 11
+SCOPE: 1515 files scanned (1463 src .ts/.tsx, 39 public, 13 Kotlin) | top-3 functions SpeciesDashboardScreen 3883, HerdScreen 2902, EconomicsLedgerScreen 2734 | duplication families checked: 1584 | dead exports: 12
