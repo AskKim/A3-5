@@ -171,6 +171,7 @@ import { SpeciesShowsHeader } from './speciesDashboard/SpeciesShowsHeader';
 import { SpeciesCagesList } from './speciesDashboard/SpeciesCagesList';
 import { SpeciesFeedBlock } from './speciesDashboard/SpeciesFeedBlock';
 import { SpeciesShowsList } from './speciesDashboard/SpeciesShowsList';
+import { SpeciesShowEditorHeader } from './speciesDashboard/SpeciesShowEditorHeader';
 import { BirthCheckoffTray, TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
 
 const SchedulerGantt = lazyNamedRoute<
@@ -2288,31 +2289,12 @@ export function SpeciesDashboardScreen({
             onSubmit={submitShow}
             className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-92 flex flex-col overflow-hidden shadow-xl"
           >
-            <div className="px-5 py-4 border-b border-[var(--workspace-border)] flex items-center justify-between gap-3">
-              <div>
-                <h3 className="font-display text-lg font-semibold flex items-center gap-2">
-                  <Award className="w-5 h-5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                  <span>
-                    {editingShowId
-                      ? `Edit Show & Results — ${speciesProfile.name}`
-                      : `Log ${speciesProfile.name} Show, Results & E-Legs`}
-                  </span>
-                </h3>
-                <p className="text-xs text-[var(--workspace-muted)]">
-                  Record class placements, BOB/BOS/BIS/GCH awards, judge notes, earned legs/points,
-                  and compressed E-Leg certificates.
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={showSubmitLock.isSubmitting}
-                onClick={closeShowEditor}
-                aria-label="Close show editor"
-                className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            <SpeciesShowEditorHeader
+              editingShowId={editingShowId}
+              speciesName={speciesProfile.name}
+              isSubmitting={showSubmitLock.isSubmitting}
+              onClose={closeShowEditor}
+            />
 
             <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
