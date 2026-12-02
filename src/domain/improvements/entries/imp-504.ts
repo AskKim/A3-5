@@ -43,7 +43,11 @@ export const IMP_504: ImprovementEntry = {
     },
     {
       filePath: 'src/components/SpeciesDashboardScreen.tsx',
-      requiredSubstrings: [],
+      requiredSubstrings: [
+        'SpeciesHubBlocks',
+        '<SpeciesHubBlockMap',
+        'blockIds={orderedBlockIds}',
+      ],
     },
     {
       filePath: 'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',
