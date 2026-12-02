@@ -129,7 +129,7 @@ const firstRunJourney = async (origin: string): Promise<void> => {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
     const page = await context.newPage();
     const pageErrors: string[] = [];
-    page.on('pageerror', (error) => pageErrors.push(String(error).split('\n')[0].slice(0, 160)));
+    page.on('pageerror', (error: Error) => pageErrors.push(String(error).split('\n')[0].slice(0, 160)));
     await installPageIdentityHelper(page);
 
     await page.goto(`${origin}/`, { waitUntil: 'load', timeout: 30_000 });
@@ -158,7 +158,7 @@ const addJourney = async (origin: string): Promise<void> => {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
     const page = await context.newPage();
     const pageErrors: string[] = [];
-    page.on('pageerror', (error) => pageErrors.push(String(error).split('\n')[0].slice(0, 160)));
+    page.on('pageerror', (error: Error) => pageErrors.push(String(error).split('\n')[0].slice(0, 160)));
     await installPageIdentityHelper(page);
 
     await startFreshProfile(page, origin, 'herd', 'Herd');
@@ -183,7 +183,7 @@ const editJourney = async (origin: string): Promise<void> => {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
     const page = await context.newPage();
     const pageErrors: string[] = [];
-    page.on('pageerror', (error) => pageErrors.push(String(error).split('\n')[0].slice(0, 160)));
+    page.on('pageerror', (error: Error) => pageErrors.push(String(error).split('\n')[0].slice(0, 160)));
     await installPageIdentityHelper(page);
 
     await startFreshProfile(page, origin, 'herd', 'Herd');
