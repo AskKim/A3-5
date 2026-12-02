@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (480)
+## Logged Improvements (481)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3074,4 +3074,10 @@ Status:     active
 Id:         IMP-512
 Why:        This is the warning a breeder must read before saving a show entry whose withdrawal period has not cleared. It was buried in a 620-line dialog that mixes show fields, per-animal results and E-Leg uploads;…
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowWithdrawalWarning.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-512.json`, `src/domain/improvements/entries/imp-512.ts`, `src/domain/improvements/prose/imp-512.ts`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Results Table Stands Alone
+Id:         IMP-513
+Why:        This is the table where placements, awards and E-Leg certificates are recorded. Lifting it out of the dialog leaves the show field grid and the save/cancel footer as the panel's only inline pieces, and the dialog stops being one 620-line…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowResultsEditor.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-513.json`, `src/domain/improvements/entries/imp-513.ts`, `src/domain/improvements/prose/imp-513.ts`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active

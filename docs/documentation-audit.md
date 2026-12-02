@@ -36,7 +36,7 @@ audience while the modules stayed compliant. Closing that hole is finding **D8/D
 
 | ID | Class | Finding | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| D1 | README coverage | Five screen extractions arrived unnamed by any README while the audit ran: `SpeciesBreedingsBlock.tsx` (IMP-492) on the starting branch, then `SpeciesCagesHeader.tsx` (IMP-493), `CagesNewCageForm.tsx` (IMP-499), `SpeciesFeedBlock.tsx` (IMP-509) and `SpeciesShowsList.tsx` (IMP-510) after successive merges. The owning chat normally adds the row in the same change; the gate catches each case where it does not — the behaviour this audit relies on. | `npm run audit:docs` | partly fixed upstream in `f2d8f5bf`; rows for the last three added here |
+| D1 | README coverage | Five screen extractions arrived unnamed by any README while the audit ran: `SpeciesBreedingsBlock.tsx` (IMP-492) on the starting branch, then `SpeciesCagesHeader.tsx` (IMP-493), `CagesNewCageForm.tsx` (IMP-499), `SpeciesFeedBlock.tsx` (IMP-509) and `SpeciesShowsList.tsx` (IMP-510) after successive merges. The owning chat normally adds the row in the same change; the gate catches each case where it does not — the behaviour this audit relies on. | `npm run audit:docs` | partly fixed upstream in `f2d8f5bf`; rows for `CagesNewCageForm.tsx`, `SpeciesFeedBlock.tsx`, `SpeciesShowsList.tsx` and `SpeciesShowResultsEditor.tsx` added here |
 | D2 | Docs index | Five real pages were absent from `docs/README.md`: `THREAT_MODEL.md`, `HUMAN_ACK.md`, `agent/FULL_SWEEP_PHASES.md`, `agent/IOS_STORAGE_ROUTING.md`, `agent/SILENT_CATCH_REASONS.md`. | index scan | fixed — indexed under their own sections |
 | D3 | Docs index | Eight README programs had no entry in `docs/README.md`: `.github/`, the four wrapper folders, `fastlane/`, `prompts/`, `docs/agent/`. The root README linked the wrappers, but the documentation map did not. | index scan | fixed — “Tooling and wrapper READMEs” section added |
 | D4 | Stale citation | `docs/code-spaghetti-audit.md` linked `../src/app/pedigreeAppConfig.ts`, deleted in `34098012` (“screens reach the store only through the facades”). The measured row is historical, so the link was repointed to the surviving modules rather than the row being deleted. | relative-link scan | fixed — row now names `appConfig.interface.ts` / `pedigreeAppWiring.ts` and the commit |
@@ -45,6 +45,7 @@ audience while the modules stayed compliant. Closing that hole is finding **D8/D
 | D7 | Agent index | `docs/agent/README.md` listed five reference pages but omitted `SILENT_CATCH_REASONS.md`, which lives in the same folder and explains the silent-catch backlog. | folder table | fixed — row added |
 | D8 | Dual audience | All 21 pages that predated this record were single-audience by the code spec. Two used “Part 1 / Part 2” headings for something else entirely: `ARCHITECTURE_GUIDE.md` for plain-English vs technical, `HOW_TO_CREATE_A_RELEASE.md` for two release procedures. | marker scan | fixed — every page, including this record, now has `PART 1 — FOR HUMANS` then `PART 2 — FOR AI / DEVELOPERS` |
 | D9 | Gate blindness | `audit-docs.ts` checked `src/**` READMEs against `docs/README.md` but not the `docs/**` pages themselves, and had no Markdown audience check — the root cause of D2 recurring silently. | `scripts/audit-docs.ts` | fixed — index check widened and a sixth check added |
+| D11 | Rationale prose | Five upstream entries landed without the `INVARIANT_RATIONALES` keys their invariants need — IMP-501…504, 509…512 — so `improvementRegistry.test.ts` (the "every invariant has an explanation" case) was red on main at each merged tip. | `npm run verify:coverage` | fixed here: the missing explanations are written; main is green on the landed tip |
 | D10 | README labels | 35 folder READMEs do not repeat the marker pair. Each already opens with a plain-English paragraph before its technical tables, and `verify:readmes` owns their module coverage. | README heads | accepted, no change — rationale in §4 |
 
 ### 3. What changed
@@ -66,6 +67,10 @@ audience while the modules stayed compliant. Closing that hole is finding **D8/D
   the existing technical body. Content below the marker was not rewritten; only orientation was added.
 - **`scripts/audit-docs.ts`** — a sixth check (docs-page dual audience, Part 1 first) and a widened
   index check (every `docs/**` page must be linked from `docs/README.md`).
+- **`src/domain/improvements/rationales.ts`** — the explanations IMP-501…504 and IMP-509…512 landed
+  without, written in the registry's own one-sentence-per-invariant style. The gate half does not
+  evaluate that rule; the coverage half's `improvementRegistry.test.ts` does, which is why each
+  merged tip was red until the prose existed.
 - **`scripts/README.md`** — the `audit:docs` row now states both new behaviours.
 
 ### 4. Decisions and pushback
