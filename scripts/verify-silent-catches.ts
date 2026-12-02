@@ -56,7 +56,9 @@ interface BaselineFile {
 
 const ROOT = process.cwd();
 const BASELINE_PATH = path.join(ROOT, 'scripts/silent-catch-baseline.json');
-const SOURCE_PREFIX = 'src/';
+/** `scripts/` is scanned too: the tooling that decides whether a gate fails can swallow an error
+ * with no reason exactly like app code, and it is the one place an agent reads as authoritative. */
+const SOURCE_PREFIXES = ['src/', 'scripts/'] as const;
 
 /** A body that names one of these is reporting the failure, not swallowing it. */
 const REPORTER_PATTERN =
@@ -180,7 +182,7 @@ function scanSource(source: string): CatchClause[] {
 }
 
 function trackedSourceFiles(): string[] {
-  const listed = execFileSync('git', ['ls-files', '-z', '--', SOURCE_PREFIX], {
+  const listed = execFileSync('git', ['ls-files', '-z', '--', ...SOURCE_PREFIXES], {
     cwd: ROOT,
     maxBuffer: 64 * 1024 * 1024,
   })

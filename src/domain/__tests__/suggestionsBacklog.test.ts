@@ -117,6 +117,18 @@ describe('suggestionsBacklog — markdown parser, idea sanitization & exports', 
     expect(result.sanitizedText).toContain('Check feed costs when');
   });
 
+  it('removes a script block whose end tag carries attributes, as the HTML parser reads it', () => {
+    const result = sanitizeIdeaInput(
+      'Cold snap note <script data-x="1">alert(1)</script data-x="1"> keep the nest box lined'
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.sanitizedText).not.toContain('alert(1)');
+    expect(result.sanitizedText).not.toContain('data-x');
+    expect(result.sanitizedText).toContain('Cold snap note');
+    expect(result.sanitizedText).toContain('keep the nest box lined');
+  });
+
   it('rejects empty/too-short idea inputs and truncates over-limit entries cleanly', () => {
     expect(sanitizeIdeaInput('').ok).toBe(false);
     expect(sanitizeIdeaInput('  ab  ').ok).toBe(false);
