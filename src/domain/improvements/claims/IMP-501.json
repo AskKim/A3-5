@@ -1,0 +1,8 @@
+{
+  "id": "IMP-501",
+  "token": "7587d992-7fe1-453a-9083-7680bc7f4ea3",
+  "branch": "freebuff/7808f76fee15f52522ea606e",
+  "claimedAt": "2026-12-02T14:38:40.144Z",
+  "baseRef": "origin/main",
+  "baseSha": "0fa10ae508347d46c4d1d550a5f80dc93668b393"
+}
