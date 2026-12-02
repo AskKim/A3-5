@@ -18,7 +18,6 @@ import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
 import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payloads.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
-import { HIDDEN_MODULE_IDS, isRouteVisibleWithHidden } from './src/app/moduleHiderIds.ts';
 
 async function collectPromptFiles(
   dir: string,
@@ -623,67 +622,58 @@ export default defineConfig(() => {
           // Installed Android/desktop launches reuse the running window instead of stacking duplicates.
           // Long-press targets on an installed app. Each url uses the same `?route=` deep link the
           // QR codes already emit, so a shortcut lands on a workspace instead of the landing screen.
-          // A hidden module's shortcut is dropped here, not just refused at runtime: an installed app
-          // must not advertise a screen its own shell will not open.
           shortcuts: [
             {
-              id: 'dashboard',
               name: 'Open dashboard',
               short_name: 'Dashboard',
               url: './?route=dashboard',
               icons: [{ src: 'pedigree-192x192.png', sizes: '192x192', type: 'image/png' }],
             },
             {
-              id: 'herd',
               name: 'Open herd',
               short_name: 'Herd',
               url: './?route=herd',
               icons: [{ src: 'pedigree-192x192.png', sizes: '192x192', type: 'image/png' }],
             },
             {
-              id: 'importExport',
               name: 'Import or export',
               short_name: 'Files',
               url: './?route=importExport',
               icons: [{ src: 'pedigree-192x192.png', sizes: '192x192', type: 'image/png' }],
             },
-          ].filter((shortcut) => isRouteVisibleWithHidden(HIDDEN_MODULE_IDS, shortcut.id)),
-          // "Open with" for a backup file, and the system share sheet that posts one straight to the
-          // app: both land on the import hub, so they exist exactly while that screen does.
-          ...(isRouteVisibleWithHidden(HIDDEN_MODULE_IDS, 'importExport')
-            ? {
-                file_handlers: [
-                  {
-                    action: './?route=importExport',
-                    accept: {
-                      'application/json': ['.json'],
-                      'application/zip': ['.zip'],
-                      'application/vnd.sqlite3': ['.sqlite', '.sqlite3', '.db'],
-                    },
-                  },
-                ],
-                // The worker parks the shared file in the inbox (`src/domain/shareTargetInbox.ts`)
-                // and redirects to the hub.
-                share_target: {
-                  action: './?route=importExport',
-                  method: 'POST',
-                  enctype: 'multipart/form-data',
-                  params: {
-                    files: [
-                      {
-                        name: 'files',
-                        accept: [
-                          'application/json',
-                          'application/zip',
-                          'application/vnd.sqlite3',
-                          'application/octet-stream',
-                        ],
-                      },
-                    ],
-                  },
+          ],
+          // "Open with" for a backup file. The action is the same `?route=` deep link the shortcuts
+          // use, so a launch lands on the import hub, which subscribes to the incoming-file port.
+          file_handlers: [
+            {
+              action: './?route=importExport',
+              accept: {
+                'application/json': ['.json'],
+                'application/zip': ['.zip'],
+                'application/vnd.sqlite3': ['.sqlite', '.sqlite3', '.db'],
+              },
+            },
+          ],
+          // The system share sheet can post a backup file straight to the app; the service worker
+          // parks it in the shared inbox (`src/domain/shareTargetInbox.ts`) and redirects to the hub.
+          share_target: {
+            action: './?route=importExport',
+            method: 'POST',
+            enctype: 'multipart/form-data',
+            params: {
+              files: [
+                {
+                  name: 'files',
+                  accept: [
+                    'application/json',
+                    'application/zip',
+                    'application/vnd.sqlite3',
+                    'application/octet-stream',
+                  ],
                 },
-              }
-            : {}),
+              ],
+            },
+          },
           // Captures of the running app (not artwork): the install UI shows what the user is installing.
           screenshots: [
             {
