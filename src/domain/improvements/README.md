@@ -31,6 +31,8 @@ outcome, not one per step:
   a second id for the same files is what the advisory line below flags. Every entry also belongs to a
   topic (`topics.ts`); the newest active entry of that topic is the fold-in target even when the
   earlier work sits in another category, so a thread stays one entry instead of one id per slice.
+  This paragraph is the canonical statement of the fold-in rule; `prompts/master_system_prompt.md` and
+  `docs/AGENT_RULES_GENERATED_FILES.md` summarise it rather than defining it again.
 - **A day of small fixes is one session entry.** `restorePlaybook` may be empty when nothing needs
   restoring; an invariant is only required where a check can actually be run from disk.
 - **Advice, not a gate.** `verify:improvements` prints how many entries are dated today and names any

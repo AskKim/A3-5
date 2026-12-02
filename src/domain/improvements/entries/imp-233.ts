@@ -17,7 +17,8 @@ export const IMP_233: ImprovementEntry = {
   release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-11-29',
-  status: 'active',
+  status: 'superseded',
+  supersededBy: 'IMP-231',
   files: [
     'src/domain/models.ts',
     'src/domain/syncAndExports.ts',
