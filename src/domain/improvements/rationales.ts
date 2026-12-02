@@ -3413,4 +3413,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`stage-web-assets.sh`, `Step 3: Package the thin Android APK shell`) are what keep that promise in `android-wrapper/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-531#docs/HUMAN_ACK.md#1':
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`prompts/preflight/uni/run/release-recovery.md`) are what keep that promise in `docs/HUMAN_ACK.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-532#.github/workflows/security-audit.yml#1':
+    'The audit step fails on a high or critical advisory: the invariant pins the bare `npm audit --audit-level=high` command and forbids the `|| echo` tail that turned every advisory into a grey line beside a green run.',
+  'IMP-532#.github/workflows/ci.yml#1':
+    'The install is deterministic and the 404 assertion is real: the invariant requires bare `npm ci` and the failing `Missing dist/404.html` check, and forbids both the `npm install` fallback and the `cp` fabrication that published a copy of the index in its place.',
+  'IMP-532#.github/workflows/deploy-pages.yml#1':
+    'The publish path gets the same assertion as CI: a missing `dist/404.html` fails here too, so Pages cannot publish a fabricated 404 page and call the site whole.',
+  'IMP-532#.npmrc#1':
+    '`legacy-peer-deps=true` and `fund=false` stay for cold installs, and `audit=false` stays by IMP-068\'s recorded decision — the CI audit step, not the install, is where an advisory has to fail; pinning all three stops a later tidy-up from silently re-opening or re-closing that hole.',
+  'IMP-532#AGENTS.md#1':
+    '§5.3 must name `verify:reflow-browser` as the fourth `verify:build` gate and say to skip it by name when Chromium is absent, so an agent without a browser cannot report a full pass having run three of four.',
+  'IMP-532#package.json#1':
+    '`workbox-expiration` had no importer and was removed; the invariant keeps it out while `verify:build` stays defined, so an unused dependency cannot quietly return and the build script cannot disappear.',
 };
