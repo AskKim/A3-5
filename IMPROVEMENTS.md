@@ -3457,5 +3457,5 @@ Status:     active
 ## 2026-12-02 — The Claim Gates Read The Newest Fetched Ref, Not A Frozen origin/main
 Id:         IMP-581
 Why:        A tool that measures sync state against a ref it never fetched into reports the opposite of the truth on the one checkout that needs it most, and the false answer looks exactly like a real gate failure.…
-Changed:    `scripts/registry-entries.ts`, `scripts/improvement-id.ts`, `scripts/README.md`, `src/domain/improvements/claims/IMP-581.json`, `src/domain/improvements/entries/imp-581.ts`, `src/domain/improvements/prose/imp-581.ts`, `IMPROVEMENTS.md`
+Changed:    `scripts/registry-entries.ts`, `scripts/improvement-id.ts`, `scripts/plan-claim.ts`, `scripts/README.md`, `src/domain/improvements/claims/IMP-581.json`, `src/domain/improvements/entries/imp-581.ts`, `src/domain/improvements/prose/imp-581.ts`, `IMPROVEMENTS.md`
 Status:     active

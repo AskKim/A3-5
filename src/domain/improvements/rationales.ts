@@ -3617,6 +3617,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-578 (`The Receipt Batch Reader Keeps One Id-Only Path`): the tokens `export async function loadLedgerEntryReceiptPhotoDataUrlsBatchFromDb`, `if (!entryIds || entryIds.length === 0) return out;` in src/storage/webSqlitePhotoReads.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-579#src/storage/sqliteSnapshotReaders.ts#1':
     "The check is one invariant of IMP-579 (`A Lightweight Read Refuses A Preview Over The Cap`): the tokens `CASE WHEN (CASE WHEN length(thumbnail_data_url) > 0 THEN length(thumbnail_data_url) ELSE length(data_url) END) > ${MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS}`, `'' AS data_url` in src/storage/sqliteSnapshotReaders.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-581#scripts/plan-claim.ts#1':
+    "The check is one invariant of IMP-581 (`The Claim Gates Read The Newest Fetched Ref, Not A Frozen origin/main`): the tokens `function claimRef(): string | null`, `never substituted` in scripts/plan-claim.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-581#scripts/registry-entries.ts#1':
     "The check is one invariant of IMP-581 (`The Claim Gates Read The Newest Fetched Ref, Not A Frozen origin/main`): the tokens `function resolveRemoteTip`, `the newer of the refs that resolve` in scripts/registry-entries.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-581#scripts/improvement-id.ts#1':
