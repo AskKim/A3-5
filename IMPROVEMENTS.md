@@ -7047,7 +7047,7 @@ Status:     active
 
 ## 2026-12-01 — A Waived Owner Row Is Carried, Not Deleted
 Why:        The owner said plainly that the personal to-do rows will not be done for this version, did not want them deleted because later versions still owe them, and asked for them to be marked done-for-this-version or bypassed so the release can…
-Changed:    `src/domain/humanAttentionRegister.ts`, `src/components/HumanAttentionRegisterPage.tsx`, `src/components/__tests__/humanAttentionRegisterPage.render.test.tsx`, `scripts/verify-human-register.ts`, `src/domain/milestones.ts`, `src/domain/__tests__/milestones.test.ts`, `docs/plans/handoff-v3-pin-readiness.yaml`
+Changed:    `src/domain/humanAttentionRegister.ts`, `src/components/HumanAttentionRegisterPage.tsx`, `src/components/__tests__/humanAttentionRegisterPage.render.test.tsx`, `scripts/verify-human-register.ts`, `src/domain/milestones.ts`, `src/domain/__tests__/milestones.test.ts`
 Status:     active
 
 **Automated Invariants Checked:**
