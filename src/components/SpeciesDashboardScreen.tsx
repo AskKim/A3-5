@@ -174,6 +174,8 @@ import { SpeciesShowsList } from './speciesDashboard/SpeciesShowsList';
 import { SpeciesShowEditorHeader } from './speciesDashboard/SpeciesShowEditorHeader';
 import { SpeciesShowWithdrawalWarning } from './speciesDashboard/SpeciesShowWithdrawalWarning';
 import { SpeciesShowResultsEditor } from './speciesDashboard/SpeciesShowResultsEditor';
+import { SpeciesShowFieldsGrid } from './speciesDashboard/SpeciesShowFieldsGrid';
+import { SpeciesShowFooter } from './speciesDashboard/SpeciesShowFooter';
 import { BirthCheckoffTray, TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
 
 const SchedulerGantt = lazyNamedRoute<
@@ -2299,177 +2301,32 @@ export function SpeciesDashboardScreen({
             />
 
             <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor={`${baseId}-modal-show-name`}
-                    className="block text-[var(--workspace-muted)] font-medium mb-1"
-                  >
-                    Show Name *
-                  </label>
-                  <input
-                    id={`${baseId}-modal-show-name`}
-                    type="text"
-                    required
-                    placeholder="e.g. Heartland Fall Classic Double Open"
-                    value={showName}
-                    onChange={(e) => setShowName(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor={`${baseId}-modal-show-location`}
-                    className="block text-[var(--workspace-muted)] font-medium mb-1"
-                  >
-                    Location / Fairgrounds
-                  </label>
-                  <input
-                    id={`${baseId}-modal-show-location`}
-                    type="text"
-                    placeholder="City, State"
-                    value={showLocation}
-                    onChange={(e) => setShowLocation(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor={`${baseId}-modal-show-sanction`}
-                    className="block text-[var(--workspace-muted)] font-medium mb-1"
-                  >
-                    Sanctioning Body
-                  </label>
-                  <select
-                    id={`${baseId}-modal-show-sanction`}
-                    value={showSanction}
-                    onChange={(e) => setShowSanction(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
-                  >
-                    {SHOW_SANCTIONS.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label
-                    htmlFor={`${baseId}-modal-show-date`}
-                    className="block text-[var(--workspace-muted)] font-medium mb-1"
-                  >
-                    Event Date *
-                  </label>
-                  <input
-                    id={`${baseId}-modal-show-date`}
-                    type="date"
-                    required
-                    value={showDateIso}
-                    onChange={(e) => {
-                      setShowDateIso(e.target.value);
-                      setPendingShowWithdrawalWarning(null);
-                    }}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor={`${baseId}-modal-show-deadline`}
-                    className="block text-[var(--workspace-muted)] font-medium mb-1"
-                  >
-                    Entry Deadline
-                  </label>
-                  <input
-                    id={`${baseId}-modal-show-deadline`}
-                    type="date"
-                    value={showDeadlineIso}
-                    onChange={(e) => setShowDeadlineIso(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor={`${baseId}-modal-show-notes`}
-                    className="block text-[var(--workspace-muted)] font-medium mb-1"
-                  >
-                    General Show Notes
-                  </label>
-                  <input
-                    id={`${baseId}-modal-show-notes`}
-                    type="text"
-                    placeholder="Coop numbers, travel logistics, or secretary contacts"
-                    value={showNotes}
-                    onChange={(e) => setShowNotes(e.target.value)}
-                    className="w-full min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
-                  />
-                </div>
-              </div>
+              <SpeciesShowFieldsGrid
+                baseId={baseId}
+                showName={showName}
+                showLocation={showLocation}
+                setShowName={setShowName}
+                setShowLocation={setShowLocation}
+                showSanction={showSanction}
+                setShowSanction={setShowSanction}
+                showDateIso={showDateIso}
+                setShowDateIso={setShowDateIso}
+                showDeadlineIso={showDeadlineIso}
+                setShowDeadlineIso={setShowDeadlineIso}
+                showNotes={showNotes}
+                setShowNotes={setShowNotes}
+                showPhotoError={showPhotoError}
+                showIncludeArchivedEntries={showIncludeArchivedEntries}
+                setShowIncludeArchivedEntries={setShowIncludeArchivedEntries}
+                showAnimalIds={showAnimalIds}
+                setShowAnimalIds={setShowAnimalIds}
+                showDateWithdrawalByAnimalId={showDateWithdrawalByAnimalId}
+                setPendingShowWithdrawalWarning={setPendingShowWithdrawalWarning}
+                animals={animals}
+                activeAnimals={activeData.activeAnimals}
+                speciesProfile={activeData.speciesProfile}
+              />
 
-              {/* Show String Selector */}
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-[var(--workspace-ink)]">
-                    Show String ({showAnimalIds.length} entered)
-                  </span>
-                  {animals.length > activeData.activeAnimals.length && (
-                    <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--workspace-muted)] cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={showIncludeArchivedEntries}
-                        onChange={(e) => setShowIncludeArchivedEntries(e.target.checked)}
-                      />
-                      <span>Include Sold / Deceased / Archived stock</span>
-                    </label>
-                  )}
-                </div>
-                {(showIncludeArchivedEntries ? animals : activeData.activeAnimals).length === 0 ? (
-                  <p className="text-[var(--workspace-muted)]">
-                    No {speciesProfile.name.toLowerCase()} animals recorded yet.
-                  </p>
-                ) : (
-                  <div className="max-h-36 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 border border-[var(--workspace-border)] rounded-xl p-2.5 bg-[var(--workspace-canvas)]">
-                    {(showIncludeArchivedEntries ? animals : activeData.activeAnimals).map((a) => {
-                      const checked = showAnimalIds.includes(a.id);
-                      const wEval = showDateWithdrawalByAnimalId.get(a.id);
-                      return (
-                        <label
-                          key={a.id}
-                          className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-[var(--workspace-subtle)] cursor-pointer"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => {
-                              setPendingShowWithdrawalWarning(null);
-                              setShowAnimalIds((prev) =>
-                                checked ? prev.filter((id) => id !== a.id) : [...prev, a.id]
-                              );
-                            }}
-                          />
-                          <span className="min-w-0 truncate">
-                            <span className="font-medium">{a.name}</span>
-                            {a.tattoo ? ` (${a.tattoo})` : ''}
-                            {wEval?.isActive && (
-                              <span className="text-[10.5px] font-medium text-[var(--workspace-terracotta)] ml-1 font-mono">
-                                · Hold {formatReadableDate(wEval.clearDateIso)}
-                              </span>
-                            )}
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {showPhotoError && (
-                <div
-                  role="alert"
-                  className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] text-[var(--workspace-danger)] font-medium"
-                >
-                  {showPhotoError}
-                </div>
-              )}
 
               {/* Per-Animal Structured Placements, Awards, Judge Notes & E-Leg Vault */}
               <SpeciesShowResultsEditor
@@ -2495,91 +2352,23 @@ export function SpeciesDashboardScreen({
               />
             </div>
 
-            <div className="px-5 py-3.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/60 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {showAnimalIds.length > 0 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openShowDocumentPreview(
-                          {
-                            id: editingShowId || 'draft-show',
-                            species: speciesProfile.name,
-                            name: showName.trim() || `${speciesProfile.name} Show`,
-                            location: showLocation.trim(),
-                            sanctioningBody: showSanction,
-                            eventDateIso: showDateIso || today,
-                            entryDeadlineIso: showDeadlineIso || '',
-                            enteredAnimalIds: showAnimalIds,
-                            results: Object.values(showResultsByAnimalId),
-                            notes: showNotes.trim(),
-                            createdAt: today,
-                            updatedAt: today,
-                          },
-                          'entry_form'
-                        )
-                      }
-                      className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
-                    >
-                      <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                      Entry Form
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openShowDocumentPreview(
-                          {
-                            id: editingShowId || 'draft-show',
-                            species: speciesProfile.name,
-                            name: showName.trim() || `${speciesProfile.name} Show`,
-                            location: showLocation.trim(),
-                            sanctioningBody: showSanction,
-                            eventDateIso: showDateIso || today,
-                            entryDeadlineIso: showDeadlineIso || '',
-                            enteredAnimalIds: showAnimalIds,
-                            results: Object.values(showResultsByAnimalId),
-                            notes: showNotes.trim(),
-                            createdAt: today,
-                            updatedAt: today,
-                          },
-                          'remark_cards'
-                        )
-                      }
-                      className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
-                    >
-                      <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                      Remark Cards
-                    </button>
-                  </>
-                )}
-              </div>
-              <div className="flex items-center gap-2 ml-auto">
-                <button
-                  type="button"
-                  disabled={showSubmitLock.isSubmitting}
-                  onClick={closeShowEditor}
-                  className="min-h-[38px] px-4 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium disabled:opacity-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={showSubmitLock.isSubmitting || Boolean(showPhotoBusyAnimalId)}
-                  aria-busy={showSubmitLock.isSubmitting}
-                  className="min-h-[38px] px-4 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
-                >
-                  {showSubmitLock.isSubmitting && (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                  )}
-                  {showSubmitLock.isSubmitting
-                    ? 'Saving...'
-                    : editingShowId
-                      ? 'Save Show & Results'
-                      : 'Save Show'}
-                </button>
-              </div>
-            </div>
+            <SpeciesShowFooter
+              showAnimalIds={showAnimalIds}
+              showSubmitLock={showSubmitLock}
+              showPhotoBusyAnimalId={showPhotoBusyAnimalId}
+              editingShowId={editingShowId}
+              closeShowEditor={closeShowEditor}
+              openShowDocumentPreview={openShowDocumentPreview}
+              speciesProfile={activeData.speciesProfile}
+              showName={showName}
+              showLocation={showLocation}
+              showSanction={showSanction}
+              showDateIso={showDateIso}
+              showDeadlineIso={showDeadlineIso}
+              showNotes={showNotes}
+              today={today}
+              showResultsByAnimalId={showResultsByAnimalId}
+            />
           </form>
         </DialogShell>
       )}
