@@ -17,5 +17,5 @@ constraints:
   - Never touch the boot-locked files (src/App.tsx, src/main.tsx, index.html) without regenerating BOOT_ENTRY_LOCK_CHECKSUMS in the same commit.
   - New domain helpers live in an existing module (models.ts) or a new one with its MODULES.md and EXTRACTION_INVENTORY.md lines, never appended to a 3,000-line screen.
 decisions: Function span, not file size, orders this work — the rerun showed the biggest single function (1,678 lines) is in a hook file the first audit only flagged by line count, and the 2,475-line switch it missed is now a 28-case one-line dispatcher.
-verified: tsc=pass | test=pass | build=pass
+verified: tsc=pass (inside verify:gates) | gates=pass | build=pass | chunks=pass | hidden-omission=pass | binder/carrierGenetics/showResults/syncAndExports/backupVault suites=pass | coverage=not run on this five-minute shell (CI owns the floor) — last slice IMP-453
 next_action: src/domain/syncAndExports.ts:730 — parseWorkspaceBackupJson is 995 lines and the boundary is already written in it (schema-version bands). Read the version dispatch first, lift one band per builder behind the existing entry point, and keep every parsed snapshot byte-identical: the backup round-trip suites in backupArchive/parseWorkspaceBackupJson must pass untouched.
