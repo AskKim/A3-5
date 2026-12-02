@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (485)
+## Logged Improvements (486)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3104,4 +3104,10 @@ Status:     active
 Id:         IMP-513
 Why:        This is the table where placements, awards and E-Leg certificates are recorded. Lifting it out of the dialog leaves the show field grid and the save/cancel footer as the panel's only inline pieces, and the dialog stops being one 620-line…
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowResultsEditor.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-513.json`, `src/domain/improvements/entries/imp-513.ts`, `src/domain/improvements/prose/imp-513.ts`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Show Editor Panel Is Finally Out
+Id:         IMP-514
+Why:        The show dialog is now a composer: header, field grid, results table, withdrawal warning and footer each live in their own file, and nothing in it renders inline in the dashboard screen any more.
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx`, `src/components/speciesDashboard/SpeciesShowFooter.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-514.json`, `src/domain/improvements/entries/imp-514.ts`, `src/domain/improvements/prose/imp-514.ts`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
