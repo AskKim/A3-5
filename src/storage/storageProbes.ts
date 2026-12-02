@@ -38,6 +38,7 @@ export {
   releaseOpenBroadcastChannels,
   releaseOpenIdbResources,
   resetForegroundTransferLeasesForTests,
+  closeTrackedDb,
   trackActiveIdbConnection,
   trackActiveIdbTransaction,
   trackBroadcastChannel,

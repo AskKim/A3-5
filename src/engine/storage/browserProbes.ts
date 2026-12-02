@@ -240,6 +240,22 @@ export function trackActiveIdbConnection(db: IDBDatabase | null | undefined): ()
   };
 }
 
+/**
+ * Untracks and closes an IndexedDB connection in one step. Every store that opens a connection
+ * tracked by `trackActiveIdbConnection` used to repeat the same `untrack`-then-`close` epilogue in a
+ * `finally` block; this keeps that teardown in one place, with the same swallow-close-errors
+ * behaviour, so a connection is never left in `activeIdbConnections` after it closes.
+ */
+export function closeTrackedDb(db: IDBDatabase | null | undefined): void {
+  if (!db) return;
+  activeIdbConnections.delete(db);
+  try {
+    db.close();
+  } catch {
+    // Ignore close error
+  }
+}
+
 export function trackActiveIdbTransaction(tx: IDBTransaction | null | undefined): () => void {
   if (!tx) return () => {};
   activeIdbTransactions.add(tx);
