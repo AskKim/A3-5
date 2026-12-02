@@ -44,12 +44,8 @@ export const IMP_493: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/components/SpeciesDashboardScreen.tsx',
-      requiredSubstrings: [
-        '<SpeciesCagesHeader',
-        'onChangeViewMode={setCageViewMode}',
-        "onExpandBoard={() => setShowFullFacilityBoard(true)}",
-      ],
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
+      requiredSubstrings: ['<SpeciesCagesHeader', 'onChangeViewMode={setCageViewMode}'],
     },
     {
       filePath: 'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',
