@@ -23,7 +23,8 @@ import { queryObjectsFromDb } from './sqliteSnapshotReaders';
     if (!photoId) return null;
     if (!db) {
       const found = (fallbackSnapshot?.animalPhotos ?? []).find((p) => p.id === photoId);
-      return found?.dataUrl || found?.thumbnailDataUrl || null;
+      const raw = found?.dataUrl || found?.thumbnailDataUrl || '';
+      return raw ? sanitizeSafeRasterImageDataUrl(raw) || null : null;
     }
     const stmt = db.prepare('SELECT data_url, thumbnail_data_url FROM animal_photos WHERE id = ? LIMIT 1');
     try {
@@ -31,7 +32,7 @@ import { queryObjectsFromDb } from './sqliteSnapshotReaders';
       if (!stmt.step()) return null;
       const row = stmt.getAsObject() as { data_url?: unknown; thumbnail_data_url?: unknown };
       const resolved = String(row.data_url || row.thumbnail_data_url || '');
-      return resolved || null;
+      return resolved ? sanitizeSafeRasterImageDataUrl(resolved) || null : null;
     } finally {
       stmt.free();
     }
@@ -51,8 +52,8 @@ import { queryObjectsFromDb } from './sqliteSnapshotReaders';
       const wanted = new Set(photoIds);
       for (const p of fallbackSnapshot?.animalPhotos ?? []) {
         if (!wanted.has(p.id)) continue;
-        const val = p.dataUrl || p.thumbnailDataUrl || '';
-        if (val) out[p.id] = val;
+        const safe = p.dataUrl || p.thumbnailDataUrl || '';
+        if (safe && sanitizeSafeRasterImageDataUrl(safe)) out[p.id] = safe;
       }
       return out;
     }
@@ -70,7 +71,7 @@ import { queryObjectsFromDb } from './sqliteSnapshotReaders';
           const r = stmt.getAsObject() as { id?: unknown; data_url?: unknown; thumbnail_data_url?: unknown };
           const id = String(r.id || '');
           const val = String(r.data_url || r.thumbnail_data_url || '');
-          if (id && val) out[id] = val;
+          if (id && val && sanitizeSafeRasterImageDataUrl(val)) out[id] = val;
         }
       } finally {
         stmt.free();
