@@ -435,6 +435,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Home species cards must surface an actionable alert when any species cage exceeds capacity.',
   'IMP-028#src/domain/binderSections.ts#1':
     'Printable Binder cage table must show occupancy/capacity ratios and over-capacity markers.',
+  'IMP-453#src/domain/binder.ts#1':
+    'The entry point stays the only door: the exporter registry, the backup archive and the sync/export path import `generateSpeciesBinderHtml` from here (IMP-220 pins it), so this file keeps the context derivation and the builder calls rather than the page templates.',
+  'IMP-453#src/domain/binderSections.ts#1':
+    'One page kind per builder is what gives a printable section a single owner; a template edited here must not reach into the cover certificate or the stylesheet, because those are the pages a breeder signs.',
+  'IMP-453#src/domain/__tests__/binder.test.ts#1':
+    'The suite is the byte-identity proof for five option combinations, so it has to keep importing the entry point, the kinship summary and the dossier builder it actually exercises.',
   'IMP-029#src/domain/models.ts#1':
     'SpeciesProfile must carry optional BreedScheduleOverride entries normalized deterministically in pure TypeScript.',
   'IMP-029#src/domain/taskMaster.ts#1':
@@ -1273,6 +1279,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The sanitizers callers actually use stay; removing the unused helper must not take the live ones with it.',
   'IMP-456#src/app/pedigreeAppWiring.ts#1':
     'The wiring entry points that are still referenced must survive a future purge of this file.',
+  'IMP-457#src/app/ports/cloudAppFolderSync.ts#1':
+    'The port is a pass-through, not a fork: if it stops re-exporting the storage module, the screens and the engine drift apart.',
+  'IMP-457#src/components/SettingsAndSyncScreen.tsx#1':
+    'The component must keep asking the app layer for the capability; a direct storage import is the coupling this slice removed.',
+  'IMP-458#src/hooks/workspaceStore/syncStateSlice.tsx#1':
+    'The handlers object is what keeps the callback list in one place; if the slice goes back to listing each callback in the value and the deps separately, the duplication returns.',
   'IMP-086#src/domain/improvementRegistry.ts#1':
     'The registry must keep one public surface even though its entries are split across part modules and its prose lives elsewhere.',
   'IMP-086#vite.config.ts#1':
@@ -3085,12 +3097,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The scheduler module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
   'IMP-053#src/hooks/workspaceStore/useCareLogActions.ts#1':
     'The bench module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
-  'IMP-453#src/domain/binder.ts#1':
-    'The entry point stays the only door: the exporter registry, the backup archive and the sync/export path import `generateSpeciesBinderHtml` from here (IMP-220 pins it), so this file keeps the context derivation and the builder calls rather than the page templates.',
-  'IMP-453#src/domain/binderSections.ts#1':
-    'One page kind per builder is what gives a printable section a single owner; a template edited here must not reach into the cover certificate or the stylesheet, because those are the pages a breeder signs.',
-  'IMP-453#src/domain/__tests__/binder.test.ts#1':
-    'The suite is the byte-identity proof for five option combinations, so it has to keep importing the entry point, the kinship summary and the dossier builder it actually exercises.',
   'IMP-466#src/domain/improvements/rationales.ts#1':
     'The map is the only home for an explanation after this row, so an entry whose key is missing leaves its invariant unexplained and the suite fails on it — IMP-453 landed that way and its three keys were added here.',
   'IMP-466#src/domain/improvements/registryBudget.ts#1':
