@@ -1,3 +1,15 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The full animal profile page — header and actions, vital cards, genetics and
+ * clearance proofs, pedigree and showcase actions, photos, the care journal, shows and sales panels.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Section extracted verbatim from `HerdScreen.tsx` on 2026-12-02 (IMP-559). The screen owns every
+ * handler, lock and piece of state; this module renders the same element tree in the same order, and
+ * keeps the same guards, thresholds and formatting.
+ */
 import React, { Suspense } from 'react';
 import type { ComponentProps, ComponentType, Dispatch, FormEvent, LazyExoticComponent, SetStateAction } from 'react';
 import { AlertCircle, AlertTriangle, Archive, ArchiveRestore, ArrowLeft, ArrowRightLeft, Award, CheckCircle2, Edit3, FileText, GitFork, Printer, RotateCcw, ShieldAlert, Tag } from 'lucide-react';

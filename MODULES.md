@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1456
+- **Total Non-Test Source Modules:** 1463
 - **Reusable Framework (non-content-specific):** 70 (4.8%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 21
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1386 (95.2%)
-  - Domain Engines (`src/domain/`): 1116
+- **Content-Specific Modules:** 1393 (95.2%)
+  - Domain Engines (`src/domain/`): 1118
   - App Composition & Configs (`src/app/`): 35
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 64
-  - UI Screens & Modals (`src/components/`): 129
+  - UI Screens & Modals (`src/components/`): 134
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -121,9 +121,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1386)
+## 2. Content-Specific Modules (1393)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (1116)
+### Domain Engines & Compatibility Facades (`src/domain/`) (1118)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -633,6 +633,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-556.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-557.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-558.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-559.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-562.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-563.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-564.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1163,6 +1164,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/prose/imp-556.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-557.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-558.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-559.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-562.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-563.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-564.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1401,7 +1403,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (129)
+### Content-Specific UI Screens & Modals (`src/components/`) (134)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1448,10 +1450,15 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/GrowthAndSurvivalLab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HealthReferencePanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HelpDocumentationModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/AnimalProfileView.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdBatchPrintPreview.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/HerdBulkActionBar.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdCareJournal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/HerdCarrierFilter.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdLegLightbox.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/HerdListCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdModalSuspenseBoundary.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/HerdOverlays.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/herdSelectors.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/useHerdFilterState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/WeightTrendSvg.tsx` | Content-specific React screen, panel, or modal component. |

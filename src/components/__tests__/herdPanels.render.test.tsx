@@ -29,7 +29,7 @@ const cedar = makeAnimal('a-buck', {
 const logs: CareLog[] = [
   {
     id: 'log-vet', species: 'Rabbit', animalId: 'a-buck', dateIso: todayDateIso(),
-    type: 'Health / Vet', title: 'Deworming', medicationName: 'Ivermectin',
+    type: 'Health / Vet', title: 'Deworming', medicationName: 'Ivermectin', weightGrams: 1600,
     withdrawalDays: 10, withdrawalClearDateIso: addDaysIso(todayDateIso(), 10),
     showLegEarned: false, notes: '', createdAt: TS, updatedAt: TS,
   },
