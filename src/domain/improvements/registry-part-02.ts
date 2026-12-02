@@ -745,7 +745,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/storage/webSqliteAdapter.ts',
+        filePath: 'src/storage/webSqliteSchema.ts',
         requiredSubstrings: ['breed_overrides_json'],
       },
       {

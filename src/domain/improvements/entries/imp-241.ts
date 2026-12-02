@@ -37,7 +37,7 @@ export const IMP_241: ImprovementEntry = {
       forbiddenSubstrings: ['CREATE TABLE IF NOT EXISTS barn_settings', 'CREATE TABLE IF NOT EXISTS barn_tasks'],
     },
     {
-      filePath: 'src/storage/webSqliteAdapter.ts',
+      filePath: 'src/storage/webSqliteSchema.ts',
       requiredSubstrings: ['SQLITE_SCHEMA_VERSION = 10', "renameLegacyTable('barn_settings', 'workspace_settings')", 'tableColumnsCache.clear()', "UPDATE workspace_settings SET id = 'workspace_settings'"],
     },
     {

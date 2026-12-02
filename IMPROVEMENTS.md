@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (516)
+## Logged Improvements (517)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3290,4 +3290,10 @@ Status:     active
 Id:         IMP-551
 Why:        Answer the plan's storage-row verdict: the copies do differ in their diagnostics, but the runner can carry those differences, so the five copies collapse onto it without changing what any failure reports.
 Changed:    `src/engine/storage/trackedTransaction.ts`, `src/engine/storage/browserStorageAdapters.ts`, `src/storage/crashLogger.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/storageProtection.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/domain/improvements/entries/imp-551.ts`, `src/domain/improvements/prose/imp-551.ts`, `src/domain/improvements/claims/IMP-551.json`
+Status:     active
+
+## 2026-12-02 — The Web SQLite Adapter Is Its Migrations, Its Engine Loader And Its Photo Readers
+Id:         IMP-552
+Why:        Let someone change a migration column or a photo-read query without scrolling past an engine loader and six near-identical readers, with no change to a migrated database or a rendered photo.
+Changed:    `src/storage/webSqliteAdapter.ts`, `src/storage/webSqliteRuntime.ts`, `src/storage/webSqliteSchema.ts`, `src/storage/webSqlitePhotoReads.ts`, `src/storage/__tests__/webSqliteRuntime.test.ts`, `src/storage/__tests__/webSqliteSchema.test.ts`, `src/storage/__tests__/webSqlitePhotoReads.test.ts`, `src/domain/improvements/entries/imp-552.ts`, `src/domain/improvements/prose/imp-552.ts`, `src/domain/improvements/claims/IMP-552.json`
 Status:     active
