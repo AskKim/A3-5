@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (296 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (297 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (414)
+## Logged Improvements (415)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7212,3 +7212,19 @@ Status:     active
 2. Never let a move renumber an id or edit a prose module: `verify:improvements` compares the ledger against the registry, and the only acceptable diff after a migration slice is the count lines and the new slice entry.
 3. The move is a dedent, not a reformat — if a migrated object stops matching its original minus two spaces per line, fix the migration rather than the ledger.
 4. Keep the inventory bullets and the counts in step: add the bullets first, then run `npx tsx scripts/verify-inventory.ts --write`, or the gate names the file whose count disagrees.
+
+## 2026-12-02 — Another Seventy-Seven Fixes Leave the Largest Registry Part
+Why:        The owner asked for the remaining long files to be worked through from a handoff; this is the third slice of its first row.
+Changed:    `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/imp-156.ts`, `src/domain/improvements/entries/imp-232.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/README.md`, `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/README.md`, `src/domain/improvements/claims/IMP-432.json`, `src/domain/improvements/entries/imp-432.ts`, `src/domain/improvements/prose/imp-432.ts`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvements/registry-part-05.ts` must contain `export const REGISTRY_PART_05: ImprovementEntry[]` — *The part file holds only what has not moved; both edges of this slice are forbidden so a half-applied move fails, while the export token keeps the check pointed at a file that…*
+  - Forbidden regression: `id: 'IMP-156'`, `id: 'IMP-232'`
+- `src/domain/improvements/entries/imp-232.ts` must contain `export const IMP_232: ImprovementEntry`, `id: 'IMP-232'` — *The last id of the slice is where a scripted range is most likely to stop early; pinning its export and id proves the range closed on the id it claimed to.*
+- `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The handoff records which work needs a further request; losing the §5.1 split would let an agent start on a protected screen by itself.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo one entry, delete `src/domain/improvements/entries/imp-NNN.ts` and paste its object back into `REGISTRY_PART_05` between its neighbours, then run `npm run regen:entries` and `npm run regen:ledgers`; the render must come back unchanged.
+2. A move never renumbers an id and never edits a prose module — if the ledger changes beyond the counts and the slice entry, an object was altered in transit, so fix the migration rather than accepting the render.
+3. Add the inventory bullets before `npx tsx scripts/verify-inventory.ts --write`, or the gate names the file whose count disagrees.
