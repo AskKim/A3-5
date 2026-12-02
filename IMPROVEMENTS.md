@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (494)
+## Logged Improvements (495)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3158,4 +3158,10 @@ Status:     active
 Id:         IMP-525
 Why:        The modal is now a composer of five animal-editor modules plus a reducer for what it edits; the row is finished and the handoff no longer carries AnimalEditorModal work.
 Changed:    `src/components/AnimalEditorModal.tsx`, `src/components/animalEditor/AnimalEditorGeneticsSection.tsx`, `src/components/animalEditor/useAnimalEditorForm.ts`, `src/components/__tests__/animalEditorForm.test.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-525.json`, `src/domain/improvements/entries/imp-525.ts`, `src/domain/improvements/prose/imp-525.ts`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Herd List State Is One Hook
+Id:         IMP-526
+Why:        One hook owns what the herd list shows; the remaining HerdScreen row work is the pen-card extraction.
+Changed:    `src/components/HerdScreen.tsx`, `src/components/herd/useHerdFilterState.ts`, `src/components/__tests__/herdFilterState.test.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-526.json`, `src/domain/improvements/entries/imp-526.ts`, `src/domain/improvements/prose/imp-526.ts`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
