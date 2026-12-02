@@ -12,6 +12,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
+import { buildHerdStoreStub } from './support/herdStoreStub';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { WorkspaceSnapshot, CareLog } from '../../domain/models';
 import {
@@ -177,31 +178,22 @@ function renderHerd(options: { selectedAnimalId?: string | null; logs?: CareLog[
   };
   const view = render(
     <HerdScreen
+      store={buildHerdStoreStub(snapshot, {
+        selectedAnimalId: options.selectedAnimalId ?? null,
+        setSelectedAnimalId: spies.onSelectAnimal,
+        saveAnimal: spies.onSaveAnimal,
+        archiveAnimals: spies.onArchiveAnimals,
+        deleteAnimalsBatch: spies.onDeleteAnimalsBatch,
+        openGrowthCompareForAnimals: spies.onCompareGrowthForAnimals,
+        deleteCareLog: spies.onDeleteCareLog,
+        addCareLog: spies.onAddCareLog,
+      })}
       snapshot={snapshot}
       activeData={activeData}
-      allAnimals={snapshot.animals}
-      speciesProfiles={snapshot.speciesProfiles}
-      settings={settings}
-      selectedAnimalId={options.selectedAnimalId ?? null}
-      onSelectAnimal={spies.onSelectAnimal}
       onOpenPedigreeForAnimal={vi.fn()}
-      onSaveAnimal={spies.onSaveAnimal}
-      onAddAnimalPhotos={vi.fn()}
-      onSetPrimaryAnimalPhoto={vi.fn()}
-      onUpdateAnimalPhotoCaption={vi.fn()}
-      onDeleteAnimalPhoto={vi.fn()}
-      onDeleteAnimal={vi.fn()}
-      onArchiveAnimals={spies.onArchiveAnimals}
-      onDeleteAnimalsBatch={spies.onDeleteAnimalsBatch}
-      onMigrateAnimalsSpecies={vi.fn()}
-      onToggleIncludePhotoOnPedigree={vi.fn()}
-      onAddCareLog={spies.onAddCareLog}
-      onDeleteCareLog={spies.onDeleteCareLog}
       onConsumeWithdrawalFocus={vi.fn()}
-      onLoadFullPhoto={vi.fn(async () => null)}
-      onLoadFullPhotosBatch={vi.fn(async () => ({}))}
-      onCompareGrowthForAnimals={spies.onCompareGrowthForAnimals}
       onOpenBench={vi.fn()}
+          onOpenHealthReference={vi.fn()}
     />
   );
   return { ...spies, ...view, settings, speciesProfile };
@@ -508,8 +500,11 @@ describe('HerdScreen animal page care log', () => {
     expect(screen.getByText(/marked Needs Attention/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Mark Attention Resolved/ }));
     await waitFor(() =>
+      // The editor's `undefined` second argument is the adapter's, moved verbatim from `App.tsx`.
       expect(attention.onSaveAnimal).toHaveBeenCalledWith(
-        expect.objectContaining({ id: 'a-buck', needsAttention: false })
+        expect.objectContaining({ id: 'a-buck', needsAttention: false }),
+        undefined,
+        undefined
       )
     );
   });
