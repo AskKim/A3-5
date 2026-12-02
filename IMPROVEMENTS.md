@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (289 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (290 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (406)
+## Logged Improvements (407)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7075,3 +7075,16 @@ Status:     active
 1. Keep the fallback order adapter first, rolling backup second — the omission reason is the only addition to that path.
 2. Keep `Support snapshot unavailable` on the `logDiagnosticEvent` call and `Workspace Data:     Omitted —` in `formatSupportReportText`: the render test asserts both, and they are the only record that the bundle is incomplete.
 3. A real read failure in `loadRollingSnapshotBackup` must stay logged; returning `null` without a diagnostic is the regression this entry exists to prevent.
+
+## 2026-12-02 — Every Way the Export Canary Fails Now Says Why
+Why:        The owner asked for the coverage ratchet to keep moving while a broader token was being minted, and the plan named this file's canary paths as its next slice.
+Changed:    `src/storage/__tests__/opfsExportCanary.test.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/opfsExportCanary.test.ts` must contain `'OPFS canary probe could not be read back after writing.'`, `'Canary format header mismatch after OPFS read-back.'`, `vi.stubGlobal('document'`, `shouldRunExportCanary` — *Each substring pins one branch that was dark: the empty read-back, the verifier-supplied reason, the hidden-tab skip (a stubbed document, because the suite runs in node) and the…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the hidden-tab case on `vi.stubGlobal('document', …)`: the storage suites run in the node environment, so referencing `document` directly throws before the guard under test is reached.
+2. Keep the empty read-back and format cases driven through `corruptCanaryReads`, which wraps the in-memory root so the write is real and only the read-back is transformed; faking the whole OPFS would test the fake instead of the canary.
+3. If `runOpfsExportCanary` gains a policy argument, re-measure before touching any floor — the skip-heavy-ZIP flag is still uncovered because the tier comes from `detectCurrentDeviceCapability()` and cannot be driven honestly from this suite.
