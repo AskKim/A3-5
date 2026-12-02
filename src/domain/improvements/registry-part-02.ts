@@ -775,7 +775,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       {
         filePath: 'src/components/SpeciesDashboardScreen.tsx',
         requiredSubstrings: [
-          'onCompleteBreedingTask',
+          'store.completeBreedingTaskWithOutcome',
           'isPalpationTask',
           'isBirthCheckTask',
         ],
