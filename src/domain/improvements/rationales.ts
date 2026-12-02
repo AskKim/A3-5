@@ -15,6 +15,14 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-535#src/native/pedigreeBridgeDeadArms.test.ts#1':
+    "The check is one invariant of IMP-535 (`The Native Bridge Failure Arms Actually Run`): the tokens `BACK_HANDLER_ERROR`, `IOS_SYNC_SNAPSHOT_FAILED`, `ANDROID_POST_MESSAGE_FAILED`, `WEB_SHARE_FALLBACK` in src/native/pedigreeBridgeDeadArms.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-536#src/storage/__tests__/opfsDeadArms.test.ts#1':
+    "The check is one invariant of IMP-536 (`Storage, Sync And Worker Failure Arms Actually Run`): the tokens `Could not list OPFS /backups vault entries safely`, `Failed writing OPFS recovery dump` in src/storage/__tests__/opfsDeadArms.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-536#src/engine/storage/__tests__/opfsStream.test.ts#1':
+    "The check is one invariant of IMP-536 (`Storage, Sync And Worker Failure Arms Actually Run`): the tokens `QuotaExceededError during streamed OPFS write` in src/engine/storage/__tests__/opfsStream.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-536#src/storage/__tests__/archiveWorkerFallback.test.ts#1':
+    "The check is one invariant of IMP-536 (`Storage, Sync And Worker Failure Arms Actually Run`): the tokens `Web Worker unavailable in this browser context` in src/storage/__tests__/archiveWorkerFallback.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-016#src/components/routes/index.tsx#1':
     'One total view map is what keeps every route lazily loaded after the split: a route with no entry cannot render, and the shell never imports a screen itself.',
   'IMP-033#src/components/routes/development.tsx#1':

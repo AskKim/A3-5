@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (509)
+## Logged Improvements (511)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3206,6 +3206,18 @@ Status:     active
 Id:         IMP-534
 Why:        These are the three places where a failure previously had no test at all, and each one is a moment where a user is already in trouble: a print summary that will not copy, a photo that will not load, an error report that will not package.…
 Changed:    `src/components/__tests__/printPreviewCopyFailure.render.test.tsx`, `src/components/__tests__/animalPhotoGalleryHydrationFailure.render.test.tsx`, `src/components/__tests__/crashErrorBoundaryBundleFailure.render.test.tsx`, `src/domain/improvements/claims/IMP-534.json`, `src/domain/improvements/entries/imp-534.ts`, `src/domain/improvements/prose/imp-534.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Native Bridge Failure Arms Actually Run
+Id:         IMP-535
+Why:        A native call that fails on the phone is the one place a user cannot open a console: if the arm silently returns, the export or the print looks like a no-op.…
+Changed:    `src/native/pedigreeBridgeDeadArms.test.ts`, `src/domain/improvements/claims/IMP-535.json`, `src/domain/improvements/entries/imp-532.ts`, `src/domain/improvements/prose/imp-532.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Storage, Sync And Worker Failure Arms Actually Run
+Id:         IMP-536
+Why:        Every one of these arms exists because the fallback is what keeps a user's data reachable on a bad day. An untested fallback is a promise nobody has checked, and the persistence reporter is how the support bundle learns the storage layer…
+Changed:    `src/storage/__tests__/opfsDeadArms.test.ts`, `src/storage/__tests__/webSqliteAdapterRecovery.test.ts`, `src/storage/__tests__/archiveWorkerFallback.test.ts`, `src/storage/__tests__/capturedIdeasReadFailure.test.ts`, `src/storage/__tests__/localSyncHandleStoreFailure.test.ts`, `src/engine/storage/__tests__/opfsStream.test.ts`, `src/engine/storage/__tests__/storageOperationParity.test.ts`, `src/domain/improvements/claims/IMP-536.json`, `src/domain/improvements/entries/imp-533.ts`, `src/domain/improvements/prose/imp-533.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — The Shell Dialogs Live In ShellModals, Not The Boot-Locked App
