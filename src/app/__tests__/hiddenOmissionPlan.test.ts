@@ -18,7 +18,9 @@ import {
   parseRouteScreens,
   planHiddenOmission,
   resolveStubModule,
+  visibleDeepLinkRoutes,
 } from '../../../scripts/hidden-omission-plan';
+import { DEEP_LINKABLE_ROUTE_NAMES } from '../../domain/deepLinkRoutes';
 import { HIDDEN_MODULE_IDS, hiddenBuildPayloads, hiddenBuildStubs } from '../moduleHiderIds';
 
 const routeSources = () => loadRouteSources(process.cwd());
@@ -172,5 +174,30 @@ describe('hidden module stubs', () => {
     expect(hiddenBuildStubs(HIDDEN_MODULE_IDS).map((stub) => stub.exportName)).toEqual([
       'PedigreeOcrScannerPanel',
     ]);
+  });
+});
+
+describe('visible deep-link routes', () => {
+  it('keeps every deep-linkable route when nothing is hidden', () => {
+    const routes = visibleDeepLinkRoutes([]);
+
+    expect(routes).toContain('dashboard');
+    expect(routes).toContain('importExport');
+    expect(routes).toHaveLength(DEEP_LINKABLE_ROUTE_NAMES.length);
+  });
+
+  it('drops a hidden deep-linkable screen from the crawl surface', () => {
+    const routes = visibleDeepLinkRoutes(['dashboard']);
+
+    expect(routes).not.toContain('dashboard');
+    expect(routes).toHaveLength(DEEP_LINKABLE_ROUTE_NAMES.length - 1);
+  });
+
+  it('leaves the crawl surface alone when the hidden id owns no route', () => {
+    expect(visibleDeepLinkRoutes(['ocr-parser'])).toHaveLength(DEEP_LINKABLE_ROUTE_NAMES.length);
+  });
+
+  it('keeps the shell settings page, which no module can hide', () => {
+    expect(visibleDeepLinkRoutes(['settings'])).toContain('settings');
   });
 });
