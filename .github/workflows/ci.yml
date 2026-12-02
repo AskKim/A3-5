@@ -101,6 +101,9 @@ jobs:
           npm run verify:versions
           npm run verify:facades
 
+      - name: Verify every module can leave the build
+        run: npm run verify:module-hidability
+
       - name: Verify the local sweep and CI run the same gates
         run: npm run verify:sweep-parity
 

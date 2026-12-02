@@ -27,9 +27,11 @@
 import { hasNonTestingWorkspaceData } from './backupStatus';
 import {
   countSpeciesTestingRecords,
+  isSameSpecies,
   isSampleTestingId,
   PREDEFINED_SPECIES_PRESETS,
   type InitialWorkspaceMode,
+  type WorkspaceSettings,
   type WorkspaceSnapshot,
 } from './models';
 
@@ -126,5 +128,166 @@ export function evaluateSetupState(snapshot: WorkspaceSnapshot): SetupState {
     sampleSpeciesNames,
     realRecordCount,
     needsGettingStarted,
+  };}
+
+/** Default name written when the keeper leaves the workspace-name field blank. */
+export const DEFAULT_WORKSPACE_NAME = 'My Workspace';
+
+/** True when setup finished, or when a returning or imported workspace was already onboarded. */
+export function hasCompletedSetup(settings: WorkspaceSettings): boolean {
+  return Boolean(settings.setupCompletedAt?.trim()) || settings.workspaceNameOnboarded === true;
+}
+
+/**
+ * Counts every sample row in one pass, independent of species: seed rows themselves plus the rows
+ * that hang off a seed animal, breeding or feed batch. The global remove action and the strip use
+ * this so a sample row under a species that is no longer configured is still counted and removed.
+ */
+export function countSampleRecords(snapshot: WorkspaceSnapshot): number {
+  const seedAnimalIds = new Set(
+    snapshot.animals.filter((a) => isSampleTestingId(a.id)).map((a) => a.id)
+  );
+  const seedBreedingIds = new Set(
+    snapshot.breedings.filter((b) => isSampleTestingId(b.id)).map((b) => b.id)
+  );
+  const seedFeedBatchIds = new Set(
+    (snapshot.feedBatches ?? []).filter((f) => isSampleTestingId(f.id)).map((f) => f.id)
+  );
+
+  let count = 0;
+  for (const a of snapshot.animals) if (isSampleTestingId(a.id)) count += 1;
+  for (const p of snapshot.animalPhotos ?? []) {
+    if (isSampleTestingId(p.id) || seedAnimalIds.has(p.animalId)) count += 1;
+  }
+  for (const c of snapshot.cages) if (isSampleTestingId(c.id)) count += 1;
+  for (const b of snapshot.breedings) if (isSampleTestingId(b.id)) count += 1;
+  for (const t of snapshot.tasks) {
+    if (
+      isSampleTestingId(t.id) ||
+      (t.linkedAnimalId ? seedAnimalIds.has(t.linkedAnimalId) : false) ||
+      (t.linkedBreedingId ? seedBreedingIds.has(t.linkedBreedingId) : false)
+    ) {
+      count += 1;
+    }
+  }
+  for (const l of snapshot.careLogs) {
+    if (isSampleTestingId(l.id) || seedAnimalIds.has(l.animalId)) count += 1;
+  }
+  for (const s of snapshot.shows) if (isSampleTestingId(s.id)) count += 1;
+  for (const f of snapshot.feedBatches ?? []) if (isSampleTestingId(f.id)) count += 1;
+  for (const fa of snapshot.feedAllocations ?? []) {
+    if (isSampleTestingId(fa.id) || seedFeedBatchIds.has(fa.feedBatchId)) count += 1;
+  }
+  for (const rows of [
+    snapshot.ledgerEntries ?? [],
+    snapshot.processingLogs ?? [],
+    snapshot.youthProjectBooks ?? [],
+    snapshot.clientContacts ?? [],
+    snapshot.waitlistEntries ?? [],
+    snapshot.animalReservations ?? [],
+    snapshot.woolHarvests ?? [],
+    snapshot.mileageLogs ?? [],
+    snapshot.journalEntries ?? [],
+    snapshot.judgeClubs ?? [],
+    snapshot.judgeAssignments ?? [],
+    snapshot.judgeExpenses ?? [],
+  ]) {
+    for (const row of rows) if (isSampleTestingId(row.id)) count += 1;
+  }
+  return count;
+}
+
+/**
+ * Names of species that still hold sample rows, in profile order, followed by any sample species
+ * that is no longer configured. The global remove action folds its per-species purge over this list.
+ */
+export function collectSampleSpeciesNames(snapshot: WorkspaceSnapshot): string[] {
+  const names: string[] = [];
+  const seen = new Set<string>();
+  const push = (name: string) => {
+    const key = name.trim().toLowerCase();
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    names.push(name.trim());
   };
+
+  for (const sp of snapshot.speciesProfiles) {
+    if (countSpeciesTestingRecords(snapshot, sp.name) > 0) push(sp.name);
+  }
+  for (const a of snapshot.animals) {
+    if (isSampleTestingId(a.id)) push(a.species);
+  }
+  for (const b of snapshot.breedings) {
+    if (isSampleTestingId(b.id)) push(b.species);
+  }
+  return names;
+}
+
+/** Whether a sample herd fits the device's recommended record budget. */
+export interface SampleSizeBudget {
+  overBudget: boolean;
+  /** Records the sample herd adds beyond the budget; 0 when it fits or no budget exists. */
+  excessRecords: number;
+  /** One plain sentence when over budget, otherwise undefined. */
+  message?: string;
+}
+
+/**
+ * Compares the sample herd about to be seeded with the device tier's `maxRecommendedRecords`
+ * (1,000 / 3,000 / 10,000 / 25,000 / none for Tiers 1–5). The 11-species sample is over Tier 1 and
+ * most of Tier 2, so a phone that would crash is told before it loads. `null` or `undefined` means
+ * the tier sets no limit.
+ */
+export function evaluateSampleSizeBudget(
+  sampleRecords: number,
+  maxRecommendedRecords: number | null | undefined
+): SampleSizeBudget {
+  if (!maxRecommendedRecords || maxRecommendedRecords <= 0) {
+    return { overBudget: false, excessRecords: 0 };
+  }
+  const excessRecords = Math.max(0, sampleRecords - maxRecommendedRecords);
+  if (excessRecords === 0) return { overBudget: false, excessRecords: 0 };
+  return {
+    overBudget: true,
+    excessRecords,
+    message: `This sample herd is about ${sampleRecords.toLocaleString()} records, which is over this device's recommended limit of ${maxRecommendedRecords.toLocaleString()} records.`,
+  };
+}
+
+/** The settings patch that records a finished Getting Started run. */
+export function buildSetupCompletionPatch(choice: {
+  workspaceName?: string;
+  mode: InitialWorkspaceMode;
+  completedAtIso: string;
+}): Pick<
+  WorkspaceSettings,
+  'workspaceName' | 'workspaceNameOnboarded' | 'setupCompletedAt' | 'initialWorkspaceMode'
+> {
+  const name = (choice.workspaceName || '').replace(/\s+/g, ' ').trim();
+  return {
+    workspaceName: name || DEFAULT_WORKSPACE_NAME,
+    workspaceNameOnboarded: true,
+    setupCompletedAt: choice.completedAtIso,
+    initialWorkspaceMode: choice.mode,
+  };
+}
+
+/**
+ * Narrows the preset species list to the keeper's selection, keeping the original order. Custom
+ * species (anything not a preset) are always kept, and an empty selection keeps every preset so a
+ * caller can never strand the workspace without a species to open.
+ */
+export function selectPresetSpeciesProfiles(
+  snapshot: WorkspaceSnapshot,
+  selectedNames: readonly string[]
+): WorkspaceSnapshot['speciesProfiles'] {
+  const wanted = selectedNames.map((name) => name.trim()).filter(Boolean);
+  if (wanted.length === 0) return snapshot.speciesProfiles;
+  const presetKeys = new Set(
+    PREDEFINED_SPECIES_PRESETS.map((preset) => preset.name.trim().toLowerCase())
+  );
+  return snapshot.speciesProfiles.filter((sp) => {
+    if (!presetKeys.has(sp.name.trim().toLowerCase())) return true;
+    return wanted.some((name) => isSameSpecies(sp.name, name));
+  });
 }
