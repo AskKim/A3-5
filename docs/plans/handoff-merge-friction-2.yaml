@@ -2,7 +2,7 @@ goal: Second pass over the merge-friction work — the two findings that running
 held_by: 0b7417e
 status:
   - [TODO] scripts/pre-merge-check.ts | this clone's `git fetch origin main` writes `FETCH_HEAD` but leaves the `origin/main` tracking ref behind (no fetch refspec), and the checker reads `origin/main` first — so the merged-tree gate can be green on a commit main left 199 commits ago while the push is rejected. Resolve the fetched commit and the tracking ref together and use the newer one, saying so when they disagree.
-  - [TODO] scripts/verify-chunk-graph.ts | `rationales` is now the largest code chunk at 381 KiB and it is a map of prose rendered from `rationales.ts`, so every ledger entry raises `largestChunkKiB` and needs a re-record — the exact rubber stamp the three data chunks already escaped. Declare it a data chunk with a ceiling derived from its own source, beside `improvement-registry` and `ledger-prose`.
+  - [TODO] scripts/verify-chunk-graph.ts | `rationales` was the biggest single chunk in the bundle and it is generated prose rendered from `rationales.ts`, so every ledger entry raised the code ceiling and needed a re-record — the exact rubber stamp the three data chunks already escaped. Declare it a data chunk with a ceiling derived from its own source, beside `improvement-registry` and `ledger-prose`, and take its bytes out of the metadata source total.
 constraints:
   - A row lands as its own commit with `npm run verify:gates` and the build-only checks run on the merged tree; a red tree is never pushed.
   - `--merged` keeps its exit codes and its plain `origin/main` behaviour; the fix only changes which ref the checker trusts when two disagree.
