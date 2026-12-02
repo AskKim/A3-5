@@ -15,8 +15,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { JournalScreen, type JournalScreenProps } from '../JournalScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import type { Animal, JournalEntry } from '../../domain/models';
-import { makeAnimal, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import type { JournalEntry } from '../../domain/models';
+import {
+  makeAnimal,
+  makeEmptySnapshot,
+  makeSettings,
+  makeSpeciesProfile,
+} from '../../domain/__tests__/testFixtures';
+import { activeDataFrom } from './activeSpeciesDataFixture';
 
 const downloadTextFile = vi.fn(async (_filename: string, _content: string, _mime: string) => {});
 
@@ -101,43 +107,14 @@ const settings = makeSettings({
 });
 
 function makeActiveData(withEntries: JournalEntry[] = journalEntries): ActiveSpeciesData {
-  const animals: Animal[] = [doe, buck];
-  return {
-    speciesProfile: profile,
-    animals,
-    activeAnimals: animals,
-    archivedAnimals: [],
-    animalPhotos: [],
-    photosByAnimalId: new Map(),
-    primaryPhotoByAnimalId: new Map(),
-    herdById: new Map(animals.map((animal) => [animal.id, animal])),
-    conflictsByAnimalId: new Map(),
-    conflictedAnimalCount: 0,
-    activeConflictAnimalCount: 0,
-    coiByAnimalId: new Map(),
-    cages: [],
-    breedings: [],
-    tasks: [],
-    careLogs: [],
-    shows: [],
-    feedBatches: [],
-    feedAllocations: [],
-    ledgerEntries: [],
-    processingLogs: [],
-    youthProjectBooks: [],
-    clientContacts: [],
-    waitlistEntries: [],
-    animalReservations: [],
-    woolHarvests: [],
-    mileageLogs: [],
-    journalEntries: withEntries,
-    judgeClubs: [],
-    judgeAssignments: [],
-    judgeExpenses: [],
-    testingRecordCount: 0,
-    nonTestingRecordCount: animals.length,
-    totalRecordCount: animals.length,
-  } as ActiveSpeciesData;
+  return activeDataFrom(
+    makeEmptySnapshot({
+      speciesProfiles: [profile],
+      animals: [doe, buck],
+      journalEntries: withEntries,
+    }),
+    profile.name
+  );
 }
 
 function renderJournal(

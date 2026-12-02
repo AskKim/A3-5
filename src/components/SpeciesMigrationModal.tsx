@@ -31,6 +31,7 @@ import {
   SpeciesMigrationOptions,
 } from '../domain/speciesMigration';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 
 interface SpeciesMigrationModalProps {
   snapshot: WorkspaceSnapshot;
@@ -198,12 +199,9 @@ export function SpeciesMigrationModal({
       : `Migrate ${animalsToMove.length} ${animalsToMove.length === 1 ? 'Animal' : 'Animals'}`;
 
   return (
-    <div
-      ref={dialogRef}
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      aria-label={heading}
+    <DialogShell
+      dialogRef={dialogRef}
+      ariaLabel={heading}
       className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-xl kb-sheet-90vh overflow-y-auto">
@@ -592,6 +590,6 @@ export function SpeciesMigrationModal({
           </div>
         )}
       </div>
-    </div>
+    </DialogShell>
   );
 }

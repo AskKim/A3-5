@@ -20,7 +20,13 @@ import {
   resolveSpeciesWeightUnit,
 } from '../../domain/models';
 import type { Animal, WorkspaceTask, BreedingRecord } from '../../domain/models';
-import { makeAnimal, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import {
+  makeAnimal,
+  makeEmptySnapshot,
+  makeSettings,
+  makeSpeciesProfile,
+} from '../../domain/__tests__/testFixtures';
+import { activeDataFrom } from './activeSpeciesDataFixture';
 
 const TS = '2026-01-15T12:00:00.000Z';
 
@@ -107,42 +113,15 @@ function makeActiveData(
 ): ActiveSpeciesData {
   const animals = overrides.animals ?? [sire, dam, rivalBuck, rivalDoe];
   const breedings = overrides.breedings ?? [bredRecord, bornRecord, missedRecord];
-  return {
-    speciesProfile: profile,
-    animals,
-    activeAnimals: animals.filter((animal) => animal.status !== 'Archived'),
-    archivedAnimals: animals.filter((animal) => animal.status === 'Archived'),
-    animalPhotos: [],
-    photosByAnimalId: new Map(),
-    primaryPhotoByAnimalId: new Map(),
-    herdById: new Map(animals.map((animal) => [animal.id, animal])),
-    conflictsByAnimalId: new Map(),
-    conflictedAnimalCount: 0,
-    activeConflictAnimalCount: 0,
-    coiByAnimalId: new Map(),
-    cages: [],
-    breedings,
-    tasks: overrides.tasks ?? [],
-    careLogs: [],
-    shows: [],
-    feedBatches: [],
-    feedAllocations: [],
-    ledgerEntries: [],
-    processingLogs: [],
-    youthProjectBooks: [],
-    clientContacts: [],
-    waitlistEntries: [],
-    animalReservations: [],
-    woolHarvests: [],
-    mileageLogs: [],
-    journalEntries: [],
-    judgeClubs: [],
-    judgeAssignments: [],
-    judgeExpenses: [],
-    testingRecordCount: 0,
-    nonTestingRecordCount: animals.length,
-    totalRecordCount: animals.length,
-  } as ActiveSpeciesData;
+  return activeDataFrom(
+    makeEmptySnapshot({
+      speciesProfiles: [profile],
+      animals,
+      breedings,
+      tasks: overrides.tasks ?? [],
+    }),
+    profile.name
+  );
 }
 
 type ScreenProps = ComponentProps<typeof BreedingScreen>;

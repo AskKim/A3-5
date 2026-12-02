@@ -90,13 +90,26 @@ const LOGICAL_COUNTER_LOCK_NAME = 'pedigree_logical_counter_v1';
  * writes and may settle early through the given `resolve` / `reject`; the transaction still untracks
  * itself on complete, error and abort either way. The abort message is what a bare abort rejects with
  * when the transaction carries no error of its own.
+ *
+ * `options` carries the two settlements a body cannot express through `resolve`/`reject`:
+ * `valueAtComplete` produces the result once the transaction commits (a write whose value is only
+ * final at commit), and `settleOnFailure` turns a failed transaction into a resolved value instead of
+ * a rejection (a read that treats a failed transaction as "no row"). Every call site leaves the
+ * transaction's own arms to the runner; a body that reassigns `oncomplete`/`onerror`/`onabort`
+ * replaces the untracking arms this function installs.
  */
+export interface RunTrackedTxOptions<T> {
+  valueAtComplete?: () => T;
+  settleOnFailure?: (error: unknown, phase: 'error' | 'abort') => T;
+}
+
 export function runTrackedTx<T>(
   db: IDBDatabase,
   storeNames: string | string[],
   mode: IDBTransactionMode,
   body: (tx: IDBTransaction, resolve: (value: T) => void, reject: (reason?: unknown) => void) => void,
-  abortMessage = 'Transaction aborted'
+  abortMessage = 'Transaction aborted',
+  options?: RunTrackedTxOptions<T>
 ): Promise<T> {
   return new Promise<T>((resolvePromise, rejectPromise) => {
     const tx = db.transaction(storeNames, mode);
@@ -110,9 +123,18 @@ export function runTrackedTx<T>(
     };
     const resolve = (value: T) => settle(() => resolvePromise(value));
     const reject = (reason?: unknown) => settle(() => rejectPromise(reason));
-    tx.oncomplete = () => resolve(undefined as T);
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error || new Error(abortMessage));
+    tx.oncomplete = () =>
+      resolve(options?.valueAtComplete ? options.valueAtComplete() : (undefined as T));
+    tx.onerror = () => {
+      const error = tx.error;
+      if (options?.settleOnFailure) resolve(options.settleOnFailure(error, 'error'));
+      else reject(error);
+    };
+    tx.onabort = () => {
+      const error = tx.error;
+      if (options?.settleOnFailure) resolve(options.settleOnFailure(error, 'abort'));
+      else reject(error || new Error(abortMessage));
+    };
     body(tx, resolve, reject);
   });
 }
@@ -376,17 +398,8 @@ export async function saveSyncCheckpointToIdb(
   try {
     await withSyncIdb(
       (db) =>
-        runTrackedTx<void>(db, STORE_CHECKPOINTS, 'readwrite', (tx, resolve, reject) => {
-            tx.objectStore(STORE_CHECKPOINTS).put(checkpoint);
-            tx.oncomplete = () => {
-              resolve();
-            };
-            tx.onerror = () => {
-              reject(tx.error);
-            };
-            tx.onabort = () => {
-              reject(tx.error || new Error('Sync checkpoint aborted'));
-            };
+        runTrackedTx<void>(db, STORE_CHECKPOINTS, 'readwrite', (tx) => {
+          tx.objectStore(STORE_CHECKPOINTS).put(checkpoint);
         }, 'Sync checkpoint aborted')
     );
   } catch {
@@ -409,7 +422,7 @@ export async function loadSyncCheckpointFromIdb(
   try {
     return await withSyncIdb(
       (db) =>
-        runTrackedTx<SyncCheckpointRecord | null>(db, STORE_CHECKPOINTS, 'readonly', (tx, resolve, reject) => {
+        runTrackedTx<SyncCheckpointRecord | null>(db, STORE_CHECKPOINTS, 'readonly', (tx, resolve) => {
           const req = tx.objectStore(STORE_CHECKPOINTS).get(taskId);
           req.onsuccess = () => {
             resolve((req.result as SyncCheckpointRecord) || null);
@@ -418,11 +431,17 @@ export async function loadSyncCheckpointFromIdb(
             reportReadFailure('Sync checkpoint could not be read; resuming from a fresh delta position', req.error);
             resolve(null);
           };
-          tx.onabort = () => {
-            reportReadFailure('Sync checkpoint transaction aborted; resuming from a fresh delta position', tx.error);
-            resolve(null);
-          };
-        }, 'Transaction aborted')
+        }, 'Transaction aborted', {
+          settleOnFailure: (error, phase) => {
+            reportReadFailure(
+              phase === 'abort'
+                ? 'Sync checkpoint transaction aborted; resuming from a fresh delta position'
+                : 'Sync checkpoint could not be read; resuming from a fresh delta position',
+              error
+            );
+            return null;
+          },
+        })
     );
   } catch (error) {
     reportReadFailure('Sync checkpoint store could not be opened', error);
@@ -435,18 +454,9 @@ export async function clearSyncCheckpointFromIdb(taskId: string): Promise<void> 
   try {
     await withSyncIdb(
       (db) =>
-        runTrackedTx<void>(db, STORE_CHECKPOINTS, 'readwrite', (tx, resolve, reject) => {
-            tx.objectStore(STORE_CHECKPOINTS).delete(taskId);
-            tx.oncomplete = () => {
-              resolve();
-            };
-            tx.onerror = () => {
-              resolve();
-            };
-            tx.onabort = () => {
-              resolve();
-            };
-        }, 'Transaction aborted')
+        runTrackedTx<void>(db, STORE_CHECKPOINTS, 'readwrite', (tx) => {
+          tx.objectStore(STORE_CHECKPOINTS).delete(taskId);
+        }, 'Transaction aborted', { settleOnFailure: () => undefined })
     );
   } catch {
     // Ignore
@@ -462,10 +472,10 @@ export async function appendSyncOperationsToIdb(
   return withCrossTabLock(SYNC_OUTBOX_LOCK_NAME, async () => {
     try {
       return await withSyncIdb(
-        (db) =>
-          runTrackedTx<SyncOperation[]>(db, STORE_OUTBOX, 'readwrite', (tx, resolve, reject) => {
+        (db) => {
+          let writtenOps: SyncOperation[] = ops;
+          return runTrackedTx<SyncOperation[]>(db, STORE_OUTBOX, 'readwrite', (tx) => {
               const store = tx.objectStore(STORE_OUTBOX);
-              let writtenOps: SyncOperation[] = ops;
 
               if (typeof store.getAll === 'function') {
                 const existingReq = store.getAll();
@@ -569,16 +579,8 @@ export async function appendSyncOperationsToIdb(
               } else {
                 for (const op of ops) store.put(op);
               }
-              tx.oncomplete = () => {
-                resolve(writtenOps);
-              };
-              tx.onerror = () => {
-                reject(tx.error);
-              };
-              tx.onabort = () => {
-                reject(tx.error || new Error('Sync outbox write aborted'));
-              };
-          }, 'Sync outbox write aborted')
+          }, 'Sync outbox write aborted', { valueAtComplete: () => writtenOps });
+        }
       );
     } catch {
       return ops;
@@ -608,9 +610,6 @@ export async function loadAllSyncOperationsFromIdb(): Promise<SyncOperation[]> {
             req.onerror = () => {
               reject(req.error);
             };
-            tx.onabort = () => {
-              reject(tx.error || new Error('Sync outbox read aborted'));
-            };
         }, 'Sync outbox read aborted')
     );
   } catch {
@@ -624,19 +623,10 @@ export async function replaceSyncOperationsInIdb(ops: SyncOperation[]): Promise<
     try {
       await withSyncIdb(
         (db) =>
-          runTrackedTx<void>(db, STORE_OUTBOX, 'readwrite', (tx, resolve, reject) => {
+          runTrackedTx<void>(db, STORE_OUTBOX, 'readwrite', (tx) => {
               const store = tx.objectStore(STORE_OUTBOX);
               store.clear();
               for (const op of ops) store.put(op);
-              tx.oncomplete = () => {
-                resolve();
-              };
-              tx.onerror = () => {
-                reject(tx.error);
-              };
-              tx.onabort = () => {
-                reject(tx.error || new Error('Sync outbox replace aborted'));
-              };
           }, 'Sync outbox replace aborted')
       );
     } catch {
@@ -654,7 +644,7 @@ export async function appendSyncConflictsToIdb(
   try {
     await withSyncIdb(
       (db) =>
-        runTrackedTx<void>(db, STORE_CONFLICTS, 'readwrite', (tx, resolve, reject) => {
+        runTrackedTx<void>(db, STORE_CONFLICTS, 'readwrite', (tx) => {
             const store = tx.objectStore(STORE_CONFLICTS);
             for (const c of conflicts) store.put(c);
             // Conflicts are a review record, not user data: keep the newest window so a device that
@@ -680,15 +670,6 @@ export async function appendSyncConflictsToIdb(
               for (const row of oldestFirst.slice(0, oldestFirst.length - maxEntries)) {
                 store.delete(row.conflictId);
               }
-            };
-            tx.oncomplete = () => {
-              resolve();
-            };
-            tx.onerror = () => {
-              reject(tx.error);
-            };
-            tx.onabort = () => {
-              reject(tx.error || new Error('Sync conflicts write aborted'));
             };
         }, 'Sync conflicts write aborted')
     );
@@ -729,9 +710,6 @@ export async function loadAllSyncConflictsFromIdb(): Promise<SyncConflictEntry[]
             req.onerror = () => {
               reject(req.error);
             };
-            tx.onabort = () => {
-              reject(tx.error || new Error('Sync conflicts read aborted'));
-            };
         }, 'Sync conflicts read aborted')
     );
   } catch {
@@ -752,18 +730,9 @@ export async function deleteSyncConflictsFromIdb(
     try {
       await withSyncIdb(
         (db) =>
-          runTrackedTx<void>(db, STORE_CONFLICTS, 'readwrite', (tx, resolve, reject) => {
+          runTrackedTx<void>(db, STORE_CONFLICTS, 'readwrite', (tx) => {
               const store = tx.objectStore(STORE_CONFLICTS);
               for (const conflictId of conflictIds) store.delete(conflictId);
-              tx.oncomplete = () => {
-                resolve();
-              };
-              tx.onerror = () => {
-                reject(tx.error);
-              };
-              tx.onabort = () => {
-                reject(tx.error || new Error('Sync conflict delete aborted'));
-              };
           }, 'Sync conflict delete aborted')
       );
     } catch {
@@ -778,21 +747,12 @@ export async function clearAllSyncStateInIdb(): Promise<void> {
     try {
       await withSyncIdb(
         (db) =>
-          runTrackedTx<void>(db, [STORE_OUTBOX, STORE_CONFLICTS, STORE_CHECKPOINTS], 'readwrite', (tx, resolve, reject) => {
+          runTrackedTx<void>(db, [STORE_OUTBOX, STORE_CONFLICTS, STORE_CHECKPOINTS], 'readwrite', (tx) => {
               tx.objectStore(STORE_OUTBOX).clear();
               tx.objectStore(STORE_CONFLICTS).clear();
               if (db.objectStoreNames.contains(STORE_CHECKPOINTS)) {
                 tx.objectStore(STORE_CHECKPOINTS).clear();
               }
-              tx.oncomplete = () => {
-                resolve();
-              };
-              tx.onerror = () => {
-                reject(tx.error);
-              };
-              tx.onabort = () => {
-                reject(tx.error || new Error('Sync state clear aborted'));
-              };
           }, 'Sync state clear aborted')
       );
     } catch {
@@ -1016,7 +976,7 @@ async function saveBackupSyncHandleToIdb(
   try {
     await withSyncIdb(
       (db) =>
-        runTrackedTx<void>(db, STORE_HANDLES, 'readwrite', (tx, resolve, reject) => {
+        runTrackedTx<void>(db, STORE_HANDLES, 'readwrite', (tx) => {
             const store = tx.objectStore(STORE_HANDLES);
             const rec: StoredHandleRecord = {
               key: BACKUP_SYNC_HANDLE_KEY,
@@ -1025,15 +985,6 @@ async function saveBackupSyncHandleToIdb(
               configuredAtIso,
             };
             store.put(rec);
-            tx.oncomplete = () => {
-              resolve();
-            };
-            tx.onerror = () => {
-              reject(tx.error);
-            };
-            tx.onabort = () => {
-              reject(tx.error || new Error('Sync handle write aborted'));
-            };
         }, 'Sync handle write aborted')
     );
   } catch {
@@ -1054,7 +1005,7 @@ async function loadBackupSyncHandleRecord(): Promise<StoredHandleRecord | null> 
   try {
     return await withSyncIdb(
       (db) =>
-        runTrackedTx<StoredHandleRecord | null>(db, STORE_HANDLES, 'readonly', (tx, resolve, reject) => {
+        runTrackedTx<StoredHandleRecord | null>(db, STORE_HANDLES, 'readonly', (tx, resolve) => {
             const store = tx.objectStore(STORE_HANDLES);
             const req = store.get(BACKUP_SYNC_HANDLE_KEY);
             req.onsuccess = () => {
@@ -1064,10 +1015,7 @@ async function loadBackupSyncHandleRecord(): Promise<StoredHandleRecord | null> 
             req.onerror = () => {
               resolve(null);
             };
-            tx.onabort = () => {
-              resolve(null);
-            };
-        }, 'Transaction aborted')
+        }, 'Transaction aborted', { settleOnFailure: () => null })
     );
   } catch {
     return null;
@@ -1113,7 +1061,7 @@ export async function saveNamedDirectoryHandleToIdb(
   const configuredAtIso = getAdjustedNowIsoUtc();
   await withSyncIdb(
     (db) =>
-      runTrackedTx<void>(db, STORE_HANDLES, 'readwrite', (tx, resolve, reject) => {
+      runTrackedTx<void>(db, STORE_HANDLES, 'readwrite', (tx) => {
           const rec: StoredHandleRecord = {
             key,
             handle,
@@ -1121,15 +1069,6 @@ export async function saveNamedDirectoryHandleToIdb(
             configuredAtIso,
           };
           tx.objectStore(STORE_HANDLES).put(rec);
-          tx.oncomplete = () => {
-            resolve();
-          };
-          tx.onerror = () => {
-            reject(tx.error);
-          };
-          tx.onabort = () => {
-            reject(tx.error || new Error('Directory handle write aborted'));
-          };
       }, 'Directory handle write aborted')
   );
 }
@@ -1149,7 +1088,7 @@ export async function loadNamedDirectoryHandleFromIdb(
   try {
     return await withSyncIdb(
       (db) =>
-        runTrackedTx<StoredHandleRecord | null>(db, STORE_HANDLES, 'readonly', (tx, resolve, reject) => {
+        runTrackedTx<StoredHandleRecord | null>(db, STORE_HANDLES, 'readonly', (tx, resolve) => {
           const req = tx.objectStore(STORE_HANDLES).get(key);
           req.onsuccess = () => {
             const res = req.result as StoredHandleRecord | undefined;
@@ -1159,11 +1098,17 @@ export async function loadNamedDirectoryHandleFromIdb(
             reportReadFailure('Saved sync folder handle could not be read; reconnect the folder to resume automatic sync', req.error);
             resolve(null);
           };
-          tx.onabort = () => {
-            reportReadFailure('Saved sync folder handle read aborted; reconnect the folder to resume automatic sync', tx.error);
-            resolve(null);
-          };
-        }, 'Transaction aborted')
+        }, 'Transaction aborted', {
+          settleOnFailure: (error, phase) => {
+            reportReadFailure(
+              phase === 'abort'
+                ? 'Saved sync folder handle read aborted; reconnect the folder to resume automatic sync'
+                : 'Saved sync folder handle could not be read; reconnect the folder to resume automatic sync',
+              error
+            );
+            return null;
+          },
+        })
     );
   } catch (error) {
     reportReadFailure('Saved sync folder handle store could not be opened', error);
@@ -1176,18 +1121,9 @@ export async function deleteNamedDirectoryHandleFromIdb(key: string): Promise<vo
   try {
     await withSyncIdb(
       (db) =>
-        runTrackedTx<void>(db, STORE_HANDLES, 'readwrite', (tx, resolve, reject) => {
+        runTrackedTx<void>(db, STORE_HANDLES, 'readwrite', (tx) => {
             tx.objectStore(STORE_HANDLES).delete(key);
-            tx.oncomplete = () => {
-              resolve();
-            };
-            tx.onerror = () => {
-              resolve();
-            };
-            tx.onabort = () => {
-              resolve();
-            };
-        }, 'Transaction aborted')
+        }, 'Transaction aborted', { settleOnFailure: () => undefined })
     );
   } catch {
     // Ignore
@@ -1279,19 +1215,10 @@ export async function disconnectBackupSyncFolder(): Promise<BackupSyncStatus> {
     try {
       await withSyncIdb(
         (db) =>
-          runTrackedTx<void>(db, STORE_HANDLES, 'readwrite', (tx, resolve, reject) => {
+          runTrackedTx<void>(db, STORE_HANDLES, 'readwrite', (tx) => {
               const store = tx.objectStore(STORE_HANDLES);
               store.delete(BACKUP_SYNC_HANDLE_KEY);
-              tx.oncomplete = () => {
-                resolve();
-              };
-              tx.onerror = () => {
-                resolve();
-              };
-              tx.onabort = () => {
-                resolve();
-              };
-          }, 'Transaction aborted')
+          }, 'Transaction aborted', { settleOnFailure: () => undefined })
       );
     } catch {
       // Ignore

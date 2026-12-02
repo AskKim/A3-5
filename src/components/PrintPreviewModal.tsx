@@ -60,6 +60,7 @@ import {
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 import {
   canShareHtmlDocument,
   copyTextWithFallback,
@@ -889,15 +890,10 @@ export function PrintPreviewModal({
   };
 
   return (
-    <div
-      ref={dialogRef}
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <DialogShell
+      dialogRef={dialogRef}
+      ariaLabel={title}
+      onBackdropDismiss={onClose}
       className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl kb-h-92 kb-h-88vh-sm max-h-full flex flex-col overflow-hidden shadow-2xl">
@@ -2044,6 +2040,6 @@ export function PrintPreviewModal({
           </div>
         </div>
       </div>
-    </div>
+    </DialogShell>
   );
 }

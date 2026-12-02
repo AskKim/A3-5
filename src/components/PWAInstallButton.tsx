@@ -12,6 +12,7 @@ import { Download, Smartphone, WifiOff, X } from 'lucide-react';
 import { useState } from 'react';
 import { useInstallPromptPort } from '../app/ports/installPrompt';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 
 export function PWAInstallButton({
   variant = 'header',
@@ -64,12 +65,9 @@ export function PWAInstallButton({
         </button>
 
         {showIOSGuide && (
-          <div
-            ref={iosDialogRef}
-            tabIndex={-1}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Install on iPhone or iPad"
+          <DialogShell
+            dialogRef={iosDialogRef}
+            ariaLabel="Install on iPhone or iPad"
             className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
           >
             <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-sm p-6 space-y-4 shadow-xl">
@@ -108,7 +106,7 @@ export function PWAInstallButton({
                 Done
               </button>
             </div>
-          </div>
+          </DialogShell>
         )}
       </>
     );
