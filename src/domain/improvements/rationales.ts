@@ -3351,9 +3351,9 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-512#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     "The check is one invariant of IMP-512 (`The Show Withdrawal Warning Stands Alone`): these tokens (`Medication Withdrawal Overlaps`) are what keep that promise in `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-513#src/components/speciesDashboard/SpeciesShowResultsEditor.tsx#1':
-    "The check is one invariant of IMP-513 (`The Results Table Stands Alone`): these tokens (`export function SpeciesShowResultsEditor`, `Entered Animal Placements, Awards &amp; E-Leg Vault`, `MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT`) are what keep that promise in `src/components/speciesDashboard/SpeciesShowResultsEditor.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+    'The show results editor is exported on its own so the editor renders without the hub, while its placement and award handlers stay with the screen.',
   'IMP-513#src/components/SpeciesDashboardScreen.tsx#1':
-    "The check is one invariant of IMP-513 (`The Results Table Stands Alone`): these tokens (`<SpeciesShowResultsEditor`, `updateAnimalShowResult={updateAnimalShowResult}`, `handleUploadELegFiles={handleUploadELegFiles}`) are what keep that promise in `src/components/SpeciesDashboardScreen.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+    'The dashboard must mount the extracted results editor with the same handlers, or the tested editor and the shipped one drift.',
   'IMP-513#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    "The check is one invariant of IMP-513 (`The Results Table Stands Alone`): these tokens (`E-Leg`) are what keep that promise in `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+    'The render suite keeps the extracted show results editor reachable from the hub after the split.',
 };
