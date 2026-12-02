@@ -164,13 +164,13 @@ callbacks it already read passed in as props. The screen still owns the state; t
 
 | File | Holds |
 | --- | --- |
+| `speciesDashboard/SpeciesCagesHeader.tsx` | The "Cages & Pens" header row — drag handle, title with over-capacity/maintenance/low-feed flags, Board/List switch, Expand, QR cards and Add Location; presentational, with the view mode, form flag and QR print kept by the screen. |
 | `speciesDashboard/SpeciesBreedingsBlock.tsx` | The "Upcoming Kindlings & Active Pairings" card — pairings, their dates and COI, the Breeding Lab button and each pairing's post-birth shift button; presentational, with the reorder controls, recalc lock and store call kept by the screen. |
 | `speciesDashboard/TaskRowChrome.tsx` | One chore row's header (checkoff slot, title, due date, animal link, "opened from calendar" note) and its calendar/copy/delete buttons — presentational, with the flags and handlers kept by the screen. |
 | `speciesDashboard/TaskCheckoffTray.tsx` | A breeding chore row's checkoff — the palpation outcome buttons and the birth tray that records live/stillborn counts — presentational, with the open tray and its fields kept by the screen. |
 | `speciesDashboard/NewTaskForm.tsx` | The Add Chore form under the task board — presentational, with the field state kept by the screen. |
 | `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, hide control and route cards. |
 | `speciesDashboard/SpeciesAttentionAlerts.tsx` | The needs-attention and over-capacity notices. |
-| `speciesDashboard/SpeciesBreedingsBlock.tsx` | The "Upcoming Births & Active Pairings" card — each pairing, its due date and the stale-chore recalc button — presentational, with the reorder controls, recalc lock and store call kept by the screen. |
 | `speciesDashboard/CertificateLightbox.tsx` | The E-Leg certificate dialog, driven by the screen's accessible-dialog ref. |
 | `herd/HerdCareJournal.tsx` | The herd screen's care/show-leg log form, entry history and weight sparkline. |
 | `herd/HerdBatchPrintPreview.tsx` | The batch print preview and its HTML, page-count and file-name memos. |

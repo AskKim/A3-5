@@ -163,6 +163,7 @@ import { SpeciesPulseStrip } from './speciesDashboard/SpeciesPulseStrip';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { TaskRowActions, TaskRowHeader } from './speciesDashboard/TaskRowChrome';
 import { SpeciesBreedingsBlock } from './speciesDashboard/SpeciesBreedingsBlock';
+import { SpeciesCagesHeader } from './speciesDashboard/SpeciesCagesHeader';
 import { BirthCheckoffTray, TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
 
 const SchedulerGantt = lazyNamedRoute<
@@ -1914,120 +1915,28 @@ export function SpeciesDashboardScreen({
                   {...dragProps}
                   className={cardClass}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex items-start gap-1.5 min-w-0">
-                      <span
-                        title="Drag block to reorder"
-                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
-                        aria-hidden="true"
-                      >
-                        <GripVertical className="w-4 h-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <h2 className="font-display text-lg font-semibold truncate">
-                            {speciesProfile.name} Cages &amp; Pens ({cages.length})
-                          </h2>
-                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                            #{index + 1}
-                          </span>
-                        </div>
-                        <p className="text-xs text-[var(--workspace-muted)]">
-                          Visual hutch-row board, feedlot links &amp; QR cage cards
-                          {cagesOccupancySummary.shouldShowOverCapacityAlert && (
-                            <span className="ml-1.5 font-semibold text-[var(--workspace-danger)] font-mono tabular-nums">
-                              · {cagesOccupancySummary.totalOverCapacityCount} over capacity
-                            </span>
-                          )}
-                          {facilityBoardModel.totals.maintenanceDueOrOverdue > 0 && (
-                            <span className="ml-1.5 font-semibold text-[var(--workspace-terracotta)] font-mono tabular-nums">
-                              · {facilityBoardModel.totals.maintenanceDueOrOverdue} maint due
-                            </span>
-                          )}
-                          {facilityBoardModel.totals.lowFeedPens > 0 && (
-                            <span className="ml-1.5 font-semibold text-[var(--workspace-terracotta)] font-mono tabular-nums">
-                              · {facilityBoardModel.totals.lowFeedPens} low feed
-                            </span>
-                          )}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5 max-w-full">
-                      {renderReorderControls()}
-                      <div
-                        role="group"
-                        aria-label="Housing view mode"
-                        className="inline-flex rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setCageViewMode('board')}
-                          aria-pressed={cageViewMode === 'board'}
-                          title="Visual Hutch-Row & Pen Board"
-                          className={`min-h-[32px] px-2 py-1 rounded-md text-[11px] font-medium inline-flex items-center gap-1 ${
-                            cageViewMode === 'board'
-                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                          }`}
-                        >
-                          <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Board</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setCageViewMode('list')}
-                          aria-pressed={cageViewMode === 'list'}
-                          title="Compact Cage List"
-                          className={`min-h-[32px] px-2 py-1 rounded-md text-[11px] font-medium inline-flex items-center gap-1 ${
-                            cageViewMode === 'list'
-                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                          }`}
-                        >
-                          <List className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>List</span>
-                        </button>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setShowFullFacilityBoard(true)}
-                        title="Expand full-screen Hutch-Row & Pasture Board"
-                        className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
-                      >
-                        <Maximize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span className="hidden sm:inline">Expand</span>
-                      </button>
-                      {facilityBoardModel.totals.totalOccupants > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const allHoused = facilityBoardModel.sections.flatMap((s) =>
-                              s.pens.flatMap((p) => p.occupancy.occupants)
-                            );
-                            handlePrintCageCardsForAnimals(
-                              allHoused,
-                              `${speciesProfile.name} Facility`
-                            );
-                          }}
-                          title="Print QR-coded cage cards for all housed animals"
-                          className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
-                        >
-                          <QrCode className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span className="hidden sm:inline">QR Cards</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        aria-expanded={showNewCageForm}
-                        onClick={() => setShowNewCageForm((v) => !v)}
-                        className="min-h-[38px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
-                      >
-                        <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>Add Location</span>
-                      </button>
-                    </div>
-                  </div>
+                  <SpeciesCagesHeader
+                    speciesProfile={speciesProfile}
+                    cageCount={cages.length}
+                    index={index}
+                    overCapacityCount={cagesOccupancySummary.totalOverCapacityCount}
+                    shouldShowOverCapacityAlert={cagesOccupancySummary.shouldShowOverCapacityAlert}
+                    maintenanceDueOrOverdue={facilityBoardModel.totals.maintenanceDueOrOverdue}
+                    lowFeedPens={facilityBoardModel.totals.lowFeedPens}
+                    totalOccupants={facilityBoardModel.totals.totalOccupants}
+                    viewMode={cageViewMode}
+                    onChangeViewMode={setCageViewMode}
+                    onExpandBoard={() => setShowFullFacilityBoard(true)}
+                    onPrintQrCards={() => {
+                      const allHoused = facilityBoardModel.sections.flatMap((s) =>
+                        s.pens.flatMap((p) => p.occupancy.occupants)
+                      );
+                      handlePrintCageCardsForAnimals(allHoused, `${speciesProfile.name} Facility`);
+                    }}
+                    showNewCageForm={showNewCageForm}
+                    onToggleNewCageForm={() => setShowNewCageForm((v) => !v)}
+                    reorderControls={renderReorderControls()}
+                  />
 
                   {showNewCageForm && (
                     <form
