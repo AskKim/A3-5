@@ -75,6 +75,7 @@ import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { copyTextWithFallback, downloadTextFile } from '../utils/webFileActions';
+import { DialogShell } from './DialogShell';
 
 interface FeedLedgerScreenProps {
   snapshot: WorkspaceSnapshot;
@@ -2012,16 +2013,11 @@ export function FeedLedgerScreen({
 
       {/* FEED BATCH + PRE-COMPRESSION TAG OCR MODAL */}
       {batchModalOpen && (
-        <div
-          ref={batchDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="feed-batch-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !batchSubmitLock.isSubmitting && !ocrProgress.busy) {
-              setBatchModalOpen(false);
-            }
+        <DialogShell
+          dialogRef={batchDialogRef}
+          ariaLabelledBy="feed-batch-modal-title"
+          onBackdropDismiss={() => {
+            if (!batchSubmitLock.isSubmitting&&!ocrProgress.busy) {setBatchModalOpen(false);};
           }}
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center kb-overlay"
         >
@@ -2506,20 +2502,15 @@ export function FeedLedgerScreen({
               </div>
             </form>
           </div>
-        </div>
+        </DialogShell>
       )}
 
       {/* TAG PHOTO LIGHTBOX DIALOG */}
       {lightboxBatch && (
-        <div
-          ref={lightboxDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="feed-tag-lightbox-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setLightboxBatch(null);
-          }}
+        <DialogShell
+          dialogRef={lightboxDialogRef}
+          ariaLabelledBy="feed-tag-lightbox-title"
+          onBackdropDismiss={() => setLightboxBatch(null)}
           className="fixed inset-0 kb-overlay z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center"
         >
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl">
@@ -2560,7 +2551,7 @@ export function FeedLedgerScreen({
               />
             </div>
           </div>
-        </div>
+        </DialogShell>
       )}
     </div>
   );

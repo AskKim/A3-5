@@ -1,0 +1,14 @@
+target_release: v0.1.0-alpha.4
+held_by: 20b18cc
+goal: "Raise the measured coverage of one still-dark, unclaimed real-behaviour surface — chosen by a fresh coverage run on this tree from the connectivity probe's captive-portal arms, the PWA install hook, the residual persistent-storage arms and the remaining `src/domain/geneticsEngine.ts` regions — with honest public-entry-point tests and no floor, exclusion or include-list touched."
+status:
+  - [TODO] src/storage/__tests__/storageProtectionConnectivityPwa.test.ts | Size the four candidate pots on a fresh measurement, take the largest still-dark unclaimed one, read its target and every caller, then drive its real behaviour through the public entry points and assert what a user sees (a captive-portal verdict, an install prompt's availability, a persistence grant, a species variety).
+  - [TODO] src/domain/improvements/entries/ | Record the slice in one IMP entry after the claim id is allocated, then regenerate the ledgers with the repo scripts.
+constraints:
+  - Never weaken a gate, floor, include-list or exclusion to make a row pass, and never silence a compiler error with `as any` / `@ts-ignore` / `@ts-expect-error`.
+  - No snapshot-only tests and no assertions on private helpers or guessed values: every expected string is first read from the real public function.
+  - Leave every live hold alone, including `handoff-coverage-gaps-4`, `handoff-coverage-gaps-5`, `handoff-component-decomposition`, `handoff-spaghetti-cleanup`, `handoff-dead-catch-arms`, `handoff-merge-friction` and `handoff-quiet-debt-mechanical`; `handoff-coverage-ratchet` is absent from every claim file and plan listing, so it is not free to take.
+  - The boot-lock files (`src/main.tsx`, `src/App.tsx`, `index.html`) stay untouched.
+decisions: "Chosen from a fresh full coverage run on the tree at the claim commit rather than from the previous turn's report; the runner-up candation and its measured size are recorded in the entry prose."
+verified: "pending"
+next_action: "Row 1: measure every candidate pot on a fresh coverage run, then write the suite for the largest unclaimed one."

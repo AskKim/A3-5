@@ -1,6 +1,6 @@
 # PreFlight Final Report
 
-**Written:** 2026-12-02T17:10:08Z
+**Written:** 2026-12-02T20:16:49Z
 **Scope:** branch `freebuff/c6d4b256055330dd8245c665` @ `0.1.0-alpha.3` · 30 manifest steps, latest entry per step.
 
 ## Wart Report

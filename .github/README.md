@@ -10,6 +10,8 @@ the local gates are documented once, in
 | `workflows/ci.yml`, `guardrails.yml`, `preflight.yml` | The gates that run on every push and pull request. |
 | `workflows/deploy-pages.yml` | The live Pages publication path (Bun-only, manual `workflow_dispatch`, `release` only). |
 | `workflows/release.yml`, `build-android-apk.yml`, `security-audit.yml` | Release, APK and audit pipelines. |
+| `workflows/repo-ops.yml` | The weekly repository-operations digest (health, hygiene and security data), or manual. |
+| `workflows/export_repo_to_md.yml`, `unzip.yml` | Manual maintenance jobs: split and convert the codebase to Markdown, and unpack an Android wrapper ZIP. |
 | `workflows/reusable-*.yml` | Shared building blocks the workflows above call. |
 | `WORKFLOWS_GUIDE.md` | Plain-English walkthrough of the Actions tab: which button runs what, and how to read a finished run. |
 | `instructions/android-wrapper.instructions.md` | Path-scoped assistant rules for `android-wrapper/**`. |

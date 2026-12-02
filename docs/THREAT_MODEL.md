@@ -131,6 +131,17 @@ it and re-lock the boot hash on every tweak.
 Changing it means editing the plugin, not the page: a new host is added to `connect-src` with its row
 in §4, and `script-src` never gains `unsafe-inline` — the plugin throws when it finds no hash to pin.
 
+## 9. Must-hold properties (what `hardening-check` re-verifies)
+
+1. Every origin in `src/`, `public/` and `index.html` is in §4, or is a synthetic placeholder.
+2. No font CDN, no analytics, no third-party script or stylesheet.
+3. The sink count in §5 has not grown, and no new sink interpolates unescaped text.
+4. Every parser in §6 still bounds its input; no new untrusted parser appeared unlisted.
+5. The archive path rule holds in every ZIP reader.
+6. No security control was weakened: no removed CSP, no `unsafe-inline`/`unsafe-eval` added, no
+   disabled sanitizer, no new `layer-allowlist`/`chunk-cycle-allowlist` entry used to quiet a check.
+7. The advisory register is still owned by the security step and is not empty-by-omission.
+
 ## 10. Owner settings a commit cannot change
 
 Read 2026-12-02 with the project's `GH_TOKEN` (a fine-grained PAT authenticated as `AskKim`). The
@@ -168,14 +179,3 @@ event payload, so a label added after that run was triggered stays invisible to 
 `PR_LABELS: dependencies,java` while the PR already carried `allow-infra-edit`). The guard only sees
 the label on a fresh `pull_request` event — a Dependabot rebase, a push to the head branch, or a
 close-and-reopen — never on `labeled`, which `guardrails.yml` does not subscribe to.
-
-## 9. Must-hold properties (what `hardening-check` re-verifies)
-
-1. Every origin in `src/`, `public/` and `index.html` is in §4, or is a synthetic placeholder.
-2. No font CDN, no analytics, no third-party script or stylesheet.
-3. The sink count in §5 has not grown, and no new sink interpolates unescaped text.
-4. Every parser in §6 still bounds its input; no new untrusted parser appeared unlisted.
-5. The archive path rule holds in every ZIP reader.
-6. No security control was weakened: no removed CSP, no `unsafe-inline`/`unsafe-eval` added, no
-   disabled sanitizer, no new `layer-allowlist`/`chunk-cycle-allowlist` entry used to quiet a check.
-7. The advisory register is still owned by the security step and is not empty-by-omission.

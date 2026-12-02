@@ -78,6 +78,7 @@ import { GrowthAndSurvivalLab } from './GrowthAndSurvivalLab';
 import { PairingComparisonMatrix } from './PairingComparisonMatrix';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { SearchableParentPicker } from './SearchableParentPicker';
+import { DialogShell } from './DialogShell';
 
 const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('./FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
@@ -1623,15 +1624,10 @@ export function BreedingScreen({
 
       {/* Litter / Birth Outcome Modal */}
       {editingRecord && (
-        <div
-          ref={outcomeDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Update Litter Outcome"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeOutcomeModal();
-          }}
+        <DialogShell
+          dialogRef={outcomeDialogRef}
+          ariaLabel="Update Litter Outcome"
+          onBackdropDismiss={closeOutcomeModal}
           className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
         >
           <form
@@ -2321,7 +2317,7 @@ export function BreedingScreen({
             </div>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {breedingCertPreview && (

@@ -17,7 +17,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `importedAnimalCompleteness.ts` | The gate an imported animal record must pass: a name or a tattoo, so nothing anonymous reaches the herd and shows up as "Unnamed". |
 | `snapshotChecksum.ts` | The snapshot fingerprint a restore uses to prove it brought back exactly what was saved. |
 | `dataHealthCheck.ts` | Database inspection and the safe subset of repair that never destroys good records. |
-| `importedAnimalCompleteness.ts` | Says whether an imported record names itself, so the backup import counts nameless animals as skipped instead of adding "Unnamed" rows. |
 | `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
 | `improvementClaims.ts` | The rule that reunites an improvement id's two halves: the claim file's token is rewritten from the landed entry's, because the entry is what the gate and the ledger describe. |
 | `namingPolicy.ts` | The retired-brand rule `verify:naming` applies, including its three exemptions; unit-tested so the gate cannot be widened by accident. |
@@ -41,7 +40,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `taskMaster.ts` | The master task list and chore chaining when a chore completes. |
 | `bench.ts` | The fast-entry queue behind the bench screen. |
 | `animalConflicts.ts` | Import clashes — duplicate tattoos, contradictory records — flagged instead of overwritten. |
-| `importedAnimalCompleteness.ts` | The name-or-tattoo rule an imported animal needs before it can install: a bare `{ id, species }` would otherwise join the herd as "Unnamed". |
 | `speciesMigration.ts` | Moving animals and linked records between species. |
 | `speciesMemo.ts` | Per-species scratch-pad tidying and formatting. |
 
@@ -54,8 +52,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `alerts.ts` | Which alerts a species shows: overdue breedings, low feed, chores due. |
 | `reportCatalog.ts` | The report list per species, with titles and descriptions. |
 | `reportGenerators.ts` | Building each species report from stored records. |
-| `binder.ts` | A printable herd binder for one species. |
-| `binderSections.ts` | The binder's page sections — the cage capacity table, show placements, judge notes and E-Leg pages that `binder.ts` assembles into one printable document. |
+| `binder.ts` | A printable herd binder for one species; `binderSections.ts` holds its page sections — the cage capacity table, show placements, judge notes and E-Leg pages — which `binder.ts` assembles into one printable document. |
 | `growthAnalytics.ts` | Weight gain, comparative weights and litter survival. |
 | `feedInventory.ts` | Feed stock, lot numbers read from a tag photo, expiry clearing. |
 | `feedManufacturerDirectory.ts` | An on-device feed-manufacturer contact directory for recalls. |
@@ -70,7 +67,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `backupStatus.ts` | Last-backup tracking and the next reminder. |
 | `archiveInspector.ts` | Dry-run inspection of a backup before a restore. |
 | `encryptedExport.ts` | Password-protected export envelopes. |
-| `importedAnimalCompleteness.ts` | Whether a record arriving from a file says who the animal is before it joins the herd. |
 | `workspaceBackupParsing.ts` | Readers that normalize a JSON backup one entity family at a time; `syncAndExports.ts` keeps the entry point. |
 | `syncAndExports.ts` | Multi-device merging and the export formats. |
 | `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
@@ -119,7 +115,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `ledgerContract.ts` | The rule that ledgers are rendered from registries and never hand-edited. |
 | `planClaims.ts` | Handoff hold classification: a claim's heartbeat, the 8-hour quiet window, and the unclaimed / orphan / mismatch states `verify:plans` refuses. |
 | `releaseCopyAudit.ts` | The rule the rendered Admin page and prompt corpus are checked against: a line that tells a reader to push, pin or tag the release is a finding, and a line that forbids it is not. |
-| `importedAnimalCompleteness.ts` | The gate an imported record has to pass: a name or a tattoo before it can join the herd, so a bare `{ id, species }` never lands as "Unnamed". |
 | `promptRegistry.ts` | The prompt revision changelog. |
 | `promptsCatalog.ts` | Reads `prompts/` and lists what each prompt is for. |
 | `developmentGuardrails.ts` | The safety rules the developer screens must follow. |
@@ -155,4 +150,15 @@ These are re-exported from the module they came out of, so no call site moved.
 | `models/clientRecords.ts` | Client, waitlist and reservation records with their normalisers. |
 | `reportGenerators/reportTypes.ts` | The report, column and row shapes the generators and serialisers share. |
 | `reportGenerators/exportFormats.ts` | CSV and printable-HTML report serialisers. |
+| `reportGenerators/reportContext.ts` | The report context and body shapes the generators pass around. |
+| `reportGenerators/reportHelpers.ts` | The shared date, weight and missing-record helpers the report builders call. |
+| `reportGenerators/reports/birthCalendarReports.ts` | The birth-calendar and ultrasound-schedule reports. |
+| `reportGenerators/reports/rosterReports.ts` | The roster, housing-label and missing-ID reports. |
+| `reportGenerators/reports/incomeReports.ts` | The male, female and sold-stock income reports. |
+| `reportGenerators/reports/weightReports.ts` | The weight-gain report. |
+| `reportGenerators/reports/breedingReports.ts` | The breeding history, litter survival and breed-with reports. |
+| `reportGenerators/reports/healthReports.ts` | The medicine, health score, pregnancy scan and mortality reports. |
+| `reportGenerators/reports/stockReports.ts` | The non-adult, male, female, cull, ID cross-reference and owned/reference stock reports. |
+| `reportGenerators/reports/economicsReports.ts` | The economics, meat-and-pelt-yield and youth-project reports. |
+| `reportGenerators/reports/crmReports.ts` | The CRM waitlist and reservation-deposit reports. |
 | `syncAndExports/thermalCageCard.ts` | The thermal cage card and PDF-ready snapshot builders. |

@@ -18,7 +18,8 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`../README.md`](../README.md) | What the app is, how to run it, the verification commands, the workflow list. |
 | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) | The three-layer boundaries, the hybrid wrapper rule, and the domain guardrails. |
 | [`ARCHITECTURE_GUIDE.md`](./ARCHITECTURE_GUIDE.md) | The same architecture in plain English, plus the storage routing matrix. |
-| [`../AGENTS.md`](../AGENTS.md) | Binding rules for every assistant, including the full-sweep routine. |
+| [`WIRING_GUIDE.md`](./WIRING_GUIDE.md) | The joints: how boot, storage, the native bridge, routes, the registry, the service worker, prompts and the importer registry are plugged into each other, and the gate each seam answers to. |
+| [`../AGENTS.md`](../AGENTS.md) | Binding rules for every assistant, including the full-sweep routine and the receipts report. |
 | [`AGENT_READING_MAP.md`](./agent/AGENT_READING_MAP.md) | What an assistant should read on a coding task, in what order, what to skip, and where each rule lives. |
 | [`PLAN_LIFECYCLE.md`](./agent/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and the improvement-claim pair. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
@@ -31,14 +32,16 @@ an agent should read before changing code. Follow the one link you need rather t
 ### Agent reference pages
 
 - [`agent/README.md`](./agent/README.md) — the index of the pages that hold the detail behind the always-loaded rules.
+- [`agent/SANDBOX_GIT_REFS.md`](./agent/SANDBOX_GIT_REFS.md) — why a restored workspace has no `origin/main` and the one fetch that rebuilds it (temporary).
 - [`agent/FULL_SWEEP_PHASES.md`](./agent/FULL_SWEEP_PHASES.md) — the repo-inventory and live-environment tables behind the full sweep.
 - [`agent/IOS_STORAGE_ROUTING.md`](./agent/IOS_STORAGE_ROUTING.md) — WebKit eviction, the native-SQLite bridge route and desktop parity.
 - [`agent/SILENT_CATCH_REASONS.md`](./agent/SILENT_CATCH_REASONS.md) — the durable classification of silent `catch` clauses.
+- [`agent/SANDBOX_GIT_REFS.md`](./agent/SANDBOX_GIT_REFS.md) — the temporary note on the bare repo having no `remote.origin.fetch`, and the explicit fetch that works around it.
 
 ### Contracts
 
 - [`contracts/store-contract.md`](./contracts/store-contract.md) — the `useWorkspaceStore`
-  public surface, its 200-key snapshot and the required changelog. `npm run verify:contract` fails
+  public surface, its 205-key snapshot and the required changelog. `npm run verify:contract` fails
   when the snapshot and this file disagree.
 
 ### Security and owner checks
@@ -67,7 +70,8 @@ an agent should read before changing code. Follow the one link you need rather t
 - [`code-spaghetti-audit.md`](./code-spaghetti-audit.md) — evidence-backed map of the structural
   tangles found in `src/` (measurements, duplicate sites, corrections, clean list) and what each fix
   changed. Complete: the Q1→Q7 queue landed as IMP-274…282, and the ratchet rows hold the post-fix
-  numbers, and Round 7 maps every allowlisted chunk cycle to the module imports that create it.
+  numbers, and Round 7 mapped every chunk cycle the allowlist then held; IMP-427 has since emptied
+  `scripts/chunk-cycle-allowlist.json`, so the ratchet now runs with no exceptions.
 
 ### Plans and handoffs
 
@@ -88,6 +92,8 @@ an agent should read before changing code. Follow the one link you need rather t
   beginner's click-by-click guide.
 - [`FULL_SWEEP_SKILL.md`](./FULL_SWEEP_SKILL.md) — the portable audit routine mirrored by
   `AGENTS.md` §"Full sweep".
+- [`RECEIPTS_SKILL.md`](./RECEIPTS_SKILL.md) — the portable, non-blocking evidence-report rule
+  mirrored by `AGENTS.md` §"Receipts" and pasted into prompts outside this repo.
 - [`AGENT_RULES_GENERATED_FILES.md`](./AGENT_RULES_GENERATED_FILES.md) — the ledger merge plumbing,
   the claim pairing and the entry-id procedure that used to sit in `AGENTS.md` §6.
 
@@ -126,6 +132,7 @@ conditions that still stop a run, and why the claim comes after the branches are
 
 The layer and folder READMEs describe the code inside them:
 
+- [`../sites/README.md`](../sites/README.md) — the hosted-build staging folder: manifest, Worker and the gitignored `public/` copy of `dist/`.
 - [`../src/README.md`](../src/README.md) — the source root, the boot-locked entry files, and every layer.
 - [`../src/app/README.md`](../src/app/README.md) — composition root and wiring.
 - [`../src/app/ports/README.md`](../src/app/ports/README.md) — the capability ports screens are allowed to use.

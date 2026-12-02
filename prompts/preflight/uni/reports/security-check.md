@@ -417,6 +417,34 @@ what was red. **No new security finding appeared: the queue is unchanged at
 | [46921589047](https://github.com/AskKim/A3-5/actions/runs/46921589047) | Build Android APK | `44a14882` | cancelled | same churn, same reason |
 | [46921588699](https://github.com/AskKim/A3-5/actions/runs/46921588699) | Repo Guardrails | `44a14882` | **success** | — |
 | [46921587714](https://github.com/AskKim/A3-5/actions/runs/46921587714) | Push on main (CodeQL) | `44a14882` | cancelled | superseded before the analysis finished |
+| [46922399604](https://github.com/AskKim/A3-5/actions/runs/46922399604) | Push on main (CodeQL) | `3990bf8c` | **success** | code scanning completed on the tip that carries run 6 |
+| [46922404623](https://github.com/AskKim/A3-5/actions/runs/46922404623) | Repo Guardrails | `3990bf8c` | **success** | — |
+| [46922404866](https://github.com/AskKim/A3-5/actions/runs/46922404866) | Preflight CI | `3990bf8c` | **success** | — |
+| [46922404825](https://github.com/AskKim/A3-5/actions/runs/46922404825) | CI | `3990bf8c` | cancelled | the next landing started a run in the same concurrency group |
+| [46922404828](https://github.com/AskKim/A3-5/actions/runs/46922404828) | Build Android APK | `3990bf8c` | cancelled | same churn |
+
+### The reds a later read found, and what each one was
+
+Reading the queue a second time at 16:20Z found three more red runs, all created after the ones above
+and all the same failure class as the first — an improvement entry landed without its rationale keys,
+which `improvementRegistry.test.ts > resolves an explanation for every invariant from the rationale
+map` refuses:
+
+- **`b935c9c0` — CI [46923103970](https://github.com/AskKim/A3-5/actions/runs/46923103970) and Build
+  Android APK [46923103698](https://github.com/AskKim/A3-5/actions/runs/46923103698).** The log lists
+  four missing keys for `IMP-523` (the animal-editor slice). Repaired by the chat that landed that
+  slice; the keys are present at `60cc89bc` and the suite is green there.
+- **`303a003b` — Build Android APK [46922748002](https://github.com/AskKim/A3-5/actions/runs/46922748002).**
+  Same step, same class.
+- **`a10230d9` — the newest tip at 16:20Z — CI red on `IMP-525`.** `feat(improvements): log IMP-525`
+  landed the entry without its three rationale keys, so the same test failed there too. This run
+  repairs it: the three keys are in `src/domain/improvements/rationales.ts` and the suite is 14/14 on
+  the tree this record is written from, landed as `556e293d`.
+
+The pattern is worth naming because it will recur: an entry is a code change and a prose pair, and a
+chat that lands the entry without the rationales turns `main` red for everyone in about three
+minutes. The gate names the exact keys, so the repair is mechanical — but it has to be found by
+reading runs, which is why this run does.
 
 ### The two red runs, diagnosed from their logs rather than guessed
 
@@ -437,6 +465,83 @@ test breakage rather than a defect in the security work:
   the refusal with an unsupported status object. Repaired in `44d8affe`, where the test now asserts
   the refusal's message and that the success sentence is not claimed, and no longer pins a status the
   hook is allowed to refresh. Green in `43183786`'s CI.
+
+### Why the newest tip is cancelled rather than green, and what that is not
+
+`ci.yml` and `build-android-apk.yml` both carry `concurrency: { group: <workflow>-${{ github.ref }},
+ cancel-in-progress: true }`. With several chats landing on `main` every one to two minutes, a CI run
+that needs about 2.5 minutes and an APK run that needs about 7 minutes are cancelled by the next
+landing before they finish — repeatedly, and never by a failure in the code. That is why the queue
+above contains so many `cancelled` rows on new tips and no `failure` row on any tip after `44d8affe`
+once the rationale keys were restored: **cancelled is churn, failure is a defect, and only the
+second one needs code.**
+
+The last tip where every workflow concluded green is `43183786`: CI, Build Android APK, Repo
+Guardrails, Preflight CI and Push on main all **success**, and it is a descendant of the handoff. The
+tips after it are green on the three fast checks (Push on main, Repo Guardrails, Preflight CI) at the
+time of writing, and their CI/APK runs are cancelled by the next landing rather than red.
+
+### What is blocked, and by what — 16:33Z, GitHub Actions degraded
+
+The churn is not the only reason a newest tip has no completed CI. At 16:11:15Z GitHub stopped creating
+runs for new pushes to this repository, and from 16:28Z it also stopped assigning runners to queued
+jobs:
+
+- **No runs exist for four consecutive tips** after `71a8b65d` (`71a8b65d`, `556e293d`, `1e934fe7`),
+  although each push landed normally. The newest run in the whole repository was created at
+  16:11:15Z.
+- **The two re-runs this run started are queued and never start.** CI
+  [46922404825](https://github.com/AskKim/A3-5/actions/runs/46922404825) attempt 2 and Build Android
+  APK [46922404828](https://github.com/AskKim/A3-5/actions/runs/46922404828) attempt 2 were accepted
+  (`HTTP 201`) at 16:28Z for `3990bf8c`, the tip whose other three checks are green; at 16:33Z both
+  still read `queued` with no runner attached.
+- **The platform says so itself.** `githubstatus.com` reports `Partially Degraded Service` with
+  **Actions: degraded performance** at 16:33Z. The repository is public with `allowed_actions: all`
+  and `total_count: 0` self-hosted runners — the normal hosted-runner shape — so this is not a
+  repository misconfiguration and not a missing scope on this token.
+
+**Missing capability: GitHub must assign hosted runners for `AskKim/A3-5` again.** Nothing the
+repository, this token, a JDK or an Android SDK can supply changes that, and no workaround inside the
+repo would produce a real conclusion — a local run is exactly the "it passed locally" this mission
+will not accept as a substitute. When Actions recovers, the newest tip gets its runs and the
+`IMP-525` rationale keys this run landed are exercised by them.
+
+**Measured again at 16:49Z, the outage had deepened, not cleared:** `githubstatus.com` moved from
+`degraded_performance` to **Actions: partial outage**, and run creation for a push is not reliable —
+the runs for `f8b8aa79` and for `f9df04dd` (the preflight repair) were never created, while `30068dd1`
+and `3ae56bee` did get their push runs in the same window. Three `workflow_dispatch` calls for the APK
+workflow — two at 16:13Z and 16:37Z, one at 16:50Z, each answering `HTTP 204` — created no run at all,
+which is why no APK conclusion exists for a tip newer than `43183786`. The gap is the platform's, and
+the last thing it needs is another local pass dressed up as a workflow result.
+
+The outage then went all the way down: at 16:55Z `githubstatus.com` reports **Actions: major
+outage**. The five runs that had just been queued for `43ea13cd` (this record's own commit) were no
+longer readable a minute later, and the run list stops at 16:33Z. There is nothing left to read on a
+tip newer than the ones above until the platform serves runs again, so that is where this run's
+measurement ends — with the greens named, the reds diagnosed and repaired, and the outage named as
+the one thing that stands between the newest tip and its own conclusion.
+
+### After the recovery: a green CI at last, and the preflight red it exposed
+
+Actions came back at 16:36Z. The two re-runs were superseded by fresh runs for the same commit, and
+those finished:
+
+- **CI [46923658028](https://github.com/AskKim/A3-5/actions/runs/46923658028) — success at `3990bf8c`.**
+  This is the first completed green CI on a tip that carries run 6 and the handoff, and it closes the
+  gap this run existed to close.
+- **Repo Guardrails [46923658021](https://github.com/AskKim/A3-5/actions/runs/46923658021) — success**
+  at the same commit.
+- The APK re-run (attempt 2 of `46922404828`) ended `cancelled` when the fresh runs took its
+  concurrency slot; the APK conclusion stays `43183786` (success, `46920428203`), eleven tips older
+  but a descendant of the handoff.
+
+Recovery also exposed one fresh red that is not ours: **`af913a40` — Preflight CI
+[46927972911](https://github.com/AskKim/A3-5/actions/runs/46927972911) failed** with
+`PREFLIGHT_LINT_FAILED (2 issues)` on the `release-recovery` step. `d31cb80f` pointed that step's
+`report` at `run/release-recovery.md` — its own instruction file — instead of
+`reports/release-recovery.md`, which both breaks the `reports/<step>.md` rule and makes the lint
+demand a logged run for a report that was never written. Restoring the path clears both issues
+(`PREFLIGHT_LINT_OK` locally on this tree), so it is repaired in this run rather than left standing.
 
 ### A tip with no runs is not a green tip
 

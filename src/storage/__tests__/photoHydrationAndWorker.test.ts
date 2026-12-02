@@ -594,6 +594,7 @@ describe('Low-RAM export streaming & OPFS /tmp staging for all exports', () => {
     const completeSummary = await streamCompleteBackupZipArchive(snap, (chunk) => {
       streamedCompleteChunks.push(chunk);
     });
+
     expect(streamedCompleteChunks.length).toBeGreaterThan(1);
     const completeLen = streamedCompleteChunks.reduce((sum, c) => sum + c.byteLength, 0);
     expect(completeSummary.totalZipBytes).toBe(completeLen);
@@ -1202,3 +1203,19 @@ describe('Phase 3.4 feed tag & ledger receipt photo stripping and hydration', ()
 });
 
 
+
+describe('Streaming archive failure surfaces', () => {
+  it('rejects when the chunk sink fails instead of pretending the archive was written', async () => {
+    const snap = makeTestSnapshot();
+    const failingSink = () => {
+      throw new Error('the target medium is full');
+    };
+
+    await expect(streamPhotosOnlyZipArchive(snap, failingSink)).rejects.toThrow(
+      'the target medium is full'
+    );
+    await expect(streamCompleteBackupZipArchive(snap, failingSink)).rejects.toThrow(
+      'the target medium is full'
+    );
+  });
+});

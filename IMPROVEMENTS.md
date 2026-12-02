@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (493)
+## Logged Improvements (504)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3152,4 +3152,70 @@ Status:     active
 Id:         IMP-523
 Why:        The animal editor is being taken apart the same way the show editor was: each self-contained block becomes a file the modal composes, without changing a single rendered attribute.
 Changed:    `src/components/AnimalEditorModal.tsx`, `src/components/animalEditor/AnimalEditorArchivePrompt.tsx`, `src/components/animalEditor/AnimalEditorPhotoSection.tsx`, `src/components/animalEditor/AnimalEditorSpeciesFields.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-523.json`, `src/domain/improvements/entries/imp-523.ts`, `src/domain/improvements/prose/imp-523.ts`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Provenance Of Every Allele Is Proven
+Id:         IMP-524
+Why:        This is the screen that tells a breeder which parent an allele came from and what a pairing may throw. A wrong provenance line sends someone to the wrong animal; an invented variety in the sandbox sends them to the wrong pairing.…
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineProvenance.test.ts`, `docs/plans/handoff-coverage-genetics-engine.yaml`, `src/domain/improvements/claims/IMP-524.json`, `src/domain/improvements/entries/imp-524.ts`, `src/domain/improvements/prose/imp-524.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Animal Editor Genetics Leave, and the Form State Becomes One Reducer
+Id:         IMP-525
+Why:        The modal is now a composer of five animal-editor modules plus a reducer for what it edits; the row is finished and the handoff no longer carries AnimalEditorModal work.
+Changed:    `src/components/AnimalEditorModal.tsx`, `src/components/animalEditor/AnimalEditorGeneticsSection.tsx`, `src/components/animalEditor/useAnimalEditorForm.ts`, `src/components/__tests__/animalEditorForm.test.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-525.json`, `src/domain/improvements/entries/imp-525.ts`, `src/domain/improvements/prose/imp-525.ts`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Joints Get a Guide, and the Pages Say What Is True
+Id:         IMP-527
+Why:        A contributor adding a storage backend, a bridge verb, a screen, a format or a worker should not have to reverse-engineer the order the parts are plugged in, and a reader should not be told the store has 200 keys when it has 205.
+Changed:    `docs/WIRING_GUIDE.md`, `docs/README.md`, `src/README.md`, `src/app/README.md`, `src/app/pedigreeAppWiring.ts`, `src/storage/README.md`, `src/storage/webSqliteAdapter.ts`, `src/native/README.md`, `src/native/pedigreeBridge.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/README.md`, `src/hooks/workspaceStore/README.md`, `src/features/README.md`, `src/components/routes/index.tsx`, `src/domain/README.md`, `src/domain/improvementRegistry.ts`, `src/app/ports/README.md`, `src/components/README.md`, `docs/agent/SANDBOX_GIT_REFS.md`, `docs/agent/AGENT_READING_MAP.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `docs/ARCHITECTURE_GUIDE.md`, `docs/documentation-audit.md`, `docs/THREAT_MODEL.md`, `docs/decisions/0001-destructive-restore.md`, `docs/decisions/0004-defer-history-rewrite.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-docs-wiring-currency.yaml`, `src/domain/improvements/claims/IMP-527.json`, `src/domain/improvements/entries/imp-527.ts`, `src/domain/improvements/prose/imp-527.ts`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+## 2026-12-02 — The HerdBoss Import Is One Runner Over Named Passes
+Id:         IMP-529
+Why:        Keep the HerdBoss import reviewable — one named pass per CSV family — without changing a single imported value, and without a reader having to hold 1,698 lines in their head to check one pass.
+Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/improvements/entries/imp-529.ts`, `src/domain/improvements/prose/imp-529.ts`, `src/domain/improvements/claims/IMP-529.json`
+Status:     active
+
+## 2026-12-02 — Every Species Names Its Own Variety
+Id:         IMP-530
+Why:        These strings are what the app tells a breeder an animal looks like, and the conflict lines are what stop a contradictory pedigree from being recorded as fact.…
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineTaxonomy.test.ts`, `docs/plans/handoff-coverage-genetics-taxonomy.yaml`, `src/domain/improvements/claims/IMP-530.json`, `src/domain/improvements/entries/imp-530.ts`, `src/domain/improvements/prose/imp-530.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Pages Around The App Say What Is True
+Id:         IMP-531
+Why:        A reader pressing a workflow button, staging a hosted build or packaging the wrapper should be following the tree that exists, not the one a page remembered.
+Changed:    `.github/WORKFLOWS_GUIDE.md`, `.github/README.md`, `README.md`, `scripts/README.md`, `sites/README.md`, `android-wrapper/README.md`, `fastlane/README.md`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/run/release-plan.md`, `src/domain/humanAttentionRegister.ts`, `docs/HUMAN_ACK.md`, `docs/README.md`, `docs/plans/handoff-docs-peripheral-currency.yaml`, `src/domain/improvements/claims/IMP-531.json`, `src/domain/improvements/entries/imp-531.ts`, `src/domain/improvements/prose/imp-531.ts`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+## 2026-12-02 — The Security Audit, the Install and the 404 Assertion Can Fail
+Id:         IMP-532
+Why:        The owner asked for a second pass over the work agents quietly step around. These were the items where the fix is a line and the risk is nil, so they were taken here rather than handed off;…
+Changed:    `.github/workflows/security-audit.yml`, `.github/workflows/ci.yml`, `.github/workflows/deploy-pages.yml`, `.npmrc`, `AGENTS.md`, `package.json`, `package-lock.json`, `docs/agent/AGENT_READING_MAP.md`, `docs/plans/handoff-quiet-debt-mechanical.yaml`, `docs/plans/handoff-antigravity-structural-debt.yaml`, `src/domain/improvements/claims/IMP-532.json`, `src/domain/improvements/entries/imp-532.ts`, `src/domain/improvements/prose/imp-532.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Hub Block Map Is One Module Over One Typed Deps
+Id:         IMP-533
+Why:        Break the board’s biggest function into named parts without changing a single pixel or a single handler, so an agent or a reader can work on the pen card without holding the whole board in view.
+Changed:    `src/components/SpeciesHubBlocks.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/domain/improvements/entries/imp-533.ts`, `src/domain/improvements/prose/imp-533.ts`, `src/domain/improvements/claims/IMP-533.json`
+Status:     active
+
+## 2026-12-02 — Component Failure Arms Show The User What Failed
+Id:         IMP-534
+Why:        These are the three places where a failure previously had no test at all, and each one is a moment where a user is already in trouble: a print summary that will not copy, a photo that will not load, an error report that will not package.…
+Changed:    `src/components/__tests__/printPreviewCopyFailure.render.test.tsx`, `src/components/__tests__/animalPhotoGalleryHydrationFailure.render.test.tsx`, `src/components/__tests__/crashErrorBoundaryBundleFailure.render.test.tsx`, `src/domain/improvements/claims/IMP-534.json`, `src/domain/improvements/entries/imp-534.ts`, `src/domain/improvements/prose/imp-534.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Shell Dialogs Live In ShellModals, Not The Boot-Locked App
+Id:         IMP-539
+Why:        Let a dialog change without editing — and rehashing — the boot-locked shell, while keeping every pixel and every handler exactly as it was.
+Changed:    `src/App.tsx`, `src/components/ShellModals.tsx`, `src/domain/improvements/entries/imp-539.ts`, `src/domain/improvements/prose/imp-539.ts`, `src/domain/improvements/claims/IMP-539.json`
+Status:     active
+
+## 2026-12-02 — The Header Overflow Popover Lives In ShellModals
+Id:         IMP-541
+Why:        Finish clearing app-level chrome out of the boot-locked shell so the header popover can change without rehashing `src/App.tsx`, with its rendering untouched.
+Changed:    `src/App.tsx`, `src/components/ShellModals.tsx`, `src/domain/improvements/entries/imp-541.ts`, `src/domain/improvements/prose/imp-541.ts`, `src/domain/improvements/claims/IMP-541.json`
 Status:     active

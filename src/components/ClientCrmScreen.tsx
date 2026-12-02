@@ -78,6 +78,7 @@ import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { downloadTextFile } from '../utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
+import { DialogShell } from './DialogShell';
 
 interface ClientCrmScreenProps {
   activeData: ActiveSpeciesData;
@@ -1651,14 +1652,11 @@ export function ClientCrmScreen({
 
       {/* CLIENT MODAL */}
       {clientDraft && (
-        <div
-          ref={clientDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="crm-client-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !clientSubmitLock.isSubmitting) setClientDraft(null);
+        <DialogShell
+          dialogRef={clientDialogRef}
+          ariaLabelledBy="crm-client-modal-title"
+          onBackdropDismiss={() => {
+            if (!clientSubmitLock.isSubmitting) setClientDraft(null);
           }}
           className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
@@ -1841,21 +1839,16 @@ export function ClientCrmScreen({
               </button>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {/* WAITLIST MODAL */}
       {waitlistDraft && (
-        <div
-          ref={waitlistDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="crm-waitlist-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !waitlistSubmitLock.isSubmitting) {
-              setWaitlistDraft(null);
-            }
+        <DialogShell
+          dialogRef={waitlistDialogRef}
+          ariaLabelledBy="crm-waitlist-modal-title"
+          onBackdropDismiss={() => {
+            if (!waitlistSubmitLock.isSubmitting) {setWaitlistDraft(null);};
           }}
           className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
@@ -2128,21 +2121,16 @@ export function ClientCrmScreen({
               </button>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {/* RESERVATION MODAL */}
       {reservationDraft && (
-        <div
-          ref={reservationDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="crm-reservation-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !reservationSubmitLock.isSubmitting) {
-              setReservationDraft(null);
-            }
+        <DialogShell
+          dialogRef={reservationDialogRef}
+          ariaLabelledBy="crm-reservation-modal-title"
+          onBackdropDismiss={() => {
+            if (!reservationSubmitLock.isSubmitting) {setReservationDraft(null);};
           }}
           className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
@@ -2470,21 +2458,16 @@ export function ClientCrmScreen({
               </button>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {/* RECORD PAYMENT MODAL */}
       {paymentModalRes && (
-        <div
-          ref={paymentDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="crm-payment-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !paymentSubmitLock.isSubmitting) {
-              setPaymentModalRes(null);
-            }
+        <DialogShell
+          dialogRef={paymentDialogRef}
+          ariaLabelledBy="crm-payment-modal-title"
+          onBackdropDismiss={() => {
+            if (!paymentSubmitLock.isSubmitting) {setPaymentModalRes(null);};
           }}
           className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
@@ -2564,21 +2547,16 @@ export function ClientCrmScreen({
               </button>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {/* COMPLETE SALE MODAL */}
       {completeSaleRes && (
-        <div
-          ref={completeSaleDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="crm-complete-sale-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !completeSaleSubmitLock.isSubmitting) {
-              setCompleteSaleRes(null);
-            }
+        <DialogShell
+          dialogRef={completeSaleDialogRef}
+          ariaLabelledBy="crm-complete-sale-title"
+          onBackdropDismiss={() => {
+            if (!completeSaleSubmitLock.isSubmitting) {setCompleteSaleRes(null);};
           }}
           className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
@@ -2674,7 +2652,7 @@ export function ClientCrmScreen({
               </button>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {/* SALES AGREEMENT PRINT PREVIEW MODAL */}

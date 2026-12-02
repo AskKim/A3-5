@@ -15,7 +15,7 @@ path and one order of steps, so no restore can skip the safety copy or clear the
 
 ## Decision
 
-`src/hooks/barnStore/restoreOrchestrator.ts` owns the sequence:
+`src/hooks/workspaceStore/restoreOrchestrator.ts` owns the sequence:
 
 1. load the source and refuse (with a toast) if it is unreadable;
 2. write a safety rolling snapshot — unless storage was just wiped or the barn is empty;

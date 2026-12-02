@@ -39,6 +39,11 @@ import {
   X,
 } from 'lucide-react';
 import React, { ComponentProps, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  HerdFilterTab,
+  HerdSortOption,
+  useHerdFilterState,
+} from './herd/useHerdFilterState';
 import { lazyNamedRoute } from '../utils/lazyRoute';
 import { HerdModalSuspenseBoundary } from './herd/HerdModalSuspenseBoundary';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
@@ -137,6 +142,7 @@ import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { AnimalPhotoGallery } from './AnimalPhotoGallery';
 import { ColorGeneticsNotice } from './ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from './ColoredGenotypeDisplay';
+import { DialogShell } from './DialogShell';
 
 const AnimalEditorModal = lazyNamedRoute<
   ComponentProps<typeof import('./AnimalEditorModal')['AnimalEditorModal']>
@@ -172,26 +178,7 @@ interface HerdScreenProps {
   onOpenHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
 }
 
-type HerdFilterTab =
-  | 'all'
-  | 'Male'
-  | 'Female'
-  | 'Junior'
-  | 'Active'
-  | 'ForSale'
-  | 'Archived'
-  | 'Sample'
-  | 'Withdrawal'
-  | 'NeedsAttention'
-  | 'Conflicts';
 
-type HerdSortOption =
-  | 'default'
-  | 'conflicts_first'
-  | 'withdrawal_soonest'
-  | 'name'
-  | 'tattoo'
-  | 'newest_dob';
 
 export function HerdScreen({
   store,
@@ -239,24 +226,33 @@ export function HerdScreen({
   const weightMeta = getWeightInputMeta(effectiveWeightUnit);
   const idLabels = getSpeciesIdentifierLabels(speciesProfile.name);
 
-  const [query, setQuery] = useState('');
   // A workspace that holds only sample records opens on the live herd: the sample data ships
   // archived ancestors and opening on `all` would show them before the keeper's own records.
   const sampleOnlyWorkspace = useMemo(() => {
     const setup = evaluateSetupState(snapshot);
     return setup.sampleRecordCount > 0 && setup.realRecordCount === 0;
   }, [snapshot]);
-  const [filterKey, setFilterKey] = useState<HerdFilterTab>(sampleOnlyWorkspace ? 'Active' : 'all');
   const speciesSampleRecordCount = useMemo(
     () => countSpeciesTestingRecords(snapshot, speciesProfile.name),
     [snapshot, speciesProfile.name]
   );
   const isSampleAnimal = (animal: { id: string }) => isSampleTestingId(animal.id);
-  const [sortBy, setSortBy] = useState<HerdSortOption>('default');
-  const [carrierFilterMode, setCarrierFilterMode] = useState<HerdCarrierFilterMode>('all');
-  const [carrierTraitQuery, setCarrierTraitQuery] = useState('');
-  const [checkedIds, setCheckedIds] = useState<string[]>([]);
-  const [confirmBatchDelete, setConfirmBatchDelete] = useState(false);
+  const {
+    query,
+    setQuery,
+    filterKey,
+    setFilterKey,
+    sortBy,
+    setSortBy,
+    carrierFilterMode,
+    setCarrierFilterMode,
+    carrierTraitQuery,
+    setCarrierTraitQuery,
+    checkedIds,
+    setCheckedIds,
+    confirmBatchDelete,
+    setConfirmBatchDelete,
+  } = useHerdFilterState(sampleOnlyWorkspace ? 'Active' : 'all');
   const [migrationModalState, setMigrationModalState] = useState<{
     mode: 'single' | 'multi-select';
     animalIds: string[];
@@ -2685,10 +2681,9 @@ export function HerdScreen({
 
       {showSampleBeforeAdd && (
         <div className="fixed inset-0 kb-overlay z-50 flex items-center justify-center bg-black/50">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="sample-before-add-title"
+          <DialogShell
+            ariaLabelledBy="sample-before-add-title"
+            tabIndex={undefined}
             className="w-full max-w-md rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-5 space-y-3"
           >
             <h2 id="sample-before-add-title" className="font-display text-lg font-semibold">
@@ -2717,7 +2712,7 @@ export function HerdScreen({
                 Keep both
               </button>
             </div>
-          </div>
+          </DialogShell>
         </div>
       )}
 

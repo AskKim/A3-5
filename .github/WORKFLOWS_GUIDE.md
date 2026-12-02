@@ -14,18 +14,19 @@ GitHub Actions are automated helpers that run on GitHub's servers whenever you s
 
 ---
 
-## Quick Overview of All 9 Workflows
+## Quick Overview of All 10 Workflows
 
 | Workflow Name (in GitHub Actions) | File | When It Runs | What It Does in Plain English |
 | --- | --- | --- | --- |
 | **CI** | `ci.yml` | Automatic on every push & Pull Request | Runs all unit tests, checks code/layer rules, rehearses engine extraction, verifies the build has no circular chunks, and checks both path builds plus site identity. |
-| **Deploy to GitHub Pages** | `deploy-pages.yml` | Push to `main` or `release` branch, or manual | Verifies tests/layers/types via Bun, then builds and publishes the live website on GitHub Pages. |
+| **Deploy to GitHub Pages** | `deploy-pages.yml` | Manual only — press Run workflow (there is deliberately no push trigger) | Verifies tests/layers/types via Bun, then builds and publishes the live website on GitHub Pages. |
 | **Build Android APK** | `build-android-apk.yml` | Push/PR to `main`, or manual | Verifies the web app, packages it inside the Android wrapper, and produces downloadable `.apk` files. |
 | **Export Codebase to Markdown** | `export_repo_to_md.yml` | Manual only | Splits the codebase into <= 100 KB pieces, converts each to Markdown, and saves two flat ZIPs inside `export/`. |
 | **Extract Android Wrapper** | `unzip.yml` | Manual only | Unpacks a `.zip` file placed at the repo root into `android-wrapper/` and cleans up the `.zip`. |
 | **Repo Guardrails & Workflow Validation** | `guardrails.yml` | Automatic on every push & PR, or manual | Checks that workflow files are valid and protected folders (`import/`, `export/`, `upload/`, `old/`) are intact. |
 | **Security & Dependency Hygiene Audit** | `security-audit.yml` | Weekly (Mondays), dependency edits, or manual | Checks that no secret keys were committed and checks packages for known security issues. |
 | **Release PWA & Android Bundle** | `release.yml` | Manual dispatch only in this repo's release process (a `v*.*.*` tag push also triggers it — never push one) | Verifies version alignment, builds the PWA `.zip` and thin Android WebView `.apk` files with `.sha256` checksums, and attaches both to the GitHub Release. |
+| **Repository Operations** | `repo-ops.yml` | Weekly (Sundays), or manual | Collects the repo health, hygiene and security-data digests into one report so a weekly drift is read in one place. |
 | **Preflight CI** | `preflight.yml` | Automatic on every push & PR, or manual | Validates the preflight manifest schema, generates wiring/TOC helpers, and runs the preflight context script. |
 
 ---

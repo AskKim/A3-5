@@ -7,6 +7,8 @@
  *
  * Application Layer Wiring: Engine Storage + Platform Bridge + Decoupled Feature Modules
  * (`@app/pedigreeAppWiring.ts`).
+ *
+ * Wiring: docs/WIRING_GUIDE.md § 1 — boot and the composition root; § 2 and § 3 meet here too.
  */
 
 import {

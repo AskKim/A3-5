@@ -14,6 +14,8 @@
  * 3. Automatic Master Task List chore cascading whenever a breeding record is logged.
  * 4. Persistent browser storage lock (`navigator.storage.persist()`), rolling backups,
  *    and append-only field-level multi-worker delta sync (`sync_outbox` + `sync_conflicts`).
+ *
+ * Wiring: docs/WIRING_GUIDE.md § 1 — receives the adapter and bridge, hands each slice its ports.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
