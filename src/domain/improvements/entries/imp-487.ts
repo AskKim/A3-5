@@ -35,6 +35,8 @@ export const IMP_487: ImprovementEntry = {
     'docs/AGENT_RULES_GENERATED_FILES.md',
     'scripts/verify-improvements.ts',
     'src/domain/__tests__/improvementRegistry.test.ts',
+    'src/domain/__tests__/modularLayerArchitecture.test.ts',
+    'scripts/verify-inventory.ts',
     'src/domain/improvements/claims/IMP-487.json',
     'src/domain/improvements/entries/imp-487.ts',
     'src/domain/improvements/prose/imp-487.ts',
@@ -58,6 +60,14 @@ export const IMP_487: ImprovementEntry = {
     {
       filePath: 'scripts/verify-improvements.ts',
       requiredSubstrings: ['findDuplicateInvariants', 'pinned by more than one entry'],
+    },
+    {
+      filePath: 'scripts/verify-inventory.ts',
+      requiredSubstrings: ['grouped bullet declares', 'treeGroupWeight'],
+    },
+    {
+      filePath: 'src/domain/__tests__/modularLayerArchitecture.test.ts',
+      requiredSubstrings: ['groupedFamilies', 'groupListed'],
     },
     {
       filePath: 'src/domain/improvements/README.md',

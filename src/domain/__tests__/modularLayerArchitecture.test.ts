@@ -373,16 +373,13 @@ describe('Modularity baseline: Boot-Entry Lock, Inventory Coverage & Shared Prim
     const allFiles = trackedDirs.flatMap((dir) => walkNonTestTsFiles(dir));
     expect(allFiles.length).toBeGreaterThanOrEqual(140);
 
-    // The registry's one-entry-per-improvement modules are listed as a single counted group so a new
-    // entry never grows this list; `verify:inventory` checks that group's count against the tree.
-    const groupedRegistryData = /^src\/domain\/improvements\/(entries|prose)\/imp-\d+\.ts$/;
-    expect(inventoryText).toContain(
-      '- `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — '
-    );
-
+    const groupedFamilies = /^src\/domain\/improvements\/(entries|prose)\/imp-\d+\.ts$/;
+    const groupListed = /^- `src\/domain\/improvements\/\{entries,prose\}\/imp-<NNN>\.ts`/m.test(inventoryText);
     const missing: string[] = [];
     for (const relPath of allFiles) {
-      if (groupedRegistryData.test(relPath)) continue;
+      // Entry and prose modules are one group bullet per family in the inventory, so a new entry
+      // stays covered without adding a line. The group line is the coverage.
+      if (groupedFamilies.test(relPath) && groupListed) continue;
       const escaped = relPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const taggedLineRe = new RegExp(
         `\`${escaped}\`[^\\n]*(extractable-engine|extractable-feature|extractable-ui-util|pedigree-domain)`
