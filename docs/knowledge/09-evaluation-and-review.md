@@ -11,15 +11,20 @@ documentation.
 typechecked it, built it, ran the checks, opened the built app in a browser and read the code layer by
 layer. It then wrote this knowledge base and made the repository keep it current automatically.
 
-**What it found.** The build and the typecheck are healthy. The app is unusually well defended against
-the failure modes that matter here (storage eviction, stale caches, half-restores, silent errors), and
-most of that defence is enforced by scripts rather than by memory. The issues found were small: a
-build-time optimisation that no longer splits anything, a documented runtime requirement the default
-environment did not meet, and a few documentation gaps that this document now fills.
+**What it found.** The build, the typecheck and the whole test suite are healthy, and the app is
+unusually well defended against the failure modes that matter here (storage eviction, stale caches,
+half-restores, silent errors). One real defect surfaced only in the browser: the development preview
+served every screen with no stylesheet at all. The cause was the dev-only stand-in for Vite's HMR
+client, whose `updateStyle` had been made a no-op; every dev CSS import injects through it, so the app
+rendered as an unstyled document while the production build (which links a real stylesheet) was fine.
+The stub now keeps real style injection, and a reload showed the intended dark paper-and-forest theme,
+Fraunces headings and Plus Jakarta body text. Smaller findings were a build-time optimisation that no
+longer splits anything and a documented runtime requirement the default environment did not meet.
 
 **What it did not do.** It did not test on a real phone, did not run the Android Gradle build (the SDK
 is several gigabytes and not installed here), did not sign in anywhere (there is no account), and did
-not click through every screen. The checks that need those environments are named below.
+not exercise every form and modal in every screen. It walked the twenty routes and the onboarding flow
+in a real browser, not every interaction. The checks that need those environments are named below.
 
 ### PART 2 — FOR AI / DEVELOPERS
 
@@ -38,13 +43,14 @@ npm wrapper; neither affects the build, which succeeded.
 | `npm run lint` (`tsc --noEmit`, TS 7) | Passed. |
 | `npm run build` (Vite 8, Node 26) | Passed: the main bundle, the hidden-payload removal (`ocr`, 6,800 KiB), the service worker and the precache were all produced. Exact sizes are in the build log; the chunk gate below is the one that enforces them. |
 | `npm run verify:gates` | Passed: 32 chain gates, including the new `verify:knowledge-base`. |
-| `npm run verify:coverage` | Passed: the whole suite under the coverage floors (350 files at the last merge; the gate is the source of the live number). |
+| `npm run verify:coverage` | Passed on Node 26.14.0: 351 files, 3,327 tests, 196 s; statements 82.85%, branches 71.07%, functions 74.79%, lines 84.86% — above every floor. |
 | `verify:chunks` | Passed: no new circular chunk import, and every bundle budget held (boot chunks/KiB, largest chunk, precache and the derived data-chunk ceilings). |
 | `verify:hidden-omission` | Passed: 151/151 precache entries and 120/120 chunks accounted for; the hidden `ocr` payload (6,800 KiB) is absent. |
 | `verify:indexability` | Passed: 12 pages, 12 sitemap URLs, text and anchors above the floors, valid structured data, no large non-page artifact reachable. |
-| Dev server | Started on `0.0.0.0:3006` (Node 26), `/` served `200 text/html` (16 KB), `/src/main.tsx`, `/src/index.css`, `/version.json` and `/status.json` all served with correct types. |
+| Dev server | Started on `0.0.0.0:3006` (Node 26), `/` served `200 text/html`, `/version.json` `200 application/json`; the authenticated preview origin (see below) loaded the real app. |
 | Prerendered pages (DOM) | Parsed `dist/index.html`, `dist/herd/index.html` and `dist/pedigree/index.html` with jsdom: correct titles, self-referential canonicals on the public origin, unique JSON-LD `@id`s (website/webpage/breadcrumb), 12 internal links and 690–970 characters of no-JS text per page. |
-| Pixel render / `verify:reflow-browser` | **Not run.** No Chromium system libraries are present (the headless shell cannot load `libglib-2.0.so.0`) and the sandbox has no root/sudo to install them. The repository's own gate documents the same requirement; this is the one pre-build check reported as not run, not as a pass. |
+| Browser render (cloud browser) | Passed after the IMP-558 fix: onboarding steps 1–3 completed on the documented defaults, sample herd seeded (161 animals / 180 records), dark theme and both brand faces applied, and 20 routes loaded at 1024×768 with **zero console errors, zero page errors and zero horizontal overflow**. Herd, Pedigree, Breeding and Dashboard were re-measured at 390×844 with no horizontal overflow; a few sub-24px inline controls appeared on Breeding and Dashboard, but the static `verify:a11y-targets` gate is green and none was an unlabelled icon-only button. |
+| `verify:reflow-browser` | **Not run.** No Chromium system libraries are present (the headless shell cannot load `libglib-2.0.so.0`) and the sandbox has no root/sudo to install them. The real-browser pass above exercised the same routes manually at one narrow width, but not at the gate's two exact viewports with its fresh-profile defaults; report it as not run, not as a pass. |
 | Android Gradle build | Not run: JDK 17 + Android SDK (~3–4 GB) and a licence acceptance are required; `verify:android` is the static stand-in and runs in the gate chain. |
 | Real-device / iOS / desktop shells | Not run: no device, no Xcode, no native desktop project to launch. The Apple and desktop folders are contracts, not apps. |
 
@@ -69,6 +75,15 @@ npm wrapper; neither affects the build, which succeeded.
 4. **Generated-document freshness is the real drift risk.** `MODULES.md`, `IMPROVEMENTS.md`,
    `EXTRACTION_INVENTORY.md` and the human-ack register are renders. They are gated, so they cannot
    silently drift, but they must never be hand-edited. This knowledge base follows the same pattern.
+5. **The dev preview was unstyled (real, fixed).** `stubViteHmrClientPlugin` in `vite.config.ts`
+   answers `/@vite/client` with a hand-written module so the deliberately disabled HMR client cannot
+   open dead WebSockets. Its `updateStyle`/`removeStyle` were `noop`, but Vite's dev CSS transform
+   injects every imported sheet through exactly that function, so the document kept only
+   `/boot/first-paint.css`. The stub now maintains a `Map` of `<style data-vite-dev-id>` elements and
+   updates/removes them. Production was never affected, which is why the build, the tests and the
+   dist-reading gates all stayed green while the preview looked broken; the lesson is that a
+   dev-only compatibility shim is part of the runtime, not a comment. IMP-558 records the fix with a
+   forbidden-substring invariant so a no-op cannot come back.
 
 **Fresh-eyes second pass.** After the first draft, the whole tree was re-read against the chapters and
 the following were missing or thin, and were added:
@@ -85,7 +100,13 @@ the following were missing or thin, and were added:
 - the **silent-catch ratchet**, the store-contract changelog and the plan/claim protocol;
 - **`sites/`** staging and the manual, Bun-only Pages workflow that must not be "tidied";
 - the difference between the **PWA (real)**, the **Android APK (built)** and the **Apple/desktop
-  blueprints (contracts)**, which the README states but is easy to misread as three shipped apps.
+  blueprints (contracts)**, which the README states but is easy to misread as three shipped apps;
+- **deep-linkable vs in-app-only routes and hidden modules** — the generated route table now carries
+  both columns, because `?route=crm` landing on the dashboard looks like a defect until the allowlist
+  and `MODULE_STATUS` explain it;
+- **dev/production differences** that make the preview untrustworthy as a production oracle: no
+  hidden-screen stubbing, no CSP, no prerender, no service worker, a compile-on-first-visit cost, and
+  the HMR stub whose style helpers turned out to be load-bearing (the defect this pass fixed).
 
 **What the merge required.** `origin/main` moved twice while this pass ran. The tree merged here already
 carries its own fixes for the two structural reds an earlier merge surfaced: the print-preview gesture
@@ -98,8 +119,10 @@ and the modularity suite pass on the base without further changes.
 **What was changed in this pass.** Added `KNOWLEDGE_BASE.md` and its nine source chapters; added
 `scripts/knowledge-base.ts` with `knowledge:write` and `verify:knowledge-base`; wired the gate into
 `verify:gates` and a `ci.yml` step; indexed the chapters in `docs/README.md`, the generator and gate in
-`scripts/README.md`, and the knowledge base in `README.md`. No behaviour, dependency, schema or product
-UI was changed.
+`scripts/README.md`, and the knowledge base in `README.md`. The generated route table gained the
+deep-link and module-status columns, and `vite.config.ts`'s dev HMR stub was fixed to inject CSS
+(IMP-558). No dependency, schema or product UI was changed; the production bundle is byte-for-byte the
+same shape (the fix is `apply: 'serve'`).
 
 **Why the knowledge base was not put in `AGENTS.md`.** The always-loaded rule file is a gated budget
 (37,128 B of 40,960 B) and its measurements are pinned by an existing invariant; a 322-byte pointer

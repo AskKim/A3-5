@@ -56,6 +56,15 @@ Adding a screen is one module in `src/components/routes/` (file name = route id)
 in `lazyNamedRoute`, which adds a loading fallback, a chunk-load retry, a one-time reload when a stale
 chunk hash 404s after a deploy, and a route-level error boundary.
 
+Two properties of a route are easy to miss because the id alone does not imply them, which is why the
+generated table has a column for each. First, only the names in `DEEP_LINKABLE_ROUTE_NAMES`
+(`src/domain/deepLinkRoutes.ts`) are accepted from an outside `?route=` link; the rest are in-app
+navigation only, and a link to one resolves to the dashboard rather than a half-empty screen. Second,
+`MODULE_STATUS` decides whether the route exists at all: a `hidden` module loses its route, nav item,
+shortcut and deep link together, and the production build omits its screen module. `home`, `settings`
+and `development` are shell routes and have no module status. In practice `?route=crm` lands on the
+dashboard while `?route=herd` opens, and that is the allowlist, not a bug.
+
 **The screens.** `src/components/` holds 64 top-level screen/modal modules plus extracted presentational
 folders. The grouping is:
 
@@ -116,6 +125,17 @@ overflow or an empty render.
 `interactive-widget=resizes-content` asks the browser to shrink the layout for the keyboard, and
 `useKeyboardInset` publishes `--kb-inset` for browsers that ignore it. `useVirtualWindow` is a
 zero-dependency scroll virtualizer used by long lists and tables.
+
+**The dev preview is not the production build.** `npm run dev` serves every screen (nothing is hidden),
+injects no CSP, does not prerender and unregisters any service worker, so a dev-only bug cannot prove a
+production-only one. Two dev plugins are coupled to Vite internals and must not be "simplified":
+`stripViteHmrClientPlugin` removes the client script tag and `stubViteHmrClientPlugin` answers
+`/@vite/client` with a stub, because HMR/WebSocket are deliberately off. The stub must keep
+`updateStyle` and `removeStyle` real: every CSS import in dev is transformed into
+`import { updateStyle } from '/@vite/client'`, so no-oping them served the entire preview unstyled
+while `dist/` was fine (found and fixed in IMP-558). The first visit to a heavy route in dev compiles
+hundreds of modules — Import/Export takes several seconds before it replaces its loading line — which is
+a dev-server cost, not a production one.
 
 **Performance posture.** Screens are lazy routes; icons are rewritten to per-icon ESM in dev to keep the
 preview under mobile Chrome's memory ceiling; inline dev sourcemaps are stripped in the dev middleware;
