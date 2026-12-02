@@ -21,7 +21,7 @@ export const IMP_155: ImprovementEntry = {
   files: [
     'src/app/ports/diagnostics.ts',
     'src/components/DevelopmentScreen.tsx',
-    'src/components/hub/useHubImportActions.ts',
+    'src/components/ImportExportHubScreen.tsx',
     'src/components/PrintPreviewModal.tsx',
     'src/components/AnimalPhotoGallery.tsx',
     'scripts/ui-storage-coupling-budget.json',
@@ -32,7 +32,7 @@ export const IMP_155: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/components/hub/useHubImportActions.ts',
+      filePath: 'src/components/ImportExportHubScreen.tsx',
       requiredSubstrings: ['getDiagnosticsPort'],
     },
     {
