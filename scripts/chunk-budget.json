@@ -1,9 +1,9 @@
 {
   "chunkCount": 120,
-  "staticEdges": 663,
+  "staticEdges": 676,
   "largestChunkKiB": 366,
   "precacheEntries": 151,
-  "precacheKiB": 5425,
+  "precacheKiB": 5424,
   "dataChunks": [
     "improvement-registry",
     "ledger-prose",
