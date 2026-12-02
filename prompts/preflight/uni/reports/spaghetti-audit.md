@@ -33,3 +33,7 @@ SCOPE: 1,592 src `.ts`/`.tsx` (1,116 hand-written + 476 generated ledgers) measu
 
 ## Not inspected
 - No dev server, browser or profiler: spans are brace-matched from signatures, so 70 functions over 300 lines is a floor; the dialog conversions were verified by their render suites, not by eye.
+
+## Ownership note — handoff-structural-spaghetti-2 (2026-12-02)
+- The `--force` takeover of `handoff-structural-spaghetti` requested for this pass was moot: that handoff closed at `4fa53596` (plan and claim deleted, IMP-456..IMP-462 landed), so the successor plan only carried the two rows this re-measure still listed.
+- Those two rows were then built twice: two chats read the same free list and reserved IMP-496/497 for the transaction arms and the `ActiveSpeciesData` builder in the same hour that IMP-501/503 landed the same fixes. The duplicate claims are deleted; IMP-501 and IMP-503 own the work. A re-measure that names open work should be claimed as a plan before anyone starts on it, or the same slice is paid for twice.
