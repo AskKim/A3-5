@@ -9,8 +9,8 @@
     "ledger-prose",
     "prompts-prose"
   ],
-  "dataChunkKiB": 2138,
-  "dataPrecacheKiB": 638,
+  "dataChunkKiB": 2148,
+  "dataPrecacheKiB": 643,
   "boot": {
     "maxChunks": 31,
     "maxKiB": 1275,

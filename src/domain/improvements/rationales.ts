@@ -3421,4 +3421,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-487#scripts/verify-inventory.ts#1': "The check is one invariant of IMP-487 (`One Group, One Fold-In Rule, A Hard Budget`): it names the tokens that keep that promise in `scripts/verify-inventory.ts`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-542#src/domain/reportGenerators.ts#1': "The check is one invariant of IMP-542 (`Each Report Family Builds Its Own Body`): it names the tokens that keep that promise in `src/domain/reportGenerators.ts`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-542#src/domain/reportGenerators/reports/rosterReports.ts#1': "The check is one invariant of IMP-542 (`Each Report Family Builds Its Own Body`): it names the tokens that keep that promise in `src/domain/reportGenerators/reports/rosterReports.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-410#src/components/ShellModals.tsx#1':
+    'One Module Per Route, Outside The Boot-Locked Shell: src/components/ShellModals.tsx keeps lazyNamedRoute, the behaviour this slice pins.',
+  'IMP-544#AGENTS.md#1':
+    'The receipts Trigger Opens A Reply With Its Evidence And Never Gates It: AGENTS.md keeps ## Receipts, the behaviour this slice pins.',
+  'IMP-544#docs/RECEIPTS_SKILL.md#1':
+    'The receipts Trigger Opens A Reply With Its Evidence And Never Gates It: docs/RECEIPTS_SKILL.md keeps <!-- BEGIN SKILL -->, the behaviour this slice pins.',
+  'IMP-544#scripts/audit-docs.ts#1':
+    'The receipts Trigger Opens A Reply With Its Evidence And Never Gates It: scripts/audit-docs.ts keeps docs/RECEIPTS_SKILL.md, the behaviour this slice pins.',
 };
