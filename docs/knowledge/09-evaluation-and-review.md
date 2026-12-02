@@ -75,7 +75,15 @@ npm wrapper; neither affects the build, which succeeded.
 4. **Generated-document freshness is the real drift risk.** `MODULES.md`, `IMPROVEMENTS.md`,
    `EXTRACTION_INVENTORY.md` and the human-ack register are renders. They are gated, so they cannot
    silently drift, but they must never be hand-edited. This knowledge base follows the same pattern.
-5. **The dev preview was unstyled (real, fixed).** `stubViteHmrClientPlugin` in `vite.config.ts`
+5. **One merged test tripped its own layer gate (real, fixed).** A test that arrived with
+   `origin/main` in `src/features/ics-calendar/__tests__/icsLineFolding.test.ts` imported its subject
+   through `'../icsBuilder'`. The cross-feature rule in `alpha3ModularWiring.test.ts` forbids every
+   `../` import from a feature (except the shared `featureModule.interface`), so the check reported a
+   sibling-feature import that was really the feature's own builder. The import now uses the feature's
+   public barrel (`@features/ics-calendar`), which the rule allows by design; the check was correct to
+   fire and the test was the thing out of convention. `origin/main` was red on this one file before
+   this pass landed; nothing else failed.
+6. **The dev preview was unstyled (real, fixed).** `stubViteHmrClientPlugin` in `vite.config.ts`
    answers `/@vite/client` with a hand-written module so the deliberately disabled HMR client cannot
    open dead WebSockets. Its `updateStyle`/`removeStyle` were `noop`, but Vite's dev CSS transform
    injects every imported sheet through exactly that function, so the document kept only
