@@ -36,7 +36,7 @@ export const IMP_437: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/components/DevelopmentScreen.tsx',
+      filePath: 'src/components/development/MaintenanceWorkspace.tsx',
       requiredSubstrings: ['DestructiveResetLab'],
     },
     {

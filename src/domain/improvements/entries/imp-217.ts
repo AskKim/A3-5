@@ -32,7 +32,7 @@ export const IMP_217: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/components/DevelopmentScreen.tsx',
+      filePath: 'src/components/development/RuntimeSyncWorkspace.tsx',
       requiredSubstrings: ['used by The Free'],
       forbiddenSubstrings: ['APIs used by Community'],
     },

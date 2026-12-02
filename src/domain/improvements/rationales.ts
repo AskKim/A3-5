@@ -549,6 +549,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Browser storage adapter must execute OPFS + IndexedDB quota pre-flight checks and log low-headroom diagnostics.',
   'IMP-033#src/components/DevelopmentErrorBoundary.tsx#1':
     'Developer & Troubleshooting screen must stay isolated in a dedicated Error Boundary so faulty diagnostics cannot crash herd/breeding views.',
+  'IMP-033#src/components/development/CapabilityMatrix.tsx#1':
+    'The permanent, non-closeable tier hierarchy block keeps its data attribute and the DEVICE_CAPABILITY_TIER_LIST rows, so it cannot be dropped from the console.',
   'IMP-033#src/components/DevelopmentScreen.tsx#1':
     'The Development screen must include a permanent non-closeable Tier/Memory Hierarchy block and multi-step armed safeguards for destructive actions.',
   'IMP-033#src/components/SettingsAndSyncScreen.tsx#1':
@@ -930,7 +932,11 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-061#src/components/DiagnosticsAndSupportPanel.tsx#1':
     'DiagnosticsAndSupportPanel must support section filtering (`all`, `logs-and-support`, `maintenance`) and optional collapsible outer wrapping without breaking standalone rendering.',
   'IMP-061#src/components/DevelopmentScreen.tsx#1':
-    'DevelopmentScreen must keep the title header open with an Open All Sections toggle, make all 15 subunits collapsible, and surface OPFS inspection, snapshot footprint, browser compatibility matrix, and live handle telemetry.',
+    'The console shell must keep every subunit collapsible and still surface OPFS inspection, snapshot footprint, browser compatibility and live handle telemetry through its panels.',
+  'IMP-061#src/components/development/DevelopmentHeader.tsx#1':
+    'The header keeps the title open with the Open All Sections toggle, so collapsing every subunit and reopening them stay one control.',
+  'IMP-061#src/components/development/ConsoleWorkspaceTabs.tsx#1':
+    'The segmented switcher keeps reading DEVELOPER_CONSOLE_TABS, so a new workspace is one registry row rather than a new button.',
   'IMP-062#.github/workflows/build-android-apk.yml#1':
     'Android APK CI must install devDependencies without NODE_ENV=production and apply NODE_ENV=production strictly to the Vite production build step.',
   'IMP-062#src/storage/webSqliteAdapter.ts#1':
@@ -1299,7 +1305,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The care journal stays its own exported component, so the registry mounts it rather than re-implementing the list inline.',
   'IMP-436#src/components/herd/HerdBatchPrintPreview.tsx#1':
     'The preview must keep calling the shared batch-print builder, so what the user previews and what the download contains stay one renderer.',
-  'IMP-437#src/components/DevelopmentScreen.tsx#1':
+  'IMP-437#src/components/development/MaintenanceWorkspace.tsx#1':
     'The destructive reset lab stays a mounted child of the console rather than a copy of its confirmations inside the shell.',
   'IMP-437#src/components/importExport/ExportersSection.tsx#1':
     'The exporters list renders from the registry entries (`exp.name`), so adding an exporter stays data instead of markup edits.',
@@ -1948,7 +1954,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The Pages fallback page is the second surface the name appears on, and the improvement registry pins this exact banner as a drift check.',
   'IMP-216#src/storage/sqliteIdbPersistence.ts#1':
     'The canonical name is the only database the app opens; IMP-257 retired the pre-rename copy path once the owner confirmed no install has ever held data under the old name.',
-  'IMP-217#src/components/DevelopmentScreen.tsx#1':
+  'IMP-217#src/components/development/RuntimeSyncWorkspace.tsx#1':
     'This sentence is why the sweep was needed: the name was split over two JSX lines, so a line-based rename walked past it. The forbidden token catches the exact shape coming back.',
   'IMP-217#src/app/pedigreeAppWiring.ts#1':
     'The iCalendar producer id is the one brand string with no space in it, so both a text search and a naive replace missed it. IMP-222 clipped it the rest of the way to `pedigree`, and the old spelling stays forbidden so the content name cannot return.',
