@@ -3335,12 +3335,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   "IMP-508#scripts/silent-catch-baseline.json#1": "The check is one invariant of IMP-508 (\"A Silent Catch Has To Write Down Its Reason\"): the tokens \"platformBridge.ts\" in scripts/silent-catch-baseline.json are what keep that promise, and the check is evaluated with the entry rather than as a second copy of the same rule.",
   "IMP-508#package.json#1": "The check is one invariant of IMP-508 (\"A Silent Catch Has To Write Down Its Reason\"): the tokens \"verify:silent-catches\" in package.json are what keep that promise, and the check is evaluated with the entry rather than as a second copy of the same rule.",
   "IMP-508#.github/workflows/ci.yml#1": "The check is one invariant of IMP-508 (\"A Silent Catch Has To Write Down Its Reason\"): the tokens \"verify:silent-catches\" in .github/workflows/ci.yml are what keep that promise, and the check is evaluated with the entry rather than as a second copy of the same rule.",
-  "IMP-514#src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx#1":
-    "The Show Editor Panel Is Finally Out keeps this markup in SpeciesShowFieldsGrid.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
-  "IMP-514#src/components/speciesDashboard/SpeciesShowFooter.tsx#1":
-    "The Show Editor Panel Is Finally Out keeps this markup in SpeciesShowFooter.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
-  "IMP-514#src/components/SpeciesDashboardScreen.tsx#1":
-    "The Show Editor Panel Is Finally Out keeps this markup in SpeciesDashboardScreen.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
+  "IMP-514#src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx#1": "The check is one invariant of IMP-514 (\"The Show Editor Panel Is Finally Out\"): the tokens \"export function SpeciesShowFieldsGrid\", \"max-h-36 overflow-y-auto grid grid-cols-1\", \"setPendingShowWithdrawalWarning(null)\" in src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  "IMP-514#src/components/speciesDashboard/SpeciesShowFooter.tsx#1": "The check is one invariant of IMP-514 (\"The Show Editor Panel Is Finally Out\"): the tokens \"export function SpeciesShowFooter\", \"showSubmitLock.isSubmitting\", \"{showAnimalIds.length > 0 && (\" in src/components/speciesDashboard/SpeciesShowFooter.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  "IMP-514#src/components/SpeciesDashboardScreen.tsx#1": "The check is one invariant of IMP-514 (\"The Show Editor Panel Is Finally Out\"): the tokens \"<SpeciesShowFieldsGrid\", \"<SpeciesShowFooter\", \"p-5 overflow-y-auto space-y-4 text-xs flex-1\" in src/components/SpeciesDashboardScreen.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+
+
+
   'IMP-515#src/storage/__tests__/pedigreeOcrScanner.test.ts#1':
     'The scanner is the one path where a wrong engine choice silently degrades a keeper\'s scan: the fast native detector must win when it fills slots, the worker must be skipped then, and its throw and timeout must still leave a manual draft instead of an error page.',
   'IMP-515#src/components/__tests__/pedigreeOcrScannerPanel.render.test.tsx#1':
@@ -3351,4 +3351,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Clock skew and manual offline mode change timestamps and what the app believes it can reach; the rolling-backup lifecycle is the copy that survives a quota failure, so its write/list/load/delete arms are what a restore depends on.',
   'IMP-515#src/engine/storage/__tests__/browserStorageAdapters.test.ts#1':
     'The three adapters are the only way bytes reach memory, IndexedDB or OPFS; the quota-retry and VersionError-reset arms are exactly where a write either survives or is lost, and none of them had ever run.',
+  "IMP-520#src/engine/bridge/__tests__/platformBridgeFailureDiagnostics.test.ts#1":
+    "Ten Bridge Failure Arms Finally Run keeps this markup in platformBridgeFailureDiagnostics.test.ts, so the screen beside it renders one copy and the two cannot drift apart.",
+  "IMP-521#src/hooks/__tests__/startupHydrationRecovery.test.ts#1":
+    "Startup Recovery And Folder Refusals Say What Happened keeps this markup in startupHydrationRecovery.test.ts, so the screen beside it renders one copy and the two cannot drift apart.",
+  "IMP-521#src/hooks/__tests__/backupSyncFolderActions.test.tsx#1":
+    "Startup Recovery And Folder Refusals Say What Happened keeps this markup in backupSyncFolderActions.test.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
+  "IMP-522#scripts/verify-silent-catches.ts#1":
+    "The Silent-Catch Rule Covers The Tooling Too keeps this markup in verify-silent-catches.ts, so the screen beside it renders one copy and the two cannot drift apart.",
+  "IMP-522#scripts/silent-catch-baseline.json#1":
+    "The Silent-Catch Rule Covers The Tooling Too keeps this markup in silent-catch-baseline.json, so the screen beside it renders one copy and the two cannot drift apart.",
+  "IMP-522#docs/agent/SILENT_CATCH_REASONS.md#1":
+    "The Silent-Catch Rule Covers The Tooling Too keeps this markup in SILENT_CATCH_REASONS.md, so the screen beside it renders one copy and the two cannot drift apart.",
 };

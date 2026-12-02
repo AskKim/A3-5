@@ -162,6 +162,34 @@ describe('Backup Sync folder actions', () => {
     expect(channel.flush).not.toHaveBeenCalled();
   });
 
+  it('reports a refused re-authorization instead of claiming the folder is ready', async () => {
+    channel.reauthorize.mockRejectedValue(new Error('permission prompt dismissed'));
+    const view = await bootStore();
+
+    let result: BackupSyncStatus | null = makeStatus();
+    await act(async () => {
+      result = await view.result.current.reauthorizeBackupSyncFolder();
+    });
+
+    expect(result).toBeNull();
+    expect(view.result.current.errorMessage).toContain('re-authorize Backup Sync folder');
+    expect(view.result.current.statusMessage ?? '').not.toContain('Re-authorized');
+  });
+
+  it('reports a refused disconnect and keeps the previous folder status', async () => {
+    channel.disconnect.mockRejectedValue(new Error('the OS refused to revoke the handle'));
+    const view = await bootStore();
+    const before = view.result.current.backupSyncStatus;
+
+    await act(async () => {
+      await view.result.current.disconnectBackupSyncFolder();
+    });
+
+    expect(view.result.current.errorMessage).toContain('disconnect Backup Sync folder');
+    expect(view.result.current.backupSyncStatus).toEqual(before);
+    expect(view.result.current.statusMessage).not.toBe('Disconnected Backup Sync folder.');
+  });
+
   it('keeps the disconnected status and says so', async () => {
     channel.disconnect.mockResolvedValue(makeStatus({ configured: false, folderName: null }));
     const view = await bootStore();

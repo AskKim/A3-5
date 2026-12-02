@@ -300,12 +300,13 @@ export function sanitizeIdeaInput(
   // 1. Strip NUL bytes, unsafe control chars, bidi overrides, and unpaired surrogates
   let cleaned = sanitizePlainText(rawInput, effectiveMax * 4);
 
-  // 2. Strip executable/style tag blocks and any residual HTML tags. `</script >` is a valid end tag
-  // to the HTML parser, and the final rule removes every tag, so a block spliced out of its own two
-  // halves is still stripped rather than left in the captured text.
+  // 2. Strip executable/style tag blocks and any residual HTML tags. An end tag carries no meaning on
+  // its attributes — the HTML parser reads `</script >`, `</script data-x>` and `</script\n>` as the
+  // same end tag — so the block rules accept anything up to the `>`. The final rule removes every tag
+  // as well, so a block spliced out of its own two halves is still stripped rather than kept.
   cleaned = cleaned
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, ' ')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style\b[^>]*>/gi, ' ')
     .replace(/<\/?[a-zA-Z][^>]*>/g, ' ');
 
   // 3. Neutralize fenced code blocks / backtick clutter and collapse whitespace/newlines

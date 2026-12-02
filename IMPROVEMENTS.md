@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (487)
+## Logged Improvements (490)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3116,4 +3116,22 @@ Status:     active
 Id:         IMP-515
 Why:        One row per claimed file, each a single-run checkpoint: the scanner and its panel first because together they were the largest remaining hole and every branch is reachable without a device, then the optimizer because the batch importer is…
 Changed:    `src/storage/__tests__/pedigreeOcrScanner.test.ts`, `src/components/__tests__/pedigreeOcrScannerPanel.render.test.tsx`, `src/storage/__tests__/webImageOptimizer.test.ts`, `src/storage/__tests__/storageProtection.test.ts`, `src/engine/storage/__tests__/browserStorageAdapters.test.ts`, `docs/plans/handoff-coverage-gaps-3.yaml`, `src/domain/improvements/claims/IMP-515.json`, `src/domain/improvements/entries/imp-515.ts`, `src/domain/improvements/prose/imp-515.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Ten Bridge Failure Arms Finally Run
+Id:         IMP-520
+Why:        A diagnostic channel is only as good as the arms feeding it. Making the ring readable without testing what writes to it would have turned an invisible channel into a verified-looking one.
+Changed:    `src/engine/bridge/__tests__/platformBridgeFailureDiagnostics.test.ts`, `src/domain/improvements/claims/IMP-520.json`, `src/domain/improvements/entries/imp-520.ts`, `src/domain/improvements/prose/imp-520.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Startup Recovery And Folder Refusals Say What Happened
+Id:         IMP-521
+Why:        A recovery path that has never failed in a test is a recovery path nobody has run. The diagnostics exist precisely for the moment the keeper has a broken workspace, and the failure that matters is the one where the recovery silently does…
+Changed:    `src/hooks/__tests__/startupHydrationRecovery.test.ts`, `src/hooks/__tests__/backupSyncFolderActions.test.tsx`, `src/domain/improvements/claims/IMP-521.json`, `src/domain/improvements/entries/imp-521.ts`, `src/domain/improvements/prose/imp-521.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Silent-Catch Rule Covers The Tooling Too
+Id:         IMP-522
+Why:        A gate that exempts the tooling is a gate with a hole where the enforcement lives. `verify-versions`, `verify-site-identity` and the other scripts fail closed by design, and a silent catch there is exactly the failure the rule exists to…
+Changed:    `scripts/verify-silent-catches.ts`, `scripts/silent-catch-baseline.json`, `docs/agent/SILENT_CATCH_REASONS.md`, `src/domain/improvements/claims/IMP-522.json`, `src/domain/improvements/entries/imp-522.ts`, `src/domain/improvements/prose/imp-522.ts`, `IMPROVEMENTS.md`
 Status:     active

@@ -20,6 +20,7 @@ import {
   SHARE_INTAKE_MESSAGE_TYPE,
   describeShareIntake,
   intakeSharedFiles,
+  isDeclaredShareBodyTooLarge,
   isShareIntakeResult,
   type ShareIntakeDeps,
 } from '../shareTargetIntake';
@@ -102,6 +103,33 @@ describe('share-target intake', () => {
     expect(writes).toHaveLength(2);
   });
 
+  it('reads a declared length as a size, and an absent or unparsable one as no evidence', () => {
+    expect(isDeclaredShareBodyTooLarge(null)).toBe(false);
+    expect(isDeclaredShareBodyTooLarge('')).toBe(false);
+    expect(isDeclaredShareBodyTooLarge('not-a-number')).toBe(false);
+    expect(isDeclaredShareBodyTooLarge('0')).toBe(false);
+    expect(isDeclaredShareBodyTooLarge('-5')).toBe(false);
+    // The cap is the total plus the multipart overhead allowance, and the comparison is strict.
+    expect(isDeclaredShareBodyTooLarge('66560', 1024)).toBe(false);
+    expect(isDeclaredShareBodyTooLarge('66561', 1024)).toBe(true);
+    expect(isDeclaredShareBodyTooLarge(String(400 * 1024 * 1024))).toBe(true);
+  });
+
+  it('refuses a declared body over the cap before the body is parsed at all', async () => {
+    const { deps, writes } = makeDeps({ maxTotalBytes: 1024 });
+    const request = new Request(APP_URL, {
+      method: 'POST',
+      headers: { 'content-length': String(400 * 1024 * 1024) },
+      body: 'x',
+    });
+
+    const result = await intakeSharedFiles(request, deps);
+
+    expect(result).toEqual({ status: 'rejected', reason: 'too-large' });
+    expect(writes).toEqual([]);
+    expect(describeShareIntake(result).level).toBe('warn');
+  });
+
   it('refuses an oversized file instead of buffering it into the cache', async () => {
     const { deps, writes } = makeDeps({ maxFileBytes: 4 });
 
@@ -135,6 +163,7 @@ describe('share-target intake', () => {
   it('reports an unreadable body rather than throwing into the redirect path', async () => {
     const { deps } = makeDeps();
     const broken = {
+      headers: new Headers(),
       formData: async (): Promise<FormData> => {
         throw new Error('malformed multipart body');
       },
