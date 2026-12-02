@@ -3179,4 +3179,26 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A reminder that cannot be shown is user-visible data loss; logging the due reminder keeps the failure auditable.',
   'IMP-481#src/app/ports/incomingFile.tsx#1':
     'A dropped, undecodable incoming file must be named, because otherwise a share from another app looks like it succeeded.',
+  'IMP-053#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
+    'The client-register writes moved into their own hook with IMP-483, and they still have to reach `domain/clientCrm` lazily so the store chunk does not pull the CRM helpers into boot.',
+  'IMP-282#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
+    'The archive reader moved into the backup slice with IMP-483; keeping the call here is what lets a `.pfbackup` import still land through the one collection surface.',
+  'IMP-355#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
+    'The CRM reminder task creator moved into the reminder slice with IMP-483, and the reminder path only works while that one entry point stays reachable from the collection hook.',
+  'IMP-483#src/hooks/workspaceStore/useCollectionActions.ts#1':
+    'The barrel is the whole contract: it must keep exposing the dependency type and every slice hook, or a consumer loses a collection action the store still advertises.',
+  'IMP-483#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
+    'The finance slice owns the ledger, youth-project and expense writes; moving them without the save/delete pair would leave the store surface half-wired.',
+  'IMP-483#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
+    'Reservations and waitlist entries are the client-register write pair, and the slice has to keep both alongside its lazy clientCrm import.',
+  'IMP-483#src/hooks/workspaceStore/collectionLogActions.ts#1':
+    'Wool harvests and journal entries are the log slice’s write pair; a split that keeps only one of them silently drops the other from the store.',
+  'IMP-483#src/hooks/workspaceStore/collectionJudgeNotebookActions.ts#1':
+    'The judge notebook slice has to keep its club and expense writes together, because the notebook screen saves and deletes through the same surface.',
+  'IMP-483#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
+    'The CRM reminder task creator is the one action in this slice that seeds follow-up chores, and it has to stay exported from the slice hook.',
+  'IMP-483#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
+    'Both import doors — JSON backup and archive bytes — live in this slice, and the store surface keeps advertising them as one pair.',
+  'IMP-483#src/hooks/__tests__/collectionActions.test.tsx#1':
+    'The suite drives the barrel through `CollectionActionsDeps`, so a slice that stops being composed shows up as a failing action rather than a silently missing one.',
 };
