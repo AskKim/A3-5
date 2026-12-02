@@ -3276,4 +3276,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The dashboard keeps the state that drives the row and passes its handlers down, so the extraction changes where the markup lives and nothing about which state clears an open tray.',
   'IMP-491#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
     'The suite presses the row controls through the rendered dashboard, which is the only proof the extracted chrome still saves and deletes from the screen a keeper actually uses.',
+  'IMP-492#src/components/speciesDashboard/SpeciesBreedingsBlock.tsx#1':
+    'The pairings card owns the breeding rows it renders; keeping them here is what stops the dashboard carrying a second copy of the pairing table.',
+  'IMP-492#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard still owns the breeding state and handlers it passes down, so the extraction moves markup without changing which state a kept pairing reads.',
+  'IMP-492#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
+    'The hub suite drives the pairing card through the rendered dashboard, which is the only proof the extracted card still saves from the screen a keeper uses.',
+  'IMP-493#src/components/speciesDashboard/SpeciesCagesHeader.tsx#1':
+    'The cages header and its toolbar are one presentational unit; a second copy in the dashboard would let the two drift on labels and actions.',
+  'IMP-493#src/components/SpeciesDashboardScreen.tsx#1':
+    'The screen keeps the cage state and callbacks, so the header renders what the dashboard owns and nothing about occupancy is duplicated.',
+  'IMP-493#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The cage and show suite presses the header controls through the screen, pinning that the extraction did not drop a toolbar action.',
 };
