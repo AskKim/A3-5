@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (529)
+## Logged Improvements (530)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3368,4 +3368,10 @@ Status:     active
 Id:         IMP-566
 Why:        Let a new reader (person or assistant) understand the whole project from one document that cannot quietly go stale, and let a developer trust that the preview they are styling is the app they will ship.
 Changed:    `vite.config.ts`, `scripts/knowledge-base.ts`, `KNOWLEDGE_BASE.md`, `docs/knowledge/02-frontend.md`, `docs/knowledge/09-evaluation-and-review.md`, `src/domain/improvements/entries/imp-566.ts`, `src/domain/improvements/prose/imp-566.ts`, `src/domain/improvements/claims/IMP-566.json`
+Status:     active
+
+## 2026-12-02 — The Update Machinery Answers Even When Nothing Happens
+Id:         IMP-567
+Why:        A stale build that keeps loading itself, an update check fired from a tab the owner marked offline, and a cache purge that must never touch keeper data are exactly the cases nobody sees when they work — so they need tests, not hope.
+Changed:    `src/storage/pwaUpdateManager.ts`, `src/storage/__tests__/pwaUpdateRemainder.test.ts`, `docs/plans/handoff-coverage-pwa-update.yaml`, `src/domain/improvements/claims/IMP-567.json`, `src/domain/improvements/entries/imp-567.ts`, `src/domain/improvements/prose/imp-567.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
