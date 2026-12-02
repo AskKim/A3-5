@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (479)
+## Logged Improvements (480)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3068,4 +3068,10 @@ Status:     active
 Id:         IMP-511
 Why:        The editor heading is the first thing a breeder reads when logging a show, and it was buried 650 lines into the screen. Lifting it is a start on the dialog, but the panel's size is the real finding: it reads about forty state variables and…
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowEditorHeader.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-511.json`, `src/domain/improvements/entries/imp-511.ts`, `src/domain/improvements/prose/imp-511.ts`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Show Withdrawal Warning Stands Alone
+Id:         IMP-512
+Why:        This is the warning a breeder must read before saving a show entry whose withdrawal period has not cleared. It was buried in a 620-line dialog that mixes show fields, per-animal results and E-Leg uploads;…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowWithdrawalWarning.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-512.json`, `src/domain/improvements/entries/imp-512.ts`, `src/domain/improvements/prose/imp-512.ts`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
