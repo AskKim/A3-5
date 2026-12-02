@@ -18,6 +18,12 @@
  * merge whose conflicts are resolved by hand is committed with `git commit`, which fires no
  * `post-merge` at all.
  *
+ * Two more generated files get a mechanical merge here: `scripts/chunk-budget.json` via the
+ * `merge=budget` driver (the larger measurement per key, so a merge can never loosen a ceiling), and
+ * the append-only audit log via git's own `merge=union`. `.githooks/pre-push` is installed by the
+ * `core.hooksPath` above; it runs `pre-merge:check --merged`, the gates on the tree a merge would
+ * land, so an inherited red is caught before it is pushed rather than after.
+ *
  * Idempotent, and a no-op outside a Git checkout or in CI (where nothing is committed back).
  */
 
@@ -57,6 +63,11 @@ try {
   if (read('merge.ours.driver') !== 'true') {
     git('config', 'merge.ours.driver', 'true');
     log('merge.ours.driver=true (generated ledgers keep the local render).');
+  }
+  const BUDGET_DRIVER = 'node scripts/merge-chunk-budget.mjs %O %A %B';
+  if (read('merge.budget.driver') !== BUDGET_DRIVER) {
+    git('config', 'merge.budget.driver', BUDGET_DRIVER);
+    log('merge.budget.driver set (a conflicted chunk budget keeps the larger measurement).');
   }
   log('merge mechanics already in place.');
 } catch (error) {

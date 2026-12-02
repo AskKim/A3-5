@@ -15,6 +15,12 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-538#scripts/merge-chunk-budget.mjs#1':
+    'A conflicted budget has exactly one safe resolution, so asking a person is the defect: every ceiling is compared upward, which makes max per key the only answer that cannot hide a regression, and `--write-budget` re-records the true number afterwards.',
+  'IMP-538#.gitattributes#1':
+    'Both files are generated and a conflict in either has one correct outcome — the larger measurement and the union of the two appends — so the attribute names that outcome instead of leaving it to whoever resolves the merge.',
+  'IMP-538#.githooks/pre-push#1':
+    'The tree that fails is the one nobody tested: `HEAD` and `origin/main` were each green alone, and the hook runs the gate chain on their merge before the push, which is the last moment the failure is cheap to fix.',
   'IMP-016#src/components/routes/index.tsx#1':
     'One total view map is what keeps every route lazily loaded after the split: a route with no entry cannot render, and the shell never imports a screen itself.',
   'IMP-033#src/components/routes/development.tsx#1':
@@ -288,7 +294,9 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-018#src/components/WipedStorageRecoveryModal.tsx#1':
     'Blocking wiped-storage recovery dialog must offer latest OPFS restore, local file upload, and explicit two-step Start Fresh.',
   'IMP-018#src/App.tsx#1':
-    'App shell must mount WipedStorageRecoveryModal, Export Canary alerts, and 1-click Save to Vault on backup banners.',
+    'App shell must surface Export Canary alerts and the 1-click Save to Vault action on backup banners, with the recovery dialog itself declared one module over.',
+  'IMP-018#src/components/ShellModals.tsx#1':
+    'The wiped-storage recovery dialog is mounted from the shell modal module rather than the boot-locked shell, so the contract is still checked after the split that moved it.',
   'IMP-019#vite.config.ts#1':
     'Vite build must target ES2018 / Safari 12+ (2018+ browsers) with manual prompt SW activation.',
   'IMP-019#public/boot/guard.js#1':
@@ -748,7 +756,9 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-052#src/utils/useAccessibleDialog.ts#1':
     'Dialog count subscription replaces document.body MutationObserver in App.tsx.',
   'IMP-052#src/App.tsx#1':
-    'Root shell must mark boot stable after store hydration, track dialogs via subscription, and guard CalendarSyncConfirmModal.',
+    'Root shell must mark boot stable after store hydration and track open dialogs through the subscription.',
+  'IMP-052#src/components/ShellModals.tsx#1':
+    'The calendar-sync dialog keeps its route key in the shell modal module, so the guard the route wrapper expects cannot vanish with the move out of the boot-locked shell.',
   'IMP-052#src/hooks/useWorkspaceStore.ts#1':
     'Store must defer non-critical startup probes, scope syncOperations state to sync routes, and dynamic-import cold modules.',
   'IMP-052#src/components/AnimalPhotoGallery.tsx#1':
@@ -792,7 +802,9 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-055#src/components/HealthReferencePanel.tsx#1':
     'Lazy health reference modal must route external links through IPlatformBridge and deterministically revoke PDF blob URLs.',
   'IMP-055#src/App.tsx#1':
-    'App shell must lazy-load HealthReferenceModal, surface periodic external PDF folder backup reminders, and pass launcher handlers to screens.',
+    'App shell must surface the periodic external PDF folder backup reminder, with the health library itself declared one module over.',
+  'IMP-055#src/components/ShellModals.tsx#1':
+    'The health reference modal stays lazy-declared in the shell modal module, so it is still absent from the boot bundle while the shell mounts it.',
   'IMP-055#src/components/settingsScreenStoreProps.ts#1':
     'Settings lost its own launcher attribute when the props moved into a builder (IMP-393); without this pin the health library could quietly stop being offered from Settings while every species screen still compiles.',
   'IMP-055#src/components/SpeciesDashboardScreen.tsx#1':

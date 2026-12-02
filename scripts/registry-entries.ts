@@ -41,6 +41,7 @@ const README_FILE = path.join(ENTRIES_DIR, 'README.md');
 const PROSE_DIR = path.join(IMPROVEMENTS_DIR, 'prose');
 const PROSE_INDEX_FILE = path.join(PROSE_DIR, 'index.ts');
 const PROSE_README_FILE = path.join(PROSE_DIR, 'README.md');
+const RATIONALES_FILE = path.join(IMPROVEMENTS_DIR, 'rationales.ts');
 
 /**
  * The refs a claim can be published on, most authoritative first: a normal clone's remote-tracking
@@ -56,6 +57,8 @@ const PART_ENTRY_ID = /^ {2,6}id: 'IMP-(\d{3,})',?\s*$/gm;
 const ENTRY_ID_LINE = /^\s*id:\s*'IMP-\d{3,}',?\s*$/m;
 const ENTRY_EXPORT = /^export const (IMP_\d{3,}): ImprovementEntry = \{/m;
 const ENTRY_CLAIM_TOKEN = /^\s*claimToken:\s*'([^']+)',?\s*$/m;
+/** An `INVARIANT_RATIONALES` key, quote included, so a move keeps the file's style. */
+const RATIONALE_KEY = /(['"])IMP-(\d{3,})#/g;
 
 /**
  * The first id allocated under the claim rule. Entries below it predate `improvements:id -- claim`;
@@ -374,6 +377,8 @@ function fixIds(entries: EntryModule[]): EntryModule[] {
   let next = Math.max(...used) + 1;
   const keep = new Set<number>();
   const renamed: EntryModule[] = [];
+  /** Old number → new number, so the entry's prose and explanation keys move with it. */
+  const moves = new Map<number, number>();
 
   for (const entry of entries.slice().sort((a, b) => a.number - b.number || a.fileName.localeCompare(b.fileName))) {
     if (entry.number > highestPartId && !keep.has(entry.number)) {
@@ -394,11 +399,76 @@ function fixIds(entries: EntryModule[]): EntryModule[] {
     fs.writeFileSync(to, text, 'utf8');
     if (to !== from) fs.unlinkSync(from);
     used.add(next);
+    moves.set(entry.number, next);
     renamed.push({ fileName, number: next, id, exportName });
     console.log(`[registry-entries] renumbered ${entry.id} → ${id} (${entry.fileName} → ${fileName})`);
   }
 
+  moveRenamedProse(moves);
+  moveRationaleKeys(moves);
+
   return renamed.sort((a, b) => a.number - b.number);
+}
+
+/**
+ * The prose module is named after the entry's number and exports `PROSE_IMP_<NNN>`, so a renumber
+ * that only moved `entries/imp-<NNN>.ts` left the prose behind: the new number had no prose module
+ * (`verify:entries` fails "every per-file entry needs a prose module") and the old one became an
+ * orphan. Moving both keeps the pair the folder README describes.
+ */
+function moveRenamedProse(moves: Map<number, number>): void {
+  for (const [from, to] of moves) {
+    const source = path.join(PROSE_DIR, `imp-${pad(from)}.ts`);
+    const target = path.join(PROSE_DIR, `imp-${pad(to)}.ts`);
+    if (!fs.existsSync(source)) continue;
+    if (fs.existsSync(target)) {
+      console.error(
+        `[registry-entries] FAIL — prose/imp-${pad(to)}.ts already exists, so renaming IMP-${pad(from)} onto IMP-${pad(to)} would overwrite it. Renumber by hand.`
+      );
+      process.exit(1);
+    }
+    const text = fs
+      .readFileSync(source, 'utf8')
+      .replace(new RegExp(`\\bPROSE_IMP_${pad(from)}\\b`, 'g'), `PROSE_IMP_${pad(to)}`);
+    fs.writeFileSync(target, text, 'utf8');
+    fs.unlinkSync(source);
+    console.log(`[registry-entries] moved prose/imp-${pad(from)}.ts → prose/imp-${pad(to)}.ts`);
+  }
+}
+
+/**
+ * `INVARIANT_RATIONALES` is keyed `${entryId}#${filePath}#${ordinal}`, so a renumber that leaves the
+ * keys under the old id leaves every invariant unexplained (`improvementRegistry.test.ts` red) and
+ * every old key dead (`deadRationaleKeys` over budget) — the repair that used to be a hand edit
+ * after `--fix-ids`. Moving the prefix is the whole fix; the path and ordinal are unchanged.
+ *
+ * A target id that already has keys is refused rather than merged: two entries' explanations under
+ * one id is the duplicate-key state that fails `tsc` for everyone, and guessing which sentences to
+ * keep is not the generator's decision.
+ */
+function moveRationaleKeys(moves: Map<number, number>): void {
+  if (moves.size === 0 || !fs.existsSync(RATIONALES_FILE)) return;
+  const before = fs.readFileSync(RATIONALES_FILE, 'utf8');
+  const taken = [...moves.values()].filter((to) =>
+    new RegExp(`(['"])IMP-${pad(to)}#`).test(before)
+  );
+  if (taken.length > 0) {
+    console.error(
+      `[registry-entries] FAIL — rationales.ts already explains ${taken.map((n) => `IMP-${pad(n)}`).join(', ')}, so moving a renamed entry's keys there would duplicate them. Delete those keys by hand, then re-run.`
+    );
+    process.exit(1);
+  }
+  let moved = 0;
+  const after = before.replace(RATIONALE_KEY, (whole, quote: string, digits: string) => {
+    const to = moves.get(Number(digits));
+    if (to === undefined) return whole;
+    moved += 1;
+    return `${quote}IMP-${pad(to)}#`;
+  });
+  if (after !== before) {
+    fs.writeFileSync(RATIONALES_FILE, after, 'utf8');
+    console.log(`[registry-entries] moved ${moved} rationale key(s) onto the renumbered ids`);
+  }
 }
 
 let entries = entryFileNames()
