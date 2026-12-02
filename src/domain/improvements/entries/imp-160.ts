@@ -28,14 +28,10 @@ export const IMP_160: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/engine/**'"],
-      rationale:
-        'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the two suites could be deleted while the global gate still passed.',
     },
     {
       filePath: 'src/components/__tests__/healthAndSettingsPanels.render.test.tsx',
       requiredSubstrings: ['All Species (16)', 'Workspace / Farm / Rabbitry Name', 'openAddSpeciesOnMount: true'],
-      rationale:
-        'These assertions are the only proof that the guide filter widens, the identity field writes through and the add-species handoff is consumed; without them the suite would only count mounts.',
     },
   ],
 };

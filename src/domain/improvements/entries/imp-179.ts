@@ -36,20 +36,14 @@ export const IMP_179: ImprovementEntry = {
     {
       filePath: 'src/domain/deepLinkRoutes.ts',
       requiredSubstrings: ['DEEP_LINKABLE_ROUTE_NAMES', 'resolveDeepLinkableRouteName'],
-      rationale:
-        'One allowlist, one guard: a second list in the shell or in the manifest is how the two drift apart and a shortcut starts opening a screen that no longer exists.',
     },
     {
       filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
       requiredSubstrings: ['resolveDeepLinkableRouteName'],
-      rationale:
-        'If the boot branch stops consulting the guard, ?route= silently falls back to the pinned landing screen again — the exact bug this entry fixes.',
     },
     {
       filePath: 'android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt',
       requiredSubstrings: ['ACTION_OPEN_ROUTE', 'DEEP_LINKABLE_ROUTES'],
-      rationale:
-        'The shell must validate before it forwards: an unchecked route string reaches the WebView as a query the app may not understand.',
     },
   ],
 };

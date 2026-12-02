@@ -63,7 +63,15 @@ function decodeBase64(data: string): Uint8Array | null {
       bytes[i] = binary.charCodeAt(i);
     }
     return bytes;
-  } catch (_err) {
+  } catch (err) {
+    // The shell delivered a payload this page cannot decode: the file is dropped from the batch,
+    // so the drop is recorded (no filename or content in the message).
+    logDiagnosticEvent({
+      level: 'warn',
+      category: 'storage',
+      message: 'An incoming file could not be decoded and was dropped',
+      error: err,
+    });
     return null;
   }
 }
@@ -83,7 +91,15 @@ export const nativeIncomingFilePort: IncomingFilePort = {
   readBytes: (file) => (file.base64Data ? decodeBase64(file.base64Data) : null),
   toFile: async (file) => {
     const bytes = nativeIncomingFilePort.readBytes(file);
-    return bytes ? bytesToFile(bytes, file.filename, file.mimeType) : null;
+    if (!bytes) {
+      logDiagnosticEvent({
+        level: 'warn',
+        category: 'storage',
+        message: 'The native shell delivered a file with no readable bytes',
+      });
+      return null;
+    }
+    return bytesToFile(bytes, file.filename, file.mimeType);
   },
 };
 
@@ -167,8 +183,15 @@ export function installWebFileLaunchConsumer(): boolean {
         .then((file) => {
           deliverLaunchedWebFile(file);
         })
-        .catch(() => {
-          // A revoked or moved handle cannot be read; there is nothing to hand to the importer.
+        .catch((err) => {
+          // A revoked or moved handle cannot be read; there is nothing to hand to the importer,
+          // but the launched file disappearing is worth a diagnostic line.
+          logDiagnosticEvent({
+            level: 'warn',
+            category: 'storage',
+            message: 'A launched file handle could not be read and was dropped',
+            error: err,
+          });
         });
     });
   });

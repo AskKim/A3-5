@@ -29,8 +29,6 @@ export const IMP_196: ImprovementEntry = {
     {
       filePath: 'package.json',
       requiredSubstrings: ['"@types/node": "^26'],
-      rationale:
-        'The pin is the whole change; a stray downgrade would quietly re-type the tooling against Node 22 APIs and nobody would notice until a new script fails on an API the types never had.',
     },
   ],
 };

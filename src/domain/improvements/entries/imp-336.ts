@@ -31,8 +31,6 @@ export const IMP_336: ImprovementEntry = {
         'writeTempOpfsFileStreamed',
         "name: 'QuotaExceededError'",
       ],
-      rationale:
-        'A leaf test that stopped using the root resolver would have to reach for a real browser, and the quota case is the only proof that a full disk still returns the file.',
     },
   ],
 };

@@ -22,8 +22,6 @@ export const IMP_419: ImprovementEntry = {
     {
       filePath: 'src/components/ImportExportHubScreen.tsx',
       requiredSubstrings: ['syncNeutral', "'AbortError'"],
-      rationale:
-        'Cancelling `showDirectoryPicker()` rejects with `AbortError`, and the handler used to drop that rejection on the floor: no banner, no feedback, and the busy flag already reset, so the button looked dead. Keep the neutral branch separate from the error branch — a cancel is a choice, not a failure — and keep the status cleared when the next attempt starts.',
     },
   ],
 };

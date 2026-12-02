@@ -117,6 +117,4 @@ export interface ImprovementEntry {
   supersededBy?: string;
   /** The alternative considered and why it lost; omit when there was none. */
   rejected?: string;
-  /** Commit the tracked files were in when the entry landed (rendered after each path). */
-  commitSha?: string;
 }

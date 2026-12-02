@@ -1,19 +1,19 @@
 {
   "chunkCount": 118,
-  "staticEdges": 646,
+  "staticEdges": 648,
   "largestChunkKiB": 365,
   "precacheEntries": 149,
-  "precacheKiB": 5349,
+  "precacheKiB": 5354,
   "dataChunks": [
     "improvement-registry",
     "ledger-prose",
     "prompts-prose"
   ],
-  "dataChunkKiB": 2018,
-  "dataPrecacheKiB": 566,
+  "dataChunkKiB": 1897,
+  "dataPrecacheKiB": 567,
   "boot": {
     "maxChunks": 30,
-    "maxKiB": 1274,
+    "maxKiB": 1272,
     "chunks": [
       "calendarExport",
       "capturedIdeasStore",

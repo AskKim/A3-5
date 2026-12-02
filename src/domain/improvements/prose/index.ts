@@ -447,15 +447,26 @@ import { PROSE_IMP_448 } from './imp-448';
 import { PROSE_IMP_449 } from './imp-449';
 import { PROSE_IMP_450 } from './imp-450';
 import { PROSE_IMP_451 } from './imp-451';
+import { PROSE_IMP_452 } from './imp-452';
 import { PROSE_IMP_453 } from './imp-453';
 import { PROSE_IMP_454 } from './imp-454';
+import { PROSE_IMP_455 } from './imp-455';
 import { PROSE_IMP_456 } from './imp-456';
 import { PROSE_IMP_457 } from './imp-457';
 import { PROSE_IMP_458 } from './imp-458';
 import { PROSE_IMP_459 } from './imp-459';
 import { PROSE_IMP_460 } from './imp-460';
+import { PROSE_IMP_461 } from './imp-461';
+import { PROSE_IMP_462 } from './imp-462';
+import { PROSE_IMP_465 } from './imp-465';
+import { PROSE_IMP_466 } from './imp-466';
+import { PROSE_IMP_467 } from './imp-467';
 import { PROSE_IMP_469 } from './imp-469';
 import { PROSE_IMP_470 } from './imp-470';
+import { PROSE_IMP_475 } from './imp-475';
+import { PROSE_IMP_481 } from './imp-481';
+import { PROSE_IMP_482 } from './imp-482';
+import { PROSE_IMP_483 } from './imp-483';
 
 export const IMPROVEMENTS_PROSE: ImprovementProseMap = {
   'IMP-001': PROSE_IMP_001,
@@ -893,13 +904,24 @@ export const IMPROVEMENTS_PROSE: ImprovementProseMap = {
   'IMP-449': PROSE_IMP_449,
   'IMP-450': PROSE_IMP_450,
   'IMP-451': PROSE_IMP_451,
+  'IMP-452': PROSE_IMP_452,
   'IMP-453': PROSE_IMP_453,
   'IMP-454': PROSE_IMP_454,
+  'IMP-455': PROSE_IMP_455,
   'IMP-456': PROSE_IMP_456,
   'IMP-457': PROSE_IMP_457,
   'IMP-458': PROSE_IMP_458,
   'IMP-459': PROSE_IMP_459,
   'IMP-460': PROSE_IMP_460,
+  'IMP-461': PROSE_IMP_461,
+  'IMP-462': PROSE_IMP_462,
+  'IMP-465': PROSE_IMP_465,
+  'IMP-466': PROSE_IMP_466,
+  'IMP-467': PROSE_IMP_467,
   'IMP-469': PROSE_IMP_469,
   'IMP-470': PROSE_IMP_470,
+  'IMP-475': PROSE_IMP_475,
+  'IMP-481': PROSE_IMP_481,
+  'IMP-482': PROSE_IMP_482,
+  'IMP-483': PROSE_IMP_483,
 };

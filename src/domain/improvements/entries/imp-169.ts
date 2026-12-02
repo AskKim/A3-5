@@ -28,8 +28,6 @@ export const IMP_169: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/domain/**'"],
-      rationale:
-        'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the Gantt suite could be deleted while the global gate still passed.',
     },
     {
       filePath: 'src/components/__tests__/schedulerGantt.render.test.tsx',
@@ -38,8 +36,6 @@ export const IMP_169: ImprovementEntry = {
         'Apply 1 Smart Escalation',
         "getByLabelText('Paste peer delta JSON')",
       ],
-      rationale:
-        'The bar role, the escalation banner button and the manual-delta input are the three interactive surfaces this suite exists to protect.',
     },
   ],
 };

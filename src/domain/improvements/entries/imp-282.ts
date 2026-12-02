@@ -34,20 +34,18 @@ export const IMP_282: ImprovementEntry = {
     {
       filePath: 'src/hooks/workspaceStore/useShowAndFeedActions.ts',
       requiredSubstrings: ['saveShowAction', 'applyShowLegDeltasAction'],
-      rationale:
-        'A show placement and its leg deltas must stay one action, so a save can never publish legs that disagree with the placement.',
     },
     {
-      filePath: 'src/hooks/workspaceStore/useCollectionActions.ts',
-      requiredSubstrings: ['saveLedgerEntry', 'importBackupArchiveBytes'],
-      rationale:
-        'Every collection save still goes through the same revision → outbox → reload order; backup import must stay in this slice so it keeps using the same queue.',
+      filePath: 'src/hooks/workspaceStore/collectionFinanceActions.ts',
+      requiredSubstrings: ['saveLedgerEntry'],
+    },
+    {
+      filePath: 'src/hooks/workspaceStore/collectionBackupImportActions.ts',
+      requiredSubstrings: ['importBackupArchiveBytes'],
     },
     {
       filePath: 'src/hooks/workspaceStore/useSyncActions.ts',
       requiredSubstrings: ['importDeltaOperations', 'createAndVerifyPreUpgradeBackup'],
-      rationale:
-        'The delta import is the only writer of remote operations and the pre-upgrade backup is the only path that verifies before it promises safety.',
     },
   ],
 };

@@ -31,8 +31,6 @@ export const IMP_186: ImprovementEntry = {
         'Need from you: <one concrete action, decision or answer>',
         'Need from you: nothing.',
       ],
-      rationale:
-        'The heading and both literal forms are the whole rule; without the `nothing.` case, models pad a finished job with invented asks, and without the concrete form they revert to "let me know".',
     },
   ],
 };

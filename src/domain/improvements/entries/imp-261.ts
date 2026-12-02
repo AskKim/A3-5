@@ -36,8 +36,6 @@ export const IMP_261: ImprovementEntry = {
         '"maxKiB"',
         '"dataChunkKiB"',
       ],
-      rationale:
-        'The boot ceilings must not move with the data allowance: a raise there would let a shared-sanitizer import pull `fflate` into the boot path silently, which is exactly the regression the Q1 attempt hit.',
     },
   ],
 };

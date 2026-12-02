@@ -37,26 +37,18 @@ export const IMP_335: ImprovementEntry = {
         'export function childClaimProblem(',
         'one chat holds a parent and its secondary plans',
       ],
-      rationale:
-        'The one rule that makes a split safe is that the parent stays held by the same chat; putting it in the same pure module as the quiet window keeps the CLI and the gate from inventing two versions of it.',
     },
     {
       filePath: 'scripts/plan-claim.ts',
       requiredSubstrings: ['--parent', 'refreshed with its child', '--with-children'],
-      rationale:
-        'Claiming, touching and releasing the pair are three different moments where the link can be lost; each one is handled by the command the agent already runs.',
     },
     {
       filePath: 'scripts/verify-plans.ts',
       requiredSubstrings: ['childClaimProblem({', 'are in a parent cycle'],
-      rationale:
-        'A parent that reads free while its child is open is exactly the collision this closes, so the gate has to check the link on every run instead of trusting the claim command.',
     },
     {
       filePath: 'GEMINI.md',
       requiredSubstrings: ['--parent handoff-<parent>', '--with-children'],
-      rationale:
-        'An agent that splits a plan without the parent flag leaves a child whose parent reads free; the protocol has to name the flag where the split is described.',
     },
   ],
 };

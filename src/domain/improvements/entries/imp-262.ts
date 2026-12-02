@@ -30,8 +30,6 @@ export const IMP_262: ImprovementEntry = {
     {
       filePath: 'src/domain/ledgerContract.ts',
       requiredSubstrings: ['LEDGER_PROSE_LIMITS', 'export function clipLedgerProse'],
-      rationale:
-        'Both ledgers must clip through one helper; a second copy of the sentence-boundary rule is how the two generated logs drift apart again.',
     },
   ],
 };

@@ -29,6 +29,7 @@ name the command on a disagreeing pair. A claim that never became an entry is sw
 `IMP_<NNN>`, then `npm run regen:entries` (also part of `regen:ledgers`) rewrites `entries/index.ts`
 (`NEW_ENTRIES`, spread after the frozen parts) and the folder README. Never edit `entries/index.ts` by
 hand and never append to `registry-part-05.ts`.
+- An invariant's explanation lives in `improvements/rationales.ts`, never inline: `verify:improvements` caps inline rationale bytes at 0, and a key that resolves no invariant is counted as a stale explanation.
 - **One entry per outcome, not per step.** A slice of a refactor that is already logged (same
   `category`, overlapping `files`, target still `active`) is folded into that newest entry's `files`
   and `invariants` and named in its `summary` rather than taking a new id; a day of small fixes is one
@@ -48,7 +49,7 @@ which replaces the manual renumber a rebase used to require.
 Moved out of `AGENTS.md` section 6 on 2026-12-02 for the same budget reason; the rules are unchanged.
 
 - **Improvements:** `decidedOn` opts the entry into the contract shape; `status` defaults to
-  `active`, and `rejected`, `supersededBy` and `commitSha` apply where relevant. Ids need not be
+  `active`; `rejected` and `supersededBy` apply where relevant; the render writes the entry's `Id:` line so the id stays grep-able under a dated heading. Ids need not be
   dense — a concurrent claim takes the next number. Reserve before writing:
   `npm run improvements:id -- claim` writes `src/domain/improvements/claims/IMP-NNN.json`; push
   that file to `main` first so the id is taken before the entry exists.

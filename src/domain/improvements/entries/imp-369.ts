@@ -33,14 +33,10 @@ export const IMP_369: ImprovementEntry = {
     {
       filePath: 'src/components/AdminScreen.tsx',
       requiredSubstrings: ['PRE_RELEASE_VERIFICATION_MARKDOWN', 'AGENT_EXPECTATIONS_MARKDOWN', '?raw'],
-      rationale:
-        'The `?raw` imports are what keep the prose in the Admin chunk; a route or a lazy import would move it into a chunk that loads without the module.',
     },
     {
       filePath: 'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
       requiredSubstrings: ['## Phase 1', '## Phase 5', 'Legacy browser'],
-      rationale:
-        'The five phases and the legacy matrix are the document; a partial conversion would read as a different procedure.',
     },
   ],
 };

@@ -27,14 +27,10 @@ export const IMP_392: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['maxWorkers: Math.min(4, Math.max(2, availableParallelism() - 1))'],
-      rationale:
-        'Deleting the line silently returns the suite to the one worker vitest picks from the core count on a two-core machine, which is the 275s run this replaced.',
     },
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['isolate: true'],
-      rationale:
-        'The faster worker count is only safe while each test file still gets its own module world; turning isolation off to win more seconds fails 16 files on shared state.',
     },
   ],
 };

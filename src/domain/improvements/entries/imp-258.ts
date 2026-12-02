@@ -28,14 +28,10 @@ export const IMP_258: ImprovementEntry = {
     {
       filePath: 'src/domain/namingPolicy.ts',
       requiredSubstrings: ['RETIRED_BRAND_PATTERN', 'ALLOW_MARKER', 'docs/archive/'],
-      rationale:
-        'The rule has to exist with its archive exemption and marker intact; deleting or hollowing it out would let the retired spelling return unnoticed.',
     },
     {
       filePath: 'package.json',
       requiredSubstrings: ['"verify:naming": "tsx scripts/verify-naming.ts"'],
-      rationale:
-        'A gate nobody runs protects nothing: the npm script is what puts it inside `npm run verify` and the CI chain.',
     },
   ],
 };

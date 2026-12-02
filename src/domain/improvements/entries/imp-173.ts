@@ -32,14 +32,10 @@ export const IMP_173: ImprovementEntry = {
     {
       filePath: 'src/storage/reminderScheduler.ts',
       requiredSubstrings: ['deliverDueReminders', 'pedigree.reminders.v1'],
-      rationale:
-        'Delivery must stay a single, watermark-guarded path: a second notifier or an uncapped key ring either double-fires or grows storage without bound.',
     },
     {
       filePath: 'src/app/ports/reminders.tsx',
       requiredSubstrings: ['buildReminderSchedule', 'deliverDueReminders'],
-      rationale:
-        'The app layer is the only place allowed to import both halves; losing either import means the schedule and its channel drifted apart.',
     },
   ],
 };

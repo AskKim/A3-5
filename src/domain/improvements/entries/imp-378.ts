@@ -34,8 +34,6 @@ export const IMP_378: ImprovementEntry = {
     {
       filePath: 'src/storage/__tests__/opfsStoragePruneWarning.test.ts',
       requiredSubstrings: ['readOpfsPruneSyncWarning', 'flushOpfsBackupsToSyncFolder', 'manualCap: 1'],
-      rationale:
-        'The real-prune case is the only one that reaches the writer; a reader-only suite passes while the count-accumulation branch stays dark.',
     },
     {
       filePath: 'src/storage/__tests__/opfsStorageSalvage.test.ts',
@@ -44,14 +42,10 @@ export const IMP_378: ImprovementEntry = {
         'recovery-pre-reset-20260101.json',
         'dumpRawRecordsToOpfsRecoveryBackup',
       ],
-      rationale:
-        'These are the self-heal and recovery-failure contracts: a lost or corrupt index must be rebuilt from the backup files (kind, counts, version and checksum derived per file) while an empty, malformed or non-object file is skipped, and an unwritable dump must answer null. Lose them and the suite passes while a breeder sees an empty backup list or a false success.',
     },
     {
       filePath: 'scripts/chunk-budget.json',
       requiredSubstrings: ['"dataChunkKiB":'],
-      rationale:
-        'The newest entry pins the measured data-chunk ceiling; older entries carry the shape token so the next ratchet edits one place.',
     },
   ],
 };

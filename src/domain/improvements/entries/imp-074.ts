@@ -33,8 +33,6 @@ export const IMP_074: ImprovementEntry = {
     {
       filePath: 'src/components/settingsScreenStoreProps.ts',
       requiredSubstrings: ['onOpenAdmin'],
-      rationale:
-        'The Admin entry point moved from the shell\'s settings block into the builder (IMP-393); the prop-level pin follows it so a builder that forgets it cannot compile as if Admin were reached from somewhere else.',
     },
     {
       filePath: 'src/components/AboutModal.tsx',

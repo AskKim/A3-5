@@ -29,8 +29,6 @@ export const IMP_180: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/storage/**'"],
-      rationale:
-        'The newest entry owns the numbers so a later ratchet does not break this one; the shape check keeps the per-area threshold block itself from being deleted.',
     },
     {
       filePath: 'src/components/__tests__/importExportHubBackupRestore.render.test.tsx',
@@ -39,8 +37,6 @@ export const IMP_180: ImprovementEntry = {
         'inspectBackupArchiveOffThread',
         'Confirm & Merge Into Workspace',
       ],
-      rationale:
-        'The chunk downloader, the inspection worker and the confirm control are the three seams that make this a test of the hub contract rather than of the download or restore implementations.',
     },
   ],
 };

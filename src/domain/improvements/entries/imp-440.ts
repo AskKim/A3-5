@@ -56,27 +56,19 @@ export const IMP_440: ImprovementEntry = {
         'env(safe-area-inset-bottom, 0px)',
         'overscroll-behavior-y: contain',
       ],
-      rationale:
-        'The zoom floor, the inset arithmetic and the pull-to-refresh guard are all one-liners in this file: delete any of them and the phone regresses silently, because nothing else in the app repeats them.',
     },
     {
       filePath: 'src/App.tsx',
       requiredSubstrings: ['safe-area-top', 'safe-area-nav', 'safe-area-content', 'min-h-dvh'],
       forbiddenSubstrings: ['min-h-screen'],
-      rationale:
-        'The classes are only useful where the shell applies them — header, bottom bar, content wrapper — and `min-h-screen` is the 100vh form that is taller than the visible area on Safari.',
     },
     {
       filePath: 'index.html',
       requiredSubstrings: ['viewport-fit=cover', 'interactive-widget=resizes-content'],
-      rationale:
-        'Without `viewport-fit=cover` every `env(safe-area-inset-*)` resolves to 0 and the whole inset layer becomes dead CSS; the keyboard hint belongs beside it in the same meta tag.',
     },
     {
       filePath: 'src/domain/improvementRegistry.ts',
       requiredSubstrings: ['export const BOOT_ENTRY_LOCK_CHECKSUMS', "'src/App.tsx'", "'index.html'"],
-      rationale:
-        'The two edited entry files must stay pinned by their new hashes: the lock is what makes an accidental shell edit show up as a red gate instead of a background change.',
     },
   ],
 };

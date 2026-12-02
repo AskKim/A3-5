@@ -34,8 +34,6 @@ id: 'IMP-358',
           'reloads from the adapter when another tab commits',
           'opens the scanned animal profile from a QR deep link',
         ],
-        rationale:
-          'These are the three silent failures: an untrusted backup, a restore that did not take, and a scan that landed on the wrong screen.',
       },
       {
         filePath: 'src/hooks/workspaceStore/useBackupFileTransfers.ts',
@@ -43,14 +41,10 @@ id: 'IMP-358',
           'const exportSqliteBytes = useCallback',
           'const importSqliteBytes = useCallback',
         ],
-        rationale:
-          'The suite drives these exact seams; a rename must fail the ledger gate instead of leaving the tests pointing at nothing.',
       },
       {
         filePath: 'src/hooks/workspaceStore/useSnapshotReload.ts',
         requiredSubstrings: ['subscribeCrossTabDbCommits'],
-        rationale:
-          'The store still subscribes to cross-tab commits and the suite drives that subscription, so a rename must fail the ledger gate.',
       },
       {
         filePath: 'vitest.config.ts',
@@ -58,14 +52,10 @@ id: 'IMP-358',
           "'src/hooks/**': { statements:",
           "'src/storage/**': { statements:",
         ],
-        rationale:
-          'Shape tokens, not numbers: IMP-357 owns the current floors, so an older pin would break the next ratchet.',
       },
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
-        rationale:
-          'Shape token, not a number: IMP-348 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
 };

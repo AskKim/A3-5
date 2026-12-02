@@ -38,8 +38,6 @@ export const IMP_416: ImprovementEntry = {
     {
       filePath: 'src/app/moduleHiderIds.ts',
       requiredSubstrings: ["'ocr-parser': 'hidden',"],
-      rationale:
-        'One word is the whole switch for a route-less module: flipping it back puts the scanner launcher in front of keepers again, and this release has no proof the parser reads real cards correctly.',
     },
   ],
 };

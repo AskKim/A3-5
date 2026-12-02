@@ -28,14 +28,10 @@ export const IMP_127: ImprovementEntry = {
     {
       filePath: 'src/hooks/__tests__/workspaceStoreIntegration.test.tsx',
       requiredSubstrings: ['@vitest-environment jsdom', 'renderHook', 'importJsonBackup'],
-      rationale:
-        'Without the jsdom environment or a real render the file silently degrades to the same unit-level coverage it replaces.',
     },
     {
       filePath: 'src/hooks/__tests__/support/memoryStorageAdapter.ts',
       requiredSubstrings: ['replaceSnapshot', 'loadSnapshot', 'structuredClone'],
-      rationale:
-        'A shallow adapter that hands back the same object would hide the identity bugs the harness exists to catch.',
     },
   ],
 };

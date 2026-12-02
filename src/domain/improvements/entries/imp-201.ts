@@ -34,26 +34,18 @@ export const IMP_201: ImprovementEntry = {
         'export const IMPROVEMENT_ID_MAX_SKIP = 10;',
         'export function findImprovementIdViolations(',
       ],
-      rationale:
-        'The allowance is the whole point: without the exported function the rule is prose again, and without the constant nobody can see the limit without reading the loop.',
     },
     {
       filePath: 'scripts/verify-improvements.ts',
       requiredSubstrings: ['findImprovementIdViolations(IMPROVEMENTS_REGISTRY)'],
-      rationale:
-        'A rule the gate never calls is a comment. The call site in the verifier is what makes a duplicate or an eleven-id jump fail `npm run verify`.',
     },
     {
       filePath: 'src/domain/__tests__/improvementRegistry.test.ts',
       requiredSubstrings: ["withIds(['IMP-001', 'IMP-012'])", "withIds(['IMP-001', 'IMP-013'])"],
-      rationale:
-        'These two neighbouring cases pin the boundary: ten skipped ids pass, eleven fail. Widening the allowance silently would make both expectations meaningless.',
     },
     {
       filePath: 'src/domain/improvements/README.md',
       requiredSubstrings: ['IMPROVEMENT_ID_MAX_SKIP'],
-      rationale:
-        'Authors read this file before touching the registry, so the tolerance has to be where they look, not only in the verifier output.',
     },
   ],
 };

@@ -33,8 +33,6 @@ export const IMP_344: ImprovementEntry = {
         'policy.preResetCap',
         'MAX_PRE_RESET_OPFS_BACKUPS',
       ],
-      rationale:
-        'These three strings are the boundary rule, the kind that was never exercised and the declared-constant finding; losing any of them turns the block back into a count check.',
     },
   ],
 };

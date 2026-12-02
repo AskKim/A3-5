@@ -30,14 +30,10 @@ export const IMP_181: ImprovementEntry = {
     {
       filePath: 'scripts/verify-plans.ts',
       requiredSubstrings: ['HELD_BY', 'held_by'],
-      rationale:
-        'The hold marker is only worth trusting if a malformed one fails a gate; otherwise a typo silently returns a claimed plan to PENDING.',
     },
     {
       filePath: 'GEMINI.md',
       requiredSubstrings: ['PLANS:', 'held_by:'],
-      rationale:
-        'The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.',
     },
   ],
 };

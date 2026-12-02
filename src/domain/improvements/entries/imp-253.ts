@@ -33,14 +33,10 @@ export const IMP_253: ImprovementEntry = {
         'android.intent.action.SEND',
         'application/vnd.sqlite3',
       ],
-      rationale:
-        'Without these filters the exported activity only answers the launcher, so IncomingFileBridge never runs no matter what the user taps in Files or the share sheet.',
     },
     {
       filePath: 'scripts/verify-android.ts',
       requiredSubstrings: ['Shell advertises the file ingress it implements'],
-      rationale:
-        'The static check is the thing that would have caught the missing filters; dropping it re-opens the same silent gap.',
     },
   ],
 };

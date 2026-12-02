@@ -165,7 +165,10 @@ export const MODULE_BUILD_PAYLOADS: Readonly<Partial<Record<AppModuleId, readonl
  * build time, which takes the panel's module — and anything only it imports — out of the graph.
  *
  * Paths are from the project root and may omit the extension (`.tsx`, `.ts`, `index.tsx` are tried); a
- * path that resolves to no file fails the build instead of quietly stubbing nothing.
+ * path that resolves to no file fails the build instead of quietly stubbing nothing. A panel shared
+ * by a family of formats carries `whenAllHidden`, so the first id switched off cannot take the
+ * siblings' UI with it, and a lazily imported modal is covered too — the redirect keys on the
+ * resolved path, which a dynamic `import()` shares with a static one.
  */
 export const MODULE_BUILD_STUBS: Readonly<
   Partial<Record<AppModuleId, readonly HiddenBuildStubSpec[]>>
@@ -176,121 +179,41 @@ export const MODULE_BUILD_STUBS: Readonly<
       exportName: 'PedigreeOcrScannerPanel',
     },
   ],
+  // The importer panel is one mount for three formats; it leaves only when no importer is left, or
+  // hiding the spreadsheet reader alone would take HerdBoss and Evans with it.
+  'csv-importer': [
+    {
+      modulePath: 'src/components/ExternalImporterPanel',
+      exportName: 'ExternalImporterPanel',
+      whenAllHidden: ['herdboss', 'evans-importer'],
+    },
+  ],
+  // Likewise the exporters section renders every format from one shared registry.
+  'csv-exporter': [
+    {
+      modulePath: 'src/components/importExport/ExportersSection',
+      exportName: 'ExportersSection',
+      whenAllHidden: ['evans-export', 'pedigree-cards', 'binder-export', 'report-dto'],
+    },
+  ],
+  // Lazy panels of a route-less module: `ShellModals` imports each of these dynamically, and a
+  // `resolveId` redirect covers a dynamic specifier exactly as it covers a static one, so the
+  // modal's chunk can leave even though its opener stays.
+  healthReference: [
+    {
+      modulePath: 'src/components/HealthReferencePanel',
+      exportName: 'HealthReferenceModal',
+    },
+  ],
+  'ics-calendar': [
+    {
+      modulePath: 'src/components/CalendarIntegrationModals',
+      exportName: 'CalendarSyncConfirmModal',
+    },
+  ],
 });
 
-/**
- * Code a module shares with a screen that stays, and the reason it cannot leave alone.
- *
- * Every registered id must say how its code leaves the build: a route id leaves through its screen
- * stub, and a route-less id leaves through `MODULE_BUILD_PAYLOADS` or `MODULE_BUILD_STUBS`. An id
- * that legitimately keeps code beside a staying screen — the P2P workspace inside the hub, the
- * genetics engine inside breeding, an importer panel shared by several formats — names that code
- * here instead, with the files that keep importing it. The point is that silence is not an answer:
- * `npm run verify:module-hidability` fails an id that has none of the four, which is what stops a
- * new module from being added unhidable.
- *
- * `keptBy` paths are repo-relative and must exist; the gate checks them rather than trusting a
- * sentence. A path listed here is a *staying* importer — naming a file the module itself owns would
- * defeat the entry.
- */
-export interface SharedModuleCode {
-  /** One sentence: why this code cannot leave with the module. */
-  readonly reason: string;
-  /** Repo-relative files that import it and stay in the build, e.g. `src/App.tsx`. */
-  readonly keptBy: readonly string[];
-}
-
-/**
- * The route-less modules whose code is shared with a staying screen, and with whom.
- *
- * Filling this is not an excuse to skip a stub: when the panel *is* owned alone it belongs in
- * `MODULE_BUILD_STUBS`. This is for code that is genuinely mounted by a screen that stays.
- */
-export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModuleCode>>> =
-  Object.freeze({
-    'backup-vault': {
-      reason:
-        'The vault reader/writer is the app’s own backup and restore path, so the hub panel can be stubbed but the format code stays for disaster recovery.',
-      keptBy: ['src/domain/backupVault.ts', 'src/domain/backupArchive.ts'],
-    },
-    'cloud-sync': {
-      reason:
-        'The cloud folder reader is also driven by the Settings store actions outside the hub panel, so its domain adapter stays.',
-      keptBy: [
-        'src/components/SettingsAndSyncScreen.tsx',
-        'src/hooks/workspaceStore/useCloudSyncActions.ts',
-      ],
-    },
-    'p2p-sync': {
-      reason:
-        'The peer-delta workspace and its conflict review are inline in the hub screen, and the scheduler and store drive the protocol; only the launcher checks disappear.',
-      keptBy: [
-        'src/components/ImportExportHubScreen.tsx',
-        'src/components/SchedulerGantt.tsx',
-        'src/domain/syncOutbox.ts',
-      ],
-    },
-    'ics-calendar': {
-      reason:
-        'The .ics builder and the calendar exports are called by breeding and the scheduler, which stay; the confirmation modal is the only owned surface.',
-      keptBy: ['src/components/BreedingScreen.tsx', 'src/components/SchedulerGantt.tsx'],
-    },
-    healthReference: {
-      reason:
-        'The reminder and wiki-source engine is read by the shell’s vet-document banner, so only the modal can leave.',
-      keptBy: ['src/App.tsx'],
-    },
-    binder: {
-      reason:
-        'The binder HTML generator is shared with the archive worker and the shared print modal six staying screens import; nothing here is owned alone.',
-      keptBy: ['src/components/PrintPreviewModal.tsx', 'src/domain/backupArchive.ts'],
-    },
-    genetics: {
-      reason:
-        'The carrier/genotype engine is mounted inside breeding and the species dashboard, which stay; the id itself reads nothing today.',
-      keptBy: ['src/components/BreedingScreen.tsx', 'src/components/SpeciesDashboardScreen.tsx'],
-    },
-    herdboss: {
-      reason:
-        'The HerdBoss reader is one branch of the shared importer panel and the off-thread import worker, beside csv-importer and evans-importer.',
-      keptBy: ['src/components/ExternalImporterPanel.tsx', 'src/storage/offThreadWorkerClient.ts'],
-    },
-    'csv-importer': {
-      reason:
-        'The spreadsheet/JSON reader is one branch of the shared importer panel and the off-thread import worker, beside herdboss and evans-importer.',
-      keptBy: ['src/components/ExternalImporterPanel.tsx', 'src/storage/offThreadWorkerClient.ts'],
-    },
-    'evans-importer': {
-      reason:
-        'The Evans chart reader is one branch of the shared importer panel and the off-thread import worker, beside herdboss and csv-importer.',
-      keptBy: ['src/components/ExternalImporterPanel.tsx', 'src/storage/offThreadWorkerClient.ts'],
-    },
-    'csv-exporter': {
-      reason:
-        'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
-      keptBy: ['src/domain/exporters/registry.ts', 'src/components/importExport/ExportersSection.tsx'],
-    },
-    'evans-export': {
-      reason:
-        'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
-      keptBy: ['src/domain/exporters/registry.ts', 'src/components/importExport/ExportersSection.tsx'],
-    },
-    'pedigree-cards': {
-      reason:
-        'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
-      keptBy: ['src/domain/exporters/registry.ts', 'src/components/importExport/ExportersSection.tsx'],
-    },
-    'binder-export': {
-      reason:
-        'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
-      keptBy: ['src/domain/exporters/registry.ts', 'src/components/importExport/ExportersSection.tsx'],
-    },
-    'report-dto': {
-      reason:
-        'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
-      keptBy: ['src/domain/exporters/registry.ts', 'src/components/importExport/ExportersSection.tsx'],
-    },
-  });
+// `MODULE_SHARED_CODE` lives in `./moduleSharedCode.ts` so its prose stays out of the boot graph.
 
 /** Shell screens that are not optional modules: home plus the settings and developer surfaces. */
 export const SHELL_ROUTE_IDS: readonly string[] = Object.freeze(['home', 'settings', 'development']);
@@ -314,6 +237,14 @@ export interface HiddenBuildStubSpec {
   readonly modulePath: string;
   /** Named export the importing screen uses, e.g. `PedigreeOcrScannerPanel`. */
   readonly exportName: string;
+  /**
+   * Other module ids that must all be hidden before this stub applies.
+   *
+   * A panel shared by a family of formats (the importer panel, the exporters section) cannot leave
+   * with the first id switched off — that would break the formats that stayed. The owning id is
+   * already required to be hidden; list the rest of the family here.
+   */
+  readonly whenAllHidden?: readonly AppModuleId[];
 }
 
 /** A `MODULE_BUILD_STUBS` row together with the module that owns it. */
@@ -384,7 +315,11 @@ export function hiddenBuildStubs(hiddenIds: readonly string[]): readonly HiddenB
   return Object.freeze(
     (Object.keys(MODULE_BUILD_STUBS) as AppModuleId[]).flatMap((moduleId) => {
       if (isRouteVisibleWithHidden(hiddenIds, moduleId)) return [];
-      return (MODULE_BUILD_STUBS[moduleId] ?? []).map((stub) => ({ moduleId, ...stub }));
+      return (MODULE_BUILD_STUBS[moduleId] ?? [])
+        .filter((stub) =>
+          (stub.whenAllHidden ?? []).every((id) => !isRouteVisibleWithHidden(hiddenIds, id))
+        )
+        .map((stub) => ({ moduleId, ...stub }));
     })
   );
 }

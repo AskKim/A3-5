@@ -23,8 +23,6 @@ export const IMP_414: ImprovementEntry = {
     {
       filePath: 'vite.config.ts',
       requiredSubstrings: ['stubViteHmrClientPlugin', "'/@vite/client'", 'createHotContext'],
-      rationale:
-        'Removing the script tag is not enough: the refresh runtime imports `injectQuery` from this module, so the only place the socket can be refused is the module itself. Keep the stub ahead of Vite\u2019s transform middleware.',
     },
   ],
 };

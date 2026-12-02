@@ -49,22 +49,16 @@ export const IMP_218: ImprovementEntry = {
       filePath: 'src/storage/sqliteIdbPersistence.ts',
       requiredSubstrings: ["IDB_DB_NAME = 'pedigree_local_db'"],
       forbiddenSubstrings: ['LEGACY_IDB_DB_NAME'],
-      rationale:
-        'The herd database opens under one name only; IMP-257 removed the copy-from-legacy path because no device has ever written the pre-rename database.',
     },
     {
       filePath: 'src/domain/formatTags.ts',
       requiredSubstrings: ["FORMAT_TAG_PREFIX = 'pedigree-'", 'formatTagMatches'],
       forbiddenSubstrings: ['LEGACY_FORMAT_TAG_PREFIX'],
-      rationale:
-        'Writers and readers go through the canonical prefix and this one matcher; IMP-257 deleted the pre-rename prefix because no backup was ever written under it.',
     },
     {
       filePath: 'src/domain/encryptedExport.ts',
       requiredSubstrings: ["ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'"],
       forbiddenSubstrings: ["LEGACY_ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'"],
-      rationale:
-        'Passphrase-encrypted archives are the hardest files to recover by hand, so the envelope value stays declared in one place; the pre-rename spelling was deleted in IMP-229 because no encrypted file from this app has ever existed outside it.',
     },
     {
       filePath: 'src/storage/localSyncChannels.ts',
@@ -72,14 +66,10 @@ export const IMP_218: ImprovementEntry = {
         "SYNC_IDB_NAME = 'pedigree_sync_v1'",
         "TAB_SYNC_CHANNEL_NAME = 'pedigree_tab_sync_v1'",
       ],
-      rationale:
-        'The sync database is renamed by copy, while the BroadcastChannel is renamed outright because two tabs of the same build only ever need to agree with each other.',
     },
     {
       filePath: 'src/domain/calendarExport.ts',
       requiredSubstrings: ['@pedigree.local', 'pedigree-task:'],
-      rationale:
-        'Both are identity keys: once a device or Google account has synced an event, changing them makes the next sync create a duplicate instead of updating it. They were renamed once, before any install synced a calendar (IMP-219), and must not move again.',
     },
   ],
 };

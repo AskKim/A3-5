@@ -47,8 +47,6 @@ export const IMP_445: ImprovementEntry = {
     {
       filePath: 'src/app/moduleHiderIds.ts',
       requiredSubstrings: ['MODULE_BUILD_STUBS', "'ocr-parser': ["],
-      rationale:
-        'The stub row is the whole code channel for a route-less module: dropping it silently restores the 60 KiB panel in the hub chunk while the module still reads as hidden.',
     },
   ],
 };

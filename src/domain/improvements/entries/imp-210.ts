@@ -30,8 +30,6 @@ export const IMP_210: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'"],
-      rationale:
-        'The component floors are pinned once, by the newest registry entry; this entry only asserts the gate still declares a components area, so the preview suite cannot outlive the ratchet it earned.',
     },
     {
       filePath: 'src/components/__tests__/printPreview.controls.render.test.tsx',
@@ -40,8 +38,6 @@ export const IMP_210: ImprovementEntry = {
         'Native print could not be started',
         'Upload Workspace Logo',
       ],
-      rationale:
-        'The failure banner, the native-print fallback and the logo entry point are the three paths this suite exists to keep from regressing into a silent no-op.',
     },
   ],
 };

@@ -29,20 +29,17 @@ export const IMP_163: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/storage/**'"],
-      rationale:
-        'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the suites could be deleted while the global gate still passed.',
+
     },
     {
       filePath: 'src/storage/__tests__/pedigreeOcrGuards.test.ts',
       requiredSubstrings: ['SVG vector files are blocked for security', 'pdf_unsupported', 'manual_empty'],
-      rationale:
-        'The SVG refusal is a security guard and the manual-page fallback is the recovery path for an unreadable PDF; losing either assertion leaves both unverified.',
+
     },
     {
       filePath: 'src/components/__tests__/photoHomeMigration.render.test.tsx',
-      requiredSubstrings: ['Remove', 'Save Farm Name', 'Confirm Cross-Species Migration'],
-      rationale:
-        'These assert the delete confirmation gate, the first-run barn naming write and the migration review step, which are the three irreversible-looking actions in the batch.',
+      requiredSubstrings: ['Remove', 'Save Workspace Name', 'Confirm Cross-Species Migration'],
+
     },
   ],
 };
