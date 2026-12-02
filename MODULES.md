@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1212
+- **Total Non-Test Source Modules:** 1211
 - **Reusable Framework (non-content-specific):** 67 (5.5%)
   - Engine Foundation (`src/engine/`): 35
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1145 (94.5%)
-  - Domain Engines (`src/domain/`): 920
+- **Content-Specific Modules:** 1144 (94.5%)
+  - Domain Engines (`src/domain/`): 919
   - App Composition & Configs (`src/app/`): 34
   - Storage Adapters & Workers (`src/storage/`): 31
   - Native Bridge (`src/native/`): 1
@@ -118,9 +118,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1145)
+## 2. Content-Specific Modules (1144)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (920)
+### Domain Engines & Compatibility Facades (`src/domain/`) (919)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1043,7 +1043,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/themePalette.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/upgradeGate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
 ### Application Composition & Configs (`src/app/`, `@app/*`) (34)
 
