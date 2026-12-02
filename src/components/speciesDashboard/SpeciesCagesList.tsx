@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The Cages & Pens list — each location's row with occupancy, its
  * occupants, edit and remove buttons, the inline edit form, the quick-assign select and the
  * over-capacity prompt.
- * PART 2 — FOR AI / DEVELOPERS: IMP-501. Moved verbatim out of `SpeciesDashboardScreen`;
+ * PART 2 — FOR AI / DEVELOPERS: IMP-504. Moved verbatim out of `SpeciesDashboardScreen`;
  * every value, setter, lock and handler still lives in the screen and arrives as a prop, so no edit
  * resets and no lock is bypassed.
  */
