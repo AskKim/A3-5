@@ -15,6 +15,50 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-029#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-029 (`Breeding Lab & Master Task List Refinements (Post-Birth Recalculation, Quick Checkoffs & Breed Overrides)`): the tokens `completeBreedingTaskWithOutcome`, `isPalpationTask`, `isBirthCheckTask` in src/components/SpeciesHubBlocks.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-034#src/app/adminModuleReference.ts#1':
+    "The check is one invariant of IMP-034 (`\"Barn Bench\" Fast Sequential Batch Entry Mode`): the tokens `id: 'bench'` in src/app/adminModuleReference.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-044#src/app/adminModuleReference.ts#1':
+    "The check is one invariant of IMP-044 (`Feed Inventory Ledger, Tag Lot-Number OCR & Biosecurity Auto-Purge`): the tokens `id: 'feed'` in src/app/adminModuleReference.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-046#src/app/adminModuleReference.ts#1':
+    "The check is one invariant of IMP-046 (`Local Economic Ledger, Meat/Pelt Processing Yields & 4-H/FFA Project Books`): the tokens `id: 'economics'` in src/app/adminModuleReference.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-049#src/app/adminModuleReference.ts#1':
+    "The check is one invariant of IMP-049 (`Client CRM, Buyer Waitlist, Reservations & Deposit Reminders`): the tokens `id: 'crm'` in src/app/adminModuleReference.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-051#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-051 (`Founder Loss / Heritability Analytics, Interactive Barn Scheduler Gantt & LAN P2P Outbox Sync`): the tokens `SchedulerGantt`, `taskViewMode`, `onReconcileOutboxOps` in src/components/SpeciesHubBlocks.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-486#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-486 (`The Add Chore Form Stands On Its Own`): the tokens `<NewTaskForm`, `submitTask={submitTask}`, `setTaskCategory={setTaskCategory}` in src/components/SpeciesHubBlocks.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-488#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-488 (`The Breeding Checkoff Stands On Its Own`): the tokens `<TaskQuickCheckoff`, `<BirthCheckoffTray`, `onSubmit={(e) => {`, `setActiveBirthCheckoffTaskId(null)` in src/components/SpeciesHubBlocks.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-491#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-491 (`A Chore Row Owns Its Header And Buttons`): the tokens `<TaskRowHeader`, `<TaskRowActions`, `onDismissHighlight={() => store.setHighlightedTaskId(null)}`, `store.deleteTask(t.id)` in src/components/SpeciesHubBlocks.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-492#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): the tokens `<SpeciesBreedingsBlock`, `onRecalculatePostBirth={(breedingId) =>`, `onOpenBreedingLab={() => onNavigate('breeding')}` in src/components/SpeciesHubBlocks.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-493#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-493 (`The Cages Header And Toolbar Stand Alone`): the tokens `<SpeciesCagesHeader`, `onChangeViewMode={setCageViewMode}`, `onExpandBoard={() => setShowFullFacilityBoard(true)}` in src/components/SpeciesHubBlocks.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-499#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-499 (`The New Location Form Stands Alone`): the tokens `<CagesNewCageForm`, `showCageAdvancedFields={showCageAdvancedFields}`, `onSubmit={submitCage}` in src/components/SpeciesHubBlocks.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-500#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-500 (`The Shows Header Stands Alone`): the tokens `<SpeciesShowsHeader`, `onAddShow={openNewShowEditor}`, `reorderControls={renderReorderControls()}` in src/components/SpeciesHubBlocks.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-504#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-504 (`The Cages List Body Moves Out`): the tokens `<SpeciesCagesList`, `editingCageId={editingCageId}`, `cageAssignLock={cageAssignLock}` in src/components/SpeciesHubBlocks.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-509#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-509 (`The Feed Inventory Card Stands Alone`): the tokens `<SpeciesFeedBlock`, `feedSummary={feedSummary}`, `onNavigate={onNavigate}` in src/components/SpeciesHubBlocks.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-510#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-510 (`The Shows List Moves Out`): the tokens `<SpeciesShowsList`, `onEditShow={openEditShowEditor}`, `onDeleteShow={store.deleteShow}` in src/components/SpeciesHubBlocks.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-534#src/components/__tests__/printPreviewCopyFailure.render.test.tsx#1':
+    "The check is one invariant of IMP-534 (`Component Failure Arms Show The User What Failed`): the tokens `Could Not Copy Summary` in src/components/__tests__/printPreviewCopyFailure.render.test.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-534#src/components/__tests__/animalPhotoGalleryHydrationFailure.render.test.tsx#1':
+    "The check is one invariant of IMP-534 (`Component Failure Arms Show The User What Failed`): the tokens `Could not load full photo` in src/components/__tests__/animalPhotoGalleryHydrationFailure.render.test.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-535#src/native/pedigreeBridgeDeadArms.test.ts#1':
+    "The check is one invariant of IMP-535 (`The Native Bridge Failure Arms Actually Run`): the tokens `BACK_HANDLER_ERROR`, `IOS_SYNC_SNAPSHOT_FAILED`, `ANDROID_POST_MESSAGE_FAILED`, `WEB_SHARE_FALLBACK` in src/native/pedigreeBridgeDeadArms.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-536#src/storage/__tests__/opfsDeadArms.test.ts#1':
+    "The check is one invariant of IMP-536 (`Storage, Sync And Worker Failure Arms Actually Run`): the tokens `Could not list OPFS /backups vault entries safely`, `Failed writing OPFS recovery dump` in src/storage/__tests__/opfsDeadArms.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-536#src/engine/storage/__tests__/opfsStream.test.ts#1':
+    "The check is one invariant of IMP-536 (`Storage, Sync And Worker Failure Arms Actually Run`): the tokens `QuotaExceededError during streamed OPFS write` in src/engine/storage/__tests__/opfsStream.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-536#src/storage/__tests__/archiveWorkerFallback.test.ts#1':
+    "The check is one invariant of IMP-536 (`Storage, Sync And Worker Failure Arms Actually Run`): the tokens `Web Worker unavailable in this browser context` in src/storage/__tests__/archiveWorkerFallback.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-016#src/components/routes/index.tsx#1':
     'One total view map is what keeps every route lazily loaded after the split: a route with no entry cannot render, and the shell never imports a screen itself.',
   'IMP-033#src/components/routes/development.tsx#1':
