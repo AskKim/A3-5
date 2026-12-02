@@ -21,6 +21,7 @@ import {
 } from '../domain/calendarExport';
 import { WorkspaceTask, CalendarSyncSettings, formatReadableDate } from '../domain/models';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 
 function SignInWithGoogleButton({
   onClick,
@@ -121,12 +122,9 @@ export function CalendarSyncConfirmModal({
       : null;
 
   return (
-    <div
-      ref={dialogRef}
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Confirm Online Calendar Sync"
+    <DialogShell
+      dialogRef={dialogRef}
+      ariaLabel="Confirm Online Calendar Sync"
       className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center kb-overlay"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-88 flex flex-col overflow-hidden">
@@ -275,6 +273,6 @@ export function CalendarSyncConfirmModal({
           )}
         </div>
       </div>
-    </div>
+    </DialogShell>
   );
 }
