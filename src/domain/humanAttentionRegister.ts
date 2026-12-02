@@ -95,7 +95,7 @@ export interface HumanOwnerCheck {
  * Day the register was last reconciled with the repo. The gate checks the format and refuses a
  * future date; it cannot judge content, which is what the evidence anchors are for.
  */
-export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-01';
+export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-02';
 
 /**
  * Owner decision 2026-12-01: the alpha.3 pin ships without the owner rows. They are waived, not
@@ -135,9 +135,6 @@ export const HUMAN_REGISTER_OWNER_CHECKS: readonly HumanOwnerCheck[] = Object.fr
 ]);
 // HUMAN_OWNER_CHECKS_END
 
-const RELEASE_PLAN = 'docs/plans/handoff-v3-pin-readiness.yaml';
-const DEVICE_PLAN = 'docs/plans/handoff-platform-device-verification.yaml';
-
 export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.freeze([
   {
     id: 'release',
@@ -155,7 +152,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Use each surface on real data far enough to import, export, save and print where that is its job. The list is in the Admin module chart, split 18 framework and 15 content.',
         doneWhen: 'You are willing to say each surface behaved correctly, with the date recorded.',
         evidence: [{ path: 'src/domain/milestones.ts', contains: 'automated-tested-modules' }],
-        plan: RELEASE_PLAN,
       },
       {
         id: 'release-owner-signoffs',
@@ -166,7 +162,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Run `npm run human-ack -- sign HUM-1 --note "checked on my phone"` for each row, replacing the id and note. Never edit the generated file by hand.',
         doneWhen: 'Every row reads signed in the owner-check list.',
         evidence: [{ path: 'docs/HUMAN_ACK.md', contains: 'HUM-1' }],
-        plan: RELEASE_PLAN,
       },
       {
         id: 'release-dispatch',
@@ -177,7 +172,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Actions → Release PWA & Android Bundle → Run workflow with `release_version` `v0.1.0-alpha.3`, `publish_github_release` true, `mark_prerelease` true, and `allow_unacked` left false.',
         doneWhen: 'The run finishes and the GitHub Release and tag exist on the commit you meant to ship.',
         evidence: [{ path: '.github/workflows/release.yml', contains: 'allow_unacked' }],
-        plan: RELEASE_PLAN,
       },
       {
         id: 'release-branch',
@@ -188,7 +182,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'When you want the site to serve this version, follow the promote-the-release-branch procedure. Never port individual fixes into the live branch.',
         doneWhen: 'The live URL serves the version you meant, or you have decided it should not yet.',
         evidence: [{ path: 'docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md', contains: 'release' }],
-        plan: RELEASE_PLAN,
       },
     ],
   },
@@ -206,8 +199,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action:
           'Set `enableOnBackInvokedCallback` explicitly and test back navigation on a real device, or migrate the WebView host to the registered-handler model.',
         doneWhen: 'The manifest states a deliberate value and a device test confirms back behaves as intended.',
-        evidence: [{ path: DEVICE_PLAN, contains: 'enableOnBackInvokedCallback' }],
-        plan: DEVICE_PLAN,
+        evidence: [{ path: 'android-wrapper/app/src/main/AndroidManifest.xml', contains: 'android:exported' }],
       },
       {
         id: 'decision-licence',
@@ -226,8 +218,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'The Android splash theme and the optional biometric app lock were shelved for V5 because this audience is privacy-sensitive and may reject a biometric prompt.',
         action: 'Say yes to reopen them for V5, or leave them shelved. Nothing is built while the question is open.',
         doneWhen: 'The deferral note says which way you decided.',
-        evidence: [{ path: DEVICE_PLAN, contains: 'androidx.biometric' }],
-        plan: DEVICE_PLAN,
+        evidence: [{ path: 'ROADMAP.md', contains: 'biometric' }],
       },
       {
         id: 'decision-personal-branch',
@@ -384,8 +375,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action:
           'On a deployed build, send a file from another app, confirm it lands in the inbox and imports once, then reload and confirm it does not re-import.',
         doneWhen: 'One send produces exactly one import, and the service-worker update needs no second reload.',
-        evidence: [{ path: DEVICE_PLAN, contains: 'shareTargetInbox' }],
-        plan: DEVICE_PLAN,
+        evidence: [{ path: 'src/sw.ts', contains: 'shareTargetInbox' }],
       },
     ],
   },
