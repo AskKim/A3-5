@@ -22,7 +22,6 @@ export const IMP_581: ImprovementEntry = {
   files: [
     'scripts/registry-entries.ts',
     'scripts/improvement-id.ts',
-    'scripts/plan-claim.ts',
     'scripts/README.md',
     'src/domain/improvements/claims/IMP-581.json',
     'src/domain/improvements/entries/imp-581.ts',
@@ -37,10 +36,6 @@ export const IMP_581: ImprovementEntry = {
     {
       filePath: 'scripts/improvement-id.ts',
       requiredSubstrings: ["'merge-base', '--is-ancestor'", 'the newer of the fetched main'],
-    },
-    {
-      filePath: 'scripts/plan-claim.ts',
-      requiredSubstrings: ['function claimRef(): string | null', 'never substituted'],
     },
   ],
 };

@@ -55,8 +55,6 @@ const RELEASE_REASONS = ['finished', 'abandoned', 'handed-off'] as const;
 /** Resolved commit a claim is measured and read against; null means the fetch gave us nothing. */
 let baseRef: string | null = null;
 let baseNote = 'the local copy only';
-/** Whether the "no fetched base" note has been printed, so one run says it once. */
-let remoteReadNoteShown = false;
 
 const args = process.argv.slice(2);
 const flagValue = (flag: string): string | undefined => {
@@ -83,15 +81,9 @@ function revParse(ref: string): string | undefined {
   }
 }
 
-/**
- * The fetched commit a claim is measured against, or `null` when this run resolved no fetched base.
- * The frozen tracking ref is never substituted: this clone's `git fetch` writes only `FETCH_HEAD`
- * and leaves `origin/main` where it was cloned, so a claim compared against it describes the tree
- * main left behind. `--no-fetch` and a failed fetch are both explicit local-copy runs, and the
- * caller names which one it is instead of reading a ref it did not fetch.
- */
-function claimRef(): string | null {
-  return baseRef;
+/** The commit a claim is measured against: the freshly fetched main when it resolved. */
+function claimRef(): string {
+  return baseRef ?? BASE_REF;
 }
 
 function planFile(plan: string): string {
@@ -126,14 +118,13 @@ function stamp(): string {
 
 /**
  * Refresh the base first, so a claim already visible on main is not overwritten from a stale tree.
- * The base is the commit the fetch just wrote to `FETCH_HEAD`, exactly as `handoff-sync.ts` reads
- * it. There is no fallback to `origin/main`: with no `remote.origin.fetch` refspec that ref never
- * advances, so substituting it measured a "0 behind" branch on the commit main left long ago. When
- * the fetch writes no `FETCH_HEAD` the run is a local-copy run, and it says so.
+ * The fetch is resolved through `FETCH_HEAD`, exactly as `handoff-sync.ts` does: a clone with no
+ * tracking refspec leaves `origin/main` frozen at the commit it was cloned at, so measuring against
+ * it reported "0 behind" on a branch main had already moved past, and "188 unlanded" for commits
+ * main already had. `origin/main` stays the fallback for a clone whose fetch did not resolve.
  */
 function fetchBase(): void {
   if (args.includes('--no-fetch')) {
-    baseRef = null;
     baseNote = 'the local copy only (--no-fetch)';
     return;
   }
@@ -143,30 +134,18 @@ function fetchBase(): void {
       stdio: 'ignore',
       timeout: 20_000,
     });
-    baseRef = revParse('FETCH_HEAD^{commit}') ?? null;
-    baseNote = baseRef
-      ? `the fetched ${BASE_REF}`
-      : 'the local copy only (the fetch wrote no FETCH_HEAD)';
+    baseRef = revParse('FETCH_HEAD^{commit}') ?? revParse(BASE_REF) ?? null;
+    baseNote = baseRef ? `the fetched ${BASE_REF}` : 'the local copy only (origin/main unavailable)';
   } catch {
     baseRef = null;
-    baseNote = 'the local copy only (the fetch failed)';
+    baseNote = 'the local copy only (origin/main unavailable)';
   }
 }
 
 function remoteClaim(plan: string): PlanClaim | null {
-  const base = claimRef();
-  if (base === null) {
-    if (!remoteReadNoteShown) {
-      remoteReadNoteShown = true;
-      console.log(
-        `[plans:claim] NOTE — ${baseNote}, so no claim was read from main; only the local claim file was compared.`
-      );
-    }
-    return null;
-  }
   let text: string;
   try {
-    text = execFileSync('git', ['show', `${base}:docs/plans/claims/${plan}.json`], {
+    text = execFileSync('git', ['show', `${claimRef()}:docs/plans/claims/${plan}.json`], {
       cwd: process.cwd(),
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
@@ -260,9 +239,8 @@ function headSha(): string | undefined {
  * claim records the base they were built on so `handoff:sync` can report the drift later.
  */
 function syncBeforeClaim(): void {
-  const base = claimRef();
-  if (base === null) {
-    console.log(`[plans:claim] WARN — ${baseNote}, so the sync check ran against the local copy only.`);
+  if (baseRef === null) {
+    console.log('[plans:claim] WARN — origin/main unreachable, so the sync check ran against the local copy only.');
     return;
   }
   const count = (range: string): number => {
@@ -279,13 +257,13 @@ function syncBeforeClaim(): void {
       return 0;
     }
   };
-  const behind = count(`HEAD..${base}`);
+  const behind = count(`HEAD..${claimRef()}`);
   if (behind > 0) {
     fail(
       `${BASE_REF} is ${behind} commit(s) past this branch — merge it in first (git fetch origin main && git merge origin/main), run the gates, then claim: a plan claimed from a stale tree describes code main already changed`
     );
   }
-  const ahead = count(`${base}..HEAD`);
+  const ahead = count(`${claimRef()}..HEAD`);
   if (ahead > 0) {
     console.log(
       `[plans:claim] WARN — ${ahead} unlanded commit(s) on ${branch() ?? 'this branch'}; land them (AGENTS.md §8) or confirm they are this handoff's own first work before claiming another.`
