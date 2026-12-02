@@ -270,6 +270,8 @@ export async function loadStartupWorkspace(
 
     return {
       kind: 'recovered',
+      // A recovered snapshot keeps the strictest preview budget: this path must not pull the
+      // device-detection module into the boot closure to save a few hundred KiB on a desktop.
       snapshot: stripPhotoDataUrlsFromSnapshot(emergencySnapshot),
       recoverySource,
       error: err,

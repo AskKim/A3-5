@@ -25,7 +25,10 @@ import {
   WorkspaceSnapshot,
   buildEmptyShellSnapshot,
 } from '../domain/models';
-import { getTierStoragePolicy } from '../domain/deviceCapability';
+import {
+  getSnapshotThumbnailBudgetCharsForTier,
+  getTierStoragePolicy,
+} from '../domain/deviceCapability';
 import { isMemoryLikeError, logDiagnosticEvent } from './crashLogger';
 import { detectCurrentDeviceCapability } from './deviceCapabilityDetector';
 import {
@@ -45,7 +48,11 @@ import {
   WipedStorageRecoveryContext,
 } from './opfsStorage';
 import { purgeOpfsTmp } from './opfsTempStream';
-import { stripPhotoDataUrlsFromSnapshot } from './photoHydration';
+import {
+  DEFAULT_SNAPSHOT_THUMBNAIL_BUDGET_CHARS,
+  capSnapshotThumbnails,
+  stripPhotoDataUrlsFromSnapshot,
+} from './photoHydration';
 import { hasStorageOperation } from '@engine/storage/storageAdapter.interface';
 import type { IStorageAdapter } from '@engine/storage';
 import { SnapshotLoadOptions, StorageAdapter } from './storageAdapter';
@@ -158,6 +165,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
   protected db: Database | null = null;
   protected fallbackSnapshot: WorkspaceSnapshot | null = null;
   private lastRollingSaveMs = 0;
+  private snapshotThumbnailBudgetCache: number | null = null;
   private wipedRecoveryContext: WipedStorageRecoveryContext | null = null;
   private corruptionRecoveryNotice: string | null = null;
   private newerSchemaNotice: string | null = null;
@@ -341,6 +349,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         try {
           saved = JSON.parse(raw) as WorkspaceSnapshot;
         } catch {
+          // A corrupt fallback JSON is discarded; the primary database path still loads.
           saved = undefined;
         }
       }
@@ -429,7 +438,9 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     let hadPrimarySqliteBytes = false;
     let primarySqliteCorruptedError: string | null = null;
     const finalizeSnapshot = (snap: WorkspaceSnapshot): WorkspaceSnapshot =>
-      options?.lightweightPhotos ? stripPhotoDataUrlsFromSnapshot(snap) : snap;
+      options?.lightweightPhotos
+        ? stripPhotoDataUrlsFromSnapshot(snap, this.getSnapshotThumbnailBudgetChars())
+        : snap;
 
     // No automatic path may seed a herd. Every empty, missing, ephemeral or recovered database
     // starts as the empty shell (preset species, no records) so sample herds appear only when the
@@ -808,7 +819,10 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       try {
         const snap = preloadedSnapshot
           ? policy.dehydrateMirrorPhotos
-            ? stripPhotoDataUrlsFromSnapshot(preloadedSnapshot)
+            ? stripPhotoDataUrlsFromSnapshot(
+                preloadedSnapshot,
+                policy.snapshotThumbnailBudgetChars
+              )
             : preloadedSnapshot
           : this.loadSnapshotUnlocked({ lightweightPhotos: policy.dehydrateMirrorPhotos });
         if (snap.animals.length > 0) {
@@ -832,6 +846,26 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         // Non-fatal background mirror error
       }
     }
+  }
+
+  /**
+   * The total photo-preview memory this device tier may hold in a snapshot, resolved once.
+   *
+   * Detection touches `navigator`, so it is cached and falls back to the strictest tier's budget
+   * when the runtime cannot answer (a bare Node test process, a worker without DOM globals).
+   */
+  private getSnapshotThumbnailBudgetChars(): number {
+    const cached = this.snapshotThumbnailBudgetCache;
+    if (cached !== null) return cached;
+    let resolved: number;
+    try {
+      resolved = getSnapshotThumbnailBudgetCharsForTier(detectCurrentDeviceCapability().tier);
+    } catch {
+      // Detection cannot throw meaningfully; the strictest tier's budget is the safe answer.
+      resolved = DEFAULT_SNAPSHOT_THUMBNAIL_BUDGET_CHARS;
+    }
+    this.snapshotThumbnailBudgetCache = resolved;
+    return resolved;
   }
 
   private queryObjects(sql: string): Record<string, unknown>[] {
@@ -871,9 +905,16 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
   private loadSnapshotUnlocked(options?: SnapshotLoadOptions): WorkspaceSnapshot {
     if (!this.db) {
       const base = this.fallbackSnapshot ?? buildEmptyShellSnapshot();
-      return options?.lightweightPhotos ? stripPhotoDataUrlsFromSnapshot(base) : base;
+      return options?.lightweightPhotos
+        ? stripPhotoDataUrlsFromSnapshot(base, this.getSnapshotThumbnailBudgetChars())
+        : base;
     }
-    return readSnapshotFromDatabase(this.db, options, this.snapshotReaderDeps());
+    const snap = readSnapshotFromDatabase(this.db, options, this.snapshotReaderDeps());
+    // The reader returns one preview per photo; the snapshot may only keep what this tier's total
+    // preview budget affords, or a 400-head herd still holds every thumbnail for the whole session.
+    return options?.lightweightPhotos
+      ? capSnapshotThumbnails(snap, this.getSnapshotThumbnailBudgetChars())
+      : snap;
   }
 
   async loadSnapshot(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot> {
@@ -1224,7 +1265,12 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     try {
       assertDatabaseNotFromFuture(tempDb);
       applySchemaMigrations(tempDb);
-      return readSnapshotFromDatabase(tempDb, options, this.snapshotReaderDeps());
+      const inspected = readSnapshotFromDatabase(tempDb, options, this.snapshotReaderDeps());
+      // The pre-import preview is a lightweight snapshot like any other: the restore screen must
+      // not materialise one preview per photo of a 500-photo database it has not accepted yet.
+      return options?.lightweightPhotos
+        ? capSnapshotThumbnails(inspected, this.getSnapshotThumbnailBudgetChars())
+        : inspected;
     } finally {
       try {
         tempDb.close();
