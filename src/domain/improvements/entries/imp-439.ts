@@ -45,7 +45,7 @@ export const IMP_439: ImprovementEntry = {
     {
       filePath: 'src/domain/improvementRegistry.ts',
       requiredSubstrings: [
-        "'src/App.tsx': 'f8171772d643bc6eaa1e258fb9edd03a9d1ee847b327c2a16ac0c702f0af28d2'",
+        "'src/App.tsx': '615f3cccc4e5321052ab17049bd9186137e1b31282995360e754fbbd9aa553a7'",
       ],
       rationale:
         'The boot lock must name the App.tsx that is actually on disk; a stale hash turns every later test run red for a change that already landed, and hides the next real shell edit inside a known failure.',
