@@ -2,4 +2,16 @@
 # A merge whose conflicts are resolved by hand is committed with `git commit`, which never fires
 # `post-merge` — that is how two merges landed with a stale IMPROVEMENTS.md. Rebuild the renders
 # here and stage them with the commit, so no commit can carry a render its registry disagrees with.
-sh scripts/post-git-merge.sh --stage
+#
+# The render and the registry can still disagree in ways no file write reveals: an entry without a
+# rationale, a dead rationale key, an id claimed by two entries. `npm run verify` catches that, but a
+# chat that commits after running only half the gates carries it to `main`, where the next merge
+# surfaces it as someone else's red build. The invariant gate takes about a second, so it runs here.
+sh scripts/post-git-merge.sh --stage || exit 1
+
+if ! npm run --silent verify:improvements; then
+  echo "" >&2
+  echo "[pre-commit] REFUSED — npm run verify:improvements failed (output above)." >&2
+  echo "[pre-commit] Fix the registry entry, rationale or ledger render, then commit again." >&2
+  exit 1
+fi

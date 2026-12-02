@@ -39,11 +39,11 @@ export const IMP_510: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/components/SpeciesDashboardScreen.tsx',
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
       requiredSubstrings: [
-        'SpeciesHubBlocks',
-        '<SpeciesHubBlockMap',
-        'blockIds={orderedBlockIds}',
+        '<SpeciesShowsList',
+        'onEditShow={openEditShowEditor}',
+        'onDeleteShow={store.deleteShow}',
       ],
     },
     {
@@ -51,8 +51,12 @@ export const IMP_510: ImprovementEntry = {
       requiredSubstrings: ['Add Show'],
     },
     {
-      filePath: 'src/components/SpeciesHubBlocks.tsx',
-      requiredSubstrings: ['<SpeciesShowsList', 'onEditShow={openEditShowEditor}', 'onDeleteShow={store.deleteShow}'],
+      filePath: 'src/components/SpeciesDashboardScreen.tsx',
+      requiredSubstrings: [
+        'SpeciesHubBlocks',
+        '<SpeciesHubBlockMap',
+        'blockIds={orderedBlockIds}',
+      ],
     },
   ],
 };

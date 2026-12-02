@@ -1054,9 +1054,9 @@ export class WebSqliteAdapter implements StorageAdapter {
     // Periodically capture rolling snapshot backup + JSON fallback mirror (at most every 15s)
     // Skip empty snapshots so 0-animal shells never overwrite valid rolling recovery points.
     const nowMs = Date.now();
-    if (nowMs - this.lastRollingSaveMs > 15_000) {
+    const policy = getTierStoragePolicy(detectCurrentDeviceCapability().tier);
+    if (nowMs - this.lastRollingSaveMs > policy.rollingMirrorIntervalMs) {
       try {
-        const policy = getTierStoragePolicy(detectCurrentDeviceCapability().tier);
         const snap = preloadedSnapshot
           ? policy.dehydrateMirrorPhotos
             ? stripPhotoDataUrlsFromSnapshot(preloadedSnapshot)
