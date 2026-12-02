@@ -425,6 +425,15 @@ import { PROSE_IMP_426 } from './imp-426';
 import { PROSE_IMP_427 } from './imp-427';
 import { PROSE_IMP_428 } from './imp-428';
 import { PROSE_IMP_429 } from './imp-429';
+import { PROSE_IMP_430 } from './imp-430';
+import { PROSE_IMP_431 } from './imp-431';
+import { PROSE_IMP_432 } from './imp-432';
+import { PROSE_IMP_433 } from './imp-433';
+import { PROSE_IMP_435 } from './imp-435';
+import { PROSE_IMP_436 } from './imp-436';
+import { PROSE_IMP_437 } from './imp-437';
+import { PROSE_IMP_438 } from './imp-438';
+import { PROSE_IMP_439 } from './imp-439';
 
 export const IMPROVEMENTS_PROSE: ImprovementProseMap = {
   'IMP-001': PROSE_IMP_001,
@@ -840,4 +849,13 @@ export const IMPROVEMENTS_PROSE: ImprovementProseMap = {
   'IMP-427': PROSE_IMP_427,
   'IMP-428': PROSE_IMP_428,
   'IMP-429': PROSE_IMP_429,
+  'IMP-430': PROSE_IMP_430,
+  'IMP-431': PROSE_IMP_431,
+  'IMP-432': PROSE_IMP_432,
+  'IMP-433': PROSE_IMP_433,
+  'IMP-435': PROSE_IMP_435,
+  'IMP-436': PROSE_IMP_436,
+  'IMP-437': PROSE_IMP_437,
+  'IMP-438': PROSE_IMP_438,
+  'IMP-439': PROSE_IMP_439,
 };

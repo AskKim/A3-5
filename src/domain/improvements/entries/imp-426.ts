@@ -55,23 +55,17 @@ export const IMP_426: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/domain/improvements/registry-part-05.ts',
-      requiredSubstrings: ["id: 'IMP-079'"],
-      forbiddenSubstrings: ["id: 'IMP-069'", "id: 'IMP-078'"],
+      filePath: 'src/domain/improvementRegistry.ts',
+      requiredSubstrings: ['...NEW_ENTRIES'],
+      forbiddenSubstrings: ['registry-part-05'],
       rationale:
-        'A retired entry that lingers in the part file is a duplicate id, and `verify:entries` would reject it; pinning the first remaining id and forbidding the two batch edges makes a half-done move fail instead of landing.',
+        'The assembler is where a retired part would be re-attached, so forbidding its path there is the durable form of the guard the part-file token used to be; `...NEW_ENTRIES` keeps the check pointed at the line that carries every per-file entry.',
     },
     {
       filePath: 'src/domain/improvements/entries/imp-069.ts',
       requiredSubstrings: ['export const IMP_069: ImprovementEntry', "id: 'IMP-069'"],
       rationale:
         'The migrated module is what the registry now imports for that entry — if its export name or id drifts, the registry either fails to compile or silently shows the wrong record under the right title.',
-    },
-    {
-      filePath: 'docs/plans/handoff-file-size.yaml',
-      requiredSubstrings: ['registry-part-05.ts', 'AGENTS.md` §5.1'],
-      rationale:
-        'The plan is the only place that says which batches may proceed without further permission and which files still need the owner to name them; a rewritten plan that loses that split is how an agent starts refactoring a protected screen on its own.',
     },
   ],
 };

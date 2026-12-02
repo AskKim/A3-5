@@ -9,6 +9,7 @@
  */
 
 import type { ComponentProps } from 'react';
+import { buildImportExportHubStoreProps } from '../importExportHubStoreProps';
 import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConflictSlice';
 import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlice';
 import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
@@ -69,33 +70,16 @@ export const importExportRoute = {
           onDismissCloudCircuitBreakerWarning={store.dismissCloudCircuitBreakerWarning}
         >
           <ImportExportHubScreen
-            snapshot={snapshot}
-            engineName={store.engineName}
-            activeSpeciesName={activeSpeciesName}
-            deviceId={store.deviceId}
-            initialSection={importExportInitialSection}
-            onConsumedInitialSection={onConsumeImportExportSection}
-            onOpenSettings={() => navigate('settings')}
-            onOpenReports={() => navigate('reports')}
-            recordBackupExport={store.recordBackupExport}
-            onUpdateSettings={(patch, options) => {
-              void store.updateSettings(patch, options);
-            }}
-            onApplyPlatformImport={store.applyPlatformImportPreview}
-            onImportJson={store.importJsonBackup}
-            onImportBackupArchive={store.importBackupArchiveBytes}
-            onImportDeltaOperations={store.importDeltaOperations}
-            onBuildLocalDeltaJson={store.buildLocalDeltaJsonPayload}
-            onExportSqliteBytes={store.exportSqliteBytes}
-            onInspectSqliteRestoreBytes={store.inspectSqliteRestoreBytes}
-            onImportSqliteBytes={store.importSqliteBytes}
-            deviceCapability={deviceCapability}
-            onHydrateSnapshotForExport={store.hydrateSnapshotForExport}
-            onDownloadOpfsVaultBackup={store.downloadOpfsVaultBackupByKey}
-            onDeleteRollingBackup={store.deleteRollingIdbBackupByKey}
-            onRestoreArchivedHerdBundle={store.restoreArchivedHerdBundle}
-            onDownloadArchivedHerdBundle={store.downloadArchivedHerdBundle}
-            onDeleteArchivedHerdBundle={store.deleteArchivedHerdBundle}
+            {...buildImportExportHubStoreProps({
+              store,
+              snapshot,
+              activeSpeciesName,
+              deviceCapability,
+              initialSection: importExportInitialSection,
+              onConsumedInitialSection: onConsumeImportExportSection,
+              navigateToSettings: () => navigate('settings'),
+              navigateToReports: () => navigate('reports'),
+            })}
           />
         </SyncStateSliceProvider>
       </VaultSliceProvider>

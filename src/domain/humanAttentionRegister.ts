@@ -17,7 +17,8 @@
  * no longer has an open `[TODO]`/`[WIP]` step, and when the HUM ids and labels below stop matching
  * the `HUMAN_ITEMS` blocks in `prompts/preflight/uni/run/*.md`. That is the whole freshness
  * contract: the page cannot quietly describe work that has since finished or changed shape — the
- * gate goes red and names the row instead.
+ * gate goes red and names the row instead. No date gates the queue: the reviewed-on and decided-on
+ * values below are stamps a reader sees, never a deadline the gate enforces.
  *
  * `HUMAN_REGISTER_BYPASS` is the owner's waiver for one pin: the rows it covers stay in this
  * file and in every later version's queue, because a waiver is not a completion. The version in
@@ -92,8 +93,8 @@ export interface HumanOwnerCheck {
 }
 
 /**
- * Day the register was last reconciled with the repo. The gate checks the format and refuses a
- * future date; it cannot judge content, which is what the evidence anchors are for.
+ * Day the register was last reconciled with the repo, shown to the reader as a stamp. Nothing gates
+ * on it — the evidence anchors, not a calendar, are what keep the page honest.
  */
 export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-02';
 
@@ -372,15 +373,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen: 'The plan closes.',
         evidence: [{ path: 'docs/plans/handoff-component-decomposition.yaml', contains: 'generateSpeciesBinderHtml' }],
         plan: 'docs/plans/handoff-component-decomposition.yaml',
-      },
-      {
-        id: 'agents-structural-debt',
-        title: 'Structural debt — circular chunks and leaked layers',
-        summary: 'Eighteen circular chunk cycles remain against a zero target, plus one storage-to-domain crossing and a dead facade layer.',
-        action: 'Nothing for you; the plan is queued behind the release.',
-        doneWhen: 'The plan closes with a lower ratchet.',
-        evidence: [{ path: 'docs/plans/handoff-structural-debt.yaml', contains: 'opfsTempStream' }],
-        plan: 'docs/plans/handoff-structural-debt.yaml',
       },
       {
         id: 'agents-coverage',

@@ -73,18 +73,68 @@ const TABLE = `| # | Step | Command |
 | 4d | Site identity | \`npm run verify:site-identity -- --base="/fixture/"\` |
 | 4e | Reflow browser | \`npm run verify:reflow-browser\` |`;
 
+/** The release workflow: one aggregate gate step, then the build and the gates that read it. */
+const RELEASE = `name: Release
+on: [workflow_dispatch]
+jobs:
+  release-pwa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tests and every gate
+        run: |
+          npm test
+          npm run verify:gates
+      - name: Build
+        run: npm run build -- --base=/
+      - name: Bundle gates
+        run: |
+          npm run verify:chunks
+          npm run verify:hidden-omission
+`;
+
+/** The APK workflow: the same aggregate, a build, and nothing hand-picked. */
+const ANDROID = `name: Build Android APK
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install, tests and every gate
+        run: |
+          npm ci
+          npm test
+          npm run verify:gates
+      - name: Build
+        run: npm run build -- --base=/
+`;
+
+/** The shape the release shipped with: a hand-picked subset and no aggregate. */
+const withoutAggregate = (release: string) =>
+  release.replace('          npm run verify:gates\n', '          npm run verify:improvements\n');
+
+const withExtraGate = (release: string) =>
+  release.replace(
+    '          npm run verify:gates\n',
+    '          npm run verify:gates\n          npm run verify:improvements\n'
+  );
+
 const withoutHiddenModules = (table: string) =>
   table
     .split('\n')
     .filter((line) => !line.includes('Hidden modules'))
     .join('\n');
 
-/** A throwaway workspace whose Phase 1 table is `table`. */
-function fixture(table = TABLE): string {
+/**
+ * A throwaway workspace whose Phase 1 table is `table`, whose release workflow is `release` and whose
+ * APK workflow is `android`.
+ */
+function fixture(table = TABLE, release: string | null = RELEASE, android: string | null = ANDROID): string {
   const dir = mkdtempSync(join(tmpdir(), 'sweep-parity-'));
   mkdirSync(join(dir, '.github/workflows'), { recursive: true });
   writeFileSync(join(dir, 'package.json'), JSON.stringify(PACKAGE, null, 2));
   writeFileSync(join(dir, '.github/workflows/ci.yml'), CI);
+  if (release !== null) writeFileSync(join(dir, '.github/workflows/release.yml'), release);
+  if (android !== null) writeFileSync(join(dir, '.github/workflows/build-android-apk.yml'), android);
   writeFileSync(
     join(dir, 'AGENTS.md'),
     `# Rules\n\n## Full sweep\n\n### Phase 1 — The repo's own gates\n\n${table}\n\n### Phase 2 — Environment\n\nReport.\n`
@@ -132,6 +182,40 @@ describe('sweep-table parity', () => {
     const res = run(fixture(table));
     expect(res.status).toBe(1);
     expect(res.stderr).toContain('verify:hidden-omission');
+  });
+
+  it('fails when the release hand-picks gates instead of running the aggregate', () => {
+    const res = run(fixture(TABLE, withoutAggregate(RELEASE)));
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('npm run verify:gates');
+    expect(res.stderr).toContain('verify:improvements');
+  });
+
+  it('fails when the release runs a chain gate on its own beside the aggregate', () => {
+    const res = run(fixture(TABLE, withExtraGate(RELEASE)));
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('verify:improvements');
+    expect(res.stderr).toContain('on its own beside the aggregate');
+  });
+
+  it('fails when the APK workflow hand-picks gates instead of running the aggregate', () => {
+    const res = run(fixture(TABLE, RELEASE, withoutAggregate(ANDROID)));
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('build-android-apk.yml');
+    expect(res.stderr).toContain('npm run verify:gates');
+    expect(res.stderr).toContain('verify:improvements');
+  });
+
+  it('fails when a shipping workflow is missing', () => {
+    const res = run(fixture(TABLE, RELEASE, null));
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('build-android-apk.yml');
+  });
+
+  it('fails when the release workflow is missing', () => {
+    const res = run(fixture(TABLE, null));
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('release.yml');
   });
 
   it('fails when a row promises a gate CI never runs', () => {

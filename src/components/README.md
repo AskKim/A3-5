@@ -47,6 +47,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `herdScreenStoreProps.ts` | The same seam for the herd registry: animal, photo, backup, sync, species and husbandry facades in, `HerdScreen` props out. |
 | `developmentScreenStoreProps.ts` | The same seam for the developer console: shell, backup, sync, photo, species and data facades in, `DevelopmentScreen` props out. |
 | `settingsScreenStoreProps.ts` | The same seam for Settings & Sync: shell, species, calendar, backup, photo and sync facades in, `SettingsAndSyncScreen` props out, with the `ics-calendar` gate kept in the builder. |
+| `importExportHubStoreProps.ts` | The same seam for the Import / Export Hub: the store's import, export, backup and vault keys plus the shell's snapshot and navigation callbacks in, `ImportExportHubScreen` props out. |
 | `CrashErrorBoundary.tsx` | The recovery screen (and support file) shown instead of a blank page after a crash. |
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
 | `ShellModals.tsx` | The four app-level lazy dialogs the shell opens: calendar sync, storage recovery, health library and documentation. |
@@ -153,3 +154,22 @@ npm test -- src/components       # render/smoke suites for the Tier A screens
 npm run verify:layers            # import direction and UI coupling budget
 npm run verify:readmes           # this README names every module in this folder
 ```
+
+## Sections extracted from the largest screens
+
+Each of these is a presentational piece lifted verbatim out of a screen, with the values and
+callbacks it already read passed in as props. The screen still owns the state; the file owns the markup.
+
+| File | Holds |
+| --- | --- |
+| `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, hide control and route cards. |
+| `speciesDashboard/SpeciesAttentionAlerts.tsx` | The needs-attention and over-capacity notices. |
+| `speciesDashboard/CertificateLightbox.tsx` | The E-Leg certificate dialog, driven by the screen's accessible-dialog ref. |
+| `herd/HerdCareJournal.tsx` | The herd screen's care/show-leg log form, entry history and weight sparkline. |
+| `herd/HerdBatchPrintPreview.tsx` | The batch print preview and its HTML, page-count and file-name memos. |
+| `herd/WeightTrendSvg.tsx` | The weight sparkline SVG and its ARIA labelling. |
+| `herd/HerdLegLightbox.tsx` | The herd screen's E-Leg certificate lightbox. |
+| `herd/HerdModalSuspenseBoundary.tsx` | The Suspense boundary that keeps a lazy modal from blanking the herd screen. |
+| `development/DestructiveResetLab.tsx` | The developer console's destructive-reset lab section. |
+| `importExport/ExportersSection.tsx` | Hub section 03: the exporter grid and its category icons. |
+| `economics/ledgerDrafts.ts` | The economics ledger's draft types and pure record/form conversions. |
