@@ -639,3 +639,31 @@ aggregate from those same per-chunk ceilings, over the data chunks actually prec
 `Build Android APK 46984674923` on the branch ref is the same commit and also success. The commit that
 carries this correction is `645c8877`'s descendant; its own five runs are read for that SHA after it
 lands and reported with the handoff instead of being asserted here.
+
+## Run 7 — the newest tip `f5971b3f`, five conclusions on `main` (2026-12-02, 23:03Z)
+
+Re-read at the end of the settling pass, with the local checkout synced to it (`0 behind`). Unlike the
+tips above, nothing here needed a branch substitute — every run below is the `main` ref for this exact
+commit:
+
+| Workflow | Run | Commit | Ref | Conclusion |
+| --- | --- | --- | --- | --- |
+| Push on main (CodeQL) | [46990015825](https://github.com/AskKim/A3-5/actions/runs/46990015825) | `f5971b3f` | main | **success** |
+| CI | [46990017535](https://github.com/AskKim/A3-5/actions/runs/46990017535) | `f5971b3f` | main | **success** |
+| Build Android APK | [46990017491](https://github.com/AskKim/A3-5/actions/runs/46990017491) | `f5971b3f` | main | **success** |
+| Repo Guardrails | [46990017297](https://github.com/AskKim/A3-5/actions/runs/46990017297) | `f5971b3f` | main | **success** |
+| Preflight CI | [46990017689](https://github.com/AskKim/A3-5/actions/runs/46990017689) | `f5971b3f` | main | **success** |
+
+The tree it carries is the one these repairs were verified in: the monotonic captured-idea timestamp
+(restored as `cf630f5d` after a merge dropped it, which is what APK 46987741461 caught) and the derived
+data-precache ceiling (re-applied as `65979de4` after `92138fdf` reverted it). Between them they are
+why this tip is the first in the session whose CI and APK both completed on `main` without a
+same-commit branch run standing in for them.
+
+One limit is recorded rather than hidden: while this was written, pushes to non-`main` refs stopped
+producing `CI` runs at all — `Repo Guardrails`, `Preflight CI` and a dispatched `Build Android APK` still
+fired for a branch ref, `CI` did not, and a cancelled `main`-ref run can be re-run but is cancelled
+again by the next landing's `cancel-in-progress`. Evidence: run ids `46988572922` and `46988585289` were
+the only ones created for the settle-8 branch push, and `46988490234`'s second attempt read `cancelled`
+too. So a same-commit branch rescue is only available for four of the five workflows right now; `CI` has
+to complete on `main`, which is exactly what this tip did.
