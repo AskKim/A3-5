@@ -1257,6 +1257,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The page converts the worker notice into a diagnostics entry and collects parked files at once, which is the only record a user or support reader can reach after an empty inbox.',
   'IMP-443#src/domain/__tests__/shareTargetIntake.test.ts#1':
     'These cases are the whole refusal matrix, and the worker cannot be booted in a test: without them a future refactor can silently turn every refusal back into an empty inbox.',
+  'IMP-475#src/domain/syncAndExports.ts#1':
+    'The seven parse helpers stay reachable through the sync/export module: the exporter registry, the archive reader and the suite import them from there, so the split moved the bodies, not the public door.',
   'IMP-452#src/hooks/useWorkspaceStore.ts#1':
     'Every write failure in the app funnels through this one reporter, so its branches decide what the screen says and what diagnostics keeps; a broken arm turns a full device into a bare "Could not save".',
   'IMP-452#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
@@ -2235,7 +2237,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Splitting the calendar surface must not move delivery back into the store.',
   'IMP-282#src/hooks/workspaceStore/useShowAndFeedActions.ts#1':
     'A show placement and its leg deltas must stay one action, so a save can never publish legs that disagree with the placement.',
-  'IMP-282#src/hooks/workspaceStore/useCollectionActions.ts#1':
+  'IMP-282#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
     'Every collection save still goes through the same revision → outbox → reload order; backup import must stay in this slice so it keeps using the same queue.',
   'IMP-282#src/hooks/workspaceStore/useSyncActions.ts#1':
     'The delta import is the only writer of remote operations and the pre-upgrade backup is the only path that verifies before it promises safety.',
@@ -3083,7 +3085,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The Barn Bench commit plan is built beside the care-log write it feeds; this token proves the queue still goes through the shared planner.',
   'IMP-052#src/hooks/workspaceStore/useWorkspaceShellEffects.ts#1':
     'The outbox is hydrated only on the routes that render it; the guard follows the predicate into the slice so the scope cannot be lost.',
-  'IMP-053#src/hooks/workspaceStore/useCollectionActions.ts#1':
+  'IMP-053#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
     'The ledger and CRM modules must stay dynamic imports wherever their caller lives, or the cold-start split this entry protects is lost.',
   'IMP-053#src/hooks/workspaceStore/useSyncActions.ts#1':
     'The P2P protocol module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
@@ -3119,8 +3121,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import. The reader moved here with IMP-475, so the pin follows the code.',
   'IMP-455#AGENTS.md#1':
     'The rule has to carry the measurement that justifies it: without the wall clock the next reader is back to guessing that the suite cannot fit, and without the *not run* wording the honest fallback line disappears with it.',
-  'IMP-475#src/domain/syncAndExports.ts#1':
-    'The seven parse helpers stay reachable through the sync/export module: the exporter registry, the archive reader and the suite import them from there, so the split moved the bodies, not the public door.',
   'IMP-475#src/domain/workspaceBackupParsing.ts#1':
     'Every entity-family reader lives in the new module, and the vault-envelope refusal is part of that contract: a JSON file that is not this app\'s backup must fail here, before any record family is written.',
   'IMP-475#src/domain/__tests__/syncAndExports.test.ts#1':
@@ -3140,35 +3140,43 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-482#src/app/moduleSharedCode.ts#1':
     'The shared-code register is the honest half of "why is this code still here?"; without `keptBy` the gate cannot prove the statement, and the entry becomes an excuse.',
   'IMP-465#src/domain/improvements/registryBudget.ts#1':
-    'A field that arrives without a policy line is how every entry grew a sentence nobody chose; this module turns one more field into a measured per-field cost.',
+    'The policy is what makes a new field a compile error, and the per-entry allowance is what separates one more fix from one more field on all of them; removing either returns the registry to runaway growth.',
   'IMP-465#scripts/verify-improvements.ts#1':
-    'The verifier owns both the measurement and the `--write-budget` door, so a re-record is one named command with a diff instead of a number typed by hand.',
+    'The gate has to measure the tree itself and be the only way a cap moves, or the budget becomes a comment that drifts from the payload it describes.',
   'IMP-465#src/domain/improvements/README.md#1':
-    'The README is the only page that tells the next entry writer which fields are free and which need a budget line, so it has to name both files.',
+    'The folder README is what a chat reads before adding a field; a guard it does not mention is a surprise failure in somebody else’s commit.',
   'IMP-466#src/domain/improvements/rationales.ts#1':
-    'The map is now the only home for explanations; the first and last moved keys stay pinned so a later sweep cannot empty it silently.',
+    'The map is the only home for an explanation after this row, so an entry whose key is missing leaves its invariant unexplained and the suite fails on it.',
   'IMP-466#src/domain/improvements/registryBudget.ts#1':
-    'These three calls keep the map honest: inline bytes stay at zero, dead keys are pruned, and every rendered key comes from an entry that exists.',
+    'Zero inline bytes and zero dead keys are the ratchet that keeps the evacuation done; without the measure, the next inline rationale or orphan explanation is invisible again.',
   'IMP-466#src/domain/improvements/README.md#1':
-    'The page has to say that prose lives in the lazy map and that an entry must not carry its own rationale, or the next writer adds it back.',
+    'The folder README is what a chat reads before logging; an explanation rule it does not state is a private convention that will be broken.',
+  'IMP-467#src/domain/ledgerContract.ts#1':
+    'The contract owns the shape: if the Id line leaves the shape block or the parser, a new entry renders ungreppable again and nothing fails.',
+  'IMP-467#src/domain/improvementRegistry.ts#1':
+    'The renderer is the only place that decides what an id line looks like in both shapes; a second copy elsewhere would drift from the parser.',
+  'IMP-467#src/domain/improvements/types.ts#1':
+    'The field was never populated and its removal is what lets `Changed:` be a path list, so it must not creep back as a dead property.',
+  'IMP-467#IMPROVEMENTS.md#1':
+    'The ledger itself is the proof: a regenerated file without Id lines or with the stale milestone section means the render was bypassed.',
   'IMP-481#src/hooks/useWorkspaceStore.ts#1':
-    'A failed save has to name the action and whether it was a blocking write or a non-blocking safeguard; a silent catch leaves the keeper believing the write landed.',
+    'A full disk must surface as a message naming the action, not a silent no-op; the safeguard keeps the session usable while making the failed write visible.',
   'IMP-481#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
-    'The suite has to produce the storage-full save and the background-scheduler failure, because an unwitnessed message regresses back to a silent catch unnoticed.',
+    'The test is the proof this path stays covered: it forces the scheduler throw and asserts the local write survives while the failure is reported.',
   'IMP-481#src/domain/importers/herdBossImporter.ts#1':
-    'One unreadable entry must be reported with its count while the rest of the import still lands, so a partial import is never presented as a complete one.',
+    'One unreadable entry must be counted and reported without discarding the rest of the file; a silent skip turns a corrupt import into missing animals.',
   'IMP-481#src/storage/localSyncChannels.ts#1':
-    'A sync checkpoint or saved handle that cannot be read must say so rather than quietly starting over and losing the pairing.',
+    'A checkpoint that cannot be read is a resync, not a crash; logging it is what distinguishes a lost handle from a lost workspace.',
   'IMP-481#src/storage/opfsStorage.ts#1':
-    'A vault backup that cannot be read must be reported, otherwise a failed restore is indistinguishable from an empty vault.',
+    'The backup read failure decides whether restore proceeds; a swallowed rejection would present an empty vault as a valid one.',
   'IMP-481#src/engine/storage/opfsStream.ts#1':
-    'The stream reader has to surface a read error through `onReadError`, not return a short stream the caller cannot tell from a finished one.',
+    'The stream adapter reports read errors through its callback so the caller decides; dropping the error here loses the only signal that a chunk failed.',
   'IMP-481#src/engine/bridge/platformBridge.ts#1':
-    'Opening a URL, posting to the Android bridge and tearing down a host fail differently, so each keeps its own diagnostic code.',
+    'Each bridge failure carries its own code so diagnostics can tell an external URL refusal from a post failure from a teardown failure.',
   'IMP-481#src/native/pedigreeBridge.ts#1':
-    'A native file listener that fails to register has to say so, or incoming files silently never appear.',
+    'An incoming-file listener that fails silently means the feature simply stops working; the code makes that visible in the diagnostics log.',
   'IMP-481#src/storage/reminderScheduler.ts#1':
-    'A reminder that was due and could not be shown has to be reported, or a missed reminder looks like a scheduling choice.',
+    'A reminder that cannot be shown is user-visible data loss; logging the due reminder keeps the failure auditable.',
   'IMP-481#src/app/ports/incomingFile.tsx#1':
-    'A file the port cannot decode is dropped, and the drop has to be visible instead of looking like an empty selection.',
+    'A dropped, undecodable incoming file must be named, because otherwise a share from another app looks like it succeeded.',
 };
