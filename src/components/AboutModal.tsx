@@ -26,6 +26,7 @@ import {
 import React from 'react';
 import { CURRENT_APP_VERSION } from '../domain/upgradeGate';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 
 const RELEASES_URL = 'https://github.com/AskKim/Pedigree/releases';
@@ -66,11 +67,10 @@ export function AboutModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="about-modal-title"
+      <DialogShell
+        dialogRef={dialogRef}
+        ariaLabelledBy="about-modal-title"
+        tabIndex={undefined}
         className="w-full max-w-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-3xl shadow-2xl p-6 sm:p-7 space-y-6 kb-sheet-90vh overflow-y-auto"
       >
         {/* Header */}
@@ -263,7 +263,7 @@ export function AboutModal({
             Done
           </button>
         </div>
-      </div>
+      </DialogShell>
     </div>
   );
 }

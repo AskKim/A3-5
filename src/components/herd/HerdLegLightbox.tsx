@@ -12,6 +12,7 @@
  */
 import type React from 'react';
 import { X } from 'lucide-react';
+import { DialogShell } from '../DialogShell';
 
 export interface HerdLegLightboxState {
   imageUrl: string;
@@ -29,15 +30,10 @@ export function HerdLegLightbox({
   dialogRef: React.RefObject<HTMLDivElement | null>;
 }) {
   return (
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-label={lightbox.title}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) onClose();
-        }}
+      <DialogShell
+        dialogRef={dialogRef}
+        ariaLabel={lightbox.title}
+        onBackdropDismiss={onClose}
         className="fixed inset-0 kb-overlay z-[60] bg-black/80 backdrop-blur-xs flex items-center justify-center"
       >
         <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
@@ -67,6 +63,6 @@ export function HerdLegLightbox({
             />
           </div>
         </div>
-      </div>
+      </DialogShell>
   );
 }

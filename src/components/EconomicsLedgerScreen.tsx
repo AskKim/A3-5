@@ -100,6 +100,7 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLo
 import { downloadTextFile } from '../utils/webFileActions';
 import { MileageTaxPanel } from './MileageTaxPanel';
 import { PrintPreviewModal } from './PrintPreviewModal';
+import { DialogShell } from './DialogShell';
 
 interface EconomicsLedgerScreenProps {
   activeData: ActiveSpeciesData;
@@ -1887,15 +1888,10 @@ export function EconomicsLedgerScreen({
 
       {/* MODAL 1: ADD / EDIT LEDGER ENTRY */}
       {ledgerModalOpen && (
-        <div
-          ref={ledgerDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="ledger-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setLedgerModalOpen(false);
-          }}
+        <DialogShell
+          dialogRef={ledgerDialogRef}
+          ariaLabelledBy="ledger-modal-title"
+          onBackdropDismiss={() => setLedgerModalOpen(false)}
           className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
@@ -2195,20 +2191,15 @@ export function EconomicsLedgerScreen({
               </button>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {/* MODAL 2: RECEIPT LIGHTBOX */}
       {lightboxEntry && (
-        <div
-          ref={lightboxDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Receipt photo for ${lightboxEntry.title}`}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setLightboxEntry(null);
-          }}
+        <DialogShell
+          dialogRef={lightboxDialogRef}
+          ariaLabel={`Receipt photo for ${lightboxEntry.title}`}
+          onBackdropDismiss={() => setLightboxEntry(null)}
           className="fixed inset-0 kb-overlay z-50 bg-black/75 flex items-center justify-center"
         >
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl max-w-3xl w-full p-4 space-y-3">
@@ -2256,20 +2247,15 @@ export function EconomicsLedgerScreen({
               </div>
             )}
           </div>
-        </div>
+        </DialogShell>
       )}
 
       {/* MODAL 3: ADD / EDIT PROCESSING LOG */}
       {procModalOpen && (
-        <div
-          ref={procDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="proc-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setProcModalOpen(false);
-          }}
+        <DialogShell
+          dialogRef={procDialogRef}
+          ariaLabelledBy="proc-modal-title"
+          onBackdropDismiss={() => setProcModalOpen(false)}
           className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
@@ -2559,20 +2545,15 @@ export function EconomicsLedgerScreen({
               </button>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {/* MODAL 4: ADD / EDIT YOUTH PROJECT RECORD BOOK */}
       {projectModalOpen && (
-        <div
-          ref={projectDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="project-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setProjectModalOpen(false);
-          }}
+        <DialogShell
+          dialogRef={projectDialogRef}
+          ariaLabelledBy="project-modal-title"
+          onBackdropDismiss={() => setProjectModalOpen(false)}
           className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
@@ -2847,7 +2828,7 @@ export function EconomicsLedgerScreen({
               </button>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {/* PRINTABLE / PDF 4-H / FFA COMPLETION REPORT MODAL */}

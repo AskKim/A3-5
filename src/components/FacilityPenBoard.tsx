@@ -53,6 +53,7 @@ import {
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock } from '../utils/useAsyncSubmitLock';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
+import { DialogShell } from './DialogShell';
 
 interface FacilityPenBoardProps {
   speciesProfile: SpeciesProfile;
@@ -1191,15 +1192,10 @@ function FullScreenFacilityBoardShell({
 }) {
   const dialogRef = useAccessibleDialog({ isOpen: true, onClose });
   return (
-    <div
-      ref={dialogRef}
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <DialogShell
+      dialogRef={dialogRef}
+      ariaLabel={title}
+      onBackdropDismiss={onClose}
       className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-6xl kb-h-92 max-h-full flex flex-col overflow-hidden shadow-2xl">
@@ -1221,6 +1217,6 @@ function FullScreenFacilityBoardShell({
         </div>
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">{children}</div>
       </div>
-    </div>
+    </DialogShell>
   );
 }
