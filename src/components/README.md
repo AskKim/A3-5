@@ -164,6 +164,8 @@ callbacks it already read passed in as props. The screen still owns the state; t
 
 | File | Holds |
 | --- | --- |
+| `speciesDashboard/CagesNewCageForm.tsx` | The Cages & Pens "Add Location" card — eleven fields, the collapsible feedlot / maintenance section, Cancel and Save; field state, the section flag and the submit handler stay with the screen. |
+| `speciesDashboard/SpeciesShowsHeader.tsx` | The "Shows & Events" header row — drag handle, title with block number, species subtitle, reorder controls and Add Show; the editor state and reorder wiring stay with the screen. |
 | `speciesDashboard/CageOccupantChips.tsx` | The animal chips inside a cage row of the Cages & Pens list — the name opens the animal, the × removes it; presentational, with the unassign lock and store call kept by the screen. |
 | `speciesDashboard/SpeciesCagesHeader.tsx` | The "Cages & Pens" header row — drag handle, title with over-capacity/maintenance/low-feed flags, Board/List switch, Expand, QR cards and Add Location; presentational, with the view mode, form flag and QR print kept by the screen. |
 | `speciesDashboard/CagesNewCageForm.tsx` | The "Add Location" card in Cages & Pens — label, capacity, section, type and the optional feedlot / maintenance section with Cancel and Save; presentational, with the field state, advanced-section flag and `submitCage` kept by the screen. |

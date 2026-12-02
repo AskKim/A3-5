@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (468)
+## Logged Improvements (470)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3002,4 +3002,16 @@ Status:     active
 Id:         IMP-495
 Why:        The list view is what a breeder scans when checking who is where, and the chips were the one part of a cage row that could move without dragging editing state along.…
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/CageOccupantChips.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-495.json`, `src/domain/improvements/entries/imp-495.ts`, `src/domain/improvements/prose/imp-495.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The New Location Form Stands Alone
+Id:         IMP-499
+Why:        The new-location card was the last self-contained piece of the cages block, and it is where every housing change starts. It moves without touching the field state, so a half-typed label or an open advanced section behaves exactly as before…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/CagesNewCageForm.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-499.json`, `src/domain/improvements/entries/imp-499.ts`, `src/domain/improvements/prose/imp-499.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Shows Header Stands Alone
+Id:         IMP-500
+Why:        The shows heading carried the Add Show control and the block's drag affordance above a long list of show rows. Lifting it keeps a change to that row from meaning a scroll past every show, and leaves the editor and the row list as their own…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowsHeader.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-500.json`, `src/domain/improvements/entries/imp-500.ts`, `src/domain/improvements/prose/imp-500.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
