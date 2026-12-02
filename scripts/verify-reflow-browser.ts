@@ -75,9 +75,20 @@
  * Skia font FATAL is reported with the install that fixes it rather than as a bare closed browser.
  */
 import fs from 'node:fs';
-import http from 'node:http';
 import path from 'node:path';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Browser, Page } from 'playwright';
+import {
+  applyUserFontConfig,
+  browserLaunchProblem,
+  BROWSER_INSTALL_HINT,
+  finishGettingStarted,
+  firstReadableLine,
+  fontFailureHint,
+  installPageIdentityHelper,
+  launchBrowser,
+  serveDist,
+  settleOnRouteTitle,
+} from './browser-harness';
 import { blankRouteProblem, type RenderSample } from './reflow-browser-sample';
 
 const ROOT = process.cwd();
@@ -91,21 +102,6 @@ const VIEWPORTS: readonly Viewport[] = [
   { label: '400 percent (320x512 @2x)', cssWidth: 320, cssHeight: 512, devicePixelRatio: 2 },
   { label: '200 percent (640x512 @2x)', cssWidth: 640, cssHeight: 512, devicePixelRatio: 2 },
 ];
-
-const MIME: Readonly<Record<string, string>> = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.webmanifest': 'application/manifest+json',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.webp': 'image/webp',
-  '.woff2': 'font/woff2',
-  '.ico': 'image/x-icon',
-  '.txt': 'text/plain; charset=utf-8',
-  '.wasm': 'application/wasm',
-};
 
 const fail = (message: string): never => {
   console.error(`[verify:reflow-browser] FAIL — ${message}`);
@@ -146,143 +142,6 @@ if (linkable.size === 0) fail(`could not read DEEP_LINKABLE_ROUTE_NAMES from ${p
 const routes = [...routeTitles.keys()].filter((route) => route === 'home' || linkable.has(route));
 const unmeasured = [...routeTitles.keys()].filter((route) => !routes.includes(route));
 
-const serve = (): Promise<{ origin: string; close: () => Promise<void> }> =>
-  new Promise((resolvePromise, rejectPromise) => {
-    const server = http.createServer((request, response) => {
-      const url = new URL(request.url ?? '/', 'http://127.0.0.1');
-      const relative = decodeURIComponent(url.pathname);
-      let filePath = path.join(DIST, relative);
-      if (!filePath.startsWith(DIST)) {
-        response.writeHead(403).end();
-        return;
-      }
-      if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-        filePath = path.join(DIST, 'index.html');
-      }
-      const body = fs.readFileSync(filePath);
-      response.writeHead(200, { 'content-type': MIME[path.extname(filePath)] ?? 'application/octet-stream' });
-      response.end(body);
-    });
-    server.on('error', rejectPromise);
-    server.listen(0, '127.0.0.1', () => {
-      const address = server.address();
-      const port = typeof address === 'object' && address ? address.port : 0;
-      resolvePromise({
-        origin: `http://127.0.0.1:${port}`,
-        close: () => new Promise((done) => server.close(() => done())),
-      });
-    });
-  });
-
-/**
- * The most informative line of a Playwright failure.
- *
- * A missing shared library, a Chromium `FATAL` or a killed process says what happened; the wrapper
- * sentence Playwright puts first (`browserType.launch: Target page, context or browser has been
- * closed`) says only that something did. This picks the decisive line when there is one, so a launch
- * failure names `libglib-2.0.so.0` rather than asking the reader to scroll a browser log.
- */
-const firstReadableLine = (error: unknown): string => {
-  const lines = String(error)
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
-  const decisive = lines.find((line) =>
-    /error while loading shared libraries|cannot open shared object file|FATAL|SIGSEGV|SIGTRAP|out of memory/i.test(line)
-  );
-  return (decisive ?? lines[0] ?? 'no message').slice(0, 240);
-};
-
-/**
- * Flags that keep this container from killing the browser mid-sweep: no sandbox for an unprivileged
- * runner, /dev/shm-backed memory as a file (a small shm makes the renderer die), and no GPU.
- */
-const LAUNCH_ARGS = ['--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'];
-
-/**
- * A container with no `/etc/fonts/fonts.conf` aborts Chromium in Skia's FontConfig interface on any
- * screen that needs a font fallback. CI ships the system config and fonts; a minimal runner may have
- * only a per-user one, so point fontconfig at that instead of reporting the browser as dead.
- */
-const applyUserFontConfig = (): void => {
-  if (process.platform !== 'linux' || process.env.FONTCONFIG_FILE) return;
-  if (fs.existsSync('/etc/fonts/fonts.conf')) return;
-  const candidates = [
-    process.env.XDG_CONFIG_HOME ? path.join(process.env.XDG_CONFIG_HOME, 'fontconfig', 'fonts.conf') : null,
-    process.env.HOME ? path.join(process.env.HOME, '.config', 'fontconfig', 'fonts.conf') : null,
-  ].filter((candidate): candidate is string => candidate !== null);
-  const found = candidates.find((candidate) => fs.existsSync(candidate));
-  if (found) process.env.FONTCONFIG_FILE = found;
-};
-
-/** The install, not the symptom, when Chromium died in Skia's font layer. */
-const fontFailureHint = (reason: string): string =>
-  /SkFontMgr_FontConfigInterface|Skia[^\n]*Not implemented/i.test(reason)
-    ? ' — the container has no usable fontconfig (/etc/fonts/fonts.conf is missing and no font directory was found); install fonts (fonts-dejavu-core) or set FONTCONFIG_FILE to a fonts.conf that points at a font directory, then re-run'
-    : '';
-
-const launchBrowser = (): Promise<Browser> => chromium.launch({ args: LAUNCH_ARGS });
-
-/**
- * The three presses that leave Getting Started on its documented defaults, in order.
- *
- * Step 1 keeps the name blank (the store stamps `DEFAULT_WORKSPACE_NAME`), step 2 keeps the species the
- * screen preselects so no click can silently drop the only required choice, and step 3 finishes with
- * the empty workspace the screen marks Recommended — the sweep measures an empty workspace rather than
- * a sample herd the gate never asked for.
- */
-const SETUP_CONTINUE_STEPS = [1, 2] as const;
-
-/**
- * Finish Getting Started when this fresh profile is showing it; false when the route is already up.
- *
- * The heading is mounted by all three steps (`#getting-started-heading`), so its appearance is what
- * says "this profile has never finished setup" and its removal is what says the write landed and the
- * route beneath can be measured. A failure names the step it could not press, so a FAIL points at the
- * onboarding screen part that changed instead of reporting twenty-four bare timeouts.
- */
-const finishGettingStarted = async (page: Page): Promise<boolean> => {
-  const heading = page.locator('#getting-started-heading');
-  const shown = await heading
-    .waitFor({ state: 'visible', timeout: 8_000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!shown) return false;
-  for (const step of SETUP_CONTINUE_STEPS) {
-    await page
-      .getByRole('button', { name: /^Continue$/ })
-      .click({ timeout: 15_000 })
-      .catch((error: unknown) => {
-        throw new Error(`could not leave Getting Started step ${step}: ${firstReadableLine(error)}`);
-      });
-  }
-  await page
-    .locator('input[name="getting-started-mode"][value="empty"]')
-    .check({ timeout: 15_000 })
-    .catch((error: unknown) => {
-      throw new Error(`could not choose the empty workspace on step 3: ${firstReadableLine(error)}`);
-    });
-  await page
-    .getByRole('button', { name: /^Finish setup$/ })
-    .click({ timeout: 15_000 })
-    .catch((error: unknown) => {
-      throw new Error(`could not press Finish setup: ${firstReadableLine(error)}`);
-    });
-  await heading.waitFor({ state: 'detached', timeout: 30_000 }).catch((error: unknown) => {
-    throw new Error(`Getting Started did not close after Finish setup: ${firstReadableLine(error)}`);
-  });
-  return true;
-};
-
-/** Poll until the page answers to its own screen name, bounded, so a slow lazy route is not a mismatch. */
-const settleOnRouteTitle = async (page: Page, screen: string, timeoutMs: number): Promise<void> => {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    if ((await page.title()).startsWith(screen)) return;
-    await page.waitForTimeout(100);
-  }
-};
-
 /**
  * One route at one viewport in a browser of its own.
  *
@@ -310,10 +169,7 @@ const measureRoute = async (
       serviceWorkers: 'block',
     });
     const page = await context.newPage();
-    // tsx transpiles this file with named-function wrappers (`__name(...)`). The wrapper is looked
-    // up inside the page for anything handed to `page.evaluate`, where it does not exist, so define
-    // the identity helper there before the first measurement.
-    await page.addInitScript('globalThis.__name = globalThis.__name || ((fn) => fn);');
+    await installPageIdentityHelper(page);
     let crashed = false;
     page.on('crash', () => {
       crashed = true;
@@ -384,19 +240,16 @@ const run = async (): Promise<void> => {
   try {
     browser = await launchBrowser();
   } catch (error) {
-    const missing = /error while loading shared libraries: ([^:]+):/.exec(String(error))?.[1] ?? null;
-    const reason = `${missing === null ? '' : `system library ${missing} is missing — `}${firstReadableLine(error)}`;
-    const hint =
-      'install the browser\'s OS dependencies with `npx playwright install --with-deps chromium` (needs root, or an image that ships them)';
-    if (process.env.CI) fail(`headless Chromium will not start under CI: ${reason} — ${hint}`);
+    const reason = browserLaunchProblem(error);
+    if (process.env.CI) fail(`headless Chromium will not start under CI: ${reason} — ${BROWSER_INSTALL_HINT}`);
     console.warn(`[verify:reflow-browser] BLOCKED — headless Chromium will not start here: ${reason}`);
-    console.warn(`[verify:reflow-browser] BLOCKED — ${hint}; no measurements were taken, and CI installs the browser and enforces this gate.`);
+    console.warn(`[verify:reflow-browser] BLOCKED — ${BROWSER_INSTALL_HINT}; no measurements were taken, and CI installs the browser and enforces this gate.`);
     process.exit(0);
   }
 
   await browser.close().catch(() => undefined);
 
-  const server = await serve();
+  const server = await serveDist();
   const problems: string[] = [];
   const expected = routes.length * VIEWPORTS.length;
   let measured = 0;
