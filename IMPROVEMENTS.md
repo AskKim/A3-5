@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (292 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (293 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (409)
+## Logged Improvements (410)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7120,3 +7120,20 @@ Status:     active
 2. Keep the guard a classic, synchronous, non-deferred script after `#root`: it registers the error and rejection handlers and inspects the boot markers before `/src/main.tsx` runs, so a module import or a `defer` attribute changes when the crash screen can see a failure.
 3. Do not drop the two inline JSON-LD blocks: `scripts/vite-plugin-csp.ts` refuses to emit a policy with no inline hash, and those blocks are what keep `script-src` hash-based.
 4. If either preflight file is removed, the precache count falls by one per file — re-record the budget with `npx tsx scripts/verify-chunk-graph.ts --write-budget` instead of editing `scripts/chunk-budget.json` by hand.
+
+## 2026-12-02 — The Largest Registry Part Starts Giving Its Entries Their Own Files
+Why:        The owner asked which long files still needed work, then asked for those targets to be put into a handoff so they can be worked one by one, and for me to start on one.
+Changed:    `docs/plans/handoff-file-size.yaml`, `scripts/audit-layers.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/imp-069.ts`, `src/domain/improvements/entries/imp-078.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/README.md`, `src/domain/improvements/claims/IMP-426.json`, `src/domain/improvements/entries/imp-426.ts`, `src/domain/improvements/prose/imp-426.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvements/registry-part-05.ts` must contain `id: 'IMP-079'` — *A retired entry that lingers in the part file is a duplicate id, and `verify:entries` would reject it; pinning the first remaining id and forbidding the two batch edges makes a…*
+  - Forbidden regression: `id: 'IMP-069'`, `id: 'IMP-078'`
+- `src/domain/improvements/entries/imp-069.ts` must contain `export const IMP_069: ImprovementEntry`, `id: 'IMP-069'` — *The migrated module is what the registry now imports for that entry — if its export name or id drifts, the registry either fails to compile or silently shows the wrong record…*
+- `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The plan is the only place that says which batches may proceed without further permission and which files still need the owner to name them;…*
+
+**Restoration Playbook if Overwritten:**
+1. To undo one migrated entry, delete `src/domain/improvements/entries/imp-NNN.ts` and paste its object back into `REGISTRY_PART_05`, then run `npm run regen:entries` and `npm run regen:ledgers`; the render must be unchanged again, which is the same proof that the move in the other direction was lossless.
+2. Never edit an entry while moving it: not the id, not the title, not an invariant, not a `files` path. If the ledger render changes, an entry or its prose was altered in transit — fix that rather than accepting the new render.
+3. Keep `prose/imp-NNN.ts` in place and untouched during the move; `verify:entries` fails when an entry has no prose module or when a prose module has no entry behind it.
+4. Add the inventory bullet for each migrated file before running `npx tsx scripts/verify-inventory.ts --write`, otherwise the counts and the bullet list disagree and the gate names the missing bullet.

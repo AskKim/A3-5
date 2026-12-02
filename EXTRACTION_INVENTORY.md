@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (645 Non-Test Files: 35 in `src/engine/`, 610 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (657 Non-Test Files: 35 in `src/engine/`, 622 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -97,7 +97,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 588 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 600 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -205,6 +205,18 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-424.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-424.
 - `src/domain/improvements/entries/imp-425.ts` — `pedigree-domain` — The boot guard and the first-paint CSS leave the boot-locked page for two small public files.
 - `src/domain/improvements/prose/imp-425.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-425.
+- `src/domain/improvements/entries/imp-426.ts` — `pedigree-domain` — The largest registry part starts giving its entries their own files, starting with ten.
+- `src/domain/improvements/prose/imp-426.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-426.
+- `src/domain/improvements/entries/imp-069.ts` — `pedigree-domain` — Decouples `src/utils/lazyRoute.tsx` (`app_chunk_reload_ts`, `--ui-*` CSS aliases in `src/index.css`, injectable diagnostic hooks), `src/utils/webFileActions.ts`….
+- `src/domain/improvements/entries/imp-070.ts` — `pedigree-domain` — Fixes a critical `WebSqliteAdapter` persistence bug where `persistToDiskLocked` and `findRecoveredBackupSnapshot` short-circuited on `!getSafeIndexedDb()` before….
+- `src/domain/improvements/entries/imp-071.ts` — `pedigree-domain` — Moves `binaryEncoding` and `archiveAndCsvUtils` into `src/engine` (shims remain in `src/domain`); renames `src/core/` to `src/domain/` (`@domain`) with the `App.tsx`….
+- `src/domain/improvements/entries/imp-072.ts` — `pedigree-domain` — Adds `scripts/rehearse-engine-extraction.ts` (`npm run verify:extraction`) which copies `src/engine`, `src/features`, `src/utils`, `tsconfig.json`, and….
+- `src/domain/improvements/entries/imp-073.ts` — `pedigree-domain` — Consolidates duplicated image-blob decoding, ObjectURL/bitmap teardown, and contrast-grayscale OCR canvas preprocessing into `src/utils/canvasUtils.ts`….
+- `src/domain/improvements/entries/imp-074.ts` — `pedigree-domain` — Reorganizes `SettingsAndSyncScreen.tsx` into 8 clean, logically ordered subunits beneath a prominent page header and quick-jump navigation bar linking to Prompts….
+- `src/domain/improvements/entries/imp-075.ts` — `pedigree-domain` — Removes unused `autoprefixer` (and its unused transitive PostCSS helpers) since Tailwind CSS v4 (`@tailwindcss/vite`) handles prefixing natively via Lightning CSS;….
+- `src/domain/improvements/entries/imp-076.ts` — `pedigree-domain` — Extends zero-dependency `src/utils/es2018Shims.ts` with non-enumerable, frozen-host-safe shims for `queueMicrotask`, `Object.hasOwn`, `String.prototype.replaceAll`,….
+- `src/domain/improvements/entries/imp-077.ts` — `pedigree-domain` — Consolidates duplicated Quick Launchers (Backup Hub, Health Library, Help Guides, Developer, About, Prompts) into a single unified bar inside the Top Unit of….
+- `src/domain/improvements/entries/imp-078.ts` — `pedigree-domain` — Updates `GEMINI.md` Startup Check notice from `NO PENDING PLANS OR HANDOFFS` to `NO PENDING WORK` with explicit cross-model/read-only applicability; reconciles….
 - `src/domain/improvements/entries/imp-369.ts` — `pedigree-domain` — The Admin operator documents: the pre-release sweep and the agent rules, read in place.
 - `src/domain/improvements/entries/imp-378.ts` — `pedigree-domain` — The OPFS prune warning and the backup-flush result are checked, including the count that accumulates across two prunes.
 - `src/domain/improvements/entries/imp-375.ts` — `pedigree-domain` — The preflight scripts folder keeps its lowercase rule, so `preflight:lint` is green again.
