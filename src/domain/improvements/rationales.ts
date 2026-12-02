@@ -3268,8 +3268,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The occupant chips are exported on their own so a cage card can be rendered without the hub, while the busy flag and unassign call stay with the screen.',
   'IMP-495#src/components/SpeciesDashboardScreen.tsx#1':
     'The dashboard must mount the extracted chips with the same unassign handler and busy test, or a slow unassign can be pressed twice.',
-  'IMP-495#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The render test is what keeps the extracted chips reachable from the housing view after the split.',
   'IMP-490#src/storage/__tests__/archiveAndImportWorker.test.ts#1':
     'The worker only ran behind the client fallback before this: an untested message kind could ship a wrong reply for a photo-heavy backup and no other suite would notice, because every caller has a working main-thread path.',
   'IMP-490#src/storage/__tests__/archiveAndImportWorkerOpfs.test.ts#1':
@@ -3294,4 +3292,20 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The screen keeps the cage list and the save callback the form calls, so the extraction moves markup without changing what a submitted cage writes.',
   'IMP-499#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The cage and show suite opens the form and saves through the screen, pinning that the extraction kept every field the keeper fills in.',
+  'IMP-495#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
+    'The occupant chips row is the only place a cage\'s animals are rendered; leaving it inline in the list is what would duplicate the chip markup for every cage.',
+  'IMP-500#src/components/speciesDashboard/SpeciesShowsHeader.tsx#1':
+    'The shows header and its toolbar are one presentational unit; a copy in the dashboard would let the labels and actions drift apart.',
+  'IMP-500#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard keeps the show state and callbacks the header renders, so the extraction moves markup without changing which show is selected.',
+  'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The suite presses the header actions through the screen, which is the only proof the extraction did not drop a toolbar action.',
+  'IMP-501#src/storage/localSyncChannels.ts#1':
+    'Eleven transaction bodies re-assigned the handlers runTrackedTx already settles, so the helper\'s own arms were inert and each site carried the block the helper exists to delete.',
+  'IMP-501#src/storage/__tests__/runTrackedTx.test.ts#1':
+    'The runner suite pins the settle, abort and swallow paths in one place, which is what makes deleting the eleven copies a behaviour-preserving change rather than a hope.',
+  'IMP-502#src/components/DialogShell.tsx#1':
+    'Eight modals repeat the same dialog skeleton with varying focus, labelling and backdrop behaviour; the shell keeps the skeleton and the aria wiring in one place while each modal keeps its own props.',
+  'IMP-503#src/components/__tests__/activeSpeciesDataFixture.ts#1':
+    'Thirteen render suites hand-build the same ActiveSpeciesData literal; the builder keeps those fixtures from drifting while leaving the deriving helpers (activeDataFrom) alone.',
 };
