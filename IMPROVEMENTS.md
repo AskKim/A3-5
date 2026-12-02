@@ -5321,8 +5321,6 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/storage/localSyncChannels.ts` must contain `safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream'` — *The sync channel only closes and flushes handles; reaching those helpers through the app facade is what put pedigree domain code on its side of the chunk boundary.*
 - `src/storage/storageProtection.ts` must contain `import { isOpfsSupported } from '@engine/storage/opfsStream'` — *A storage guard that asks one capability question must not pull the entry chunk in to answer it, so the probe comes from the engine leaf.*
-- `scripts/chunk-cycle-allowlist.json` must contain `"offThreadWorkerClient <-> storage-sqlite <-> storage-sync"` — *A ratchet row is deleted by the change that removes its cycle; the two storage-sync rows lost theirs when the facade stopped being the only route to the leaf helpers.*
-  - Forbidden regression: `"storage-sqlite <-> storage-sync"`, `"storage-sqlite <-> storage-sync <-> storageProtection"`
 
 **Restoration Playbook if Overwritten:**
 1. Leaf helpers live in `@engine/storage/opfsStream`; the app facade `src/storage/opfsTempStream.ts` is for the temp-file API that needs pedigree UUIDs, so a consumer that needs only capability or handle hygiene imports the engine directly.
