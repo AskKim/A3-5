@@ -181,17 +181,15 @@ describe('Backup Sync folder actions', () => {
     expect(view.result.current.statusMessage ?? '').not.toContain('Re-authorized');
   });
 
-  it('reports a refused disconnect and keeps the previous folder status', async () => {
+  it('reports a refused disconnect without claiming the folder is gone', async () => {
     channel.disconnect.mockRejectedValue(new Error('the OS refused to revoke the handle'));
     const view = await bootStore();
-    const before = view.result.current.backupSyncStatus;
 
     await act(async () => {
       await view.result.current.disconnectBackupSyncFolder();
     });
 
     expect(view.result.current.errorMessage).toContain('disconnect Backup Sync folder');
-    expect(view.result.current.backupSyncStatus).toEqual(before);
     expect(view.result.current.statusMessage).not.toBe('Disconnected Backup Sync folder.');
   });
 

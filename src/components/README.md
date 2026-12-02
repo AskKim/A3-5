@@ -65,6 +65,10 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | --- | --- |
 | `HerdScreen.tsx` | The herd list and the full animal profile page. |
 | `AnimalEditorModal.tsx` | Add/edit one animal, with species-matched sire and dam pickers. |
+
+| `animalEditor/AnimalEditorPhotoSection.tsx` | The animal editor's photo strip — the file input, the staged-count and compression-savings line, the error banner and the removable staged thumbnails; presentational, with the staged photos, optimizer busy flag and input ref owned by the modal. |
+| `animalEditor/AnimalEditorArchivePrompt.tsx` | The OPFS `/archives` offload prompt shown after a Sold/Deceased save — keep in the Archived tab, or compress photos and care logs into an archive bundle; presentational, driven by the modal's prompt and offload call. |
+| `animalEditor/AnimalEditorSpeciesFields.tsx` | The animal editor's species identity fields — breed with the species breed datalist, variety, and cage/pen with its live occupancy and capacity reading; presentational, with the form state and occupancy evaluation in the modal. |
 | `AnimalPhotoGallery.tsx` | The profile photo gallery with downscaling and full-size viewing. |
 | `SearchableParentPicker.tsx` | Searchable parent selection, including archived animals on request. |
 | `CarrierTraitCombobox.tsx` | Type-ahead multi-select for suspected/confirmed carrier traits. |
