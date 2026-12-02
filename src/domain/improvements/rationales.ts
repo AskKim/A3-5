@@ -3371,4 +3371,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The species fields carry the cage-capacity warning with them, so the warning still appears wherever the fields are rendered.',
   'IMP-523#src/components/AnimalEditorModal.tsx#1':
     'The modal now only composes the three extracted bodies, which is what makes each of them testable without a full editor mount.',
+  'IMP-527#docs/WIRING_GUIDE.md#1':
+    "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`## PART 1 — FOR HUMANS`, `## PART 2 — FOR AI / DEVELOPERS`, `### 4. Routes and module hiding`, `### 8. Importer and exporter registry`) are what keep that promise in `docs/WIRING_GUIDE.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-527#docs/README.md#1':
+    "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`WIRING_GUIDE.md`, `205-key snapshot`) are what keep that promise in `docs/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-527#src/app/pedigreeAppWiring.ts#1':
+    "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`Wiring: docs/WIRING_GUIDE.md § 1`) are what keep that promise in `src/app/pedigreeAppWiring.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-527#docs/agent/SANDBOX_GIT_REFS.md#1':
+    "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`## PART 1 — FOR HUMANS`, `## PART 2 — FOR AI / DEVELOPERS`) are what keep that promise in `docs/agent/SANDBOX_GIT_REFS.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-527#src/hooks/workspaceStore/README.md#1':
+    "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`205-key public surface`, `1,726`) are what keep that promise in `src/hooks/workspaceStore/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
 };
