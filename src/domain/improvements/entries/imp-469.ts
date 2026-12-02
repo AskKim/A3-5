@@ -38,6 +38,7 @@ export const IMP_469: ImprovementEntry = {
     'src/hooks/workspaceStore/useSyncActions.ts',
     'src/hooks/workspaceStore/storeFacades.ts',
     'src/storage/webSqliteAdapter.ts',
+    'src/storage/sampleSeedSnapshot.ts',
     'src/components/__tests__/gettingStarted.render.test.tsx',
     'src/components/__tests__/tierARecoveryAndEditor.render.test.tsx',
     'src/domain/__tests__/onboarding.test.ts',

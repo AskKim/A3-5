@@ -69,17 +69,9 @@ import {
 } from './storage/storageProtection';
 import { markCleanSessionExit } from './storage/crashLogger';
 import { getSafeLocalStorage } from './storage/storageProbes';
-import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from './utils/lazyRoute';
-import type { GettingStartedScreenProps } from './components/GettingStartedScreen';
+import { RouteErrorBoundary, RouteLoadingFallback } from './utils/lazyRoute';
+import { GettingStartedView } from './components/routes/home';
 import { evaluateSetupState } from './domain/onboarding';
-
-// The first-run setup stays off the boot chunk: it is only ever needed once, so the shell loads it
-// when it is about to mount it.
-const GettingStartedScreen = lazyNamedRoute<GettingStartedScreenProps>(
-  () => import('./components/GettingStartedScreen'),
-  'GettingStartedScreen',
-  'Getting Started'
-);
 import {
   CalendarSyncConfirmModal,
   HealthReferenceModal,
@@ -947,7 +939,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       >
         {showGettingStarted ? (
           <Suspense fallback={<RouteLoadingFallback label="Getting Started" />}>
-            <GettingStartedScreen
+            <GettingStartedView
               snapshot={snapshot}
               deviceCapability={deviceCapability}
               onComplete={async (choice) => {

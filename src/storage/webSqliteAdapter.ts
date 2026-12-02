@@ -685,10 +685,12 @@ export class WebSqliteAdapter implements StorageAdapter {
     // `initialSeed: 'sample'`. `allowSeedFresh` keeps its recovery meaning (skip the wiped-storage
     // pause) and stays empty, as the recovery row's copy now says out loud.
     const seedMode: 'sample' | 'empty' = options?.initialSeed ?? 'empty';
+    // Dynamic on purpose: the sample builder is a separate chunk, so neither it nor its data graph
+    // joins the SQLite adapter chunk (and no static edge runs back into the wiring layer).
     const buildSeedSnapshot = async (): Promise<WorkspaceSnapshot> => {
       if (seedMode === 'empty') return buildEmptyShellSnapshot();
-      const { buildFullPredefinedSampleSnapshot } = await import('../domain/sampleData');
-      return buildFullPredefinedSampleSnapshot();
+      const { buildSampleSeedSnapshot } = await import('./sampleSeedSnapshot');
+      return buildSampleSeedSnapshot();
     };
 
     const tryDetectWipedStorage = async (): Promise<WorkspaceSnapshot | null> => {
@@ -713,7 +715,8 @@ export class WebSqliteAdapter implements StorageAdapter {
         this.db = new this.SQL.Database();
         applySchemaMigrations(this.db);
         const seeded = await buildSeedSnapshot();
-        await this.replaceSnapshotLocked(seeded, 'initializeEphemeralSeed');        logDiagnosticEvent({
+        await this.replaceSnapshotLocked(seeded, 'initializeEphemeralEmptyShell');
+        logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
           message:
@@ -821,7 +824,7 @@ export class WebSqliteAdapter implements StorageAdapter {
             return wipedShell;
           }
           const seeded = await buildSeedSnapshot();
-          await this.replaceSnapshotLocked(seeded, 'initializeSeedEmptySqlite');
+          await this.replaceSnapshotLocked(seeded, 'initializeEmptyShell');
           logDiagnosticEvent({
             level: 'info',
             category: 'storage',
@@ -848,7 +851,8 @@ export class WebSqliteAdapter implements StorageAdapter {
           return wipedShell;
         }
         const seeded = await buildSeedSnapshot();
-        await this.replaceSnapshotLocked(seeded, 'initializeFreshSeed');        return finalizeSnapshot(seeded);
+        await this.replaceSnapshotLocked(seeded, 'initializeFreshEmptyShell');
+        return finalizeSnapshot(seeded);
       }
     } catch (err) {
       if (!this.backingStore && (!getSafeIndexedDb() || isIndexedDbBlockedError(err))) {
@@ -875,7 +879,8 @@ export class WebSqliteAdapter implements StorageAdapter {
       }
 
       if (this.ephemeralMode) {
-        const seeded = await buildSeedSnapshot();        if (this.SQL) {
+        const seeded = await buildSeedSnapshot();
+        if (this.SQL) {
           const rebuilt = await this.tryRestoreIntoFreshSqliteDbLocked(seeded);
           if (rebuilt) {
             return finalizeSnapshot(seeded);
