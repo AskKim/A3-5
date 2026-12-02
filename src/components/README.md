@@ -44,7 +44,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `RouteHeading.tsx` | Renders the single page `<h1>` for the routes whose screens have no heading of their own, and drives the route title/focus chrome. |
 | `SpeciesDashboardScreen.tsx` | The at-a-glance hub for one species: pregnancies, today's chores, what needs attention. |
 | `speciesDashboardStoreProps.ts` | The dashboard's store seam: narrows the facades to the screen's own key door and holds the adapter calls its panels take. |
-| `herdScreenStoreProps.ts` | The same seam for the herd registry: animal, photo, backup, sync, species and husbandry facades in, `HerdScreen` props out. |
+| `herdScreenStoreProps.ts` | The herd registry's store seam: narrows the facades to the screen's own `Pick` door, derives nothing twice, and holds the adapter calls the screen takes in `bindHerdScreenActions`. |
 | `developmentScreenStoreProps.ts` | The same seam for the developer console: shell, backup, sync, photo, species and data facades in, `DevelopmentScreen` props out. |
 | `settingsScreenStoreProps.ts` | The same seam for Settings & Sync: shell, species, calendar, backup, photo and sync facades in, `SettingsAndSyncScreen` props out, with the `ics-calendar` gate kept in the builder. |
 | `importExportHubStoreProps.ts` | The same seam for the Import / Export Hub: the store's import, export, backup and vault keys plus the shell's snapshot and navigation callbacks in, `ImportExportHubScreen` props out. |

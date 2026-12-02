@@ -37,7 +37,10 @@
  *
  * DATA CHUNKS (`dataChunks` in the budget): the improvement ledger is generated data, fetched only
  * when the diagnostics panel opens, so it grows with each recorded fix — two chunks of it,
- * `improvement-registry` (entry metadata) and `ledger-prose` (the long prose strings). Counting
+ * `improvement-registry` (entry metadata) and `ledger-prose` (the long prose strings). The prompt
+ * corpus is the same kind of data: every markdown file under `/prompts/` is inlined raw into the
+ * Prompts Directory screen, so `prompts-prose` holds it and is capped from the markdown source.
+ * Counting
  * either as code made the largest-chunk and precache ceilings track ledger content: every entry
  * needed a measured raise, which turned two guardrails into a rubber stamp. Chunks named there
  * (base names, hash stripped) are excluded from `largestChunkKiB` and `precacheKiB` and get their
@@ -239,22 +242,35 @@ const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
 const DATA_CHUNK_SOURCE_RATIOS: Record<string, number> = {
   'improvement-registry': 0.68,
   'ledger-prose': 0.8,
+  // Raw markdown keeps almost its full size once escaped into a JS string, so the loading margin
+  // is small; anything that shrinks or grows per file still moves source and chunk together.
+  'prompts-prose': 1.03,
 };
 const REGISTRY_SOURCE_DIR = path.join(ROOT, 'src', 'domain', 'improvements');
 const REGISTRY_PROSE_DIR = path.join(REGISTRY_SOURCE_DIR, 'prose');
+const PROMPTS_SOURCE_DIR = path.join(ROOT, 'prompts');
 
-function typescriptSourceBytes(dir: string): number {
+function sourceBytes(dir: string, extension: string): number {
   let total = 0;
   for (const entry of fs.readdirSync(dir, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile() || !entry.name.endsWith('.ts') || entry.name.endsWith('.test.ts')) continue;
+    if (!entry.isFile() || !entry.name.endsWith(extension)) continue;
+    if (entry.name.endsWith(`.test${extension}`)) continue;
     if (entry.parentPath.split(path.sep).includes('__tests__')) continue;
     total += fs.statSync(path.join(entry.parentPath, entry.name)).size;
   }
   return total;
 }
 
+const typescriptSourceBytes = (dir: string): number => sourceBytes(dir, '.ts');
+
 const proseSourceTotal = typescriptSourceBytes(REGISTRY_PROSE_DIR);
 const registrySourceTotal = typescriptSourceBytes(REGISTRY_SOURCE_DIR) - proseSourceTotal;
+const promptsSourceTotal = sourceBytes(PROMPTS_SOURCE_DIR, '.md');
+const dataChunkSourceTotals: Record<string, number> = {
+  'improvement-registry': registrySourceTotal,
+  'ledger-prose': proseSourceTotal,
+  'prompts-prose': promptsSourceTotal,
+};
 
 interface DataChunkCeiling {
   sourceKiB: number;
@@ -264,7 +280,7 @@ interface DataChunkCeiling {
 
 const dataChunkCeilings: Record<string, DataChunkCeiling> = Object.fromEntries(
   Object.entries(DATA_CHUNK_SOURCE_RATIOS).map(([name, ratio]) => {
-    const sourceTotal = name === 'ledger-prose' ? proseSourceTotal : registrySourceTotal;
+    const sourceTotal = dataChunkSourceTotals[name] ?? 0;
     return [
       name,
       {

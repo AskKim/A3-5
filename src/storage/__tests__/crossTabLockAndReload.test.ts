@@ -355,8 +355,9 @@ describe('Cross-Tab Web Locks, Stale WASM Reload & Silent Commit Sync', () => {
 
     const initA = await adapterA.initialize({ lightweightPhotos: true });
     const initB = await adapterB.initialize({ lightweightPhotos: true });
-    expect(initA.animals.length).toBeGreaterThan(0);
-    expect(initB.animals.length).toBe(initA.animals.length);
+    // A fresh install boots an empty workspace (IMP-447): no automatic sample seed any more.
+    expect(initA.animals).toEqual([]);
+    expect(initB.animals).toEqual([]);
     expect(adapterA.getLoadedEpoch()).toBe(1);
     expect(adapterB.getLoadedEpoch()).toBe(1);
 
