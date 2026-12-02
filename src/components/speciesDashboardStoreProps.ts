@@ -19,14 +19,14 @@
  * door and hands over the shell's own callbacks; the screen takes the store itself rather than forty
  * flat attributes.
  *
- * `bindSpeciesDashboardActions` is the other half: the calls that are not a rename. The `void`
- * wrappers, the `activeSpeciesName` first argument, the `.ICS` title built from the snapshot and the
- * silent summary-grid patch live here once, so no action is maintained as two copies.
+ * `bindSpeciesDashboardActions` is the other half: the few calls that are not a rename at all — the
+ * `activeSpeciesName` first argument, the migration result its modal cannot take, the `.ICS` title
+ * built from the snapshot and the silent summary-grid patch. Everything else is a plain `store.*`
+ * call at its use site, so the hub keeps no flat action list of its own.
  */
 import { formatSystemTaskTitle } from '../domain/calendarExport';
 import type {
   SpeciesHubBlockId,
-  SpeciesProfile,
   WorkspaceSnapshot,
   WorkspaceTask,
 } from '../domain/models';
@@ -159,11 +159,12 @@ export function buildSpeciesDashboardScreenProps(
 }
 
 /**
- * The facade calls the dashboard's panels take, named for the props that answer them.
+ * The calls the dashboard's panels cannot take straight from the store: the ones that are not a
+ * rename.
  *
- * Most are the store method itself; the rest are the few calls that are not a rename — the species
- * the hub is on, a fire-and-forget `void` wrapper, the `.ICS` title built from the snapshot, and the
- * silent summary-grid patch. They live here once, so no action is maintained as two copies.
+ * The species the hub is on (moved and reordered blocks, conflict location), the migration whose
+ * result the modal must not see, the `.ICS` title built from the snapshot, and the silent
+ * summary-grid patch. They live here once, so no action is maintained as two copies.
  */
 export function bindSpeciesDashboardActions(
   store: SpeciesDashboardStore,
@@ -172,34 +173,6 @@ export function bindSpeciesDashboardActions(
   const { activeSpeciesName } = store;
 
   return {
-    onToggleTask: store.toggleTaskCompleted,
-    onCompleteBreedingTask: store.completeBreedingTaskWithOutcome,
-    onRecalculatePostBirthTasks: store.recalculateBreedingPostBirthTasks,
-    onSaveTask: store.saveTask,
-    onDeleteTask: store.deleteTask,
-    onSaveCage: store.saveCage,
-    onDeleteCage: store.deleteCage,
-    onAssignAnimalToCage: store.assignAnimalToCage,
-    onSaveShow: store.saveShow,
-    onDeleteShow: store.deleteShow,
-    onSeedSpeciesSample: store.seedSpeciesSampleData,
-    onTogglePinSpecies: (speciesName: string) => {
-      void store.togglePinSpeciesLanding(speciesName);
-    },
-    onSaveSpecies: (profile: SpeciesProfile) => store.saveSpeciesProfile(profile),
-    onDeleteSpecies: (profile: SpeciesProfile) => {
-      void store.deleteSpeciesProfile(profile);
-    },
-    onDeleteSpeciesTestingData: (speciesName: string) => {
-      void store.deleteSpeciesTestingData(speciesName);
-    },
-    onDeleteSpeciesNonTestingData: (speciesName: string) => {
-      void store.deleteSpeciesNonTestingData(speciesName);
-    },
-    onDeleteAllSpeciesRecords: (speciesName: string) => {
-      void store.deleteAllSpeciesRecords(speciesName);
-    },
-    onDownloadTimestampedSpeciesBackup: store.exportTimestampedSpeciesBackup,
     onMigrateAnimalsSpecies: async (
       animalIds: string[],
       targetSpecies: string,
@@ -219,19 +192,9 @@ export function bindSpeciesDashboardActions(
         formatSystemTaskTitle(task, snapshot.settings.calendarSync, snapshot)
       );
     },
-    onCopyTaskAppLink: (task: WorkspaceTask) => {
-      void store.copyTaskAppLink(task);
-    },
-    onClearHighlightedTask: () => store.setHighlightedTaskId(null),
-    onClearHighlightedCage: () => store.setHighlightedCageId(null),
     onHideSummaryGrid: () => {
       void store.updateSettings({ showHomeSummaryGrid: false }, { silent: true });
     },
     onLocateConflicts: () => store.locateConflictsInHerd(activeSpeciesName),
-    onHydrateSnapshotForExport: store.hydrateSnapshotForExport,
-    onRescheduleTask: store.rescheduleTask,
-    onApplySmartEscalations: store.applySmartTaskEscalations,
-    onReconcileOutboxOps: store.reconcileP2pOutboxOps,
-    onBuildLocalDeltaJson: store.buildLocalDeltaJsonPayload,
   };
 }

@@ -8,7 +8,16 @@
 <html lang="en-US">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      `viewport-fit=cover` lets the page reach the notch and home indicator so the installed app
+      can inset itself with `env(safe-area-inset-*)`; without it iOS letterboxes the page and the
+      translucent status bar sits over the header. `interactive-widget=resizes-content` asks the
+      browser to shrink the layout viewport for the on-screen keyboard instead of covering it.
+    -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <meta name="theme-color" content="#141814" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
