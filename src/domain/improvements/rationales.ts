@@ -3282,4 +3282,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The gate table is where a reader learns what `audit:docs` protects; an outdated description hides the docs-page check from the next person adding a page.',
   'IMP-498#src/components/README.md#1':
     'The component map must name the extracted dashboard pieces, or the next screen extraction adds another module no README can point at.',
+  'IMP-499#src/components/speciesDashboard/CagesNewCageForm.tsx#1':
+    'The Add Location form is exported on its own so a cage can be added without rendering the whole hub, while its field state and submit stay with the screen.',
+  'IMP-499#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted form with the same open-section and submit handlers; an inline copy is how the tested form and the shipped one drift.',
+  'IMP-499#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test is what keeps the extracted Add Location form reachable from the housing view after the split.',
+  'IMP-500#src/components/speciesDashboard/SpeciesShowsHeader.tsx#1':
+    'The shows header is exported on its own so the show list can be rendered without the hub, while every toggle and handler stays with the screen.',
+  'IMP-500#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted shows header with the same handlers; an inline copy would let the tested header and the shipped one diverge.',
+  'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test proves the extracted shows header still reaches the housing view after the split.',
 };
