@@ -5,6 +5,13 @@ feature modules and the livestock domain into one runnable app: adapters, config
 React bridge context. It owns wiring, not rules — biology stays in `@domain/*`, generic codecs in
 `@features/*` and `@engine/*`.
 
+## Wiring
+
+This folder is the app's composition root, so the joint it owns is § 1 of
+[`docs/WIRING_GUIDE.md`](../../docs/WIRING_GUIDE.md): the order the bridge, storage adapter, store and
+route table are built in. § 2 (storage adapter choice) and § 3 (native bridge) also meet here. The
+folder's own rules below say what may import what.
+
 ## Catalog
 
 | File | Owns |

@@ -64,8 +64,9 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | File | Owns |
 | --- | --- |
 | `HerdScreen.tsx` | The herd list and the full animal profile page. |
-| `AnimalEditorModal.tsx` | Add/edit one animal, with species-matched sire and dam pickers. |
 
+| `herd/useHerdFilterState.ts` | The herd list's state — search query, filter tab, sort order, carrier filters, ticked ids and the batch-delete flag — as one action-typed reducer with memoised setters that still accept a value or an updater. |
+| `AnimalEditorModal.tsx` | Add/edit one animal, with species-matched sire and dam pickers. |
 | `animalEditor/AnimalEditorPhotoSection.tsx` | The animal editor's photo strip — the file input, the staged-count and compression-savings line, the error banner and the removable staged thumbnails; presentational, with the staged photos, optimizer busy flag and input ref owned by the modal. |
 | `animalEditor/AnimalEditorArchivePrompt.tsx` | The OPFS `/archives` offload prompt shown after a Sold/Deceased save — keep in the Archived tab, or compress photos and care logs into an archive bundle; presentational, driven by the modal's prompt and offload call. |
 | `animalEditor/AnimalEditorSpeciesFields.tsx` | The animal editor's species identity fields — breed with the species breed datalist, variety, and cage/pen with its live occupancy and capacity reading; presentational, with the form state and occupancy evaluation in the modal. |
@@ -178,8 +179,6 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `speciesDashboard/SpeciesShowFieldsGrid.tsx` | The top of the show editor — name, location, sanctioning body, date, entry deadline, notes, the archive toggle and the entered-animal checkbox picker with its photo error; all fields and setters stay with the screen. |
 | `speciesDashboard/SpeciesShowFooter.tsx` | The show editor footer — the entered-animal hint plus Cancel and Save/Saving; presentational, reading the submit lock, the photo busy marker, the edit-mode id and the entered animals from the screen. |
 | `speciesDashboard/SpeciesShowResultsEditor.tsx` | The per-animal results rows inside the show editor — placement, awards, judge notes, legs and points, and the E-Leg certificate vault with its uploads and previews; the results state and handlers stay with the screen. |
-| `speciesDashboard/SpeciesShowFieldsGrid.tsx` | The top of the show editor — the show's fields and the entered-animal picker — presentational, with the scroll container kept by the screen. |
-| `speciesDashboard/SpeciesShowFooter.tsx` | The show editor's footer — entry summary hint, Cancel and Save — presentational, reading only the submit lock, photo busy marker, edit-mode id and entered animals. |
 | `speciesDashboard/SpeciesShowsList.tsx` | The shows list — empty state and each show row with its leg badges, details, Entry Form / Remark Cards / edit / delete actions and E-Leg thumbnails; the handlers and lightbox stay with the screen. |
 | `speciesDashboard/SpeciesShowEditorHeader.tsx` | The show editor dialog's heading row — Award title switching between Add and Edit, explanation line and the close button; the submit lock and close handler stay with the screen. |
 | `speciesDashboard/SpeciesShowsHeader.tsx` | The "Shows & Events" header row — drag handle, title with block number, species subtitle, reorder controls and Add Show; the editor state and reorder wiring stay with the screen. |

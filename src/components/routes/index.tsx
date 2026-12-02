@@ -12,6 +12,8 @@
  *
  * `scripts/hidden-omission-plan.ts` reads this folder (file name = route id) to map each route to
  * the screen module the build may stub, so the folder listing is the route list there too.
+ *
+ * Wiring: docs/WIRING_GUIDE.md § 4 — route table, module ids and the hidden-build stub.
  */
 
 import type { WorkspaceRoute } from '../../hooks/workspaceStore/storeFacades';

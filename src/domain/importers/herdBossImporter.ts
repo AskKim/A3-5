@@ -872,37 +872,50 @@ export const HerdBossImporter: PlatformImporter = {
     existingSnapshot: WorkspaceSnapshot,
     options: ImporterRunOptions
   ): PlatformImportPreview {
-    const ts = nowIsoUtc();
-    const warnings: string[] = [];
-    const entryParseErrors: HerdBossEntryParseError[] = [];
-    const archiveNames = inputs.map((i) => i.fileName);
+    return runHerdBossImport(inputs, existingSnapshot, options);
+  },
+};
 
-    const entries = extractVirtualEntries(inputs);
-    let deferredMediaCount = 0;
-    let deferredMediaBytes = 0;
-    const deferredMediaSampleNames: string[] = [];
-    const imageArchiveEntries: VirtualArchiveEntry[] = [];
-    const imageByNormPath = new Map<string, VirtualArchiveEntry>();
-    const imagesByBaseName = new Map<string, VirtualArchiveEntry[]>();
-    let deferredManifestRowCount = 0;
-    let missingPhotoZipRefsCount = 0;
-    const perAnimalImages = new Map<string, Set<string>>();
-
-    interface QueuedAnimalImage {
+interface QueuedAnimalImage {
       entry: VirtualArchiveEntry;
       caption: string;
       preferPrimary: boolean;
     }
-    const queuedImagesByAnimal = new Map<string, QueuedAnimalImage[]>();
-    const claimedImagePaths = new Set<string>();
-    const inlinePhotoRefs: Array<{
+
+type HerdBossImportRunState = ReturnType<typeof prepareHerdBossImport>;
+
+/**
+ * Index the archive and allocate every accumulator once, so each pass below works on the same
+ * state instead of re-reading or re-indexing the export.
+ */
+function prepareHerdBossImport(
+  inputs: RawArchiveInput[],
+  existingSnapshot: WorkspaceSnapshot,
+  options: ImporterRunOptions
+) {
+const ts = nowIsoUtc();
+const warnings: string[] = [];
+const entryParseErrors: HerdBossEntryParseError[] = [];
+const archiveNames = inputs.map((i) => i.fileName);
+const entries = extractVirtualEntries(inputs);
+let deferredMediaCount = 0;
+let deferredMediaBytes = 0;
+const deferredMediaSampleNames: string[] = [];
+const imageArchiveEntries: VirtualArchiveEntry[] = [];
+const imageByNormPath = new Map<string, VirtualArchiveEntry>();
+const imagesByBaseName = new Map<string, VirtualArchiveEntry[]>();
+let deferredManifestRowCount = 0;
+let missingPhotoZipRefsCount = 0;
+const perAnimalImages = new Map<string, Set<string>>();
+const queuedImagesByAnimal = new Map<string, QueuedAnimalImage[]>();
+const claimedImagePaths = new Set<string>();
+const inlinePhotoRefs: Array<{
       animalId: string;
       tokens: string[];
       rawPhotoRef: string;
       preferPrimary: boolean;
     }> = [];
-
-    const recordDeferredImageForAnimal = (animalId: string, imageLabel: string) => {
+const recordDeferredImageForAnimal = (animalId: string, imageLabel: string) => {
       const clean = imageLabel.trim();
       if (!animalId || !clean) return;
       let set = perAnimalImages.get(animalId);
@@ -912,8 +925,7 @@ export const HerdBossImporter: PlatformImporter = {
       }
       set.add(clean);
     };
-
-    const queueBinaryImageForAnimal = (
+const queueBinaryImageForAnimal = (
       animalId: string,
       entry: VirtualArchiveEntry,
       caption = '',
@@ -935,16 +947,14 @@ export const HerdBossImporter: PlatformImporter = {
       claimedImagePaths.add(`${entry.archiveName}::${entry.entryPath}`);
       recordDeferredImageForAnimal(animalId, entry.baseName);
     };
-
-    /** An image another animal already claimed must not be handed to this one as well. */
+/** An image another animal already claimed must not be handed to this one as well. */
     const claimedByOtherAnimal = (entry: VirtualArchiveEntry, forAnimalId: string): boolean => {
       const key = `${entry.archiveName}::${entry.entryPath}`;
       if (!claimedImagePaths.has(key)) return false;
       const own = queuedImagesByAnimal.get(forAnimalId);
       return !own?.some((q) => `${q.entry.archiveName}::${q.entry.entryPath}` === key);
     };
-
-    const resolveImageEntry = (
+const resolveImageEntry = (
       rawRef: string,
       animalHintTokens: string[],
       forAnimalId: string
@@ -984,15 +994,13 @@ export const HerdBossImporter: PlatformImporter = {
       }
       return baseMatches[0];
     };
-
-    const diagnostics: DetectedTableDiagnostic[] = [];
-    const classifiedTables: Array<{
+const diagnostics: DetectedTableDiagnostic[] = [];
+const classifiedTables: Array<{
       table: NormalizedTable;
       classification: ImportedTableClassification;
       usedCols: Set<string>;
     }> = [];
-
-    for (const entry of entries) {
+for (const entry of entries) {
       if (entry.isMediaOrBinary) {
         if (entry.imageBytes && entry.mimeHint) {
           imageArchiveEntries.push(entry);
@@ -1024,13 +1032,11 @@ export const HerdBossImporter: PlatformImporter = {
         });
       }
     }
-
-    // Track known + newly discovered species profiles
+// Track known + newly discovered species profiles
     const workingSpeciesProfiles: SpeciesProfile[] = [...existingSnapshot.speciesProfiles];
-    const newSpeciesProfiles: SpeciesProfile[] = [];
-    const speciesDetectedSet = new Set<string>();
-
-    const ensureSpecies = (rawSpecies: string | undefined, fileBaseName: string): SpeciesProfile => {
+const newSpeciesProfiles: SpeciesProfile[] = [];
+const speciesDetectedSet = new Set<string>();
+const ensureSpecies = (rawSpecies: string | undefined, fileBaseName: string): SpeciesProfile => {
       const resolvedName = normalizeSpeciesName(
         rawSpecies,
         fileBaseName,
@@ -1052,20 +1058,18 @@ export const HerdBossImporter: PlatformImporter = {
       newSpeciesProfiles.push(created);
       return created;
     };
-
-    // Entity accumulators
+// Entity accumulators
     const animalsById = new Map<string, Animal>();
-    const matchedExistingByAnimalId = new Map<string, PreexistingAnimalMatch>();
-    // Per-species lookup index: key = `${species.toLowerCase()}::${lookupToken.toLowerCase()}` -> animal.id
+const matchedExistingByAnimalId = new Map<string, PreexistingAnimalMatch>();
+// Per-species lookup index: key = `${species.toLowerCase()}::${lookupToken.toLowerCase()}` -> animal.id
     const animalLookup = new Map<string, string>();
-    const pendingLineage: PendingLineageRef[] = [];
-    const cagesByKey = new Map<string, CageLocation>();
-    const breedings: BreedingRecord[] = [];
-    const careLogs: CareLog[] = [];
-    const tasks: WorkspaceTask[] = [];
-    const shows: ShowEvent[] = [];
-
-    const registerLookupToken = (
+const pendingLineage: PendingLineageRef[] = [];
+const cagesByKey = new Map<string, CageLocation>();
+const breedings: BreedingRecord[] = [];
+const careLogs: CareLog[] = [];
+const tasks: WorkspaceTask[] = [];
+const shows: ShowEvent[] = [];
+const registerLookupToken = (
       species: string,
       token: string | undefined,
       animalId: string,
@@ -1078,8 +1082,7 @@ export const HerdBossImporter: PlatformImporter = {
         animalLookup.set(key, animalId);
       }
     };
-
-    // Also index existing workspace animals so cross-archive or incremental imports can link to existing stock!
+// Also index existing workspace animals so cross-archive or incremental imports can link to existing stock!
     for (const existingAnimal of existingSnapshot.animals) {
       registerLookupToken(existingAnimal.species, existingAnimal.id, existingAnimal.id);
       registerLookupToken(existingAnimal.species, existingAnimal.tattoo, existingAnimal.id);
@@ -1090,8 +1093,7 @@ export const HerdBossImporter: PlatformImporter = {
         existingAnimal.id
       );
     }
-
-    const ensureCageLocation = (species: string, labelRaw: string, sectionRaw = 'Imported Group') => {
+const ensureCageLocation = (species: string, labelRaw: string, sectionRaw = 'Imported Group') => {
       const label = labelRaw.trim();
       if (!label) return;
       const key = `${species.toLowerCase()}::${label.toLowerCase()}`;
@@ -1111,8 +1113,136 @@ export const HerdBossImporter: PlatformImporter = {
         updatedAt: ts,
       });
     };
+// PASS 2: Resolve all Sire/Dam references (synthesizing foundation/reference ancestors when external)
+    let parentLinksResolved = 0;
+let placeholderAncestorsCreated = 0;
+const resolveOrCreateAncestor = (
+      species: string,
+      refRaw: string,
+      expectedSex: 'Male' | 'Female',
+      defaultBreed: string,
+      disallowSelfId: string
+    ): string => {
+      const cleanRef = refRaw.trim();
+      if (!cleanRef || /^(?:unknown|none|n\/a|na|null|-|0)$/i.test(cleanRef)) return '';
 
-    // PASS 1: Process `cages_groups` and `animals` tables first so all primary animals are indexed
+      const existingId = animalLookup.get(`${species.toLowerCase()}::${cleanRef.toLowerCase()}`);
+      if (existingId && existingId !== disallowSelfId) {
+        return existingId;
+      }
+
+      // Synthesize a clean Reference / Foundation Ancestor so zero pedigree history is lost
+      const ancId = deterministicEntityId('ancestor', species, `${expectedSex}-${cleanRef}`);
+      if (ancId === disallowSelfId) return '';
+
+      if (!animalsById.has(ancId)) {
+        const looksLikeCode = /^[A-Z0-9#-]{1,12}$/i.test(cleanRef) && /\d/.test(cleanRef);
+        const anc: Animal = createEmptyAnimal({
+          id: ancId,
+          tattoo: looksLikeCode ? cleanRef : '',
+          name: cleanRef,
+          species,
+          breed: defaultBreed,
+          sex: expectedSex,
+          status: 'Retired',
+          archived: true,
+          notes: 'Reference ancestor synthesized from HerdBoss pedigree link.',
+          createdAt: ts,
+          updatedAt: ts,
+        });
+        animalsById.set(ancId, anc);
+        registerLookupToken(species, cleanRef, ancId);
+        placeholderAncestorsCreated++;
+      }
+      return ancId;
+    };
+// Helper to resolve an animal across imported + existing workspace animals
+    const findAnimalByAnyToken = (rawToken: string, preferredSpecies?: string): Animal | undefined => {
+      const clean = rawToken.trim().toLowerCase();
+      if (!clean) return undefined;
+
+      if (preferredSpecies) {
+        const id = animalLookup.get(`${preferredSpecies.toLowerCase()}::${clean}`);
+        if (id) {
+          return (
+            animalsById.get(id) || existingSnapshot.animals.find((a) => a.id === id)
+          );
+        }
+      }
+
+      for (const [key, id] of animalLookup.entries()) {
+        if (key.endsWith(`::${clean}`)) {
+          return (
+            animalsById.get(id) || existingSnapshot.animals.find((a) => a.id === id)
+          );
+        }
+      }
+      return undefined;
+    };
+
+  return {
+    inputs,
+    existingSnapshot,
+    options,
+    ts,
+    warnings,
+    entryParseErrors,
+    archiveNames,
+    entries,
+    deferredMediaCount,
+    deferredMediaBytes,
+    deferredMediaSampleNames,
+    imageArchiveEntries,
+    imageByNormPath,
+    imagesByBaseName,
+    deferredManifestRowCount,
+    missingPhotoZipRefsCount,
+    perAnimalImages,
+    queuedImagesByAnimal,
+    claimedImagePaths,
+    inlinePhotoRefs,
+    recordDeferredImageForAnimal,
+    queueBinaryImageForAnimal,
+    claimedByOtherAnimal,
+    resolveImageEntry,
+    diagnostics,
+    classifiedTables,
+    workingSpeciesProfiles,
+    newSpeciesProfiles,
+    speciesDetectedSet,
+    ensureSpecies,
+    animalsById,
+    matchedExistingByAnimalId,
+    animalLookup,
+    pendingLineage,
+    cagesByKey,
+    breedings,
+    careLogs,
+    tasks,
+    shows,
+    registerLookupToken,
+    ensureCageLocation,
+    get parentLinksResolved(): number {
+      return parentLinksResolved;
+    },
+    set parentLinksResolved(value: number) {
+      parentLinksResolved = value;
+    },
+    get placeholderAncestorsCreated(): number {
+      return placeholderAncestorsCreated;
+    },
+    set placeholderAncestorsCreated(value: number) {
+      placeholderAncestorsCreated = value;
+    },
+    resolveOrCreateAncestor,
+    findAnimalByAnyToken,
+  };
+}
+
+// PASS 1: process `cages_groups` and `animals` first so every primary animal is indexed.
+function importPrimaryTables(state: HerdBossImportRunState): void {
+  const { animalLookup, animalsById, cagesByKey, careLogs, classifiedTables, ensureCageLocation, ensureSpecies, existingSnapshot, inlinePhotoRefs, matchedExistingByAnimalId, pendingLineage, registerLookupToken, ts } = state;
+// PASS 1: Process `cages_groups` and `animals` tables first so all primary animals are indexed
     for (const item of classifiedTables) {
       if (item.classification !== 'cages_groups') continue;
       const { table, usedCols } = item;
@@ -1148,8 +1278,7 @@ export const HerdBossImporter: PlatformImporter = {
         }
       }
     }
-
-    for (const item of classifiedTables) {
+for (const item of classifiedTables) {
       if (item.classification !== 'animals') continue;
       const { table, usedCols } = item;
 
@@ -1591,8 +1720,7 @@ export const HerdBossImporter: PlatformImporter = {
         }
       });
     }
-
-    // Also process standalone `pedigree_links` tables if HerdBoss exported one separately
+// Also process standalone `pedigree_links` tables if HerdBoss exported one separately
     for (const item of classifiedTables) {
       if (item.classification !== 'pedigree_links') continue;
       const { table, usedCols } = item;
@@ -1636,53 +1764,13 @@ export const HerdBossImporter: PlatformImporter = {
         }
       }
     }
+}
 
-    // PASS 2: Resolve all Sire/Dam references (synthesizing foundation/reference ancestors when external)
-    let parentLinksResolved = 0;
-    let placeholderAncestorsCreated = 0;
-
-    const resolveOrCreateAncestor = (
-      species: string,
-      refRaw: string,
-      expectedSex: 'Male' | 'Female',
-      defaultBreed: string,
-      disallowSelfId: string
-    ): string => {
-      const cleanRef = refRaw.trim();
-      if (!cleanRef || /^(?:unknown|none|n\/a|na|null|-|0)$/i.test(cleanRef)) return '';
-
-      const existingId = animalLookup.get(`${species.toLowerCase()}::${cleanRef.toLowerCase()}`);
-      if (existingId && existingId !== disallowSelfId) {
-        return existingId;
-      }
-
-      // Synthesize a clean Reference / Foundation Ancestor so zero pedigree history is lost
-      const ancId = deterministicEntityId('ancestor', species, `${expectedSex}-${cleanRef}`);
-      if (ancId === disallowSelfId) return '';
-
-      if (!animalsById.has(ancId)) {
-        const looksLikeCode = /^[A-Z0-9#-]{1,12}$/i.test(cleanRef) && /\d/.test(cleanRef);
-        const anc: Animal = createEmptyAnimal({
-          id: ancId,
-          tattoo: looksLikeCode ? cleanRef : '',
-          name: cleanRef,
-          species,
-          breed: defaultBreed,
-          sex: expectedSex,
-          status: 'Retired',
-          archived: true,
-          notes: 'Reference ancestor synthesized from HerdBoss pedigree link.',
-          createdAt: ts,
-          updatedAt: ts,
-        });
-        animalsById.set(ancId, anc);
-        registerLookupToken(species, cleanRef, ancId);
-        placeholderAncestorsCreated++;
-      }
-      return ancId;
-    };
-
-    for (const link of pendingLineage) {
+// PASS 2: resolve every Sire/Dam reference against the indexed animals.
+function resolveSireDamReferences(state: HerdBossImportRunState): void {
+  const { animalsById, pendingLineage, resolveOrCreateAncestor } = state;
+  let parentLinksResolved = state.parentLinksResolved;
+for (const link of pendingLineage) {
       const subject = animalsById.get(link.animalId);
       if (!subject) continue;
 
@@ -1774,32 +1862,15 @@ export const HerdBossImporter: PlatformImporter = {
         }
       }
     }
+  state.parentLinksResolved = parentLinksResolved;
+}
 
-    // Helper to resolve an animal across imported + existing workspace animals
-    const findAnimalByAnyToken = (rawToken: string, preferredSpecies?: string): Animal | undefined => {
-      const clean = rawToken.trim().toLowerCase();
-      if (!clean) return undefined;
-
-      if (preferredSpecies) {
-        const id = animalLookup.get(`${preferredSpecies.toLowerCase()}::${clean}`);
-        if (id) {
-          return (
-            animalsById.get(id) || existingSnapshot.animals.find((a) => a.id === id)
-          );
-        }
-      }
-
-      for (const [key, id] of animalLookup.entries()) {
-        if (key.endsWith(`::${clean}`)) {
-          return (
-            animalsById.get(id) || existingSnapshot.animals.find((a) => a.id === id)
-          );
-        }
-      }
-      return undefined;
-    };
-
-    // PASS 3: Process Breedings, Weights, Treatments/Care, Notes/Tasks, and Shows across both ZIPs
+// PASS 3: breedings, weights, treatments/care, notes/tasks and shows.
+function importSecondaryRecords(state: HerdBossImportRunState): void {
+  const { animalsById, breedings, careLogs, classifiedTables, ensureSpecies, findAnimalByAnyToken, queueBinaryImageForAnimal, recordDeferredImageForAnimal, resolveImageEntry, resolveOrCreateAncestor, shows, tasks, ts, workingSpeciesProfiles } = state;
+  let deferredManifestRowCount = state.deferredManifestRowCount;
+  let missingPhotoZipRefsCount = state.missingPhotoZipRefsCount;
+// PASS 3: Process Breedings, Weights, Treatments/Care, Notes/Tasks, and Shows across both ZIPs
     for (const item of classifiedTables) {
       const { table, classification, usedCols } = item;
 
@@ -2307,8 +2378,17 @@ export const HerdBossImporter: PlatformImporter = {
         });
       }
     }
+  state.deferredManifestRowCount = deferredManifestRowCount;
+  state.missingPhotoZipRefsCount = missingPhotoZipRefsCount;
+}
 
-    // Resolve inline photo columns collected during Pass 1
+// Photo staging, the QA diagnostics and the preview handed back to the caller.
+function stagePhotosAndFinishImport(state: HerdBossImportRunState): PlatformImportPreview {
+  const { animalsById, archiveNames, breedings, cagesByKey, careLogs, claimedImagePaths, classifiedTables, deferredManifestRowCount, deferredMediaSampleNames, diagnostics, entryParseErrors, existingSnapshot, findAnimalByAnyToken, imageArchiveEntries, inlinePhotoRefs, matchedExistingByAnimalId, newSpeciesProfiles, options, parentLinksResolved, perAnimalImages, placeholderAncestorsCreated, queueBinaryImageForAnimal, queuedImagesByAnimal, recordDeferredImageForAnimal, resolveImageEntry, shows, speciesDetectedSet, tasks, warnings, workingSpeciesProfiles } = state;
+  let deferredMediaBytes = state.deferredMediaBytes;
+  let deferredMediaCount = state.deferredMediaCount;
+  let missingPhotoZipRefsCount = state.missingPhotoZipRefsCount;
+// Resolve inline photo columns collected during Pass 1
     for (const inlineRef of inlinePhotoRefs) {
       const matchedEntry = resolveImageEntry(
         inlineRef.rawPhotoRef,
@@ -2327,8 +2407,7 @@ export const HerdBossImporter: PlatformImporter = {
         recordDeferredImageForAnimal(inlineRef.animalId, inlineRef.rawPhotoRef);
       }
     }
-
-    // Match any remaining binary ZIP image entries (e.g. `photos/1042/side.jpg` or `OR-101_2.jpg`)
+// Match any remaining binary ZIP image entries (e.g. `photos/1042/side.jpg` or `OR-101_2.jpg`)
     // directly to animals so multi-image folders/prefixes import even without a CSV manifest.
     for (const imgEntry of imageArchiveEntries) {
       const entryKey = `${imgEntry.archiveName}::${imgEntry.entryPath}`;
@@ -2377,13 +2456,11 @@ export const HerdBossImporter: PlatformImporter = {
         }
       }
     }
-
-    // Materialize `stagedPhotos` ordered per animal with deterministic IDs
+// Materialize `stagedPhotos` ordered per animal with deterministic IDs
     const stagedPhotos: StagedImportedPhoto[] = [];
-    let stagedPhotosRawBytes = 0;
-    const existingPhotosList = existingSnapshot.animalPhotos ?? [];
-
-    for (const [animalId, queuedList] of queuedImagesByAnimal.entries()) {
+let stagedPhotosRawBytes = 0;
+const existingPhotosList = existingSnapshot.animalPhotos ?? [];
+for (const [animalId, queuedList] of queuedImagesByAnimal.entries()) {
       const ownerAnimal =
         animalsById.get(animalId) || existingSnapshot.animals.find((a) => a.id === animalId);
       if (!ownerAnimal || queuedList.length === 0) continue;
@@ -2422,9 +2499,8 @@ export const HerdBossImporter: PlatformImporter = {
         });
       });
     }
-
-    let animalsWithMultipleImagesCount = 0;
-    for (const [animalId, imgSet] of perAnimalImages.entries()) {
+let animalsWithMultipleImagesCount = 0;
+for (const [animalId, imgSet] of perAnimalImages.entries()) {
       if (imgSet.size >= 2) {
         animalsWithMultipleImagesCount++;
       }
@@ -2439,20 +2515,18 @@ export const HerdBossImporter: PlatformImporter = {
         }
       }
     }
-
-    // Build preexisting animal contradiction items now that all Sire/Dam, Weight, and Note fields are resolved!
+// Build preexisting animal contradiction items now that all Sire/Dam, Weight, and Note fields are resolved!
     const allKnownAnimalsById = new Map<string, Animal>();
-    for (const ex of existingSnapshot.animals) {
+for (const ex of existingSnapshot.animals) {
       allKnownAnimalsById.set(ex.id, ex);
     }
-    for (const inc of animalsById.values()) {
+for (const inc of animalsById.values()) {
       if (!allKnownAnimalsById.has(inc.id)) {
         allKnownAnimalsById.set(inc.id, inc);
       }
     }
-
-    const conflicts: AnimalImportConflict[] = [];
-    for (const [animalId, match] of matchedExistingByAnimalId.entries()) {
+const conflicts: AnimalImportConflict[] = [];
+for (const [animalId, match] of matchedExistingByAnimalId.entries()) {
       const incomingAnimal = animalsById.get(animalId);
       if (!incomingAnimal) continue;
       const contradictions = buildAnimalContradictions(match.animal, incomingAnimal, {
@@ -2473,8 +2547,7 @@ export const HerdBossImporter: PlatformImporter = {
         });
       }
     }
-
-    // Build table diagnostics & QA schema report (privacy-safe: filenames, row counts, and column headers only!)
+// Build table diagnostics & QA schema report (privacy-safe: filenames, row counts, and column headers only!)
     for (const { table, classification, usedCols } of classifiedTables) {
       const matchedColumns = table.headers.filter((h) => usedCols.has(h));
       const unmappedColumns = table.headers.filter((h) => !usedCols.has(h));
@@ -2488,8 +2561,7 @@ export const HerdBossImporter: PlatformImporter = {
         unmappedColumns,
       });
     }
-
-    if (entryParseErrors.length > 0) {
+if (entryParseErrors.length > 0) {
       const first = entryParseErrors[0];
       const where = `${first.entryPath} (${first.archiveName})`;
       warnings.push(
@@ -2498,8 +2570,7 @@ export const HerdBossImporter: PlatformImporter = {
           : `${entryParseErrors.length} entries could not be read: ${where} — ${first.detail}. Every other entry was still imported.`
       );
     }
-
-    if (animalsById.size === 0 && breedings.length === 0 && careLogs.length === 0 && stagedPhotos.length === 0) {
+if (animalsById.size === 0 && breedings.length === 0 && careLogs.length === 0 && stagedPhotos.length === 0) {
       if (deferredMediaSampleNames.some((n) => /\.(?:xlsx?|docx?|pdf|sqlite3?|db)$/i.test(n))) {
         warnings.push(
           'Detected binary spreadsheet, document, or database files (.xlsx, .xls, .pdf, .docx, or .sqlite) with no CSV/JSON animal tables. Export your herd as CSV/UTF-8 CSV or switch to the "Universal Pedigree / Evans .HTM / Spreadsheets" importer.'
@@ -2518,9 +2589,8 @@ export const HerdBossImporter: PlatformImporter = {
         `Detected ${missingPhotoZipRefsCount} animal photo reference(s) in your CSV data, but no image files are staged yet. Add the companion HerdBoss Photos .ZIP above if you'd like to import & optimize those photos automatically.`
       );
     }
-
-    const reportLines: string[] = [
-      `Importer: ${this.name}`,
+const reportLines: string[] = [
+      `Importer: ${HerdBossImporter.name}`,
       `Archives (${archiveNames.length}): ${archiveNames.join(', ')}`,
       `Existing Animals Matched: ${matchedExistingByAnimalId.size} (${conflicts.length} with data contradictions)`,
       `Matched Animal Photos Staged for Optimization: ${stagedPhotos.length} (${stagedPhotosRawBytes} raw bytes)`,
@@ -2535,10 +2605,9 @@ export const HerdBossImporter: PlatformImporter = {
           }`
       ),
     ];
-
-    return {
-      platformId: this.id,
-      platformName: this.name,
+return {
+      platformId: HerdBossImporter.id,
+      platformName: HerdBossImporter.name,
       archiveNames,
       diagnostics,
       stagedPhotos,
@@ -2564,5 +2633,20 @@ export const HerdBossImporter: PlatformImporter = {
       shows,
       schemaDiagnosticReport: reportLines.join('\n'),
     };
-  },
-};
+  state.deferredMediaBytes = deferredMediaBytes;
+  state.deferredMediaCount = deferredMediaCount;
+  state.missingPhotoZipRefsCount = missingPhotoZipRefsCount;
+}
+
+/** Runs one HerdBoss import: index, the three ordered passes, then photos and QA. */
+function runHerdBossImport(
+  inputs: RawArchiveInput[],
+  existingSnapshot: WorkspaceSnapshot,
+  options: ImporterRunOptions
+): PlatformImportPreview {
+  const state = prepareHerdBossImport(inputs, existingSnapshot, options);
+  importPrimaryTables(state);
+  resolveSireDamReferences(state);
+  importSecondaryRecords(state);
+  return stagePhotosAndFinishImport(state);
+}
