@@ -297,6 +297,16 @@ lockfile is stale or a dependency change is intentional.
 | 9 | Pages subpath build | `npm run build -- --base="/<repo-name>/"` then assert `dist/robots.txt`, `dist/sitemap.xml`, manifest `start_url`/`scope`/`id` of `./`, subpath asset + manifest references in `index.html`; re-run the root build afterwards to leave `dist/` in root form |
 | 9b | Site identity | `npm run verify:site-identity -- --base="/<repo-name>/"` — run on step 9's subpath build, before the root rebuild; fails when the canonical link, the `robots.txt` sitemap URL, the `sitemap.xml` `<loc>` or the `404.html` redirect (meta refresh, script redirect or fallback link) disagrees with `--base`. `deploy-pages.yml` runs the same gate under Bun: `bun scripts/verify-site-identity.ts --base="…"` |
 
+Per-area shards, for a runner that cannot finish the aggregate inside one shell: `npm run coverage:domain`,
+`coverage:components`, `coverage:storage`, `coverage:hooks` and `coverage:engine` run one area's test
+files with coverage scoped to that area, so a five-minute command gets an answer instead of a timeout.
+A shard is a slice, not a gate: it reports coverage and enforces no floor, because every other area's
+tests cover this area too and the whole-suite number is the only honest one (engine reads 38.23%
+statements alone against 76.46% in the aggregate, storage 69.94% against 73.40%). Measured 2026-12-01 on
+Node 24.22.1: domain 31s / 90 files / 833 tests, components 118s / 48 / 474, hooks 39s / 70 / 580,
+storage 54s / 38 / 343, engine 3s / 10 / 112, against 208.5s for the whole 267-file suite — and that
+suite, inside `verify:coverage`, is still the only run that decides whether the floors hold.
+
 Every Phase 1 row reports one status, even when its tool is absent from this environment:
 `RAN <exit code>`, `FAILED <first failing line>`, or `BLOCKED <missing tool, permission or SDK> → <what unblocks it>`.
 Never omit a row because a tool is missing, never report `RAN` without running the command,
