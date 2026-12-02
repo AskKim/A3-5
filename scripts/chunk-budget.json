@@ -9,8 +9,13 @@
     "ledger-prose",
     "prompts-prose"
   ],
+<<<<<<< HEAD
   "dataChunkKiB": 2222,
   "dataPrecacheKiB": 645,
+=======
+  "dataChunkKiB": 2215,
+  "dataPrecacheKiB": 646,
+>>>>>>> a201e9665f9707f1576047e04019f82e30078cd5
   "boot": {
     "maxChunks": 31,
     "maxKiB": 1277,
