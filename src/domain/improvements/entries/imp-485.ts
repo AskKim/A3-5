@@ -34,6 +34,11 @@ export const IMP_485: ImprovementEntry = {
     'src/engine/primitives/index.ts',
     'src/engine/storage/crossTabSync.ts',
     'src/storage/crashLogger.ts',
+    'src/domain/models.ts',
+    'src/engine/bridge/platformBridge.ts',
+    'src/engine/storage/opfsStream.ts',
+    'src/native/pedigreeBridge.ts',
+    'src/components/SpeciesDashboardScreen.tsx',
     'src/engine/__tests__/randomToken.test.ts',
     'EXTRACTION_INVENTORY.md',
   ],
@@ -53,6 +58,26 @@ export const IMP_485: ImprovementEntry = {
     {
       filePath: 'src/storage/crashLogger.ts',
       requiredSubstrings: ['randomHexToken(4)'],
+    },
+    {
+      filePath: 'src/domain/models.ts',
+      requiredSubstrings: ['randomHexToken(16)'],
+    },
+    {
+      filePath: 'src/engine/bridge/platformBridge.ts',
+      requiredSubstrings: ['randomHexToken(6)'],
+    },
+    {
+      filePath: 'src/engine/storage/opfsStream.ts',
+      requiredSubstrings: ['randomHexToken(5)'],
+    },
+    {
+      filePath: 'src/native/pedigreeBridge.ts',
+      requiredSubstrings: ['randomHexToken(6)'],
+    },
+    {
+      filePath: 'src/components/SpeciesDashboardScreen.tsx',
+      requiredSubstrings: ['randomHexToken(3)'],
     },
   ],
 };

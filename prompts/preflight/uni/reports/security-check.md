@@ -217,3 +217,12 @@ deliberately does not hold, so they are listed here for the owner to press.
 APK byte-level signing fingerprint (no JDK 17 / Android SDK here), and alert **dismissals**, which
 need `security_events` at write. Both are unchanged from run 4 and both are recorded rather than
 guessed.
+
+### The five sites the alert list never showed
+
+Grepping `Math.random` after IMP-485 found five more id generators the scanner had never flagged,
+because they sit on paths CodeQL does not trace from a security-shaped sink: `generateUuid`'s
+no-`randomUUID` fallback (`models.ts`), both native/bridge request ids (`pedigreeBridge.ts`,
+`platformBridge.ts`), the OPFS temporary-file name (`opfsStream.ts`) and the e-leg attachment id
+(`SpeciesDashboardScreen.tsx`). All five now call `randomHexToken`, and IMP-485's files and
+invariants cover them. `src/` has no `Math.random` left outside tests and entry prose.

@@ -15,6 +15,7 @@
  * clean 1:1 compatibility with JSON, CSV, Evans .HTM, and PDF exports.
  */
 
+import { randomHexToken } from '../engine/primitives/randomToken';
 import type { ImageOptimizationPresetId } from './imageOptimizationSpec';
 import type { CustomThemeColors } from './themePalette';
 
@@ -2036,11 +2037,13 @@ export function generateUuid(): string {
   if (typeof globalThis !== 'undefined' && globalThis.crypto?.randomUUID) {
     return globalThis.crypto.randomUUID();
   }
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (ch) => {
-    const r = (Math.random() * 16) | 0;
-    const v = ch === 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
+  // The fallback is the CSPRNG token helper rather than `Math.random`: a record id is the value a
+  // merge resolves a conflict by, so it must not be predictable from the id beside it.
+  const hex = randomHexToken(16);
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(
+    17,
+    20
+  )}-${hex.slice(20, 32)}`;
 }
 
 let coreClockSkewMs = 0;
