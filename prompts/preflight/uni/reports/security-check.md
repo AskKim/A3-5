@@ -456,9 +456,16 @@ jobs:
 **Missing capability: GitHub must assign hosted runners for `AskKim/A3-5` again.** Nothing the
 repository, this token, a JDK or an Android SDK can supply changes that, and no workaround inside the
 repo would produce a real conclusion — a local run is exactly the "it passed locally" this mission
-will not accept as a substitute. When Actions recovers the two queued re-runs resume on their own and
-become the completed CI and APK conclusions for `3990bf8c`; when run creation resumes, the newest tip
-`1e934fe7` gets its own runs, and its CI will exercise the `IMP-525` rationale keys this run landed.
+will not accept as a substitute. When Actions recovers, the newest tip gets its runs and the
+`IMP-525` rationale keys this run landed are exercised by them.
+
+**Measured again at 16:49Z, the outage had deepened, not cleared:** `githubstatus.com` moved from
+`degraded_performance` to **Actions: partial outage**, and run creation for a push is not reliable —
+the runs for `f8b8aa79` and for `f9df04dd` (the preflight repair) were never created, while `30068dd1`
+and `3ae56bee` did get their push runs in the same window. Three `workflow_dispatch` calls for the APK
+workflow — two at 16:13Z and 16:37Z, one at 16:50Z, each answering `HTTP 204` — created no run at all,
+which is why no APK conclusion exists for a tip newer than `43183786`. The gap is the platform's, and
+the last thing it needs is another local pass dressed up as a workflow result.
 
 ### After the recovery: a green CI at last, and the preflight red it exposed
 
