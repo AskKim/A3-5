@@ -26,8 +26,8 @@ import {
   FRAMEWORK_MODULE_IDS,
   MODULE_BUILD_PAYLOADS,
   MODULE_BUILD_STUBS,
-  MODULE_SHARED_CODE,
 } from '../src/app/moduleHiderIds';
+import { MODULE_SHARED_CODE } from '../src/app/moduleSharedCode';
 import { loadRouteSources, resolveStubModule } from './hidden-omission-plan';
 import { moduleHidabilityGaps } from './module-hidability';
 

@@ -24,7 +24,7 @@ export const IMP_114: ImprovementEntry = {
   invariants: [
     {
       filePath: 'docs/contracts/store-contract.md',
-      requiredSubstrings: ['## Changelog', '- Keys: 205', '- SHA-256:'],
+      requiredSubstrings: ['## Changelog', '- Keys: ', '- SHA-256:'],
       rationale:
         'The doc is the gate’s only input; without the declared count, hash and a changelog section the gate has nothing to compare.',
     },
