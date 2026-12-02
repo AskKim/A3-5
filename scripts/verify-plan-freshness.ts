@@ -63,7 +63,8 @@ const CREATION_VERB = /\b(?:add|adds|create|creates|created|creating|new|introdu
  * Both halves are required: the verb says the path was deleted, and a resolvable commit says when —
  * a row that only drops the path still reads like the copy-paste this gate exists to catch.
  */
-const DELETION_VERB = /\b(?:deleted?|deletes|deleting|removed?|removes|removing|dropped?|drops|retired|superseded)\b/i;
+const DELETION_VERB =
+  /\b(?:deleted?|deletes|deleting|removed?|removes|removing|dropped?|drops|retired|superseded)\b|\bno longer (?:exists|present|there)\b|\b(?:does|no longer) not exist\b/i;
 const COMMIT_TOKEN = /\b[0-9a-f]{7,40}\b/g;
 const knownCommit = (() => {
   const cache = new Map<string, boolean>();

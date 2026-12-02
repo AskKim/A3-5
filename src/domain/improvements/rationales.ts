@@ -453,7 +453,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'SpeciesProfile must carry optional BreedScheduleOverride entries normalized deterministically in pure TypeScript.',
   'IMP-029#src/domain/taskMaster.ts#1':
     'Breed override resolution, AFTER_BIRTH task date recalculation, and Missed breeding task cleanup helpers must remain pure and reusable.',
-  'IMP-029#src/storage/webSqliteAdapter.ts#1':
+  'IMP-029#src/storage/webSqliteSchema.ts#1':
     'SQLite schema and migrations must persist species breedOverrides across reloads.',
   'IMP-029#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose queued FIFO mutations for post-birth task recalculation and one-click breeding task outcome checkoffs with cleanup.',
@@ -527,7 +527,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TS facility board grouping, feedlot rollups, and UTC calendar maintenance evaluators must remain DOM-free.',
   'IMP-036#src/domain/batchPrint.ts#1':
     '8-up batch cage cards must support scannable QR profile codes via includeQrCodes.',
-  'IMP-036#src/storage/webSqliteAdapter.ts#1':
+  'IMP-036#src/storage/webSqliteSchema.ts#1':
     'SQLite cages table and idempotent migrations must persist housing type, feedlot inventory, and maintenance schedule columns.',
   'IMP-036#src/components/FacilityPenBoard.tsx#1':
     'Visual Hutch-Row & Pasture Board must display grouped pens, feedlot controls, maintenance checkoffs, and QR cage card printing.',
@@ -575,6 +575,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Canonical show award codes, E-Leg attachment types, and ShowEvent.results schema must stay intact.',
   'IMP-041#src/domain/showResults.ts#1':
     'Pure TS show results normalization, XSS-safe E-Leg attachment sanitization, leg delta reconciliation, and GC progress calculation must remain zero-DOM.',
+  'IMP-041#src/storage/webSqliteSchema.ts#1':
+    "The `results_json` column is part of the shipped schema, so the invariant now names it in `src/storage/webSqliteSchema.ts` where the column list and the ALTER pass live; the adapter half of the same promise keeps `normalizeShowResults`.",
   'IMP-041#src/storage/webSqliteAdapter.ts#1':
     'SQLite shows table and idempotent schema migration must persist and normalize results_json.',
   'IMP-041#src/hooks/useWorkspaceStore.ts#1':
@@ -605,7 +607,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Target weight curve points and litter weight-gain milestone types/normalizers must remain intact on SpeciesProfile and BreedingRecord.',
   'IMP-043#src/domain/growthAnalytics.ts#1':
     'Pure TS growth, seasonal litter survival, cohort benchmark, and comparative ADG engine must stay zero-DOM.',
-  'IMP-043#src/storage/webSqliteAdapter.ts#1':
+  'IMP-043#src/storage/webSqliteSchema.ts#1':
     'SQLite schema and idempotent migrations must persist species target curves and breeding litter milestones.',
   'IMP-043#src/hooks/useWorkspaceStore.ts#1':
     'Store must persist species target weight curves, litter milestones, and launch preselected multi-animal growth comparisons.',
@@ -721,7 +723,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TS LAN P2P CP-LAN1 signaling codec, wire delta framing, and reconciliation summary helpers must remain intact.',
   'IMP-051#src/storage/p2pLanChannel.ts#1':
     'Zero-server WebRTC DataChannel (iceServers: []) and Sync Folder reconciliation bridge must remain wired.',
-  'IMP-051#src/storage/webSqliteAdapter.ts#1':
+  'IMP-051#src/storage/webSqliteSchema.ts#1':
     'SQLite barn_tasks table must persist and hydrate startDateIso across reloads.',
   'IMP-051#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose serialized mutations for Gantt rescheduling, smart priority escalation, and P2P outbox reconciliation.',
@@ -747,6 +749,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Rolldown code-splitting must isolate vendor chunks and consolidate lucide-react micro-chunks.',
   'IMP-052#src/engine/binaryEncoding.ts#1':
     'Pure TS binary/base64/dataURL encoding helpers must stay decoupled from fflate and DOM.',
+  'IMP-052#src/storage/webSqliteSchema.ts#1':
+    "The atomic-migration tokens (`PRAGMA table_info(`, `BEGIN TRANSACTION;`, `ROLLBACK;`) live in the extracted migration module, so this invariant names them in `src/storage/webSqliteSchema.ts`; the adapter half still proves the lightweight snapshot load.",
   'IMP-052#src/storage/webSqliteAdapter.ts#1':
     'SQLite migrations must be version-gated, PRAGMA-checked, atomic, and memory-bounded during pre-upgrade backups.',
   'IMP-052#src/storage/storageProbes.ts#1':
@@ -779,7 +783,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TypeScript zero-server showcase HTML + stock sheet generator must stay decoupled from DOM.',
   'IMP-054#src/domain/exporters/registry.ts#1':
     'Import/Export Hub exporter registry must retain breeder-showcase-html.',
-  'IMP-054#src/storage/webSqliteAdapter.ts#1':
+  'IMP-054#src/storage/webSqliteSchema.ts#1':
     'SQLite schema v7+ must persist and migrate For-Sale columns and contact settings atomically.',
   'IMP-054#src/components/AnimalEditorModal.tsx#1':
     'Animal editor must expose For-Sale toggle, asking price, and buyer-facing listing notes.',
@@ -843,6 +847,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'BarnSettings must preserve the optional enableJudgeNotebook flag alongside Judge domain interfaces.',
   'IMP-059#src/domain/judgeNotebook.ts#1':
     'Pure TypeScript Judge Notebook conflict checks, mileage/expense calculations, CSV exports, and XSS-safe HTML contracts must remain DOM-free.',
+  'IMP-059#src/storage/webSqliteSchema.ts#1':
+    "The version stamp is now defined in `src/storage/webSqliteSchema.ts`, so this invariant names `SQLITE_SCHEMA_VERSION = 10` there; the adapter half still names the three judge tables it clears and rehydrates.",
   'IMP-059#src/storage/webSqliteAdapter.ts#1':
     'SQLite schema v9 must create and migrate judge_clubs, judge_assignments, and judge_expenses.',
   'IMP-059#src/storage/sqliteSnapshotReaders.ts#1':
@@ -1629,7 +1635,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the two suites could be deleted while the global gate still passed.',
   'IMP-160#src/components/__tests__/healthAndSettingsPanels.render.test.tsx#1':
     'These assertions are the only proof that the guide filter widens, the identity field writes through and the add-species handoff is consumed; without them the suite would only count mounts.',
-  'IMP-161#src/storage/webSqliteAdapter.ts#1':
+  'IMP-161#src/storage/webSqliteRuntime.ts#1':
     'A static import of sql.js or its WASM URL puts the 58 KB vendor-sql chunk back in the modulepreload graph and starts the WASM download with the boot shell; both must stay dynamic imports resolved on the first storage call.',
   'IMP-162#vitest.config.ts#1':
     'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the suites could be deleted while the global gate still passed.',
@@ -1835,7 +1841,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The permission footprint is a literal allowlist, so the parked lock can only add USE_BIOMETRIC by editing this list deliberately — a manifest permission added without that edit fails the gate instead of shipping silently.',
   'IMP-204#src/storage/__tests__/quotaRecovery.test.ts#1':
     'These four cases are the decisions this suite exists to protect — which cleanup a failed write triggers, that a non-primary write leaves the fallback alone, that a non-quota abort is not retried, and that a never-granted lock still lets the write through. Deleting or renaming one would drop the proof while the suite still passed.',
-  'IMP-205#src/storage/webSqliteAdapter.ts#1':
+  'IMP-205#src/storage/webSqliteSchema.ts#1':
     'The matrix builds its fixtures from these two exports; without them the test would have to duplicate the ALTER list, and a new migration column could ship without the suite seeing it.',
   'IMP-205#src/storage/__tests__/schemaMigrations.test.ts#1':
     'These three cases are the contract: every historical version converges, a newer database is never downgraded, and a failed migration still leaves the rows the pre-reset dump would salvage.',
@@ -2047,7 +2053,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The inventory is the extraction map; a contract name that does not exist makes the extraction read as if the storage boundary were already branded.',
   'IMP-238#src/domain/__tests__/herdBossPhotoStaging.test.ts#1':
     'The two folder paths are the regression for the shared-photo defect; the deferred-sample list and the missing-archive warning are the counters that stop a lost photo from being silent.',
-  'IMP-238#src/domain/importers/herdBossImporter.ts#1':
+  'IMP-238#src/domain/importers/herdBossRunState.ts#1':
     'Removing this guard silently restores one image being staged onto two animals as their primary photo, which no other test notices.',
   'IMP-238#vitest.config.ts#1':
     'The domain floors this slice raised, and the global floors it measured against, pinned once in the newest entry so a later ratchet edits one place; older entries carry shape tokens.',
@@ -2059,7 +2065,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The breed-override save, the empty-species removal gate and the confirmed delete are the three writes that change schedules or remove a species; a renamed button should fail the suite rather than let those paths go unexercised.',
   'IMP-241#src/storage/sqliteSchema.ts#1':
     'This DDL is shared with the native SQLite adapters; a legacy table name reappearing here would create an empty table beside the renamed one and silently empty a herd.',
-  'IMP-241#src/storage/webSqliteAdapter.ts#1':
+  'IMP-241#src/storage/webSqliteSchema.ts#1':
     'The rename must run before the DDL, must be existence-guarded so a second boot is a no-op, and must invalidate the column cache or the ALTER pass re-adds a column that already exists.',
   'IMP-241#src/storage/__tests__/schemaMigrations.test.ts#1':
     'The matrix is the only proof that a pre-rename database survives; if the fixtures stop being built with the old names the rename path is never exercised again.',
@@ -2441,7 +2447,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Read-only by default and opt-in to write, so a stale hash is reported with its replacement instead of being silently pinned.',
   'IMP-342#scripts/verify-sweep-hygiene.ts#1':
     'A named /tmp file is what made one sweep report another process result, and the Node range is what CI and the package must agree on.',
-  'IMP-343#src/storage/webSqliteAdapter.ts#1':
+  'IMP-343#src/storage/webSqlitePhotoReads.ts#1':
     'An id-less call that reaches the table again restores the whole-photo-table hydration peak the audit reported.',
   'IMP-343#src/domain/backupVault.ts#1':
     'The streamed envelope is only bounded while it iterates the snapshot in chunks; stringifying it first brings back the copies.',
@@ -3402,6 +3408,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`205-key public surface`, `1,726`) are what keep that promise in `src/hooks/workspaceStore/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-529#src/domain/importers/herdBossImporter.ts#1':
     'The importer is now a runner over named passes, so a failure names the pass that broke instead of one anonymous import body.',
+  'IMP-529#src/domain/importers/herdBossRunState.ts#1':
+    'Preparation moved to its own module so the tables can name the state it returns without importing the importer back; the exported type is what keeps both passes on one shape.',
   'IMP-531#sites/README.md#1':
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`## What each file does`, `npm run sites:stage`, `gitignored`) are what keep that promise in `sites/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-531#.github/WORKFLOWS_GUIDE.md#1':
@@ -3462,6 +3470,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-548#src/domain/syncOutbox.ts#1': "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): it names the tokens that keep that promise in `src/domain/syncOutbox.ts`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-548#src/domain/syncOutbox/diffing.ts#1': "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): it names the tokens that keep that promise in `src/domain/syncOutbox/diffing.ts`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-548#src/domain/syncOutbox/merge.ts#1': "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): it names the tokens that keep that promise in `src/domain/syncOutbox/merge.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-552#src/storage/webSqliteAdapter.ts#1':
+    "The check is one invariant of IMP-552 (`The Web SQLite Adapter Is Its Migrations, Its Engine Loader And Its Photo Readers`): it names the three module imports and re-exports that keep every call site on the adapter path while the definitions live elsewhere; it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-552#src/storage/webSqliteRuntime.ts#1':
+    "The check is one invariant of IMP-552 (`The Web SQLite Adapter Is Its Migrations, Its Engine Loader And Its Photo Readers`): it keeps both `sql.js` imports dynamic and the single memoized `createSqlJsStatic` entry point, so the WASM chunk stays out of the boot graph; it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-552#src/storage/webSqliteSchema.ts#1':
+    "The check is one invariant of IMP-552 (`The Web SQLite Adapter Is Its Migrations, Its Engine Loader And Its Photo Readers`): it keeps the schema version, the ALTER ladder and the migration entry points in the module that now owns migration order; it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-552#src/storage/webSqlitePhotoReads.ts#1':
+    "The check is one invariant of IMP-552 (`The Web SQLite Adapter Is Its Migrations, Its Engine Loader And Its Photo Readers`): it keeps the six photo readers parameterised on `db` and `fallbackSnapshot` instead of reaching back into the adapter class; it is evaluated with the entry rather than duplicated beside it.",
   'IMP-551#src/engine/storage/trackedTransaction.ts#1': "The runner is the one place a storage transaction is tracked and settled now: if `runTrackedTx` or its `errorMessage` option disappear, each site would be wiring `tx.oncomplete`/`onerror`/`onabort` by hand again and a failed write would report nothing.",
   'IMP-551#src/storage/crashLogger.ts#1': "The diagnostic logger is the sharpest case: its four transactions resolve on failure so logging never throws, and the only thing that still proves the fold is that each call goes through `runTrackedTx` with its own message.",
   'IMP-553#src/features/viewport/zoomFocalPoint.ts#1': "The shared focal-point sum is the whole point of the seam: if `computeZoomAnchor` or `computeZoomScrollTargets` disappear, both screens go back to hand-writing the projection and scroll placement that used to drift.",
