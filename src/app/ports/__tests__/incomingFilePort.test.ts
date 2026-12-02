@@ -4,9 +4,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SHARE_INBOX_NAME_HEADER, shareInboxKey } from '../../../domain/shareTargetInbox';
+import { SHARE_INTAKE_MESSAGE_TYPE } from '../../../domain/shareTargetIntake';
+import { logDiagnosticEvent } from '../../../storage/crashLogger';
 import {
+  applyShareIntakeNotice,
   collectSharedTargetFiles,
   defaultIncomingFilePort,
   deliverLaunchedWebFile,
@@ -19,6 +22,10 @@ import {
   type IncomingFilePort,
 } from '../incomingFile';
 import { pedigreeBridge } from '../../../native/pedigreeBridge';
+
+// The notice handler is judged by what it records: the real logger writes to localStorage, and the
+// assertion here is the entry it asks for, not where it lands.
+vi.mock('../../../storage/crashLogger', () => ({ logDiagnosticEvent: vi.fn() }));
 
 afterEach(() => {
   resetIncomingFilePort();
@@ -126,6 +133,62 @@ describe('incoming file port', () => {
     expect(
       await nativeIncomingFilePort.toFile({ filename: 'x.json', mimeType: 'text/plain', source: 'view' })
     ).toBeNull();
+  });
+});
+
+describe('share intake notices from the service worker', () => {
+  const emptyCache = () => ({
+    keys: async () => [],
+    match: async () => undefined,
+    put: async () => undefined,
+    delete: async () => false,
+  });
+
+  beforeEach(() => {
+    vi.mocked(logDiagnosticEvent).mockClear();
+    vi.stubGlobal('caches', { open: async () => emptyCache() });
+  });
+
+  it('records a parked share so the import hub has an entry to explain it', async () => {
+    const handled = applyShareIntakeNotice({
+      type: SHARE_INTAKE_MESSAGE_TYPE,
+      result: { status: 'accepted', fileCount: 2, totalBytes: 10, skippedCount: 0 },
+    });
+
+    expect(handled).toBe(true);
+    expect(vi.mocked(logDiagnosticEvent)).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: 'info',
+        category: 'storage',
+        message: 'Share intake: 2 shared files parked for import',
+      })
+    );
+  });
+
+  it('records a refused share as a warning instead of dropping it', () => {
+    const handled = applyShareIntakeNotice({
+      type: SHARE_INTAKE_MESSAGE_TYPE,
+      result: { status: 'rejected', reason: 'text-only' },
+    });
+
+    expect(handled).toBe(true);
+    expect(vi.mocked(logDiagnosticEvent)).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: 'warn',
+        message: 'Share intake: A shared link or text arrived; only files can be imported',
+      })
+    );
+  });
+
+  it('ignores a message it did not build itself', () => {
+    expect(applyShareIntakeNotice({ type: 'SKIP_WAITING' })).toBe(false);
+    expect(
+      applyShareIntakeNotice({
+        type: SHARE_INTAKE_MESSAGE_TYPE,
+        result: { status: 'rejected', reason: 'invented' },
+      })
+    ).toBe(false);
+    expect(vi.mocked(logDiagnosticEvent)).not.toHaveBeenCalled();
   });
 });
 

@@ -9,13 +9,17 @@ The cheap route through this repository. Every file an assistant is *required* t
 §1 with its measured cost, so "I did not read everything" stops being a reasonable shortcut. Nothing
 here replaces the rules it points at — it says which rule lives where, and what you may skip.
 
-## 1. Read these three, in this order (about 15k tokens)
+## 1. Read these three, in this order (about 16k tokens)
 
 | # | File | Bytes | Why |
 | --- | --- | --- | --- |
-| 1 | [`../AGENTS.md`](../../AGENTS.md) | 36,129 | Canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex / Freebuff. |
-| 2 | [`../prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | 10,930 | Binding on every platform: output protocol, execution and token rules, coding invariants. |
-| 3 | [`../GEMINI.md`](../../GEMINI.md) | 14,493 | Handoff and plan protocol: the `PLANS:` line, claims, auto-handoff schema, resume/cleanup. |
+| 1 | [`../AGENTS.md`](../../AGENTS.md) | 36,966 | Canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex / Freebuff. |
+| 2 | [`../prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | 12,491 | Binding on every platform: output protocol, execution and token rules, coding invariants. |
+| 3 | [`../GEMINI.md`](../../GEMINI.md) | 15,109 | Handoff and plan protocol: the `PLANS:` line, claims, auto-handoff schema, resume/cleanup. |
+
+The real per-request cost of this route is the sum of the three — **64,566 B**, not `AGENTS.md`
+alone — and it is what a platform pays before its first edit, so it is the number to watch when a
+rule grows.
 
 Run `npm run rules:load` once per session. It loads all three, prints the reply protocol they require,
 and writes the receipt `npm run verify:agent-config` compares against the files — a session that
@@ -25,15 +29,15 @@ skipped the load is the one shortcut nothing else can see.
 
 | Platform | File it reads | Bytes |
 | --- | --- | --- |
-| Codex / Freebuff / generic | `AGENTS.md` | 36,129 |
-| Gemini / AI Studio | `GEMINI.md` | 14,493 |
-| Claude Code | `CLAUDE.md` | 5,225 |
-| GitHub Copilot | `.github/copilot-instructions.md` | 4,577 |
-| Cursor | `.cursor/rules/project.mdc` | 3,827 |
-| Windsurf | `.windsurfrules` | 3,676 |
-| Cline | `.clinerules` | 4,272 |
-| Roo Code | `.roorules` | 4,350 |
-| Aider | `AGENTS.md` + `GEMINI.md` + master prompt via `read:` | 61,552 |
+| Codex / Freebuff / generic | `AGENTS.md` | 36,966 |
+| Gemini / AI Studio | `GEMINI.md` | 15,109 |
+| Claude Code | `CLAUDE.md` | 6,053 |
+| GitHub Copilot | `.github/copilot-instructions.md` | 5,647 |
+| Cursor | `.cursor/rules/project.mdc` | 4,655 |
+| Windsurf | `.windsurfrules` | 4,504 |
+| Cline | `.clinerules` | 5,100 |
+| Roo Code | `.roorules` | 5,178 |
+| Aider | `AGENTS.md` + `GEMINI.md` + master prompt via `read:` | 64,566 |
 
 Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree,
 `AGENTS.md` wins and the copy is the bug.
@@ -69,8 +73,8 @@ bundle.
 
 ## 5. Budgets — keep them by moving detail, not by dropping rules
 
-`AGENTS.md` is auto-loaded on every task and is gated at 40,960 B; it measured 36,129 B on
-2026-12-02. `GEMINI.md` measured 14,493 B. The pattern that keeps both honest: a rule that must
+`AGENTS.md` is auto-loaded on every task and is gated at 40,960 B; it measured 36,966 B on
+2026-12-02, 90.3% of the ceiling. `GEMINI.md` measured 15,109 B. The pattern that keeps both honest: a rule that must
 bite in the first few tool calls stays in the always-loaded file as one line; its justification,
 tables and edge cases go to a page under `docs/` with a pointer. `docs/AGENT_RULES_GENERATED_FILES.md`,
 [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) and
