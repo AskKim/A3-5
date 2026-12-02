@@ -27,4 +27,3 @@ only together with the pointer to it in the always-loaded file.
 | [`FULL_SWEEP_PHASES.md`](./FULL_SWEEP_PHASES.md) | The repo-inventory (Phase 2) and live-agent-environment (Phase 3) tables behind the full sweep. |
 | [`SANDBOX_GIT_REFS.md`](./SANDBOX_GIT_REFS.md) | **Temporary:** the sandbox bare repo has no `remote.origin.fetch`, its config is regenerated on restore, and the one-off refspec fetch is how to get `origin/main`. Delete once provisioning fixes it. |
 | [`SILENT_CATCH_REASONS.md`](./SILENT_CATCH_REASONS.md) | The durable classification of silent `catch` clauses, so a later sweep starts from written reasons. |
-| [`COVERAGE_DARK_LINES.md`](./COVERAGE_DARK_LINES.md) | The ratchet's closing record: dark lines closed by tests, and the ones unreachable by design with the call-site reason. |

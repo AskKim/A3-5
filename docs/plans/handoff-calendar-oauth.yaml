@@ -1,0 +1,21 @@
+goal: Make calendar send and fetch work by a button click with no Firebase, delivered by the calendar module rather than folded into tasks
+held_by: calendar-oauth
+status:
+  - [DONE] src/utils/googleCalendarClient.ts | PKCE consent redirect, callback exchange, pasted-token fallback, fetchUpcomingGoogleCalendarEvents
+  - [DONE] src/app/pedigreeCalendarClient.ts | re-exports the OAuth pair, the token setter and the event fetch
+  - [DONE] src/domain/models.ts | googleCalendarOAuthClientId normalised and defaulted
+  - [DONE] src/hooks/workspaceStore/useTaskCalendarActions.ts | connectGoogleCalendar starts the redirect for a client ID or lists calendars for an existing token
+  - [DONE] src/hooks/workspaceStore/useWorkspaceShellEffects.ts | consumes the OAuth callback once per mount in Google mode
+  - [DONE] src/components/SettingsAndSyncScreen.tsx | client ID field, Connect button, token fallback, "Fetch next 14 days" preview
+  - [DONE] src/components/CalendarIntegrationModals.tsx | renders the previously dead SignInWithGoogleButton and passes the saved client ID
+  - [DONE] src/utils/__tests__/googleCalendarOAuth.test.ts | redirect params, verifier exchange, state mismatch, event mapping, expired token
+  - [DONE] verification | gates, coverage, build, chunks and hidden-omission green; the owner-account proof is the remaining row
+  - [WIP] owner-account proof | connect a real Google OAuth client in Settings and confirm one send and one fetch
+constraints:
+  - No Firebase, no refresh token, no background sync; the access token lives in memory for the tab.
+  - The calendar delivery surface stays the `ics-calendar` framework module; tasks are the source of truth and breeding/the scheduler only produce tasks.
+  - A build whose origin cannot complete the redirect (Android WebView) must keep the pasted short-lived token path working.
+  - Boot-locked files untouched; no `as any`, `@ts-ignore` or `@ts-expect-error`.
+decisions: Delivery stays in `ics-calendar` because `src/app/moduleSharedCode.ts` already records that breeding and the scheduler call the calendar exports while staying themselves; moving delivery into the task module would force those two to import a sibling feature.
+verified: tsc=pass | test=pass (whole suite and the coverage floor green) | build=pass | chunks=pass (boot budget re-recorded 1277→1282 KiB) | landing=blocked (origin/main fails verify:agent-config in the pre-push harness, reported as not this branch's)
+next_action: Land the branch commits, then connect a real Google OAuth client in Settings and confirm one send and one fetch.

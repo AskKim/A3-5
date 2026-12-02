@@ -79,7 +79,7 @@ export const IMP_451: ImprovementEntry = {
     },
     {
       filePath: 'vitest.config.ts',
-      requiredSubstrings: ["'src/storage/**': { statements:"],
+      requiredSubstrings: ["'src/storage/**': { statements: 76", 'branches: 66', 'functions: 75'],
     },
   ],
 };

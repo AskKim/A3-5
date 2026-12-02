@@ -64,21 +64,6 @@ function sortIdeasNewestFirst(ideas: readonly CapturedIdeaEntry[]): CapturedIdea
   return [...ideas].sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
 }
 
-/**
- * `createdAtIso` is the only ordering key a stored idea carries, so two saves inside the same
- * millisecond must not share one: the list would then order them by whichever store answered
- * first, which differs between IndexedDB, OPFS, localStorage and the native adapter. A save that
- * lands at or before the newest stored idea is stamped 1 ms after it instead, so "newest first"
- * holds on every read path.
- */
-function nextCapturedIdeaTimestamp(nowIso: string, newestExistingIso?: string): string {
-  if (!newestExistingIso) return nowIso;
-  const now = Date.parse(nowIso);
-  const newest = Date.parse(newestExistingIso);
-  if (!Number.isFinite(now) || !Number.isFinite(newest) || now > newest) return nowIso;
-  return new Date(newest + 1).toISOString();
-}
-
 function parseIdeaList(raw: unknown): CapturedIdeaEntry[] {
   if (!Array.isArray(raw)) return [];
   const valid: CapturedIdeaEntry[] = [];
@@ -357,7 +342,7 @@ export async function saveCapturedIdea(rawText: string): Promise<{
   const entry: CapturedIdeaEntry = {
     id: generateUuid(),
     text: sanitized.sanitizedText,
-    createdAtIso: nextCapturedIdeaTimestamp(nowIsoUtc(), existing[0]?.createdAtIso),
+    createdAtIso: nowIsoUtc(),
   };
 
   const nextIdeas = sortIdeasNewestFirst([entry, ...existing]).slice(0, MAX_CAPTURED_IDEAS_COUNT);

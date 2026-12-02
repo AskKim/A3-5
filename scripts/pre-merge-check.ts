@@ -86,18 +86,41 @@ if (!NO_FETCH) {
 // A clone made from a bare fetch has no `origin/main` tracking ref, only `FETCH_HEAD`, so the
 // default falls through to it rather than refusing to run in exactly the checkout that needs it.
 const refs = REF === 'origin/main' ? [REF, 'FETCH_HEAD'] : [REF];
-let sha = '';
-let refLabel = REF;
-for (const candidate of refs) {
-  const resolved = git(['rev-parse', '--verify', '--quiet', `${candidate}^{commit}`]);
-  if (resolved.status === 0 && resolved.output.trim()) {
-    sha = resolved.output.trim();
-    refLabel = candidate;
-    break;
-  }
+const candidates = refs
+  .map((ref) => {
+    const resolved = git(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
+    return resolved.status === 0 && resolved.output.trim()
+      ? { ref, sha: resolved.output.trim() }
+      : null;
+  })
+  .filter((entry): entry is { ref: string; sha: string } => entry !== null);
+
+/**
+ * A clone with no `remote.origin.fetch` refspec — this one, and every bare `git fetch` checkout —
+ * writes the fetched commit to `FETCH_HEAD` and leaves the `origin/main` tracking ref where it was.
+ * Reading `origin/main` first then tests a commit main may have left hundreds of commits behind, and
+ * a green run on that tree is the worst answer this check can give: it approves a merge nobody ran.
+ * Pick the newer of the refs that resolve, and say so when they disagree.
+ */
+function newer(left: { ref: string; sha: string }, right: { ref: string; sha: string }) {
+  if (left.sha === right.sha) return left;
+  return git(['merge-base', '--is-ancestor', left.sha, right.sha]).status === 0 ? right : left;
 }
-if (!sha) {
+
+let chosen = candidates[0];
+for (const candidate of candidates.slice(1)) {
+  if (chosen) chosen = newer(chosen, candidate);
+}
+if (!chosen) {
   fail(2, `${REF} does not resolve after the fetch. Pass --ref <commit> to check one by hand.`);
+}
+const sha = chosen.sha;
+const refLabel = chosen.ref;
+if (candidates.length > 1 && new Set(candidates.map((entry) => entry.sha)).size > 1) {
+  process.stdout.write(
+    `[pre-merge] NOTE — ${candidates.map((entry) => `${entry.ref} ${entry.sha.slice(0, 7)}`).join(' vs ')}; ` +
+      `testing ${refLabel}. A stale tracking ref means \`git fetch\` did not update it.\n`
+  );
 }
 const head = git(['rev-parse', 'HEAD']).output.trim();
 const behind = Number(git(['rev-list', '--count', `HEAD..${sha}`]).output.trim() || '0');

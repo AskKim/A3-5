@@ -1,0 +1,14 @@
+goal: Second pass over the merge-friction work — the two findings that running it produced: a stale `origin/main` remote-tracking ref can make the merged-tree check test an old commit, and the rationale map is generated data counted as code, so every entry raises the largest-chunk ceiling.
+held_by: 0b7417e
+status:
+  - [TODO] scripts/pre-merge-check.ts | this clone's `git fetch origin main` writes `FETCH_HEAD` but leaves the `origin/main` tracking ref behind (no fetch refspec), and the checker reads `origin/main` first — so the merged-tree gate can be green on a commit main left 199 commits ago while the push is rejected. Resolve the fetched commit and the tracking ref together and use the newer one, saying so when they disagree.
+  - [TODO] scripts/verify-chunk-graph.ts | `rationales` was the biggest single chunk in the bundle and it is generated prose rendered from `rationales.ts`, so every ledger entry raised the code ceiling and needed a re-record — the exact rubber stamp the three data chunks already escaped. Declare it a data chunk with a ceiling derived from its own source, beside `improvement-registry` and `ledger-prose`, and take its bytes out of the metadata source total.
+constraints:
+  - A row lands as its own commit with `npm run verify:gates` and the build-only checks run on the merged tree; a red tree is never pushed.
+  - `--merged` keeps its exit codes and its plain `origin/main` behaviour; the fix only changes which ref the checker trusts when two disagree.
+  - The rationale split is a budget declaration, not a rewrite of the registry: no key, sentence or entry moves.
+  - No `as any`, `@ts-ignore` or `@ts-expect-error`; the boot-locked files stay untouched.
+  - A foreign merge that lands red is repaired here and named with its merge sha in the commit that does it.
+decisions: Both findings are the same defect one level down — a tool trusting a fact it did not measure. The checker trusted a ref it did not fetch into; the budget trusted a chunk name that describes prose. Each fix is a few lines in the tool that reads the fact, not a rule.
+verified: not run yet — claimed on the tree that landed the first pass.
+next_action: Resolve the ref question in `scripts/pre-merge-check.ts` first, because a green check on a stale commit is the one that lets a red merge land.
