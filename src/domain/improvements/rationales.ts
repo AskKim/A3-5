@@ -801,6 +801,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Import/Export Hub exporter registry must retain breeder-showcase-html.',
   'IMP-054#src/domain/syncAndExports.ts#1':
     'JSON backup parser must preserve breeder contact info and animal asking prices.',
+  'IMP-054#src/domain/workspaceBackupParsing.ts#1':
+    'The split-out backup parser must keep reading breeder contact info and animal asking prices, or a restored showcase catalogue comes back empty.',
   'IMP-054#src/storage/webSqliteAdapter.ts#1':
     'SQLite schema v7+ must persist and migrate For-Sale columns and contact settings atomically.',
   'IMP-054#src/components/AnimalEditorModal.tsx#1':
@@ -1367,4 +1369,11 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The runner is the only place the transaction is tracked now; if that call disappears, nothing aborts or untracks these transactions and a save can hang on a stalled write.",
   'IMP-462#src/domain/syncOutbox.ts#1':
     "The allocator must stay a function reference so each operation gets its own counter; calling it while building the envelope would hand every field in one write the same counter.",
+
+  'IMP-475#src/domain/syncAndExports.ts#1':
+    'The stamp-and-parse entry point must dispatch to every entity-family reader; a family dropped here silently restores as empty on a real backup.',
+  'IMP-475#src/domain/workspaceBackupParsing.ts#1':
+    'Each per-family reader must stay exported from the shared reader module, because the vault check and the import path both call them.',
+  'IMP-475#src/domain/__tests__/syncAndExports.test.ts#1':
+    'The round-trip test is the only proof that export and import still agree per family; losing either direction lets a split parser drift unnoticed.',
 };
