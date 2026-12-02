@@ -30,7 +30,6 @@ import { REGISTRY_PART_01 } from './improvements/registry-part-01';
 import { REGISTRY_PART_02 } from './improvements/registry-part-02';
 import { REGISTRY_PART_03 } from './improvements/registry-part-03';
 import { REGISTRY_PART_04 } from './improvements/registry-part-04';
-import { REGISTRY_PART_05 } from './improvements/registry-part-05';
 
 import type {
   ImprovementCategory,
@@ -99,7 +98,6 @@ export const IMPROVEMENTS_REGISTRY: ImprovementEntry[] = [
   ...REGISTRY_PART_02,
   ...REGISTRY_PART_03,
   ...REGISTRY_PART_04,
-  ...REGISTRY_PART_05,
   ...NEW_ENTRIES,
 ].sort((left, right) => improvementIdNumber(left) - improvementIdNumber(right));
 

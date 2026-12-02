@@ -55,11 +55,11 @@ export const IMP_426: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/domain/improvements/registry-part-05.ts',
-      requiredSubstrings: ["id: 'IMP-079'"],
-      forbiddenSubstrings: ["id: 'IMP-069'", "id: 'IMP-078'"],
+      filePath: 'src/domain/improvementRegistry.ts',
+      requiredSubstrings: ['...NEW_ENTRIES'],
+      forbiddenSubstrings: ['registry-part-05'],
       rationale:
-        'A retired entry that lingers in the part file is a duplicate id, and `verify:entries` would reject it; pinning the first remaining id and forbidding the two batch edges makes a half-done move fail instead of landing.',
+        'The assembler is where a retired part would be re-attached, so forbidding its path there is the durable form of the guard the part-file token used to be; `...NEW_ENTRIES` keeps the check pointed at the line that carries every per-file entry.',
     },
     {
       filePath: 'src/domain/improvements/entries/imp-069.ts',

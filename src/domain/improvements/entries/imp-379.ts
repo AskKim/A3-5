@@ -21,7 +21,6 @@ export const IMP_379: ImprovementEntry = {
     'src/domain/improvements/registry-part-02.ts',
     'src/domain/improvements/registry-part-03.ts',
     'src/domain/improvements/registry-part-04.ts',
-    'src/domain/improvements/registry-part-05.ts',
     'src/domain/improvements/entries/index.ts',
     'src/domain/improvements/types.ts',
     'src/domain/improvementRegistry.ts',
@@ -94,13 +93,6 @@ export const IMP_379: ImprovementEntry = {
       forbiddenSubstrings: ['    summary:', '    userIntent:', '    restorePlaybook:'],
       rationale:
         'Same guard for IMP-052…IMP-068, whose prose now lives in `improvements/prose/`.',
-    },
-    {
-      filePath: 'src/domain/improvements/registry-part-05.ts',
-      requiredSubstrings: ['export const REGISTRY_PART_05: ImprovementEntry[]'],
-      forbiddenSubstrings: ['    summary:', '    userIntent:', '    restorePlaybook:'],
-      rationale:
-        'The last frozen part (IMP-069…IMP-308) is now prose-free too, so the data chunk holds ids, titles, files and invariants only.',
     },
     {
       filePath: 'scripts/chunk-budget.json',
