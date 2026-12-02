@@ -398,23 +398,34 @@ export async function loadSyncCheckpointFromIdb(
   taskId: string
 ): Promise<SyncCheckpointRecord | null> {
   if (!getSafeIndexedDb()) return null;
+  // A failed read is not "no checkpoint": re-sending or skipping a delta silently is the loss this
+  // reports. `req.onerror` and `tx.onabort` can both fire for one read, so say it once.
+  let reportedFailure = false;
+  const reportReadFailure = (message: string, error?: unknown) => {
+    if (reportedFailure) return;
+    reportedFailure = true;
+    logDiagnosticEvent({ level: 'warn', category: 'storage', message, error });
+  };
   try {
     return await withSyncIdb(
       (db) =>
         runTrackedTx<SyncCheckpointRecord | null>(db, STORE_CHECKPOINTS, 'readonly', (tx, resolve, reject) => {
-            const req = tx.objectStore(STORE_CHECKPOINTS).get(taskId);
-            req.onsuccess = () => {
-              resolve((req.result as SyncCheckpointRecord) || null);
-            };
-            req.onerror = () => {
-              resolve(null);
-            };
-            tx.onabort = () => {
-              resolve(null);
-            };
+          const req = tx.objectStore(STORE_CHECKPOINTS).get(taskId);
+          req.onsuccess = () => {
+            resolve((req.result as SyncCheckpointRecord) || null);
+          };
+          req.onerror = () => {
+            reportReadFailure('Sync checkpoint could not be read; resuming from a fresh delta position', req.error);
+            resolve(null);
+          };
+          tx.onabort = () => {
+            reportReadFailure('Sync checkpoint transaction aborted; resuming from a fresh delta position', tx.error);
+            resolve(null);
+          };
         }, 'Transaction aborted')
     );
-  } catch {
+  } catch (error) {
+    reportReadFailure('Sync checkpoint store could not be opened', error);
     return null;
   }
 }
@@ -1127,24 +1138,35 @@ export async function loadNamedDirectoryHandleFromIdb(
   key: string
 ): Promise<StoredHandleRecord | null> {
   if (!getSafeIndexedDb()) return null;
+  // A stored handle that cannot be read is not the same as one that was never saved: the user must
+  // reconnect the sync folder, and this line is the only record that it happened.
+  let reportedFailure = false;
+  const reportReadFailure = (message: string, error?: unknown) => {
+    if (reportedFailure) return;
+    reportedFailure = true;
+    logDiagnosticEvent({ level: 'warn', category: 'storage', message, error });
+  };
   try {
     return await withSyncIdb(
       (db) =>
         runTrackedTx<StoredHandleRecord | null>(db, STORE_HANDLES, 'readonly', (tx, resolve, reject) => {
-            const req = tx.objectStore(STORE_HANDLES).get(key);
-            req.onsuccess = () => {
-              const res = req.result as StoredHandleRecord | undefined;
-              resolve(res?.handle ? res : null);
-            };
-            req.onerror = () => {
-              resolve(null);
-            };
-            tx.onabort = () => {
-              resolve(null);
-            };
+          const req = tx.objectStore(STORE_HANDLES).get(key);
+          req.onsuccess = () => {
+            const res = req.result as StoredHandleRecord | undefined;
+            resolve(res?.handle ? res : null);
+          };
+          req.onerror = () => {
+            reportReadFailure('Saved sync folder handle could not be read; reconnect the folder to resume automatic sync', req.error);
+            resolve(null);
+          };
+          tx.onabort = () => {
+            reportReadFailure('Saved sync folder handle read aborted; reconnect the folder to resume automatic sync', tx.error);
+            resolve(null);
+          };
         }, 'Transaction aborted')
     );
-  } catch {
+  } catch (error) {
+    reportReadFailure('Saved sync folder handle store could not be opened', error);
     return null;
   }
 }
