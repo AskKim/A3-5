@@ -1323,4 +1323,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'These four fields are read by the report, triage and gate rules: renaming one without the other silences a rule while every filename still matches, and `PREFLIGHT_LINT_FAILED` is the verdict that keeps an unowned track from reading like a pass.',
   'IMP-442#prompts/preflight/uni/reports/_triage.md#1':
     'The two families are the durable line a run verdict survives in; with them gone the report has no family and the a11y/CI track can vanish without breaking a structural check.',
+  'IMP-448#scripts/verify-reflow-browser.ts#1':
+    'A sweep that shares one browser cannot survive the first page that kills the process: `measureRoute` is the per-route process and its `finally` close, `LAUNCH_ARGS` carries the container-safe flags, `applyUserFontConfig` keeps a fontconfig-less runner from aborting Skia, and `fontFailureHint` turns that abort into the install that fixes it instead of a bare closed browser.',
+  'IMP-448#prompts/preflight/uni/reports/ci-health.md#1':
+    'The report is the durable half of the gate: a future run compares against `24/24` and the recorded LCP/TBT/CLS baseline, so a regression to `3 of 24` or to `UNVERIFIED` is visible in the report rather than buried in a transcript.',
+  'IMP-448#prompts/preflight/uni/reports/a11y-check.md#1':
+    'The a11y report must say which rows the rendered sweep actually answered; replacing those rows with `UNVERIFIED` again would hide that the 320 px pass measured titles, headings and accessible names, and the known-open count is what keeps the canvas and sorting gaps from disappearing into a green score.',
 };
