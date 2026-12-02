@@ -1848,7 +1848,8 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `vite.config.ts` must contain `lucide-react.mjs` — *devLucideDirectImportPlugin must resolve lucide-react v1+ ESM entry (.mjs) so Vite dev startup does not trigger a 2,100+ icon request waterfall.*
 - `src/domain/models.ts` must contain `export const CURRENT_BACKUP_SCHEMA_VERSION`, `export function isSampleTestingId`, `export function reconcileCarrierTraitLists` — *Lightweight boot constants and normalizers must live in models.ts so initial boot does not pull heavy backupVault, sampleData, or geneticsEngine modules.*
-- `src/storage/webSqliteAdapter.ts` must contain `Promise.all([`, `import('../domain/sampleData')` — *webSqliteAdapter must parallelize sql.js WASM init with IndexedDB reads and lazy-load sampleData only when seeding empty storage.*
+- `src/storage/webSqliteAdapter.ts` must contain `Promise.all([`, `buildEmptyShellSnapshot` — *webSqliteAdapter must parallelize sql.js WASM init with IndexedDB reads and lazy-load sampleData only when seeding empty storage.*
+  - Forbidden regression: `buildFullPredefinedSampleSnapshot`
 - `src/storage/opfsStorage.ts` must contain `import('../domain/backupVault')` — *opfsStorage must dynamically import backupVault only when OPFS vault/archive files are actively read or written.*
 - `src/domain/journal.ts` must contain `@engine/codecs/textFormats` — *journal must import CSV primitives from @engine/codecs/textFormats rather than domain csvExport.*
 - `src/domain/calendarExport.ts` must contain `@engine/primitives/crypto` — *calendarExport must import sha256HexPure from @engine/primitives/crypto rather than backupVault.*
