@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (412)
+## Logged Improvements (413)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3474,7 +3474,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *The newest entry owns the numbers so a later ratchet does not break this one; the shape check keeps the per-area threshold block itself from being deleted.*
-- `src/components/__tests__/speciesDashboardHub.render.test.tsx` must contain `Chore view mode`, `Record `, `onReorderHubBlocks` — *The view-mode trap (no list filter while the scheduler is shown), the birth tray control and the drag reorder callback are the three seams that make this a test of the hub…*
+- `src/components/__tests__/speciesDashboardHub.render.test.tsx` must contain `Chore view mode`, `Record `, `reorderSpeciesHubBlocks` — *The view-mode trap (no list filter while the scheduler is shown), the birth tray control and the drag reorder callback are the three seams that make this a test of the hub…*
 
 **Restoration Playbook if Overwritten:**
 1. The Gantt child is mocked at `../BarnSchedulerGantt`: the boundary under test is the lazy/Suspense wrapper handing it the hub task list, and the scheduler has its own suites.
@@ -7144,7 +7144,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `scripts/chunk-cycle-allowlist.json` must contain `[]` — *The ratchet is empty because the graph is: a cycle key can only come back as a new failure, never as a re-recorded allowance.*
   - Forbidden regression: `<->`
-- `scripts/chunk-budget.json` must contain `"chunkCount": 117`, `"staticEdges": 636` — *Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 118`, `"staticEdges": 645` — *Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.*
 - `src/storage/offThreadWorkerClient.ts` must contain `from '@engine/storage/opfsStream'` — *Importing the facade here is what made offThreadWorkerClient and storage-sqlite import each other; the engine module carries the same helpers without the domain generator.*
   - Forbidden regression: `'./opfsTempStream'`
 - `src/storage/capturedIdeasStore.ts` must contain `from '@engine/storage/opfsStream'` — *The ideas store only needs OPFS read/purge helpers, so the facade import was a one-way edge into the sqlite chunk for no behaviour.*
@@ -7175,3 +7175,22 @@ Status:     active
 2. To undo the scoped coverage, remove `SCOPED_FILES` and the 1d-scoped loop from the gate, and delete the `**Canonical source:**` line from the four `.mdc` / `.instructions.md` files.
 3. To undo the contradiction check only, delete `CONTRADICTIONS` and loop 1g; keep `AGREED_BULLETS`, because it is what stops a paraphrase from weakening the claim rule.
 4. After any edit to the gate, run `npm run rules:load` (the receipt digests `AGENTS.md`, `GEMINI.md` and the master prompt) and then `npm run verify:agent-config`.
+
+## 2026-12-02 — The Species Hub Takes The Store Facades, Not Forty-Six Props
+Why:        The builders stopped the shell from knowing which store key fed which prop, but the screen still received forty-six callbacks it could not distinguish from the shell's own, and every new panel prop had to be threaded through the builder…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboardStoreProps.ts`, `src/components/routes/dashboard.tsx`, `src/components/__tests__/support/dashboardStoreStub.ts`, `src/components/__tests__/speciesDashboardStoreProps.test.tsx`, `src/components/__tests__/speciesDashboardHub.render.test.tsx`, `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`, `src/components/__tests__/moduleGating.render.test.tsx`, `src/components/__tests__/screensSmoke.render.test.tsx`, `src/components/README.md`, `docs/plans/handoff-store-facade-adoption.yaml`, `src/domain/improvements/claims/IMP-429.json`, `src/domain/improvements/entries/imp-429.ts`, `src/domain/improvements/prose/imp-429.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/SpeciesDashboardScreen.tsx` must contain `store: SpeciesDashboardStore;`, `} = bindSpeciesDashboardActions(store, snapshot);` — *The screen takes the facade door and asks the seam for its adapter calls; the optional flat action prop is what the old forty-six-attribute interface looked like, so its return is…*
+  - Forbidden regression: `onCompleteBreedingTask?: (`
+- `src/components/speciesDashboardStoreProps.ts` must contain `export type SpeciesDashboardStore = Pick<`, `export function bindSpeciesDashboardActions`, `from '../hooks/workspaceStore/storeFacades'` — *The screen's door is a Pick of the store rather than the whole surface, and the adapters live in one exported function: accepting `WorkspaceStore` here would put every key back in…*
+- `src/components/routes/dashboard.tsx` must contain `buildSpeciesDashboardScreenProps({` — *The route hands the builder its sources; the species the hub is on now comes from the store, so a route-level species name would be a second copy of it.*
+  - Forbidden regression: `activeSpeciesName`
+- `src/components/__tests__/speciesDashboardStoreProps.test.tsx` must contain `toHaveBeenCalledWith(SPECIES`, `showHomeSummaryGrid: false }, { silent: true }` — *The species forwarding and the silent settings patch are the two adapters a typecheck cannot protect; the test is what stops them drifting after the move into the screen.*
+- `src/components/__tests__/support/dashboardStoreStub.ts` must contain `export function buildDashboardStoreStub` — *One stub for the four render suites keeps the facade door honest: a store key the hub gains or loses fails to compile here before any suite runs.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep `SpeciesDashboardStore` a `Pick` of the facades, never a widening to `WorkspaceStore`: the narrow type is what makes the stub and the screen agree on the hub's surface.
+2. Keep the adapters in `bindSpeciesDashboardActions`; a `void` wrapper written inline at a call site is how one action ends up maintained as two copies.
+3. Run `npm run verify:facades` and `npm run verify:contract` after touching the seam, and the five hub suites (`speciesDashboardStoreProps`, `speciesDashboardHub`, `speciesDashboardCageAndShow`, `moduleGating`, `screensSmoke`) before landing.

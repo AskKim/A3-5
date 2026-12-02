@@ -3759,7 +3759,7 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
-        requiredSubstrings: ['Chore view mode', 'Record ', 'onReorderHubBlocks'],
+        requiredSubstrings: ['Chore view mode', 'Record ', 'reorderSpeciesHubBlocks'],
         rationale:
           'The view-mode trap (no list filter while the scheduler is shown), the birth tray control and the drag reorder callback are the three seams that make this a test of the hub contract rather than a mount smoke test.',
       },

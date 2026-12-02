@@ -383,17 +383,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         plan: 'docs/plans/handoff-structural-debt.yaml',
       },
       {
-        id: 'agents-store-facade',
-        title: 'Store facade adoption — the last screen',
-        summary: 'Every builder is in use; the dashboard screen still hand-wires its props instead of taking the facades directly.',
-        action: 'Nothing for you; the plan moves one screen at a time.',
-        doneWhen: 'The facade plan closes.',
-        evidence: [
-          { path: 'docs/plans/handoff-store-facade-adoption.yaml', contains: '[TODO] src/components/SpeciesDashboardScreen.tsx' },
-        ],
-        plan: 'docs/plans/handoff-store-facade-adoption.yaml',
-      },
-      {
         id: 'agents-coverage',
         title: 'Coverage — the dashboard screen and the components area',
         summary: 'Components are the thinnest coverage area, and the largest screen holds the biggest untested block.',
