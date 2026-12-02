@@ -2520,7 +2520,7 @@ export function HerdScreen({
                 )}
               </div>
 
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] overflow-x-auto">
+              <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] overflow-x-auto scrollbar-hidden">
                 {(
                   [
                     ['all', `All (${animals.length})`],
