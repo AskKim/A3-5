@@ -1602,7 +1602,7 @@ Status:     active
 ## 2026-11-29 — Cover the HerdBoss Photo Staging and Stop Two Animals Sharing One Photo
 Id:         IMP-238
 Why:        Photos are the part of an import a breeder sees immediately, and the HerdBoss staging path — manifest rows, inline `Photo` columns, folder tokens, suffix matching, deferred attachments — was the last large uncovered block in…
-Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/__tests__/herdBossPhotoStaging.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
+Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/importers/herdBossRunState.ts`, `src/domain/__tests__/herdBossPhotoStaging.test.ts`, `src/domain/improvements/registry-part-05.ts`, `docs/plans/handoff-coverage-ratchet.yaml`, `vitest.config.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-11-29 — Cover HerdBoss Re-Import Merges and the Breeder Vocabulary
@@ -3175,7 +3175,7 @@ Status:     active
 ## 2026-12-02 — The HerdBoss Import Is One Runner Over Named Passes
 Id:         IMP-529
 Why:        Keep the HerdBoss import reviewable — one named pass per CSV family — without changing a single imported value, and without a reader having to hold 1,698 lines in their head to check one pass.
-Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/improvements/entries/imp-529.ts`, `src/domain/improvements/prose/imp-529.ts`, `src/domain/improvements/claims/IMP-529.json`
+Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/importers/herdBossRunState.ts`, `src/domain/improvements/entries/imp-529.ts`, `src/domain/improvements/prose/imp-529.ts`, `src/domain/improvements/claims/IMP-529.json`
 Status:     active
 
 ## 2026-12-02 — Every Species Names Its Own Variety
