@@ -1,34 +1,143 @@
+// @vitest-environment jsdom
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { describe, expect, it } from 'vitest';
-import { KEYBOARD_INSET_FLOOR_PX, keyboardInsetFor } from '../useKeyboardInset';
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderHook } from "@testing-library/react";
+import {
+  KEYBOARD_INSET_FLOOR_PX,
+  keyboardInsetFor,
+  useKeyboardInset,
+} from "../useKeyboardInset";
 
-describe('keyboardInsetFor', () => {
-  it('reports the height the keyboard covers', () => {
-    expect(keyboardInsetFor({ layoutHeight: 844, viewportHeight: 544 })).toBe(300);
-  });
-
-  it('accounts for the visible area being scrolled down the layout viewport', () => {
-    // iOS reports offsetTop when it scrolls the page to reveal a focused field.
-    expect(keyboardInsetFor({ layoutHeight: 844, viewportHeight: 544, viewportOffsetTop: 40 })).toBe(
-      260
+describe("keyboardInsetFor", () => {
+  it("reports the height the keyboard covers", () => {
+    expect(keyboardInsetFor({ layoutHeight: 844, viewportHeight: 544 })).toBe(
+      300,
     );
   });
 
-  it('stays at zero when nothing overlays the page', () => {
-    expect(keyboardInsetFor({ layoutHeight: 844, viewportHeight: 844 })).toBe(0);
-    expect(keyboardInsetFor({ layoutHeight: 844, viewportHeight: 880 })).toBe(0);
+  it("accounts for the visible area being scrolled down the layout viewport", () => {
+    // iOS reports offsetTop when it scrolls the page to reveal a focused field.
+    expect(
+      keyboardInsetFor({
+        layoutHeight: 844,
+        viewportHeight: 544,
+        viewportOffsetTop: 40,
+      }),
+    ).toBe(260);
   });
 
-  it('ignores toolbar jitter below the floor so sheets do not resize on a scroll', () => {
-    expect(keyboardInsetFor({ layoutHeight: 844, viewportHeight: 844 - 30 })).toBe(30);
-    expect(keyboardInsetFor({ layoutHeight: 844, viewportHeight: 844 - (KEYBOARD_INSET_FLOOR_PX - 1) })).toBe(0);
+  it("stays at zero when nothing overlays the page", () => {
+    expect(keyboardInsetFor({ layoutHeight: 844, viewportHeight: 844 })).toBe(
+      0,
+    );
+    expect(keyboardInsetFor({ layoutHeight: 844, viewportHeight: 880 })).toBe(
+      0,
+    );
   });
 
-  it('never publishes a number a max-height cannot use', () => {
-    expect(keyboardInsetFor({ layoutHeight: Number.NaN, viewportHeight: 500 })).toBe(0);
-    expect(keyboardInsetFor({ layoutHeight: 800, viewportHeight: Number.POSITIVE_INFINITY })).toBe(0);
+  it("ignores toolbar jitter below the floor so sheets do not resize on a scroll", () => {
+    expect(
+      keyboardInsetFor({ layoutHeight: 844, viewportHeight: 844 - 30 }),
+    ).toBe(30);
+    expect(
+      keyboardInsetFor({
+        layoutHeight: 844,
+        viewportHeight: 844 - (KEYBOARD_INSET_FLOOR_PX - 1),
+      }),
+    ).toBe(0);
+  });
+
+  it("never publishes a number a max-height cannot use", () => {
+    expect(
+      keyboardInsetFor({ layoutHeight: Number.NaN, viewportHeight: 500 }),
+    ).toBe(0);
+    expect(
+      keyboardInsetFor({
+        layoutHeight: 800,
+        viewportHeight: Number.POSITIVE_INFINITY,
+      }),
+    ).toBe(0);
+  });
+});
+
+describe("useKeyboardInset", () => {
+  const viewport = {
+    height: 544,
+    offsetTop: 0,
+    listeners: new Map<string, () => void>(),
+    removed: [] as string[],
+    addEventListener(type: string, listener: () => void) {
+      this.listeners.set(type, listener);
+    },
+    removeEventListener(type: string) {
+      this.removed.push(type);
+    },
+  };
+
+  const publishedInset = (): string =>
+    document.documentElement.style.getPropertyValue("--kb-inset");
+
+  const nextFrame = (): Promise<void> =>
+    new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
+
+  beforeEach(() => {
+    viewport.height = 544;
+    viewport.offsetTop = 0;
+    viewport.listeners.clear();
+    viewport.removed = [];
+    Object.defineProperty(window, "innerHeight", {
+      configurable: true,
+      value: 844,
+    });
+    Object.defineProperty(window, "visualViewport", {
+      configurable: true,
+      value: viewport,
+    });
+  });
+
+  afterEach(() => {
+    document.documentElement.style.removeProperty("--kb-inset");
+    Reflect.deleteProperty(window, "visualViewport");
+  });
+
+  it("publishes the covered height once mounted and withdraws it on unmount", async () => {
+    const { unmount } = renderHook(() => useKeyboardInset());
+    expect(publishedInset()).toBe("300px");
+
+    viewport.height = 644;
+    viewport.listeners.get("resize")?.();
+    await nextFrame();
+    expect(publishedInset()).toBe("200px");
+
+    unmount();
+    expect(publishedInset()).toBe("");
+    expect(viewport.removed).toEqual(
+      expect.arrayContaining(["resize", "scroll"]),
+    );
+  });
+
+  it("brings a focused field back into the shortened sheet", () => {
+    const input = document.createElement("input");
+    const scrollIntoView = vi.fn();
+    input.scrollIntoView = scrollIntoView;
+    document.body.append(input);
+    input.focus();
+
+    renderHook(() => useKeyboardInset());
+
+    expect(scrollIntoView).toHaveBeenCalledWith({
+      block: "nearest",
+      inline: "nearest",
+    });
+    input.remove();
+  });
+
+  it("does nothing where the browser reports no visual viewport", () => {
+    Reflect.deleteProperty(window, "visualViewport");
+    renderHook(() => useKeyboardInset());
+    expect(publishedInset()).toBe("");
   });
 });

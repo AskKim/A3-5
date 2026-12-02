@@ -3211,4 +3211,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The hub must mount the extracted form with the submit, category and priority handlers it owns; a prop dropped in the move makes Add Chore save the wrong field.',
   'IMP-486#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
     'The render test drives Add Chore through Save Chore, which is what proves the extracted form is still wired into the hub rather than merely imported.',
+  'IMP-476#src/components/__tests__/importExportHubBackupRestore.render.test.tsx#1':
+    "These cases are the only coverage of the encrypted export path, so the envelope name, the folder-sync control, the blocked empty backup and the 50-file delta cap all have to stay asserted rather than assumed.",
+  'IMP-476#src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx#1':
+    "The pause reporter and the heap monitor are the two guards that keep a background pause from reading as a failure and a full tab from being killed, so the toast, the low-memory sentence and the 80% photo-cache clear stay pinned.",
+  'IMP-476#vitest.config.ts#1':
+    "The components floor only ratchets if the number lives in one place: the entry records the statements, branches and lines floors this slice earned.",
+  'IMP-488#src/components/speciesDashboard/TaskCheckoffTray.tsx#1':
+    'The tray is the only place a chore or birth check is ticked off, so its two exporters and the three outcomes it offers have to stay here where the dashboard can mount them.',
+  'IMP-488#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount both trays and close the birth tray on submit, or a checked-off birth keeps an open dialog over a saved record.',
+  'IMP-488#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
+    'The render suite drives the real labels through the dashboard, so a rename that leaves the tray unmounted fails here instead of shipping a dead button.',
 };
