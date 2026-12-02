@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 29
+- **Active Prompt Trackers:** 30
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (30)
+## Logged Prompt Revisions (31)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -493,3 +493,20 @@ Status:     active
 1. Keep rule 29 reading the obligate set from the carrier itself and the budget from `scripts/verify-agent-config.ts`; restating either number is how v3 and v4 drifted from the gate.
 2. Keep rule 30 re-measuring with `wc -c` at write time. A route page is the one file a new agent trusts before it trusts anything else; a remembered number there is worse than no number.
 3. Keep rule 31 comparing the stamp with `git log -1 --format=%cs`. Bumping a stamp by hand without that comparison is how `AGENTS.md` advertised a date its text no longer had.
+
+## audit 2026-12-02e — Attribution Audit — Self-Repair Contract, Findings Report And Severity Counts
+Prompt:     prompts/preflight/uni/run/audit.md @ 77178856
+Why:        The step could repair the notices in place and still finish with a pass-shaped banner while a licence decision, or a stale inventory, went unrecorded;…
+Changed:    The exit contract is now three-state: `OK` only when the notices match the lockfile and `## Unresolved` says `None.`, `FLAG` for a legal call the step cannot make, and `STEP_BLOCKED` for input it cannot read.…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/preflight/uni/run/audit.md` must contain `# Per-Release Attribution And Licensing Audit`, `Self-Repair Boundary`, `Findings Report (required every run)`, `Missing or stale rows are repaired, not reported.`, `Never emit `OK` while `## Unresolved` holds anything`, `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, `ATTRIBUTION: PASS|FLAG (unresolved=<n>)` — *The whole point of this revision is that a run which cannot self-solve says so: the report requirement, the severity line, the triage line and the no-OK-with-unresolved rule are…*
+- `prompts/preflight/uni/run/read/audit-readme.md` must contain `Flag signal:`, `A `FLAG` is not a pass.` — *The readme is what the next human reads before running the step; if it still promises only a pass or a block, the FLAG outcome has been quietly dropped.*
+- `prompts/preflight/uni/reports/attribution-audit.md` must contain `## Verdict`, `## Unresolved`, `SEVERITY: crit=0 high=1` — *The run record is the file a person opens before tagging; an entry without `## Unresolved` reads as clean, which is the failure this report exists to stop.*
+- `prompts/preflight/uni/scripts/preflight-final-report.mjs` must contain `WART_TOTAL crit=`, `WART_GATE: UNKNOWN`, `unknown is not zero` — *The aggregation has to keep distinguishing unknown from zero, or an unmeasured step reads as a clean one in the table the owner trusts at tag time.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore `prompts/preflight/uni/run/audit.md` with the three-state exit contract, the Self-Repair Boundary, §5 Findings Report and the `SEVERITY:` line; a two-state OK/STEP_BLOCKED version is the regression this entry prevents.
+2. Keep `reports/attribution-audit.md` declared in `preflight.manifest.json` (`report`), listed in `coverage.reports`, and mapped to the `ATTRIBUTION` family in `coverage.triage` — `preflight-lint` fails when a declared report or triage family loses its owner.
+3. Keep the `## Unresolved` precondition in `prompts/preflight/uni/run/release-plan.md`: a `FLAG` from this step is not a pass, and the tag waits until a person clears it.

@@ -105,6 +105,8 @@ const logStep = (dir: string, step: string) =>
     BRANCH,
     '--version',
     VERSION,
+    '--severity',
+    'crit=0,high=0,med=0,low=0,info=0',
   ]);
 
 const headSha = (dir: string) => git(dir, ['rev-parse', 'HEAD']).stdout.trim();

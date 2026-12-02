@@ -1479,6 +1479,69 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '64558cba',
     status: 'active',
   },
+  {
+    id: 'PRM-030',
+    promptFile: 'prompts/preflight/uni/run/audit.md',
+    title: 'Attribution Audit — Self-Repair Contract, Findings Report And Severity Counts',
+    category: 'architecture-audit',
+    lifecycle: 'active',
+    lastEdited: '2026-12-02',
+    intent:
+      'The step could repair the notices in place and still finish with a pass-shaped banner while a licence decision, or a stale inventory, went unrecorded; its run record also logged no touched files, so nothing on disk said what it had rewritten.',
+    changeSummary:
+      'The exit contract is now three-state: `OK` only when the notices match the lockfile and `## Unresolved` says `None.`, `FLAG` for a legal call the step cannot make, and `STEP_BLOCKED` for input it cannot read. A Self-Repair Boundary names what it may rewrite and what it must never touch, missing and stale rows are repaired rather than noted, and every run writes `reports/attribution-audit.md` with `## Verdict`, `## Inventory`, `## Unresolved`, `## Files Changed` and a `SEVERITY:` line, plus one `ATTRIBUTION` triage line. The manifest declares the report, `coverage.reports` owns it, and `release-plan.md` refuses the cut while `## Unresolved` holds an entry.',
+    trackedFiles: [
+      'prompts/preflight/uni/run/audit.md',
+      'prompts/preflight/uni/run/read/audit-readme.md',
+      'prompts/preflight/uni/reports/attribution-audit.md',
+      'prompts/preflight/uni/scripts/preflight-log.mjs',
+      'prompts/preflight/uni/scripts/preflight-final-report.mjs',
+      'prompts/preflight/uni/manifest/preflight.manifest.json',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/run/audit.md',
+        requiredSubstrings: [
+          '# Per-Release Attribution And Licensing Audit',
+          'Self-Repair Boundary',
+          'Findings Report (required every run)',
+          'Missing or stale rows are repaired, not reported.',
+          'Never emit `OK` while `## Unresolved` holds anything',
+          'SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>',
+          'ATTRIBUTION: PASS|FLAG (unresolved=<n>)',
+        ],
+        rationale:
+          'The whole point of this revision is that a run which cannot self-solve says so: the report requirement, the severity line, the triage line and the no-OK-with-unresolved rule are one contract and none of them may be edited away alone.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/run/read/audit-readme.md',
+        requiredSubstrings: ['Flag signal:', 'A `FLAG` is not a pass.'],
+        rationale:
+          'The readme is what the next human reads before running the step; if it still promises only a pass or a block, the FLAG outcome has been quietly dropped.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/reports/attribution-audit.md',
+        requiredSubstrings: ['## Verdict', '## Unresolved', 'SEVERITY: crit=0 high=1'],
+        rationale:
+          'The run record is the file a person opens before tagging; an entry without `## Unresolved` reads as clean, which is the failure this report exists to stop.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/scripts/preflight-final-report.mjs',
+        requiredSubstrings: ['WART_TOTAL crit=', 'WART_GATE: UNKNOWN', 'unknown is not zero'],
+        rationale:
+          'The aggregation has to keep distinguishing unknown from zero, or an unmeasured step reads as a clean one in the table the owner trusts at tag time.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore `prompts/preflight/uni/run/audit.md` with the three-state exit contract, the Self-Repair Boundary, §5 Findings Report and the `SEVERITY:` line; a two-state OK/STEP_BLOCKED version is the regression this entry prevents.',
+      'Keep `reports/attribution-audit.md` declared in `preflight.manifest.json` (`report`), listed in `coverage.reports`, and mapped to the `ATTRIBUTION` family in `coverage.triage` — `preflight-lint` fails when a declared report or triage family loses its owner.',
+      'Keep the `## Unresolved` precondition in `prompts/preflight/uni/run/release-plan.md`: a `FLAG` from this step is not a pass, and the tag waits until a person clears it.',
+    ],
+    decidedOn: '2026-12-02',
+    version: '2026-12-02e',
+    commitShaOrTag: '77178856',
+    status: 'active',
+  },
 ];
 
 /**
