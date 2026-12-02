@@ -1275,36 +1275,36 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A rolling backup that fails to read is data loss the caller must be able to see; returning null without a diagnostic is the swallow this entry closes.',
   'IMP-422#src/components/__tests__/crashErrorBoundarySupportSnapshot.render.test.tsx#1':
     'The test holds both halves of the contract: the diagnostic is recorded and the bundle names the omission, so neither half can be dropped in a later refactor.',
+  'IMP-035#src/components/herd/HerdBatchPrintPreview.tsx#1':
+    'The batch print button opens this module: it must keep calling the shared batch-print builder, or the preview and the downloaded sheet come from two different renderers.',
+  'IMP-036#src/domain/syncAndExports/thermalCageCard.ts#1':
+    'One thermal cage card renderer only: the herd screen, the dashboard preview and the printed sheet all read this module, so a second copy is the drift this pin catches.',
+  'IMP-435#src/components/SpeciesDashboardScreen.tsx#1':
+    'The hub still imports the pulse strip from its own module; inlining it again puts the summary back inside the screen this entry split.',
+  'IMP-435#src/components/speciesDashboard/SpeciesPulseStrip.tsx#1':
+    'The strip must stay an exported component so the hub mounts it as a child; without the export the split becomes dead files beside a regrown body.',
+  'IMP-435#src/components/speciesDashboard/SpeciesAttentionAlerts.tsx#1':
+    'The attention alerts keep one component of their own, so the hub has a single place for the alerts it shows instead of three ad-hoc blocks.',
+  'IMP-436#src/components/HerdScreen.tsx#1':
+    'The registry must compose the modules it was split into; a screen that stops importing them is a screen that regrew the body the split removed.',
+  'IMP-436#src/components/herd/HerdCareJournal.tsx#1':
+    'The care journal stays its own exported component, so the registry mounts it rather than re-implementing the list inline.',
+  'IMP-436#src/components/herd/HerdBatchPrintPreview.tsx#1':
+    'The preview must keep calling the shared batch-print builder, so what the user previews and what the download contains stay one renderer.',
+  'IMP-437#src/components/DevelopmentScreen.tsx#1':
+    'The destructive reset lab stays a mounted child of the console rather than a copy of its confirmations inside the shell.',
+  'IMP-437#src/components/importExport/ExportersSection.tsx#1':
+    'The exporters list renders from the registry entries (`exp.name`), so adding an exporter stays data instead of markup edits.',
+  'IMP-437#src/components/economics/ledgerDrafts.ts#1':
+    'Draft building leaves the screen with `ledgerToDraft` exported, so the ledger form and the imported rows share one mapping.',
+  'IMP-438#src/domain/models.ts#1':
+    'The client records live in their own module and models re-exports the shape; a second local definition is exactly the drift the split removes.',
+  'IMP-438#src/domain/reportGenerators/exportFormats.ts#1':
+    'CSV export stays one function, so a new report format cannot ship a second, divergent serialiser.',
+  'IMP-438#src/domain/syncAndExports/thermalCageCard.ts#1':
+    'The thermal cage card keeps one renderer for the printed card, the dashboard preview and the batch sheet.',
   'IMP-434#src/storage/crashLogger.ts#1':
     'The logger cannot report through the channel it just failed on: the fallback binding must be captured before the interceptor installs, the re-entrancy flag must stay, and the storage messages are the only record that the history is incomplete.',
   'IMP-434#src/storage/__tests__/crashLoggerSelfReporting.test.ts#1':
     'One test per storage arm keeps the failure observable: a broken IndexedDB must reach the console once, resolve the public function, and never feed its own message back into the log.',
-  'IMP-435#src/components/SpeciesDashboardScreen.tsx#1':
-    'The screen must import the extracted pulse strip rather than re-inline it; that import is what keeps the split real instead of a second copy beside the original.',
-  'IMP-435#src/components/speciesDashboard/SpeciesPulseStrip.tsx#1':
-    'The exported component is the seam the screen mounts, so renaming or inlining it silently returns the dashboard to one file.',
-  'IMP-435#src/components/speciesDashboard/SpeciesAttentionAlerts.tsx#1':
-    'The same contract as the pulse strip: the alert list survives only while the screen can still import it by name.',
-  'IMP-436#src/components/HerdScreen.tsx#1':
-    'The screen has to keep referencing both extracted panels; those references are the proof the herd screen still owns their placement.',
-  'IMP-436#src/components/herd/HerdCareJournal.tsx#1':
-    'The care journal stays its own module only while it is exported by name for the herd screen to mount.',
-  'IMP-436#src/components/herd/HerdBatchPrintPreview.tsx#1':
-    'The preview must keep calling `generateBatchPrintHtml`; a copy of the markup would drift from the domain generator the print path depends on.',
-  'IMP-437#src/components/DevelopmentScreen.tsx#1':
-    'The destructive reset lab belongs to a child module, and the screen keeping that reference is what prevents a second inline copy of the reset flow.',
-  'IMP-437#src/components/importExport/ExportersSection.tsx#1':
-    'The section drives its rows from `exp.name`, so the invariant pins it to the real exporter list rather than a hard-coded menu that quietly falls behind.',
-  'IMP-437#src/components/economics/ledgerDrafts.ts#1':
-    '`ledgerToDraft` is the single conversion between a stored ledger row and an editable draft, and pinning it keeps every editor and saver on one shape.',
-  'IMP-438#src/domain/models.ts#1':
-    '`models.ts` must keep re-exporting the client records from their own module, or the split quietly forks a type that callers then import two different ways.',
-  'IMP-438#src/domain/reportGenerators/exportFormats.ts#1':
-    '`exportReportToCsv` is the formatter the UI calls, so it stays the one implementation rather than being re-written per report.',
-  'IMP-438#src/domain/syncAndExports/thermalCageCard.ts#1':
-    '`generateThermalCageCardHtml` is the print template the thermal path renders; keeping it in the domain module is what stops the markup moving back into a screen.',
-  'IMP-035#src/components/herd/HerdBatchPrintPreview.tsx#1':
-    'The batch-print preview moved into its own module, and the pinned path keeps the split file — not a re-inlined copy — as the place the print HTML is assembled.',
-  'IMP-036#src/domain/syncAndExports/thermalCageCard.ts#1':
-    'The thermal cage card generator moved into the syncAndExports submodule, and pinning it there keeps the print template out of the screen and out of `syncAndExports.ts` itself.',
 };

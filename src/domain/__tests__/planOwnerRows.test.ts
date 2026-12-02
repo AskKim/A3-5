@@ -1,0 +1,77 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * `[OWNER]` row tests: `verify:plans` refuses work only the owner can do unless the row names the
+ * `humanAttentionRegister` row that owns it, and it never counts such a row as open agent work —
+ * otherwise the next agent to open the plan reads an owner item as its own TODO and either starts
+ * it or re-describes it, which is how the owner queue came to exist in two places.
+ *
+ * The script is driven for real against a throwaway workspace, because the failure worth catching is
+ * "a row that looks like agent work is the owner's" and only the gate's own verdict can show it.
+ */
+
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { HUMAN_REGISTER_ITEMS } from '../humanAttentionRegister';
+
+const ROOT = process.cwd();
+const SCRIPT = join(ROOT, 'scripts/verify-plans.ts');
+const TSX = join(ROOT, 'node_modules/tsx/dist/cli.mjs');
+const OWNED_ID = HUMAN_REGISTER_ITEMS[0].id;
+
+const plan = (rows: string) => `goal: fixture plan
+status:
+${rows}
+constraints:
+  - none
+verified: tsc=pending | test=pending | build=pending
+next_action: src/a.ts
+`;
+
+/** A throwaway workspace holding one plan file with `rows`. */
+function fixture(rows: string): string {
+  const dir = mkdtempSync(join(tmpdir(), 'plan-owner-'));
+  mkdirSync(join(dir, 'docs/plans'), { recursive: true });
+  writeFileSync(join(dir, 'docs/plans/plan-fixture.yaml'), plan(rows));
+  return dir;
+}
+
+const run = (dir: string) => spawnSync(process.execPath, [TSX, SCRIPT], { cwd: dir, encoding: 'utf8' });
+
+describe('[OWNER] plan rows', () => {
+  it('accepts an owner row that names a real register row', () => {
+    const res = run(
+      fixture(`  - [TODO] src/a.ts | do the agent half\n  - [OWNER] src/b.ts | owner: ${OWNED_ID} | the owner flips the switch`)
+    );
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain('PLANS mine=none');
+  });
+
+  it('fails an owner row that names no register row', () => {
+    const res = run(
+      fixture(`  - [TODO] src/a.ts | do the agent half\n  - [OWNER] src/b.ts | owner: no-such-row | the owner flips the switch`)
+    );
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('no-such-row');
+    expect(res.stderr).toContain('src/domain/humanAttentionRegister.ts');
+  });
+
+  it('fails an owner row with no owner reference at all', () => {
+    const res = run(
+      fixture(`  - [TODO] src/a.ts | do the agent half\n  - [OWNER] src/b.ts | the owner flips the switch`)
+    );
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('no owner: <register-id>');
+  });
+
+  it('treats a plan whose only rows are owner rows as finished', () => {
+    const res = run(fixture(`  - [OWNER] src/b.ts | owner: ${OWNED_ID} | the owner flips the switch`));
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('has no open agent step');
+    expect(res.stderr).toContain('git rm docs/plans/plan-fixture.yaml');
+  });
+});
