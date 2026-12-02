@@ -3338,4 +3338,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The dashboard must mount the extracted list with the same edit and delete handlers, or a row action reaches the wrong show.',
   'IMP-510#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The render test is what proves the extracted shows list still renders its rows and empty state inside the hub.',
+  'IMP-511#src/components/speciesDashboard/SpeciesShowEditorHeader.tsx#1':
+    'The editor header is exported on its own so the show form can be rendered without the hub, while the submit lock and close handler stay with the screen.',
+  'IMP-511#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted header with the same submit lock and close handler, or the editor can be closed mid-save.',
+  'IMP-511#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test keeps the extracted editor header reachable inside the hub after the split.',
 };
