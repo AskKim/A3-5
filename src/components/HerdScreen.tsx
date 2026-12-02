@@ -137,6 +137,7 @@ import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { AnimalPhotoGallery } from './AnimalPhotoGallery';
 import { ColorGeneticsNotice } from './ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from './ColoredGenotypeDisplay';
+import { DialogShell } from './DialogShell';
 
 const AnimalEditorModal = lazyNamedRoute<
   ComponentProps<typeof import('./AnimalEditorModal')['AnimalEditorModal']>
@@ -2685,10 +2686,9 @@ export function HerdScreen({
 
       {showSampleBeforeAdd && (
         <div className="fixed inset-0 kb-overlay z-50 flex items-center justify-center bg-black/50">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="sample-before-add-title"
+          <DialogShell
+            ariaLabelledBy="sample-before-add-title"
+            tabIndex={undefined}
             className="w-full max-w-md rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-5 space-y-3"
           >
             <h2 id="sample-before-add-title" className="font-display text-lg font-semibold">
@@ -2717,7 +2717,7 @@ export function HerdScreen({
                 Keep both
               </button>
             </div>
-          </div>
+          </DialogShell>
         </div>
       )}
 
