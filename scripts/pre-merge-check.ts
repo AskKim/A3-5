@@ -273,7 +273,9 @@ try {
       { label: 'ledgers', command: 'npx', args: ['tsx', 'scripts/regen-ledgers.ts', '--write'] },
       { label: 'module list', command: 'npx', args: ['tsx', 'scripts/list-modules.ts', '--write'] },
       { label: 'inventory counts', command: 'npx', args: ['tsx', 'scripts/verify-inventory.ts', '--write'] },
-      { label: 'knowledge base', command: 'npm', args: ['run', 'knowledge:write'] },
+      // `npx tsx` rather than `npm run knowledge:write`: every render here goes through the one
+      // binary the post-merge test can stub, so a fixture needs no package.json to be testable.
+      { label: 'knowledge base', command: 'npx', args: ['tsx', 'scripts/knowledge-base.ts', '--write'] },
     ];
     for (const render of renders) {
       const result = spawnSync(render.command, render.args, { cwd: worktree, encoding: 'utf8', env: gateEnv });
