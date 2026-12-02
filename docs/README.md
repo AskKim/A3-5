@@ -130,6 +130,7 @@ conditions that still stop a run, and why the claim comes after the branches are
 
 The layer and folder READMEs describe the code inside them:
 
+- [`../sites/README.md`](../sites/README.md) — the hosted-build staging folder: manifest, Worker and the gitignored `public/` copy of `dist/`.
 - [`../src/README.md`](../src/README.md) — the source root, the boot-locked entry files, and every layer.
 - [`../src/app/README.md`](../src/app/README.md) — composition root and wiring.
 - [`../src/app/ports/README.md`](../src/app/ports/README.md) — the capability ports screens are allowed to use.

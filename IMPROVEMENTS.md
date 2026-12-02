@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (497)
+## Logged Improvements (499)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3172,8 +3172,20 @@ Why:        A contributor adding a storage backend, a bridge verb, a screen, a f
 Changed:    `docs/WIRING_GUIDE.md`, `docs/README.md`, `src/README.md`, `src/app/README.md`, `src/app/pedigreeAppWiring.ts`, `src/storage/README.md`, `src/storage/webSqliteAdapter.ts`, `src/native/README.md`, `src/native/pedigreeBridge.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/README.md`, `src/hooks/workspaceStore/README.md`, `src/features/README.md`, `src/components/routes/index.tsx`, `src/domain/README.md`, `src/domain/improvementRegistry.ts`, `src/app/ports/README.md`, `src/components/README.md`, `docs/agent/SANDBOX_GIT_REFS.md`, `docs/agent/AGENT_READING_MAP.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `docs/ARCHITECTURE_GUIDE.md`, `docs/documentation-audit.md`, `docs/THREAT_MODEL.md`, `docs/decisions/0001-destructive-restore.md`, `docs/decisions/0004-defer-history-rewrite.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-docs-wiring-currency.yaml`, `src/domain/improvements/claims/IMP-527.json`, `src/domain/improvements/entries/imp-527.ts`, `src/domain/improvements/prose/imp-527.ts`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active
 
+## 2026-12-02 — The HerdBoss Import Is One Runner Over Named Passes
+Id:         IMP-529
+Why:        Keep the HerdBoss import reviewable — one named pass per CSV family — without changing a single imported value, and without a reader having to hold 1,698 lines in their head to check one pass.
+Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/improvements/entries/imp-529.ts`, `src/domain/improvements/prose/imp-529.ts`, `src/domain/improvements/claims/IMP-529.json`
+Status:     active
+
 ## 2026-12-02 — Every Species Names Its Own Variety
 Id:         IMP-530
 Why:        These strings are what the app tells a breeder an animal looks like, and the conflict lines are what stop a contradictory pedigree from being recorded as fact.…
 Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineTaxonomy.test.ts`, `docs/plans/handoff-coverage-genetics-taxonomy.yaml`, `src/domain/improvements/claims/IMP-530.json`, `src/domain/improvements/entries/imp-530.ts`, `src/domain/improvements/prose/imp-530.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Pages Around The App Say What Is True
+Id:         IMP-531
+Why:        A reader pressing a workflow button, staging a hosted build or packaging the wrapper should be following the tree that exists, not the one a page remembered.
+Changed:    `.github/WORKFLOWS_GUIDE.md`, `.github/README.md`, `README.md`, `scripts/README.md`, `sites/README.md`, `android-wrapper/README.md`, `fastlane/README.md`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/run/release-plan.md`, `src/domain/humanAttentionRegister.ts`, `docs/HUMAN_ACK.md`, `docs/README.md`, `docs/plans/handoff-docs-peripheral-currency.yaml`, `src/domain/improvements/claims/IMP-531.json`, `src/domain/improvements/entries/imp-531.ts`, `src/domain/improvements/prose/imp-531.ts`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active

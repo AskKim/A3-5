@@ -22,15 +22,11 @@
 # Step 1: Build the mandatory React + Vite + TypeScript PWA
 npm run build -- --base=/
 
-# Step 2: Copy dist/ into the Android wrapper's offline WebView assets
-rm -rf android-wrapper/app/src/main/assets/www
-mkdir -p android-wrapper/app/src/main/assets/www
-cp -R dist/. android-wrapper/app/src/main/assets/www/
-
-# Step 3: Stage dist/ into the WebView asset root (keeps .gitkeep; fails if dist/ is missing)
+# Step 2: Stage dist/ into the WebView asset root (the script clears the folder, keeps .gitkeep,
+#         and fails if dist/ is missing — do not copy dist/ by hand as well)
 ./android-wrapper/scripts/stage-web-assets.sh
 
-# Step 4: Package the thin Android APK shell (the wrapper pins Gradle 8.13)
+# Step 3: Package the thin Android APK shell (the wrapper pins Gradle 8.13)
 cd android-wrapper && ./gradlew assembleDebug --no-daemon
 ```
 
