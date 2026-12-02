@@ -262,6 +262,16 @@ export function mapSettingsRow(
       typeof extraSettings.workspaceNameOnboarded === 'boolean'
         ? extraSettings.workspaceNameOnboarded
         : false,
+    setupCompletedAt:
+      typeof extraSettings.setupCompletedAt === 'string' && extraSettings.setupCompletedAt.trim()
+        ? extraSettings.setupCompletedAt
+        : undefined,
+    initialWorkspaceMode:
+      extraSettings.initialWorkspaceMode === 'sample' ||
+      extraSettings.initialWorkspaceMode === 'empty' ||
+      extraSettings.initialWorkspaceMode === 'import'
+        ? extraSettings.initialWorkspaceMode
+        : undefined,
     ignoredTaskIds: ctx.safeArray<string>(extraSettings.ignoredTaskIds),
     dismissedTaskGroupKeys:
       extraSettings.dismissedTaskGroupKeys &&

@@ -10,8 +10,8 @@
  * broken instead of merely temporary.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * `WebSqliteAdapter` with no IndexedDB available: `initialize` takes the ephemeral path (seeded
- * sample, in-memory SQLite), `isEphemeralMode()` reports it, no write tries to reach persistence,
+ * `WebSqliteAdapter` with no IndexedDB available: `initialize` takes the ephemeral path (empty
+ * workspace shell, in-memory SQLite), `isEphemeralMode()` reports it, no write tries to reach persistence,
  * a second adapter is fully independent, and `exportRawSqliteBytes` still yields a real database
  * that `inspectRawSqliteBytes` can read back.
  */
@@ -83,14 +83,15 @@ afterEach(() => {
 });
 
 describe('ephemeral SQLite mode (no IndexedDB)', () => {
-  it('boots the sample herd in memory and says the session is ephemeral', async () => {
+  it('boots an empty workspace in memory and says the session is ephemeral', async () => {
     const adapter = new WebSqliteAdapter('ephemeral-tab');
     const snapshot = await adapter.initialize({ lightweightPhotos: true });
 
     expect(adapter.isEphemeralMode()).toBe(true);
-    expect(snapshot.animals.length).toBeGreaterThan(0);
+    // No automatic path may seed sample data: the shell holds the preset species and no records.
+    expect(snapshot.animals).toEqual([]);
     expect(snapshot.speciesProfiles.length).toBeGreaterThan(0);
-    // The in-memory seed is itself the first write, so the epoch starts at 1 and never persists.
+    // The empty shell is itself the first write, so the epoch starts at 1 and never persists.
     expect(adapter.getLoadedEpoch()).toBe(1);
     expect(adapter.getWipedRecoveryContext()).toBeNull();
     expect(adapter.getCorruptionRecoveryNotice()).toBeNull();
@@ -110,17 +111,17 @@ describe('ephemeral SQLite mode (no IndexedDB)', () => {
 
   it('deletes for the session and leaves the rest of the herd alone', async () => {
     const adapter = new WebSqliteAdapter('ephemeral-deletes');
-    const initial = await adapter.initialize({ lightweightPhotos: true });
-    const first = initial.animals[0];
-    const second = initial.animals[1];
+    await adapter.initialize({ lightweightPhotos: true });
+    await adapter.saveAnimal(makeAnimal('eph-keep-1', 'Kept Doe'));
+    await adapter.saveAnimal(makeAnimal('eph-keep-2', 'Kept Buck'));
 
     await adapter.saveAnimal(makeAnimal('eph-delete', 'Temporary'));
     await adapter.deleteAnimal('eph-delete');
 
     const loaded = await adapter.loadSnapshot({ lightweightPhotos: true });
     expect(loaded.animals.some((animal) => animal.id === 'eph-delete')).toBe(false);
-    expect(loaded.animals.some((animal) => animal.id === first.id)).toBe(true);
-    expect(loaded.animals.some((animal) => animal.id === second.id)).toBe(true);
+    expect(loaded.animals.some((animal) => animal.id === 'eph-keep-1')).toBe(true);
+    expect(loaded.animals.some((animal) => animal.id === 'eph-keep-2')).toBe(true);
   });
 
   it('still exports a real SQLite file from memory', async () => {
@@ -139,7 +140,8 @@ describe('ephemeral SQLite mode (no IndexedDB)', () => {
   it('replaces the whole in-memory snapshot in one write', async () => {
     const adapter = new WebSqliteAdapter('ephemeral-replace');
     const initial = await adapter.initialize({ lightweightPhotos: true });
-    const kept = initial.animals[0];
+    await adapter.saveAnimal(makeAnimal('eph-replace', 'Original Doe'));
+    const kept = (await adapter.loadSnapshot({ lightweightPhotos: true })).animals[0];
 
     await adapter.replaceSnapshot({
       ...initial,
