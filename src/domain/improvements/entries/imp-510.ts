@@ -39,7 +39,7 @@ export const IMP_510: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/components/SpeciesDashboardScreen.tsx',
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
       requiredSubstrings: ['<SpeciesShowsList', 'onEditShow={openEditShowEditor}', 'onDeleteShow={store.deleteShow}'],
     },
     {

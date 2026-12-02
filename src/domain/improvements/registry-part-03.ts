@@ -1149,7 +1149,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['FounderAndHeritabilityPanel', 'mode="breeding"'],
       },
       {
-        filePath: 'src/components/SpeciesDashboardScreen.tsx',
+        filePath: 'src/components/SpeciesHubBlocks.tsx',
         requiredSubstrings: ['SchedulerGantt', 'taskViewMode', 'onReconcileOutboxOps'],
       },
     ],

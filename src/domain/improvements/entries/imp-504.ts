@@ -42,7 +42,7 @@ export const IMP_504: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/components/SpeciesDashboardScreen.tsx',
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
       requiredSubstrings: [
         '<SpeciesCagesList',
         'editingCageId={editingCageId}',
