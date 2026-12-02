@@ -3202,4 +3202,9 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-457#src/app/ports/cloudAppFolderSync.ts#1':
     'This file carries part of this slice; the pin is what stops a later refactor from dropping that part silently.',
 
+  'IMP-062#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/PedigreeAssetPathHandler.kt#1':
+    'The asset-path handler is what lets the packaged WebView find its own files, so the pin keeps the APK hardening entry honest about where that routing lives.',
+  'IMP-457#src/components/SettingsAndSyncScreen.tsx#1':
+    'The screen has to reach cloud sync through its port rather than the storage module, which is the whole point of the entry; the pin is what notices a direct import creeping back.',
+
 };
