@@ -44,11 +44,12 @@ export const IMP_439: ImprovementEntry = {
   invariants: [
     {
       filePath: 'src/domain/improvementRegistry.ts',
-      requiredSubstrings: [
-        "'src/App.tsx': '615f3cccc4e5321052ab17049bd9186137e1b31282995360e754fbbd9aa553a7'",
-      ],
+      // The hash itself is not pinned here: `modularLayerArchitecture.test.ts` already compares the
+      // recorded checksum with the file on disk, and a literal in this entry only went stale the next
+      // time the shell changed (`32a07fa4`), turning the gate red for a lock that was correct.
+      requiredSubstrings: ['BOOT_ENTRY_LOCK_CHECKSUMS', "'src/App.tsx':"],
       rationale:
-        'The boot lock must name the App.tsx that is actually on disk; a stale hash turns every later test run red for a change that already landed, and hides the next real shell edit inside a known failure.',
+        'The boot lock must name the App.tsx that is actually on disk; the test compares the recorded checksum against the file, so this invariant only has to prove the App.tsx row still exists.',
     },
     {
       filePath: 'src/domain/improvements/rationales.ts',

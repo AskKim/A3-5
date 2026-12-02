@@ -3,7 +3,7 @@
   "staticEdges": 635,
   "largestChunkKiB": 586,
   "precacheEntries": 146,
-  "precacheKiB": 5904,
+  "precacheKiB": 5905,
   "dataChunks": [
     "improvement-registry",
     "ledger-prose"

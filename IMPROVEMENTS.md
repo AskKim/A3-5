@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (306 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (307 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (427)
+## Logged Improvements (428)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7339,7 +7339,7 @@ Changed:    `src/domain/improvementRegistry.ts`, `src/domain/improvements/ration
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '615f3cccc4e5321052ab17049bd9186137e1b31282995360e754fbbd9aa553a7'` — *The boot lock must name the App.tsx that is actually on disk; a stale hash turns every later test run red for a change that already landed, and hides the next real shell edit…*
+- `src/domain/improvementRegistry.ts` must contain `BOOT_ENTRY_LOCK_CHECKSUMS`, `'src/App.tsx':` — *The boot lock must name the App.tsx that is actually on disk; the test compares the recorded checksum against the file, so this invariant only has to prove the App.tsx row still…*
 - `src/domain/improvements/rationales.ts` must contain `'IMP-438#src/domain/models.ts#1'`, `'IMP-436#src/components/herd/HerdCareJournal.tsx#1'` — *Every invariant needs an explanation the registry test can resolve; these two keys stand for the fourteen that the extraction entries and their retargeted legacy invariants were…*
 
 **Restoration Playbook if Overwritten:**
@@ -7411,3 +7411,22 @@ Status:     active
 1. Flip `ocr-parser` back to `active` in `MODULE_STATUS` and rebuild; the panel returns with the launcher, and `MODULE_BUILD_STUBS` simply stops applying.
 2. Only name a module in `MODULE_BUILD_STUBS` when one screen alone imports it — stubbing code that other active screens also import would blank those screens too, because the redirect is by specifier, not by caller.
 3. After changing a stub row, rebuild before running `verify:hidden-omission`: the gate reads `dist/hidden-omitted.json`, so a declared stub that no longer matches the tree is reported as a stale build rather than a code fault.
+
+## 2026-12-02 — Landscape, Tap Delay, Keyboards And The Launch Flash
+Why:        After the mobile ergonomics pass landed, the owner asked for every follow-up it reported to be finished in one go — one commit, one deploy, proven on the deployed build rather than in the source — including the launch plates, with the…
+Changed:    `index.html`, `src/App.tsx`, `src/index.css`, `src/hooks/useKeyboardInset.ts`, `src/hooks/__tests__/useKeyboardInset.test.ts`, `src/components/CalendarIntegrationModals.tsx`, `src/components/FeedLedgerScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `vite.config.ts`, `public/splash/320x568@2x.png`, `public/splash/375x667@2x.png`, `public/splash/375x812@3x.png`, `public/splash/390x844@3x.png`, `public/splash/393x852@3x.png`, `public/splash/414x896@2x.png`, `public/splash/414x896@3x.png`, `public/splash/428x926@3x.png`, `public/splash/430x932@3x.png`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-446.ts`, `src/domain/improvements/prose/imp-446.ts`, `src/domain/improvements/claims/IMP-446.json`, `CHANGELOG.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/index.css` must contain `safe-area-inset-left, 0px`, `touch-action: manipulation`, `--kb-inset, 0px` — *The landscape gutters, the double-tap fix and the keyboard arithmetic live only here; nothing in the components repeats them, so removing one silently regresses a phone behaviour.*
+- `src/App.tsx` must contain `safe-area-header`, `safe-area-inline`, `useKeyboardInset` — *The utilities are inert until the shell applies them — header, content column, bottom bar — and the variable they read is published by the hook mounted beside them.*
+- `index.html` must contain `apple-touch-startup-image`, `/splash/390x844@3x.png`, `viewport-fit=cover` — *A launch plate that is not linked is dead weight, and `viewport-fit=cover` is what makes every `env(safe-area-inset-*)` in the stylesheet resolve to anything on iOS.*
+- `src/hooks/useKeyboardInset.ts` must contain `keyboardInsetFor`, `visualViewport`, `removeProperty('--kb-inset')` — *The measurement, the source it reads and the cleanup are the three parts a refactor could drop while leaving sheets that look right until a keyboard opens or the shell unmounts.*
+- `vite.config.ts` must contain `'splash/**'` — *The launch plates are fetched by iOS, never by the app; precaching nine of them would spend the install budget on files the service worker has nothing to serve from.*
+
+**Restoration Playbook if Overwritten:**
+1. Landscape gutters are three classes in `src/index.css` applied in `src/App.tsx`; removing `.safe-area-inline` from the content column is enough to bring the old behaviour back, and `viewport-fit=cover` in `index.html` must stay or the whole inset layer returns 0.
+2. The keyboard inset is one hook plus three class swaps. If a new sheet can hold a text field, give it `.kb-sheet-88` / `.kb-sheet-92` and its overlay `.kb-overlay` instead of a `max-h-[Ndvh]` utility; a sheet left on the old utility will still hide a focused field on Safari.
+3. `splash/**` must stay in `globIgnores`: deleting it quietly adds ~110 KiB of never-fetched PNGs to every install, which the precache budget will then report as a regression rather than as the mistake it is.
+4. The plates are solid-colour PNGs generated with a throwaway script; to change the colour, regenerate them at `#141814` (or the new theme colour) at the same nine sizes and keep the media queries in step with the sizes actually shipped.
+5. Any edit to `src/App.tsx` or `index.html` fails the boot-entry gate until `npx tsx scripts/relock-boot.ts --write` re-pins the SHA-256 in `src/domain/improvementRegistry.ts` and the inventory lines with it.
