@@ -137,33 +137,29 @@ same shape (the fix is `apply: 'serve'`).
 broke that invariant, so the entry point is the root README, the docs index and the scripts index
 instead. Detail belongs in `docs/`, which is exactly what the repository's own budget rule says.
 
-**Not checked, stated plainly.** The renders inspected were cloud-browser screenshots at 1024×768 and
-390×844, not a local build; the reflow gate that measures the built app itself first reported BLOCKED
-here for missing Chromium libraries, and ran only after the rootless recipe in
-`docs/agent/BROWSER_GATES_ROOTLESS.md` (24 measurements on the built `dist/`). No Android APK build, no
-iOS/macOS or desktop launch, no physical device, no signed-in third-party calendar/cloud flow (there is
-no account), no exhaustive click-through of all twenty routes, and no accessibility audit beyond the
-repository's static target/reflow gates. Those remain the owner's device checks in `docs/HUMAN_ACK.md`
-and the pre-release sweep.
+**Not checked, stated plainly.** No local pixel-level reflow gate — `verify:reflow-browser` needs
+Chromium system libraries this host lacks, so the renders inspected were cloud-browser screenshots at
+1024×768 and 390×844, not a local build. No Android APK build, no iOS/macOS or desktop launch, no
+physical device, no signed-in third-party calendar/cloud flow (there is no account), no exhaustive
+click-through of all twenty routes, and no accessibility audit beyond the repository's static
+target/reflow gates. Those remain the owner's device checks in `docs/HUMAN_ACK.md` and the pre-release
+sweep.
 
-**Follow-ups, and what the next pass did with them.** The six gaps this pass named were closed in
-IMP-577; none is still open:
+**What this pass left open (most valuable first).** The follow-ups a later session should weigh before
+adding new surface:
 
-- **Dev-only CSS.** The HMR stub now lives in `src/app/devHmrClientStub.ts` and
-  `devHmrClientStub.test.ts` evaluates the exact string Vite serves, so a no-op `updateStyle` fails a
-  test instead of serving the preview unstyled.
-- **The reflow gate on a rootless host.** `docs/agent/BROWSER_GATES_ROOTLESS.md` records the private-apt
-  / deb-extraction recipe; with it `verify:reflow-browser` ran here (12 link-openable routes × 2
-  viewports, PASS) instead of reporting BLOCKED. The libraries live in `/tmp`, so a restored sandbox
-  repeats the recipe; CI still enforces the gate with its own install.
-- **The Node gap.** It was not a missing pin — `.nvmrc` is 26 and `engines.node` is `>=26`; the break was
-  tests spawning `npx tsx`, which fails on 26. They now run the local `node_modules/.bin/tsx`.
-- **The ineffective dynamic import** in `src/domain/onboarding.ts` is reported, not fixed: it is a warning,
-  not a failure, and changing a boot-time boundary is a separate decision.
-- **Deep links into hidden or non-linkable screens.** `src/hooks/workspaceStore/deepLinkRouteNotice.ts`
-  now explains a refused `?route=` (switched off, or needs a preselected record) through the startup
-  status message, so the fallback no longer looks like a broken link.
-- **Vendored `tesseract.js`.** `scripts/hidden-payload-manifest.ts` records owner, bytes and SHA-256 for
-  every file a hidden module owns under `public/`, `payloads:write` regenerates it, and
-  `verify:module-hidability` fails on a changed, unlisted or stale file; the dependency table renders the
-  same rows.
+- **A dev-only smoke test for CSS injection.** The unstyled dev preview survived every gate because it
+exists only under `vite` serve; a check that `npm run dev` serves the injected styles (or a unit test
+over the HMR stub's style map) is the instrument the pass found missing.
+- **`verify:reflow-browser` cannot run on this host.** It needs Chromium system libraries; either add
+them to the run environment or record the check as owner-only in `docs/HUMAN_ACK.md` so "not run" is an
+expected result rather than a surprise.
+- **The Node-version gap.** The image's default Node is 24 and the repository requires 26; a `.nvmrc`,
+an `engines` check or a documented shim would stop every session rediscovering a second toolchain.
+- **The one ineffective dynamic import** in `src/domain/onboarding.ts`: make the lazy boundary real or
+drop it, so the warning stops being background noise.
+- **Deep links into hidden modules.** `?route=crm` silently falls back to the dashboard; the generated
+table now documents the rule, and an explicit "module hidden" notice (or a redirect) would remove the
+remaining ambiguity for users and agents alike.
+- **Vendored `tesseract.js` under `public/ocr/`.** It bypasses dependency review; a stated integrity or
+hash check on the vendored files would close that gap in the dependency chapter.

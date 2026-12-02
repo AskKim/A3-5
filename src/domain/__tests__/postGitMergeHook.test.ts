@@ -21,7 +21,13 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const HOOK = join(process.cwd(), 'scripts/post-git-merge.sh');
-const RENDERED = ['IMPROVEMENTS.md', 'PROMPT_CHANGES.md', 'MODULES.md', 'EXTRACTION_INVENTORY.md'];
+const RENDERED = [
+  'IMPROVEMENTS.md',
+  'PROMPT_CHANGES.md',
+  'MODULES.md',
+  'EXTRACTION_INVENTORY.md',
+  'KNOWLEDGE_BASE.md',
+];
 
 /** A throwaway repository holding the real hook and nothing else. */
 function fixture(): string {
@@ -40,21 +46,13 @@ function run(dir: string, args: string[] = [], path?: string) {
   });
 }
 
-/**
- * Stub `npx` and `npm` first on PATH, so a render step never needs the real toolchain.
- *
- * The hook renders the knowledge base through `npm run knowledge:write` (the other renders go through
- * `npx tsx`), so stubbing only `npx` left that step failing in this throwaway tree and turned the
- * happy path red on a machine with no installed toolchain.
- */
+/** A stub `npx` first on PATH, so a render step never needs the real toolchain. */
 function stubNpx(dir: string, body: string): string {
   const bin = join(dir, 'bin');
   mkdirSync(bin, { recursive: true });
-  for (const name of ['npx', 'npm']) {
-    const file = join(bin, name);
-    writeFileSync(file, `#!/bin/sh\n${body}\n`);
-    chmodSync(file, 0o755);
-  }
+  const file = join(bin, 'npx');
+  writeFileSync(file, `#!/bin/sh\n${body}\n`);
+  chmodSync(file, 0o755);
   return `${bin}:${process.env.PATH ?? ''}`;
 }
 
@@ -87,6 +85,8 @@ describe('post-merge renderer', () => {
       encoding: 'utf8',
     });
     expect(staged.stdout).toContain('IMPROVEMENTS.md');
+    // The knowledge base is a render too, so the commit that carries the others must carry it.
+    expect(staged.stdout).toContain('KNOWLEDGE_BASE.md');
   });
 
   it('refuses the commit when --stage cannot render (pre-commit teeth)', () => {

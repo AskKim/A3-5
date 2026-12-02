@@ -638,3 +638,51 @@ local pass.
   own run on GitHub's runner.
 - The six terminal code-scanning rows and the four dismissal-class alerts were not touched; they
   stay as run 6 recorded them.
+
+### Run 7 — settled tip `7f5b6761` (2026-12-02, 21:20Z)
+
+The tip this run landed carries a completed, green conclusion for every workflow the handoff fires,
+read from the API for its exact SHA:
+
+| Workflow | Run | Ref | Conclusion |
+| --- | --- | --- | --- |
+| CI | [46972276875](https://github.com/AskKim/A3-5/actions/runs/46972276875) | branch | **success** |
+| Build Android APK | [46972291041](https://github.com/AskKim/A3-5/actions/runs/46972291041) | branch (dispatch) | **success** |
+| Repo Guardrails | [46972199122](https://github.com/AskKim/A3-5/actions/runs/46972199122) | main | **success** |
+| Preflight CI | [46972199174](https://github.com/AskKim/A3-5/actions/runs/46972199174) | main | **success** |
+| Push on main (CodeQL) | [46972196858](https://github.com/AskKim/A3-5/actions/runs/46972196858) | main | **success** |
+| Security & Dependency Hygiene Audit | [46972277103](https://github.com/AskKim/A3-5/actions/runs/46972277103) | branch | **success** |
+
+`CI 46972199219` and `APK 46972199199` are the same SHA on the `main` ref and read `cancelled`: the
+next landing superseded them under `cancel-in-progress`, which is why the branch ref was used to get
+a *completed* conclusion rather than calling a superseded run green.
+
+### The reds this settling exposed, and their fixes
+
+- **`capturedIdeasStore.test.ts` — CI [46964412185](https://github.com/AskKim/A3-5/actions/runs/46964412185)
+  on `b82c0e66`.** Two ideas saved inside one millisecond tied on `createdAtIso`, the only ordering key
+  the store has, so newest-first fell back to whichever store answered first — green locally, red on a
+  CI runner. `saveCapturedIdea` now stamps a save 1 ms after the newest stored idea when the clock has
+  not moved (`354a2c17`).
+- **`postGitMergeHook.test.ts` — CI [46967908657](https://github.com/AskKim/A3-5/actions/runs/46967908657)
+  on `b5d0f292`.** The merge hook's new knowledge-base render ran `npm run knowledge:write`, which the
+  fixture's `npx` stub cannot satisfy, and `--stage` never staged `KNOWLEDGE_BASE.md`, so a
+  hand-resolved merge could commit the other four renders and leave the fifth stale. The render now
+  runs `npx tsx scripts/knowledge-base.ts --write`, the stage list includes the file, and the fixture
+  asserts it (`83861a18`, re-applied as `81e67380` after a merge put the old call back).
+- **CI [46970979775](https://github.com/AskKim/A3-5/actions/runs/46970979775) on `40b79056`** was the
+  same `postGitMergeHook` failure with the fix dropped by that merge — the re-application above is
+  what turned it green.
+- **`verify:chunks` — CI [46969170770](https://github.com/AskKim/A3-5/actions/runs/46969170770) on
+  `c316b02a`.** `data precache size: 719 KiB exceeds the 714 KiB budget`. `origin/main` alone failed
+  the same gate (`663 KiB exceeds 658 KiB`), so the growth is inherited prompt/prose data. The data
+  budgets are re-recorded, and the `prompts-prose` source-to-chunk ratio is widened from 1.03 to 1.10
+  with the measurement that justified it (655 KiB of source emitting a 719 KiB chunk — escaping
+  overhead in the quote-dense preflight reports, 1.098x). The ceiling still derives from the source,
+  so the chunk cannot grow without the markdown growing (`db94dc6b`).
+
+### Scope
+
+The six terminal code-scanning rows and the four dismissal-class alerts were not reopened, and no
+JDK, Android SDK or keystore was installed: the APK conclusion is the workflow's own run on GitHub's
+runner. Both remain as run 6 recorded them.

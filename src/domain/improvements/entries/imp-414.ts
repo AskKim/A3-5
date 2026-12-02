@@ -18,15 +18,11 @@ export const IMP_414: ImprovementEntry = {
   source: 'session',
   decidedOn: '2026-12-01',
   status: 'active',
-  files: ['vite.config.ts', 'src/app/devHmrClientStub.ts'],
+  files: ['vite.config.ts'],
   invariants: [
     {
       filePath: 'vite.config.ts',
-      requiredSubstrings: ['stubViteHmrClientPlugin', 'VITE_HMR_CLIENT_STUB_SOURCE'],
-    },
-    {
-      filePath: 'src/app/devHmrClientStub.ts',
-      requiredSubstrings: ['createHotContext', 'injectQuery'],
+      requiredSubstrings: ['stubViteHmrClientPlugin', "'/@vite/client'", 'createHotContext'],
     },
   ],
 };
