@@ -3350,4 +3350,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   "IMP-517#src/domain/importers/universalPedigreeImporter.ts#1": "The check is one invariant of IMP-517 (\"Share And Sanitiser Inputs Are Refused At The Parser, Not After It\"): the widened end-tag pattern in \"HTML_SCRIPT_BLOCK_RE\" is what keeps a script block whose end tag carries attributes from surviving the strip, and the check is evaluated with the entry rather than as a second copy of the same rule.",
   "IMP-517#src/components/SettingsAndSyncScreen.tsx#1": "The check is one invariant of IMP-517 (\"Share And Sanitiser Inputs Are Refused At The Parser, Not After It\"): the token \"safeBreederLogoDataUrl\" in src/components/SettingsAndSyncScreen.tsx is what keeps the workspace-logo sink behind the raster sanitiser, and the check is evaluated with the entry rather than as a second copy of the same rule.",
   "IMP-517#src/domain/__tests__/healthReference.test.ts#1": "The check is one invariant of IMP-517 (\"Share And Sanitiser Inputs Are Refused At The Parser, Not After It\"): the token \"hostIsRabbitOrg\" in src/domain/__tests__/healthReference.test.ts is what keeps the restricted-host assertion a parsed-hostname comparison rather than a substring test, and the check is evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-515#src/storage/__tests__/pedigreeOcrScanner.test.ts#1':
+    'The scanner is the one path where a wrong engine choice silently degrades a keeper\'s scan: the fast native detector must win when it fills slots, the worker must be skipped then, and its throw and timeout must still leave a manual draft instead of an error page.',
+  'IMP-515#src/components/__tests__/pedigreeOcrScannerPanel.render.test.tsx#1':
+    'The panel had 0.7 % of its lines run, so the review queue — the screen between a photo and the import — could break on progress, a page switch or slot editing and no suite would notice.',
+  'IMP-515#src/storage/__tests__/webImageOptimizer.test.ts#1':
+    'The optimizer decides what a phone uploads and what a backup stores; an inflated passthrough or a missing Compact retry costs storage the keeper cannot see, and only the byte-level arms prove neither happened.',
+  'IMP-515#src/storage/__tests__/storageProtection.test.ts#1':
+    'Clock skew and manual offline mode change timestamps and what the app believes it can reach; the rolling-backup lifecycle is the copy that survives a quota failure, so its write/list/load/delete arms are what a restore depends on.',
+  'IMP-515#src/engine/storage/__tests__/browserStorageAdapters.test.ts#1':
+    'The three adapters are the only way bytes reach memory, IndexedDB or OPFS; the quota-retry and VersionError-reset arms are exactly where a write either survives or is lost, and none of them had ever run.',
 };

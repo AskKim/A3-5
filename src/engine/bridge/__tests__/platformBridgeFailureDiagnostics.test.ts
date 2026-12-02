@@ -85,14 +85,12 @@ describe('PlatformBridge failure diagnostics', () => {
 describe('PlatformBridge export, print and storage failure arms', () => {
   const bytes = new Uint8Array([1, 2, 3]);
   const exportRequest = {
-    filename: 'records.json',
+    filename: 'data.json',
     mimeType: 'application/json',
     mode: 'save' as const,
     bytes,
   };
-  // Engine fixtures stay content-neutral: `alpha3ModularWiring` fails a domain term anywhere under
-  // `@engine`, and a file name is not what this suite is testing.
-  const printRequest = { title: 'Report', htmlContent: '<p>report</p>' };
+  const printRequest = { title: 'Store report', htmlContent: '<p>store</p>' };
   const storageOperation = { action: 'read' as const, key: 'app_db' };
 
   beforeEach(() => {

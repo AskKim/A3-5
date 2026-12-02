@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (491)
+## Logged Improvements (492)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3110,6 +3110,12 @@ Status:     active
 Id:         IMP-514
 Why:        The show dialog is now a composer: header, field grid, results table, withdrawal warning and footer each live in their own file, and nothing in it renders inline in the dashboard screen any more.
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx`, `src/components/speciesDashboard/SpeciesShowFooter.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-514.json`, `src/domain/improvements/entries/imp-514.ts`, `src/domain/improvements/prose/imp-514.ts`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Pedigree Scanner, The Image Optimizer And The Storage Seams Are Tested
+Id:         IMP-515
+Why:        One row per claimed file, each a single-run checkpoint: the scanner and its panel first because together they were the largest remaining hole and every branch is reachable without a device, then the optimizer because the batch importer is…
+Changed:    `src/storage/__tests__/pedigreeOcrScanner.test.ts`, `src/components/__tests__/pedigreeOcrScannerPanel.render.test.tsx`, `src/storage/__tests__/webImageOptimizer.test.ts`, `src/storage/__tests__/storageProtection.test.ts`, `src/engine/storage/__tests__/browserStorageAdapters.test.ts`, `docs/plans/handoff-coverage-gaps-3.yaml`, `src/domain/improvements/claims/IMP-515.json`, `src/domain/improvements/entries/imp-515.ts`, `src/domain/improvements/prose/imp-515.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — The Rolling Backups Prove Themselves
