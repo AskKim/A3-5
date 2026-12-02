@@ -3379,4 +3379,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`## PART 1 — FOR HUMANS`, `## PART 2 — FOR AI / DEVELOPERS`) are what keep that promise in `docs/agent/SANDBOX_GIT_REFS.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-527#src/hooks/workspaceStore/README.md#1':
     "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`205-key public surface`, `1,726`) are what keep that promise in `src/hooks/workspaceStore/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-529#src/domain/importers/herdBossImporter.ts#1':
+    'The importer is now a runner over named passes, so a failure names the pass that broke instead of one anonymous import body.',
 };
