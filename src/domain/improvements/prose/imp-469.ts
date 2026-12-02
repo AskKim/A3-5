@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The written explanation for IMP-465, kept out of the boot payload.
+ * PART 1 — FOR HUMANS: The written explanation for IMP-469, kept out of the boot payload.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Lazily resolved prose for one entry: `loadImprovementsProse()` dynamic-imports the generated
