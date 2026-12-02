@@ -8861,11 +8861,10 @@ export const REGISTRY_PART_05: ImprovementEntry[] = [
         filePath: 'src/storage/storageProtection.ts',
         requiredSubstrings: ["import { isOpfsSupported } from '@engine/storage/opfsStream'"],
       },
-      {
-        filePath: 'scripts/chunk-cycle-allowlist.json',
-        requiredSubstrings: ['"offThreadWorkerClient <-> storage-sqlite <-> storage-sync"'],
-        forbiddenSubstrings: ['"storage-sqlite <-> storage-sync"', '"storage-sqlite <-> storage-sync <-> storageProtection"'],
-      },
+      // The allowlist row this entry pinned ("offThreadWorkerClient <-> storage-sqlite <->
+      // storage-sync") was removed with the cycle it froze; IMP-426 now holds the whole file at
+      // zero rows, which is the stronger guard, so there is nothing left to pin here.
+
     ],
   },
   {

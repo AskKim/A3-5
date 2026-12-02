@@ -201,6 +201,8 @@ Module-level DFS finds **zero** import cycles, so these are produced by the `man
 mapped all 25 to the module imports that create them** — see § Round 7 — so an attack on the ratchet
 now starts from a module, not from a chunk name.
 
+**Emptied 2026-12-02 (IMP-426).** The structural-debt handoff attacked the ratchet at the module imports Round 7 named: `offThreadWorkerClient` and `capturedIdeasStore` imported the `storage/opfsTempStream` facade for helpers that live in `@engine/storage/opfsStream` (the facade also wires the domain UUID generator, so it dragged `opfsStream` and `domain/models` into chunks that needed neither); `conflictResolver` read `isSampleTestingId` from the demo-data generator; and the `sqlite*` helpers plus `storage/storageAdapter.interface` moved into `storage-sqlite` while `taskMaster`, `journal`, `judgeNotebook`, `mileageTaxLog`, `backupStatus` and `cloudAppFolderSync` joined `domain-foundations`. Every grouping is code its chunk already loaded. Measured after `npm run build`: **117 chunks / 636 static edges / 0 cycles**, boot 30 chunks / 1,262 KiB, precache 147 / 5,832 KiB, largest code chunk 526 KiB — `scripts/chunk-cycle-allowlist.json` is now `[]` and `scripts/chunk-budget.json` was re-recorded with `--write-budget`.
+
 **Measured budget headroom: zero (found while attempting Q1).** `npm run build && npm run
 verify:chunks` on a clean tree reports largest chunk 676 KiB (budget 676), precache 7,171 KiB
 (budget 7,171) and boot closure 31 chunks / 1,189 KiB (budget 31 / 1,189) — every budget sits exactly
@@ -855,7 +857,7 @@ wrong fix.
 | R7 | `useWorkspaceStore` size | **Q7 complete (IMP-274…282): file 6,533 → 3,273 lines, function 6,101 → 2,847 lines**; 187 keys unchanged and `verify:contract` green; 97 non-null assertions untouched | §1.1, §6.3 |
 | R8 | Largest screen | 4,773 lines, depth 15, 1,675 deep lines | §3.1 |
 | R9 | Untouched-by-fix hygiene counts | `catch {}` empty 0 · module cycles 0 · type escapes 0 · layer allowlist `[]` · `window.confirm` 0 · `innerHTML` 1 | §2.3, §6.6 |
-| R10 | Allowlisted chunk cycles | 25 | §2.5 |
+| R10 | Allowlisted chunk cycles | **0** (was 25 on `e576c46`, 18 at the structural-debt handoff's baseline — IMP-426 emptied the ratchet at 117 chunks / 636 static edges, boot 30 / 1,262 KiB) | §2.5 |
 | R12 | Rendered ledger size | `IMPROVEMENTS.md` **619,456 → 561,830 bytes** (−9.3%) and `PROMPT_CHANGES.md` **24,005 → 21,753** (−9.4%) after `LEDGER_PROSE_LIMITS` (Why 240, Summary 320, rationale 180 — IMP-274); checks and numbered recovery steps emitted whole | §2.2 |
 | R11 | Chunk-budget headroom | Code budgets exact-measured after the data split (IMP-274): largest code chunk **350 KiB**, precache **6,423 KiB**, boot 31 chunks / **1,191 KiB**; the registry prose has its own 829 KiB allowance (measured 788), so ledger entries no longer move the code caps | §2.5 |
 | R13 | Optional storage members reachable without a capability check | **0** (was 4 members on 2 backends that lacked them — IMP-274: flags + `hasStorageOperation`, pinned flag-to-method by `storageOperationParity.test.ts`) | §6.1 |

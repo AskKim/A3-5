@@ -1,18 +1,18 @@
 {
-  "chunkCount": 119,
-  "staticEdges": 657,
+  "chunkCount": 117,
+  "staticEdges": 636,
   "largestChunkKiB": 526,
-  "precacheEntries": 149,
-  "precacheKiB": 5841,
+  "precacheEntries": 147,
+  "precacheKiB": 5832,
   "dataChunks": [
     "improvement-registry",
     "ledger-prose"
   ],
-  "dataChunkKiB": 1305,
+  "dataChunkKiB": 1310,
   "dataPrecacheKiB": 0,
   "boot": {
-    "maxChunks": 32,
-    "maxKiB": 1265,
+    "maxChunks": 30,
+    "maxKiB": 1262,
     "chunks": [
       "capturedIdeasStore",
       "crypto",
@@ -25,9 +25,7 @@
       "es2018Shims",
       "index",
       "inputSanitization",
-      "judgeNotebook",
       "lazyRoute",
-      "mileageTaxLog",
       "offThreadWorkerClient",
       "pedigreeAppWiring",
       "pedigreeBridge",
