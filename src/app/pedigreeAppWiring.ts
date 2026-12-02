@@ -226,25 +226,6 @@ export async function createPedigreeStorageRuntime(options: {
   return { bridge, storage };
 }
 
-export async function createPedigreeAppRuntime(options: {
-  bridge?: IPlatformBridge;
-  preferSqliteWasm?: boolean;
-  namespace?: string;
-  domainStorage?: StorageAdapter;
-} = {}): Promise<AppRuntimeServices> {
-  const bridge = options.bridge ?? createPedigreeBridgeAdapter();
-  const { storage } = await createPedigreeStorageRuntime({
-    bridge,
-    preferSqliteWasm: options.preferSqliteWasm,
-    namespace: options.namespace,
-  });
-  return {
-    bridge,
-    storage,
-    domainStorage: options.domainStorage,
-  };
-}
-
 export interface AnimalProfileRepository {
   loadProfiles(): Promise<Animal[]>;
   saveProfiles(profiles: Animal[]): Promise<number>;
@@ -561,13 +542,6 @@ export function renderPedigreeQrSvg(text: string, options?: QrSvgOptions): strin
     ariaLabel: 'The Free Pedigree Project QR code',
     ...options,
   });
-}
-
-export function evaluatePedigreeWorkloadForDevice(
-  totalAnimals: number,
-  assessment: { definition: { maxRecommendedRecords: number | null; shortLabel: string } }
-): GenericWorkloadEvaluation {
-  return evaluateGenericWorkloadForTier(totalAnimals, assessment);
 }
 
 export function getPedigreeHeavyZipGate(

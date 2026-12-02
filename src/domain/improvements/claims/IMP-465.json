@@ -1,0 +1,8 @@
+{
+  "id": "IMP-465",
+  "token": "e4f4f121-ea77-4b60-a270-77a02ea148e4",
+  "branch": "freebuff/b32d46236094b79ffd5becc8",
+  "claimedAt": "2026-12-02T05:48:00.000Z",
+  "baseRef": "FETCH_HEAD",
+  "baseSha": "f334fcb9965ed074fb8855d424c72f0042f99fae"
+}

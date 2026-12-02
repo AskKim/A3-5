@@ -949,7 +949,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     // runner transforms on first use; the default 1 s wait races that transform, not the app.
     await waitFor(
       () => expect(screen.getByRole('button', { name: /^All \(\d+\)$/ })).toBeTruthy(),
-      { timeout: 10_000 }
+      { timeout: 30_000 }
     );
     const milestoneRow = screen.getByText(/Milestone:/i).parentElement;
     expect(milestoneRow).toBeTruthy();

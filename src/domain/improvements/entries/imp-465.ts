@@ -7,7 +7,7 @@
  * release loaded nothing, and the page that tells every session what to read carried byte figures no
  * gate checked. This closes those four, and turns each into something a gate reads instead of a
  * number a person remembers.
- * PART 2 — FOR AI / DEVELOPERS: IMP-455, allocated from `claims/IMP-455.json` (claimToken below).
+ * PART 2 — FOR AI / DEVELOPERS: IMP-465, allocated from `claims/IMP-465.json` (claimToken below).
  *
  * What moved, and why the gate now owns it:
  *
@@ -28,9 +28,9 @@
  */
 import type { ImprovementEntry } from '../types';
 
-export const IMP_455: ImprovementEntry = {
-  id: 'IMP-455',
-  claimToken: '5cbaff67-6913-43cf-a7de-fcff01cc194d',
+export const IMP_465: ImprovementEntry = {
+  id: 'IMP-465',
+  claimToken: 'e4f4f121-ea77-4b60-a270-77a02ea148e4',
   title: 'Rule Cost Back In Budget, Every Route Figure Measured, Roo On The Current Format',
   category: 'ci-tooling',
   release: 'alpha-3',
@@ -54,9 +54,9 @@ export const IMP_455: ImprovementEntry = {
     'docs/agent/FULL_SWEEP_PHASES.md',
     'docs/agent/README.md',
     'scripts/verify-agent-config.ts',
-    'src/domain/improvements/claims/IMP-455.json',
-    'src/domain/improvements/entries/imp-455.ts',
-    'src/domain/improvements/prose/imp-455.ts',
+    'src/domain/improvements/claims/IMP-465.json',
+    'src/domain/improvements/entries/imp-465.ts',
+    'src/domain/improvements/prose/imp-465.ts',
     'IMPROVEMENTS.md',
   ],
   invariants: [

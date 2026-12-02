@@ -22,6 +22,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `improvementClaims.ts` | The rule that reunites an improvement id's two halves: the claim file's token is rewritten from the landed entry's, because the entry is what the gate and the ledger describe. |
 | `namingPolicy.ts` | The retired-brand rule `verify:naming` applies, including its three exemptions; unit-tested so the gate cannot be widened by accident. |
 | `onboarding.ts` | The first-run state: pristine, sample-only or real, how many sample records remain, and whether Getting Started should ask at all. |
+| `binderSections.ts` | The printable binder's page builders and sections — cages with occupancy ratios, per-animal show legs and the reference pages — behind `binder.ts`'s entry point. |
 
 ## Pedigree, genetics and breeding
 
@@ -54,7 +55,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `reportCatalog.ts` | The report list per species, with titles and descriptions. |
 | `reportGenerators.ts` | Building each species report from stored records. |
 | `binder.ts` | A printable herd binder for one species. |
-| `binderSections.ts` | The binder's HTML sections: cage occupancy ratios with over-capacity markers, show legs and GC progress, and the per-animal summary the print sheet embeds. |
+| `binderSections.ts` | The binder's page sections — the cage capacity table, show placements, judge notes and E-Leg pages that `binder.ts` assembles into one printable document. |
 | `growthAnalytics.ts` | Weight gain, comparative weights and litter survival. |
 | `feedInventory.ts` | Feed stock, lot numbers read from a tag photo, expiry clearing. |
 | `feedManufacturerDirectory.ts` | An on-device feed-manufacturer contact directory for recalls. |
