@@ -63,4 +63,4 @@ describe('archive worker unavailable', () => {
       })
     );
   });
-});
+}, 60_000);

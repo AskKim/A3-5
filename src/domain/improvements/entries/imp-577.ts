@@ -2,104 +2,84 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The three things this project trusts but could not check now check themselves:
- * the dev preview's styles, the OCR engine that ships outside npm, and every path the project's map
- * promises exists. A hidden-module link also says why it did not open, instead of looking broken.
- * PART 2 — FOR AI / DEVELOPERS: IMP-577, the audit follow-ups from the knowledge-base pass.
+ * PART 1 — FOR HUMANS: Connecting a Google account is now a button, not a hunt for a key. The app
+ * carries its own client, and a tab that already agreed to the connection renews it with no screen at
+ * all — while every calendar feature still works from a file with no connection whatsoever.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-577, allocated from `claims/IMP-577.json` (claimToken below).
  *
- * Four instruments, each closing a hole the evaluation named:
+ * The calendar was reachable only by an owner who created their own Google Cloud client and pasted
+ * the ID into Settings: a dozen screens, which is not something an end user can be asked to do. Three
+ * changes make the end-user path three clicks, and none of them adds a network call to launch:
  *
- * 1. The dev HMR stub is a string `vite.config.ts` serves as `/@vite/client`; it was extracted to
- *    `src/app/devHmrClientStub.ts` so `devHmrClientStub.test.ts` can evaluate the exact bytes and
- *    fail when `updateStyle`/`removeStyle` stop injecting styles (the IMP-566 defect, which no gate
- *    saw because it exists only under `vite serve`).
- * 2. `gateScriptsFailClosed.test.ts` spawned `npx tsx`, which fails on the supported Node 26 with
- *    `Class extends value undefined`; it now runs the local `node_modules/.bin/tsx`, so the three
- *    negative gate tests pass on both majors instead of turning red on the runtime that ships.
- * 3. The OCR engine lives under `public/ocr/` because `ocr-parser` is a hidden module and
- *    `MODULE_BUILD_PAYLOADS` deletes it from `dist/`. That kept it outside npm review and every
- *    hash check, so `scripts/hidden-payload-manifest.ts` now records each payload file's owner,
- *    bytes and SHA-256 in `scripts/hidden-payload-manifest.json`, `payloads:write` regenerates it,
- *    and `verify:module-hidability` fails on an unlisted, changed, missing or stale file. The
- *    knowledge base renders the same manifest, so the exception is visible where the dependency
- *    table is read.
- * 4. `scripts/knowledge-base.ts` now audits the backticked repo paths the map cites
- *    (`auditCitedPaths`): a rename that leaves a dead `src/...` path fails the render instead of
- *    being trusted because the render is fresh. `CITED_PATH_EXCEPTIONS` holds the gitignored
- *    `sites/public` staging folder with its reason.
+ * - `resolveGoogleCalendarClientId(settingsValue)` prefers the ID saved in settings and falls back to
+ *   `import.meta.env.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID`, so a release ships the app's own public
+ *   client and a self-hosted build keeps its own. `hasShippedGoogleCalendarClientId()` lets Settings
+ *   hide the key field entirely when the build carries one.
+ * - The redirect no longer forces `prompt=consent`. It sends no prompt by default (Google reuses the
+ *   existing grant), and only a click may pass `prompt=none` — a silent retry after the access token
+ *   expired in the same tab. `shouldTrySilentGoogleCalendarAuth()` gates that on a session flag set
+ *   when a consent actually completed, and a refused silent attempt returns `needsInteraction`
+ *   instead of an error, so the shell effect can say "press Connect" and the next press opens the
+ *   screen. Nothing here runs on launch or reload: a device with no signal never leaves the page.
+ * - Settings now says what leaves the device before the button is pressed (chore titles, dates and
+ *   reminders when sending; the calendar list when fetching, under the user's own Google account),
+ *   and the pasted-token path moved behind an "Advanced" disclosure so the wrapped-build escape hatch
+ *   no longer reads as the normal way in.
  *
- * Plus the user-facing half: `?route=` for a screen this build will not open used to be dropped
- * silently, so `src/hooks/workspaceStore/deepLinkRouteNotice.ts` explains it once — "switched off"
- * when the module is hidden, "cannot be opened from a link alone" when it needs a preselected
- * record — and startup hydration shows that sentence unless a more specific landing message exists.
+ * `docs/knowledge/01-system-overview.md` records the doctrine this module exemplifies: offline-first
+ * is not offline-only — no feature may *need* the network, and optional features announce their data
+ * before acting. Measured: boot closure 31 chunks / 1,282 -> 1,283 KiB, precache 151 entries /
+ * 5,474 KiB, static edges 679 -> 680 (Settings imports the app binding); `--write-budget` recorded
+ * them. The OAuth suite grew to 15 tests and the sync suite still passes 25.
  *
- * Environment: `verify:reflow-browser` reported BLOCKED here for a missing `libglib-2.0.so.0`.
- * `docs/agent/BROWSER_GATES_ROOTLESS.md` records the rootless deb extraction that makes the gate
- * run (24 measurements, 12 link-openable routes x 2 viewports, PASS on this tree).
+ * Registered through the generated `./index.ts`; do not move it into a `registry-part-0N.ts` file.
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_577: ImprovementEntry = {
   id: 'IMP-577',
-  claimToken: '9e7ad174-a315-4428-b0d6-a4f90ca501e6',
-  title: 'The Dev Preview, the Hidden Engine and the Map Now Check Themselves',
-  category: 'ci-tooling',
-  release: 'post-alpha.3',
+  claimToken: '8c2388a5-5335-4d39-96d0-dcc662217563',
+  title: 'The Calendar Client Ships With The App, And A Returning Tab Connects Silently',
+  category: 'diagnostics-sync',
+  release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-12-02',
   status: 'active',
   files: [
-    'scripts/hidden-payload-manifest.ts',
-    'scripts/hidden-payload-manifest.json',
-    'scripts/verify-module-hidability.ts',
-    'scripts/knowledge-base.ts',
-    'src/app/devHmrClientStub.ts',
-    'src/app/__tests__/devHmrClientStub.test.ts',
-    'src/app/__tests__/hiddenPayloadManifest.test.ts',
-    'src/hooks/workspaceStore/deepLinkRouteNotice.ts',
-    'src/hooks/workspaceStore/useStartupHydration.ts',
-    'src/hooks/__tests__/deepLinkRouteNotice.test.ts',
-    'src/domain/__tests__/gateScriptsFailClosed.test.ts',
-    'vite.config.ts',
-    'docs/agent/BROWSER_GATES_ROOTLESS.md',
+    'src/utils/googleCalendarClient.ts',
+    'src/app/pedigreeCalendarClient.ts',
+    'src/hooks/workspaceStore/useTaskCalendarActions.ts',
+    'src/hooks/workspaceStore/useWorkspaceShellEffects.ts',
+    'src/components/SettingsAndSyncScreen.tsx',
+    'src/utils/__tests__/googleCalendarOAuth.test.ts',
+    'src/hooks/__tests__/calendarExportAndGoogleSync.test.tsx',
+    'src/domain/improvements/claims/IMP-577.json',
     'src/domain/improvements/entries/imp-577.ts',
     'src/domain/improvements/prose/imp-577.ts',
-    'src/domain/improvements/claims/IMP-577.json',
+    'docs/knowledge/01-system-overview.md',
+    'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'src/app/devHmrClientStub.ts',
+      filePath: 'src/utils/googleCalendarClient.ts',
       requiredSubstrings: [
-        'export const VITE_HMR_CLIENT_STUB_SOURCE',
-        'export const updateStyle = (id, content) => {',
-        "el.setAttribute('data-vite-dev-id', id);",
+        'VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID',
+        'resolveGoogleCalendarClientId',
+        'shouldTrySilentGoogleCalendarAuth',
       ],
-      forbiddenSubstrings: ['export const updateStyle = noop'],
+      forbiddenSubstrings: ["prompt: 'consent'"],
     },
     {
-      filePath: 'scripts/hidden-payload-manifest.ts',
-      requiredSubstrings: ['export function auditManifest', 'sha256', "MANIFEST_PATH = 'scripts/hidden-payload-manifest.json'"],
+      filePath: 'src/hooks/workspaceStore/useTaskCalendarActions.ts',
+      requiredSubstrings: ['resolveGoogleCalendarClientId', "prompt: 'none'"],
     },
     {
-      filePath: 'scripts/verify-module-hidability.ts',
-      requiredSubstrings: ['auditManifest(ROOT)'],
+      filePath: 'src/components/SettingsAndSyncScreen.tsx',
+      requiredSubstrings: ['hasShippedGoogleCalendarClientId', 'nothing leaves this device'],
     },
     {
-      filePath: 'scripts/knowledge-base.ts',
-      requiredSubstrings: ['auditCitedPaths(rendered)', 'CITED_PATH_EXCEPTIONS'],
-    },
-    {
-      filePath: 'src/hooks/workspaceStore/deepLinkRouteNotice.ts',
-      requiredSubstrings: ['export function explainUnavailableRouteHint', 'cannot be opened from a link alone'],
-    },
-    {
-      filePath: 'src/domain/__tests__/gateScriptsFailClosed.test.ts',
-      requiredSubstrings: ["path.join(REPO, 'node_modules', '.bin'"],
-      forbiddenSubstrings: ["execFileSync('npx'"],
-    },
-    {
-      filePath: 'docs/agent/BROWSER_GATES_ROOTLESS.md',
-      requiredSubstrings: ['verify:reflow-browser', 'LD_LIBRARY_PATH', 'FONTCONFIG_FILE', 'dpkg-deb'],
+      filePath: 'docs/knowledge/01-system-overview.md',
+      requiredSubstrings: ['Offline-first is not offline-only'],
     },
   ],
 };

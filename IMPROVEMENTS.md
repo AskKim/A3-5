@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (539)
+## Logged Improvements (542)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1104,7 +1104,7 @@ Status:     active
 ## 2026-11-28 — Move the Remaining Screen Crash-Logger Calls Onto the Diagnostics Port
 Id:         IMP-155
 Why:        Four more screens still imported the crash logger directly: the developer console and the photo gallery for `logDiagnosticEvent`, the import hub for `emitAsyncErrorToast`, and the print preview for the dismiss/isMemory/log quartet.
-Changed:    `src/app/ports/diagnostics.ts`, `src/components/DevelopmentScreen.tsx`, `src/components/hub/useHubImportActions.ts`, `src/components/PrintPreviewModal.tsx`, `src/components/AnimalPhotoGallery.tsx`, `scripts/ui-storage-coupling-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
+Changed:    `src/app/ports/diagnostics.ts`, `src/components/DevelopmentScreen.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/components/AnimalPhotoGallery.tsx`, `scripts/ui-storage-coupling-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-11-28 — Close the Component→Storage Coupling Ledger at Zero
@@ -2580,7 +2580,7 @@ Status:     active
 ## 2026-12-01 — The HMR Client Stops Dialling A Socket It Was Never Given
 Id:         IMP-414
 Why:        A console that cries wolf on every reload trains people to ignore it, and this preview deliberately runs without live reload so the iframes do not flicker.…
-Changed:    `vite.config.ts`, `src/app/devHmrClientStub.ts`
+Changed:    `vite.config.ts`
 Status:     active
 
 ## 2026-12-01 — A Rule File Must Be One Document Before A Gate May Call It Green
@@ -3229,7 +3229,7 @@ Status:     active
 ## 2026-12-02 — A Merge Cannot Inherit A Red It Could Have Caught
 Id:         IMP-538
 Why:        The reported cost was not one red gate; it was the repeated pattern of landing green, merging, and inheriting someone else's red with no way to tell whose it was.…
-Changed:    `scripts/registry-entries.ts`, `scripts/pre-merge-check.ts`, `scripts/verify-chunk-graph.ts`, `scripts/merge-chunk-budget.mjs`, `scripts/install-git-hooks.mjs`, `.githooks/pre-push`, `.gitattributes`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-538.json`, `src/domain/improvements/entries/imp-538.ts`, `src/domain/improvements/prose/imp-538.ts`, `IMPROVEMENTS.md`
+Changed:    `scripts/registry-entries.ts`, `scripts/pre-merge-check.ts`, `scripts/merge-chunk-budget.mjs`, `scripts/install-git-hooks.mjs`, `.githooks/pre-push`, `.gitattributes`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-538.json`, `src/domain/improvements/entries/imp-538.ts`, `src/domain/improvements/prose/imp-538.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — The Shell Dialogs Live In ShellModals, Not The Boot-Locked App
@@ -3385,7 +3385,7 @@ Status:     active
 ## 2026-12-02 — The Project Describes Itself, and the Dev Preview Is Styled
 Id:         IMP-566
 Why:        Let a new reader (person or assistant) understand the whole project from one document that cannot quietly go stale, and let a developer trust that the preview they are styling is the app they will ship.
-Changed:    `vite.config.ts`, `src/app/devHmrClientStub.ts`, `scripts/knowledge-base.ts`, `KNOWLEDGE_BASE.md`, `docs/knowledge/02-frontend.md`, `docs/knowledge/09-evaluation-and-review.md`, `src/domain/improvements/entries/imp-566.ts`, `src/domain/improvements/prose/imp-566.ts`, `src/domain/improvements/claims/IMP-566.json`
+Changed:    `vite.config.ts`, `scripts/knowledge-base.ts`, `KNOWLEDGE_BASE.md`, `docs/knowledge/02-frontend.md`, `docs/knowledge/09-evaluation-and-review.md`, `src/domain/improvements/entries/imp-566.ts`, `src/domain/improvements/prose/imp-566.ts`, `src/domain/improvements/claims/IMP-566.json`
 Status:     active
 
 ## 2026-12-02 — The Update Machinery Answers Even When Nothing Happens
@@ -3418,14 +3418,32 @@ Why:        A breeder is told “dam” or “offspring” on an allele nobody t
 Changed:    `src/domain/__tests__/geneticsEngineFinalArms.test.ts`, `src/components/__tests__/pwaInstallDialog.render.test.tsx`, `src/domain/geneticsEngine.ts`, `src/components/PWAInstallButton.tsx`, `docs/plans/handoff-coverage-genetics-final.yaml`, `src/domain/improvements/claims/IMP-571.json`, `src/domain/improvements/entries/imp-571.ts`, `src/domain/improvements/prose/imp-571.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
-## 2026-12-02 — The Import/Export Hub Is A Composition Shell
-Id:         IMP-572
-Why:        Let someone change one hub section — its copy, its guard, or one download — without scrolling through nearly three thousand lines that mix markup with eight hundred lines of handlers.
-Changed:    `src/components/ImportExportHubScreen.tsx`, `src/components/hub/HubHeader.tsx`, `src/components/hub/HubSyncPanel.tsx`, `src/components/hub/HubBackupPanel.tsx`, `src/components/hub/HubImportsPanel.tsx`, `src/components/hub/useHubBackupActions.ts`, `src/components/hub/useHubImportActions.ts`, `src/components/__tests__/hubHeader.render.test.tsx`, `src/components/__tests__/hubSyncPanel.render.test.tsx`, `src/components/__tests__/hubBackupPanel.render.test.tsx`, `src/components/__tests__/hubImportsPanel.render.test.tsx`, `src/components/__tests__/useHubBackupActions.test.tsx`, `src/components/__tests__/useHubImportActions.test.tsx`, `src/components/__tests__/support/hubFixture.tsx`, `src/components/__tests__/support/hubSectionTypes.ts`, `src/components/README.md`, `src/domain/improvements/entries/imp-572.ts`, `src/domain/improvements/prose/imp-572.ts`, `src/domain/improvements/claims/IMP-572.json`
+## 2026-12-02 — The Coverage Ratchet Closes: Nothing Left Dark Without A Reason
+Id:         IMP-573
+Why:        A coverage ratchet that never states where it stops is just a standing promise; this entry is the statement — the last dark lines are either tested through what the app actually calls, or named with the reason they cannot be.
+Changed:    `src/storage/__tests__/pwaUpdateFinalSeams.test.ts`, `src/storage/__tests__/pwaUpdateRemainder.test.ts`, `src/components/__tests__/pwaInstallDialog.render.test.tsx`, `src/domain/__tests__/geneticsEngineFinalArms.test.ts`, `docs/agent/COVERAGE_DARK_LINES.md`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-573.json`, `src/domain/improvements/entries/imp-573.ts`, `src/domain/improvements/prose/imp-573.ts`, `docs/plans/handoff-coverage-close.yaml`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
-## 2026-12-02 — The Dev Preview, the Hidden Engine and the Map Now Check Themselves
+## 2026-12-02 — A Metadata-Only Save Keeps The Tag And Receipt Photo Previews
+Id:         IMP-575
+Why:        A thumbnail is what the list renders; losing it turns every feed bag and receipt into a blank placeholder after an unrelated text edit, and the loss is invisible until the user scrolls that screen.
+Changed:    `src/storage/sqliteRowWriters.ts`, `src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts`, `src/domain/improvements/claims/IMP-575.json`, `src/domain/improvements/prose/imp-575.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — A Timed-Out Background Job Rejects Instead Of Hanging Forever
+Id:         IMP-576
+Why:        The timeout exists so a wedged archive job fails loudly instead of holding the UI hostage. A branch that leaves the promise pending is worse than no timeout at all: the user cannot retry, cannot see why, and the app looks frozen.
+Changed:    `src/storage/offThreadWorkerClient.ts`, `src/storage/__tests__/workerTimeoutRejectsJob.test.ts`, `src/domain/improvements/claims/IMP-576.json`, `src/domain/improvements/prose/imp-576.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Calendar Client Ships With The App, And A Returning Tab Connects Silently
 Id:         IMP-577
-Why:        Do the audit follow-ups rather than leaving them as advice: make the dev-only CSS path, the hidden engine, the map's own claims and the browser gate check themselves, and stop a refused deep link from looking broken.
-Changed:    `scripts/hidden-payload-manifest.ts`, `scripts/hidden-payload-manifest.json`, `scripts/verify-module-hidability.ts`, `scripts/knowledge-base.ts`, `src/app/devHmrClientStub.ts`, `src/app/__tests__/devHmrClientStub.test.ts`, `src/app/__tests__/hiddenPayloadManifest.test.ts`, `src/hooks/workspaceStore/deepLinkRouteNotice.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/__tests__/deepLinkRouteNotice.test.ts`, `src/domain/__tests__/gateScriptsFailClosed.test.ts`, `vite.config.ts`, `docs/agent/BROWSER_GATES_ROOTLESS.md`, `src/domain/improvements/entries/imp-577.ts`, `src/domain/improvements/prose/imp-577.ts`, `src/domain/improvements/claims/IMP-577.json`
+Why:        The owner asked whether an end user could get a calendar connection "with the token which is a few clicks", or whether they would "have to go dig through some pages to find a key and bring it back" — and then drew the line this work has to…
+Changed:    `src/utils/googleCalendarClient.ts`, `src/app/pedigreeCalendarClient.ts`, `src/hooks/workspaceStore/useTaskCalendarActions.ts`, `src/hooks/workspaceStore/useWorkspaceShellEffects.ts`, `src/components/SettingsAndSyncScreen.tsx`, `src/utils/__tests__/googleCalendarOAuth.test.ts`, `src/hooks/__tests__/calendarExportAndGoogleSync.test.tsx`, `src/domain/improvements/claims/IMP-577.json`, `src/domain/improvements/entries/imp-577.ts`, `src/domain/improvements/prose/imp-577.ts`, `docs/knowledge/01-system-overview.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Receipt Batch Reader Keeps One Id-Only Path
+Id:         IMP-578
+Why:        A reader that claims to be id-only has to be id-only in the code a maintainer reads, and a repository that ships a file called `zzRepro…` is telling every future agent that scratch copies are acceptable there.
+Changed:    `src/storage/webSqlitePhotoReads.ts`, `src/storage/__tests__/webSqlitePhotoReads.test.ts`, `src/domain/improvements/claims/IMP-578.json`, `src/domain/improvements/entries/imp-578.ts`, `src/domain/improvements/prose/imp-578.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
 Status:     active

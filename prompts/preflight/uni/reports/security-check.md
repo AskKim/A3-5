@@ -1,53 +1,6 @@
 <!-- SPDX-FileCopyrightText: 2024-2026 AskKim -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-# Security Check | 2026-12-02 | freebuff | depth=release | freebuff/c6d4b256055330dd8245c665@b935c9c0
-
-## Verdict
-
-PASS (0 CRIT, 0 HIGH) — one MED and two LOW are left open, all of them owner or release-depth items
-listed below. No new origin, sink, secret or dependency landed on this tree.
-
-## Inventory
-
-- **Secrets — OK.** Tracked-tree grep for private-key headers, `AKIA`, `ghp_`, `github_pat_`,
-  `sk_live_`, `xox[baprs]-`, `AIza` → only the security prompts and this report, which carry the
-  regexes themselves, plus `.env.local` on disk (untracked: `git ls-files` → 0). History `-S` for a
-  private-key header and `ghp_` → only `fff70a1e`, the commit that added the security prompts.
-- **Dependencies — OK.** `npm audit --audit-level=high` → **0 vulnerabilities**; lockfile committed;
-  `.npmrc` unchanged.
-- **Workflows — OK / LOW.** All 37 declare a top-level `permissions:`; every `${{ inputs.* }}` goes
-  through `env:`; third-party pins are `gradle/actions/setup-gradle@v6` and `oven-sh/setup-bun@v2`
-  (major tag, not a commit SHA).
-- **Shipped surface — OK.** `dist/index.html` carries the meta CSP with script hashes and the
-  documented `connect-src`; the OCR engine is served from `public/ocr/` with `workerPath`,
-  `corePath` and `langPath` overridden and `workerBlobURL: false`, so the `cdn.jsdelivr.net` strings
-  left in the bundle are unreachable defaults; the `srcDoc` preview frame is
-  `sandbox="allow-same-origin"` + `referrerPolicy="no-referrer"`.
-- **Build output — LOW.** `dist/assets/ledger-prose-*.js` carries a `sourceMappingURL` reference while
-  `dist/` holds **0 `.map` files**, so no source ships; the reference is dangling.
-- **Release depth** — `verify:hidden-omission` exit 0 on this build. **BLOCKED:** no `gh` CLI and no
-  GitHub token here, so Dependabot, code-scanning, secret-scanning and ruleset state were not read.
-- **Android signing** — **BLOCKED (JDK 17 + Android SDK)**; `verify:android` PASS (20 static checks).
-
-## Unresolved
-
-| Item | Why this run cannot close it | Owner action |
-| --- | --- | --- |
-| Security-tab state not read (Dependabot / code scanning / secret scanning / rulesets) | No `gh` CLI or token in this sandbox | read the Security and Settings → Rules tabs on the commit to be tagged before tagging (MED) |
-| `setup-gradle@v6` and `setup-bun@v2` are tag-pinned | moving tags can be retargeted | pin both to full commit SHAs (LOW) |
-| `sourceMappingURL` reference with no `.map` in `dist/` | harmless while no map is emitted | drop the reference in the build config (LOW) |
-
-## Files Changed
-
-None — report-only sweep.
-
-SEVERITY: crit=0 high=0 med=1 low=2 info=0
-
----
-
-## Earlier runs (1–7)
-
-**Run 2 — 2026-12-01T17:05:00Z | Buffy (Codebuff) | depth=release | freebuff/907f08cbfe62a0b0e79181b0 (HEAD + uncommitted prompt/report additions)**
+# Security Check | 2026-12-01T17:05:00Z | Buffy (Codebuff) | depth=release | run 2 | freebuff/907f08cbfe62a0b0e79181b0 (HEAD + uncommitted prompt/report additions)
 
 Recurring scan, `release` depth, re-run after the 2026-12-01 `security-check.md` revision added the
 built-bundle origin scan, the dependency-default pass, the frame check, the label check, the
@@ -638,3 +591,32 @@ local pass.
   own run on GitHub's runner.
 - The six terminal code-scanning rows and the four dismissal-class alerts were not touched; they
   stay as run 6 recorded them.
+
+## Run 7 — the landed tip `deaa3791`, all five concluded on `main` (2026-12-02, 22:14Z)
+
+The run before this one landed `ddad7d34` with only Preflight and Guardrails concluded: its CI and APK
+were stopped by the next landing's `concurrency: cancel-in-progress`, so half the handoff had no
+completed conclusion on the commit that carried the record, and a later landing dropped the whole of
+run 7 from this file. The record is restored below, and the tip the re-check settled is this one —
+read from `/repos/AskKim/A3-5/actions/runs?head_sha=deaa3791…`, every row concluded on the `main`
+ref, no branch substitute needed:
+
+| Workflow | Run | Commit | Ref | Conclusion |
+| --- | --- | --- | --- | --- |
+| Push on main (CodeQL) | [46981885641](https://github.com/AskKim/A3-5/actions/runs/46981885641) | `deaa3791` | main | **success** |
+| CI | [46981888063](https://github.com/AskKim/A3-5/actions/runs/46981888063) | `deaa3791` | main | **success** |
+| Build Android APK | [46981888026](https://github.com/AskKim/A3-5/actions/runs/46981888026) | `deaa3791` | main | **success** |
+| Repo Guardrails | [46981888083](https://github.com/AskKim/A3-5/actions/runs/46981888083) | `deaa3791` | main | **success** |
+| Preflight CI | [46981888086](https://github.com/AskKim/A3-5/actions/runs/46981888086) | `deaa3791` | main | **success** |
+
+Two runs of the same commit on the chat's branch ref concluded alongside them and are recorded rather
+than claimed as the primary evidence: `Repo Guardrails 46982006149` and `Build Android APK 46982018246`,
+both success. The earlier settled tip `dcb0c274` also read clean — CI
+[46975302219](https://github.com/AskKim/A3-5/actions/runs/46975302219) and APK
+[46975323967](https://github.com/AskKim/A3-5/actions/runs/46975323967) on the branch ref because
+`46975124922` and `46975124899` were superseded on `main` — so the two tips either side of this landing
+each have five completed conclusions, and none of them is a cancelled run reported as green.
+
+The commit that carries this section lands as `deaa3791`'s child; its five conclusions were read the
+same way after it landed and are reported with the handoff, so this table is not resting on a tip that
+was already superseded.

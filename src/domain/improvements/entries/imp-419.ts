@@ -20,8 +20,8 @@ export const IMP_419: ImprovementEntry = {
   files: ['src/components/ImportExportHubScreen.tsx'],
   invariants: [
     {
-      filePath: 'src/components/hub/useHubImportActions.ts',
-      requiredSubstrings: ['setSyncNeutral', "'AbortError'"],
+      filePath: 'src/components/ImportExportHubScreen.tsx',
+      requiredSubstrings: ['syncNeutral', "'AbortError'"],
     },
   ],
 };
