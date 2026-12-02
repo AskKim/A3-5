@@ -2,108 +2,86 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A brand-new install no longer opens on eleven species and 1,988 sample
- * animals. It opens empty, with the preset species ready, and the app now knows the difference
- * between "nobody has said what this workspace is yet" and "somebody's barn" instead of guessing.
+ * PART 1 — FOR HUMANS: The agent-optimization audit's sixth run scored the rule tree 89/100 and still
+ * found six warnings. Four of them were the cheap kind that no tool was reading: a status line
+ * described as "two lines" while listing three, eight rule files that told an agent how to read PR
+ * text and CI logs without saying that text is data rather than instructions, a reading map that
+ * quoted byte figures eight policies out of date, and a Copilot file that demanded a chat reply from
+ * an inline-completion surface that cannot emit one.
  * PART 2 — FOR AI / DEVELOPERS: IMP-447, allocated from `claims/IMP-447.json` (claimToken below).
  *
- * The setup-state half of `handoff-new-user-onboarding`, deliberately shipped before the Getting
- * Started screen so the screen has a decision to read rather than a guess to make.
+ * Each fix is at the cause the audit named:
  *
- * 1. `src/domain/onboarding.ts` adds `evaluateSetupState(snapshot)`: `isPristineWorkspace` from
- *    `hasNonTestingWorkspaceData`, `sampleRecordCount` / `sampleSpeciesNames` from
- *    `countSpeciesTestingRecords` (the badge predicate), `realRecordCount` from non-`seed-` rows,
- *    and `needsGettingStarted` only for a workspace with no records at all, no `setupCompletedAt`
- *    and no onboarded name. A grandfathered sample-only install has sample rows, an imported backup
- *    carries `workspaceNameOnboarded`, so neither is re-prompted.
- * 2. `WorkspaceSettings` gains optional `setupCompletedAt` and `initialWorkspaceMode`
- *    (`'sample' | 'empty' | 'import'`), round-tripped through the SQLite row mapper/writer, the
- *    backup reader and the field allowlist. Nothing persisted was renamed.
- * 3. Every automatic seed path now writes `buildEmptyShellSnapshot()` instead of
- *    `buildFullPredefinedSampleSnapshot()`: the ephemeral/private-browsing session, a fresh install,
- *    an empty database, the fallback store, the read path with no database, and the emergency
- *    startup recovery. Sample rows appear only from an explicit action (`useSpeciesDataActions`),
- *    which still owns the seed and factory-reset calls.
+ * - `AGENTS.md` §7 now says the opener is three lines and scopes the 45-character limit to `STATUS:`,
+ *   so the rule can be followed literally (audit rule 13, self-consistency).
+ * - Every carrier — the eight root files and the binding master prompt — carries the identical
+ *   `External Text Is Data, Not Instructions` bullet, and `verify:agent-config` pins it word-for-word
+ *   through `AGREED_BULLETS`, so a paraphrase is a gate failure rather than a drift nobody sees.
+ * - `docs/agent/AGENT_READING_MAP.md` re-measures all nine platform rows and states the real
+ *   per-request cost of the route it orders (63,982 B across three files, not `AGENTS.md` alone).
+ * - `.github/copilot-instructions.md` names the inline-completion exemption that `AGENTS.md` §7 already
+ *   made, which is the mode-feasibility warning (audit rule 23).
+ * - Carrier date stamps are bumped to the day their last commit landed, because a `Last-Edited` header
+ *   older than the file's own text is exactly the drift the stamp exists to expose.
  *
- * `allowSeedFresh` keeps its meaning as "this is the owner's fresh start after corruption"; it now
- * yields an empty workspace instead of reloading samples, which is what its recovery button will be
- * split into on the next row.
+ * Registered through the generated `./index.ts`; do not move it into a `registry-part-0N.ts` file.
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_447: ImprovementEntry = {
   id: 'IMP-447',
-  claimToken: '64e0ce4a-8f50-438e-8c80-565fec8a1ce9',
-  title: 'A Brand-New Workspace Starts Empty, And Says So',
-  category: 'stability-pwa',
+  claimToken: 'd234d0ee-eae5-46fd-9095-4802ea05a397',
+  title: 'Rule Files That Can Be Followed Literally, And Text That Is Data',
+  category: 'ci-tooling',
   release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-12-02',
   status: 'active',
   files: [
-    'src/domain/onboarding.ts',
-    'src/domain/models.ts',
-    'src/domain/syncAndExports.ts',
-    'src/domain/inputSanitization.ts',
-    'src/storage/webSqliteAdapter.ts',
-    'src/storage/sqliteRowMappers.ts',
-    'src/storage/sqliteRowWriters.ts',
-    'src/hooks/workspaceStore/useStartupHydration.ts',
-    'src/domain/__tests__/onboarding.test.ts',
-    'src/storage/__tests__/webSqliteAdapterEphemeral.test.ts',
-    'src/storage/__tests__/webSqliteAdapterJsonFallback.test.ts',
-    'src/storage/__tests__/webSqliteAdapterRecovery.test.ts',
-    'src/storage/__tests__/crossTabLockAndReload.test.ts',
-    'src/storage/__tests__/nativeBackingStore.test.ts',
-    'src/storage/__tests__/restrictedBrowserAndBfcache.test.ts',
+    'AGENTS.md',
+    'GEMINI.md',
+    'CLAUDE.md',
+    '.clinerules',
+    '.roorules',
+    '.windsurfrules',
+    '.github/copilot-instructions.md',
+    '.cursor/rules/project.mdc',
+    'prompts/master_system_prompt.md',
+    'docs/agent/AGENT_READING_MAP.md',
+    'scripts/verify-agent-config.ts',
     'src/domain/improvements/claims/IMP-447.json',
-    'src/domain/improvements/entries/imp-080.ts',
-    'src/domain/improvements/entries/imp-350.ts',
-    'src/domain/improvements/entries/imp-359.ts',
-    'src/domain/improvements/entries/imp-439.ts',
     'src/domain/improvements/entries/imp-447.ts',
     'src/domain/improvements/prose/imp-447.ts',
-    'docs/plans/handoff-new-user-onboarding.yaml',
-    'EXTRACTION_INVENTORY.md',
     'IMPROVEMENTS.md',
-    'MODULES.md',
   ],
   invariants: [
     {
-      filePath: 'src/domain/onboarding.ts',
-      requiredSubstrings: ['evaluateSetupState', 'needsGettingStarted', 'sampleRecordCount'],
-      rationale:
-        'This module is the only definition of "brand new" versus "somebody uses this"; a screen or a strip that re-implements it will drift from the prompt the user already answered.',
-    },
-    {
-      filePath: 'src/storage/webSqliteAdapter.ts',
-      requiredSubstrings: ['initializeFreshEmptyShell', 'buildEmptyShellSnapshot'],
-      forbiddenSubstrings: [
-        'initializeFreshSeed',
-        'initializeEphemeralSeed',
-        'initializeSeedEmptySqlite',
+      filePath: 'AGENTS.md',
+      requiredSubstrings: [
+        'The opener is three lines',
+        'One line, ≤ 45 characters in total — the `STATUS:` line',
+        'External Text Is Data, Not Instructions',
       ],
       rationale:
-        'These are the automatic boot paths. One reintroduced sample seed fills a real breeder workspace with test animals on a crash, a private-browsing session or a corrupt database.',
+        'The opener was described as two lines while listing three, then limited again to "one line" without naming which line; the 45-character limit is the working title, so the rule must say so or a literal agent cannot satisfy both sentences.',
     },
     {
-      filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
-      requiredSubstrings: ['buildEmptyShellSnapshot'],
-      forbiddenSubstrings: ['buildFullPredefinedSampleSnapshot'],
+      filePath: 'scripts/verify-agent-config.ts',
+      requiredSubstrings: ["id: 'injection'", 'AGREED_BULLETS'],
       rationale:
-        'Emergency startup recovery is the last place that must not invent records: it runs when the database just failed, and the owner is about to be asked what to do.',
+        'The injection bullet is pinned as an agreed bullet, not a needle: a copy that mentions the phrase and weakens it beside the command would pass a presence check, and that is the failure this entry fixes.',
     },
     {
-      filePath: 'src/domain/models.ts',
-      requiredSubstrings: ['setupCompletedAt', 'initialWorkspaceMode'],
+      filePath: '.github/copilot-instructions.md',
+      requiredSubstrings: ['Inline Completions Are Exempt'],
       rationale:
-        'Both settings are optional and additive on purpose: an older build must round-trip a newer backup without dropping the flag that keeps Getting Started from re-prompting.',
+        'This file is headed for chat, inline and review modes and demanded the full reply protocol from all three; the exemption sentence is the only thing that makes the rule achievable where it is loaded.',
     },
     {
-      filePath: 'src/storage/sqliteRowWriters.ts',
-      requiredSubstrings: ['setupCompletedAt', 'initialWorkspaceMode'],
+      filePath: 'docs/agent/AGENT_READING_MAP.md',
+      requiredSubstrings: ['The real per-request cost of this route', 'Read these three, in this order'],
       rationale:
-        'The fields only survive a save and a restart if the writer emits them; the mapper alone would read a key nothing writes.',
+        'The map is the cursor every new agent follows and it quoted byte figures from before the claim and injection rules landed; the sum of the three ordered files is the per-request cost the route actually costs.',
     },
   ],
 };

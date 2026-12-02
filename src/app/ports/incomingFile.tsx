@@ -27,6 +27,12 @@ import {
   SHARE_INBOX_NAME_HEADER,
   SHARE_INBOX_PREFIX,
 } from '../../domain/shareTargetInbox';
+import {
+  SHARE_INTAKE_MESSAGE_TYPE,
+  describeShareIntake,
+  isShareIntakeResult,
+} from '../../domain/shareTargetIntake';
+import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { pedigreeBridge, type IncomingExternalFile } from '../../native/pedigreeBridge';
 
 export type { IncomingExternalFile };
@@ -197,6 +203,44 @@ export async function collectSharedTargetFiles(): Promise<File[]> {
   }
 }
 
+/**
+ * Applies one share-intake notice from the service worker: records it in the diagnostics ledger and,
+ * when files were parked, hands them to the import channel immediately instead of waiting for the
+ * next launch. Exported for the port tests — the worker itself cannot run in jsdom, but the notice
+ * it posts is the only record a page gets when a share is refused before any page code runs.
+ */
+export function applyShareIntakeNotice(data: unknown): boolean {
+  const payload = data as { type?: unknown; result?: unknown } | undefined;
+  if (!payload || payload.type !== SHARE_INTAKE_MESSAGE_TYPE) return false;
+  if (!isShareIntakeResult(payload.result)) return false;
+  const result = payload.result;
+  const line = describeShareIntake(result);
+  logDiagnosticEvent({
+    level: line.level,
+    category: 'storage',
+    message: `Share intake: ${line.message}`,
+  });
+  if (result.status === 'accepted') {
+    void collectSharedTargetFiles().then((files) =>
+      files.forEach((file) => deliverLaunchedWebFile(file))
+    );
+  }
+  return true;
+}
+
+let shareIntakeObserverInstalled = false;
+
+/** Starts listening for the worker's notices; idempotent, and harmless outside a browser. */
+export function installShareIntakeObserver(): boolean {
+  if (shareIntakeObserverInstalled) return true;
+  if (typeof navigator === 'undefined' || !navigator.serviceWorker) return false;
+  shareIntakeObserverInstalled = true;
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    applyShareIntakeNotice((event as MessageEvent).data);
+  });
+  return true;
+}
+
 /** The browser implementation: files another app opened with this installed PWA. */
 export const webIncomingFilePort: IncomingFilePort = {
   // Always supported in a browser: `file_handlers` needs `launchQueue`, but a `share_target` only
@@ -204,6 +248,7 @@ export const webIncomingFilePort: IncomingFilePort = {
   isSupported: () => typeof window !== 'undefined',
   subscribe: (listener) => {
     installWebFileLaunchConsumer();
+    installShareIntakeObserver();
     webListeners.add(listener);
     // Replay anything that arrived during the cold launch, then keep the backlog empty.
     while (webBacklog.length > 0) {

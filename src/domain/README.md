@@ -93,6 +93,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `deepLinkRoutes.ts` | Which workspaces an outside `?route=` link may open, for QR links, app shortcuts and the Android shell. |
 | `routePaths.ts` | The path each deep-linkable screen is prerendered at, and the reverse lookup the boot resolver and the offline worker share. |
 | `shareTargetInbox.ts` | The cache layout where a share-sheet POST parks a file until the import hub collects it. |
+| `shareTargetIntake.ts` | What a share-target POST keeps, why the rest was refused, and the one sentence the worker logs and the page records. |
 | `breederShowcase.ts` | A stand-alone breeder/for-sale page with no server. |
 | `showDocuments.ts` | Show entry forms and remark cards. |
 | `showResults.ts` | Show results, awards and grand-championship progress. |
