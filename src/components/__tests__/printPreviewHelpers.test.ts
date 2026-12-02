@@ -100,6 +100,19 @@ describe('PrintPreviewModal pure CSS scoping, orientation & native share helpers
     expect(cleaned).toContain('<p>Keep this page</p>');
   });
 
+  it('refuses a body built to outlast the strip instead of returning one still carrying markup', () => {
+    // Every nested `<scr` layer costs one pass, so twelve layers cannot converge inside the
+    // eight-pass cap. The old answer was "the last stripped value", which still carries markup when
+    // the input is built that way; the new answer is an empty stage, which is never markup.
+    const layered = `<div>${'<scr'.repeat(12)}<script>${'ipt>'.repeat(12)}</div>`;
+    expect(sanitizePrintStageHtml(layered)).toBe('');
+
+    // A body that converges well inside the cap still prints: the refusal is the cap, not nesting.
+    const converges = sanitizePrintStageHtml(`<div>${'<scr'.repeat(3)}<script>${'ipt>'.repeat(3)}ok</div>`);
+    expect(converges).toContain('ok');
+    expect(converges).not.toMatch(/<script/i);
+  });
+
   it('refuses data: wherever it navigates and keeps a raster data URL on src', () => {
     expect(isUnsafePrintStageUrlAttribute('href', 'data:text/html,<script>alert(1)</script>')).toBe(
       true

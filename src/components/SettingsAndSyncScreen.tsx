@@ -720,6 +720,10 @@ export function SettingsAndSyncScreen({
       ? 'OPFS'
       : 'IDB';
 
+  // The stored logo is sanitised on read and on write; this is the sink's own guarantee, so a future
+  // writer that skips both layers cannot turn the `<img src>` into a non-raster `data:` URL.
+  const safeBreederLogoDataUrl = sanitizeSafeRasterImageDataUrl(breederLogoDataUrl);
+
   return (
     <div className="space-y-6">
       <AdminBuildStamp />
@@ -1154,9 +1158,9 @@ export function SettingsAndSyncScreen({
                   <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        {breederLogoDataUrl ? (
+                        {safeBreederLogoDataUrl ? (
                           <img
-                            src={breederLogoDataUrl}
+                            src={safeBreederLogoDataUrl}
                             alt={`${workspaceName || 'Workspace'} logo`}
                             className="h-12 max-w-[120px] w-auto object-contain rounded-xl border border-[var(--workspace-border)] bg-white p-1 shrink-0"
                           />
