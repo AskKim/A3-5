@@ -3202,4 +3202,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-457#src/app/ports/cloudAppFolderSync.ts#1':
     'This file carries part of this slice; the pin is what stops a later refactor from dropping that part silently.',
 
+  'IMP-062#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/PedigreeAssetPathHandler.kt#1':
+    'The APK wrapper must only serve the PWA it was built with: the asset handler answers `status.json` from the packaged files, so a stale shell cannot report readiness for assets it does not have.',
+  'IMP-457#src/components/SettingsAndSyncScreen.tsx#1':
+    'Settings has to reach cloud sync through the `../app/ports/cloudAppFolderSync` door, so a later adapter swap never makes the screen import `storage/` directly.',
+  'IMP-486#src/components/speciesDashboard/NewTaskForm.tsx#1':
+    'The chore form is its own component now, and it only stays usable while it keeps the exported props interface, the category and priority lists, and the Save Chore action together.',
+  'IMP-486#src/components/SpeciesDashboardScreen.tsx#1':
+    'The hub must mount the extracted form with the submit, category and priority handlers it owns; a prop dropped in the move makes Add Chore save the wrong field.',
+  'IMP-486#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
+    'The render test drives Add Chore through Save Chore, which is what proves the extracted form is still wired into the hub rather than merely imported.',
 };
