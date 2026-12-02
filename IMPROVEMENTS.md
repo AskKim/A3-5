@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (529)
+## Logged Improvements (530)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3362,6 +3362,12 @@ Status:     active
 Id:         IMP-565
 Why:        A gate that cannot fail is worse than no gate: it is the reason nobody looks. Both of these are the only enforcement of a rule stated in prose, so a silent PASS is exactly how the rule stops being true.
 Changed:    `scripts/verify-facades.ts`, `scripts/verify-contract-changelog.ts`, `docs/contracts/store-contract.md`, `src/domain/__tests__/gateScriptsFailClosed.test.ts`, `src/domain/improvements/claims/IMP-565.json`, `src/domain/improvements/prose/imp-565.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Project Describes Itself, and the Dev Preview Is Styled
+Id:         IMP-566
+Why:        Let a new reader (person or assistant) understand the whole project from one document that cannot quietly go stale, and let a developer trust that the preview they are styling is the app they will ship.
+Changed:    `vite.config.ts`, `scripts/knowledge-base.ts`, `KNOWLEDGE_BASE.md`, `docs/knowledge/02-frontend.md`, `docs/knowledge/09-evaluation-and-review.md`, `src/domain/improvements/entries/imp-566.ts`, `src/domain/improvements/prose/imp-566.ts`, `src/domain/improvements/claims/IMP-566.json`
 Status:     active
 
 ## 2026-12-02 — The Update Machinery Answers Even When Nothing Happens
