@@ -138,6 +138,47 @@ describe('release track precondition', () => {
   });
 });
 
+describe('severity accounting', () => {
+  it('refuses a completed step that reports no counts, and writes nothing', () => {
+    const dir = fixture();
+    const before = historyLength(dir);
+
+    const res = run(dir, LOG, ['--step', 'ci-guide', '--status', 'completed', '--platform', 'freebuff']);
+
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('SEVERITY_REQUIRED');
+    expect(historyLength(dir)).toBe(before);
+  });
+
+  it('records the counts on the entry and prints them in the OK line', () => {
+    const dir = fixture();
+
+    const res = run(dir, LOG, [
+      '--step',
+      'ci-guide',
+      '--status',
+      'completed',
+      '--platform',
+      'freebuff',
+      '--severity',
+      'crit=0,high=2,med=1,low=0,info=0',
+    ]);
+
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain('high=2');
+    const state = JSON.parse(readFileSync(join(dir, STATE_REL), 'utf8')) as {
+      history: { step_id: string; severity?: Record<string, number> }[];
+    };
+    expect(state.history[state.history.length - 1]?.severity).toEqual({
+      crit: 0,
+      high: 2,
+      med: 1,
+      low: 0,
+      info: 0,
+    });
+  });
+});
+
 describe('human gate survives a finished sweep', () => {
   it('records a completed release step as awaiting_human without --human-signoff', () => {
     const dir = fixture();
@@ -148,6 +189,8 @@ describe('human gate survives a finished sweep', () => {
       'completed',
       '--platform',
       'freebuff',
+      '--severity',
+      'crit=0,high=0,med=0,low=0,info=0',
     ]);
 
     expect(res.status).toBe(0);
