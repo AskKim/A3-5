@@ -26,7 +26,7 @@ Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, 
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (315 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (316 improvements).
 
 ## Topics
 
@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (441)
+## Logged Improvements (442)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4249,4 +4249,9 @@ Status:     active
 ## 2026-12-02 — IndexedDB Connections Close Through One Helper
 Why:        Make closing a tracked database connection a single call, so a future store cannot close a connection while leaving it in the set the force-release path walks.
 Changed:    `src/engine/storage/browserProbes.ts`, `src/storage/storageProbes.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/engine/storage/__tests__/closeTrackedDb.test.ts`, `src/domain/improvements/entries/imp-459.ts`, `src/domain/improvements/prose/imp-459.ts`, `src/domain/improvements/claims/IMP-459.json`
+Status:     active
+
+## 2026-12-02 — One Factory Fills An Empty Animal
+Why:        Stop three callers from each carrying their own copy of the same twenty-line animal default block, so adding a field to `Animal` is one edit in one place.
+Changed:    `src/domain/models.ts`, `src/components/BreedingScreen.tsx`, `src/domain/importers/herdBossImporter.ts`, `src/hooks/workspaceStore/useBreeding.ts`, `src/domain/__tests__/createEmptyAnimal.test.ts`, `src/domain/improvements/entries/imp-460.ts`, `src/domain/improvements/prose/imp-460.ts`, `src/domain/improvements/claims/IMP-460.json`
 Status:     active

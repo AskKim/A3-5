@@ -13,7 +13,7 @@ export const IMP_459: ImprovementEntry = {
   id: 'IMP-459',
   claimToken: '3a7b444e-5fdc-409f-8ced-a20e075e0b87',
   title: "IndexedDB Connections Close Through One Helper",
-  category: 'storage-safety',
+  category: 'backup-safety',
   release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-12-02',

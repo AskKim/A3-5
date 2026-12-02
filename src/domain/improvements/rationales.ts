@@ -1347,4 +1347,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Same split: the section builders are only reachable through this module now, and a missing explanation would make the invariant unverifiable for a reader.',
   'IMP-459#src/engine/storage/browserProbes.ts#1':
     "The helper is the one place that pairs untracking with closing; if it stops deleting from the active set first, a threw close leaves the connection tracked forever.",
+  'IMP-460#src/domain/models.ts#1':
+    "The overrides must stay spread last; a default placed after them would silently override the caller and change what the importer and hook write.",
 };
