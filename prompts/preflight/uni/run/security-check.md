@@ -91,7 +91,7 @@ Run on the exact commit to be tagged, not on the branch tip you happened to chec
 
 ### 8. Report And Exit Contract
 
-- Write `prompts/preflight/uni/reports/security-check.md`, headed `# Security Check | <ISO timestamp> | <runner> | depth=<diff|release> | <branch>@<sha>`, grouped by track, one line per item, and a closing `SCOPE:` line naming the files and patterns actually inspected.
+- Write `prompts/preflight/uni/reports/security-check.md`, headed `# Security Check | <ISO timestamp> | <runner> | depth=<diff|release> | <branch>@<sha>`, grouped by track, one line per item, and a closing `SCOPE:` line naming the files and patterns actually inspected. The report is a required artifact, not a transcript: it carries the shared headings `## Verdict`, `## Inventory`, `## Unresolved` and `## Files Changed`, all four present even when empty, one row per item under `## Unresolved` (or `None.`), and a closing `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` line repeating the `--severity` counts logged with `preflight-log.mjs`. Write it on the blocked path too, with the blocker under `## Unresolved`.
 - Append exactly one line to `prompts/preflight/uni/reports/_triage.md`: `SECURITY: <PASS|FLAG (<n> CRIT, <n> HIGH)> -> prompts/preflight/uni/reports/security-check.md`.
-- **Pass:** `OK [security-check] files=<count>` with the depth, the tracks run, and the counts per severity.
+- **Pass:** `OK [security-check] files=<count> report=prompts/preflight/uni/reports/security-check.md` with the depth, the tracks run, and the counts per severity.
 - **Blocked:** `STEP_BLOCKED [security-check]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.` Use it for a confirmed live credential that needs owner rotation, an advisory that needs an owner decision, or a check that could not run — never to skip a track.

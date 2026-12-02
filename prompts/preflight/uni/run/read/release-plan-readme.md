@@ -21,7 +21,7 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 - **Step ID:** release-plan - **Type:** REUSABLE (once per release via the duplicate guard) - **Phase:** B (antigravity)
 - **Run it when:** last, once every other step is `completed` for this branch and version.
 - **Reads:** `docs/handoff-state.json`, `package.json`, `CHANGELOG.md`, `ROADMAP.md`, git state.
-- **Writes:** `ROADMAP.md` release section and final `CHANGELOG.md` wording only.
+- **Writes:** `ROADMAP.md` release section and final `CHANGELOG.md` wording, plus `reports/release-plan.md` every run — the cut plan, the precondition table and the sign-off rows (`## Verdict`, `## Inventory`, `## Unresolved`, `## Files Changed`, `SEVERITY:` line).
 - **Pass signal:** `OK [release-plan] files=<count>` plus the ordered cut plan and the exact tag name; then `COMPLETE`.
 - **Fail signal:** `STEP_BLOCKED [release-plan]: ...`.
 - **Human-only:** device smoke test, GitHub About/branch protection, legal sign-off, publishing the release and updating the live site.

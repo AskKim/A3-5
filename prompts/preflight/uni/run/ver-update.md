@@ -31,7 +31,13 @@
 - `ROADMAP.md`: the release's own scope lives in a section literally headed `For This Version`; move finished Alpha items to the completed history and move anything deliberately postponed out of that section.
 - Fastlane changelog stays under 500 characters.
 
-# 4\. Exit Contract
+# 4\. Findings Report (required every run)
 
-- Emit `OK [ver-update] files=<count>` with the five recorded version values, or `STEP_BLOCKED [ver-update]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
+- Write `prompts/preflight/uni/reports/ver-update.md` before the exit banner, including when you block; the report is never reverted.
+- Required headings, each present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` when a version or changelog coupling is left open), `## Inventory` (the five recorded version values, the `versionCode`↔changelog pair, and the one-line `verify:versions` result), `## Unresolved` (one row per mismatch you could not close, with the owner action, or `None.`), `## Files Changed` (exactly the log entry's `touched_files`), and a final `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` repeating the counts passed to `preflight-log.mjs --severity`.
+- A missing report is unknown to the final report, never zero: `preflight-final-report.mjs` marks the step unknown and `preflight:report -- --gate` holds the tag until the report exists.
+
+# 5\. Exit Contract
+
+- Emit `OK [ver-update] files=<count> report=prompts/preflight/uni/reports/ver-update.md` with the five recorded version values, or `STEP_BLOCKED [ver-update]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
 - `OK` requires `npm run -s verify:versions` to pass in the same tree; quote its one-line summary as the proof.

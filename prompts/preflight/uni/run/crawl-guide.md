@@ -89,6 +89,7 @@ URL SPACE: sitemap=<n> screens=<n>
 [CRIT] ... / [HIGH] ... / [MED] ... / [LOW] ... / FIXED: ... / PASS: ...
 ```
 
+- Every re-check section carries the required headings, each present even when empty: `## Verdict` (`PASS` or `FLAG (flagged=<n> unresolved=<n>)`, with the `SCORE: <before> -> <after>` line beside it), `## Inventory` (the block above), `## Unresolved` (one row per issue still open, including the human-only Search Console and sitemap items; `None.` only when the issue count is zero), `## Files Changed` (exactly the files edited, matching `touched_files`), and a closing `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>` line repeating the counts passed to `preflight-log.mjs --severity`.
 - Every finding names the check that produced it, the wart concretely, and one plain sentence prefixed `Explain it like I'm 5:`.
 - Append one line to `prompts/preflight/uni/reports/_triage.md`:
   `CRAWL: <PASS|FLAG> (high=<n>, med=<n>) -> prompts/preflight/uni/reports/crawl-audit.md`
@@ -96,5 +97,5 @@ URL SPACE: sitemap=<n> screens=<n>
 
 # 9\. Exit Contract
 
-- Emit `OK [crawl-guide] files=<count> issues=<n>` or `STEP_BLOCKED [crawl-guide]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher. issues=<n>`.
+- Emit `OK [crawl-guide] files=<count> issues=<n> severity=crit<n>/high<n>/med<n>/low<n>/info<n> report=prompts/preflight/uni/reports/crawl-audit.md` or `STEP_BLOCKED [crawl-guide]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher. issues=<n>`.
 - A `STEP_BLOCKED` still writes the report: a blocked step that leaves no evidence is the same as a step that never ran.

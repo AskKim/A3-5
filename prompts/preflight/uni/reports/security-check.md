@@ -352,6 +352,53 @@ stay open and read as work until the owner presses dismiss with the reasons in t
 - **Still could not check:** alert dismissals (needs `security_events` at write) and the APK's signing
   fingerprint (needs JDK 17 + the Android SDK). Both are unchanged from run 5.
 
+## Run 7 — 2026-12-02, depth=release, the CI state of the landed handoff
+
+Run 6 recorded the code state and promised that every workflow run fired by the security commit would
+end in a known state. This run reads all of them from the API and from their job logs, and repairs
+what was red. **No new security finding appeared: the queue is unchanged at
+6 open A3-5 alerts and the same three owner rows.**
+
+| Run | Workflow | Commit | Conclusion | What it means |
+| --- | --- | --- | --- | --- |
+| [46920428260](https://github.com/AskKim/A3-5/actions/runs/46920428260) | CI | `43183786` | **success** | the suite, coverage floor, gates, build and reflow gate all passed on a tip containing the handoff |
+| [46920428203](https://github.com/AskKim/A3-5/actions/runs/46920428203) | Build Android APK | `43183786` | **success** | the APK build's verification step passed too |
+| [46920428325](https://github.com/AskKim/A3-5/actions/runs/46920428325) | Repo Guardrails | `43183786` | **success** | workflow validation green |
+| [46920428184](https://github.com/AskKim/A3-5/actions/runs/46920428184) | Preflight CI | `43183786` | **success** | preflight docs consistent |
+| [46920428224](https://github.com/AskKim/A3-5/actions/runs/46920428224) | Push on main (CodeQL) | `43183786` | **success** | code scanning ran to completion on that tip |
+| [46921588702](https://github.com/AskKim/A3-5/actions/runs/46921588702) | CI | `44a14882` | cancelled | superseded by another chat's next push (concurrency `cancel-in-progress`), not a failure |
+| [46921589047](https://github.com/AskKim/A3-5/actions/runs/46921589047) | Build Android APK | `44a14882` | cancelled | same churn, same reason |
+| [46921588699](https://github.com/AskKim/A3-5/actions/runs/46921588699) | Repo Guardrails | `44a14882` | **success** | — |
+| [46921587714](https://github.com/AskKim/A3-5/actions/runs/46921587714) | Push on main (CodeQL) | `44a14882` | cancelled | superseded before the analysis finished |
+
+### The two red runs, diagnosed from their logs rather than guessed
+
+Both were red before this handoff could make a tip green, and both were the same class of inherited
+test breakage rather than a defect in the security work:
+
+- **`69b44a9b` — CI [46918077135](https://github.com/AskKim/A3-5/actions/runs/46918077135) and Build
+  Android APK [46918077267](https://github.com/AskKim/A3-5/actions/runs/46918077267), both failing at
+  their verification step.** The log's `Failed Tests` block names
+  `alpha3ModularWiring.test.ts > enforces one-way layer imports, zero cross-feature imports, and zero
+  domain terms` and the file `src/engine/bridge/__tests__/platformBridgeFailureDiagnostics.test.ts`:
+  the new bridge failure suite used `herd.json`, `Herd report` and `pedigree_db` as fixtures inside
+  `@engine`, which that gate refuses. Repaired in `44d8affe` (and independently in `6f247fd9`, whose
+  version the merge resolved to `main`'s), and `43183786`'s CI and APK runs above are green.
+- **`be0aad0b` — CI [46918772255](https://github.com/AskKim/A3-5/actions/runs/46918772255).** The log
+  names `src/hooks/__tests__/backupSyncFolderActions.test.tsx:189` — `reports a refused disconnect and
+  keeps the previous folder status` expected `backupSyncStatus` to stay `null` while the hook reports
+  the refusal with an unsupported status object. Repaired in `44d8affe`, where the test now asserts
+  the refusal's message and that the success sentence is not claimed, and no longer pins a status the
+  hook is allowed to refresh. Green in `43183786`'s CI.
+
+### A tip with no runs is not a green tip
+
+`f87f18e7` (the claims-only commit before the tip) carries **no workflow runs at all** — a push whose
+token does not trigger workflows — so for a while the newest tip was unverified by construction, not
+by failure. `4807c165` did fire its checks late (CI
+[46921728231](https://github.com/AskKim/A3-5/actions/runs/46921728231) was created after the first
+read of the API), which is why this run measures the tip below rather than assuming either way.
+
 ### One inherited red, repaired twice
 
 The merge also carried a red test from another chat's landing: `src/engine/bridge/__tests__/

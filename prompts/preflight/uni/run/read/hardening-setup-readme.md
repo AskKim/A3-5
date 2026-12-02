@@ -22,8 +22,8 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 - **Step ID:** hardening-setup - **Type:** FIRST_TIME - **Phase:** A (ai-studio | freebuff)
 - **Run it when:** once, and again only to refresh the baseline after an owner-approved change to the egress allowlist or the sink budget.
 - **Reads:** `src/`, `public/`, `index.html`, `src/domain/importers/`, the ZIP readers, `src/sw.ts` (share-target body), `AGENTS.md`, `prompts/preflight/uni/run/guardrails.md`.
-- **Writes:** `docs/THREAT_MODEL.md` only.
-- **Pass signal:** `OK [hardening-setup] files=1 origins=<n> sinks=<n> parsers=<n>`.
+- **Writes:** `docs/THREAT_MODEL.md` only, plus the completion record `reports/hardening-setup.md` on every run.
+- **Pass signal:** `OK [hardening-setup] files=1 origins=<n> sinks=<n> parsers=<n> report=reports/hardening-setup.md`.
 - **Fail signal:** `STEP_BLOCKED [hardening-setup]: ...`.
 - **Human-only:** adding a `Content-Security-Policy` (boot-locked file), and accepting a real third-party origin.
 - **Hard limits:** every number comes from a command run or a file read in this run; a synthetic placeholder host is a fixture, never an allowlist entry; the advisory register is a pointer to the security step, never a second copy.

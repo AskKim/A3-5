@@ -57,7 +57,8 @@
    - Bullets grouped `[CRIT]`, `[HIGH]`, `[WARN]`, `[INFO]`: `` `path` — wart (consequence) → 1-line fix ``.
    - `SCOPE: <n> files read | origins <n> declared / <n> found | sinks <n> / budget <n> | parsers <n> / listed <n>` — a reader must see what was not looked at.
    - If clean: `PASS: every property in THREAT_MODEL.md §9 still holds.`
-   - **Cap: 60 lines.**
+   - The headings are required every run, present even when empty, and they carry the fields above instead of a second copy of them: `## Verdict` states `PASS` or `FLAG (flagged=<n> unresolved=<n>)` over the header and `DELTA` lines; `## Inventory` holds the grouped `[CRIT]`/`[HIGH]`/`[WARN]`/`[INFO]` bullets and `SCOPE`; `## Unresolved` holds one row per finding this step could not close and says `None.` when there are none — a missing section is not "none"; `## Files Changed` names the report and the triage line. Close with `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, the counts you pass to `preflight-log.mjs --severity`, with `[WARN]` counted as `low`.
+   - **Cap: 66 lines**, the four required headings included.
 2. Append exactly **one** line to `prompts/preflight/uni/reports/_triage.md`:
    - `CRIT` or `HIGH` present: `HARDENING: FLAG (<n> CRIT, <n> HIGH) -> prompts/preflight/uni/reports/hardening-audit.md`
    - Otherwise: `HARDENING: PASS`
@@ -65,5 +66,5 @@
 # 7\. Exit Contract
 
 - **Non-blocking for the launcher, never silent:** a finding does not halt the run, but a `[CRIT]` must be named in the exit line so the ratchet can see it. A CRIT security line with no improvement-registry id is what the triage ratchet fails on.
-- Print `OK [hardening-check] crit=<n> high=<n> warn=<n> info=<n>` with the report path, or `STEP_BLOCKED [hardening-check]: <1-2 line reason> | Reverted: none | Resume: fix issue and re-run launcher.` when the scan could not run.
+- Print `OK [hardening-check] crit=<n> high=<n> warn=<n> info=<n> severity=crit<n>/high<n>/med<n>/low<n>/info<n> report=prompts/preflight/uni/reports/hardening-audit.md` or `STEP_BLOCKED [hardening-check]: <1-2 line reason> | Reverted: none | Resume: fix issue and re-run launcher.` when the scan could not run. A blocked run still writes the report: the report and its triage line are the evidence a blocked step leaves behind.
 - State plainly what was not inspected (for example `dist/ deferred to ci-guide`). Never report a scan as run when it was not.
