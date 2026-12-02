@@ -256,7 +256,12 @@ export abstract class WebSqliteEntityWrites {
   }
 
   private mergeFallbackPhoto(photo: AnimalPhoto, existing?: AnimalPhoto): AnimalPhoto {
-    return !photo.dataUrl && existing?.dataUrl ? { ...photo, dataUrl: existing.dataUrl } : photo;
+    if (!existing) return photo;
+    const dataUrl = photo.dataUrl || existing.dataUrl;
+    const thumbnailDataUrl = photo.thumbnailDataUrl || existing.thumbnailDataUrl;
+    return dataUrl === photo.dataUrl && thumbnailDataUrl === photo.thumbnailDataUrl
+      ? photo
+      : { ...photo, dataUrl, thumbnailDataUrl };
   }
 
   async saveAnimalPhoto(photo: AnimalPhoto): Promise<void> {

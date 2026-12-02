@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (531)
+## Logged Improvements (535)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3380,4 +3380,28 @@ Status:     active
 Id:         IMP-567
 Why:        A stale build that keeps loading itself, an update check fired from a tab the owner marked offline, and a cache purge that must never touch keeper data are exactly the cases nobody sees when they work — so they need tests, not hope.
 Changed:    `src/storage/pwaUpdateManager.ts`, `src/storage/__tests__/pwaUpdateRemainder.test.ts`, `docs/plans/handoff-coverage-pwa-update.yaml`, `src/domain/improvements/claims/IMP-567.json`, `src/domain/improvements/entries/imp-567.ts`, `src/domain/improvements/prose/imp-567.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Economics Screen Is A Composition Shell
+Id:         IMP-568
+Why:        Let someone change one economics section — its KPIs, its filter bar, or a modal field — without scrolling through three thousand lines of markup, and let each section be tested on its own.
+Changed:    `src/components/EconomicsLedgerScreen.tsx`, `src/components/economics/EconomicsHeaderBar.tsx`, `src/components/economics/LedgerTab.tsx`, `src/components/economics/ProcessingTab.tsx`, `src/components/economics/ProjectsTab.tsx`, `src/components/economics/EconomicsModals.tsx`, `src/components/__tests__/economicsHeaderBar.render.test.tsx`, `src/components/__tests__/ledgerTab.render.test.tsx`, `src/components/__tests__/processingTab.render.test.tsx`, `src/components/__tests__/projectsTab.render.test.tsx`, `src/components/__tests__/economicsModals.render.test.tsx`, `src/components/__tests__/support/economicsFixture.tsx`, `src/domain/improvements/entries/imp-568.ts`, `src/domain/improvements/prose/imp-568.ts`, `src/domain/improvements/claims/IMP-568.json`
+Status:     active
+
+## 2026-12-02 — An Inch Mark In A Cell Stops Swallowing The Next Row
+Id:         IMP-569
+Why:        Notes with measurements are ordinary in this data ("5\" ear span", "12\" pipe"), and a spreadsheet that quietly loses the rows after the first inch mark is worse than one that refuses the file.
+Changed:    `src/features/csv-importer/csvParser.ts`, `src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts`, `src/domain/improvements/claims/IMP-569.json`, `src/domain/improvements/prose/imp-569.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Imported Numbers Read A Decimal Comma Instead Of Rescaling It
+Id:         IMP-570
+Why:        A weight that imports ten times too heavy is invisible in the table and wrong in every downstream calculation — growth curves, dosage, judging. The import is the one place it can be caught.
+Changed:    `src/features/csv-importer/csvParser.ts`, `src/features/csv-importer/csvImporter.ts`, `src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts`, `src/domain/improvements/claims/IMP-570.json`, `src/domain/improvements/prose/imp-570.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Last Provenance Questions And The iPhone Install Guide
+Id:         IMP-571
+Why:        A breeder is told “dam” or “offspring” on an allele nobody typed in, and a phone owner is told how to install the app — both are sentences that must be right the first time, on a device where the reader cannot debug them.
+Changed:    `src/domain/__tests__/geneticsEngineFinalArms.test.ts`, `src/components/__tests__/pwaInstallDialog.render.test.tsx`, `src/domain/geneticsEngine.ts`, `src/components/PWAInstallButton.tsx`, `docs/plans/handoff-coverage-genetics-final.yaml`, `src/domain/improvements/claims/IMP-571.json`, `src/domain/improvements/entries/imp-571.ts`, `src/domain/improvements/prose/imp-571.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
