@@ -26,7 +26,7 @@ Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, 
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (312 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (314 improvements).
 
 ## Topics
 
@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (439)
+## Logged Improvements (441)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -427,7 +427,7 @@ npm run lint && npm run build
 - `src/hooks/workspaceStore/useIdleMaintenance.ts` must contain `runOpfsExportCanary`, `shouldRunExportCanary`, `saveOpfsVaultBackup` — *The idle backup and canary moved out of the store; the vault-orchestration guard follows the tokens to the module that now runs them.*
 - `src/components/UnifiedBackupVaultPanel.tsx` must contain `UnifiedBackupVaultPanel`, `onRestoreOpfsBackup`, `onRestoreRollingBackup` — *Settings UI must unify OPFS vault backups and IndexedDB rolling snapshots in one clean recovery panel.*
 - `src/components/ArchivedHerdsModal.tsx` must contain `ArchivedHerdsModal`, `autoOffloadRetiredToOpfs`, `onRestoreArchive` — *Archived Herds modal must support searching, downloading, deleting, and restoring offloaded Sold/Deceased bundles.*
-- `src/components/WipedStorageRecoveryModal.tsx` must contain `WipedStorageRecoveryModal`, `onRestoreLatestOpfs`, `onStartFresh` — *Blocking wiped-storage recovery dialog must offer latest OPFS restore, local file upload, and explicit two-step Start Fresh.*
+- `src/components/WipedStorageRecoveryModal.tsx` must contain `WipedStorageRecoveryModal`, `onRestoreLatestOpfs`, `onReloadSampleData`, `onStartOverEmpty` — *Blocking wiped-storage recovery dialog must offer latest OPFS restore, local file upload, and explicit two-step Start Fresh.*
 - `src/App.tsx` must contain `<WipedStorageRecoveryModal`, `store.exportCanaryWarning`, `Save to Vault` — *App shell must mount WipedStorageRecoveryModal, Export Canary alerts, and 1-click Save to Vault on backup banners.*
 
 **Restoration Playbook if Overwritten:**
@@ -664,7 +664,7 @@ npm run lint && npm run build
 - `src/components/SpeciesDashboardScreen.tsx` must contain `cagesOccupancySummary`, `handleQuickAssignSelect`, `pendingCageAssignConfirm`, `onAssignAnimalToCage` — *Cages & Pens cards must show occupancy ratios, quick occupant assignment/unassignment, inline edit, and over-capacity alerts.*
 - `src/components/AnimalEditorModal.tsx` must contain `liveCageCapacityWarning`, `pendingCapacityWarning`, `checkCapacityThenSave` — *Animal editor must display live cage occupancy feedback and soft confirmation before saving an over-capacity assignment.*
 - `src/components/HomeSpeciesScreen.tsx` must contain `evaluateSpeciesCagesOccupancy`, `shouldShowOverCapacityAlert` — *Home species cards must surface an actionable alert when any species cage exceeds capacity.*
-- `src/domain/binderSections.ts` must contain `(over capacity)` — *The species overview page is where the binder cage table moved when the page builders were split out, so its occupancy/capacity ratios and over-capacity markers have to stay in…*
+- `src/domain/binderSections.ts` must contain `(over capacity)` — *Printable Binder cage table must show occupancy/capacity ratios and over-capacity markers.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep pure cage occupancy & assignment warning evaluators in `src/domain/alerts.ts` and tests in `src/domain/__tests__/alerts.test.ts`.
@@ -948,7 +948,7 @@ npm run lint && npm run build
 - `src/storage/webSqliteAdapter.ts` must contain `results_json`, `normalizeShowResults` — *SQLite shows table and idempotent schema migration must persist and normalize results_json.*
 - `src/hooks/useWorkspaceStore.ts` must contain `normalizeShowResults`, `computeShowLegDeltas` — *Store show save/delete mutations must normalize results and reconcile Animal.legsCount deltas atomically.*
 - `src/domain/reportGenerators.ts` must contain `computeAnimalShowSummary`, `gcProgress`, `showWins`, `showPoints` — *Male/Female reports must aggregate show wins, points, combined legs, and Grand Champion progress automatically.*
-- `src/domain/binderSections.ts` must contain `computeAnimalShowSummary`, `Show Legs / GC Progress` — *The per-animal dossier page carries the show placements, judge notes, E-Leg cert numbers and E-Leg photo thumbnails now that the builders have their own file;…*
+- `src/domain/binderSections.ts` must contain `computeAnimalShowSummary`, `Show Legs / GC Progress` — *Binder must include structured show placements, judge notes, E-Leg cert numbers, and E-Leg photo thumbnails.*
 - `src/domain/syncAndExports.ts` must contain `computeAnimalShowSummary`, `gcProgress.shortLabel` — *Evans .HTM pedigrees and JSON backups must carry structured ShowEvent.results and display show honors.*
 - `src/domain/pdfExporter.ts` must contain `computeAnimalShowSummary`, `gcProgress.shortLabel` — *Offline PDF 1.4 pedigrees must render show legs/GC status, awards, points, and ancestor honors.*
 - `src/domain/shareablePedigreeCard.ts` must contain `computeAnimalShowSummary`, `awardsSummaryText` — *Shareable pedigree cards must badge show legs, GC eligibility, awards, and points.*
@@ -4236,7 +4236,17 @@ Why:        Keep the public surface honest: an export nothing calls reads as sup
 Changed:    `src/app/pedigreeAppWiring.ts`, `src/domain/importedAnimalCompleteness.ts`, `src/domain/routePaths.ts`, `src/engine/primitives/genericSync.ts`, `src/engine/primitives/sanitization.ts`, `src/hooks/__tests__/slicePorts.test.ts`, `src/storage/localSyncChannels.ts`, `src/storage/storageProtection.ts`, `src/domain/improvements/entries/imp-455.ts`, `src/domain/improvements/prose/imp-455.ts`, `src/domain/improvements/claims/IMP-456.json`
 Status:     active
 
-## 2026-12-02 — The Hub`s Encrypted Exports, Delta Guards And Folder Sync Are Tested
-Why:        The hub is the one screen where the whole herd leaves the device, and its plain download and restore handlers were the only paths with a test: every passphrase branch, the photos archive, the caution panel`s own fallback and the entire…
-Changed:    `src/components/__tests__/importExportHubBackupRestore.render.test.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/domain/binderTypes.ts`, `src/domain/binder.ts`, `src/domain/binderSections.ts`, `src/domain/improvements/rationales.ts`, `EXTRACTION_INVENTORY.md`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-465.json`, `src/domain/improvements/entries/imp-465.ts`, `src/domain/improvements/prose/imp-465.ts`, `IMPROVEMENTS.md`
+## 2026-12-02 — Cloud App-Folder Reaches The Screens Through Its Port
+Why:        Keep the app layer owning the browser-storage edge, so a shell or a test can replace the capability without editing a screen.
+Changed:    `src/app/ports/cloudAppFolderSync.ts`, `src/components/CloudAppFolderSyncPanel.tsx`, `src/components/DevelopmentScreen.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/domain/improvements/entries/imp-457.ts`, `src/domain/improvements/prose/imp-457.ts`, `src/domain/improvements/claims/IMP-457.json`
+Status:     active
+
+## 2026-12-02 — The Sync Slice Lists Its Callbacks Once
+Why:        Make adding a sync callback a one-line edit instead of three, so the value and its dependency list cannot drift apart.
+Changed:    `src/hooks/workspaceStore/syncStateSlice.tsx`, `src/domain/improvements/entries/imp-458.ts`, `src/domain/improvements/prose/imp-458.ts`, `src/domain/improvements/claims/IMP-458.json`
+Status:     active
+
+## 2026-12-02 — Getting Started And One-Click Sample Data
+Why:        The owner’s memo said the sample workspace is a testing convenience, not the new-user experience: a new keeper chooses, and sample and real records never mix silently.…
+Changed:    `src/components/GettingStartedScreen.tsx`, `src/components/SampleDataNotice.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/WipedStorageRecoveryModal.tsx`, `src/components/routes/home.tsx`, `src/components/settingsScreenStoreProps.ts`, `src/App.tsx`, `src/domain/onboarding.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSpeciesDataActions.ts`, `src/hooks/workspaceStore/useBackupFileTransfers.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/hooks/workspaceStore/storeFacades.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/sampleSeedSnapshot.ts`, `src/components/__tests__/gettingStarted.render.test.tsx`, `src/components/__tests__/tierARecoveryAndEditor.render.test.tsx`, `src/domain/__tests__/onboarding.test.ts`, `src/domain/improvements/claims/IMP-469.json`, `src/domain/improvements/entries/imp-469.ts`, `src/domain/improvements/prose/imp-469.ts`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active

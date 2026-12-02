@@ -7,8 +7,7 @@
  *
  * Lazily resolved prose for one entry: `loadImprovementsProse()` dynamic-imports the generated
  * `./index.ts` beside this file, so the ledger renders exactly what this module holds without
- * these strings riding in the data chunk.
- */
+ * these strings riding in the data chunk. */
 import type { ImprovementProse } from '../types';
 
 export const PROSE_IMP_454: ImprovementProse = {
@@ -21,6 +20,5 @@ export const PROSE_IMP_454: ImprovementProse = {
     'The classifier is the single definition of "brand new": a new screen or badge calls `evaluateSetupState(snapshot)` instead of comparing seed ids itself, or the prompt and the label will disagree.',
     '`setupCompletedAt` and `initialWorkspaceMode` are optional on purpose. Making them required breaks older backups, and making `initialWorkspaceMode` a persisted column renames storage for no gain — the row writer already carries both in `extra_settings_json`.',
     'If a recovery flow needs to reload the sample herd, that is the explicit `Reload Sample Data` action on the next row; `allowSeedFresh` is the "start over empty" half and must stay empty.',
-    'A grandfathered sample-only install deliberately does not get the setup screen: it has sample rows, so `needsGettingStarted` is false and the one-time Home sample notice is the correct surface for it.',
-  ],
+    'A grandfathered sample-only install deliberately does not get the setup screen: it has sample rows, so `needsGettingStarted` is false and the one-time Home sample notice is the correct surface for it.',  ],
 };

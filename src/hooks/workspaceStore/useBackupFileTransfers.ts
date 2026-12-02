@@ -267,10 +267,26 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           const merged = mergeWorkspaceSnapshots(localAdjustedSnapshot, incoming);
           const importedIds = new Set(resolvedAnimals.map((a) => a.id));
           const flagRes = applyImportConflictAttentionFlags(merged.snapshot.animals, importedIds);
-          const finalSnapshot: WorkspaceSnapshot = {
+          let finalSnapshot: WorkspaceSnapshot = {
             ...merged.snapshot,
             animals: flagRes.animals,
           };
+          // Importing a species' records removes that species' sample rows in the same single
+          // write: merge mode must never leave the sample herd standing beside the real one.
+          const removedSampleNote = await (async (): Promise<string> => {
+            if (preview.speciesDetected.length === 0) return '';
+            const { purgeSpeciesTestingDataPure } = await import('../../domain/sampleData');
+            const parts: string[] = [];
+            for (const speciesName of preview.speciesDetected) {
+              const result = purgeSpeciesTestingDataPure(finalSnapshot, speciesName);
+              if (result.removedTotalRecords === 0) continue;
+              finalSnapshot = result.nextSnapshot;
+              parts.push(
+                `${result.removedTotalRecords} sample ${speciesName} record${result.removedTotalRecords === 1 ? '' : 's'}`
+              );
+            }
+            return parts.length > 0 ? ` Removed ${parts.join(', ')}.` : '';
+          })();
           await adapterRef.current!.replaceSnapshot(finalSnapshot);
           await reloadFromAdapter();
           if (flagRes.alertMessage) {
@@ -312,7 +328,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
                   .join(', ')})`
               : '';
           notify(
-            `${preview.platformName} import complete: ${resolvedAnimals.length} animals (${preview.parentLinksResolved} parent links), ${preview.breedings.length} breedings, ${preview.careLogs.length} logs${photoSummary}${newSpSummary}.${
+            `${preview.platformName} import complete: ${resolvedAnimals.length} animals (${preview.parentLinksResolved} parent links), ${preview.breedings.length} breedings, ${preview.careLogs.length} logs${photoSummary}${newSpSummary}.${removedSampleNote}${
               flagRes.alertMessage ? ` ${flagRes.alertMessage}` : ''
             }`
           );

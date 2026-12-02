@@ -8,6 +8,7 @@ domain; UI and hooks talk only to this layer, never to IndexedDB, OPFS or `sql.j
 | File | Owns |
 | --- | --- |
 | `webSqliteAdapter.ts` | The adapter: executes `sql.js` WASM against `PEDIGREE_SQLITE_SCHEMA`, persists the raw `.sqlite` bytes, exposes export/import of the file. |
+| `sampleSeedSnapshot.ts` | The one lazy door to the sample-herd builder, used only by an explicit sample reset. |
 | `sqliteSchema.ts` | The canonical DDL, shared 1:1 with native `expo-sqlite`, Apple `WKWebView` and Android SQLite containers. Change the schema here or not at all. |
 | `sqliteIdbPersistence.ts` | IndexedDB persistence of the database image, quota recovery and browser cache cleanup. |
 | `sqliteRowMappers.ts` | Row → domain mappers and numeric/enum sanitizers. |

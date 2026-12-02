@@ -54,24 +54,23 @@ import {
   escapeHtml,
   renderBinderDocumentStyles,
 } from './binderSections';
-import type { BinderSectionContext } from './binderSections';
 import type {
   AnimalKinshipSummary,
   BinderColorMode,
   BinderOptions,
   BinderRelatedAnimalEntry,
+  BinderSectionContext,
   ResolvedBinderPalette,
-} from './binderTypes';
-
-// The binder's shared vocabulary lives in `./binderTypes` so the page builders can name their inputs
-// without importing this assembler; every name is re-exported here for the callers that already do.
+} from './binderSections';
 export type {
   AnimalKinshipSummary,
   BinderColorMode,
   BinderOptions,
   BinderRelatedAnimalEntry,
   ResolvedBinderPalette,
-} from './binderTypes';
+} from './binderSections';
+
+
 
 /**
  * Normalizes a `#RRGGBB` hex string and automatically ensures dark, high-contrast legibility

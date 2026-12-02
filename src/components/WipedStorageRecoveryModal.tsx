@@ -42,7 +42,10 @@ interface WipedStorageRecoveryModalProps {
   onImportJsonReplace: (jsonText: string) => Promise<void>;
   onImportArchiveReplace: (bytes: Uint8Array, fileName: string) => Promise<void>;
   onImportSqlite: (bytes: Uint8Array) => Promise<void>;
-  onStartFresh: () => Promise<void>;
+  /** Explicit reset that reloads the sample herds. */
+  onReloadSampleData: () => Promise<void>;
+  /** Explicit reset that starts clean with no records at all. */
+  onStartOverEmpty: () => Promise<void>;
 }
 
 export function WipedStorageRecoveryModal({
@@ -55,11 +58,12 @@ export function WipedStorageRecoveryModal({
   onImportJsonReplace,
   onImportArchiveReplace,
   onImportSqlite,
-  onStartFresh,
+  onReloadSampleData,
+  onStartOverEmpty,
 }: WipedStorageRecoveryModalProps) {
   const isOpen = Boolean(context?.detected);
   const [busyAction, setBusyAction] = useState<'opfs' | 'rolling' | 'upload' | 'fresh' | null>(null);
-  const [confirmStartFresh, setConfirmStartFresh] = useState(false);
+  const [confirmReset, setConfirmReset] = useState<'sample' | 'empty' | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -164,14 +168,20 @@ export function WipedStorageRecoveryModal({
     }
   };
 
-  const handleStartFresh = async () => {
+  const handleReset = async (mode: 'sample' | 'empty') => {
     setErrorMsg(null);
     setBusyAction('fresh');
     try {
-      await onStartFresh();
-      setConfirmStartFresh(false);
+      await (mode === 'sample' ? onReloadSampleData() : onStartOverEmpty());
+      setConfirmReset(null);
     } catch (err: unknown) {
-      setErrorMsg(err instanceof Error ? err.message : 'Could not initialize starter herds.');
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : mode === 'sample'
+            ? 'Could not reload the sample herds.'
+            : 'Could not start over with an empty workspace.'
+      );
     } finally {
       setBusyAction(null);
     }
@@ -341,25 +351,30 @@ export function WipedStorageRecoveryModal({
               : 'Upload Backup File (.JSON / .ZIP / .SQLITE)'}
           </button>
 
-          {confirmStartFresh ? (
+          {confirmReset ? (
             <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)] space-y-2">
               <div className="text-[11px] text-[var(--workspace-ink)]">
-                Starting fresh clears the corrupted/prior-use flag and loads clean sample starter
-                herds. Any existing OPFS backups/archives stay untouched until overwritten.
+                {confirmReset === 'sample'
+                  ? 'This clears the corrupted/prior-use flag and reloads the sample starter herds. Any existing OPFS backups/archives stay untouched until overwritten.'
+                  : 'This clears the corrupted/prior-use flag and starts again with an empty workspace: the preset species stay, no records are added. Any existing OPFS backups/archives stay untouched.'}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   disabled={busyAction !== null}
-                  onClick={() => void handleStartFresh()}
+                  onClick={() => void handleReset(confirmReset)}
                   className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold disabled:opacity-50"
                 >
-                  {busyAction === 'fresh' ? 'Initializing...' : 'Confirm Start Fresh'}
+                  {busyAction === 'fresh'
+                    ? 'Initializing...'
+                    : confirmReset === 'sample'
+                      ? 'Confirm Reload Sample Data'
+                      : 'Confirm Start Over Empty'}
                 </button>
                 <button
                   type="button"
                   disabled={busyAction !== null}
-                  onClick={() => setConfirmStartFresh(false)}
+                  onClick={() => setConfirmReset(null)}
                   className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs"
                 >
                   Cancel
@@ -367,14 +382,24 @@ export function WipedStorageRecoveryModal({
               </div>
             </div>
           ) : (
-            <button
-              type="button"
-              disabled={busyAction !== null}
-              onClick={() => setConfirmStartFresh(true)}
-              className="w-full min-h-[42px] px-4 py-2 rounded-xl text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]"
-            >
-              Start Fresh (Reset &amp; Load Sample Starter Herds)
-            </button>
+            <div className="space-y-1">
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={() => setConfirmReset('empty')}
+                className="w-full min-h-[42px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+              >
+                Start Over with an Empty Workspace
+              </button>
+              <button
+                type="button"
+                disabled={busyAction !== null}
+                onClick={() => setConfirmReset('sample')}
+                className="w-full min-h-[42px] px-4 py-2 rounded-xl text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+              >
+                Reload Sample Data
+              </button>
+            </div>
           )}
         </div>
       </div>
