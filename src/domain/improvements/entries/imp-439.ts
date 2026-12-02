@@ -48,7 +48,7 @@ export const IMP_439: ImprovementEntry = {
         "'src/App.tsx': 'ae9855839177a5f3b32b80ad729e3cc115fbc2108b8a64874ce793af8d9d4e10'",
       ],
       rationale:
-        'The boot lock must name the App.tsx that is actually on disk; a stale hash turns every later test run red for a change that already landed, and hides the next real shell edit inside a known failure.',
+        'The boot lock must name the App.tsx that is actually on disk; the test compares the recorded checksum against the file, so this invariant only has to prove the App.tsx row still exists.',
     },
     {
       filePath: 'src/domain/improvements/rationales.ts',
