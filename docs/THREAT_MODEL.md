@@ -142,8 +142,11 @@ every row quotes that header and the owner action that clears it.
 
 ### What the token holds, and what the next one needs
 
-Granted today, read-only: `actions`, `checks`, `statuses`, `issues`, `pull_requests`, `contents`,
-`metadata` and Pedigree's `pages`. Missing, and named by the calls above:
+Granted today, read-only: `actions`, `statuses`, `issues`, `pull_requests`, `contents`, `metadata` and
+Pedigree's `pages`. Check-run reads work too (`GET /commits/{sha}/check-runs` answers), even though
+GitHub ships no assignable *Checks* permission on a fine-grained token: the docs list it, the token
+page does not offer it, and only a GitHub App can hold it — so there is nothing to tick at mint time.
+Missing, and named by the calls above:
 
 - **Administration: Read** — `/actions/permissions`, `/actions/permissions/workflow`,
   `/branches/main/protection`, `/vulnerability-alerts`.
