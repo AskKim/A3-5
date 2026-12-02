@@ -85,6 +85,12 @@ export interface TierStoragePolicy {
   recoveryDumpCap: number;
   rollingIdbCap: number;
   dehydrateMirrorPhotos: boolean;
+  /**
+   * Total base64 characters of photo previews the long-lived snapshot may keep, across every
+   * retained photo collection. A per-photo cap alone still lets a 400-record snapshot hold 400
+   * previews; this is the sum the tier can actually afford.
+   */
+  snapshotThumbnailBudgetChars: number;
   /** How often a save may rebuild the whole-database rolling mirror, tier-scaled to spare low-RAM devices. */
   rollingMirrorIntervalMs: number;
   compressVaultBackups: boolean;
@@ -102,6 +108,7 @@ export const GENERIC_TIER_STORAGE_POLICIES: Record<DeviceCapabilityTierNumber, T
     recoveryDumpCap: 2,
     rollingIdbCap: 1,
     dehydrateMirrorPhotos: true,
+    snapshotThumbnailBudgetChars: 384 * 1024,
     rollingMirrorIntervalMs: 60_000,
     compressVaultBackups: true,
     maxSafeImportBytesHint: 8 * 1024 * 1024,
@@ -116,6 +123,7 @@ export const GENERIC_TIER_STORAGE_POLICIES: Record<DeviceCapabilityTierNumber, T
     recoveryDumpCap: 2,
     rollingIdbCap: 2,
     dehydrateMirrorPhotos: true,
+    snapshotThumbnailBudgetChars: 768 * 1024,
     rollingMirrorIntervalMs: 60_000,
     compressVaultBackups: true,
     maxSafeImportBytesHint: 18 * 1024 * 1024,
@@ -130,6 +138,7 @@ export const GENERIC_TIER_STORAGE_POLICIES: Record<DeviceCapabilityTierNumber, T
     recoveryDumpCap: 4,
     rollingIdbCap: 3,
     dehydrateMirrorPhotos: true,
+    snapshotThumbnailBudgetChars: 1_536 * 1024,
     rollingMirrorIntervalMs: 30_000,
     compressVaultBackups: true,
     maxSafeImportBytesHint: 32 * 1024 * 1024,
@@ -144,6 +153,7 @@ export const GENERIC_TIER_STORAGE_POLICIES: Record<DeviceCapabilityTierNumber, T
     recoveryDumpCap: 4,
     rollingIdbCap: 3,
     dehydrateMirrorPhotos: true,
+    snapshotThumbnailBudgetChars: 3_072 * 1024,
     rollingMirrorIntervalMs: 15_000,
     compressVaultBackups: true,
     maxSafeImportBytesHint: 64 * 1024 * 1024,
@@ -158,6 +168,7 @@ export const GENERIC_TIER_STORAGE_POLICIES: Record<DeviceCapabilityTierNumber, T
     recoveryDumpCap: 4,
     rollingIdbCap: 3,
     dehydrateMirrorPhotos: true,
+    snapshotThumbnailBudgetChars: 6_144 * 1024,
     rollingMirrorIntervalMs: 15_000,
     compressVaultBackups: true,
     maxSafeImportBytesHint: 64 * 1024 * 1024,
@@ -167,6 +178,16 @@ export const GENERIC_TIER_STORAGE_POLICIES: Record<DeviceCapabilityTierNumber, T
 
 export function getGenericTierStoragePolicy(tier: DeviceCapabilityTierNumber): TierStoragePolicy {
   return GENERIC_TIER_STORAGE_POLICIES[tier] || GENERIC_TIER_STORAGE_POLICIES[3];
+}
+
+/**
+ * The single answer to "how many base64 characters of photo previews may this tier's snapshot keep".
+ *
+ * One resolver, so a caller with a tier never re-declares a fallback and the policy stays the only
+ * place the number is written down.
+ */
+export function getSnapshotThumbnailBudgetCharsForTier(tier: DeviceCapabilityTierNumber): number {
+  return getGenericTierStoragePolicy(tier).snapshotThumbnailBudgetChars;
 }
 
 export const GENERIC_DEVICE_CAPABILITY_TIERS: Record<

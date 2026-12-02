@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (522)
+## Logged Improvements (523)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3320,6 +3320,12 @@ Status:     active
 Id:         IMP-555
 Why:        Let someone change how one record type is written, or add another, without scrolling past sixty near-identical methods for the other forty record types.
 Changed:    `src/storage/webSqliteAdapter.ts`, `src/storage/webSqliteEntityWrites.ts`, `src/storage/__tests__/webSqliteEntityWrites.test.ts`, `src/domain/improvements/entries/imp-555.ts`, `src/domain/improvements/prose/imp-555.ts`, `src/domain/improvements/claims/IMP-555.json`
+Status:     active
+
+## 2026-12-02 — The Genetics Remainder Reads Like The Screen
+Id:         IMP-556
+Why:        These are the last answers a breeder reads off a recorded pair: which parent an allele came from, which kit proved it, and whether the sex-linked percentages can be trusted yet.
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineProvenanceRemainder.test.ts`, `docs/plans/handoff-coverage-genetics-provenance.yaml`, `src/domain/improvements/claims/IMP-556.json`, `src/domain/improvements/entries/imp-556.ts`, `src/domain/improvements/prose/imp-556.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-02 — The Herd List Derives In Its Own Module

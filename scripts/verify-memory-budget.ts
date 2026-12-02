@@ -18,8 +18,9 @@
  *   1. every device tier keeps a bounded, monotonically growing photo cache;
  *   2. every tier dehydrates its rolling mirror and the mirror rebuild interval never exceeds 60s;
  *   3. a snapshot thumbnail is a preview — an oversized full-resolution payload is refused;
- *   4. the lightweight SQLite readers still blank photo payload columns instead of selecting them;
- *   5. the committed chunk/precache budget stays inside a transcript-free ceiling.
+ *   4. the snapshot's previews are capped in total, per device tier, not just per photo;
+ *   5. the lightweight SQLite readers still blank photo payload columns instead of selecting them;
+ *   6. the committed chunk/precache budget stays inside a transcript-free ceiling.
  *
  * It reads committed budgets and imported policy, so it needs no build and cannot pass on prose.
  */
@@ -31,7 +32,11 @@ import {
   type DeviceCapabilityTierNumber,
 } from '../src/engine/primitives/deviceCapabilityProfile';
 import {
+  DEFAULT_SNAPSHOT_THUMBNAIL_BUDGET_CHARS,
   MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS,
+  capSnapshotThumbnails,
+  compactSnapshotThumbnail,
+  measureSnapshotThumbnailChars,
   stripPhotoDataUrlsFromSnapshot,
 } from '../src/storage/photoHydration';
 import { buildEmptyShellSnapshot } from '../src/domain/models';
@@ -152,15 +157,117 @@ if (!oversizedPhoto || !smallPhoto) {
   }
 }
 
-// 4. The lightweight readers blank the payload columns instead of selecting them.
+// 4. The snapshot keeps a bounded total of previews, scaled to the tier.
+let previousThumbnailBudget = 0;
+for (const tier of TIERS) {
+  const budget = GENERIC_TIER_STORAGE_POLICIES[tier].snapshotThumbnailBudgetChars;
+  if (!(budget > 0)) {
+    fail(`tier ${tier} has no total snapshot thumbnail budget, so a large herd keeps every preview`);
+  }
+  if (budget > 6 * MIB) {
+    fail(`tier ${tier} total snapshot thumbnail budget ${budget} chars exceeds the 6 MiB ceiling`);
+  }
+  if (budget < previousThumbnailBudget) {
+    fail(`tier ${tier} total snapshot thumbnail budget shrinks below tier ${tier - 1}`);
+  }
+  previousThumbnailBudget = budget;
+}
+if (!(DEFAULT_SNAPSHOT_THUMBNAIL_BUDGET_CHARS > 0)) {
+  fail('the caller-facing default snapshot thumbnail budget is not a positive number');
+}
+const oversizedStoredPreview =
+  'data:image/webp;base64,' + 'D'.repeat(MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS);
+if (compactSnapshotThumbnail(oversizedStoredPreview, undefined) !== '') {
+  fail('compactSnapshotThumbnail kept an oversized stored preview, so one bad row reaches the snapshot in full');
+}
+
+const preview = 'data:image/webp;base64,' + 'C'.repeat(8 * 1024);
+const herd = Array.from({ length: 400 }, (_, index) => ({
+  id: `herd-photo-${index}`,
+  species: base.speciesProfiles[0]?.name ?? 'Rabbit',
+  animalId: `animal-${index}`,
+  isPrimary: index === 0,
+  sortOrder: index,
+  caption: '',
+  originalFileName: `herd-${index}.webp`,
+  mimeType: 'image/webp',
+  width: 256,
+  height: 256,
+  originalBytes: 12_000,
+  storedBytes: 9_000,
+  thumbnailDataUrl: preview,
+  dataUrl: '',
+  _rev: 1,
+  createdAt: '2026-12-02T00:00:00.000Z',
+  updatedAt: '2026-12-02T00:00:00.000Z',
+}));
+const herdSnapshot = { ...base, animalPhotos: herd };
+const herdChars = measureSnapshotThumbnailChars(herdSnapshot);
+if (herdChars !== 400 * preview.length) {
+  fail(`measureSnapshotThumbnailChars missed previews (${herdChars} of ${400 * preview.length} chars)`);
+}
+const defaultCapped = stripPhotoDataUrlsFromSnapshot(herdSnapshot);
+if (measureSnapshotThumbnailChars(defaultCapped) > DEFAULT_SNAPSHOT_THUMBNAIL_BUDGET_CHARS) {
+  fail(
+    `stripPhotoDataUrlsFromSnapshot kept ${measureSnapshotThumbnailChars(defaultCapped)} chars of previews over the ${DEFAULT_SNAPSHOT_THUMBNAIL_BUDGET_CHARS}-char default budget`
+  );
+}
+let previousRetained = 0;
+for (const tier of TIERS) {
+  const budget = GENERIC_TIER_STORAGE_POLICIES[tier].snapshotThumbnailBudgetChars;
+  const capped = capSnapshotThumbnails(herdSnapshot, budget);
+  const retained = measureSnapshotThumbnailChars(capped);
+  if (retained > budget) {
+    fail(`tier ${tier} kept ${retained} chars of previews over its ${budget}-char total budget`);
+  }
+  if (retained < previousRetained) {
+    fail(`tier ${tier} kept fewer previews than tier ${tier - 1}, which a weaker device cannot afford`);
+  }
+  if (retained === herdChars && herdChars > budget) {
+    fail(`tier ${tier} dropped no preview from a ${herd.length}-photo herd, so the total cap never ran`);
+  }
+  const expectedKept = Math.min(herd.length, Math.floor(budget / preview.length));
+  const kept = (capped.animalPhotos ?? []).filter((photo) => photo.thumbnailDataUrl).length;
+  if (kept !== expectedKept) {
+    fail(`tier ${tier} kept ${kept} previews, expected ${expectedKept} inside ${budget} chars`);
+  }
+  previousRetained = retained;
+}
+if (herdSnapshot.animalPhotos?.[0].thumbnailDataUrl !== preview) {
+  fail('capSnapshotThumbnails mutated the caller snapshot instead of returning a capped copy');
+}
+const zeroBudget = capSnapshotThumbnails(herdSnapshot, 0);
+if (measureSnapshotThumbnailChars(zeroBudget) !== 0) {
+  fail('capSnapshotThumbnails ignored an explicit zero budget, so a caller cannot ask for no previews');
+}
+
+// 5. The lightweight readers blank the payload columns instead of selecting them.
 const readers = readRepoFile('src/storage/sqliteSnapshotReaders.ts');
 for (const marker of ["'' AS data_url", "'' AS tag_photo_data_url", 'CASE WHEN length(thumbnail_data_url)']) {
   if (!readers.includes(marker)) {
     fail(`sqliteSnapshotReaders.ts lost its lightweight-photo marker: ${marker}`);
   }
 }
+const promotionGuards = readers.split('${MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS}').length - 1;
+if (promotionGuards !== 3) {
+  fail(
+    `sqliteSnapshotReaders.ts guards ${promotionGuards} of 3 photo columns against promoting a full-resolution payload into a preview`
+  );
+}
 
-// 5. Startup payload ceilings.
+// 6. The adapter applies the total cap on the load path, not only in the helper.
+const adapterSource = readRepoFile('src/storage/webSqliteAdapter.ts');
+for (const marker of [
+  'capSnapshotThumbnails(snap,',
+  'capSnapshotThumbnails(inspected,',
+  'getSnapshotThumbnailBudgetChars()',
+]) {
+  if (!adapterSource.includes(marker)) {
+    fail(`webSqliteAdapter.ts lost its bounded snapshot-preview load path: ${marker}`);
+  }
+}
+
+// 7. Startup payload ceilings.
 const chunkBudget = JSON.parse(readRepoFile('scripts/chunk-budget.json')) as {
   largestChunkKiB?: number;
   precacheKiB?: number;
@@ -191,6 +298,10 @@ const photoCacheSummary = TIERS.map((tier) => {
 const mirrorSummary = TIERS.map(
   (tier) => `T${tier}=${GENERIC_TIER_STORAGE_POLICIES[tier].rollingMirrorIntervalMs / 1000}s`
 ).join(' ');
+const snapshotBudgetSummary = TIERS.map(
+  (tier) =>
+    `T${tier}=${Math.round(GENERIC_TIER_STORAGE_POLICIES[tier].snapshotThumbnailBudgetChars / 1024)}KiB`
+).join(' ');
 console.log(
-  `[verify:memory] PASS — photo cache ${photoCacheSummary} | mirror dehydrate all tiers, rebuild ${mirrorSummary} | snapshot thumbnail cap ${Math.round(MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS / 1024)} KiB | boot ${bootKiB} KiB, largest chunk ${largestChunkKiB} KiB, precache ${precacheKiB} KiB.`
+  `[verify:memory] PASS — photo cache ${photoCacheSummary} | mirror dehydrate all tiers, rebuild ${mirrorSummary} | snapshot previews per photo ${Math.round(MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS / 1024)} KiB, total ${snapshotBudgetSummary} | boot ${bootKiB} KiB, largest chunk ${largestChunkKiB} KiB, precache ${precacheKiB} KiB.`
 );
