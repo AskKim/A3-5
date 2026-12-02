@@ -187,7 +187,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Dev mode must unregister lingering service workers and clear caches instead of registering Workbox.',
   'IMP-007#src/domain/pedigreeCalculator.ts#1':
     'Cycle guard prevents stack overflow if an imported pedigree has an ancestral loop.',
-  'IMP-007#src/storage/webSqliteAdapter.ts#1':
+  'IMP-007#src/storage/webSqliteEntityWrites.ts#1':
     'Single-transaction SQLite batch methods prevent O(N) disk/IDB flushes on bulk edits.',
   'IMP-008#vite.config.ts#1':
     'Hardcoding `basePath = \\\\\'/\\\\\'`, `hmr: false`, and `watch: null` prevents AI Studio from prompting for `VITE_BASE_PATH` or `DISABLE_HMR`.',
@@ -505,7 +505,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Root shell must lazy-load DevelopmentScreen inside Suspense + DevelopmentErrorBoundary.',
   'IMP-034#src/domain/bench.ts#1':
     'Pure TS Barn Bench queue builder, commit planner, and auto-advance selector must remain DOM-free and species-isolated.',
-  'IMP-034#src/storage/webSqliteAdapter.ts#1':
+  'IMP-034#src/storage/webSqliteEntityWrites.ts#1':
     'Transactional batch CareLog persistence prevents multi-flush overhead when logging combined bench entries.',
   'IMP-034#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose the bench route and queued atomic commitBenchEntry action with outbox sync ops.',
@@ -577,7 +577,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TS show results normalization, XSS-safe E-Leg attachment sanitization, leg delta reconciliation, and GC progress calculation must remain zero-DOM.',
   'IMP-041#src/storage/webSqliteSchema.ts#1':
     "The `results_json` column is part of the shipped schema, so the invariant now names it in `src/storage/webSqliteSchema.ts` where the column list and the ALTER pass live; the adapter half of the same promise keeps `normalizeShowResults`.",
-  'IMP-041#src/storage/webSqliteAdapter.ts#1':
+  'IMP-041#src/storage/webSqliteEntityWrites.ts#1':
     'SQLite shows table and idempotent schema migration must persist and normalize results_json.',
   'IMP-041#src/hooks/useWorkspaceStore.ts#1':
     'Store show save/delete mutations must normalize results and reconcile Animal.legsCount deltas atomically.',
@@ -625,7 +625,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Bundled offline manufacturer emergency & recall directory must stay accessible with zero network.',
   'IMP-044#src/storage/feedTagOcr.ts#1':
     'Feed tag OCR must decode and analyze full-resolution images BEFORE compact image compression.',
-  'IMP-044#src/storage/webSqliteAdapter.ts#1':
+  'IMP-044#src/storage/webSqliteEntityWrites.ts#1':
     'SQLite persistence schema and adapter methods must store and hydrate feed batches and intake allocations.',
   'IMP-044#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose species-isolated feed ledger mutations, cage stock sync, and idle biosecurity auto-purge.',
@@ -647,7 +647,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'LedgerEntry, ProcessingLog, and YouthProjectBook domain models and normalizers must remain intact.',
   'IMP-046#src/domain/economicsLedger.ts#1':
     'Pure TS economics margins, yield analytics, CSV exporters, and printable youth completion report builder must remain zero-DOM.',
-  'IMP-046#src/storage/webSqliteAdapter.ts#1':
+  'IMP-046#src/storage/webSqliteEntityWrites.ts#1':
     'SQLite persistence schema v4 and adapter CRUD methods must store and hydrate ledger entries, processing logs, and youth project books.',
   'IMP-046#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose species-isolated economics, processing, and 4-H/FFA project mutations with delta outbox sync.',
@@ -687,7 +687,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'ClientContact, WaitlistEntry, and AnimalReservation domain models and normalizers must remain intact.',
   'IMP-049#src/domain/clientCrm.ts#1':
     'Pure TS CRM financial evaluation, automated follow-up reminders, waitlist matching, CSV export, and printable Sales Agreement generator must stay zero-DOM.',
-  'IMP-049#src/storage/webSqliteAdapter.ts#1':
+  'IMP-049#src/storage/webSqliteEntityWrites.ts#1':
     'SQLite schema v5 and adapter CRUD methods must store and hydrate CRM contacts, waitlist entries, and reservations.',
   'IMP-049#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose species-isolated CRM mutations, atomic sale completion, and reminder task creation with delta outbox sync.',
@@ -703,7 +703,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TS ARBA Show Entry Form, emailable plain-text/mailto dispatchers, and 4-up/1-up Remark Card generators must remain zero-DOM.',
   'IMP-050#src/domain/pedigreePrintStyles.ts#1':
     'Family Portrait and IAGARB German Angora pedigree presets must stay registered.',
-  'IMP-050#src/storage/webSqliteAdapter.ts#1':
+  'IMP-050#src/storage/webSqliteEntityWrites.ts#1':
     'SQLite schema v6 must store and hydrate wool_harvests cleanly.',
   'IMP-050#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose species-isolated wool harvest mutations with delta outbox sync.',
@@ -1539,6 +1539,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Species isolation is the domain invariant; a switch that keeps the old selection leaks one herd into another.',
   'IMP-136#src/storage/sqliteSnapshotReaders.ts#1':
     'The lightweight-photo projection is the difference between a fast boot and a 40 MB snapshot read; it has to stay next to the readers that apply it.',
+  'IMP-136#src/storage/webSqliteEntityWrites.ts#1': "IMP-136's entity-write half now names the extracted module where the save/delete methods moved.",
   'IMP-136#src/storage/webSqliteAdapter.ts#1':
     'The adapter must keep delegating snapshot reads and batch mutations instead of growing a second copy of either loop.',
   'IMP-137#GEMINI.md#1':
@@ -3491,5 +3492,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-537#scripts/audit-docs.ts#1':
     "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (`Seven read-only checks`, `wiring-guide references`, `which ${WIRING_GUIDE} does not define`, `has no such heading`) are what keep that promise in `scripts/audit-docs.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-537#scripts/README.md#1':
-    "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (``Wiring:` head pointer naming a section`, `does not resolve`) are what keep that promise in `scripts/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+    "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (``Wiring:` head pointer naming a section`, `does not resolve`) are what keep that promise in `scripts/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",  'IMP-555#src/storage/webSqliteAdapter.ts#1': "IMP-555's check: the adapter extends the extracted base class, keeps `withLockedWrite`, and leaves no `save*` body behind.",
+  'IMP-555#src/storage/webSqliteEntityWrites.ts#1': "IMP-555's check: the entity writes, helpers and abstract lock surface live in the base class, which never imports the adapter.",
+
 };
