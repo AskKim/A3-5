@@ -3252,6 +3252,24 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-489#src/utils/__tests__/webPdfActions.test.ts#1': "The check is one invariant of IMP-489 (`The Hooks Floor Holds, And Four Untested Screens Speak For Themselves`): these tokens (`rasterDataUrlToPdfJpeg`, `buildAndDownloadPdfDocument`) are what keep that promise in `src/utils/__tests__/webPdfActions.test.ts`. It is evaluated with the entry and never added as a second copy of the same check.",  'IMP-487#scripts/verify-inventory.ts#1': 'The count is the gate: a grouped bullet whose declared number stops matching the walk is red, so grouping cannot hide a module and a new batch cannot pass silently.',
   'IMP-487#src/domain/__tests__/modularLayerArchitecture.test.ts#1': 'The expectation moved to the group line for the files the group covers, and it is stated here rather than the test inventing a second rule.',
 
+  'IMP-491#src/components/speciesDashboard/TaskRowChrome.tsx#1': "The check is one invariant of IMP-491 (`The Chore Row's Calendar Trail Has Its Own Chrome`): these tokens (`export function TaskRowHeader`, `export function TaskRowActions`, `Opened from calendar (dismiss)`, `Add chore to system calendar (.ICS)`, `Delete chore`) are what keep that promise in `src/components/speciesDashboard/TaskRowChrome.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-491#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-491 (`The Chore Row's Calendar Trail Has Its Own Chrome`): these tokens (`<TaskRowHeader`, `<TaskRowActions`, `onDismissHighlight={() => store.setHighlightedTaskId(null)}`, `store.deleteTask(t.id)`) are what keep that promise in `src/components/SpeciesDashboardScreen.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-491#src/components/__tests__/speciesDashboardHub.render.test.tsx#1': "The check is one invariant of IMP-491 (`The Chore Row's Calendar Trail Has Its Own Chrome`): these tokens (`Opened from calendar (dismiss)`, `Delete chore`) are what keep that promise in the hub render suite. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-492#src/components/speciesDashboard/SpeciesBreedingsBlock.tsx#1': "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): the pairings block keeps its own component and labels so the species hub cannot re-inline the table and quietly lose the empty and active states. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-492#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): the hub must keep rendering the extracted pairings block rather than its own copy, which is what the entry promises. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-492#src/components/__tests__/speciesDashboardHub.render.test.tsx#1': "The check is one invariant of IMP-492 (`The Pairings Card Stands On Its Own`): the visible `Active Pairings` heading is the render proof that the block reached the screen. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-493#src/components/speciesDashboard/SpeciesCagesHeader.tsx#1':
+    'The cages header and its toolbar are exported on their own so the housing view can be rendered without the hub, while every toggle and dialog flag stays with the screen.',
+  'IMP-493#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted header with the same view-mode and board handlers; an inline copy is how the tested toolbar and the shipped one drift.',
+  'IMP-493#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test proves the extracted header still shows its housing-mode control and Add Location action inside the hub.',
+  'IMP-495#src/components/speciesDashboard/CageOccupantChips.tsx#1':
+    'The occupant chips are exported on their own so a cage card can be rendered without the hub, while the busy flag and unassign call stay with the screen.',
+  'IMP-495#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted chips with the same unassign handler and busy test, or a slow unassign can be pressed twice.',
+  'IMP-495#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test is what keeps the extracted chips reachable from the housing view after the split.',
   'IMP-490#src/storage/__tests__/archiveAndImportWorker.test.ts#1':
     'The worker only ran behind the client fallback before this: an untested message kind could ship a wrong reply for a photo-heavy backup and no other suite would notice, because every caller has a working main-thread path.',
   'IMP-490#src/storage/__tests__/archiveAndImportWorkerOpfs.test.ts#1':
@@ -3270,22 +3288,4 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The offline notice and the always-available .ICS download are the promise the dialog makes; a signed-out or offline branch that silently disappears leaves a chore with no way to reach a calendar.',
   'IMP-490#src/app/__tests__/pedigreePdfActions.test.ts#1':
     'The logo precedence and the farm-header opt-out decide what lands on a printed certificate, and the raster widths are what keep a phone photo from bloating the PDF.',
-  'IMP-491#src/components/speciesDashboard/TaskRowChrome.tsx#1':
-    'The row chrome is where a chore\'s complete toggle, highlight note and calendar/copy/delete actions live; keeping them in one component is what stops the dashboard carrying a second copy of the row.',
-  'IMP-491#src/components/SpeciesDashboardScreen.tsx#1':
-    'The dashboard keeps the state that drives the row and passes its handlers down, so the extraction changes where the markup lives and nothing about which state clears an open tray.',
-  'IMP-491#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
-    'The suite presses the row controls through the rendered dashboard, which is the only proof the extracted chrome still saves and deletes from the screen a keeper actually uses.',
-  'IMP-492#src/components/speciesDashboard/SpeciesBreedingsBlock.tsx#1':
-    'The pairings card owns the breeding rows it renders; keeping them here is what stops the dashboard carrying a second copy of the pairing table.',
-  'IMP-492#src/components/SpeciesDashboardScreen.tsx#1':
-    'The dashboard still owns the breeding state and handlers it passes down, so the extraction moves markup without changing which state a kept pairing reads.',
-  'IMP-492#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
-    'The hub suite drives the pairing card through the rendered dashboard, which is the only proof the extracted card still saves from the screen a keeper uses.',
-  'IMP-493#src/components/speciesDashboard/SpeciesCagesHeader.tsx#1':
-    'The cages header and its toolbar are one presentational unit; a second copy in the dashboard would let the two drift on labels and actions.',
-  'IMP-493#src/components/SpeciesDashboardScreen.tsx#1':
-    'The screen keeps the cage state and callbacks, so the header renders what the dashboard owns and nothing about occupancy is duplicated.',
-  'IMP-493#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The cage and show suite presses the header controls through the screen, pinning that the extraction did not drop a toolbar action.',
 };
