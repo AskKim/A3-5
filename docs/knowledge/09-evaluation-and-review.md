@@ -137,8 +137,29 @@ same shape (the fix is `apply: 'serve'`).
 broke that invariant, so the entry point is the root README, the docs index and the scripts index
 instead. Detail belongs in `docs/`, which is exactly what the repository's own budget rule says.
 
-**Not checked, stated plainly.** No pixel-level render (missing Chromium libraries, no root), no Android
-APK build, no iOS/macOS or desktop launch, no physical device, no signed-in third-party calendar/cloud
-flow (there is no account), no exhaustive click-through of all twenty routes, and no accessibility
-audit beyond the repository's static target/reflow gates. Those remain the owner's device checks in
-`docs/HUMAN_ACK.md` and the pre-release sweep.
+**Not checked, stated plainly.** No local pixel-level reflow gate — `verify:reflow-browser` needs
+Chromium system libraries this host lacks, so the renders inspected were cloud-browser screenshots at
+1024×768 and 390×844, not a local build. No Android APK build, no iOS/macOS or desktop launch, no
+physical device, no signed-in third-party calendar/cloud flow (there is no account), no exhaustive
+click-through of all twenty routes, and no accessibility audit beyond the repository's static
+target/reflow gates. Those remain the owner's device checks in `docs/HUMAN_ACK.md` and the pre-release
+sweep.
+
+**What this pass left open (most valuable first).** The follow-ups a later session should weigh before
+adding new surface:
+
+- **A dev-only smoke test for CSS injection.** The unstyled dev preview survived every gate because it
+exists only under `vite` serve; a check that `npm run dev` serves the injected styles (or a unit test
+over the HMR stub's style map) is the instrument the pass found missing.
+- **`verify:reflow-browser` cannot run on this host.** It needs Chromium system libraries; either add
+them to the run environment or record the check as owner-only in `docs/HUMAN_ACK.md` so "not run" is an
+expected result rather than a surprise.
+- **The Node-version gap.** The image's default Node is 24 and the repository requires 26; a `.nvmrc`,
+an `engines` check or a documented shim would stop every session rediscovering a second toolchain.
+- **The one ineffective dynamic import** in `src/domain/onboarding.ts`: make the lazy boundary real or
+drop it, so the warning stops being background noise.
+- **Deep links into hidden modules.** `?route=crm` silently falls back to the dashboard; the generated
+table now documents the rule, and an explicit "module hidden" notice (or a redirect) would remove the
+remaining ambiguity for users and agents alike.
+- **Vendored `tesseract.js` under `public/ocr/`.** It bypasses dependency review; a stated integrity or
+hash check on the vendored files would close that gap in the dependency chapter.
