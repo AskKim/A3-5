@@ -26,7 +26,7 @@ Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, 
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (312 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (313 improvements).
 
 ## Topics
 
@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (438)
+## Logged Improvements (439)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4234,4 +4234,9 @@ Status:     active
 ## 2026-12-02 — Dead Exports Removed Across App, Domain, Engine And Storage
 Why:        Keep the public surface honest: an export nothing calls reads as supported API, and the next agent may build on it instead of deleting it.
 Changed:    `src/app/pedigreeAppWiring.ts`, `src/domain/importedAnimalCompleteness.ts`, `src/domain/routePaths.ts`, `src/engine/primitives/genericSync.ts`, `src/engine/primitives/sanitization.ts`, `src/hooks/__tests__/slicePorts.test.ts`, `src/storage/localSyncChannels.ts`, `src/storage/storageProtection.ts`, `src/domain/improvements/entries/imp-455.ts`, `src/domain/improvements/prose/imp-455.ts`, `src/domain/improvements/claims/IMP-456.json`
+Status:     active
+
+## 2026-12-02 — Cloud App-Folder Reaches The Screens Through Its Port
+Why:        Keep the app layer owning the browser-storage edge, so a shell or a test can replace the capability without editing a screen.
+Changed:    `src/app/ports/cloudAppFolderSync.ts`, `src/components/CloudAppFolderSyncPanel.tsx`, `src/components/DevelopmentScreen.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/domain/improvements/entries/imp-457.ts`, `src/domain/improvements/prose/imp-457.ts`, `src/domain/improvements/claims/IMP-457.json`
 Status:     active

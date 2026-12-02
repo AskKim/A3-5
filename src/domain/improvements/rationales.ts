@@ -1335,4 +1335,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The sanitizers callers actually use stay; removing the unused control-character helper must not remove the live sanitizers.',
   'IMP-456#src/app/pedigreeAppWiring.ts#1':
     'The wiring entry points still referenced elsewhere must survive a future purge of this file.',
+  'IMP-457#src/app/ports/cloudAppFolderSync.ts#1':
+    'The port is a pass-through, not a fork: if it stops re-exporting the storage module, the screens and the engine drift apart.',
+  'IMP-457#src/components/SettingsAndSyncScreen.tsx#1':
+    'The component must keep asking the app layer for the capability; a direct storage import is the coupling this slice removed.',
 };
