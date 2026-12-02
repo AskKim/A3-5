@@ -176,7 +176,7 @@ describe('Wiped-recovery actions', () => {
     expect(view.result.current.route).toBe('home');
     expect(view.result.current.activeSpeciesName).toBe('Rabbit');
     expect(view.result.current.statusMessage).toBe(
-      'Initialized fresh starter herds (2 sample animals).'
+      'Reloaded the sample herds (2 sample animals).'
     );
   });
 
@@ -193,7 +193,7 @@ describe('Wiped-recovery actions', () => {
 
     adapter.initialize = original;
     expect(view.result.current.errorMessage).toBe(
-      'Could not start fresh starter herds: database locked'
+      'Could not reload sample starter herds: database locked'
     );
     expect(view.result.current.snapshot?.animals.map((a) => a.id)).toEqual(['animal-1']);
   });
