@@ -692,6 +692,32 @@
       "touched_files": [
         "prompts/preflight/uni/reports/regression-audit.md"
       ]
+    },
+    {
+      "step_id": "spaghetti-audit",
+      "branch": "freebuff/8befbced64eb359a194a0d82",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "d53659a990d8f96cfeda2008f9b7b39bf8ae9c6d",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-02T05:05:03Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/spaghetti-audit.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ]
+    },
+    {
+      "step_id": "memory-audit",
+      "branch": "freebuff/8befbced64eb359a194a0d82",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "d53659a990d8f96cfeda2008f9b7b39bf8ae9c6d",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-02T05:05:04Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/memory-audit.md",
+        "prompts/preflight/uni/reports/_triage.md"
+      ]
     }
   ],
   "last_error": null

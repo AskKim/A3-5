@@ -19,3 +19,5 @@ AGENT-OPT: SCORE 72/100 | FLAG (3 HIGH) — 2026-12-02 -> prompts/preflight/uni/
 AGENT-OPT: SCORE 89/100 | PASS — 2026-12-02 -> prompts/preflight/uni/reports/agent-optimization-audit.md
 A11Y: FLAG (regressed=0, known-open=6, score 62) — 2026-12-02 -> prompts/preflight/uni/reports/a11y-check.md
 CI: FLAG (reflow-browser failed in this environment, remote BLOCKED) — 2026-12-02 -> prompts/preflight/uni/reports/ci-health.md
+SPAGHETTI: FLAG (7 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/spaghetti-audit.md
+MEMORY: PASS — 2026-12-02 -> prompts/preflight/uni/reports/memory-audit.md
