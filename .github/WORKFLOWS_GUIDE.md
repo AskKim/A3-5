@@ -62,6 +62,7 @@ CI runs a subset of `npm run verify`: the registry, prompt, module, Android and 
   1. Open the finished workflow run.
   2. Scroll down to **Artifacts**.
   3. Download **`pedigree-debug-apk`** (easiest for testing on your own phone) or **`pedigree-release-apk`**.
+- **What it verifies first:** the unit suite plus `npm run verify:gates` — the same gate chain CI runs, so a gate added later reaches the APK build too (it used to name eight gates by hand and miss the rest).
 - **Optional release signing:** If you add `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` under **Settings → Secrets and variables → Actions**, the release APK will be signed automatically.
 
 ### 4. Export Codebase to Markdown (`export_repo_to_md.yml`) — *Save a Readable Snapshot*
@@ -103,7 +104,7 @@ CI runs a subset of `npm run verify`: the registry, prompt, module, Android and 
 - **Can it run on other branches?** Yes — in **Actions → Release PWA & Android Bundle → Run workflow**, use the **Use workflow from** dropdown to pick any branch that already has `.github/workflows/release.yml` on it. *(Note: if an older branch like `release` was created before `release.yml` existed, use GitHub's **Releases → Draft a new release** page instead and set **Target** to that branch!)*
 - **How to run it:**
   - **Manual test/download (or publish from a branch):** Go to **Actions → Release PWA & Android Bundle → Run workflow**, choose the branch, type a version like `v0.1.0-alpha.3`, and optionally check **Also create an official GitHub Release & tag on the selected branch** (check pre-release for alpha/beta versions).
-  - **Official GitHub Release:** use that same **Run workflow** press and tick **Also create an official GitHub Release & tag on the selected branch**. The run verifies version sync, builds the PWA `.zip` and Android `.apk` packages, generates `.sha256` checksums, creates the tag, and attaches everything to the GitHub Release under **Releases**. Do not push a `v*` tag yourself: `release.yml` also triggers on tag pushes, so a pushed tag starts a release with no form and no press.
+  - **Official GitHub Release:** use that same **Run workflow** press and tick **Also create an official GitHub Release & tag on the selected branch**. The run verifies version sync, runs the unit suite plus `npm run verify:gates` (the same gate chain CI runs), checks the chunk and precache budgets on the build it is about to ship, builds the PWA `.zip` and Android `.apk` packages, generates `.sha256` checksums, creates the tag, and attaches everything to the GitHub Release under **Releases**. Do not push a `v*` tag yourself: `release.yml` also triggers on tag pushes, so a pushed tag starts a release with no form and no press.
 
 ### 9. Preflight CI (`preflight.yml`) — *Preflight Manifest & Context Verification*
 - **When to use it:** Runs automatically on pushes and Pull Requests, or manually via **Run workflow** with optional `branch`, `version`, and `dry_run` inputs.

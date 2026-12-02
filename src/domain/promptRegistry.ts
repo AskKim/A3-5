@@ -1275,6 +1275,56 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
   },
   {
     id: 'PRM-026',
+    promptFile: 'prompts/preflight/uni/run/agent-optimization-audit.md',
+    title: 'Agent Optimization Audit — Concurrency, Scoped Carriers And A Gate Cell Per Finding',
+    category: 'architecture-audit',
+    lifecycle: 'active',
+    lastEdited: '2026-12-02',
+    intent:
+      'Run 4 scored this multi-agent configuration 84/100 while every one of the six summary rule files omitted the claim protocol — two agents on two platforms could take the same plan, and the audit had no column in which that could appear. It also never gave a matrix row to the four scoped `.mdc` / `.instructions.md` carriers, never checked a file a platform no longer loads, and restated a 32 KB per-request budget that the gate had already moved to 40,960 B, so it would have reported `AGENTS.md` as over budget while `verify:agent-config` passed it.',
+    changeSummary:
+      'Rule 6 now reads `AGENTS_BUDGET_BYTES` from `scripts/verify-agent-config.ts` instead of remembering a number, and warns at 85% of budget before failing above it. The scope gains the scoped rule files, Aider as a carrier, and the instruments themselves as inputs. Eight rules are added: 21 concurrency safety (`plans:claim` claim/touch/release, the 8-hour heartbeat, label format, `--parent`/`--with-children`), 22 a two-platform collision simulation, 23 mode feasibility for inline/read-only surfaces, 24 instrument parity with the gate constants, 25 gate holes named file by file, 26 the report contract checked against `npm run preflight:lint` (the `_triage.md` line must carry its run date, which the v3 contract never asked for and the linter rejects), 27 platform-inventory honesty, and 28 a `gate: <id|none>` cell on every finding. The matrix gains `C` and `S` columns and every carrier gets a row; the score table is re-weighted to nine dimensions totalling 100, with concurrency safety at 12 and evidence discipline at 6; the report cap rises to 110 lines; and §1 permits `npm run rules:load` and `npm run verify:agent-config` as read-only evidence instead of forbidding the shell.',
+    trackedFiles: [
+      'prompts/preflight/uni/run/agent-optimization-audit.md',
+      'prompts/preflight/uni/run/read/agent-optimization-audit-readme.md',
+      'prompts/preflight/uni/reports/agent-optimization-audit.md',
+      'prompts/preflight/uni/reports/_triage.md',
+      'prompts/preflight/uni/manifest/preflight.manifest.json',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/run/agent-optimization-audit.md',
+        requiredSubstrings: [
+          'Concurrency safety (the point of a multi-agent tree)',
+          'Collision simulation',
+          'AGENTS_BUDGET_BYTES',
+          'Instrument parity with the gate\'s constants',
+          'gate: <invariant id|none>',
+        ],
+        rationale:
+          'Each pinned line is a defect run 4 missed and nothing else in the repository measures: claim coverage across platforms, a collision a reader can replay, a budget taken from the gate rather than recalled, and a per-finding gate cell that separates a file defect from an instrument hole.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/run/read/agent-optimization-audit-readme.md',
+        requiredSubstrings: ['matrix rows', 'concurrency'],
+        rationale:
+          'The companion readme is what the next human reads before the prompt; if it still describes eight root files the matrix has been quietly narrowed again.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the prompt from git rather than re-deriving it: rules 21–28, the `C`/`S` columns and the nine-dimension score table were chosen against the findings run 4 produced.',
+      'Keep rule 24 reading `AGENTS_BUDGET_BYTES` from `scripts/verify-agent-config.ts`; restating a byte number is what made the audit contradict its own gate.',
+      'Keep the two permitted commands in §1. A read-only audit that may not run the read-only gate can only report opinions about enforcement.',
+    ],
+    decidedOn: '2026-12-02',
+    version: '2026-12-02a',
+    commitShaOrTag: 'fdc337e9',
+    status: 'active',
+  },
+  {
+    id: 'PRM-027',
     promptFile: 'prompts/master_system_prompt.md',
     title: 'Self-Solve Is the Default, Failures Included',
     category: 'system-governance',

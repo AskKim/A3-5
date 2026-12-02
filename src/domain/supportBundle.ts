@@ -248,7 +248,8 @@ function buildRedactedContext(
 export function formatSupportReportText(
   rawEntries: DiagnosticLogEntry[],
   rawSummary: DiagnosticSummary,
-  snapshot?: WorkspaceSnapshot | null
+  snapshot?: WorkspaceSnapshot | null,
+  omissionReason?: string | null
 ): string {
   const { entries, summary, appState } = buildRedactedContext(rawEntries, rawSummary, snapshot);
   const mem = summary.currentMemory;
@@ -286,6 +287,12 @@ export function formatSupportReportText(
           `App State:          Workspace="${appState.workspaceName}" · Theme=${appState.themeMode} · Default=${appState.defaultSpecies} (${appState.defaultGenerations}-Gen)`,
           `Totals:             ${appState.speciesCount} species · ${appState.animalCount} animals · ${appState.photoCount} photos (${formatByteSizePure(appState.totalPhotoStoredBytes)}) · ${appState.breedingCount} breedings · ${appState.openTaskCount} open chores`,
           `Species Counts:     ${appState.speciesBreakdown.map((s) => `${s.name}: ${s.animals}`).join(' | ')}`,
+        ]
+      : []),
+    ...(omissionReason
+      ? [
+          '--------------------------------------------------------------------',
+          `Workspace Data:     Omitted — ${omissionReason}`,
         ]
       : []),
     '====================================================================',
@@ -341,6 +348,8 @@ export interface SupportBundleBuildParams {
   entries: DiagnosticLogEntry[];
   summary: DiagnosticSummary;
   snapshot?: WorkspaceSnapshot | null;
+  /** Why the workspace copy is missing, so the report can say it was omitted on purpose. */
+  snapshotOmissionReason?: string | null;
   includeData: boolean;
   includePhotos: boolean;
 }
@@ -348,7 +357,7 @@ export interface SupportBundleBuildParams {
 export function buildSupportBundleZipArchive(
   params: SupportBundleBuildParams
 ): SupportBundleBuildResult {
-  const { entries, summary, snapshot, includeData, includePhotos } = params;
+  const { entries, summary, snapshot, includeData, includePhotos, snapshotOmissionReason } = params;
   const stamp = formatTimestampedBackupSlug();
   let zipFiles: Zippable = {};
 
@@ -374,7 +383,7 @@ export function buildSupportBundleZipArchive(
   }
 
   zipFiles['diagnostics/support-report.txt'] = [
-    strToU8(formatSupportReportText(entries, summary, snapshot)),
+    strToU8(formatSupportReportText(entries, summary, snapshot, snapshotOmissionReason)),
     { level: 6 },
   ];
   zipFiles['diagnostics/error-logs.json'] = [
@@ -403,8 +412,16 @@ export function buildSupportMailtoHref(params: {
   summary: DiagnosticSummary;
   includedData: boolean;
   includedPhotos: boolean;
+  snapshotOmissionReason?: string | null;
 }): string {
-  const { recipientEmail, filename, summary, includedData, includedPhotos } = params;
+  const {
+    recipientEmail,
+    filename,
+    summary,
+    includedData,
+    includedPhotos,
+    snapshotOmissionReason,
+  } = params;
   // No support address is configured (see `DEFAULT_SUPPORT_EMAIL`): an empty recipient is the
   // normal case, and `mailto:?subject=…` still opens a draft the user can address themselves.
   const email = (recipientEmail || '').trim();
@@ -436,6 +453,9 @@ export function buildSupportMailtoHref(params: {
     `Includes Copy of Workspace Data: ${
       includedData ? (includedPhotos ? 'Yes (Database + Photos)' : 'Yes (Database Only)') : 'Logs Only'
     }`,
+    ...(snapshotOmissionReason
+      ? [`Workspace Data Omitted Because: ${snapshotOmissionReason}`]
+      : []),
     '',
     'What I was doing when the problem occurred:',
     '(Please describe what you tapped before the crash/error, and make sure the downloaded .ZIP file above is attached to this email.)',

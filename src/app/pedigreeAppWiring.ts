@@ -91,6 +91,7 @@ import {
 import { WebSqliteAdapter } from '../storage/webSqliteAdapter';
 import { configureGoogleCalendarClient } from '../utils/googleCalendarClient';
 import { configureLazyRouteDefaults } from '../utils/lazyRoute';
+import { checkForPwaUpdateNow, purgePrecacheCaches } from '../storage/pwaUpdateManager';
 import { configureWebFileBridge, configureWebFileRuntime } from '../utils/webFileActions';
 
 export { PEDIGREE_APP_CONFIG };
@@ -126,6 +127,15 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
     onDiagnosticEvent: (entry) => logDiagnosticEvent(entry),
     onCleanSessionExit: () => markCleanSessionExit(),
     onReactCrash: (error, stack) => recordReactCrash(error, stack),
+    // A static import on purpose: lazy-loading the updater here closed a static cycle between the
+    // boot wiring and the update manager, which the chunk gate refuses. The cost is four edges.
+    onBeforeReload: async () => {
+      await checkForPwaUpdateNow();
+      // The update check alone cannot break a reload loop: if the replacement worker's own install
+      // failed, the old precache still serves the old entry. Clearing the asset caches first means
+      // the reload re-fetches the current index and chunks from the network instead.
+      await purgePrecacheCaches();
+    },
   });
 
   configureWebFileBridge({

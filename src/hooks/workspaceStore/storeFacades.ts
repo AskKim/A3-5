@@ -40,6 +40,7 @@ export type WorkspaceStoreShellFacade = Pick<
   | 'activeSpeciesData'
   | 'route'
   | 'setRoute'
+  | 'goBack'
   | 'statusMessage'
   | 'clearStatusMessage'
   | 'errorMessage'

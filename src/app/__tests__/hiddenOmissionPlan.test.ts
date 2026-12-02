@@ -18,6 +18,7 @@ import {
   parseRouteScreens,
   planHiddenOmission,
 } from '../../../scripts/hidden-omission-plan';
+import { HIDDEN_MODULE_IDS, hiddenBuildPayloads } from '../moduleHiderIds';
 
 const routeSources = () => loadRouteSources(process.cwd());
 
@@ -98,5 +99,36 @@ describe('hidden screen omission plan', () => {
     )).toEqual(['admin', 'modules', 'prompts', 'suggestions']);
     expect(hiddenRouteIdsFor(parsed.routeIds, ['judge'])).toEqual(['judge']);
     expect(hiddenRouteIdsFor(parsed.routeIds, [])).toEqual([]);
+  });
+});
+
+describe('hidden build payloads', () => {
+  it('prunes nothing while every module is active', () => {
+    expect(hiddenBuildPayloads([])).toEqual([]);
+  });
+
+  it('prunes the payload of a hidden module and nothing else', () => {
+    expect(hiddenBuildPayloads(['judge'])).toEqual([]);
+    expect(hiddenBuildPayloads(['ocr-parser'])).toEqual([
+      { moduleId: 'ocr-parser', path: 'ocr' },
+    ]);
+  });
+
+  it('follows an owner: a child of a hidden module keeps nothing of its own', () => {
+    // `admin` owns prompts/suggestions/modules; none of them declares a payload today, so the
+    // cascade is observable only through the ids the helper would sweep.
+    const owned = hiddenBuildPayloads(['admin']);
+
+    expect(owned.every((payload) => !['prompts', 'suggestions', 'modules'].includes(payload.moduleId))).toBe(
+      true
+    );
+  });
+
+  it('names the payload the shipped build is hiding right now', () => {
+    // The OCR parser is hidden at rest, so its engine folder is the one payload a release drops;
+    // this assertion is what turns a silently re-enabled switch into a failing test.
+    expect(hiddenBuildPayloads(HIDDEN_MODULE_IDS)).toEqual([
+      { moduleId: 'ocr-parser', path: 'ocr' },
+    ]);
   });
 });

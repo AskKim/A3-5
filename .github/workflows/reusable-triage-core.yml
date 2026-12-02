@@ -34,7 +34,7 @@ jobs:
     if: ${{ inputs.mode == 'queue-item' && github.event.issue != null }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 1
 

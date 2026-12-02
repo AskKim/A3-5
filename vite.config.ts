@@ -12,9 +12,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
-import { siteIdentityPlugin } from './scripts/siteIdentity.ts';
+import { emitPrerenderedPages } from './scripts/prerender.ts';
+import { readCliBase, resolveSiteIdentity, siteIdentityPlugin } from './scripts/siteIdentity.ts';
 import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
+import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payloads.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 
 async function collectPromptFiles(
@@ -84,7 +86,10 @@ function promptsDirectoryPlugin(): Plugin {
       const manifest = await scanPromptsFolderOnDisk(rootDir);
       this.emitFile({
         type: 'asset',
-        fileName: 'prompts-manifest.json',
+        // Out of the crawlable static root: the corpus is fetched on demand by the Prompts
+        // directory, not linked from any page. `assets/` plus the `robots.txt` block keeps it out
+        // of a crawler's page budget, and the fetch carries a `?ts=` cache-buster.
+        fileName: 'assets/prompts-manifest.json',
         source: JSON.stringify(manifest, null, 2),
       });
     },
@@ -512,6 +517,32 @@ function oldFolderGuardPlugin(): Plugin {
   };
 }
 
+/**
+ * Emits the per-screen pages into `dist/` once the shell is written.
+ *
+ * `writeBundle` runs before every `closeBundle`, which is where vite-plugin-pwa globs `dist/`
+ * for the precache list, so the twelve pages are in the offline cache on the first install
+ * instead of being appended after it.
+ */
+function prerenderPlugin(): Plugin {
+  let distDir = path.resolve('dist');
+  let identity = resolveSiteIdentity();
+  return {
+    name: 'prerender-crawl-surface',
+    apply: 'build',
+    configResolved(config) {
+      distDir = path.resolve(config.root, config.build.outDir);
+      // Mirror `siteIdentityPlugin` exactly: a CLI `--base` is a deployment target; Vite's own `/`
+      // default is not, so the homepage in `package.json` decides the public address.
+      const explicitBase = readCliBase() ?? (config.base === '/' ? undefined : config.base);
+      identity = resolveSiteIdentity({ rootDir: config.root, base: explicitBase });
+    },
+    async writeBundle() {
+      await emitPrerenderedPages({ distDir, identity });
+    },
+  };
+}
+
 export default defineConfig(() => {
   // Hardcoded '/' keeps AI Studio from prompting for VITE_BASE_PATH (IMP-008).
   // GitHub Pages subpath builds run via Bun in .github/workflows/deploy-pages.yml passing `--base=...` on CLI.
@@ -529,10 +560,12 @@ export default defineConfig(() => {
       importFolderGuardPlugin(),
       oldFolderGuardPlugin(),
       omitHiddenScreensPlugin(),
+      omitHiddenPayloadsPlugin(),
       buildManifestPlugin(),
       devServiceWorkerCleanupPlugin(),
       promptsDirectoryPlugin(),
       siteIdentityPlugin(),
+      prerenderPlugin(),
       cspMetaPlugin(),
       VitePWA({
         registerType: 'prompt',
@@ -744,8 +777,15 @@ export default defineConfig(() => {
                 priority: 15,
               },
               {
+                // The `sqlite*` helper modules live in the chunk of the adapter that calls them.
+                // Left on their own they landed in `pedigreeAppWiring`, while `webSqliteAdapter`
+                // (grouped here) imported six of them and `opfsStorage` imported
+                // `sqliteIdbPersistence` — a `storage-sqlite -> pedigreeAppWiring` edge whose return
+                // leg is `pedigreeAppWiring -> webSqliteAdapter`, i.e. a two-chunk cycle nothing in
+                // the modules justifies. Same bytes, one chunk, no behaviour change: the IMP-274
+                // `htmlDocument` precedent (structural-debt handoff, sqlite grouping row).
                 name: 'storage-sqlite',
-                test: /[\\/]src[\\/]storage[\\/](webSqliteAdapter|opfsStorage|opfsTempStream)\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](webSqliteAdapter|opfsStorage|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|[\\/]src[\\/]engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },
@@ -787,7 +827,26 @@ export default defineConfig(() => {
                 // and the lazy Admin chart imports `adminModuleReference`, which reads the leaf, so
                 // left alone rolldown gave the leaf its own chunk — a 31st boot chunk (+2 KiB) for
                 // ids boot already loads (IMP-320, build-time hidden omission).
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck|animalConflicts)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
+                // `domain/taskMaster` is grouped here rather than left where the components use it:
+                // `sampleData` (in this group) imports it for the seeded chores, so a standalone
+                // chunk made `domain-foundations -> index` — 13 allowlisted cycles on one import,
+                // with the return leg 26 imports into `models`. Same bytes, one chunk; the seeding
+                // action stays where it is (structural-debt handoff, sampleData row).
+                //
+                // `journal`, `judgeNotebook` and `mileageTaxLog` join for the repair path: their
+                // record normalizers are what `dataHealthCheck` (in this group) calls, so leaving
+                // them out built `domain-foundations <-> judgeNotebook` and `<-> mileageTaxLog`.
+                // All three are boot chunks already — the same bytes, three fewer chunk requests,
+                // and no normalizer definition is split or duplicated.
+                //
+                // `domain/backupStatus` joins because `storage/opfsStorage` (storage-sqlite) imports
+                // `hasNonTestingWorkspaceData`, and the module otherwise landed in
+                // `pedigreeAppWiring` — one import that made the two chunks import each other.
+                //
+                // `domain/cloudAppFolderSync` is the pure half of the cloud-sync transport. It is a
+                // domain module, so it belongs here rather than being moved up into `app/`; grouping
+                // it stops `storage/cloudAppFolderSync` (storage-sync) reaching into the entry chunk.
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|sampleData|geneticsEngine|pedigreeCalculator|dataHealthCheck|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|cloudAppFolderSync)\.ts$|(?:^|[\\/])src[\\/]engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])src[\\/]engine[\\/]primitives[\\/]appConfig\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|appConfig\.interface)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

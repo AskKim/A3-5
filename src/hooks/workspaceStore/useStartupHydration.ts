@@ -27,7 +27,8 @@ import {
 import type { AppDeepLinkTarget } from '../../domain/qrCode';
 import { parseAppDeepLinkParams } from '../../domain/qrCode';
 import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
-import { readRememberedRoute } from '../useLastRouteMemory';
+import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
+import { readRememberedRoute, shouldRestoreRememberedRoute } from '../useLastRouteMemory';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import {
   analyzeWorkspaceDataHealth,
@@ -448,15 +449,28 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       const deepTarget: AppDeepLinkTarget = parseAppDeepLinkParams(
         typeof window !== 'undefined' ? window.location.search : ''
       );
-      // `?route=` is only a hint: honour it when it names a workspace this build still ships
-      // (app shortcuts, share targets, QR links), otherwise fall through to the pinned landing
-      // species. Unknown, unsafe or module-hidden names are ignored rather than guessed at.
+      // A prerendered page names its screen in the path (`./herd/`); `?route=` is the permanent
+      // alias QR codes, share targets and the Android wrapper still emit. The path wins when both
+      // are present, because the path is the canonical address. A hint is honoured only when it
+      // names a workspace this build still ships; unknown or module-hidden names are ignored.
+      const pathRouteName =
+        typeof window !== 'undefined'
+          ? routeNameFromPathname(window.location.pathname, import.meta.env.BASE_URL)
+          : null;
+      const aliasRouteName = resolveDeepLinkableRouteName(deepTarget.route, isAppRouteEnabled);
       const requestedRoute: WorkspaceRoute | null =
-        resolveDeepLinkableRouteName(deepTarget.route, isAppRouteEnabled) ??
-        // No route hint in the link: fall back to the screen the user was last on, so a refresh
-        // mid-workflow returns there. A link that names an animal, cage or chore still decides the
-        // screen itself, and an emergency reset never restores anything.
-        (deepTarget.hasDeepLink || deepTarget.emergencyReset ? null : readRememberedRoute());
+        pathRouteName ??
+        aliasRouteName ??
+        // No route hint in the link or the path: resume the screen the user was last on, so a
+        // refresh mid-workflow returns there. Only a refresh, a Back/Forward return or an installed
+        // cold start counts — a link tapped from another app lands on the landing screen instead of
+        // whatever screen this device happened to be left on. A link that names an animal, cage or
+        // chore still decides the screen itself, and an emergency reset never restores anything.
+        (deepTarget.hasDeepLink || deepTarget.emergencyReset
+          ? null
+          : shouldRestoreRememberedRoute()
+            ? readRememberedRoute()
+            : null);
       const landing = resolveStartupLanding(initial, deepTarget, requestedRoute);
       setActiveSpeciesName(landing.activeSpeciesName);
       setSelectedAnimalId(landing.selectedAnimalId);
@@ -473,7 +487,12 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
         deepTarget.hasDeepLink
       ) {
         try {
-          window.history.replaceState({}, '', window.location.pathname);
+          // An alias link canonicalises to the screen's own path, so `?route=herd` and `herd/` are
+          // one indexable URL with one body rather than two. Anything else only loses its query.
+          const canonicalHref = aliasRouteName
+            ? routeHrefFor(aliasRouteName, import.meta.env.BASE_URL)
+            : window.location.pathname;
+          window.history.replaceState({}, '', canonicalHref);
         } catch (historyErr) {
           logDiagnosticEvent({
             level: 'warn',

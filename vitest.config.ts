@@ -10,7 +10,25 @@ import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { configDefaults, defineConfig } from 'vitest/config';
 
-export default defineConfig({
+/**
+ * The per-area coverage shards: `npm run coverage:domain` (and components, storage, hooks, engine) run
+ * one area's test files with coverage scoped to that area, so a five-minute shell gets an answer
+ * instead of a timeout. The floors stay in `thresholds` below, and only the whole suite can judge
+ * them: every other area's tests cover this area too, so a slice measures genuinely less (2026-12-01 —
+ * engine reads 38.23% statements alone against 76.46% in the aggregate, storage 69.94% against
+ * 73.40%). A shard therefore reports coverage and enforces no floor at all; `verify:coverage` stays
+ * the gate.
+ */
+const COVERAGE_AREAS = ['domain', 'components', 'storage', 'hooks', 'engine'] as const;
+
+// A typo in the area name must fail loudly: an include that matches nothing has nothing to measure and
+// would otherwise report a green shard that ran no file at all.
+const areaName = process.env.COVERAGE_AREA;
+if (areaName && !COVERAGE_AREAS.some((area) => area === areaName)) {
+  throw new Error(`COVERAGE_AREA="${areaName}" is not one of: ${COVERAGE_AREAS.join(', ')}`);
+}
+
+const config = defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, '.'),
@@ -73,3 +91,14 @@ export default defineConfig({
     },
   },
 });
+
+// A shard (see COVERAGE_AREAS) measures one area only and drops every floor: its total is that
+// area's own coverage, which is genuinely lower than the whole suite's because the other areas' tests
+// cover it too, so a floor here would be a false verdict either way. The aggregate run — the default
+// path, every CI run and `verify:coverage` — keeps the full include and every floor above.
+if (areaName) {
+  config.test!.coverage!.include = [`src/${areaName}/**`];
+  config.test!.coverage!.thresholds = undefined;
+}
+
+export default config;

@@ -698,37 +698,41 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     return () => window.removeEventListener('popstate', onPopState);
   }, [activeBridge, isLoading]);
 
-  // Priority 0 LIFO route step-back handler (modals register at priority >= 5 so they unwind first)
-  useEffect(() => {
-    return activeBridge.registerBackHandler(() => {
-      if (route === 'home') {
-        routeHistoryRef.current = ['home'];
-        return false;
-      }
-      const stack = routeHistoryRef.current;
-      if (stack.length > 1) {
-        stack.pop();
-        const prevRoute = stack[stack.length - 1] || 'home';
-        isApplyingHistoryStepRef.current = true;
-        setRoute(prevRoute);
-        try {
-          window.history.replaceState({ pedigreeRoute: prevRoute }, '', window.location.href);
-        } catch {
-          // Ignore history restriction
-        }
-        return true;
-      }
+  // Priority 0 LIFO route step-back handler (modals register at priority >= 5 so they unwind first).
+  // Exposed as `goBack` too, so the shell's Back control unwinds the same stack the phone's back
+  // gesture uses instead of hard-coding a destination screen.
+  const stepBack = useCallback((): boolean => {
+    if (route === 'home') {
       routeHistoryRef.current = ['home'];
+      return false;
+    }
+    const stack = routeHistoryRef.current;
+    if (stack.length > 1) {
+      stack.pop();
+      const prevRoute = stack[stack.length - 1] || 'home';
       isApplyingHistoryStepRef.current = true;
-      setRoute('home');
+      setRoute(prevRoute);
       try {
-        window.history.replaceState({ pedigreeRoute: 'home' }, '', window.location.href);
+        window.history.replaceState({ pedigreeRoute: prevRoute }, '', window.location.href);
       } catch {
         // Ignore history restriction
       }
       return true;
-    }, 0);
-  }, [activeBridge, route]);
+    }
+    routeHistoryRef.current = ['home'];
+    isApplyingHistoryStepRef.current = true;
+    setRoute('home');
+    try {
+      window.history.replaceState({ pedigreeRoute: 'home' }, '', window.location.href);
+    } catch {
+      // Ignore history restriction
+    }
+    return true;
+  }, [route]);
+
+  useEffect(() => {
+    return activeBridge.registerBackHandler(stepBack, 0);
+  }, [activeBridge, stepBack]);
 
 
   // Initialize local SQLite / IndexedDB store for fast first paint; defer non-critical probes & auto-repair
@@ -1513,6 +1517,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     snoozeBackupReminder,
     route,
     setRoute,
+    goBack: stepBack,
     selectSpeciesWorkspace,
     selectedAnimalId,
     setSelectedAnimalId,

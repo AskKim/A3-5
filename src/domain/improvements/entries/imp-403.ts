@@ -32,9 +32,18 @@ export const IMP_403: ImprovementEntry = {
   invariants: [
     {
       filePath: 'scripts/pre-merge-check.ts',
-      requiredSubstrings: ['worktree', '--detach', 'verify:gates', 'FETCH_HEAD', 'process.exitCode', 'core.excludesFile'],
+      requiredSubstrings: [
+        'worktree',
+        '--detach',
+        'verify:gates',
+        'FETCH_HEAD',
+        'process.exitCode',
+        'core.excludesFile',
+        'Cannot find (?:module|package)',
+        'stale local install',
+      ],
       rationale:
-        'The gates must run on a checkout of the fetched commit, in a worktree that is detached and removed again; running them in the working tree is exactly the post-merge reading this tool exists to replace, and reading the gate list from `verify:gates` is what stops the check from drifting from the real chain. `core.excludesFile` keeps the symlinked `node_modules` from being read as uncommitted work, which would make the fetched tree look red for a reason it does not have.',
+        'The gates must run on a checkout of the fetched commit, in a worktree that is detached and removed again; running them in the working tree is exactly the post-merge reading this tool exists to replace, and reading the gate list from `verify:gates` is what stops the check from drifting from the real chain. `core.excludesFile` keeps the symlinked `node_modules` from being read as uncommitted work, which would make the fetched tree look red for a reason it does not have. The `Cannot find (?:module|package)` branch is what separates a stale local install from a red commit: a declared-but-uninstalled dependency must read as unevaluated (exit 2, `npm ci`), never as main failing a gate.',
     },
     {
       filePath: 'package.json',

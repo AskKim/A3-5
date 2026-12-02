@@ -335,6 +335,24 @@ describe('deviceCapability — 5-tier classification, closability rules & low-me
     expect(olderSafari.unavailableFeatures.some((f) => f.key === 'persistStorage')).toBe(true);
     expect(olderSafari.unavailableFeatures.some((f) => f.key === 'webp')).toBe(true);
   });
+
+  it('keeps a capability gap out of the outdated verdict on a current iPhone', () => {
+    // iOS Safari cannot encode WebP from a canvas on any version, and older WebKit lacks
+    // `createImageBitmap`: both are limits to name, not proof the browser is old.
+    const currentIosSafari = assessBrowserCompatibility(
+      makeBrowserSignals({
+        userAgent:
+          'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+        webpEncodeSupported: false,
+        createImageBitmapSupported: false,
+      }),
+      3
+    );
+
+    expect(currentIosSafari.isOutdatedBrowser).toBe(false);
+    expect(currentIosSafari.outdatedReasons).toEqual([]);
+    expect(currentIosSafari.unavailableFeatures.some((f) => f.key === 'webp')).toBe(true);
+  });
 });
 
 describe('PlatformBridge desktop adapter routing (Electron / Tauri / standard browser)', () => {

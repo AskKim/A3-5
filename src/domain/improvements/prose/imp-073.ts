@@ -17,6 +17,6 @@ export const PROSE_IMP_073: ImprovementProse = {
   restorePlaybook: [
     'Keep `decodeBlobToCanvasSource`, `buildContrastGrayscaleCanvas`, and `releaseCanvas` centralized in `src/utils/canvasUtils.ts` and imported by `pedigreeOcrScanner.ts`, `feedTagOcr.ts`, and `webImageOptimizer.ts`.',
     'Keep `try/finally { stmt.free(); }` in `queryObjectsFromDb` inside `src/storage/webSqliteAdapter.ts`.',
-    'Keep `verify:layers`, `verify:engine`, and `verify:extraction` active in `ci.yml`, `deploy-pages.yml`, and `build-android-apk.yml`.',
+    'Keep `verify:layers`, `verify:engine`, and `verify:extraction` active in `ci.yml` and `deploy-pages.yml`, and keep `npm run verify:gates` — which runs all three — in `build-android-apk.yml`.',
   ],
 };

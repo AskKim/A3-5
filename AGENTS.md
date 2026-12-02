@@ -28,6 +28,7 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 
 ## 1. System Rules Directive & Canonical References
 
+- **Start Here (Read Cheap, Read Once):** `docs/agent/AGENT_READING_MAP.md` is the one-screen map of what to read on a coding task, in what order, what to skip, and where each rule lives — read it before scanning this repository.
 - **Canonical Rules File:** `prompts/master_system_prompt.md` (do not delete, move, or edit without explicit confirmation from the user).
 - **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a loosened gate, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things. Directive: `prompts/master_system_prompt.md` §1.
 - **Release & Branch Context:** Alpha 2 (`0.1.0-alpha.2`) is released; current development is active Alpha 3 (`0.1.0-alpha.3`) modularity on a dedicated development branch inside `ask-kim/pedigree`. Unrelated future apps live in separate repositories, and shared content-agnostic framework code (`@engine/*`, reusable `@features/*`) will be extracted into standalone `engine` (`/engine`) before any future transfer of `/pedigree`. Defer creating standalone `engine` (`/engine`) until full modularity is achieved across the codebase (so `engine` is equally modular, needs no subsequent rewrite, and stays distinct from the app's own release line).
@@ -117,6 +118,7 @@ The application must execute reliably across diverse host environments:
 - **Automated Invariant Verification:** Every file modification must preserve existing invariants verified by `npm run verify:improvements`, `npm run verify:naming` and layer checks (`npm run verify:layers`, `npm run verify:engine`, `npm run verify:extraction`).
 - **Verification Reporting (One Verdict Line):** end a finished turn with `Verified: PASS` or `Verified: FAIL — <the check that failed>` — never a gate list, command lines, test counts, timings or run order; a number appears only when it changes a decision (a moved bundle budget). The rule lives in `prompts/master_system_prompt.md` §1.
 - **Pre-Completion Build Verification:** Run `npm run verify` (two steps — `verify:gates` runs `tsc --noEmit` and every `verify:*` gate in ~20 s, `verify:coverage` runs the suite under the coverage floors, so a five-minute shell runs them separately; each half names the half it did not run, so a green half is never the full pass; `verify:sweep-parity` fails if CI drops a gate) plus `npm run build` before declaring tasks complete. Run `npm run verify:build` (`build` + `verify:chunks` + `verify:hidden-omission`) whenever imports changed; the last two need `dist/`, hence outside `verify`.
+- **When the coverage half cannot fit the runner:** a five-minute cloud shell may not finish `verify:coverage` at all. Then run `verify:gates`, `build`, `verify:chunks` and `verify:hidden-omission`, run the test file that covers the change, and report coverage as *not run* — CI owns the floor. A timeout is not a pass and a green gates half is never the full verification.
 
 ---
 
@@ -132,10 +134,19 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
 - **Read the window, not the file:** Locate with `code_search` / `glob`, then read only the lines
   needed (`offset` / `limit`, tens of lines). Never re-read a file you just wrote to confirm an edit
   the tool already acknowledged.
+- **Baseline builds go in a worktree:** to measure an older tree — did this change move behaviour? —
+  run `git worktree add /tmp/baseline-<sha> <sha>` and build there. Never `git stash -u`: it can
+  sweep the owner's untracked work out of the tree, and the harness refuses it for exactly that
+  reason, so a stash-based comparison is a dead end rather than a plan.
 - **Batch:** Put independent tool calls in one response, and run several checks in one command,
   instead of serial round trips.
 - **Scope the output:** Summarise tool output and quote only the lines that change a decision. No
   build logs, no unchanged code, no restating the prompt, no postmortems.
+- **A budget a merge raised is re-recorded, not blamed on the local fix:** `verify:chunks` fails when
+  merged work grew a chunk or the precache — prompt data is the usual cause. Re-record with
+  `npx tsx scripts/verify-chunk-graph.ts --write-budget` in the first commit after that merge and
+  name the merge SHA and the measured delta in its message; a raise inherited from another chat is
+  recorded and explained, never hidden by skipping the gate.
 - **Verification reporting — one line when it passes:** A green run is reported as one short
   sentence ("All checks pass") and nothing else. Never enumerate the commands, test counts, exit
   codes, timings or files behind a pass on any platform; that list is on request only. Name a check
@@ -149,7 +160,7 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
   `npx tsx scripts/list-modules.ts --write` for `MODULES.md`, `npm run regen:ledgers` for the ledgers.
 - **Append-only ledgers (`IMPROVEMENTS.md`, `PROMPT_CHANGES.md`):** Both ledgers are generated files
   — their whole content is a render of their registry. To log work, add the registry entry —
-  `src/domain/improvements/registry-part-*.ts`, or `src/domain/promptRegistry.ts` for prompts — then
+  `src/domain/improvements/entries/imp-<NNN>.ts`, or `src/domain/promptRegistry.ts` for prompts — then
   run `npm run regen:ledgers`. Never hand-edit a ledger: `npm run verify` re-renders it from the
   registry and reports every line that drifts.
   - **Improvements:** `decidedOn` opts the entry into the contract shape; `status` defaults to
@@ -235,6 +246,12 @@ answer is never mistaken for a finished job.
   only when its commits are on `main`: a local commit, an unpushed branch or a green local gate run is
   not a landing, so land it instead of asking. Never offer, claim or start another handoff while this
   run's work is unlanded.
+- **Claim before you start, touch on later runs, release when you finish:**
+  `npm run plans:claim -- claim|touch|release --plan handoff-<topic> --mine <label>`. `claim` writes
+  `held_by: <label>` plus its claim file, checks `origin/main` first and refuses a stale tree;
+  `touch` keeps the heartbeat inside the 8-hour window; both `touch` and `release` refuse another
+  chat's hold unless `--force` says so out loud. Hold lifetimes, adoption, parent/child claims,
+  labels, reconcile and the improvement-claim pair: `docs/agent/PLAN_LIFECYCLE.md`.
 - **Sync at each block boundary: start, then every top-level block.** Run `npm run handoff:sync`
   before a handoff's first step and after each top-level block (the numbered groupings in its
   `status:` list). Both checks are strict: it fails when `origin/main` moved past the branch —
@@ -293,8 +310,16 @@ lockfile is stale or a dependency change is intentional.
 | 8b | Chunk graph | `npm run verify:chunks` — must run after `npm run build`; fails on any new circular chunk import (ratchet in `scripts/chunk-cycle-allowlist.json`) |
 | 8d | Reflow | `npm run verify:reflow-browser` (build-only; needs Chromium) |
 | 8c | Hidden modules | `npm run verify:hidden-omission` — must run after `npm run build`; fails when `dist/hidden-omitted.json` disagrees with `MODULE_STATUS`, an omitted screen's module name survives in an emitted asset, or the service worker still precaches it |
+| 8e | Crawl surface | `npm run verify:indexability` — must run after `npm run build`; fails when a sitemap URL has no emitted page, a canonical is not self-referential, a page's no-JS text falls under the floor or loses its anchors, JSON-LD fails to parse or repeats an `@id`, the soft-404 wiring is missing, or a large non-page artifact is reachable |
 | 9 | Pages subpath build | `npm run build -- --base="/<repo-name>/"` then assert `dist/robots.txt`, `dist/sitemap.xml`, manifest `start_url`/`scope`/`id` of `./`, subpath asset + manifest references in `index.html`; re-run the root build afterwards to leave `dist/` in root form |
 | 9b | Site identity | `npm run verify:site-identity -- --base="/<repo-name>/"` — run on step 9's subpath build, before the root rebuild; fails when the canonical link, the `robots.txt` sitemap URL, the `sitemap.xml` `<loc>` or the `404.html` redirect (meta refresh, script redirect or fallback link) disagrees with `--base`. `deploy-pages.yml` runs the same gate under Bun: `bun scripts/verify-site-identity.ts --base="…"` |
+
+Per-area coverage shards, for a runner that cannot finish the aggregate inside one shell:
+`npm run coverage:domain|components|storage|hooks|engine` each run one area's tests with coverage
+scoped to that area and enforce no floor — a slice measures less than the whole suite (engine 38.23%
+statements alone vs 76.46% in the aggregate), so `verify:coverage` stays the only coverage gate.
+Measured 2026-12-01 on Node 24.22.1: domain 31s, components 118s, hooks 39s, storage 54s, engine 3s,
+whole suite 238s.
 
 Every Phase 1 row reports one status, even when its tool is absent from this environment:
 `RAN <exit code>`, `FAILED <first failing line>`, or `BLOCKED <missing tool, permission or SDK> → <what unblocks it>`.
@@ -352,96 +377,28 @@ the wart concretely, and one plain sentence prefixed "Explain it like I'm 5:".
 Then state plainly what could not run and why, and the environment state left behind
 (servers, untracked files, `dist/`).
 
-### Branch topology and hosting (read before touching deploy workflows)
-
-The live product and the working copy are **not the same repository**, and the default
-branch is **not** the deploy path:
-
-| Location | Role |
-| --- | --- |
-| `AskKim/Pedigree` → `release` | **Live presentation**: `https://askkim.github.io/Pedigree/` (HTTP 200). Pages is served by branch, not by Actions. |
-| `AskKim/Pedigree` → `main` | Original development trunk; AI Studio can only write here. |
-| Temporary working copy → any branch | Staging area for overhaul work that is merged into `AskKim/Pedigree` before a release. A working copy may have no Pages site configured, so `deploy-pages.yml` can fail there: that is a hosting setting, not a code defect. |
-| Personal/test branch (planned) | A second branch holding a copy for the owner's own setup and hands-on testing. |
-
-Consequences for a sweep:
-
-- Never infer deployment health from the branch you happen to be on. Resolve the live URL
-  (`package.json` `homepage`, repo `homepage`, or the site probe) and check which
-  repository **and branch** actually serve it.
-- A repository with no Pages site, or one whose Pages source is a branch, cannot be deployed by
-  `actions/configure-pages` + `deploy-pages`. That is a configuration mismatch, not a code
-  bug: report which hosting source is in use and what would change it.
-- Compare the live branch with the working branch before claiming a fix is live: `release`
-  in `AskKim/Pedigree` was last updated 2026-11-24, so commits on `main` here are **not**
-  published.
-- A planned personal/test branch inherits the workflow triggers of the branch it is cut
-  from; say which workflows it will actually run, and that `deploy-pages.yml` and
-  `build-android-apk.yml` are the ones worth excluding for a personal copy.
-
 ### Live hosting is off-limits unless the request says otherwise (owner decision)
 
-Some branches serve **real people right now**, and the live copy may not be the one you are in.
-Treat every live surface as shared production, in any repo, branch or dev copy:
+**Hard stop, always in force.** Some branches serve **real people right now**, and the live copy may
+not be the one you are in — in any repo, branch or dev copy:
 
-- **Live branches stay as they are.** `release` — and any other branch that a Pages site, app-store
-  build or installer actually serves — keeps serving exactly what it serves today. Do not push to
-  it, rebase it, force-push it, port fixes into it, or delete it. Fixes made on a development branch
-  are not to be transplanted there.
+- **Live branches stay as they are.** `release` — and any other branch a Pages site, app-store build
+  or installer actually serves — keeps serving what it serves today: never push to it, rebase it,
+  force-push it, port fixes into it or delete it.
 - **Hosting plumbing is live infrastructure.** `.github/workflows/deploy-pages.yml`, the deploy steps
-  in `release.yml`, the Pages source setting, the custom domain, and the site-identity / `404.html`
-  wiring are not dev scaffolding. Never delete, disable, rename, retarget, "tidy up" or edit them to
-  make a local gate pass. A repo with no Pages site, or whose Pages source is a branch, simply cannot
-  be deployed by `actions/configure-pages` + `deploy-pages`: report that setting instead of changing
-  the workflow.
-- **Pages publication runs on Bun and cannot be removed or damaged.** In the home repo this code is
-  what serves the live site: the `deploy-pages.yml` workflow builds and publishes GitHub Pages from
-  the `release` branch. Publishing is **manual only** — `workflow_dispatch` — because AI Studio can
-  only code on `main`, so an automatic trigger could publish half-finished work, and `release` is
-  deliberately kept a version and a half behind `main` while testing. Do not add an automatic push
-  trigger (never `main`, not `release` either) without a request that says so. `deploy-pages.yml` is
-  deliberately **Bun-only** — `oven-sh/setup-bun@v2`, `bun install`, `bun run test` / `verify:*` /
-  `lint` / `build`, `bun scripts/verify-site-identity.ts` — because switching that path to npm/Node
-  broke Pages builds before. Never remove, replace, downgrade or "modernise" Bun there, and never
-  delete or retarget `configure-pages`, `upload-pages-artifact` or `deploy-pages`, even in a dev copy
-  where the workflow's guard skips cleanly.
+  in `release.yml`, the Pages source setting, the custom domain and the `404.html` / site-identity
+  wiring are not dev scaffolding: never delete, disable, rename, retarget, "tidy up" or edit them to
+  make a local gate pass. `deploy-pages.yml` is deliberately Bun-only and `workflow_dispatch`-only —
+  change neither.
 - **An explicit request is required.** Change any of the above only when the current request names it
   ("update release", "change the Pages source", "edit deploy-pages.yml"). Working in a dev copy is
-  never permission to clean up the live path, and a failing live-side check is reported, not fixed
-  by weakening or removing it.
-- **Releases and tags are the owner's own procedures.** Never create a release tag (`git tag`), push
-  one (`git push --tags`), or press **Release PWA & Android Bundle → Run workflow** yourself — not
-  even when a plan row or handoff describes the tag as the next step. An agent's last step is the
-  gate row on the landed tip plus the `Need from you:` line — its commits reach `main` under §8
-  Landing Authority before that row runs. The tag and the release workflow are the owner's, run
-  personally through procedures of their own.
-- **Development branches are unrestricted.** Normal development continues here, the improvement
-  registry included — no feature or refactor is off limits merely because a live copy predates it.
-- **Nothing here is live.** A commit on this branch reaches users only when the owner republishes the
-  live branch, so sweeps report it as **intentionally behind**, not as drift to repair, and no finding
-  should propose syncing it.
+  never permission to clean up the live path, and a failing live-side check is reported, not fixed.
+- **Releases and tags are the owner's own procedures.** Never create or push a tag (`git tag`,
+  `git push --tags`) or press **Release PWA & Android Bundle → Run workflow**; an agent's last step
+  is the gate row on the landed tip plus the `Need from you:` line. Development branches stay
+  unrestricted, and nothing here is live until the owner republishes the live branch — a sweep
+  reports it **intentionally behind**, never as drift to repair.
 
-When the owner says "update release", the usual route is `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`:
-promote the development branch to `release`, then let the site republish.
+Topology table, sweep consequences and the blocked-check remedy format:
+[`docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`](docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md).
 
-When a check is blocked by something changeable, name the change instead of stopping at
-"unavailable":
-
-- **Private repository** — unauthenticated CI reads (run conclusions, check runs, hosting
-  settings) return 404, so remote CI cannot be confirmed even though local gates ran. To
-  complete those checks the repo must be made **public**, or a `GH_TOKEN` /
-  `GITHUB_TOKEN` with `actions:read` (plus `repo` scope for a private repo) must be
-  supplied, e.g. `GH_TOKEN=… node scripts/android-build-remote.mjs --ref main`.
-- **Job logs** — `/actions/runs/{id}/logs` returns 403 even for public repos; logs always
-  need a token, while job names, steps and conclusions do not.
-- **Repository settings** — e.g. no Pages site (404) or a disabled workflow: no commit can
-  fix it; name the setting and where to change it.
-- **Missing SDK/toolchain or local dependency** — name it, its approximate size, and which
-  CI job covers that check instead.
-
-Format each as: check — blocker — exact change needed — what it unblocks.
-
-Known blocked check: the Android APK build (needs Gradle + Android SDK; `verify:android` is
-its static stand-in). Keep this list short and current — a check whose tool is installed here
-is never blocked: coverage, for example, ships `@vitest/coverage-v8` and `verify:coverage`
-inside `npm run verify`, so it reports a real exit code instead of a block.

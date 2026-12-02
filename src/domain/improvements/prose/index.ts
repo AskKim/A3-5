@@ -412,6 +412,28 @@ import { PROSE_IMP_412 } from './imp-412';
 import { PROSE_IMP_414 } from './imp-414';
 import { PROSE_IMP_415 } from './imp-415';
 import { PROSE_IMP_416 } from './imp-416';
+import { PROSE_IMP_417 } from './imp-417';
+import { PROSE_IMP_418 } from './imp-418';
+import { PROSE_IMP_419 } from './imp-419';
+import { PROSE_IMP_420 } from './imp-420';
+import { PROSE_IMP_421 } from './imp-421';
+import { PROSE_IMP_422 } from './imp-422';
+import { PROSE_IMP_423 } from './imp-423';
+import { PROSE_IMP_424 } from './imp-424';
+import { PROSE_IMP_425 } from './imp-425';
+import { PROSE_IMP_426 } from './imp-426';
+import { PROSE_IMP_427 } from './imp-427';
+import { PROSE_IMP_428 } from './imp-428';
+import { PROSE_IMP_429 } from './imp-429';
+import { PROSE_IMP_430 } from './imp-430';
+import { PROSE_IMP_431 } from './imp-431';
+import { PROSE_IMP_432 } from './imp-432';
+import { PROSE_IMP_433 } from './imp-433';
+import { PROSE_IMP_435 } from './imp-435';
+import { PROSE_IMP_436 } from './imp-436';
+import { PROSE_IMP_437 } from './imp-437';
+import { PROSE_IMP_438 } from './imp-438';
+import { PROSE_IMP_439 } from './imp-439';
 
 export const IMPROVEMENTS_PROSE: ImprovementProseMap = {
   'IMP-001': PROSE_IMP_001,
@@ -814,4 +836,26 @@ export const IMPROVEMENTS_PROSE: ImprovementProseMap = {
   'IMP-414': PROSE_IMP_414,
   'IMP-415': PROSE_IMP_415,
   'IMP-416': PROSE_IMP_416,
+  'IMP-417': PROSE_IMP_417,
+  'IMP-418': PROSE_IMP_418,
+  'IMP-419': PROSE_IMP_419,
+  'IMP-420': PROSE_IMP_420,
+  'IMP-421': PROSE_IMP_421,
+  'IMP-422': PROSE_IMP_422,
+  'IMP-423': PROSE_IMP_423,
+  'IMP-424': PROSE_IMP_424,
+  'IMP-425': PROSE_IMP_425,
+  'IMP-426': PROSE_IMP_426,
+  'IMP-427': PROSE_IMP_427,
+  'IMP-428': PROSE_IMP_428,
+  'IMP-429': PROSE_IMP_429,
+  'IMP-430': PROSE_IMP_430,
+  'IMP-431': PROSE_IMP_431,
+  'IMP-432': PROSE_IMP_432,
+  'IMP-433': PROSE_IMP_433,
+  'IMP-435': PROSE_IMP_435,
+  'IMP-436': PROSE_IMP_436,
+  'IMP-437': PROSE_IMP_437,
+  'IMP-438': PROSE_IMP_438,
+  'IMP-439': PROSE_IMP_439,
 };

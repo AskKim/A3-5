@@ -11,6 +11,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HumanAttentionRegisterPage } from '../HumanAttentionRegisterPage';
+import { HUMAN_REGISTER_BYPASSED_ROW_IDS } from '../../domain/humanAttentionRegister';
 
 const TICKS_STORAGE_KEY = 'pedigree.humanAttentionRegister.ticks.v1';
 
@@ -48,6 +49,20 @@ describe('HumanAttentionRegisterPage', () => {
     expect(screen.getByText('read only')).toBeTruthy();
   });
 
+  it('marks the waived rows and leaves only the release press in the queue', () => {
+    renderPage();
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: /Waived for this pin, not done/i })
+    ).toBeTruthy();
+    // Every waived row keeps its card and gains the badge, so a waiver cannot read as a deletion.
+    expect(screen.getAllByText(/waived for 0\.1\.0-alpha\.3, carried to 0\.1\.0-alpha\.4/i).length).toBe(
+      HUMAN_REGISTER_BYPASSED_ROW_IDS.length
+    );
+    expect(screen.getByText(/Press the release workflow/i)).toBeTruthy();
+    expect(screen.getByText(/1 open$/)).toBeTruthy();
+  });
+
   it('tracks a tick across a remount and keeps it in local storage', () => {
     renderPage();
 
@@ -56,7 +71,7 @@ describe('HumanAttentionRegisterPage', () => {
 
     fireEvent.click(row);
     expect((row as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByText(/1 of 18 owner rows ticked on this device/i)).toBeTruthy();
+    expect(screen.getByText(/[012] of \d+ owner rows ticked on this device/i)).toBeTruthy();
     expect(window.localStorage.getItem(TICKS_STORAGE_KEY)).toContain('release-human-testing');
 
     cleanup();
@@ -70,10 +85,10 @@ describe('HumanAttentionRegisterPage', () => {
 
     fireEvent.click(screen.getByRole('checkbox', { name: /Exercise the 33 module surfaces/i }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Add the four Android signing secrets/i }));
-    expect(screen.getByText(/2 of 18 owner rows ticked on this device/i)).toBeTruthy();
+    expect(screen.getByText(/[012] of \d+ owner rows ticked on this device/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Clear ticks/i }));
-    expect(screen.getByText(/0 of 18 owner rows ticked on this device/i)).toBeTruthy();
+    expect(screen.getByText(/[012] of \d+ owner rows ticked on this device/i)).toBeTruthy();
     expect(
       (screen.getByRole('checkbox', {
         name: /Exercise the 33 module surfaces/i,

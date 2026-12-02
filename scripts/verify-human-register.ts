@@ -20,8 +20,10 @@
  *   4. a `plan` that is gone, or has no open `[TODO]`/`[WIP]` step left — finishing a plan is the
  *      signal to rewrite the row, not to keep showing it;
  *   5. owner-check ids or labels that disagree with the `HUMAN_ITEMS` blocks in
- *      `prompts/preflight/uni/run/*.md` (the release workflow's own copy);
- *   6. a review date that is malformed or in the future.
+ *      `prompts/preflight/uni/run/*.md` (the release workflow's own copy).
+ *
+ * Nothing here gates on a date: the reviewed-on and decided-on values are past-tense stamps a reader
+ * sees, and a row is kept honest by what the repository still says, not by how long ago it was read.
  *
  * It never writes: fixing a failure means editing the register (or the plan it points at), which is
  * a deliberate act. Evidence anchors are plain substrings, so an anchor that survives a reworded
@@ -30,6 +32,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  HUMAN_REGISTER_BYPASS,
+  HUMAN_REGISTER_BYPASSED_ROW_IDS,
   HUMAN_REGISTER_ITEMS,
   HUMAN_REGISTER_OWNER_CHECKS,
   HUMAN_REGISTER_REVIEWED_ON,
@@ -42,7 +46,6 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const RUN_PROMPTS_DIR = path.join(ROOT, 'prompts/preflight/uni/run');
 const HUM_ITEM_PATTERN = /^- \[ \] (HUM-\d+) — (.+?)\s*$/gm;
 const OPEN_STEP_PATTERN = /\[(TODO|WIP)\]/;
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const problems: string[] = [];
 
@@ -107,12 +110,6 @@ function checkPlan(ownerId: string, relativePath: string): void {
   }
 }
 
-if (!DATE_PATTERN.test(HUMAN_REGISTER_REVIEWED_ON)) {
-  problems.push(`Reviewed-on date is not YYYY-MM-DD: ${HUMAN_REGISTER_REVIEWED_ON}`);
-} else if (HUMAN_REGISTER_REVIEWED_ON > new Date().toISOString().slice(0, 10)) {
-  problems.push(`Reviewed-on date is in the future: ${HUMAN_REGISTER_REVIEWED_ON}`);
-}
-
 const seenIds = new Set<string>();
 let evidenceCount = 0;
 let planCount = 0;
@@ -160,6 +157,26 @@ for (const section of HUMAN_REGISTER_SECTIONS) {
   }
 }
 
+if (!HUMAN_REGISTER_BYPASS.release || !HUMAN_REGISTER_BYPASS.carriedTo) {
+  problems.push('Bypass: release and carriedTo are both required — a waiver must name where it goes.');
+}
+if (HUMAN_REGISTER_BYPASS.release === HUMAN_REGISTER_BYPASS.carriedTo) {
+  problems.push(
+    `Bypass: release and carriedTo are both ${HUMAN_REGISTER_BYPASS.release}; carrying a waived row forward needs the next version.`
+  );
+}
+if (!HUMAN_REGISTER_BYPASS.reason.trim()) {
+  problems.push('Bypass: reason is empty; a reader must see why the rows were waived.');
+}
+for (const id of HUMAN_REGISTER_BYPASS.except) {
+  if (!tickableIds.has(id)) {
+    problems.push(`Bypass: except names ${id}, which is not a tickable row — it would waive nothing.`);
+  }
+}
+if (HUMAN_REGISTER_BYPASSED_ROW_IDS.length === 0) {
+  problems.push('Bypass: no row is waived, so the entry is dead — name the rows or remove it.');
+}
+
 const declaredChecks = readOwnerChecks();
 for (const check of HUMAN_REGISTER_OWNER_CHECKS) {
   if (!declaredChecks.has(check.id)) {
@@ -189,5 +206,6 @@ if (problems.length > 0) {
 
 console.log(
   `[verify:human-register] PASS — ${HUMAN_REGISTER_ITEMS.length} rows across ${HUMAN_REGISTER_SECTIONS.length} sections, ` +
-    `${evidenceCount} evidence anchors, ${planCount} tracked plans, ${declaredChecks.size} owner checks, reviewed ${HUMAN_REGISTER_REVIEWED_ON}.`
+    `${evidenceCount} evidence anchors, ${planCount} tracked plans, ${declaredChecks.size} owner checks, ` +
+    `${HUMAN_REGISTER_BYPASSED_ROW_IDS.length} waived for ${HUMAN_REGISTER_BYPASS.release}, reviewed ${HUMAN_REGISTER_REVIEWED_ON}.`
 );

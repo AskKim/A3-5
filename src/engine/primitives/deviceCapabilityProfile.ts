@@ -581,6 +581,7 @@ export interface UnavailableBrowserFeature {
 
 export interface BrowserCompatibilityAssessment {
   isOutdatedBrowser: boolean;
+  /** Version evidence only (browser/OS majors); capability gaps live in `unavailableFeatures`. */
   outdatedReasons: string[];
   wasmFallbackActive: boolean;
   shouldConfirmHeavyZipExport: boolean;
@@ -651,13 +652,10 @@ export function assessGenericBrowserCompatibility(
   if (androidMajor !== null && androidMajor < 10) {
     outdatedReasons.push(`Older Android WebView/OS (Android ${androidMajor})`);
   }
-  if (!signals.webpEncodeSupported) {
-    outdatedReasons.push('Browser canvas lacks WebP encoding (falling back to JPEG compression)');
-  }
-  if (!signals.createImageBitmapSupported) {
-    outdatedReasons.push('Browser lacks hardware createImageBitmap (using classic image decoder)');
-  }
-
+  // A feature gap is not age. iOS Safari cannot encode WebP from a canvas on any version (the
+  // type is silently ignored and PNG comes back), and a missing `createImageBitmap` says the same
+  // about the engine, not the calendar — so both stay in `unavailableFeatures`, where the capability
+  // card names the fallback, and never raise "Older Browser Compatibility Mode" on a current phone.
   const isOutdatedBrowser = outdatedReasons.length > 0;
   const wasmFallbackActive = !signals.wasmSupported;
   const workerFallbackActive =
@@ -878,7 +876,10 @@ export interface BrowserRuntimeSignals {
 export interface BrowserIdentity {
   brand: BrowserBrandId;
   brandLabel: string;
+  /** The browser's own major version (`CriOS/126` → 126), when its user agent carries one. */
+  brandVersionMajor: number | null;
   engine: BrowserEngineFamily;
+  /** The rendering engine's major version; on iOS this is the system version, not the brand's. */
   engineVersionMajor: number | null;
   platform: BrowserPlatformId;
   platformLabel: string;
@@ -956,7 +957,7 @@ const BROWSER_SUPPORT_LABELS: Record<BrowserSupportLevel, string> = {
 };
 
 const IN_APP_BROWSER_TOKENS =
-  /\b(FBAN|FBAV|FB_IAB|Instagram|Line|MicroMessenger|Twitter|Snapchat|TikTok|BytedanceWebview|Pinterest)/i;
+  /\b(FBAN|FBAV|FB_IAB|Instagram|Line|MicroMessenger|Twitter|Snapchat|TikTok|BytedanceWebview|Pinterest|GSA)/i;
 
 function detectBrowserPlatform(
   rawUserAgent: string,
@@ -1013,7 +1014,15 @@ function detectBrowserBrand(options: {
 
   const isIosLike = platform === 'ios' || platform === 'ipados';
   const safariShell = /safari/i.test(ua) && /version\//i.test(ua);
-  if (isIosLike) return safariShell ? 'safari' : 'ios-other';
+  // Every iOS browser runs WebKit, but the brand still decides the install instructions: Chrome on
+  // iOS adds a Home Screen icon of its own, and the card should name it rather than "an iOS browser".
+  if (isIosLike) {
+    if (/crios\//i.test(ua)) return 'chrome';
+    // DuckDuckGo's iOS browser carries a full Safari user agent plus its own token; reading it as
+    // Safari would tell a keeper to use the browser they are already in, under the wrong name.
+    if (/duckduckgo\//i.test(ua)) return 'ios-other';
+    return safariShell ? 'safari' : 'ios-other';
+  }
   if (/crios\//i.test(ua)) return 'chrome';
   if (/chrome\/|chromium\//i.test(ua)) return 'chrome';
   if (safariShell) return 'safari';
@@ -1053,13 +1062,59 @@ function parseBrowserEngineMajor(
   }
   if (engine === 'webkit') {
     if (platform === 'ios' || platform === 'ipados') {
-      return parseIosMajorVersion(ua);
+      // iPadOS 13+ sends a desktop "Macintosh" user agent with no `OS 17_5` token, so the WebKit
+      // version has to come from `Version/17.5` there; without it the identity reads "Safari · iPad".
+      const iosVersion = parseIosMajorVersion(ua);
+      if (iosVersion !== null) return iosVersion;
+      const desktopVersion = ua.match(/version\/(\d+)/i);
+      const fallback = desktopVersion ? Number(desktopVersion[1]) : null;
+      return fallback !== null && Number.isFinite(fallback) ? fallback : null;
     }
     const match = brand === 'safari' ? ua.match(/version\/(\d+)/i) : null;
     const value = match ? Number(match[1]) : null;
     return value !== null && Number.isFinite(value) ? value : null;
   }
   return null;
+}
+
+/**
+ * The browser's own major version, read from the token that names its brand.
+ *
+ * Separate from `parseBrowserEngineMajor` on purpose: on iOS the engine version is the system
+ * version, so Chrome 126 on iOS 17 is brand 126 and engine 17, and a single number cannot say both.
+ */
+/**
+ * The version a client hint reports for this brand, when the user agent does not spell one.
+ *
+ * Chrome's UA-reduction drops its own version early, and Brave always shows a Chrome user agent;
+ * `navigator.userAgentData.brands` is the only place either number appears.
+ */
+function brandVersionFromHints(
+  brand: BrowserBrandId,
+  hints: ReadonlyArray<{ brand: string; version: string }> | null
+): number | null {
+  const needle = brand === 'samsung-internet' ? 'samsung' : brand;
+  const match = (hints ?? []).find((entry) => entry.brand.toLowerCase().includes(needle));
+  if (!match) return null;
+  const value = Number.parseInt(match.version, 10);
+  return Number.isFinite(value) ? value : null;
+}
+
+function parseBrandVersionMajor(ua: string, brand: BrowserBrandId): number | null {
+  const tokens: Partial<Record<BrowserBrandId, RegExp>> = {
+    chrome: /(?:chrome|crios)\/(\d+)/i,
+    edge: /edg(?:a|ios)?\/(\d+)/i,
+    opera: /(?:opr|opios)\/(\d+)/i,
+    firefox: /(?:firefox|fxios)\/(\d+)/i,
+    'samsung-internet': /samsungbrowser\/(\d+)/i,
+    safari: /version\/(\d+)/i,
+  };
+  const pattern = tokens[brand];
+  if (!pattern) return null;
+  const match = ua.match(pattern);
+  if (!match) return null;
+  const value = Number(match[1]);
+  return Number.isFinite(value) ? value : null;
 }
 
 export function resolveBrowserRuntimeSurfaceId(
@@ -1123,16 +1178,25 @@ export function detectBrowserIdentity(signals: BrowserRuntimeSignals): BrowserId
   }
 
   const engineVersionMajor = parseBrowserEngineMajor(ua, brand, engine, platform);
+  const brandVersionMajor =
+    parseBrandVersionMajor(ua, brand) ?? brandVersionFromHints(brand, signals.brandHints ?? null);
   const isMobile = platform === 'ios' || platform === 'ipados' || platform === 'android';
   const isInstalled = nativeShell || signals.displayModeStandalone === true;
   const surfaceId = resolveBrowserRuntimeSurfaceId({ brand, platform, isInstalled });
   const brandLabel = BROWSER_BRAND_LABELS[brand];
   const platformLabel = BROWSER_PLATFORM_LABELS[platform];
-  const versionLabel = engineVersionMajor !== null ? ` ${engineVersionMajor}` : '';
+  const versionLabel = brandVersionMajor !== null ? ` ${brandVersionMajor}` : '';
+  // Only name the engine version when it is not the same number the brand already carries; that is
+  // what keeps "Chrome 126 · iPhone · WebKit 17" readable and "Chrome 126 · Windows · Chromium" short.
+  const engineVersionLabel =
+    engineVersionMajor !== null && engineVersionMajor !== brandVersionMajor
+      ? ` ${engineVersionMajor}`
+      : '';
 
   return {
     brand,
     brandLabel,
+    brandVersionMajor,
     engine,
     engineVersionMajor,
     platform,
@@ -1142,7 +1206,7 @@ export function detectBrowserIdentity(signals: BrowserRuntimeSignals): BrowserId
     isInstalled,
     isEmbedded: brand === 'in-app-browser' || brand === 'android-webview',
     confidence: brand === 'unknown' && platform === 'unknown' ? 'estimated' : 'measured',
-    signalSummary: `${brandLabel}${versionLabel} · ${platformLabel} · ${BROWSER_ENGINE_LABELS[engine]}`,
+    signalSummary: `${brandLabel}${versionLabel} · ${platformLabel} · ${BROWSER_ENGINE_LABELS[engine]}${engineVersionLabel}`,
   };
 }
 

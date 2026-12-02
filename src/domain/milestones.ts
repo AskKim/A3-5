@@ -54,6 +54,7 @@ export const ALPHA_3_MILESTONES: ReleaseMilestone = {
         'Content modules (15): dashboard, herd, bench, breeding, pedigree, feed, economics, crm, reports, memo, journal, judge, genetics, healthReference, binder — same rule, same table.',
         '`p2p-sync` here means the LAN sync protocol suite, not the unbuilt QR exchange; that feature is the `qr-device-to-device-sync` item below, now targeted at `0.1.0-alpha.4`.',
         'No module on this list has passed human-level testing yet: the automated suites are the only evidence so far.',
+        'Owner decision 2026-12-01: human-level testing is waived for this pin and carried to `0.1.0-alpha.4` — `src/domain/humanAttentionRegister.ts` keeps every owner row and marks it waived, so this release counts the modules as automated-tested only, and the dispatch sets `allow_unacked` to power the same waiver.',
       ],
     },
     {
@@ -114,8 +115,10 @@ export const ALPHA_4_MILESTONES: ReleaseMilestone = {
       description:
         'Drive the allowlisted circular chunk edges and the dead store-facade layer to zero without changing runtime behaviour or the frozen store contract.',
       targetRelease: '0.1.0-alpha.4',
-      status: 'planned',
-      details: ['Worked in `docs/plans/handoff-structural-debt.yaml`'],
+      status: 'completed',
+      details: [
+        'Delivered as IMP-427 (cycle ratchet 18 -> 0, `scripts/chunk-cycle-allowlist.json` emptied at the imports that made the cycles), IMP-429 (the species hub takes the store facades) and IMP-430 (the import/export hub builder); the handoff plan finished and its file was deleted.',
+      ],
     },
     {
       id: 'standalone-engine-extraction',

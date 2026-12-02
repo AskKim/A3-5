@@ -291,6 +291,27 @@ export async function checkForPwaUpdateNow(options?: {
   }
 }
 
+/**
+ * Drop this origin's Workbox precache and runtime caches, returning how many were removed.
+ *
+ * A chunk that has vanished means the page is running a build the origin replaced. Reloading is not
+ * enough on its own when the replacement service worker also failed to install (its precache fetch
+ * hit those same missing assets mid-deploy, so the install was rejected): the old worker keeps its
+ * old precache, serves the old entry from it, and every reload lands on the same broken build. These
+ * caches hold build output only — keeper data lives in SQLite/IndexedDB — so clearing them is safe.
+ */
+export async function purgePrecacheCaches(): Promise<number> {
+  if (typeof caches === 'undefined') return 0;
+  try {
+    const keys = await caches.keys();
+    const targets = keys.filter((key) => /workbox|precache/i.test(key));
+    await Promise.all(targets.map((key) => caches.delete(key)));
+    return targets.length;
+  } catch {
+    return 0;
+  }
+}
+
 export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
   if (initialized) return;
   initialized = true;

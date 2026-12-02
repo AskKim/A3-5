@@ -27,8 +27,8 @@
  */
 
 import { clientsClaim } from 'workbox-core';
-import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
-import { NavigationRoute, registerRoute } from 'workbox-routing';
+import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching';
+import { registerRoute } from 'workbox-routing';
 import { CacheFirst } from 'workbox-strategies';
 import {
   SHARE_INBOX_CACHE,
@@ -36,6 +36,7 @@ import {
   SHARE_INBOX_SLOTS,
   shareInboxKey,
 } from './domain/shareTargetInbox';
+import { isRouteLandingPath, routeNameFromPathname } from './domain/routePaths';
 
 interface ServiceWorkerFetchEventLike extends Event {
   request: Request;
@@ -125,11 +126,64 @@ self.addEventListener('fetch', (event) => {
 precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 
-registerRoute(
-  new NavigationRoute(createHandlerBoundToURL('index.html'), {
-    denylist: [/^\/api\//, /\/version\.json$/, /\/status\.json$/],
-  })
-);
+//
+// Navigation is answered per path, not by one catch-all: the build emits twelve shells
+// (`dist/<name>/index.html`) and a crawler must see a real page at each of them, while an unknown
+// path must keep a real 404 instead of the app shell. A warm worker that answered every path with
+// `index.html` is exactly the soft-404 the crawl audit recorded; this handler restricts the shell
+// to the landing path and the eleven prerendered screens, and answers everything else with
+// `404.html` and a 404 status.
+const NAVIGATION_DENYLIST = [/^\/api\//, /\/version\.json$/, /\/status\.json$/];
+
+function scopeUrl(): URL {
+  return new URL('./', workerSelf().registration.scope);
+}
+
+/**
+ * True for a same-origin document request the app owns. A path whose last segment has an
+ * extension is a file (a font, the sitemap, `llms.txt`), not a screen, so it is left to the
+ * precache and the network.
+ */
+function isAppNavigation({ request, url }: { request: Request; url: URL }): boolean {
+  if (request.mode !== 'navigate' || url.origin !== self.location.origin) return false;
+  if (NAVIGATION_DENYLIST.some((pattern) => pattern.test(url.pathname))) return false;
+  const lastSegment = url.pathname.split('/').pop() ?? '';
+  return !lastSegment.includes('.');
+}
+
+/** The precached shell for a navigation, or a real 404 document with a 404 status. */
+async function respondToNavigation({ request, url }: { request: Request; url: URL }): Promise<Response> {
+  const base = scopeUrl().pathname;
+  const routeName = routeNameFromPathname(url.pathname, base);
+  const landing = isRouteLandingPath(url.pathname, base);
+
+  if (routeName || landing) {
+    const shell = new URL(routeName ? `${routeName}/index.html` : 'index.html', scopeUrl()).toString();
+    // `?route=` is the permanent alias: it is served the landing shell and the app rewrites the
+    // address to its canonical path after boot, so one screen never has two indexable bodies.
+    const cached = await caches.match(shell, { ignoreSearch: true });
+    if (cached) return cached;
+    try {
+      return await fetch(request);
+    } catch {
+      // An installed copy that lost its shell falls through to the 404 document below.
+    }
+  }
+
+  const notFound = await caches.match(new URL('404.html', scopeUrl()).toString(), {
+    ignoreSearch: true,
+  });
+  const body = notFound
+    ? await notFound.text()
+    : '<!doctype html><html lang="en-US"><head><meta name="robots" content="noindex" /><title>Page not found — The Free Pedigree Project</title></head><body><h1>Page not found</h1></body></html>';
+  return new Response(body, {
+    status: 404,
+    statusText: 'Not Found',
+    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+  });
+}
+
+registerRoute(isAppNavigation, respondToNavigation);
 
 // The diagnostics ledger is deliberately left out of the precache (see `vite.config.ts`), so this
 // route is what keeps it usable offline: the first online open stores it, and every later open -

@@ -36,6 +36,9 @@ describe('milestones — application release deliverables', () => {
     const tested = ALPHA_3_MILESTONES.items.find((item) => item.id === 'automated-tested-modules');
     expect(tested?.details?.join(' ')).toContain('human-level testing');
     expect(tested?.details?.join(' ')).toContain('p2p-sync');
+    // The owner waived human testing for this pin; the list says so instead of claiming it happened.
+    expect(tested?.details?.join(' ')).toContain('waived for this pin');
+    expect(tested?.details?.join(' ')).toContain('allow_unacked');
   });
 
   it('retrieves Alpha 3 milestone targets from the registry', () => {

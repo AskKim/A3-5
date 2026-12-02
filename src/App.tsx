@@ -49,6 +49,7 @@ import type { IPlatformBridge } from '@engine/bridge';
 import { AsyncErrorToastHost } from './components/AsyncErrorToastHost';
 import { RouteHeading } from './components/RouteHeading';
 import { formatSystemTaskTitle } from './domain/calendarExport';
+import { routeHrefFor } from './domain/routePaths';
 import {
   createDefaultVetDocsFolderMeta,
   evaluateVetDocsBackupReminder,
@@ -673,14 +674,16 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         >
           {navItems.map((item) => {
             const active = route === item.id;
-            // A real anchor, not a button: the eleven workspaces are the site's only link graph, and
-            // a crawler can only follow hrefs. The click handler keeps in-app navigation instant and
-            // lets modified clicks (new tab, copy link) fall through to the query URL the boot code
-            // already resolves through `resolveDeepLinkableRouteName`.
+            // A real anchor, not a button: the twelve prerendered screens are the site's link
+            // graph, and a crawler can only follow hrefs. The href is the screen's own path
+            // (`./herd/`), which the build emits as a page; `?route=` stays a first-class alias
+            // that the boot resolver accepts and rewrites to that path. The click handler keeps
+            // in-app navigation instant and lets modified clicks (new tab, copy link) fall through
+            // to the canonical path.
             return (
               <a
                 key={item.id}
-                href={`?route=${item.id}`}
+                href={routeHrefFor(item.id, import.meta.env.BASE_URL)}
                 onClick={(event) => {
                   if (
                     event.button !== 0 ||
@@ -822,17 +825,19 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
           <button
             type="button"
-            onClick={() => setRoute(route === ROUTES.settings ? ROUTES.dashboard : ROUTES.settings)}
+            onClick={() => {
+              // Step back through the route stack, so Settings returns where the keeper came from
+              // (Home included) instead of always landing on the Species Workspace Hub.
+              if (route === ROUTES.settings) {
+                store.goBack();
+                return;
+              }
+              setRoute(ROUTES.settings);
+            }}
             aria-current={route === ROUTES.settings ? 'page' : undefined}
             aria-keyshortcuts="s"
-            title={
-              route === ROUTES.settings
-                ? `Back to ${activeSpeciesName}`
-                : 'Settings (Shortcut: S)'
-            }
-            aria-label={
-              route === ROUTES.settings ? `Back to ${activeSpeciesName}` : 'Settings'
-            }
+            title={route === ROUTES.settings ? 'Back' : 'Settings (Shortcut: S)'}
+            aria-label={route === ROUTES.settings ? 'Back' : 'Settings'}
             className={`min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 ${
               route === ROUTES.settings
                 ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
@@ -842,7 +847,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span className="sm:hidden">{route === ROUTES.settings ? 'Back' : 'Settings'}</span>
             <span className="hidden sm:inline">
-              {route === ROUTES.settings ? `Back to ${activeSpeciesName}` : 'Settings'}
+              {route === ROUTES.settings ? 'Back' : 'Settings'}
             </span>
           </button>
 
@@ -1861,7 +1866,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       >
         {(
           [
-            [ROUTES.home, 'Species', Home],
+            [ROUTES.home, 'Home', Home],
             [ROUTES.dashboard, 'Workspace', CalendarCheck],
             [ROUTES.herd, 'Herd', ListFilter],
             [ROUTES.breeding, 'Breeding', Sparkles],

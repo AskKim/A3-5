@@ -1,12 +1,19 @@
-SPAGHETTI: FLAG (5 HIGH) -> prompts/preflight/uni/reports/spaghetti-audit.md
-MEMORY: FLAG (1 CRIT) -> prompts/preflight/uni/reports/memory-audit.md
-SPAGHETTI: FLAG (7 HIGH) -> prompts/preflight/uni/reports/spaghetti-audit.md
-MEMORY: FLAG (1 CRIT) -> prompts/preflight/uni/reports/memory-audit.md
-MEMORY: PASS
-CRAWL: FLAG (1 HIGH open, score 74) -> prompts/preflight/uni/reports/crawl-audit.md
-SECURITY-BASELINE: FLAG (0 CRIT, 7 HIGH) -> prompts/preflight/uni/reports/security-baseline.md
-SECURITY: FLAG (0 CRIT, 7 HIGH) -> prompts/preflight/uni/reports/security-check.md
-SECURITY-BASELINE: FLAG (0 CRIT, 4 HIGH) -> prompts/preflight/uni/reports/security-baseline.md
-SECURITY: FLAG (0 CRIT, 4 HIGH) -> prompts/preflight/uni/reports/security-check.md
-SECURITY-BASELINE: FLAG (0 CRIT, 3 HIGH) -> prompts/preflight/uni/reports/security-baseline.md
-SECURITY: FLAG (0 CRIT, 3 HIGH) -> prompts/preflight/uni/reports/security-check.md
+# Triage log — one line per audit run, oldest first. Each line names the date of the run it reports
+# and the report it wrote; a report that states a score carries it on the line. A line is a record of
+# its run, not a claim about today's tree: read the report for the current numbers.
+SPAGHETTI: FLAG (5 HIGH) — 2026-11-30 -> prompts/preflight/uni/reports/spaghetti-audit.md
+MEMORY: FLAG (1 CRIT) — 2026-11-30 -> prompts/preflight/uni/reports/memory-audit.md
+SPAGHETTI: FLAG (7 HIGH) — 2026-11-30 -> prompts/preflight/uni/reports/spaghetti-audit.md
+MEMORY: FLAG (1 CRIT) — 2026-11-30 -> prompts/preflight/uni/reports/memory-audit.md
+MEMORY: PASS — 2026-11-30 -> prompts/preflight/uni/reports/memory-audit.md
+CRAWL: FLAG (1 HIGH open, score 74) — 2026-11-30 -> prompts/preflight/uni/reports/crawl-audit.md
+SECURITY-BASELINE: FLAG (0 CRIT, 7 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-baseline.md
+SECURITY: FLAG (0 CRIT, 7 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-check.md
+SECURITY-BASELINE: FLAG (0 CRIT, 4 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-baseline.md
+SECURITY: FLAG (0 CRIT, 4 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-check.md
+SECURITY-BASELINE: FLAG (0 CRIT, 3 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-baseline.md
+SECURITY: FLAG (0 CRIT, 3 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-check.md
+CRAWL: PASS (12 URLs, score 92, owner item HUM-11) — 2026-12-01 -> prompts/preflight/uni/reports/crawl-audit.md
+REGRESSION: FLAG (0 CRIT, 0 HIGH, score 90) — 2026-12-01 -> prompts/preflight/uni/reports/regression-audit.md
+AGENT-OPT: SCORE 72/100 | FLAG (3 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/agent-optimization-audit.md
+AGENT-OPT: SCORE 89/100 | PASS — 2026-12-02 -> prompts/preflight/uni/reports/agent-optimization-audit.md
