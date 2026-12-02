@@ -66,9 +66,9 @@ export const IMP_427: ImprovementEntry = {
     },
     {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"chunkCount": 118', '"staticEdges": 645'],
+      requiredSubstrings: ['"chunkCount": 115', '"staticEdges": 635'],
       rationale:
-        'Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.',
+        'Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom. Re-recorded again on 2026-12-02 when the screen and domain splits took the graph to 115 chunks / 635 edges — the ratchet only ever moves down.',
     },
     {
       filePath: 'src/storage/offThreadWorkerClient.ts',

@@ -309,8 +309,8 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/domain/syncAndExports.ts',
-        requiredSubstrings: ['includeCleared: true,\n          includeLineage: true'],
+        filePath: 'src/domain/syncAndExports/thermalCageCard.ts',
+        requiredSubstrings: ['includeCleared: true', 'includeLineage: true'],
       },
     ],
   },
