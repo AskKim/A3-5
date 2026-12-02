@@ -355,3 +355,82 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
     </>
   );
 }
+
+import { ArrowLeftRight, HelpCircle } from 'lucide-react';
+import { useCallback } from 'react';
+
+/** The shell bindings the header overflow menu reads: its open state, the route, and its actions. */
+export interface AppHeaderOverflowDeps {
+  setShowHelpDocs: React.Dispatch<React.SetStateAction<boolean>>;
+  setShowShortcutsHelp: React.Dispatch<React.SetStateAction<boolean>>;
+  openImportExportHub: ReturnType<typeof useCallback>;
+  route: unknown;
+  setRoute: (next: WorkspaceRoute) => void;
+  showHeaderMenu: boolean;
+  setShowHeaderMenu: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+/** The narrow-phone header overflow menu, moved out of the boot-locked shell verbatim. */
+export function AppHeaderOverflowMenu({ deps }: { deps: AppHeaderOverflowDeps }) {
+  const {
+    openImportExportHub,
+    route,
+    setRoute,
+    setShowHeaderMenu,
+    setShowHelpDocs,
+    setShowShortcutsHelp,
+    showHeaderMenu,
+  } = deps;
+  return (
+<>
+          <div
+            aria-hidden="true"
+            onClick={() => setShowHeaderMenu(false)}
+            className="min-[360px]:hidden fixed inset-0 z-40"
+          />
+          <div
+            id="header-more-menu"
+            role="group"
+            aria-label="More actions"
+            className="min-[360px]:hidden fixed top-16 right-3 z-50 w-56 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg p-1.5 space-y-1"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setShowHeaderMenu(false);
+                setShowHelpDocs(true);
+              }}
+              className="w-full min-h-[44px] px-3 rounded-lg text-left text-xs font-medium flex items-center gap-2 hover:bg-[var(--workspace-subtle)]"
+            >
+              <BookOpen className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
+              Documentation &amp; Species Guides
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowHeaderMenu(false);
+                setShowShortcutsHelp(true);
+              }}
+              className="w-full min-h-[44px] px-3 rounded-lg text-left text-xs font-medium flex items-center gap-2 hover:bg-[var(--workspace-subtle)]"
+            >
+              <HelpCircle className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
+              Keyboard shortcuts
+            </button>
+            {isAppRouteEnabled(ROUTES.importExport) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowHeaderMenu(false);
+                  if (route === ROUTES.importExport) setRoute(ROUTES.dashboard);
+                  else openImportExportHub('all');
+                }}
+                className="w-full min-h-[44px] px-3 rounded-lg text-left text-xs font-medium flex items-center gap-2 hover:bg-[var(--workspace-subtle)]"
+              >
+                <ArrowLeftRight className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
+                {route === ROUTES.importExport ? 'Back to species' : 'Import / Export Hub'}
+              </button>
+            )}
+          </div>
+        </>
+  );
+}

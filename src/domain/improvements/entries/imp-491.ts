@@ -44,6 +44,14 @@ export const IMP_491: ImprovementEntry = {
       ],
     },
     {
+      filePath: 'src/components/SpeciesDashboardScreen.tsx',
+      requiredSubstrings: [
+        'SpeciesHubBlocks',
+        '<SpeciesHubBlockMap',
+        'blockIds={orderedBlockIds}',
+      ],
+    },
+    {
       filePath: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
       requiredSubstrings: ['Opened from calendar \\(dismiss\\)', 'Delete chore'],
     },

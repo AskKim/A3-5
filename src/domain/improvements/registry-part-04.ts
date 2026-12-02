@@ -97,11 +97,11 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['subscribeOpenDialogCount', '__PEDIGREE_MARK_BOOT_STABLE__'],
-        },
-        {
-        filePath: 'src/components/ShellModals.tsx',
-        requiredSubstrings: ['routeKey="calendar-sync-confirm"'],
+        requiredSubstrings: [
+          'subscribeOpenDialogCount',
+          '__PEDIGREE_MARK_BOOT_STABLE__',
+          '<AppShellModals deps={shellModalDeps} />',
+        ],
       },
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
@@ -355,11 +355,10 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['vetDocsReminder.showBanner'],
-        },
-        {
-        filePath: 'src/components/ShellModals.tsx',
-        requiredSubstrings: ['HealthReferenceModal'],
+        requiredSubstrings: [
+          '<AppShellModals deps={shellModalDeps} />',
+          'vetDocsReminder.showBanner',
+        ],
       },
       {
         filePath: 'src/components/settingsScreenStoreProps.ts',

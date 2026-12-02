@@ -39,11 +39,9 @@ jobs:
 
       - name: Install dependencies
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci || npm install --legacy-peer-deps --no-audit --no-fund
-          else
-            npm install --legacy-peer-deps --no-audit --no-fund
-          fi
+          # The lockfile is committed, so `npm ci` is the contract: a package.json drift fails here
+          # instead of being repaired into a tree no lockfile describes.
+          npm ci
 
       # One execution, not two: verify:coverage runs the whole suite and enforces the floors.
       # Gates run as their own steps in this job, so the coverage half says exactly that instead
@@ -159,7 +157,7 @@ jobs:
           npm run build -- --base="$SUBPATH"
           test -f dist/robots.txt || { echo "Missing dist/robots.txt" >&2; exit 1; }
           test -f dist/sitemap.xml || { echo "Missing dist/sitemap.xml" >&2; exit 1; }
-          test -f dist/404.html || cp dist/index.html dist/404.html
+          test -f dist/404.html || { echo "Missing dist/404.html" >&2; exit 1; }
           grep -q '"start_url":"./"' dist/manifest.webmanifest
           grep -q '"scope":"./"' dist/manifest.webmanifest
           grep -q '"id":"./"' dist/manifest.webmanifest

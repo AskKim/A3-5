@@ -101,11 +101,11 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: ['store.exportCanaryWarning', 'Save to Vault'],
-        },
-        {
-        filePath: 'src/components/ShellModals.tsx',
-        requiredSubstrings: ['<WipedStorageRecoveryModal'],
+        requiredSubstrings: [
+          '<AppShellModals deps={shellModalDeps} />',
+          'store.exportCanaryWarning',
+          'Save to Vault',
+        ],
       },
     ],
   },
