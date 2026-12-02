@@ -1230,8 +1230,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 
 
-- `src/domain/improvements/entries/imp-469.ts` — `pedigree-domain` — Rule Cost Back In Budget, Every Route Figure Measured, Roo On The Current Format (IMP-469).
-- `src/domain/improvements/prose/imp-469.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-469.
+- `src/domain/improvements/entries/imp-470.ts` — `pedigree-domain` — Rule Cost Back In Budget, Every Route Figure Measured, Roo On The Current Format (IMP-469).
+- `src/domain/improvements/prose/imp-470.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-469.
 ## 2. `src/features/` File-by-File Inventory (20 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.
