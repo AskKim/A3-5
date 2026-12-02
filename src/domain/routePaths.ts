@@ -23,8 +23,6 @@
 import { DEEP_LINKABLE_ROUTE_NAMES, type DeepLinkableRouteName } from './deepLinkRoutes';
 
 /** The screens the build emits at their own path; the same list the `?route=` alias accepts. */
-export const PRERENDERED_ROUTE_NAMES: readonly DeepLinkableRouteName[] = DEEP_LINKABLE_ROUTE_NAMES;
-
 /** Collapses `/Pedigree`, `/Pedigree/` and `./` into the deployment base form `/Pedigree/`. */
 export function normalizeRouteBase(base: string): string {
   const trimmed = (base ?? '').trim();

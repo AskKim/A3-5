@@ -62,14 +62,6 @@ export function formatReadableByteLimit(bytes: number): string {
   return `${Math.round(bytes)} B`;
 }
 
-export function stripControlChars(input: string, preserveNewlines = false): string {
-  const value = String(input ?? '');
-  if (preserveNewlines) {
-    return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
-  }
-  return value.replace(/[\u0000-\u001F\u007F]/g, ' ');
-}
-
 export function sanitizeSingleLineText(value: unknown, maxLen = 500): string {
   return sanitizePlainText(value, maxLen)
     .replace(/[\r\n\t]+/g, ' ')
