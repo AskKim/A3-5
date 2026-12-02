@@ -35,6 +35,7 @@ export const IMP_566: ImprovementEntry = {
   status: 'active',
   files: [
     'vite.config.ts',
+    'src/app/devHmrClientStub.ts',
     'scripts/knowledge-base.ts',
     'KNOWLEDGE_BASE.md',
     'docs/knowledge/02-frontend.md',
@@ -45,7 +46,7 @@ export const IMP_566: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'vite.config.ts',
+      filePath: 'src/app/devHmrClientStub.ts',
       requiredSubstrings: [
         'export const updateStyle = (id, content) => {',
         "el.setAttribute('data-vite-dev-id', id);",

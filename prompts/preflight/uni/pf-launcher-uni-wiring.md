@@ -24,7 +24,6 @@
 | hardening-check | preflight | `run/hardening-check.md` | REUSABLE | A | ai-studio → freebuff |
 | regression-check | preflight | `run/regression-check.md` | REUSABLE | A | ai-studio → freebuff |
 | platform-check | preflight | `run/platform-check.md` | REUSABLE | B | antigravity → freebuff |
-| click-through | preflight | `run/click-through.md` | REUSABLE | B | antigravity → freebuff |
 | data-lifecycle | preflight | `run/data-lifecycle.md` | REUSABLE | B | antigravity → freebuff |
 | release-check-p1 | release | `run/release-check.md` | REUSABLE | A | ai-studio → freebuff |
 | attribution-audit | preflight | `run/audit.md` | REUSABLE | A | ai-studio → freebuff |

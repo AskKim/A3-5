@@ -47,11 +47,13 @@ export const IMP_448: ImprovementEntry = {
   invariants: [
     {
       filePath: 'scripts/verify-reflow-browser.ts',
-      requiredSubstrings: ['measureRoute', 'settleOnRouteTitle'],
-    },
-    {
-      filePath: 'scripts/browser-harness.ts',
-      requiredSubstrings: ['LAUNCH_ARGS', 'applyUserFontConfig', 'fontFailureHint', '--disable-dev-shm-usage'],
+      requiredSubstrings: [
+        'LAUNCH_ARGS',
+        'measureRoute',
+        'applyUserFontConfig',
+        'fontFailureHint',
+        '--disable-dev-shm-usage',
+      ],
     },
     {
       filePath: 'prompts/preflight/uni/reports/ci-health.md',

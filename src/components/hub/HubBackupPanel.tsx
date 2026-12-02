@@ -1,0 +1,518 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The system-backup section — the backup card, optional encryption, the redundant full-system archives and the OPFS vault card.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Section extracted verbatim from `ImportExportHubScreen.tsx` on 2026-12-02 (IMP-572). The screen
+ * owns every handler, lock and piece of state; this module renders the same element tree in the
+ * same order and keeps the same guards and formatting.
+ */
+import { Archive, Database, Download, Eye, EyeOff, Images, Loader2, Lock, Settings, ShieldCheck } from 'lucide-react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import type { BackupStatusEvaluation } from '../../domain/backupStatus';
+import {
+  ArchivedHerdIndexEntry,
+  VaultBackupMetadata,
+} from '../../domain/backupVault';
+import { AnimalPhoto } from '../../domain/models';
+import { BackupSyncStatus } from '../../app/ports/localSyncChannels';
+import type { OpfsPruneSyncWarning } from '../../app/ports/opfsStorage';
+import { RollingBackupMeta } from '../../app/ports/storageProtection';
+import { UnifiedBackupVaultPanel } from '../UnifiedBackupVaultPanel';
+import type { Dispatch, SetStateAction } from 'react';
+import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '../../engine/primitives/deviceCapabilityProfile';
+
+export interface HubBackupPanelProps {
+  activeDeviceTier: DeviceCapabilityTierNumber;
+  allPhotos: AnimalPhoto[];
+  archiveExportLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  archivedHerdBundles: ArchivedHerdIndexEntry[];
+  backupError: string | null;
+  backupExportPassphrase: string;
+  backupFeedback: string | null;
+  backupStatus: BackupStatusEvaluation | null;
+  backupSyncStatus: BackupSyncStatus | null;
+  backupVaultEnabled: boolean;
+  baseId: string;
+  cryptoSupported: boolean;
+  encryptBackupExport: boolean;
+  handleDownloadCompleteZip: (skipCaution?: boolean) => Promise<void>;
+  handleDownloadDatabaseOnlyBackup: () => Promise<void>;
+  handleDownloadPhotosOnlyZip: (skipCaution?: boolean) => Promise<void>;
+  handleDownloadSqlite: () => Promise<void>;
+  handleDownloadTimestampedFullBackup: () => Promise<void>;
+  heavyZipGate: HeavyZipExportGate;
+  isSqliteUnavailable: boolean;
+  onConnectBackupSync: (() => Promise<unknown>) | undefined;
+  onCreateVerifiedPreUpgradeBackup: () => Promise<{ verified: boolean; fileName: string; checksumSha256: string; } | null>;
+  onDeleteOpfsVaultBackup: (key: string) => Promise<void>;
+  onDisconnectBackupSync: (() => Promise<unknown>) | undefined;
+  onDismissPruneWarning: (() => void) | undefined;
+  onReauthorizeBackupSync: (() => Promise<unknown>) | undefined;
+  onRestoreOpfsVaultBackup: (key: string) => Promise<void>;
+  onRestoreRollingBackup: (key: string) => Promise<void>;
+  onSaveManualOpfsVaultBackup: (note?: string | undefined) => void | Promise<unknown>;
+  onSyncVaultToSyncNow: (() => Promise<unknown>) | undefined;
+  opfsSupported: boolean;
+  opfsVaultBackups: VaultBackupMetadata[];
+  pendingHeavyZipExport: "complete" | "photos" | null;
+  preUpgradeBackupLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  preUpgradeFeedback: string | null;
+  pruneSyncWarning: OpfsPruneSyncWarning | null;
+  rollingBackups: RollingBackupMeta[];
+  setBackupExportPassphrase: Dispatch<SetStateAction<string>>;
+  setEncryptBackupExport: Dispatch<SetStateAction<boolean>>;
+  setPendingHeavyZipExport: Dispatch<SetStateAction<"complete" | "photos" | null>>;
+  setPreUpgradeFeedback: Dispatch<SetStateAction<string | null>>;
+  setShowArchivedHerdsModal: Dispatch<SetStateAction<boolean>>;
+  setShowBackupExportPassphrase: Dispatch<SetStateAction<boolean>>;
+  showBackupExportPassphrase: boolean;
+  showBackupSection: boolean;
+  sqliteExportLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  zipExportBusy: "complete" | "json" | "json-light" | "photos" | null;
+  onDeleteRollingBackup?: (key: string) => Promise<void>;
+  onDownloadOpfsVaultBackup?: (key: string) => Promise<void>;
+}
+
+export function HubBackupPanel({
+  onDeleteRollingBackup,
+  onDownloadOpfsVaultBackup,
+  activeDeviceTier,
+  allPhotos,
+  archiveExportLock,
+  archivedHerdBundles,
+  backupError,
+  backupExportPassphrase,
+  backupFeedback,
+  backupStatus,
+  backupSyncStatus,
+  backupVaultEnabled,
+  baseId,
+  cryptoSupported,
+  encryptBackupExport,
+  handleDownloadCompleteZip,
+  handleDownloadDatabaseOnlyBackup,
+  handleDownloadPhotosOnlyZip,
+  handleDownloadSqlite,
+  handleDownloadTimestampedFullBackup,
+  heavyZipGate,
+  isSqliteUnavailable,
+  onConnectBackupSync,
+  onCreateVerifiedPreUpgradeBackup,
+  onDeleteOpfsVaultBackup,
+  onDisconnectBackupSync,
+  onDismissPruneWarning,
+  onReauthorizeBackupSync,
+  onRestoreOpfsVaultBackup,
+  onRestoreRollingBackup,
+  onSaveManualOpfsVaultBackup,
+  onSyncVaultToSyncNow,
+  opfsSupported,
+  opfsVaultBackups,
+  pendingHeavyZipExport,
+  preUpgradeBackupLock,
+  preUpgradeFeedback,
+  pruneSyncWarning,
+  rollingBackups,
+  setBackupExportPassphrase,
+  setEncryptBackupExport,
+  setPendingHeavyZipExport,
+  setPreUpgradeFeedback,
+  setShowArchivedHerdsModal,
+  setShowBackupExportPassphrase,
+  showBackupExportPassphrase,
+  showBackupSection,
+  sqliteExportLock,
+  zipExportBusy,
+}: HubBackupPanelProps) {
+  return (
+    <>
+{/* SECTION 01 — SYSTEM BACKUP                                          */}
+{/* =================================================================== */}
+{showBackupSection && (
+  <section
+    id="hub-section-backup"
+    aria-labelledby={`${baseId}-backup-heading`}
+    className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-5"
+  >
+    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--workspace-border)] pb-4">
+      <div className="space-y-1">
+        <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]">
+          Section 01 · Redundant Disaster Protection
+        </div>
+        <h2 id={`${baseId}-backup-heading`} className="font-display text-xl sm:text-2xl font-semibold">
+          System Backup
+        </h2>
+        <p className="text-xs text-[var(--workspace-muted)]">
+          Download self-contained system archives (.ZIP, .JSON, or raw .SQLITE) and manage
+          redundant local snapshots across OPFS, IndexedDB, and connected backup folders.
+        </p>
+      </div>
+      <ShieldCheck className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+    </div>
+
+    {backupStatus && (
+      <div
+        className={`p-3.5 rounded-xl border text-xs space-y-1 ${
+          backupStatus.level === 'up_to_date'
+            ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)]'
+            : 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[var(--workspace-ink)]">
+          <span>{backupStatus.headline}</span>
+          {backupStatus.lastExportRelative && (
+            <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
+              {backupStatus.lastExportRelative}
+            </span>
+          )}
+        </div>
+        <p className="text-[11px] text-[var(--workspace-muted)]">{backupStatus.detail}</p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-[var(--workspace-muted)] pt-0.5">
+          <span>Last export: {backupStatus.lastExportLabel}</span>
+          <span>Latest change: {backupStatus.latestChangeLabel}</span>
+        </div>
+      </div>
+    )}
+
+    {backupError && (
+      <div
+        role="alert"
+        className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)] font-medium"
+      >
+        {backupError}
+      </div>
+    )}
+
+    {backupFeedback && !backupError && (
+      <div
+        role="status"
+        aria-live="polite"
+        className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
+      >
+        {backupFeedback}
+      </div>
+    )}
+
+    {/* Optional Backup Encryption Toggle & Passphrase */}
+    {cryptoSupported && (
+      <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label
+            htmlFor={`${baseId}-backup-encrypt-toggle`}
+            className="flex items-center gap-2 font-medium text-[var(--workspace-ink)] cursor-pointer"
+          >
+            <input
+              id={`${baseId}-backup-encrypt-toggle`}
+              type="checkbox"
+              checked={encryptBackupExport}
+              onChange={(e) => setEncryptBackupExport(e.target.checked)}
+              className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+            />
+            <Lock className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <span>Passphrase-encrypt exported .ZIP &amp; .JSON system backups</span>
+          </label>
+          <span className="text-[10px] font-mono text-[var(--workspace-muted)]">
+            PBKDF2 · AES-256-GCM
+          </span>
+        </div>
+        {encryptBackupExport && (
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <label htmlFor={`${baseId}-backup-passphrase`} className="sr-only">
+                Backup Encryption Passphrase
+              </label>
+              <input
+                id={`${baseId}-backup-passphrase`}
+                type={showBackupExportPassphrase ? 'text' : 'password'}
+                value={backupExportPassphrase}
+                onChange={(e) => setBackupExportPassphrase(e.target.value)}
+                placeholder="Enter export passphrase (min 4 chars — kept in memory only)"
+                autoComplete="new-password"
+                className="flex-1 min-w-0 min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => setShowBackupExportPassphrase((v) => !v)}
+                aria-label={
+                  showBackupExportPassphrase
+                    ? 'Hide backup passphrase'
+                    : 'Show backup passphrase'
+                }
+                className="min-h-[40px] min-w-[40px] px-2.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
+              >
+                {showBackupExportPassphrase ? (
+                  <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                ) : (
+                  <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+            <p className="text-[11px] text-[var(--workspace-muted)]">
+              Write down this passphrase — it is never stored in browser memory or backups.
+              Leave unchecked for standard 1-click unencrypted exports.
+            </p>
+          </div>
+        )}
+      </div>
+    )}
+
+    {/* Downloadable Redundant Full-System Archives */}
+    <div className="space-y-3">
+      <div className="text-xs font-semibold text-[var(--workspace-muted)]">
+        Downloadable System Archives (Off-Device Storage)
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <button
+          type="button"
+          disabled={zipExportBusy !== null || archiveExportLock.isSubmitting}
+          aria-busy={zipExportBusy === 'complete'}
+          onClick={() => void handleDownloadCompleteZip()}
+          title="Includes database JSON, organized animal photos, and printable Binder .HTM per species"
+          className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+        >
+          <Archive className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>
+            {zipExportBusy === 'complete'
+              ? 'Building Archive (.ZIP)...'
+              : 'Complete Archive + Binders (.ZIP)'}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          disabled={zipExportBusy !== null || archiveExportLock.isSubmitting}
+          aria-busy={zipExportBusy === 'json'}
+          onClick={() => void handleDownloadTimestampedFullBackup()}
+          className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+        >
+          <Download className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+          <span>
+            {zipExportBusy === 'json'
+              ? 'Preparing Backup (.JSON)...'
+              : 'Timestamped Full Backup (.JSON)'}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          disabled={zipExportBusy !== null || archiveExportLock.isSubmitting}
+          aria-busy={zipExportBusy === 'json-light'}
+          onClick={() => void handleDownloadDatabaseOnlyBackup()}
+          title="Saves all herd, pedigree, breeding, and care logs as compact .JSON without loading full-resolution photos into memory"
+          className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+        >
+          <Database className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+          <span>
+            {zipExportBusy === 'json-light'
+              ? 'Preparing Records (.JSON)...'
+              : 'Database Only (.JSON, Skip Photos)'}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          disabled={
+            allPhotos.length === 0 ||
+            zipExportBusy !== null ||
+            archiveExportLock.isSubmitting
+          }
+          aria-busy={zipExportBusy === 'photos'}
+          onClick={() => void handleDownloadPhotosOnlyZip()}
+          title={
+            allPhotos.length === 0
+              ? 'Add photos to any animal first to export a photo folder archive'
+              : 'Download all animal images organized into species & animal folders (.ZIP)'
+          }
+          className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+        >
+          <Images className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+          <span>
+            {zipExportBusy === 'photos'
+              ? 'Packaging Photos (.ZIP)...'
+              : `Photos Folder Archive (${allPhotos.length}) (.ZIP)`}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          disabled={isSqliteUnavailable || sqliteExportLock.isSubmitting}
+          aria-busy={sqliteExportLock.isSubmitting}
+          aria-describedby={isSqliteUnavailable ? `${baseId}-sqlite-reason` : undefined}
+          onClick={() => void handleDownloadSqlite()}
+          className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center justify-center gap-1.5 ${
+            isSqliteUnavailable
+              ? 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
+              : 'bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] disabled:opacity-60'
+          }`}
+        >
+          {sqliteExportLock.isSubmitting ? (
+            <Loader2 className="w-4 h-4 shrink-0 animate-spin" aria-hidden="true" />
+          ) : (
+            <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+          )}
+          <span>
+            {sqliteExportLock.isSubmitting ? 'Exporting .SQLITE...' : 'Download Raw .SQLITE DB'}
+          </span>
+        </button>
+
+        {onCreateVerifiedPreUpgradeBackup && (
+          <button
+            type="button"
+            disabled={preUpgradeBackupLock.isSubmitting}
+            onClick={() =>
+              void preUpgradeBackupLock.runLocked(async () => {
+                setPreUpgradeFeedback(null);
+                const res = await onCreateVerifiedPreUpgradeBackup();
+                if (res?.verified) {
+                  setPreUpgradeFeedback(
+                    `Verified Pre-Upgrade Backup saved (${res.fileName}, SHA-256 ${res.checksumSha256.slice(
+                      0,
+                      12
+                    )}...).`
+                  );
+                } else {
+                  setPreUpgradeFeedback(
+                    'Pre-upgrade backup verification failed — inspect Diagnostics in Settings.'
+                  );
+                }
+              })
+            }
+            className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center justify-center gap-1.5 disabled:opacity-60"
+          >
+            <ShieldCheck className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+            <span>
+              {preUpgradeBackupLock.isSubmitting
+                ? 'Verifying Backup...'
+                : 'Verified Pre-Upgrade Snapshot'}
+            </span>
+          </button>
+        )}
+      </div>
+
+      {preUpgradeFeedback && (
+        <p
+          role="status"
+          className="text-[11px] text-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3 py-2 font-medium"
+        >
+          {preUpgradeFeedback}
+        </p>
+      )}
+
+      {pendingHeavyZipExport && (
+        <div
+          role="alert"
+          className="p-3.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs space-y-2"
+        >
+          <div className="font-semibold text-[var(--workspace-ink)]">{heavyZipGate.title}</div>
+          <p className="text-[11px] text-[var(--workspace-ink)] leading-relaxed">
+            {heavyZipGate.body}
+          </p>
+          <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+            {heavyZipGate.advice}
+          </p>
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <button
+              type="button"
+              disabled={zipExportBusy !== null || archiveExportLock.isSubmitting}
+              onClick={() => {
+                const kind = pendingHeavyZipExport;
+                setPendingHeavyZipExport(null);
+                if (kind === 'complete') {
+                  void handleDownloadCompleteZip(true);
+                } else {
+                  void handleDownloadPhotosOnlyZip(true);
+                }
+              }}
+              className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta)] text-white text-[11px] font-semibold disabled:opacity-60"
+            >
+              Try .ZIP Export Anyway
+            </button>
+            <button
+              type="button"
+              disabled={zipExportBusy !== null || archiveExportLock.isSubmitting}
+              onClick={() => {
+                setPendingHeavyZipExport(null);
+                void handleDownloadDatabaseOnlyBackup();
+              }}
+              className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold disabled:opacity-60"
+            >
+              Database Only (.JSON, Skip Photos)
+            </button>
+            <button
+              type="button"
+              disabled={zipExportBusy !== null || archiveExportLock.isSubmitting}
+              onClick={() => {
+                setPendingHeavyZipExport(null);
+                void handleDownloadTimestampedFullBackup();
+              }}
+              className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold disabled:opacity-60"
+            >
+              Full .JSON Backup (With Photos)
+            </button>
+            <button
+              type="button"
+              onClick={() => setPendingHeavyZipExport(null)}
+              className="min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {isSqliteUnavailable && (
+        <p id={`${baseId}-sqlite-reason`} className="text-[11px] text-[var(--workspace-muted)]">
+          Raw <span className="font-mono">.SQLITE</span> export/load is disabled because
+          WebAssembly SQLite isn&apos;t available in this browser (your records are safely
+          stored in IndexedDB JSON mode). Use <strong>Timestamped Full Backup (.JSON)</strong>{' '}
+          instead.
+        </p>
+      )}
+    </div>
+
+    {/* Unified OPFS Backup Vault + IndexedDB Rolling Fallback + Off-App Sync Folder */}
+    {backupVaultEnabled && (
+    <UnifiedBackupVaultPanel
+      opfsSupported={opfsSupported}
+      opfsBackups={opfsVaultBackups}
+      rollingBackups={rollingBackups}
+      archivedBundlesCount={archivedHerdBundles.length}
+      archivedAnimalsCount={archivedHerdBundles.reduce(
+        (acc, b) => acc + b.animalCount,
+        0
+      )}
+      deviceTier={activeDeviceTier}
+      backupSyncStatus={backupSyncStatus}
+      pruneSyncWarning={pruneSyncWarning}
+      onSaveManualVaultBackup={(note) => onSaveManualOpfsVaultBackup?.(note)}
+      onRestoreOpfsBackup={async (key) => {
+        if (onRestoreOpfsVaultBackup) await onRestoreOpfsVaultBackup(key);
+      }}
+      onDownloadOpfsBackup={async (key) => {
+        if (onDownloadOpfsVaultBackup) await onDownloadOpfsVaultBackup(key);
+      }}
+      onDeleteOpfsBackup={async (key) => {
+        if (onDeleteOpfsVaultBackup) await onDeleteOpfsVaultBackup(key);
+      }}
+      onRestoreRollingBackup={onRestoreRollingBackup}
+      onDeleteRollingBackup={async (key) => {
+        if (onDeleteRollingBackup) await onDeleteRollingBackup(key);
+      }}
+      onOpenArchivedHerdsModal={() => setShowArchivedHerdsModal(true)}
+      onConnectBackupSync={onConnectBackupSync}
+      onReauthorizeBackupSync={onReauthorizeBackupSync}
+      onDisconnectBackupSync={onDisconnectBackupSync}
+      onSyncVaultToSyncNow={onSyncVaultToSyncNow}
+      onDismissPruneWarning={onDismissPruneWarning}
+    />
+    )}
+  </section>
+)}
+
+    </>
+  );
+}

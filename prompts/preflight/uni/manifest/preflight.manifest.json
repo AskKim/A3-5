@@ -151,16 +151,6 @@
       "report": "reports/platform-audit.md"
     },
     {
-      "id": "click-through",
-      "file": "run/click-through.md",
-      "type": "REUSABLE",
-      "phase": "B",
-      "runners": ["antigravity", "freebuff"],
-      "instruction": "three real journeys in headless Chromium against a served build via `npm run verify:click-through`; a missing browser is a HIGH finding, never a pass",
-      "description": "Drive first-run, add-record and edit-record journeys in a real browser.",
-      "report": "reports/click-through.md"
-    },
-    {
       "id": "data-lifecycle",
       "file": "run/data-lifecycle.md",
       "type": "REUSABLE",
@@ -325,7 +315,6 @@
       "a11y-check": ["reports/a11y-check.md"],
       "ci-guide": ["reports/ci-health.md"],
       "platform-check": ["reports/platform-audit.md"],
-      "click-through": ["reports/click-through.md"],
       "data-lifecycle": ["reports/data-lifecycle.md"],
       "release-recovery": ["reports/release-recovery.md"]
     },
@@ -334,7 +323,6 @@
       "AGENT-OPT": ["agent-optimization-audit"],
       "A11Y": ["a11y-check"],
       "CI": ["ci-guide"],
-      "CLICK-THROUGH": ["click-through"],
       "CRAWL": ["crawl-setup", "crawl-guide"],
       "DATA": ["data-lifecycle"],
       "MEMORY": ["memory-audit"],

@@ -1341,8 +1341,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The two families are the durable line a run verdict survives in; with them gone the report has no family and the a11y/CI track can vanish without breaking a structural check.',
   'IMP-448#scripts/verify-reflow-browser.ts#1':
     'A sweep that shares one browser cannot survive the first page that kills the process: `measureRoute` is the per-route process and its `finally` close, `LAUNCH_ARGS` carries the container-safe flags, `applyUserFontConfig` keeps a fontconfig-less runner from aborting Skia, and `fontFailureHint` turns that abort into the install that fixes it instead of a bare closed browser.',
-  'IMP-448#scripts/browser-harness.ts#1':
-    'The launch flags, fontconfig fallback and font-crash hint moved into the shared harness so both browser gates start Chromium the same way; keeping them only in the reflow script would let the click-through gate fail differently on the same machine.',
   'IMP-448#prompts/preflight/uni/reports/ci-health.md#1':
     'The report is the durable half of the gate: a future run compares against `24/24` and the recorded LCP/TBT/CLS baseline, so a regression to `3 of 24` or to `UNVERIFIED` is visible in the report rather than buried in a transcript.',
   'IMP-448#prompts/preflight/uni/reports/a11y-check.md#1':
@@ -1666,8 +1664,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Every log read/write in the panel must go through the port; a direct crashLogger import would restore the UI→storage edge.',
   'IMP-154#src/components/AnimalEditorModal.tsx#1':
     'Photo compression is a capability, not a storage call: the editor must keep using the injectable optimiser.',
-  'IMP-155#src/components/ImportExportHubScreen.tsx#1':
-    'The import hub raises async-error toasts; it must do so through the port rather than importing the log store.',
   'IMP-155#src/components/PrintPreviewModal.tsx#1':
     'Print failures are logged and toasted through the port, which keeps the modal renderable in tests without the offline log store.',
   'IMP-156#scripts/ui-storage-coupling-budget.json#1':
@@ -2828,8 +2824,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The prose chunk is data only while the budget names it; without the entry its bytes count as code and the next ledger landing needs a hand-raise again.',
   'IMP-395#scripts/verify-chunk-graph.ts#1':
     'The derived per-chunk ceiling is the whole point: a later edit that re-pins a number, or drops the source walk, puts the per-entry budget edit back on the write path.',
-  'IMP-396#src/components/ImportExportHubScreen.tsx#1':
-    'The hub is where a bulk import can replace a real record, so the sentence that says a match is only replaced by a newer file copy stays on the screen the owner reads; the panels can move, but losing the sentence would leave the destructive rule implied.',
   'IMP-396#src/components/importExport/ExportersSection.tsx#1':
     'The exporter button label is the one place the registry name reaches the owner; after the section moved out of the hub screen this is where that contract has to hold.',
   'IMP-396#src/components/ExternalImporterPanel.tsx#1':
@@ -2970,8 +2964,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The pinned sweep list has to agree with what the browser can measure in both directions: a route that becomes deep-linkable and is missing from `SWEPT_ROUTES` fails until it is swept, and a `SWEPT_ROUTES` entry no `?route=` link can open fails too, because that entry claims a measurement the app would serve as the dashboard. The `link-openable route(s)` PASS line is where the routes nobody can link to are named, so a screen is never invisible by omission.',
   'IMP-418#scripts/README.md#1':
     'A gate whose table row still promises "every route in ROUTE_TITLES" is how the sweep came to be trusted for coverage it never had; the row names the route set and the failures it actually reports.',
-  'IMP-419#src/components/ImportExportHubScreen.tsx#1':
-    'Cancelling a long import must leave no half-written state: `syncNeutral` and the explicit `AbortError` branch are what tell the sync engine this was a user abort rather than a failure, so they stay in the hub while its panels move.',
   'IMP-420#src/engine/primitives/deviceCapabilityProfile.ts#1':
     'A feature gap is not age. iOS Safari on every version fails the canvas WebP probe by design, so folding that probe into the version list makes "Older Browser Compatibility Mode" fire on the newest phone — the exact false positive a keeper reads as the app being broken. Version majors decide the verdict; a capability gap belongs in `unavailableFeatures`, where the card names what replaces it.',
   'IMP-420#src/domain/__tests__/deviceCapability.test.ts#1':
@@ -3454,10 +3446,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-571#src/domain/geneticsEngine.ts#1': "The provenance analyser and the locus writer are the surface both suites drive; a rename removes it.",
   'IMP-571#src/components/PWAInstallButton.tsx#1': "The install button is the only surface that renders the prompt or the iOS guide; a rename orphans the dialog suite.",
   'IMP-571#src/domain/__tests__/geneticsEngineFinalArms.test.ts#1': "The suite must keep the sire/dam/kit credit for an inferred allele and the queen’s son proof.",
-  'IMP-573#src/storage/pwaUpdateManager.ts#1': "The check and the registration init are the two seams this slice closes; a rename leaves them dark again.",
-  'IMP-573#docs/agent/COVERAGE_DARK_LINES.md#1': "The note must keep the unreachable list and the reason each line cannot be reached, so the next agent re-measures none of them.",
-  'IMP-573#vitest.config.ts#1': "The floors are the ratchet itself: they must stay derived from the measured run (measured − 1) rather than lowered when a slice is hard.",
-  'IMP-573#src/storage/__tests__/pwaUpdateFinalSeams.test.ts#1': "The suite must keep the rejecting-update answer and the no-registration guard, the two quiet seams a user never sees.",
   'IMP-571#src/components/__tests__/pwaInstallDialog.render.test.tsx#1': "The suite must keep the iOS guide openable and closable by both buttons, and the empty render where no install path exists.",
   'IMP-556#src/domain/__tests__/geneticsEngineProvenanceRemainder.test.ts#1': "The suite must keep the last coat names, the tentative X-linked note and the parent/offspring proofs a breeder reads.",
   'IMP-554#src/domain/__tests__/geneticsEngineRemainder.test.ts#1': "The suite must keep the lethal/health alerts, the refusals that leave a shorthand untouched, and the parent-proved X fills.",
@@ -3579,8 +3567,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-555#src/storage/webSqliteAdapter.ts#1': "IMP-555's check: the adapter extends the extracted base class, keeps `withLockedWrite`, and leaves no `save*` body behind.",
   'IMP-555#src/storage/webSqliteEntityWrites.ts#1': "IMP-555's check: the entity writes, helpers and abstract lock surface live in the base class, which never imports the adapter.",
 
-  'IMP-566#vite.config.ts#1':
-    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green.",
   'IMP-566#scripts/knowledge-base.ts#1':
     "The route table must read the deep-link allowlist and module status or it misdescribes who can open a route.",
   'IMP-566#docs/knowledge/09-evaluation-and-review.md#1':
@@ -3608,4 +3594,52 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-572#src/components/ImportExportHubScreen.tsx#1':
     'The header is where the hub is named and where a section is chosen; its jump bar must keep marking the active tab and moving the screen.',
 
+  'IMP-026#src/components/hub/useHubBackupActions.ts#1':
+    'Every archive download in the extracted backup action group still runs through archiveExportLock.runLocked, so a double tap cannot start two exports.',
+  'IMP-026#src/components/hub/useHubImportActions.ts#1':
+    'Archive/backup exports must lock synchronously against double-tap and record skew-adjusted pause timestamps.',
+  'IMP-030#src/components/hub/HubBackupPanel.tsx#1':
+    'The unified backup vault panel is mounted by the extracted backup section, so the vault cannot drift out of the backup lane.',
+  'IMP-030#src/components/hub/HubImportsPanel.tsx#1':
+    'Hub screen must organize System Backup, Native & External Imports, and Exporters cleanly.',
+  'IMP-045#src/components/hub/HubImportsPanel.tsx#1':
+    'ImportExportHubScreen Section 02 must mount PedigreeOcrScannerPanel connected to ExternalImporterPanel.',
+  'IMP-113#src/components/hub/HubSyncPanel.tsx#1':
+    'The bulk resolver is worthless if no control reaches it, and an unlocked bulk run can interleave with a row click.',
+  'IMP-155#src/components/hub/useHubImportActions.ts#1':
+    'The import hub raises async-error toasts; it must do so through the port rather than importing the log store.',
+  'IMP-396#src/components/hub/HubImportsPanel.tsx#1':
+    'The extension alone labelled every spreadsheet and every pedigree document the same; the registry name is the only thing that separates them — the button itself now lives in `importExport/ExportersSection.tsx`, pinned below.',
+  'IMP-414#src/app/devHmrClientStub.ts#1':
+    'The stub source moved out of the config so its exports are testable; the served module must still export the client surface the refresh runtime imports.',
+  'IMP-419#src/components/hub/useHubImportActions.ts#1':
+    'Cancelling `showDirectoryPicker()` rejects with `AbortError`, and the handler used to drop that rejection on the floor: no banner, no feedback, and the busy flag already reset, so the button looked dead. Keep the neutral branch separate from the error branch — a cancel is a choice, not a failure — and keep the status cleared when the next attempt starts.',
+  'IMP-566#src/app/devHmrClientStub.ts#1':
+    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green.",
+  'IMP-572#src/components/hub/HubBackupPanel.tsx#1':
+    'Every archive shape and the vault card stay in the backup panel, so no export entry point drifts out of the backup lane.',
+  'IMP-572#src/components/hub/HubHeader.tsx#1':
+    'The header is where the hub is named and where a section is chosen; its jump bar must keep marking the active tab and moving the screen.',
+  'IMP-572#src/components/hub/HubImportsPanel.tsx#1':
+    'The native imports, the dry-run inspector, the external importers and the OCR scanner stay in the imports panel, mounted in the same order.',
+  'IMP-572#src/components/hub/HubSyncPanel.tsx#1':
+    'The multi-device transports and both bulk-conflict controls live in the sync panel, so a sync change cannot leave the conflict row without a way to resolve it.',
+  'IMP-572#src/components/hub/useHubBackupActions.ts#1':
+    'Each archive handler keeps its own filename stamp, its lock and its emit, so the same download produces the same file and the same sentence.',
+  'IMP-572#src/components/hub/useHubImportActions.ts#1':
+    'The delta guard, the resumable folder sync and the exporter runner keep their thresholds and their port calls; only their location changed.',
+  'IMP-577#src/app/devHmrClientStub.ts#1':
+    'Dev CSS injection runs through the stub\'s updateStyle; a no-op serves the whole dev preview unstyled while every gate stays green.',
+  'IMP-577#scripts/hidden-payload-manifest.ts#1':
+    'The manifest is the review for files that ship outside npm: owner, bytes and hash, regenerated by payloads:write and audited on every gate run.',
+  'IMP-577#scripts/verify-module-hidability.ts#1':
+    'A hidden module\'s payload must be hash-checked in the same gate that proves the module can leave the build, or the exception is unowned.',
+  'IMP-577#scripts/knowledge-base.ts#1':
+    'A fresh render can still cite a renamed path; the cited-path audit turns the map\'s file claims into something a gate can fail.',
+  'IMP-577#src/hooks/workspaceStore/deepLinkRouteNotice.ts#1':
+    'A refused ?route= used to be silent, which reads as a broken link; the notice names the reason in the user\'s terms.',
+  'IMP-577#src/domain/__tests__/gateScriptsFailClosed.test.ts#1':
+    'npx tsx fails on the supported Node 26, so negative gate tests must spawn the local binary or they go red on the runtime that ships.',
+  'IMP-577#docs/agent/BROWSER_GATES_ROOTLESS.md#1':
+    'The reflow gate is enforceable on a rootless host only if the private-apt recipe is written down; otherwise every session reports it BLOCKED again.',
 };
