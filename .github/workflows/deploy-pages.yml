@@ -69,7 +69,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # IMPORTANT: GitHub Pages deployment STRICTLY REQUIRES Bun (oven-sh/setup-bun).
       # Previous attempts switching this workflow from Bun to npm broke GitHub Pages builds.
