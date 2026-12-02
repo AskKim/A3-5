@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (302 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (303 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (421)
+## Logged Improvements (422)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7315,3 +7315,17 @@ Status:     active
 1. Every moved symbol is re-exported from its original module: an import that suddenly needs the new path is a broken seam, not a tidy-up.
 2. A moved group must not import the module it came from — that is why report types moved before the serialisers that need them.
 3. The per-report builders stayed in `reportGenerators.ts`; they share a private context and helper set, so moving them is a refactor rather than a move.
+
+## 2026-12-02 — The Coverage Gate Gets Its First Measured Verdict
+Why:        The owner asked for the coverage gate to be measured on the landed tree instead of left as a silent gap, with any genuine shortfall fixed as narrowly as possible.
+Changed:    `src/domain/improvementRegistry.ts`, `src/domain/improvements/rationales.ts`, `src/domain/improvements/claims/IMP-439.json`, `src/domain/improvements/entries/imp-439.ts`, `src/domain/improvements/prose/imp-439.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': 'f8171772d643bc6eaa1e258fb9edd03a9d1ee847b327c2a16ac0c702f0af28d2'` — *The boot lock must name the App.tsx that is actually on disk; a stale hash turns every later test run red for a change that already landed, and hides the next real shell edit…*
+- `src/domain/improvements/rationales.ts` must contain `'IMP-438#src/domain/models.ts#1'`, `'IMP-436#src/components/herd/HerdCareJournal.tsx#1'` — *Every invariant needs an explanation the registry test can resolve; these two keys stand for the fourteen that the extraction entries and their retargeted legacy invariants were…*
+
+**Restoration Playbook if Overwritten:**
+1. Recompute `BOOT_ENTRY_LOCK_CHECKSUMS` for a changed shell file with `sha256sum src/App.tsx` and paste the hash; never silence `modularLayerArchitecture.test.ts` instead, since that test is the only thing that notices an unrecorded shell edit.
+2. When an invariant moves file or a new one is added, add its explanation to `src/domain/improvements/rationales.ts` in the same commit — the key is `${entryId}#${filePath}#${ordinalForThatFile}` and `improvementRegistry.test.ts` fails on a missing one.
+3. Keep `verify:coverage` as the only coverage gate: the per-area shards drop the floors on purpose, so a green shard is a report, not a verdict.
