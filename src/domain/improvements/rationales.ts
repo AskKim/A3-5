@@ -3288,4 +3288,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The offline notice and the always-available .ICS download are the promise the dialog makes; a signed-out or offline branch that silently disappears leaves a chore with no way to reach a calendar.',
   'IMP-490#src/app/__tests__/pedigreePdfActions.test.ts#1':
     'The logo precedence and the farm-header opt-out decide what lands on a printed certificate, and the raster widths are what keep a phone photo from bloating the PDF.',
+  'IMP-499#src/components/speciesDashboard/CagesNewCageForm.tsx#1':
+    'The new-cage form owns its fields and submit wiring; a second copy in the dashboard is what would let the occupancy and label rules drift apart.',
+  'IMP-499#src/components/SpeciesDashboardScreen.tsx#1':
+    'The screen keeps the cage list and the save callback the form calls, so the extraction moves markup without changing what a submitted cage writes.',
+  'IMP-499#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The cage and show suite opens the form and saves through the screen, pinning that the extraction kept every field the keeper fills in.',
+  'IMP-500#src/components/speciesDashboard/SpeciesShowsHeader.tsx#1':
+    'The shows header and its toolbar are one presentational unit; leaving a copy in the dashboard would let the labels and actions diverge.',
+  'IMP-500#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard owns the show state and callbacks the header renders, so nothing about which show is selected is duplicated.',
+  'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The suite presses the header actions through the screen, which is the only proof the extraction did not drop a toolbar action.',
 };
