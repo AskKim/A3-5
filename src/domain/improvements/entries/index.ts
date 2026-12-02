@@ -11,6 +11,246 @@
  * fails on a stale index, a duplicate id or an id that a frozen part already holds.
  */
 import type { ImprovementEntry } from '../types';
+import { IMP_069 } from './imp-069';
+import { IMP_070 } from './imp-070';
+import { IMP_071 } from './imp-071';
+import { IMP_072 } from './imp-072';
+import { IMP_073 } from './imp-073';
+import { IMP_074 } from './imp-074';
+import { IMP_075 } from './imp-075';
+import { IMP_076 } from './imp-076';
+import { IMP_077 } from './imp-077';
+import { IMP_078 } from './imp-078';
+import { IMP_079 } from './imp-079';
+import { IMP_080 } from './imp-080';
+import { IMP_081 } from './imp-081';
+import { IMP_082 } from './imp-082';
+import { IMP_083 } from './imp-083';
+import { IMP_084 } from './imp-084';
+import { IMP_085 } from './imp-085';
+import { IMP_086 } from './imp-086';
+import { IMP_087 } from './imp-087';
+import { IMP_088 } from './imp-088';
+import { IMP_089 } from './imp-089';
+import { IMP_090 } from './imp-090';
+import { IMP_091 } from './imp-091';
+import { IMP_092 } from './imp-092';
+import { IMP_093 } from './imp-093';
+import { IMP_094 } from './imp-094';
+import { IMP_095 } from './imp-095';
+import { IMP_096 } from './imp-096';
+import { IMP_097 } from './imp-097';
+import { IMP_098 } from './imp-098';
+import { IMP_099 } from './imp-099';
+import { IMP_100 } from './imp-100';
+import { IMP_101 } from './imp-101';
+import { IMP_102 } from './imp-102';
+import { IMP_103 } from './imp-103';
+import { IMP_104 } from './imp-104';
+import { IMP_105 } from './imp-105';
+import { IMP_106 } from './imp-106';
+import { IMP_107 } from './imp-107';
+import { IMP_108 } from './imp-108';
+import { IMP_109 } from './imp-109';
+import { IMP_110 } from './imp-110';
+import { IMP_111 } from './imp-111';
+import { IMP_112 } from './imp-112';
+import { IMP_113 } from './imp-113';
+import { IMP_114 } from './imp-114';
+import { IMP_115 } from './imp-115';
+import { IMP_116 } from './imp-116';
+import { IMP_117 } from './imp-117';
+import { IMP_118 } from './imp-118';
+import { IMP_119 } from './imp-119';
+import { IMP_120 } from './imp-120';
+import { IMP_121 } from './imp-121';
+import { IMP_122 } from './imp-122';
+import { IMP_123 } from './imp-123';
+import { IMP_124 } from './imp-124';
+import { IMP_125 } from './imp-125';
+import { IMP_126 } from './imp-126';
+import { IMP_127 } from './imp-127';
+import { IMP_128 } from './imp-128';
+import { IMP_129 } from './imp-129';
+import { IMP_130 } from './imp-130';
+import { IMP_131 } from './imp-131';
+import { IMP_132 } from './imp-132';
+import { IMP_133 } from './imp-133';
+import { IMP_134 } from './imp-134';
+import { IMP_136 } from './imp-136';
+import { IMP_137 } from './imp-137';
+import { IMP_138 } from './imp-138';
+import { IMP_139 } from './imp-139';
+import { IMP_140 } from './imp-140';
+import { IMP_141 } from './imp-141';
+import { IMP_142 } from './imp-142';
+import { IMP_143 } from './imp-143';
+import { IMP_144 } from './imp-144';
+import { IMP_145 } from './imp-145';
+import { IMP_146 } from './imp-146';
+import { IMP_147 } from './imp-147';
+import { IMP_148 } from './imp-148';
+import { IMP_149 } from './imp-149';
+import { IMP_150 } from './imp-150';
+import { IMP_151 } from './imp-151';
+import { IMP_152 } from './imp-152';
+import { IMP_153 } from './imp-153';
+import { IMP_154 } from './imp-154';
+import { IMP_155 } from './imp-155';
+import { IMP_156 } from './imp-156';
+import { IMP_157 } from './imp-157';
+import { IMP_158 } from './imp-158';
+import { IMP_159 } from './imp-159';
+import { IMP_160 } from './imp-160';
+import { IMP_161 } from './imp-161';
+import { IMP_162 } from './imp-162';
+import { IMP_163 } from './imp-163';
+import { IMP_164 } from './imp-164';
+import { IMP_165 } from './imp-165';
+import { IMP_166 } from './imp-166';
+import { IMP_167 } from './imp-167';
+import { IMP_168 } from './imp-168';
+import { IMP_169 } from './imp-169';
+import { IMP_170 } from './imp-170';
+import { IMP_171 } from './imp-171';
+import { IMP_172 } from './imp-172';
+import { IMP_173 } from './imp-173';
+import { IMP_174 } from './imp-174';
+import { IMP_175 } from './imp-175';
+import { IMP_176 } from './imp-176';
+import { IMP_177 } from './imp-177';
+import { IMP_178 } from './imp-178';
+import { IMP_179 } from './imp-179';
+import { IMP_180 } from './imp-180';
+import { IMP_181 } from './imp-181';
+import { IMP_182 } from './imp-182';
+import { IMP_183 } from './imp-183';
+import { IMP_184 } from './imp-184';
+import { IMP_185 } from './imp-185';
+import { IMP_186 } from './imp-186';
+import { IMP_187 } from './imp-187';
+import { IMP_188 } from './imp-188';
+import { IMP_189 } from './imp-189';
+import { IMP_190 } from './imp-190';
+import { IMP_191 } from './imp-191';
+import { IMP_192 } from './imp-192';
+import { IMP_193 } from './imp-193';
+import { IMP_194 } from './imp-194';
+import { IMP_195 } from './imp-195';
+import { IMP_196 } from './imp-196';
+import { IMP_197 } from './imp-197';
+import { IMP_198 } from './imp-198';
+import { IMP_199 } from './imp-199';
+import { IMP_200 } from './imp-200';
+import { IMP_201 } from './imp-201';
+import { IMP_202 } from './imp-202';
+import { IMP_203 } from './imp-203';
+import { IMP_204 } from './imp-204';
+import { IMP_205 } from './imp-205';
+import { IMP_206 } from './imp-206';
+import { IMP_207 } from './imp-207';
+import { IMP_208 } from './imp-208';
+import { IMP_209 } from './imp-209';
+import { IMP_210 } from './imp-210';
+import { IMP_211 } from './imp-211';
+import { IMP_212 } from './imp-212';
+import { IMP_213 } from './imp-213';
+import { IMP_214 } from './imp-214';
+import { IMP_215 } from './imp-215';
+import { IMP_216 } from './imp-216';
+import { IMP_217 } from './imp-217';
+import { IMP_218 } from './imp-218';
+import { IMP_219 } from './imp-219';
+import { IMP_220 } from './imp-220';
+import { IMP_221 } from './imp-221';
+import { IMP_222 } from './imp-222';
+import { IMP_223 } from './imp-223';
+import { IMP_224 } from './imp-224';
+import { IMP_225 } from './imp-225';
+import { IMP_226 } from './imp-226';
+import { IMP_227 } from './imp-227';
+import { IMP_228 } from './imp-228';
+import { IMP_229 } from './imp-229';
+import { IMP_230 } from './imp-230';
+import { IMP_231 } from './imp-231';
+import { IMP_232 } from './imp-232';
+import { IMP_233 } from './imp-233';
+import { IMP_234 } from './imp-234';
+import { IMP_235 } from './imp-235';
+import { IMP_236 } from './imp-236';
+import { IMP_237 } from './imp-237';
+import { IMP_238 } from './imp-238';
+import { IMP_239 } from './imp-239';
+import { IMP_240 } from './imp-240';
+import { IMP_241 } from './imp-241';
+import { IMP_242 } from './imp-242';
+import { IMP_243 } from './imp-243';
+import { IMP_244 } from './imp-244';
+import { IMP_245 } from './imp-245';
+import { IMP_246 } from './imp-246';
+import { IMP_247 } from './imp-247';
+import { IMP_248 } from './imp-248';
+import { IMP_249 } from './imp-249';
+import { IMP_250 } from './imp-250';
+import { IMP_251 } from './imp-251';
+import { IMP_252 } from './imp-252';
+import { IMP_253 } from './imp-253';
+import { IMP_254 } from './imp-254';
+import { IMP_255 } from './imp-255';
+import { IMP_256 } from './imp-256';
+import { IMP_257 } from './imp-257';
+import { IMP_258 } from './imp-258';
+import { IMP_259 } from './imp-259';
+import { IMP_260 } from './imp-260';
+import { IMP_261 } from './imp-261';
+import { IMP_262 } from './imp-262';
+import { IMP_263 } from './imp-263';
+import { IMP_264 } from './imp-264';
+import { IMP_265 } from './imp-265';
+import { IMP_266 } from './imp-266';
+import { IMP_267 } from './imp-267';
+import { IMP_268 } from './imp-268';
+import { IMP_269 } from './imp-269';
+import { IMP_270 } from './imp-270';
+import { IMP_271 } from './imp-271';
+import { IMP_272 } from './imp-272';
+import { IMP_273 } from './imp-273';
+import { IMP_274 } from './imp-274';
+import { IMP_275 } from './imp-275';
+import { IMP_276 } from './imp-276';
+import { IMP_277 } from './imp-277';
+import { IMP_278 } from './imp-278';
+import { IMP_279 } from './imp-279';
+import { IMP_280 } from './imp-280';
+import { IMP_281 } from './imp-281';
+import { IMP_282 } from './imp-282';
+import { IMP_283 } from './imp-283';
+import { IMP_284 } from './imp-284';
+import { IMP_285 } from './imp-285';
+import { IMP_286 } from './imp-286';
+import { IMP_287 } from './imp-287';
+import { IMP_288 } from './imp-288';
+import { IMP_289 } from './imp-289';
+import { IMP_290 } from './imp-290';
+import { IMP_291 } from './imp-291';
+import { IMP_292 } from './imp-292';
+import { IMP_293 } from './imp-293';
+import { IMP_294 } from './imp-294';
+import { IMP_295 } from './imp-295';
+import { IMP_296 } from './imp-296';
+import { IMP_297 } from './imp-297';
+import { IMP_298 } from './imp-298';
+import { IMP_299 } from './imp-299';
+import { IMP_300 } from './imp-300';
+import { IMP_301 } from './imp-301';
+import { IMP_302 } from './imp-302';
+import { IMP_303 } from './imp-303';
+import { IMP_304 } from './imp-304';
+import { IMP_305 } from './imp-305';
+import { IMP_306 } from './imp-306';
+import { IMP_307 } from './imp-307';
+import { IMP_308 } from './imp-308';
+import { IMP_309 } from './imp-309';
 import { IMP_310 } from './imp-310';
 import { IMP_311 } from './imp-311';
 import { IMP_312 } from './imp-312';
@@ -108,8 +348,260 @@ import { IMP_418 } from './imp-418';
 import { IMP_419 } from './imp-419';
 import { IMP_420 } from './imp-420';
 import { IMP_421 } from './imp-421';
+import { IMP_422 } from './imp-422';
+import { IMP_423 } from './imp-423';
+import { IMP_424 } from './imp-424';
+import { IMP_425 } from './imp-425';
+import { IMP_426 } from './imp-426';
+import { IMP_427 } from './imp-427';
+import { IMP_428 } from './imp-428';
+import { IMP_429 } from './imp-429';
+import { IMP_430 } from './imp-430';
+import { IMP_431 } from './imp-431';
+import { IMP_432 } from './imp-432';
+import { IMP_433 } from './imp-433';
 
 export const NEW_ENTRIES: ImprovementEntry[] = [
+  IMP_069,
+  IMP_070,
+  IMP_071,
+  IMP_072,
+  IMP_073,
+  IMP_074,
+  IMP_075,
+  IMP_076,
+  IMP_077,
+  IMP_078,
+  IMP_079,
+  IMP_080,
+  IMP_081,
+  IMP_082,
+  IMP_083,
+  IMP_084,
+  IMP_085,
+  IMP_086,
+  IMP_087,
+  IMP_088,
+  IMP_089,
+  IMP_090,
+  IMP_091,
+  IMP_092,
+  IMP_093,
+  IMP_094,
+  IMP_095,
+  IMP_096,
+  IMP_097,
+  IMP_098,
+  IMP_099,
+  IMP_100,
+  IMP_101,
+  IMP_102,
+  IMP_103,
+  IMP_104,
+  IMP_105,
+  IMP_106,
+  IMP_107,
+  IMP_108,
+  IMP_109,
+  IMP_110,
+  IMP_111,
+  IMP_112,
+  IMP_113,
+  IMP_114,
+  IMP_115,
+  IMP_116,
+  IMP_117,
+  IMP_118,
+  IMP_119,
+  IMP_120,
+  IMP_121,
+  IMP_122,
+  IMP_123,
+  IMP_124,
+  IMP_125,
+  IMP_126,
+  IMP_127,
+  IMP_128,
+  IMP_129,
+  IMP_130,
+  IMP_131,
+  IMP_132,
+  IMP_133,
+  IMP_134,
+  IMP_136,
+  IMP_137,
+  IMP_138,
+  IMP_139,
+  IMP_140,
+  IMP_141,
+  IMP_142,
+  IMP_143,
+  IMP_144,
+  IMP_145,
+  IMP_146,
+  IMP_147,
+  IMP_148,
+  IMP_149,
+  IMP_150,
+  IMP_151,
+  IMP_152,
+  IMP_153,
+  IMP_154,
+  IMP_155,
+  IMP_156,
+  IMP_157,
+  IMP_158,
+  IMP_159,
+  IMP_160,
+  IMP_161,
+  IMP_162,
+  IMP_163,
+  IMP_164,
+  IMP_165,
+  IMP_166,
+  IMP_167,
+  IMP_168,
+  IMP_169,
+  IMP_170,
+  IMP_171,
+  IMP_172,
+  IMP_173,
+  IMP_174,
+  IMP_175,
+  IMP_176,
+  IMP_177,
+  IMP_178,
+  IMP_179,
+  IMP_180,
+  IMP_181,
+  IMP_182,
+  IMP_183,
+  IMP_184,
+  IMP_185,
+  IMP_186,
+  IMP_187,
+  IMP_188,
+  IMP_189,
+  IMP_190,
+  IMP_191,
+  IMP_192,
+  IMP_193,
+  IMP_194,
+  IMP_195,
+  IMP_196,
+  IMP_197,
+  IMP_198,
+  IMP_199,
+  IMP_200,
+  IMP_201,
+  IMP_202,
+  IMP_203,
+  IMP_204,
+  IMP_205,
+  IMP_206,
+  IMP_207,
+  IMP_208,
+  IMP_209,
+  IMP_210,
+  IMP_211,
+  IMP_212,
+  IMP_213,
+  IMP_214,
+  IMP_215,
+  IMP_216,
+  IMP_217,
+  IMP_218,
+  IMP_219,
+  IMP_220,
+  IMP_221,
+  IMP_222,
+  IMP_223,
+  IMP_224,
+  IMP_225,
+  IMP_226,
+  IMP_227,
+  IMP_228,
+  IMP_229,
+  IMP_230,
+  IMP_231,
+  IMP_232,
+  IMP_233,
+  IMP_234,
+  IMP_235,
+  IMP_236,
+  IMP_237,
+  IMP_238,
+  IMP_239,
+  IMP_240,
+  IMP_241,
+  IMP_242,
+  IMP_243,
+  IMP_244,
+  IMP_245,
+  IMP_246,
+  IMP_247,
+  IMP_248,
+  IMP_249,
+  IMP_250,
+  IMP_251,
+  IMP_252,
+  IMP_253,
+  IMP_254,
+  IMP_255,
+  IMP_256,
+  IMP_257,
+  IMP_258,
+  IMP_259,
+  IMP_260,
+  IMP_261,
+  IMP_262,
+  IMP_263,
+  IMP_264,
+  IMP_265,
+  IMP_266,
+  IMP_267,
+  IMP_268,
+  IMP_269,
+  IMP_270,
+  IMP_271,
+  IMP_272,
+  IMP_273,
+  IMP_274,
+  IMP_275,
+  IMP_276,
+  IMP_277,
+  IMP_278,
+  IMP_279,
+  IMP_280,
+  IMP_281,
+  IMP_282,
+  IMP_283,
+  IMP_284,
+  IMP_285,
+  IMP_286,
+  IMP_287,
+  IMP_288,
+  IMP_289,
+  IMP_290,
+  IMP_291,
+  IMP_292,
+  IMP_293,
+  IMP_294,
+  IMP_295,
+  IMP_296,
+  IMP_297,
+  IMP_298,
+  IMP_299,
+  IMP_300,
+  IMP_301,
+  IMP_302,
+  IMP_303,
+  IMP_304,
+  IMP_305,
+  IMP_306,
+  IMP_307,
+  IMP_308,
+  IMP_309,
   IMP_310,
   IMP_311,
   IMP_312,
@@ -207,4 +699,16 @@ export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_419,
   IMP_420,
   IMP_421,
+  IMP_422,
+  IMP_423,
+  IMP_424,
+  IMP_425,
+  IMP_426,
+  IMP_427,
+  IMP_428,
+  IMP_429,
+  IMP_430,
+  IMP_431,
+  IMP_432,
+  IMP_433,
 ];

@@ -44,10 +44,10 @@ jobs:
       safe_repo: ${{ steps.package.outputs.safe_repo }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
 
@@ -186,7 +186,7 @@ jobs:
     needs: release-pwa
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download verified React PWA dist/ into Android assets/www/
         uses: actions/download-artifact@v4

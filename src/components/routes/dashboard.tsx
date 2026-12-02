@@ -24,7 +24,6 @@ export const dashboardRoute = {
     store,
     snapshot,
     activeSpeciesData,
-    activeSpeciesName,
     isPinned,
     openHubDoor,
     openHealthReference,
@@ -35,7 +34,6 @@ export const dashboardRoute = {
         store,
         snapshot,
         activeSpeciesData,
-        activeSpeciesName,
         isPinned,
         navigate,
         openAnimal: (animalId) => {

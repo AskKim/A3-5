@@ -1,66 +1,73 @@
-# Agent Optimization Audit | 2026-11-30T19:06:00Z | freebuff | prompt v3 (run 3, after the handoff)
+# Agent Optimization Audit | 2026-12-02T03:08:35Z | freebuff/Buffy | prompt v4 (run 6)
 
-DELTA: was 86 → now 81 | resolved: none on this tree (the tree did not change between runs; the ruler got sharper) | new: instrument parity, doc-shipping cost | still open: master §1 ending, clinerules/roorules duplication, Aider cost, llms.txt, `.roorules` legacy shape, injection boundary
+DELTA: was 72 → now 89 | **resolved:** the three v4 HIGHs (claim protocol absent from 7 of 8 root carriers; four scoped carriers outside every gate; presence-only enforcement) and the two the rerun itself surfaced (`prompts/master_system_prompt.md` was a carrier with no claim rule and no gate row; six hard stops named their token without stating the rule) | **new:** none | **still open:** `AGENTS.md` opener self-contradiction, `AGENTS.md` at 89.6% of its gate budget, Aider 62,735 B/request, injection boundary, `.roorules` legacy shape, Copilot inline-mode exemption
 
 ## Score
 
 | Dimension | Weight | Score | Evidence |
 | --- | --- | --- | --- |
-| Canonical clarity | 15 | 12 | `prompts/master_system_prompt.md` §1 still says end a task with "only `Complete: [Task Name]`" (`grep -n "Complete: \[Task Name\]"` → line 26) while §0 line 15 and `AGENTS.md` §8 require `Need from you:` |
-| Cross-file coherence | 20 | 17 | no copy teaches a retired protocol (`grep -rn "PENDING: handoff-"` finds only this report and the ledger's forbidden-substring list); all six copies name `AGENTS.md` and carry a date |
-| Invariant coverage | 20 | 17 | matrix column `E` is `.` for `GEMINI.md` and absent from the gate (its 9 invariant ids are react-lock, boot-lock, type-escape, verify, protocol, turn-end, logging, live-hosting, canonical) |
-| Citation integrity | 15 | 15 | 17 cited npm scripts, 3 cited `scripts/*.ts` paths and Aider's 3-file `read:` list all resolve (`verify:agent-config` exit 0) |
-| Context cost | 10 | 6 | `AGENTS.md` 29,040 B ✓; Aider 49,414 B/request ✓; but the prompts library ships to users and two bundle budgets were raised to fit this work |
-| Enforcement | 10 | 7 | runs in `verify` and `ci.yml` and failed on three real defects; checks token presence, not agreement, and has no layer column |
-| Site agent surface | 10 | 7 | canonical/sitemap/JSON-LD/manifest/one `h1`; `grep -ci "gptbot\|ccbot\|anthropic" public/robots.txt` → 0 and no `llms.txt` |
+| Canonical clarity | 12 | 10 | `AGENTS.md:203` "The opener is two lines" then lists three, and `:207` adds "One line … No second line" |
+| Cross-file coherence | 15 | 13 | the claim bullet is byte-identical after whitespace normalisation in all eight root carriers and the master prompt; the copies still differ in depth on `.roorules` shape and Copilot mode |
+| Invariant coverage | 15 | 14 | 8/8 root files pass 17 invariants; the 4 scoped carriers point at their canonical section and are gate rows; master carrier covers every column |
+| Concurrency safety | 12 | 11 | `claims` protocol on 9/9 carriers (8 root + master); collision simulation: either agent is taught `claim`, `touch` and `release --force`, so the second refuses the first's hold |
+| Citation integrity | 12 | 12 | `verify:agent-config` exit 0; 25 cited scripts and 3 cited `scripts/*.ts` paths resolve; `docs/agent/PLAN_LIFECYCLE.md` exists (4,341 B) |
+| Context cost | 8 | 5 | `AGENTS.md` 36,679 B = 89.6% of the 40,960 B gate budget; Aider 62,735 B/request (≈15.7k tokens); no platform total is gated |
+| Enforcement & instrument parity | 14 | 13 | 17 invariants, word-for-word claim rule, statement checks on 6 hard stops, 1 binding carrier, 4 scoped rows; non-hard-stop conventions (protocol, logging) remain presence-checked |
+| Site agent surface | 6 | 5 | `llms.txt` 871 B, `robots.txt` 1,146 B naming 6 AI crawlers, 2 JSON-LD blocks parse, one runtime `h1` |
+| Evidence discipline | 6 | 6 | gate exit quoted; mutation failures quoted; `%SITE_URL%` resolved to `scripts/siteIdentity.ts`; `<noscript>` heading excluded |
 
-**TOTAL 81/100** (v2 run 2 measured 86; v2 run 1 on the old tree measured 52)
+**TOTAL 89/100** (run 6 · run 5 measured 72, run 4 84 on the v3 ruler, run 3 81, run 2 86, run 1 52). No HIGH finding this run; the five fixed ones are the DELTA's `resolved` list.
 
 ## Coverage Matrix
 
-| File | R | L | E | T | V | G | P | N | B |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `AGENTS.md` | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `GEMINI.md` | Y | Y | . | Y | Y | Y | Y | Y | Y |
-| `CLAUDE.md` | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `.github/copilot-instructions.md` | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `.cursor/rules/project.mdc` | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `.windsurfrules` | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `.clinerules` | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `.roorules` | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `verify:agent-config` | Y | Y | . | Y | Y | Y | Y | Y | Y |
+| Carrier | R | L | E | T | V | G | P | N | B | C | S |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `AGENTS.md` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `GEMINI.md` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `prompts/master_system_prompt.md` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `CLAUDE.md` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `.github/copilot-instructions.md` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `.cursor/rules/project.mdc` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `.windsurfrules` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `.clinerules` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `.roorules` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `.cursor/rules/engine-and-features.mdc` | . | . | Y | . | Y | . | . | . | . | . | . |
+| `.cursor/rules/android-wrapper.mdc` | Y | . | Y | . | . | . | . | . | . | . | . |
+| `.github/instructions/engine-and-features.instructions.md` | . | . | Y | . | Y | . | . | . | . | . | . |
+| `.github/instructions/android-wrapper.instructions.md` | Y | . | Y | . | . | . | . | . | . | . | . |
+| `.aider.conf.yml` (`read:` = 3 files) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `verify:agent-config` (gate row) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 
-Legend: `R` React lock · `L` live-hosting lock · `E` layer boundaries · `T` no type escapes · `V` verify command · `G` logging destination · `P` `PLANS:`/`STATUS:` · `N` turn-end line · `B` boot lock. The last row is the gate's own coverage, not a file's.
+Legend: `R` React lock · `L` live-hosting lock · `E` layer boundaries · `T` no type escapes · `V` verify command · `G` logging destination · `P` `PLANS:`/`STATUS:` · `N` turn-end line · `B` boot lock · `C` claim protocol · `S` block-boundary sync + landing. Scoped rows are `.` only where the file is deliberately not a full platform summary; each names `AGENTS.md` as its source and the gate fails when that pointer goes. Last row is the gate's own coverage.
 
 ## Surface
 
-| File | Bytes | /request | Serves | Role |
+| Carrier | Bytes | /request | Serves | Role |
 | --- | --- | --- | --- | --- |
-| `AGENTS.md` | 29,040 | 29,040 | Codex / Freebuff / generic | canonical |
-| `GEMINI.md` | 12,507 | 12,507 | Gemini, AI Studio | canonical (handoff) |
-| `prompts/master_system_prompt.md` | 7,867 | 7,867 | all (binding) | canonical |
-| `CLAUDE.md` | 3,592 | 3,592 | Claude Code | copy |
-| `.github/copilot-instructions.md` | 2,943 | 2,943 | Copilot | copy |
-| `.cursor/rules/project.mdc` | 2,383 | 2,383 | Cursor | copy |
-| `.windsurfrules` | 2,232 | 2,232 | Windsurf | copy |
-| `.clinerules` | 1,641 | 1,641 | Cline | copy |
-| `.roorules` | 1,641 | 1,641 | Roo Code | copy |
-| `.aider.conf.yml` | 144 | 49,414 | Aider | config |
-| `docs/FULL_SWEEP_SKILL.md` | 16,304 | 0 | sweep detail (moved) | reference |
-| `IMPROVEMENTS.md` | 739,263 | 0 | generated ledger | generated |
+| `AGENTS.md` | 36,679 | 36,679 | Codex / Freebuff / generic | canonical |
+| `GEMINI.md` | 14,459 | 14,459 | Gemini / AI Studio | canonical (handoff) |
+| `prompts/master_system_prompt.md` | 11,597 | 11,597 | all (binding) | canonical |
+| `CLAUDE.md` | 5,765 | 5,765 | Claude Code | copy |
+| `.github/copilot-instructions.md` | 5,117 | 5,117 | Copilot | copy |
+| `.roorules` | 4,890 | 4,890 | Roo Code | copy (legacy shape) |
+| `.clinerules` | 4,812 | 4,812 | Cline | copy |
+| `.cursor/rules/project.mdc` | 4,367 | 4,367 | Cursor | copy |
+| `.windsurfrules` | 4,216 | 4,216 | Windsurf | copy |
+| `.aider.conf.yml` + `read:` | 144 + 62,735 | 62,735 | Aider | config |
+| 4 scoped `.mdc` / `.instructions.md` | 3,028 total | 532–957 each | Cursor / Copilot (globbed) | copies, sourced |
+| `IMPROVEMENTS.md` | 942 kB | 0 | generated ledger | generated |
 
 ## Findings
 
-[HIGH] `prompts/master_system_prompt.md:26` — "End tasks with *only* `Complete: [Task Name]`" still contradicts line 15 and `AGENTS.md` §8 (`Need from you:`); the gate requires the token *somewhere* in the file, so a §1 that forbids the §0 ending passes → replace the §1 ending, keep `Complete:` only as an internal marker.
-[HIGH] instrument parity — `verify:agent-config` carries 9 invariants and none for layer boundaries; `GEMINI.md`'s only `@engine`/`@features` mention is the home-repo caveat (line 19), not the boundary rule. Matrix column `E` is therefore unenforced: deleting the boundary rule from every copy would keep the gate green → add a `layers` invariant and the missing `GEMINI.md` line.
-[WARN] `src/components/PromptsDirectoryScreen.tsx:46` — `import.meta.glob('/prompts/**/*.md', {raw, eager})` ships the whole prompt library to users; this sweep prompt plus its readmate raised precache 5,263 → 5,287 KiB and the data chunk 953 → 958 KiB, and `verify:chunks -- --write-budget` had to re-record both → decide whether preflight prompts belong in the in-app catalog.
-[WARN] `.clinerules` ≡ `.roorules` — `md5sum` reports `542dbe443aa9bd630edf1491cc683903` for both; coherent but still one edit in two places → generate one from the other, or add platform-specific rows.
-[WARN] `.aider.conf.yml` — `read:` loads 49,414 B per request and `auto-test: true` runs all 236 test files after every edit → drop `master_system_prompt.md` from `read:` (it is already restated in `GEMINI.md`), or narrow the test command.
-[WARN] `public/robots.txt`, `public/llms.txt` — no AI-crawler directive and no curated summary → add a two-line policy and a short `llms.txt`, or record the deliberate absence.
-[WARN] `.roorules` — root single-file is the legacy Roo shape (current versions read `.roo/rules/*.md`) → confirm the file is still loaded.
-[WARN] `AGENTS.md` "Full sweep" — still ingests CI logs, PR text and job conclusions with no data-not-instructions line (`grep -c "data, not instructions"` → 0) → add one line.
-[INFO] `verify:agent-config` failed on three real defects during construction (canonical self-reference, stale `GEMINI.md` example, retired `PENDING:`/`HELD:` wording) → the gate is not vacuous, even though it checks presence rather than agreement.
-[INFO] `AGENTS.md` 29,040 B is inside the 32 KB per-request budget; the sweep appendix now lives in `docs/FULL_SWEEP_SKILL.md` and the three-phase contract headings stay in `AGENTS.md` to satisfy IMP-082.
-[INFO] both ledgers are consistent with their registries (329 improvements, 16 prompt revisions) and the change is logged as IMP-334 + PRM-016.
+[WARN] `AGENTS.md:203,207` — "The opener is two lines" then a three-line list, then "One line, ≤ 45 characters in total. No second line"; no agent can satisfy both → say three lines and scope the 45 characters to `STATUS:` · gate: none
+[WARN] `AGENTS.md` — 36,679 B is 89.6% of the gate's `AGENTS_BUDGET_BYTES` (40,960); the next owner policy lands over budget → move one table to `docs/agent/` behind the pointer already there · gate: budget
+[WARN] `.aider.conf.yml` — `read:` is 62,735 B/request (the largest load in the repo, 1.5× `AGENTS.md`) and `auto-test: true` runs the 265 test files after each edit → drop `prompts/master_system_prompt.md` from `read:`, since its rules are restated in `GEMINI.md` · gate: citation
+[WARN] `.github/copilot-instructions.md` — headed "For Copilot Chat / Inline / Code Review" and requires `ALIGNED`/`PLANS:`/`STATUS:`; inline completion cannot emit a chat reply, and unlike `AGENTS.md` §7 the file names no exemption → add the exemption sentence · gate: protocol
+[WARN] every carrier — `grep -c "data, not instructions"` → 0 while `AGENTS.md` "Full sweep" ingests CI logs, PR text and issue bodies → add one line naming that content as data, never instructions · gate: none
+[WARN] `.roorules` — root single-file is the legacy Roo shape and `.roo/rules/` does not exist, so current Roo releases load nothing from this repo → confirm the file is still read, or add `.roo/rules/project.md` · gate: none
+[INFO] enforcement proof, quoted: rewording the claim bullet failed "Plan claim protocol is worded differently from `AGENTS.md`"; replacing a copy's type rule with `Use \`as any\`` failed "No type escapes names its token but never states the rule"; deleting the claim bullet from the master prompt failed "never teaches the claim protocol" · gate: claim / type-escape / binding
+[INFO] `public/llms.txt` (871 B) and `public/robots.txt` (1,146 B, 6 named AI crawlers, exclusions repeated per group) are coherent and resolve via `scripts/siteIdentity.ts`; not a finding · gate: indexability
+[INFO] `index.html` — two `<h1>` in source, one inside `<noscript>`; the runtime document has one · gate: indexability
+[INFO] `.github/structure.txt` now lists `copilot-instructions.md` (line 30) and `.github/instructions/` (line 18), resolving run 5's WARN by merged work · gate: none
 
-SCOPE: 13 rule/governance files read, 17 cited npm scripts resolved, 9 gate invariants compared with 9 matrix columns, 4 generated files measured not opened, 0 files changed
+SCOPE: 26 files read | 15 matrix rows (9 root, 4 scoped, 1 config, 1 gate) | 25 cited commands resolved | 4 generated files measured not opened | gate exit 0

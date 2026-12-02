@@ -16,6 +16,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
+import { buildDashboardStoreStub } from './support/dashboardStoreStub';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type {
   WorkspaceSnapshot,
@@ -172,72 +173,63 @@ function renderHub(options?: {
   settings?: WorkspaceSnapshot['settings'];
   highlightedTaskId?: string | null;
 }) {
-  const handlers = {
-    onNavigate: vi.fn(),
-    onOpenAnimal: vi.fn(),
-    onToggleTask: vi.fn(),
-    onCompleteBreedingTask: vi.fn(),
-    onRecalculatePostBirthTasks: vi.fn(),
-    onSaveTask: vi.fn(),
-    onDeleteTask: vi.fn(),
-    onMoveHubBlock: vi.fn(),
-    onReorderHubBlocks: vi.fn(),
-    onExportTaskToCalendar: vi.fn(),
-    onCopyTaskAppLink: vi.fn(),
-    onClearHighlightedTask: vi.fn(),
-    onSeedSpeciesSample: vi.fn(),
-  };
+  const viewSnapshot = options?.settings ? { ...snapshot, settings: options.settings } : snapshot;
+  const navigate = vi.fn();
+  const openAnimal = vi.fn();
+  const toggleTaskCompleted = vi.fn();
+  const completeBreedingTaskWithOutcome = vi.fn();
+  const recalculateBreedingPostBirthTasks = vi.fn();
+  const saveTask = vi.fn();
+  const deleteTask = vi.fn();
+  const moveSpeciesHubBlock = vi.fn();
+  const reorderSpeciesHubBlocks = vi.fn();
+  const exportTasksToCalendar = vi.fn();
+  const copyTaskAppLink = vi.fn();
+  const setHighlightedTaskId = vi.fn();
+  const seedSpeciesSampleData = vi.fn();
+  const store = buildDashboardStoreStub(viewSnapshot, {
+    activeSpeciesName: species.name,
+    toggleTaskCompleted,
+    completeBreedingTaskWithOutcome,
+    recalculateBreedingPostBirthTasks,
+    saveTask,
+    deleteTask,
+    moveSpeciesHubBlock,
+    reorderSpeciesHubBlocks,
+    exportTasksToCalendar,
+    copyTaskAppLink,
+    setHighlightedTaskId,
+    seedSpeciesSampleData,
+    highlightedTaskId: options?.highlightedTaskId ?? null,
+  });
   render(
     <SpeciesDashboardScreen
-      snapshot={snapshot}
+      store={store}
+      snapshot={viewSnapshot}
       activeData={options?.activeData ?? hubActiveData}
-      settings={options?.settings ?? snapshot.settings}
       isPinned={false}
-      existingSpeciesNames={snapshot.speciesProfiles.map((profile) => profile.name)}
-      deviceId="test-device"
-      highlightedTaskId={options?.highlightedTaskId ?? null}
-      onNavigate={handlers.onNavigate}
-      onOpenAnimal={handlers.onOpenAnimal}
-      onToggleTask={handlers.onToggleTask}
-      onCompleteBreedingTask={handlers.onCompleteBreedingTask}
-      onRecalculatePostBirthTasks={handlers.onRecalculatePostBirthTasks}
-      onSaveTask={handlers.onSaveTask}
-      onDeleteTask={handlers.onDeleteTask}
-      onSaveCage={vi.fn()}
-      onDeleteCage={vi.fn()}
-      onAssignAnimalToCage={vi.fn()}
-      onSaveShow={vi.fn()}
-      onDeleteShow={vi.fn()}
-      onSeedSpeciesSample={handlers.onSeedSpeciesSample}
-      onTogglePinSpecies={vi.fn()}
-      onSaveSpecies={vi.fn()}
-      onDeleteSpecies={vi.fn()}
-      onDeleteSpeciesTestingData={vi.fn()}
-      onDeleteSpeciesNonTestingData={vi.fn()}
-      onDeleteAllSpeciesRecords={vi.fn()}
-      onDownloadTimestampedSpeciesBackup={vi.fn()}
-      onMigrateAnimalsSpecies={vi.fn()}
-      onMoveHubBlock={handlers.onMoveHubBlock}
-      onReorderHubBlocks={handlers.onReorderHubBlocks}
-      onExportTaskToCalendar={handlers.onExportTaskToCalendar}
-      onCopyTaskAppLink={handlers.onCopyTaskAppLink}
-      onClearHighlightedTask={handlers.onClearHighlightedTask}
-      onClearHighlightedCage={vi.fn()}
-      onHideSummaryGrid={vi.fn()}
-      onLocateConflicts={vi.fn()}
+      onNavigate={navigate}
+      onOpenAnimal={openAnimal}
       onOpenSettings={vi.fn()}
       onOpenImportExportHub={vi.fn()}
-      onHydrateSnapshotForExport={vi.fn(async () => snapshot)}
-      onRescheduleTask={vi.fn()}
-      onApplySmartEscalations={vi.fn()}
-      onReconcileOutboxOps={vi.fn()}
-      onResolveSyncConflict={vi.fn()}
-      onDismissSyncConflict={vi.fn()}
-      onBuildLocalDeltaJson={vi.fn(() => ({ filename: 'delta.json', content: '{}' }))}
       onOpenHealthReference={vi.fn()}
     />
   );
-  return handlers;
+  return {
+    navigate,
+    openAnimal,
+    toggleTaskCompleted,
+    completeBreedingTaskWithOutcome,
+    recalculateBreedingPostBirthTasks,
+    saveTask,
+    deleteTask,
+    moveSpeciesHubBlock,
+    reorderSpeciesHubBlocks,
+    exportTasksToCalendar,
+    copyTaskAppLink,
+    setHighlightedTaskId,
+    seedSpeciesSampleData,
+  };
 }
 
 function reorderLabels(): string[] {
@@ -285,10 +277,10 @@ describe('SpeciesDashboardScreen module blocks', () => {
     fireEvent.click(within(tasksGroup).getByRole('button', { name: `Move ${species.name} Master Task List down` }));
     fireEvent.click(within(tasksGroup).getByRole('button', { name: `Move ${species.name} Master Task List to top` }));
 
-    expect(handlers.onMoveHubBlock.mock.calls).toEqual([
-      ['tasks', 'up'],
-      ['tasks', 'down'],
-      ['tasks', 'top'],
+    expect(handlers.moveSpeciesHubBlock.mock.calls).toEqual([
+      [species.name, 'tasks', 'up'],
+      [species.name, 'tasks', 'down'],
+      [species.name, 'tasks', 'top'],
     ]);
   });
 
@@ -311,7 +303,7 @@ describe('SpeciesDashboardScreen module blocks', () => {
     fireEvent.dragOver(tasksSection, { dataTransfer });
     fireEvent.drop(tasksSection, { dataTransfer });
 
-    expect(handlers.onReorderHubBlocks).toHaveBeenCalledWith([
+    expect(handlers.reorderSpeciesHubBlocks).toHaveBeenCalledWith(species.name, [
       'shows',
       'tasks',
       'feed',
@@ -353,14 +345,14 @@ describe('SpeciesDashboardScreen chore list', () => {
     expect(overdueRow.textContent).toContain('Overdue:');
 
     fireEvent.click(within(palpationRow).getByRole('button', { name: /^Complete / }));
-    await waitFor(() => expect(handlers.onToggleTask).toHaveBeenCalledWith(palpationTask));
+    await waitFor(() => expect(handlers.toggleTaskCompleted).toHaveBeenCalledWith(palpationTask));
 
     fireEvent.click(
       within(palpationRow).getByRole('button', { name: /to system calendar$/ })
     );
-    expect(handlers.onExportTaskToCalendar).toHaveBeenCalledWith(palpationTask);
+    expect(handlers.exportTasksToCalendar).toHaveBeenCalledWith([palpationTask], expect.any(String));
     fireEvent.click(within(palpationRow).getByRole('button', { name: /^Copy app link for / }));
-    expect(handlers.onCopyTaskAppLink).toHaveBeenCalledWith(palpationTask);
+    expect(handlers.copyTaskAppLink).toHaveBeenCalledWith(palpationTask);
 
     fireEvent.click(screen.getByRole('button', { name: /^Done \(/ }));
     expect(document.getElementById(`pedigree-task-${doneTask.id}`)).toBeTruthy();
@@ -369,10 +361,10 @@ describe('SpeciesDashboardScreen chore list', () => {
     const doneRow = document.getElementById(`pedigree-task-${doneTask.id}`);
     if (!doneRow) throw new Error('done row missing');
     fireEvent.click(within(doneRow).getByRole('button', { name: /^Mark / }));
-    await waitFor(() => expect(handlers.onToggleTask).toHaveBeenCalledWith(doneTask));
+    await waitFor(() => expect(handlers.toggleTaskCompleted).toHaveBeenCalledWith(doneTask));
 
     fireEvent.click(within(doneRow).getByRole('button', { name: /^Delete chore / }));
-    expect(handlers.onDeleteTask).toHaveBeenCalledWith(doneTask.id);
+    expect(handlers.deleteTask).toHaveBeenCalledWith(doneTask.id);
   });
 
   it('saves a new chore through the inline form', async () => {
@@ -387,7 +379,7 @@ describe('SpeciesDashboardScreen chore list', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save Chore' }));
 
     await waitFor(() =>
-      expect(handlers.onSaveTask).toHaveBeenCalledWith(
+      expect(handlers.saveTask).toHaveBeenCalledWith(
         expect.objectContaining({
           species: species.name,
           title: 'Soak the feed bowls',
@@ -414,7 +406,7 @@ describe('SpeciesDashboardScreen chore list', () => {
 
     await waitFor(() => expect(Element.prototype.scrollIntoView).toHaveBeenCalled());
     fireEvent.click(within(doneRow).getByRole('button', { name: /Opened from calendar \(dismiss\)/ }));
-    expect(handlers.onClearHighlightedTask).toHaveBeenCalled();
+    expect(handlers.setHighlightedTaskId).toHaveBeenCalled();
   });
 });
 
@@ -427,14 +419,14 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
 
     fireEvent.click(within(palpationRow).getByRole('button', { name: 'Palpated +' }));
     await waitFor(() =>
-      expect(handlers.onCompleteBreedingTask).toHaveBeenCalledWith(palpationTask, {
+      expect(handlers.completeBreedingTaskWithOutcome).toHaveBeenCalledWith(palpationTask, {
         kind: 'palpated_positive',
       })
     );
 
     fireEvent.click(within(palpationRow).getByRole('button', { name: 'Missed / Open' }));
     await waitFor(() =>
-      expect(handlers.onCompleteBreedingTask).toHaveBeenCalledWith(palpationTask, {
+      expect(handlers.completeBreedingTaskWithOutcome).toHaveBeenCalledWith(palpationTask, {
         kind: 'missed',
       })
     );
@@ -462,7 +454,7 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
     fireEvent.click(within(birthRow).getByRole('button', { name: 'Save & Complete' }));
 
     await waitFor(() =>
-      expect(handlers.onCompleteBreedingTask).toHaveBeenCalledWith(
+      expect(handlers.completeBreedingTaskWithOutcome).toHaveBeenCalledWith(
         birthCheckTask,
         expect.objectContaining({
           kind: 'birth_recorded',
@@ -486,7 +478,7 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
     fireEvent.click(within(birthRow).getByRole('button', { name: 'Cancel' }));
 
     expect(within(birthRow).queryByLabelText('Live Born')).toBeNull();
-    expect(handlers.onCompleteBreedingTask).not.toHaveBeenCalled();
+    expect(handlers.completeBreedingTaskWithOutcome).not.toHaveBeenCalled();
   });
 });
 
@@ -508,9 +500,9 @@ describe('SpeciesDashboardScreen empty species', () => {
 
     expect(screen.getByText(`${species.name} Workspace Hub is Ready`)).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: 'Add Testing Data' })[0]);
-    expect(handlers.onSeedSpeciesSample).toHaveBeenCalledWith(species.name);
+    expect(handlers.seedSpeciesSampleData).toHaveBeenCalledWith(species.name);
 
     fireEvent.click(screen.getByRole('button', { name: `Open ${species.name} Herd` }));
-    expect(handlers.onNavigate).toHaveBeenCalledWith('herd');
+    expect(handlers.navigate).toHaveBeenCalledWith('herd');
   });
 });

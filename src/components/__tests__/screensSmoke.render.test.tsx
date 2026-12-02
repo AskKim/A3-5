@@ -13,6 +13,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
+import { buildDashboardStoreStub } from './support/dashboardStoreStub';
 import { EconomicsLedgerScreen } from '../EconomicsLedgerScreen';
 import { BreedingScreen } from '../BreedingScreen';
 import { PedigreeScreen } from '../PedigreeScreen';
@@ -131,50 +132,14 @@ describe('SpeciesDashboardScreen', () => {
   it('renders the species hub with real cages, tasks and summaries', () => {
     render(
       <SpeciesDashboardScreen
+        store={buildDashboardStoreStub(snapshot)}
         snapshot={snapshot}
         activeData={activeData}
-        settings={settings}
         isPinned={false}
-        existingSpeciesNames={snapshot.speciesProfiles.map((profile) => profile.name)}
-        deviceId="test-device"
         onNavigate={vi.fn()}
         onOpenAnimal={vi.fn()}
-        onToggleTask={vi.fn()}
-        onCompleteBreedingTask={vi.fn()}
-        onRecalculatePostBirthTasks={vi.fn(async () => undefined)}
-        onSaveTask={vi.fn()}
-        onDeleteTask={vi.fn()}
-        onSaveCage={vi.fn()}
-        onDeleteCage={vi.fn()}
-        onAssignAnimalToCage={vi.fn()}
-        onSaveShow={vi.fn()}
-        onDeleteShow={vi.fn()}
-        onSeedSpeciesSample={vi.fn(async () => undefined)}
-        onTogglePinSpecies={vi.fn()}
-        onSaveSpecies={vi.fn()}
-        onDeleteSpecies={vi.fn()}
-        onDeleteSpeciesTestingData={vi.fn(async () => undefined)}
-        onDeleteSpeciesNonTestingData={vi.fn(async () => undefined)}
-        onDeleteAllSpeciesRecords={vi.fn(async () => undefined)}
-        onDownloadTimestampedSpeciesBackup={vi.fn(async () => undefined)}
-        onMigrateAnimalsSpecies={vi.fn()}
-        onMoveHubBlock={vi.fn()}
-        onReorderHubBlocks={vi.fn()}
-        onExportTaskToCalendar={vi.fn()}
-        onCopyTaskAppLink={vi.fn()}
-        onClearHighlightedTask={vi.fn()}
-        onClearHighlightedCage={vi.fn()}
-        onHideSummaryGrid={vi.fn()}
-        onLocateConflicts={vi.fn()}
         onOpenSettings={vi.fn()}
         onOpenImportExportHub={vi.fn()}
-        onHydrateSnapshotForExport={vi.fn(async () => snapshot)}
-        onRescheduleTask={vi.fn()}
-        onApplySmartEscalations={vi.fn()}
-        onReconcileOutboxOps={vi.fn()}
-        onResolveSyncConflict={vi.fn()}
-        onDismissSyncConflict={vi.fn()}
-        onBuildLocalDeltaJson={vi.fn(() => ({ filename: 'delta.json', content: '{}' }))}
         onOpenHealthReference={vi.fn()}
       />
     );

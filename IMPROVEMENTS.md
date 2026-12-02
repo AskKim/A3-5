@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (289 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (298 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (405)
+## Logged Improvements (417)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -422,11 +422,11 @@ npm run lint && npm run build
 - **Origin:** Session Improvement
 - **User Goal:** Support 2018+ browsers gracefully without polyfill bloat, break reload/crash loops cleanly, defer PWA updates while editing, offer low-memory DB-only exports, and keep unavailable controls visible with explanation text.
 - **Summary:** Downlevels TS/Vite build to ES2018 (2018+ devices: Chrome 68+/Safari 12+/Firefox 63+/Edge 79+) with minimal zero-bloat shims, runs an ES5 pre-flight + 3-in-60s crash-loop circuit breaker & ?emergency_reset=true hatch in index.html, switches SW updates to a manual prompt gate with controllerchange handshake and…
-- **Tracked Files:** `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.tsx`, `src/utils/es2018Shims.ts`, `src/storage/pwaUpdateManager.ts`, `src/domain/deviceCapability.ts`, `src/storage/deviceCapabilityDetector.ts`, `src/utils/webFileActions.ts`, `src/components/UnifiedBackupVaultPanel.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/App.tsx`
+- **Tracked Files:** `tsconfig.json`, `vite.config.ts`, `index.html`, `public/boot/guard.js`, `src/main.tsx`, `src/utils/es2018Shims.ts`, `src/storage/pwaUpdateManager.ts`, `src/domain/deviceCapability.ts`, `src/storage/deviceCapabilityDetector.ts`, `src/utils/webFileActions.ts`, `src/components/UnifiedBackupVaultPanel.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/App.tsx`
 
 **Automated Invariants Checked:**
 - `vite.config.ts` must contain `es2018`, `safari12`, `cssTarget`, `registerType: 'prompt'` — *Vite build must target ES2018 / Safari 12+ (2018+ browsers) with manual prompt SW activation.*
-- `index.html` must contain `__PEDIGREE_PREFLIGHT__`, `pedigree-preflight-guard`, `__PEDIGREE_BOOT_OK__`, `emergency_reset=true`, `__PEDIGREE_RECORD_BOOT_CRASH__` — *ES5 pre-flight guard, 3-in-60s crash-loop circuit breaker, and ?emergency_reset=true recovery hatch must remain intact.*
+- `public/boot/guard.js` must contain `__PEDIGREE_PREFLIGHT__`, `pedigree-preflight-guard`, `__PEDIGREE_BOOT_OK__`, `emergency_reset=true`, `__PEDIGREE_RECORD_BOOT_CRASH__` — *ES5 pre-flight guard, 3-in-60s crash-loop circuit breaker, and ?emergency_reset=true recovery hatch must remain intact.*
 - `src/utils/es2018Shims.ts` must contain `ensureEs2018Globals`, `allSettled`, `fromEntries` — *Zero-bloat ES2018 runtime shims prevent missing globalThis/allSettled/fromEntries crashes on 2018 browsers.*
 - `src/storage/pwaUpdateManager.ts` must contain `usePwaUpdateStatus`, `controllerchange`, `applyPwaUpdateNow` — *Manual Service Worker update gate and single-reload controllerchange handshake must remain intact.*
 - `src/domain/deviceCapability.ts` must contain `assessBrowserCompatibility`, `getHeavyZipExportGate` — *Pure TypeScript browser compatibility classifier and Tier 1/outdated ZIP caution gate must remain intact.*
@@ -1186,8 +1186,9 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `.env.example` must contain `# No required environment variables.` — *Keep .env.example present with zero secret placeholders to satisfy IMP-008.*
 - `.github/workflows/build-android-apk.yml` must contain `NODE_ENV: production` — *Android APK CI must force NODE_ENV=production so jsx-dev-runtime never ships in APK assets.*
-- `index.html` must contain `indexedDbAvailable`, `plus-jakarta-sans-latin.woff2` — *Preflight must allow Safari Lockdown/Private Ephemeral Mode, and the brand faces must stay self-hosted: IMP-376 replaced the async Google Fonts link with precached local files, so…*
+- `index.html` must contain `plus-jakarta-sans-latin.woff2` — *Brand faces ship from public/fonts and no Google Fonts CDN is contacted, so the page keeps its typeface offline and exposes no third-party font request.*
   - Forbidden regression: `fonts.googleapis.com`, `fonts.gstatic.com`
+- `public/boot/guard.js` must contain `indexedDbAvailable` — *Preflight must allow Safari Lockdown/Private Ephemeral Mode, and the brand faces must stay self-hosted: IMP-376 replaced the async Google Fonts link with precached local files, so…*
 - `vite.config.ts` must contain `codeSplitting`, `vendor-react`, `vendor-icons`, `vendor-sql` — *Rolldown code-splitting must isolate vendor chunks and consolidate lucide-react micro-chunks.*
 - `src/engine/binaryEncoding.ts` must contain `utf8StringToBytes`, `bytesToUtf8String`, `bytesToBase64Pure`, `base64ToBytesPure`, `dataUrlToBinary`, `binaryToDataUrl` — *Pure TS binary/base64/dataURL encoding helpers must stay decoupled from fflate and DOM.*
 - `src/storage/webSqliteAdapter.ts` must contain `PRAGMA table_info(`, `BEGIN TRANSACTION;`, `ROLLBACK;`, `this.loadSnapshotUnlocked({ lightweightPhotos: true })` — *SQLite migrations must be version-gated, PRAGMA-checked, atomic, and memory-bounded during pre-upgrade backups.*
@@ -1489,17 +1490,17 @@ npm run lint && npm run build
 - **Origin:** Session Improvement
 - **User Goal:** Eliminate transient first-load boot errors after updates or dev restarts that only disappear on manual refresh.
 - **Summary:** Hardens startup resilience across 4 layers: (1) updates `stripDevSourceMapTrailer` and `devInlineSourcemapStripPlugin` in `vite.config.ts` to strip only true EOF `sourceMappingURL` trailers and guard `Content-Length` against encoded/chunked headers;…
-- **Tracked Files:** `vite.config.ts`, `index.html`, `src/main.tsx`, `src/utils/lazyRoute.tsx`, `src/utils/__tests__/lazyRoute.test.ts`
+- **Tracked Files:** `vite.config.ts`, `index.html`, `public/boot/guard.js`, `src/main.tsx`, `src/utils/lazyRoute.tsx`, `src/utils/__tests__/lazyRoute.test.ts`
 
 **Automated Invariants Checked:**
 - `vite.config.ts` must contain `export function stripDevSourceMapTrailer`, `hasEncoding` — *Dev sourcemap stripping must only remove trailing EOF comments and skip Content-Length mutation on encoded responses.*
-- `index.html` must contain `PREBOOT_RELOAD_KEY`, `attemptOneShotPreBootReload`, `handlePreBootTransientFetchFailure` — *Pre-boot guard must separate transient module fetch/504 glitches from real ES2018 browser incompatibility and recover via cooldown-guarded reload.*
+- `public/boot/guard.js` must contain `PREBOOT_RELOAD_KEY`, `attemptOneShotPreBootReload`, `handlePreBootTransientFetchFailure` — *Pre-boot guard must separate transient module fetch/504 glitches from real ES2018 browser incompatibility and recover via cooldown-guarded reload.*
 - `src/main.tsx` must contain `hadActiveController`, `pedigree_dev_sw_cleanup_reload_ts` — *Dev startup must reload cleanly once if a stale Service Worker controller intercepted the initial boot.*
 - `src/utils/lazyRoute.tsx` must contain `isRecoverableChunkError`, `attemptOneTimeChunkReload` — *Lazy route loader and RouteErrorBoundary must detect stale chunk / 504 errors and perform a guarded clean reload instead of retrying a permanently rejected ES module entry.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep EOF-only `stripDevSourceMapTrailer` checks and `hasEncoding` guard in `vite.config.ts`.
-2. Preserve `attemptOneShotPreBootReload`, `handlePreBootTransientFetchFailure`, capture-phase script `error`, and pre-boot `unhandledrejection` handlers in `index.html`.
+2. Preserve `attemptOneShotPreBootReload`, `handlePreBootTransientFetchFailure`, capture-phase script `error`, and pre-boot `unhandledrejection` handlers in `public/boot/guard.js` (IMP-425 moved the boot guard out of the boot-locked `index.html`; the guard itself is unchanged).
 3. Preserve `hadActiveController` reload guard in `src/main.tsx`.
 4. Preserve `isRecoverableChunkError` and `attemptOneTimeChunkReload` in `src/utils/lazyRoute.tsx`.
 
@@ -3473,7 +3474,7 @@ Status:     active
 
 **Automated Invariants Checked:**
 - `vitest.config.ts` must contain `thresholds:`, `'src/components/**'`, `'src/storage/**'` — *The newest entry owns the numbers so a later ratchet does not break this one; the shape check keeps the per-area threshold block itself from being deleted.*
-- `src/components/__tests__/speciesDashboardHub.render.test.tsx` must contain `Chore view mode`, `Record `, `onReorderHubBlocks` — *The view-mode trap (no list filter while the scheduler is shown), the birth tray control and the drag reorder callback are the three seams that make this a test of the hub…*
+- `src/components/__tests__/speciesDashboardHub.render.test.tsx` must contain `Chore view mode`, `Record `, `reorderSpeciesHubBlocks` — *The view-mode trap (no list filter while the scheduler is shown), the birth tray control and the drag reorder callback are the three seams that make this a test of the hub…*
 
 **Restoration Playbook if Overwritten:**
 1. The Gantt child is mocked at `../BarnSchedulerGantt`: the boundary under test is the lazy/Suspense wrapper handing it the hub task list, and the scheduler has its own suites.
@@ -5320,8 +5321,6 @@ Status:     active
 **Automated Invariants Checked:**
 - `src/storage/localSyncChannels.ts` must contain `safeAwaitOpfsClose, safeAwaitOpfsFlush } from '@engine/storage/opfsStream'` — *The sync channel only closes and flushes handles; reaching those helpers through the app facade is what put pedigree domain code on its side of the chunk boundary.*
 - `src/storage/storageProtection.ts` must contain `import { isOpfsSupported } from '@engine/storage/opfsStream'` — *A storage guard that asks one capability question must not pull the entry chunk in to answer it, so the probe comes from the engine leaf.*
-- `scripts/chunk-cycle-allowlist.json` must contain `"offThreadWorkerClient <-> storage-sqlite <-> storage-sync"` — *A ratchet row is deleted by the change that removes its cycle; the two storage-sync rows lost theirs when the facade stopped being the only route to the leaf helpers.*
-  - Forbidden regression: `"storage-sqlite <-> storage-sync"`, `"storage-sqlite <-> storage-sync <-> storageProtection"`
 
 **Restoration Playbook if Overwritten:**
 1. Leaf helpers live in `@engine/storage/opfsStream`; the app facade `src/storage/opfsTempStream.ts` is for the temp-file API that needs pedigree UUIDs, so a consumer that needs only capability or handle hygiene imports the engine directly.
@@ -6413,7 +6412,7 @@ Status:     active
 
 ## 2026-12-01 — The Per-File Entries Stop Carrying Their Own Prose
 Why:        The registry payload grows with every entry because prose is the bulk of it. Establish the seam in S1, then move the per-file entries first so the pattern — and the gate that proves the ledger did not change — is settled before the five…
-Changed:    `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/imp-310.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `scripts/registry-entries.ts`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/domain/__tests__/improvementRegistry.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Changed:    `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/imp-310.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/registry-part-02.ts`, `src/domain/improvements/registry-part-03.ts`, `src/domain/improvements/registry-part-04.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/types.ts`, `src/domain/improvementRegistry.ts`, `scripts/registry-entries.ts`, `scripts/regen-ledgers.ts`, `scripts/verify-improvements.ts`, `scripts/verify-chunk-graph.ts`, `scripts/chunk-budget.json`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/domain/__tests__/improvementRegistry.test.ts`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
@@ -6430,8 +6429,6 @@ Status:     active
 - `src/domain/improvements/registry-part-03.ts` must contain `export const REGISTRY_PART_03: ImprovementEntry[]` — *S4 moved IMP-035…IMP-051 prose out; the token guards against an inline field returning to the frozen part.*
   - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
 - `src/domain/improvements/registry-part-04.ts` must contain `export const REGISTRY_PART_04: ImprovementEntry[]` — *Same guard for IMP-052…IMP-068, whose prose now lives in `improvements/prose/`.*
-  - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
-- `src/domain/improvements/registry-part-05.ts` must contain `export const REGISTRY_PART_05: ImprovementEntry[]` — *The last frozen part (IMP-069…IMP-308) is now prose-free too, so the data chunk holds ids, titles, files and invariants only.*
   - Forbidden regression: `    summary:`, `    userIntent:`, `    restorePlaybook:`
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"ledger-prose"` — *`dataChunkKiB` keeps its shape token because its ceiling is derived from registry source, and `"ledger-prose"` must stay listed in `dataChunks` — the moment the lazy prose chunk…*
 
@@ -6519,7 +6516,7 @@ Status:     active
 - `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIOS`, `typescriptSourceBytes`, `dataChunkCeilings` — *The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"dataChunks": [` — *The chunk is still named and its last measurement still recorded, so a reader can see what the ceiling was derived against; the number is no longer what the gate enforces.*
 - `scripts/README.md` must contain `derived from the registry source size` — *The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.*
-- `docs/plans/handoff-structural-debt.yaml` must contain `In use, not dead`, `developmentScreenStoreProps.ts` — *That plan instructed a chat to adopt or delete a layer three builders already import; the corrected premise is what stops the deletion from being attempted.*
+- `src/components/speciesDashboardStoreProps.ts` must contain `bindSpeciesDashboardActions` — *That plan instructed a chat to adopt or delete a layer three builders already import; the corrected premise is why it was adopted instead of deleted.…*
 
 **Restoration Playbook if Overwritten:**
 1. Remember the ceiling is derived: never re-add a numeric `dataChunkKiB` token to a registry entry, and never raise `scripts/chunk-budget.json` to make one entry pass.
@@ -7059,3 +7056,205 @@ Status:     active
 1. To put a row back in the queue, remove it from nothing — it is already listed: drop it from `HUMAN_REGISTER_BYPASS.except` instead, which re-waives it, and add it back to `except` to return it to the queue.
 2. To un-waive the whole pin, delete `HUMAN_REGISTER_BYPASS` and the two page imports; the gate then fails on the missing constant, which is the intended signal to re-derive the queue by hand rather than by memory.
 3. Never tick a row to clear the page: a tick is a claim that the work happened, and `release.yml` still prints the owner checks — the waiver is the `allow_unacked` setting at dispatch, not a tick.
+
+## 2026-12-02 — The Crash Screen Says Why The Workspace Copy Is Missing
+Why:        The crash screen exists to rescue the user’s data, and it was silently shipping an empty support bundle when its own rescue read failed: support could not tell an empty workspace from a broken read, and the user had nothing to report…
+Changed:    `src/components/CrashErrorBoundary.tsx`, `src/storage/storageProtection.ts`, `src/domain/supportBundle.ts`, `src/components/__tests__/crashErrorBoundarySupportSnapshot.render.test.tsx`, `src/domain/improvements/claims/IMP-422.json`, `src/domain/improvements/entries/imp-422.ts`, `src/domain/improvements/prose/imp-422.ts`, `docs/plans/handoff-error-logging.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/CrashErrorBoundary.tsx` must contain `Support snapshot unavailable`, `snapshotOmissionReason`, `omissionReason` — *The crash screen is the last surface that can tell the user their records were not attached; the omission reason and its diagnostic are what stop an unreadable backup from reading…*
+- `src/domain/supportBundle.ts` must contain `Workspace Data:     Omitted —`, `snapshotOmissionReason` — *The report is the member a support reader actually opens, so the omission has to be printed there rather than inferred from a missing data file.*
+- `src/storage/storageProtection.ts` must contain `Rolling snapshot backup could not be read`, `logDiagnosticEvent` — *A rolling backup that fails to read is data loss the caller must be able to see; returning null without a diagnostic is the swallow this entry closes.*
+- `src/components/__tests__/crashErrorBoundarySupportSnapshot.render.test.tsx` must contain `Support snapshot unavailable`, `Workspace Data:     Omitted —`, `no rolling backup was found` — *The test holds both halves of the contract: the diagnostic is recorded and the bundle names the omission, so neither half can be dropped in a later refactor.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the fallback order adapter first, rolling backup second — the omission reason is the only addition to that path.
+2. Keep `Support snapshot unavailable` on the `logDiagnosticEvent` call and `Workspace Data:     Omitted —` in `formatSupportReportText`: the render test asserts both, and they are the only record that the bundle is incomplete.
+3. A real read failure in `loadRollingSnapshotBackup` must stay logged; returning `null` without a diagnostic is the regression this entry exists to prevent.
+
+## 2026-12-02 — Every Way the Export Canary Fails Now Says Why
+Why:        The owner asked for the coverage ratchet to keep moving while a broader token was being minted, and the plan named this file's canary paths as its next slice.
+Changed:    `src/storage/__tests__/opfsExportCanary.test.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/opfsExportCanary.test.ts` must contain `'OPFS canary probe could not be read back after writing.'`, `'Canary format header mismatch after OPFS read-back.'`, `vi.stubGlobal('document'`, `shouldRunExportCanary` — *Each substring pins one branch that was dark: the empty read-back, the verifier-supplied reason, the hidden-tab skip (a stubbed document, because the suite runs in node) and the…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the hidden-tab case on `vi.stubGlobal('document', …)`: the storage suites run in the node environment, so referencing `document` directly throws before the guard under test is reached.
+2. Keep the empty read-back and format cases driven through `corruptCanaryReads`, which wraps the in-memory root so the write is real and only the read-back is transformed; faking the whole OPFS would test the fake instead of the canary.
+3. If `runOpfsExportCanary` gains a policy argument, re-measure before touching any floor — the skip-heavy-ZIP flag is still uncovered because the tier comes from `detectCurrentDeviceCapability()` and cannot be driven honestly from this suite.
+
+## 2026-12-02 — The Rules Keep Their Meaning And Lose Their Wall
+Why:        The owner said assistants had started hesitating at the reading list because the master prompt and its associated files had grown long, and asked how to optimise and improve those files — plus the very long page files such as index.html —…
+Changed:    `AGENTS.md`, `GEMINI.md`, `docs/agent/AGENT_READING_MAP.md`, `docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`, `docs/agent/PLAN_LIFECYCLE.md`, `docs/README.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `docs/agent/AGENT_READING_MAP.md`, `docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`, `gate row on the landed tip` — *Two pointers and one rule. A moved section that leaves no pointer is a deleted rule, so the pointer is pinned beside the surviving hard stop;…*
+- `GEMINI.md` must contain `docs/agent/PLAN_LIFECYCLE.md`, `PLANS: mine=`, `npm run handoff:sync` — *The file Gemini auto-loads must still teach the status line, the block-boundary sync and where the claim mechanics went — otherwise the pointer is the only copy a Gemini session…*
+- `docs/agent/AGENT_READING_MAP.md` must contain `Skip these`, `40,960 B`, `npm run rules:load` — *The map is only worth having if it names what to skip, states the budget the always-loaded file is held to, and points at the one command that proves the rules were loaded.…*
+
+**Restoration Playbook if Overwritten:**
+1. To undo the split, move the body of `docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md` back under the live-hosting section of `AGENTS.md` and the body of `docs/agent/PLAN_LIFECYCLE.md` back under `GEMINI.md` § Startup Check, then delete the pointers. Expect `verify:agent-config` to pass either way: it checks that the pointers and needles exist, not which file holds the prose.
+2. Never shrink these files by deleting a rule. The pinned tokens (`Hosting plumbing is live infrastructure`, `An explicit request is required`, `Releases and tags are the owner's own procedures`, `held_by:`, `--parent handoff-<parent>`, `--with-children`) are checked by `verify:improvements` and `verify:prompts` precisely because a rewrite dropped them once.
+3. The next candidates, in this order, are `index.html` (31,326 B with 456 lines of inline preflight script and 165 lines of inline CSS, boot-locked and needing `npm run relock:boot -- --write`) and `src/components/SpeciesDashboardScreen.tsx` (4,835 lines, protected by the Alpha 2 no-unrequested-refactor rule and so needing an explicit request).
+
+## 2026-12-02 — The Boot Guard And First-Paint CSS Leave The Boot-Locked Page
+Why:        After the rules files were slimmed down, the owner named index.html as the next long file to improve and said to proceed as I saw fit.
+Changed:    `index.html`, `public/boot/guard.js`, `public/boot/first-paint.css`, `scripts/chunk-budget.json`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/claims/IMP-425.json`, `src/domain/improvements/entries/imp-425.ts`, `src/domain/improvements/prose/imp-425.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `index.html` must contain `/boot/guard.js`, `/boot/first-paint.css`, `PRERENDER_INTRO_START` — *The two external tags and the prerender marker are the whole split: a missing script tag loses the crash screen, a missing stylesheet ships an unstyled first paint, and a missing…*
+- `public/boot/guard.js` must contain `pedigree_boot_crash_ts`, `MAX_CRASHES`, `.pedigree-static-intro` — *The moved file must still own the crash-window bookkeeping and the static-intro cleanup; an extraction that keeps the tag but drops these is a silently weaker boot guard.*
+- `public/boot/first-paint.css` must contain `.pedigree-preflight-card`, `.pedigree-static-intro` — *Both first-paint surfaces are styled here — the no-JavaScript card and the crawlable introduction — so this sheet is what keeps them readable before React runs.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo the split, paste the body of `public/boot/guard.js` back between `<script>` and `</script>` in the same place in `index.html`, and the body of `public/boot/first-paint.css` back inside a `<style>` block where the stylesheet link now sits; then delete the two files and run `npm run relock:boot -- --write` followed by `npm run build` and `npm run verify:chunks`.
+2. Keep the guard a classic, synchronous, non-deferred script after `#root`: it registers the error and rejection handlers and inspects the boot markers before `/src/main.tsx` runs, so a module import or a `defer` attribute changes when the crash screen can see a failure.
+3. Do not drop the two inline JSON-LD blocks: `scripts/vite-plugin-csp.ts` refuses to emit a policy with no inline hash, and those blocks are what keep `script-src` hash-based.
+4. If either preflight file is removed, the precache count falls by one per file — re-record the budget with `npx tsx scripts/verify-chunk-graph.ts --write-budget` instead of editing `scripts/chunk-budget.json` by hand.
+
+## 2026-12-02 — The Largest Registry Part Starts Giving Its Entries Their Own Files
+Why:        The owner asked which long files still needed work, then asked for those targets to be put into a handoff so they can be worked one by one, and for me to start on one.
+Changed:    `docs/plans/handoff-file-size.yaml`, `scripts/audit-layers.ts`, `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/imp-069.ts`, `src/domain/improvements/entries/imp-078.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/README.md`, `src/domain/improvements/claims/IMP-426.json`, `src/domain/improvements/entries/imp-426.ts`, `src/domain/improvements/prose/imp-426.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvementRegistry.ts` must contain `...NEW_ENTRIES` — *The assembler is where a retired part would be re-attached, so forbidding its path there is the durable form of the guard the part-file token used to be;…*
+  - Forbidden regression: `registry-part-05`
+- `src/domain/improvements/entries/imp-069.ts` must contain `export const IMP_069: ImprovementEntry`, `id: 'IMP-069'` — *The migrated module is what the registry now imports for that entry — if its export name or id drifts, the registry either fails to compile or silently shows the wrong record…*
+- `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The plan is the only place that says which batches may proceed without further permission and which files still need the owner to name them;…*
+
+**Restoration Playbook if Overwritten:**
+1. To undo one migrated entry, delete `src/domain/improvements/entries/imp-NNN.ts` and paste its object back into `REGISTRY_PART_05`, then run `npm run regen:entries` and `npm run regen:ledgers`; the render must be unchanged again, which is the same proof that the move in the other direction was lossless.
+2. Never edit an entry while moving it: not the id, not the title, not an invariant, not a `files` path. If the ledger render changes, an entry or its prose was altered in transit — fix that rather than accepting the new render.
+3. Keep `prose/imp-NNN.ts` in place and untouched during the move; `verify:entries` fails when an entry has no prose module or when a prose module has no entry behind it.
+4. Add the inventory bullet for each migrated file before running `npx tsx scripts/verify-inventory.ts --write`, otherwise the counts and the bullet list disagree and the gate names the missing bullet.
+
+## 2026-12-02 — Zero Circular Chunks: Ownership Fixed At The Import, Allowlist Emptied
+Why:        The owner queued the structural-debt handoff for after the v3 tag; this run picked it up and worked its first block.
+Changed:    `vite.config.ts`, `src/storage/offThreadWorkerClient.ts`, `src/storage/capturedIdeasStore.ts`, `src/domain/importers/conflictResolver.ts`, `scripts/chunk-cycle-allowlist.json`, `scripts/chunk-budget.json`, `src/storage/__tests__/postImportHardening.test.ts`, `src/domain/improvements/claims/IMP-427.json`, `src/domain/improvements/entries/imp-427.ts`, `src/domain/improvements/prose/imp-427.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/chunk-cycle-allowlist.json` must contain `[]` — *The ratchet is empty because the graph is: a cycle key can only come back as a new failure, never as a re-recorded allowance.*
+  - Forbidden regression: `<->`
+- `scripts/chunk-budget.json` must contain `"chunkCount": 118`, `"staticEdges": 645` — *Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.*
+- `src/storage/offThreadWorkerClient.ts` must contain `from '@engine/storage/opfsStream'` — *Importing the facade here is what made offThreadWorkerClient and storage-sqlite import each other; the engine module carries the same helpers without the domain generator.*
+  - Forbidden regression: `'./opfsTempStream'`
+- `src/storage/capturedIdeasStore.ts` must contain `from '@engine/storage/opfsStream'` — *The ideas store only needs OPFS read/purge helpers, so the facade import was a one-way edge into the sqlite chunk for no behaviour.*
+  - Forbidden regression: `'./opfsTempStream'`
+- `src/domain/importers/conflictResolver.ts` must contain `isSampleTestingId` — *A production importer that pulls the 3,000-line demo generator cannot be reasoned about separately; the predicate lives in models.ts.*
+  - Forbidden regression: `from '../sampleData'`
+- `vite.config.ts` must contain `sqliteIdbPersistence`, `sqliteRowMappers`, `taskMaster`, `cloudAppFolderSync` — *The four groupings are the fix for the remaining cycles; dropping one from its group rebuilds the cycle without failing a type check.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo, restore the six module placements in `vite.config.ts` (the `storage-sqlite` and `domain-foundations` `test` patterns) and point `offThreadWorkerClient`, `capturedIdeasStore` and `conflictResolver` back at their previous imports; then run `npm run build` and `npm run verify:chunks -- --write-allowlist` to re-record whatever cycles that reintroduces.
+2. Keep the `storage/opfsTempStream` facade in place: it wires the domain UUID generator for the worker entry (`archiveAndImport.worker.ts`), which is why it still exists after the two callers moved.
+3. Re-record budgets only from a build: `npx tsx scripts/verify-chunk-graph.ts --write-budget`, never a hand edit, and never add an allowlist row to make a cycle pass.
+
+## 2026-12-02 — One Claim Rule Every Platform Reads, And A Gate That Compares Wording
+Why:        The owner asked for the audit to be more than a report: push the prompt revision, fix the three HIGH findings properly rather than restating them, and land it all on main.
+Changed:    `AGENTS.md`, `CLAUDE.md`, `.clinerules`, `.roorules`, `.windsurfrules`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.cursor/rules/engine-and-features.mdc`, `.cursor/rules/android-wrapper.mdc`, `.github/instructions/engine-and-features.instructions.md`, `.github/instructions/android-wrapper.instructions.md`, `scripts/verify-agent-config.ts`, `prompts/master_system_prompt.md`, `src/domain/improvements/claims/IMP-428.json`, `src/domain/improvements/entries/imp-428.ts`, `src/domain/improvements/prose/imp-428.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `plans:claim -- claim|touch|release`, `8-hour window`, `--force` — *The canonical claim bullet: without the release path and the heartbeat, a hold either never frees or frees silently, which is the collision the rule exists to stop.*
+- `.cursor/rules/project.mdc` must contain `- **Claim before you start`, `PLAN_LIFECYCLE.md` — *A copy with the claim command but no lifecycle pointer leaves the child-claim and release mechanics unreadable on that platform.*
+- `scripts/verify-agent-config.ts` must contain `AGREED_BULLETS`, `SCOPED_FILES`, `CONTRADICTIONS`, `BINDING_FILES`, `statement` — *The five new checks are the fix: word-for-word agreement, scoped-carrier pointers, reversed instructions, the binding carrier set, and a statement test that refuses a hard stop…*
+- `prompts/master_system_prompt.md` must contain `plans:claim -- claim|touch|release`, `8-hour window`, `--force`, `BOOT_ENTRY_LOCK_CHECKSUMS` — *Every platform loads this file and Aider loads it on every request; it was outside AGENT_FILES, so an agent that trusted it learned no claim rule while the gate stayed green.*
+- `.cursor/rules/engine-and-features.mdc` must contain `**Canonical source:** `AGENTS.md` §3` — *A path-scoped file with no canonical pointer survives an edit to AGENTS.md §3 while still teaching the old boundary.*
+- `.github/instructions/android-wrapper.instructions.md` must contain `**Canonical source:** `AGENTS.md` §2` — *Same failure mode on the wrapper side; §2 is where the thin-shell rule lives, so the pointer names that section rather than a generic file.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo the claim rule, remove the claim bullet from the seven copies and `AGENTS.md` §8 and drop `AGREED_BULLETS` and the `claim` invariant from `scripts/verify-agent-config.ts`; the old gate will then accept a carrier that never teaches the protocol.
+2. To undo the scoped coverage, remove `SCOPED_FILES` and the 1d-scoped loop from the gate, and delete the `**Canonical source:**` line from the four `.mdc` / `.instructions.md` files.
+3. To undo the contradiction check only, delete `CONTRADICTIONS` and loop 1g; keep `AGREED_BULLETS`, because it is what stops a paraphrase from weakening the claim rule.
+4. After any edit to the gate, run `npm run rules:load` (the receipt digests `AGENTS.md`, `GEMINI.md` and the master prompt) and then `npm run verify:agent-config`.
+
+## 2026-12-02 — The Species Hub Takes The Store Facades, Not Forty-Six Props
+Why:        The builders stopped the shell from knowing which store key fed which prop, but the screen still received forty-six callbacks it could not distinguish from the shell's own, and every new panel prop had to be threaded through the builder…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboardStoreProps.ts`, `src/components/routes/dashboard.tsx`, `src/components/__tests__/support/dashboardStoreStub.ts`, `src/components/__tests__/speciesDashboardStoreProps.test.tsx`, `src/components/__tests__/speciesDashboardHub.render.test.tsx`, `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`, `src/components/__tests__/moduleGating.render.test.tsx`, `src/components/__tests__/screensSmoke.render.test.tsx`, `src/components/README.md`, `docs/plans/handoff-store-facade-adoption.yaml`, `src/domain/improvements/claims/IMP-429.json`, `src/domain/improvements/entries/imp-429.ts`, `src/domain/improvements/prose/imp-429.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/SpeciesDashboardScreen.tsx` must contain `store: SpeciesDashboardStore;`, `} = bindSpeciesDashboardActions(store, snapshot);` — *The screen takes the facade door and asks the seam for its adapter calls; the optional flat action prop is what the old forty-six-attribute interface looked like, so its return is…*
+  - Forbidden regression: `onCompleteBreedingTask?: (`
+- `src/components/speciesDashboardStoreProps.ts` must contain `export type SpeciesDashboardStore = Pick<`, `export function bindSpeciesDashboardActions`, `from '../hooks/workspaceStore/storeFacades'` — *The screen's door is a Pick of the store rather than the whole surface, and the adapters live in one exported function: accepting `WorkspaceStore` here would put every key back in…*
+- `src/components/routes/dashboard.tsx` must contain `buildSpeciesDashboardScreenProps({` — *The route hands the builder its sources; the species the hub is on now comes from the store, so a route-level species name would be a second copy of it.*
+  - Forbidden regression: `activeSpeciesName`
+- `src/components/__tests__/speciesDashboardStoreProps.test.tsx` must contain `toHaveBeenCalledWith(SPECIES`, `showHomeSummaryGrid: false }, { silent: true }` — *The species forwarding and the silent settings patch are the two adapters a typecheck cannot protect; the test is what stops them drifting after the move into the screen.*
+- `src/components/__tests__/support/dashboardStoreStub.ts` must contain `export function buildDashboardStoreStub` — *One stub for the four render suites keeps the facade door honest: a store key the hub gains or loses fails to compile here before any suite runs.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep `SpeciesDashboardStore` a `Pick` of the facades, never a widening to `WorkspaceStore`: the narrow type is what makes the stub and the screen agree on the hub's surface.
+2. Keep the adapters in `bindSpeciesDashboardActions`; a `void` wrapper written inline at a call site is how one action ends up maintained as two copies.
+3. Run `npm run verify:facades` and `npm run verify:contract` after touching the seam, and the five hub suites (`speciesDashboardStoreProps`, `speciesDashboardHub`, `speciesDashboardCageAndShow`, `moduleGating`, `screensSmoke`) before landing.
+
+## 2026-12-02 — The Import/Export Hub Gets Its Store Builder Too
+Why:        Finish the structural-debt handoff completely: the chunk-cycle ratchet was already emptied, and the remaining row was the facade adoption, whose dashboard half landed concurrently as IMP-429.
+Changed:    `src/components/importExportHubStoreProps.ts`, `src/components/routes/importExport.tsx`, `src/components/README.md`, `MODULES.md`, `src/domain/humanAttentionRegister.ts`, `docs/plans/handoff-structural-debt.yaml`, `src/domain/improvements/claims/IMP-430.json`, `src/domain/improvements/entries/imp-430.ts`, `src/domain/improvements/prose/imp-430.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/routes/importExport.tsx` must contain `buildImportExportHubStoreProps({` — *The route hands the builder its sources, not the 25 hub attributes; the hand-wired settings patch coming back is the state this entry replaces.*
+  - Forbidden regression: `onUpdateSettings={(patch, options) => {`
+- `src/components/importExportHubStoreProps.ts` must contain `export function buildImportExportHubStoreProps`, `export type ImportExportHubStore = Pick<`, `from '../hooks/workspaceStore/storeFacades'` — *The door must stay a narrow Pick mapped through the facades; accepting the whole store would put every key back in reach of the hub, which is what the facade gate exists to stop.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo, put the 25 attributes back in `src/components/routes/importExport.tsx` and delete `src/components/importExportHubStoreProps.ts`, then regenerate `MODULES.md` with `npx tsx scripts/list-modules.ts --write` and drop the README row.
+2. Keep the settings patch wrapped in `void`: `updateSettings` returns a promise and the hub prop type is `void`, so a direct pass-through would change what the screen receives even though the call is the same.
+3. Leave the three slice providers in the route. Moving them into the builder turns a selection seam into a component tree and gives the hub provider state it never asked for.
+
+## 2026-12-02 — Seventy-Six More Fixes Leave the Largest Registry Part
+Why:        The owner asked for the remaining long files to be worked through from a handoff, starting wherever I chose; this is the second slice of the first row.
+Changed:    `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/imp-079.ts`, `src/domain/improvements/entries/imp-155.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/README.md`, `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/README.md`, `src/domain/improvements/claims/IMP-431.json`, `src/domain/improvements/entries/imp-431.ts`, `src/domain/improvements/prose/imp-431.ts`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvementRegistry.ts` must contain `...NEW_ENTRIES` — *The assembler is where a retired part would be re-attached, so forbidding its path there is the durable form of the guard the part-file token used to be;…*
+  - Forbidden regression: `registry-part-05`
+- `src/domain/improvements/entries/imp-155.ts` must contain `export const IMP_155: ImprovementEntry`, `id: 'IMP-155'` — *The last id in the slice is the one a scripted move is most likely to truncate; pinning its export and id proves the range closed cleanly.*
+- `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The handoff is the only record of which work may proceed without a further request; losing the §5.1 split would let an agent start on a protected screen on its own.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo a single entry, delete `src/domain/improvements/entries/imp-NNN.ts` and paste its object back into `REGISTRY_PART_05` between the ids on either side, then run `npm run regen:entries` and `npm run regen:ledgers`; the render must come back unchanged, which is the same proof in the other direction.
+2. Never let a move renumber an id or edit a prose module: `verify:improvements` compares the ledger against the registry, and the only acceptable diff after a migration slice is the count lines and the new slice entry.
+3. The move is a dedent, not a reformat — if a migrated object stops matching its original minus two spaces per line, fix the migration rather than the ledger.
+4. Keep the inventory bullets and the counts in step: add the bullets first, then run `npx tsx scripts/verify-inventory.ts --write`, or the gate names the file whose count disagrees.
+
+## 2026-12-02 — Another Seventy-Seven Fixes Leave the Largest Registry Part
+Why:        The owner asked for the remaining long files to be worked through from a handoff; this is the third slice of its first row.
+Changed:    `src/domain/improvements/registry-part-05.ts`, `src/domain/improvements/entries/imp-156.ts`, `src/domain/improvements/entries/imp-232.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/README.md`, `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/README.md`, `src/domain/improvements/claims/IMP-432.json`, `src/domain/improvements/entries/imp-432.ts`, `src/domain/improvements/prose/imp-432.ts`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvementRegistry.ts` must contain `...NEW_ENTRIES` — *The assembler is where a retired part would be re-attached, so forbidding its path there is the durable form of the guard the part-file token used to be;…*
+  - Forbidden regression: `registry-part-05`
+- `src/domain/improvements/entries/imp-232.ts` must contain `export const IMP_232: ImprovementEntry`, `id: 'IMP-232'` — *The last id of the slice is where a scripted range is most likely to stop early; pinning its export and id proves the range closed on the id it claimed to.*
+- `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The handoff records which work needs a further request; losing the §5.1 split would let an agent start on a protected screen by itself.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo one entry, delete `src/domain/improvements/entries/imp-NNN.ts` and paste its object back into `REGISTRY_PART_05` between its neighbours, then run `npm run regen:entries` and `npm run regen:ledgers`; the render must come back unchanged.
+2. A move never renumbers an id and never edits a prose module — if the ledger changes beyond the counts and the slice entry, an object was altered in transit, so fix the migration rather than accepting the render.
+3. Add the inventory bullets before `npx tsx scripts/verify-inventory.ts --write`, or the gate names the file whose count disagrees.
+
+## 2026-12-02 — The Last Registry Part Is Deleted, Not Just Shrunk
+Why:        The owner asked for the remaining long files to be worked through from a handoff; this closes its first row by deleting the largest file in the repository.
+Changed:    `src/domain/improvements/registry-part-05.ts`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-233.ts`, `src/domain/improvements/entries/imp-309.ts`, `src/domain/improvements/entries/imp-379.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/entries/README.md`, `src/domain/improvements/prose/index.ts`, `src/domain/improvements/prose/README.md`, `src/domain/improvements/README.md`, `src/domain/improvements/claims/IMP-433.json`, `src/domain/improvements/entries/imp-433.ts`, `src/domain/improvements/prose/imp-433.ts`, `docs/plans/handoff-file-size.yaml`, `AGENTS.md`, `GEMINI.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/domain/improvementRegistry.ts` must contain `...NEW_ENTRIES` — *The assembler is the one place a retired part could be re-attached; forbidding its path there keeps the deletion real, while `...NEW_ENTRIES` proves the per-file entries are still…*
+  - Forbidden regression: `registry-part-05`
+- `src/domain/improvements/entries/index.ts` must contain `GENERATED by `npm run regen:entries`` — *With every legacy part gone this generated index is the whole registry; a hand edit here would be an entry that no module owns.*
+- `docs/plans/handoff-file-size.yaml` must contain `registry-part-05.ts`, `AGENTS.md` §5.1` — *The handoff records that row 2 is done and which rows still need the owner to name the file; losing that split is how an agent starts on a protected screen alone.*
+
+**Restoration Playbook if Overwritten:**
+1. To bring a part back, create `registry-part-05.ts` exporting `REGISTRY_PART_05: ImprovementEntry[]`, paste the objects in id order, re-add its import and spread in `src/domain/improvementRegistry.ts`, and delete the `entries/imp-NNN.ts` modules it takes over; then run `npm run regen:entries` and `npm run regen:ledgers` — the render must be unchanged, which is the proof either direction of a move.
+2. `verify:entries` rejects a duplicate id across parts and modules, so never add an object to a new part without deleting the module that holds it.
+3. Keep `AGENTS.md` and `GEMINI.md` pointing at `entries/imp-<NNN>.ts`: a rule that still says `registry-part-*.ts` sends the next chat to a file whose last entry already moved.
+4. If a retired part is ever re-attached, IMP-426 and IMP-431 fail first — that is the guard working, not a broken entry: update those invariants to name the new structure and record why in a new entry.

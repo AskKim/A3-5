@@ -87,7 +87,7 @@
       "type": "REUSABLE",
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
-      "instruction": "read-only multi-agent rule audit (drift, invariant coverage, citation integrity, per-request context cost); writes `reports/agent-optimization-audit.md` plus one `_triage.md` line and edits no rule file",
+      "instruction": "read-only multi-agent rule audit (drift, invariant coverage including scoped carriers, claim/concurrency safety, citation integrity, per-request context cost read from the gate's own budget, gate holes); may run `npm run rules:load` and `npm run verify:agent-config` as evidence; writes `reports/agent-optimization-audit.md` plus one `_triage.md` line and edits no rule file",
       "description": "Rule-file drift and multi-agent readiness audit."
     },
     {
