@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (470)
+## Logged Improvements (474)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3014,4 +3014,28 @@ Status:     active
 Id:         IMP-500
 Why:        The shows heading carried the Add Show control and the block's drag affordance above a long list of show rows. Lifting it keeps a change to that row from meaning a scroll past every show, and leaves the editor and the row list as their own…
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowsHeader.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-500.json`, `src/domain/improvements/entries/imp-500.ts`, `src/domain/improvements/prose/imp-500.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Sync Channels Leave Transaction Arms To One Runner
+Id:         IMP-501
+Why:        Keep transaction tracking in one place, so a call site cannot replace the untracking arms by accident and the two legitimate non-default settlements are stated instead of hand-coded.
+Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/runTrackedTx.test.ts`, `src/domain/improvements/entries/imp-501.ts`, `src/domain/improvements/prose/imp-501.ts`, `src/domain/improvements/claims/IMP-501.json`
+Status:     active
+
+## 2026-12-02 — Dialogs Share One Shell
+Id:         IMP-502
+Why:        Make the modal contract one component, so a new dialog cannot forget `aria-modal`, the focus target or the backdrop rule, and a change to the shell reaches every dialog at once.
+Changed:    `src/components/DialogShell.tsx`, `src/components/__tests__/DialogShell.test.tsx`, `src/components/WipedStorageRecoveryModal.tsx`, `src/components/SpeciesMigrationModal.tsx`, `src/components/SpeciesEditorModal.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/components/PWAInstallButton.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/MileageTaxPanel.tsx`, `src/domain/improvements/entries/imp-502.ts`, `src/domain/improvements/prose/imp-502.ts`, `src/domain/improvements/claims/IMP-502.json`
+Status:     active
+
+## 2026-12-02 — The Component Suites Share One ActiveSpeciesData Builder
+Id:         IMP-503
+Why:        Keep the per-species test view in one place, so a change to `ActiveSpeciesData` cannot leave ten drifting fixtures that compile but quietly disagree.
+Changed:    `src/components/__tests__/activeSpeciesDataFixture.ts`, `src/components/__tests__/clientCrm.render.test.tsx`, `src/components/__tests__/clientCrm.deep.render.test.tsx`, `src/components/__tests__/screensSmoke.render.test.tsx`, `src/components/__tests__/reportsJournalBench.render.test.tsx`, `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`, `src/components/__tests__/speciesPanels.render.test.tsx`, `src/components/__tests__/speciesDashboardHub.render.test.tsx`, `src/components/__tests__/moduleGating.render.test.tsx`, `src/components/__tests__/judgeNotebook.render.test.tsx`, `src/components/__tests__/economicsLedger.render.test.tsx`, `src/components/__tests__/pedigreeExplorer.render.test.tsx`, `src/components/__tests__/journalScreen.deep.render.test.tsx`, `src/components/__tests__/feedLedger.render.test.tsx`, `src/components/__tests__/breedingScreen.deep.render.test.tsx`, `src/components/__tests__/herdRegistry.render.test.tsx`, `src/domain/improvements/entries/imp-503.ts`, `src/domain/improvements/prose/imp-503.ts`, `src/domain/improvements/claims/IMP-503.json`
+Status:     active
+
+## 2026-12-02 — The Cages List Body Moves Out
+Id:         IMP-504
+Why:        This was the largest piece left in the screen and the one every housing edit passes through. Lifting it whole keeps edit mode, the assign flow and the over-capacity prompt travelling together, so the screen composes instead of carrying 255…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesCagesList.tsx`, `src/components/speciesDashboard/CageOccupantChips.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-504.json`, `src/domain/improvements/entries/imp-504.ts`, `src/domain/improvements/prose/imp-504.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
