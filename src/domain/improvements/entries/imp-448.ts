@@ -31,6 +31,9 @@ export const IMP_448: ImprovementEntry = {
   files: [
     'scripts/verify-reflow-browser.ts',
     'scripts/README.md',
+    'scripts/chunk-budget.json',
+    'src/components/HomeSpeciesScreen.tsx',
+    'src/components/speciesDashboard/SpeciesPulseStrip.tsx',
     'prompts/preflight/uni/reports/ci-health.md',
     'prompts/preflight/uni/reports/a11y-check.md',
     'prompts/preflight/uni/reports/a11y-baseline.md',

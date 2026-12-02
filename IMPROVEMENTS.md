@@ -7455,7 +7455,7 @@ Status:     active
 
 ## 2026-12-02 — The Reflow Sweep Finishes All 24 Measurements, And Its Font Crash Is Named
 Why:        The owner asked for the campaign’s last red gate to be repaired as a robustness problem first, and for the reports to record what was actually observed rather than defaulting to `UNVERIFIED`.
-Changed:    `scripts/verify-reflow-browser.ts`, `scripts/README.md`, `prompts/preflight/uni/reports/ci-health.md`, `prompts/preflight/uni/reports/a11y-check.md`, `prompts/preflight/uni/reports/a11y-baseline.md`, `prompts/preflight/uni/reports/_triage.md`, `src/domain/improvements/entries/imp-448.ts`, `src/domain/improvements/prose/imp-448.ts`, `src/domain/improvements/rationales.ts`, `src/domain/improvements/claims/IMP-448.json`, `IMPROVEMENTS.md`
+Changed:    `scripts/verify-reflow-browser.ts`, `scripts/README.md`, `scripts/chunk-budget.json`, `src/components/HomeSpeciesScreen.tsx`, `src/components/speciesDashboard/SpeciesPulseStrip.tsx`, `prompts/preflight/uni/reports/ci-health.md`, `prompts/preflight/uni/reports/a11y-check.md`, `prompts/preflight/uni/reports/a11y-baseline.md`, `prompts/preflight/uni/reports/_triage.md`, `src/domain/improvements/entries/imp-448.ts`, `src/domain/improvements/prose/imp-448.ts`, `src/domain/improvements/rationales.ts`, `src/domain/improvements/claims/IMP-448.json`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
