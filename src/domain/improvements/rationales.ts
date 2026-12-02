@@ -3264,4 +3264,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The dashboard must mount the extracted card with the same recalc and navigation handlers, or the stale-chore shift silently loses its lock.',
   'IMP-492#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
     'The render test proves the extracted pairings card still appears inside the hub under its Active Pairings heading.',
+  'IMP-493#src/components/speciesDashboard/SpeciesCagesHeader.tsx#1':
+    'The cages header and its toolbar are exported on their own so the housing view can be rendered without the hub, while every toggle and dialog flag stays with the screen.',
+  'IMP-493#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted header with the same view-mode and board handlers; an inline copy is how the tested toolbar and the shipped one drift.',
+  'IMP-493#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test proves the extracted header still shows its housing-mode control and Add Location action inside the hub.',
 };
