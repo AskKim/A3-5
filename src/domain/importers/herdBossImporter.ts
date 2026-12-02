@@ -474,7 +474,17 @@ function parseHerdBossAnimalStatus(
   return 'Active';
 }
 
-function buildNormalizedTablesFromEntry(entry: VirtualArchiveEntry): NormalizedTable[] {
+/** One archive entry whose table could not be parsed at all; never aborts the rest of the import. */
+interface HerdBossEntryParseError {
+  archiveName: string;
+  entryPath: string;
+  detail: string;
+}
+
+function buildNormalizedTablesFromEntry(
+  entry: VirtualArchiveEntry,
+  onParseError: (error: HerdBossEntryParseError) => void
+): NormalizedTable[] {
   if (entry.isMediaOrBinary || !entry.textContent) return [];
 
   if (entry.extension === 'json') {
@@ -528,7 +538,14 @@ function buildNormalizedTablesFromEntry(entry: VirtualArchiveEntry): NormalizedT
         }
       }
       return out;
-    } catch {
+    } catch (err) {
+      // `return []` alone made a malformed entry indistinguishable from an empty table, so the
+      // import reported success with fewer animals. The caller collects this and warns.
+      onParseError({
+        archiveName: entry.archiveName,
+        entryPath: entry.entryPath,
+        detail: err instanceof Error ? err.message : 'unreadable JSON',
+      });
       return [];
     }
   }
@@ -856,6 +873,7 @@ export const HerdBossImporter: PlatformImporter = {
   ): PlatformImportPreview {
     const ts = nowIsoUtc();
     const warnings: string[] = [];
+    const entryParseErrors: HerdBossEntryParseError[] = [];
     const archiveNames = inputs.map((i) => i.fileName);
 
     const entries = extractVirtualEntries(inputs);
@@ -995,7 +1013,7 @@ export const HerdBossImporter: PlatformImporter = {
         }
         continue;
       }
-      const tables = buildNormalizedTablesFromEntry(entry);
+      const tables = buildNormalizedTablesFromEntry(entry, (error) => entryParseErrors.push(error));
       for (const table of tables) {
         const classification = classifyHerdBossTable(table);
         classifiedTables.push({
@@ -2481,6 +2499,16 @@ export const HerdBossImporter: PlatformImporter = {
         matchedColumns,
         unmappedColumns,
       });
+    }
+
+    if (entryParseErrors.length > 0) {
+      const first = entryParseErrors[0];
+      const where = `${first.entryPath} (${first.archiveName})`;
+      warnings.push(
+        entryParseErrors.length === 1
+          ? `1 entry could not be read: ${where} — ${first.detail}. Every other entry was still imported.`
+          : `${entryParseErrors.length} entries could not be read: ${where} — ${first.detail}. Every other entry was still imported.`
+      );
     }
 
     if (animalsById.size === 0 && breedings.length === 0 && careLogs.length === 0 && stagedPhotos.length === 0) {

@@ -571,7 +571,15 @@ export async function deleteRollingSnapshotBackup(key: string): Promise<boolean>
         // Ignore close failure
       }
     }
-  } catch {
+  } catch (err) {
+    // Not data loss (the backup still exists), but the retention pass silently kept a file it meant
+    // to drop — one line here is what lets a support bundle explain a full device.
+    logDiagnosticEvent({
+      level: 'warn',
+      category: 'storage',
+      message: 'Rolling snapshot backup could not be deleted',
+      error: err,
+    });
     return false;
   }
 }

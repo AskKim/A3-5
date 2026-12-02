@@ -306,7 +306,13 @@ async function readIdeasFromOpfs(): Promise<CapturedIdeaEntry[] | null> {
     const text = await readBlobAsText(file);
     if (!text.trim()) return [];
     return parseIdeaList(JSON.parse(text));
-  } catch {
+  } catch (error) {
+    logDiagnosticEvent({
+      level: 'warn',
+      category: 'storage',
+      message: 'Captured ideas could not be read from OPFS',
+      error,
+    });
     return null;
   }
 }
