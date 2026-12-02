@@ -11,7 +11,7 @@ DELTA: was 93 → now 100 | **resolved:** `AGENTS.md` over 90% of its budget, Ai
 | Invariant coverage | 15 | 15 | 8/8 platform files pass 17 invariants, 4 scoped carriers name their canonical section, master carrier covers every column | gate: `verify:agent-config` exit 0 |
 | Concurrency safety | 12 | 12 | claim bullet 9/9 including the refusal clause; `AGREED_BULLETS` pins that clause word-for-word | gate: claim |
 | Citation integrity | 12 | 12 | 25 cited scripts and 3 cited script paths resolve; the two new `docs/agent/` pointers resolve | gate: citations |
-| Context cost | 8 | 8 | route 61,829 B (AGENTS 34,033 + master 12,589 + GEMINI 15,207); `AGENTS.md` is 83.1% of 40,960 B; Aider reads 49,240 B | gate: budget + reading-map |
+| Context cost | 8 | 8 | route 62,052 B (AGENTS 34,256 + master 12,589 + GEMINI 15,207); `AGENTS.md` is 83.6% of 40,960 B; Aider reads 49,463 B | gate: budget + reading-map |
 | Enforcement & instrument parity | 14 | 14 | 17 invariants, 2 word-for-word rules, and checks 4b/4c/4d compare every route figure, the route sum, both Roo carriers and the site surface against disk | gate: reading-map |
 | Site agent surface | 6 | 6 | `llms.txt` 871 B, `robots.txt` 1,146 B naming 6 AI crawlers, `sitemap.xml` 1,633 B — all three now opened by the gate | gate: reading-map |
 | Evidence discipline | 6 | 6 | every figure above re-measured with `wc -c` this run; the mutation quoted below | gate: mutation |
@@ -44,7 +44,7 @@ Legend: `R` React lock · `L` live-hosting lock · `E` layer boundaries · `T` n
 
 | Carrier | Bytes | /request | Serves | Role |
 | --- | --- | --- | --- | --- |
-| `AGENTS.md` | 34,033 | 34,033 | Codex / Freebuff / generic | canonical |
+| `AGENTS.md` | 34,256 | 34,256 | Codex / Freebuff / generic | canonical |
 | `GEMINI.md` | 15,207 | 15,207 | Gemini / AI Studio | canonical (handoff) |
 | `prompts/master_system_prompt.md` | 12,589 | 12,589 | all (binding) | canonical |
 | `CLAUDE.md` | 6,151 | 6,151 | Claude Code | copy |
@@ -58,11 +58,11 @@ Legend: `R` React lock · `L` live-hosting lock · `E` layer boundaries · `T` n
 
 ## Findings
 
-[INFO] `AGENTS.md` — 34,033 B is 83.1% of `AGENTS_BUDGET_BYTES` (40,960), under the 85% line this audit holds it to; the iOS storage routing detail, the full-sweep Phase 2/3 tables and the ledger entry/gate rules all moved behind named pointers in `docs/agent/` and `docs/AGENT_RULES_GENERATED_FILES.md` · gate: budget
-[INFO] `.aider.conf.yml` — `read:` is now `AGENTS.md` + `GEMINI.md`, 49,240 B/request; the master prompt left the list because `GEMINI.md` restates its protocol · gate: reading-map
+[INFO] `AGENTS.md` — 34,256 B is 83.6% of `AGENTS_BUDGET_BYTES` (40,960), under the 85% line this audit holds it to; the iOS storage routing detail, the full-sweep Phase 2/3 tables and the ledger entry/gate rules all moved behind named pointers in `docs/agent/` and `docs/AGENT_RULES_GENERATED_FILES.md` · gate: budget
+[INFO] `.aider.conf.yml` — `read:` is now `AGENTS.md` + `GEMINI.md`, 49,463 B/request; the master prompt left the list because `GEMINI.md` restates its protocol · gate: reading-map
 [INFO] Roo — `.roo/rules/project.md` now exists and is byte-identical to `.roorules`, so both the legacy root file and the current `.roo/rules/` directory carry the rules; the gate fails if either drifts · gate: roo-mirror
 [INFO] `docs/agent/AGENT_READING_MAP.md` — every byte figure, the route sum and both Roo carriers are now compared with disk by `verify:agent-config` checks 4b/4c, and 4d opens `public/llms.txt`, the AI-crawler policy in `public/robots.txt` and the sitemap line · gate: reading-map
-[INFO] enforcement proof, quoted: removing the refusal clause from `.windsurfrules` failed `"the claim bullet's refusal clause is word-for-word"`; dropping `.roo/rules/project.md` failed `"both Roo carriers agree"`; a stale figure in the reading map failed `"the row for `AGENTS.md` states a byte figure that is not its measured 34,033 B"` · gate: injection / roo-mirror / reading-map
+[INFO] enforcement proof, quoted: removing the refusal clause from `.windsurfrules` failed `"the claim bullet's refusal clause is word-for-word"`; dropping `.roo/rules/project.md` failed `"both Roo carriers agree"`; a stale figure in the reading map failed `"the row for `AGENTS.md` states a byte figure that is not its measured 34,256 B"` · gate: injection / roo-mirror / reading-map
 [INFO] this run also repaired drift it did not create: IMP-439 pinned a retired `App.tsx` hash, IMP-220/IMP-269 pinned binder section text after it moved to `src/domain/binderSections.ts`, and the inventory was missing `improvementClaims.ts`, `cloudAppFolderSync.ts` and the new domain README row · gate: improvements / inventory
 
 SCOPE: 29 files read | 15 matrix rows (10 root carriers counting both Roo shapes as one, 4 scoped, 1 config, 1 gate) | 25 cited commands resolved | 4 route docs re-measured | 5 generated files measured not opened | gate exit 0
