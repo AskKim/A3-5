@@ -4,7 +4,7 @@
  *
  * PART 1 — FOR HUMANS: A nudge, not a gate. The improvement log exists to explain decisions, not to
  * number every step of a refactor, so this module spots the two ways it quietly inflates — a cluster
- * of entries dated one day, and a new entry that is another slice of one already logged — and
+ * of entries sharing the newest ledger day, and a new entry that is another slice of one already logged — and
  * `npm run verify:improvements` prints what it finds without ever failing the build. Bookkeeping is
  * not evidence of shared work: the registry part and the ledger itself are excluded, so two
  * unrelated entries no longer look like one series just because both logged their own bookkeeping.
@@ -124,11 +124,16 @@ const TOPIC_PATH_RULES: readonly { topic: ImprovementTopicId; pattern: RegExp }[
   {
     topic: 'storage-safety',
     pattern:
-      /^(?:src\/engine\/storage\/|src\/storage\/|src\/features\/backup|src\/domain\/(?:schema|backup|.*[Bb]ackup).*\.ts$)/,
+      /^(?:src\/engine\/storage\/|src\/storage\/|src\/features\/backup|src\/components\/.*[Ss]torage|src\/domain\/(?:schema|backup|.*[Bb]ackup).*\.ts$)/,
   },
   {
     topic: 'sync-diagnostics',
-    pattern: /^(?:src\/domain\/syncAndExports\.ts$|src\/features\/sync|src\/components\/Diagnostics)/,
+    pattern:
+      /^(?:src\/domain\/syncAndExports\.ts$|src\/features\/sync|src\/components\/.*(?:Sync|Diagnostics))/,
+  },
+  {
+    topic: 'plan-protocol',
+    pattern: /^(?:prompts\/|docs\/agent\/)/,
   },
   {
     topic: 'data-import-export',
@@ -160,6 +165,17 @@ export function resolveImprovementTopic(entry: ImprovementEntry): ImprovementTop
     if (!best || hits > best.hits) best = { topic: rule.topic, hits };
   }
   return best?.topic ?? DEFAULT_IMPROVEMENT_TOPIC[entry.category];
+}
+
+/**
+ * The paths an entry actually works on: its `files` plus every invariant `filePath`.
+ *
+ * The audit asks "is this another slice of that entry?", and two slices of one refactor often pin
+ * the same invariant paths while listing slightly different `files` (a test file here, a fixture
+ * there). Counting both sets is what makes the overlap answer match the invariants the gate checks.
+ */
+function entryPaths(entry: ImprovementEntry): string[] {
+  return [...entry.files, ...entry.invariants.map((invariant) => invariant.filePath)];
 }
 
 /** Working files only: normalized, deduplicated, bookkeeping dropped. */
@@ -220,7 +236,14 @@ export function auditGranularity(
     .filter((entry) => typeof entry.decidedOn === 'string')
     .slice()
     .sort(entryOrder);
-  const todays = dated.filter((entry) => entry.decidedOn === options.today);
+  // Audit the newest ledger day that exists. A quiet spell (no entry dated today) would otherwise
+  // report nothing at all, and the day whose entries are newest is the day whose slicing is still
+  // worth reviewing; the report names that day, never a fabricated one.
+  const auditDay =
+    dated.some((entry) => entry.decidedOn === options.today) || dated.length === 0
+      ? options.today
+      : (dated[dated.length - 1].decidedOn as string);
+  const todays = dated.filter((entry) => entry.decidedOn === auditDay);
 
   if (todays.length === 0) {
     return { today: options.today, todayCount: 0, warnings: [], omitted: 0 };
@@ -233,7 +256,7 @@ export function auditGranularity(
     all.push({
       entryId: newest.id,
       title: newest.title,
-      issue: `${todays.length} entries are dated ${options.today}; log one entry per outcome (or one session entry for the small fixes) rather than one per step.`,
+      issue: `${todays.length} entries are dated ${auditDay}; log one entry per outcome (or one session entry for the small fixes) rather than one per step.`,
     });
   }
 
@@ -246,15 +269,17 @@ export function auditGranularity(
     let best: { other: ImprovementEntry; ratio: number } | null = null;
     let bestTopic: { other: ImprovementEntry; shared: number } | null = null;
 
+    const entryPathsForAudit = entryPaths(entry);
     for (const other of foldInTargets) {
       // Only a strictly older entry is a fold-in target: the newer one is the entry to change.
       if (entryOrder(other, entry) >= 0) continue;
-      const shared = sharedWorkingFiles(entry.files, other.files).length;
+      const otherPaths = entryPaths(other);
+      const shared = sharedWorkingFiles(entryPathsForAudit, otherPaths).length;
       if (shared === 0) continue;
 
       if (other.category === entry.category) {
         if (shared < minSharedFiles) continue;
-        const ratio = fileOverlapRatio(entry.files, other.files);
+        const ratio = fileOverlapRatio(entryPathsForAudit, otherPaths);
         if (ratio < overlapThreshold) continue;
         if (!best || ratio > best.ratio) best = { other, ratio };
         continue;
@@ -288,7 +313,7 @@ export function auditGranularity(
   }
 
   return {
-    today: options.today,
+    today: auditDay,
     todayCount: todays.length,
     warnings: all.slice(0, maxWarnings),
     omitted: Math.max(0, all.length - maxWarnings),

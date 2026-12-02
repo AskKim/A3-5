@@ -168,8 +168,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ["import('../../domain/importers/conflictResolver')"],
       },
       {
-        // The ledger and CRM modules stayed cold dynamic imports; the entity-family split moved them
-        // into the finance and client-register slices, so each token is pinned where it now lives.
+        // The ledger and CRM modules moved into the collection slice with IMP-282.
         filePath: 'src/hooks/workspaceStore/collectionFinanceActions.ts',
         requiredSubstrings: ["import('../../domain/economicsLedger')"],
       },
