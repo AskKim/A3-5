@@ -2580,7 +2580,7 @@ Status:     active
 ## 2026-12-01 — The HMR Client Stops Dialling A Socket It Was Never Given
 Id:         IMP-414
 Why:        A console that cries wolf on every reload trains people to ignore it, and this preview deliberately runs without live reload so the iframes do not flicker.…
-Changed:    `vite.config.ts`, `src/app/devHmrClientStub.ts`
+Changed:    `vite.config.ts`
 Status:     active
 
 ## 2026-12-01 — A Rule File Must Be One Document Before A Gate May Call It Green
@@ -3385,7 +3385,7 @@ Status:     active
 ## 2026-12-02 — The Project Describes Itself, and the Dev Preview Is Styled
 Id:         IMP-566
 Why:        Let a new reader (person or assistant) understand the whole project from one document that cannot quietly go stale, and let a developer trust that the preview they are styling is the app they will ship.
-Changed:    `vite.config.ts`, `src/app/devHmrClientStub.ts`, `scripts/knowledge-base.ts`, `KNOWLEDGE_BASE.md`, `docs/knowledge/02-frontend.md`, `docs/knowledge/09-evaluation-and-review.md`, `src/domain/improvements/entries/imp-566.ts`, `src/domain/improvements/prose/imp-566.ts`, `src/domain/improvements/claims/IMP-566.json`
+Changed:    `vite.config.ts`, `scripts/knowledge-base.ts`, `KNOWLEDGE_BASE.md`, `docs/knowledge/02-frontend.md`, `docs/knowledge/09-evaluation-and-review.md`, `src/domain/improvements/entries/imp-566.ts`, `src/domain/improvements/prose/imp-566.ts`, `src/domain/improvements/claims/IMP-566.json`
 Status:     active
 
 ## 2026-12-02 — The Update Machinery Answers Even When Nothing Happens
@@ -3424,8 +3424,8 @@ Why:        Let someone change one hub section — its copy, its guard, or one d
 Changed:    `src/components/ImportExportHubScreen.tsx`, `src/components/hub/HubHeader.tsx`, `src/components/hub/HubSyncPanel.tsx`, `src/components/hub/HubBackupPanel.tsx`, `src/components/hub/HubImportsPanel.tsx`, `src/components/hub/useHubBackupActions.ts`, `src/components/hub/useHubImportActions.ts`, `src/components/__tests__/hubHeader.render.test.tsx`, `src/components/__tests__/hubSyncPanel.render.test.tsx`, `src/components/__tests__/hubBackupPanel.render.test.tsx`, `src/components/__tests__/hubImportsPanel.render.test.tsx`, `src/components/__tests__/useHubBackupActions.test.tsx`, `src/components/__tests__/useHubImportActions.test.tsx`, `src/components/__tests__/support/hubFixture.tsx`, `src/components/__tests__/support/hubSectionTypes.ts`, `src/components/README.md`, `src/domain/improvements/entries/imp-572.ts`, `src/domain/improvements/prose/imp-572.ts`, `src/domain/improvements/claims/IMP-572.json`
 Status:     active
 
-## 2026-12-02 — The Dev Preview, the Hidden Engine and the Map Now Check Themselves
-Id:         IMP-577
-Why:        Do the audit follow-ups rather than leaving them as advice: make the dev-only CSS path, the hidden engine, the map's own claims and the browser gate check themselves, and stop a refused deep link from looking broken.
-Changed:    `scripts/hidden-payload-manifest.ts`, `scripts/hidden-payload-manifest.json`, `scripts/verify-module-hidability.ts`, `scripts/knowledge-base.ts`, `src/app/devHmrClientStub.ts`, `src/app/__tests__/devHmrClientStub.test.ts`, `src/app/__tests__/hiddenPayloadManifest.test.ts`, `src/hooks/workspaceStore/deepLinkRouteNotice.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/__tests__/deepLinkRouteNotice.test.ts`, `src/domain/__tests__/gateScriptsFailClosed.test.ts`, `vite.config.ts`, `docs/agent/BROWSER_GATES_ROOTLESS.md`, `src/domain/improvements/entries/imp-577.ts`, `src/domain/improvements/prose/imp-577.ts`, `src/domain/improvements/claims/IMP-577.json`
+## 2026-12-02 — A Metadata-Only Save Keeps The Tag And Receipt Photo Previews
+Id:         IMP-575
+Why:        A thumbnail is what the list renders; losing it turns every feed bag and receipt into a blank placeholder after an unrelated text edit, and the loss is invisible until the user scrolls that screen.
+Changed:    `src/storage/sqliteRowWriters.ts`, `src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts`, `src/domain/improvements/claims/IMP-575.json`, `src/domain/improvements/prose/imp-575.ts`, `IMPROVEMENTS.md`
 Status:     active

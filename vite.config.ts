@@ -17,7 +17,6 @@ import { readCliBase, resolveSiteIdentity, siteIdentityPlugin } from './scripts/
 import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
 import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payloads.ts';
-import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 
 async function collectPromptFiles(
@@ -165,7 +164,43 @@ function stripViteHmrClientPlugin(): Plugin {
  * logs instead of rendering a dialog the app's own CrashErrorBoundary would already have caught.
  */
 function stubViteHmrClientPlugin(): Plugin {
-  const stub = VITE_HMR_CLIENT_STUB_SOURCE;
+  const stub = `
+const noop = () => {};
+const hot = {
+  accept: noop, acceptExports: noop, dispose: noop, prune: noop, decline: noop,
+  invalidate: noop, on: noop, off: noop, send: noop, data: {},
+};
+export const createHotContext = () => hot;
+const styleElements = new Map();
+export const updateStyle = (id, content) => {
+  let el = styleElements.get(id);
+  if (!el) {
+    el = document.createElement('style');
+    el.setAttribute('data-vite-dev-id', id);
+    document.head.appendChild(el);
+    styleElements.set(id, el);
+  }
+  if (el.textContent !== content) el.textContent = content;
+};
+export const removeStyle = (id) => {
+  const el = styleElements.get(id);
+  if (!el) return;
+  el.remove();
+  styleElements.delete(id);
+};
+export const injectQuery = (url, query) => {
+  if (!query) return url;
+  const [path, hash] = String(url).split('#');
+  const next = path + (path.includes('?') ? '&' : '?') + query;
+  return hash ? next + '#' + hash : next;
+};
+export class ErrorOverlay extends HTMLElement {
+  constructor(message) {
+    super();
+    console.error(message);
+  }
+}
+`;
   return {
     name: 'stub-vite-hmr-client',
     apply: 'serve',
