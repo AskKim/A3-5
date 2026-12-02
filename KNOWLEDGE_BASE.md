@@ -104,8 +104,8 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1446 TypeScript/TSX/CSS files, 248,786 lines.
-- **Tests:** 351 test files, 90,321 lines, run by Vitest.
+- **Source files:** 1446 TypeScript/TSX/CSS files, 248,780 lines.
+- **Tests:** 352 test files, 90,682 lines, run by Vitest.
 - **Module split:** 1446 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1376 content-specific modules.
 - **npm scripts:** 70 declared in `package.json`.
 
@@ -113,7 +113,7 @@ claim to be current.
 | --- | --- | --- |
 | `src/domain/` | 1106 | 110,553 |
 | `src/components/` | 129 | 76,121 |
-| `src/storage/` | 37 | 19,705 |
+| `src/storage/` | 37 | 19,699 |
 | `src/hooks/` | 64 | 17,716 |
 | `src/engine/` | 37 | 11,833 |
 | `src/app/` | 35 | 3,553 |
@@ -1129,7 +1129,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tsx` | `^4.21.0` | 0 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 2 | The test runner for the 336 suites under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 3 | The test runner for the 336 suites under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 
