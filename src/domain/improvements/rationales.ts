@@ -3338,4 +3338,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The hub must mount the extracted list with the same edit and delete handlers, or deleting a show from the dashboard stops reaching the store.",
   'IMP-510#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     "The render test is what keeps the extracted shows list reachable from the hub after the move.",
+  'IMP-511#src/components/speciesDashboard/SpeciesShowEditorHeader.tsx#1':
+    "The show editor header stands alone so the dialog can be laid out without the hub, and it must keep its close control and the compressed e-leg note so a converted editor still explains what the heavy attachment costs.",
+  'IMP-511#src/components/SpeciesDashboardScreen.tsx#1':
+    "The hub must mount the extracted header with the same submit lock and close handler, or a slow save can be triggered twice and a closed editor can be reopened by a stale callback.",
+  'IMP-511#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    "The render test is what keeps the extracted show editor header reachable from the hub after the split.",
 };
