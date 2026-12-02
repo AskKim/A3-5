@@ -1275,4 +1275,34 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A rolling backup that fails to read is data loss the caller must be able to see; returning null without a diagnostic is the swallow this entry closes.',
   'IMP-422#src/components/__tests__/crashErrorBoundarySupportSnapshot.render.test.tsx#1':
     'The test holds both halves of the contract: the diagnostic is recorded and the bundle names the omission, so neither half can be dropped in a later refactor.',
+  // The file-size splits moved these invariants onto new paths, so the sentence follows the code
+  // rather than staying behind on the old one and leaving the markdown export with a blank line.
+  'IMP-035#src/components/herd/HerdBatchPrintPreview.tsx#1':
+    'The preview owns the sheet HTML it prints, so the moved module generates that document itself instead of the herd screen reconstructing it.',
+  'IMP-036#src/domain/syncAndExports/thermalCageCard.ts#1':
+    'The thermal cage card keeps its QR renderer and profile deep link in its own module, so a printed card cannot ship without a scannable route back to the animal.',
+  'IMP-435#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard still imports its pulse strip from the extracted module: the split is a move, so an import that quietly inlined a copy back into the screen would undo it.',
+  'IMP-435#src/components/speciesDashboard/SpeciesPulseStrip.tsx#1':
+    'The strip stays a named export of its own file, which is what the screen imports and what its render test mounts.',
+  'IMP-435#src/components/speciesDashboard/SpeciesAttentionAlerts.tsx#1':
+    'The notices stay a named export, so the dashboard can reorder or drop them without carrying their markup again.',
+  'IMP-436#src/components/HerdScreen.tsx#1':
+    'The herd screen still reaches both extracted pieces by name, so the care-journal and batch-print paths run through the screen the user is on rather than a second copy of it.',
+  'IMP-436#src/components/herd/HerdCareJournal.tsx#1':
+    'The care journal stays a named export, so its entries and stamps keep their own module and the herd screen keeps only the call.',
+  'IMP-436#src/components/herd/HerdBatchPrintPreview.tsx#1':
+    'The preview keeps `generateBatchPrintHtml` in the extracted file, so the printed sheet is produced where the preview can be tested apart from the screen.',
+  'IMP-437#src/components/DevelopmentScreen.tsx#1':
+    'The developer screen still hands its destructive reset to the extracted lab, so arming and confirming stay one named boundary instead of screen-local markup.',
+  'IMP-437#src/components/importExport/ExportersSection.tsx#1':
+    'The exporters section is a named export that still reads each exporter name from the registry, so the hub cannot ship a hard-coded list beside it.',
+  'IMP-437#src/components/economics/ledgerDrafts.ts#1':
+    'Ledger drafts are built by the extracted function, so the cashbook edit path has one implementation instead of a screen-local copy.',
+  'IMP-438#src/domain/models.ts#1':
+    'Models re-exports the client records from their new module, so every existing import keeps resolving while the file shrinks.',
+  'IMP-438#src/domain/reportGenerators/exportFormats.ts#1':
+    'The CSV export stays a named export of its own module, so a report format can be tested without mounting the screens that use it.',
+  'IMP-438#src/domain/syncAndExports/thermalCageCard.ts#1':
+    'The cage-card HTML stays a named export of the extracted module, so sync and export both call the one renderer.',
 };
