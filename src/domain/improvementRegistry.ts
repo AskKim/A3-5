@@ -310,7 +310,7 @@ export function nextFreeImprovementId(ids: Iterable<string>): string {
  */
 export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   'src/main.tsx': 'b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc',
-  'src/App.tsx': 'dfe207ee6b3788b1ba50ff7ec72ecd89a9d18d3c300d775a9ae1aae9dffd893d',
+  'src/App.tsx': 'd7ce6cff5227b1f730367cf2ee6d1abb01bdfbd851bd4aca70b2c2fa9a80bf15',
   'index.html': 'f9fc6c707663f77b596eb662622991595ae10265cf658ea39be90b1259d4179a',};
 
 /**
