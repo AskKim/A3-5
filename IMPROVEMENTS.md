@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (450)
+## Logged Improvements (451)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4289,6 +4289,11 @@ Status:     active
 ## 2026-12-02 — One Backup Reader Per Entity Family
 Why:        Restoring a backup is the one path where the app is trusted with everything a breeder has ever recorded, and it lived in a single function nobody could review one collection at a time.…
 Changed:    `src/domain/syncAndExports.ts`, `src/domain/workspaceBackupParsing.ts`, `src/domain/improvements/claims/IMP-475.json`, `src/domain/improvements/entries/imp-475.ts`, `src/domain/improvements/prose/imp-475.ts`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — A Failed Save, Unreadable Import, Lost Read And Silent Bridge Say So
+Why:        The 2026-12-01 audit found 103 silent catches that no test executed, and these four slices were the ones where silence costs the user something they can see: a save that did not happen, animals missing after an import, a delta re-sent from…
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/persistenceFailureReporting.test.tsx`, `src/domain/importers/herdBossImporter.ts`, `src/domain/__tests__/herdBossImporter.test.ts`, `src/storage/localSyncChannels.ts`, `src/storage/opfsStorage.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/storageProtection.ts`, `src/engine/storage/opfsStream.ts`, `src/hooks/useLastRouteMemory.ts`, `src/storage/weatherForecast.ts`, `src/storage/__tests__/silentReadFailures.test.ts`, `src/engine/bridge/platformBridge.ts`, `src/engine/bridge/__tests__/platformBridgeFailureDiagnostics.test.ts`, `src/native/pedigreeBridge.ts`, `src/native/pedigreeBridge.test.ts`, `src/storage/reminderScheduler.ts`, `src/storage/__tests__/reminderScheduler.test.ts`, `src/app/ports/incomingFile.tsx`, `src/app/ports/__tests__/incomingFilePort.test.ts`, `docs/agent/SILENT_CATCH_REASONS.md`, `src/domain/improvements/claims/IMP-481.json`, `src/domain/improvements/entries/imp-481.ts`, `src/domain/improvements/prose/imp-481.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — Make Every Module Hidability A Gate, Not A Habit
