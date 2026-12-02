@@ -851,6 +851,19 @@ export default defineConfig(() => {
                 priority: 11,
               },
               {
+                // The prompt corpus is prose data, not code: `PromptsDirectoryScreen` inlines
+                // every `/prompts/**/*.md` raw through one eager `import.meta.glob`. Left in that
+                // screen's chunk it counted as code, so each preflight prompt addition pushed the
+                // largest-chunk budget up (586 KiB after the 2026-12-02 preflight additions).
+                // Named `prompts-prose` so the `dataChunks` prefix match in
+                // `scripts/verify-chunk-graph.ts` takes it out of `largestChunkKiB` and `precacheKiB`
+                // and caps it by a ceiling derived from the markdown source it renders.
+                name: 'prompts-prose',
+                test: /(?:^|[\\/])prompts[\\/].*\.md(?:\?|$)/,
+                includeDependenciesRecursively: false,
+                priority: 14,
+              },
+              {
                 // Every entry part is its own lazily-loaded chunk: the ledger's prose grows with
                 // each registry entry, and one shared chunk put all of that growth on the largest
                 // chunk, forcing a budget raise per entry. Parts import only `types`, which is

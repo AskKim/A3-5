@@ -6515,7 +6515,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `scripts/verify-chunk-graph.ts` must contain `DATA_CHUNK_SOURCE_RATIOS`, `typescriptSourceBytes`, `dataChunkCeilings` — *The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.*
 - `scripts/chunk-budget.json` must contain `"dataChunkKiB":`, `"dataChunks": [` — *The chunk is still named and its last measurement still recorded, so a reader can see what the ceiling was derived against; the number is no longer what the gate enforces.*
-- `scripts/README.md` must contain `derived from the registry source size` — *The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.*
+- `scripts/README.md` must contain `derived from the source size of what renders into it` — *The script table is where an author looks before editing a budget; it has to say that a ledger entry needs no such edit.*
 - `src/components/speciesDashboardStoreProps.ts` must contain `bindSpeciesDashboardActions` — *That plan instructed a chat to adopt or delete a layer three builders already import; the corrected premise is why it was adopted instead of deleted.…*
 
 **Restoration Playbook if Overwritten:**
@@ -7145,7 +7145,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `scripts/chunk-cycle-allowlist.json` must contain `[]` — *The ratchet is empty because the graph is: a cycle key can only come back as a new failure, never as a re-recorded allowance.*
   - Forbidden regression: `<->`
-- `scripts/chunk-budget.json` must contain `"chunkCount": 115`, `"staticEdges": 635` — *Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.…*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 115`, `"staticEdges": 631` — *Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.…*
 - `src/storage/offThreadWorkerClient.ts` must contain `from '@engine/storage/opfsStream'` — *Importing the facade here is what made offThreadWorkerClient and storage-sqlite import each other; the engine module carries the same helpers without the domain generator.*
   - Forbidden regression: `'./opfsTempStream'`
 - `src/storage/capturedIdeasStore.ts` must contain `from '@engine/storage/opfsStream'` — *The ideas store only needs OPFS read/purge helpers, so the facade import was a one-way edge into the sqlite chunk for no behaviour.*
