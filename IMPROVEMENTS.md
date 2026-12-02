@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (465)
+## Logged Improvements (466)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2984,4 +2984,10 @@ Status:     active
 Id:         IMP-492
 Why:        The handoff named two families left on this row: the CRM reminder cards and the breeding panels. The reminders are not on this screen — `crmSummary` is computed here only to feed `SpeciesPulseStrip`, and the reminder cards themselves…
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesBreedingsBlock.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-492.json`, `src/domain/improvements/entries/imp-492.ts`, `src/domain/improvements/prose/imp-492.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Cages Header And Toolbar Stand Alone
+Id:         IMP-493
+Why:        The cages block is where a breeder changes housing most often, and its header row carried every control while sitting above a 500-line board. Lifting the header means a change to the Board/List switch or the Add Location button no longer…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesCagesHeader.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-493.json`, `src/domain/improvements/entries/imp-493.ts`, `src/domain/improvements/prose/imp-493.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
