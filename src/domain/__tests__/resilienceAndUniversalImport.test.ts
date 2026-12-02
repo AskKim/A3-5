@@ -313,6 +313,32 @@ describe('UniversalPedigreeImporter — heterogeneous system imports & graceful 
     expect(evans.warnings.some((w) => w.includes('Evans importer reads .HTM/.HTML'))).toBe(true);
   });
 
+  it('decodes an escaped entity once, so escaped markup stays text and never becomes a tag', () => {
+    // `&amp;lt;b&amp;gt;` is the *text* `<b>` in a legacy export. Decoding `&amp;` first used to turn
+    // it into real markup in a single pass; the single-pass order keeps it text.
+    const html = `
+      <html><head><title>Pedigree - Escaped Buck (EB-1)</title></head><body>
+      <table>
+        <tr>
+          <td rowspan="2">Escaped &amp;lt;b&amp;gt;Buck<br/>Ear: EB-1<br/>DOB: 2024-03-15</td>
+          <td>Sire Name<br/>Tattoo: SS-1</td>
+        </tr>
+        <tr><td>Dam Name<br/>Tattoo: SD-1</td></tr>
+      </table></body></html>
+    `;
+
+    const preview = EvansPedigreeImporter.parse(
+      [{ fileName: 'escaped-names.htm', bytes: encodeUtf8(html) }],
+      makeEmptySnapshot(),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+
+    const subject = preview.animals.find((a) => a.tattoo === 'EB-1');
+    expect(subject).toBeDefined();
+    expect(subject?.name).toContain('Buck');
+    expect(subject?.name || '').not.toContain('<b>');
+  });
+
   it('imports a flat multi-generation CSV spreadsheet with Gen 1-3 ancestor columns', () => {
     const csv = [
       'Name,Ear Tag,Sex,Breed,DOB,Weight,Sire,Dam,PGS,PGD,MGS,MGD',

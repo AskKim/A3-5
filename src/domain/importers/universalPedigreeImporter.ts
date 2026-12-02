@@ -75,9 +75,11 @@ function deterministicEntityId(prefix: string, species: string, seed: string): s
 }
 
 function decodeHtmlEntities(raw: string): string {
+  // `&amp;` is decoded last on purpose: decoding it first turns `&amp;lt;script&amp;gt;` into a real
+  // `<script>` tag in one pass, which is the double-unescape this order closes. One pass now means
+  // one pass — an escaped entity stays text, it never becomes markup.
   return raw
     .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>')
     .replace(/&quot;/gi, '"')
@@ -95,13 +97,31 @@ function decodeHtmlEntities(raw: string): string {
       return Number.isFinite(code) && code >= 32 && code <= 0x10ffff
         ? String.fromCodePoint(code)
         : '';
-    });
+    })
+    .replace(/&amp;/gi, '&');
+}
+
+const HTML_SCRIPT_BLOCK_RE = /<script\b[^>]*>[\s\S]*?<\/script\s*>/gi;
+const HTML_STYLE_BLOCK_RE = /<style\b[^>]*>[\s\S]*?<\/style\s*>/gi;
+
+/**
+ * Removes script and style bodies before the rest of the parser reads tags.
+ *
+ * Repeated to a fixed point because deleting an inner block can splice a tag out of its two halves;
+ * each regex also accepts `</script >`, which the HTML parser treats as the same end tag.
+ */
+function stripScriptAndStyleBlocks(html: string): string {
+  let stripped = html;
+  for (let pass = 0; pass < 4; pass += 1) {
+    const next = stripped.replace(HTML_SCRIPT_BLOCK_RE, ' ').replace(HTML_STYLE_BLOCK_RE, ' ');
+    if (next === stripped) return next;
+    stripped = next;
+  }
+  return stripped;
 }
 
 function htmlFragmentToLines(fragment: string): string[] {
-  const withBreaks = fragment
-    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+  const withBreaks = stripScriptAndStyleBlocks(fragment)
     .replace(/<(?:br|hr)\s*\/?>/gi, '\n')
     .replace(/<\/(?:div|p|li|tr|h[1-6])>/gi, '\n')
     .replace(/<[^>]+>/g, ' ');
@@ -353,9 +373,7 @@ interface HtmlTableCell {
 }
 
 function parseHtmlTables(html: string): HtmlTableCell[][][] {
-  const clean = html
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?<\/style>/gi, '');
+  const clean = stripScriptAndStyleBlocks(html);
 
   const tables: HtmlTableCell[][][] = [];
   const tableRegex = /<table\b[^>]*>([\s\S]*?)<\/table>/gi;

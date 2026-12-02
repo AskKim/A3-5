@@ -20,16 +20,14 @@ import {
   registerPendingWebLockAbort,
   trackBroadcastChannel,
 } from './browserProbes';
+import { randomHexToken } from '../primitives/randomToken';
 
 const DEFAULT_WEB_LOCK_TIMEOUT_MS = 5000;
 const inTabLockQueues = new Map<string, Promise<void>>();
 
 export function generateTabId(prefix = 'tab'): string {
   const c = typeof globalThis !== 'undefined' ? globalThis.crypto : undefined;
-  const uuid =
-    c && typeof c.randomUUID === 'function'
-      ? c.randomUUID()
-      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  const uuid = c && typeof c.randomUUID === 'function' ? c.randomUUID() : randomHexToken(10);
   return `${prefix}-${uuid}`;
 }
 

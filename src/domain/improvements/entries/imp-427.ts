@@ -65,7 +65,7 @@ export const IMP_427: ImprovementEntry = {
     },
     {
       filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"chunkCount": 118', '"staticEdges": 648'],
+      requiredSubstrings: ['"chunkCount": 119', '"staticEdges": 651'],
 
     },
     {

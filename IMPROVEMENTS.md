@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (460)
+## Logged Improvements (462)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2936,6 +2936,18 @@ Status:     active
 Id:         IMP-483
 Why:        These are the actions a screen calls to write one row, and they all look alike in a diff — which is exactly why one 991-line body was risky: a change to the waitlist save sat forty lines from the judge expense delete, and nothing but a…
 Changed:    `src/hooks/workspaceStore/useCollectionActions.ts`, `src/hooks/workspaceStore/collectionActionDeps.ts`, `src/hooks/workspaceStore/collectionFinanceActions.ts`, `src/hooks/workspaceStore/collectionClientRegisterActions.ts`, `src/hooks/workspaceStore/collectionLogActions.ts`, `src/hooks/workspaceStore/collectionJudgeNotebookActions.ts`, `src/hooks/workspaceStore/collectionCrmReminderActions.ts`, `src/hooks/workspaceStore/collectionBackupImportActions.ts`, `src/hooks/workspaceStore/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-483.json`, `src/domain/improvements/entries/imp-483.ts`, `src/domain/improvements/prose/imp-483.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Print-Stage Sanitiser Reaches A Fixed Point And Reads Schemes Like The Parser
+Id:         IMP-484
+Why:        A printed page must not become a script host because a document was assembled one character at a time, and the person printing a pedigree should not lose their logo while that is guaranteed.
+Changed:    `src/features/document-export/printStagePresenters.ts`, `src/components/PrintPreviewModal.tsx`, `src/domain/importers/universalPedigreeImporter.ts`, `src/domain/suggestionsBacklog.ts`, `scripts/verify-indexability.ts`, `src/components/__tests__/printPreviewHelpers.test.ts`, `src/domain/__tests__/suggestionsBacklog.test.ts`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`
+Status:     active
+
+## 2026-12-02 — Tab, Session And Outbox Identifiers Come From The Platform CSPRNG
+Id:         IMP-485
+Why:        Two tabs or two queued operations should never share an identifier, and an identifier should not be guessable from the one beside it — even on a stripped-down WebView without a crypto API.
+Changed:    `src/engine/primitives/randomToken.ts`, `src/engine/primitives/genericSync.ts`, `src/engine/primitives/index.ts`, `src/engine/storage/crossTabSync.ts`, `src/storage/crashLogger.ts`, `src/engine/__tests__/randomToken.test.ts`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-02 — The Add Chore Form Stands On Its Own

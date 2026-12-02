@@ -3237,4 +3237,22 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A quota failure must never render as a clean sync: the reset action and the memory-token clear are the two controls a keeper has when cloud storage stops accepting writes.',
   'IMP-489#src/utils/__tests__/webPdfActions.test.ts#1':
     "The printed pedigree embeds JPEG bytes only, and the filename rule is what stops an HTML report from being saved as .html; without these cases a WebP passthrough or a wrong extension would ship.',",
+  'IMP-484#src/features/document-export/printStagePresenters.ts#1':
+    'The loop is what makes one pass insufficient, and the `data:image/` exception is what keeps a logo or a photo renderable while every navigation attribute refuses `data:` outright.',
+  'IMP-484#src/domain/importers/universalPedigreeImporter.ts#1':
+    'The block stripper replaces the two single-pass regexes at the table and fragment reads, and decoding `&amp;` last is the whole double-unescape fix — moving it back to the top re-opens it.',
+  'IMP-484#src/components/PrintPreviewModal.tsx#1':
+    'The parsed-DOM scrub is the only half that sees entity-decoded schemes, so it must call the shared predicate rather than keep its own list of three prefixes.',
+  'IMP-484#src/domain/suggestionsBacklog.ts#1':
+    'Captured ideas are stripped before they are stored; the whitespace-tolerant end tag is what stops `</script >` from leaving a block body in the saved text.',
+  'IMP-484#scripts/verify-indexability.ts#1':
+    'The crawl gate measures a page\'s no-JS text with the same tag rule as the app; a looser regex there would count script source as visible copy.',
+  'IMP-485#src/engine/primitives/randomToken.ts#1':
+    'The helper is the single place the fallback order is decided; a caller that re-implements it drifts back to `Math.random` and re-opens the alert.',
+  'IMP-485#src/engine/primitives/genericSync.ts#1':
+    'The outbox op id is the value a replay compares, so its fallback must stay on the CSPRNG token and never return to a time-only id.',
+  'IMP-485#src/engine/storage/crossTabSync.ts#1':
+    'The tab id is what keeps two open tabs from being deduplicated as one writer; it is only used when `crypto.randomUUID` is missing, which is why the fallback matters here.',
+  'IMP-485#src/storage/crashLogger.ts#1':
+    'A session id appears in every diagnostic entry, so it must be unique per page load without the logger ever throwing — which is why the helper falls back instead of failing.',
 };
