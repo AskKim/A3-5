@@ -237,3 +237,29 @@ no-`randomUUID` fallback (`models.ts`), both native/bridge request ids (`pedigre
 `platformBridge.ts`), the OPFS temporary-file name (`opfsStream.ts`) and the e-leg attachment id
 (`SpeciesDashboardScreen.tsx`). All five now call `randomHexToken`, and IMP-485's files and
 invariants cover them. `src/` has no `Math.random` left outside tests and entry prose.
+
+### CI on the landed tip, read rather than assumed
+
+Every workflow run on `590ab6825a` was inspected: **Repo Guardrails & Workflow Validation**
+[46835460023](https://github.com/AskKim/A3-5/actions/runs/46835460023) and **Build Android APK**
+[46835459934](https://github.com/AskKim/A3-5/actions/runs/46835459934) and **Push on main**
+[46835459689](https://github.com/AskKim/A3-5/actions/runs/46835459689) passed. **Preflight CI**
+[46835459908](https://github.com/AskKim/A3-5/actions/runs/46835459908) failed on *Validate preflight
+JSON, anchors & integrity* (`npm run preflight:lint`): a triage line whose report later gained a
+`SCORE:` line must carry that score, and the 2026-12-02 CI line predated the `SCORE: 90/100` another
+run wrote into `ci-health.md`. That is a doc-drift break, fixed in `6d222f1a`; the same workflow then
+passed on `777cb071f8` ([46836751113](https://github.com/AskKim/A3-5/actions/runs/46836751113)).
+
+**CI** [46835459869](https://github.com/AskKim/A3-5/actions/runs/46835459869) failed one step,
+*Verify every screen reflows at 400% and 200% zoom* (`verify:reflow-browser`), with all 22
+measurements reporting the static `<title>` instead of the screen. This predates the security work and
+is not caused by it: the same step failed on `e0c97c06` ([46832915020](https://github.com/AskKim/A3-5/actions/runs/46832915020),
+07:28) and `3e9ff1bd` ([46831773283](https://github.com/AskKim/A3-5/actions/runs/46831773283), 07:19),
+both landed by other chats, and failed on every run where it executed at all. The cause is a gate
+assumption, not a broken build: `src/App.tsx:545` renders Getting Started for every route except
+`importExport` while `setupState.needsGettingStarted` holds, and the gate measures a fresh profile, so
+no route screen — and no route title — can ever appear for it to measure. The same `dist/` served to a
+real Chromium does mount (`#main-content` present, nav and onboarding text rendering), so this is not
+an app boot failure. Fixing it means seeding the gate's profile or scoping the gate to the onboarding
+screen; both change another track's gate semantics, so it is recorded here rather than guessed at.
+
