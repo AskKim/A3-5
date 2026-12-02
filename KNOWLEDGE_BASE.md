@@ -104,15 +104,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1484 TypeScript/TSX/CSS files, 252,061 lines.
-- **Tests:** 376 test files, 96,491 lines, run by Vitest.
-- **Module split:** 1484 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1414 content-specific modules.
+- **Source files:** 1505 TypeScript/TSX/CSS files, 253,791 lines.
+- **Tests:** 391 test files, 97,231 lines, run by Vitest.
+- **Module split:** 1505 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1435 content-specific modules.
 - **npm scripts:** 71 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1134 | 111,859 |
-| `src/components/` | 139 | 77,974 |
+| `src/domain/` | 1138 | 112,147 |
+| `src/components/` | 156 | 79,416 |
 | `src/storage/` | 37 | 19,709 |
 | `src/hooks/` | 64 | 17,720 |
 | `src/engine/` | 37 | 11,886 |
@@ -134,14 +134,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 2.5% |
 | Non-content features (`src/features/`) | 21 | 1.4% |
 | Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1134 | 76.4% |
-| App composition (`src/app/`) | 35 | 2.4% |
+| Domain engines (`src/domain/`) | 1138 | 75.6% |
+| App composition (`src/app/`) | 35 | 2.3% |
 | Storage adapters (`src/storage/`) | 37 | 2.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 64 | 4.3% |
-| UI screens (`src/components/`) | 139 | 9.4% |
+| UI screens (`src/components/`) | 156 | 10.4% |
 | Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1484 | 100% |
+| **Total** | 1505 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1123,8 +1123,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@tailwindcss/vite` | `^4.3.5` | 2 | Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain. |
 | `@vitejs/plugin-react` | `^6.3.0` | 2 | JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform. |
 | `fflate` | `^0.8.3` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.83.0` | 100 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 186 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.83.0` | 113 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 201 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 16 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 5 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1287,10 +1287,12 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 469 entries and renders 416 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 471 entries and renders 418 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-02 | The Judge's Notebook Is A Composition Shell |
+| 2026-12-02 | The Import/Export Hub Is A Composition Shell |
 | 2026-12-02 | The Last Provenance Questions And The iPhone Install Guide |
 | 2026-12-02 | Imported Numbers Read A Decimal Comma Instead Of Rescaling It |
 | 2026-12-02 | An Inch Mark In A Cell Stops Swallowing The Next Row |
@@ -1301,8 +1303,6 @@ The registry holds 469 entries and renders 416 contract-shaped, dated ledger ent
 | 2026-12-02 | Calendar Exports Fold Content Lines And Normalise An Offset Stamp |
 | 2026-12-02 | The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout |
 | 2026-12-02 | Show Class Brackets Use Calendar Months And The Local Day |
-| 2026-12-02 | The Herd Screen Is A Composition Shell |
-| 2026-12-02 | The Boot Path Says What Happened |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 
@@ -1447,8 +1447,33 @@ same shape (the fix is `apply: 'serve'`).
 broke that invariant, so the entry point is the root README, the docs index and the scripts index
 instead. Detail belongs in `docs/`, which is exactly what the repository's own budget rule says.
 
-**Not checked, stated plainly.** No pixel-level render (missing Chromium libraries, no root), no Android
-APK build, no iOS/macOS or desktop launch, no physical device, no signed-in third-party calendar/cloud
-flow (there is no account), no exhaustive click-through of all twenty routes, and no accessibility
-audit beyond the repository's static target/reflow gates. Those remain the owner's device checks in
-`docs/HUMAN_ACK.md` and the pre-release sweep.
+**Not checked, stated plainly.** The renders inspected were cloud-browser screenshots at 1024×768 and
+390×844, not a local build; the reflow gate that measures the built app itself first reported BLOCKED
+here for missing Chromium libraries, and ran only after the rootless recipe in
+`docs/agent/BROWSER_GATES_ROOTLESS.md` (24 measurements on the built `dist/`). No Android APK build, no
+iOS/macOS or desktop launch, no physical device, no signed-in third-party calendar/cloud flow (there is
+no account), no exhaustive click-through of all twenty routes, and no accessibility audit beyond the
+repository's static target/reflow gates. Those remain the owner's device checks in `docs/HUMAN_ACK.md`
+and the pre-release sweep.
+
+**Follow-ups, and what the next pass did with them.** The six gaps this pass named were closed in
+IMP-577; none is still open:
+
+- **Dev-only CSS.** The HMR stub now lives in `src/app/devHmrClientStub.ts` and
+  `devHmrClientStub.test.ts` evaluates the exact string Vite serves, so a no-op `updateStyle` fails a
+  test instead of serving the preview unstyled.
+- **The reflow gate on a rootless host.** `docs/agent/BROWSER_GATES_ROOTLESS.md` records the private-apt
+  / deb-extraction recipe; with it `verify:reflow-browser` ran here (12 link-openable routes × 2
+  viewports, PASS) instead of reporting BLOCKED. The libraries live in `/tmp`, so a restored sandbox
+  repeats the recipe; CI still enforces the gate with its own install.
+- **The Node gap.** It was not a missing pin — `.nvmrc` is 26 and `engines.node` is `>=26`; the break was
+  tests spawning `npx tsx`, which fails on 26. They now run the local `node_modules/.bin/tsx`.
+- **The ineffective dynamic import** in `src/domain/onboarding.ts` is reported, not fixed: it is a warning,
+  not a failure, and changing a boot-time boundary is a separate decision.
+- **Deep links into hidden or non-linkable screens.** `src/hooks/workspaceStore/deepLinkRouteNotice.ts`
+  now explains a refused `?route=` (switched off, or needs a preselected record) through the startup
+  status message, so the fallback no longer looks like a broken link.
+- **Vendored `tesseract.js`.** `scripts/hidden-payload-manifest.ts` records owner, bytes and SHA-256 for
+  every file a hidden module owns under `public/`, `payloads:write` regenerates it, and
+  `verify:module-hidability` fails on a changed, unlisted or stale file; the dependency table renders the
+  same rows.

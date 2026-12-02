@@ -219,3 +219,20 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `economics/ProcessingTab.tsx` | The meat and pelt section: butcher-schedule alerts, yield KPIs, the status filter and the harvest log list. |
 | `economics/ProjectsTab.tsx` | The 4-H / FFA section: project book cards with their financial strip and inline feed-log drawer. |
 | `economics/EconomicsModals.tsx` | The economics overlay stack: ledger editor, receipt lightbox, harvest editor, project editor and the completion report preview. |
+| `hub/HubHeader.tsx` | The import/export hub's page header, quick route controls, live telemetry strip and section jump bar. |
+| `hub/HubSyncPanel.tsx` | The hub's sync and multi-device sub-unit: pairing and provider controls, passphrase options, folder sync and the cloud circuit-breaker warning. |
+| `hub/HubBackupPanel.tsx` | The hub's system-backup section: backup card, optional encryption, redundant full-system archives and the OPFS vault card. |
+| `hub/HubImportsPanel.tsx` | The hub's imports section: native system imports with their encrypted-archive prompt and dry-run inspector, and the external importers with the paper OCR scanner. |
+| `hub/useHubBackupActions.ts` | The hub's backup and restore handler group: every archive download, the archive upload, the decrypt-and-inspect dry run, the pending-restore commit and the SQLite upload. |
+| `hub/useHubImportActions.ts` | The hub's import, sync and exporter handler group: delta uploads, the resumable directory sync and the exporter runner. |
+| `judge/JudgeHeader.tsx` | The Judge's Notebook header: back-to-hub and economics links, year filter, CSV downloads, the annual report button, the re-enable banner, the double-booking warning, the overview metrics and the section tab bar. |
+| `judge/JudgeShowsTab.tsx` | The shows and bid pipeline: search, bid-status, contract-status and timeframe filters, the show cards with their quick bid and contract actions, and the two-step delete. |
+| `judge/JudgeContractsTab.tsx` | The contract pipeline table: fee and payment state per show, the judging-agreement preview button and the edit shortcut. |
+| `judge/JudgeExpensesTab.tsx` | The expense and mileage register: search, category filter, reimbursement and deductibility state, the mileage-tax link and the editor entry points. |
+| `judge/JudgeClubsTab.tsx` | The host-club contact register: search, contact details and the two-step delete. |
+| `judge/JudgeAssignmentModal.tsx` | The show/bid editor dialog: the full assignment form, its validation order, its error banner and its submit lock. |
+| `judge/JudgeClubModal.tsx` | The host-club contact editor dialog. |
+| `judge/JudgeExpenseModal.tsx` | The judging-expense editor dialog. |
+| `judge/JudgePrintPreviews.tsx` | Both printable previews for the notebook: the annual summary and the per-show judging agreement, each behind `PrintPreviewModal` and its own open flag. |
+| `judge/judgeNotebookTypes.ts` | The notebook's shared type surface: the section union and the three editor form states. Types only. |
+| `judge/judgeStatusTone.ts` | The bid-status tint switch that colours the status pills on the show cards and in the header. |
