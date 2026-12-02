@@ -41,6 +41,30 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The delta guard, the resumable folder sync and the exporter runner keep their thresholds and their port calls; only their location changed.',
   'IMP-572#src/components/ImportExportHubScreen.tsx#1':
     'The screen composes the six modules in the original order, so the hub renders one flat list of sections and no markup moved into a wrapper.',
+  'IMP-574#src/components/judge/JudgeHeader.tsx#1':
+    'The header keeps the re-enable banner, the double-booking warning, the overview metrics and the tab bar in one panel; the screen no longer holds that markup.',
+  'IMP-574#src/components/judge/JudgeShowsTab.tsx#1':
+    'The shows panel keeps the search, status, timeframe and year filters in their original order and the per-row bid and contract actions.',
+  'IMP-574#src/components/judge/JudgeContractsTab.tsx#1':
+    'The contracts panel keeps the pipeline table and the per-row agreement preview button that opens PrintPreviewModal.',
+  'IMP-574#src/components/judge/JudgeExpensesTab.tsx#1':
+    'The expenses panel keeps the register, its search and category filters, the mileage-tax link and the editor entry points.',
+  'IMP-574#src/components/judge/JudgeClubsTab.tsx#1':
+    'The clubs panel keeps the contact register, its search and the two-step delete, so the delete confirm still renders in place.',
+  'IMP-574#src/components/judge/JudgeAssignmentModal.tsx#1':
+    'The show/bid editor keeps its own validation order, error message, submit lock and dialog ref wiring; it is the largest panel because the form is long.',
+  'IMP-574#src/components/judge/JudgeClubModal.tsx#1':
+    'The contact editor keeps its own form state bindings and submit label, so a rename orphans the club editor suite.',
+  'IMP-574#src/components/judge/JudgeExpenseModal.tsx#1':
+    'The expense editor keeps its own form state bindings and save hand-off, so a rename orphans the expense editor suite.',
+  'IMP-574#src/components/judge/JudgePrintPreviews.tsx#1':
+    'Both printable previews stay behind PrintPreviewModal and their own open flags, so no preview renders when the flag is null or false.',
+  'IMP-574#src/components/judge/judgeNotebookTypes.ts#1':
+    'The section union and the three form states are the shared type surface of the panels and the shell; they are types only and hold no runtime state.',
+  'IMP-574#src/components/judge/judgeStatusTone.ts#1':
+    'The bid-status tint switch is the single source of the pill colours used by the show cards and the header.',
+  'IMP-574#src/components/JudgeNotebookScreen.tsx#1':
+    'The screen composes the nine panels and keeps the section guard inside each one, so the rendered tree stays flat and no wrapper element is added.',
   'IMP-538#scripts/merge-chunk-budget.mjs#1':
     'A conflicted budget has exactly one safe resolution, so asking a person is the defect: every ceiling is compared upward, which makes max per key the only answer that cannot hide a regression, and `--write-budget` re-records the true number afterwards.',
   'IMP-538#.gitattributes#1':
