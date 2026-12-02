@@ -75,7 +75,7 @@ export const IMP_222: ImprovementEntry = {
     },
     {
       filePath: 'docs/contracts/store-contract.md',
-      requiredSubstrings: ['## Changelog', '- Keys: 201', 'commitBenchEntry'],
+      requiredSubstrings: ['## Changelog', '- Keys: 205', 'commitBenchEntry'],
       rationale:
         'The renamed contract doc keeps its declared key count and the changelog line that explains the bench key rename, so the gate still proves the snapshot is intentional.',
     },

@@ -846,8 +846,10 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
       buildPreview({ animals: [incomingAnimal()], stagedPhotos: [stagedPhoto()] })
     );
 
-    const caution = screen.getByRole('note');
-    expect(caution.textContent).toMatch(/Memory Caution/i);
+    const caution = screen
+      .getAllByRole('note')
+      .find((note) => /Memory Caution/i.test(note.textContent ?? ''));
+    expect(caution).toBeDefined();
 
     fireEvent.click(screen.getByRole('button', { name: /Switch Import Photos to Compact \(960px\)/i }));
 

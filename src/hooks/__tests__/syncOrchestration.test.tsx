@@ -700,7 +700,7 @@ describe('wiped-storage recovery', () => {
     expect(h.clearLocalSyncAndBackupReminderState).toHaveBeenCalledTimes(1);
     expect(h.refreshVaultAndArchives).toHaveBeenCalledTimes(1);
     expect(h.notify).toHaveBeenCalledWith(
-      'Initialized fresh starter herds (2 sample animals).'
+      'Reloaded the sample herds (2 sample animals).'
     );
 
     const failing = createHarness();
@@ -709,7 +709,7 @@ describe('wiped-storage recovery', () => {
     };
     await failing.actions.startFreshAfterWipedRecovery();
     expect(failing.reportPersistenceFailure).toHaveBeenCalledWith(
-      'start fresh starter herds',
+      'reload sample starter herds',
       expect.any(Error)
     );
     expect(failing.setSnapshot).not.toHaveBeenCalled();
