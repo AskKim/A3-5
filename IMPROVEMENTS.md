@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (425)
+## Logged Improvements (426)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7364,6 +7364,23 @@ Status:     active
 2. To undo the insets, remove `safe-area-top` from the header, `safe-area-nav safe-area-bottom` from the bottom bar and `safe-area-content` from the shell wrapper, and remove `viewport-fit=cover` from the viewport meta in the same change; leaving the meta behind would put the page under the notch with no compensation.
 3. Any edit to `src/App.tsx` or `index.html` fails the boot-entry gate until `npx tsx scripts/relock-boot.ts --write` re-pins the SHA-256 and the new hash lands with the change; that is the guard working, not a broken build.
 4. If a tall modal is still covered by the keyboard, the fix belongs in that modal (`max-height` in `dvh`, or a `visualViewport` inset) rather than in this entry: IMP-440 covers the shell and the controls, not every sheet.
+
+## 2026-12-02 — The Species Hub Calls The Store At The Use Site, Not Through A Flat Action List
+Why:        The facade door was the payoff, but a screen that must still ask a seam for a renamed store method has not stopped carrying a flat action list; it moved it one file over.…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboardStoreProps.ts`, `src/components/__tests__/speciesDashboardStoreProps.test.tsx`, `src/domain/improvements/claims/IMP-441.json`, `src/domain/improvements/entries/imp-441.ts`, `src/domain/improvements/prose/imp-441.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/SpeciesDashboardScreen.tsx` must contain `await store.saveTask({`, `await store.assignAnimalToCage(`, `} = bindSpeciesDashboardActions(store, snapshot);` — *The screen reaches the store at the call site it uses; the seam answers only the calls that are not a rename, so a renamed store method must not come back as a prop-shaped binding.*
+  - Forbidden regression: `onCompleteBreedingTask?: (`
+- `src/components/speciesDashboardStoreProps.ts` must contain `export function bindSpeciesDashboardActions`, `export type SpeciesDashboardStore = Pick<` — *The seam keeps the species prefix, the migration result its modal cannot take, the .ICS title and the silent settings patch;…*
+  - Forbidden regression: `onToggleTask:`
+- `src/components/__tests__/speciesDashboardStoreProps.test.tsx` must contain `Object.keys(actions).sort()`, `showHomeSummaryGrid: false }, { silent: true }` — *The surface pin names the six adapters, and the silent settings patch is the one adapter a typecheck cannot protect.*
+
+**Restoration Playbook if Overwritten:**
+1. Do not re-grow `bindSpeciesDashboardActions` into a list of renamed store methods: a `void` prefix belongs at the call site, and only an argument that must be derived or normalised belongs in the seam.
+2. Keep `onMigrateAnimalsSpecies` in the seam while `SpeciesMigrationModal` accepts `Promise<void> | void`; `migrateAnimalsSpecies` answers `Promise<SpeciesMigrationResult | null>` and is not assignable without the wrapper.
+3. Run `npm run verify:facades` and `npm run verify:contract` after touching the seam, and the five hub suites (`speciesDashboardStoreProps`, `speciesDashboardHub`, `speciesDashboardCageAndShow`, `moduleGating`, `screensSmoke`) before landing.
 
 ## 2026-12-02 — Preflight Coverage Fails When A Track, Report Or Gate Loses Its Owner
 Why:        The owner asked for the whole preflight prompt collection, answered six scoping questions, and needed the steps, gates and reports to hold together while they were away from the keyboard.
