@@ -64,12 +64,12 @@ export const IMP_481: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/domain/importers/herdBossImporter.ts',
-      requiredSubstrings: [
-        'onParseError',
-        'entries could not be read',
-        'Every other entry was still imported',
-      ],
+      filePath: 'src/domain/importers/herdBossNormalization.ts',
+      requiredSubstrings: ['onParseError'],
+    },
+    {
+      filePath: 'src/domain/importers/herdBossTables.ts',
+      requiredSubstrings: ['entries could not be read', 'Every other entry was still imported'],
     },
     {
       filePath: 'src/storage/localSyncChannels.ts',
