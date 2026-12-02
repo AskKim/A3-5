@@ -69,6 +69,7 @@ bundle.
 | Live branches, Pages plumbing, blocked checks | `AGENTS.md` "Branch topology…", [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) |
 | Generated files, ids and merges | [`AGENT_RULES_GENERATED_FILES.md`](../AGENT_RULES_GENERATED_FILES.md) |
 | Full-sweep procedure | `AGENTS.md` "Full sweep", [`FULL_SWEEP_SKILL.md`](../FULL_SWEEP_SKILL.md) |
+| Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |
 
 ## 5. Budgets — keep them by moving detail, not by dropping rules
