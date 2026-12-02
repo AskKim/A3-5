@@ -179,6 +179,11 @@ describe('Backup Sync folder actions', () => {
   it('reports a refused disconnect and keeps the previous folder status', async () => {
     channel.disconnect.mockRejectedValue(new Error('the OS refused to revoke the handle'));
     const view = await bootStore();
+    // The status hydrates in its own effect, so wait for it before snapshotting: under coverage
+    // instrumentation it can still be null here and make the "unchanged" assertion compare null.
+    await waitFor(() => expect(view.result.current.backupSyncStatus).not.toBeNull(), {
+      timeout: 10_000,
+    });
     const before = view.result.current.backupSyncStatus;
 
     await act(async () => {
