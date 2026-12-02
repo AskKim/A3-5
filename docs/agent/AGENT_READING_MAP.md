@@ -3,6 +3,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Agent reading map
 
+## PART 1 — FOR HUMANS
+
+Read this first if you are about to change code in this repository. It gives the short reading order:
+the three rule files that bind every assistant, which rule file your platform loads, and which
+generated logs to query instead of opening. It also says what you can safely skip.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Last-Edited:** 2026-12-02
 
 The cheap route through this repository. Every file an assistant is *required* to read is listed in
@@ -75,8 +83,7 @@ bundle.
 ## 5. Budgets — keep them by moving detail, not by dropping rules
 
 `AGENTS.md` is auto-loaded on every task and is gated at 40,960 B; it measured 34,475 B on
-2026-12-02, 83.6% of the ceiling. `GEMINI.md` measured 15,207 B. The pattern that keeps both honest: a rule that must
-2026-12-02, 83.8% of the ceiling. `GEMINI.md` measured 15,207 B. The pattern that keeps both honest: a rule that must
+2026-12-02, 84.2% of the ceiling. `GEMINI.md` measured 15,207 B. The pattern that keeps both honest: a rule that must
 bite in the first few tool calls stays in the always-loaded file as one line; its justification,
 tables and edge cases go to a page under `docs/` with a pointer. `docs/AGENT_RULES_GENERATED_FILES.md`,
 [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) and

@@ -44,14 +44,13 @@ export const IMP_495: ImprovementEntry = {
     {
       filePath: 'src/components/SpeciesDashboardScreen.tsx',
       requiredSubstrings: [
-        '<CageOccupantChips',
-        'onUnassign={handleUnassignFromCage}',
-        'isUnassignBusy={(animalId) =>',
+        '<SpeciesCagesList',
+        'handleUnassignFromCage={handleUnassignFromCage}',
       ],
     },
     {
-      filePath: 'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',
-      requiredSubstrings: ['Housing view mode'],
+      filePath: 'src/components/speciesDashboard/SpeciesCagesList.tsx',
+      requiredSubstrings: ['export function SpeciesCagesList', 'Assign animal to ${c.label}'],
     },
   ],
 };

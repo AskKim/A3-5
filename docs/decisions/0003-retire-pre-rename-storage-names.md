@@ -1,5 +1,12 @@
 # 0003 — Retire the pre-rename storage names outright
 
+## PART 1 — FOR HUMANS
+
+The project used to store data under an older brand name. Because no real user data existed yet, the
+old names were removed outright instead of being kept readable, which leaves less code to maintain.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 **Status:** accepted (2026-11-29)
 
 ## Context

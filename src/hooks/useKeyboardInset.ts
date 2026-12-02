@@ -83,6 +83,10 @@ export function useKeyboardInset(): void {
         viewportOffsetTop: viewport.offsetTop,
       });
       root.style.setProperty('--kb-inset', `${inset}px`);
+      // `data-kb-open` lets CSS switch a sheet from centred to top-aligned, which no length value
+      // on its own can express; `--kb-inset` still carries the number for the paddings and caps.
+      if (inset > 0) root.dataset.kbOpen = 'true';
+      else delete root.dataset.kbOpen;
       // Only when the number actually moved, so a scroll event inside the sheet cannot re-run it.
       if (inset !== published) {
         published = inset;
@@ -106,6 +110,7 @@ export function useKeyboardInset(): void {
       viewport.removeEventListener('scroll', schedule);
       window.removeEventListener('orientationchange', schedule);
       root.style.removeProperty('--kb-inset');
+      delete root.dataset.kbOpen;
     };
   }, []);
 }

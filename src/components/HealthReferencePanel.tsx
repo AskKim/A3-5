@@ -1409,7 +1409,7 @@ export function HealthReferenceModal({
           onClose();
         }
       }}
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[1px] flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+      className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-[1px] flex items-center justify-center overflow-y-auto"
     >
       <div
         ref={dialogRef}
@@ -1417,7 +1417,7 @@ export function HealthReferenceModal({
         aria-modal="true"
         aria-label={`Health Reference Wikis & Veterinary PDFs for ${speciesName}`}
         tabIndex={-1}
-        className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] shadow-xl p-5 sm:p-6 space-y-4 focus:outline-none"
+        className="w-full max-w-3xl kb-sheet-90vh overflow-y-auto rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] shadow-xl p-5 sm:p-6 space-y-4 focus:outline-none"
       >
         <div className="flex items-center justify-between gap-2 pb-1">
           <span className="text-xs font-mono text-[var(--workspace-muted)]">

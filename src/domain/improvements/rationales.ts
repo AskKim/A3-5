@@ -3268,20 +3268,32 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The occupant chips are exported on their own so a cage card can be rendered without the hub, while the busy flag and unassign call stay with the screen.',
   'IMP-495#src/components/SpeciesDashboardScreen.tsx#1':
     'The dashboard must mount the extracted chips with the same unassign handler and busy test, or a slow unassign can be pressed twice.',
+  'IMP-498#scripts/audit-docs.ts#1':
+    'The sixth check and the widened index check are the whole point of IMP-498: without them a docs page can silently lose its plain-English half or fall out of `docs/README.md` again.',
+  'IMP-498#docs/documentation-audit.md#1':
+    'The audit record is the evidence a later sweep starts from; its findings, its exclusions and the reason READMEs were not relabelled must survive so the decisions are not re-litigated from memory.',
+  'IMP-498#docs/README.md#1':
+    'The index is the only map of the internal pages; the pages this change added must stay linked, and the audience pair keeps the map readable before its tables.',
+  'IMP-498#docs/agent/AGENT_READING_MAP.md#1':
+    'The budget number is what an agent trusts when deciding whether a rule can grow; quoting a stale percentage is how the file quietly overruns its ceiling.',
+  'IMP-498#scripts/README.md#1':
+    'The gate table is where a reader learns what `audit:docs` protects; an outdated description hides the docs-page check from the next person adding a page.',
+  'IMP-498#src/components/README.md#1':
+    'The component map must name the extracted dashboard pieces, or the next screen extraction adds another module no README can point at.',
+  'IMP-499#src/components/speciesDashboard/CagesNewCageForm.tsx#1':
+    'The Add Location form is exported on its own so a cage can be added without rendering the whole hub, while its field state and submit stay with the screen.',
+  'IMP-499#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted form with the same open-section and submit handlers; an inline copy is how the tested form and the shipped one drift.',
+  'IMP-499#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test is what keeps the extracted Add Location form reachable from the housing view after the split.',
+  'IMP-500#src/components/speciesDashboard/SpeciesShowsHeader.tsx#1':
+    'The shows header is exported on its own so the show list can be rendered without the hub, while every toggle and handler stays with the screen.',
+  'IMP-500#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted shows header with the same handlers; an inline copy would let the tested header and the shipped one diverge.',
+  'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test proves the extracted shows header still reaches the housing view after the split.',
   'IMP-495#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The render test is what keeps the extracted chips reachable from the housing view after the split.',
-  'IMP-499#src/components/speciesDashboard/CagesNewCageForm.tsx#1':
-    'The new-cage form is exported on its own so the housing view can render it without the hub, while the draft fields and the submit lock stay with the screen.',
-  'IMP-499#src/components/SpeciesDashboardScreen.tsx#1':
-    'The dashboard must mount the extracted form with the same submit handler and busy lock; an inline copy is how the tested form and the shipped one drift.',
-  'IMP-499#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The render test is what keeps the extracted cage form reachable from the housing view after the split.',
-  'IMP-500#src/components/speciesDashboard/SpeciesShowsHeader.tsx#1':
-    'The shows header is exported on its own so the show list can render without the hub, while the filter and editor flags stay with the screen.',
-  'IMP-500#src/components/SpeciesDashboardScreen.tsx#1':
-    'The dashboard must mount the extracted shows header with the same add-show and filter handlers, or the toolbar drifts from the tested one.',
-  'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The render test proves the extracted shows header still offers its Add Show action inside the hub.',
   'IMP-501#src/storage/localSyncChannels.ts#1':
     'The runner owns every transaction arm, so a call site can no longer replace the untracking arm with a hand-written handler that settles the same promise.',
   'IMP-501#src/storage/__tests__/runTrackedTx.test.ts#1':

@@ -2,20 +2,23 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Prints every place the docs have fallen behind the code — a module no README names, a file with no plain-English header, or a README pointing at a file that no longer exists — so a documentation sweep starts from a list instead of a search.
+ * PART 1 — FOR HUMANS: Prints every place the docs have fallen behind the code — a module no README names, a file with no plain-English header, an internal page written for only one audience, or a README pointing at a file that no longer exists — so a documentation sweep starts from a list instead of a search.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Documentation drift report (`npm run audit:docs`, add `--check` to exit 1).
  *
- * Five read-only checks:
+ * Six read-only checks:
  *   1. a module in a `src/` folder that neither its own README nor an ancestor README names;
  *   2. a code file anywhere without the `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` pair;
- *   3. a `src/**` README missing from `docs/README.md`, or an `npm run verify:*` / `audit:*` script
- *      missing from `scripts/README.md`;
+ *   3. a `src/**` README or a `docs/**` page missing from `docs/README.md`, or an `npm run verify:*`
+ *      / `audit:*` script missing from `scripts/README.md`;
  *   4. a README citing a code file (`ts`, `tsx`, `mjs`, `js`, `kt`, `kts`, `swift`, `sh`, `gradle`,
  *      `html`) that exists nowhere in the repo;
  *   5. a line in the rendered copy (`prompts/**`, `src/app/adminDocs/*.md`) that tells a reader to
- *      push, pin or tag the release — the rule is `src/domain/releaseCopyAudit.ts`.
+ *      push, pin or tag the release — the rule is `src/domain/releaseCopyAudit.ts`;
+ *   6. an internal documentation page (Markdown under `docs/`, minus generated, portable, archive and plan
+ *      files) whose header lacks `PART 1 — FOR HUMANS` or `PART 2 — FOR AI / DEVELOPERS`, or that
+ *      puts Part 2 above Part 1.
  *
  * Runs inside `npm run verify` with `--check`, so a new undocumented module, a header-less file, an
  * index omission or a stale citation fails the build instead of waiting for the next sweep. The
@@ -76,6 +79,21 @@ const fileset = new Set(files);
 const baseNames = new Set(files.map((file) => path.basename(file)));
 const readmes = files.filter((file) => /README\.md$/i.test(file));
 const readmeText = new Map(readmes.map((file) => [file, fs.readFileSync(path.join(ROOT, file), 'utf8')]));
+
+/**
+ * The pages treated as internal documentation. A generated page is owned by its renderer, the
+ * portable skill mirror is published verbatim outside this repo, archive material is superseded and
+ * a plan is claim-managed — a hand edit in any of them is drift, not documentation.
+ */
+const DOC_AUDIENCE_EXCLUDE = new Set(['docs/HUMAN_ACK.md', 'docs/FULL_SWEEP_SKILL.md']);
+const docPages = files.filter(
+  (file) =>
+    file.startsWith('docs/') &&
+    file.endsWith('.md') &&
+    !file.startsWith('docs/archive/') &&
+    !file.startsWith('docs/plans/') &&
+    !DOC_AUDIENCE_EXCLUDE.has(file)
+);
 
 /** The plain-English sentence a module's header carries, if any. */
 function hasDualHeader(rel: string): boolean {
@@ -150,6 +168,13 @@ for (const name of Object.keys(scripts)) {
   if (!/^(verify|audit|list|regen):/.test(name)) continue;
   if (!gatesIndex.includes(name)) indexGaps.push(`npm run ${name} missing from scripts/README.md`);
 }
+for (const page of docPages) {
+  if (page === 'docs/README.md') continue;
+  const relativeToDocs = page.slice('docs/'.length);
+  if (!docsIndex.includes(`./${relativeToDocs}`)) {
+    indexGaps.push(`${page} missing from docs/README.md`);
+  }
+}
 sections.push({ title: 'index gaps', findings: indexGaps.sort() });
 
 /** 4. Stale citations: a README naming a code file the repo does not own. */
@@ -197,6 +222,26 @@ const pushTag = findPushTagInstructions(
 sections.push({
   title: `rendered copy telling a reader to push a tag (${renderedFiles.length} files)`,
   findings: [...new Set(pushTag)].sort(),
+});
+
+/** 6. Documentation pages carrying both halves, with Part 1 first. */
+const PART1_DOC = /^#{2,3} PART 1 — FOR HUMANS\b/m;
+const PART2_DOC = /^#{2,3} PART 2 — FOR AI \/ DEVELOPERS\b/m;
+const singleAudience: string[] = [];
+for (const page of docPages) {
+  const text = fs.readFileSync(path.join(ROOT, page), 'utf8');
+  const part1 = text.search(PART1_DOC);
+  const part2 = text.search(PART2_DOC);
+  if (part1 === -1 || part2 === -1) {
+    const missing = part1 === -1 ? 'PART 1 — FOR HUMANS' : 'PART 2 — FOR AI / DEVELOPERS';
+    singleAudience.push(`${page} is missing ${missing}`);
+  } else if (part1 > part2) {
+    singleAudience.push(`${page} has Part 2 above Part 1; the plain-English half must come first`);
+  }
+}
+sections.push({
+  title: `documentation pages without both halves (${docPages.length} pages)`,
+  findings: singleAudience.sort(),
 });
 
 let total = 0;
