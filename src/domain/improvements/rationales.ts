@@ -3264,4 +3264,36 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The dashboard must mount the extracted header with the same view-mode and board handlers; an inline copy is how the tested toolbar and the shipped one drift.',
   'IMP-493#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The render test proves the extracted header still shows its housing-mode control and Add Location action inside the hub.',
+  'IMP-495#src/components/speciesDashboard/CageOccupantChips.tsx#1':
+    'The occupant chips stand alone so a cage card renders without the hub, and the remove button must keep its animal-and-cage label and its busy guard; losing the guard lets a slow unassign be pressed twice.',
+  'IMP-495#src/components/SpeciesDashboardScreen.tsx#1':
+    'The hub must mount the extracted cage list with the same unassign handler, or the chips act on a different store path than the one the screen tests exercise.',
+  'IMP-495#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
+    'The list body is exported on its own, and the assign action label is the accessible name the housing render test queries to prove the control survived the split.',
+  'IMP-499#src/components/speciesDashboard/CagesNewCageForm.tsx#1':
+    'The extracted location form must keep its optional feedlot and maintenance controls and its submit lock; losing either drops the advanced fields or turns a guarded save into a double submit.',
+  'IMP-499#src/components/SpeciesDashboardScreen.tsx#1':
+    'The hub must mount the extracted form with the same advanced-fields flag and submit handler, or the tested form and the shipped one drift.',
+  'IMP-499#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test is what keeps the extracted new-location form reachable from the housing view after the split.',
+  'IMP-500#src/components/speciesDashboard/SpeciesShowsHeader.tsx#1':
+    'The extracted shows header must keep its species-scoped title, its Add Show action and the reorder controls, which are the only way to reach those actions from the hub.',
+  'IMP-500#src/components/SpeciesDashboardScreen.tsx#1':
+    'The hub must mount the extracted header with the same add-show and reorder handlers, or a reordered shows block and a new show diverge from what the tests exercise.',
+  'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test is what keeps the extracted shows header reachable from the hub after the split.',
+  'IMP-501#src/storage/localSyncChannels.ts#1':
+    'The options interface is what lets one runner own every arm: `valueAtComplete` replaces the last hand-written completion override, and `settleOnFailure` is the explicit opt-in for the read paths that deliberately report and resolve instead of rejecting.',
+  'IMP-501#src/storage/__tests__/runTrackedTx.test.ts#1':
+    'The focused test is the only proof that both options keep their contract: a value at complete, and the `error`/`abort` phase a swallowing caller receives.',
+  'IMP-502#src/components/DialogShell.tsx#1':
+    'The shell must keep `role="dialog"` and close only on a backdrop click that targets the overlay itself; `onBackdropDismiss` stays optional because two modals never closed that way, and the accessible name is passed in so it cannot change under a conversion.',
+  'IMP-503#src/components/__tests__/activeSpeciesDataFixture.ts#1':
+    'The shared builder must keep deriving the totals from `animals`, or a suite that overrides the herd gets counters that disagree with the records it passed.',
+  'IMP-504#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
+    'The extracted list body still owns the assign action and the duplicate-assignment confirmation, so both must stay reachable from the module rather than only from the screen.',
+  'IMP-504#src/components/SpeciesDashboardScreen.tsx#1':
+    'The hub must mount the extracted list with the same editing and assign-lock props, or an open edit form resets and a locked assignment can be pressed again.',
+  'IMP-504#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test proves the housing view still reaches the extracted list body after the move.',
 };
