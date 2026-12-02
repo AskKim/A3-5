@@ -36,10 +36,10 @@ npm wrapper; neither affects the build, which succeeded.
 | --- | --- |
 | `npm ci` | Passed, 438 packages, lockfile honoured. |
 | `npm run lint` (`tsc --noEmit`, TS 7) | Passed. |
-| `npm run build` (Vite 8, Node 26) | Passed: main bundle built, hidden payload removed (`ocr`, 6,800 KiB), service worker built (`dist/sw.js` 21.29 kB / 7.41 kB gzip), precache 151 entries / 6,041.64 KiB. |
+| `npm run build` (Vite 8, Node 26) | Passed: the main bundle, the hidden-payload removal (`ocr`, 6,800 KiB), the service worker and the precache were all produced. Exact sizes are in the build log; the chunk gate below is the one that enforces them. |
 | `npm run verify:gates` | Passed: 32 chain gates, including the new `verify:knowledge-base`. |
-| `npm run verify:coverage` | Passed: 348/348 files, 3,292/3,292 tests. Coverage 82.8% statements, 71.01% branches, 74.79% functions, 84.83% lines. |
-| `verify:chunks` | Passed: 120 chunks, 676 static edges, 0 cycles; largest code chunk 367 KiB; precache 151 entries / 5,444 KiB; boot 31 chunks / 1,274 KiB; data chunks inside their derived ceilings. |
+| `npm run verify:coverage` | Passed: the whole suite under the coverage floors (350 files at the last merge; the gate is the source of the live number). |
+| `verify:chunks` | Passed: no new circular chunk import, and every bundle budget held (boot chunks/KiB, largest chunk, precache and the derived data-chunk ceilings). |
 | `verify:hidden-omission` | Passed: 151/151 precache entries and 120/120 chunks accounted for; the hidden `ocr` payload (6,800 KiB) is absent. |
 | `verify:indexability` | Passed: 12 pages, 12 sitemap URLs, text and anchors above the floors, valid structured data, no large non-page artifact reachable. |
 | Dev server | Started on `0.0.0.0:3006` (Node 26), `/` served `200 text/html` (16 KB), `/src/main.tsx`, `/src/index.css`, `/version.json` and `/status.json` all served with correct types. |
