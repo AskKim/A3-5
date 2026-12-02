@@ -16,6 +16,8 @@
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  *   100% pure TypeScript with zero browser DOM (`window`, `document`) or Node (`fs`, `path`) imports.
  *   Node file loading lives in `scripts/verify-improvements.ts`.
+ *
+ * Wiring: docs/WIRING_GUIDE.md § 5 — entry, prose, rationale key and claim are assembled here.
  */
 
 import { nowIsoUtc } from './models';
