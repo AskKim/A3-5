@@ -14,8 +14,9 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | `conflictResolver.ts` | When an import matches an animal you already have, it works out whether the two records agree and asks before overwriting. |
 | `csvColumnMapper.ts` | Lets you match the columns in a spreadsheet to the fields the app uses. |
 | `csvStarterTemplate.ts` | Generates a blank spreadsheet with the right headings, so an import has something correct to start from. |
-| `herdBossImporter.ts` | Reads the files another pedigree program exports, and turns them into records here: the platform entry, the run-state builder and the pass order. |
+| `herdBossImporter.ts` | Reads the files another pedigree program exports, and turns them into records here: the platform entry and the pass order. |
 | `herdBossNormalization.ts` | The HerdBoss importer's pure vocabulary: species names, sexes, statuses, table classification and invented species profiles. |
+| `herdBossRunState.ts` | The first half of a HerdBoss import: opens the export, sorts what is a table, a photo or an attachment, and allocates the lists the later passes fill. |
 | `herdBossTables.ts` | The three ordered import passes that turn classified HerdBoss tables into animals, lineage, care records and photos. |
 | `importerTypes.ts` | The rules every import format has to follow. |
 | `pdfScanExtractor.ts` | The older entry point for reading a scanned pedigree, kept so existing code still works. |
