@@ -3470,4 +3470,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-550#src/domain/importers/herdBossTables.ts#1': "The check is one invariant of IMP-550 (`The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes`): it names the tokens that keep that promise in `src/domain/importers/herdBossTables.ts`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-481#src/domain/importers/herdBossTables.ts#1': "The check is one invariant of IMP-481 (`One Unreadable Table Must Not Throw Away The Rest Of The Import`): it names the tokens that keep that promise in `src/domain/importers/herdBossTables.ts`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-529#src/domain/importers/herdBossTables.ts#1': "The check is one invariant of IMP-529 (`Read The Importer Before The Passes Move`): it names the tokens that keep that promise in `src/domain/importers/herdBossTables.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-537#scripts/audit-docs.ts#1':
+    "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (`Seven read-only checks`, `wiring-guide references`, `which ${WIRING_GUIDE} does not define`, `has no such heading`) are what keep that promise in `scripts/audit-docs.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-537#scripts/README.md#1':
+    "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (``Wiring:` head pointer naming a section`, `does not resolve`) are what keep that promise in `scripts/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
 };

@@ -3220,6 +3220,12 @@ Why:        Every one of these arms exists because the fallback is what keeps a 
 Changed:    `src/storage/__tests__/opfsDeadArms.test.ts`, `src/storage/__tests__/webSqliteAdapterRecovery.test.ts`, `src/storage/__tests__/archiveWorkerFallback.test.ts`, `src/storage/__tests__/capturedIdeasReadFailure.test.ts`, `src/storage/__tests__/localSyncHandleStoreFailure.test.ts`, `src/engine/storage/__tests__/opfsStream.test.ts`, `src/engine/storage/__tests__/storageOperationParity.test.ts`, `src/domain/improvements/claims/IMP-536.json`, `src/domain/improvements/entries/imp-533.ts`, `src/domain/improvements/prose/imp-533.ts`, `IMPROVEMENTS.md`
 Status:     active
 
+## 2026-12-02 — The Wiring Guide Cannot Drift Silently
+Id:         IMP-537
+Why:        The wiring guide is only useful while its pointers land on real sections; the gate now fails the build when one stops doing that, instead of waiting for a reader to notice.
+Changed:    `scripts/audit-docs.ts`, `scripts/README.md`, `docs/WIRING_GUIDE.md`, `src/app/pedigreeAppWiring.ts`, `src/domain/improvements/claims/IMP-537.json`, `src/domain/improvements/entries/imp-537.ts`, `src/domain/improvements/prose/imp-537.ts`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
 ## 2026-12-02 — The Shell Dialogs Live In ShellModals, Not The Boot-Locked App
 Id:         IMP-539
 Why:        Let a dialog change without editing — and rehashing — the boot-locked shell, while keeping every pixel and every handler exactly as it was.
@@ -3290,10 +3296,4 @@ Status:     active
 Id:         IMP-551
 Why:        Answer the plan's storage-row verdict: the copies do differ in their diagnostics, but the runner can carry those differences, so the five copies collapse onto it without changing what any failure reports.
 Changed:    `src/engine/storage/trackedTransaction.ts`, `src/engine/storage/browserStorageAdapters.ts`, `src/storage/crashLogger.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/storageProtection.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/domain/improvements/entries/imp-551.ts`, `src/domain/improvements/prose/imp-551.ts`, `src/domain/improvements/claims/IMP-551.json`
-Status:     active
-
-## 2026-12-02 — One Focal-Point Sum For Two Viewports, And The Preview Gestures Moved Out
-Id:         IMP-553
-Why:        Close the plan's viewport row with a seam chosen from repo precedent rather than left pending, and shrink the 1,000-line band by the one extraction the set actually holds.
-Changed:    `src/features/viewport/zoomFocalPoint.ts`, `src/components/printPreviewGestures.ts`, `src/components/PedigreeScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/domain/improvements/entries/imp-553.ts`, `src/domain/improvements/prose/imp-553.ts`, `src/domain/improvements/claims/IMP-553.json`
 Status:     active

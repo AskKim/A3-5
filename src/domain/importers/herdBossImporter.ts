@@ -56,6 +56,9 @@ import {
   importSecondaryRecords,
   resolveSireDamReferences,
   stagePhotosAndFinishImport,
+  HERD_BOSS_PLATFORM,
+  PendingLineageRef,
+  QueuedAnimalImage,
 } from './herdBossTables';
 import {
   extractVirtualEntries,
@@ -82,21 +85,9 @@ import {
   VirtualArchiveEntry,
 } from './importerTypes';
 
-interface PendingLineageRef {
-  animalId: string;
-  species: string;
-  breed: string;
-  sireRef: string;
-  damRef: string;
-  paternalGrandsireRef: string;
-  paternalGranddamRef: string;
-  maternalGrandsireRef: string;
-  maternalGranddamRef: string;
-}
 
 export const HerdBossImporter: PlatformImporter = {
-  id: 'herdboss',
-  name: 'HerdBoss (2-ZIP / CSV Export)',
+  ...HERD_BOSS_PLATFORM,
   badge: 'Multi-ZIP Supported',
   supportsMultiZip: true,
   acceptedExtensions: ['.zip', '.csv', '.tsv', '.json'],
@@ -114,13 +105,8 @@ export const HerdBossImporter: PlatformImporter = {
   },
 };
 
-interface QueuedAnimalImage {
-      entry: VirtualArchiveEntry;
-      caption: string;
-      preferPrimary: boolean;
-    }
 
-export type HerdBossImportRunState = ReturnType<typeof prepareHerdBossImport>;
+export type HerdBossImportRunState = import('./herdBossTables').HerdBossImportRunState;
 
 /**
  * Index the archive and allocate every accumulator once, so each pass below works on the same
