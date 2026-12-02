@@ -26,7 +26,7 @@ Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, 
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (311 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (312 improvements).
 
 ## Topics
 
@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (436)
+## Logged Improvements (437)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4224,4 +4224,9 @@ Status:     active
 ## 2026-12-02 — A Brand-New Workspace Starts Empty, And Says So
 Why:        The owner decided on 2026-12-01 that the eleven-species sample workspace is a testing convenience, not the intended new-user experience: a new user should choose between that sample herd and their own setup.…
 Changed:    `src/domain/onboarding.ts`, `src/domain/models.ts`, `src/domain/syncAndExports.ts`, `src/domain/inputSanitization.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/sqliteRowMappers.ts`, `src/storage/sqliteRowWriters.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/domain/__tests__/onboarding.test.ts`, `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts`, `src/storage/__tests__/webSqliteAdapterJsonFallback.test.ts`, `src/storage/__tests__/webSqliteAdapterRecovery.test.ts`, `src/storage/__tests__/crossTabLockAndReload.test.ts`, `src/storage/__tests__/nativeBackingStore.test.ts`, `src/storage/__tests__/restrictedBrowserAndBfcache.test.ts`, `src/domain/improvements/claims/IMP-454.json`, `src/domain/improvements/entries/imp-080.ts`, `src/domain/improvements/entries/imp-350.ts`, `src/domain/improvements/entries/imp-359.ts`, `src/domain/improvements/entries/imp-454.ts`, `src/domain/improvements/prose/imp-454.ts`, `docs/plans/handoff-new-user-onboarding.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+## 2026-12-02 — Dead Exports Removed Across App, Domain, Engine And Storage
+Why:        Keep the public surface honest: an export nothing calls reads as supported API, and the next agent may build on it instead of deleting it.
+Changed:    `src/app/pedigreeAppWiring.ts`, `src/domain/importedAnimalCompleteness.ts`, `src/domain/routePaths.ts`, `src/engine/primitives/genericSync.ts`, `src/engine/primitives/sanitization.ts`, `src/hooks/__tests__/slicePorts.test.ts`, `src/storage/localSyncChannels.ts`, `src/storage/storageProtection.ts`, `src/domain/improvements/entries/imp-455.ts`, `src/domain/improvements/prose/imp-455.ts`, `src/domain/improvements/claims/IMP-456.json`
 Status:     active
