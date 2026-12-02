@@ -1,4 +1,5 @@
 goal: Close every README and internal-documentation gap found by a full audit, and gate the dual-audience structure so the gaps cannot return.
+held_by: c65f273
 status:
   - [DONE] docs/documentation-audit.md | comprehensive gap list with evidence and verdicts
   - [DONE] src/components/README.md | verified upstream: main's f2d8f5bf (IMP-493/495) added the missing rows

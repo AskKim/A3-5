@@ -3270,4 +3270,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The dashboard must mount the extracted chips with the same unassign handler and busy test, or a slow unassign can be pressed twice.',
   'IMP-495#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The render test is what keeps the extracted chips reachable from the housing view after the split.',
+  'IMP-498#scripts/audit-docs.ts#1':
+    'The sixth check and the widened index check are the whole point of IMP-498: without them a docs page can silently lose its plain-English half or fall out of `docs/README.md` again.',
+  'IMP-498#docs/documentation-audit.md#1':
+    'The audit record is the evidence a later sweep starts from; its findings, its exclusions and the reason READMEs were not relabelled must survive so the decisions are not re-litigated from memory.',
+  'IMP-498#docs/README.md#1':
+    'The index is the only map of the internal pages; the pages this change added must stay linked, and the audience pair keeps the map readable before its tables.',
+  'IMP-498#docs/agent/AGENT_READING_MAP.md#1':
+    'The budget number is what an agent trusts when deciding whether a rule can grow; quoting a stale percentage is how the file quietly overruns its ceiling.',
+  'IMP-498#scripts/README.md#1':
+    'The gate table is where a reader learns what `audit:docs` protects; an outdated description hides the docs-page check from the next person adding a page.',
+  'IMP-498#src/components/README.md#1':
+    'The component map must name the extracted dashboard pieces, or the next screen extraction adds another module no README can point at.',
 };

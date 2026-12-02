@@ -36,7 +36,7 @@ audience while the modules stayed compliant. Closing that hole is finding **D8/D
 
 | ID | Class | Finding | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| D1 | README coverage | `src/components/speciesDashboard/SpeciesBreedingsBlock.tsx` (IMP-492) was named by no README on the branch this audit started from; after merging `main`, the same gap was `SpeciesCagesHeader.tsx` (IMP-493). The class recurs with every screen extraction. | `npm run audit:docs` | fixed upstream in `f2d8f5bf` (IMP-493/495) before this run landed; nothing left to change here |
+| D1 | README coverage | Three screen extractions arrived unnamed by any README while the audit ran: `SpeciesBreedingsBlock.tsx` (IMP-492) on the starting branch, `SpeciesCagesHeader.tsx` (IMP-493) after the first merge, and `CagesNewCageForm.tsx` (IMP-499) after the last one. The component chat normally adds the row in the same change; the gate catches the cases where it does not, which is the point of auditing on every merged tip. | `npm run audit:docs` | partly fixed upstream in `f2d8f5bf`; `CagesNewCageForm.tsx` row added here |
 | D2 | Docs index | Five real pages were absent from `docs/README.md`: `THREAT_MODEL.md`, `HUMAN_ACK.md`, `agent/FULL_SWEEP_PHASES.md`, `agent/IOS_STORAGE_ROUTING.md`, `agent/SILENT_CATCH_REASONS.md`. | index scan | fixed — indexed under their own sections |
 | D3 | Docs index | Eight README programs had no entry in `docs/README.md`: `.github/`, the four wrapper folders, `fastlane/`, `prompts/`, `docs/agent/`. The root README linked the wrappers, but the documentation map did not. | index scan | fixed — “Tooling and wrapper READMEs” section added |
 | D4 | Stale citation | `docs/code-spaghetti-audit.md` linked `../src/app/pedigreeAppConfig.ts`, deleted in `34098012` (“screens reach the store only through the facades”). The measured row is historical, so the link was repointed to the surviving modules rather than the row being deleted. | relative-link scan | fixed — row now names `appConfig.interface.ts` / `pedigreeAppWiring.ts` and the commit |
@@ -49,9 +49,9 @@ audience while the modules stayed compliant. Closing that hole is finding **D8/D
 
 ### 3. What changed
 
-- **`src/components/README.md`** — no change: `main` gained the missing rows (`SpeciesCagesHeader.tsx`,
-  `CageOccupantChips.tsx`) in `f2d8f5bf` while this audit was running. The gate had caught the gap on
-  both tips, which is the behaviour the audit relies on.
+- **`src/components/README.md`** — added the `speciesDashboard/CagesNewCageForm.tsx` row (IMP-499,
+  which landed without it). `main` had already added the rows for `SpeciesCagesHeader.tsx` and
+  `CageOccupantChips.tsx` in `f2d8f5bf`; the gate caught the gap on each merged tip.
 - **`docs/README.md`** — added the five missing pages, a “Security and owner checks” section, an
   “Agent reference pages” section, the tooling/wrapper READMEs, and this audit under audit records;
   the page now carries both halves.

@@ -25,6 +25,7 @@ export const IMP_498: ImprovementEntry = {
   files: [
     'scripts/audit-docs.ts',
     'scripts/README.md',
+    'src/components/README.md',
     'docs/README.md',
     'docs/documentation-audit.md',
     'docs/AGENT_RULES_GENERATED_FILES.md',
@@ -90,6 +91,10 @@ export const IMP_498: ImprovementEntry = {
     {
       filePath: 'scripts/README.md',
       requiredSubstrings: ['internal documentation page without both halves'],
+    },
+    {
+      filePath: 'src/components/README.md',
+      requiredSubstrings: ['speciesDashboard/CagesNewCageForm.tsx', 'speciesDashboard/SpeciesCagesHeader.tsx'],
     },
   ],
 };
