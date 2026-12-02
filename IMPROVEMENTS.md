@@ -2475,7 +2475,7 @@ npm run lint && npm run build
 - **Tracked Files:** `scripts/verify-contract-changelog.ts`, `docs/contracts/store-contract.md`, `package.json`
 
 **Automated Invariants Checked:**
-- `docs/contracts/store-contract.md` must contain `## Changelog`, `- Keys: 200`, `- SHA-256:` — *The doc is the gate’s only input; without the declared count, hash and a changelog section the gate has nothing to compare.*
+- `docs/contracts/store-contract.md` must contain `## Changelog`, `- Keys: 201`, `- SHA-256:` — *The doc is the gate’s only input; without the declared count, hash and a changelog section the gate has nothing to compare.*
 - `package.json` must contain `verify:contract` — *A gate that is not in `npm run verify` is a gate nobody runs.*
 
 **Restoration Playbook if Overwritten:**
@@ -4107,7 +4107,7 @@ Status:     active
   - Forbidden regression: `'all-barn-chores'`
 - `scripts/verify-contract-changelog.ts` must contain `storeContract.keys.json`, `docs/contracts/store-contract.md` — *The gate resolves the snapshot and the doc by literal path; renaming the artifacts without moving the constants turns the contract check into a missing-file failure.*
   - Forbidden regression: `barnStoreContract`, `barn-store-contract`
-- `docs/contracts/store-contract.md` must contain `## Changelog`, `- Keys: 200`, `commitBenchEntry` — *The renamed contract doc keeps its declared key count and the changelog line that explains the bench key rename, so the gate still proves the snapshot is intentional.*
+- `docs/contracts/store-contract.md` must contain `## Changelog`, `- Keys: 201`, `commitBenchEntry` — *The renamed contract doc keeps its declared key count and the changelog line that explains the bench key rename, so the gate still proves the snapshot is intentional.*
 
 **Restoration Playbook if Overwritten:**
 1. The calendar identity keys are frozen again at `@pedigree.local`, `pedigree-task-` and `pedigree-task:`. Another rename duplicates every event that already synced, so change them only with an explicit decision and a dedupe plan.
