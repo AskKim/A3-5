@@ -77,25 +77,28 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
       return;
     }
     let cancelled = false;
-    let teardown: (() => void) | undefined;
-    void import('../../app/pedigreeCalendarClient').then(({ initGoogleCalendarAuth }) => {
-      if (cancelled) return;
-      teardown = initGoogleCalendarAuth(
-        (user) => {
-          setGoogleAuthConnected(true);
-          setGoogleUserEmail(user.email || user.displayName || 'Google Account');
-        },
-        (user) => {
-          setGoogleAuthConnected(false);
-          setGoogleUserEmail(user?.email || null);
+    // No-Firebase sign-in: this page is either coming back from Google's consent screen (finish the
+    // PKCE exchange, which leaves the token in memory) or not, in which case there is nothing to do.
+    // A silent retry that Google refused is not an error: the next press of Connect opens the screen.
+    void import('../../app/pedigreeCalendarClient')
+      .then(async ({ consumeGoogleCalendarOAuthCallback }) => {
+        const result = await consumeGoogleCalendarOAuthCallback();
+        if (cancelled || !result.handled) return;
+        if (result.needsInteraction) {
+          setStatusMessage('Google Calendar needs a fresh sign-in — press Connect.');
+          return;
         }
-      );
-    });
+        if (!result.user) return;
+        setGoogleAuthConnected(true);
+        setGoogleUserEmail(result.user.email || result.user.displayName || 'Google Account');
+      })
+      .catch(() => {
+        // Deliberately silent: no callback in the URL is the normal case, not an error.
+      });
     return () => {
       cancelled = true;
-      teardown?.();
     };
-  }, [calendarDeliveryMode, setGoogleAuthConnected, setGoogleUserEmail]);
+  }, [calendarDeliveryMode, setGoogleAuthConnected, setGoogleUserEmail, setStatusMessage]);
 
   // Hydrate full syncOperations array only on routes that render sync/outbox UI; release on other routes
   const isSyncOperationsRoute = usesSyncOperationsRoute(route);

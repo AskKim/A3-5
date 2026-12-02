@@ -64,9 +64,9 @@ export const IMP_409: ImprovementEntry = {
       filePath: 'src/domain/__tests__/promptsCatalog.test.ts',
       requiredSubstrings: [
         "'prompts/preflight/uni/run/regression-check.md'",
-        'toHaveLength(41)',
-        'toHaveLength(31)',
-        'toHaveLength(38)',
+        'toHaveLength(40)',
+        'toHaveLength(30)',
+        'toHaveLength(37)',
       ],
     },
   ],

@@ -32,7 +32,7 @@ export const IMP_155: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/components/hub/useHubImportActions.ts',
+      filePath: 'src/components/ImportExportHubScreen.tsx',
       requiredSubstrings: ['getDiagnosticsPort'],
     },
     {

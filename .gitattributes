@@ -5,7 +5,6 @@
 IMPROVEMENTS.md    merge=ours
 PROMPT_CHANGES.md  merge=ours
 MODULES.md         merge=ours
-KNOWLEDGE_BASE.md  merge=ours
 
 # A measured budget is a ceiling that gates compare upward, so two chats re-recording at once have
 # exactly one safe resolution: the larger number per key. `scripts/merge-chunk-budget.mjs` does that
