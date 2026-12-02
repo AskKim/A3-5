@@ -22,6 +22,9 @@ import { readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { Plugin } from 'vite';
+import { HIDDEN_MODULE_IDS, isRouteVisibleWithHidden } from '../src/app/moduleHiderIds';
+import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
+import { pruneSitemapRoutes } from './hidden-omission-plan';
 
 /** `public/` files Vite copies verbatim and `siteIdentityPlugin` rewrites inside `dist/`. */
 const SITE_IDENTITY_PUBLIC_FILES = ['robots.txt', 'sitemap.xml', '404.html', 'llms.txt'] as const;
@@ -266,7 +269,18 @@ export function siteIdentityPlugin(): Plugin {
           if (isMissingFileError(error)) continue;
           throw error;
         }
-        const resolved = applySiteIdentity(source, identity);
+        let resolved = applySiteIdentity(source, identity);
+        // A hidden deep-linkable screen must not keep its sitemap entry. This runs after the
+        // prerender pass, which is why the prune lives in the shared plan helper and not only
+        // there: `visibleDeepLinkRoutes` is the one list prerender and this writer both honour.
+        if (fileName === 'sitemap.xml') {
+          resolved = pruneSitemapRoutes(
+            resolved,
+            DEEP_LINKABLE_ROUTE_NAMES.filter(
+              (name) => !isRouteVisibleWithHidden(HIDDEN_MODULE_IDS, name)
+            )
+          );
+        }
         if (resolved !== source) {
           await fs.writeFile(filePath, resolved, 'utf8');
         }
