@@ -72,7 +72,6 @@ export const IMP_222: ImprovementEntry = {
     {
       filePath: 'docs/contracts/store-contract.md',
       requiredSubstrings: ['## Changelog', '- Keys: ', 'commitBenchEntry'],
-
     },
   ],
 };
