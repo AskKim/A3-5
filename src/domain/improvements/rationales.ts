@@ -449,6 +449,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Home species cards must surface an actionable alert when any species cage exceeds capacity.',
   'IMP-028#src/domain/binderSections.ts#1':
     'Printable Binder cage table must show occupancy/capacity ratios and over-capacity markers.',
+  'IMP-453#src/domain/binder.ts#1':
+    'One entry point assembles the binder by calling the cover, overview, dossiers, empty-scope notice and stylesheet builders, and inlines no page itself.',
+  'IMP-453#src/domain/binderSections.ts#1':
+    'Each page kind and its HTML escaping is its own exported function here, so one page can change or be tested without touching the assembly.',
+  'IMP-453#src/domain/__tests__/binder.test.ts#1':
+    'The printed binder is rendered end to end, so a page that stops being assembled or a kinship summary that stops appearing fails the suite.',
   'IMP-029#src/domain/models.ts#1':
     'SpeciesProfile must carry optional BreedScheduleOverride entries normalized deterministically in pure TypeScript.',
   'IMP-029#src/domain/taskMaster.ts#1':
@@ -1315,12 +1321,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The page converts the worker notice into a diagnostics entry and collects parked files at once, which is the only record a user or support reader can reach after an empty inbox.',
   'IMP-443#src/domain/__tests__/shareTargetIntake.test.ts#1':
     'These cases are the whole refusal matrix, and the worker cannot be booted in a test: without them a future refactor can silently turn every refusal back into an empty inbox.',
-  'IMP-453#src/domain/binder.ts#1':
-    'The page builder has to keep importing the shared shapes while the section module stops importing it back; that one-way edge is what makes the cycle impossible rather than merely absent.',
-  'IMP-453#src/domain/binderSections.ts#1':
-    'Moving the shape definitions here is what lets the section builders read them without reaching into `binder.ts`, so neither module can reintroduce the cycle by accident.',
-  'IMP-453#src/domain/__tests__/binder.test.ts#1':
-    'The binder output is what a printed page shows, so a refactor that moves the shapes must keep the rendered HTML identical — this suite is the only proof it did.',
   'IMP-452#src/hooks/useWorkspaceStore.ts#1':
     'Every write failure in the app funnels through this one reporter, so its branches decide what the screen says and what diagnostics keeps; a broken arm turns a full device into a bare "Could not save".',
   'IMP-452#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
