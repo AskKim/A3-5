@@ -206,11 +206,11 @@ const editJourney = async (origin: string): Promise<void> => {
         throw missing(`the herd row button for "${EDIT_SEED}"`, error);
       });
     await page
-      .getByRole('button', { name: 'Edit Details', exact: true })
+      .getByRole('button', { name: 'Edit', exact: true })
       .first()
       .click({ timeout: 20_000 })
       .catch((error: unknown) => {
-        throw missing('the record\'s "Edit Details" button', error);
+        throw missing('the record\'s "Edit" button', error);
       });
 
     const nameField = page.getByLabel('Animal Name *');
