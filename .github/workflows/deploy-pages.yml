@@ -134,7 +134,7 @@ jobs:
           bun scripts/verify-site-identity.ts --base="$BASE_PATH"
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
 
