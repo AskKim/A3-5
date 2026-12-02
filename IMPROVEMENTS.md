@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (536)
+## Logged Improvements (538)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1104,7 +1104,7 @@ Status:     active
 ## 2026-11-28 — Move the Remaining Screen Crash-Logger Calls Onto the Diagnostics Port
 Id:         IMP-155
 Why:        Four more screens still imported the crash logger directly: the developer console and the photo gallery for `logDiagnosticEvent`, the import hub for `emitAsyncErrorToast`, and the print preview for the dismiss/isMemory/log quartet.
-Changed:    `src/app/ports/diagnostics.ts`, `src/components/DevelopmentScreen.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/components/AnimalPhotoGallery.tsx`, `scripts/ui-storage-coupling-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
+Changed:    `src/app/ports/diagnostics.ts`, `src/components/DevelopmentScreen.tsx`, `src/components/hub/useHubImportActions.ts`, `src/components/PrintPreviewModal.tsx`, `src/components/AnimalPhotoGallery.tsx`, `scripts/ui-storage-coupling-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-11-28 — Close the Component→Storage Coupling Ledger at Zero
@@ -2580,7 +2580,7 @@ Status:     active
 ## 2026-12-01 — The HMR Client Stops Dialling A Socket It Was Never Given
 Id:         IMP-414
 Why:        A console that cries wolf on every reload trains people to ignore it, and this preview deliberately runs without live reload so the iframes do not flicker.…
-Changed:    `vite.config.ts`
+Changed:    `vite.config.ts`, `src/app/devHmrClientStub.ts`
 Status:     active
 
 ## 2026-12-01 — A Rule File Must Be One Document Before A Gate May Call It Green
@@ -3229,13 +3229,19 @@ Status:     active
 ## 2026-12-02 — A Merge Cannot Inherit A Red It Could Have Caught
 Id:         IMP-538
 Why:        The reported cost was not one red gate; it was the repeated pattern of landing green, merging, and inheriting someone else's red with no way to tell whose it was.…
-Changed:    `scripts/registry-entries.ts`, `scripts/pre-merge-check.ts`, `scripts/merge-chunk-budget.mjs`, `scripts/install-git-hooks.mjs`, `.githooks/pre-push`, `.gitattributes`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-538.json`, `src/domain/improvements/entries/imp-538.ts`, `src/domain/improvements/prose/imp-538.ts`, `IMPROVEMENTS.md`
+Changed:    `scripts/registry-entries.ts`, `scripts/pre-merge-check.ts`, `scripts/verify-chunk-graph.ts`, `scripts/merge-chunk-budget.mjs`, `scripts/install-git-hooks.mjs`, `.githooks/pre-push`, `.gitattributes`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-538.json`, `src/domain/improvements/entries/imp-538.ts`, `src/domain/improvements/prose/imp-538.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — The Shell Dialogs Live In ShellModals, Not The Boot-Locked App
 Id:         IMP-539
 Why:        Let a dialog change without editing — and rehashing — the boot-locked shell, while keeping every pixel and every handler exactly as it was.
 Changed:    `src/App.tsx`, `src/components/ShellModals.tsx`, `src/domain/improvements/entries/imp-539.ts`, `src/domain/improvements/prose/imp-539.ts`, `src/domain/improvements/claims/IMP-539.json`
+Status:     active
+
+## 2026-12-02 — The Sample Purges, Herd Workbench And Storage Exports Are Tested
+Id:         IMP-540
+Why:        One row per claimed file, each a single-run checkpoint, picked by dark lines on the current report rather than by the request's stale premise. The order follows what a keeper hits: the sample purges first because a wrong one erases real…
+Changed:    `src/domain/__tests__/sampleDataPurge.test.ts`, `src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx`, `src/components/__tests__/herdScreenModalsAndBatchPrint.render.test.tsx`, `src/components/__tests__/printPreviewModes.render.test.tsx`, `src/components/__tests__/importExportHubModes.render.test.tsx`, `src/storage/__tests__/webSqliteAdapterDarkPaths.test.ts`, `docs/plans/handoff-coverage-gaps-4.yaml`, `src/domain/improvements/claims/IMP-540.json`, `src/domain/improvements/entries/imp-540.ts`, `src/domain/improvements/prose/imp-540.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — The Header Overflow Popover Lives In ShellModals
@@ -3379,7 +3385,7 @@ Status:     active
 ## 2026-12-02 — The Project Describes Itself, and the Dev Preview Is Styled
 Id:         IMP-566
 Why:        Let a new reader (person or assistant) understand the whole project from one document that cannot quietly go stale, and let a developer trust that the preview they are styling is the app they will ship.
-Changed:    `vite.config.ts`, `scripts/knowledge-base.ts`, `KNOWLEDGE_BASE.md`, `docs/knowledge/02-frontend.md`, `docs/knowledge/09-evaluation-and-review.md`, `src/domain/improvements/entries/imp-566.ts`, `src/domain/improvements/prose/imp-566.ts`, `src/domain/improvements/claims/IMP-566.json`
+Changed:    `vite.config.ts`, `src/app/devHmrClientStub.ts`, `scripts/knowledge-base.ts`, `KNOWLEDGE_BASE.md`, `docs/knowledge/02-frontend.md`, `docs/knowledge/09-evaluation-and-review.md`, `src/domain/improvements/entries/imp-566.ts`, `src/domain/improvements/prose/imp-566.ts`, `src/domain/improvements/claims/IMP-566.json`
 Status:     active
 
 ## 2026-12-02 — The Update Machinery Answers Even When Nothing Happens
@@ -3410,4 +3416,10 @@ Status:     active
 Id:         IMP-571
 Why:        A breeder is told “dam” or “offspring” on an allele nobody typed in, and a phone owner is told how to install the app — both are sentences that must be right the first time, on a device where the reader cannot debug them.
 Changed:    `src/domain/__tests__/geneticsEngineFinalArms.test.ts`, `src/components/__tests__/pwaInstallDialog.render.test.tsx`, `src/domain/geneticsEngine.ts`, `src/components/PWAInstallButton.tsx`, `docs/plans/handoff-coverage-genetics-final.yaml`, `src/domain/improvements/claims/IMP-571.json`, `src/domain/improvements/entries/imp-571.ts`, `src/domain/improvements/prose/imp-571.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Import/Export Hub Is A Composition Shell
+Id:         IMP-572
+Why:        Let someone change one hub section — its copy, its guard, or one download — without scrolling through nearly three thousand lines that mix markup with eight hundred lines of handlers.
+Changed:    `src/components/ImportExportHubScreen.tsx`, `src/components/hub/HubHeader.tsx`, `src/components/hub/HubSyncPanel.tsx`, `src/components/hub/HubBackupPanel.tsx`, `src/components/hub/HubImportsPanel.tsx`, `src/components/hub/useHubBackupActions.ts`, `src/components/hub/useHubImportActions.ts`, `src/components/__tests__/hubHeader.render.test.tsx`, `src/components/__tests__/hubSyncPanel.render.test.tsx`, `src/components/__tests__/hubBackupPanel.render.test.tsx`, `src/components/__tests__/hubImportsPanel.render.test.tsx`, `src/components/__tests__/useHubBackupActions.test.tsx`, `src/components/__tests__/useHubImportActions.test.tsx`, `src/components/__tests__/support/hubFixture.tsx`, `src/components/__tests__/support/hubSectionTypes.ts`, `src/components/README.md`, `src/domain/improvements/entries/imp-572.ts`, `src/domain/improvements/prose/imp-572.ts`, `src/domain/improvements/claims/IMP-572.json`
 Status:     active

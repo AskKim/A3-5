@@ -1,5 +1,60 @@
 name: Release PWA & Android Bundle
 
+# =============================================================================
+# RELEASE PWA & ANDROID BUNDLE — READ ME FIRST
+# =============================================================================
+#
+# WHAT THIS WORKFLOW DOES, IN ORDER
+#   1. Checks the owner sign-off queue (`allow_unacked` is its override).
+#   2. Checks the PreFlight wart table (`allow_warts` is its override) — below.
+#   3. Verifies every version string agrees, then runs the tests and every gate.
+#   4. Builds the root PWA bundle, then checks its budgets and hidden modules.
+#   5. Packages the PWA .zip + .sha256 and the Android .apk + .sha256 files.
+#   6. Only when `publish_github_release` is ticked (or a v*.*.* tag is pushed):
+#      creates/updates the GitHub Release. That step creates the tag; you never
+#      push one yourself.
+#
+# HOW TO RUN IT — no code editing, ever
+#   Repository page → "Actions" tab → "Release PWA & Android Bundle" in the
+#   left list → "Run workflow" button on the right → fill the form → green
+#   "Run workflow". If you are looking at this file in the Code tab, that is the
+#   wrong tab: click "Actions". Nothing about a release needs a file edit.
+#
+# FORM INPUTS
+#   release_version ......... v* label; defaults to the tag or package.json.
+#   publish_github_release .. true = also create the tag + GitHub Release.
+#   mark_prerelease ......... keep true for -alpha / -beta / -rc builds.
+#   allow_unacked ........... OVERRIDE: release with owner checks still open.
+#   allow_warts ............. OVERRIDE: release with PreFlight findings open, or
+#                             with steps that never reported. Prefer fixing.
+#
+# THE WART GATE — WHAT BLOCKS A TAG
+#   The step "Refuse the release while a PreFlight wart is open" reads
+#   docs/handoff-state.json. Every PreFlight step records how many findings it
+#   left unresolved (crit/high/med/low/info) and declares the report it writes
+#   (prompts/preflight/uni/manifest/preflight.manifest.json → `report`).
+#     exit 1 = a critical or high finding is still open.
+#     exit 2 = a step never reported counts, never ran for this branch/version,
+#              or declared a report that is not on disk.
+#   Unknown is never zero: an unmeasured step fails the gate too.
+#
+#   FIX IT: `npm run preflight:report` prints the table;
+#   `node prompts/preflight/uni/scripts/preflight-final-report.mjs --step <id>`
+#   names the report behind one row. Resolve it, re-run that step, dispatch again.
+#
+#   OVERRIDE IT ON THE RECORD: dispatch again with allow_warts = true. That is
+#   the only supported override. It is visible in the run's inputs, the log
+#   prints "WART_GATE: overridden", and GitHub shows a warning annotation.
+#   Never delete or comment out this step, hand-edit docs/handoff-state.json, or
+#   edit a report to change its counts — that hides a finding instead of
+#   accepting it. What each message means, and the click-by-click override:
+#   docs/HOW_TO_CREATE_A_RELEASE.md → "The PreFlight wart gate".
+#
+# TAG PUSHES: a pushed v*.*.* tag starts this workflow with empty inputs — no
+#   override and no publish_github_release. Release from the form instead.
+#   (Owner decision: the trigger stays; this note is the safeguard.)
+# =============================================================================
+
 on:
   push:
     tags:
@@ -22,12 +77,12 @@ on:
         default: true
         type: boolean
       allow_unacked:
-        description: "Release even though owner checks are still open in docs/HUMAN_ACK.md"
+        description: "OVERRIDE: release even though owner checks are still open in docs/HUMAN_ACK.md (see docs/HOW_TO_CREATE_A_RELEASE.md)"
         required: false
         default: false
         type: boolean
       allow_warts:
-        description: "Release even though PreFlight has open critical/high findings or steps that reported nothing"
+        description: "OVERRIDE: release even though PreFlight has open crit/high findings or unmeasured steps — prefer fixing; see docs/HOW_TO_CREATE_A_RELEASE.md"
         required: false
         default: false
         type: boolean
@@ -74,14 +129,47 @@ jobs:
         # that step declared is actually on disk. A step with no counts, a missing report, or no
         # entry for this branch and version is unknown, and unknown is not zero — so this fails
         # instead of letting the tag pass quietly. allow_warts is the deliberate, logged override.
+        #
+        # The table is copied into the run Summary either way, so the findings that blocked the tag
+        # (or that an override accepted) are readable on the run page, from a phone, with no
+        # terminal and no file editing. The failure message names the two ways out: fix the
+        # findings, or dispatch again with allow_warts = true.
         env:
           ALLOW_WARTS: ${{ inputs.allow_warts }}
         run: |
-          if [ "$ALLOW_WARTS" = "true" ]; then
-            node prompts/preflight/uni/scripts/preflight-final-report.mjs --gate || echo "WART_GATE: overridden — allow_warts=true on this dispatch"
-          else
-            node prompts/preflight/uni/scripts/preflight-final-report.mjs --gate
+          node prompts/preflight/uni/scripts/preflight-final-report.mjs --gate > /tmp/wart-report.txt 2>&1
+          GATE_STATUS=$?
+          cat /tmp/wart-report.txt
+          {
+            echo "## PreFlight wart gate"
+            echo ""
+            echo "Exit ${GATE_STATUS}: 0 = pass, 1 = critical/high finding open, 2 = a step is unmeasured."
+            echo ""
+            echo '```'
+            cat /tmp/wart-report.txt
+            echo '```'
+            echo ""
+            echo '\`—\` means unknown, never zero. What each message means: docs/HOW_TO_CREATE_A_RELEASE.md → "The PreFlight wart gate".'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$GATE_STATUS" -eq 0 ]; then
+            echo "WART_GATE: PASS — no critical or high findings, and every step reported."
+            exit 0
           fi
+
+          if [ "$ALLOW_WARTS" = "true" ]; then
+            echo "::warning title=PreFlight wart gate overridden::allow_warts=true — this tag proceeds with open or unmeasured PreFlight findings, listed in this run's Summary tab. The override is on the record."
+            echo "WART_GATE: overridden — allow_warts=true on this dispatch"
+            exit 0
+          fi
+
+          if [ "$GATE_STATUS" -eq 1 ]; then
+            REASON="a critical or high PreFlight finding is still open"
+          else
+            REASON="a PreFlight step never reported what it left open, never ran for this branch/version, or declared a report that is not on disk"
+          fi
+          echo "::error title=PreFlight wart gate refused the tag::${REASON}. The per-step table is in this run's Summary tab. Fix the findings and dispatch again, or dispatch again with allow_warts = true to accept them on the record."
+          exit "$GATE_STATUS"
 
       - name: Verify cross-file version alignment
         env:

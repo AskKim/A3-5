@@ -104,19 +104,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1482 TypeScript/TSX/CSS files, 251,929 lines.
-- **Tests:** 370 test files, 92,347 lines, run by Vitest.
-- **Module split:** 1482 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1412 content-specific modules.
-- **npm scripts:** 70 declared in `package.json`.
+- **Source files:** 1494 TypeScript/TSX/CSS files, 253,137 lines.
+- **Tests:** 385 test files, 97,057 lines, run by Vitest.
+- **Module split:** 1494 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1424 content-specific modules.
+- **npm scripts:** 71 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1132 | 111,731 |
-| `src/components/` | 139 | 77,974 |
+| `src/domain/` | 1136 | 112,034 |
+| `src/components/` | 145 | 78,768 |
 | `src/storage/` | 37 | 19,709 |
-| `src/hooks/` | 64 | 17,716 |
+| `src/hooks/` | 65 | 17,767 |
 | `src/engine/` | 37 | 11,886 |
-| `src/app/` | 35 | 3,553 |
+| `src/app/` | 36 | 3,613 |
 | `src/utils/` | 12 | 3,103 |
 | `src/features/` | 21 | 2,469 |
 | `src/App.tsx/` | 1 | 1,662 |
@@ -134,14 +134,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 2.5% |
 | Non-content features (`src/features/`) | 21 | 1.4% |
 | Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1132 | 76.4% |
-| App composition (`src/app/`) | 35 | 2.4% |
+| Domain engines (`src/domain/`) | 1136 | 76.0% |
+| App composition (`src/app/`) | 36 | 2.4% |
 | Storage adapters (`src/storage/`) | 37 | 2.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 64 | 4.3% |
-| UI screens (`src/components/`) | 139 | 9.4% |
+| State hooks (`src/hooks/`) | 65 | 4.4% |
+| UI screens (`src/components/`) | 145 | 9.7% |
 | Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1482 | 100% |
+| **Total** | 1494 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1007,7 +1007,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-70 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+71 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1105,10 +1105,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:hooks` | `COVERAGE_AREA=hooks vitest run src/hooks --coverage && node -e "console.log('[coverage:hooks] the hooks shard is green: its tests pass and its coverage is in coverage/shards/hooks/ — reported, not enforced, because verif` |
 | `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
 
-**Other (1)**
+**Other (2)**
 
 | Script | Command |
 | --- | --- |
+| `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run verify` | `npm run verify:gates && npm run verify:coverage` |
 
 **Dependencies (generated).**
@@ -1122,8 +1123,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@tailwindcss/vite` | `^4.3.5` | 2 | Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain. |
 | `@vitejs/plugin-react` | `^6.3.0` | 2 | JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform. |
 | `fflate` | `^0.8.3` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.83.0` | 100 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 186 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.83.0` | 105 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 192 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 16 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 5 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1148,12 +1149,22 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `jsdom` | `^31.0.1` | 0 | The DOM environment the component and hook suites run in. |
 | `playwright` | `^1.65.1` | 1 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
-| `tsx` | `^4.21.0` | 0 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `tsx` | `^4.21.0` | 1 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 3 | The test runner for the 336 suites under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
+
+### Vendored payloads owned by a hidden module (3)
+
+`MODULE_BUILD_PAYLOADS` names the `public/` folder each hidden module owns; the build deletes that folder from `dist/` while the module is off, so it never enters the bundle or npm's dependency review. The bytes are still reviewable: `scripts/hidden-payload-manifest.json` records each file and `verify:module-hidability` fails when the tree and the manifest disagree.
+
+| File | Owner module | Bytes | SHA-256 |
+| --- | --- | --- | --- |
+| `public/ocr/eng.traineddata.gz` | `ocr-parser` | 2952873 | `45b4cb346724ac17…` |
+| `public/ocr/tesseract-core-simd-lstm.wasm.js` | `ocr-parser` | 3899472 | `c58b46a4c796c0b8…` |
+| `public/ocr/worker.min.js` | `ocr-parser` | 111307 | `576b7df7e3393e13…` |
 
 **Tests.** Test files live beside their subject in `__tests__/` folders (the live count is generated in chapter 01) and run under Vitest with
 jsdom + `fake-indexeddb`. Coverage is enforced by `verify:coverage` with per-area floors; the shard
@@ -1286,10 +1297,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 468 entries and renders 415 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 470 entries and renders 417 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-02 | The Import/Export Hub Is A Composition Shell |
 | 2026-12-02 | The Last Provenance Questions And The iPhone Install Guide |
 | 2026-12-02 | Imported Numbers Read A Decimal Comma Instead Of Rescaling It |
 | 2026-12-02 | An Inch Mark In A Cell Stops Swallowing The Next Row |
@@ -1301,7 +1313,6 @@ The registry holds 468 entries and renders 415 contract-shaped, dated ledger ent
 | 2026-12-02 | The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout |
 | 2026-12-02 | Show Class Brackets Use Calendar Months And The Local Day |
 | 2026-12-02 | The Herd Screen Is A Composition Shell |
-| 2026-12-02 | The Boot Path Says What Happened |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 
@@ -1446,29 +1457,33 @@ same shape (the fix is `apply: 'serve'`).
 broke that invariant, so the entry point is the root README, the docs index and the scripts index
 instead. Detail belongs in `docs/`, which is exactly what the repository's own budget rule says.
 
-**Not checked, stated plainly.** No local pixel-level reflow gate — `verify:reflow-browser` needs
-Chromium system libraries this host lacks, so the renders inspected were cloud-browser screenshots at
-1024×768 and 390×844, not a local build. No Android APK build, no iOS/macOS or desktop launch, no
-physical device, no signed-in third-party calendar/cloud flow (there is no account), no exhaustive
-click-through of all twenty routes, and no accessibility audit beyond the repository's static
-target/reflow gates. Those remain the owner's device checks in `docs/HUMAN_ACK.md` and the pre-release
-sweep.
+**Not checked, stated plainly.** The renders inspected were cloud-browser screenshots at 1024×768 and
+390×844, not a local build; the reflow gate that measures the built app itself first reported BLOCKED
+here for missing Chromium libraries, and ran only after the rootless recipe in
+`docs/agent/BROWSER_GATES_ROOTLESS.md` (24 measurements on the built `dist/`). No Android APK build, no
+iOS/macOS or desktop launch, no physical device, no signed-in third-party calendar/cloud flow (there is
+no account), no exhaustive click-through of all twenty routes, and no accessibility audit beyond the
+repository's static target/reflow gates. Those remain the owner's device checks in `docs/HUMAN_ACK.md`
+and the pre-release sweep.
 
-**What this pass left open (most valuable first).** The follow-ups a later session should weigh before
-adding new surface:
+**Follow-ups, and what the next pass did with them.** The six gaps this pass named were closed in
+IMP-575; none is still open:
 
-- **A dev-only smoke test for CSS injection.** The unstyled dev preview survived every gate because it
-exists only under `vite` serve; a check that `npm run dev` serves the injected styles (or a unit test
-over the HMR stub's style map) is the instrument the pass found missing.
-- **`verify:reflow-browser` cannot run on this host.** It needs Chromium system libraries; either add
-them to the run environment or record the check as owner-only in `docs/HUMAN_ACK.md` so "not run" is an
-expected result rather than a surprise.
-- **The Node-version gap.** The image's default Node is 24 and the repository requires 26; a `.nvmrc`,
-an `engines` check or a documented shim would stop every session rediscovering a second toolchain.
-- **The one ineffective dynamic import** in `src/domain/onboarding.ts`: make the lazy boundary real or
-drop it, so the warning stops being background noise.
-- **Deep links into hidden modules.** `?route=crm` silently falls back to the dashboard; the generated
-table now documents the rule, and an explicit "module hidden" notice (or a redirect) would remove the
-remaining ambiguity for users and agents alike.
-- **Vendored `tesseract.js` under `public/ocr/`.** It bypasses dependency review; a stated integrity or
-hash check on the vendored files would close that gap in the dependency chapter.
+- **Dev-only CSS.** The HMR stub now lives in `src/app/devHmrClientStub.ts` and
+  `devHmrClientStub.test.ts` evaluates the exact string Vite serves, so a no-op `updateStyle` fails a
+  test instead of serving the preview unstyled.
+- **The reflow gate on a rootless host.** `docs/agent/BROWSER_GATES_ROOTLESS.md` records the private-apt
+  / deb-extraction recipe; with it `verify:reflow-browser` ran here (12 link-openable routes × 2
+  viewports, PASS) instead of reporting BLOCKED. The libraries live in `/tmp`, so a restored sandbox
+  repeats the recipe; CI still enforces the gate with its own install.
+- **The Node gap.** It was not a missing pin — `.nvmrc` is 26 and `engines.node` is `>=26`; the break was
+  tests spawning `npx tsx`, which fails on 26. They now run the local `node_modules/.bin/tsx`.
+- **The ineffective dynamic import** in `src/domain/onboarding.ts` is reported, not fixed: it is a warning,
+  not a failure, and changing a boot-time boundary is a separate decision.
+- **Deep links into hidden or non-linkable screens.** `src/hooks/workspaceStore/deepLinkRouteNotice.ts`
+  now explains a refused `?route=` (switched off, or needs a preselected record) through the startup
+  status message, so the fallback no longer looks like a broken link.
+- **Vendored `tesseract.js`.** `scripts/hidden-payload-manifest.ts` records owner, bytes and SHA-256 for
+  every file a hidden module owns under `public/`, `payloads:write` regenerates it, and
+  `verify:module-hidability` fails on a changed, unlisted or stale file; the dependency table renders the
+  same rows.

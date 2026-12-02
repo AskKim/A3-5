@@ -1,6 +1,53 @@
 <!-- SPDX-FileCopyrightText: 2024-2026 AskKim -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-# Security Check | 2026-12-01T17:05:00Z | Buffy (Codebuff) | depth=release | run 2 | freebuff/907f08cbfe62a0b0e79181b0 (HEAD + uncommitted prompt/report additions)
+# Security Check | 2026-12-02 | freebuff | depth=release | freebuff/c6d4b256055330dd8245c665@b935c9c0
+
+## Verdict
+
+PASS (0 CRIT, 0 HIGH) — one MED and two LOW are left open, all of them owner or release-depth items
+listed below. No new origin, sink, secret or dependency landed on this tree.
+
+## Inventory
+
+- **Secrets — OK.** Tracked-tree grep for private-key headers, `AKIA`, `ghp_`, `github_pat_`,
+  `sk_live_`, `xox[baprs]-`, `AIza` → only the security prompts and this report, which carry the
+  regexes themselves, plus `.env.local` on disk (untracked: `git ls-files` → 0). History `-S` for a
+  private-key header and `ghp_` → only `fff70a1e`, the commit that added the security prompts.
+- **Dependencies — OK.** `npm audit --audit-level=high` → **0 vulnerabilities**; lockfile committed;
+  `.npmrc` unchanged.
+- **Workflows — OK / LOW.** All 37 declare a top-level `permissions:`; every `${{ inputs.* }}` goes
+  through `env:`; third-party pins are `gradle/actions/setup-gradle@v6` and `oven-sh/setup-bun@v2`
+  (major tag, not a commit SHA).
+- **Shipped surface — OK.** `dist/index.html` carries the meta CSP with script hashes and the
+  documented `connect-src`; the OCR engine is served from `public/ocr/` with `workerPath`,
+  `corePath` and `langPath` overridden and `workerBlobURL: false`, so the `cdn.jsdelivr.net` strings
+  left in the bundle are unreachable defaults; the `srcDoc` preview frame is
+  `sandbox="allow-same-origin"` + `referrerPolicy="no-referrer"`.
+- **Build output — LOW.** `dist/assets/ledger-prose-*.js` carries a `sourceMappingURL` reference while
+  `dist/` holds **0 `.map` files**, so no source ships; the reference is dangling.
+- **Release depth** — `verify:hidden-omission` exit 0 on this build. **BLOCKED:** no `gh` CLI and no
+  GitHub token here, so Dependabot, code-scanning, secret-scanning and ruleset state were not read.
+- **Android signing** — **BLOCKED (JDK 17 + Android SDK)**; `verify:android` PASS (20 static checks).
+
+## Unresolved
+
+| Item | Why this run cannot close it | Owner action |
+| --- | --- | --- |
+| Security-tab state not read (Dependabot / code scanning / secret scanning / rulesets) | No `gh` CLI or token in this sandbox | read the Security and Settings → Rules tabs on the commit to be tagged before tagging (MED) |
+| `setup-gradle@v6` and `setup-bun@v2` are tag-pinned | moving tags can be retargeted | pin both to full commit SHAs (LOW) |
+| `sourceMappingURL` reference with no `.map` in `dist/` | harmless while no map is emitted | drop the reference in the build config (LOW) |
+
+## Files Changed
+
+None — report-only sweep.
+
+SEVERITY: crit=0 high=0 med=1 low=2 info=0
+
+---
+
+## Earlier runs (1–7)
+
+**Run 2 — 2026-12-01T17:05:00Z | Buffy (Codebuff) | depth=release | freebuff/907f08cbfe62a0b0e79181b0 (HEAD + uncommitted prompt/report additions)**
 
 Recurring scan, `release` depth, re-run after the 2026-12-01 `security-check.md` revision added the
 built-bundle origin scan, the dependency-default pass, the frame check, the label check, the
@@ -521,3 +568,73 @@ failure arms.
 owner residue is the three register rows above, and the plan file is deleted in the run that finished
 it, per `AGENTS.md` §1 — the register is the only owner queue.
 
+## Run 7 — the re-check after the Actions outage (2026-12-02, 20:15Z–20:47Z)
+
+The outage the earlier run recorded is over. `githubstatus.com` read `All Systems Operational` at
+20:19Z, run creation resumed, and a `workflow_dispatch` this time produced a real run:
+`Build Android APK 46966203045` appeared within 40 s of the `HTTP 204` for
+`ref=freebuff/907f08cbfe62a0b0e79181b0`. The earlier "204 with no run" was the outage, not the
+workflow.
+
+### What the churn was hiding
+
+Re-driving the checks rather than trusting the earlier green exposed a **real failure** that churn had
+been masking. `CI 46964412185` on `b82c0e66` **failed** —
+`capturedIdeasStore.test.ts > writes each idea to IndexedDB and reads the DB ahead of a stale
+localStorage copy`: `expected [ …(2) ] to deeply equal [ …(2) ]`, the newest-first list coming back
+`[first, second]` instead of `[second, first]`. Root cause, read from the store rather than the test:
+`createdAtIso` is the only ordering key a captured idea carries, so two saves inside one millisecond
+tied and `sort()` kept whichever order IndexedDB, OPFS or localStorage answered in first — fast
+locally, same-millisecond often on a CI runner. Fixed in `src/storage/capturedIdeasStore.ts`: a save
+that lands at or before the newest stored idea is stamped 1 ms after it, so "newest first" holds on
+every read path. Landed as `354a2c17`; the test passes three consecutive runs and in CI below.
+
+Three other reds were repaired the same way this run — each read from the failing job's log, each
+fixed at the root:
+
+- `improvementRegistry.test.ts` on `a38bd31e`: the `SpeciesHubBlocks.tsx` slice landed seven
+  `SpeciesDashboardScreen` invariants with `requiredSubstrings: []` and sixteen invariants with no
+  rationale keys → emptied invariants now assert the screen composes `SpeciesHubBlockMap`, and all
+  sixteen resolve (`62ee77b4`).
+- The same test on the next merge: `IMP-539`/`IMP-541` rationale pairs, and `IMP-018`/`IMP-052`/
+  `IMP-055` tokens that `IMP-539` had moved out of `src/App.tsx` → they now assert
+  `<AppShellModals deps={shellModalDeps} />`, plus a duplicate `IMP-534` key pair the merge doubled
+  (TS1117) → one pair kept (`04b8a00b`, `a7ee41d5`, `9435f681`).
+- `verify:improvements` on `71fd946d`: `reportGenerators.ts` was split into `reportGenerators/`, so
+  `IMP-041`'s show-summary tokens and `IMP-311`'s helpers interface drifted → repointed at
+  `reports/stockReports.ts` and the imported type; `KNOWLEDGE_BASE.md` regenerated by its own script
+  (`8f113cf8`).
+
+### The conclusions, per run, at `5670cd12`
+
+`main`'s own CI and APK runs at this tip were **cancelled by the next landing** — `ci.yml` and
+`build-android-apk.yml` both run `concurrency: <workflow>-${{ github.ref }}` with
+`cancel-in-progress: true`, and other chats land every one to two minutes, so a 3.5-minute CI and an
+8-minute APK cannot finish on `main`. To get a conclusion for **this exact SHA**, the same commit was
+pushed to this chat's branch (identical tree, its own concurrency group) and the APK workflow was
+dispatched on that ref:
+
+| Workflow | Run | Ref | Conclusion |
+| --- | --- | --- | --- |
+| CI | [46966191303](https://github.com/AskKim/A3-5/actions/runs/46966191303) | branch | **success** |
+| Build Android APK | [46966203045](https://github.com/AskKim/A3-5/actions/runs/46966203045) | branch (dispatch) | **success** |
+| Repo Guardrails | [46966097934](https://github.com/AskKim/A3-5/actions/runs/46966097934) | main | **success** |
+| Preflight CI | [46966097956](https://github.com/AskKim/A3-5/actions/runs/46966097956) | main | **success** |
+| Push on main (CodeQL) | [46966096151](https://github.com/AskKim/A3-5/actions/runs/46966096151) | main | **success** |
+
+All five workflows the handoff fires have a completed, green conclusion at `5670cd12`, the tip this
+run landed. The `cancelled` rows for the same SHA (`CI 46966097760`, `APK 46966098015`) are the
+concurrency race, not a result: the superseded run says nothing about the tree, which is why the same
+SHA was driven to a completed conclusion on the branch ref instead of being called green from a
+local pass.
+
+### What is not claimed
+
+- The newest tip at the moment of writing (`27b45bce`) had `Repo Guardrails` and `Preflight CI`
+  green with `Push on main`, `CI` and `APK` still running; its `CI`/`APK` will be superseded by the
+  next landing for the concurrency reason above. `5670cd12` is the settled tip, and every later tip
+  descends from it.
+- No JDK, Android SDK or signing keystore was installed: the APK conclusion above is the workflow's
+  own run on GitHub's runner.
+- The six terminal code-scanning rows and the four dismissal-class alerts were not touched; they
+  stay as run 6 recorded them.

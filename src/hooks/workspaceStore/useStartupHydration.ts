@@ -30,6 +30,7 @@ import { parseAppDeepLinkParams } from '../../domain/qrCode';
 import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
 import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
 import { readRememberedRoute, shouldRestoreRememberedRoute } from '../useLastRouteMemory';
+import { explainUnavailableRouteHint } from './deepLinkRouteNotice';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import {
   analyzeWorkspaceDataHealth,
@@ -462,6 +463,13 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
           ? routeNameFromPathname(window.location.pathname, import.meta.env.BASE_URL)
           : null;
       const aliasRouteName = resolveDeepLinkableRouteName(deepTarget.route, isAppRouteEnabled);
+      // A link that asks for a real screen this build will not open says so, instead of landing on
+      // the first screen with no word: `?route=crm` needs a species, and a hidden module's link is
+      // refused by `isAppRouteEnabled`. The notice only covers a refused hint, never a valid one.
+      const unavailableRouteNotice =
+        !pathRouteName && !aliasRouteName
+          ? explainUnavailableRouteHint(deepTarget.route, isAppRouteEnabled)
+          : null;
       const requestedRoute: WorkspaceRoute | null =
         pathRouteName ??
         aliasRouteName ??
@@ -483,6 +491,8 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       setRoute(landing.route);
       if (landing.statusMessage) {
         setStatusMessage(landing.statusMessage);
+      } else if (unavailableRouteNotice) {
+        setStatusMessage(unavailableRouteNotice);
       }
 
       if (
