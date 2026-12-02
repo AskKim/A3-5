@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { utf8StringToBytes } from '@engine/binaryEncoding';
-import { buildGenericIcsCalendar } from '../icsBuilder';
+import { buildGenericIcsCalendar } from '@features/ics-calendar/icsBuilder';
 
 const unfold = (icsText: string) => icsText.replace(/\r\n[ ]/g, '');
 
