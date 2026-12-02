@@ -3438,4 +3438,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   "IMP-544#scripts/audit-docs.ts#1":
     "The check is one invariant of IMP-544 (`The `receipts` Trigger Opens A Reply With Its Evidence And Never Gates It`): the docs audit names the skill file, so renaming or deleting it is a reported finding instead of a skill nobody can find. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-410#src/components/ShellModals.tsx#1':
-    'One Module Per Route, Outside The Boot-Locked Shell: src/components/ShellModals.tsx keeps lazyNamedRoute, the behaviour this slice pins.',};
+    'One Module Per Route, Outside The Boot-Locked Shell: src/components/ShellModals.tsx keeps lazyNamedRoute, the behaviour this slice pins.',  'IMP-545#src/domain/pdfExporter.ts#1': "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): it names the tokens that keep that promise in `src/domain/pdfExporter.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-545#src/domain/pdf/pdfDocument.ts#1': "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): it names the tokens that keep that promise in `src/domain/pdf/pdfDocument.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-545#src/domain/pdf/pdfPrimitives.ts#1': "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): it names the tokens that keep that promise in `src/domain/pdf/pdfPrimitives.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-546#src/domain/backupArchive.ts#1': "The check is one invariant of IMP-546 (`Both Backup Builders Share One Photo Layout`): it names the tokens that keep that promise in `src/domain/backupArchive.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+};
