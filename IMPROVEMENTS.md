@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (505)
+## Logged Improvements (506)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3224,4 +3224,10 @@ Status:     active
 Id:         IMP-542
 Why:        Break the report generator into the modules its builders actually cluster into, so a reader or an agent can work on one report family without loading three thousand lines, and prove the generated reports did not change.
 Changed:    `src/domain/reportGenerators.ts`, `src/domain/reportGenerators/reportContext.ts`, `src/domain/reportGenerators/reportHelpers.ts`, `src/domain/reportGenerators/reports/birthCalendarReports.ts`, `src/domain/reportGenerators/reports/rosterReports.ts`, `src/domain/reportGenerators/reports/incomeReports.ts`, `src/domain/reportGenerators/reports/weightReports.ts`, `src/domain/reportGenerators/reports/breedingReports.ts`, `src/domain/reportGenerators/reports/healthReports.ts`, `src/domain/reportGenerators/reports/stockReports.ts`, `src/domain/reportGenerators/reports/economicsReports.ts`, `src/domain/reportGenerators/reports/crmReports.ts`, `src/domain/__tests__/reportModules.test.ts`, `src/domain/improvements/entries/imp-542.ts`, `src/domain/improvements/prose/imp-542.ts`, `src/domain/improvements/claims/IMP-542.json`
+Status:     active
+
+## 2026-12-02 — The `receipts` Trigger Opens A Reply With Its Evidence And Never Gates It
+Id:         IMP-544
+Why:        Answer from evidence, and say what that evidence is before the conclusion — without ever turning a reporting habit into a check that can fail or block a mission.
+Changed:    `AGENTS.md`, `docs/RECEIPTS_SKILL.md`, `docs/README.md`, `docs/agent/AGENT_READING_MAP.md`, `scripts/audit-docs.ts`, `src/domain/improvements/entries/imp-544.ts`, `src/domain/improvements/prose/imp-544.ts`, `src/domain/improvements/claims/IMP-544.json`
 Status:     active
