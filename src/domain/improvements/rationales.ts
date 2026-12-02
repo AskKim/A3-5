@@ -25,7 +25,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The unified backup vault panel is mounted by the extracted backup section, so the vault cannot drift out of the backup lane.',
   'IMP-045#src/components/ImportExportHubScreen.tsx#1':
     'stagedOcrPreview stays on the screen, which owns the staged preview state the extracted imports panel edits through its props.',
-  'IMP-113#src/components/ImportExportHubScreen.tsx#1':
+  'IMP-113#src/components/hub/HubSyncPanel.tsx#1':
     'BULK_RESOLVE_LOCK_KEY stays on the screen so the bulk control and a row click share one lock identity across the extracted panel.',
   'IMP-572#src/components/hub/HubHeader.tsx#1':
     'The header is where the hub is named and where a section is chosen; its jump bar must keep marking the active tab and moving the screen.',
@@ -1523,8 +1523,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The single-merge property is the entire point of this action and is invisible from the outside.',
   'IMP-112#src/domain/__tests__/mergeDeltaProperties.test.ts#1':
     'The seeds must stay fixed: a random seed turns a reproducible failure into an intermittent one.',
-  'IMP-113#src/components/hub/HubSyncPanel.tsx#1':
-    'The bulk resolver is worthless if no control reaches it, and an unlocked bulk run can interleave with a row click.',
   'IMP-113#src/hooks/workspaceStore/useSyncConflictResolution.ts#1':
     'The list form is the only route to the single-merge path; without it the bulk buttons silently fall back to one merge per conflict.',
   'IMP-114#docs/contracts/store-contract.md#1':
@@ -1690,8 +1688,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Every log read/write in the panel must go through the port; a direct crashLogger import would restore the UI→storage edge.',
   'IMP-154#src/components/AnimalEditorModal.tsx#1':
     'Photo compression is a capability, not a storage call: the editor must keep using the injectable optimiser.',
-  'IMP-155#src/components/hub/useHubImportActions.ts#1':
-    'The import hub raises async-error toasts; it must do so through the port rather than importing the log store.',
   'IMP-155#src/components/PrintPreviewModal.tsx#1':
     'Print failures are logged and toasted through the port, which keeps the modal renderable in tests without the offline log store.',
   'IMP-156#scripts/ui-storage-coupling-budget.json#1':
@@ -2852,8 +2848,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The prose chunk is data only while the budget names it; without the entry its bytes count as code and the next ledger landing needs a hand-raise again.',
   'IMP-395#scripts/verify-chunk-graph.ts#1':
     'The derived per-chunk ceiling is the whole point: a later edit that re-pins a number, or drops the source walk, puts the per-entry budget edit back on the write path.',
-  'IMP-396#src/components/hub/HubImportsPanel.tsx#1':
-    'The extension alone labelled every spreadsheet and every pedigree document the same; the registry name is the only thing that separates them — the button itself now lives in `importExport/ExportersSection.tsx`, pinned below.',
   'IMP-396#src/components/importExport/ExportersSection.tsx#1':
     'The exporter button label is the one place the registry name reaches the owner; after the section moved out of the hub screen this is where that contract has to hold.',
   'IMP-396#src/components/ExternalImporterPanel.tsx#1':
@@ -2966,8 +2960,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     '`list` must enumerate every open plan rather than only claims, and `claim` must warn before taking a plan edited minutes ago; both depend on this pair, so removing it silently restores the claims-only view.',
   'IMP-414#vite.config.ts#1':
     'Removing the script tag is not enough: the refresh runtime imports `injectQuery` from this module, so the only place the socket can be refused is the module itself. Keep the stub ahead of Viteu2019s transform middleware.',
-  'IMP-414#src/app/devHmrClientStub.ts#1':
-    'The stub source moved out of the config so its exports are testable; the served module must still export the client surface the refresh runtime imports.',
   'IMP-415#scripts/verify-agent-config.ts#1':
     'Presence of text is not coherence: a conflicted file carries both sides, so every needle check passes while no platform can follow the result. The marker sweep, the index needles and the load-command invariant are the three ways that hole was open.',
   'IMP-415#prompts/README.md#1':
@@ -2996,8 +2988,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The pinned sweep list has to agree with what the browser can measure in both directions: a route that becomes deep-linkable and is missing from `SWEPT_ROUTES` fails until it is swept, and a `SWEPT_ROUTES` entry no `?route=` link can open fails too, because that entry claims a measurement the app would serve as the dashboard. The `link-openable route(s)` PASS line is where the routes nobody can link to are named, so a screen is never invisible by omission.',
   'IMP-418#scripts/README.md#1':
     'A gate whose table row still promises "every route in ROUTE_TITLES" is how the sweep came to be trusted for coverage it never had; the row names the route set and the failures it actually reports.',
-  'IMP-419#src/components/hub/useHubImportActions.ts#1':
-    'Cancelling `showDirectoryPicker()` rejects with `AbortError`, and the handler used to drop that rejection on the floor: no banner, no feedback, and the busy flag already reset, so the button looked dead. Keep the neutral branch separate from the error branch — a cancel is a choice, not a failure — and keep the status cleared when the next attempt starts.',
   'IMP-420#src/engine/primitives/deviceCapabilityProfile.ts#1':
     'A feature gap is not age. iOS Safari on every version fails the canvas WebP probe by design, so folding that probe into the version list makes "Older Browser Compatibility Mode" fire on the newest phone — the exact false positive a keeper reads as the app being broken. Version majors decide the verdict; a capability gap belongs in `unavailableFeatures`, where the card names what replaces it.',
   'IMP-420#src/domain/__tests__/deviceCapability.test.ts#1':
@@ -3601,8 +3591,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-555#src/storage/webSqliteAdapter.ts#1': "IMP-555's check: the adapter extends the extracted base class, keeps `withLockedWrite`, and leaves no `save*` body behind.",
   'IMP-555#src/storage/webSqliteEntityWrites.ts#1': "IMP-555's check: the entity writes, helpers and abstract lock surface live in the base class, which never imports the adapter.",
 
-  'IMP-566#src/app/devHmrClientStub.ts#1':
-    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green.",
   'IMP-566#scripts/knowledge-base.ts#1':
     "The route table must read the deep-link allowlist and module status or it misdescribes who can open a route.",
   'IMP-566#docs/knowledge/09-evaluation-and-review.md#1':
@@ -3651,4 +3639,18 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The bid-status tint switch is the single source of the pill colours used by the show cards and the header.',
   'IMP-574#src/components/JudgeNotebookScreen.tsx#1':
     'The screen composes the nine panels and keeps the section guard inside each one, so the rendered tree stays flat and no wrapper element is added.',
+  'IMP-059#src/components/judge/JudgePrintPreviews.tsx#1':
+    'Both printable previews (annual summary and judging agreement) must stay mounted through PrintPreviewModal, which the shell renders only while the corresponding flag is set.',
+  'IMP-155#src/components/hub/useHubImportActions.ts#1':
+    'The import hub raises async-error toasts; it must do so through the port rather than importing the log store.',
+  'IMP-396#src/components/hub/HubImportsPanel.tsx#1':
+    'The extension alone labelled every spreadsheet and every pedigree document the same; the registry name is the only thing that separates them — the button itself now lives in `importExport/ExportersSection.tsx`, pinned below.',
+  'IMP-419#src/components/hub/useHubImportActions.ts#1':
+    'Cancelling `showDirectoryPicker()` rejects with `AbortError`, and the handler used to drop that rejection on the floor: no banner, no feedback, and the busy flag already reset, so the button looked dead. Keep the neutral branch separate from the error branch — a cancel is a choice, not a failure — and keep the status cleared when the next attempt starts.',
+  'IMP-419#src/components/ImportExportHubScreen.tsx#1':
+    "The screen clears the neutral sync line with the error and feedback lines, so a cancelled picker cannot leave a stale neutral banner beside a fresh result.",
+  'IMP-448#scripts/browser-harness.ts#1':
+    'The launch flags, fontconfig fallback and font-crash hint moved into the shared harness so both browser gates start Chromium the same way; keeping them only in the reflow script would let the click-through gate fail differently on the same machine.',
+  'IMP-566#vite.config.ts#1':
+    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green.",
 };
