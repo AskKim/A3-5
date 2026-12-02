@@ -21,13 +21,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const HOOK = join(process.cwd(), 'scripts/post-git-merge.sh');
-const RENDERED = [
-  'IMPROVEMENTS.md',
-  'PROMPT_CHANGES.md',
-  'MODULES.md',
-  'EXTRACTION_INVENTORY.md',
-  'KNOWLEDGE_BASE.md',
-];
+const RENDERED = ['IMPROVEMENTS.md', 'PROMPT_CHANGES.md', 'MODULES.md', 'EXTRACTION_INVENTORY.md'];
 
 /** A throwaway repository holding the real hook and nothing else. */
 function fixture(): string {
@@ -46,13 +40,21 @@ function run(dir: string, args: string[] = [], path?: string) {
   });
 }
 
-/** A stub `npx` first on PATH, so a render step never needs the real toolchain. */
+/**
+ * Stub `npx` and `npm` first on PATH, so a render step never needs the real toolchain.
+ *
+ * The hook renders the knowledge base through `npm run knowledge:write` (the other renders go through
+ * `npx tsx`), so stubbing only `npx` left that step failing in this throwaway tree and turned the
+ * happy path red on a machine with no installed toolchain.
+ */
 function stubNpx(dir: string, body: string): string {
   const bin = join(dir, 'bin');
   mkdirSync(bin, { recursive: true });
-  const file = join(bin, 'npx');
-  writeFileSync(file, `#!/bin/sh\n${body}\n`);
-  chmodSync(file, 0o755);
+  for (const name of ['npx', 'npm']) {
+    const file = join(bin, name);
+    writeFileSync(file, `#!/bin/sh\n${body}\n`);
+    chmodSync(file, 0o755);
+  }
   return `${bin}:${process.env.PATH ?? ''}`;
 }
 

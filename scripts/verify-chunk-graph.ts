@@ -242,13 +242,9 @@ const toKiB = (bytes: number) => Math.ceil(bytes / 1024);
 const DATA_CHUNK_SOURCE_RATIOS: Record<string, number> = {
   'improvement-registry': 0.68,
   'ledger-prose': 0.8,
-  // Raw markdown keeps almost its full size once escaped into a JS string, so the loading margin is
-  // small; anything that shrinks or grows per file still moves source and chunk together. The
-  // margin widened on 2026-12-02 as the preflight reports grew quote- and table-dense (655 KiB of
-  // source emitted a 719 KiB chunk, 1.098x against the old 1.03), which is escaping overhead rather
-  // than duplicated content. 1.10 keeps that overhead inside the ceiling while the ceiling still
-  // ratchets with the source: the chunk cannot grow without the markdown growing.
-  'prompts-prose': 1.1,
+  // Raw markdown keeps almost its full size once escaped into a JS string, so the loading margin
+  // is small; anything that shrinks or grows per file still moves source and chunk together.
+  'prompts-prose': 1.03,
   // The explanation map is prose too, and by 2026-12-02 it was the largest code chunk (381 KiB):
   // counting it as code made every ledger entry raise `largestChunkKiB`, the same rubber stamp the
   // three chunks above already escaped. Its strings survive bundling almost verbatim, hence 1.0.

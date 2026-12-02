@@ -64,11 +64,20 @@ named again or the first run fails on `libnss3.so`.
 cd /tmp/pwdebs && for f in *.deb; do dpkg-deb -x "$f" /tmp/pwlibs; done
 
 LIBDIRS=$(find /tmp/pwlibs -name '*.so*' -printf '%h\n' | sort -u | tr '\n' ':')
-LD_LIBRARY_PATH="$LIBDIRS" npm run verify:reflow-browser
+LD_LIBRARY_PATH="$LIBDIRS" \
+FONTCONFIG_FILE=/tmp/pwlibs/etc/fonts/fonts.conf \
+FONTCONFIG_PATH=/tmp/pwlibs/etc/fonts \
+  npm run verify:reflow-browser
 ```
 
 `LD_LIBRARY_PATH` is inherited by the Chromium process Playwright starts, so no wrapper or sudoers
 entry is needed. The build must already exist (`npm run build`); the gate reads `dist/`.
+
+The two `FONTCONFIG_*` variables matter as much as the library path: this image has no
+`/etc/fonts/fonts.conf`, and Chromium aborts in Skia's FontConfig interface on a screen that needs a
+font fallback. Without them the sweep died on Memos/Bench with `Target page, context or browser has
+been closed` until the fontconfig config from the extracted packages was pointed at. A single retry is
+normal on this host — the gate retries a crashed measurement once and still reports PASS.
 
 ## What this does not change
 
