@@ -21,6 +21,8 @@
  * page's database, but both sides can open the same cache. The port reads and deletes those entries,
  * so the inbox is empty again after one import.
  *
+ * Wiring: docs/WIRING_GUIDE.md § 6 — injectManifest mode, the precache order and the share target.
+ *
  * Worker-only members are reached through `workerSelf()` rather than a local `const self`, because
  * `injectManifest` searches the *built* file for the literal `self.__WB_MANIFEST` — a local binding
  * named `self` gets renamed by the minifier and the injection then fails.

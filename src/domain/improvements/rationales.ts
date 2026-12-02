@@ -3369,4 +3369,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-523#src/components/animalEditor/AnimalEditorArchivePrompt.tsx#1': "The check is one invariant of IMP-523 (`The Animal Editor Loses Its Photo, Archive and Species Bodies`): it names the tokens that keep that promise in `src/components/animalEditor/AnimalEditorArchivePrompt.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-523#src/components/animalEditor/AnimalEditorSpeciesFields.tsx#1': "The check is one invariant of IMP-523 (`The Animal Editor Loses Its Photo, Archive and Species Bodies`): it names the tokens that keep that promise in `src/components/animalEditor/AnimalEditorSpeciesFields.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-523#src/components/AnimalEditorModal.tsx#1': "The check is one invariant of IMP-523 (`The Animal Editor Loses Its Photo, Archive and Species Bodies`): it names the tokens that keep that promise in `src/components/AnimalEditorModal.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-527#docs/WIRING_GUIDE.md#1':
+    "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`## PART 1 — FOR HUMANS`, `## PART 2 — FOR AI / DEVELOPERS`, `### 4. Routes and module hiding`, `### 8. Importer and exporter registry`) are what keep that promise in `docs/WIRING_GUIDE.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-527#docs/README.md#1':
+    "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`WIRING_GUIDE.md`, `205-key snapshot`) are what keep that promise in `docs/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-527#src/app/pedigreeAppWiring.ts#1':
+    "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`Wiring: docs/WIRING_GUIDE.md § 1`) are what keep that promise in `src/app/pedigreeAppWiring.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-527#docs/agent/SANDBOX_GIT_REFS.md#1':
+    "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`## PART 1 — FOR HUMANS`, `## PART 2 — FOR AI / DEVELOPERS`) are what keep that promise in `docs/agent/SANDBOX_GIT_REFS.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-527#src/hooks/workspaceStore/README.md#1':
+    "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`205-key public surface`, `1,726`) are what keep that promise in `src/hooks/workspaceStore/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
 };
