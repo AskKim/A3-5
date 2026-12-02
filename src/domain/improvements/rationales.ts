@@ -15,6 +15,12 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-548#src/domain/syncOutbox.ts#1':
+    "This invariant pins code that a rename or refactor moved; the tokens are checked where they now live so the entry keeps describing the real module rather than the file it used to share.",
+  'IMP-548#src/domain/syncOutbox/diffing.ts#1':
+    "This invariant pins code that a rename or refactor moved; the tokens are checked where they now live so the entry keeps describing the real module rather than the file it used to share.",
+  'IMP-548#src/domain/syncOutbox/merge.ts#1':
+    "This invariant pins code that a rename or refactor moved; the tokens are checked where they now live so the entry keeps describing the real module rather than the file it used to share.",
   'IMP-535#src/native/pedigreeBridgeDeadArms.test.ts#1':
     "The check is one invariant of IMP-535 (`The Native Bridge Failure Arms Actually Run`): the tokens `BACK_HANDLER_ERROR`, `IOS_SYNC_SNAPSHOT_FAILED`, `ANDROID_POST_MESSAGE_FAILED`, `WEB_SHARE_FALLBACK` in src/native/pedigreeBridgeDeadArms.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-536#src/storage/__tests__/opfsDeadArms.test.ts#1':
