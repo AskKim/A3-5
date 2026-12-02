@@ -212,6 +212,8 @@ export class PedigreeBridge {
   private diagnosticListeners = new Set<DiagnosticEventListener>();
   private incomingFileListeners = new Set<(file: IncomingExternalFile) => void>();
   private recentDiagnostics: BridgeDiagnosticEvent[] = [];
+  /** Guards `recordDiagnostic` against a throwing diagnostic listener re-entering itself. */
+  private reportingDiagnosticListenerFailure = false;
   private listenerAttached = false;
   private boundAndroidObject: AndroidPedigreeNativeObject | null = null;
   private boundMessageHandler: ((event: AndroidWebMessageEvent) => void) | null = null;
@@ -701,11 +703,17 @@ export class PedigreeBridge {
         this.recordDiagnostic('warn', 'INCOMING_FILE_REJECTED', 'Ignored an incomplete incoming file envelope');
         return;
       }
-      this.incomingFileListeners.forEach(function (listener) {
+      this.incomingFileListeners.forEach((listener) => {
         try {
           listener(file);
         } catch (_err) {
-          // Ignore listener errors: one consumer must not block the others.
+          // One consumer must not block the others, but the failure is not invisible: the shell
+          // delivered a file and a listener dropped it.
+          this.recordDiagnostic(
+            'warn',
+            'INCOMING_FILE_LISTENER_FAILED',
+            'An incoming-file listener threw; the remaining listeners still ran'
+          );
         }
       });
       return;
@@ -975,11 +983,24 @@ export class PedigreeBridge {
     if (this.recentDiagnostics.length > 50) {
       this.recentDiagnostics.shift();
     }
-    this.diagnosticListeners.forEach(function (listener) {
+    this.diagnosticListeners.forEach((listener) => {
       try {
         listener(entry);
       } catch (_err) {
-        // Ignore listener errors
+        // A failing diagnostic listener must neither block the others nor recurse: reporting it
+        // notifies the same set again, so the guard makes the second pass a no-op.
+        if (!this.reportingDiagnosticListenerFailure) {
+          this.reportingDiagnosticListenerFailure = true;
+          try {
+            this.recordDiagnostic(
+              'warn',
+              'DIAGNOSTIC_LISTENER_FAILED',
+              'A diagnostics listener threw while receiving an event'
+            );
+          } finally {
+            this.reportingDiagnosticListenerFailure = false;
+          }
+        }
       }
     });
   }

@@ -86,6 +86,8 @@ export function readCachedWeatherForecast(
     }
     return parsed;
   } catch {
+    // Silent by decision: this is a cache read, so an unreadable entry is the same as no forecast.
+    // The next fetch replaces it and nothing the user owns is lost.
     return null;
   }
 }

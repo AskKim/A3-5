@@ -195,6 +195,16 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
     tickable: true,
     items: [
       {
+        id: 'human-spaghetti-prose',
+        title: 'Decide how the ledger prose stamp is kept',
+        summary:
+          'Every one of the prose files under `src/domain/improvements/prose/` opens with the same eight-line comment explaining the lazy-load boundary, so the words are duplicated rather than generated.',
+        action:
+          'Decide whether that stamp stays plain boilerplate in every file, or the generator writes it per entry, and record which in the structural-spaghetti audit.',
+        doneWhen: 'The stamp is either accepted as boilerplate or generated, and the owner row in `handoff-structural-spaghetti` can close.',
+        evidence: [{ path: 'src/domain/improvements/prose/imp-452.ts', contains: 'Lazily resolved prose' }],
+      },
+      {
         id: 'decision-back-button',
         title: 'Choose the Android back-button behaviour',
         summary:
@@ -375,16 +385,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen: 'The plan closes.',
         evidence: [{ path: 'docs/plans/handoff-component-decomposition.yaml', contains: 'generateSpeciesBinderHtml' }],
         plan: 'docs/plans/handoff-component-decomposition.yaml',
-      },
-      {
-        id: 'agents-coverage',
-        title: 'Coverage — the dashboard screen and the components area',
-        summary: 'Components are the thinnest coverage area, and the largest screen holds the biggest untested block.',
-        action:
-          'Nothing for you; the coverage thread resumes when picked up. The one owner call left is on paper only: the archived-or-live verdict for the plan, if it ever comes up again.',
-        doneWhen: 'The coverage plan resumes and closes.',
-        evidence: [{ path: 'docs/plans/handoff-coverage-ratchet.yaml', contains: '[WIP]' }],
-        plan: 'docs/plans/handoff-coverage-ratchet.yaml',
       },
     ],
   },

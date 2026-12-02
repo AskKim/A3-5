@@ -1321,6 +1321,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The page converts the worker notice into a diagnostics entry and collects parked files at once, which is the only record a user or support reader can reach after an empty inbox.',
   'IMP-443#src/domain/__tests__/shareTargetIntake.test.ts#1':
     'These cases are the whole refusal matrix, and the worker cannot be booted in a test: without them a future refactor can silently turn every refusal back into an empty inbox.',
+  'IMP-452#src/hooks/useWorkspaceStore.ts#1':
+    'Every write failure in the app funnels through this one reporter, so its branches decide what the screen says and what diagnostics keeps; a broken arm turns a full device into a bare "Could not save".',
+  'IMP-452#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
+    'Eleven action suites stub the port, so only a real hook against a failing adapter executes the quota and generic arms; without this test either can regress silently.',
+  'IMP-452#src/storage/cloudAppFolderSync.ts#1':
+    'A cloud state that cannot be read or written leaves "not connected" after a reload, which is a real failure; the two warnings are what tell the user and support why it happened.',
+  'IMP-452#src/storage/__tests__/cloudAppFolderSync.test.ts#1':
+    'The corrupted-entry and refused-write cases are the only tests that execute those two warnings; the success paths never touch them.',
   'IMP-443#src/app/ports/__tests__/incomingFilePort.test.ts#1':
     'The notice handler is judged by the diagnostic it records, so an accepted and a refused share each have a test that fails if the page stops listening.',
   'IMP-442#prompts/preflight/uni/manifest/preflight.manifest.json#1':
@@ -1351,4 +1359,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The binder section builders moved out of `binder.ts` into this module; the invariant now lives here, so the explanation must name the file the check reads.',
   'IMP-041#src/domain/binderSections.ts#6':
     'Same split: the section builders are only reachable through this module now, and a missing explanation would make the invariant unverifiable for a reader.',
+  'IMP-459#src/engine/storage/browserProbes.ts#1':
+    "The helper is the one place that pairs untracking with closing; if it stops deleting from the active set first, a threw close leaves the connection tracked forever.",
+  'IMP-460#src/domain/models.ts#1':
+    "The overrides must stay spread last; a default placed after them would silently override the caller and change what the importer and hook write.",
+  'IMP-461#src/storage/localSyncChannels.ts#1':
+    "The runner is the only place the transaction is tracked now; if that call disappears, nothing aborts or untracks these transactions and a save can hang on a stalled write.",
+  'IMP-462#src/domain/syncOutbox.ts#1':
+    "The allocator must stay a function reference so each operation gets its own counter; calling it while building the envelope would hand every field in one write the same counter.",
 };

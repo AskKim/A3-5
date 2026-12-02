@@ -71,6 +71,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `archiveInspector.ts` | Dry-run inspection of a backup before a restore. |
 | `encryptedExport.ts` | Password-protected export envelopes. |
 | `importedAnimalCompleteness.ts` | Whether a record arriving from a file says who the animal is before it joins the herd. |
+| `workspaceBackupParsing.ts` | Readers that normalize a JSON backup one entity family at a time; `syncAndExports.ts` keeps the entry point. |
 | `syncAndExports.ts` | Multi-device merging and the export formats. |
 | `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
 | `syncConflictExpiry.ts` | When old sync conflicts leave the review log. |

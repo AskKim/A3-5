@@ -18,6 +18,8 @@
  * - The delivered-key ring is capped so `localStorage` cannot grow without bound.
  */
 
+import { logDiagnosticEvent } from './crashLogger';
+
 export type ReminderPermissionState = 'unsupported' | 'default' | 'granted' | 'denied';
 
 /** One reminder to display. A structural shape, not a feature-layer import (layering rule). */
@@ -90,6 +92,13 @@ function safeParse(raw: string | null): ReminderPersistedState {
       lastRunIso: typeof record.lastRunIso === 'string' ? record.lastRunIso : undefined,
     };
   } catch {
+    // A malformed stored value is reset to defaults, but it is recorded: silently forgetting the
+    // delivered keys re-fires every reminder that was already shown.
+    logDiagnosticEvent({
+      level: 'warn',
+      category: 'lifecycle',
+      message: 'Reminder state could not be parsed; reset to defaults',
+    });
     return { ...EMPTY_STATE };
   }
 }
@@ -100,7 +109,13 @@ export function loadReminderState(): ReminderPersistedState {
   if (!storage) return { ...EMPTY_STATE };
   try {
     return safeParse(storage.getItem(STORAGE_KEY));
-  } catch {
+  } catch (err) {
+    logDiagnosticEvent({
+      level: 'warn',
+      category: 'lifecycle',
+      message: 'Reminder state could not be read',
+      error: err,
+    });
     return { ...EMPTY_STATE };
   }
 }
@@ -139,6 +154,7 @@ export async function requestReminderPermission(): Promise<ReminderPermissionSta
     const next = await Notification.requestPermission();
     return next === 'granted' || next === 'denied' ? next : 'default';
   } catch {
+    // Silent by decision: the caller already reports the resulting 'default' permission as skipped.
     return 'default';
   }
 }
@@ -171,7 +187,13 @@ async function serviceWorkerRegistration(): Promise<ServiceWorkerRegistration | 
     const container = navigator.serviceWorker as ServiceWorkerContainer | undefined;
     if (!container || typeof container.ready === 'undefined') return null;
     return await container.ready;
-  } catch {
+  } catch (err) {
+    logDiagnosticEvent({
+      level: 'warn',
+      category: 'lifecycle',
+      message: 'Service worker registration unavailable for reminders',
+      error: err,
+    });
     return null;
   }
 }
@@ -244,8 +266,15 @@ export async function deliverDueReminders(
         data: { key: entry.key, fireAtIso: entry.fireAtIso },
       });
       shown.push(entry.key);
-    } catch {
-      // One failing notification must not block the rest of the batch.
+    } catch (err) {
+      // One failing notification must not block the rest of the batch — and the reminder that was
+      // dropped is recorded, because nothing else in the app knows it never reached the user.
+      logDiagnosticEvent({
+        level: 'warn',
+        category: 'lifecycle',
+        message: 'A due reminder could not be shown',
+        error: err,
+      });
     }
   }
 
