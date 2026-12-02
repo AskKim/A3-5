@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (455)
+## Logged Improvements (457)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2890,6 +2890,12 @@ Why:        The log had become the place decisions went to disappear: a third of
 Changed:    `src/domain/ledgerContract.ts`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/types.ts`, `src/domain/improvements/registryBudget.ts`, `src/domain/improvements/rationales.ts`, `src/domain/__tests__/ledgerContract.test.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/improvements/README.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-467.json`, `src/domain/improvements/entries/imp-467.ts`, `src/domain/improvements/prose/imp-467.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
+## 2026-12-02 — The Fold-In Advice Follows The Log And Counts What The Gate Checks
+Id:         IMP-468
+Why:        The advice only fired on the day it was written: every later run compared against a date no entry carried, so the fold-in check reported nothing while entries kept arriving in the same thread.…
+Changed:    `src/domain/improvements/granularity.ts`, `src/domain/__tests__/granularity.test.ts`, `src/domain/improvements/claims/IMP-468.json`, `src/domain/improvements/entries/imp-468.ts`, `src/domain/improvements/prose/imp-468.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
 ## 2026-12-02 — Getting Started And One-Click Sample Data
 Id:         IMP-469
 Why:        The owner’s memo said the sample workspace is a testing convenience, not the new-user experience: a new keeper chooses, and sample and real records never mix silently.…
@@ -2924,4 +2930,10 @@ Status:     active
 Id:         IMP-483
 Why:        These are the actions a screen calls to write one row, and they all look alike in a diff — which is exactly why one 991-line body was risky: a change to the waitlist save sat forty lines from the judge expense delete, and nothing but a…
 Changed:    `src/hooks/workspaceStore/useCollectionActions.ts`, `src/hooks/workspaceStore/collectionActionDeps.ts`, `src/hooks/workspaceStore/collectionFinanceActions.ts`, `src/hooks/workspaceStore/collectionClientRegisterActions.ts`, `src/hooks/workspaceStore/collectionLogActions.ts`, `src/hooks/workspaceStore/collectionJudgeNotebookActions.ts`, `src/hooks/workspaceStore/collectionCrmReminderActions.ts`, `src/hooks/workspaceStore/collectionBackupImportActions.ts`, `src/hooks/workspaceStore/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-483.json`, `src/domain/improvements/entries/imp-483.ts`, `src/domain/improvements/prose/imp-483.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Add Chore Form Stands On Its Own
+Id:         IMP-486
+Why:        The dashboard is the screen a breeder opens every day, and its size is why a one-field change meant reading a 150-line block of unrelated markup.…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/NewTaskForm.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-486.json`, `src/domain/improvements/entries/imp-486.ts`, `src/domain/improvements/prose/imp-486.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active

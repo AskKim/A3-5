@@ -164,6 +164,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 
 | File | Holds |
 | --- | --- |
+| `speciesDashboard/NewTaskForm.tsx` | The Add Chore form under the task board — presentational, with the field state kept by the screen. |
 | `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, hide control and route cards. |
 | `speciesDashboard/SpeciesAttentionAlerts.tsx` | The needs-attention and over-capacity notices. |
 | `speciesDashboard/CertificateLightbox.tsx` | The E-Leg certificate dialog, driven by the screen's accessible-dialog ref. |
