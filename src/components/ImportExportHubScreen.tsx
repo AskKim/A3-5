@@ -133,7 +133,7 @@ import type { CloudSyncProvider, CloudSyncSettings } from '../domain/cloudAppFol
 import type {
   CloudSyncClientState,
   RunCloudAppFolderSyncResult,
-} from '../storage/cloudAppFolderSync';
+} from '../app/ports/cloudAppFolderSync';
 import {
   getAdjustedNowMs,
   RollingBackupMeta,
