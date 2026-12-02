@@ -16,6 +16,7 @@
 
 - Build with `npm run build -- --base="/<repo-name>/"` and confirm `dist/robots.txt`, `dist/sitemap.xml`, and `dist/404.html` exist, and that `dist/manifest.webmanifest` keeps `"id"`, `"scope"`, and `"start_url"` at `./`.
 - Confirm `dist/index.html` keeps the subpath: the canonical `href`, the `<link rel="manifest">` `href`, and the `/assets/` references all carry `/<repo-name>/` and did not fall back to root paths.
+- **Run the repo's own gates on that build:** `npm run -s verify:site-identity -- --base="/<repo-name>/"` and then `npm run -s verify:indexability`, and quote each exit status with its first failing line. Those gates are the machine form of §2–§3 (canonical/sitemap/`404.html` agreement, one emitted page per `<loc>`, the no-JS text floor and the anchor floor); §2 explains a failure, it never replaces the gate. A gate that cannot run is `deferred_gates` with the reason, never a hand-derived pass.
 - Count the assertions that failed; each one is an issue in §7, not a note.
 
 # 2\. Crawl Surface Review

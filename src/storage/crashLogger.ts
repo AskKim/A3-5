@@ -132,6 +132,45 @@ let lastLoggedMemoryBytes: number | null = null;
 let lastVerboseMemoryLogMs = 0;
 let loggingConsole = false;
 let writesSinceRetentionPrune = 0;
+
+/**
+ * Last-resort writer for this module's own storage failures.
+ *
+ * `installGlobalCrashHandlers` replaces `console.error` with an interceptor that writes back into
+ * `logDiagnosticEvent`, so the persistence catches below cannot call `console.error` themselves: a
+ * failing IndexedDB write would re-enter the path that just failed and, while the store stays
+ * broken, loop. The fallback is therefore the binding captured immediately before that
+ * interception installs (or whatever `console.error` is when handlers never install at all, as in
+ * tests and non-DOM contexts), `reportingFallback` covers a console that itself throws, and each
+ * message is reported at most once per session so a permanently broken store cannot flood the
+ * console. It never writes to the ring buffer or to IndexedDB.
+ */
+let fallbackConsoleError: ((...args: unknown[]) => void) | null = null;
+let reportingFallback = false;
+const reportedSelfFailures = new Set<string>();
+
+function reportLoggerSelfFailure(message: string, error?: unknown): void {
+  if (reportingFallback || reportedSelfFailures.has(message)) return;
+  reportedSelfFailures.add(message);
+  reportingFallback = true;
+  try {
+    const write =
+      fallbackConsoleError ??
+      (typeof console !== 'undefined' && typeof console.error === 'function'
+        ? console.error.bind(console)
+        : null);
+    if (!write) return;
+    if (error === undefined) {
+      write(`[crashLogger] ${message}`);
+    } else {
+      write(`[crashLogger] ${message}`, error);
+    }
+  } catch {
+    // A console that throws leaves nowhere left to report; never let this become the crash.
+  } finally {
+    reportingFallback = false;
+  }
+}
 let retentionPruneInFlight = false;
 let memoryIntervalId: ReturnType<typeof setInterval> | null = null;
 let heartbeatIntervalId: ReturnType<typeof setInterval> | null = null;
@@ -740,16 +779,20 @@ async function persistEntryToIdb(entry: DiagnosticLogEntry): Promise<void> {
       };
       tx.onerror = () => {
         untrackTx();
+        reportLoggerSelfFailure('Diagnostic entry could not be persisted to IndexedDB', tx.error);
         resolve();
       };
       tx.onabort = () => {
         untrackTx();
+        reportLoggerSelfFailure('Diagnostic entry could not be persisted to IndexedDB', tx.error);
         resolve();
       };
     });
     scheduleRetentionPrune();
-  } catch {
-    // Ring buffer already persisted critical entries synchronously
+  } catch (err) {
+    // The ring buffer already holds critical entries synchronously, but a verbose-only entry is
+    // now lost without a word — say so instead of swallowing the failure.
+    reportLoggerSelfFailure('Diagnostic entry could not be persisted to IndexedDB', err);
   } finally {
     untrackDb?.();
     db?.close();
@@ -832,15 +875,18 @@ export async function pruneExpiredDiagnosticLogs(): Promise<void> {
       };
       tx.onerror = () => {
         untrackTx();
+        reportLoggerSelfFailure('Diagnostic log pruning failed', tx.error);
         resolve();
       };
       tx.onabort = () => {
         untrackTx();
+        reportLoggerSelfFailure('Diagnostic log pruning failed', tx.error);
         resolve();
       };
     });
-  } catch {
-    // Ignore
+  } catch (err) {
+    // Pruning is best-effort, but a prune that never runs is how the store outgrows its cap.
+    reportLoggerSelfFailure('Diagnostic log pruning failed', err);
   } finally {
     untrackDb?.();
     db?.close();
@@ -882,10 +928,12 @@ export async function listDiagnosticLogs(): Promise<DiagnosticLogEntry[]> {
         };
         req.onerror = () => {
           untrackTx();
+          reportLoggerSelfFailure('Diagnostic history could not be read from IndexedDB', req.error);
           resolve(collected);
         };
         tx.onabort = () => {
           untrackTx();
+          reportLoggerSelfFailure('Diagnostic history could not be read from IndexedDB', tx.error);
           resolve(collected);
         };
       });
@@ -895,8 +943,11 @@ export async function listDiagnosticLogs(): Promise<DiagnosticLogEntry[]> {
           byId.set(clean.id, clean);
         }
       }
-    } catch {
-      // Fall back to ring buffer entries
+    } catch (err) {
+      // The ring buffer still answers, so the caller gets its entries — but the verbose history
+      // silently just got shorter, and that is exactly the kind of loss a diagnostics screen must
+      // be able to attribute.
+      reportLoggerSelfFailure('Diagnostic history could not be read from IndexedDB', err);
     } finally {
       untrackDb?.();
       db?.close();
@@ -947,15 +998,19 @@ export async function clearAllDiagnosticLogs(): Promise<void> {
         };
         tx.onerror = () => {
           untrackTx();
+          reportLoggerSelfFailure('Diagnostic history could not be cleared', tx.error);
           resolve();
         };
         tx.onabort = () => {
           untrackTx();
+          reportLoggerSelfFailure('Diagnostic history could not be cleared', tx.error);
           resolve();
         };
       });
-    } catch {
-      // Ignore
+    } catch (err) {
+      // The screen clears and re-reads, so a failed clear looks like entries that came back from
+      // nowhere unless the failure itself is reported.
+      reportLoggerSelfFailure('Diagnostic history could not be cleared', err);
     } finally {
       untrackDb?.();
       db?.close();
@@ -1393,6 +1448,8 @@ export function installGlobalCrashHandlers(): void {
   // 3. Intercept console.error and console.warn safely
   const origConsoleError = console.error.bind(console);
   const origConsoleWarn = console.warn.bind(console);
+  // Bind the self-reporting fallback to the pre-interception writer before swapping it out.
+  fallbackConsoleError = origConsoleError;
 
   console.error = (...args: unknown[]) => {
     origConsoleError(...args);
