@@ -133,6 +133,62 @@ describe('analyzeAlleleProvenance — a queen’s X-linked alleles', () => {
   });
 });
 
+describe('analyzeAlleleProvenance — a queen proven from both sides', () => {
+  const cat = (over: Record<string, unknown>) => ({ species: 'Cat', ...over });
+
+  it('takes one X from the sire and the other from a son', () => {
+    const queen = cat({ sex: 'Female' as const, genotypeRaw: '__ __ __ __ Oo', sireId: 'parent0' });
+    const sire = cat({ sex: 'Male' as const, genotypeRaw: '__ __ __ __ OY' });
+    const son = cat({ sex: 'Male' as const, genotypeRaw: '__ __ __ __ oY', damId: 'subject' });
+
+    const orange = provenance({ ...queen }, [sire as never], [son as never], 'Cat').loci.find(
+      (locus) => locus.locus === 'O'
+    );
+
+    expect(orange?.allele1).toMatchObject({ allele: 'O', source: 'sire' });
+    expect(orange?.allele2).toMatchObject({ allele: 'o', source: 'offspring' });
+  });
+
+  it('credits a son with the X a homozygous dam does not carry', () => {
+    const queen = cat({ sex: 'Female' as const, genotypeRaw: '__ __ __ __ Oo', damId: 'parent0' });
+    const dam = cat({ sex: 'Female' as const, genotypeRaw: '__ __ __ __ oo' });
+    const son = cat({ sex: 'Male' as const, genotypeRaw: '__ __ __ __ OY', damId: 'subject' });
+
+    const orange = provenance({ ...queen }, [dam as never], [son as never], 'Cat').loci.find(
+      (locus) => locus.locus === 'O'
+    );
+
+    expect(orange?.allele1).toMatchObject({ allele: 'O', source: 'offspring' });
+    expect(orange?.allele2).toMatchObject({ allele: 'o', source: 'dam' });
+  });
+
+  it('leaves the other X unknown when the sire supplies one and nothing proves the rest', () => {
+    const queen = cat({ sex: 'Female' as const, genotypeRaw: '__ __ __ __ O_', sireId: 'parent0' });
+    const sire = cat({ sex: 'Male' as const, genotypeRaw: '__ __ __ __ OY' });
+
+    const orange = provenance({ ...queen }, [sire as never], [], 'Cat').loci.find(
+      (locus) => locus.locus === 'O'
+    );
+
+    expect(orange?.allele1).toMatchObject({ allele: 'O', source: 'sire' });
+    expect(orange?.allele2).toMatchObject({ allele: '_', source: 'unknown' });
+  });
+});
+
+describe('analyzeAlleleProvenance — the kit’s own proof', () => {
+  it('credits a kit homozygous for the first recorded allele', () => {
+    const subject = { genotypeRaw: 'chdch' };
+    const kit = { genotypeRaw: 'chdchd', sireId: 'subject' };
+
+    const chinchilla = provenance({ ...subject }, [], [kit as never]).loci.find(
+      (locus) => locus.locus === 'C'
+    );
+
+    expect(chinchilla?.allele1).toMatchObject({ allele: 'chd', source: 'offspring' });
+    expect(chinchilla?.allele2).toMatchObject({ allele: 'ch', source: 'manual' });
+  });
+});
+
 describe('setLocusInGenotypeString — the Y written first', () => {
   it('stores a male cat X-linked pair with Y in the second slot whatever order it arrives in', () => {
     expect(setLocusInGenotypeString('', 'O', 'Y', 'O', 'Cat', 'Female')).toBe('__ __ __ __ OY');

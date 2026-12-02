@@ -58,55 +58,6 @@ This guide used to offer `git tag v0.2.0 && git push origin v0.2.0`. That is ret
 
 ---
 
-### The PreFlight wart gate — the one thing that can stop a release
-
-Before anything is built, the workflow runs **Refuse the release while a PreFlight wart is open**.
-It reads `docs/handoff-state.json`, where every PreFlight step records how many findings it left
-unresolved (`crit`, `high`, `med`, `low`, `info`) and which report it wrote. Three outcomes:
-
-| What the run says | What it means | What to do |
-| --- | --- | --- |
-| `WART_GATE: PASS` | No critical/high finding is open, and every step reported counts and wrote its report. | Nothing — the release continues. |
-| `WART_GATE: FAIL — critical or high findings are open.` | A step finished but left something serious open. | Read the run's **Summary** tab: the per-step table lists every count and the report to dig into. Fix them, re-run those steps, dispatch again. |
-| `WART_GATE: UNKNOWN — … unknown is not zero.` | A step never reported counts, never ran for this branch/version, or declared a report it never wrote. | Run the sweep to the end (`pf-launcher-uni.md`), then dispatch again. |
-
-A `—` in that table means **unknown**, never zero. That is the whole point of the gate: an
-unmeasured step must not look clean.
-
-**Where to look, without a terminal**
-
-1. The run page → **Summary** tab. The whole wart table is copied there on every release run,
-   including a run that passes or is overridden.
-2. The run page → the failed step's log. Same table, plus one line naming the reason.
-3. The repository file `prompts/preflight/uni/reports/final-report.md`, which the sweep writes.
-
-**To fix it properly (preferred)**
-
-1. Read the step's report — the table names it, for example `reports/security-check.md`.
-2. Resolve the critical/high rows, or consciously re-classify them with the reason in that step's run.
-3. Re-run the affected step, then dispatch the release again.
-
-**To override it on the record**
-
-1. Open the repository's **Actions** tab.
-2. Click **Release PWA & Android Bundle** in the left-hand list.
-3. Click **Run workflow** on the right.
-4. Set **allow_warts** to **true**. Leave **allow_unacked** alone unless you also mean to skip the
-   owner sign-off queue.
-5. Click the green **Run workflow** button.
-
-The run then prints `WART_GATE: overridden — allow_warts=true on this dispatch`, shows a yellow
-warning annotation on the run page, and still puts the full table in the Summary tab — so the
-findings you accepted are on the record. The override is per dispatch: the next release needs it
-again unless the findings are gone.
-
-**If GitHub shows you `release.yml` in an editor, you are in the Code tab.** Click **Actions**
-instead: overriding never requires editing a file. Do not delete or comment out the gate step,
-hand-edit `docs/handoff-state.json`, or change the numbers in a report. Those hide a finding; the
-checkbox accepts it out loud, which is the difference between a decision and an accident.
-
----
-
 ### Quick Troubleshooting
 - **"Tag already exists" error:** Every GitHub Release needs a unique version number. Bump the last number (for example `v0.1.0-alpha.1` → `v0.1.0-alpha.2`).
 - **"Release PWA Bundle doesn't appear or skips my inputs on an older branch":** That older branch hasn't received the updated `release.yml` file yet. Use **Path 1** above for that branch, or update it from `main` first.
@@ -118,12 +69,6 @@ checkbox accepts it out loud, which is the difference between a decision and an 
   that starts a release without the form — never push one.
 - The dispatch gate runs `npm run verify:versions` and prints any open owner check from
   `docs/HUMAN_ACK.md`, stopping unless `allow_unacked` is ticked.
-- The PreFlight wart gate runs `preflight-final-report.mjs --gate` before the build: exit 1 on an
-  open critical/high finding, exit 2 when a step is unmeasured (no counts, no report on disk, or no
-  entry for this branch/version), 0 otherwise. Counts come from each step's `severity` record in
-  `docs/handoff-state.json`, never from report prose, and the report path comes only from the
-  manifest's `report` field. `allow_warts` is the logged override; the table is written to
-  `$GITHUB_STEP_SUMMARY` on every run.
 - Artifacts are the PWA `.zip`, the debug/release `.apk` and their `.sha256` files; a release run
   attaches them to the Release it creates.
 - Publishing the site is separate: `deploy-pages.yml` serves the `release` branch and is

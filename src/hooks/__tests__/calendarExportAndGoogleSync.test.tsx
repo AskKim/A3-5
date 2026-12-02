@@ -23,7 +23,7 @@
 
 import 'fake-indexeddb/auto';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_CALENDAR_SYNC_SETTINGS,
   type CalendarSyncSettings,
@@ -47,17 +47,24 @@ const google = vi.hoisted(() => ({
   signOut: vi.fn(),
   token: vi.fn(),
   push: vi.fn(),
-  initAuth: vi.fn(),
+  startRedirect: vi.fn(),
+  consumeCallback: vi.fn(),
+  currentUser: vi.fn(),
+  resolveClientId: vi.fn((value?: string) => (value || '').trim()),
+  shouldTrySilent: vi.fn(() => false),
 }));
 
 vi.mock('../../app/pedigreeCalendarClient', () => ({
-  signInGoogleCalendar: () => google.signIn(),
+  startGoogleCalendarOAuthRedirect: (clientId: string, options?: unknown) =>
+    google.startRedirect(clientId, options),
+  resolveGoogleCalendarClientId: (value?: string) => google.resolveClientId(value),
+  shouldTrySilentGoogleCalendarAuth: () => google.shouldTrySilent(),
+  consumeGoogleCalendarOAuthCallback: () => google.consumeCallback(),
   listWritableGoogleCalendars: (accessToken: string) => google.list(accessToken),
   signOutGoogleCalendar: () => google.signOut(),
   getGoogleCalendarAccessToken: () => google.token(),
   pushTasksToGoogleCalendar: (params: unknown) => google.push(params),
-  initGoogleCalendarAuth: (...args: unknown[]) => google.initAuth(...args),
-  getCurrentGoogleCalendarUser: () => null,
+  getCurrentGoogleCalendarUser: () => google.currentUser(),
 }));
 
 /** Download and share side effects, both of which jsdom cannot perform. */
@@ -119,7 +126,9 @@ afterEach(async () => {
   google.signOut.mockReset();
   google.token.mockReset();
   google.push.mockReset();
-  google.initAuth.mockReset();
+  google.startRedirect.mockReset();
+  google.consumeCallback.mockReset();
+  google.currentUser.mockReset();
   files.download.mockReset();
   files.share.mockReset();
   await act(async () => {
@@ -278,8 +287,13 @@ describe('Calendar export delivery modes', () => {
 });
 
 describe('Google Calendar connection', () => {
+  beforeEach(() => {
+    google.consumeCallback.mockResolvedValue({ handled: false });
+  });
+
   it('connects, lists the writable calendars and stops the busy flag', async () => {
-    google.signIn.mockResolvedValue({ user: connectedUser, accessToken: 'token-1' });
+    google.token.mockReturnValue('token-1');
+    google.currentUser.mockReturnValue(connectedUser);
     google.list.mockResolvedValue([writeableCalendar]);
     const view = await bootStore();
 
@@ -299,26 +313,56 @@ describe('Google Calendar connection', () => {
     );
   });
 
-  it('reports a refused sign-in without claiming a connection', async () => {
-    google.signIn.mockRejectedValue(new Error('popup closed'));
+  it('starts the no-Firebase redirect for the owner client ID without claiming a connection', async () => {
+    google.token.mockReturnValue(null);
+    google.startRedirect.mockResolvedValue(undefined);
     const view = await bootStore();
 
     let returned = true;
     await act(async () => {
-      returned = await view.result.current.connectGoogleCalendar();
+      returned = await view.result.current.connectGoogleCalendar('client-123.apps.googleusercontent.com');
     });
 
+    expect(google.startRedirect).toHaveBeenCalledWith('client-123.apps.googleusercontent.com', {});
+    expect(google.list).not.toHaveBeenCalled();
     expect(returned).toBe(false);
     expect(view.result.current.googleAuthConnected).toBe(false);
     expect(view.result.current.googleSyncBusy).toBe(false);
-    expect(view.result.current.errorMessage).toBe('Could not connect Google Calendar: popup closed');
+  });
+
+  it('asks for a client ID or token instead of failing silently', async () => {
+    google.token.mockReturnValue(null);
+    const view = await bootStore();
+
+    await act(async () => {
+      await view.result.current.connectGoogleCalendar();
+    });
+
+    expect(google.startRedirect).not.toHaveBeenCalled();
+    expect(view.result.current.errorMessage).toBe(
+      'This build ships no Google OAuth Client ID. Enter one below (self-hosted builds), or paste an access token.'
+    );
+  });
+
+  it('reports a refused redirect without claiming a connection', async () => {
+    google.token.mockReturnValue(null);
+    google.startRedirect.mockRejectedValue(new Error('popup blocked'));
+    const view = await bootStore();
+
+    await act(async () => {
+      await view.result.current.connectGoogleCalendar('client-123');
+    });
+
+    expect(view.result.current.googleAuthConnected).toBe(false);
+    expect(view.result.current.googleSyncBusy).toBe(false);
+    expect(view.result.current.errorMessage).toBe(
+      'Could not connect Google Calendar: popup blocked'
+    );
   });
 
   it('names the account fallback when Google returns no email', async () => {
-    google.signIn.mockResolvedValue({
-      user: { email: '', displayName: 'Barn Tablet' },
-      accessToken: 'token-1',
-    });
+    google.token.mockReturnValue('token-1');
+    google.currentUser.mockReturnValue({ email: '', displayName: 'Barn Tablet' });
     google.list.mockResolvedValue([]);
     const view = await bootStore();
 
@@ -331,7 +375,8 @@ describe('Google Calendar connection', () => {
   });
 
   it('signs out and clears the calendars it had listed', async () => {
-    google.signIn.mockResolvedValue({ user: connectedUser, accessToken: 'token-1' });
+    google.token.mockReturnValue('token-1');
+    google.currentUser.mockReturnValue(connectedUser);
     google.list.mockResolvedValue([writeableCalendar]);
     google.signOut.mockResolvedValue(undefined);
     const view = await bootStore();
@@ -377,21 +422,13 @@ describe('Google Calendar connection', () => {
     expect(view.result.current.googleSyncBusy).toBe(false);
   });
 
-  it('restores a session through the auth listener on startup', async () => {
+  it('finishes a redirected sign-in on startup in google_calendar mode', async () => {
+    google.consumeCallback.mockResolvedValue({ handled: true, user: connectedUser });
     const view = await bootStore({ deliveryMode: 'google_calendar' });
-    await waitFor(() => expect(google.initAuth).toHaveBeenCalledTimes(1));
-    const [onSignedIn, onSignedOut] = google.initAuth.mock.calls[0] as [
-      (user: GoogleCalendarUser) => void,
-      (user: GoogleCalendarUser | null) => void,
-    ];
 
-    act(() => onSignedIn(connectedUser));
-    expect(view.result.current.googleAuthConnected).toBe(true);
+    await waitFor(() => expect(google.consumeCallback).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(view.result.current.googleAuthConnected).toBe(true));
     expect(view.result.current.googleUserEmail).toBe('breeder@example.com');
-
-    act(() => onSignedOut(null));
-    expect(view.result.current.googleAuthConnected).toBe(false);
-    expect(view.result.current.googleUserEmail).toBeNull();
   });
 });
 

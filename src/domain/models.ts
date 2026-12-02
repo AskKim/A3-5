@@ -358,6 +358,8 @@ export interface CalendarSyncSettings {
   deliveryMode: CalendarDeliveryMode;
   googleCalendarId: string;
   googleCalendarName: string;
+  /** Owner-supplied Web OAuth Client ID for the no-Firebase Google sign-in redirect. Public, not a secret. */
+  googleCalendarOAuthClientId: string;
 }
 
 /** Calendar settings for a new workspace: offline ICS, 15-minute reminder. */
@@ -374,6 +376,7 @@ export const DEFAULT_CALENDAR_SYNC_SETTINGS: CalendarSyncSettings = {
   deliveryMode: 'offline_ics',
   googleCalendarId: 'primary',
   googleCalendarName: 'Primary Google Calendar',
+  googleCalendarOAuthClientId: '',
 };
 
 /** Cleans a reminder lead-time list: minutes, newest first, capped at four weeks. */
@@ -428,6 +431,10 @@ export function normalizeCalendarSyncSettings(raw?: unknown): CalendarSyncSettin
     typeof obj.googleCalendarName === 'string' && obj.googleCalendarName.trim()
       ? obj.googleCalendarName.trim()
       : DEFAULT_CALENDAR_SYNC_SETTINGS.googleCalendarName;
+  const rawOAuthClientId =
+    typeof obj.googleCalendarOAuthClientId === 'string'
+      ? obj.googleCalendarOAuthClientId.trim().slice(0, 200)
+      : DEFAULT_CALENDAR_SYNC_SETTINGS.googleCalendarOAuthClientId;
 
   return {
     autoAddNewTasks:
@@ -460,6 +467,7 @@ export function normalizeCalendarSyncSettings(raw?: unknown): CalendarSyncSettin
     deliveryMode: validDelivery,
     googleCalendarId: rawCalId,
     googleCalendarName: rawCalName,
+    googleCalendarOAuthClientId: rawOAuthClientId,
   };
 }
 
