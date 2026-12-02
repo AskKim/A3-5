@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (436)
+## Logged Improvements (437)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4219,6 +4219,11 @@ Status:     active
 ## 2026-12-02 — The Idea Store Keeps Its IndexedDB Copy, OPFS Mirror And Native Bridge
 Why:        Captured ideas are the one store where the user has typed something and not yet filed it, so losing them is invisible: nothing downstream re-derives them.…
 Changed:    `src/storage/__tests__/capturedIdeasStore.test.ts`, `src/storage/capturedIdeasStore.ts`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-451.json`, `src/domain/improvements/entries/imp-451.ts`, `src/domain/improvements/prose/imp-451.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Binder Is Built One Page At A Time
+Why:        The spaghetti audit measured functions, not files, and this was the largest single function in the app: every page kind edited the same 1,176 lines, so a change to the show table risked the cover certificate and no reviewer could see one…
+Changed:    `src/domain/binder.ts`, `src/domain/binderSections.ts`, `src/domain/improvements/claims/IMP-453.json`, `src/domain/improvements/entries/imp-453.ts`, `src/domain/improvements/prose/imp-453.ts`, `docs/plans/handoff-component-decomposition.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — A Brand-New Workspace Starts Empty, And Says So
