@@ -617,6 +617,25 @@ both success. The earlier settled tip `dcb0c274` also read clean — CI
 `46975124922` and `46975124899` were superseded on `main` — so the two tips either side of this landing
 each have five completed conclusions, and none of them is a cancelled run reported as green.
 
-The commit that carries this section lands as `deaa3791`'s child; its five conclusions were read the
-same way after it landed and are reported with the handoff, so this table is not resting on a tip that
-was already superseded.
+### The commit that carried the first version of this section failed, and why
+
+That paragraph cannot be left as a promise. `6168f55b` carried this record and its CI
+([46983314437](https://github.com/AskKim/A3-5/actions/runs/46983314437)) **failed**:
+`data precache size: 653 KiB exceeds the 646 KiB budget`, on nothing this branch changed — the
+aggregate data-precache number was the last hand-pinned value in a file whose per-chunk ceilings are
+all derived from the source that renders into them, so any concurrent prompt-prose landing turned the
+gate red. The root fix (`645c8877`, re-applied as `65979de4` after a merge reverted it) derives the
+aggregate from those same per-chunk ceilings, over the data chunks actually precached, and keeps
+`dataPrecacheKiB` as a record of the measurement.
+
+| Workflow | Run | Commit | Ref | Conclusion |
+| --- | --- | --- | --- | --- |
+| Push on main (CodeQL) | [46984561361](https://github.com/AskKim/A3-5/actions/runs/46984561361) | `645c8877` | main | **success** |
+| CI | [46984563060](https://github.com/AskKim/A3-5/actions/runs/46984563060) | `645c8877` | main | **success** |
+| Build Android APK | [46984562869](https://github.com/AskKim/A3-5/actions/runs/46984562869) | `645c8877` | main | **success** |
+| Repo Guardrails | [46984562953](https://github.com/AskKim/A3-5/actions/runs/46984562953) | `645c8877` | main | **success** |
+| Preflight CI | [46984562949](https://github.com/AskKim/A3-5/actions/runs/46984562949) | `645c8877` | main | **success** |
+
+`Build Android APK 46984674923` on the branch ref is the same commit and also success. The commit that
+carries this correction is `645c8877`'s descendant; its own five runs are read for that SHA after it
+lands and reported with the handoff instead of being asserted here.

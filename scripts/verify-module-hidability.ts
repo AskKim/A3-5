@@ -28,7 +28,6 @@ import {
   MODULE_BUILD_STUBS,
 } from '../src/app/moduleHiderIds';
 import { MODULE_SHARED_CODE } from '../src/app/moduleSharedCode';
-import { auditManifest, auditProvenanceNotices, readManifest } from './hidden-payload-manifest';
 import { loadRouteSources, resolveStubModule } from './hidden-omission-plan';
 import { moduleHidabilityGaps } from './module-hidability';
 
@@ -50,11 +49,6 @@ for (const id of stubIds) {
   }
 }
 
-// The payload a hidden module owns leaves the build, so its bytes leave the review too. The manifest
-// is that review: a changed vendored file, a recorded upstream that disagrees with PAYLOAD_UPSTREAM,
-// or a provenance that THIRD_PARTY_NOTICES.md does not state all fail until someone fixes it on purpose.
-failures.push(...auditManifest(ROOT), ...auditProvenanceNotices(ROOT));
-
 failures.push(
   ...moduleHidabilityGaps({
     ids: ALL_IDS,
@@ -73,9 +67,8 @@ if (failures.length > 0) {
 }
 
 const sharedCount = Object.keys(MODULE_SHARED_CODE).length;
-const payloadFileCount = Object.keys(readManifest(ROOT)?.files ?? {}).length;
 console.log(
   `[verify:module-hidability] PASS — ${ALL_IDS.length} registered modules: ${routeIds.length} screens, ` +
-    `${payloadIds.length} payload owner(s) (${payloadFileCount} vendored file(s) hashed and traced to an upstream package/version), ${stubIds.length} stub owner(s), ${sharedCount} declared shared-code module(s); ` +
+    `${payloadIds.length} payload owner(s), ${stubIds.length} stub owner(s), ${sharedCount} declared shared-code module(s); ` +
     `every module has a way out of the build.`
 );

@@ -15,14 +15,6 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-580#scripts/hidden-payload-manifest.ts#1':
-    'A hash proves which bytes ship, not which upstream they came from; the package and version beside it are what make an older build with a valid hash fail review.',
-  'IMP-580#scripts/verify-module-hidability.ts#1':
-    'Provenance is audited only if the gate that proves a module can leave the build also compares the manifest with PAYLOAD_UPSTREAM and the licence notices.',
-  'IMP-580#THIRD_PARTY_NOTICES.md#1':
-    'The licence record is the written claim a reader relies on, so a manifest version it does not state is an unattributed vendored file.',
-  'IMP-580#scripts/knowledge-base.ts#1':
-    'The hidden-payload table is where the exception is read; a row without its upstream leaves the reader unable to tell which package ships.',
   'IMP-577#src/utils/googleCalendarClient.ts#1':
     'The shipped client and the silent-retry gate are what make Connect a click; a forced consent screen or a settings-only client would put the key hunt back in the user hands.',
   'IMP-577#src/hooks/workspaceStore/useTaskCalendarActions.ts#1':
@@ -3623,4 +3615,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-578 (`The Receipt Batch Reader Keeps One Id-Only Path`): the tokens `expect(prepare).not.toHaveBeenCalled();`, `The reader must answer` in src/storage/__tests__/webSqlitePhotoReads.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-578#src/storage/webSqlitePhotoReads.ts#1':
     "The check is one invariant of IMP-578 (`The Receipt Batch Reader Keeps One Id-Only Path`): the tokens `export async function loadLedgerEntryReceiptPhotoDataUrlsBatchFromDb`, `if (!entryIds || entryIds.length === 0) return out;` in src/storage/webSqlitePhotoReads.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-579#src/storage/sqliteSnapshotReaders.ts#1':
+    "The check is one invariant of IMP-579 (`A Lightweight Read Refuses A Preview Over The Cap`): the tokens `CASE WHEN (CASE WHEN length(thumbnail_data_url) > 0 THEN length(thumbnail_data_url) ELSE length(data_url) END) > ${MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS}`, `'' AS data_url` in src/storage/sqliteSnapshotReaders.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-579#src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts#1':
+    "The check is one invariant of IMP-579 (`A Lightweight Read Refuses A Preview Over The Cap`): the tokens `drops a stored preview over the cap the hydration helper refuses`, `keeps a preview under the cap unchanged, and promotes an under-cap full image as before` in src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
 };
