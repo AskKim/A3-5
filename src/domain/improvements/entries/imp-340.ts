@@ -35,32 +35,22 @@ export const IMP_340: ImprovementEntry = {
     {
       filePath: 'scripts/verify-chunk-graph.ts',
       requiredSubstrings: ['HIDDEN_MODULE_IDS.length > 0', 'budgetWarnings.push', 'boot allowlist'],
-      rationale:
-        'A hidden-module build legitimately boots fewer chunks, so removals must warn while anything is hidden; an addition must keep failing, and with nothing hidden the allowlist must stay exact or the ratchet stops ratcheting.',
     },
     {
       filePath: 'scripts/verify-hidden-omission.ts',
       requiredSubstrings: ['hiddenContentModulesWithoutRoute'],
-      rationale:
-        'A hidden content module with no route omits no screen; without the warning, a manifest listing six of seven hidden ids reads as a bug instead of the documented behaviour.',
     },
     {
       filePath: 'scripts/verify-hidden-omission.ts',
       requiredSubstrings: ['HIDDEN_MODULE_IDS.length === 0'],
-      rationale:
-        'The PASS line must read the hide list, not the omission manifest: hiding only route-less modules omits no screen, and reporting that as “nothing hidden” hides a real flip in the log.',
     },
     {
       filePath: 'src/app/ModuleHider.ts',
       requiredSubstrings: ['build switch', 'precache'],
-      rationale:
-        'The file a release reviewer opens first must not describe hiding as surface-only; the build plugin drops a hidden screen from the bundle and the precache.',
     },
     {
       filePath: 'scripts/hidden-omission-plan.ts',
       requiredSubstrings: ['CONTENT_IDS.has(id)'],
-      rationale:
-        'Only content modules can be screenless surprises — framework plumbing such as `ocr-parser` is expected to have no route, and warning about it would train the reader to ignore the notice.',
     },
   ],
 };

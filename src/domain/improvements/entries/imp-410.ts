@@ -33,8 +33,6 @@ export const IMP_410: ImprovementEntry = {
       filePath: 'src/App.tsx',
       requiredSubstrings: ['ROUTE_VIEWS[route].render(routeContext)'],
       forbiddenSubstrings: ['lazyNamedRoute'],
-      rationale:
-        'The shell mounting `ROUTE_VIEWS[route]` is what keeps a new screen out of `src/App.tsx`; a lazy screen declared or imported here puts the boot-SHA re-pin back on every screen builder.',
     },
     {
       filePath: 'src/components/routes/index.tsx',
@@ -42,14 +40,10 @@ export const IMP_410: ImprovementEntry = {
         'ROUTE_VIEWS: Record<WorkspaceRoute, RouteView>',
         'ROUTE_LABELS: Record<WorkspaceRoute, string>',
       ],
-      rationale:
-        'Both records are total over `WorkspaceRoute`, so a new route id without a module or a label fails the typecheck instead of rendering nothing.',
     },
     {
       filePath: 'scripts/hidden-omission-plan.ts',
       requiredSubstrings: ['ROUTE_DIRECTORY', 'loadRouteSources', 'importer'],
-      rationale:
-        'The hider reads the route folder, not `src/App.tsx`; reverting to the shell parse would leave every hidden module shipping its screen while the gate still passed.',
     },
   ],
 };

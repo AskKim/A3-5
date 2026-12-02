@@ -28,14 +28,10 @@ export const IMP_162: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/storage/**'"],
-      rationale:
-        'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the suites could be deleted while the global gate still passed.',
     },
     {
       filePath: 'src/components/__tests__/reportsJournalBench.render.test.tsx',
       requiredSubstrings: ['Goat Only', 'onCommitEntry', '5★ Only'],
-      rationale:
-        'These three assertions are the only proof that the catalog really switches species, the bench writes through its commit callback and the journal filters actually run.',
     },
   ],
 };

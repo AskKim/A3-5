@@ -23,8 +23,6 @@ export const IMP_275: ImprovementEntry = {
     {
       filePath: 'vite.config.ts',
       requiredSubstrings: ["'improvement-registry-part-01'", "'improvement-registry-part-05'"],
-      rationale:
-        'Without the per-part rules the parts collapse back into one chunk, which puts the whole ledger on a single file again.',
     },
   ],
 };

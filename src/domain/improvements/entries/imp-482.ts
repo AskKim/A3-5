@@ -60,20 +60,17 @@ export const IMP_482: ImprovementEntry = {
     {
       filePath: 'scripts/verify-module-hidability.ts',
       requiredSubstrings: ['moduleHidabilityGaps', 'resolveStubModule'],
-      rationale:
-        'The gate is what makes a new module declare a way out of the build; dropping the gaps call turns it into a stub-path linter.',
+
     },
     {
       filePath: 'scripts/prerender.ts',
       requiredSubstrings: ['visibleDeepLinkRoutes', 'pruneSitemapRoutes'],
-      rationale:
-        'The crawl surface follows the switch only while prerender reads the visible set and prunes the copied sitemap; a rebuild of both lists by hand is how a hidden screen keeps its page.',
+
     },
     {
       filePath: 'src/app/moduleSharedCode.ts',
       requiredSubstrings: ['MODULE_SHARED_CODE', 'keptBy'],
-      rationale:
-        'The shared-code register is the honest half of "why is this code still here?"; without `keptBy` the gate cannot prove the statement, and the entry becomes an excuse.',
+
     },
   ],
 };

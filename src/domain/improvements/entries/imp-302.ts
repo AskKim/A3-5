@@ -34,8 +34,6 @@ export const IMP_302: ImprovementEntry = {
         'recordExportedSyncOperations',
         'Sync Outbox Is Full',
       ],
-      rationale:
-        'Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.',
     },
   ],
 };

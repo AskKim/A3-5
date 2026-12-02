@@ -25,14 +25,10 @@ export const IMP_116: ImprovementEntry = {
     {
       filePath: 'src/hooks/workspaceStore/restoreOrchestrator.ts',
       requiredSubstrings: ["appPerfTimings.time('restore:destructive'"],
-      rationale:
-        'Instrumentation that is not on the shared restore path measures nothing, because every restore goes through this function.',
     },
     {
       filePath: 'src/utils/perfTiming.ts',
       requiredSubstrings: ['createPerfTimingRecorder', 'while (kept.length > limit)'],
-      rationale:
-        'The ring bound is what keeps instrumentation from becoming its own memory leak.',
     },
   ],
 };

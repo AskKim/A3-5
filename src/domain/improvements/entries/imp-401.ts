@@ -26,14 +26,10 @@ export const IMP_401: ImprovementEntry = {
     {
       filePath: 'src/domain/importedAnimalCompleteness.ts',
       requiredSubstrings: ['isIdentifiableImportedAnimal', 'partitionIdentifiableImportedAnimals'],
-      rationale:
-        'One rule, one place: the importer, the toast and the test read the same predicate, so a later "allow blank names" tweak cannot diverge between them.',
     },
     {
       filePath: 'src/hooks/workspaceStore/backupImportController.ts',
       requiredSubstrings: ['partitionIdentifiableImportedAnimals', 'describeSkippedImportedAnimals'],
-      rationale:
-        'The merge branch is where an anonymous record used to install; filtering there keeps every other import path honest without touching replace semantics.',
     },
   ],
 };

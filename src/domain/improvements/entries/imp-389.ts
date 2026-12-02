@@ -43,26 +43,18 @@ export const IMP_389: ImprovementEntry = {
     {
       filePath: 'src/domain/planClaims.ts',
       requiredSubstrings: ['holdMarkerRepair', "reason: 'stale'"],
-      rationale:
-        'The repair is one pure rule, so the CLI, the hook and the gate cannot disagree about which half wins; deleting it makes the marker writable by two chats again.',
     },
     {
       filePath: 'scripts/plan-claim.ts',
       requiredSubstrings: ["case 'reconcile'", 'holdMarkerRepair'],
-      rationale:
-        "Without the command the only cure for a divergent pair is a hand edit of another chat's marker, which is the collision this removes.",
     },
     {
       filePath: 'scripts/post-git-merge.sh',
       requiredSubstrings: ['scripts/plan-claim.ts reconcile', 'improvement-id.ts reconcile'],
-      rationale:
-        'The hook is what makes it automatic: a merge that never calls reconcile ships the stale marker and `verify:plans` fails on main for every chat.',
     },
     {
       filePath: 'scripts/verify-plans.ts',
       requiredSubstrings: ['plans:claim -- reconcile'],
-      rationale:
-        'The gate still refuses a divergent pair, but it now names the one command that repairs it instead of asking the reader which side is stale.',
     },
     {
       filePath: 'src/domain/improvementClaims.ts',
@@ -72,14 +64,10 @@ export const IMP_389: ImprovementEntry = {
         'claimPrunePlan',
         'CLAIM_PRUNE_GRACE_MS',
       ],
-      rationale:
-        'The second pair this entry covers: an id claim and its entry repeat the same token in two files, so the rule that only a mismatch writes — and that the entry wins — has to stay one tested function. Pruning deletes files, so it is the same shape: a claim whose entry landed, or whose reservation is still fresh, is kept — the `newestEntry` comparison it replaced deleted a live reservation.',
     },
     {
       filePath: 'scripts/improvement-id.ts',
       requiredSubstrings: ["case 'reconcile'", 'claimReconcilePlan', 'sweepAbandonedClaims'],
-      rationale:
-        "Without the command the only cure for a drifted token is a hand edit of a claim file, and `verify:entries` names a repair nobody can run. The sweep has to run inside `claim`, or dead reservations are only ever cleared by hand.",
     },
   ],
 };

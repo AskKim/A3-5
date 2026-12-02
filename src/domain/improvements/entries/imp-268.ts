@@ -41,14 +41,10 @@ export const IMP_268: ImprovementEntry = {
         'export function hasStorageOperation',
         'export function assertStorageOperation',
       ],
-      rationale:
-        'A flag without the helper invites a direct `adapter.flush` probe again; the pair is what makes the absence loud.',
     },
     {
       filePath: 'src/engine/storage/nativeBridgeStorageAdapter.ts',
       requiredSubstrings: ['supportsFlush: false', 'supportsClose: false'],
-      rationale:
-        'The native bridge has no flush or close, and the iOS path must say so rather than appear to buffer.',
     },
   ],
 };

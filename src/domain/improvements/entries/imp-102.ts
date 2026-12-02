@@ -30,15 +30,11 @@ export const IMP_102: ImprovementEntry = {
         'deleteAnimalsBatchAction',
         'ConcurrentEditConflictError',
       ],
-      rationale:
-        'A concurrent edit must keep rejecting the save rather than silently overwrite a remote change; that check lives in the save action and nowhere else.',
     },
     {
       filePath: 'src/hooks/workspaceStore/useEntityAdapters.ts',
       requiredSubstrings: ["from './useAnimalsCrud'"],
       forbiddenSubstrings: ['const saveAnimal = useCallback('],
-      rationale:
-        'Re-inlining save would separate the `_rev` bump from the outbox diff, which is how rows and sync operations drift apart.',
     },
     {
       filePath: 'src/hooks/__tests__/animalsCrud.test.ts',
@@ -46,8 +42,6 @@ export const IMP_102: ImprovementEntry = {
         'takes a safety snapshot, unlinks offspring and forgets photos',
         'hands retired stock to the offloader and stops when it succeeds',
       ],
-      rationale:
-        'Those two tests pin the destructive-delete ordering and the archive-to-offload hand-off, the two paths where a regression loses user data.',
     },
   ],
 };

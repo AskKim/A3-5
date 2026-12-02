@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (977 Non-Test Files: 35 in `src/engine/`, 942 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (982 Non-Test Files: 35 in `src/engine/`, 947 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -101,7 +101,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 915 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 920 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -710,7 +710,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-416.ts` — `pedigree-domain` — Hold The OCR Parser Out Of This Release.
 - `src/domain/improvements/entries/imp-419.ts` — `pedigree-domain` — A Cancelled Folder Picker Says So Instead Of Looking Untouched.
 - `src/domain/improvements/entries/imp-445.ts` — `pedigree-domain` — Stub A Hidden Module’s Panel Out Of The Build.
-- `src/domain/improvements/entries/imp-482.ts` — `pedigree-domain` — Make Every Module Hidability A Gate, Not A Habit.
 - `src/domain/improvements/prose/imp-408.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-408.
 - `src/domain/improvements/prose/imp-409.ts` — `pedigree-domain` — Lazily loaded prose for IMP-409: the regression-check step, why behaviour was the gap, and how to keep it read-only.
 - `src/domain/improvements/prose/imp-399.ts` — `pedigree-domain` — Lazily loaded prose for IMP-399: why syncing before each block is part of the work, not overhead.
@@ -724,7 +723,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-419.ts` — `pedigree-domain` — Lazily loaded prose for IMP-419: the swallowed `AbortError`, why a cancel is not an error, and the three mutually exclusive statuses.
 - `src/domain/improvements/prose/imp-420.ts` — `pedigree-domain` — Lazily loaded prose for IMP-420: why a capability gap is a limit to name, not evidence of age.
 - `src/domain/improvements/prose/imp-445.ts` — `pedigree-domain` — Lazily loaded prose for IMP-445: how the stub channel closes the gap between the payload and screen channels, and what the gate now checks.
-- `src/domain/improvements/prose/imp-482.ts` — `pedigree-domain` — Lazily loaded prose for IMP-482: the four ways a module’s code leaves a hidden build, and the precache cost hiding one screen adds.
 - `src/domain/improvements/entries/imp-079.ts` — `pedigree-domain` — Reusable Modularity Check & Reusability Check Prompts + Two-Pass Boundary & Utility Consolidation.
 
 - `src/domain/improvements/entries/imp-080.ts` — `pedigree-domain` — Dev Lucide ESM Resolution, Boot Graph Decoupling & Parallel SQLite Startup Hydration.
@@ -1224,8 +1222,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-456.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-456.
 - `src/domain/improvements/entries/imp-456.ts` — `pedigree-domain` — The eleven single-reference exports removed by the 2026-12-02 spaghetti audit, recorded as IMP-456.
 - `src/domain/improvements/prose/imp-457.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-457.
-- `src/domain/improvements/entries/imp-481.ts` — `pedigree-domain` — A Failed Save, Unreadable Import, Lost Read And Silent Bridge Say So (IMP-481).
-- `src/domain/improvements/prose/imp-481.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-481.
 - `src/domain/improvements/entries/imp-457.ts` — `pedigree-domain` — The four components moved onto the `@app/ports/cloudAppFolderSync` port, recorded as IMP-457.
 - `src/domain/improvements/prose/imp-458.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-458.
 - `src/domain/improvements/entries/imp-458.ts` — `pedigree-domain` — The sync slice callback list collapsed into one memoised handlers object, recorded as IMP-458.
@@ -1246,12 +1242,27 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-470.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-469.
 - `src/domain/improvements/entries/imp-459.ts` — `pedigree-domain` — One frozen-part improvement entry, its prose and its claim are registered together.
 - `src/domain/improvements/entries/imp-460.ts` — `pedigree-domain` — One frozen-part improvement entry, its prose and its claim are registered together.
-- `src/domain/improvements/entries/imp-461.ts` — `pedigree-domain` — The tracked-IndexedDB transaction dance collapsed into `runTrackedTx`, recorded as IMP-461.
-- `src/domain/improvements/entries/imp-462.ts` — `pedigree-domain` — The hand-built outbox diff envelope collapsed into `buildDiffEnvelope`, recorded as IMP-462.
 - `src/domain/improvements/prose/imp-459.ts` — `pedigree-domain` — Lazily loaded prose for one frozen-part improvement entry.
 - `src/domain/improvements/prose/imp-460.ts` — `pedigree-domain` — Lazily loaded prose for one frozen-part improvement entry.
-- `src/domain/improvements/prose/imp-461.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-461.
-- `src/domain/improvements/prose/imp-462.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-462.
+- `src/domain/improvements/entries/imp-465.ts` — `pedigree-domain` — IMP-465: a new field must be classified before it multiplies.
+
+- `src/domain/improvements/prose/imp-465.ts` — `pedigree-domain` — Lazily loaded prose for IMP-465: why the guard is structural rather than another diet.
+
+- `src/domain/improvements/registryBudget.ts` — `pedigree-domain` — Field policy plus recorded byte budget for `ImprovementEntry`, enforced by `verify:improvements` so a new field or fatter entry is a measured decision.
+
+- `src/domain/improvements/entries/imp-466.ts` — `pedigree-domain` — IMP-466: every invariant explanation lives in the lazy rationale map, and the budget forbids inline ones.
+
+- `src/domain/improvements/prose/imp-466.ts` — `pedigree-domain` — Lazily loaded prose for IMP-466: the evacuation, the pruned keys and the ratchet that keeps them out.
+
+- `src/domain/improvements/prose/imp-461.ts` — `pedigree-domain` — The written explanation for IMP-461, kept out of the boot payload.
+- `src/domain/improvements/prose/imp-462.ts` — `pedigree-domain` — The written explanation for IMP-462, kept out of the boot payload.
+- `src/domain/improvements/prose/imp-481.ts` — `pedigree-domain` — The written explanation for IMP-481, kept out of the boot payload.
+- `src/domain/improvements/prose/imp-482.ts` — `pedigree-domain` — The written explanation for IMP-482, kept out of the boot payload.
+- `src/domain/improvements/entries/imp-461.ts` — `pedigree-domain` — The sixteen copies of the track-transaction / untrack-on-every-arm / settle dance in the local sync channel are now one runner that every call site uses.
+- `src/domain/improvements/entries/imp-462.ts` — `pedigree-domain` — The seven-field envelope every outbox write handed to the diff function is now built by one helper, so a new write path cannot forget the device, counter, ti...
+- `src/domain/improvements/entries/imp-481.ts` — `pedigree-domain` — The last four slices of the error-logging clean-up. A failed save, an unreadable import entry, a sync checkpoint that could not be read and a bridge or remin...
+- `src/domain/improvements/entries/imp-482.ts` — `pedigree-domain` — The Module Hider is now a contract every module has to satisfy: a hidden module leaves the bundle, the crawl surface and the install manifest, and a module a...
+
 ## 2. `src/features/` File-by-File Inventory (20 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.
@@ -1471,8 +1482,6 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 ### 8.7 Extraction-readiness closure (IMP-156, IMP-159)
 
 - `src/app/ports/` grew from 4 to 20 capability ports; every remaining component→storage runtime
-- `src/storage/__tests__/runTrackedTx.test.ts` — `storage` — Focused tests for `runTrackedTx`: complete, error, bare abort with the caller's message, and a body that settles first.
-- `src/domain/__tests__/buildDiffEnvelope.test.ts` — `pedigree-domain` — Focused tests for `buildDiffEnvelope`: field-by-field shape, identical operations versus a hand-built envelope, and the create case.
   import moved behind one of them and `scripts/ui-storage-coupling-budget.json` is now `[]`.
 - Three UI tests moved out of the framework layer to sit with the components they exercise:
   `printPreviewFileActions.test.ts`, `printPreviewHelpers.test.ts` and `parentPickerAndMemory.test.ts`

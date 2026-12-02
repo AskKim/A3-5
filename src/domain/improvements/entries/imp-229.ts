@@ -29,15 +29,11 @@ export const IMP_229: ImprovementEntry = {
       filePath: 'src/domain/encryptedExport.ts',
       requiredSubstrings: ["ENCRYPTED_ENVELOPE_FORMAT = 'pedigree-encrypted-v1'"],
       forbiddenSubstrings: ['LEGACY_ENCRYPTED_ENVELOPE_FORMAT'],
-      rationale:
-        'The envelope value is declared once and read once; keeping a second accepted tag here is how the deletion silently reacquires a compatibility path nobody needs.',
     },
     {
       filePath: 'src/app/pedigreeAppWiring.ts',
       requiredSubstrings: ['expectedFormat: ENCRYPTED_ENVELOPE_FORMAT'],
       forbiddenSubstrings: ['LEGACY_ENCRYPTED_ENVELOPE_FORMAT'],
-      rationale:
-        'The app-level ZIP extractor is the path a user actually hits when restoring an encrypted backup, so it must not carry a second tag the domain layer no longer defines.',
     },
   ],
 };

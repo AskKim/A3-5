@@ -36,8 +36,6 @@ export const IMP_382: ImprovementEntry = {
     {
       filePath: 'package.json',
       requiredSubstrings: ['Coverage floor NOT run by this command', 'Gate half NOT run by this command'],
-      rationale:
-        'The whole honesty fix is the two printed lines; a future tidy-up of either script that drops its trailing print silently restores a green half that reads like a full pass.',
     },
     {
       filePath: 'AGENTS.md',
@@ -46,14 +44,10 @@ export const IMP_382: ImprovementEntry = {
         'git worktree add /tmp/baseline-<sha> <sha>',
         'A budget a merge raised is re-recorded, not blamed on the local fix',
       ],
-      rationale:
-        'These three are the runner reality the split half runs into, and each was written because an agent guessed wrong in a live session: a five-minute cloud shell that cannot finish `verify:coverage` (a timeout is not a pass), a base commit that needs building without `git stash -u` moving the owner\'s untracked work, and a bundle budget raised by another chat\'s merge. Losing a line here sends the next agent back to the same dead ends.',
     },
     {
       filePath: 'scripts/README.md',
       requiredSubstrings: ['quoted as a full pass'],
-      rationale:
-        'The scripts index is where a reader learns what each half proves; it must keep saying that neither green half is the full verification.',
     },
   ],
 };

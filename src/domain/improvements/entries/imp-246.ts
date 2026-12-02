@@ -30,14 +30,10 @@ export const IMP_246: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'"],
-      rationale:
-        'This entry carries the current component floors; without them the growth lab suite could be deleted while the gate still passed at the old, lower numbers.',
     },
     {
       filePath: 'src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx',
       requiredSubstrings: ['Save Goal Curve', 'Largest Litter Cohort', 'Log / Edit Litter Weights'],
-      rationale:
-        'The goal-curve write, the cohort preset and the litter-outcome handoff are the three actions here that change stored data or navigate away; a renamed control should fail the suite rather than stop being exercised.',
     },
   ],
 };

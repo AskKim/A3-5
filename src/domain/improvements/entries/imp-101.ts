@@ -29,14 +29,10 @@ export const IMP_101: ImprovementEntry = {
         'selectAnimalFacade',
         'export type WorkspaceStoreBackupFacade',
       ],
-      rationale:
-        'The coverage assertion is the whole point: without it the facades silently fall behind the store and stop describing the surface.',
     },
     {
       filePath: 'src/hooks/__tests__/storeContract.keys.json',
       requiredSubstrings: ['addOptimizedAnimalPhotos'],
-      rationale:
-        'The contract snapshot must stay byte-identical through facade work — facades are type-level and may never add, rename or reorder a key.',
     },
   ],
 };

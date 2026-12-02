@@ -32,14 +32,10 @@ export const IMP_312: ImprovementEntry = {
     {
       filePath: 'src/storage/opfsStorage.ts',
       requiredSubstrings: ['storeBatches: readObjectStoresInBatches(', 'RAW_DUMP_CURSOR_BATCH = 200'],
-      rationale:
-        'The rescue must stay batched: reading every store with getAll() again restores the critical allocation the memory audit reported.',
     },
     {
       filePath: 'src/engine/primitives/crypto.ts',
       requiredSubstrings: ['export function createSha256Stream', 'return stream.digestHex();'],
-      rationale:
-        'One SHA-256 implementation: the digest recorded in the dump metadata must be produced by the same function the vault verifier uses.',
     },
   ],
 };

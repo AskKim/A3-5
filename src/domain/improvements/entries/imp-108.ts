@@ -28,14 +28,10 @@ export const IMP_108: ImprovementEntry = {
         'bumpRecordRevision',
         'allocateNextLogicalCounter',
       ],
-      rationale:
-        'A second revision allocator or counter source would let two writers mint the same revision for one entity.',
     },
     {
       filePath: 'src/hooks/__tests__/storePorts.test.ts',
       requiredSubstrings: ['keeps going after a rejection'],
-      rationale:
-        'A rejected mutation that kills the queue silently freezes every later write in the session.',
     },
   ],
 };

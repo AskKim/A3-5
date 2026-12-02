@@ -33,8 +33,6 @@ export const IMP_188: ImprovementEntry = {
     {
       filePath: 'package.json',
       requiredSubstrings: ['"author": "'],
-      rationale:
-        'The exemption resolves the maintainer from this field, so dropping it would leave the checks exempting nobody while every prompt still claimed to exempt someone.',
     },
     {
       filePath: 'prompts/preflight/uni/run/core-hygiene.md',
@@ -43,8 +41,6 @@ export const IMP_188: ImprovementEntry = {
         '`author` field in `package.json`',
         'Attribution is not a PII finding',
       ],
-      rationale:
-        'Track B keeps its shape only if all three survive: the heading that marks item 0, the field it resolves the identity from, and the line that forbids rewriting authorship. Without them the audit can scrub the maintainer out of the repository, or exempt whoever a stale literal happened to name.',
     },
   ],
 };

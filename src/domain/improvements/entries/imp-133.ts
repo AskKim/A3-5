@@ -29,20 +29,14 @@ export const IMP_133: ImprovementEntry = {
     {
       filePath: 'src/domain/promptRegistry.ts',
       requiredSubstrings: ['LEGACY_PROMPT_ENTRY_IDS', 'findLedgerPinViolations'],
-      rationale:
-        'A new prompt revision must not be able to render legacy by omission; only the pinned IDs may skip the opt-in, and a stale pin must fail.',
     },
     {
       filePath: 'src/domain/improvementRegistry.ts',
       requiredSubstrings: ['LEGACY_IMPROVEMENT_ENTRY_IDS', 'findImprovementLedgerOptInViolations'],
-      rationale:
-        'The same hole existed for improvements: without the pinned list, a new entry with no `decidedOn` rendered a legacy block and passed.',
     },
     {
       filePath: '.github/workflows/ci.yml',
       requiredSubstrings: ['verify:prompts'],
-      rationale:
-        'A gate that only runs locally is advice; CI has to fail on prompt drift before a merge lands.',
     },
   ],
 };

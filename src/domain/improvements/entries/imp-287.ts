@@ -34,28 +34,20 @@ export const IMP_287: ImprovementEntry = {
         "module.status === 'active'",
         'LEGACY_FEATURE_MODULE_IDS.map',
       ],
-      rationale:
-        'The legacy switches must stay a render of the registry; a second hardcoded `enabled: true` is how a hidden module keeps answering on.',
     },
     {
       filePath: 'src/App.tsx',
       requiredSubstrings: [
         'const openHubDoor = isAppRouteEnabled(ROUTES.importExport) ? openImportExportHub : undefined',
       ],
-      rationale:
-        'One derived opener is what removes every import/export door at once; calling the raw callback from a banner leaves a button that navigates nowhere.',
     },
     {
       filePath: 'src/components/routes/home.tsx',
       requiredSubstrings: ['onOpenImportExportHub={openHubDoor}'],
-      rationale:
-        'One derived opener is what removes every import/export door at once; calling the raw callback from a banner leaves a button that navigates nowhere.',
     },
     {
       filePath: 'src/components/__tests__/moduleGating.render.test.tsx',
       requiredSubstrings: ['isModuleEnabled(config, moduleId)', 'pre-registry feature switches'],
-      rationale:
-        'The sweep is the proof that hiding is category-blind; it fails the moment a registration is exempted or the two switches drift apart.',
     },
   ],
 };

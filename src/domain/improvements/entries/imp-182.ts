@@ -29,14 +29,10 @@ export const IMP_182: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/storage/**'"],
-      rationale:
-        'The newest entry owns the numbers so a later ratchet does not break this one; the shape check keeps the per-area threshold block itself from being deleted.',
     },
     {
       filePath: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
       requiredSubstrings: ['Chore view mode', 'Record ', 'reorderSpeciesHubBlocks'],
-      rationale:
-        'The view-mode trap (no list filter while the scheduler is shown), the birth tray control and the drag reorder callback are the three seams that make this a test of the hub contract rather than a mount smoke test.',
     },
   ],
 };

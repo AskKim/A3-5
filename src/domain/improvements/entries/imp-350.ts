@@ -33,20 +33,14 @@ id: 'IMP-350',
           'pauses auto-seed on a corrupt file with no mirror',
           'rebuildCleanDatabase drops the herd and leaves an empty, loadable workspace',
         ],
-        rationale:
-          'These are the three silent failures: a herd that never came back, a seed that overwrote the last copy, and a reset that left an unreadable file.',
       },
       {
         filePath: 'vitest.config.ts',
         requiredSubstrings: ["'src/storage/**': { statements:"],
-        rationale:
-          'Shape token, not a number: this is the newest entry that raises a floor, so an older pin would break the next ratchet.',
       },
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
-        rationale:
-          'Shape token, not a number: IMP-351 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
 };

@@ -29,14 +29,10 @@ export const IMP_242: ImprovementEntry = {
     {
       filePath: 'src/hooks/__tests__/pedigreeNeighborhood.load.test.tsx',
       requiredSubstrings: ['queryPedigreeNeighborhood', "['E', 'F']", 'clamps the requested depth to eight'],
-      rationale:
-        'The adapter delegation, the offloaded-parent hydration and the depth clamp are the three ways this loader can show the wrong pedigree; removing any of them is silent.',
     },
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ["'src/hooks/**': { statements:", "'src/engine/**': { statements:"],
-      rationale:
-        'Shape tokens, not numbers: this slice established that the hooks area carries its own floor, and the newest entry that raises it owns the value. Deleting the block is what this catches.',
     },
   ],
 };

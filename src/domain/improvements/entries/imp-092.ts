@@ -31,21 +31,15 @@ export const IMP_092: ImprovementEntry = {
         'snoozeBackupReminderAction',
         'Deps',
       ],
-      rationale:
-        'The actions and their dependency contract must stay in this slice; the plain bodies are what make the behaviour testable.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ["from './workspaceStore/useBackupReminderActions'"],
       forbiddenSubstrings: ['const recordBackupExport = useCallback(', 'const snoozeBackupReminder = useCallback('],
-      rationale:
-        'Re-inlining either callback would undo the extraction and split the ownership of reminder behaviour again.',
     },
     {
       filePath: 'src/hooks/__tests__/backupReminderActions.test.ts',
       requiredSubstrings: ['defaults to a 24 hour snooze', 'no snapshot is loaded yet'],
-      rationale:
-        'The two easy-to-break behaviours: the default snooze length and skipping settings writes when no snapshot is loaded.',
     },
   ],
 };

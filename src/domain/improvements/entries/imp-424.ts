@@ -51,20 +51,14 @@ export const IMP_424: ImprovementEntry = {
         'docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md',
         'gate row on the landed tip',
       ],
-      rationale:
-        'Two pointers and one rule. A moved section that leaves no pointer is a deleted rule, so the pointer is pinned beside the surviving hard stop; `gate row on the landed tip` is pinned because it was the needle `verify:agent-config` lost when the block moved out.',
     },
     {
       filePath: 'GEMINI.md',
       requiredSubstrings: ['docs/agent/PLAN_LIFECYCLE.md', 'PLANS: mine=', 'npm run handoff:sync'],
-      rationale:
-        'The file Gemini auto-loads must still teach the status line, the block-boundary sync and where the claim mechanics went — otherwise the pointer is the only copy a Gemini session gets and a stale one sends it to a page that no longer explains `touch`.',
     },
     {
       filePath: 'docs/agent/AGENT_READING_MAP.md',
       requiredSubstrings: ['Skip these', '40,960 B', 'npm run rules:load'],
-      rationale:
-        'The map is only worth having if it names what to skip, states the budget the always-loaded file is held to, and points at the one command that proves the rules were loaded. Without those three it is a table of contents, which is what an agent already had.',
     },
   ],
 };

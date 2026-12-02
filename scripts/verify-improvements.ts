@@ -12,7 +12,7 @@
  * accidentally removed or reverted any logged improvement.
  */
 
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir, stat, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import {
   evaluateImprovementInvariants,
@@ -24,10 +24,69 @@ import {
   loadImprovementsProse,
 } from '../src/domain/improvementRegistry';
 import { auditGranularity } from '../src/domain/improvements/granularity';
+import {
+  collectUsedRationaleKeys,
+  evaluateRegistryBudget,
+  type RegistryBudget,
+  type RegistryBudgetMeasures,
+} from '../src/domain/improvements/registryBudget';
 import { INVARIANT_RATIONALES } from '../src/domain/improvements/rationales';
 import { evaluateLedgerContract, evaluateLedgerFreshness } from '../src/domain/ledgerContract';
 
 const LEDGER_PATH = 'IMPROVEMENTS.md';
+const REGISTRY_DIR = 'src/domain/improvements';
+const BUDGET_PATH = 'src/domain/improvements/budget.json';
+const WRITE_BUDGET = process.argv.includes('--write-budget');
+
+/**
+ * Measures the eager registry payload and the ledger, exactly what the budget caps.
+ *
+ * Entry modules and the frozen parts are the eager payload; `prose/`, `rationales.ts` and
+ * `claims/` are lazy or operational and are deliberately not counted.
+ */
+async function measureRegistryBudget(
+  rootDir: string,
+  rationales: typeof INVARIANT_RATIONALES
+): Promise<RegistryBudgetMeasures> {
+  const registryDir = resolve(rootDir, REGISTRY_DIR);
+  let eagerBytes = 0;
+
+  for (const file of await readdir(resolve(registryDir, 'entries'))) {
+    if (!file.endsWith('.ts') || file === 'index.ts') continue;
+    eagerBytes += (await stat(resolve(registryDir, 'entries', file))).size;
+  }
+  for (const file of await readdir(registryDir)) {
+    if (!/^registry-part-\d+\.ts$/.test(file)) continue;
+    eagerBytes += (await stat(resolve(registryDir, file))).size;
+  }
+
+  let largestEntryBytes = 0;
+  let inlineRationaleBytes = 0;
+  for (const entry of IMPROVEMENTS_REGISTRY) {
+    largestEntryBytes = Math.max(largestEntryBytes, JSON.stringify(entry).length);
+    for (const invariant of entry.invariants) {
+      if (!invariant.rationale) continue;
+      inlineRationaleBytes += invariant.rationale.length;
+    }
+  }
+  const used = collectUsedRationaleKeys(IMPROVEMENTS_REGISTRY);
+  const deadRationaleKeys = Object.keys(rationales).filter((key) => !used.has(key)).length;
+  const ledgerBytes = ledgerBytesOf(await readFile(resolve(rootDir, LEDGER_PATH), 'utf8'));
+
+  return {
+    entryCount: IMPROVEMENTS_REGISTRY.length,
+    eagerBytes,
+    largestEntryBytes,
+    ledgerBytes,
+    inlineRationaleBytes,
+    deadRationaleKeys,
+  };
+}
+
+/** The bytes the ledger occupies, which is its file size on disk (UTF-8, no BOM here). */
+function ledgerBytesOf(markdown: string): number {
+  return Buffer.byteLength(markdown, 'utf8');
+}
 
 async function main() {
   const rootDir = process.cwd();
@@ -91,6 +150,28 @@ async function main() {
           formatImprovementsMarkdown(undefined, INVARIANT_RATIONALES, prose)
         );
 
+  const budget = JSON.parse(await readFile(resolve(rootDir, BUDGET_PATH), 'utf8')) as RegistryBudget;
+  const measures = await measureRegistryBudget(rootDir, INVARIANT_RATIONALES);
+  const budgetViolations = evaluateRegistryBudget(measures, budget);
+  if (WRITE_BUDGET) {
+    const recorded: RegistryBudget = {
+      recordedEntryCount: measures.entryCount,
+      eagerBytesAtRecord: measures.eagerBytes,
+      eagerBytesPerExtraEntry: budget.eagerBytesPerExtraEntry,
+      largestEntryBytes: measures.largestEntryBytes,
+      ledgerBytesAtRecord: measures.ledgerBytes,
+      ledgerBytesPerExtraEntry: budget.ledgerBytesPerExtraEntry,
+      inlineRationaleBytes: measures.inlineRationaleBytes,
+      deadRationaleKeys: measures.deadRationaleKeys,
+    };
+    await writeFile(resolve(rootDir, BUDGET_PATH), `${JSON.stringify(recorded, null, 2)}\n`);
+    console.log(`[verify:improvements] Budget re-recorded from the measured tree in ${BUDGET_PATH}.`);
+  } else {
+    console.log(
+      `[verify:improvements] Registry budget: ${measures.entryCount} entries, ${measures.eagerBytes} B eager, largest entry ${measures.largestEntryBytes} B, ledger ${measures.ledgerBytes} B, ${measures.inlineRationaleBytes} B inline rationale, ${measures.deadRationaleKeys} dead rationale key(s).`
+    );
+  }
+
   const granularity = auditGranularity(IMPROVEMENTS_REGISTRY, {
     today: new Date().toISOString().slice(0, 10),
   });
@@ -119,7 +200,8 @@ async function main() {
     ledgerViolations.length === 0 &&
     optInViolations.length === 0 &&
     idViolations.length === 0 &&
-    freshnessViolations.length === 0
+    freshnessViolations.length === 0 &&
+    budgetViolations.length === 0
   ) {
     console.log(
       `[verify:improvements] PASS — all ${report.passedCount}/${report.totalEntries} tracked improvements are intact.`
@@ -187,6 +269,18 @@ async function main() {
     }
     console.error(
       '    Fix: ids are merge anchors and a merged entry is never renumbered — take the next free number, skip at most ten in a row, and never reuse one.'
+    );
+  }
+
+  if (budgetViolations.length > 0) {
+    console.error(
+      `[verify:improvements] FAIL — ${budgetViolations.length} registry budget violation(s):`
+    );
+    for (const v of budgetViolations) {
+      console.error(`  - ${v.measure}: ${v.issue}`);
+    }
+    console.error(
+      '    Fix: a measured change is recorded in the commit that causes it (`npm run verify:improvements -- --write-budget`); keep entry prose in improvements/prose/ and rationale prose in improvements/rationales.ts.'
     );
   }
 

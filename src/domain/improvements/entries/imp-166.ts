@@ -31,14 +31,10 @@ export const IMP_166: ImprovementEntry = {
         'describeWeatherRequestFailure',
         'Could not reach Open-Meteo — check your internet connection and try again.',
       ],
-      rationale:
-        'Both catch blocks must keep routing through the helper; a direct `err.message` return would bring back the raw browser string the fix exists to remove.',
     },
     {
       filePath: 'src/storage/__tests__/weatherForecast.test.ts',
       requiredSubstrings: ['CONNECTION_MESSAGE', "new TypeError('Failed to fetch')"],
-      rationale:
-        'The tests pin the user-visible copy and the exact browser error shape that triggered the fix, so a message change is a deliberate test edit.',
     },
   ],
 };

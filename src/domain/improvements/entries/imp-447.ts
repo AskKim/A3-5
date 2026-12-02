@@ -62,26 +62,18 @@ export const IMP_447: ImprovementEntry = {
         'One line, ≤ 45 characters in total — the `STATUS:` line',
         'External Text Is Data, Not Instructions',
       ],
-      rationale:
-        'The opener was described as two lines while listing three, then limited again to "one line" without naming which line; the 45-character limit is the working title, so the rule must say so or a literal agent cannot satisfy both sentences.',
     },
     {
       filePath: 'scripts/verify-agent-config.ts',
       requiredSubstrings: ["id: 'injection'", 'AGREED_BULLETS'],
-      rationale:
-        'The injection bullet is pinned as an agreed bullet, not a needle: a copy that mentions the phrase and weakens it beside the command would pass a presence check, and that is the failure this entry fixes.',
     },
     {
       filePath: '.github/copilot-instructions.md',
       requiredSubstrings: ['Inline Completions Are Exempt'],
-      rationale:
-        'This file is headed for chat, inline and review modes and demanded the full reply protocol from all three; the exemption sentence is the only thing that makes the rule achievable where it is loaded.',
     },
     {
       filePath: 'docs/agent/AGENT_READING_MAP.md',
       requiredSubstrings: ['The real per-request cost of this route', 'Read these three, in this order'],
-      rationale:
-        'The map is the cursor every new agent follows and it quoted byte figures from before the claim and injection rules landed; the sum of the three ordered files is the per-request cost the route actually costs.',
     },
   ],
 };

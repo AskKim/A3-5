@@ -30,8 +30,6 @@ export const IMP_211: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'"],
-      rationale:
-        'The component floors are pinned by the newest entry to raise them (IMP-212); this entry proves the gate still declares a components area, so the CRM write-path suite cannot be deleted while the gate quietly stops checking anything.',
     },
     {
       filePath: 'src/components/__tests__/clientCrm.deep.render.test.tsx',
@@ -40,8 +38,6 @@ export const IMP_211: ImprovementEntry = {
         'markAnimalSold: false',
         'Contacted Today',
       ],
-      rationale:
-        'The deposit arithmetic, the hand-off toggles and the reminder check-in are the three writes whose silent regression would cost a breeder money, so the suite pins them by value.',
     },
   ],
 };

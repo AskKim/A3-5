@@ -33,14 +33,10 @@ export const IMP_346: ImprovementEntry = {
     {
       filePath: 'src/domain/planClaims.ts',
       requiredSubstrings: ['resolveClaim', 'holdOwnershipProblem', 'planHoldExpiryHours'],
-      rationale:
-        'All three are the rule: adoption is what makes a quiet hold match the gate, ownership is what stops a mistyped plan name freeing another chat\u2019s work, and the expiry warning is what stops a long run losing its own hold.',
     },
     {
       filePath: 'scripts/plan-claim.ts',
       requiredSubstrings: ['fetchBase', 'newestClaim', 'RELEASE_REASONS', 'holdOwnershipProblem'],
-      rationale:
-        'The CLI is where a stale local view used to overwrite a pushed claim; reading the base branch, choosing the newer claim, and refusing a foreign label unless forced are the four pieces that make the promise true.',
     },
     {
       filePath: 'docs/plans/claims/README.md',
@@ -48,8 +44,6 @@ export const IMP_346: ImprovementEntry = {
         'A quiet hold belongs to whoever claims it next',
         'only act on a hold whose label matches',
       ],
-      rationale:
-        'The README is what a chat reads before claiming; if it still says a quiet hold is refused, the documented rule and the tool disagree again.',
     },
   ],
 };

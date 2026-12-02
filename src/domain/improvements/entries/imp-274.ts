@@ -34,14 +34,10 @@ export const IMP_274: ImprovementEntry = {
         '"dataChunkKiB"',
         '"dataChunkKiB"',
       ],
-      rationale:
-        'Without the declaration the registry prose silently re-enters the code budgets and the per-entry raise treadmill returns.',
     },
     {
       filePath: 'scripts/verify-chunk-graph.ts',
       requiredSubstrings: ['isDataChunk', 'dataChunkKiB', 'no data chunks declared'],
-      rationale:
-        'The exclusion must stay implemented — and declaring no data chunk is an error, not a default — or the split is cosmetic.',
     },
   ],
 };

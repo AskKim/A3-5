@@ -29,14 +29,10 @@ export const IMP_197: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'"],
-      rationale:
-        'The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the judge suite still has to stay in place.',
     },
     {
       filePath: 'src/components/__tests__/judgeNotebook.render.test.tsx',
       requiredSubstrings: ['Mark Bid Accepted', 'Save Assignment', 'Save Expense', 'Save Club Contact'],
-      rationale:
-        'The quick bid patch and the three editors are the contracts this suite exists to protect.',
     },
   ],
 };

@@ -58,14 +58,10 @@ export const IMP_426: ImprovementEntry = {
       filePath: 'src/domain/improvementRegistry.ts',
       requiredSubstrings: ['...NEW_ENTRIES'],
       forbiddenSubstrings: ['registry-part-05'],
-      rationale:
-        'The assembler is where a retired part would be re-attached, so forbidding its path there is the durable form of the guard the part-file token used to be; `...NEW_ENTRIES` keeps the check pointed at the line that carries every per-file entry.',
     },
     {
       filePath: 'src/domain/improvements/entries/imp-069.ts',
       requiredSubstrings: ['export const IMP_069: ImprovementEntry', "id: 'IMP-069'"],
-      rationale:
-        'The migrated module is what the registry now imports for that entry — if its export name or id drifts, the registry either fails to compile or silently shows the wrong record under the right title.',
     },
   ],
 };

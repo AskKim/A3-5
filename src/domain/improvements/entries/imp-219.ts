@@ -53,32 +53,22 @@ export const IMP_219: ImprovementEntry = {
     {
       filePath: 'src/domain/formatTags.ts',
       requiredSubstrings: ["FORMAT_TAG_PREFIX = 'pedigree-'"],
-      rationale:
-        'Writers and readers share the one short prefix, so export and import cannot drift apart; the pre-rename spelling is gone entirely (IMP-257).',
     },
     {
       filePath: 'src/storage/sqliteIdbPersistence.ts',
       requiredSubstrings: ["IDB_DB_NAME = 'pedigree_local_db'"],
-      rationale:
-        'The herd database has one declaration and one on-disk name; the pre-rename name it used to copy from was retired in IMP-257.',
     },
     {
       filePath: 'src/domain/importers/csvStarterTemplate.ts',
       requiredSubstrings: ["'free-pedigree-starter-template.csv'"],
-      rationale:
-        'This is the boundary marker: a user download keeps the product name while internal ids are clipped, so a future sweep must not clip this one too.',
     },
     {
       filePath: 'src/domain/__tests__/binder.test.ts',
       requiredSubstrings: ["'free-pedigree-archive.zip'"],
-      rationale:
-        'A downloaded archive filename stands for what the user sees in their downloads folder, so the test fixture keeps the branded spelling.',
     },
     {
       filePath: 'src/domain/calendarExport.ts',
       requiredSubstrings: ['@pedigree.local', 'pedigree-task:'],
-      rationale:
-        'The UID domain and event-id salt are identity keys, renamed once here before any install synced a calendar; the forbidden tokens stop the old keys coming back and duplicating events.',
     },
   ],
 };

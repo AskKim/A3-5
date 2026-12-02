@@ -31,8 +31,6 @@ export const IMP_167: ImprovementEntry = {
         "new TypeError('Failed to fetch')",
         "name: 'Refresh'",
       ],
-      rationale:
-        'The mount test, the failing-refresh test and the exact Refresh control are the three things that make this a drawer test rather than a copy of the storage test.',
     },
   ],
 };
