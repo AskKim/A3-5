@@ -252,6 +252,7 @@ const run = async (): Promise<void> => {
     const probe = await launchBrowser();
     await probe.close();
   } catch (error) {
+    // A launch failure is this gate's own verdict: turn it into one BLOCKED line, never a stack trace.
     const reason = browserLaunchProblem(error);
     if (process.env.CI) fail(`headless Chromium will not start under CI: ${reason} — ${BROWSER_INSTALL_HINT}`);
     blocked(reason);

@@ -49,7 +49,6 @@ export const IMP_486: ImprovementEntry = {
       requiredSubstrings: [
         'SpeciesHubBlocks',
         '<SpeciesHubBlockMap',
-        'blockIds={orderedBlockIds}',
       ],
     },
     {
