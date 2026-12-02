@@ -13,6 +13,7 @@ fails when UI code reaches past a port into storage.
 | File | Owns |
 | --- | --- |
 | `backgroundFreezeCoordinator.ts` | Lets the app pause background work when a phone puts it aside, without every screen knowing how. |
+| `cloudAppFolderSync.ts` | Lets the app keep its workspace in a folder the owner chooses, where the browser allows it, without a screen touching the folder API. |
 | `deviceCapabilityDetector.ts` | Lets a screen ask what this device can handle, without reaching into the phone-specific code itself. |
 | `diagnostics.ts` | Collects crashes and error messages in one place that both the screens and the crash screen can reach. |
 | `feedTagOcr.ts` | Lets the app read a feed tag number from a photo, without the screens owning the camera work. |
