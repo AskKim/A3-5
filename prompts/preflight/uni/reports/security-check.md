@@ -188,9 +188,18 @@ setting or a Pedigree-side item rather than code in this repository.
 | `js/xss-through-dom` | 2 | `SettingsAndSyncScreen.tsx:1158`, `EconomicsLedgerScreen.tsx:2153` | **dismissal** — both values are already through `sanitizeSafeRasterImageDataUrl` (`SettingsAndSyncScreen.tsx:406,:465`; inline at the ledger's `src`), which admits only base64 raster types |
 | `js/incomplete-url-substring-sanitization` | 2 | `healthReference.test.ts:219,226` | **dismissal** — assertions about a blocked-source config, not a sanitiser |
 
-Twelve fixed by IMP-484, five by IMP-485, four dismissals with the reason above. The next scan should
-close the seventeen on its own; the four dismissals need `security_events: write`, which this token
-deliberately does not hold, so they are listed here for the owner to press.
+Twelve fixed by IMP-484, five by IMP-485, four dismissals with the reason above.
+
+**Measured after the fix landed:** 21 open → **14** at scan `50b58966`. Nine of the fourteen are the
+rule re-reporting *the new code*, not leftovers: `js/incomplete-multi-character-sanitization` on the
+fixed-point strip and `js/bad-tag-filter` on the whitespace-tolerant regexes are shape heuristics —
+the rule wants a different construct, and these three call sites already run the strip to a fixed
+point and delete every residual tag, so the pattern is right even though the rule is not satisfied.
+`js/insecure-randomness` on `genericSync.ts:168,194` and `usePhotoMutations.ts:107` still points at
+`50b58966`, which predates the `generateUuid` fix in the next commit; those three should close on the
+following scan. The four dismissals plus `vite.config.ts`'s dev-only row need `security_events:
+write`, which this token deliberately does not hold, so the owner presses five dismissals and the
+nine shape rows after reading the reasons above.
 
 ### Repository reads that were 403 in run 4
 
