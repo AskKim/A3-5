@@ -18,7 +18,7 @@ export const PROSE_IMP_487: ImprovementProse = {
     'A check that appears in seven entries is one definition, not seven proofs: nobody could see the repetition, and a fix to one copy could not be found. Three documents also described the same fold-in rule with different rules, and the one an agent reads first decides what it does.',
   restorePlaybook: [
     'A duplicate is defined by the tuple, not by the file path alone: two entries pinning different tokens in the same file are two definitions, and merging them would weaken both.',
-    'The row also tried to serve the committed ledger text from the Diagnostics panel. Keep the formatter path: `audit-layers` forbids any `src/` module from importing the repository root, so a `?raw` import of `IMPROVEMENTS.md` is not available, and copying the ledger into `src/` would add a second copy of a generated file.',
+    'Keep the formatter path in the panel: `audit-layers` forbids any `src/` module from importing the repository root, so a `?raw` import of `IMPROVEMENTS.md` is unavailable.',
     'Edit the fold-in rule in `src/domain/improvements/README.md` first, then the two summaries; a fourth full copy is a regression, not documentation.',
   ],
 };

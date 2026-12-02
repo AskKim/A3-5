@@ -2956,10 +2956,10 @@ Why:        The dashboard is the screen a breeder opens every day, and its size 
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/NewTaskForm.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-486.json`, `src/domain/improvements/entries/imp-486.ts`, `src/domain/improvements/prose/imp-486.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
 
-## 2026-12-02 — Duplicate Invariant Definitions Are Reported Once And The Fold-In Rule Has One Copy
+## 2026-12-02 — One Group, One Fold-In Rule, A Hard Budget
 Id:         IMP-487
 Why:        A check that appears in seven entries is one definition, not seven proofs: nobody could see the repetition, and a fix to one copy could not be found.…
-Changed:    `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-233.ts`, `src/domain/improvements/README.md`, `prompts/master_system_prompt.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `scripts/verify-improvements.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `scripts/verify-inventory.ts`, `src/domain/improvements/claims/IMP-487.json`, `src/domain/improvements/entries/imp-487.ts`, `src/domain/improvements/prose/imp-487.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
+Changed:    `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-233.ts`, `src/domain/improvements/README.md`, `prompts/master_system_prompt.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `scripts/verify-improvements.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `scripts/verify-inventory.ts`, `src/domain/improvements/claims/IMP-487.json`, `src/domain/improvements/entries/imp-487.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-02 — The Breeding Checkoff Stands On Its Own
