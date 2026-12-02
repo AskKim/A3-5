@@ -164,3 +164,5 @@ These are re-exported from the module they came out of, so no call site moved.
 | `pdf/pdfPrimitives.ts` | The PDF text folding, line wrapping, byte encoders and JPEG guard the exporter uses. |
 | `pdf/pdfDocument.ts` | The PDF 1.4 object, xref and trailer writer shared by the pedigree exporters. |
 | `syncAndExports/thermalCageCard.ts` | The thermal cage card and PDF-ready snapshot builders. |
+| `syncOutbox/diffing.ts` | Turning two workspace snapshots into field-level sync operations. |
+| `syncOutbox/merge.ts` | Replaying a peer delta field by field and recording same-field collisions. |
