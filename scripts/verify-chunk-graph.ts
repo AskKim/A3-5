@@ -45,9 +45,8 @@
  * needed a measured raise, which turned two guardrails into a rubber stamp. Chunks named there
  * (base names, hash stripped) are excluded from `largestChunkKiB` and `precacheKiB` and get their
  * own ceilings instead, so data growth is still bounded and visible while a code regression is what
- * `largestChunkKiB` and `precacheKiB` report. Every data chunk's size ceiling is **derived** from the
- * source that renders into it, and so is their aggregate precache ceiling (the sum of those
- * ceilings over the chunks actually precached); `dataPrecacheKiB` is a record of the measurement
+ * `largestChunkKiB` and `precacheKiB` report. `dataPrecacheKiB` stays a measured pin; every data
+ * chunk's size ceiling is **derived** from the source that renders into it
  * (`DATA_CHUNK_SOURCE_RATIOS`, one ratio per chunk because metadata and prose minify at different
  * factors), because a ceiling that has to be raised by hand for every ledger entry is a rubber
  * stamp, not a ratchet — `main` went red that way twice before the metadata side was derived, and
@@ -382,18 +381,14 @@ const precacheMissing: string[] = [];
 const precacheUrlName = (url: string) => path.basename(url);
 let precacheBytes = 0;
 let dataPrecacheBytes = 0;
-/** Data chunks that actually appear in the precache, so the aggregate ceiling can be derived. */
-const precachedDataChunkNames = new Set<string>();
 for (const url of precacheUrls) {
   const size = resolvePrecacheSize(url);
   if (size === null) {
     precacheMissing.push(url);
     continue;
   }
-  if (isDataChunk(precacheUrlName(url))) {
-    dataPrecacheBytes += size;
-    precachedDataChunkNames.add(baseName(precacheUrlName(url)));
-  } else precacheBytes += size;
+  if (isDataChunk(precacheUrlName(url))) dataPrecacheBytes += size;
+  else precacheBytes += size;
 }
 
 const measured: ChunkBudget = {
@@ -523,22 +518,10 @@ if (!fs.existsSync(BUDGET)) {
       );
     }
   }
-  // The aggregate cache ceiling is derived too, from the same per-chunk ceilings: it is their sum
-  // over the data chunks that are actually precached, so prose landing in the ledger moves the
-  // source and the cap together and edits nothing. A pinned aggregate was the last rubber stamp in
-  // this file — it went red three times in one session on nothing but other people's prompt prose.
-  // `dataPrecacheKiB` in the budget stays a record of the last measurement, like `dataChunkKiB`.
+  // A data chunk that is precached gets its own cache ceiling; one cached on first use (the
+  // registry, since IMP-243) has nothing to cap here and must not carry a stale budget.
   if ((measured.dataPrecacheKiB ?? 0) > 0) {
-    const declared = [...precachedDataChunkNames];
-    const derivedPrecacheKiB = declared.reduce(
-      (sum, name) => sum + (dataChunkCeilings[name]?.ceilingKiB ?? 0),
-      0
-    );
-    if (derivedPrecacheKiB > 0 && (measured.dataPrecacheKiB ?? 0) > derivedPrecacheKiB) {
-      budgetFailures.push(
-        `data precache size: ${measured.dataPrecacheKiB}KiB exceeds the ${derivedPrecacheKiB}KiB derived from the ceilings of ${declared.join(', ')} — the aggregate is the sum of those derived ceilings, so only a new precached data chunk or a ratio edit moves it`
-      );
-    }
+    ceiling('data precache size', measured.dataPrecacheKiB ?? 0, budget.dataPrecacheKiB ?? 0, 'KiB');
   }
   if (dataChunkNames.length === 0) {
     budgetFailures.push(
