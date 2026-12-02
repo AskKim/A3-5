@@ -104,15 +104,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1484 TypeScript/TSX/CSS files, 252,038 lines.
-- **Tests:** 376 test files, 96,463 lines, run by Vitest.
-- **Module split:** 1484 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1414 content-specific modules.
+- **Source files:** 1490 TypeScript/TSX/CSS files, 252,893 lines.
+- **Tests:** 376 test files, 92,741 lines, run by Vitest.
+- **Module split:** 1490 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1420 content-specific modules.
 - **npm scripts:** 70 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1134 | 111,840 |
-| `src/components/` | 139 | 77,974 |
+| `src/domain/` | 1134 | 111,901 |
+| `src/components/` | 145 | 78,768 |
 | `src/storage/` | 37 | 19,709 |
 | `src/hooks/` | 64 | 17,716 |
 | `src/engine/` | 37 | 11,886 |
@@ -134,14 +134,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 2.5% |
 | Non-content features (`src/features/`) | 21 | 1.4% |
 | Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1134 | 76.4% |
-| App composition (`src/app/`) | 35 | 2.4% |
+| Domain engines (`src/domain/`) | 1134 | 76.1% |
+| App composition (`src/app/`) | 35 | 2.3% |
 | Storage adapters (`src/storage/`) | 37 | 2.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 64 | 4.3% |
-| UI screens (`src/components/`) | 139 | 9.4% |
+| UI screens (`src/components/`) | 145 | 9.7% |
 | Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1484 | 100% |
+| **Total** | 1490 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1122,8 +1122,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@tailwindcss/vite` | `^4.3.5` | 2 | Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain. |
 | `@vitejs/plugin-react` | `^6.3.0` | 2 | JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform. |
 | `fflate` | `^0.8.3` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.83.0` | 100 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 186 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.83.0` | 105 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 192 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 16 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 5 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1290,6 +1290,7 @@ The registry holds 469 entries and renders 416 contract-shaped, dated ledger ent
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-02 | The Import/Export Hub Is A Composition Shell |
 | 2026-12-02 | The Last Provenance Questions And The iPhone Install Guide |
 | 2026-12-02 | Imported Numbers Read A Decimal Comma Instead Of Rescaling It |
 | 2026-12-02 | An Inch Mark In A Cell Stops Swallowing The Next Row |
@@ -1301,7 +1302,6 @@ The registry holds 469 entries and renders 416 contract-shaped, dated ledger ent
 | 2026-12-02 | The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout |
 | 2026-12-02 | Show Class Brackets Use Calendar Months And The Local Day |
 | 2026-12-02 | The Herd Screen Is A Composition Shell |
-| 2026-12-02 | The Boot Path Says What Happened |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 
@@ -1446,8 +1446,29 @@ same shape (the fix is `apply: 'serve'`).
 broke that invariant, so the entry point is the root README, the docs index and the scripts index
 instead. Detail belongs in `docs/`, which is exactly what the repository's own budget rule says.
 
-**Not checked, stated plainly.** No pixel-level render (missing Chromium libraries, no root), no Android
-APK build, no iOS/macOS or desktop launch, no physical device, no signed-in third-party calendar/cloud
-flow (there is no account), no exhaustive click-through of all twenty routes, and no accessibility
-audit beyond the repository's static target/reflow gates. Those remain the owner's device checks in
-`docs/HUMAN_ACK.md` and the pre-release sweep.
+**Not checked, stated plainly.** No local pixel-level reflow gate — `verify:reflow-browser` needs
+Chromium system libraries this host lacks, so the renders inspected were cloud-browser screenshots at
+1024×768 and 390×844, not a local build. No Android APK build, no iOS/macOS or desktop launch, no
+physical device, no signed-in third-party calendar/cloud flow (there is no account), no exhaustive
+click-through of all twenty routes, and no accessibility audit beyond the repository's static
+target/reflow gates. Those remain the owner's device checks in `docs/HUMAN_ACK.md` and the pre-release
+sweep.
+
+**What this pass left open (most valuable first).** The follow-ups a later session should weigh before
+adding new surface:
+
+- **A dev-only smoke test for CSS injection.** The unstyled dev preview survived every gate because it
+exists only under `vite` serve; a check that `npm run dev` serves the injected styles (or a unit test
+over the HMR stub's style map) is the instrument the pass found missing.
+- **`verify:reflow-browser` cannot run on this host.** It needs Chromium system libraries; either add
+them to the run environment or record the check as owner-only in `docs/HUMAN_ACK.md` so "not run" is an
+expected result rather than a surprise.
+- **The Node-version gap.** The image's default Node is 24 and the repository requires 26; a `.nvmrc`,
+an `engines` check or a documented shim would stop every session rediscovering a second toolchain.
+- **The one ineffective dynamic import** in `src/domain/onboarding.ts`: make the lazy boundary real or
+drop it, so the warning stops being background noise.
+- **Deep links into hidden modules.** `?route=crm` silently falls back to the dashboard; the generated
+table now documents the rule, and an explicit "module hidden" notice (or a redirect) would remove the
+remaining ambiguity for users and agents alike.
+- **Vendored `tesseract.js` under `public/ocr/`.** It bypasses dependency review; a stated integrity or
+hash check on the vendored files would close that gap in the dependency chapter.
