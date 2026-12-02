@@ -61,7 +61,7 @@ must 'inventory counts' npx tsx scripts/verify-inventory.ts --write
 # `KNOWLEDGE_BASE.md` is the same kind of render — a whole document rebuilt from the tree — so a merge
 # between two chats' landings conflicts on it every time. Let it keep the local copy and rebuild here,
 # or the conflict is resolved by hand and the document describes the pre-merge tree.
-must 'knowledge base' npm run knowledge:write
+must 'knowledge base' npx tsx scripts/knowledge-base.ts --write
 # A plan hold is a pair (held_by marker + claims/<plan>.json). Git can merge one side from each
 # chat without a conflict, so the marker is rebuilt from the claim's heartbeat, never by hand.
 must 'plan claims' npx tsx scripts/plan-claim.ts reconcile
