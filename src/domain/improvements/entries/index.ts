@@ -360,11 +360,14 @@ import { IMP_430 } from './imp-430';
 import { IMP_431 } from './imp-431';
 import { IMP_432 } from './imp-432';
 import { IMP_433 } from './imp-433';
+import { IMP_434 } from './imp-434';
 import { IMP_435 } from './imp-435';
 import { IMP_436 } from './imp-436';
 import { IMP_437 } from './imp-437';
 import { IMP_438 } from './imp-438';
 import { IMP_439 } from './imp-439';
+import { IMP_440 } from './imp-440';
+import { IMP_442 } from './imp-442';
 
 export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_069,
@@ -716,9 +719,12 @@ export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_431,
   IMP_432,
   IMP_433,
+  IMP_434,
   IMP_435,
   IMP_436,
   IMP_437,
   IMP_438,
   IMP_439,
+  IMP_440,
+  IMP_442,
 ];

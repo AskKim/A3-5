@@ -4,7 +4,7 @@
 
 - **Step ID:** ci-guide
 - **Phase & Lifecycle:** Phase B (antigravity) \[REUSABLE\]
-- **Allowed Diff Scope:** none - report only
+- **Allowed Diff Scope:** none by default — it writes only `prompts/preflight/uni/reports/ci-health.md` and one line in `prompts/preflight/uni/reports/_triage.md`
 - **Companion Readme:** `prompts/preflight/uni/run/read/ci-guide-readme.md`
 - **Log Entry:** `{ "step_id": "ci-guide", "branch": "<branch-name>", "version": "<version-tag>", "head_sha": "<HEAD|sandbox-uncommitted>", "platform": "antigravity", "status": "completed", "completed_at": "<YYYY-MM-DDTHH:MM:SSZ>", "touched_files": [] }`
 - **Purpose:** Replace "CI looks green" with the actual conclusion per workflow for the commit being released.
@@ -23,12 +23,20 @@
 
 - `npm run build`, then serve `dist/` (or `npm run preview`) and load `/` with HTTP 200, non-empty `#root`, and the expected `<title>`.
 - Confirm `dist/manifest.webmanifest` is prefixed correctly, the service worker registers, and `dist/version.json` matches the release version.
+- Run `npm run -s verify:hidden-omission` and `npm run -s verify:reflow-browser` on that build. The first fails when an omitted screen's module still reaches an emitted asset or the precache; the second serves `dist/` to headless Chromium and measures every route at 320x512 and 640x512@2x. Record both exit statuses; `BROWSER: BLOCKED (no Chromium)` is a limitation, never a pass.
 - Check the built bundle for absolute localhost URLs and for `prompts/preflight/uni/` content leaking into the shipped assets (it must not: only files directly in `prompts/` are published).
 
 # 3\. Chunk And Bundle Health
 
 - `npm run verify:chunks` passes without new allowlist entries; report the chunk/edge/cycle counts it prints.
 - Compare `dist/` size and precache entry count against the previous release and flag jumps above ~10%.
+
+# 3b. Runtime Performance (First Baseline, Then A Delta)
+
+- Serve the built app (`npm run preview -- --host 0.0.0.0 --port <port>`) and drive it with Chromium, because a dev server measures unbundled code: `npm run build` first.
+- Load `/` cold, with a 4x CPU throttle, and record `LCP` (ms), `TBT` (ms, the INP proxy), `CLS`, and `DOMContentLoaded`/`load` from a real navigation timing entry. Take three runs and record the median; one cold run is not a budget.
+- The first measured run *is* the baseline: there is no performance budget in this repository yet, so record the numbers in `reports/ci-health.md` and say that plainly instead of inventing a threshold. Later runs print `PERF: <metric> <before> -> <after>` and flag a regression above 15%.
+- No browser: write `PERF: UNVERIFIED (no browser)` and name what would unblock it. `verify:reflow-browser` proves layout only, never time.
 
 # 4\. Deferred Gates From Phase A
 
@@ -43,4 +51,6 @@
 
 # 6\. Exit Contract
 
-- Emit `OK [ci-guide] files=0` with the per-workflow conclusion table, or `STEP_BLOCKED [ci-guide]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
+- Write `prompts/preflight/uni/reports/ci-health.md` (cap 40 lines): the per-workflow conclusion table, `DIST:` size and precache counts against the previous release, `PERF:` medians or `UNVERIFIED`, and a `SCOPE:` line naming what was not measured.
+- Append exactly one line to `prompts/preflight/uni/reports/_triage.md`: `CI: <PASS|FLAG> — <YYYY-MM-DD> -> prompts/preflight/uni/reports/ci-health.md`.
+- Emit `OK [ci-guide] files=<count>` with the per-workflow conclusion table, or `STEP_BLOCKED [ci-guide]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`

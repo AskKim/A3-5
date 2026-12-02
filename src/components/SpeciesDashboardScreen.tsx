@@ -200,38 +200,12 @@ export function SpeciesDashboardScreen({
   onOpenHealthReference,
 }: SpeciesDashboardScreenProps) {
   const {
-    onToggleTask,
-    onCompleteBreedingTask,
-    onRecalculatePostBirthTasks,
-    onSaveTask,
-    onDeleteTask,
-    onSaveCage,
-    onDeleteCage,
-    onAssignAnimalToCage,
-    onSaveShow,
-    onDeleteShow,
-    onSeedSpeciesSample,
-    onTogglePinSpecies,
-    onSaveSpecies,
-    onDeleteSpecies,
-    onDeleteSpeciesTestingData,
-    onDeleteSpeciesNonTestingData,
-    onDeleteAllSpeciesRecords,
-    onDownloadTimestampedSpeciesBackup,
     onMigrateAnimalsSpecies,
     onMoveHubBlock,
     onReorderHubBlocks,
     onExportTaskToCalendar,
-    onCopyTaskAppLink,
-    onClearHighlightedTask,
-    onClearHighlightedCage,
     onHideSummaryGrid,
     onLocateConflicts,
-    onHydrateSnapshotForExport,
-    onRescheduleTask,
-    onApplySmartEscalations,
-    onReconcileOutboxOps,
-    onBuildLocalDeltaJson,
   } = bindSpeciesDashboardActions(store, snapshot);
   const settings = snapshot.settings;
   const existingSpeciesNames = snapshot.speciesProfiles.map((sp) => sp.name);
@@ -332,12 +306,12 @@ export function SpeciesDashboardScreen({
   const openBinder = isAppRouteEnabled('binder') ? openBinderPreview : undefined;
 
   useEffect(() => {
-    if (!showBinderPreview || !binderOptions.includePhotos || !onHydrateSnapshotForExport) {
+    if (!showBinderPreview || !binderOptions.includePhotos) {
       setHydratedBinderSnapshot(null);
       return;
     }
     let cancelled = false;
-    void onHydrateSnapshotForExport(snapshot, speciesProfile.name).then((hydrated) => {
+    void store.hydrateSnapshotForExport(snapshot, speciesProfile.name).then((hydrated) => {
       if (!cancelled) {
         setHydratedBinderSnapshot(hydrated);
       }
@@ -345,7 +319,7 @@ export function SpeciesDashboardScreen({
     return () => {
       cancelled = true;
     };
-  }, [showBinderPreview, binderOptions.includePhotos, snapshot, speciesProfile.name, onHydrateSnapshotForExport]);
+  }, [showBinderPreview, binderOptions.includePhotos, snapshot, speciesProfile.name, store.hydrateSnapshotForExport]);
 
   const binderPreviewHtml = useMemo(() => {
     if (!showBinderPreview) return '';
@@ -385,7 +359,7 @@ export function SpeciesDashboardScreen({
       const nextIds = [...orderedBlockIds];
       const [moved] = nextIds.splice(fromIdx, 1);
       nextIds.splice(toIdx, 0, moved);
-      onReorderHubBlocks?.(nextIds);
+      onReorderHubBlocks(nextIds);
     }
     setDraggedBlockId(null);
     setDragOverBlockId(null);
@@ -801,7 +775,7 @@ export function SpeciesDashboardScreen({
     if (!taskTitle.trim()) return;
     await taskSubmitLock.runLocked(async () => {
       const linked = taskAnimalId ? herdById.get(taskAnimalId) : undefined;
-      const saved = await onSaveTask({
+      const saved = await store.saveTask({
         species: speciesProfile.name,
         title: taskTitle.trim(),
         category: taskCategory,
@@ -826,7 +800,7 @@ export function SpeciesDashboardScreen({
       const parsedStock = Number(cageFeedStockRemaining.trim());
       const parsedLow = Number(cageFeedLowThreshold.trim());
       const parsedInterval = Number(cageMaintIntervalDays.trim());
-      const saved = await onSaveCage({
+      const saved = await store.saveCage({
         species: speciesProfile.name,
         label: cageLabel.trim(),
         section: cageSection.trim(),
@@ -869,7 +843,7 @@ export function SpeciesDashboardScreen({
     const cleanLabel = editingCageLabel.trim();
     if (!cleanLabel) return;
     await cageAssignLock.runKeyLocked(`edit:${cage.id}`, async () => {
-      const saved = await onSaveCage({
+      const saved = await store.saveCage({
         id: cage.id,
         species: cage.species,
         label: cleanLabel,
@@ -896,7 +870,7 @@ export function SpeciesDashboardScreen({
   };
 
   const handleQuickAssignSelect = async (cage: CageLocation, animalId: string) => {
-    if (!animalId || !onAssignAnimalToCage) return;
+    if (!animalId) return;
     const animal = assignableAnimals.find((a) => a.id === animalId);
     if (!animal) return;
     const warning = evaluateCageAssignmentCapacityWarning({
@@ -921,26 +895,25 @@ export function SpeciesDashboardScreen({
     }
     setPendingCageAssignConfirm(null);
     await cageAssignLock.runKeyLocked(cage.id, async () => {
-      await onAssignAnimalToCage(animal.id, cage.label);
+      await store.assignAnimalToCage(animal.id, cage.label);
     });
   };
 
   const handleConfirmOverCapacityAssign = async () => {
-    if (!pendingCageAssignConfirm || !onAssignAnimalToCage) return;
+    if (!pendingCageAssignConfirm) return;
     const { cageId, cageLabel: targetLabel, animalId } = pendingCageAssignConfirm;
     await cageAssignLock.runKeyLocked(cageId, async () => {
-      await onAssignAnimalToCage(animalId, targetLabel);
+      await store.assignAnimalToCage(animalId, targetLabel);
       setPendingCageAssignConfirm(null);
     });
   };
 
   const handleUnassignFromCage = async (cageId: string, animalId: string) => {
-    if (!onAssignAnimalToCage) return;
     if (pendingCageAssignConfirm?.cageId === cageId) {
       setPendingCageAssignConfirm(null);
     }
     await cageAssignLock.runKeyLocked(`unassign:${animalId}`, async () => {
-      await onAssignAnimalToCage(animalId, '');
+      await store.assignAnimalToCage(animalId, '');
     });
   };
 
@@ -1034,7 +1007,7 @@ export function SpeciesDashboardScreen({
         .map((id) => showResultsByAnimalId[id])
         .filter((r): r is ShowAnimalResult => Boolean(r));
       const cleanResults = normalizeShowResults(rawResults, { dropEmpty: true });
-      const saved = await onSaveShow({
+      const saved = await store.saveShow({
         ...(editingShowId ? { id: editingShowId } : {}),
         species: speciesProfile.name,
         name: showName.trim(),
@@ -1121,7 +1094,7 @@ export function SpeciesDashboardScreen({
         <button
           type="button"
           aria-pressed={isPinned}
-          onClick={() => onTogglePinSpecies(speciesProfile.name)}
+          onClick={() => void store.togglePinSpeciesLanding(speciesProfile.name)}
           className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
             isPinned
               ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
@@ -1155,7 +1128,7 @@ export function SpeciesDashboardScreen({
         ) : (
           <button
             type="button"
-            onClick={() => onSeedSpeciesSample(speciesProfile.name)}
+            onClick={() => store.seedSpeciesSampleData(speciesProfile.name)}
             className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1177,7 +1150,7 @@ export function SpeciesDashboardScreen({
         {totalRecordCount > 0 && (
           <button
             type="button"
-            onClick={() => onDownloadTimestampedSpeciesBackup(speciesProfile.name, 'manual')}
+            onClick={() => store.exportTimestampedSpeciesBackup(speciesProfile.name, 'manual')}
             title="Downloads timestamped .ZIP with species JSON, organized photos, and Printable Binder (.HTM)"
             className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
@@ -1263,7 +1236,7 @@ export function SpeciesDashboardScreen({
               <button
                 type="button"
                 onClick={() =>
-                  onDownloadTimestampedSpeciesBackup(
+                  store.exportTimestampedSpeciesBackup(
                     speciesProfile.name,
                     hubDeleteConfirm === 'non-testing'
                       ? 'pre-remove-non-testing'
@@ -1280,13 +1253,13 @@ export function SpeciesDashboardScreen({
               type="button"
               onClick={() => {
                 if (hubDeleteConfirm === 'testing') {
-                  onDeleteSpeciesTestingData(speciesProfile.name);
+                  void store.deleteSpeciesTestingData(speciesProfile.name);
                 } else if (hubDeleteConfirm === 'non-testing') {
-                  onDeleteSpeciesNonTestingData(speciesProfile.name);
+                  void store.deleteSpeciesNonTestingData(speciesProfile.name);
                 } else if (hubDeleteConfirm === 'remove-species') {
-                  onDeleteSpecies(speciesProfile);
+                  void store.deleteSpeciesProfile(speciesProfile);
                 } else {
-                  onDeleteAllSpeciesRecords(speciesProfile.name);
+                  void store.deleteAllSpeciesRecords(speciesProfile.name);
                 }
                 setHubDeleteConfirm(null);
               }}
@@ -1316,10 +1289,10 @@ export function SpeciesDashboardScreen({
           initialProfile={speciesProfile}
           existingNames={existingSpeciesNames}
           recordCount={totalRecordCount}
-          onSave={onSaveSpecies}
-          onDelete={onDeleteSpecies}
+          onSave={store.saveSpeciesProfile}
+          onDelete={store.deleteSpeciesProfile}
           onDownloadTimestampedBackup={(name) =>
-            onDownloadTimestampedSpeciesBackup(name, 'pre-remove-species')
+            store.exportTimestampedSpeciesBackup(name, 'pre-remove-species')
           }
           onClose={() => setShowSpeciesConfigModal(false)}
         />
@@ -1380,7 +1353,7 @@ export function SpeciesDashboardScreen({
             )}
             <button
               type="button"
-              onClick={() => onSeedSpeciesSample(speciesProfile.name)}
+              onClick={() => store.seedSpeciesSampleData(speciesProfile.name)}
               className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
             >
               Add Testing Data
@@ -1521,7 +1494,7 @@ export function SpeciesDashboardScreen({
                 {index > 1 && (
                   <button
                     type="button"
-                    onClick={() => onMoveHubBlock?.(blockId, 'top')}
+                    onClick={() => onMoveHubBlock(blockId, 'top')}
                     title={`Move ${blockLabelMap[blockId]} to top (#1)`}
                     aria-label={`Move ${blockLabelMap[blockId]} to top`}
                     className="min-h-[30px] min-w-[26px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
@@ -1532,7 +1505,7 @@ export function SpeciesDashboardScreen({
                 <button
                   type="button"
                   disabled={isFirst}
-                  onClick={() => onMoveHubBlock?.(blockId, 'up')}
+                  onClick={() => onMoveHubBlock(blockId, 'up')}
                   title={`Move ${blockLabelMap[blockId]} up`}
                   aria-label={`Move ${blockLabelMap[blockId]} up`}
                   className="min-h-[30px] min-w-[26px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
@@ -1542,7 +1515,7 @@ export function SpeciesDashboardScreen({
                 <button
                   type="button"
                   disabled={isLast}
-                  onClick={() => onMoveHubBlock?.(blockId, 'down')}
+                  onClick={() => onMoveHubBlock(blockId, 'down')}
                   title={`Move ${blockLabelMap[blockId]} down`}
                   aria-label={`Move ${blockLabelMap[blockId]} down`}
                   className="min-h-[30px] min-w-[26px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
@@ -1793,45 +1766,19 @@ export function SpeciesDashboardScreen({
                           syncOperations={syncOperations}
                           syncConflicts={syncConflicts}
                           backupSyncStatus={backupSyncStatus}
-                          onToggleTask={onToggleTask}
-                          onRescheduleTask={
-                            onRescheduleTask ??
-                            (async (task, nextDates) => {
-                              const res = await onSaveTask({
-                                ...task,
-                                startDateIso: nextDates.startDateIso ?? '',
-                                dueDateIso: nextDates.dueDateIso,
-                              });
-                              return res !== false;
-                            })
-                          }
-                          onApplySmartEscalations={
-                            onApplySmartEscalations ?? (async () => 0)
-                          }
-                          onDeleteTask={onDeleteTask}
+                          onToggleTask={store.toggleTaskCompleted}
+                          onRescheduleTask={store.rescheduleTask}
+                          onApplySmartEscalations={store.applySmartTaskEscalations}
+                          onDeleteTask={store.deleteTask}
                           onOpenAnimal={onOpenAnimal}
-                          onReconcileOutboxOps={
-                            onReconcileOutboxOps ??
-                            (async (ops, peerId) => ({
-                              peerDeviceId: peerId || 'peer',
-                              receivedOpsCount: ops.length,
-                              appliedOpCount: 0,
-                              taskOpsReceivedCount: ops.filter((o) => o.entity_type === 'task').length,
-                              newConflictCount: 0,
-                              newTaskConflictCount: 0,
-                              reconciledAtIso: new Date().toISOString(),
-                            }))
-                          }
+                          onReconcileOutboxOps={store.reconcileP2pOutboxOps}
                           onResolveSyncConflict={
                             onResolveSyncConflict ?? (async () => {})
                           }
                           onDismissSyncConflict={
                             onDismissSyncConflict ?? (async () => {})
                           }
-                          onBuildLocalDeltaJson={
-                            onBuildLocalDeltaJson ??
-                            (() => ({ filename: `delta_${deviceId}.json`, content: '{}' }))
-                          }
+                          onBuildLocalDeltaJson={store.buildLocalDeltaJsonPayload}
                         />
                       </Suspense>
                     </RouteErrorBoundary>
@@ -1856,7 +1803,6 @@ export function SpeciesDashboardScreen({
                           : undefined;
                         const canQuickCheckoff =
                           !t.completed &&
-                          Boolean(onCompleteBreedingTask) &&
                           Boolean(linkedBreeding && linkedBreeding.status !== 'Missed') &&
                           (isPalpationTask(t) || isBirthCheckTask(t));
                         const isRowBusy = taskToggleLock.isKeyLocked(t.id);
@@ -1881,8 +1827,10 @@ export function SpeciesDashboardScreen({
                                   type="button"
                                   disabled={isRowBusy}
                                   onClick={() => {
-                                    if (isHighlighted) onClearHighlightedTask?.();
-                                    void taskToggleLock.runKeyLocked(t.id, () => onToggleTask(t));
+                                    if (isHighlighted) store.setHighlightedTaskId(null);
+                                    void taskToggleLock.runKeyLocked(t.id, () =>
+                                      store.toggleTaskCompleted(t)
+                                    );
                                   }}
                                   aria-label={
                                     t.completed
@@ -1946,7 +1894,7 @@ export function SpeciesDashboardScreen({
                                         <span aria-hidden="true">·</span>
                                         <button
                                           type="button"
-                                          onClick={() => onClearHighlightedTask?.()}
+                                          onClick={() => store.setHighlightedTaskId(null)}
                                           className="text-[var(--workspace-sage)] font-semibold underline"
                                         >
                                           Opened from calendar (dismiss)
@@ -1955,7 +1903,7 @@ export function SpeciesDashboardScreen({
                                     )}
                                   </div>
 
-                                  {canQuickCheckoff && onCompleteBreedingTask && linkedBreeding && (
+                                  {canQuickCheckoff && linkedBreeding && (
                                     <div className="flex flex-wrap items-center gap-1.5 mt-2">
                                       {isPalpationTask(t) ? (
                                         <>
@@ -1964,7 +1912,7 @@ export function SpeciesDashboardScreen({
                                             disabled={isRowBusy}
                                             onClick={() =>
                                               void taskToggleLock.runKeyLocked(t.id, () =>
-                                                onCompleteBreedingTask(t, {
+                                                store.completeBreedingTaskWithOutcome(t, {
                                                   kind: 'palpated_positive',
                                                 })
                                               )
@@ -1979,7 +1927,7 @@ export function SpeciesDashboardScreen({
                                             disabled={isRowBusy}
                                             onClick={() =>
                                               void taskToggleLock.runKeyLocked(t.id, () =>
-                                                onCompleteBreedingTask(t, { kind: 'missed' })
+                                                store.completeBreedingTaskWithOutcome(t, { kind: 'missed' })
                                               )
                                             }
                                             className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
@@ -2021,7 +1969,7 @@ export function SpeciesDashboardScreen({
                                             disabled={isRowBusy}
                                             onClick={() =>
                                               void taskToggleLock.runKeyLocked(t.id, () =>
-                                                onCompleteBreedingTask(t, { kind: 'missed' })
+                                                store.completeBreedingTaskWithOutcome(t, { kind: 'missed' })
                                               )
                                             }
                                             className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
@@ -2048,24 +1996,22 @@ export function SpeciesDashboardScreen({
                                     <CalendarPlus className="w-4 h-4" />
                                   </button>
                                 )}
-                                {onCopyTaskAppLink && (
-                                  <button
-                                    type="button"
-                                    onClick={() => onCopyTaskAppLink(t)}
-                                    title="Copy direct app link for calendar event"
-                                    aria-label={`Copy app link for ${displayTitle}`}
-                                    className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-                                  >
-                                    <Link2 className="w-4 h-4" />
-                                  </button>
-                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => void store.copyTaskAppLink(t)}
+                                  title="Copy direct app link for calendar event"
+                                  aria-label={`Copy app link for ${displayTitle}`}
+                                  className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                                >
+                                  <Link2 className="w-4 h-4" />
+                                </button>
                                 <button
                                   type="button"
                                   onClick={() => {
                                     if (activeBirthCheckoffTaskId === t.id) {
                                       setActiveBirthCheckoffTaskId(null);
                                     }
-                                    onDeleteTask(t.id);
+                                    store.deleteTask(t.id);
                                   }}
                                   aria-label={`Delete chore ${displayTitle}`}
                                   className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
@@ -2075,12 +2021,12 @@ export function SpeciesDashboardScreen({
                               </div>
                             </div>
 
-                            {isBirthTrayOpen && onCompleteBreedingTask && (
+                            {isBirthTrayOpen && (
                               <form
                                 onSubmit={(e) => {
                                   e.preventDefault();
                                   void taskToggleLock.runKeyLocked(t.id, async () => {
-                                    const res = await onCompleteBreedingTask(t, {
+                                    const res = await store.completeBreedingTaskWithOutcome(t, {
                                       kind: 'birth_recorded',
                                       actualBirthDateIso: quickBirthDateIso || today,
                                       liveCount: Math.max(0, Math.round(Number(quickLiveCount) || 0)),
@@ -2261,13 +2207,13 @@ export function SpeciesDashboardScreen({
                                   ? ` · ${b.liveCount} live ${speciesProfile.offspringLabel}s`
                                   : ''}
                               </div>
-                              {staleCount > 0 && onRecalculatePostBirthTasks && (
+                              {staleCount > 0 && (
                                 <button
                                   type="button"
                                   disabled={breedingRecalcLock.isKeyLocked(b.id)}
                                   onClick={() =>
                                     void breedingRecalcLock.runKeyLocked(b.id, () =>
-                                      onRecalculatePostBirthTasks(b.id)
+                                      store.recalculateBreedingPostBirthTasks(b.id)
                                     )
                                   }
                                   className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
@@ -2577,12 +2523,12 @@ export function SpeciesDashboardScreen({
                       assignableAnimals={assignableAnimals}
                       boardModel={facilityBoardModel}
                       highlightedCageId={highlightedCageId}
-                      onClearHighlightedCage={onClearHighlightedCage}
+                      onClearHighlightedCage={() => store.setHighlightedCageId(null)}
                       onOpenAnimal={onOpenAnimal}
-                      onSaveCage={onSaveCage}
-                      onDeleteCage={onDeleteCage}
-                      onAssignAnimalToCage={onAssignAnimalToCage}
-                      onSaveTask={onSaveTask}
+                      onSaveCage={store.saveCage}
+                      onDeleteCage={store.deleteCage}
+                      onAssignAnimalToCage={store.assignAnimalToCage}
+                      onSaveTask={store.saveTask}
                       onPrintCageCardsForAnimals={handlePrintCageCardsForAnimals}
                       feedBatches={feedBatches}
                       onOpenFeedLedger={() => onNavigate('feed')}
@@ -2716,7 +2662,7 @@ export function SpeciesDashboardScreen({
                                     if (pendingCageAssignConfirm?.cageId === c.id) {
                                       setPendingCageAssignConfirm(null);
                                     }
-                                    onDeleteCage(c.id);
+                                    store.deleteCage(c.id);
                                   }}
                                   aria-label={`Remove location ${c.label}`}
                                   title={`Remove ${c.label}`}
@@ -3001,7 +2947,7 @@ export function SpeciesDashboardScreen({
                               </button>
                               <button
                                 type="button"
-                                onClick={() => onDeleteShow(s.id)}
+                                onClick={() => store.deleteShow(s.id)}
                                 aria-label={`Remove ${s.name}`}
                                 className="h-[34px] w-[34px] min-h-[24px] min-w-[24px] shrink-0 rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                               >
@@ -3261,15 +3207,15 @@ export function SpeciesDashboardScreen({
           assignableAnimals={assignableAnimals}
           boardModel={facilityBoardModel}
           highlightedCageId={highlightedCageId}
-          onClearHighlightedCage={onClearHighlightedCage}
+          onClearHighlightedCage={() => store.setHighlightedCageId(null)}
           onOpenAnimal={(animalId) => {
             setShowFullFacilityBoard(false);
             onOpenAnimal(animalId);
           }}
-          onSaveCage={onSaveCage}
-          onDeleteCage={onDeleteCage}
-          onAssignAnimalToCage={onAssignAnimalToCage}
-          onSaveTask={onSaveTask}
+          onSaveCage={store.saveCage}
+          onDeleteCage={store.deleteCage}
+          onAssignAnimalToCage={store.assignAnimalToCage}
+          onSaveTask={store.saveTask}
           onPrintCageCardsForAnimals={handlePrintCageCardsForAnimals}
           feedBatches={feedBatches}
           onOpenFeedLedger={() => {

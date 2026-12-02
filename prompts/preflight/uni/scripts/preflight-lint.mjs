@@ -324,6 +324,178 @@ if (existsSync(triagePath) && statSync(triagePath).size <= MAX_FILE_SIZE) {
   });
 }
 
+// Coverage: structure is not coverage. A report, a triage family or a gate can stop being owned
+// while every filename, hash and mate link still matches, and the suite then reads green with
+// nothing behind it. Three audit reports sat on disk with no history entry, the a11y baseline a
+// retired step promised was never written, and a whole track can drop out without breaking a
+// structural check. The manifest's `coverage` block is the register these rules read.
+const runPromptNames = existsSync(runDir) ? readdirSync(runDir).filter((f) => f.endsWith('.md')) : [];
+const releasePrompt = join(root, 'pf-release-uni.md');
+const promptText = [...runPromptNames.map((f) => join(runDir, f)), releasePrompt]
+  .filter((f) => existsSync(f) && statSync(f).size <= MAX_FILE_SIZE)
+  .map((f) => readFileSync(f, 'utf8'))
+  .join('\n');
+let pkgScripts = {};
+if (existsSync('package.json')) {
+  try {
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+    pkgScripts = pkg.scripts && typeof pkg.scripts === 'object' ? pkg.scripts : {};
+  } catch {
+    // package.json is npm's file, not this linter's schema.
+  }
+}
+let coverage = {};
+let manifestSteps = [];
+if (existsSync(manifestPath) && statSync(manifestPath).size <= MAX_FILE_SIZE) {
+  try {
+    const parsed = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    manifestSteps = Array.isArray(parsed.steps) ? parsed.steps : [];
+    coverage = parsed.coverage && typeof parsed.coverage === 'object' ? parsed.coverage : {};
+  } catch {
+    // Invalid JSON is already reported above.
+  }
+}
+if (manifestSteps.length > 0 && Object.keys(coverage).length === 0) {
+  errors.push(
+    'Manifest has no `coverage` block: report ownership, triage families and deliberately excluded gates are unchecked'
+  );
+}
+const completedStepIds = new Set();
+if (existsSync(handoffPath) && statSync(handoffPath).size <= MAX_FILE_SIZE) {
+  try {
+    const state = JSON.parse(readFileSync(handoffPath, 'utf8'));
+    for (const entry of Array.isArray(state.history) ? state.history : []) {
+      if (entry && (entry.status === 'completed' || entry.status === 'awaiting_human')) {
+        if (typeof entry.step_id === 'string') completedStepIds.add(entry.step_id);
+      }
+    }
+  } catch {
+    // Invalid JSON is already reported above.
+  }
+}
+const declaredReports = coverage.reports && typeof coverage.reports === 'object' ? coverage.reports : {};
+for (const [stepId, reportPaths] of Object.entries(declaredReports)) {
+  if (!manifestSteps.some((step) => step.id === stepId)) {
+    errors.push(`coverage.reports names "${stepId}", which is not a manifest step`);
+    continue;
+  }
+  if (!Array.isArray(reportPaths)) {
+    errors.push(`coverage.reports.${stepId} must be an array of report paths`);
+    continue;
+  }
+  for (const rel of reportPaths) {
+    if (typeof rel !== 'string' || !/^reports\/[a-z0-9-]+\.md$/.test(rel)) {
+      errors.push(`coverage.reports.${stepId} has an invalid report path: ${JSON.stringify(rel)}`);
+      continue;
+    }
+    const full = join(root, rel);
+    const present = existsSync(full);
+    if (!present && completedStepIds.has(stepId)) {
+      errors.push(
+        `Manifest step "${stepId}" is logged completed but its declared artifact ${rel} is missing \u2014 write it, or re-arm the step with \`preflight-reset.mjs --rearm ${stepId}\``
+      );
+    }
+    if (present && !completedStepIds.has(stepId)) {
+      errors.push(
+        `Manifest step "${stepId}" has its artifact ${rel} on disk but no completed entry in ${handoffPath}; log the run with preflight-log.mjs`
+      );
+    }
+  }
+}
+const declaredTriage = coverage.triage && typeof coverage.triage === 'object' ? coverage.triage : {};
+const staleDays = Number.isInteger(coverage.staleDays) && coverage.staleDays > 0 ? coverage.staleDays : 30;
+const triageOwners = new Map();
+for (const [family, owners] of Object.entries(declaredTriage)) {
+  if (!/^[A-Z][A-Z0-9-]*$/.test(family)) {
+    errors.push(`coverage.triage family "${family}" must be an uppercase label like A11Y`);
+    continue;
+  }
+  if (!Array.isArray(owners) || owners.length === 0) {
+    errors.push(`coverage.triage.${family} must name at least one step id`);
+    continue;
+  }
+  for (const owner of owners) {
+    if (!manifestSteps.some((step) => step.id === owner)) {
+      errors.push(`coverage.triage.${family} names "${owner}", which is not a manifest step`);
+    }
+  }
+  triageOwners.set(
+    family,
+    owners.filter((owner) => typeof owner === 'string')
+  );
+}
+if (existsSync(triagePath) && statSync(triagePath).size <= MAX_FILE_SIZE) {
+  const seenFamilies = new Set();
+  const newestByFamily = new Map();
+  const triageLines = readFileSync(triagePath, 'utf8').split('\n');
+  triageLines.forEach((line, index) => {
+    const text = line.trim();
+    if (!text || text.startsWith('#')) return;
+    const familyMatch = text.match(/^([A-Z][A-Z0-9-]*):/);
+    if (!familyMatch) return;
+    const family = familyMatch[1];
+    seenFamilies.add(family);
+    if (!declaredTriage[family]) {
+      errors.push(
+        `_triage.md line ${index + 1} writes family ${family}, which no step owns in coverage.triage \u2014 an orphan line is an audit whose step left`
+      );
+    }
+    const date = text.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+    if (date) {
+      const iso = `${date[1]}-${date[2]}-${date[3]}`;
+      if (!newestByFamily.has(family) || newestByFamily.get(family) < iso) newestByFamily.set(family, iso);
+    }
+  });
+  for (const [family, owners] of triageOwners) {
+    const completedOwners = owners.filter((owner) => completedStepIds.has(owner));
+    if (completedOwners.length > 0 && !seenFamilies.has(family)) {
+      errors.push(
+        `Triage family ${family} has a completed owner (${completedOwners.join(', ')}) but no line in ${triagePath} \u2014 the track ran, or its report is a ghost`
+      );
+    }
+    const newest = newestByFamily.get(family);
+    if (newest) {
+      const ageDays = Math.floor((Date.now() - Date.parse(`${newest}T00:00:00Z`)) / 86400000);
+      if (ageDays > staleDays) {
+        errors.push(
+          `Triage family ${family} is stale: newest line is ${newest} (${ageDays} days old, limit ${staleDays}) \u2014 a stale audit reads like today's verdict`
+        );
+      }
+    }
+  }
+}
+const GATE_LIKE =
+  /^(?:verify:|audit:docs$|preflight:(?:lint|gen)$|rules:load$|handoff:(?:sync|list)$|pre-merge:check$|plans:claim$|human-ack$|improvements:id$|relock:boot$|regen:(?:ledgers|entries)$|sites:stage$|indexnow$)/;
+const reachableGates = new Set();
+const addGate = (name) => {
+  if (reachableGates.has(name) || typeof pkgScripts[name] !== 'string') return;
+  reachableGates.add(name);
+  for (const match of pkgScripts[name].matchAll(/npm run (?:-s )?([a-z][a-z0-9:-]*)/g)) addGate(match[1]);
+};
+for (const name of Object.keys(pkgScripts)) {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const boundary = new RegExp(`(^|[^a-z0-9:-])${escaped}([^a-z0-9:-]|$)`);
+  if (boundary.test(promptText)) addGate(name);
+}
+const excludedGates = coverage.excludedGates && typeof coverage.excludedGates === 'object' ? coverage.excludedGates : {};
+for (const name of Object.keys(pkgScripts)) {
+  if (!GATE_LIKE.test(name) || reachableGates.has(name)) continue;
+  if (typeof excludedGates[name] === 'string' && excludedGates[name].trim().length >= 20) continue;
+  errors.push(
+    `Gate "${name}" is reachable from no step prompt and is not listed in coverage.excludedGates with a reason \u2014 nothing runs it, or its owner left without a trace`
+  );
+}
+for (const [name, reason] of Object.entries(excludedGates)) {
+  if (typeof pkgScripts[name] !== 'string') {
+    errors.push(`coverage.excludedGates names "${name}", which is not a package.json script`);
+  } else if (!GATE_LIKE.test(name)) {
+    errors.push(`coverage.excludedGates names "${name}", which is not a gate-like script`);
+  }
+  if (typeof reason !== 'string' || reason.trim().length < 20) {
+    errors.push(`coverage.excludedGates.${name} needs a reason a reader can decide on`);
+  }
+}
+
 // Static config must be filled in before a run: an angle-bracket placeholder is not a value.
 const configPath = join(root, 'preflight.config.json');
 if (!existsSync(configPath)) {
@@ -367,5 +539,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  'PREFLIGHT_LINT_OK: lowercase names, 1-to-1 mate links, dual-audience blocks, JSON schemas, anchors, and clean paths verified.'
+  'PREFLIGHT_LINT_OK: lowercase names, 1-to-1 mate links, dual-audience blocks, JSON schemas, anchors, clean paths, report ownership, triage freshness and gate coverage verified.'
 );
