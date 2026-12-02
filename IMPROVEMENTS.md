@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (492)
+## Logged Improvements (493)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3146,4 +3146,10 @@ Status:     active
 Id:         IMP-522
 Why:        A gate that exempts the tooling is a gate with a hole where the enforcement lives. `verify-versions`, `verify-site-identity` and the other scripts fail closed by design, and a silent catch there is exactly the failure the rule exists to…
 Changed:    `scripts/verify-silent-catches.ts`, `scripts/silent-catch-baseline.json`, `docs/agent/SILENT_CATCH_REASONS.md`, `src/domain/improvements/claims/IMP-522.json`, `src/domain/improvements/entries/imp-522.ts`, `src/domain/improvements/prose/imp-522.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Animal Editor Loses Its Photo, Archive and Species Bodies
+Id:         IMP-523
+Why:        The animal editor is being taken apart the same way the show editor was: each self-contained block becomes a file the modal composes, without changing a single rendered attribute.
+Changed:    `src/components/AnimalEditorModal.tsx`, `src/components/animalEditor/AnimalEditorArchivePrompt.tsx`, `src/components/animalEditor/AnimalEditorPhotoSection.tsx`, `src/components/animalEditor/AnimalEditorSpeciesFields.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-523.json`, `src/domain/improvements/entries/imp-523.ts`, `src/domain/improvements/prose/imp-523.ts`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
