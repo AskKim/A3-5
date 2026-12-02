@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (514)
+## Logged Improvements (515)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3272,6 +3272,12 @@ Status:     active
 Id:         IMP-548
 Why:        Split the sync engine along the seam it already had — computing changes versus replaying them — so the merge switch can be read and changed without scrolling past the diff, with no change to a single queued operation or merged record.
 Changed:    `src/domain/syncOutbox.ts`, `src/domain/syncOutbox/diffing.ts`, `src/domain/syncOutbox/merge.ts`, `src/domain/__tests__/syncOutboxDiffing.test.ts`, `src/domain/__tests__/syncOutboxMerge.test.ts`, `src/domain/improvements/entries/imp-548.ts`, `src/domain/improvements/prose/imp-548.ts`, `src/domain/improvements/claims/IMP-548.json`
+Status:     active
+
+## 2026-12-02 — The Last Species Name Their Varieties
+Id:         IMP-549
+Why:        A goat breeder, a pig breeder and a chinchilla breeder all read the same variety label the rabbit breeder sees; before this, five species and several rabbit colours had no test at all, so a rename or a reordered branch could mislabel an…
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineSpeciesVarieties.test.ts`, `docs/plans/handoff-coverage-genetics-remainder.yaml`, `src/domain/improvements/claims/IMP-549.json`, `src/domain/improvements/entries/imp-549.ts`, `src/domain/improvements/prose/imp-549.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-02 — The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes
