@@ -216,6 +216,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-430.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-430.
 - `src/domain/improvements/entries/imp-434.ts` — `pedigree-domain` — The crash logger reports its own failed IndexedDB write, read, prune and clear through a pre-interception fallback, once per message and without re-entering itself.
 - `src/domain/improvements/prose/imp-434.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-434.
+- `src/domain/improvements/entries/imp-441.ts` — `pedigree-domain` — The species hub calls the store at the use site, and the seam keeps only the six calls that are not a rename.
+- `src/domain/improvements/prose/imp-441.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-441.
 - `src/domain/improvements/entries/imp-069.ts` — `pedigree-domain` — Decouples `src/utils/lazyRoute.tsx` (`app_chunk_reload_ts`, `--ui-*` CSS aliases in `src/index.css`, injectable diagnostic hooks), `src/utils/webFileActions.ts`….
 - `src/domain/improvements/entries/imp-070.ts` — `pedigree-domain` — Fixes a critical `WebSqliteAdapter` persistence bug where `persistToDiskLocked` and `findRecoveredBackupSnapshot` short-circuited on `!getSafeIndexedDb()` before….
 - `src/domain/improvements/entries/imp-071.ts` — `pedigree-domain` — Moves `binaryEncoding` and `archiveAndCsvUtils` into `src/engine` (shims remain in `src/domain`); renames `src/core/` to `src/domain/` (`@domain`) with the `App.tsx`….

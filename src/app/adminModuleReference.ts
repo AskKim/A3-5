@@ -181,7 +181,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The Offline Paper & PDF Pedigree Scanner leaves the importer it stages into; the importer itself stays while one of its own modules is active. The change lands at the next build.',
+      'The Offline Paper & PDF Pedigree Scanner leaves the importer it stages into, its engine folder leaves the release, and the scanner panel is stubbed out of the import hub’s chunk at the next build. The importer itself stays while one of its own modules is active.',
   },
   'p2p-sync': {
     id: 'p2p-sync',

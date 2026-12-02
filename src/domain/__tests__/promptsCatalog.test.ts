@@ -77,6 +77,7 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
         'prompts/preflight/uni/run/release-check.md',
         'prompts/preflight/uni/run/release-recovery.md',
         'prompts/preflight/uni/run/release-plan.md',
+        'prompts/preflight/uni/run/release-recovery.md',
         'prompts/preflight/uni/run/regression-check.md',
         'prompts/preflight/uni/run/reusability-check.md',
         'prompts/preflight/uni/run/scripts-lint-setup.md',
