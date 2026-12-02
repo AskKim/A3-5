@@ -3324,30 +3324,30 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The Cages List Body Moves Out tracks this invariant in `SpeciesCagesList.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
   'IMP-504#src/components/SpeciesDashboardScreen.tsx#1':
     'The Cages List Body Moves Out tracks this invariant in `SpeciesDashboardScreen.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
+  'IMP-509#src/components/speciesDashboard/SpeciesFeedBlock.tsx#1':
+    'The feed inventory card is its own component so the stock and lot figures can render without the hub, with the batch data and handlers passed in.',
+  'IMP-509#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted feed block with the same data and reorder callbacks; an inline copy lets the tested card and the shipped one diverge.',
+  'IMP-509#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test keeps the extracted feed inventory card reachable from the housing view after the split.',
+  'IMP-510#src/components/speciesDashboard/SpeciesShowsList.tsx#1':
+    'The shows list is its own component so each show row can render without the hub, with the shows array and editor/document handlers passed in.',
+  'IMP-510#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted shows list with the same handlers; an inline copy is how the tested list and the shipped one drift.',
+  'IMP-510#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test keeps the extracted shows list reachable from the housing view after the split.',
+  'IMP-511#src/components/speciesDashboard/SpeciesShowEditorHeader.tsx#1':
+    'The show editor header is its own component so the editor chrome can render without the hub, with every value, setter and handler passed in.',
+  'IMP-511#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted editor header with the same handlers; an inline copy lets the tested header and the shipped one diverge.',
+  'IMP-511#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test keeps the extracted show editor header reachable from the housing view after the split.',
   'IMP-504#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The Cages List Body Moves Out tracks this invariant in `speciesDashboardCageAndShow.render.test.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
-  'IMP-509#src/components/speciesDashboard/SpeciesFeedBlock.tsx#1':
-    'The slice moved this markup once; pinning it here is what stops "the feed inventory card stands alone" being undone by re-inlining.',
-  'IMP-509#src/components/SpeciesDashboardScreen.tsx#1':
-    'The screen composes the extracted part instead of a copy, which is what keeps "the feed inventory card stands alone" from becoming a second inline definition.',
-  'IMP-509#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The suite drives this through the dashboard, so the split is checked against the states a keeper reaches rather than by inspection.',
-  'IMP-510#src/components/speciesDashboard/SpeciesShowsList.tsx#1':
-    'The slice moved this markup once; pinning it here is what stops "the shows list moves out" being undone by re-inlining.',
-  'IMP-510#src/components/SpeciesDashboardScreen.tsx#1':
-    'The screen composes the extracted part instead of a copy, which is what keeps "the shows list moves out" from becoming a second inline definition.',
-  'IMP-510#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The suite drives this through the dashboard, so the split is checked against the states a keeper reaches rather than by inspection.',
-  'IMP-511#src/components/speciesDashboard/SpeciesShowEditorHeader.tsx#1':
-    'The slice moved this markup once; pinning it here is what stops "the show editor header stands alone" being undone by re-inlining.',
-  'IMP-511#src/components/SpeciesDashboardScreen.tsx#1':
-    'The screen composes the extracted part instead of a copy, which is what keeps "the show editor header stands alone" from becoming a second inline definition.',
-  'IMP-511#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The suite drives this through the dashboard, so the split is checked against the states a keeper reaches rather than by inspection.',
-  "IMP-512#src/components/speciesDashboard/SpeciesShowWithdrawalWarning.tsx#1":
-    "The Show Withdrawal Warning Stands Alone keeps this markup in SpeciesShowWithdrawalWarning.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
-  "IMP-512#src/components/SpeciesDashboardScreen.tsx#1":
-    "The Show Withdrawal Warning Stands Alone keeps this markup in SpeciesDashboardScreen.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
-  "IMP-512#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1":
-    "The Show Withdrawal Warning Stands Alone keeps this markup in speciesDashboardCageAndShow.render.test.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
+  'IMP-512#src/components/speciesDashboard/SpeciesShowWithdrawalWarning.tsx#1':
+    "The check is one invariant of IMP-512 (`The Show Withdrawal Warning Stands Alone`): these tokens (`export function SpeciesShowWithdrawalWarning`, `Medication Withdrawal Overlaps Show Date`, `'Save Show Anyway'`) are what keep that promise in `src/components/speciesDashboard/SpeciesShowWithdrawalWarning.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-512#src/components/SpeciesDashboardScreen.tsx#1':
+    "The check is one invariant of IMP-512 (`The Show Withdrawal Warning Stands Alone`): these tokens (`<SpeciesShowWithdrawalWarning`, `warning={pendingShowWithdrawalWarning}`, `onSaveAnyway={() => void executeSaveShow()}`) are what keep that promise in `src/components/SpeciesDashboardScreen.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-512#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    "The check is one invariant of IMP-512 (`The Show Withdrawal Warning Stands Alone`): these tokens (`Medication Withdrawal Overlaps`) are what keep that promise in `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`. It is evaluated with the entry and never added as a second copy of the same check.",
 };
