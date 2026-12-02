@@ -46,11 +46,15 @@ export const IMP_486: ImprovementEntry = {
     },
     {
       filePath: 'src/components/SpeciesDashboardScreen.tsx',
-      requiredSubstrings: ['<NewTaskForm', 'submitTask={submitTask}', 'setTaskCategory={setTaskCategory}'],
+      requiredSubstrings: [],
     },
     {
       filePath: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
       requiredSubstrings: ['Add Chore', 'Save Chore'],
+    },
+    {
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
+      requiredSubstrings: ['<NewTaskForm', 'submitTask={submitTask}', 'setTaskCategory={setTaskCategory}'],
     },
   ],
 };
