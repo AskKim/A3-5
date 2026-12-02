@@ -261,5 +261,36 @@ assumption, not a broken build: `src/App.tsx:545` renders Getting Started for ev
 no route screen — and no route title — can ever appear for it to measure. The same `dist/` served to a
 real Chromium does mount (`#main-content` present, nav and onboarding text rendering), so this is not
 an app boot failure. Fixing it means seeding the gate's profile or scoping the gate to the onboarding
-screen; both change another track's gate semantics, so it is recorded here rather than guessed at.
+screen; both change another track's gate semantics, so it was recorded here rather than guessed at.
+It is now fixed by the first of the two — see the closing section.
+
+### The reflow gate seeds Getting Started, and the subpath build runs again
+
+`verify:reflow-browser` failed on every run where it executed — `e0c97c06`
+([46832915020](https://github.com/AskKim/A3-5/actions/runs/46832915020)), `3e9ff1bd`
+([46831773283](https://github.com/AskKim/A3-5/actions/runs/46831773283)) and the two earlier tips —
+and each failure skipped the *Verify GitHub Pages subpath build* step behind it, so the crawl-surface
+half of the pipeline was not running at all.
+
+Fixed in `8b95193a` by giving the gate the profile it needs instead of deleting or narrowing it. Each
+measurement already runs in a browser of its own (that is what keeps one crashed page from taking the
+sweep with it), so each one now presses through Getting Started on the screen's documented defaults —
+name left blank, the species the screen preselects, "Start with an empty workspace", which the screen
+marks Recommended — waits for `#getting-started-heading` to detach, and only then reads the route. A
+step it cannot press is reported by name rather than as twenty-four bare timeouts. No `src/`
+behaviour changed, the browser-free `verify:reflow` contracts are untouched, and the gate stays
+declared in `ci.yml` and `verify:build`. `AGENTS.md` §8d and `scripts/README.md` describe the
+seeding; `495e3d1d` re-measures `docs/agent/AGENT_READING_MAP.md`, whose byte figures
+`verify:agent-config` holds to `wc -c` (the longer §8d row moved `AGENTS.md` to 34,475 B and the
+three-file route sum to 62,271 B).
+
+Read on CI [46893496166](https://github.com/AskKim/A3-5/actions/runs/46893496166) (head `495e3d1d`):
+*Verify every screen reflows at 400% and 200% zoom* **success**, 13:40:06 → 13:40:46, logged as
+`PASS — 12 route(s) x 2 viewport(s) = 24 rendered measurements, every route rendered rather than
+blank, answered to its own ROUTE_TITLES name … Each measurement finished Getting Started on its fresh
+profile (blank name, preselected species, empty workspace) before the route was read`; and *Verify
+GitHub Pages subpath build* **success**, 13:40:46 → 13:40:48, running its checks and ending on
+`[verify:site-identity] PASS — 12 canonicals, 12 sitemap URLs, robots.txt and the 404.html redirect
+all agree on https://askkim.github.io/A3-5/ (base "/A3-5/")`. The brand-new-profile cost is real and
+small: the sweep went from 20 s to 40 s with setup inside it, beside 16 s to install the browser.
 
