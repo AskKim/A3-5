@@ -45,7 +45,8 @@ outcome, not one per step:
    `invariants`, `restorePlaybook`.
 3. Ledger fields (what makes a new entry render in the documented shape):
    `decidedOn: 'YYYY-MM-DD'` always; `status` only when not `active`; `supersededBy` when
-   `superseded`; `rejected` when an alternative lost; `commitSha` when the files already landed.
+   `superseded`; `rejected` when an alternative lost. The contract render writes the entry's
+   `Id:` line so `IMP-NNN` stays grep-able even though the heading is the decision date.
    Set `topic` only when the default for the category would hide where the work belongs — the
    threads are listed in `topics.ts` and in the ledger's own `## Topics` section.
 4. Each invariant names a `filePath` plus `requiredSubstrings` (and optional `forbiddenSubstrings`).
