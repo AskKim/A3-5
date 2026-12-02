@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (532)
+## Logged Improvements (533)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1104,7 +1104,7 @@ Status:     active
 ## 2026-11-28 — Move the Remaining Screen Crash-Logger Calls Onto the Diagnostics Port
 Id:         IMP-155
 Why:        Four more screens still imported the crash logger directly: the developer console and the photo gallery for `logDiagnosticEvent`, the import hub for `emitAsyncErrorToast`, and the print preview for the dismiss/isMemory/log quartet.
-Changed:    `src/app/ports/diagnostics.ts`, `src/components/DevelopmentScreen.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/PrintPreviewModal.tsx`, `src/components/AnimalPhotoGallery.tsx`, `scripts/ui-storage-coupling-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
+Changed:    `src/app/ports/diagnostics.ts`, `src/components/DevelopmentScreen.tsx`, `src/components/hub/useHubImportActions.ts`, `src/components/PrintPreviewModal.tsx`, `src/components/AnimalPhotoGallery.tsx`, `scripts/ui-storage-coupling-budget.json`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-11-28 — Close the Component→Storage Coupling Ledger at Zero
@@ -3386,4 +3386,10 @@ Status:     active
 Id:         IMP-568
 Why:        Let someone change one economics section — its KPIs, its filter bar, or a modal field — without scrolling through three thousand lines of markup, and let each section be tested on its own.
 Changed:    `src/components/EconomicsLedgerScreen.tsx`, `src/components/economics/EconomicsHeaderBar.tsx`, `src/components/economics/LedgerTab.tsx`, `src/components/economics/ProcessingTab.tsx`, `src/components/economics/ProjectsTab.tsx`, `src/components/economics/EconomicsModals.tsx`, `src/components/__tests__/economicsHeaderBar.render.test.tsx`, `src/components/__tests__/ledgerTab.render.test.tsx`, `src/components/__tests__/processingTab.render.test.tsx`, `src/components/__tests__/projectsTab.render.test.tsx`, `src/components/__tests__/economicsModals.render.test.tsx`, `src/components/__tests__/support/economicsFixture.tsx`, `src/domain/improvements/entries/imp-568.ts`, `src/domain/improvements/prose/imp-568.ts`, `src/domain/improvements/claims/IMP-568.json`
+Status:     active
+
+## 2026-12-02 — The Import/Export Hub Is A Composition Shell
+Id:         IMP-572
+Why:        Let someone change one hub section — its copy, its guard, or one download — without scrolling through nearly three thousand lines that mix markup with eight hundred lines of handlers.
+Changed:    `src/components/ImportExportHubScreen.tsx`, `src/components/hub/HubHeader.tsx`, `src/components/hub/HubSyncPanel.tsx`, `src/components/hub/HubBackupPanel.tsx`, `src/components/hub/HubImportsPanel.tsx`, `src/components/hub/useHubBackupActions.ts`, `src/components/hub/useHubImportActions.ts`, `src/components/__tests__/hubHeader.render.test.tsx`, `src/components/__tests__/hubSyncPanel.render.test.tsx`, `src/components/__tests__/hubBackupPanel.render.test.tsx`, `src/components/__tests__/hubImportsPanel.render.test.tsx`, `src/components/__tests__/useHubBackupActions.test.tsx`, `src/components/__tests__/useHubImportActions.test.tsx`, `src/components/__tests__/support/hubFixture.tsx`, `src/components/__tests__/support/hubSectionTypes.ts`, `src/components/README.md`, `src/domain/improvements/entries/imp-572.ts`, `src/domain/improvements/prose/imp-572.ts`, `src/domain/improvements/claims/IMP-572.json`
 Status:     active
