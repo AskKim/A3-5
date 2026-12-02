@@ -15,12 +15,6 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-548#src/domain/syncOutbox.ts#1':
-    "This invariant pins code that a rename or refactor moved; the tokens are checked where they now live so the entry keeps describing the real module rather than the file it used to share.",
-  'IMP-548#src/domain/syncOutbox/diffing.ts#1':
-    "This invariant pins code that a rename or refactor moved; the tokens are checked where they now live so the entry keeps describing the real module rather than the file it used to share.",
-  'IMP-548#src/domain/syncOutbox/merge.ts#1':
-    "This invariant pins code that a rename or refactor moved; the tokens are checked where they now live so the entry keeps describing the real module rather than the file it used to share.",
   'IMP-535#src/native/pedigreeBridgeDeadArms.test.ts#1':
     "The check is one invariant of IMP-535 (`The Native Bridge Failure Arms Actually Run`): the tokens `BACK_HANDLER_ERROR`, `IOS_SYNC_SNAPSHOT_FAILED`, `ANDROID_POST_MESSAGE_FAILED`, `WEB_SHARE_FALLBACK` in src/native/pedigreeBridgeDeadArms.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-536#src/storage/__tests__/opfsDeadArms.test.ts#1':
@@ -2007,8 +2001,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The duplicate-tattoo override, the stale-chore shift flag and the average-vs-total milestone mode are the three decisions whose silent loss would write wrong herd records or leave scheduled chores on the wrong dates.',
   'IMP-231#src/domain/models.ts#1':
     'These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.',
-  'IMP-231#src/domain/syncOutbox/merge.ts#1':
-    'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
   'IMP-231#src/storage/sqliteRowMappers.ts#1':
     'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
   'IMP-231#src/storage/opfsStorage.ts#1':
@@ -2017,8 +2009,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Any push trigger - `main` or `release` - turns a commit into a live publish; publishing is a manual press because this copy becomes the release branch.',
   'IMP-233#src/domain/models.ts#1':
     'These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.',
-  'IMP-233#src/domain/syncOutbox/merge.ts#1':
-    'A device still on the old build sends the old field names, which must land on the current property rather than create a key the store never reads.',
   'IMP-233#src/storage/sqliteRowMappers.ts#1':
     'The physical column and the extra-settings key are data contracts; the mapper is the only place allowed to know the old spelling.',
   'IMP-233#src/storage/opfsStorage.ts#1':
@@ -3137,8 +3127,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The workspace-vocabulary rename is only safe if the reader accepts both names and a real boolean for the onboarding flag; anything stricter drops an existing workspace\\\\\'s name on restore.',
   'IMP-461#src/storage/localSyncChannels.ts#1':
     'The runner is the only place the transaction is tracked now; if that call disappears, nothing aborts or untracks these transactions and a save can hang on a stalled write.',
-  'IMP-462#src/domain/syncOutbox/diffing.ts#1':
-    'The allocator must stay a function reference so each operation gets its own counter; calling it while building the envelope would hand every field in one write the same counter.',
   'IMP-482#scripts/verify-module-hidability.ts#1':
     'The gate is what makes a new module declare a way out of the build; dropping the gaps call turns it into a stub-path linter.',
   'IMP-482#scripts/prerender.ts#1':
@@ -3392,6 +3380,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-543#src/domain/geneticsEngine.ts#1': "Provenance, the pairing simulator and the sandbox evaluation are the three public answers this entry covers; a rename removes the surface the suites drive.",
   'IMP-543#src/domain/__tests__/geneticsEngineProvenanceAutosomal.test.ts#1': "The suite must keep pinning which parent each allele is credited to and when a slot is reported as uncommitted, not just that a source string is returned.",
   'IMP-543#src/domain/__tests__/geneticsEnginePairingSimulation.test.ts#1': "The suite must keep the odds, the sex split and every lethal or sensory alert at the severity the screen shows.",
+  'IMP-549#src/domain/geneticsEngine.ts#1': "The per-species classifiers are what this entry covers; a rename removes the surface the suite drives through the species spec.",
+  'IMP-549#src/domain/__tests__/geneticsEngineSpeciesVarieties.test.ts#1': "The suite must keep naming every species' varieties and keep the chinchilla lethals and guinea-pig roan verdict ahead of the coat name.",
   'IMP-534#src/components/__tests__/printPreviewCopyFailure.render.test.tsx#1': "The render test must keep driving a failed clipboard copy through the print preview so the fallback the user is offered stays covered.",
   'IMP-534#src/components/__tests__/animalPhotoGalleryHydrationFailure.render.test.tsx#1': "The render test must keep mounting the gallery with a failing photo hydration so the recovery path is pinned rather than mocked away.",
   'IMP-523#src/components/animalEditor/AnimalEditorPhotoSection.tsx#1': "IMP-523: src/components/animalEditor/AnimalEditorPhotoSection.tsx carries the tokens this check names; the rule and its playbook stay in the entry.",
@@ -3463,8 +3453,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): `toPdfAscii` and `isValidJpegImage` are the byte-level helpers that must stay in the primitives module, which is what keeps PDF escaping testable without building a whole document. It is evaluated with the entry and never added as a second copy of the same check.",
   "IMP-546#src/domain/backupArchive.ts#1":
     "The check is one invariant of IMP-546 (`Both Backup Builders Share One Photo Layout`): `selectArchivePhotos`, `archivePhotoPlacement` and their single call site keep both builders laying photos out through one function, so the two archives cannot disagree about where a photo lands. It is evaluated with the entry and never added as a second copy of the same check.",
-  "IMP-547#src/hooks/workspaceStore/useSyncActions.ts#1":
-    "The check is one invariant of IMP-547 (`One Dependency List For Both Delta-Sync Callbacks`): `const deltaSyncDeps`, `rebuildMaxRevIndex` and the `deltaSyncDeps` reference keep both callbacks reading one dependency list, so a value added to one path cannot silently go stale in the other. It is evaluated with the entry and never added as a second copy of the same check.",  'IMP-537#scripts/audit-docs.ts#1':
+  'IMP-547#src/hooks/workspaceStore/useSyncActions.ts#1': "The check is one invariant of IMP-547 (`One Dependency List For Both Delta-Sync Callbacks`): it names the tokens that keep that promise in `src/hooks/workspaceStore/useSyncActions.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-231#src/domain/syncOutbox/merge.ts#1': "The check is one invariant of IMP-231 (`Rename the Application-State Model Cluster to the Workspace Vocabulary`): it names the tokens that keep that promise in `src/domain/syncOutbox/merge.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-233#src/domain/syncOutbox/merge.ts#1': "The check is one invariant of IMP-233 (`Rename the Application-State Model Cluster to the Workspace Vocabulary`): it names the tokens that keep that promise in `src/domain/syncOutbox/merge.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-462#src/domain/syncOutbox/diffing.ts#1': "The check is one invariant of IMP-462 (`IMP-462`): it names the tokens that keep that promise in `src/domain/syncOutbox/diffing.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-548#src/domain/syncOutbox.ts#1': "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): it names the tokens that keep that promise in `src/domain/syncOutbox.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-548#src/domain/syncOutbox/diffing.ts#1': "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): it names the tokens that keep that promise in `src/domain/syncOutbox/diffing.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-548#src/domain/syncOutbox/merge.ts#1': "The check is one invariant of IMP-548 (`The Sync Outbox Splits Into Its Diffing And Merge Halves`): it names the tokens that keep that promise in `src/domain/syncOutbox/merge.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-537#scripts/audit-docs.ts#1':
     "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (`Seven read-only checks`, `wiring-guide references`, `which ${WIRING_GUIDE} does not define`, `has no such heading`) are what keep that promise in `scripts/audit-docs.ts`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-537#scripts/README.md#1':
     "The check is one invariant of IMP-537 (`The Wiring Guide Cannot Drift Silently`): these tokens (``Wiring:` head pointer naming a section`, `does not resolve`) are what keep that promise in `scripts/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
