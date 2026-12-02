@@ -17,7 +17,7 @@
 
 - Every earlier step is `completed` in `docs/handoff-state.json` for this branch, version, and `HEAD`; `last_error` is `null`; `verify` and `build` + `verify:chunks` are green on exactly this commit.
 - `prompts/preflight/uni/reports/attribution-audit.md` exists and its `## Unresolved` section says `None.` When it names an entry, carry that entry into the sign-off rows below and do not cut until it is cleared — a `FLAG` from the attribution audit is not a pass.
-- `prompts/preflight/uni/reports/release-recovery.md` exists and states `ROLLBACK-READY: yes`, or says plainly why not.
+- `prompts/preflight/uni/run/release-recovery.md` exists and states `ROLLBACK-READY: yes`, or says plainly why not.
 - `npm run -s preflight:report -- --gate` exits 0: no critical or high finding is open and every step reported counts. Exit 1 (a critical or high is open) or exit 2 (a step reported no counts, or never ran) is named in the sign-off rows and holds the tag — unknown is not zero. Cutting with `ready=no` is the owner's call, and it belongs in the sign-off rows, not in a silent skip.
 - `git status -s` is clean apart from files this run intentionally changed; no scratch files, no `/tmp` output, no `dist/` staged.
 
@@ -47,7 +47,7 @@ below. Do not sign them off on someone's behalf: `preflight-log.mjs` records thi
 - [ ] HUM-8 — v* tag rule: Settings → Rules → Rulesets → New ruleset → New tag ruleset → Target tags "v*" → Enforcement Active → tick "Restrict deletions" and "Block force pushes" → Create. Done when a published tag is never moved or deleted, which is what makes it immutable.
 - [ ] HUM-9 — Dependabot in both repos: AskKim/A3-5 and AskKim/Pedigree → Settings → Security and quality → Advanced security → "Dependabot alerts" on, then "Dependabot security updates" on; .github/dependabot.yml adds weekly npm, gradle and actions PRs. Done when a dependabot[bot] PR exists — the alerts API answers 403 saying "disabled" only while the feature is off, and "not accessible" once it is on.
 - [ ] HUM-10 — Private vulnerability reporting on the live repo (AskKim/Pedigree): Settings → Security and quality → Advanced security → "Private vulnerability reporting" → Enable. Done when a signed-out visitor sees "Report a vulnerability" on `/security/advisories`, which is the route SECURITY.md sends a reporter to — the owner signed in as admin sees "New draft security advisory" instead, because admins open advisories directly rather than filing reports.
-- [ ] HUM-12 — Rollback anchors confirmed: the last good site commit, the last shipped APK `versionCode` and the last tag in `prompts/preflight/uni/reports/release-recovery.md` are still the versions you would return to, and none of them was guessed.
+- [ ] HUM-12 — Rollback anchors confirmed: the last good site commit, the last shipped APK `versionCode` and the last tag in `prompts/preflight/uni/run/release-recovery.md` are still the versions you would return to, and none of them was guessed.
 - [ ] HUM-13 — Recovery route accepted: you have read the unpublish/revert path, the next patch number and the signing-certificate check, and you accept cutting this release with that way back (or you have recorded why no way back is needed).
 - [ ] HUM-5 — Legal/licensing sign-off on `THIRD_PARTY_NOTICES.md`, and Search Console submission when the sitemap changed.
 - [ ] HUM-6 — Final go/no-go on publishing the GitHub Release and updating the live site.

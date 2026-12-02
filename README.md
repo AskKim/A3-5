@@ -26,7 +26,7 @@ install it to a phone or tablet home screen.
 
 ---
 
-## Part 1: Plain-English Guide (Beginner Friendly)
+## PART 1 — FOR HUMANS (Plain-English Guide, Beginner Friendly)
 
 ### What Is The Free Pedigree Project?
 The Free Pedigree Project is a digital pedigree book, breeding planner, and herd management system that works on any phone, tablet, or computer. It is built for real-world breeders, homesteaders, and farmers who need reliable records directly at cage-side or in the facility without needing an internet connection.
@@ -53,7 +53,7 @@ The Free Pedigree Project is a digital pedigree book, breeding planner, and herd
 
 ---
 
-## Part 2: AI & Developer Reference (Architecture & Boundaries)
+## PART 2 — FOR AI / DEVELOPERS (Architecture & Boundaries)
 
 ### Critical Stack Rule: The Web App Stays React
 
@@ -120,6 +120,7 @@ All automated checks, builds, website deployments, Android APKs, and codebase ex
 - **Export Codebase to Markdown (`export_repo_to_md.yml`)** *(Manual)* — Splits the repo into <= 100 KB parts, converts each to Markdown, and saves two flat ZIPs inside a dated folder under `export/`.
 - **Extract Android Wrapper (`unzip.yml`)** *(Manual)* — Unpacks a root `.zip` into `android-wrapper/` and cleans up the archive.
 - **Repo Guardrails & Workflow Validation (`guardrails.yml`)** *(Automatic on push/PR or manual)* — Validates all workflow files, keeps `import/`, `export/`, `upload/`, `old/`, and `master_system_prompt.md` safe, and blocks accidental `/import/` or `/old/` bundling.
+- **Repository Operations (`repo-ops.yml`)** *(Weekly on Sundays, or manual)* — Collects the repo health, hygiene and security-data digests into one report, so a weekly drift is read in one place.
 - **Security & Dependency Hygiene Audit (`security-audit.yml`)** *(Weekly / dependency edits / manual)* — Checks for leaked secrets/keystores, enforces Android minimal-dependency rules, and runs an advisory `npm audit`.
 - **Release PWA & Android Bundle (`release.yml`)** *(Manual dispatch only — never push a `v*` tag)* — Verifies cross-file version sync, packages the built PWA `.zip` and thin Android WebView `.apk` files with `.sha256` checksums, and attaches both to the GitHub Release that the dispatch creates.
 - **Preflight CI (`preflight.yml`)** *(Automatic on push/PR or manual)* — Validates the preflight manifest schema, regenerates wiring/TOC helpers, and executes the preflight context runner.
