@@ -264,8 +264,7 @@ export function mapSettingsRow(
         : false,
     setupCompletedAt:
       typeof extraSettings.setupCompletedAt === 'string' && extraSettings.setupCompletedAt.trim()
-        ? extraSettings.setupCompletedAt
-        : undefined,
+        ? extraSettings.setupCompletedAt.trim()        : undefined,
     initialWorkspaceMode:
       extraSettings.initialWorkspaceMode === 'sample' ||
       extraSettings.initialWorkspaceMode === 'empty' ||
