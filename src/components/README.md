@@ -219,3 +219,9 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `economics/ProcessingTab.tsx` | The meat and pelt section: butcher-schedule alerts, yield KPIs, the status filter and the harvest log list. |
 | `economics/ProjectsTab.tsx` | The 4-H / FFA section: project book cards with their financial strip and inline feed-log drawer. |
 | `economics/EconomicsModals.tsx` | The economics overlay stack: ledger editor, receipt lightbox, harvest editor, project editor and the completion report preview. |
+| `hub/HubHeader.tsx` | The import/export hub's page header, quick route controls, live telemetry strip and section jump bar. |
+| `hub/HubSyncPanel.tsx` | The hub's sync and multi-device sub-unit: pairing and provider controls, passphrase options, folder sync and the cloud circuit-breaker warning. |
+| `hub/HubBackupPanel.tsx` | The hub's system-backup section: backup card, optional encryption, redundant full-system archives and the OPFS vault card. |
+| `hub/HubImportsPanel.tsx` | The hub's imports section: native system imports with their encrypted-archive prompt and dry-run inspector, and the external importers with the paper OCR scanner. |
+| `hub/useHubBackupActions.ts` | The hub's backup and restore handler group: every archive download, the archive upload, the decrypt-and-inspect dry run, the pending-restore commit and the SQLite upload. |
+| `hub/useHubImportActions.ts` | The hub's import, sync and exporter handler group: delta uploads, the resumable directory sync and the exporter runner. |
