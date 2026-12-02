@@ -44,7 +44,7 @@ export const IMP_491: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/components/SpeciesDashboardScreen.tsx',
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
       requiredSubstrings: [
         '<TaskRowHeader',
         '<TaskRowActions',

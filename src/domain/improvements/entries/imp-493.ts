@@ -44,7 +44,7 @@ export const IMP_493: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/components/SpeciesDashboardScreen.tsx',
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
       requiredSubstrings: [
         '<SpeciesCagesHeader',
         'onChangeViewMode={setCageViewMode}',

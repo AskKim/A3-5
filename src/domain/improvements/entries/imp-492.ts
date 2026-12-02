@@ -44,7 +44,7 @@ export const IMP_492: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/components/SpeciesDashboardScreen.tsx',
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
       requiredSubstrings: [
         '<SpeciesBreedingsBlock',
         'onRecalculatePostBirth={(breedingId) =>',

@@ -45,6 +45,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `SampleDataNotice.tsx` | The sample-data strip shared by Home and Settings: counts, Explore more and one-click removal. |
 | `RouteHeading.tsx` | Renders the single page `<h1>` for the routes whose screens have no heading of their own, and drives the route title/focus chrome. |
 | `SpeciesDashboardScreen.tsx` | The at-a-glance hub for one species: pregnancies, today's chores, what needs attention. |
+| `SpeciesHubBlocks.tsx` | The hub's block map, moved out of the screen: one section per block id in the screen's order; ordering, handlers and state stay with the screen and arrive as `SpeciesHubBlockDeps`. |
 | `speciesDashboardStoreProps.ts` | The dashboard's store seam: narrows the facades to the screen's own key door and holds the adapter calls its panels take. |
 | `herdScreenStoreProps.ts` | The herd registry's store seam: narrows the facades to the screen's own `Pick` door, derives nothing twice, and holds the adapter calls the screen takes in `bindHerdScreenActions`. |
 | `developmentScreenStoreProps.ts` | The same seam for the developer console: shell, backup, sync, photo, species and data facades in, `DevelopmentScreen` props out. |
