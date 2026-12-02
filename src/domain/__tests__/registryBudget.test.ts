@@ -112,7 +112,6 @@ describe('REGISTRY_FIELD_POLICY', () => {
       status: 'active',
       supersededBy: 'IMP-002',
       rejected: 'The alternative that lost.',
-      commitSha: 'abc1234',
     };
     expect(Object.keys(REGISTRY_FIELD_POLICY).sort()).toEqual(Object.keys(entry).sort());
   });

@@ -49,7 +49,7 @@ which replaces the manual renumber a rebase used to require.
 Moved out of `AGENTS.md` section 6 on 2026-12-02 for the same budget reason; the rules are unchanged.
 
 - **Improvements:** `decidedOn` opts the entry into the contract shape; `status` defaults to
-  `active`, and `rejected`, `supersededBy` and `commitSha` apply where relevant. Ids need not be
+  `active`; `rejected` and `supersededBy` apply where relevant; the render writes the entry's `Id:` line so the id stays grep-able under a dated heading. Ids need not be
   dense — a concurrent claim takes the next number. Reserve before writing:
   `npm run improvements:id -- claim` writes `src/domain/improvements/claims/IMP-NNN.json`; push
   that file to `main` first so the id is taken before the entry exists.

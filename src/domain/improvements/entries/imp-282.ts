@@ -36,8 +36,12 @@ export const IMP_282: ImprovementEntry = {
       requiredSubstrings: ['saveShowAction', 'applyShowLegDeltasAction'],
     },
     {
-      filePath: 'src/hooks/workspaceStore/useCollectionActions.ts',
-      requiredSubstrings: ['saveLedgerEntry', 'importBackupArchiveBytes'],
+      filePath: 'src/hooks/workspaceStore/collectionFinanceActions.ts',
+      requiredSubstrings: ['saveLedgerEntry'],
+    },
+    {
+      filePath: 'src/hooks/workspaceStore/collectionBackupImportActions.ts',
+      requiredSubstrings: ['importBackupArchiveBytes'],
     },
     {
       filePath: 'src/hooks/workspaceStore/useSyncActions.ts',
