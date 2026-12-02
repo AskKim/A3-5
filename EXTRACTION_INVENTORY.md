@@ -1,8 +1,8 @@
 # Extraction Inventory: Framework vs. Domain Modularity
 
-**Date:** 2026-11-24 (delta appended 2026-11-28)  
+**Date:** 2026-12-02 — re-measured against the tree; the 2026-11-28 delta is folded into this pass  
 **Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — baseline lock  
-**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; `src/engine`, `src/features` and `src/utils` name no domain/app/storage/hooks/components code in sources or tests, so they are extraction-ready. Standalone `engine` (`/engine`) package creation itself is an owner scope decision (ROADMAP §2 places it out of scope for v0.1.0-alpha.3).
+**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; `src/engine`, `src/features` and `src/utils` name no domain/app/storage/hooks/components code in sources or tests, so they are extraction-ready. Standalone `engine` (`/engine`) package creation itself is an owner scope decision (ROADMAP §2 places it out of scope for v0.1.0-alpha.3). The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 67 framework/non-content modules and 1,108 content-specific ones, all accounted for here and in `MODULES.md`.
 
 ---
 
@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (918 Non-Test Files: 35 in `src/engine/`, 883 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (920 Non-Test Files: 35 in `src/engine/`, 885 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -97,7 +97,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 861 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 863 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -1188,6 +1188,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-439.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-439.
 - `src/domain/improvements/entries/imp-440.ts` — `pedigree-domain` — Mobile touch ergonomics recorded as IMP-440.
 - `src/domain/improvements/prose/imp-440.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-440.
+- `src/domain/improvements/entries/imp-442.ts` — `pedigree-domain` — Preflight Coverage Fails When A Track, Report Or Gate Loses Its Owner (IMP-442).
+- `src/domain/improvements/prose/imp-442.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-442.
 
 
 
