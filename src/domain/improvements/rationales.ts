@@ -1329,4 +1329,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The report is the durable half of the gate: a future run compares against `24/24` and the recorded LCP/TBT/CLS baseline, so a regression to `3 of 24` or to `UNVERIFIED` is visible in the report rather than buried in a transcript.',
   'IMP-448#prompts/preflight/uni/reports/a11y-check.md#1':
     'The a11y report must say which rows the rendered sweep actually answered; replacing those rows with `UNVERIFIED` again would hide that the 320 px pass measured titles, headings and accessible names, and the known-open count is what keeps the canvas and sorting gaps from disappearing into a green score.',
+  'IMP-028#src/domain/binderSections.ts#1':
+    'The over-capacity marker moved with the page builders: `binderSections.ts` renders the cage sheet, so the guard follows the words instead of watching the assembler that no longer holds them.',
+  'IMP-041#src/domain/binderSections.ts#1':
+    'Show placements, the E-Leg vault and the `Show Legs / GC Progress` heading are page-builder output, so the guard watches `binderSections.ts`, where the HTML that must keep them is written.',
 };

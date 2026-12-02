@@ -233,6 +233,17 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen: 'The branch exists with the publishing workflows excluded, or you have decided against it.',
         evidence: [{ path: 'docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md', contains: 'Personal/test branch' }],
       },
+      {
+        id: 'decision-prose-stamp',
+        title: 'Decide whether the ledger prose header stays boilerplate',
+        summary:
+          'The 428 per-entry prose modules in `src/domain/improvements/prose/` each open with the same eight-line `PART 1` / `PART 2` header. Nothing generates it, so every new entry copies it by hand, and the spaghetti audit found it repeated verbatim across the folder.',
+        action:
+          'Say whether the stamp stays boilerplate (a copy on each new entry, checked by the doc audit) or becomes generated per entry, which moves the words into the generator and out of the files.',
+        doneWhen: 'The chosen shape is written down and the prose folder matches it.',
+        evidence: [{ path: 'docs/plans/handoff-structural-spaghetti.yaml', contains: 'PART 2 lazy-load stamp' }],
+        plan: 'docs/plans/handoff-structural-spaghetti.yaml',
+      },
     ],
   },
   {
