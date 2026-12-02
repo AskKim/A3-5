@@ -1257,8 +1257,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The page converts the worker notice into a diagnostics entry and collects parked files at once, which is the only record a user or support reader can reach after an empty inbox.',
   'IMP-443#src/domain/__tests__/shareTargetIntake.test.ts#1':
     'These cases are the whole refusal matrix, and the worker cannot be booted in a test: without them a future refactor can silently turn every refusal back into an empty inbox.',
-  'IMP-475#src/domain/syncAndExports.ts#1':
-    'The seven parse helpers stay reachable through the sync/export module: the exporter registry, the archive reader and the suite import them from there, so the split moved the bodies, not the public door.',
   'IMP-452#src/hooks/useWorkspaceStore.ts#1':
     'Every write failure in the app funnels through this one reporter, so its branches decide what the screen says and what diagnostics keeps; a broken arm turns a full device into a bare "Could not save".',
   'IMP-452#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
@@ -3121,8 +3119,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import. The reader moved here with IMP-475, so the pin follows the code.',
   'IMP-455#AGENTS.md#1':
     'The rule has to carry the measurement that justifies it: without the wall clock the next reader is back to guessing that the suite cannot fit, and without the *not run* wording the honest fallback line disappears with it.',
-  'IMP-475#src/domain/syncAndExports.ts#1':
-    'The seven parse helpers stay reachable through the sync/export module: the exporter registry, the archive reader and the suite import them from there, so the split moved the bodies, not the public door.',
   'IMP-475#src/domain/workspaceBackupParsing.ts#1':
     'Every entity-family reader lives in the new module, and the vault-envelope refusal is part of that contract: a JSON file that is not this app\'s backup must fail here, before any record family is written.',
   'IMP-475#src/domain/__tests__/syncAndExports.test.ts#1':
@@ -3181,4 +3177,32 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A reminder that cannot be shown is user-visible data loss; logging the due reminder keeps the failure auditable.',
   'IMP-481#src/app/ports/incomingFile.tsx#1':
     'A dropped, undecodable incoming file must be named, because otherwise a share from another app looks like it succeeded.',
+  'IMP-475#src/domain/syncAndExports.ts#1':
+    'The seven parse helpers stay reachable through the sync/export module: the exporter registry, the archive reader and the suite import them from there, so the split moved the bodies, not the public door.',
+  'IMP-468#src/domain/improvements/granularity.ts#1':
+    'The three halves are one behaviour: a quiet day is audited at its newest ledger day, the overlap set includes invariant paths, and a component or prompt tree resolves to a topic instead of the category default.',
+  'IMP-468#src/domain/__tests__/granularity.test.ts#1':
+    'The quiet-day case is exactly what the old audit reported as nothing; pinning it is what stops a later change from silently restoring the empty report.',
+  'IMP-053#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
+    'The lazy import is the boundary: client and CRM stores must keep loading on demand rather than riding the workspace store boot chunk.',
+  'IMP-282#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
+    'The archive import must stay reachable from the split hook module; moving it out of the store without this export would quietly drop .zip restore.',
+  'IMP-355#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
+    'Reminder creation lives with the CRM actions after the split; the store facade must keep delegating to it.',
+  'IMP-483#src/hooks/workspaceStore/useCollectionActions.ts#1':
+    'The facade is the only door: the dependency type and the per-domain hooks are what let a screen import actions without reaching into a store module.',
+  'IMP-483#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
+    'Ledger and youth-project actions keep their own module so a finance edit does not pull the whole collection surface into a chunk.',
+  'IMP-483#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
+    'Reservations and waitlist actions stay together here because they share the same client register state.',
+  'IMP-483#src/hooks/workspaceStore/collectionLogActions.ts#1':
+    'Wool and journal actions move together: both are append-only records edited from the same screen.',
+  'IMP-483#src/hooks/workspaceStore/collectionJudgeNotebookActions.ts#1':
+    'Judge club and expense actions belong with the notebook they edit; splitting them would duplicate the notebook lookup.',
+  'IMP-483#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
+    'The reminder action is the CRM hook outward edge; keeping it here means one module owns task creation.',
+  'IMP-483#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
+    'Both import paths stay behind one hook so a screen can offer JSON and archive restore without knowing which reader runs.',
+  'IMP-483#src/hooks/__tests__/collectionActions.test.tsx#1':
+    'The suite exercises the composed facade, which is the only shape a screen uses; per-module tests would miss a missing delegation.',
 };
