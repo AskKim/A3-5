@@ -811,7 +811,7 @@ describe('peer delta imports and folder sync', () => {
   });
 
   it('merges a plain and an encrypted delta and reports the encrypted one', async () => {
-    const onImportDeltaOperations = vi.fn(async () => undefined);
+    const onImportDeltaOperations = vi.fn(async (_ops: SyncOperation[]) => undefined);
     renderHub({ initialSection: 'sync', onImportDeltaOperations });
     await enableSyncEncryption('correct horse');
 
@@ -822,7 +822,7 @@ describe('peer delta imports and folder sync', () => {
     });
 
     await waitFor(() => expect(onImportDeltaOperations).toHaveBeenCalledTimes(1));
-    const merged = vi.mocked(onImportDeltaOperations).mock.calls[0][0] as SyncOperation[];
+    const merged = vi.mocked(onImportDeltaOperations).mock.calls[0][0];
     expect(merged).toHaveLength(2);
     expect(merged[0].op_id).toBe('op-peer-1');
     expect((await screen.findByRole('status')).textContent).toMatch(

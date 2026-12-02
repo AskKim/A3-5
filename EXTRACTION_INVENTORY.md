@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (950 Non-Test Files: 35 in `src/engine/`, 915 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (953 Non-Test Files: 35 in `src/engine/`, 918 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -100,7 +100,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 890 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 893 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -110,6 +110,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/bench.ts` — `pedigree-domain` — Quick-entry barn bench scoring and batch workflows.
 - `src/domain/binder.ts` — `pedigree-domain` — Printable barn binder document assembler.
 - `src/domain/binderSections.ts` — `pedigree-domain` — One printable-binder page builder per page kind (cover, species overview, per-animal dossiers, empty-scope notice, document stylesheet); consumed by binder.ts, which keeps the entry point.
+- `src/domain/binderTypes.ts` — `pedigree-domain` — The binder's shared vocabulary (options, resolved paper palette, related-animal and kinship cards) that both the assembler and its page builders name, so neither has to import the other.
 - `src/domain/journal.ts` — `pedigree-domain` — Barn journal note models and timeline grouping.
 - `src/domain/scheduler.ts` — `pedigree-domain` — Breeding and chore Gantt schedule builder.
 - `src/domain/batchPrint.ts` — `pedigree-domain` — Multi-animal batch pedigree print packager.
@@ -143,6 +144,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/topics.ts` — `pedigree-domain` — The ten threads the improvement log is read by, their scopes, the category fallback and the ledger's topic index.
 - `src/domain/improvements/entries/imp-450.ts` — `pedigree-domain` — IMP-450: the log reads by topic and renders by decision.
 - `src/domain/improvements/prose/imp-450.ts` — `pedigree-domain` — Lazily loaded prose for IMP-450: why the log carries topics and why the compact ledger keeps the checklist elsewhere.
+- `src/domain/improvements/entries/imp-465.ts` — `pedigree-domain` — IMP-465: the import/export hub's encrypted exports, delta guards and folder sync, plus the store's paused-write reporter and heap monitor.
+- `src/domain/improvements/prose/imp-465.ts` — `pedigree-domain` — Lazily loaded prose for IMP-465: which hub controls and store guards were dark, and the port-level traps a rewrite has to know about.
 - `src/domain/improvements/types.ts` — `pedigree-domain` — Shared registry types (entry, invariant, category, release) so part modules avoid a registry import cycle.
 - `src/domain/improvements/registry-part-01.ts` — `pedigree-domain` — Registry entries IMP-001 … IMP-017.
 - `src/domain/improvements/registry-part-02.ts` — `pedigree-domain` — Registry entries IMP-018 … IMP-034.

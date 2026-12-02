@@ -45,7 +45,7 @@ export const IMP_439: ImprovementEntry = {
     {
       filePath: 'src/domain/improvementRegistry.ts',
       requiredSubstrings: [
-        "'src/App.tsx': 'ae9855839177a5f3b32b80ad729e3cc115fbc2108b8a64874ce793af8d9d4e10'",
+        "'src/App.tsx': 'e299191d40d0758c2aa49a09b55178640e6a1cc0eaaa382a7292553139eb39ea'",
       ],
       rationale:
         'The boot lock must name the App.tsx that is actually on disk; the test compares the recorded checksum against the file, so this invariant only has to prove the App.tsx row still exists.',

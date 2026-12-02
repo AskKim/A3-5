@@ -1335,4 +1335,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The sanitizers callers actually use stay; removing the unused control-character helper must not remove the live sanitizers.',
   'IMP-456#src/app/pedigreeAppWiring.ts#1':
     'The wiring entry points still referenced elsewhere must survive a future purge of this file.',
+  'IMP-028#src/domain/binderSections.ts#1':
+    'The species overview page is where the binder cage table moved when the page builders were split out, so its occupancy/capacity ratios and over-capacity markers have to stay in the new file rather than only in binder.ts.',
+  'IMP-041#src/domain/binderSections.ts#1':
+    'The per-animal dossier page carries the show placements, judge notes, E-Leg cert numbers and E-Leg photo thumbnails now that the builders have their own file; the split must not drop them back to a bare name and date.',
+  'IMP-453#src/domain/binder.ts#1':
+    'The assembler keeps its public entry point and the page-builder calls it hands context to; splitting the pages out would be a regression if `generateSpeciesBinderHtml` stopped orchestrating cover, overview, dossiers, the empty-scope notice and the stylesheet.',
+  'IMP-453#src/domain/binderSections.ts#1':
+    'Each exported builder is one page kind: losing the export, the shared `BinderSectionContext` or the HTML escaper turns one page into an unrendered section rather than a compile error the suite would catch elsewhere.',
+  'IMP-453#src/domain/__tests__/binder.test.ts#1':
+    'The binder suite is the only end-to-end proof that the assembled document contains the real pages and the kinship summary; it has to keep calling the public generator rather than a page builder in isolation.',
 };

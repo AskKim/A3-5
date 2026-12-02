@@ -23,6 +23,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `namingPolicy.ts` | The retired-brand rule `verify:naming` applies, including its three exemptions; unit-tested so the gate cannot be widened by accident. |
 | `onboarding.ts` | The first-run state: pristine, sample-only or real, how many sample records remain, and whether Getting Started should ask at all. |
 | `binderSections.ts` | The printable binder's page builders and sections — cages with occupancy ratios, per-animal show legs and the reference pages — behind `binder.ts`'s entry point. |
+| `binderTypes.ts` | The binder's shared vocabulary — the options a caller asks for, the resolved paper palette, and the related-animal and kinship cards — imported by both `binder.ts` and `binderSections.ts` so the pair stays acyclic. |
 
 ## Pedigree, genetics and breeding
 
