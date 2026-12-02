@@ -98,7 +98,21 @@ store may gain a wiring call and a key, never a body.
 | `useSpeciesSelection.ts` | The species-isolated view every screen consumes: the selector pass (empty on non-species routes), the herd conflict counts and the COI figure for the shown animal. The three builders are plain functions. |
 | `useBackupExports.ts` | Backup reminder status plus the two shared export paths: `hydrateSnapshotForExport` (write-queue wait, blank-target fallback, photo hydration) and `saveSafetyRollingBackup` (rolling, OPFS and native copies). The native bridge is optional. |
 | `usePedigreeLookup.ts` | The ancestor lookup for pedigree screens: adapter recursion, snapshot breadth-first fallback, the LRU of resolved parents and the OPFS archive fill (one read per key per session), plus the branch-ancestor check. |
+| `collectionActionDeps.ts` | The port bundle every collection-action family takes; `useCollectionActions` re-exports its type from here. |
+| `collectionFinanceActions.ts` | Ledger entries, processing batches and youth project books. |
+| `collectionClientRegisterActions.ts` | Client contacts, the waitlist and animal reservations, including the linked-waitlist cascade. |
+| `collectionLogActions.ts` | Wool harvests, mileage trips and journal entries. |
+| `collectionJudgeNotebookActions.ts` | Judge clubs, assignments and expenses. |
+| `collectionCrmReminderActions.ts` | The master task a CRM follow-up reminder creates. |
+| `collectionBackupImportActions.ts` | The JSON and archive backup installers behind a restore. |
 | `useCollectionActions.ts` | The record collections that share one shape — ledgers, processing logs, project books, contacts, waitlists, reservations, wool, mileage, journal, judges — plus JSON/ZIP backup import and the reservation sale hand-off. |
+| `collectionActionDeps.ts` | The port bundle every collection action family takes, so the composer and the per-family hooks cannot drift apart. |
+| `collectionFinanceActions.ts` | The ledger entries, processing batches and youth project books family of collection actions. |
+| `collectionLogActions.ts` | The wool harvests, mileage and journal entries family of collection actions. |
+| `collectionClientRegisterActions.ts` | The client contacts, waitlist and animal reservations family of collection actions. |
+| `collectionCrmReminderActions.ts` | The CRM follow-up task a reminder creates, as one collection action family. |
+| `collectionJudgeNotebookActions.ts` | The judge clubs, assignments and expenses family of collection actions. |
+| `collectionBackupImportActions.ts` | The JSON and archive backup import installers half of the collection actions. |
 | `useBackupFileTransfers.ts` | The four file entry points: platform import apply (merge plus conflict flags), SQLite export with the empty-database guard, pre-restore inspection and the import that writes a safety rolling backup before replacing the workspace. |
 | `useStorageStatus.ts` | The storage panel: status check, OPFS temp purge, the four vault/archive listings settled together, and the persistent-storage request with both of its answers reported. |
 | `useStartupHydration.ts` | Boot: the load with its rolling-backup and sample-snapshot recovery, the pure first-screen landing decision (scanned link, route hint, pinned species), and the deferred probes that must not block first paint. |

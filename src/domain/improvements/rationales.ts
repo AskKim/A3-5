@@ -2235,7 +2235,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Splitting the calendar surface must not move delivery back into the store.',
   'IMP-282#src/hooks/workspaceStore/useShowAndFeedActions.ts#1':
     'A show placement and its leg deltas must stay one action, so a save can never publish legs that disagree with the placement.',
-  'IMP-282#src/hooks/workspaceStore/useCollectionActions.ts#1':
+  'IMP-282#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
     'Every collection save still goes through the same revision → outbox → reload order; backup import must stay in this slice so it keeps using the same queue.',
   'IMP-282#src/hooks/workspaceStore/useSyncActions.ts#1':
     'The delta import is the only writer of remote operations and the pre-upgrade backup is the only path that verifies before it promises safety.',
@@ -3083,7 +3083,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The Barn Bench commit plan is built beside the care-log write it feeds; this token proves the queue still goes through the shared planner.',
   'IMP-052#src/hooks/workspaceStore/useWorkspaceShellEffects.ts#1':
     'The outbox is hydrated only on the routes that render it; the guard follows the predicate into the slice so the scope cannot be lost.',
-  'IMP-053#src/hooks/workspaceStore/useCollectionActions.ts#1':
+  'IMP-053#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
     'The ledger and CRM modules must stay dynamic imports wherever their caller lives, or the cold-start split this entry protects is lost.',
   'IMP-053#src/hooks/workspaceStore/useSyncActions.ts#1':
     'The P2P protocol module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
@@ -3119,8 +3119,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import. The reader moved here with IMP-475, so the pin follows the code.',
   'IMP-455#AGENTS.md#1':
     'The rule has to carry the measurement that justifies it: without the wall clock the next reader is back to guessing that the suite cannot fit, and without the *not run* wording the honest fallback line disappears with it.',
-  'IMP-475#src/domain/syncAndExports.ts#1':
-    'The seven parse helpers stay reachable through the sync/export module: the exporter registry, the archive reader and the suite import them from there, so the split moved the bodies, not the public door.',
   'IMP-475#src/domain/workspaceBackupParsing.ts#1':
     'Every entity-family reader lives in the new module, and the vault-envelope refusal is part of that contract: a JSON file that is not this app\'s backup must fail here, before any record family is written.',
   'IMP-475#src/domain/__tests__/syncAndExports.test.ts#1':
@@ -3139,37 +3137,72 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The crawl surface follows the switch only while prerender reads the visible set and prunes the copied sitemap; a rebuild of both lists by hand is how a hidden screen keeps its page.',
   'IMP-482#src/app/moduleSharedCode.ts#1':
     'The shared-code register is the honest half of "why is this code still here?"; without `keptBy` the gate cannot prove the statement, and the entry becomes an excuse.',
-
   'IMP-465#src/domain/improvements/registryBudget.ts#1':
-    "The field policy, the evaluator and the per-entry byte rate are the whole gate: a new field that skips classification is exactly the unchecked registry growth this entry exists to stop.",
+    'The policy is what makes a new field a compile error, and the per-entry allowance is what separates one more fix from one more field on all of them; removing either returns the registry to runaway growth.',
   'IMP-465#scripts/verify-improvements.ts#1':
-    "The verify script has to measure and enforce the same budget, or the policy is advice a contributor can quietly ignore.",
+    'The gate has to measure the tree itself and be the only way a cap moves, or the budget becomes a comment that drifts from the payload it describes.',
   'IMP-465#src/domain/improvements/README.md#1':
-    "The registry README must name the budget module and its data file, or the next reader adds a field with no way to find the policy that governs it.",
+    'The folder README is what a chat reads before adding a field; a guard it does not mention is a surprise failure in somebody else’s commit.',
   'IMP-466#src/domain/improvements/rationales.ts#1':
-    "The map stays the one place an explanation lives; the pinned keys sample both a legacy entry with no inline rationale and a modern one, which is what the resolution test needs.",
+    'The map is the only home for an explanation after this row, so an entry whose key is missing leaves its invariant unexplained and the suite fails on it.',
   'IMP-466#src/domain/improvements/registryBudget.ts#1':
-    "Counting inline rationale bytes, dead keys and the used-key set is what stops the map growing unused entries or duplicating a sentence the entry already carries.",
+    'Zero inline bytes and zero dead keys are the ratchet that keeps the evacuation done; without the measure, the next inline rationale or orphan explanation is invisible again.',
   'IMP-466#src/domain/improvements/README.md#1':
-    "The README must say which file holds the prose and which must not carry it, so the split is a rule rather than a habit.",
+    'The folder README is what a chat reads before logging; an explanation rule it does not state is a private convention that will be broken.',
+  'IMP-467#src/domain/ledgerContract.ts#1':
+    'The contract owns the shape: if the Id line leaves the shape block or the parser, a new entry renders ungreppable again and nothing fails.',
+  'IMP-467#src/domain/improvementRegistry.ts#1':
+    'The renderer is the only place that decides what an id line looks like in both shapes; a second copy elsewhere would drift from the parser.',
+  'IMP-467#src/domain/improvements/types.ts#1':
+    'The field was never populated and its removal is what lets `Changed:` be a path list, so it must not creep back as a dead property.',
+  'IMP-467#IMPROVEMENTS.md#1':
+    'The ledger itself is the proof: a regenerated file without Id lines or with the stale milestone section means the render was bypassed.',
   'IMP-481#src/hooks/useWorkspaceStore.ts#1':
-    "A save that fails on a full device must say so in the message the keeper sees, and the non-blocking safeguard must not turn a failed write into a silent one.",
+    'A full disk must surface as a message naming the action, not a silent no-op; the safeguard keeps the session usable while making the failed write visible.',
   'IMP-481#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
-    "The suite is the only proof that a failed persistence write is reported while a background scheduler failure still keeps the local write.",
+    'The test is the proof this path stays covered: it forces the scheduler throw and asserts the local write survives while the failure is reported.',
   'IMP-481#src/domain/importers/herdBossImporter.ts#1':
-    "One unreadable entry must be named and every other entry still imported; dropping `onParseError` turns a partial import into a silent one.",
+    'One unreadable entry must be counted and reported without discarding the rest of the file; a silent skip turns a corrupt import into missing animals.',
   'IMP-481#src/storage/localSyncChannels.ts#1':
-    "Both checkpoint reads must name what failed, so a sync stall can be told apart from a lost permission.",
+    'A checkpoint that cannot be read is a resync, not a crash; logging it is what distinguishes a lost handle from a lost workspace.',
   'IMP-481#src/storage/opfsStorage.ts#1':
-    "The vault backup read failure must keep naming which artefact could not be read, or a restore looks like an empty vault.",
+    'The backup read failure decides whether restore proceeds; a swallowed rejection would present an empty vault as a valid one.',
   'IMP-481#src/engine/storage/opfsStream.ts#1':
-    "`onReadError` is the only signal a stream consumer gets when a read fails; without it a truncated file looks complete.",
+    'The stream adapter reports read errors through its callback so the caller decides; dropping the error here loses the only signal that a chunk failed.',
   'IMP-481#src/engine/bridge/platformBridge.ts#1':
-    "The three failure codes are what the diagnostics use to tell an external-open, a bridge-post and a host-teardown failure apart.",
+    'Each bridge failure carries its own code so diagnostics can tell an external URL refusal from a post failure from a teardown failure.',
   'IMP-481#src/native/pedigreeBridge.ts#1':
-    "`INCOMING_FILE_LISTENER_FAILED` is the one record that a native file listener stopped delivering, which no other layer can observe.",
+    'An incoming-file listener that fails silently means the feature simply stops working; the code makes that visible in the diagnostics log.',
   'IMP-481#src/storage/reminderScheduler.ts#1':
-    "A reminder that cannot be shown must leave that record, or a missed dose looks like a reminder that never existed.",
+    'A reminder that cannot be shown is user-visible data loss; logging the due reminder keeps the failure auditable.',
   'IMP-481#src/app/ports/incomingFile.tsx#1':
-    "A decode failure must say the file was dropped, rather than leaving the keeper wondering why the import skipped it.",
+    'A dropped, undecodable incoming file must be named, because otherwise a share from another app looks like it succeeded.',
+  'IMP-475#src/domain/syncAndExports.ts#1':
+    'The seven parse helpers stay reachable through the sync/export module: the exporter registry, the archive reader and the suite import them from there, so the split moved the bodies, not the public door.',
+  'IMP-468#src/domain/improvements/granularity.ts#1':
+    'The three halves are one behaviour: a quiet day is audited at its newest ledger day, the overlap set includes invariant paths, and a component or prompt tree resolves to a topic instead of the category default.',
+  'IMP-468#src/domain/__tests__/granularity.test.ts#1':
+    'The quiet-day case is exactly what the old audit reported as nothing; pinning it is what stops a later change from silently restoring the empty report.',
+  'IMP-053#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
+    'The lazy import is the boundary: client and CRM stores must keep loading on demand rather than riding the workspace store boot chunk.',
+  'IMP-282#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
+    'The archive import must stay reachable from the split hook module; moving it out of the store without this export would quietly drop .zip restore.',
+  'IMP-355#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
+    'Reminder creation lives with the CRM actions after the split; the store facade must keep delegating to it.',
+  'IMP-483#src/hooks/workspaceStore/useCollectionActions.ts#1':
+    'The facade is the only door: the dependency type and the per-domain hooks are what let a screen import actions without reaching into a store module.',
+  'IMP-483#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
+    'Ledger and youth-project actions keep their own module so a finance edit does not pull the whole collection surface into a chunk.',
+  'IMP-483#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
+    'Reservations and waitlist actions stay together here because they share the same client register state.',
+  'IMP-483#src/hooks/workspaceStore/collectionLogActions.ts#1':
+    'Wool and journal actions move together: both are append-only records edited from the same screen.',
+  'IMP-483#src/hooks/workspaceStore/collectionJudgeNotebookActions.ts#1':
+    'Judge club and expense actions belong with the notebook they edit; splitting them would duplicate the notebook lookup.',
+  'IMP-483#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
+    'The reminder action is the CRM hook outward edge; keeping it here means one module owns task creation.',
+  'IMP-483#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
+    'Both import paths stay behind one hook so a screen can offer JSON and archive restore without knowing which reader runs.',
+  'IMP-483#src/hooks/__tests__/collectionActions.test.tsx#1':
+    'The suite exercises the composed facade, which is the only shape a screen uses; per-module tests would miss a missing delegation.',
 };

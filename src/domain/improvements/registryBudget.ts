@@ -40,7 +40,6 @@ export const REGISTRY_FIELD_POLICY: Record<keyof ImprovementEntry, RegistryField
   status: 'eager',
   supersededBy: 'eager',
   rejected: 'eager',
-  commitSha: 'operational',
   topic: 'eager',
 };
 
