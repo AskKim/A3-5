@@ -23,6 +23,8 @@
 | core-hygiene | preflight | `run/core-hygiene.md` | REUSABLE | A | ai-studio → freebuff |
 | hardening-check | preflight | `run/hardening-check.md` | REUSABLE | A | ai-studio → freebuff |
 | regression-check | preflight | `run/regression-check.md` | REUSABLE | A | ai-studio → freebuff |
+| platform-check | preflight | `run/platform-check.md` | REUSABLE | B | antigravity → freebuff |
+| data-lifecycle | preflight | `run/data-lifecycle.md` | REUSABLE | B | antigravity → freebuff |
 | release-check-p1 | release | `run/release-check.md` | REUSABLE | A | ai-studio → freebuff |
 | attribution-audit | preflight | `run/audit.md` | REUSABLE | A | ai-studio → freebuff |
 | ver-update | release | `run/ver-update.md` | REUSABLE | A | ai-studio → freebuff |
@@ -35,6 +37,7 @@
 | security-check | preflight | `run/security-check.md` | REUSABLE | B | antigravity → freebuff |
 | ci-guide | preflight | `run/ci-guide.md` | REUSABLE | B | antigravity → freebuff |
 | release-check-p2 | release | `run/release-check.md` | REUSABLE | B | antigravity → freebuff |
+| release-recovery | release | `run/release-recovery.md` | REUSABLE | B | antigravity → freebuff |
 | release-plan | release | `run/release-plan.md` | REUSABLE | B | antigravity → freebuff |
 
 ## The Two Step Types

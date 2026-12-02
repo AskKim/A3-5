@@ -17,7 +17,8 @@ By submitting a pull request or other contribution to the The Free Pedigree Proj
 
 ### Local Setup
 ```bash
-npm ci       # deterministic install from the committed lockfile
+npm ci          # deterministic install from the committed lockfile
+npm run prepare # git hooks that keep rendered ledgers in step; a clone without them can commit a stale one
 npm run dev
 ```
 

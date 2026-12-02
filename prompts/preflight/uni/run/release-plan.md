@@ -16,11 +16,13 @@
 # 1\. Preconditions For The Cut
 
 - Every earlier step is `completed` in `docs/handoff-state.json` for this branch, version, and `HEAD`; `last_error` is `null`; `verify` and `build` + `verify:chunks` are green on exactly this commit.
+- `prompts/preflight/uni/reports/release-recovery.md` exists and states `ROLLBACK-READY: yes`, or says plainly why not. Cutting with `ready=no` is the owner's call, and it belongs in the sign-off rows, not in a silent skip.
 - `git status -s` is clean apart from files this run intentionally changed; no scratch files, no `/tmp` output, no `dist/` staged.
 
 # 2\. The Cut Plan (agent-executable)
 
 - Merge order comes from `prompts/preflight/uni/preflight.config.json`: the working branch merges into `dev_branch`, and only the owner promotes `dev_branch` into `release_branch` (the branch that serves the live site). Never push to `release_branch` unless the owner asked for "update release".
+- Run `npm run -s pre-merge:check` before each merge of `origin/main` (`-- --no-fetch` when the fetch already ran). Exit 1 means the merge will conflict and exit 2 means the fetch is stale; a merge done first and checked after is the failure this command exists to catch. `npm run -s handoff:sync` at each top-level block boundary is the agent rule, not a substitute for this check.
 - Tag name is exactly `v<package.json version>`; a tag that does not match the four version files fails `release.yml` by design. The tag comes from the owner's **Run workflow** press (`publish_github_release`), never from `git push`: `release.yml` also triggers on `v*.*.*` tag pushes, and a pushed tag would start a release nobody dispatched.
 - Confirm the release notes body and pre-release flag before publishing; `release.yml` marks `-alpha`/`-beta`/`-rc` as pre-release automatically.
 
@@ -43,6 +45,8 @@ below. Do not sign them off on someone's behalf: `preflight-log.mjs` records thi
 - [ ] HUM-8 — v* tag rule: Settings → Rules → Rulesets → New ruleset → New tag ruleset → Target tags "v*" → Enforcement Active → tick "Restrict deletions" and "Block force pushes" → Create. Done when a published tag is never moved or deleted, which is what makes it immutable.
 - [ ] HUM-9 — Dependabot in both repos: AskKim/A3-5 and AskKim/Pedigree → Settings → Security and quality → Advanced security → "Dependabot alerts" on, then "Dependabot security updates" on; .github/dependabot.yml adds weekly npm, gradle and actions PRs. Done when a dependabot[bot] PR exists — the alerts API answers 403 saying "disabled" only while the feature is off, and "not accessible" once it is on.
 - [ ] HUM-10 — Private vulnerability reporting on the live repo (AskKim/Pedigree): Settings → Security and quality → Advanced security → "Private vulnerability reporting" → Enable. Done when a signed-out visitor sees "Report a vulnerability" on `/security/advisories`, which is the route SECURITY.md sends a reporter to — the owner signed in as admin sees "New draft security advisory" instead, because admins open advisories directly rather than filing reports.
+- [ ] HUM-12 — Rollback anchors confirmed: the last good site commit, the last shipped APK `versionCode` and the last tag in `prompts/preflight/uni/reports/release-recovery.md` are still the versions you would return to, and none of them was guessed.
+- [ ] HUM-13 — Recovery route accepted: you have read the unpublish/revert path, the next patch number and the signing-certificate check, and you accept cutting this release with that way back (or you have recorded why no way back is needed).
 - [ ] HUM-5 — Legal/licensing sign-off on `THIRD_PARTY_NOTICES.md`, and Search Console submission when the sitemap changed.
 - [ ] HUM-6 — Final go/no-go on publishing the GitHub Release and updating the live site.
 <!-- HUMAN_ITEMS_END -->
