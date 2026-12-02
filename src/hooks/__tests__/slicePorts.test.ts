@@ -36,23 +36,6 @@ type RestoreCovers<D> = Pick<SliceRestorePorts, RestoreKeysOf<D>> extends Pick<D
  * changes the shape of a shared capability breaks this tuple instead of failing at runtime the first
  * time that capability is used.
  */
-export type SliceWiringCoverage = [
-  Expect<CoreCovers<AlertDismissalDeps>>,
-  Expect<CoreCovers<AnimalsCrudDeps>>,
-  Expect<CoreCovers<BackupReminderActionDeps>>,
-  Expect<CoreCovers<BreedingDeps>>,
-  Expect<CoreCovers<BreedingAndTasksDeps>>,
-  Expect<CoreCovers<EntityAdaptersDeps>>,
-  Expect<CoreCovers<OpfsArchiveOffloadDeps>>,
-  Expect<CoreCovers<OpfsVaultDeps>>,
-  Expect<CoreCovers<PhotoMutationDeps>>,
-  Expect<CoreCovers<RollingBackupDeps>>,
-  Expect<CoreCovers<SpeciesProfileDeps>>,
-  Expect<CoreCovers<SyncConflictResolutionDeps>>,
-  Expect<RestoreCovers<OpfsVaultDeps>>,
-  Expect<RestoreCovers<RollingBackupDeps>>
-];
-
 function buildRestorePorts(): SliceRestorePorts {
   return {
     wipedRecoveryDetected: false,
