@@ -31,32 +31,6 @@ export interface GenericSyncOperation<TEntityType extends string = string> {
   new_value: unknown;
 }
 
-export interface GenericSyncConflictEntry<TEntityType extends string = string> {
-  conflict_id: string;
-  entity_type: TEntityType;
-  entity_uuid: string;
-  entity_label: string;
-  field_name: string;
-  winning_value: unknown;
-  winning_device_id: string;
-  winning_timestamp: string;
-  losing_value: unknown;
-  losing_device_id: string;
-  losing_timestamp: string;
-  detected_at: string;
-  resolved: boolean;
-}
-
-export interface GenericDeltaExportEnvelope<
-  TEntityType extends string = string,
-  TFormat extends string = string,
-> {
-  format: TFormat;
-  device_id: string;
-  exported_at: string;
-  operations: GenericSyncOperation<TEntityType>[];
-}
-
 export interface GenericSyncSchema<TEntityType extends string = string> {
   validEntityTypes: ReadonlySet<TEntityType>;
   allowedFieldsByEntity: Record<TEntityType, ReadonlySet<string>>;
@@ -306,16 +280,6 @@ export type GenericP2pDeltaMessage<
   senderDeviceId: string;
   sentAtIso: string;
   operations: GenericSyncOperation<TEntityType>[];
-};
-
-export type GenericP2pAckMessage<TAckKind extends string = string> = {
-  kind: TAckKind;
-  senderDeviceId: string;
-  receivedCount: number;
-  appliedCount: number;
-  scopedOpsCount: number;
-  conflictCount: number;
-  ackAtIso: string;
 };
 
 export function createGenericP2pDeltaMessage<
