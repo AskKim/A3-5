@@ -3340,4 +3340,5 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   "IMP-514#src/components/SpeciesDashboardScreen.tsx#1": "The check is one invariant of IMP-514 (\"The Show Editor Panel Is Finally Out\"): the tokens \"<SpeciesShowFieldsGrid\", \"<SpeciesShowFooter\", \"p-5 overflow-y-auto space-y-4 text-xs flex-1\" in src/components/SpeciesDashboardScreen.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
 
 
+
 };
