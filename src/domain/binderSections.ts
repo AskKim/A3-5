@@ -53,7 +53,7 @@ import type {
   BinderOptions,
   BinderRelatedAnimalEntry,
   ResolvedBinderPalette,
-} from './binder';
+} from './binderModel';
 
 /** Everything the page builders read, derived once by `generateSpeciesBinderHtml`. */
 export interface BinderSectionContext {
