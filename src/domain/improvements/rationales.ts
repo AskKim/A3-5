@@ -3197,4 +3197,26 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The tab id is what keeps two open tabs from being deduplicated as one writer; it is only used when `crypto.randomUUID` is missing, which is why the fallback matters here.',
   'IMP-485#src/storage/crashLogger.ts#1':
     'A session id appears in every diagnostic entry, so it must be unique per page load without the logger ever throwing — which is why the helper falls back instead of failing.',
+  'IMP-053#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
+    'The client and CRM register actions must keep loading the CRM domain on demand; a static import here would pull that chunk back into the eager store path the cold-start split removed.',
+  'IMP-282#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
+    'The backup-import family owns the archive-bytes entry point, so a restore is still reachable after the store split moved the import actions out of the flat hook.',
+  'IMP-355#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
+    'The CRM reminder action is exercised through the collection family that now owns it; the substring pins the action those tests call, so a rename cannot silently retire the coverage.',
+  'IMP-483#src/hooks/workspaceStore/useCollectionActions.ts#1':
+    'The barrel is the only public surface after the split: it re-exports the dependency type and composes all seven families plus the reservation-sale path, so a missing family is a compile error rather than a silently missing feature.',
+  'IMP-483#src/hooks/workspaceStore/collectionFinanceActions.ts#1':
+    'The finance family keeps the ledger entry and youth-project book writes together, because both touch the same collection records and the same save path.',
+  'IMP-483#src/hooks/workspaceStore/collectionClientRegisterActions.ts#1':
+    'The client register family keeps the reservation and waitlist writes together, which is the pairing every caller of it needs.',
+  'IMP-483#src/hooks/workspaceStore/collectionLogActions.ts#1':
+    'The log family keeps wool-harvest and journal writes in one hook, so the collection log is owned in one place instead of spread across the old flat action object.',
+  'IMP-483#src/hooks/workspaceStore/collectionJudgeNotebookActions.ts#1':
+    'The judge-notebook family keeps club and expense writes together, mirroring the finance family for the judging side of the same collections.',
+  'IMP-483#src/hooks/workspaceStore/collectionCrmReminderActions.ts#1':
+    'The CRM reminder family is separate because reminders schedule against the calendar rather than the collection records; keeping it whole preserves that boundary.',
+  'IMP-483#src/hooks/workspaceStore/collectionBackupImportActions.ts#1':
+    'The backup-import family is the only place a restore enters the store after the split, so both the JSON and archive-bytes routes must live here.',
+  'IMP-483#src/hooks/__tests__/collectionActions.test.tsx#1':
+    'The collection-actions suite drives the barrel through a harness rather than each family in isolation, which is what proves the composition still hands every family its dependencies.',
 };
