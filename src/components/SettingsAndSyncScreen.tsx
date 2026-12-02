@@ -381,6 +381,7 @@ export function SettingsAndSyncScreen({
       });
       setGoogleEvents(events);
     } catch (err) {
+      // Reported in the panel below the button, which is the only place the owner reads it.
       const message = err instanceof Error ? err.message : 'Could not read Google Calendar.';
       setGoogleEventsError(
         message === 'GOOGLE_AUTH_EXPIRED'
@@ -636,6 +637,7 @@ export function SettingsAndSyncScreen({
       onUpdateSettings({ breederLogoDataUrl: nextUrl }, { silent: true });
       triggerSavedFeedback('Workspace logo uploaded and saved.');
     } catch (err) {
+      // Reported beside the upload control, which is where the owner retries from.
       setLogoError(err instanceof Error ? err.message : 'Could not optimize logo image.');
     } finally {
       setLogoUploading(false);

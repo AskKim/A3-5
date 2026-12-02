@@ -1,4 +1,5 @@
 goal: Make calendar send and fetch work by a button click with no Firebase, delivered by the calendar module rather than folded into tasks
+held_by: calendar-oauth
 status:
   - [DONE] src/utils/googleCalendarClient.ts | PKCE consent redirect, callback exchange, pasted-token fallback, fetchUpcomingGoogleCalendarEvents
   - [DONE] src/app/pedigreeCalendarClient.ts | re-exports the OAuth pair, the token setter and the event fetch

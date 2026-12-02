@@ -412,6 +412,7 @@ export async function consumeGoogleCalendarOAuthCallback(): Promise<GoogleCalend
   try {
     pending = JSON.parse(rawPending) as typeof pending;
   } catch {
+    // The failure becomes the returned error, so the caller still reports it.
     return { handled: true, error: 'The saved Google sign-in request could not be read.' };
   }
 
