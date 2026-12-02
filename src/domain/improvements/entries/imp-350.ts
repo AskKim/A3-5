@@ -31,7 +31,7 @@ id: 'IMP-350',
         requiredSubstrings: [
           'rebuilds a real SQLite file from the JSON mirror',
           'pauses auto-seed on a corrupt file with no mirror',
-          'rebuildCleanDatabase drops the herd, reseeds',
+          'rebuildCleanDatabase drops the herd and leaves an empty, loadable workspace',
         ],
         rationale:
           'These are the three silent failures: a herd that never came back, a seed that overwrote the last copy, and a reset that left an unreadable file.',

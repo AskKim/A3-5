@@ -700,9 +700,8 @@ export class WebSqliteAdapter implements StorageAdapter {
         this.ephemeralMode = true;
         this.db = new this.SQL.Database();
         applySchemaMigrations(this.db);
-        const { buildFullPredefinedSampleSnapshot } = await import('../domain/sampleData');
-        const seeded = buildFullPredefinedSampleSnapshot();
-        await this.replaceSnapshotLocked(seeded, 'initializeEphemeralSeed');
+        const seeded = buildEmptyShellSnapshot();
+        await this.replaceSnapshotLocked(seeded, 'initializeEphemeralEmptyShell');
         logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
@@ -810,13 +809,13 @@ export class WebSqliteAdapter implements StorageAdapter {
           if (wipedShell) {
             return wipedShell;
           }
-          const { buildFullPredefinedSampleSnapshot } = await import('../domain/sampleData');
-          const seeded = buildFullPredefinedSampleSnapshot();
-          await this.replaceSnapshotLocked(seeded, 'initializeSeedEmptySqlite');
+          const seeded = buildEmptyShellSnapshot();
+          await this.replaceSnapshotLocked(seeded, 'initializeEmptyShell');
           logDiagnosticEvent({
             level: 'info',
             category: 'storage',
-            message: `Corrective action: Empty SQLite store with no backups initialized with starter sample data (${seeded.animals.length} animals)`,
+            message:
+              'Corrective action: Empty SQLite store with no backups initialized as an empty workspace — sample data now loads only on request',
           });
           return finalizeSnapshot(seeded);
         }
@@ -839,9 +838,8 @@ export class WebSqliteAdapter implements StorageAdapter {
           this.loadedEpoch = epochMeta.epoch;
           return wipedShell;
         }
-        const { buildFullPredefinedSampleSnapshot } = await import('../domain/sampleData');
-        const seeded = buildFullPredefinedSampleSnapshot();
-        await this.replaceSnapshotLocked(seeded, 'initializeFreshSeed');
+        const seeded = buildEmptyShellSnapshot();
+        await this.replaceSnapshotLocked(seeded, 'initializeFreshEmptyShell');
         return finalizeSnapshot(seeded);
       }
     } catch (err) {
@@ -869,8 +867,7 @@ export class WebSqliteAdapter implements StorageAdapter {
       }
 
       if (this.ephemeralMode) {
-        const { buildFullPredefinedSampleSnapshot } = await import('../domain/sampleData');
-        const seeded = buildFullPredefinedSampleSnapshot();
+        const seeded = buildEmptyShellSnapshot();
         if (this.SQL) {
           const rebuilt = await this.tryRestoreIntoFreshSqliteDbLocked(seeded);
           if (rebuilt) {
@@ -933,16 +930,16 @@ export class WebSqliteAdapter implements StorageAdapter {
         return finalizeSnapshot(buildEmptyShellSnapshot());
       }
 
-      const { buildFullPredefinedSampleSnapshot } = await import('../domain/sampleData');
-      const seeded = buildFullPredefinedSampleSnapshot();
+      const seeded = buildEmptyShellSnapshot();
       this.fallbackSnapshot = seeded;
       logDiagnosticEvent({
         level: 'warn',
         category: 'storage',
-        message: `Corrective action: Primary & fallback stores unavailable — initialized clean starter snapshot (${seeded.animals.length} sample animals)`,
+        message:
+          'Corrective action: Primary & fallback stores unavailable — initialized an empty workspace (no sample data is written automatically)',
       });
       try {
-        await this.persistToDiskLocked(seeded, 'initializeFallbackSeed');
+        await this.persistToDiskLocked(seeded, 'initializeFallbackEmptyShell');
       } catch {
         // Keep in-memory fallback even if quota is full
       }
@@ -1120,8 +1117,7 @@ export class WebSqliteAdapter implements StorageAdapter {
 
   async loadSnapshot(options?: SnapshotLoadOptions): Promise<WorkspaceSnapshot> {
     if (!this.db && !this.fallbackSnapshot) {
-      const { buildFullPredefinedSampleSnapshot } = await import('../domain/sampleData');
-      this.fallbackSnapshot = buildFullPredefinedSampleSnapshot();
+      this.fallbackSnapshot = buildEmptyShellSnapshot();
     }
     const persisted = await this.readPersistedWriteEpoch();
     if (persisted.epoch > this.loadedEpoch) {
