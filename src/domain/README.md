@@ -53,6 +53,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `reportCatalog.ts` | The report list per species, with titles and descriptions. |
 | `reportGenerators.ts` | Building each species report from stored records. |
 | `binder.ts` | A printable herd binder for one species. |
+| `binderSections.ts` | One binder page builder per page kind (cover, species overview, per-animal dossiers, empty-scope notice, stylesheet); `binder.ts` keeps the entry point. |
 | `growthAnalytics.ts` | Weight gain, comparative weights and litter survival. |
 | `feedInventory.ts` | Feed stock, lot numbers read from a tag photo, expiry clearing. |
 | `feedManufacturerDirectory.ts` | An on-device feed-manufacturer contact directory for recalls. |
