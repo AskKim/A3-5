@@ -22,7 +22,11 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const COMPONENTS = path.join(ROOT, 'src/components');
-const STORE_IMPORT = /from '[^']*hooks\/useWorkspaceStore'/;
+/**
+ * Any specifier that reaches the store module — static, dynamic or `require` — not just `from '…'`:
+ * `() => import('@/hooks/useWorkspaceStore')` skips the facade door just as surely as a named import.
+ */
+const STORE_IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*)['"][^'"]*hooks\/useWorkspaceStore['"]/;
 const FACADE_IMPORT = /from '[^']*workspaceStore\/storeFacades'/;
 
 const problems: string[] = [];

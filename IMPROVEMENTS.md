@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (523)
+## Logged Improvements (528)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3332,4 +3332,34 @@ Status:     active
 Id:         IMP-557
 Why:        Let someone change how the herd list counts, filters or sorts without scrolling through three thousand lines of markup, and let that maths be tested without mounting the screen.
 Changed:    `src/components/HerdScreen.tsx`, `src/components/herd/herdSelectors.ts`, `src/components/__tests__/herdSelectors.test.ts`, `src/domain/improvements/entries/imp-557.ts`, `src/domain/improvements/prose/imp-557.ts`, `src/domain/improvements/claims/IMP-557.json`
+Status:     active
+
+## 2026-12-02 — The Boot Path Says What Happened
+Id:         IMP-558
+Why:        A boot that recovers, a link that points at a deleted pen and a background repair all happen before the owner reads a word — so the sentences they see when something went wrong have to be exactly the ones this suite pins.
+Changed:    `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/__tests__/startupHydrationRemainder.test.ts`, `docs/plans/handoff-coverage-startup-hydration.yaml`, `src/domain/improvements/claims/IMP-558.json`, `src/domain/improvements/entries/imp-558.ts`, `src/domain/improvements/prose/imp-558.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — Show Class Brackets Use Calendar Months And The Local Day
+Id:         IMP-562
+Why:        The age class printed on the entry form and on the remark cards is what a judge reads off the cage card, so a bracket that is one class young is a wrong entry, not a cosmetic label.
+Changed:    `src/domain/woolFiber.ts`, `src/domain/showDocuments.ts`, `src/domain/__tests__/showClassAgeBrackets.test.ts`, `src/domain/improvements/claims/IMP-562.json`, `src/domain/improvements/prose/imp-562.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout
+Id:         IMP-563
+Why:        The portable bundle is what a breeder carries off the device when storage is failing. Its digest is the only thing separating a real backup from a hand-edited one, so it has to bind what will be written, not a text form that stored data…
+Changed:    `src/engine/storage/resilientStorageAdapter.ts`, `src/engine/storage/__tests__/portableBundleIntegrity.test.ts`, `src/domain/improvements/claims/IMP-563.json`, `src/domain/improvements/prose/imp-563.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Calendar Exports Fold Content Lines And Normalise An Offset Stamp
+Id:         IMP-564
+Why:        A calendar feed exists to be read by another program. A file that only looks right in the app that wrote it, and loses the description or the timestamp everywhere else, is a broken export even though nothing in this app complained.
+Changed:    `src/features/ics-calendar/icsBuilder.ts`, `src/features/ics-calendar/__tests__/icsLineFolding.test.ts`, `src/domain/improvements/claims/IMP-564.json`, `src/domain/improvements/prose/imp-564.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Two Gates That Reported PASS On A Real Violation Now Fail Closed
+Id:         IMP-565
+Why:        A gate that cannot fail is worse than no gate: it is the reason nobody looks. Both of these are the only enforcement of a rule stated in prose, so a silent PASS is exactly how the rule stops being true.
+Changed:    `scripts/verify-facades.ts`, `scripts/verify-contract-changelog.ts`, `docs/contracts/store-contract.md`, `src/domain/__tests__/gateScriptsFailClosed.test.ts`, `src/domain/improvements/claims/IMP-565.json`, `src/domain/improvements/prose/imp-565.ts`, `IMPROVEMENTS.md`
 Status:     active

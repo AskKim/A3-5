@@ -15,6 +15,26 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-562#src/domain/showDocuments.ts#1':
+    "The check is one invariant of IMP-562 (`Show Class Brackets Use Calendar Months And The Local Day`): the tokens `calendarMonthsBetweenIso(animal.birthDateIso, refDate)` in src/domain/showDocuments.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-562#src/domain/woolFiber.ts#1':
+    "The check is one invariant of IMP-562 (`Show Class Brackets Use Calendar Months And The Local Day`): the tokens `export function calendarMonthsBetweenIso(`, `if (d2 < Math.min(d1, daysInTargetMonth)) months -= 1;` in src/domain/woolFiber.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-562#src/domain/__tests__/showClassAgeBrackets.test.ts#1':
+    "The check is one invariant of IMP-562 (`Show Class Brackets Use Calendar Months And The Local Day`): the tokens `expect(bracketOn('2025-02-10', '2025-08-10')).toBe('Intermediate')`, `expect(bracketOn('2025-12-05', '2026-03-04')).toBe('Pre-Junior')` in src/domain/__tests__/showClassAgeBrackets.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-563#src/engine/storage/resilientStorageAdapter.ts#1':
+    "The check is one invariant of IMP-563 (`The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout`): the tokens `.map((e) => [e.key, e.encoding, e.value])`, `function legacyCanonicalEntriesBytes(`, `Portable storage bundle entry count does not match its entries`, `entry.encoding === 'utf8' || entry.encoding === 'base64'` in src/engine/storage/resilientStorageAdapter.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-563#src/engine/storage/__tests__/portableBundleIntegrity.test.ts#1':
+    "The check is one invariant of IMP-563 (`The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout`): the tokens `cannot be spoofed by a value that imitates the line layout`, `still restores a backup exported under the legacy line layout`, `rejects an entry encoding it cannot decode instead of restoring the raw text` in src/engine/storage/__tests__/portableBundleIntegrity.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/features/ics-calendar/icsBuilder.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `const ICS_MAX_LINE_OCTETS = 75;`, `function foldContentLines(lines: readonly string[]): string[]`, `foldContentLines(lines).join` in src/features/ics-calendar/icsBuilder.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/features/ics-calendar/__tests__/icsLineFolding.test.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `expect(stamp).toBe('DTSTAMP:20261201T080000Z');`, `folds multi-byte text without splitting a code point` in src/features/ics-calendar/__tests__/icsLineFolding.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-565#scripts/verify-facades.ts#1':
+    "The check is one invariant of IMP-565 (`Two Gates That Reported PASS On A Real Violation Now Fail Closed`): the tokens `import\\s*\\(\\s*`, `require\\s*\\(\\s*` in scripts/verify-facades.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-565#scripts/verify-contract-changelog.ts#1':
+    "The check is one invariant of IMP-565 (`Two Gates That Reported PASS On A Real Violation Now Fail Closed`): the tokens `no changelog line carries the current snapshot fingerprint` in scripts/verify-contract-changelog.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-565#src/domain/__tests__/gateScriptsFailClosed.test.ts#1':
+    "The check is one invariant of IMP-565 (`Two Gates That Reported PASS On A Real Violation Now Fail Closed`): the tokens `verify:facades fails a component that reaches the store by dynamic import`, `verify:contract fails a snapshot change with no fingerprint in the changelog` in src/domain/__tests__/gateScriptsFailClosed.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-535#src/native/pedigreeBridgeDeadArms.test.ts#1':
     "The check is one invariant of IMP-535 (`The Native Bridge Failure Arms Actually Run`): the tokens `BACK_HANDLER_ERROR`, `IOS_SYNC_SNAPSHOT_FAILED`, `ANDROID_POST_MESSAGE_FAILED`, `WEB_SHARE_FALLBACK` in src/native/pedigreeBridgeDeadArms.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-536#src/storage/__tests__/opfsDeadArms.test.ts#1':
@@ -3397,6 +3417,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-543#src/domain/__tests__/geneticsEnginePairingSimulation.test.ts#1': "The suite must keep the odds, the sex split and every lethal or sensory alert at the severity the screen shows.",
   'IMP-554#src/domain/geneticsEngine.ts#1': "The formatter, sandbox and inference exports are what this entry covers; renaming one removes the surface the suite drives.",
   'IMP-556#src/domain/geneticsEngine.ts#1': "The simulator and provenance exports are what this entry covers; renaming one removes the surface the suite drives.",
+  'IMP-558#src/hooks/workspaceStore/useStartupHydration.ts#1': "The landing resolver, the loader and the hook are what this entry covers; renaming one removes the boot surface the suite drives.",
+  'IMP-558#src/hooks/__tests__/startupHydrationRemainder.test.ts#1': "The suite must keep the deep-link sentences, the rolling-backup recovery message and the deferred tidy-up outcomes a boot produces.",
   'IMP-556#src/domain/__tests__/geneticsEngineProvenanceRemainder.test.ts#1': "The suite must keep the last coat names, the tentative X-linked note and the parent/offspring proofs a breeder reads.",
   'IMP-554#src/domain/__tests__/geneticsEngineRemainder.test.ts#1': "The suite must keep the lethal/health alerts, the refusals that leave a shorthand untouched, and the parent-proved X fills.",
   'IMP-549#src/domain/geneticsEngine.ts#1': "The per-species classifiers are what this entry covers; a rename removes the surface the suite drives through the species spec.",
