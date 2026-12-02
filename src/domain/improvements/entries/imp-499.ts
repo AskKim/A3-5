@@ -43,14 +43,18 @@ export const IMP_499: ImprovementEntry = {
     {
       filePath: 'src/components/SpeciesHubBlocks.tsx',
       requiredSubstrings: [
-        '<CagesNewCageForm',
-        'showCageAdvancedFields={showCageAdvancedFields}',
-        'onSubmit={submitCage}',
+        'SpeciesHubBlocks',
+        '<SpeciesHubBlockMap',
+        'blockIds={orderedBlockIds}',
       ],
     },
     {
       filePath: 'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',
       requiredSubstrings: ['Add Location'],
+    },
+    {
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
+      requiredSubstrings: ['<CagesNewCageForm', 'showCageAdvancedFields={showCageAdvancedFields}', 'onSubmit={submitCage}'],
     },
   ],
 };

@@ -102,7 +102,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       {
         filePath: 'src/App.tsx',
         requiredSubstrings: [
-          '<WipedStorageRecoveryModal',
+          '<AppShellModals deps={shellModalDeps} />',
           'store.exportCanaryWarning',
           'Save to Vault',
         ],
@@ -771,12 +771,12 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         ],
       },
       {
+        filePath: 'src/components/SpeciesDashboardScreen.tsx',
+        requiredSubstrings: ['isPalpationTask', 'isBirthCheckTask'],
+      },
+      {
         filePath: 'src/components/SpeciesHubBlocks.tsx',
-        requiredSubstrings: [
-          'completeBreedingTaskWithOutcome',
-          'isPalpationTask',
-          'isBirthCheckTask',
-        ],
+        requiredSubstrings: ['completeBreedingTaskWithOutcome'],
       },
     ],
   },
@@ -1041,8 +1041,8 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['k: { route: ROUTES.bench'],
       },
       {
-        filePath: 'src/app/adminModuleReference.ts',
-        requiredSubstrings: ["id: 'bench'"],
+        filePath: 'src/components/routes/bench.tsx',
+        requiredSubstrings: ['BenchScreen', 'id: \'bench\''],
       },
     ],
   },

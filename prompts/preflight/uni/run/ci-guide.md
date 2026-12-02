@@ -36,6 +36,8 @@
 - Serve the built app (`npm run preview -- --host 0.0.0.0 --port <port>`) and drive it with Chromium, because a dev server measures unbundled code: `npm run build` first.
 - Load `/` cold, with a 4x CPU throttle, and record `LCP` (ms), `TBT` (ms, the INP proxy), `CLS`, and `DOMContentLoaded`/`load` from a real navigation timing entry. Take three runs and record the median; one cold run is not a budget.
 - The first measured run *is* the baseline: there is no performance budget in this repository yet, so record the numbers in `reports/ci-health.md` and say that plainly instead of inventing a threshold. Later runs print `PERF: <metric> <before> -> <after>` and flag a regression above 15%.
+- Record `usedJSHeapSize` after load and after one herd-list scroll, plus the live DOM node count, from the same Chromium context: `PERF: heap <before> -> <after> MiB | dom-nodes <n>`. A heap that never returns near its pre-scroll value is a retention finding for `memory-audit.md`, not a timing regression.
+- Run `npm run verify:memory` and quote its output: it prints the per-tier photo-cache budgets, the mirror dehydration and rebuild cadence, the snapshot thumbnail cap and the boot/largest-chunk/precache numbers. That is the static budget; a failing gate is a release blocker, never a `PERF:` note.
 - No browser: write `PERF: UNVERIFIED (no browser)` and name what would unblock it. `verify:reflow-browser` proves layout only, never time.
 
 # 4\. Deferred Gates From Phase A

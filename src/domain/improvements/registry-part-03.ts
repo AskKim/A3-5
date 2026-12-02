@@ -404,7 +404,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['normalizeShowResults', 'computeShowLegDeltas'],
       },
       {
-        filePath: 'src/domain/reportGenerators.ts',
+        filePath: 'src/domain/reportGenerators/reports/stockReports.ts',
         requiredSubstrings: ['computeAnimalShowSummary', 'gcProgress', 'showWins', 'showPoints'],
       },
       {
@@ -607,8 +607,8 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/app/adminModuleReference.ts',
-        requiredSubstrings: ["id: 'feed'"],
+        filePath: 'src/components/routes/feed.tsx',
+        requiredSubstrings: ['FeedLedgerScreen', 'id: \'feed\''],
       },
     ],
   },
@@ -735,8 +735,8 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/app/adminModuleReference.ts',
-        requiredSubstrings: ["id: 'economics'"],
+        filePath: 'src/components/routes/economics.tsx',
+        requiredSubstrings: ['EconomicsLedgerScreen', 'id: \'economics\''],
       },
     ],
   },
@@ -940,8 +940,8 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/app/adminModuleReference.ts',
-        requiredSubstrings: ["id: 'crm'"],
+        filePath: 'src/components/routes/crm.tsx',
+        requiredSubstrings: ['ClientCrmScreen', 'id: \'crm\''],
       },
     ],
   },
@@ -1149,8 +1149,12 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['FounderAndHeritabilityPanel', 'mode="breeding"'],
       },
       {
+        filePath: 'src/components/SpeciesDashboardScreen.tsx',
+        requiredSubstrings: ['SchedulerGantt', 'taskViewMode'],
+      },
+      {
         filePath: 'src/components/SpeciesHubBlocks.tsx',
-        requiredSubstrings: ['SchedulerGantt', 'taskViewMode', 'onReconcileOutboxOps'],
+        requiredSubstrings: ['onReconcileOutboxOps'],
       },
     ],
   },

@@ -150,4 +150,17 @@ These are re-exported from the module they came out of, so no call site moved.
 | `models/clientRecords.ts` | Client, waitlist and reservation records with their normalisers. |
 | `reportGenerators/reportTypes.ts` | The report, column and row shapes the generators and serialisers share. |
 | `reportGenerators/exportFormats.ts` | CSV and printable-HTML report serialisers. |
+| `reportGenerators/reportContext.ts` | The report context and body shapes the generators pass around. |
+| `reportGenerators/reportHelpers.ts` | The shared date, weight and missing-record helpers the report builders call. |
+| `reportGenerators/reports/birthCalendarReports.ts` | The birth-calendar and ultrasound-schedule reports. |
+| `reportGenerators/reports/rosterReports.ts` | The roster, housing-label and missing-ID reports. |
+| `reportGenerators/reports/incomeReports.ts` | The male, female and sold-stock income reports. |
+| `reportGenerators/reports/weightReports.ts` | The weight-gain report. |
+| `reportGenerators/reports/breedingReports.ts` | The breeding history, litter survival and breed-with reports. |
+| `reportGenerators/reports/healthReports.ts` | The medicine, health score, pregnancy scan and mortality reports. |
+| `reportGenerators/reports/stockReports.ts` | The non-adult, male, female, cull, ID cross-reference and owned/reference stock reports. |
+| `reportGenerators/reports/economicsReports.ts` | The economics, meat-and-pelt-yield and youth-project reports. |
+| `reportGenerators/reports/crmReports.ts` | The CRM waitlist and reservation-deposit reports. |
+| `pdf/pdfPrimitives.ts` | The PDF text folding, line wrapping, byte encoders and JPEG guard the exporter uses. |
+| `pdf/pdfDocument.ts` | The PDF 1.4 object, xref and trailer writer shared by the pedigree exporters. |
 | `syncAndExports/thermalCageCard.ts` | The thermal cage card and PDF-ready snapshot builders. |
