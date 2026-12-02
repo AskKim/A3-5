@@ -3139,4 +3139,37 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The crawl surface follows the switch only while prerender reads the visible set and prunes the copied sitemap; a rebuild of both lists by hand is how a hidden screen keeps its page.',
   'IMP-482#src/app/moduleSharedCode.ts#1':
     'The shared-code register is the honest half of "why is this code still here?"; without `keptBy` the gate cannot prove the statement, and the entry becomes an excuse.',
+
+  'IMP-465#src/domain/improvements/registryBudget.ts#1':
+    "The field policy, the evaluator and the per-entry byte rate are the whole gate: a new field that skips classification is exactly the unchecked registry growth this entry exists to stop.",
+  'IMP-465#scripts/verify-improvements.ts#1':
+    "The verify script has to measure and enforce the same budget, or the policy is advice a contributor can quietly ignore.",
+  'IMP-465#src/domain/improvements/README.md#1':
+    "The registry README must name the budget module and its data file, or the next reader adds a field with no way to find the policy that governs it.",
+  'IMP-466#src/domain/improvements/rationales.ts#1':
+    "The map stays the one place an explanation lives; the pinned keys sample both a legacy entry with no inline rationale and a modern one, which is what the resolution test needs.",
+  'IMP-466#src/domain/improvements/registryBudget.ts#1':
+    "Counting inline rationale bytes, dead keys and the used-key set is what stops the map growing unused entries or duplicating a sentence the entry already carries.",
+  'IMP-466#src/domain/improvements/README.md#1':
+    "The README must say which file holds the prose and which must not carry it, so the split is a rule rather than a habit.",
+  'IMP-481#src/hooks/useWorkspaceStore.ts#1':
+    "A save that fails on a full device must say so in the message the keeper sees, and the non-blocking safeguard must not turn a failed write into a silent one.",
+  'IMP-481#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
+    "The suite is the only proof that a failed persistence write is reported while a background scheduler failure still keeps the local write.",
+  'IMP-481#src/domain/importers/herdBossImporter.ts#1':
+    "One unreadable entry must be named and every other entry still imported; dropping `onParseError` turns a partial import into a silent one.",
+  'IMP-481#src/storage/localSyncChannels.ts#1':
+    "Both checkpoint reads must name what failed, so a sync stall can be told apart from a lost permission.",
+  'IMP-481#src/storage/opfsStorage.ts#1':
+    "The vault backup read failure must keep naming which artefact could not be read, or a restore looks like an empty vault.",
+  'IMP-481#src/engine/storage/opfsStream.ts#1':
+    "`onReadError` is the only signal a stream consumer gets when a read fails; without it a truncated file looks complete.",
+  'IMP-481#src/engine/bridge/platformBridge.ts#1':
+    "The three failure codes are what the diagnostics use to tell an external-open, a bridge-post and a host-teardown failure apart.",
+  'IMP-481#src/native/pedigreeBridge.ts#1':
+    "`INCOMING_FILE_LISTENER_FAILED` is the one record that a native file listener stopped delivering, which no other layer can observe.",
+  'IMP-481#src/storage/reminderScheduler.ts#1':
+    "A reminder that cannot be shown must leave that record, or a missed dose looks like a reminder that never existed.",
+  'IMP-481#src/app/ports/incomingFile.tsx#1':
+    "A decode failure must say the file was dropped, rather than leaving the keeper wondering why the import skipped it.",
 };
