@@ -3267,9 +3267,9 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-495#src/components/speciesDashboard/CageOccupantChips.tsx#1':
     'The occupant chips are exported on their own so a cage card can be rendered without the hub, while the busy flag and unassign call stay with the screen.',
   'IMP-495#src/components/SpeciesDashboardScreen.tsx#1':
-    'The dashboard must mount the extracted chips with the same unassign handler and busy test, or a slow unassign can be pressed twice.',
-  'IMP-495#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The render test is what keeps the extracted chips reachable from the housing view after the split.',
+    'The dashboard must mount the cages list with the same unassign handler, or a chip\'s remove action and the busy lock can drift apart.',
+  'IMP-495#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
+    'The cage list is exported on its own so the housing view renders without the hub, with assignment and removal still driven by the screen\'s handlers.',
   'IMP-499#src/components/speciesDashboard/CagesNewCageForm.tsx#1':
     'The Add Location form is exported on its own so it can be rendered without the hub, while the field state, the advanced-section flag and the submit lock stay with the screen.',
   'IMP-499#src/components/SpeciesDashboardScreen.tsx#1':
@@ -3282,4 +3282,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The dashboard must mount the extracted header with the same add-show and reorder wiring, or the header loses its only actions.',
   'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The render test is what keeps the extracted shows header visible with its Add Show action inside the hub.',
+  'IMP-501#src/storage/localSyncChannels.ts#1':
+    'One runner owns the abort, error and complete arms, so a call site cannot reintroduce a second copy of the settlement logic that the helper exists to delete.',
+  'IMP-501#src/storage/__tests__/runTrackedTx.test.ts#1':
+    'The suite pins the phase and settlement the runner reports, which is the contract every migrated call site now depends on.',
+  'IMP-502#src/components/DialogShell.tsx#1':
+    'The shell owns only the dialog role, backdrop dismissal and the one focus contract every modal already used, leaving per-modal layout and aria wiring in place.',
+  'IMP-503#src/components/__tests__/activeSpeciesDataFixture.ts#1':
+    'The shared builder keeps one definition of the ActiveSpeciesData literals the render suites inline, so a new field is added in one place rather than thirteen.',
 };
