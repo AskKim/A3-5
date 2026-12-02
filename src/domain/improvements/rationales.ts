@@ -1315,6 +1315,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The page converts the worker notice into a diagnostics entry and collects parked files at once, which is the only record a user or support reader can reach after an empty inbox.',
   'IMP-443#src/domain/__tests__/shareTargetIntake.test.ts#1':
     'These cases are the whole refusal matrix, and the worker cannot be booted in a test: without them a future refactor can silently turn every refusal back into an empty inbox.',
+  'IMP-452#src/hooks/useWorkspaceStore.ts#1':
+    'Every write failure in the app funnels through this one reporter, so its branches decide what the screen says and what diagnostics keeps; a broken arm turns a full device into a bare "Could not save".',
+  'IMP-452#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
+    'Eleven action suites stub the port, so only a real hook against a failing adapter executes the quota and generic arms; without this test either can regress silently.',
+  'IMP-452#src/storage/cloudAppFolderSync.ts#1':
+    'A cloud state that cannot be read or written leaves "not connected" after a reload, which is a real failure; the two warnings are what tell the user and support why it happened.',
+  'IMP-452#src/storage/__tests__/cloudAppFolderSync.test.ts#1':
+    'The corrupted-entry and refused-write cases are the only tests that execute those two warnings; the success paths never touch them.',
   'IMP-443#src/app/ports/__tests__/incomingFilePort.test.ts#1':
     'The notice handler is judged by the diagnostic it records, so an accepted and a refused share each have a test that fails if the page stops listening.',
   'IMP-442#prompts/preflight/uni/manifest/preflight.manifest.json#1':

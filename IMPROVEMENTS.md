@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (433)
+## Logged Improvements (434)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4208,4 +4208,9 @@ Status:     active
 ## 2026-12-02 — The Improvement Log Reads By Topic And Renders By Decision
 Why:        The owner asked whether the improvement log could be merged and collapsed, and whether the topics could be widened so agents have more chance to contribute into existing entries.…
 Changed:    `src/domain/improvements/types.ts`, `src/domain/improvements/topics.ts`, `src/domain/improvements/granularity.ts`, `src/domain/improvementRegistry.ts`, `src/domain/__tests__/granularity.test.ts`, `src/domain/__tests__/ledgerContract.test.ts`, `src/domain/improvements/README.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `EXTRACTION_INVENTORY.md`, `vite.config.ts`, `src/domain/improvements/claims/IMP-450.json`, `src/domain/improvements/entries/imp-450.ts`, `src/domain/improvements/prose/imp-450.ts`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+## 2026-12-02 — A Failed Save Says Why
+Why:        A save that fails on a full phone must tell the user what to do — open Recovery & Backups, switch photos to Compact, free space — and leave a record support can read.…
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/persistenceFailureReporting.test.tsx`, `src/storage/cloudAppFolderSync.ts`, `src/storage/__tests__/cloudAppFolderSync.test.ts`, `src/domain/improvements/claims/IMP-452.json`, `src/domain/improvements/entries/imp-452.ts`, `src/domain/improvements/prose/imp-452.ts`, `docs/plans/handoff-error-logging.yaml`, `IMPROVEMENTS.md`
 Status:     active

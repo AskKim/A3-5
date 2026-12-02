@@ -8,11 +8,11 @@
     "improvement-registry",
     "ledger-prose"
   ],
-  "dataChunkKiB": 1405,
+  "dataChunkKiB": 1416,
   "dataPrecacheKiB": 0,
   "boot": {
     "maxChunks": 30,
-    "maxKiB": 1261,
+    "maxKiB": 1262,
     "chunks": [
       "calendarExport",
       "capturedIdeasStore",
