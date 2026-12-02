@@ -30,20 +30,14 @@ export const IMP_303: ImprovementEntry = {
     {
       filePath: 'GEMINI.md',
       requiredSubstrings: ['not a stopping point'],
-      rationale:
-        'Without this the execution policy reads as permission to halt at every milestone again.',
     },
     {
       filePath: 'prompts/resume_backlog_plan_prompt.md',
       requiredSubstrings: ['not a stopping point'],
-      rationale:
-        'The resume workflow is where the checkpoint wording used to make a green milestone end the run.',
     },
     {
       filePath: 'docs/plans/suggestions-backlog.md',
       requiredSubstrings: ['not a global rule'],
-      rationale:
-        'The gate must say it is the owner intake rule, or agents keep treating an open handoff as a lock on unrelated repair work.',
     },
   ],
 };

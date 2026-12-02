@@ -35,14 +35,10 @@ export const IMP_238: ImprovementEntry = {
         'deferredMediaSampleNames',
         'companion HerdBoss Photos .ZIP',
       ],
-      rationale:
-        'The two folder paths are the regression for the shared-photo defect; the deferred-sample list and the missing-archive warning are the counters that stop a lost photo from being silent.',
     },
     {
       filePath: 'src/domain/importers/herdBossImporter.ts',
       requiredSubstrings: ['claimedByOtherAnimal'],
-      rationale:
-        'Removing this guard silently restores one image being staged onto two animals as their primary photo, which no other test notices.',
     },
     {
       filePath: 'vitest.config.ts',
@@ -50,8 +46,6 @@ export const IMP_238: ImprovementEntry = {
         "'src/domain/**': { statements:",
         'thresholds: {',
       ],
-      rationale:
-        'The domain floors this slice raised, and the global floors it measured against, pinned once in the newest entry so a later ratchet edits one place; older entries carry shape tokens.',
     },
   ],
 };

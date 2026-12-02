@@ -29,6 +29,7 @@ name the command on a disagreeing pair. A claim that never became an entry is sw
 `IMP_<NNN>`, then `npm run regen:entries` (also part of `regen:ledgers`) rewrites `entries/index.ts`
 (`NEW_ENTRIES`, spread after the frozen parts) and the folder README. Never edit `entries/index.ts` by
 hand and never append to `registry-part-05.ts`.
+- An invariant's explanation lives in `improvements/rationales.ts`, never inline: `verify:improvements` caps inline rationale bytes at 0, and a key that resolves no invariant is counted as a stale explanation.
 - **One entry per outcome, not per step.** A slice of a refactor that is already logged (same
   `category`, overlapping `files`, target still `active`) is folded into that newest entry's `files`
   and `invariants` and named in its `summary` rather than taking a new id; a day of small fixes is one

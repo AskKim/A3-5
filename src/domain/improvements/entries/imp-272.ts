@@ -37,15 +37,11 @@ export const IMP_272: ImprovementEntry = {
         'togglePinSpeciesLandingAction',
         'setSnapshot((prev) => (prev ? { ...prev, settings: updated } : prev))',
       ],
-      rationale:
-        'The ref alone is not enough: settings must also reach the rendered tree, and the one line that does it is easy to lose in a rewrite.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ['useSettingsActions({'],
       forbiddenSubstrings: ['const updateSettingsInternal = useCallback('],
-      rationale:
-        'A second inline settings-writer would drift from the tested protocol (rev bump, outbox diff, both snapshot copies).',
     },
   ],
 };

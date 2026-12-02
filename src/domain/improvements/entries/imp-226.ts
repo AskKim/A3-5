@@ -27,8 +27,6 @@ export const IMP_226: ImprovementEntry = {
     {
       filePath: 'src/components/DevelopmentScreen.tsx',
       requiredSubstrings: ['mountedRef.current = false', 'if (!mountedRef.current) return;'],
-      rationale:
-        'Both async refreshers set state after an await; without the guard a resolved promise can dispatch into an environment that no longer exists, which is exactly the unhandled rejection the coverage run caught.',
     },
   ],
 };

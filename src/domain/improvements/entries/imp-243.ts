@@ -23,14 +23,10 @@ export const IMP_243: ImprovementEntry = {
     {
       filePath: 'vite.config.ts',
       requiredSubstrings: ['globIgnores', "'**/improvement-registry-*.js'", "'**/rationales-*.js'"],
-      rationale:
-        'The exclusion is the saving; dropping either pattern puts ~700 KiB of ledger prose back into every install.',
     },
     {
       filePath: 'src/sw.ts',
       requiredSubstrings: ['diagnostics-chunks', 'CacheFirst'],
-      rationale:
-        'Without the runtime route the excluded chunks would be uncacheable, so the panel would need a network on every open rather than only the first.',
     },
   ],
 };

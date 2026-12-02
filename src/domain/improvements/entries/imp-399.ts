@@ -45,26 +45,18 @@ export const IMP_399: ImprovementEntry = {
     {
       filePath: 'scripts/handoff-sync.ts',
       requiredSubstrings: ['--allow-unlanded', 'origin/main', 'baseSha'],
-      rationale:
-        'Unlanded commits are a failure by default at handoff start and at every block boundary, with `--allow-unlanded` as the only named exception, and the baseSha comparison is what names a claim main has moved past; drop either and the check only reports the happy path.',
     },
     {
       filePath: 'scripts/plan-claim.ts',
       requiredSubstrings: ['syncBeforeClaim', 'baseSha'],
-      rationale:
-        'A claim is the moment a handoff starts, so the refusal has to live there rather than in prose: without it, a plan is claimed from a stale tree and its steps describe code main already changed.',
     },
     {
       filePath: 'AGENTS.md',
       requiredSubstrings: ['Sync at each block boundary', 'npm run handoff:sync', 'block boundary'],
-      rationale:
-        'The canonical wording sits beside the landing authority: block-boundary landing is the behaviour, `handoff:sync` is the check every platform copy names.',
     },
     {
       filePath: 'scripts/verify-agent-config.ts',
       requiredSubstrings: ["id: 'block-landing'"],
-      rationale:
-        'Eight platform copies repeat the rule; the gate is what fails when one of them drops the sync step and starts landing a whole handoff at the end again.',
     },
   ],
 };

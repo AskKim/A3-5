@@ -26,7 +26,7 @@ Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, 
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (320 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (321 improvements).
 
 ## Topics
 
@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (450)
+## Logged Improvements (454)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1239,7 +1239,8 @@ npm run lint && npm run build
 - `tsconfig.json` must contain `"noImplicitAny": true`, `"strictFunctionTypes": true`, `"useUnknownInCatchVariables": true`, `"noFallthroughCasesInSwitch": true` — *Targeted strict TypeScript checks must remain enabled to catch implicit-any and untyped catch regressions before release.*
 - `src/engine/codecs/archiveAndCsvUtils.ts` must contain `Date.UTC(1899, 11, 30 + serial)` — *Excel serial date decoding must use explicit Date.UTC calendar offset math instead of raw millisecond addition.*
 - `src/hooks/workspaceStore/useBackupFileTransfers.ts` must contain `import('../../domain/importers/conflictResolver')` — *The conflict resolver is cold code; the platform import keeps importing it lazily from the slice it lives in.*
-- `src/hooks/workspaceStore/useCollectionActions.ts` must contain `import('../../domain/economicsLedger')`, `import('../../domain/clientCrm')` — *The ledger and CRM modules must stay dynamic imports wherever their caller lives, or the cold-start split this entry protects is lost.*
+- `src/hooks/workspaceStore/collectionFinanceActions.ts` must contain `import('../../domain/economicsLedger')` — *The economics ledger stays a dynamic import where the dress-out calculation runs; loading it eagerly would put the ledger math back in the cold-start bundle this entry exists to…*
+- `src/hooks/workspaceStore/collectionClientRegisterActions.ts` must contain `import('../../domain/clientCrm')` — *The CRM module is only needed when a client register is written, so it has to stay a dynamic import in whichever slice file the client writes live in now.*
 - `src/hooks/workspaceStore/useSyncActions.ts` must contain `import('../../domain/p2pSyncProtocol')` — *The P2P protocol module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
 - `src/hooks/workspaceStore/useShowAndFeedActions.ts` must contain `import('../../domain/feedInventory')` — *The feed inventory module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
 - `src/hooks/workspaceStore/useTaskCalendarActions.ts` must contain `import('../../domain/scheduler')` — *The scheduler module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.*
@@ -1267,7 +1268,7 @@ npm run lint && npm run build
 - `src/domain/inputSanitization.ts` must contain `sanitizeSafeExternalHttpUrl` — *Showcase website links must enforce strict http/https protocol sanitization.*
 - `src/domain/breederShowcase.ts` must contain `buildBreederShowcaseResult`, `generateBreederShowcaseHtml`, `buildBreederShowcaseFileName` — *Pure TypeScript zero-server showcase HTML + stock sheet generator must stay decoupled from DOM.*
 - `src/domain/exporters/registry.ts` must contain `breeder-showcase-html`, `buildBreederShowcaseResult` — *Import/Export Hub exporter registry must retain breeder-showcase-html.*
-- `src/domain/workspaceBackupParsing.ts` must contain `breederEmail`, `askingPriceCents` — *The per-family backup reader is the only place the for-sale listing survives a round trip, so it has to keep reading `breederEmail` and `askingPriceCents` out of the raw JSON, or…*
+- `src/domain/workspaceBackupParsing.ts` must contain `breederEmail`, `askingPriceCents` — *The per-family reader is the only place the marketplace fields survive a restore, so it has to keep reading breederEmail and askingPriceCents or a restored herd loses every live…*
 - `src/storage/webSqliteAdapter.ts` must contain `SQLITE_SCHEMA_VERSION`, `for_sale`, `asking_price_cents` — *SQLite schema v7+ must persist and migrate For-Sale columns and contact settings atomically.*
 - `src/components/AnimalEditorModal.tsx` must contain `askingPriceInput`, `saleNotes` — *Animal editor must expose For-Sale toggle, asking price, and buyer-facing listing notes.*
 - `src/components/SettingsAndSyncScreen.tsx` must contain `breederEmail`, `showcaseTagline` — *Barn settings must expose public showcase contact info and catalog tagline.*
@@ -4276,6 +4277,16 @@ Why:        Make the outbox envelope one construction, so a new entity write can
 Changed:    `src/domain/syncOutbox.ts`, `src/hooks/workspaceStore/useEntityAdapters.ts`, `src/hooks/workspaceStore/useSpeciesProfileWrites.ts`, `src/hooks/workspaceStore/useTaskCalendarActions.ts`, `src/domain/__tests__/buildDiffEnvelope.test.ts`, `src/domain/improvements/entries/imp-462.ts`, `src/domain/improvements/prose/imp-462.ts`, `src/domain/improvements/claims/IMP-462.json`
 Status:     active
 
+## 2026-12-02 — A New Field Must Be Classified Before It Multiplies
+Why:        The owner asked for every remaining cleanup idea to be executed, and warned about the one failure that has repeatedly made this log worse: it runs away in size whenever a field is added to it.…
+Changed:    `src/domain/improvements/registryBudget.ts`, `src/domain/improvements/budget.json`, `src/domain/__tests__/registryBudget.test.ts`, `scripts/verify-improvements.ts`, `src/domain/improvements/README.md`, `src/domain/improvements/claims/IMP-465.json`, `src/domain/improvements/entries/imp-465.ts`, `src/domain/improvements/prose/imp-465.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — Every Explanation Lives In The Lazy Map, And The Registry Cannot Take It Back
+Why:        The owner asked for the remaining cleanup in the improvement system to be carried out, and warned that every earlier attempt to shrink it was undone by the next field.…
+Changed:    `src/domain/improvements/entries/imp-001.ts`, `src/domain/improvements/entries/imp-453.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/rationales.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/__tests__/registryBudget.test.ts`, `src/domain/improvements/README.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-466.json`, `src/domain/improvements/entries/imp-466.ts`, `src/domain/improvements/prose/imp-466.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
 ## 2026-12-02 — Getting Started And One-Click Sample Data
 Why:        The owner’s memo said the sample workspace is a testing convenience, not the new-user experience: a new keeper chooses, and sample and real records never mix silently.…
 Changed:    `src/components/GettingStartedScreen.tsx`, `src/components/SampleDataNotice.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/WipedStorageRecoveryModal.tsx`, `src/components/routes/home.tsx`, `src/components/settingsScreenStoreProps.ts`, `src/App.tsx`, `src/domain/onboarding.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/workspaceStore/useSpeciesDataActions.ts`, `src/hooks/workspaceStore/useBackupFileTransfers.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/hooks/workspaceStore/storeFacades.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/sampleSeedSnapshot.ts`, `src/components/__tests__/gettingStarted.render.test.tsx`, `src/components/__tests__/tierARecoveryAndEditor.render.test.tsx`, `src/domain/__tests__/onboarding.test.ts`, `src/domain/improvements/claims/IMP-469.json`, `src/domain/improvements/entries/imp-469.ts`, `src/domain/improvements/prose/imp-469.ts`, `IMPROVEMENTS.md`, `MODULES.md`
@@ -4294,4 +4305,14 @@ Status:     active
 ## 2026-12-02 — The Hub`s Encrypted Exports, Delta Guards And Folder Sync Are Tested
 Why:        The hub is the one screen where the whole herd leaves the device, and its plain download and restore handlers were the only paths with a test: every passphrase branch, the photos archive, the caution panel`s own fallback and the entire…
 Changed:    `src/components/__tests__/importExportHubBackupRestore.render.test.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/domain/improvements/rationales.ts`, `EXTRACTION_INVENTORY.md`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-476.json`, `src/domain/improvements/entries/imp-476.ts`, `src/domain/improvements/prose/imp-476.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — A Failed Save, Unreadable Import, Lost Read And Silent Bridge Say So
+Why:        The 2026-12-01 audit found 103 silent catches that no test executed, and these four slices were the ones where silence costs the user something they can see: a save that did not happen, animals missing after an import, a delta re-sent from…
+Changed:    `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/persistenceFailureReporting.test.tsx`, `src/domain/importers/herdBossImporter.ts`, `src/domain/__tests__/herdBossImporter.test.ts`, `src/storage/localSyncChannels.ts`, `src/storage/opfsStorage.ts`, `src/storage/capturedIdeasStore.ts`, `src/storage/storageProtection.ts`, `src/engine/storage/opfsStream.ts`, `src/hooks/useLastRouteMemory.ts`, `src/storage/weatherForecast.ts`, `src/storage/__tests__/silentReadFailures.test.ts`, `src/engine/bridge/platformBridge.ts`, `src/engine/bridge/__tests__/platformBridgeFailureDiagnostics.test.ts`, `src/native/pedigreeBridge.ts`, `src/native/pedigreeBridge.test.ts`, `src/storage/reminderScheduler.ts`, `src/storage/__tests__/reminderScheduler.test.ts`, `src/app/ports/incomingFile.tsx`, `src/app/ports/__tests__/incomingFilePort.test.ts`, `docs/agent/SILENT_CATCH_REASONS.md`, `src/domain/improvements/claims/IMP-481.json`, `src/domain/improvements/entries/imp-481.ts`, `src/domain/improvements/prose/imp-481.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Make Every Module Hidability A Gate, Not A Habit
+Why:        After the audit answered "which other route-less modules ship code a staying screen imports?", the owner asked for every finding to become a handoff — including the rule that a newly created module must be constructed so the hider can…
+Changed:    `src/app/moduleHiderIds.ts`, `src/app/moduleSharedCode.ts`, `src/app/adminModuleReference.ts`, `src/app/README.md`, `src/app/__tests__/moduleHidability.test.ts`, `src/app/__tests__/hiddenOmissionPlan.test.ts`, `scripts/module-hidability.ts`, `scripts/verify-module-hidability.ts`, `scripts/hidden-omission-plan.ts`, `scripts/prerender.ts`, `scripts/siteIdentity.ts`, `scripts/verify-hidden-omission.ts`, `scripts/verify-hidden-builds.ts`, `scripts/verify-indexability.ts`, `vite.config.ts`, `package.json`, `.github/workflows/ci.yml`, `AGENTS.md`, `docs/agent/AGENT_READING_MAP.md`, `scripts/README.md`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/entries/imp-482.ts`, `src/domain/improvements/prose/imp-482.ts`, `src/domain/improvements/claims/IMP-482.json`, `IMPROVEMENTS.md`
 Status:     active

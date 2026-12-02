@@ -37,20 +37,14 @@ export const IMP_142: ImprovementEntry = {
     {
       filePath: 'src/domain/backupVault.ts',
       requiredSubstrings: ["from '@engine/binaryEncoding'"],
-      rationale:
-        'The vault must import encoding helpers straight from the engine module; the domain re-export that used to sit in between is gone.',
     },
     {
       filePath: 'src/domain/importers/universalPedigreeImporter.ts',
       requiredSubstrings: ["from '@engine/codecs/archiveAndCsvUtils'"],
-      rationale:
-        'Importers read archive/CSV helpers from the engine codec module, which is what makes the domain layer droppable later.',
     },
     {
       filePath: 'EXTRACTION_INVENTORY.md',
       requiredSubstrings: ['retired in IMP-142'],
-      rationale:
-        'The inventory must not advertise deleted shims as available entry points.',
     },
   ],
 };

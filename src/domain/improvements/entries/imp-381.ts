@@ -24,14 +24,10 @@ export const IMP_381: ImprovementEntry = {
     {
       filePath: 'scripts/registry-entries.ts',
       requiredSubstrings: ['claimIsPublished', 'origin/main', 'FETCH_HEAD'],
-      rationale:
-        'The check is only real while it reads a fetched remote ref; dropping either ref turns an unpublished claim back into a silent one.',
     },
     {
       filePath: 'scripts/improvement-id.ts',
       requiredSubstrings: ['NOT RESERVED YET'],
-      rationale:
-        'The claim command has to say the file protects nothing locally; the quiet "push before writing" line was the wording this session read past twice.',
     },
   ],
   rejected:

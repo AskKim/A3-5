@@ -34,14 +34,10 @@ export const IMP_155: ImprovementEntry = {
     {
       filePath: 'src/components/ImportExportHubScreen.tsx',
       requiredSubstrings: ['getDiagnosticsPort'],
-      rationale:
-        'The import hub raises async-error toasts; it must do so through the port rather than importing the log store.',
     },
     {
       filePath: 'src/components/PrintPreviewModal.tsx',
       requiredSubstrings: ['getDiagnosticsPort'],
-      rationale:
-        'Print failures are logged and toasted through the port, which keeps the modal renderable in tests without the offline log store.',
     },
   ],
 };

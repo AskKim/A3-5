@@ -23,8 +23,6 @@ export const IMP_203: ImprovementEntry = {
     {
       filePath: 'scripts/verify-android.ts',
       requiredSubstrings: ["'android.permission.INTERNET'", "'android.permission.POST_NOTIFICATIONS'"],
-      rationale:
-        'The permission footprint is a literal allowlist, so the parked lock can only add USE_BIOMETRIC by editing this list deliberately — a manifest permission added without that edit fails the gate instead of shipping silently.',
     },
   ],
 };

@@ -26,25 +26,18 @@ export const IMP_087: ImprovementEntry = {
     {
       filePath: 'scripts/verify-chunk-graph.ts',
       requiredSubstrings: ['chunk-cycle-allowlist', 'no new circular chunk imports', 'STATIC_IMPORT_RE'],
-      rationale:
-        'The gate must exist, keep its ratchet file, and keep ignoring dynamic imports while inspecting static ones.',
     },
     {
       filePath: 'package.json',
       requiredSubstrings: ['"verify:chunks"'],
-      rationale: 'The gate needs a stable npm entry point for CI and the sweep.',
     },
     {
       filePath: '.github/workflows/ci.yml',
       requiredSubstrings: ['npm run verify:chunks'],
-      rationale:
-        'CI must run the chunk gate on the real build output; running it locally without a fresh dist proves nothing.',
     },
     {
       filePath: '.github/workflows/deploy-pages.yml',
       requiredSubstrings: ['verify:chunks'],
-      rationale:
-        'The Pages workflow can deploy without CI, so it must run the chunk gate on the bundle it is about to publish.',
     },
   ],
 };

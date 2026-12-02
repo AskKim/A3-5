@@ -33,15 +33,11 @@ export const IMP_264: ImprovementEntry = {
       filePath: 'src/App.tsx',
       requiredSubstrings: ['ROUTES.herd'],
       forbiddenSubstrings: ["setRoute('home')", "setRoute('settings')", "route === 'importExport'"],
-      rationale:
-        'The map is the fix and a bare route id at a call site is the regression: one entry plus one constant is what keeps a renamed screen from type-checking into an empty page.',
     },
     {
       filePath: 'src/components/routes/index.tsx',
       requiredSubstrings: ['export const ROUTES = {'],
       forbiddenSubstrings: ["setRoute('home')", "setRoute('settings')", "route === 'importExport'"],
-      rationale:
-        'The map is the fix and a bare route id at a call site is the regression: one entry plus one constant is what keeps a renamed screen from type-checking into an empty page.',
     },
   ],
 };

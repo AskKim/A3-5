@@ -35,8 +35,6 @@ export const IMP_129: ImprovementEntry = {
         'entry.decidedOn && entry.version',
         'superseded by ${entry.supersededBy}',
       ],
-      rationale:
-        'Prompts must opt in without a Supersedes line and keep the shared `superseded by <entry>` status, or the two ledgers diverge again.',
     },
     {
       filePath: 'src/domain/ledgerContract.ts',
@@ -45,8 +43,6 @@ export const IMP_129: ImprovementEntry = {
         'superseded(?: by \\S.*)?',
         'omit for a first version',
       ],
-      rationale:
-        'The shape gate must require only the fields every kept prompt version has, and the header must say Supersedes is optional.',
     },
   ],
 };

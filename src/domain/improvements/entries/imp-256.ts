@@ -33,14 +33,10 @@ export const IMP_256: ImprovementEntry = {
         'At least one species must remain in your workspace.',
         'Moved 2 animals to Sheep.',
       ],
-      rationale:
-        'The two refusals are what protects a barn from losing a species with records and from losing its last species; the migration receipt is the only confirmation that the right animals moved.',
     },
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ["'src/hooks/**': { statements: ", "'src/engine/**': { statements: "],
-      rationale:
-        'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
     },
   ],
 };

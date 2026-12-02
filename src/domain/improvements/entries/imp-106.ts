@@ -29,15 +29,11 @@ export const IMP_106: ImprovementEntry = {
         'stripPhotoBlobsForSync',
         'isPrimary: !hasPrimary && idx === 0',
       ],
-      rationale:
-        'Photo binaries must never enter the sync log, and the primary rule must stay one-per-animal — both are silent corruption when they drift.',
     },
     {
       filePath: 'src/hooks/workspaceStore/useEntityAdapters.ts',
       requiredSubstrings: ["from './usePhotoMutations'"],
       forbiddenSubstrings: ['const deleteAnimalPhoto = useCallback('],
-      rationale:
-        'Re-inlining delete would separate the primary-promotion step from the delete, leaving an animal with no cover photo.',
     },
     {
       filePath: 'src/hooks/__tests__/photoMutations.test.ts',
@@ -45,8 +41,6 @@ export const IMP_106: ImprovementEntry = {
         'promotes the next sibling when the primary is deleted',
         'never creates a second primary',
       ],
-      rationale:
-        'Those two are the invariants a future “simplify photos” edit is most likely to break.',
     },
   ],
 };

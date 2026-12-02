@@ -29,15 +29,11 @@ export const IMP_098: ImprovementEntry = {
         'SYNC_RESOLUTION_ENGINE',
         'syncOperationsHydratedRef',
       ],
-      rationale:
-        'The hydrated check is what stops resolution from replacing the in-memory op log with a stale reloaded one; removing it silently drops operations from the sync index.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ["from './workspaceStore/useSyncConflictResolution'"],
       forbiddenSubstrings: ['const resolveSyncConflict = useCallback('],
-      rationale:
-        'Resolution rewrites snapshot and op log together; re-inlining it invites a caller that does only one of the two.',
     },
     {
       filePath: 'src/hooks/__tests__/syncConflictResolution.test.ts',
@@ -45,8 +41,6 @@ export const IMP_098: ImprovementEntry = {
         'loads the operation log when it is not hydrated yet',
         'reports a failure without marking the conflict resolved',
       ],
-      rationale:
-        'Those are the two ways this path can corrupt sync state: stale op-log replacement and a half-applied resolution marked clean.',
     },
   ],
 };

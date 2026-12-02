@@ -29,26 +29,18 @@ export const IMP_374: ImprovementEntry = {
     {
       filePath: 'scripts/verify-sweep-parity.ts',
       requiredSubstrings: ['Phase 1', 'SWEEP_ONLY', 'the full-sweep table', 'sweepRows'],
-      rationale:
-        'The third leg is only real while it reads the Phase 1 section, can name the one gate the sweep runs that CI does not, and reports drift in the table rather than in a list nobody opens.',
     },
     {
       filePath: 'AGENTS.md',
       requiredSubstrings: ['| 8c | Hidden modules |', 'with the full suite running once inside'],
-      rationale:
-        'The hidden-module gate needs its own row because no aggregate covers it, and the aggregate row must keep saying that the suite runs once inside `verify:coverage` — that sentence is the instruction the deleted row used to contradict.',
     },
     {
       filePath: 'src/domain/__tests__/sweepParity.test.ts',
       requiredSubstrings: ['npm test', 'verify:hidden-omission', 'is not satisfied by prose'],
-      rationale:
-        'The two failures this leg exists for — a gate CI runs with no step, and a second suite run — are only trustworthy while a test proves the check fails on them, and the prose case is what makes the command-cell rule load-bearing.',
     },
     {
       filePath: 'scripts/README.md',
       requiredSubstrings: ['never names a gate CI runs'],
-      rationale:
-        'The gate table is where a sweep author learns what the check does; it claimed the sweep-document comparison before the code made it, and now has to keep describing it.',
     },
   ],
 };

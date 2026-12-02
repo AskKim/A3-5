@@ -33,25 +33,21 @@ export const IMP_265: ImprovementEntry = {
     {
       filePath: 'src/domain/models.ts',
       requiredSubstrings: ['export function parseIsoUtcMs', 'Number.isFinite(ms) ? ms : null'],
-      rationale: 'One parser, one contract: `null` for anything that is not a real calendar date.',
     },
     {
       filePath: 'src/domain/reportGenerators.ts',
       requiredSubstrings: ['parseIsoUtcMs'],
       forbiddenSubstrings: ['function parseIsoUtcMs('],
-      rationale: 'A local copy here is what dropped `.trim()` and split report ranges from analytics.',
     },
     {
       filePath: 'src/domain/growthAnalytics.ts',
       requiredSubstrings: ['parseIsoUtcMs'],
       forbiddenSubstrings: ['function parseIsoUtcMs('],
-      rationale: 'Growth charts must read the same date contract as reports, not a copy.',
     },
     {
       filePath: 'src/domain/pedigreeAnalytics.ts',
       requiredSubstrings: ['parseIsoUtcMs'],
       forbiddenSubstrings: ['function parseIsoUtcMs('],
-      rationale: 'Pedigree age maths must read the same date contract as reports, not a copy.',
     },
   ],
 };

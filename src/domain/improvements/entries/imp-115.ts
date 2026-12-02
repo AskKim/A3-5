@@ -21,14 +21,10 @@ export const IMP_115: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ["provider: 'v8'", 'thresholds:'],
-      rationale:
-        'A provider without thresholds reports coverage and enforces nothing — the exact state this entry replaces.',
     },
     {
       filePath: 'package.json',
       requiredSubstrings: ['verify:coverage'],
-      rationale:
-        'The floor only holds if the pipeline runs it.',
     },
   ],
 };

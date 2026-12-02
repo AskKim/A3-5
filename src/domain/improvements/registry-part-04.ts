@@ -113,8 +113,6 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         // The route-scoped outbox hydration moved into the shell-effects slice (IMP-324).
         filePath: 'src/hooks/workspaceStore/useWorkspaceShellEffects.ts',
         requiredSubstrings: ['usesSyncOperationsRoute'],
-        rationale:
-          'The outbox is hydrated only on the routes that render it; the guard follows the predicate into the slice so the scope cannot be lost.',
       },
       {
         // The pre-restore inspection moved with its import path into the backup file slice (IMP-293).
@@ -170,42 +168,34 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ["import('../../domain/importers/conflictResolver')"],
       },
       {
-        // The ledger and CRM modules moved into the collection slice with IMP-282.
-        filePath: 'src/hooks/workspaceStore/useCollectionActions.ts',
-        requiredSubstrings: [
-          "import('../../domain/economicsLedger')",
-          "import('../../domain/clientCrm')",
-        ],
-        rationale:
-          'The ledger and CRM modules must stay dynamic imports wherever their caller lives, or the cold-start split this entry protects is lost.',
+        // The ledger and CRM modules moved into the collection slice with IMP-282, and the split
+        // family files (IMP-478-style) carried the dynamic imports with them.
+        filePath: 'src/hooks/workspaceStore/collectionFinanceActions.ts',
+        requiredSubstrings: ["import('../../domain/economicsLedger')"],
+      },
+      {
+        filePath: 'src/hooks/workspaceStore/collectionClientRegisterActions.ts',
+        requiredSubstrings: ["import('../../domain/clientCrm')"],
       },
       {
         // The P2P protocol moved into the sync slice with IMP-282.
         filePath: 'src/hooks/workspaceStore/useSyncActions.ts',
         requiredSubstrings: ["import('../../domain/p2pSyncProtocol')"],
-        rationale:
-          'The P2P protocol module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
       },
       {
         // Feed inventory moved into the show/feed slice with IMP-282.
         filePath: 'src/hooks/workspaceStore/useShowAndFeedActions.ts',
         requiredSubstrings: ["import('../../domain/feedInventory')"],
-        rationale:
-          'The feed inventory module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
       },
       {
         // The scheduler moved into the task slice with IMP-276; it must stay a dynamic import there.
         filePath: 'src/hooks/workspaceStore/useTaskCalendarActions.ts',
         requiredSubstrings: ["import('../../domain/scheduler')"],
-        rationale:
-          'The scheduler module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
       },
       {
         // `bench` moved into the care-log slice with IMP-274; it must stay a dynamic import there.
         filePath: 'src/hooks/workspaceStore/useCareLogActions.ts',
         requiredSubstrings: ["import('../../domain/bench')"],
-        rationale:
-          'The bench module must stay a dynamic import wherever its caller lives, or the cold-start split this entry protects is lost.',
       },
       {
         filePath: 'src/storage/offThreadWorkerClient.ts',
@@ -374,8 +364,6 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       {
         filePath: 'src/components/settingsScreenStoreProps.ts',
         requiredSubstrings: ['onOpenHealthReference'],
-        rationale:
-          'Settings lost its own launcher attribute when the props moved into a builder (IMP-393); without this pin the health library could quietly stop being offered from Settings while every species screen still compiles.',
       },
       {
         filePath: 'src/components/SpeciesDashboardScreen.tsx',

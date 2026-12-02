@@ -37,15 +37,11 @@ export const IMP_297: ImprovementEntry = {
         'export function buildHerdScreenProps',
         "from '../hooks/workspaceStore/storeFacades'",
       ],
-      rationale:
-        'The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the herd registry.',
     },
     {
       filePath: 'src/components/routes/index.tsx',
       requiredSubstrings: ['ROUTE_VIEWS'],
       forbiddenSubstrings: ['requestedConflictFocusNonce={store.requestedHerdConflictNonce}'],
-      rationale:
-        'The shell passes the builder its sources, not the herd registry attributes; the hand-wired block coming back is the state this entry replaces.',
     },
     {
       filePath: 'src/components/__tests__/speciesDashboardStoreProps.test.tsx',
@@ -53,8 +49,6 @@ export const IMP_297: ImprovementEntry = {
         'toHaveBeenCalledWith(SPECIES',
         'showHomeSummaryGrid: false }, { silent: true }',
       ],
-      rationale:
-        'The species forwarding and the silent settings patch are the two wrappers a type cannot protect; the test is what stops them drifting.',
     },
   ],
 };

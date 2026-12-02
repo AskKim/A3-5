@@ -38,15 +38,11 @@ export const IMP_280: ImprovementEntry = {
         'afterSave: async ({ row: task, prev, snapshot: currentSnapshot })',
         'export function downloadOfflineIcsForTasksAction',
       ],
-      rationale:
-        'The calendar hand-off only exists on a new dated chore; loosening that condition would re-offer every saved chore to the calendar, and the export path must stay one shared function.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ['useBreedingAndTasks({'],
       forbiddenSubstrings: ['const saveTask = useCallback('],
-      rationale:
-        'A second inline task save would drop the calendar hand-off or the queue/revision/outbox order the controller guarantees.',
     },
   ],
 };

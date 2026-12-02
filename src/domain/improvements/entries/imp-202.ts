@@ -29,14 +29,10 @@ export const IMP_202: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'"],
-      rationale:
-        'The component floors are pinned once, by the newest registry entry; this entry only asserts the gate still declares a components area, so the editor suite cannot outlive the ratchet it earned.',
     },
     {
       filePath: 'src/components/__tests__/animalEditor.deep.render.test.tsx',
       requiredSubstrings: ['Offload to OPFS /archives', 'Confirm Over-Capacity & Save', 'Yes, Delete'],
-      rationale:
-        'The offload prompt, the capacity confirmation and the two-step delete are the irreversible paths this suite exists to protect.',
     },
   ],
 };

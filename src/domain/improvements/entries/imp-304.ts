@@ -36,15 +36,11 @@ export const IMP_304: ImprovementEntry = {
         'export function buildDevelopmentScreenProps',
         "from '../hooks/workspaceStore/storeFacades'",
       ],
-      rationale:
-        'The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the developer console.',
     },
     {
       filePath: 'src/components/routes/development.tsx',
       requiredSubstrings: ['buildDevelopmentScreenProps({'],
       forbiddenSubstrings: ['onRepairDatabaseHealth={store.runHealthCheckAndRepair}'],
-      rationale:
-        'The shell passes the builder its sources; the repair, purge and reset buttons must keep their one mapping, not a second hand-wired block.',
     },
   ],
 };

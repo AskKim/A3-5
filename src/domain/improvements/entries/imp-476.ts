@@ -89,8 +89,6 @@ export const IMP_476: ImprovementEntry = {
         'Blocked empty backup export',
         'upload at most 50 per batch',
       ],
-      rationale:
-        'The envelope format, the folder-sync control, the empty-backup refusal and the delta batch cap are the four behaviours a breeder actually relies on when a backup leaves or returns; a rewrite that drops one of these cases leaves the passphrase and sync paths dark again.',
     },
     {
       filePath: 'src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx',
@@ -99,14 +97,10 @@ export const IMP_476: ImprovementEntry = {
         'High memory usage detected, clearing photo cache',
         'Array buffer allocation failed',
       ],
-      rationale:
-        'The pause reporter and the heap monitor are the two guards that never surfaced in a test: asserting the toast and the log level keeps a paused write from being reported as a failed one, and the allocation-failure case keeps a memory error from being reported as a generic write error.',
     },
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ["'src/components/**': { statements: 65", 'branches: 57', 'lines: 67'],
-      rationale:
-        'The newest entry pins the measured components floor; older entries keep the shape token so the next ratchet edits one place. A floor is raised only in the commit that adds the tests earning it.',
     },
   ],
 };

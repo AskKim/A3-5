@@ -45,8 +45,6 @@ export const IMP_404: ImprovementEntry = {
         'OPEN_STEP_PATTERN',
         'renderOwnerChecksRegion',
       ],
-      rationale:
-        'The three legs are the whole currency contract: owner-check wording, the prompt copy it mirrors, and a tracked plan that still has open work. Removing any one turns the page back into prose nobody checks.',
     },
     {
       filePath: 'src/domain/humanAttentionRegister.ts',
@@ -55,14 +53,10 @@ export const IMP_404: ImprovementEntry = {
         'HUMAN_REGISTER_OWNER_CHECKS',
         'HUMAN_OWNER_CHECKS_START',
       ],
-      rationale:
-        'The reviewed date, the owner-check export and its generated-region markers are what the page reads and the gate re-renders; deleting the markers turns the one-edit wording change back into two copies that drift.',
     },
     {
       filePath: 'src/components/AdminScreen.tsx',
       requiredSubstrings: ['HumanAttentionRegisterPage', 'Human attention'],
-      rationale:
-        'The entry point is the Admin tool card. Removing it leaves an unreachable page and a dead lazy import in the admin chunk.',
     },
   ],
   rejected:

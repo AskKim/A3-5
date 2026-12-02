@@ -30,14 +30,10 @@ export const IMP_240: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'"],
-      rationale:
-        'This entry carries the current component floors; without them the species editor suite could be deleted while the gate still passed at the old, lower numbers.',
     },
     {
       filePath: 'src/components/__tests__/speciesEditorModal.deep.render.test.tsx',
       requiredSubstrings: ['Save Breed Override', 'Remove Empty Species', 'Confirm Remove Horse'],
-      rationale:
-        'The breed-override save, the empty-species removal gate and the confirmed delete are the three writes that change schedules or remove a species; a renamed button should fail the suite rather than let those paths go unexercised.',
     },
   ],
 };

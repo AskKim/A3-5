@@ -43,8 +43,6 @@ export const IMP_332: ImprovementEntry = {
         "state: 'unclaimed'",
         "state: 'orphan-claim'",
       ],
-      rationale:
-        'The window and the two contradiction states are the whole rule; loosening any of them silently turns a stale marker back into a live hold.',
     },
     {
       filePath: 'scripts/verify-plans.ts',
@@ -53,20 +51,14 @@ export const IMP_332: ImprovementEntry = {
         'quiet.push({ file, label: hold[1], ageHours: verdict.ageHours });',
         '[verify:plans] QUIET',
       ],
-      rationale:
-        'Reading the claim beside the marker, and pushing a stale one into `quiet` instead of `held`, is what makes the count mean someone is on it rather than someone wrote a line.',
     },
     {
       filePath: 'scripts/plan-claim.ts',
       requiredSubstrings: ["case 'touch':", 'setHeldBy(plan, mine)', 'heartbeatAt: now'],
-      rationale:
-        'The marker and the claim are written by one command and refreshed by one command, so the two cannot drift the way a hand-edited pair would.',
     },
     {
       filePath: 'GEMINI.md',
       requiredSubstrings: ['plans:claim', 'quiet=<n>'],
-      rationale:
-        'An agent that never reads the claim command leaves unclaimed markers behind, which the gate then refuses — the protocol has to name the command, not just the key.',
     },
   ],
 };

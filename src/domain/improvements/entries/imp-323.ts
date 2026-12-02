@@ -33,32 +33,22 @@ export const IMP_323: ImprovementEntry = {
     {
       filePath: 'prompts/preflight/uni/scripts/preflight-log.mjs',
       requiredSubstrings: ['PHASE_A_EXIT', 'PHASE_B_EXIT', 'PHASE_REARMED', 'phaseStatus'],
-      rationale:
-        'The writer is the fix: without these the exit fields exist only as prose and the gate reads a state no runner wrote.',
     },
     {
       filePath: 'prompts/preflight/uni/scripts/sweep-status.mjs',
       requiredSubstrings: ['phaseStatus', 'nextMissingStepId'],
-      rationale:
-        'Phase completeness and the next runnable step are answered in one place, so the writer, the reader and the release guard cannot disagree.',
     },
     {
       filePath: 'prompts/preflight/uni/scripts/state-facts.mjs',
       requiredSubstrings: ['phaseAScopeHash', 'anchorSummary', 'retiredStepIds'],
-      rationale:
-        'Both scripts import these facts; a second copy is how the writer and reader drift apart again.',
     },
     {
       filePath: 'src/domain/__tests__/preflightPhasePassthrough.test.ts',
       requiredSubstrings: ['PHASE_A_EXIT', 'PHASE_REARMED', 'sweep_incomplete'],
-      rationale:
-        'The pass-through claim is only real if a test drives the actual script and reads the state it wrote.',
     },
     {
       filePath: 'prompts/preflight/uni/pf-launcher-uni.md',
       requiredSubstrings: ['Written by the tool'],
-      rationale:
-        'The launcher must stop asking a runner to hand-edit the state, or it reintroduces the gap the writer closed.',
     },
   ],
 };

@@ -30,8 +30,6 @@ export const IMP_215: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'"],
-      rationale:
-        'This entry carries the current component floors; without them the diagnostics suite could be deleted while the gate still passed at the old, lower numbers.',
     },
     {
       filePath: 'src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx',
@@ -40,8 +38,6 @@ export const IMP_215: ImprovementEntry = {
         'Continue Despite Low Quota',
         'Include photos',
       ],
-      rationale:
-        'The rebuild phrase gate, the quota caution and the photo-inclusion checkbox are the three consent points that decide whether private data leaves the device or a destructive rebuild runs.',
     },
   ],
 };

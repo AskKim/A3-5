@@ -33,26 +33,18 @@ id: 'IMP-359',
           'still exports a real SQLite file from memory',
           'imports raw SQLite bytes into a second ephemeral tab',
         ],
-        rationale:
-          'Mode detection, a usable export and a working restore are the three promises Private Browsing makes to a breeder.',
       },
       {
         filePath: 'src/storage/webSqliteAdapter.ts',
         requiredSubstrings: ['isEphemeralMode()', 'ephemeralMode = true'],
-        rationale:
-          'The suite exists to pin the ephemeral branch; if the flag or its setter disappears the tests would silently exercise the disk path instead.',
       },
       {
         filePath: 'vitest.config.ts',
         requiredSubstrings: ["'src/storage/**': { statements:", "'src/hooks/**': { statements:"],
-        rationale:
-          'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet.',
       },
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
-        rationale:
-          'Shape token, not a number: IMP-349 owns the current ceiling, so the next ratchet edits one place rather than history.',
       },
     ],
 };

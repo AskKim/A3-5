@@ -33,14 +33,10 @@ export const IMP_259: ImprovementEntry = {
         'Purged 0 browser cache(s) & 0 service worker(s) and reset DB connection (1 animals intact).',
         'Could not restore factory defaults: disk full',
       ],
-      rationale:
-        'The repair receipt is the only confirmation that fixes were applied without data loss, the purge receipt is the only statement of what survived a cache wipe, and the failed-reset message is what proves a refused factory reset leaves the barn intact.',
     },
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ["'src/hooks/**': { statements: ", "'src/engine/**': { statements: "],
-      rationale:
-        'Shape tokens, not numbers: the newest entry that raises a floor owns its value, so an older pin would break the next ratchet. Deleting the block is what this catches.',
     },
   ],
 };

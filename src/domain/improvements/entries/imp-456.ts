@@ -50,20 +50,14 @@ export const IMP_456: ImprovementEntry = {
     {
       filePath: 'src/domain/routePaths.ts',
       requiredSubstrings: ['isRouteLandingPath', 'routeNameFromPathname'],
-      rationale:
-        'Both are live: `src/sw.ts` imports them for the landing redirect, so the audit kept them while deleting the alias beside them.',
     },
     {
       filePath: 'src/engine/primitives/sanitization.ts',
       requiredSubstrings: ['sanitizeSingleLineText', 'sanitizePlainText'],
-      rationale:
-        'The sanitizers callers actually use stay; removing the unused helper must not take the live ones with it.',
     },
     {
       filePath: 'src/app/pedigreeAppWiring.ts',
       requiredSubstrings: ['createPedigreeStorageRuntime', 'renderPedigreeQrSvg'],
-      rationale:
-        'The wiring entry points that are still referenced must survive a future purge of this file.',
     },
   ],
 };

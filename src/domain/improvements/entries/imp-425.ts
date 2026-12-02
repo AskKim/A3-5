@@ -49,20 +49,14 @@ export const IMP_425: ImprovementEntry = {
         '/boot/first-paint.css',
         'PRERENDER_INTRO_START',
       ],
-      rationale:
-        'The two external tags and the prerender marker are the whole split: a missing script tag loses the crash screen, a missing stylesheet ships an unstyled first paint, and a missing marker stops `scripts/prerender.ts` from emitting the twelve crawlable pages.',
     },
     {
       filePath: 'public/boot/guard.js',
       requiredSubstrings: ['pedigree_boot_crash_ts', 'MAX_CRASHES', '.pedigree-static-intro'],
-      rationale:
-        'The moved file must still own the crash-window bookkeeping and the static-intro cleanup; an extraction that keeps the tag but drops these is a silently weaker boot guard.',
     },
     {
       filePath: 'public/boot/first-paint.css',
       requiredSubstrings: ['.pedigree-preflight-card', '.pedigree-static-intro'],
-      rationale:
-        'Both first-paint surfaces are styled here — the no-JavaScript card and the crawlable introduction — so this sheet is what keeps them readable before React runs.',
     },
   ],
 };

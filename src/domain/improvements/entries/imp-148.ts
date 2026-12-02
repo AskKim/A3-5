@@ -29,14 +29,10 @@ export const IMP_148: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', 'src/components/**', 'src/domain/**'],
-      rationale:
-        'The ratchet is the only automated guard that the feed/judge/editor/importer gains cannot be spent by an untested module; the numeric floors live in the newest ratchet entry.',
     },
     {
       filePath: 'src/components/__tests__/animalEditor.render.test.tsx',
       requiredSubstrings: ['Save ${speciesProfile.name}', 'Cancel', 'onSave'],
-      rationale:
-        'The editor is the only write path for animal records; a suite that stops asserting the save draft or the cancel path would leave that path unverified.',
     },
   ],
 };

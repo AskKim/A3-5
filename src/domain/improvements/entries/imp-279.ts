@@ -39,15 +39,11 @@ export const IMP_279: ImprovementEntry = {
         'export async function assignAnimalToCageAction',
       ],
       forbiddenSubstrings: ["from '../../hooks/useWorkspaceStore'"],
-      rationale:
-        'The conflict and location writes must stay plain port-driven functions that never import the store they were split out of, or the test path and the store path drift apart again.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ['useEntityAdapters({'],
       forbiddenSubstrings: ['const ignoreAnimalConflicts = useCallback('],
-      rationale:
-        'A second inline conflict handler would write the animal without the summary recomputation the slice owns.',
     },
   ],
 };
