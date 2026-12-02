@@ -10,19 +10,19 @@ REMOTE: BLOCKED (no `GH_TOKEN` / private repository) — every workflow's conclu
 is unread here. `gh run list --commit <sha>` with a token is what unblocks it; a green local run is
 never a substitute for it.
 
-DIST: 8.5 MiB in `dist/`, 38 top-level entries, 146 precache entries / 5859.03 KiB (build output;
-`verify:chunks` measures 146 entries / 5904 KiB on the same tree). No previous release report
+DIST: 8.6 MiB in `dist/`, 38 top-level entries, 145 precache entries / 5831.96 KiB (build output;
+`verify:chunks` measures 145 entries / 5877 KiB on the same tree). No previous release report
 exists to compare against, so there is no delta yet.
 
-CHUNKS: PASS — 115 chunks, 635 static edges, 0 distinct cycles; largest code chunk 586 KiB
-(`PromptsDirectoryScreen-CE9A5o-S.js`); boot 30 chunks / 1262 KiB. IMP-427's pinned tokens
-(`chunkCount` 115, `staticEdges` 635) match the measured graph: the earlier 118/645 reading was
-stale after the concurrent merges removed chunks and edges, and this run re-recorded the same
-115/635 with `verify-chunk-graph.ts --write-budget`.
+CHUNKS: PASS — 114 chunks, 630 static edges, 0 distinct cycles; largest code chunk 591 KiB
+(`PromptsDirectoryScreen-CJq_rFpJ.js`); boot 30 chunks / 1261 KiB. IMP-427's pinned tokens
+(`chunkCount` 114, `staticEdges` 630) match the measured graph; the merge-raised largest chunk and
+precache were re-recorded with `verify-chunk-graph.ts --write-budget` in the commit that measured
+them.
 
-HIDDEN: PASS — no hidden module owns a screen; 146/146 precache entries, 115/115 chunks; 1 hidden
+HIDDEN: PASS — no hidden module owns a screen; 145/145 precache entries, 114/114 chunks; 1 hidden
 payload left in `dist/` (6800 KiB, `ocr`), which is the tesseract worker asset and is deliberately
-precached.
+precached, and 1 module stub replaced code.
 
 REFLOW-BROWSER: PASS — 24/24 measurements in 21.2 s with 0 retries: 12 link-openable routes at
 320x512@2x and 640x512@2x, every one rendered rather than blank, answered to its own
