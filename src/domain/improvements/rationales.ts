@@ -571,7 +571,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'SQLite shows table and idempotent schema migration must persist and normalize results_json.',
   'IMP-041#src/hooks/useWorkspaceStore.ts#1':
     'Store show save/delete mutations must normalize results and reconcile Animal.legsCount deltas atomically.',
-  'IMP-041#src/domain/reportGenerators.ts#1':
+  'IMP-041#src/domain/reportGenerators/reports/stockReports.ts#1':
     'Male/Female reports must aggregate show wins, points, combined legs, and Grand Champion progress automatically.',
   'IMP-041#src/domain/binderSections.ts#1':
     'Binder must include structured show placements, judge notes, E-Leg cert numbers, and E-Leg photo thumbnails.',
@@ -3346,6 +3346,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-522#scripts/verify-silent-catches.ts#1': "The check is one invariant of IMP-522 (`The Silent-Catch Rule Covers The Tooling Too`): it names the tokens that keep that promise in `scripts/verify-silent-catches.ts`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-522#scripts/silent-catch-baseline.json#1': "The check is one invariant of IMP-522 (`The Silent-Catch Rule Covers The Tooling Too`): it names the tokens that keep that promise in `scripts/silent-catch-baseline.json`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-522#docs/agent/SILENT_CATCH_REASONS.md#1': "The check is one invariant of IMP-522 (`The Silent-Catch Rule Covers The Tooling Too`): it names the tokens that keep that promise in `docs/agent/SILENT_CATCH_REASONS.md`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-541#src/components/ShellModals.tsx#1':
+    'The header overflow popover must keep one typed deps object and one component in ShellModals, so the boot-locked entry file stays small and the popover cannot drift back into it.',
+  'IMP-541#src/App.tsx#1':
+    'The entry file must mount the popover through one AppHeaderOverflowMenu element with a headerOverflowDeps object, which is what keeps src/App.tsx under the boot-entry lock.',
   "IMP-539#src/components/ShellModals.tsx#1": "The check is one invariant of IMP-539 (`The Shell Dialogs Live In ShellModals, Not The Boot-Locked App`): `export interface AppShellModalDeps {` and `export function AppShellModals({ deps }: { deps: AppShellModalDeps })` in src/components/ShellModals.tsx are the whole point of the move — one typed deps object and one component — so the dialogs cannot drift back into the boot-locked entry file.",
   "IMP-539#src/App.tsx#1": "The check is one invariant of IMP-539 (`The Shell Dialogs Live In ShellModals, Not The Boot-Locked App`): `<AppShellModals deps={shellModalDeps} />` in src/App.tsx proves the boot-locked entry renders one element and hands over one deps object, which is what keeps `src/App.tsx` small enough to stay under the boot-entry lock.",
   "IMP-029#src/components/SpeciesHubBlocks.tsx#1": "The check is one invariant of IMP-029 (`Breeding Lab & Master Task List Refinements`): `completeBreedingTaskWithOutcome` in src/components/SpeciesHubBlocks.tsx is the post-birth recalculation path the entry added, so the token proves the breeding task still closes through it after the block left the screen.",
