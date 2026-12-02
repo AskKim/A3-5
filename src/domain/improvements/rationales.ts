@@ -3579,4 +3579,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The route table must read the deep-link allowlist and module status or it misdescribes who can open a route.",
   'IMP-566#docs/knowledge/09-evaluation-and-review.md#1':
     "The evidence chapter is the record of what ran and what did not; both audience halves must stay.",
+  'IMP-573#src/storage/pwaUpdateManager.ts#1': "The check and the registration init are the two seams this slice closes; a rename leaves them dark again.",
+  'IMP-573#docs/agent/COVERAGE_DARK_LINES.md#1': "The note must keep the unreachable list and the reason each line cannot be reached, so the next agent re-measures none of them.",
+  'IMP-573#vitest.config.ts#1': "The floors are the ratchet itself: they must stay derived from the measured run (measured − 1) rather than lowered when a slice is hard.",
+  'IMP-573#src/storage/__tests__/pwaUpdateFinalSeams.test.ts#1': "The suite must keep the rejecting-update answer and the no-registration guard, the two quiet seams a user never sees.",
 };
