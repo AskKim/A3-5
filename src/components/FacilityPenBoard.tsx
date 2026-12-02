@@ -13,31 +13,17 @@
  * cage card printing (`IMP-035` / `IMP-036`) for single pens or entire workspace rows.
  */
 
-import {
-  AlertTriangle,
-  Check,
-  CheckCircle2,
-  Edit3,
-  Package,
-  Plus,
-  QrCode,
-  Trash2,
-  UserPlus,
-  Wrench,
-  X,
-} from 'lucide-react';
+import { Package, Plus, QrCode, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CageAssignmentCapacityWarning,
   evaluateCageAssignmentCapacityWarning,
-  normalizeCageLabelKey,
 } from '../domain/alerts';
 import {
   buildCageMaintenanceTaskDraft,
   FacilityBoardFilter,
   FacilityBoardModel,
   FacilityPenCardModel,
-  formatHousingUnitTypeLabel,
   matchesFacilityBoardFilter,
 } from '../domain/facilityBoard';
 import {
@@ -45,8 +31,6 @@ import {
   WorkspaceTask,
   CageLocation,
   FeedBatch,
-  HOUSING_UNIT_TYPES,
-  HousingUnitType,
   SpeciesProfile,
   todayDateIso,
 } from '../domain/models';
@@ -54,6 +38,9 @@ import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock } from '../utils/useAsyncSubmitLock';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { DialogShell } from './DialogShell';
+import { FacilityPenCard } from './facility/FacilityPenCard';
+import type { PendingCageAssignConfirm } from './facility/FacilityPenAssignment';
+import type { CageEditDraft } from './facility/FacilityPenEditDraft';
 
 interface FacilityPenBoardProps {
   speciesProfile: SpeciesProfile;
@@ -79,46 +66,6 @@ interface FacilityPenBoardProps {
   onCloseFullScreen?: () => void;
 }
 
-interface CageEditDraft {
-  label: string;
-  section: string;
-  capacity: string;
-  unitType: HousingUnitType | '';
-  feedLotName: string;
-  feedStockRemaining: string;
-  feedStockUnit: string;
-  feedLowThreshold: string;
-  dailyRationNote: string;
-  maintenanceTaskLabel: string;
-  maintenanceIntervalDays: string;
-  lastMaintenanceDateIso: string;
-  notes: string;
-}
-
-function buildEditDraftFromCage(cage: CageLocation): CageEditDraft {
-  return {
-    label: cage.label,
-    section: cage.section || '',
-    capacity: String(Math.max(1, Number(cage.capacity) || 1)),
-    unitType: cage.unitType || '',
-    feedLotName: cage.feedLotName || '',
-    feedStockRemaining:
-      cage.feedStockRemaining && cage.feedStockRemaining > 0
-        ? String(cage.feedStockRemaining)
-        : '',
-    feedStockUnit: cage.feedStockUnit || 'lbs',
-    feedLowThreshold:
-      cage.feedLowThreshold && cage.feedLowThreshold > 0 ? String(cage.feedLowThreshold) : '',
-    dailyRationNote: cage.dailyRationNote || '',
-    maintenanceTaskLabel: cage.maintenanceTaskLabel || '',
-    maintenanceIntervalDays:
-      cage.maintenanceIntervalDays && cage.maintenanceIntervalDays > 0
-        ? String(cage.maintenanceIntervalDays)
-        : '',
-    lastMaintenanceDateIso: cage.lastMaintenanceDateIso || '',
-    notes: cage.notes || '',
-  };
-}
 
 function parseOptionalPosNum(raw: string): number | undefined {
   const n = Number(raw.trim());
@@ -156,13 +103,8 @@ export function FacilityPenBoard({
   const [editingCageId, setEditingCageId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState<CageEditDraft | null>(null);
   const [scheduleNextTaskOnMaint, setScheduleNextTaskOnMaint] = useState(true);
-  const [pendingCageAssignConfirm, setPendingCageAssignConfirm] = useState<{
-    cageId: string;
-    cageLabel: string;
-    animalId: string;
-    animalName: string;
-    warning: CageAssignmentCapacityWarning;
-  } | null>(null);
+  const [pendingCageAssignConfirm, setPendingCageAssignConfirm] =
+    useState<PendingCageAssignConfirm | null>(null);
 
   const actionLock = useAsyncKeyedLock();
   const highlightScrolledRef = useRef<string | null>(null);
@@ -338,554 +280,34 @@ export function FacilityPenBoard({
     });
   };
 
-  const renderPenCard = (pen: FacilityPenCardModel) => {
-    const { cage, occupancy, maintenance, feed, unitType, openLinkedTasks } = pen;
-    const isHighlighted = highlightedCageId === cage.id;
-    const isEditing = editingCageId === cage.id && editDraft !== null;
-    const cageKey = normalizeCageLabelKey(cage.label);
-    const candidateAnimals = assignableAnimals.filter(
-      (a) => normalizeCageLabelKey(a.cageLocation) !== cageKey
-    );
-    const unassignedCandidates = candidateAnimals.filter((a) => !a.cageLocation.trim());
-    const otherCageCandidates = candidateAnimals.filter((a) => Boolean(a.cageLocation.trim()));
-    const pendingConfirm =
-      pendingCageAssignConfirm?.cageId === cage.id ? pendingCageAssignConfirm : null;
-
-    const accentBorder = occupancy.isOverCapacity
-      ? 'border-l-[var(--workspace-danger)]'
-      : occupancy.isAtCapacity
-        ? 'border-l-[var(--workspace-terracotta)]'
-        : occupancy.occupantCount > 0
-          ? 'border-l-[var(--workspace-sage)]'
-          : 'border-l-[var(--workspace-border)]';
-
-    return (
-      <article
-        key={cage.id}
-        id={`facility-pen-${cage.id}`}
-        className={`rounded-xl border border-l-4 ${accentBorder} ${
-          isHighlighted
-            ? 'border-[var(--workspace-sage)] ring-2 ring-[var(--workspace-sage)]/40 bg-[var(--workspace-sage-tint)]/35'
-            : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)]'
-        } p-3 space-y-2 text-xs transition-colors`}
-      >
-        {/* Top Row: Pen label, unit type, capacity, actions */}
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono font-semibold text-sm text-[var(--workspace-ink)]">
-                {cage.label}
-              </span>
-              <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[10px] font-medium text-[var(--workspace-muted)]">
-                {formatHousingUnitTypeLabel(unitType)}
-              </span>
-              <span
-                className={`font-mono tabular-nums inline-flex items-center gap-1 ${
-                  occupancy.isOverCapacity
-                    ? 'font-semibold text-[var(--workspace-danger)]'
-                    : occupancy.isAtCapacity
-                      ? 'font-semibold text-[var(--workspace-terracotta)]'
-                      : 'text-[var(--workspace-muted)]'
-                }`}
-              >
-                {occupancy.isOverCapacity && (
-                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                )}
-                {occupancy.ratioLabel}
-              </span>
-            </div>
-
-            {isHighlighted && onClearHighlightedCage && (
-              <div className="flex items-center gap-2 text-[11px] text-[var(--workspace-sage)] font-medium">
-                <span>Opened via scanned pen link</span>
-                <button
-                  type="button"
-                  onClick={onClearHighlightedCage}
-                  className="underline hover:opacity-80"
-                >
-                  Dismiss
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="flex items-center gap-0.5 shrink-0">
-            {occupancy.occupants.length > 0 && (
-              <button
-                type="button"
-                onClick={() =>
-                  onPrintCageCardsForAnimals(
-                    occupancy.occupants,
-                    `${cage.label} (${occupancy.occupants.length})`
-                  )
-                }
-                aria-label={`Print QR cage cards for ${cage.label}`}
-                title={`Print QR cage card${occupancy.occupants.length === 1 ? '' : 's'} for ${cage.label}`}
-                className="min-h-[32px] min-w-[32px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-              >
-                <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                if (isEditing) {
-                  setEditingCageId(null);
-                  setEditDraft(null);
-                } else {
-                  setEditingCageId(cage.id);
-                  setEditDraft(buildEditDraftFromCage(cage));
-                }
-              }}
-              aria-label={`Edit ${cage.label} pen details`}
-              title="Edit pen, feedlot & maintenance"
-              className="min-h-[32px] min-w-[32px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-            >
-              <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (editingCageId === cage.id) {
-                  setEditingCageId(null);
-                  setEditDraft(null);
-                }
-                if (pendingCageAssignConfirm?.cageId === cage.id) {
-                  setPendingCageAssignConfirm(null);
-                }
-                onDeleteCage(cage.id);
-              }}
-              aria-label={`Remove location ${cage.label}`}
-              title={`Remove ${cage.label}`}
-              className="min-h-[32px] min-w-[32px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-            >
-              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        {/* Occupant chips */}
-        {occupancy.occupants.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {occupancy.occupants.map((occ) => {
-              const unassignBusy = actionLock.isKeyLocked(`unassign:${occ.id}`);
-              return (
-                <span
-                  key={occ.id}
-                  className="inline-flex items-center gap-1 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2 py-0.5"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onOpenAnimal(occ.id)}
-                    className="font-medium hover:text-[var(--workspace-sage)] hover:underline text-left"
-                  >
-                    {occ.name}
-                    {occ.tattoo ? (
-                      <span className="font-mono text-[10.5px] text-[var(--workspace-muted)] ml-1">
-                        ({occ.tattoo})
-                      </span>
-                    ) : null}
-                  </button>
-                  {onAssignAnimalToCage && (
-                    <button
-                      type="button"
-                      disabled={unassignBusy}
-                      onClick={() => void handleUnassign(cage.id, occ.id)}
-                      aria-label={`Remove ${occ.name} from ${cage.label}`}
-                      title={`Remove ${occ.name} from ${cage.label}`}
-                      className="min-h-[24px] min-w-[24px] rounded text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center disabled:opacity-45"
-                    >
-                      <X className="w-3 h-3" aria-hidden="true" />
-                    </button>
-                  )}
-                </span>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="text-[11px] text-[var(--workspace-muted)] italic">Open / Unassigned</div>
-        )}
-
-        {/* Feedlot Inventory Link */}
-        {feed.hasFeedLink && (
-          <div
-            className={`rounded-lg border px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] ${
-              feed.isLowStock
-                ? 'border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]/60'
-                : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)]'
-            }`}
-          >
-            <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="flex items-center gap-1.5 font-medium text-[var(--workspace-ink)]">
-                <Package className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                <span className="truncate">{feed.feedLotName || 'Linked Feed'}</span>
-                {feed.isLowStock && (
-                  <span className="font-semibold text-[var(--workspace-danger)] shrink-0">
-                    {feed.isDepleted ? 'Out of stock' : 'Low stock'}
-                  </span>
-                )}
-              </div>
-              <div className="text-[10.5px] text-[var(--workspace-muted)] flex flex-wrap gap-x-2">
-                {(feed.stockRemaining > 0 || feed.lowThreshold > 0) && (
-                  <span className="font-mono tabular-nums">{feed.stockSummaryLabel}</span>
-                )}
-                {feed.dailyRationNote && <span>Ration: {feed.dailyRationNote}</span>}
-              </div>
-            </div>
-            {(feed.stockRemaining > 0 || feed.lowThreshold > 0) && (
-              <div className="inline-flex items-center gap-1 shrink-0">
-                <button
-                  type="button"
-                  disabled={actionLock.isKeyLocked(`feed:${cage.id}`) || feed.stockRemaining <= 0}
-                  onClick={() => void handleAdjustFeedStock(cage, -1)}
-                  aria-label={`Decrease feed stock for ${cage.label}`}
-                  className="min-h-[26px] min-w-[26px] rounded border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] font-mono font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-40"
-                >
-                  −1
-                </button>
-                <button
-                  type="button"
-                  disabled={actionLock.isKeyLocked(`feed:${cage.id}`)}
-                  onClick={() => void handleAdjustFeedStock(cage, 1)}
-                  aria-label={`Increase feed stock for ${cage.label}`}
-                  className="min-h-[26px] min-w-[26px] rounded border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] font-mono font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-40"
-                >
-                  +1
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Recurring Maintenance Schedule */}
-        {maintenance.hasSchedule && (
-          <div
-            className={`rounded-lg border px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] ${
-              maintenance.state === 'overdue'
-                ? 'border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)]/75'
-                : maintenance.state === 'due_today' || maintenance.state === 'unlogged'
-                  ? 'border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]/45'
-                  : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)]'
-            }`}
-          >
-            <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="flex items-center gap-1.5 font-medium text-[var(--workspace-ink)]">
-                <Wrench className="w-3.5 h-3.5 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-                <span className="truncate">{maintenance.taskLabel}</span>
-              </div>
-              <div
-                className={`text-[10.5px] font-mono tabular-nums ${
-                  maintenance.state === 'overdue'
-                    ? 'text-[var(--workspace-danger)] font-semibold'
-                    : maintenance.needsAttention
-                      ? 'text-[var(--workspace-terracotta)] font-semibold'
-                      : 'text-[var(--workspace-muted)]'
-                }`}
-              >
-                {maintenance.statusText}
-              </div>
-            </div>
-            <button
-              type="button"
-              disabled={actionLock.isKeyLocked(`maint:${cage.id}`)}
-              onClick={() => void handleLogMaintenanceDone(cage)}
-              className="min-h-[28px] px-2.5 py-1 rounded-md bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1 hover:opacity-95 disabled:opacity-55 shrink-0"
-            >
-              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-              Log Done
-            </button>
-          </div>
-        )}
-
-        {/* Open Linked Tasks Summary */}
-        {openLinkedTasks.length > 0 && (
-          <div className="text-[11px] text-[var(--workspace-muted)] flex items-center gap-1.5">
-            <span className="font-mono font-semibold text-[var(--workspace-ink)]">
-              {openLinkedTasks.length} open task{openLinkedTasks.length === 1 ? '' : 's'}:
-            </span>
-            <span className="truncate">{openLinkedTasks[0].title}</span>
-          </div>
-        )}
-
-        {/* Inline Pen / Feedlot / Maintenance Editor */}
-        {isEditing && editDraft && (
-          <div className="p-2.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2.5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <label className="space-y-0.5">
-                <span className="text-[10.5px] text-[var(--workspace-muted)]">Label *</span>
-                <input
-                  type="text"
-                  value={editDraft.label}
-                  onChange={(e) => setEditDraft({ ...editDraft, label: e.target.value })}
-                  placeholder="Hutch R-09"
-                  className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
-                />
-              </label>
-              <label className="space-y-0.5">
-                <span className="text-[10.5px] text-[var(--workspace-muted)]">Facility Section / Row</span>
-                <input
-                  type="text"
-                  value={editDraft.section}
-                  onChange={(e) => setEditDraft({ ...editDraft, section: e.target.value })}
-                  placeholder="Row A / North Pasture"
-                  className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                />
-              </label>
-              <label className="space-y-0.5">
-                <span className="text-[10.5px] text-[var(--workspace-muted)]">Housing Type</span>
-                <select
-                  value={editDraft.unitType}
-                  onChange={(e) =>
-                    setEditDraft({
-                      ...editDraft,
-                      unitType: e.target.value as HousingUnitType | '',
-                    })
-                  }
-                  className="w-full min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                >
-                  <option value="">Auto-detect</option>
-                  {HOUSING_UNIT_TYPES.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="space-y-0.5">
-                <span className="text-[10.5px] text-[var(--workspace-muted)]">Capacity</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={999}
-                  value={editDraft.capacity}
-                  onChange={(e) => setEditDraft({ ...editDraft, capacity: e.target.value })}
-                  className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
-                />
-              </label>
-            </div>
-
-            <div className="pt-1.5 border-t border-[var(--workspace-border)] space-y-2">
-              <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
-                Feedlot Inventory Link (Optional)
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div className="min-w-0">
-                  <input
-                    type="text"
-                    aria-label="Feed lot or bin name"
-                    list={
-                      feedBatches.length > 0 ? `facility-feed-lot-list-${cage.id}` : undefined
-                    }
-                    value={editDraft.feedLotName}
-                    onChange={(e) => setEditDraft({ ...editDraft, feedLotName: e.target.value })}
-                    placeholder="Feed lot (e.g. 18% Show Pellet - Bin A)"
-                    className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                  />
-                  {feedBatches.length > 0 && (
-                    <datalist id={`facility-feed-lot-list-${cage.id}`}>
-                      {feedBatches.map((b) => {
-                        const lotLabel = b.lotNumber
-                          ? `${[b.brand, b.productName].filter(Boolean).join(' ')} (Lot ${b.lotNumber})`
-                          : [b.brand, b.productName].filter(Boolean).join(' ');
-                        return lotLabel ? <option key={b.id} value={lotLabel} /> : null;
-                      })}
-                    </datalist>
-                  )}
-                </div>
-                <input
-                  type="text"
-                  aria-label="Daily ration note"
-                  value={editDraft.dailyRationNote}
-                  onChange={(e) =>
-                    setEditDraft({ ...editDraft, dailyRationNote: e.target.value })
-                  }
-                  placeholder="Daily ration (e.g. 6 oz/day)"
-                  className="w-full min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                />
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                <input
-                  type="number"
-                  min={0}
-                  step="0.5"
-                  aria-label="Remaining feed stock"
-                  value={editDraft.feedStockRemaining}
-                  onChange={(e) =>
-                    setEditDraft({ ...editDraft, feedStockRemaining: e.target.value })
-                  }
-                  placeholder="Stock qty"
-                  className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
-                />
-                <input
-                  type="text"
-                  aria-label="Feed stock unit"
-                  value={editDraft.feedStockUnit}
-                  onChange={(e) => setEditDraft({ ...editDraft, feedStockUnit: e.target.value })}
-                  placeholder="Unit (lbs/bags)"
-                  className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                />
-                <input
-                  type="number"
-                  min={0}
-                  step="0.5"
-                  aria-label="Low stock alert threshold"
-                  value={editDraft.feedLowThreshold}
-                  onChange={(e) =>
-                    setEditDraft({ ...editDraft, feedLowThreshold: e.target.value })
-                  }
-                  placeholder="Low alert ≤"
-                  className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
-                />
-              </div>
-            </div>
-
-            <div className="pt-1.5 border-t border-[var(--workspace-border)] space-y-2">
-              <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
-                Recurring Maintenance Schedule (Optional)
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input
-                  type="text"
-                  aria-label="Maintenance task label"
-                  value={editDraft.maintenanceTaskLabel}
-                  onChange={(e) =>
-                    setEditDraft({ ...editDraft, maintenanceTaskLabel: e.target.value })
-                  }
-                  placeholder="Sanitize tray & waterer"
-                  className="sm:col-span-2 min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                />
-                <input
-                  type="number"
-                  min={0}
-                  max={365}
-                  aria-label="Maintenance interval in days"
-                  value={editDraft.maintenanceIntervalDays}
-                  onChange={(e) =>
-                    setEditDraft({ ...editDraft, maintenanceIntervalDays: e.target.value })
-                  }
-                  placeholder="Every N days"
-                  className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono tabular-nums"
-                />
-              </div>
-              <label className="flex items-center gap-2 text-[11px] text-[var(--workspace-muted)]">
-                <span>Last done:</span>
-                <input
-                  type="date"
-                  value={editDraft.lastMaintenanceDateIso}
-                  onChange={(e) =>
-                    setEditDraft({ ...editDraft, lastMaintenanceDateIso: e.target.value })
-                  }
-                  className="min-h-[32px] px-2 py-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono text-[var(--workspace-ink)]"
-                />
-              </label>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-1">
-              <button
-                type="button"
-                disabled={actionLock.isKeyLocked(`edit:${cage.id}`)}
-                onClick={() => {
-                  setEditingCageId(null);
-                  setEditDraft(null);
-                }}
-                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={actionLock.isKeyLocked(`edit:${cage.id}`) || !editDraft.label.trim()}
-                onClick={() => void handleSaveEditedCage(cage)}
-                className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-55"
-              >
-                <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                {actionLock.isKeyLocked(`edit:${cage.id}`) ? 'Saving...' : 'Save Pen'}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Quick Occupant Assignment Dropdown */}
-        {onAssignAnimalToCage && candidateAnimals.length > 0 && (
-          <div className="relative">
-            <UserPlus
-              className="w-3.5 h-3.5 text-[var(--workspace-muted)] pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2"
-              aria-hidden="true"
-            />
-            <select
-              value=""
-              disabled={actionLock.isKeyLocked(`assign:${cage.id}`)}
-              aria-label={`Assign animal to ${cage.label}`}
-              onChange={(e) => {
-                const picked = e.target.value;
-                if (picked) {
-                  void handleQuickAssign(cage, picked);
-                }
-              }}
-              className="w-full min-h-[32px] pl-8 pr-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] text-[var(--workspace-ink)] disabled:opacity-55"
-            >
-              <option value="">
-                {actionLock.isKeyLocked(`assign:${cage.id}`)
-                  ? 'Assigning...'
-                  : `+ Assign ${speciesProfile.name} to ${cage.label}...`}
-              </option>
-              {unassignedCandidates.length > 0 && (
-                <optgroup label="Unassigned">
-                  {unassignedCandidates.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                      {a.tattoo ? ` (${a.tattoo})` : ''}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-              {otherCageCandidates.length > 0 && (
-                <optgroup label="Move from another pen">
-                  {otherCageCandidates.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name}
-                      {a.tattoo ? ` (${a.tattoo})` : ''} · in {a.cageLocation}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-            </select>
-          </div>
-        )}
-
-        {/* IMP-028 Soft Over-Capacity Confirmation */}
-        {pendingConfirm && (
-          <div
-            role="alert"
-            className="rounded-lg border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] px-2.5 py-2 space-y-1.5 text-[11px]"
-          >
-            <div className="font-semibold text-[var(--workspace-danger)] flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{pendingConfirm.warning.headline}</span>
-            </div>
-            <p className="text-[var(--workspace-ink)]">{pendingConfirm.warning.detail}</p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={actionLock.isKeyLocked(`assign:${cage.id}`)}
-                onClick={() => void handleConfirmOverCapacityAssign()}
-                className="min-h-[28px] px-2.5 py-1 rounded-md bg-[var(--workspace-danger)] text-white font-semibold disabled:opacity-55"
-              >
-                Assign Anyway
-              </button>
-              <button
-                type="button"
-                onClick={() => setPendingCageAssignConfirm(null)}
-                className="min-h-[28px] px-2.5 py-1 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
-      </article>
-    );
-  };
+  const renderPenCard = (pen: FacilityPenCardModel) => (
+    <FacilityPenCard
+      key={pen.cage.id}
+      pen={pen}
+      highlightedCageId={highlightedCageId}
+      onClearHighlightedCage={onClearHighlightedCage}
+      editingCageId={editingCageId}
+      setEditingCageId={setEditingCageId}
+      editDraft={editDraft}
+      setEditDraft={setEditDraft}
+      pendingCageAssignConfirm={pendingCageAssignConfirm}
+      setPendingCageAssignConfirm={setPendingCageAssignConfirm}
+      assignableAnimals={assignableAnimals}
+      feedBatches={feedBatches}
+      speciesProfile={speciesProfile}
+      actionLock={actionLock}
+      onOpenAnimal={onOpenAnimal}
+      onPrintCageCardsForAnimals={onPrintCageCardsForAnimals}
+      onDeleteCage={onDeleteCage}
+      onAssignAnimalToCage={onAssignAnimalToCage}
+      handleUnassign={handleUnassign}
+      handleLogMaintenanceDone={handleLogMaintenanceDone}
+      handleAdjustFeedStock={handleAdjustFeedStock}
+      handleQuickAssign={handleQuickAssign}
+      handleConfirmOverCapacityAssign={handleConfirmOverCapacityAssign}
+      handleSaveEditedCage={handleSaveEditedCage}
+    />
+  );
 
   const boardContent = (
     <div className="space-y-3">

@@ -3391,4 +3391,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`stage-web-assets.sh`, `Step 3: Package the thin Android APK shell`) are what keep that promise in `android-wrapper/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-531#docs/HUMAN_ACK.md#1':
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`prompts/preflight/uni/run/release-recovery.md`) are what keep that promise in `docs/HUMAN_ACK.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-533#src/components/SpeciesHubBlocks.tsx#1':
+    "The check is one invariant of IMP-533 (`The Hub Block Map Is One Module Over One Typed Deps`): these tokens (`export interface SpeciesHubBlockDeps {`, `export function SpeciesHubBlockMap({`, `} = deps;`) keep the moved blocks a pure renderer that reads every value from one typed object, so a block cannot reach into screen state the map was not given. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-533#src/components/SpeciesDashboardScreen.tsx#1':
+    "The check is one invariant of IMP-533 (`The Hub Block Map Is One Module Over One Typed Deps`): `hubBlockDeps` and the block-order list stay with the screen, so the extraction moved rendering only and the screen still decides what each block receives and in what order. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-534#src/components/__tests__/printPreviewCopyFailure.render.test.tsx#1':
+    "The check is one invariant of IMP-534 (`Component Failure Arms Show The User What Failed`): the copy-failure arm must keep rendering `Could Not Copy Summary`, because a rejection swallowed in a catch leaves a keeper pressing Copy with nothing on screen saying it failed. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-534#src/components/__tests__/animalPhotoGalleryHydrationFailure.render.test.tsx#1':
+    "The check is one invariant of IMP-534 (`Component Failure Arms Show The User What Failed`): the gallery hydration-failure arm must keep rendering `Could not load full photo`, so a restored record with an unreadable photo says so instead of showing an empty frame. It is evaluated with the entry and never added as a second copy of the same check.",
 };

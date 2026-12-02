@@ -204,6 +204,12 @@ describe('Stage B storage & network resilience (IMP-023)', () => {
         EncryptedSyncPassphraseError
       );
 
+      // A wrong passphrase is the decrypt failure the parser wraps, not a fall-through to plain
+      // JSON: the caller has to see PASSPHRASE_INCORRECT rather than a parse error.
+      await expect(
+        parseDeltaFileTextAsync(encryptedDeltaJson, 'wrong-pass')
+      ).rejects.toMatchObject({ code: 'PASSPHRASE_INCORRECT' });
+
       const decryptedDelta = await parseDeltaFileTextAsync(
         encryptedDeltaJson,
         'worker-pass-42'
