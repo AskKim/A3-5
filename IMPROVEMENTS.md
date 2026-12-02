@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (524)
+## Logged Improvements (525)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3338,4 +3338,10 @@ Status:     active
 Id:         IMP-558
 Why:        A boot that recovers, a link that points at a deleted pen and a background repair all happen before the owner reads a word — so the sentences they see when something went wrong have to be exactly the ones this suite pins.
 Changed:    `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/__tests__/startupHydrationRemainder.test.ts`, `docs/plans/handoff-coverage-startup-hydration.yaml`, `src/domain/improvements/claims/IMP-558.json`, `src/domain/improvements/entries/imp-558.ts`, `src/domain/improvements/prose/imp-558.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Project Describes Itself, and the Dev Preview Is Styled
+Id:         IMP-566
+Why:        Let a new reader (person or assistant) understand the whole project from one document that cannot quietly go stale, and let a developer trust that the preview they are styling is the app they will ship.
+Changed:    `vite.config.ts`, `scripts/knowledge-base.ts`, `KNOWLEDGE_BASE.md`, `docs/knowledge/02-frontend.md`, `docs/knowledge/09-evaluation-and-review.md`, `src/domain/improvements/entries/imp-566.ts`, `src/domain/improvements/prose/imp-566.ts`, `src/domain/improvements/claims/IMP-566.json`
 Status:     active

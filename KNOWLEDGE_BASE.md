@@ -104,14 +104,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1448 TypeScript/TSX/CSS files, 248,970 lines.
+- **Source files:** 1450 TypeScript/TSX/CSS files, 249,077 lines.
 - **Tests:** 357 test files, 91,274 lines, run by Vitest.
-- **Module split:** 1448 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1378 content-specific modules.
+- **Module split:** 1450 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1380 content-specific modules.
 - **npm scripts:** 70 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1108 | 110,654 |
+| `src/domain/` | 1110 | 110,761 |
 | `src/components/` | 129 | 76,121 |
 | `src/storage/` | 37 | 19,699 |
 | `src/hooks/` | 64 | 17,716 |
@@ -132,16 +132,16 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Group | Modules | Share |
 | --- | --- | --- |
 | Engine foundation (`src/engine/`) | 37 | 2.6% |
-| Non-content features (`src/features/`) | 21 | 1.5% |
+| Non-content features (`src/features/`) | 21 | 1.4% |
 | Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1108 | 76.5% |
+| Domain engines (`src/domain/`) | 1110 | 76.6% |
 | App composition (`src/app/`) | 35 | 2.4% |
 | Storage adapters (`src/storage/`) | 37 | 2.6% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 64 | 4.4% |
 | UI screens (`src/components/`) | 129 | 8.9% |
 | Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1448 | 100% |
+| **Total** | 1450 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1286,10 +1286,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 456 entries and renders 403 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 457 entries and renders 404 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-02 | The Project Describes Itself, and the Dev Preview Is Styled |
 | 2026-12-02 | The Boot Path Says What Happened |
 | 2026-12-02 | The Herd List Derives In Its Own Module |
 | 2026-12-02 | The Genetics Remainder Reads Like The Screen |
@@ -1301,7 +1302,6 @@ The registry holds 456 entries and renders 403 contract-shaped, dated ledger ent
 | 2026-12-02 | The HerdBoss Importer Is Its Entry, Its Vocabulary And Its Three Passes |
 | 2026-12-02 | The Last Species Name Their Varieties |
 | 2026-12-02 | The Sync Outbox Splits Into Its Diffing And Merge Halves |
-| 2026-12-02 | One Dependency List For Both Delta-Sync Callbacks |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 
@@ -1384,7 +1384,15 @@ npm wrapper; neither affects the build, which succeeded.
 4. **Generated-document freshness is the real drift risk.** `MODULES.md`, `IMPROVEMENTS.md`,
    `EXTRACTION_INVENTORY.md` and the human-ack register are renders. They are gated, so they cannot
    silently drift, but they must never be hand-edited. This knowledge base follows the same pattern.
-5. **The dev preview was unstyled (real, fixed).** `stubViteHmrClientPlugin` in `vite.config.ts`
+5. **One merged test tripped its own layer gate (real, fixed).** A test that arrived with
+   `origin/main` in `src/features/ics-calendar/__tests__/icsLineFolding.test.ts` imported its subject
+   through `'../icsBuilder'`. The cross-feature rule in `alpha3ModularWiring.test.ts` forbids every
+   `../` import from a feature (except the shared `featureModule.interface`), so the check reported a
+   sibling-feature import that was really the feature's own builder. The import now uses the feature's
+   public barrel (`@features/ics-calendar`), which the rule allows by design; the check was correct to
+   fire and the test was the thing out of convention. `origin/main` was red on this one file before
+   this pass landed; nothing else failed.
+6. **The dev preview was unstyled (real, fixed).** `stubViteHmrClientPlugin` in `vite.config.ts`
    answers `/@vite/client` with a hand-written module so the deliberately disabled HMR client cannot
    open dead WebSockets. Its `updateStyle`/`removeStyle` were `noop`, but Vite's dev CSS transform
    injects every imported sheet through exactly that function, so the document kept only

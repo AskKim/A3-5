@@ -3511,4 +3511,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-555#src/storage/webSqliteAdapter.ts#1': "IMP-555's check: the adapter extends the extracted base class, keeps `withLockedWrite`, and leaves no `save*` body behind.",
   'IMP-555#src/storage/webSqliteEntityWrites.ts#1': "IMP-555's check: the entity writes, helpers and abstract lock surface live in the base class, which never imports the adapter.",
 
+  'IMP-566#vite.config.ts#1':
+    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green.",
+  'IMP-566#scripts/knowledge-base.ts#1':
+    "The route table must read the deep-link allowlist and module status or it misdescribes who can open a route.",
+  'IMP-566#docs/knowledge/09-evaluation-and-review.md#1':
+    "The evidence chapter is the record of what ran and what did not; both audience halves must stay.",
 };
