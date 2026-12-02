@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (472)
+## Logged Improvements (476)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3026,4 +3026,28 @@ Status:     active
 Id:         IMP-503
 Why:        Keep the per-species test view in one place, so a change to `ActiveSpeciesData` cannot leave ten drifting fixtures that compile but quietly disagree.
 Changed:    `src/components/__tests__/activeSpeciesDataFixture.ts`, `src/components/__tests__/clientCrm.render.test.tsx`, `src/components/__tests__/clientCrm.deep.render.test.tsx`, `src/components/__tests__/screensSmoke.render.test.tsx`, `src/components/__tests__/reportsJournalBench.render.test.tsx`, `src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx`, `src/components/__tests__/speciesPanels.render.test.tsx`, `src/components/__tests__/speciesDashboardHub.render.test.tsx`, `src/components/__tests__/moduleGating.render.test.tsx`, `src/components/__tests__/judgeNotebook.render.test.tsx`, `src/components/__tests__/economicsLedger.render.test.tsx`, `src/components/__tests__/pedigreeExplorer.render.test.tsx`, `src/components/__tests__/journalScreen.deep.render.test.tsx`, `src/components/__tests__/feedLedger.render.test.tsx`, `src/components/__tests__/breedingScreen.deep.render.test.tsx`, `src/components/__tests__/herdRegistry.render.test.tsx`, `src/domain/improvements/entries/imp-503.ts`, `src/domain/improvements/prose/imp-503.ts`, `src/domain/improvements/claims/IMP-503.json`
+Status:     active
+
+## 2026-12-02 — The Bridge Diagnostics Channel Reaches A Reader
+Id:         IMP-505
+Why:        A diagnostic channel that only writes is worse than no channel: it looks like coverage. The audit found 105 reporting catches whose bodies the suite never executed, and the ones that report through this bridge could not be seen even when…
+Changed:    `src/engine/bridge/platformBridge.ts`, `src/native/pedigreeBridge.ts`, `src/app/pedigreeAppWiring.ts`, `src/app/__tests__/bridgeDiagnosticDelivery.test.ts`, `docs/plans/handoff-error-reporting.yaml`, `src/domain/improvements/claims/IMP-505.json`, `src/domain/improvements/entries/imp-505.ts`, `src/domain/improvements/prose/imp-505.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Storage Failures Stop Reporting Into A Void
+Id:         IMP-506
+Why:        The pre-upgrade backup is the action a breeder runs before trusting an update with a season of records. A mirror that silently did not happen means "restore from the in-app vault" would come back empty exactly when it is needed, and the…
+Changed:    `src/storage/opfsStorage.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, `src/storage/__tests__/opfsVaultCorruption.test.ts`, `src/hooks/__tests__/syncOrchestration.test.tsx`, `docs/plans/handoff-error-reporting.yaml`, `src/domain/improvements/claims/IMP-506.json`, `src/domain/improvements/entries/imp-506.ts`, `src/domain/improvements/prose/imp-506.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Every Persistence Failure Path Has A Test That Produces It
+Id:         IMP-507
+Why:        An untested failure path is a promise nobody checks. The toast, the diagnostic ring and the "your data is safe" language all depend on these arms running, and the only way to know they still run is a test that makes the write fail on…
+Changed:    `src/hooks/__tests__/breeding.test.ts`, `src/hooks/__tests__/careLogActions.test.ts`, `src/hooks/__tests__/taskAndCareLogWrites.test.tsx`, `src/hooks/__tests__/animalsCrud.test.ts`, `src/hooks/__tests__/entityAdapters.test.ts`, `src/hooks/__tests__/photoMutations.test.ts`, `src/hooks/__tests__/reservationSale.test.ts`, `src/hooks/__tests__/speciesDataActions.test.ts`, `src/hooks/__tests__/speciesProfileWrites.test.ts`, `src/hooks/__tests__/syncOrchestration.test.tsx`, `docs/plans/handoff-error-reporting.yaml`, `src/domain/improvements/claims/IMP-507.json`, `src/domain/improvements/entries/imp-507.ts`, `src/domain/improvements/prose/imp-507.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — A Silent Catch Has To Write Down Its Reason
+Id:         IMP-508
+Why:        A rule in a document is a suggestion. The audit had to measure the tree by hand to learn that nearly half the silent catches had no reason written down, which means the next reader has to do the same work to judge whether a swallowed error…
+Changed:    `scripts/verify-silent-catches.ts`, `scripts/silent-catch-baseline.json`, `package.json`, `.github/workflows/ci.yml`, `AGENTS.md`, `docs/agent/SILENT_CATCH_REASONS.md`, `docs/agent/AGENT_READING_MAP.md`, `scripts/README.md`, `docs/plans/handoff-error-reporting.yaml`, `src/domain/improvements/claims/IMP-508.json`, `src/domain/improvements/entries/imp-508.ts`, `src/domain/improvements/prose/imp-508.ts`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active

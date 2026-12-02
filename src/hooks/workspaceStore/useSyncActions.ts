@@ -420,7 +420,12 @@ export function useSyncActions(deps: SyncActionsDeps) {
           kind: 'pre_upgrade',
           appVersion: CURRENT_APP_VERSION,
           note: `Pre-upgrade verified (${verification.checksumSha256.slice(0, 12)})`,
-        }).catch(() => null);
+        }).catch((error: unknown) => {
+          // The downloaded JSON above is the keeper's copy; this is the in-app OPFS mirror, so a
+          // failure narrows recovery instead of losing the backup. Report it and carry on.
+          reportPersistenceFailure('mirror the pre-upgrade backup into the OPFS vault', error);
+          return null;
+        });
         await refreshVaultAndArchives();
       }
       if (mirroredNative) {

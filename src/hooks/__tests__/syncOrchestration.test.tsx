@@ -599,6 +599,29 @@ describe('pre-upgrade safety backup', () => {
     );
   });
 
+  it('reports a failed OPFS mirror instead of dropping the safety copy silently', async () => {
+    opfs.supported.mockReturnValue(true);
+    opfs.save.mockRejectedValue(new Error('OPFS quota exceeded'));
+    files.downloadText.mockResolvedValue(undefined);
+    const h = createHarness({ snapshot: { animals: [makeAnimal('animal-1')] } });
+    (h.deps.mirrorSnapshotToNativeVaultIfWrapped as ReturnType<typeof vi.fn>).mockResolvedValue(
+      false
+    );
+
+    const result = await h.actions.createAndVerifyPreUpgradeBackup();
+
+    // The downloaded JSON is the keeper's copy, so the export still succeeds; the in-app mirror is
+    // what failed, and before this the failure was dropped by `.catch(() => null)`.
+    expect(result?.verified).toBe(true);
+    expect(h.reportPersistenceFailure).toHaveBeenCalledWith(
+      'mirror the pre-upgrade backup into the OPFS vault',
+      expect.any(Error)
+    );
+    expect(h.notify).toHaveBeenCalledWith(
+      expect.stringContaining('Verified Pre-Upgrade Safety Backup saved')
+    );
+  });
+
   it('returns null without a snapshot and reports a failed download', async () => {
     const empty = createHarness({ noSnapshot: true });
     await expect(empty.actions.createAndVerifyPreUpgradeBackup()).resolves.toBeNull();

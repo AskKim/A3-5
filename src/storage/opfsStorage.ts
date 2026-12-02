@@ -355,8 +355,12 @@ async function readVaultIndex(backupsDir: OpfsDirectoryHandle): Promise<VaultBac
             Boolean(item && typeof item === 'object' && typeof item.key === 'string' && typeof item.fileName === 'string')
         );
       }
-    } catch {
+    } catch (error) {
       // Unreadable vault index: treat it as absent and self-heal from the backups directory below, never as an empty backup list
+      reportLostOpfsRead(
+        'Vault index could not be parsed; rebuilding it from the backups directory',
+        error
+      );
     }
   }
 

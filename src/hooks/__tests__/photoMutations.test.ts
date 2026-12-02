@@ -144,6 +144,23 @@ describe('setPrimaryAnimalPhotoAction', () => {
     await setPrimaryAnimalPhotoAction(deps, 'a1', 'p2');
     expect(deps.adapter.saveAnimalPhotosBatch).not.toHaveBeenCalled();
   });
+
+  it('reports a failed primary swap without syncing it or claiming success', async () => {
+    const { deps } = makeDeps([photo({ id: 'p1', isPrimary: true }), photo({ id: 'p2', sortOrder: 1 })]);
+    (deps.adapter.saveAnimalPhotosBatch as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error('disk full')
+    );
+
+    await setPrimaryAnimalPhotoAction(deps, 'a1', 'p2');
+
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'update primary cover photo',
+      expect.any(Error)
+    );
+    expect(deps.recordOutboxOps).not.toHaveBeenCalled();
+    expect(deps.reloadFromAdapter).not.toHaveBeenCalled();
+    expect(deps.notify).not.toHaveBeenCalled();
+  });
 });
 
 describe('updateAnimalPhotoCaptionAction', () => {
@@ -163,6 +180,22 @@ describe('updateAnimalPhotoCaptionAction', () => {
     const { deps } = makeDeps([photo()]);
     await updateAnimalPhotoCaptionAction(deps, 'missing', 'x');
     expect(deps.adapter.saveAnimalPhoto).not.toHaveBeenCalled();
+  });
+
+  it('reports a failed caption write without syncing the caption it could not store', async () => {
+    const { deps } = makeDeps([photo()]);
+    (deps.adapter.saveAnimalPhoto as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+      new Error('read-only store')
+    );
+
+    await updateAnimalPhotoCaptionAction(deps, 'p1', 'Best doe');
+
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
+      'update photo caption',
+      expect.any(Error)
+    );
+    expect(deps.recordOutboxOps).not.toHaveBeenCalled();
+    expect(deps.reloadFromAdapter).not.toHaveBeenCalled();
   });
 });
 
