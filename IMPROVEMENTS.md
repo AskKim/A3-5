@@ -7066,10 +7066,10 @@ Changed:    `src/components/CrashErrorBoundary.tsx`, `src/storage/storageProtect
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/components/CrashErrorBoundary.tsx` must contain `Support snapshot unavailable`, `snapshotOmissionReason`, `omissionReason`
-- `src/domain/supportBundle.ts` must contain `Workspace Data:     Omitted —`, `snapshotOmissionReason`
-- `src/storage/storageProtection.ts` must contain `Rolling snapshot backup could not be read`, `logDiagnosticEvent`
-- `src/components/__tests__/crashErrorBoundarySupportSnapshot.render.test.tsx` must contain `Support snapshot unavailable`, `Workspace Data:     Omitted —`, `no rolling backup was found`
+- `src/components/CrashErrorBoundary.tsx` must contain `Support snapshot unavailable`, `snapshotOmissionReason`, `omissionReason` — *The crash screen is the last surface that can tell the user their records were not attached; the omission reason and its diagnostic are what stop an unreadable backup from reading…*
+- `src/domain/supportBundle.ts` must contain `Workspace Data:     Omitted —`, `snapshotOmissionReason` — *The report is the member a support reader actually opens, so the omission has to be printed there rather than inferred from a missing data file.*
+- `src/storage/storageProtection.ts` must contain `Rolling snapshot backup could not be read`, `logDiagnosticEvent` — *A rolling backup that fails to read is data loss the caller must be able to see; returning null without a diagnostic is the swallow this entry closes.*
+- `src/components/__tests__/crashErrorBoundarySupportSnapshot.render.test.tsx` must contain `Support snapshot unavailable`, `Workspace Data:     Omitted —`, `no rolling backup was found` — *The test holds both halves of the contract: the diagnostic is recorded and the bundle names the omission, so neither half can be dropped in a later refactor.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep the fallback order adapter first, rolling backup second — the omission reason is the only addition to that path.
