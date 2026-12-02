@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1213
+- **Total Non-Test Source Modules:** 1225
 - **Reusable Framework (non-content-specific):** 67 (5.5%)
   - Engine Foundation (`src/engine/`): 35
   - Non-Content Features (`src/features/`): 20
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1146 (94.5%)
-  - Domain Engines (`src/domain/`): 921
-  - App Composition & Configs (`src/app/`): 34
-  - Storage Adapters & Workers (`src/storage/`): 31
+- **Content-Specific Modules:** 1158 (94.5%)
+  - Domain Engines (`src/domain/`): 929
+  - App Composition & Configs (`src/app/`): 35
+  - Storage Adapters & Workers (`src/storage/`): 32
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 57
-  - UI Screens & Modals (`src/components/`): 98
+  - UI Screens & Modals (`src/components/`): 100
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -118,9 +118,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1146)
+## 2. Content-Specific Modules (1158)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (921)
+### Domain Engines & Compatibility Facades (`src/domain/`) (929)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -544,6 +544,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-456.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-457.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-458.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-459.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-460.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-469.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-470.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/granularity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-001.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -987,6 +991,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/prose/imp-456.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-457.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-458.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-459.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-460.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-469.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-470.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/rationales.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/registry-part-01.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1046,7 +1054,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/upgradeGate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (34)
+### Application Composition & Configs (`src/app/`, `@app/*`) (35)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1057,6 +1065,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/index.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ModuleHider.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleHiderIds.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/moduleSharedCode.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreeAppWiring.ts` | Sole composition root wiring content-agnostic `@engine/*` + `@features/*` to The Free Pedigree Project domain modules. |
 | `src/app/pedigreeCalendarClient.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreePdfActions.ts` | Application-level species/domain configuration or dependency-injection wiring. |
@@ -1085,7 +1094,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/weatherForecast.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/webSqliteMaintenance.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
-### Content-Bound Storage Adapters & Workers (`src/storage/`) (31)
+### Content-Bound Storage Adapters & Workers (`src/storage/`) (32)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1107,6 +1116,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/storage/photoHydration.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/pwaUpdateManager.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/reminderScheduler.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/sampleSeedSnapshot.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/sqliteIdbPersistence.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/sqliteMutationHelpers.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/sqliteRowMappers.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
@@ -1189,7 +1199,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (98)
+### Content-Specific UI Screens & Modals (`src/components/`) (100)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1223,6 +1233,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/FacilityPenBoard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/FeedLedgerScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/FounderAndHeritabilityPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/GettingStartedScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/GrowthAndSurvivalLab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HealthReferencePanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HelpDocumentationModal.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1274,6 +1285,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/routes/settings.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/suggestions.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/types.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/SampleDataNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SchedulerGantt.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SearchableParentPicker.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SettingsAndSyncScreen.tsx` | Content-specific React screen, panel, or modal component. |

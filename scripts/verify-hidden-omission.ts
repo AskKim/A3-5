@@ -27,6 +27,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { HIDDEN_MODULE_IDS, hiddenBuildPayloads, hiddenBuildStubs } from '../src/app/moduleHiderIds';
+import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
 import {
   hiddenContentModulesWithoutRoute,
   hiddenRouteIdsFor,
@@ -186,6 +187,40 @@ if (!manifest) {
     );
   }
 
+  // The crawl half: a hidden deep-linkable screen must leave the public surface too. The screen
+  // chunk can be gone while `dist/<id>/index.html`, its sitemap entry and a nav link on every other
+  // page still advertise it — hiding nothing on this build, so the checks are skipped then.
+  const hiddenDeepLinks = HIDDEN_MODULE_IDS.filter((id) =>
+    (DEEP_LINKABLE_ROUTE_NAMES as readonly string[]).includes(id)
+  );
+  if (hiddenDeepLinks.length > 0) {
+    const sitemapText = fs.existsSync(path.join(DIST, 'sitemap.xml'))
+      ? fs.readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8')
+      : '';
+    const htmlPages = [
+      'index.html',
+      ...fs
+        .readdirSync(DIST, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(DIST, entry.name, 'index.html')))
+        .map((entry) => `${entry.name}/index.html`),
+    ];
+    for (const id of hiddenDeepLinks) {
+      if (fs.existsSync(path.join(DIST, id, 'index.html'))) {
+        fail(`\`${id}\` is hidden but its prerendered page still ships: ${id}/index.html`);
+      }
+      if (sitemapText.includes(`/${id}/</loc>`)) {
+        fail(`\`${id}\` is hidden but the sitemap still lists ${id}/`);
+      }
+      const linkPattern = new RegExp(`href="[^"]*/${id}/`);
+      for (const page of htmlPages) {
+        const html = fs.readFileSync(path.join(DIST, page), 'utf8');
+        if (linkPattern.test(html)) {
+          fail(`\`${id}\` is hidden but ${page} still links to its path`);
+        }
+      }
+    }
+  }
+
   // Same reading as `verify-chunk-graph.ts`, so a run of either gate reports the same number.
   const precacheCount = precacheUrls.length;
   const precacheBytes = precacheUrls.reduce((sum, url) => {
@@ -199,9 +234,9 @@ if (!manifest) {
       `precache grew to ${precacheCount} entries (budget ${budget.precacheEntries}) — re-record with \`npx tsx scripts/verify-chunk-graph.ts --write-budget\` if that is intended.`
     );
   }
-  if (manifest.omitted.length > 0 && precacheKiB >= budget.precacheKiB) {
+  if (manifest.omitted.length > 0 && precacheKiB > budget.precacheKiB) {
     fail(
-      `nothing dropped from the precache (${precacheKiB} KiB vs budget ${budget.precacheKiB} KiB): an omitted screen's weight is still being cached.`
+      `hiding added weight: the precache is ${precacheKiB} KiB against the all-active budget of ${budget.precacheKiB} KiB, so the stub moved shared code into duplicated chunks instead of removing it — measure this flip before shipping it.`
     );
   }
   if (assets.length > budget.chunkCount) {

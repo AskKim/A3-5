@@ -178,6 +178,8 @@ export const MODULE_BUILD_STUBS: Readonly<
   ],
 });
 
+// `MODULE_SHARED_CODE` lives in `./moduleSharedCode.ts` so its prose stays out of the boot graph.
+
 /** Shell screens that are not optional modules: home plus the settings and developer surfaces. */
 export const SHELL_ROUTE_IDS: readonly string[] = Object.freeze(['home', 'settings', 'development']);
 

@@ -1,0 +1,463 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The first-run setup: name the workspace, pick the species you keep, then
+ * choose an empty workspace, a sample herd to explore, or your own records to import.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Three-step Getting Started screen (`GettingStartedScreen`).
+ *
+ * Mounted by the shell before any route while `evaluateSetupState(snapshot).needsGettingStarted` is
+ * true, so a brand-new install never lands on a workspace that is silently pre-filled with the
+ * testing herds. It is a pure presentation layer: the store action
+ * (`completeGettingStarted`) owns the single write that stamps the setup and optionally seeds the
+ * chosen sample species.
+ *
+ * Counts are computed, never hard-coded: the sample-herd sizes come from the same
+ * `buildSampleDataForSpecies` builder the seed action uses, loaded lazily on mount so the boot chunk
+ * stays lean. The tier budget comes from the device-capability controller, so a Tier 1–2 device is
+ * told the sample herd is over its recommended record count instead of being handed a tab crash.
+ */
+
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Database,
+  FolderInput,
+  Sprout,
+  Upload,
+} from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { PREDEFINED_SPECIES_PRESETS, type WorkspaceSettings, type WorkspaceSnapshot } from '../domain/models';
+import { DEFAULT_WORKSPACE_NAME, evaluateSampleSizeBudget } from '../domain/onboarding';
+import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
+import { DeviceCapabilityCard } from './DeviceCapabilityCard';
+
+export interface GettingStartedChoice {
+  workspaceName: string;
+  speciesNames: string[];
+  mode: 'sample' | 'empty' | 'import';
+}
+
+export interface GettingStartedScreenProps {
+  snapshot: WorkspaceSnapshot;
+  deviceCapability?: DeviceCapabilityController;
+  onComplete: (choice: GettingStartedChoice) => Promise<void> | void;
+  onOpenImport: () => void;
+  onApplyLowMemorySettings?: (patch: Partial<WorkspaceSettings>) => void;
+  onOpenSettings?: () => void;
+}
+
+interface SampleEstimate {
+  speciesName: string;
+  animals: number;
+  records: number;
+}
+
+const STEP_LABELS = ['Workspace name', 'Species', 'Records'] as const;
+
+function speciesKey(name: string): string {
+  return name.trim().toLowerCase();
+}
+
+export function GettingStartedScreen({
+  snapshot,
+  deviceCapability,
+  onComplete,
+  onOpenImport,
+  onApplyLowMemorySettings,
+  onOpenSettings,
+}: GettingStartedScreenProps) {
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [workspaceName, setWorkspaceName] = useState('');
+  const [selected, setSelected] = useState<string[]>(() => {
+    const rabbit = snapshot.speciesProfiles.find((sp) => speciesKey(sp.name) === 'rabbit');
+    return [rabbit?.name ?? snapshot.speciesProfiles[0]?.name ?? 'Rabbit'];
+  });
+  const [mode, setMode] = useState<'sample' | 'empty' | 'import'>('empty');
+  const [estimates, setEstimates] = useState<Record<string, SampleEstimate> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const nameInputId = useId();
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+
+  const profiles = snapshot.speciesProfiles;
+
+  // Sample-herd sizes come from the builder that actually seeds them. It is a heavy module, so it
+  // is imported lazily and only for the species list this workspace has. The signature keeps the
+  // effect keyed to the names, not the array identity.
+  const speciesSignature = profiles.map((sp) => sp.name).join('|');
+  useEffect(() => {
+    let cancelled = false;
+    const speciesNames = speciesSignature.split('|').filter(Boolean);
+    void (async () => {
+      try {
+        const { buildSampleDataForSpecies } = await import('../domain/sampleData');
+        const next: Record<string, SampleEstimate> = {};
+        for (const name of speciesNames) {
+          const bundle = buildSampleDataForSpecies(name);
+          next[speciesKey(name)] = bundle
+            ? {
+                speciesName: name,
+                animals: bundle.animals.length,
+                records:
+                  bundle.animals.length +
+                  bundle.cages.length +
+                  bundle.breedings.length +
+                  bundle.tasks.length +
+                  bundle.careLogs.length +
+                  bundle.shows.length,
+              }
+            : { speciesName: name, animals: 0, records: 0 };
+        }
+        if (!cancelled) setEstimates(next);
+      } catch {
+        if (!cancelled) setEstimates({});
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [speciesSignature]);
+
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, [step]);
+
+  const selectedEstimates = selected
+    .map((name) => estimates?.[speciesKey(name)])
+    .filter((estimate): estimate is SampleEstimate => Boolean(estimate));
+  const sampleRecords = selectedEstimates.reduce((sum, estimate) => sum + estimate.records, 0);
+  const sampleAnimals = selectedEstimates.reduce((sum, estimate) => sum + estimate.animals, 0);
+  const estimatesPending = estimates === null;
+  const maxRecommendedRecords =
+    deviceCapability?.assessment.definition.maxRecommendedRecords ?? null;
+  const tier = deviceCapability?.assessment.tier;
+  const sampleBudget = evaluateSampleSizeBudget(
+    estimatesPending ? 0 : sampleRecords,
+    maxRecommendedRecords
+  );
+  const sampleOverBudget = !estimatesPending && sampleBudget.overBudget;
+
+  const toggleSpecies = (name: string) => {
+    setSelected((prev) => {
+      const key = speciesKey(name);
+      if (prev.some((entry) => speciesKey(entry) === key)) {
+        // At least one species must stay selected.
+        if (prev.length === 1) return prev;
+        return prev.filter((entry) => speciesKey(entry) !== key);
+      }
+      return [...prev, name];
+    });
+  };
+
+  const keepOnlySmallSample = () => {
+    const sorted = [...selected].sort((a, b) => {
+      const left = estimates?.[speciesKey(a)]?.records ?? 0;
+      const right = estimates?.[speciesKey(b)]?.records ?? 0;
+      return left - right;
+    });
+    if (sorted[0]) setSelected([sorted[0]]);
+  };
+
+  const finish = async (chosenMode: 'sample' | 'empty' | 'import') => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await onComplete({
+        workspaceName: workspaceName.trim() || DEFAULT_WORKSPACE_NAME,
+        speciesNames: selected,
+        mode: chosenMode,
+      });
+      if (chosenMode === 'import') onOpenImport();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const stepHeading = step === 1 ? 'Name your workspace' : step === 2 ? 'Choose your species' : 'Choose how to start';
+
+  return (
+    <section
+      aria-labelledby="getting-started-heading"
+      className="max-w-3xl mx-auto space-y-5 pb-10"
+    >
+      <header className="space-y-2">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
+          Getting Started · Step {step} of 3
+        </p>
+        <h1 id="getting-started-heading" className="font-display text-2xl sm:text-3xl font-semibold">
+          Welcome to The Free Pedigree Project
+        </h1>
+        <p className="text-xs text-[var(--workspace-muted)] max-w-2xl">
+          Everything stays on this device. Nothing is uploaded, and no account is needed. Three short
+          steps and your workspace is ready.
+        </p>
+        <ol className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--workspace-muted)]">
+          {STEP_LABELS.map((label, index) => {
+            const number = (index + 1) as 1 | 2 | 3;
+            const state = number === step ? 'current' : number < step ? 'done' : 'todo';
+            return (
+              <li
+                key={label}
+                aria-current={state === 'current' ? 'step' : undefined}
+                className={state === 'current' ? 'font-semibold text-[var(--workspace-ink)]' : ''}
+              >
+                {state === 'done' ? <Check className="inline w-3 h-3 mr-1" aria-hidden="true" /> : null}
+                {number}. {label}
+              </li>
+            );
+          })}
+        </ol>
+      </header>
+
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-6 space-y-4">
+        <h2 ref={headingRef} tabIndex={-1} className="font-display text-lg font-semibold focus:outline-none">
+          {stepHeading}
+        </h2>
+
+        {step === 1 && (
+          <div className="space-y-3">
+            <p className="text-xs text-[var(--workspace-muted)]">
+              This name appears on your dashboard and on printed pedigrees. You can change it any
+              time in Settings.
+            </p>
+            <label htmlFor={nameInputId} className="block text-xs font-semibold">
+              Workspace Name
+            </label>
+            <input
+              id={nameInputId}
+              type="text"
+              value={workspaceName}
+              onChange={(event) => setWorkspaceName(event.target.value)}
+              placeholder="e.g. Copper Creek Rabbitry or Maple Hill Homestead"
+              autoComplete="organization"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+            />
+            <p className="text-[11px] text-[var(--workspace-muted)]">
+              Leave this blank to keep <span className="font-semibold">{DEFAULT_WORKSPACE_NAME}</span>.
+            </p>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="space-y-3">
+            <p className="text-xs text-[var(--workspace-muted)]">
+              Pick every species you keep. Only the species you choose stay in your workspace, and
+              each row shows the sample herd you can explore if you ask for one.
+            </p>
+            <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] overflow-hidden">
+              {profiles.map((profile) => {
+                const key = speciesKey(profile.name);
+                const checked = selected.some((name) => speciesKey(name) === key);
+                const estimate = estimates?.[key];
+                const inputId = `getting-started-species-${key.replace(/[^a-z0-9]+/g, '-')}`;
+                return (
+                  <li key={profile.id}>
+                    <label
+                      htmlFor={inputId}
+                      className="flex items-start gap-3 px-3 py-3 min-h-[44px] cursor-pointer hover:bg-[var(--workspace-subtle)]"
+                    >
+                      <input
+                        id={inputId}
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleSpecies(profile.name)}
+                        className="mt-0.5 h-4 w-4"
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold">{profile.name}</span>
+                        <span className="block text-[11px] text-[var(--workspace-muted)]">
+                          {estimate
+                            ? estimate.records > 0
+                              ? `Sample herd: ${estimate.animals} animals · ${estimate.records} records`
+                              : 'No sample herd for this species'
+                            : 'Sample herd size not calculated yet'}
+                        </span>
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="text-[11px] text-[var(--workspace-muted)]">
+              {selected.length} of {profiles.length} selected. At least one species is required.
+            </p>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="space-y-3">
+            <fieldset className="space-y-2">
+              <legend className="sr-only">How should this workspace start?</legend>
+
+              <label
+                className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer min-h-[44px] ${
+                  mode === 'empty'
+                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
+                    : 'border-[var(--workspace-border)]'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="getting-started-mode"
+                  value="empty"
+                  checked={mode === 'empty'}
+                  onChange={() => setMode('empty')}
+                  className="mt-0.5 h-4 w-4"
+                />
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                    <Sprout className="w-4 h-4" aria-hidden="true" /> Start with an empty workspace
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
+                      Recommended
+                    </span>
+                  </span>
+                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                    Your chosen species and nothing else. Register your first animal when you are
+                    ready — no sample records to clean up later.
+                  </span>
+                </span>
+              </label>
+
+              <label
+                className={`flex items-start gap-3 p-3 rounded-xl border min-h-[44px] ${
+                  sampleOverBudget
+                    ? 'border-[var(--workspace-border)] opacity-60 cursor-not-allowed'
+                    : mode === 'sample'
+                      ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] cursor-pointer'
+                      : 'border-[var(--workspace-border)] cursor-pointer'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="getting-started-mode"
+                  value="sample"
+                  checked={mode === 'sample'}
+                  disabled={sampleOverBudget || estimatesPending}
+                  onChange={() => setMode('sample')}
+                  className="mt-0.5 h-4 w-4"
+                />
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                    <Database className="w-4 h-4" aria-hidden="true" /> Explore with a sample herd
+                  </span>
+                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                    {estimatesPending
+                      ? 'Calculating sample herd size…'
+                      : `${sampleAnimals.toLocaleString()} sample animals · ${sampleRecords.toLocaleString()} sample records across ${selected.length} species. Clearly labelled, and removable in one click.`}
+                  </span>
+                  {sampleOverBudget && (
+                    <span className="block text-[11px] text-[var(--workspace-danger)] mt-1">
+                      {sampleBudget.message} Tier {tier}. Keep fewer species, or start empty and add
+                      records as you go.
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.preventDefault();
+                          keepOnlySmallSample();
+                        }}
+                        className="ml-1 underline font-semibold min-h-[24px]"
+                      >
+                        Keep only the smallest sample herd
+                      </button>
+                    </span>
+                  )}
+                </span>
+              </label>
+
+              <label
+                className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer min-h-[44px] ${
+                  mode === 'import'
+                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
+                    : 'border-[var(--workspace-border)]'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="getting-started-mode"
+                  value="import"
+                  checked={mode === 'import'}
+                  onChange={() => setMode('import')}
+                  className="mt-0.5 h-4 w-4"
+                />
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                    <Upload className="w-4 h-4" aria-hidden="true" /> Import my records
+                  </span>
+                  <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                    Finish setup and open Import / Export to bring in a backup, a HerdBoss export or
+                    another file.
+                  </span>
+                </span>
+              </label>
+            </fieldset>
+            <p className="text-[11px] text-[var(--workspace-muted)]">
+              You can add or remove sample data at any time from Home or Settings.
+            </p>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button
+            type="button"
+            onClick={() => setStep((prev) => (prev === 1 ? 1 : ((prev - 1) as 1 | 2 | 3)))}
+            disabled={step === 1 || busy}
+            className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back
+          </button>
+
+          {step < 3 ? (
+            <button
+              type="button"
+              onClick={() => setStep((prev) => ((prev + 1) as 1 | 2 | 3))}
+              disabled={step === 2 && selected.length === 0}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+            >
+              Continue <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void finish(mode)}
+              disabled={busy || selected.length === 0}
+              aria-busy={busy}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+            >
+              {mode === 'import' ? (
+                <>
+                  <FolderInput className="w-4 h-4" aria-hidden="true" />
+                  {busy ? 'Saving…' : 'Finish and open Import'}
+                </>
+              ) : (
+                <>
+                  <Check className="w-4 h-4" aria-hidden="true" />
+                  {busy ? 'Saving…' : 'Finish setup'}
+                </>
+              )}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {deviceCapability && (
+        <DeviceCapabilityCard
+          location="home"
+          controller={deviceCapability}
+          settings={snapshot.settings}
+          totalWorkspaceRecords={0}
+          isOnboardingActive
+          onApplyLowMemorySettings={onApplyLowMemorySettings}
+          onOpenSettings={onOpenSettings}
+        />
+      )}
+
+      <p className="text-[11px] text-[var(--workspace-muted)] text-center">
+        {PREDEFINED_SPECIES_PRESETS.length} species are ready out of the box, and you can add custom
+        species later in Settings.
+      </p>
+    </section>
+  );
+}

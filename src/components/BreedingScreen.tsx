@@ -51,6 +51,7 @@ import {
   todayDateIso,
   ULTRASOUND_RESULTS,
   UltrasoundResult,
+  createEmptyAnimal,
 } from '../domain/models';
 import { calculatePairingCoi, getPedigreeCompletenessSummary } from '../domain/pedigreeCalculator';
 import {
@@ -347,66 +348,26 @@ export function BreedingScreen({
     if (!usingQuickSire) return selectedSire;
     const trimmed = quickSireName.trim();
     if (!trimmed) return undefined;
-    return {
+    return createEmptyAnimal({
       id: '__quick_sire__',
-      tattoo: '',
       name: trimmed,
       species: speciesProfile.name,
-      breed: '',
-      variety: '',
       sex: 'Male',
-      status: 'Active',
-      archived: false,
       needsAttention: true,
-      birthDateIso: '',
-      weightGrams: 0,
-      genotype: [],
-      genotypeRaw: '',
-      registrationNumber: '',
-      grandChampionNumber: '',
-      legsCount: 0,
-      cageLocation: '',
-      breederName: '',
-      ownerName: '',
-      sireId: '',
-      damId: '',
-      notes: '',
-      createdAt: '',
-      updatedAt: '',
-    };
+    });
   }, [usingQuickSire, selectedSire, quickSireName, speciesProfile.name]);
 
   const effectiveDam = useMemo<Animal | undefined>(() => {
     if (!usingQuickDam) return selectedDam;
     const trimmed = quickDamName.trim();
     if (!trimmed) return undefined;
-    return {
+    return createEmptyAnimal({
       id: '__quick_dam__',
-      tattoo: '',
       name: trimmed,
       species: speciesProfile.name,
-      breed: '',
-      variety: '',
       sex: 'Female',
-      status: 'Active',
-      archived: false,
       needsAttention: true,
-      birthDateIso: '',
-      weightGrams: 0,
-      genotype: [],
-      genotypeRaw: '',
-      registrationNumber: '',
-      grandChampionNumber: '',
-      legsCount: 0,
-      cageLocation: '',
-      breederName: '',
-      ownerName: '',
-      sireId: '',
-      damId: '',
-      notes: '',
-      createdAt: '',
-      updatedAt: '',
-    };
+    });
   }, [usingQuickDam, selectedDam, quickDamName, speciesProfile.name]);
 
   const coiAnalysis = useMemo(() => {

@@ -95,7 +95,8 @@ describe('WipedStorageRecoveryModal', () => {
     onImportJsonReplace: vi.fn(async () => undefined),
     onImportArchiveReplace: vi.fn(async () => undefined),
     onImportSqlite: vi.fn(async () => undefined),
-    onStartFresh: vi.fn(async () => undefined),
+    onReloadSampleData: vi.fn(async () => undefined),
+    onStartOverEmpty: vi.fn(async () => undefined),
   };
 
   it('renders nothing without an eviction context', () => {
@@ -158,8 +159,8 @@ describe('WipedStorageRecoveryModal', () => {
     );
   });
 
-  it('requires an explicit confirmation before wiping to starter herds', async () => {
-    const onStartFresh = vi.fn(async () => undefined);
+  it('requires an explicit confirmation before reloading the sample herds', async () => {
+    const onReloadSampleData = vi.fn(async () => undefined);
     render(
       <WipedStorageRecoveryModal
         context={{
@@ -172,14 +173,38 @@ describe('WipedStorageRecoveryModal', () => {
           rollingBackupsCount: 0,
         }}
         {...baseProps}
-        onStartFresh={onStartFresh}
+        onReloadSampleData={onReloadSampleData}
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Start Fresh/i }));
-    expect(onStartFresh).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: /Confirm Start Fresh/i }));
-    await waitFor(() => expect(onStartFresh).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole('button', { name: /Reload Sample Data/i }));
+    expect(onReloadSampleData).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Reload Sample Data/i }));
+    await waitFor(() => expect(onReloadSampleData).toHaveBeenCalledTimes(1));
+  });
+
+  it('offers an empty-workspace reset as its own plainly named action', async () => {
+    const onStartOverEmpty = vi.fn(async () => undefined);
+    render(
+      <WipedStorageRecoveryModal
+        context={{
+          detected: true,
+          reason: 'sentinel',
+          sentinel: null,
+          latestOpfsBackup: null,
+          opfsBackupsCount: 0,
+          opfsArchivesCount: 0,
+          rollingBackupsCount: 0,
+        }}
+        {...baseProps}
+        onStartOverEmpty={onStartOverEmpty}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Start Over with an Empty Workspace/i }));
+    expect(onStartOverEmpty).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Start Over Empty/i }));
+    await waitFor(() => expect(onStartOverEmpty).toHaveBeenCalledTimes(1));
   });
 
   it('offers rolling IndexedDB snapshots and restores the chosen key', async () => {

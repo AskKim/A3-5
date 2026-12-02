@@ -70,6 +70,8 @@ import {
 import { markCleanSessionExit } from './storage/crashLogger';
 import { getSafeLocalStorage } from './storage/storageProbes';
 import { RouteErrorBoundary, RouteLoadingFallback } from './utils/lazyRoute';
+import { GettingStartedView } from './components/routes/home';
+import { evaluateSetupState } from './domain/onboarding';
 import {
   CalendarSyncConfirmModal,
   HealthReferenceModal,
@@ -536,6 +538,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const route: WorkspaceRoute = isAppRouteEnabled(store.route) ? store.route : ROUTES.home;
   const setRoute = (next: WorkspaceRoute) =>
     setStoredRoute(isAppRouteEnabled(next) ? next : ROUTES.home);
+  // Getting Started owns the first run: nothing else renders until the keeper has chosen how the
+  // workspace starts. The Import / Export hub stays reachable so the "import my records" choice can
+  // hand off without unpicking the setup state.
+  const setupState = evaluateSetupState(snapshot);
+  const showGettingStarted = setupState.needsGettingStarted && route !== ROUTES.importExport;
   // Modules with no route of their own are gated at their opener: `undefined` here removes every
   // launcher at once (species hub, animal page, Settings, reminder banner) and keeps the lazy modal
   // unmounted, so a screen never has to re-ask whether the library is available.
@@ -930,6 +937,23 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         tabIndex={-1}
         className="flex-1 w-full min-w-0 max-w-7xl mx-auto safe-area-inline pt-5 space-y-5 focus:outline-none"
       >
+        {showGettingStarted ? (
+          <Suspense fallback={<RouteLoadingFallback label="Getting Started" />}>
+            <GettingStartedView
+              snapshot={snapshot}
+              deviceCapability={deviceCapability}
+              onComplete={async (choice) => {
+                await store.completeGettingStarted(choice);
+              }}
+              onOpenImport={() => openImportExportHub('imports')}
+              onApplyLowMemorySettings={(patch) => {
+                void store.updateSettings(patch, { silent: true });
+              }}
+              onOpenSettings={() => setRoute(ROUTES.settings)}
+            />
+          </Suspense>
+        ) : (
+          <>
         {/* Page-level <h1> + route title/focus chrome for screens with no heading of their own */}
         <RouteHeading
           route={route}
@@ -1582,6 +1606,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             </div>
           </footer>
         )}
+          </>
+        )}
       </main>
 
       {/* Online Google Calendar Confirmation + Automatic Offline .ICS Fallback */}
@@ -1656,7 +1682,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 store.importBackupArchiveBytes(bytes, fileName, 'replace')
               }
               onImportSqlite={store.importSqliteBytes}
-              onStartFresh={store.startFreshAfterWipedRecovery}
+              onReloadSampleData={store.startFreshAfterWipedRecovery}
+              onStartOverEmpty={store.startOverEmptyAfterWipedRecovery}
             />
           </Suspense>
         </RouteErrorBoundary>
