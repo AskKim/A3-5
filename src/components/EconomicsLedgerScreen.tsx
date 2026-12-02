@@ -1896,11 +1896,11 @@ export function EconomicsLedgerScreen({
           onClick={(e) => {
             if (e.target === e.currentTarget) setLedgerModalOpen(false);
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
             onSubmit={(e) => void handleSubmitLedger(e)}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 id="ledger-modal-title" className="text-base font-bold">
@@ -2209,7 +2209,7 @@ export function EconomicsLedgerScreen({
           onClick={(e) => {
             if (e.target === e.currentTarget) setLightboxEntry(null);
           }}
-          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/75 flex items-center justify-center"
         >
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl max-w-3xl w-full p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
@@ -2270,11 +2270,11 @@ export function EconomicsLedgerScreen({
           onClick={(e) => {
             if (e.target === e.currentTarget) setProcModalOpen(false);
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
             onSubmit={(e) => void handleSubmitProcessing(e)}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 id="proc-modal-title" className="text-base font-bold">
@@ -2573,11 +2573,11 @@ export function EconomicsLedgerScreen({
           onClick={(e) => {
             if (e.target === e.currentTarget) setProjectModalOpen(false);
           }}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
         >
           <form
             onSubmit={(e) => void handleSubmitProject(e)}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh overflow-y-auto p-5 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between gap-2">
               <h2 id="project-modal-title" className="text-base font-bold">

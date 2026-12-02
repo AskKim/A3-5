@@ -27,8 +27,10 @@ import {
   hasBlockingModalOpen,
   initPwaUpdater,
   markPreUpgradeBackupVerified,
+  rearmDismissedUpdateNotice,
   resetPwaUpdateManagerForTests,
   setPwaUpdatePolicy,
+  UPDATE_NOTICE_REARM_MS,
 } from '../pwaUpdateManager';
 import {
   getConnectivitySnapshot,
@@ -205,6 +207,29 @@ describe('pwaUpdateManager governor', () => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     vi.resetModules();
+  });
+
+  describe('update notice dismissal', () => {
+    it('re-arms a dismissed notice after the quiet window, and only while an update waits', () => {
+      const updateSpy = vi.fn(async () => undefined);
+      initPwaUpdater((options) => {
+        options?.onNeedRefresh?.();
+        return updateSpy;
+      });
+
+      expect(getPwaUpdateState().updateAvailable).toBe(true);
+      dismissPwaUpdateBanner();
+      expect(getPwaUpdateState().dismissed).toBe(true);
+
+      // Still inside the window: a keeper who just tapped "Later" is not asked again.
+      expect(rearmDismissedUpdateNotice(Date.now())).toBe(false);
+      expect(getPwaUpdateState().dismissed).toBe(true);
+
+      expect(rearmDismissedUpdateNotice(Date.now() + UPDATE_NOTICE_REARM_MS + 1)).toBe(true);
+      expect(getPwaUpdateState().dismissed).toBe(false);
+      // Nothing left to re-arm once the notice is visible again.
+      expect(rearmDismissedUpdateNotice(Date.now() + UPDATE_NOTICE_REARM_MS + 2)).toBe(false);
+    });
   });
 
   describe('update policy', () => {

@@ -174,6 +174,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `speciesDashboard/CagesNewCageForm.tsx` | The Add Cage form for the housing view — presentational, with the draft fields and the save handler passed in by the screen. |
 | `speciesDashboard/TaskRowChrome.tsx` | One chore row's header (checkoff slot, title, due date, animal link, "opened from calendar" note) and its calendar/copy/delete buttons — presentational, with the flags and handlers kept by the screen. |
 | `speciesDashboard/TaskCheckoffTray.tsx` | A breeding chore row's checkoff — the palpation outcome buttons and the birth tray that records live/stillborn counts — presentational, with the open tray and its fields kept by the screen. |
+| `speciesDashboard/SpeciesBreedingsBlock.tsx` | A breeding pair's roll-up for the dashboard — the animal links, dates and counts, presentational and fed by the screen. |
 | `speciesDashboard/NewTaskForm.tsx` | The Add Chore form under the task board — presentational, with the field state kept by the screen. |
 | `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, hide control and route cards. |
 | `speciesDashboard/SpeciesAttentionAlerts.tsx` | The needs-attention and over-capacity notices. |
