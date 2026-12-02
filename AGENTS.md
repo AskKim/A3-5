@@ -246,6 +246,13 @@ answer is never mistaken for a finished job.
   only when its commits are on `main`: a local commit, an unpushed branch or a green local gate run is
   not a landing, so land it instead of asking. Never offer, claim or start another handoff while this
   run's work is unlanded.
+- **Claim before you start, touch on later runs, release when you finish:**
+  `npm run plans:claim -- claim|touch|release --plan handoff-<topic> --mine <label>`. `claim` writes
+  `held_by: <label>` plus its claim file, checks `origin/main` first and refuses a stale tree;
+  `touch` keeps the heartbeat inside the 8-hour window; both `touch` and `release` refuse another
+  chat's hold unless `--force` says so out loud. Hold lifetimes, adoption, parent/child claims,
+  labels, reconcile and the improvement-claim pair:
+  [`docs/agent/PLAN_LIFECYCLE.md`](./docs/agent/PLAN_LIFECYCLE.md).
 - **Sync at each block boundary: start, then every top-level block.** Run `npm run handoff:sync`
   before a handoff's first step and after each top-level block (the numbered groupings in its
   `status:` list). Both checks are strict: it fails when `origin/main` moved past the branch —

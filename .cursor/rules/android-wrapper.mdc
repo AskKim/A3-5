@@ -4,6 +4,8 @@ globs:
   - android-wrapper/**
 alwaysApply: false
 ---
+**Last-Edited:** 2026-12-02 · **Canonical source:** `AGENTS.md` §2 — when this file and that section disagree, `AGENTS.md` wins.
+
 - `android-wrapper/` is strictly a thin native Kotlin WebView shell serving the compiled React PWA (`dist/` -> `assets/www/`).
 - Never move application screens, domain logic, or database schemas into Kotlin, and never add Google Play Services, Firebase, Capacitor, or analytics SDKs (enforced by `.github/workflows/security-audit.yml`).
 - Keep `versionName` in `android-wrapper/app/build.gradle.kts` synchronized with `package.json` and `public/version.json`.
