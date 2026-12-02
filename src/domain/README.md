@@ -70,6 +70,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `workspaceBackupParsing.ts` | Readers that normalize a JSON backup one entity family at a time; `syncAndExports.ts` keeps the entry point. |
 | `syncAndExports.ts` | Multi-device merging and the export formats. |
 | `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
+| `syncOutbox/conflictTypes.ts` | The recorded collision row — the interface `merge.ts` names without importing the barrel that re-exports it. |
 | `syncOutbox/diffing.ts` | The diff-envelope builder — per-field operations with their own logical counters, extracted from the outbox module. |
 | `syncConflictExpiry.ts` | When old sync conflicts leave the review log. |
 | `syncRetention.ts` | Trimming the sync log. |
