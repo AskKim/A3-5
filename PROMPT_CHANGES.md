@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 27
+- **Active Prompt Trackers:** 26
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (28)
+## Logged Prompt Revisions (27)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -446,20 +446,3 @@ Status:     active
 1. Restore the prompt from git rather than re-deriving it: rules 21–28, the `C`/`S` columns and the nine-dimension score table were chosen against the findings run 4 produced.
 2. Keep rule 24 reading `AGENTS_BUDGET_BYTES` from `scripts/verify-agent-config.ts`; restating a byte number is what made the audit contradict its own gate.
 3. Keep the two permitted commands in §1. A read-only audit that may not run the read-only gate can only report opinions about enforcement.
-
-## preflight.manifest.json 2026-12-02b — Preflight Coverage — Reports, Triage Families And Gates An Agent Can Run
-Prompt:     prompts/preflight/uni/manifest/preflight.manifest.json @ 2532c230
-Why:        The collection asked an agent to run it whole while three of the steps it named did not exist, and three completed steps had promised artifacts that were never written: `a11y-setup` finished with no `reports/a11y-baseline.md`, `ci-guide`…
-Changed:    Adds the three missing steps: `release-recovery` (`run/release-recovery.md`, no `human_signoff` by design — the recovery is the one-way clock), `platform-check` (web, PWA update, export/deep-link and native a11y on a served build) and `data-lifecycle` (erase, storage quota and engine parity);…
-Status:     active
-
-**Protected Invariants:**
-- `prompts/preflight/uni/manifest/preflight.manifest.json` must contain `"coverage": {`, `"release-recovery"`, `"platform-check"` — *The coverage block is the register the lint rules read, so deleting it makes the report and triage checks skip instead of fail;…*
-- `prompts/preflight/uni/scripts/preflight-lint.mjs` must contain `coverage.reports`, `coverage.triage`, `coverage.excludedGates` — *These three fields are the difference between a structural pass and a coverage check: without them the lint validates names while a report, a family or a gate can lose its owner.*
-- `prompts/preflight/uni/reports/ci-health.md` must contain `REFLOW-BROWSER:`, `CHUNKS:` — *The report contract asks for a measured verdict per gate, not a summary; these two rows are what a later run compares and what the `CI` triage line describes.*
-
-**Recovery Playbook if Broken or Overwritten:**
-1. Restore the manifest, schema, lint and reports as one set: the `coverage` register names steps and reports that the lint and the steps resolve, so a partial restore leaves a rule pointing at a step that no longer exists.
-2. Keep `release-recovery` free of `human_signoff`: recovery is the one-way clock an agent runs, and its owner rows belong to `release-plan`'s `HUMAN_ITEMS` block instead of making the step a human gate.
-3. Keep the browser rows `UNVERIFIED` until a real sweep writes them: the baseline and re-check were rebuilt from the two machine gates, and inventing a browser pass is the report contract's own failure.
-4. Run `npm run preflight:gen -- --write` after a manifest edit and then `npm run preflight:lint`; the launcher, template and `pf-release-uni.md` are derived, and a hand edit there fails `verify:readmes`.
