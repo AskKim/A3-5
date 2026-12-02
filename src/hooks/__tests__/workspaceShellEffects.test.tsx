@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeEmptySnapshot, makeSettings } from '../../domain/__tests__/testFixtures';
 import { DEFAULT_CALENDAR_SYNC_SETTINGS, type WorkspaceSnapshot } from '../../domain/models';
-import { consumeGoogleCalendarOAuthCallback } from '../../app/pedigreeCalendarClient';
+import { initGoogleCalendarAuth } from '../../app/pedigreeCalendarClient';
 import {
   shouldTrackGoogleCalendar,
   useWorkspaceShellEffects,
@@ -12,7 +12,7 @@ import {
 } from '../workspaceStore/useWorkspaceShellEffects';
 
 vi.mock('../../app/pedigreeCalendarClient', () => ({
-  consumeGoogleCalendarOAuthCallback: vi.fn(async () => ({ handled: false })),
+  initGoogleCalendarAuth: vi.fn(() => vi.fn()),
 }));
 
 function makeDeps(overrides: Partial<WorkspaceShellEffectsDeps> = {}): WorkspaceShellEffectsDeps {
@@ -49,8 +49,7 @@ describe('route and calendar gates', () => {
 
 describe('useWorkspaceShellEffects', () => {
   beforeEach(() => {
-    vi.mocked(consumeGoogleCalendarOAuthCallback).mockClear();
-    vi.mocked(consumeGoogleCalendarOAuthCallback).mockResolvedValue({ handled: false });
+    vi.mocked(initGoogleCalendarAuth).mockClear();
   });
 
   it('never imports the calendar client in ics mode, and clears the connection instead', () => {
@@ -62,40 +61,25 @@ describe('useWorkspaceShellEffects', () => {
 
     renderHook(() => useWorkspaceShellEffects(deps));
 
-    expect(consumeGoogleCalendarOAuthCallback).not.toHaveBeenCalled();
+    expect(initGoogleCalendarAuth).not.toHaveBeenCalled();
     expect(deps.setGoogleAuthConnected).toHaveBeenCalledWith(false);
     expect(deps.setGoogleUserEmail).toHaveBeenCalledWith(null);
   });
 
-  it('finishes a Google sign-in redirect in google_calendar mode and names the account', async () => {
-    vi.mocked(consumeGoogleCalendarOAuthCallback).mockResolvedValueOnce({
-      handled: true,
-      user: { email: 'keeper@example.com' },
-    });
+  it('subscribes in google_calendar mode and tears the listener down on unmount', async () => {
+    const teardown = vi.fn();
+    vi.mocked(initGoogleCalendarAuth).mockReturnValueOnce(teardown);
     const deps = makeDeps({
       snapshot: makeEmptySnapshot({
         settings: makeSettings({ calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS, deliveryMode: 'google_calendar' } }),
       }),
     });
 
-    renderHook(() => useWorkspaceShellEffects(deps));
+    const view = renderHook(() => useWorkspaceShellEffects(deps));
 
-    await waitFor(() => expect(consumeGoogleCalendarOAuthCallback).toHaveBeenCalledTimes(1));
-    expect(deps.setGoogleAuthConnected).toHaveBeenCalledWith(true);
-    expect(deps.setGoogleUserEmail).toHaveBeenCalledWith('keeper@example.com');
-  });
-
-  it('leaves the connection untouched when there is no sign-in callback', async () => {
-    const deps = makeDeps({
-      snapshot: makeEmptySnapshot({
-        settings: makeSettings({ calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS, deliveryMode: 'google_calendar' } }),
-      }),
-    });
-
-    renderHook(() => useWorkspaceShellEffects(deps));
-
-    await waitFor(() => expect(consumeGoogleCalendarOAuthCallback).toHaveBeenCalledTimes(1));
-    expect(deps.setGoogleAuthConnected).not.toHaveBeenCalledWith(true);
+    await waitFor(() => expect(initGoogleCalendarAuth).toHaveBeenCalledTimes(1));
+    view.unmount();
+    expect(teardown).toHaveBeenCalledTimes(1);
   });
 
   it('releases a loaded outbox on a route that does not render it', () => {

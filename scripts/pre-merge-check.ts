@@ -262,6 +262,34 @@ try {
     GIT_CONFIG_VALUE_0: ignoreFile,
   };
 
+  if (RUN_MERGE) {
+    // Every derived document here is `merge=ours` or a fresh render, so a tree straight out of `git
+    // merge` describes the pre-merge world: the ledgers miss the other side's entries, the knowledge
+    // base misses its new modules, and the gates fail on work the merge itself never touched. The
+    // hooks that would rebuild them are disabled in this worktree on purpose, so rebuild the renders
+    // here and judge the tree a real merge commit would contain.
+    const renders: { label: string; command: string; args: string[] }[] = [
+      { label: 'registry entries', command: 'npx', args: ['tsx', 'scripts/registry-entries.ts', '--write'] },
+      { label: 'ledgers', command: 'npx', args: ['tsx', 'scripts/regen-ledgers.ts', '--write'] },
+      { label: 'module list', command: 'npx', args: ['tsx', 'scripts/list-modules.ts', '--write'] },
+      { label: 'inventory counts', command: 'npx', args: ['tsx', 'scripts/verify-inventory.ts', '--write'] },
+      { label: 'knowledge base', command: 'npm', args: ['run', 'knowledge:write'] },
+    ];
+    for (const render of renders) {
+      const result = spawnSync(render.command, render.args, { cwd: worktree, encoding: 'utf8', env: gateEnv });
+      if ((result.status ?? 1) !== 0) {
+        const detail =
+          `${result.stdout ?? ''}${result.stderr ?? ''}`
+            .split('\n')
+            .map((line) => line.trim())
+            .find((line) => /FAIL|error|Error:/.test(line)) ?? 'no output';
+        cleanup();
+        fail(1, `the merged tree cannot rebuild its ${render.label}: ${detail}`);
+      }
+    }
+    process.stdout.write('[pre-merge] rebuilt the derived ledgers, module list and knowledge base in the merged tree\n');
+  }
+
   const target = MERGED
     ? `HEAD merged with ${refLabel} ${sha.slice(0, 7)}`
     : `${refLabel} ${sha.slice(0, 7)}`;
