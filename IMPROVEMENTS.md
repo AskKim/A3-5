@@ -26,7 +26,7 @@ Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, 
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (313 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (315 improvements).
 
 ## Topics
 
@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (439)
+## Logged Improvements (441)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -664,7 +664,7 @@ npm run lint && npm run build
 - `src/components/SpeciesDashboardScreen.tsx` must contain `cagesOccupancySummary`, `handleQuickAssignSelect`, `pendingCageAssignConfirm`, `onAssignAnimalToCage` — *Cages & Pens cards must show occupancy ratios, quick occupant assignment/unassignment, inline edit, and over-capacity alerts.*
 - `src/components/AnimalEditorModal.tsx` must contain `liveCageCapacityWarning`, `pendingCapacityWarning`, `checkCapacityThenSave` — *Animal editor must display live cage occupancy feedback and soft confirmation before saving an over-capacity assignment.*
 - `src/components/HomeSpeciesScreen.tsx` must contain `evaluateSpeciesCagesOccupancy`, `shouldShowOverCapacityAlert` — *Home species cards must surface an actionable alert when any species cage exceeds capacity.*
-- `src/domain/binderSections.ts` must contain `(over capacity)` — *Printable Binder cage table must show occupancy/capacity ratios and over-capacity markers, wherever the section builder that emits it lives.*
+- `src/domain/binderSections.ts` must contain `(over capacity)` — *Printable Binder cage table must show occupancy/capacity ratios and over-capacity markers.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep pure cage occupancy & assignment warning evaluators in `src/domain/alerts.ts` and tests in `src/domain/__tests__/alerts.test.ts`.
@@ -4239,4 +4239,14 @@ Status:     active
 ## 2026-12-02 — Dead Exports Removed Across App, Domain, Engine And Storage
 Why:        Keep the public surface honest: an export nothing calls reads as supported API, and the next agent may build on it instead of deleting it.
 Changed:    `src/app/pedigreeAppWiring.ts`, `src/domain/importedAnimalCompleteness.ts`, `src/domain/routePaths.ts`, `src/engine/primitives/genericSync.ts`, `src/engine/primitives/sanitization.ts`, `src/hooks/__tests__/slicePorts.test.ts`, `src/storage/localSyncChannels.ts`, `src/storage/storageProtection.ts`, `src/domain/improvements/entries/imp-455.ts`, `src/domain/improvements/prose/imp-455.ts`, `src/domain/improvements/claims/IMP-456.json`
+Status:     active
+
+## 2026-12-02 — Cloud App-Folder Reaches The Screens Through Its Port
+Why:        Keep the app layer owning the browser-storage edge, so a shell or a test can replace the capability without editing a screen.
+Changed:    `src/app/ports/cloudAppFolderSync.ts`, `src/components/CloudAppFolderSyncPanel.tsx`, `src/components/DevelopmentScreen.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/domain/improvements/entries/imp-457.ts`, `src/domain/improvements/prose/imp-457.ts`, `src/domain/improvements/claims/IMP-457.json`
+Status:     active
+
+## 2026-12-02 — The Sync Slice Lists Its Callbacks Once
+Why:        Make adding a sync callback a one-line edit instead of three, so the value and its dependency list cannot drift apart.
+Changed:    `src/hooks/workspaceStore/syncStateSlice.tsx`, `src/domain/improvements/entries/imp-458.ts`, `src/domain/improvements/prose/imp-458.ts`, `src/domain/improvements/claims/IMP-458.json`
 Status:     active

@@ -62,9 +62,6 @@ import type {
   BinderSectionContext,
   ResolvedBinderPalette,
 } from './binderSections';
-
-// The option and palette shapes live with the page builders, which read them; re-exported here so
-// every existing `from './binder'` import keeps working and `binderSections` never imports back.
 export type {
   AnimalKinshipSummary,
   BinderColorMode,
@@ -72,6 +69,8 @@ export type {
   BinderRelatedAnimalEntry,
   ResolvedBinderPalette,
 } from './binderSections';
+
+
 
 /**
  * Normalizes a `#RRGGBB` hex string and automatically ensures dark, high-contrast legibility
