@@ -21,24 +21,9 @@
 import type { SyncEntityType, SyncOperation } from './inputSanitization';
 export type { SyncEntityType, SyncOperation };
 
-/** Audit row recording two devices writing the same field. */
-export interface SyncConflictEntry {
-  conflict_id: string;
-  entity_type: SyncEntityType;
-  entity_uuid: string;
-  entity_label: string;
-  field_name: string;
-  winning_value: unknown;
-  winning_device_id: string;
-  winning_timestamp: string;
-  losing_value: unknown;
-  losing_device_id: string;
-  losing_timestamp: string;
-  detected_at: string;
-  resolved: boolean;
-  /** When the owner resolved it. Absent on rows resolved before this field existed. */
-  resolved_at?: string;
-}
+// Declared in `./syncOutbox/types` so the merge half can name it without importing this barrel
+// back; that import edge is a cycle in the module graph even though the type erases.
+export type { SyncConflictEntry } from './syncOutbox/types';
 
 /** Delta file exchanged between devices. */
 export interface DeltaExportFile {
