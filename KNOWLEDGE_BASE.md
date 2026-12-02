@@ -42,10 +42,19 @@ recover from a server: the app instead offers backups (a file you keep anywhere)
 copies, and a plain warning when a browser might clear storage.
 
 **What it can and cannot do offline.** Everything works offline, including printing and exports. The
-only two things that ever touch the network are both optional and both off by default: a short weather
-strip on the breeding calendar, and the one-time download of the OCR engine the first time you scan a
-paper pedigree (from the app's own address, then cached). Device-to-device sync works over your local
-network or a cloud folder you already own.
+few things that ever touch the network are optional and off until asked for: a short weather strip on
+the breeding calendar, the one-time download of the OCR engine the first time you scan a paper
+pedigree (from the app's own address, then cached), and Google Calendar when the owner connects it.
+Device-to-device sync works over your local network or a cloud folder you already own.
+
+**Offline-first is not offline-only.** The promise is that no feature *needs* the network, not that the
+app refuses it. The calendar is the clearest example: chores export to an `.ics` file with no
+connection at all, and the same chores can be sent to Google Calendar — or read back — by pressing a
+button, which is the only thing that opens Google's consent screen. Nothing on that path runs on
+launch, on a reload, or in the background, so a device with no signal never leaves the page, and a
+user who never connects still has every calendar feature through the file. When a feature does reach
+the internet, it says what leaves the device before it does, and it acts as the account holder's own
+Google account rather than through a server of ours, because there is none.
 
 **What ships.** The live app is the GitHub Pages PWA; an Android APK is built from the same bundle by
 a thin Kotlin WebView shell. The Apple (iOS/macOS) and desktop folders are contracts and blueprints,
@@ -104,20 +113,20 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1497 TypeScript/TSX/CSS files, 253,252 lines.
-- **Tests:** 384 test files, 97,046 lines, run by Vitest.
-- **Module split:** 1497 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1427 content-specific modules.
+- **Source files:** 1486 TypeScript/TSX/CSS files, 252,770 lines.
+- **Tests:** 372 test files, 92,836 lines, run by Vitest.
+- **Module split:** 1486 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1416 content-specific modules.
 - **npm scripts:** 70 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1140 | 112,176 |
-| `src/components/` | 145 | 78,768 |
-| `src/storage/` | 37 | 19,733 |
-| `src/hooks/` | 64 | 17,716 |
+| `src/domain/` | 1136 | 111,952 |
+| `src/components/` | 139 | 78,168 |
+| `src/storage/` | 37 | 19,709 |
+| `src/hooks/` | 64 | 17,759 |
 | `src/engine/` | 37 | 11,886 |
-| `src/app/` | 36 | 3,613 |
-| `src/utils/` | 12 | 3,103 |
+| `src/app/` | 35 | 3,573 |
+| `src/utils/` | 12 | 3,466 |
 | `src/features/` | 21 | 2,469 |
 | `src/App.tsx/` | 1 | 1,662 |
 | `src/native/` | 1 | 1,192 |
@@ -134,14 +143,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 2.5% |
 | Non-content features (`src/features/`) | 21 | 1.4% |
 | Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1140 | 76.2% |
-| App composition (`src/app/`) | 36 | 2.4% |
+| Domain engines (`src/domain/`) | 1136 | 76.4% |
+| App composition (`src/app/`) | 35 | 2.4% |
 | Storage adapters (`src/storage/`) | 37 | 2.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 64 | 4.3% |
-| UI screens (`src/components/`) | 145 | 9.7% |
+| UI screens (`src/components/`) | 139 | 9.4% |
 | Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1497 | 100% |
+| **Total** | 1486 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1122,8 +1131,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@tailwindcss/vite` | `^4.3.5` | 2 | Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain. |
 | `@vitejs/plugin-react` | `^6.3.0` | 2 | JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform. |
 | `fflate` | `^0.8.3` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.83.0` | 105 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 192 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.83.0` | 100 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 186 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 16 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 5 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1148,7 +1157,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `jsdom` | `^31.0.1` | 0 | The DOM environment the component and hook suites run in. |
 | `playwright` | `^1.65.1` | 1 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
-| `tsx` | `^4.21.0` | 1 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `tsx` | `^4.21.0` | 0 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 3 | The test runner for the 336 suites under `src/**/__tests__`. |
@@ -1286,13 +1295,12 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 472 entries and renders 419 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 470 entries and renders 417 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
-| 2026-12-02 | A Timed-Out Background Job Rejects Instead Of Hanging Forever |
-| 2026-12-02 | A Metadata-Only Save Keeps The Tag And Receipt Photo Previews |
-| 2026-12-02 | The Import/Export Hub Is A Composition Shell |
+| 2026-12-02 | The Calendar Client Ships With The App, And A Returning Tab Connects Silently |
+| 2026-12-02 | The Coverage Ratchet Closes: Nothing Left Dark Without A Reason |
 | 2026-12-02 | The Last Provenance Questions And The iPhone Install Guide |
 | 2026-12-02 | Imported Numbers Read A Decimal Comma Instead Of Rescaling It |
 | 2026-12-02 | An Inch Mark In A Cell Stops Swallowing The Next Row |
@@ -1302,6 +1310,7 @@ The registry holds 472 entries and renders 419 contract-shaped, dated ledger ent
 | 2026-12-02 | Two Gates That Reported PASS On A Real Violation Now Fail Closed |
 | 2026-12-02 | Calendar Exports Fold Content Lines And Normalise An Offset Stamp |
 | 2026-12-02 | The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout |
+| 2026-12-02 | Show Class Brackets Use Calendar Months And The Local Day |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 
@@ -1446,29 +1455,8 @@ same shape (the fix is `apply: 'serve'`).
 broke that invariant, so the entry point is the root README, the docs index and the scripts index
 instead. Detail belongs in `docs/`, which is exactly what the repository's own budget rule says.
 
-**Not checked, stated plainly.** No local pixel-level reflow gate — `verify:reflow-browser` needs
-Chromium system libraries this host lacks, so the renders inspected were cloud-browser screenshots at
-1024×768 and 390×844, not a local build. No Android APK build, no iOS/macOS or desktop launch, no
-physical device, no signed-in third-party calendar/cloud flow (there is no account), no exhaustive
-click-through of all twenty routes, and no accessibility audit beyond the repository's static
-target/reflow gates. Those remain the owner's device checks in `docs/HUMAN_ACK.md` and the pre-release
-sweep.
-
-**What this pass left open (most valuable first).** The follow-ups a later session should weigh before
-adding new surface:
-
-- **A dev-only smoke test for CSS injection.** The unstyled dev preview survived every gate because it
-exists only under `vite` serve; a check that `npm run dev` serves the injected styles (or a unit test
-over the HMR stub's style map) is the instrument the pass found missing.
-- **`verify:reflow-browser` cannot run on this host.** It needs Chromium system libraries; either add
-them to the run environment or record the check as owner-only in `docs/HUMAN_ACK.md` so "not run" is an
-expected result rather than a surprise.
-- **The Node-version gap.** The image's default Node is 24 and the repository requires 26; a `.nvmrc`,
-an `engines` check or a documented shim would stop every session rediscovering a second toolchain.
-- **The one ineffective dynamic import** in `src/domain/onboarding.ts`: make the lazy boundary real or
-drop it, so the warning stops being background noise.
-- **Deep links into hidden modules.** `?route=crm` silently falls back to the dashboard; the generated
-table now documents the rule, and an explicit "module hidden" notice (or a redirect) would remove the
-remaining ambiguity for users and agents alike.
-- **Vendored `tesseract.js` under `public/ocr/`.** It bypasses dependency review; a stated integrity or
-hash check on the vendored files would close that gap in the dependency chapter.
+**Not checked, stated plainly.** No pixel-level render (missing Chromium libraries, no root), no Android
+APK build, no iOS/macOS or desktop launch, no physical device, no signed-in third-party calendar/cloud
+flow (there is no account), no exhaustive click-through of all twenty routes, and no accessibility
+audit beyond the repository's static target/reflow gates. Those remain the owner's device checks in
+`docs/HUMAN_ACK.md` and the pre-release sweep.
