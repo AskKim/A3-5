@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (542)
+## Logged Improvements (543)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3446,4 +3446,10 @@ Status:     active
 Id:         IMP-578
 Why:        A reader that claims to be id-only has to be id-only in the code a maintainer reads, and a repository that ships a file called `zzRepro…` is telling every future agent that scratch copies are acceptable there.
 Changed:    `src/storage/webSqlitePhotoReads.ts`, `src/storage/__tests__/webSqlitePhotoReads.test.ts`, `src/domain/improvements/claims/IMP-578.json`, `src/domain/improvements/entries/imp-578.ts`, `src/domain/improvements/prose/imp-578.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Hidden Payload Audit Records Each File’s Upstream
+Id:         IMP-580
+Why:        Make the vendored-payload audit prove provenance as well as bytes, so swapping a file for an older upstream version is a failing gate rather than a valid hash.
+Changed:    `scripts/hidden-payload-manifest.ts`, `scripts/hidden-payload-manifest.json`, `scripts/verify-module-hidability.ts`, `src/app/__tests__/hiddenPayloadManifest.test.ts`, `scripts/knowledge-base.ts`, `THIRD_PARTY_NOTICES.md`, `KNOWLEDGE_BASE.md`, `src/domain/improvements/entries/imp-580.ts`, `src/domain/improvements/prose/imp-580.ts`, `src/domain/improvements/claims/IMP-580.json`
 Status:     active

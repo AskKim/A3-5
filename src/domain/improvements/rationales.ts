@@ -15,6 +15,14 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-580#scripts/hidden-payload-manifest.ts#1':
+    'A hash proves which bytes ship, not which upstream they came from; the package and version beside it are what make an older build with a valid hash fail review.',
+  'IMP-580#scripts/verify-module-hidability.ts#1':
+    'Provenance is audited only if the gate that proves a module can leave the build also compares the manifest with PAYLOAD_UPSTREAM and the licence notices.',
+  'IMP-580#THIRD_PARTY_NOTICES.md#1':
+    'The licence record is the written claim a reader relies on, so a manifest version it does not state is an unattributed vendored file.',
+  'IMP-580#scripts/knowledge-base.ts#1':
+    'The hidden-payload table is where the exception is read; a row without its upstream leaves the reader unable to tell which package ships.',
   'IMP-577#src/utils/googleCalendarClient.ts#1':
     'The shipped client and the silent-retry gate are what make Connect a click; a forced consent screen or a settings-only client would put the key hunt back in the user hands.',
   'IMP-577#src/hooks/workspaceStore/useTaskCalendarActions.ts#1':
