@@ -159,5 +159,7 @@ describe('speciesMemo — data hygiene, emoji preservation, and safe formatting'
     expect(mergedRabbit.gestationDays).toBe(32);
     expect(mergedRabbit.memoText).toBe('## Winter Feed Mix 🐇🌾\n- [x] Double check heat lamps');
     expect(mergedRabbit.memoUpdatedAt).toBe('2026-11-15T19:00:00.000Z');
-  }, 15000);
+    // Building and parsing three archives is fast bare but multiplies under coverage
+    // instrumentation, so this keeps a real budget instead of the 15s it timed out on.
+  }, 60_000);
 });
