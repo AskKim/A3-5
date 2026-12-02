@@ -64,6 +64,8 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | File | Owns |
 | --- | --- |
 | `HerdScreen.tsx` | The herd list and the full animal profile page. |
+
+| `herd/useHerdFilterState.ts` | The herd list's state — search query, filter tab, sort order, carrier filters, ticked ids and the batch-delete flag — as one action-typed reducer with memoised setters that still accept a value or an updater. |
 | `AnimalEditorModal.tsx` | Add/edit one animal, with species-matched sire and dam pickers. |
 | `animalEditor/AnimalEditorPhotoSection.tsx` | The animal editor's photo strip — the file input, the staged-count and compression-savings line, the error banner and the removable staged thumbnails; presentational, with the staged photos, optimizer busy flag and input ref owned by the modal. |
 | `animalEditor/AnimalEditorArchivePrompt.tsx` | The OPFS `/archives` offload prompt shown after a Sold/Deceased save — keep in the Archived tab, or compress photos and care logs into an archive bundle; presentational, driven by the modal's prompt and offload call. |
