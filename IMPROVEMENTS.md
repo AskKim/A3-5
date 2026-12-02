@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (294 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (295 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (411)
+## Logged Improvements (412)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7157,3 +7157,21 @@ Status:     active
 1. To undo, restore the six module placements in `vite.config.ts` (the `storage-sqlite` and `domain-foundations` `test` patterns) and point `offThreadWorkerClient`, `capturedIdeasStore` and `conflictResolver` back at their previous imports; then run `npm run build` and `npm run verify:chunks -- --write-allowlist` to re-record whatever cycles that reintroduces.
 2. Keep the `storage/opfsTempStream` facade in place: it wires the domain UUID generator for the worker entry (`archiveAndImport.worker.ts`), which is why it still exists after the two callers moved.
 3. Re-record budgets only from a build: `npx tsx scripts/verify-chunk-graph.ts --write-budget`, never a hand edit, and never add an allowlist row to make a cycle pass.
+
+## 2026-12-02 — One Claim Rule Every Platform Reads, And A Gate That Compares Wording
+Why:        The owner asked for the audit to be more than a report: push the prompt revision, fix the three HIGH findings properly rather than restating them, and land it all on main.
+Changed:    `AGENTS.md`, `CLAUDE.md`, `.clinerules`, `.roorules`, `.windsurfrules`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.cursor/rules/engine-and-features.mdc`, `.cursor/rules/android-wrapper.mdc`, `.github/instructions/engine-and-features.instructions.md`, `.github/instructions/android-wrapper.instructions.md`, `scripts/verify-agent-config.ts`, `src/domain/improvements/claims/IMP-428.json`, `src/domain/improvements/entries/imp-428.ts`, `src/domain/improvements/prose/imp-428.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `plans:claim -- claim|touch|release`, `8-hour window`, `--force` — *The canonical claim bullet: without the release path and the heartbeat, a hold either never frees or frees silently, which is the collision the rule exists to stop.*
+- `.cursor/rules/project.mdc` must contain `- **Claim before you start`, `PLAN_LIFECYCLE.md` — *A copy with the claim command but no lifecycle pointer leaves the child-claim and release mechanics unreadable on that platform.*
+- `scripts/verify-agent-config.ts` must contain `AGREED_BULLETS`, `SCOPED_FILES`, `CONTRADICTIONS` — *The three new checks are the fix: word-for-word agreement, scoped-carrier pointers, and reversed instructions. Dropping any one returns the gate to needle presence.*
+- `.cursor/rules/engine-and-features.mdc` must contain `**Canonical source:** `AGENTS.md` §3` — *A path-scoped file with no canonical pointer survives an edit to AGENTS.md §3 while still teaching the old boundary.*
+- `.github/instructions/android-wrapper.instructions.md` must contain `**Canonical source:** `AGENTS.md` §2` — *Same failure mode on the wrapper side; §2 is where the thin-shell rule lives, so the pointer names that section rather than a generic file.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo the claim rule, remove the claim bullet from the seven copies and `AGENTS.md` §8 and drop `AGREED_BULLETS` and the `claim` invariant from `scripts/verify-agent-config.ts`; the old gate will then accept a carrier that never teaches the protocol.
+2. To undo the scoped coverage, remove `SCOPED_FILES` and the 1d-scoped loop from the gate, and delete the `**Canonical source:**` line from the four `.mdc` / `.instructions.md` files.
+3. To undo the contradiction check only, delete `CONTRADICTIONS` and loop 1g; keep `AGREED_BULLETS`, because it is what stops a paraphrase from weakening the claim rule.
+4. After any edit to the gate, run `npm run rules:load` (the receipt digests `AGENTS.md`, `GEMINI.md` and the master prompt) and then `npm run verify:agent-config`.
