@@ -1196,6 +1196,10 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-447.ts` — `pedigree-domain` — Rule Files That Can Be Followed Literally, And Text That Is Data (IMP-447).
 - `src/domain/improvements/prose/imp-447.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-447.
 - `src/domain/improvements/prose/imp-442.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-442.
+- `src/domain/improvements/entries/imp-444.ts` — `pedigree-domain` — The Drive and OneDrive Transports and the PKCE Hand-Off Are Checked (IMP-444).
+- `src/domain/improvements/prose/imp-444.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-444.
+- `src/domain/improvements/entries/imp-446.ts` — `pedigree-domain` — Landscape safe-area gutters, tap targets and keyboard-over-sheet follow-ups from IMP-440, recorded as IMP-446.
+- `src/domain/improvements/prose/imp-446.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-446.
 
 
 
