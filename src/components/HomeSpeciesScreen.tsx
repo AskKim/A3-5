@@ -48,10 +48,12 @@ import {
   WorkspaceSnapshot,
   WorkspaceSettings,
   WorkspaceTask,
+  countSpeciesTestingRecords,
   formatReadableDate,
   isAnimalArchived,
   todayDateIso,
 } from '../domain/models';
+import { SampleDataNotice } from './SampleDataNotice';
 import type { WorkspaceRoute } from '../hooks/workspaceStore/storeFacades';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
@@ -77,6 +79,8 @@ interface HomeSpeciesScreenProps {
   onApplyLowMemorySettings?: (patch: Partial<WorkspaceSettings>) => void;
   onOpenSettings?: () => void;
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
+  onRemoveAllSampleData?: () => void;
+  onLoadSampleData?: (speciesNames: string[]) => void;
 }
 
 export function HomeSpeciesScreen({
@@ -99,20 +103,30 @@ export function HomeSpeciesScreen({
   onApplyLowMemorySettings,
   onOpenSettings,
   onOpenImportExportHub,
+  onRemoveAllSampleData,
+  onLoadSampleData,
 }: HomeSpeciesScreenProps) {
   const [draggedSpeciesId, setDraggedSpeciesId] = useState<string | null>(null);
   const [dragOverSpeciesId, setDragOverSpeciesId] = useState<string | null>(null);
   const [agendaOpen, setAgendaOpen] = useState(false);
   const [agendaHorizonDays, setAgendaHorizonDays] = useState<7 | 14>(7);
   const [agendaSpeciesFilter, setAgendaSpeciesFilter] = useState<string>('');
-  const [onboardingWorkspaceName, setOnboardingWorkspaceName] = useState<string>(
-    snapshot.settings.workspaceName === 'My Workspace' ? '' : snapshot.settings.workspaceName
-  );
+  // The first-run prompt starts empty: a pre-filled "Copper Creek" read like the app had already
+  // named the workspace for the keeper.
+  const [onboardingWorkspaceName, setOnboardingWorkspaceName] = useState<string>('');
 
   const onboardingInputId = useId();
   const today = todayDateIso();
   const pinnedName = snapshot.settings.pinnedLandingSpecies;
   const showOnboarding = !snapshot.settings.workspaceNameOnboarded;
+  const sampleCountBySpecies = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const sp of snapshot.speciesProfiles) {
+      const count = countSpeciesTestingRecords(snapshot, sp.name);
+      if (count > 0) counts[sp.name.trim().toLowerCase()] = count;
+    }
+    return counts;
+  }, [snapshot]);
   const showSummaryGrid = snapshot.settings.showHomeSummaryGrid !== false;
 
   const archivedIdSet = useMemo(
@@ -325,19 +339,18 @@ export function HomeSpeciesScreen({
                 className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Save Farm Name</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onSaveWorkspaceName(snapshot.settings.workspaceName || 'My Workspace')}
-                className="min-h-[42px] max-w-full px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
-              >
-                Use &ldquo;{snapshot.settings.workspaceName || 'My Workspace'}&rdquo;
+                <span>Save Workspace Name</span>
               </button>
             </div>
           </form>
         </section>
       )}
+
+      <SampleDataNotice
+        snapshot={snapshot}
+        onRemoveAllSampleData={onRemoveAllSampleData}
+        onLoadSampleData={onLoadSampleData}
+      />
 
       {/* Device Capability Onboarding & Low-Memory Protection Box */}
       {deviceCapability && (
@@ -683,6 +696,14 @@ export function HomeSpeciesScreen({
                           {sp.name}
                         </button>
                       </h3>
+                      {sampleCountBySpecies[sp.name.trim().toLowerCase()] > 0 && (
+                        <span
+                          title="This species still holds sample records — remove them from the sample-data strip"
+                          className="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40 shrink-0"
+                        >
+                          Sample · {sampleCountBySpecies[sp.name.trim().toLowerCase()].toLocaleString()}
+                        </span>
+                      )}
                       <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
                         #{index + 1}
                       </span>
