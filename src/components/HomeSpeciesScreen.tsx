@@ -417,7 +417,7 @@ export function HomeSpeciesScreen({
             <button
               type="button"
               onClick={onHideSummaryGrid}
-                              className="self-end sm:self-center inline-flex items-center min-h-[24px] px-1 -mx-1 text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
+                              className="self-end sm:self-center inline-flex items-center min-h-[24px] text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
               >
                 Hide strip
               </button>

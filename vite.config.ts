@@ -920,7 +920,7 @@ export default defineConfig(() => {
                 // small files (IMP-300). The five part chunks hang off this one as ordinary static
                 // imports. Rationale prose stays in its own lazily-imported chunk on purpose.
                 name: 'improvement-registry',
-                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/]types\.ts$|improvements[\\/]entries[\\/]|ledgerContract\.ts$)/,
+                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/](?:types|topics)\.ts$|improvements[\\/]entries[\\/]|ledgerContract\.ts$)/,
                 includeDependenciesRecursively: false,
                 priority: 10,
               },
