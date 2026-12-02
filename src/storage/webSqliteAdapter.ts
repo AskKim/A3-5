@@ -679,6 +679,20 @@ export class WebSqliteAdapter implements StorageAdapter {
     const finalizeSnapshot = (snap: WorkspaceSnapshot): WorkspaceSnapshot =>
       options?.lightweightPhotos ? stripPhotoDataUrlsFromSnapshot(snap) : snap;
 
+    // No automatic path may seed a herd. Every empty, missing, ephemeral or recovered database
+    // starts as the empty shell (preset species, no records) so sample herds appear only when the
+    // keeper asks for them in Getting Started, or when an explicit reset asks for them back with
+    // `initialSeed: 'sample'`. `allowSeedFresh` keeps its recovery meaning (skip the wiped-storage
+    // pause) and stays empty, as the recovery row's copy now says out loud.
+    const seedMode: 'sample' | 'empty' = options?.initialSeed ?? 'empty';
+    // Dynamic on purpose: the sample builder is a separate chunk, so neither it nor its data graph
+    // joins the SQLite adapter chunk (and no static edge runs back into the wiring layer).
+    const buildSeedSnapshot = async (): Promise<WorkspaceSnapshot> => {
+      if (seedMode === 'empty') return buildEmptyShellSnapshot();
+      const { buildSampleSeedSnapshot } = await import('./sampleSeedSnapshot');
+      return buildSampleSeedSnapshot();
+    };
+
     const tryDetectWipedStorage = async (): Promise<WorkspaceSnapshot | null> => {
       if (this.ephemeralMode || !getSafeIndexedDb() || options?.allowSeedFresh) return null;
       const wiped = await detectReturningUserWipedStorage().catch(() => null);
@@ -700,7 +714,7 @@ export class WebSqliteAdapter implements StorageAdapter {
         this.ephemeralMode = true;
         this.db = new this.SQL.Database();
         applySchemaMigrations(this.db);
-        const seeded = buildEmptyShellSnapshot();
+        const seeded = await buildSeedSnapshot();
         await this.replaceSnapshotLocked(seeded, 'initializeEphemeralEmptyShell');
         logDiagnosticEvent({
           level: 'warn',
@@ -809,14 +823,12 @@ export class WebSqliteAdapter implements StorageAdapter {
           if (wipedShell) {
             return wipedShell;
           }
-          const seeded = buildEmptyShellSnapshot();
+          const seeded = await buildSeedSnapshot();
           await this.replaceSnapshotLocked(seeded, 'initializeEmptyShell');
           logDiagnosticEvent({
             level: 'info',
             category: 'storage',
-            message:
-              'Corrective action: Empty SQLite store with no backups initialized as an empty workspace — sample data now loads only on request',
-          });
+            message: `Corrective action: Empty SQLite store with no backups initialized as ${seedMode === 'sample' ? 'the sample starter herds' : 'an empty workspace'} (${seeded.animals.length} animals)`,          });
           return finalizeSnapshot(seeded);
         }
         return snap;
@@ -838,7 +850,7 @@ export class WebSqliteAdapter implements StorageAdapter {
           this.loadedEpoch = epochMeta.epoch;
           return wipedShell;
         }
-        const seeded = buildEmptyShellSnapshot();
+        const seeded = await buildSeedSnapshot();
         await this.replaceSnapshotLocked(seeded, 'initializeFreshEmptyShell');
         return finalizeSnapshot(seeded);
       }
@@ -867,7 +879,7 @@ export class WebSqliteAdapter implements StorageAdapter {
       }
 
       if (this.ephemeralMode) {
-        const seeded = buildEmptyShellSnapshot();
+        const seeded = await buildSeedSnapshot();
         if (this.SQL) {
           const rebuilt = await this.tryRestoreIntoFreshSqliteDbLocked(seeded);
           if (rebuilt) {
@@ -930,14 +942,11 @@ export class WebSqliteAdapter implements StorageAdapter {
         return finalizeSnapshot(buildEmptyShellSnapshot());
       }
 
-      const seeded = buildEmptyShellSnapshot();
-      this.fallbackSnapshot = seeded;
+      const seeded = await buildSeedSnapshot();      this.fallbackSnapshot = seeded;
       logDiagnosticEvent({
         level: 'warn',
         category: 'storage',
-        message:
-          'Corrective action: Primary & fallback stores unavailable — initialized an empty workspace (no sample data is written automatically)',
-      });
+        message: `Corrective action: Primary & fallback stores unavailable — initialized ${seedMode === 'sample' ? 'the sample starter snapshot' : 'an empty workspace'} (${seeded.animals.length} animals)`,      });
       try {
         await this.persistToDiskLocked(seeded, 'initializeFallbackEmptyShell');
       } catch {
@@ -2453,6 +2462,8 @@ export class WebSqliteAdapter implements StorageAdapter {
           }
         }
       }
+      // A reset is explicit, so it must not re-enter the wiped-storage pause; it still starts empty
+      // unless the caller asked for the sample herds back with `initialSeed: 'sample'`.
       return this.initializeLocked({ ...options, allowSeedFresh: options?.allowSeedFresh ?? true });
     });
   }

@@ -10,7 +10,20 @@
 
 import type { ComponentProps } from 'react';
 import { lazyNamedRoute } from '../../utils/lazyRoute';
+import type { GettingStartedScreenProps } from '../GettingStartedScreen';
 import type { RouteRenderContext, RouteView } from './types';
+
+/**
+ * The first-run setup, lazily loaded like a route so it stays out of the boot chunk. It is exported
+ * from this route module rather than declared in `src/App.tsx` because the shell mounting screens is
+ * what keeps a new screen out of the boot-locked file. The shell gates it on
+ * `evaluateSetupState(snapshot).needsGettingStarted`.
+ */
+export const GettingStartedView = lazyNamedRoute<GettingStartedScreenProps>(
+  () => import('../GettingStartedScreen'),
+  'GettingStartedScreen',
+  'Getting Started'
+);
 
 const HomeSpeciesScreen = lazyNamedRoute<
   ComponentProps<typeof import('../HomeSpeciesScreen')['HomeSpeciesScreen']>
@@ -75,6 +88,12 @@ export const homeRoute = {
             }
           : undefined
       }
+      onRemoveAllSampleData={() => {
+        void store.removeAllSampleData();
+      }}
+      onLoadSampleData={(speciesNames) => {
+        void store.addSampleData(speciesNames);
+      }}
       onNavigateToAddSpecies={() => {
         store.setOpenAddSpeciesInSettings(true);
         navigate('settings');

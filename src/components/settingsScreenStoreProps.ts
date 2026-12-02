@@ -112,6 +112,12 @@ export function buildSettingsScreenProps(
     onOpenAdmin: openAdmin,
     onOpenHealthReference: openHealthReference,
     onOpenHelpDocs: openHelpDocs,
+    onRemoveAllSampleData: () => {
+      void store.removeAllSampleData();
+    },
+    onLoadSampleData: (speciesNames) => {
+      void store.addSampleData(speciesNames);
+    },
     cloudSyncState: store.cloudSyncState,
     cloudSyncBusy: store.cloudSyncBusy,
     onResetAndRetryCloudSync: store.resetAndRetryCloudSync,
