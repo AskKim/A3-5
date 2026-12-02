@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (307 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (308 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (429)
+## Logged Improvements (430)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7452,3 +7452,20 @@ Status:     active
 2. To undo the injection rule, delete the bullet from the eight root carriers and `prompts/master_system_prompt.md` and drop the `injection` entry from `AGREED_BULLETS` in `scripts/verify-agent-config.ts`; the gate will then accept a carrier that teaches nothing about untrusted text.
 3. The reading-map byte figures are measurements, not policy: re-run `wc -c` on the nine carriers and the three ordered files before changing them, and update the sum in the same edit.
 4. After any edit to a carrier, run `npm run rules:load` (the receipt digests `AGENTS.md`, `GEMINI.md` and the master prompt) and then `npm run verify:agent-config`.
+
+## 2026-12-02 — The Reflow Sweep Finishes All 24 Measurements, And Its Font Crash Is Named
+Why:        The owner asked for the campaign’s last red gate to be repaired as a robustness problem first, and for the reports to record what was actually observed rather than defaulting to `UNVERIFIED`.
+Changed:    `scripts/verify-reflow-browser.ts`, `scripts/README.md`, `prompts/preflight/uni/reports/ci-health.md`, `prompts/preflight/uni/reports/a11y-check.md`, `prompts/preflight/uni/reports/a11y-baseline.md`, `prompts/preflight/uni/reports/_triage.md`, `src/domain/improvements/entries/imp-448.ts`, `src/domain/improvements/prose/imp-448.ts`, `src/domain/improvements/rationales.ts`, `src/domain/improvements/claims/IMP-448.json`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `scripts/verify-reflow-browser.ts` must contain `LAUNCH_ARGS`, `measureRoute`, `applyUserFontConfig`, `fontFailureHint`, `--disable-dev-shm-usage` — *A sweep that shares one browser cannot survive the first page that kills the process: `measureRoute` is the per-route process and its `finally` close, `LAUNCH_ARGS` carries the…*
+- `prompts/preflight/uni/reports/ci-health.md` must contain `REFLOW-BROWSER: PASS`, `24/24 measurements`, `PERF: baseline recorded` — *The report is the durable half of the gate: a future run compares against `24/24` and the recorded LCP/TBT/CLS baseline, so a regression to `3 of 24` or to `UNVERIFIED` is visible…*
+- `prompts/preflight/uni/reports/a11y-check.md` must contain `24/24 rendered measurements`, `measured, PASS`, `KNOWN-OPEN: 1` — *The a11y report must say which rows the rendered sweep actually answered; replacing those rows with `UNVERIFIED` again would hide that the 320 px pass measured titles, headings…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the per-route launch: sharing one browser is the defect, not an optimisation. `measureRoute` must keep its `finally { browser.close() }`, or one dead page takes the remaining routes with it again.
+2. Keep `LAUNCH_ARGS` (`--no-sandbox --disable-dev-shm-usage --disable-gpu`) and `applyUserFontConfig`: a CI runner has both a system fontconfig and fonts, a minimal container may have neither, and without the user `fonts.conf` fallback Skia aborts with `FATAL SkFontMgr_FontConfigInterface.cpp:163] Not implemented` on the first screen that needs a fallback.
+3. The retry is bounded at two attempts and a failure is recorded per route rather than thrown: a real layout defect must appear in the problems list beside the measured routes, not stop the run before the list exists.
+4. Do not remove the font hint from the failure message: `fonts-dejavu-core` (or `FONTCONFIG_FILE` pointing at a font directory) is the fix, and a bare `Target page, context or browser has been closed` costs the next reader the whole diagnosis again.
+5. Re-run `npm run build` before the gate and record the sweep count in `reports/ci-health.md`: the report is compared against `24/24` and the LCP/TBT/CLS baseline, so a regression is visible there even when CI is green.
