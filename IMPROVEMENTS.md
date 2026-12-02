@@ -7354,7 +7354,7 @@ Changed:    `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/p
 Status:     active
 
 **Automated Invariants Checked:**
-- `prompts/preflight/uni/manifest/preflight.manifest.json` must contain `"coverage": {`, `"report": "reports/a11y-baseline.md"`, `"release-recovery"` — *The coverage block is the register the new lint rules read. Without it the report and triage checks do not fail, they skip, which is the drift this fix exists to stop;…*
+- `prompts/preflight/uni/manifest/preflight.manifest.json` must contain `"coverage": {`, `"a11y-setup": ["reports/a11y-baseline.md"]`, `"release-recovery"` — *The coverage block is the register the new lint rules read. Without it the report and triage checks do not fail, they skip, which is the drift this fix exists to stop;…*
 - `prompts/preflight/uni/scripts/preflight-lint.mjs` must contain `coverage.reports`, `coverage.triage`, `coverage.excludedGates`, `coverage.staleDays`, `PREFLIGHT_LINT_FAILED` — *These four fields are read by the report, triage and gate rules: renaming one without the other silences a rule while every filename still matches, and `PREFLIGHT_LINT_FAILED` is…*
 - `prompts/preflight/uni/reports/_triage.md` must contain `A11Y:`, `CI:` — *The two families are the durable line a run verdict survives in; with them gone the report has no family and the a11y/CI track can vanish without breaking a structural check.*
 

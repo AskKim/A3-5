@@ -447,8 +447,8 @@ Status:     active
 2. Keep rule 24 reading `AGENTS_BUDGET_BYTES` from `scripts/verify-agent-config.ts`; restating a byte number is what made the audit contradict its own gate.
 3. Keep the two permitted commands in §1. A read-only audit that may not run the read-only gate can only report opinions about enforcement.
 
-## preflight.manifest.json 2026-12-02b — Preflight Coverage — Reports, Triage Families And Gates An Agent Can Run
-Prompt:     prompts/preflight/uni/manifest/preflight.manifest.json @ 2532c230
+## release-recovery 2026-12-02b — Preflight Coverage — Reports, Triage Families And Gates An Agent Can Run
+Prompt:     prompts/preflight/uni/run/release-recovery.md @ 2532c230
 Why:        The collection asked an agent to run it whole while three of the steps it named did not exist, and three completed steps had promised artifacts that were never written: `a11y-setup` finished with no `reports/a11y-baseline.md`, `ci-guide`…
 Changed:    Adds the three missing steps: `release-recovery` (`run/release-recovery.md`, no `human_signoff` by design — the recovery is the one-way clock), `platform-check` (web, PWA update, export/deep-link and native a11y on a served build) and `data-lifecycle` (erase, storage quota and engine parity);…
 Status:     active

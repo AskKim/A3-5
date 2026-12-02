@@ -50,7 +50,7 @@ export const IMP_442: ImprovementEntry = {
       filePath: 'prompts/preflight/uni/manifest/preflight.manifest.json',
       requiredSubstrings: [
         '"coverage": {',
-        '"report": "reports/a11y-baseline.md"',
+        '"a11y-setup": ["reports/a11y-baseline.md"]',
         '"release-recovery"',
       ],
       rationale:

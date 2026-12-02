@@ -1325,7 +1325,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
   },
   {
     id: 'PRM-027',
-    promptFile: 'prompts/preflight/uni/manifest/preflight.manifest.json',
+    promptFile: 'prompts/preflight/uni/run/release-recovery.md',
     title: 'Preflight Coverage — Reports, Triage Families And Gates An Agent Can Run',
     category: 'system-governance',
     lifecycle: 'active',
