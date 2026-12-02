@@ -165,7 +165,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/SpeciesDashboardScreen.tsx',
-        requiredSubstrings: ['SpeciesMigrationModal', 'store.exportTimestampedSpeciesBackup'],
+        requiredSubstrings: ['SpeciesMigrationModal', 'exportTimestampedSpeciesBackup'],
       },
       {
         filePath: 'src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts',

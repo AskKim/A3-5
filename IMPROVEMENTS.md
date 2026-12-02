@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (303 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (304 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (422)
+## Logged Improvements (424)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -134,7 +134,7 @@ npm run lint && npm run build
 **Automated Invariants Checked:**
 - `src/domain/speciesMigration.ts` must contain `expandPedigreeFamilyInSpecies`, `migrateAnimalsToSpecies` — *Cross-species migration preserves ancestor/descendant links and moves photos/logs/breedings/tasks cleanly.*
 - `src/components/HerdScreen.tsx` must contain `SpeciesMigrationModal`, `HERD_PAGE_SIZE` — *Herd screen uses `SpeciesMigrationModal` and paginates large rosters at 50 rows per page.*
-- `src/components/SpeciesDashboardScreen.tsx` must contain `SpeciesMigrationModal`, `store.exportTimestampedSpeciesBackup` — *Species Hub exposes hub-level backup, migration, and safety-backed deletion controls.*
+- `src/components/SpeciesDashboardScreen.tsx` must contain `SpeciesMigrationModal`, `exportTimestampedSpeciesBackup` — *Species Hub exposes hub-level backup, migration, and safety-backed deletion controls.*
 - `src/hooks/workspaceStore/useSpeciesBackupAndMigration.ts` must contain `migrateAnimalsToSpecies`, `SpeciesMigrationOptions` — *The migration slice delegates to the tested `migrateAnimalsToSpecies` engine.*
 
 **Restoration Playbook if Overwritten:**
@@ -667,7 +667,7 @@ npm run lint && npm run build
 - `src/hooks/useWorkspaceStore.ts` must contain `recalculateBreedingPostBirthTasks`, `completeBreedingTaskWithOutcome` — *Store must expose queued FIFO mutations for post-birth task recalculation and one-click breeding task outcome checkoffs with cleanup.*
 - `src/components/SpeciesEditorModal.tsx` must contain `Per-Breed Schedule Overrides`, `handleSaveBreedOverride` — *Species Editor must allow configuring optional per-breed gestation, weaning, rebreed, maturity, and milestone day overrides.*
 - `src/components/BreedingScreen.tsx` must contain `onRecalculatePostBirthTasks`, `outcomeStalePostBirth`, `outcomeMissedCleanupCount` — *Breeding Lab must resolve breed overrides in previews, offer one-tap post-birth chore shifting, and surface automatic Missed cleanup notice.*
-- `src/components/SpeciesDashboardScreen.tsx` must contain `store.completeBreedingTaskWithOutcome`, `isPalpationTask`, `isBirthCheckTask` — *Species Hub task list must support one-click Palpation & Birth Check checkoffs and inline post-birth chore shifting on active pairings.*
+- `src/components/SpeciesDashboardScreen.tsx` must contain `completeBreedingTaskWithOutcome`, `isPalpationTask`, `isBirthCheckTask` — *Species Hub task list must support one-click Palpation & Birth Check checkoffs and inline post-birth chore shifting on active pairings.*
 
 **Restoration Playbook if Overwritten:**
 1. Keep BreedScheduleOverride & normalizeBreedScheduleOverrides in `src/domain/models.ts` and pure helpers in `src/domain/taskMaster.ts` with tests in `src/domain/__tests__/taskMaster.test.ts`.
@@ -7256,6 +7256,20 @@ Status:     active
 3. Keep `AGENTS.md` and `GEMINI.md` pointing at `entries/imp-<NNN>.ts`: a rule that still says `registry-part-*.ts` sends the next chat to a file whose last entry already moved.
 4. If a retired part is ever re-attached, IMP-426 and IMP-431 fail first — that is the guard working, not a broken entry: update those invariants to name the new structure and record why in a new entry.
 
+## 2026-12-02 — The Crash Logger Says When Its Own Storage Fails
+Why:        A support bundle is only as honest as the logger behind it: when the logger cannot persist, prune or clear, the history it hands over is incomplete and nothing said which part was missing.…
+Changed:    `src/storage/crashLogger.ts`, `src/storage/__tests__/crashLoggerSelfReporting.test.ts`, `src/domain/improvements/claims/IMP-434.json`, `src/domain/improvements/entries/imp-434.ts`, `src/domain/improvements/prose/imp-434.ts`, `docs/plans/handoff-error-logging.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/crashLogger.ts` must contain `reportLoggerSelfFailure`, `fallbackConsoleError = origConsoleError`, `Diagnostic entry could not be persisted to IndexedDB`, `Diagnostic history could not be cleared` — *The logger cannot report through the channel it just failed on: the fallback binding must be captured before the interceptor installs, the re-entrancy flag must stay, and the…*
+- `src/storage/__tests__/crashLoggerSelfReporting.test.ts` must contain `could not be persisted`, `could not be read`, `pruning failed`, `could not be cleared` — *One test per storage arm keeps the failure observable: a broken IndexedDB must reach the console once, resolve the public function, and never feed its own message back into the…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep `reportLoggerSelfFailure` as the only channel for a failure inside this module: calling `console.error` there re-enters the interceptor, and calling `logDiagnosticEvent` retries the write that just failed.
+2. Keep `fallbackConsoleError = origConsoleError` before `console.error` is reassigned in `installGlobalCrashHandlers`; that ordering is what makes the fallback the pre-interception writer.
+3. Keep the per-message suppression and the `reportingFallback` flag — a permanently broken store must not flood the console, and a console that throws must not turn a lost log line into the crash.
+
 ## 2026-12-02 — The Species Dashboard Sheds Three Sections
 Why:        The owner asked for the remaining long files to be worked through from the handoff plan; this is one of its protected-module rows, done on that explicit request.
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesPulseStrip.tsx`, `src/components/speciesDashboard/SpeciesAttentionAlerts.tsx`, `src/components/speciesDashboard/CertificateLightbox.tsx`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`, `src/domain/improvements/claims/IMP-435.json`, `src/domain/improvements/entries/imp-435.ts`, `src/domain/improvements/prose/imp-435.ts`
@@ -7329,3 +7343,21 @@ Status:     active
 1. Recompute `BOOT_ENTRY_LOCK_CHECKSUMS` for a changed shell file with `sha256sum src/App.tsx` and paste the hash; never silence `modularLayerArchitecture.test.ts` instead, since that test is the only thing that notices an unrecorded shell edit.
 2. When an invariant moves file or a new one is added, add its explanation to `src/domain/improvements/rationales.ts` in the same commit — the key is `${entryId}#${filePath}#${ordinalForThatFile}` and `improvementRegistry.test.ts` fails on a missing one.
 3. Keep `verify:coverage` as the only coverage gate: the per-area shards drop the floors on purpose, so a green shard is a report, not a verdict.
+
+## 2026-12-02 — The Phone Stops Zooming, Sinking And Reloading Itself
+Why:        After the owner confirmed the bottom-bar label fix on both his phone and the built-in browser, he asked what else the mobile handling was getting wrong, then told me to patch every finding in one pass, self-solve what I could, and then…
+Changed:    `index.html`, `src/App.tsx`, `src/index.css`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-440.ts`, `src/domain/improvements/prose/imp-440.ts`, `src/domain/improvements/claims/IMP-440.json`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/index.css` must contain `max(16px, 1em)`, `env(safe-area-inset-bottom, 0px)`, `overscroll-behavior-y: contain` — *The zoom floor, the inset arithmetic and the pull-to-refresh guard are all one-liners in this file: delete any of them and the phone regresses silently, because nothing else in…*
+- `src/App.tsx` must contain `safe-area-top`, `safe-area-nav`, `safe-area-content`, `min-h-dvh` — *The classes are only useful where the shell applies them — header, bottom bar, content wrapper — and `min-h-screen` is the 100vh form that is taller than the visible area on…*
+  - Forbidden regression: `min-h-screen`
+- `index.html` must contain `viewport-fit=cover`, `interactive-widget=resizes-content` — *Without `viewport-fit=cover` every `env(safe-area-inset-*)` resolves to 0 and the whole inset layer becomes dead CSS; the keyboard hint belongs beside it in the same meta tag.*
+- `src/domain/improvementRegistry.ts` must contain `export const BOOT_ENTRY_LOCK_CHECKSUMS`, `'src/App.tsx'`, `'index.html'` — *The two edited entry files must stay pinned by their new hashes: the lock is what makes an accidental shell edit show up as a red gate instead of a background change.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo the zoom floor only, delete the `@media (max-width: 767px)` rule in `src/index.css`; the fields fall back to the 12–14px they inherit. Do not instead set sizes on individual tags — that is the drift the single rule exists to prevent.
+2. To undo the insets, remove `safe-area-top` from the header, `safe-area-nav safe-area-bottom` from the bottom bar and `safe-area-content` from the shell wrapper, and remove `viewport-fit=cover` from the viewport meta in the same change; leaving the meta behind would put the page under the notch with no compensation.
+3. Any edit to `src/App.tsx` or `index.html` fails the boot-entry gate until `npx tsx scripts/relock-boot.ts --write` re-pins the SHA-256 and the new hash lands with the change; that is the guard working, not a broken build.
+4. If a tall modal is still covered by the keyboard, the fix belongs in that modal (`max-height` in `dvh`, or a `visualViewport` inset) rather than in this entry: IMP-440 covers the shell and the controls, not every sheet.

@@ -1303,4 +1303,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'CSV export stays one function, so a new report format cannot ship a second, divergent serialiser.',
   'IMP-438#src/domain/syncAndExports/thermalCageCard.ts#1':
     'The thermal cage card keeps one renderer for the printed card, the dashboard preview and the batch sheet.',
+  'IMP-434#src/storage/crashLogger.ts#1':
+    'The logger cannot report through the channel it just failed on: the fallback binding must be captured before the interceptor installs, the re-entrancy flag must stay, and the storage messages are the only record that the history is incomplete.',
+  'IMP-434#src/storage/__tests__/crashLoggerSelfReporting.test.ts#1':
+    'One test per storage arm keeps the failure observable: a broken IndexedDB must reach the console once, resolve the public function, and never feed its own message back into the log.',
 };
