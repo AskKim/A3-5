@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (417)
+## Logged Improvements (418)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7142,7 +7142,7 @@ Status:     active
 **Automated Invariants Checked:**
 - `scripts/chunk-cycle-allowlist.json` must contain `[]` — *The ratchet is empty because the graph is: a cycle key can only come back as a new failure, never as a re-recorded allowance.*
   - Forbidden regression: `<->`
-- `scripts/chunk-budget.json` must contain `"chunkCount": 118`, `"staticEdges": 645` — *Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.*
+- `scripts/chunk-budget.json` must contain `"chunkCount": 117`, `"staticEdges": 644` — *Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.*
 - `src/storage/offThreadWorkerClient.ts` must contain `from '@engine/storage/opfsStream'` — *Importing the facade here is what made offThreadWorkerClient and storage-sqlite import each other; the engine module carries the same helpers without the domain generator.*
   - Forbidden regression: `'./opfsTempStream'`
 - `src/storage/capturedIdeasStore.ts` must contain `from '@engine/storage/opfsStream'` — *The ideas store only needs OPFS read/purge helpers, so the facade import was a one-way edge into the sqlite chunk for no behaviour.*
@@ -7258,3 +7258,17 @@ Status:     active
 2. `verify:entries` rejects a duplicate id across parts and modules, so never add an object to a new part without deleting the module that holds it.
 3. Keep `AGENTS.md` and `GEMINI.md` pointing at `entries/imp-<NNN>.ts`: a rule that still says `registry-part-*.ts` sends the next chat to a file whose last entry already moved.
 4. If a retired part is ever re-attached, IMP-426 and IMP-431 fail first — that is the guard working, not a broken entry: update those invariants to name the new structure and record why in a new entry.
+
+## 2026-12-02 — The Crash Logger Says When Its Own Storage Fails
+Why:        A support bundle is only as honest as the logger behind it: when the logger cannot persist, prune or clear, the history it hands over is incomplete and nothing said which part was missing.…
+Changed:    `src/storage/crashLogger.ts`, `src/storage/__tests__/crashLoggerSelfReporting.test.ts`, `src/domain/improvements/claims/IMP-434.json`, `src/domain/improvements/entries/imp-434.ts`, `src/domain/improvements/prose/imp-434.ts`, `docs/plans/handoff-error-logging.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/crashLogger.ts` must contain `reportLoggerSelfFailure`, `fallbackConsoleError = origConsoleError`, `Diagnostic entry could not be persisted to IndexedDB`, `Diagnostic history could not be cleared` — *The logger cannot report through the channel it just failed on: the fallback binding must be captured before the interceptor installs, the re-entrancy flag must stay, and the…*
+- `src/storage/__tests__/crashLoggerSelfReporting.test.ts` must contain `could not be persisted`, `could not be read`, `pruning failed`, `could not be cleared` — *One test per storage arm keeps the failure observable: a broken IndexedDB must reach the console once, resolve the public function, and never feed its own message back into the…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep `reportLoggerSelfFailure` as the only channel for a failure inside this module: calling `console.error` there re-enters the interceptor, and calling `logDiagnosticEvent` retries the write that just failed.
+2. Keep `fallbackConsoleError = origConsoleError` before `console.error` is reassigned in `installGlobalCrashHandlers`; that ordering is what makes the fallback the pre-interception writer.
+3. Keep the per-message suppression and the `reportingFallback` flag — a permanently broken store must not flood the console, and a console that throws must not turn a lost log line into the crash.
