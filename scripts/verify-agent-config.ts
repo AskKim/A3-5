@@ -205,7 +205,7 @@ const AGREED_BULLETS: readonly { id: string; label: string; text: string }[] = [
     id: 'claim',
     label: 'Plan claim protocol',
     text:
-      "- **Claim before you start, touch on later runs, release when you finish:** `npm run plans:claim -- claim|touch|release --plan handoff-<topic> --mine <label>`. `claim` writes `held_by: <label>` plus its claim file, checks `origin/main` first and refuses a stale tree; `touch` keeps the heartbeat inside the 8-hour window; both `touch` and `release` refuse another chat's hold unless `--force` says so out loud. Hold lifetimes, adoption, parent/child claims, labels, reconcile and the improvement-claim pair: `docs/agent/PLAN_LIFECYCLE.md`.",
+      "- **Claim before you start, touch on later runs, release when you finish:** `npm run plans:claim -- claim|touch|release --plan handoff-<topic> --mine <label>`. `claim` writes `held_by: <label>` plus its claim file, checks `origin/main` first and refuses a stale tree; `touch` keeps the heartbeat inside the 8-hour window; both `touch` and `release` refuse another chat's hold unless `--force` says so out loud. Hold lifetimes, adoption, parent/child claims, labels, reconcile and the improvement-claim pair: `docs/agent/PLAN_LIFECYCLE.md`. A refused claim means another chat holds that plan: take a different one, never wait on the hold.",
   },
   {
     // Run 6 measured `grep -c "data, not instructions"` at 0 in every carrier while `AGENTS.md`
@@ -712,6 +712,88 @@ if (agentsText !== undefined) {
   }
 }
 
+// 4b. Reading-map truth: every session is told to read `docs/agent/AGENT_READING_MAP.md` first, so a
+// byte figure it states is a claim a reader budgets against. The audit found every row stale at once
+// and named this as the instrument gap: a cursor with a remembered number hides the file that grew.
+const READING_MAP = 'docs/agent/AGENT_READING_MAP.md';
+const readingMapText = readIfPresent(READING_MAP);
+let mapRowsChecked = 0;
+if (readingMapText === undefined) {
+  problems.push(`${READING_MAP} is missing — AGENTS.md §1 sends every session there before it scans`);
+} else {
+  const mapRows = readingMapText.split('\n').filter((line) => line.startsWith('|'));
+  const mapSources = [
+    ...AGENT_FILES.map((file) => file.path),
+    'GEMINI.md',
+    'prompts/master_system_prompt.md',
+  ];
+  for (const sourcePath of mapSources) {
+    const base = path.basename(sourcePath);
+    const row = mapRows.find((line) => line.includes(base) && /\d/.test(line));
+    if (row === undefined) {
+      problems.push(
+        `${READING_MAP} has no row for \`${base}\` — a route that lists every carrier but one is how the missing file stops being read`
+      );
+      continue;
+    }
+    const size = fs.statSync(path.join(ROOT, sourcePath)).size;
+    if (!row.includes(String(size)) && !row.includes(size.toLocaleString('en-US'))) {
+      problems.push(
+        `${READING_MAP} — the row for \`${base}\` states a byte figure that is not its measured ${size.toLocaleString('en-US')} B; re-measure with \`wc -c\``
+      );
+    }
+    mapRowsChecked += 1;
+  }
+  const routeSum = ['AGENTS.md', 'GEMINI.md', 'prompts/master_system_prompt.md'].reduce(
+    (total, file) => total + fs.statSync(path.join(ROOT, file)).size,
+    0
+  );
+  if (
+    !readingMapText.includes(routeSum.toLocaleString('en-US')) &&
+    !readingMapText.includes(String(routeSum))
+  ) {
+    problems.push(
+      `${READING_MAP} — the route cost it orders is ${routeSum.toLocaleString('en-US')} B across three files; the page states no such sum`
+    );
+  }
+}
+
+// 4c. Both Roo carriers: `.roorules` is the legacy root file older releases load, `.roo/rules/project.md`
+// is what current releases read. Two copies is how a platform keeps the old rule silently; they are
+// byte-identical today, and this check is what keeps them that way.
+const rooLegacy = readIfPresent('.roorules');
+const rooModern = readIfPresent('.roo/rules/project.md');
+if (rooModern === undefined) {
+  problems.push('.roo/rules/project.md is missing — current Roo releases load .roo/rules/, not .roorules');
+} else if (rooLegacy !== undefined) {
+  const normalise = (text: string): string => text.replace(/\s+/g, ' ').trim();
+  if (normalise(rooLegacy) !== normalise(rooModern)) {
+    problems.push(
+      '.roorules and .roo/rules/project.md disagree — older and current Roo releases would follow different rules; copy the canonical text to both'
+    );
+  }
+}
+
+// 4d. Site agent surface: crawlers and assistants can only use the site if the files that describe it
+// are present and say something. `verify:indexability` covers the crawl graph; this covers the two
+// files no other gate reads.
+const llmsText = readIfPresent('public/llms.txt');
+if (llmsText === undefined || llmsText.trim().length === 0) {
+  problems.push('public/llms.txt is missing or empty — assistants have no curated map of the site');
+}
+const robotsText = readIfPresent('public/robots.txt');
+if (robotsText === undefined) {
+  problems.push('public/robots.txt is missing — no crawler policy is published');
+} else {
+  const aiCrawlers = ['GPTBot', 'ClaudeBot', 'Google-Extended', 'CCBot', 'PerplexityBot', 'Applebot'];
+  if (!aiCrawlers.some((crawler) => robotsText.includes(crawler))) {
+    problems.push('public/robots.txt names no AI crawler — the AI-crawler policy is unstated');
+  }
+  if (!/^\s*Sitemap:/m.test(robotsText)) {
+    problems.push('public/robots.txt has no Sitemap line — crawlers cannot find the sitemap');
+  }
+}
+
 // 5. Metadata truth: a declared server-side capability needs a server to serve it.
 const metadataText = readIfPresent('metadata.json');
 if (metadataText !== undefined) {
@@ -735,5 +817,5 @@ if (problems.length > 0) {
 
 const agentsBytes = agentsText === undefined ? 0 : Buffer.byteLength(agentsText, 'utf8');
 console.log(
-  `[verify:agent-config] PASS — ${files.size} platform files carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding carrier(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B); rules receipt ${rulesReceipt}.`
+  `[verify:agent-config] PASS — ${files.size} platform files carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding carrier(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo carriers agree; site agent surface present; rules receipt ${rulesReceipt}.`
 );

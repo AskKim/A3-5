@@ -31,6 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 ---
 
 ## 1. `src/engine/` & `src/domain/` File-by-File Inventory (958 Non-Test Files: 35 in `src/engine/`, 923 in `src/domain/`)
+
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
 - `src/engine/binaryEncoding.ts` — `extractable-engine` — Pure byte, UTF-8, and base64 encoding/decoding utilities.
@@ -136,6 +137,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/importers/pedigreeOcrParser.ts` — `pedigree-domain` — 2D paper pedigree card tree OCR parser.
 - `src/domain/importers/universalPedigreeImporter.ts` — `pedigree-domain` — Universal pedigree CSV/archive importer.
 - `src/domain/improvementRegistry.ts` — `pedigree-domain` — Anti-wipeout invariant registry, boot-entry lock checksums, and recovery log formatter.
+- `src/domain/improvementClaims.ts` — `pedigree-domain` — Reconciles an improvement claim with its landed entry after a merge, and picks which ids are free.
 - `src/domain/improvements/rationales.ts` — `pedigree-domain` — Invariant rationale prose keyed by entry/file/ordinal, loaded only for markdown and JSON export.
 - `src/domain/improvements/granularity.ts` — `pedigree-domain` — Advisory detection of over-granular logging (same-day volume, same-category file overlap, same-topic cross-category slices), consumed by `scripts/verify-improvements.ts`; never fails a gate.
 - `src/domain/improvements/topics.ts` — `pedigree-domain` — The ten threads the improvement log is read by, their scopes, the category fallback and the ledger's topic index.
@@ -1220,8 +1222,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-458.ts` — `pedigree-domain` — The sync slice callback list collapsed into one memoised handlers object, recorded as IMP-458.
 - `src/domain/improvements/entries/imp-451.ts` — `pedigree-domain` — The Idea Store Keeps Its IndexedDB Copy, OPFS Mirror And Native Bridge (IMP-451).
 - `src/domain/improvements/prose/imp-451.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-451.
-- `src/domain/improvements/entries/imp-455.ts` — `pedigree-domain` — Coverage-timing rule change recorded as IMP-455.
-- `src/domain/improvements/prose/imp-455.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-455.
 - `src/domain/improvements/entries/imp-454.ts` — `pedigree-domain` — A brand-new workspace starts empty: the setup-state classifier and the end of automatic sample seeding (IMP-454).
 - `src/domain/improvements/prose/imp-454.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-454.
 - `src/domain/improvements/entries/imp-469.ts` — `pedigree-domain` — Getting Started, one-click sample add/remove and the per-import sample purge (IMP-469).
@@ -1231,8 +1231,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 
 
-- `src/domain/improvementClaims.ts` — `pedigree-domain` — An improvement id is reserved by a small claim file and then described by an.
-
+- `src/domain/improvements/entries/imp-470.ts` — `pedigree-domain` — Rule Cost Back In Budget, Every Route Figure Measured, Roo On The Current Format (IMP-469).
+- `src/domain/improvements/prose/imp-470.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-469.
 ## 2. `src/features/` File-by-File Inventory (20 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.
