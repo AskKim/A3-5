@@ -584,8 +584,8 @@ describe('OpfsStorageAdapter', () => {
   it('round-trips text and binary files under a sanitised namespace', async () => {
     const { rootHandle } = createMockOpfs();
     installOpfs(rootHandle);
-    const adapter = new OpfsStorageAdapter({ namespace: 'herd/kv' });
-    expect(adapter.name).toBe('opfs:herd_kv');
+    const adapter = new OpfsStorageAdapter({ namespace: 'store/kv' });
+    expect(adapter.name).toBe('opfs:store_kv');
     expect(await adapter.isSupported()).toBe(true);
 
     await adapter.setItem('greeting', 'hello');
