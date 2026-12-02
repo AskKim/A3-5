@@ -40,9 +40,10 @@ below answers most of them in one place and cites the files it describes.
 
 | File | Bytes | Use |
 | --- | --- | --- |
-| [`KNOWLEDGE_BASE.md`](../../KNOWLEDGE_BASE.md) | 113,336 measured 2026-12-02 | Nine chapters: stack, front end, data and storage, domain engines, layers, build/PWA, dependencies with their reach, gates, and bug history. `grep` the subsystem name and read the section — it is ~29k tokens whole, so never read it in one pass. The chapters also exist separately in [`../knowledge/`](../knowledge/) when a smaller read helps. |
+| [`KNOWLEDGE_BASE.md`](../../KNOWLEDGE_BASE.md) | ≈113 KB / ≈29k tokens | Nine chapters: stack, front end, data and storage, domain engines, layers, build/PWA, dependencies with their reach, gates, and bug history. `grep` the subsystem name and read the section — it is ~29k tokens whole, so never read it in one pass. The chapters also exist separately in [`../knowledge/`](../knowledge/) when a smaller read helps. |
 
-It is generated: `npm run knowledge:write` re-renders it, and `verify:knowledge-base` (inside
+It is generated, so its size moves with every render: `wc -c` it rather than trusting a remembered
+figure. `npm run knowledge:write` re-renders it, and `verify:knowledge-base` (inside
 `verify:gates`) fails a stale render, a chapter that lost either its human or AI half, or a new
 dependency or SQLite table with no stated purpose. Never hand-edit it — edit the chapter under
 `docs/knowledge/` and regenerate.
