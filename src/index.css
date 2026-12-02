@@ -251,6 +251,19 @@ label:has(> input[type='checkbox']) {
    * every platform without a notch, so nothing shifts where there is nothing to clear.
    */
   .safe-area-inline {
+    padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
+  }
+
+  @media (min-width: 640px) {
+    .safe-area-inline {
+      padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
+      padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
+    }
+  }
+
+  /* A full-bleed bar keeps its own background edge to edge: inset only, no gutter of its own. */
+  .safe-area-edges {
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
   }

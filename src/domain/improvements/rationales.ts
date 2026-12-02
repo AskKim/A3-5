@@ -1333,4 +1333,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The report is the durable half of the gate: a future run compares against `24/24` and the recorded LCP/TBT/CLS baseline, so a regression to `3 of 24` or to `UNVERIFIED` is visible in the report rather than buried in a transcript.',
   'IMP-448#prompts/preflight/uni/reports/a11y-check.md#1':
     'The a11y report must say which rows the rendered sweep actually answered; replacing those rows with `UNVERIFIED` again would hide that the 320 px pass measured titles, headings and accessible names, and the known-open count is what keeps the canvas and sorting gaps from disappearing into a green score.',
+  'IMP-456#src/domain/routePaths.ts#1':
+    'Both helpers are live: `src/sw.ts` imports `isRouteLandingPath` and `routeNameFromPathname` for the landing redirect, so deleting the unused alias beside them must not take the live pair.',
+  'IMP-456#src/engine/primitives/sanitization.ts#1':
+    'The sanitizers callers actually use stay; removing the unused control-character helper must not remove the live sanitizers.',
+  'IMP-456#src/app/pedigreeAppWiring.ts#1':
+    'The wiring entry points still referenced elsewhere must survive a future purge of this file.',
 };
