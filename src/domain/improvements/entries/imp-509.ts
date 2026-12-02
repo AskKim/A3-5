@@ -43,12 +43,12 @@ export const IMP_509: ImprovementEntry = {
       requiredSubstrings: ['feedSummary={feedSummary}', 'onNavigate={onNavigate}'],
     },
     {
-      filePath: 'src/components/SpeciesHubBlocks.tsx',
-      requiredSubstrings: ['<SpeciesFeedBlock'],
-    },
-    {
       filePath: 'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',
       requiredSubstrings: ['Housing view mode'],
+    },
+    {
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
+      requiredSubstrings: ['<SpeciesFeedBlock'],
     },
   ],
 };

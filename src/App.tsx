@@ -73,10 +73,6 @@ import { RouteErrorBoundary, RouteLoadingFallback } from './utils/lazyRoute';
 import { GettingStartedView } from './components/routes/home';
 import { evaluateSetupState } from './domain/onboarding';
 import {
-  CalendarSyncConfirmModal,
-  HealthReferenceModal,
-  HelpDocumentationModal,
-  WipedStorageRecoveryModal,
 } from './components/ShellModals';
 import { ROUTE_LABELS, ROUTE_VIEWS, ROUTES } from './components/routes';
 import type { RouteRenderContext } from './components/routes/types';
@@ -84,6 +80,8 @@ import { subscribeOpenDialogCount, useAccessibleDialog } from './utils/useAccess
 import { useAsyncSubmitLock } from './utils/useAsyncSubmitLock';
 
 import type { ImportExportHubSection } from './components/ImportExportHubScreen';
+import { AppShellModals, type AppShellModalDeps } from './components/ShellModals';
+import { AppHeaderOverflowMenu, type AppHeaderOverflowDeps } from './components/ShellModals';
 
 export interface AppProps {
   bridge?: IPlatformBridge;
@@ -650,7 +648,36 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     !isInstalled &&
     (canPromptInstall || isIos);
 
-  return (
+    const shellModalDeps: AppShellModalDeps = {
+    activeSpeciesName,
+    calendarModuleEnabled,
+    healthReferenceSection,
+    herdPickerModalRef,
+    isOnline,
+    openHealthReference,
+    setHealthReferenceSection,
+    setRoute,
+    setShowHelpDocs,
+    setShowHerdSpeciesPicker,
+    setShowShortcutsHelp,
+    shortcutsModalRef,
+    showHelpDocs,
+    showHerdSpeciesPicker,
+    showShortcutsHelp,
+    snapshot,
+    store,
+    visibleShortcutHelpEntries,
+  };
+  const headerOverflowDeps: AppHeaderOverflowDeps = {
+    openImportExportHub,
+    route,
+    setRoute,
+    setShowHeaderMenu,
+    setShowHelpDocs,
+    setShowShortcutsHelp,
+    showHeaderMenu,
+  };
+return (
     <PlatformBridgeProvider bridge={activeBridge}>
     <div className="min-h-dvh overflow-x-clip bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex flex-col safe-area-content">
       <a
@@ -878,58 +905,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       </header>
 
       {/* Narrow-phone overflow for the header actions that cannot fit beside the wordmark */}
-      {showHeaderMenu && (
-        <>
-          <div
-            aria-hidden="true"
-            onClick={() => setShowHeaderMenu(false)}
-            className="min-[360px]:hidden fixed inset-0 z-40"
-          />
-          <div
-            id="header-more-menu"
-            role="group"
-            aria-label="More actions"
-            className="min-[360px]:hidden fixed top-16 right-3 z-50 w-56 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg p-1.5 space-y-1"
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setShowHeaderMenu(false);
-                setShowHelpDocs(true);
-              }}
-              className="w-full min-h-[44px] px-3 rounded-lg text-left text-xs font-medium flex items-center gap-2 hover:bg-[var(--workspace-subtle)]"
-            >
-              <BookOpen className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
-              Documentation &amp; Species Guides
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setShowHeaderMenu(false);
-                setShowShortcutsHelp(true);
-              }}
-              className="w-full min-h-[44px] px-3 rounded-lg text-left text-xs font-medium flex items-center gap-2 hover:bg-[var(--workspace-subtle)]"
-            >
-              <HelpCircle className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
-              Keyboard shortcuts
-            </button>
-            {isAppRouteEnabled(ROUTES.importExport) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setShowHeaderMenu(false);
-                  if (route === ROUTES.importExport) setRoute(ROUTES.dashboard);
-                  else openImportExportHub('all');
-                }}
-                className="w-full min-h-[44px] px-3 rounded-lg text-left text-xs font-medium flex items-center gap-2 hover:bg-[var(--workspace-subtle)]"
-              >
-                <ArrowLeftRight className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
-                {route === ROUTES.importExport ? 'Back to species' : 'Import / Export Hub'}
-              </button>
-            )}
-          </div>
-        </>
-      )}
+      {showHeaderMenu && <AppHeaderOverflowMenu deps={headerOverflowDeps} />}
 
       {/* Main Content Container */}
       <main
@@ -1610,260 +1586,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         )}
       </main>
 
-      {/* Online Google Calendar Confirmation + Automatic Offline .ICS Fallback */}
-      {calendarModuleEnabled && store.pendingCalendarSync && (
-        <RouteErrorBoundary
-          routeKey="calendar-sync-confirm"
-          routeLabel="Calendar Sync"
-          onNavigateHome={() => store.cancelPendingCalendarSync()}
-        >
-          <Suspense
-            fallback={
-              <div className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center">
-                <div className="w-full max-w-md">
-                  <RouteLoadingFallback label="Calendar Sync" />
-                </div>
-              </div>
-            }
-          >
-            <CalendarSyncConfirmModal
-              pending={store.pendingCalendarSync}
-              config={normalizeCalendarSyncSettings(snapshot.settings.calendarSync)}
-              workspaceName={snapshot.settings.workspaceName}
-              context={{
-                animals: snapshot.animals,
-                breedings: snapshot.breedings,
-                speciesProfiles: snapshot.speciesProfiles,
-                appBaseUrl:
-                  typeof window !== 'undefined'
-                    ? `${window.location.origin}${window.location.pathname}`
-                    : '',
-              }}
-              isSignedIn={store.googleAuthConnected}
-              userEmail={store.googleUserEmail}
-              isBusy={store.googleSyncBusy}
-              isOnline={isOnline}
-              onSignIn={store.connectGoogleCalendar}
-              onConfirmGoogleSync={store.confirmGoogleCalendarSync}
-              onFallbackOfflineIcs={store.fallbackPendingCalendarSyncToIcs}
-              onCancel={store.cancelPendingCalendarSync}
-            />
-          </Suspense>
-        </RouteErrorBoundary>
-      )}
-
-      {/* Blocking Wiped-Browser-Storage Recovery Gate (IMP-018) */}
-      {store.wipedRecoveryContext?.detected && (
-        <RouteErrorBoundary
-          routeKey="wiped-storage-recovery"
-          routeLabel="Storage Recovery"
-          onNavigateHome={() => setRoute(ROUTES.home)}
-        >
-          <Suspense
-            fallback={
-              <div className="fixed inset-0 kb-overlay z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center">
-                <div className="w-full max-w-md">
-                  <RouteLoadingFallback label="Storage Recovery" />
-                </div>
-              </div>
-            }
-          >
-            <WipedStorageRecoveryModal
-              context={store.wipedRecoveryContext}
-              archivedHerdBundles={store.archivedHerdBundles}
-              rollingBackups={store.rollingBackups}
-              onRestoreLatestOpfs={store.restoreLatestOpfsOnWipedRecovery}
-              onRestoreRollingBackup={store.restoreRollingBackupByKey}
-              onRestoreArchivedBundle={(archiveKey) =>
-                store.restoreArchivedHerdBundle(archiveKey)
-              }
-              onImportJsonReplace={(jsonText) => store.importJsonBackup(jsonText, 'replace')}
-              onImportArchiveReplace={(bytes, fileName) =>
-                store.importBackupArchiveBytes(bytes, fileName, 'replace')
-              }
-              onImportSqlite={store.importSqliteBytes}
-              onReloadSampleData={store.startFreshAfterWipedRecovery}
-              onStartOverEmpty={store.startOverEmptyAfterWipedRecovery}
-            />
-          </Suspense>
-        </RouteErrorBoundary>
-      )}
-
-      {/* Lazy-Loaded Curated Health Reference Wikis & Local Veterinary PDF Folder Modal */}
-      {openHealthReference && healthReferenceSection !== null && (
-        <RouteErrorBoundary
-          routeKey={`health-reference:${activeSpeciesName}`}
-          routeLabel="Health Reference Library"
-          onNavigateHome={() => setHealthReferenceSection(null)}
-        >
-          <Suspense
-            fallback={
-              <div className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center">
-                <div className="w-full max-w-md">
-                  <RouteLoadingFallback label="Health Reference Library" />
-                </div>
-              </div>
-            }
-          >
-            <HealthReferenceModal
-              speciesName={activeSpeciesName}
-              initialSection={healthReferenceSection}
-              onClose={() => setHealthReferenceSection(null)}
-            />
-          </Suspense>
-        </RouteErrorBoundary>
-      )}
-
-      {/* Lazy-Loaded In-App Documentation & Per-Species Guide Modal */}
-      {showHelpDocs && (
-        <RouteErrorBoundary
-          routeKey={`help-docs:${activeSpeciesName}`}
-          routeLabel="Documentation & Species Guides"
-          onNavigateHome={() => setShowHelpDocs(false)}
-        >
-          <Suspense
-            fallback={
-              <div className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center">
-                <div className="w-full max-w-md">
-                  <RouteLoadingFallback label="Documentation & Species Guides" />
-                </div>
-              </div>
-            }
-          >
-            <HelpDocumentationModal
-              speciesProfiles={snapshot.speciesProfiles}
-              activeSpeciesName={activeSpeciesName}
-              onClose={() => setShowHelpDocs(false)}
-            />
-          </Suspense>
-        </RouteErrorBoundary>
-      )}
-
-      {/* Select Livestock Species Before Entering Herd from Home */}
-      {showHerdSpeciesPicker && (
-        <div
-          ref={herdPickerModalRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="herd-species-picker-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowHerdSpeciesPicker(false);
-          }}
-          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
-        >
-          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg p-6 space-y-4 focus:outline-none">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 id="herd-species-picker-title" className="font-display text-xl font-semibold">
-                  Select Livestock Herd
-                </h2>
-                <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                  Each species keeps its own separate herd, pedigree tree, and records.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowHerdSpeciesPicker(false)}
-                aria-label="Close species picker"
-                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[60vh] overflow-y-auto">
-              {snapshot.speciesProfiles.map((sp) => (
-                <button
-                  key={sp.id}
-                  type="button"
-                  onClick={() => {
-                    setShowHerdSpeciesPicker(false);
-                    store.selectSpeciesWorkspace(sp.name, ROUTES.herd);
-                  }}
-                  className="min-h-[48px] px-4 py-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-left flex items-center justify-between gap-2 transition-colors"
-                >
-                  <div>
-                    <div className="text-sm font-semibold">{sp.name}</div>
-                    <div className="text-[11px] text-[var(--workspace-muted)]">
-                      {sp.maleLabel}s &amp; {sp.femaleLabel}s
-                    </div>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" />
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Keyboard Shortcuts Quick-Reference Modal */}
-      {showShortcutsHelp && (
-        <div
-          ref={shortcutsModalRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="keyboard-shortcuts-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowShortcutsHelp(false);
-          }}
-          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
-        >
-          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-md p-6 space-y-4 focus:outline-none">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 id="keyboard-shortcuts-title" className="font-display text-xl font-semibold">
-                  Keyboard Shortcuts &amp; Navigation
-                </h2>
-                <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                  Single-key navigation works anywhere outside text inputs or open modals.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowShortcutsHelp(false)}
-                aria-label="Close keyboard shortcuts help"
-                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setShowShortcutsHelp(false);
-                setShowHelpDocs(true);
-              }}
-              className="w-full min-h-[38px] px-3 py-2 rounded-xl border border-[var(--workspace-sage)]/55 bg-[var(--workspace-sage-tint)] hover:opacity-90 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center justify-between gap-2"
-            >
-              <span className="inline-flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-                Open Full Documentation &amp; Species Guides
-              </span>
-              <ArrowRight className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-            </button>
-
-            <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl text-xs bg-[var(--workspace-canvas)]">
-              {visibleShortcutHelpEntries.map((item) => (
-                <div
-                  key={item.key}
-                  className="px-3.5 py-2.5 flex items-center justify-between gap-3"
-                >
-                  <div className="min-w-0">
-                    <div className="font-semibold text-[var(--workspace-ink)]">{item.label}</div>
-                    <div className="text-[11px] text-[var(--workspace-muted)]">{item.desc}</div>
-                  </div>
-                  <kbd className="px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[11px] font-semibold text-[var(--workspace-ink)] shrink-0">
-                    {item.key}
-                  </kbd>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      <AppShellModals deps={shellModalDeps} />
 
       {/* Brief Floating Toast for Keyboard Shortcut Navigation */}
       {shortcutToast && (
