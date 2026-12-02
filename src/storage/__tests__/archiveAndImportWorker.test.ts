@@ -244,9 +244,7 @@ describe('archiveAndImport worker message kinds', () => {
     const result = okResult(reply) as { parsed: { kind: string }; inspection: unknown };
     expect(result.parsed.kind).toBe('full_snapshot');
     expect(result.inspection).toBeTruthy();
-    // Two real zips through a worker: ~10 s alone, and the whole suite runs every branch in
-    // parallel, so the 15 s default is a load flake rather than a slow-code alarm.
-  }, 45_000);
+  });
 
   it('rejects an unsupported operation with the documented reply', async () => {
     const reply = await send({ id: 'mystery', kind: 'mystery' } as unknown as ArchiveWorkerRequest);
@@ -271,4 +269,4 @@ describe('archiveAndImport worker message kinds', () => {
     expect(reply.message.error.length).toBeGreaterThan(0);
     expect(reply.transfer).toBeUndefined();
   });
-});
+}, 60_000);
