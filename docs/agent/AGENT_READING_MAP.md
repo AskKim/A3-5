@@ -37,7 +37,7 @@ skipped the load is the one shortcut nothing else can see.
 | Windsurf | `.windsurfrules` | 4,602 |
 | Cline | `.clinerules` | 5,198 |
 | Roo Code | `.roorules` | 5,276 |
-| Aider | `AGENTS.md` + `GEMINI.md` via `read:` | 49,240 |
+| Aider | `AGENTS.md` + `GEMINI.md` via `read:` | 49,463 |
 
 Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree,
 `AGENTS.md` wins and the copy is the bug.
