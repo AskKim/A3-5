@@ -412,27 +412,34 @@ export async function listDirEntries(
 
 export async function readOpfsFileText(
   dir: OpfsDirectoryHandle,
-  fileName: string
+  fileName: string,
+  onReadError?: (error: unknown) => void
 ): Promise<string | null> {
   try {
     const fh = await dir.getFileHandle(fileName, { create: false });
     const file = await fh.getFile();
     return await readBlobTextSafe(file);
-  } catch {
+  } catch (error) {
+    // The engine stays content-agnostic: it reports the failure through an injected callback and
+    // still answers "could not read". A caller that knows the entry exists passes `onReadError`,
+    // so "unreadable" stops collapsing into "absent" without this layer importing a logger.
+    onReadError?.(error);
     return null;
   }
 }
 
 export async function readOpfsFileBytes(
   dir: OpfsDirectoryHandle,
-  fileName: string
+  fileName: string,
+  onReadError?: (error: unknown) => void
 ): Promise<Uint8Array | null> {
   try {
     const fh = await dir.getFileHandle(fileName, { create: false });
     const file = await fh.getFile();
     const buf = await readBlobArrayBufferSafe(file);
     return new Uint8Array(buf);
-  } catch {
+  } catch (error) {
+    onReadError?.(error);
     return null;
   }
 }
@@ -909,13 +916,17 @@ export async function writeTempOpfsFile(
   }
 }
 
-export async function readTempOpfsFileAsBlob(fileName: string): Promise<Blob | null> {
+export async function readTempOpfsFileAsBlob(
+  fileName: string,
+  onReadError?: (error: unknown) => void
+): Promise<Blob | null> {
   const tmpDir = await getOpfsSubdir('tmp', false);
   if (!tmpDir) return null;
   try {
     const fh = await tmpDir.getFileHandle(fileName, { create: false });
     return await fh.getFile();
-  } catch {
+  } catch (error) {
+    onReadError?.(error);
     return null;
   }
 }

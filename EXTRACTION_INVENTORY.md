@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (964 Non-Test Files: 35 in `src/engine/`, 929 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (973 Non-Test Files: 35 in `src/engine/`, 938 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -101,7 +101,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 902 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 911 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -1208,6 +1208,9 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-446.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-446.
 - `src/domain/improvements/entries/imp-448.ts` — `pedigree-domain` — The Reflow Sweep Finishes All 24 Measurements, And Its Font Crash Is Named (IMP-448).
 - `src/domain/improvements/prose/imp-448.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-448.
+- `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — One JSON-backup reader per entity family (header/envelope, settings, species, animals, herd records, operations, client registers); `syncAndExports.ts` keeps the entry point.
+- `src/domain/improvements/entries/imp-475.ts` — `pedigree-domain` — One Backup Reader Per Entity Family (IMP-475).
+- `src/domain/improvements/prose/imp-475.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-475.
 - `src/domain/improvements/entries/imp-453.ts` — `pedigree-domain` — The Binder Is Built One Page At A Time (IMP-453).
 - `src/domain/improvements/prose/imp-453.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-453.
 - `src/domain/improvements/prose/imp-442.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-442.
@@ -1224,6 +1227,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/entries/imp-458.ts` — `pedigree-domain` — The sync slice callback list collapsed into one memoised handlers object, recorded as IMP-458.
 - `src/domain/improvements/entries/imp-451.ts` — `pedigree-domain` — The Idea Store Keeps Its IndexedDB Copy, OPFS Mirror And Native Bridge (IMP-451).
 - `src/domain/improvements/prose/imp-451.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-451.
+- `src/domain/improvements/entries/imp-455.ts` — `pedigree-domain` — Coverage-timing rule change recorded as IMP-455.
+- `src/domain/improvements/prose/imp-455.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-455.
 - `src/domain/improvements/entries/imp-454.ts` — `pedigree-domain` — A brand-new workspace starts empty: the setup-state classifier and the end of automatic sample seeding (IMP-454).
 - `src/domain/improvements/prose/imp-454.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-454.
 - `src/domain/improvements/entries/imp-469.ts` — `pedigree-domain` — Getting Started, one-click sample add/remove and the per-import sample purge (IMP-469).
@@ -1237,8 +1242,12 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-470.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-469.
 - `src/domain/improvements/entries/imp-459.ts` — `pedigree-domain` — One frozen-part improvement entry, its prose and its claim are registered together.
 - `src/domain/improvements/entries/imp-460.ts` — `pedigree-domain` — One frozen-part improvement entry, its prose and its claim are registered together.
+- `src/domain/improvements/entries/imp-461.ts` — `pedigree-domain` — The tracked-IndexedDB transaction dance collapsed into `runTrackedTx`, recorded as IMP-461.
+- `src/domain/improvements/entries/imp-462.ts` — `pedigree-domain` — The hand-built outbox diff envelope collapsed into `buildDiffEnvelope`, recorded as IMP-462.
 - `src/domain/improvements/prose/imp-459.ts` — `pedigree-domain` — Lazily loaded prose for one frozen-part improvement entry.
 - `src/domain/improvements/prose/imp-460.ts` — `pedigree-domain` — Lazily loaded prose for one frozen-part improvement entry.
+- `src/domain/improvements/prose/imp-461.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-461.
+- `src/domain/improvements/prose/imp-462.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-462.
 ## 2. `src/features/` File-by-File Inventory (20 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.
@@ -1458,6 +1467,8 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 ### 8.7 Extraction-readiness closure (IMP-156, IMP-159)
 
 - `src/app/ports/` grew from 4 to 20 capability ports; every remaining component→storage runtime
+- `src/storage/__tests__/runTrackedTx.test.ts` — `storage` — Focused tests for `runTrackedTx`: complete, error, bare abort with the caller's message, and a body that settles first.
+- `src/domain/__tests__/buildDiffEnvelope.test.ts` — `pedigree-domain` — Focused tests for `buildDiffEnvelope`: field-by-field shape, identical operations versus a hand-built envelope, and the create case.
   import moved behind one of them and `scripts/ui-storage-coupling-budget.json` is now `[]`.
 - Three UI tests moved out of the framework layer to sit with the components they exercise:
   `printPreviewFileActions.test.ts`, `printPreviewHelpers.test.ts` and `parentPickerAndMemory.test.ts`

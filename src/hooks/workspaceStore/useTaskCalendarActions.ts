@@ -28,6 +28,7 @@ import {
 import { buildTaskAppDeepLink, formatSystemTaskTitle } from '../../domain/calendarExport';
 import type { PendingGoogleCalendarSync } from '../../domain/calendarExport';
 import {
+  buildDiffEnvelope,
   diffEntityFieldsToOperations,
   type SyncOperation,
 } from '../../domain/syncOutbox';
@@ -267,15 +268,9 @@ async function toggleTaskCompletedAction(
     try {
       await deps.adapterRef.current!.saveTask(updated);
       await deps.recordOutboxOps(
-        diffEntityFieldsToOperations({
-          entityType: 'task',
-          previous: task,
-          next: updated,
-          deviceId: deps.deviceId,
-          nextCounter: deps.allocateNextLogicalCounter,
-          timestamp: ts,
-          recordRev: rev,
-        })
+        diffEntityFieldsToOperations(
+          buildDiffEnvelope(deps, 'task', task, updated, ts, rev)
+        )
       );
       await deps.reloadFromAdapter();
       return true;
@@ -305,15 +300,9 @@ export async function rescheduleTaskAction(
     try {
       await deps.adapterRef.current!.saveTask(updated);
       await deps.recordOutboxOps(
-        diffEntityFieldsToOperations({
-          entityType: 'task',
-          previous: task,
-          next: updated,
-          deviceId: deps.deviceId,
-          nextCounter: deps.allocateNextLogicalCounter,
-          timestamp: ts,
-          recordRev: rev,
-        })
+        diffEntityFieldsToOperations(
+          buildDiffEnvelope(deps, 'task', task, updated, ts, rev)
+        )
       );
       await deps.reloadFromAdapter();
       return true;
@@ -346,15 +335,9 @@ async function applySmartTaskEscalationsAction(
       const nextTask: WorkspaceTask = { ...u, _rev: rev, updatedAt: ts };
       revAligned.push(nextTask);
       ops.push(
-        ...diffEntityFieldsToOperations({
-          entityType: 'task',
-          previous: prev,
-          next: nextTask,
-          deviceId: deps.deviceId,
-          nextCounter: deps.allocateNextLogicalCounter,
-          timestamp: ts,
-          recordRev: rev,
-        })
+        ...diffEntityFieldsToOperations(
+          buildDiffEnvelope(deps, 'task', prev, nextTask, ts, rev)
+        )
       );
     }
 
