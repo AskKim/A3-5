@@ -3393,4 +3393,54 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`stage-web-assets.sh`, `Step 3: Package the thin Android APK shell`) are what keep that promise in `android-wrapper/README.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-531#docs/HUMAN_ACK.md#1':
     "The check is one invariant of IMP-531 (`The Pages Around The App Say What Is True`): these tokens (`prompts/preflight/uni/run/release-recovery.md`) are what keep that promise in `docs/HUMAN_ACK.md`. It is evaluated with the entry and never added as a second copy of the same check.",
+  'IMP-533#src/components/SpeciesHubBlocks.tsx#1':
+    "The block map is the typed gateway every dashboard card passes through, so the dep bundle it declares is what keeps the cards' props honest.",
+  'IMP-539#src/components/ShellModals.tsx#1':
+    'The shell overlays are one component with an explicit dep interface, so the dialogs stay a single mounted overlay rather than a second copy in the boot-locked shell.',
+  'IMP-540#src/domain/__tests__/sampleDataPurge.test.ts#1':
+    'Every purge is asserted against a snapshot that carries a seeded row, a live row and a foreign-species row in every collection, because that is the only shape in which a wrong filter is visible.',
+  'IMP-018#src/components/ShellModals.tsx#1':
+    'The wiped-storage recovery dialog moved out of the boot-locked shell into ShellModals as a lazy named route; pinning it there proves the dialog is still mounted by the AppShellModals overlay instead of silently disappearing with the move.',
+  'IMP-029#src/components/SpeciesHubBlocks.tsx#1':
+    "The species hub's task block is assembled in SpeciesHubBlocks now, so the invariant follows the block map that still completes a breeding task with its outcome.",
+  'IMP-051#src/components/SpeciesHubBlocks.tsx#1':
+    "The species hub block map is where the dashboard's cards are ordered and rendered, and it still receives the outbox reconciliation handler, so the sync recovery door did not get lost in the move.",
+  'IMP-052#src/components/ShellModals.tsx#1':
+    'The calendar-sync confirmation is a ShellModals lazy route now; pinning its routeKey proves the dialog is still guarded by the accessibility dialog counter after the shell split.',
+  'IMP-055#src/components/ShellModals.tsx#1':
+    'The health reference library is mounted from ShellModals as a lazy route, so the modal stays reachable from the settings launcher without riding in the boot bundle.',
+  'IMP-486#src/components/SpeciesHubBlocks.tsx#1':
+    "The new-chore form is rendered through the hub block map with its submit and category handlers, so the extraction kept the form's wiring rather than only its markup.",
+  'IMP-488#src/components/SpeciesHubBlocks.tsx#1':
+    'The checkoff tray is still handed the submit handler from the hub block map, so a birth checkoff cannot lose its write path when the block was moved.',
+  'IMP-491#src/components/SpeciesHubBlocks.tsx#1':
+    'The chore row header and actions are composed in the hub block map, which keeps the highlight dismissal and delete handlers on the row that renders them.',
+  'IMP-492#src/components/SpeciesHubBlocks.tsx#1':
+    'The breedings card is now composed in the hub block map with its post-birth recalculation callback, so the recalculation stays reachable after the move.',
+  'IMP-493#src/components/SpeciesHubBlocks.tsx#1':
+    'The cages header is composed in the hub block map and still receives the view-mode setter, so the board/list switch keeps working from the block map.',
+  'IMP-499#src/components/SpeciesHubBlocks.tsx#1':
+    'The new-location form is rendered by the hub block map with its advanced-field toggle and submit handler, so the cages form still saves after the extraction.',
+  'IMP-500#src/components/SpeciesHubBlocks.tsx#1':
+    'The shows header is composed by the hub block map with the add-show handler and the reorder controls, so the shows block keeps its ordering affordances.',
+  'IMP-504#src/components/SpeciesHubBlocks.tsx#1':
+    'The cages list is composed by the hub block map with the edit id and assignment lock, so an in-progress cage edit cannot be reset by the move.',
+  'IMP-509#src/components/SpeciesHubBlocks.tsx#1':
+    'The feed block is composed by the hub block map, which is what still puts the feed card on the dashboard after the block move.',
+  'IMP-510#src/components/SpeciesHubBlocks.tsx#1':
+    'The shows list is composed by the hub block map with the edit and delete handlers, so every show row keeps its actions after the block move.',
+  'IMP-533#src/components/SpeciesDashboardScreen.tsx#1':
+    'The screen builds the block dep bundle once and hands it to the block map, so a card cannot read the store directly around the typed gateway.',
+  'IMP-539#src/App.tsx#1':
+    'The boot shell still mounts the overlay component, so the modals remain reachable without the shell importing each dialog itself.',
+  'IMP-540#src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx#1':
+    "The herd workbench is tested through the store it actually reads, so a filter, sort or bulk action that stops reaching the rows fails here rather than in a breeder's hands.",
+  'IMP-540#src/components/__tests__/herdScreenModalsAndBatchPrint.render.test.tsx#1':
+    "Mounting the real print preview is what reaches the screen's option wiring, so photo hydration and the batch card options stay covered instead of being mocked away.",
+  'IMP-540#src/components/__tests__/printPreviewModes.render.test.tsx#1':
+    'The printed document is asserted as text and as the accent-ink marker, so the script and link scrubbing cannot regress while the iframe internals change.',
+  'IMP-540#src/components/__tests__/importExportHubModes.render.test.tsx#1':
+    "The hub's destructive actions are tested through their confirmations, so an import or export that skips its warning is caught before it can overwrite a workspace.",
+  'IMP-540#src/storage/__tests__/webSqliteAdapterDarkPaths.test.ts#1':
+    "The JSON fallback is the arm that keeps the app usable when SQLite cannot start, so every collection is driven through it rather than trusting the primary engine's tests.",
 };
