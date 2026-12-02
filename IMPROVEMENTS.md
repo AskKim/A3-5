@@ -7160,13 +7160,14 @@ Status:     active
 
 ## 2026-12-02 — One Claim Rule Every Platform Reads, And A Gate That Compares Wording
 Why:        The owner asked for the audit to be more than a report: push the prompt revision, fix the three HIGH findings properly rather than restating them, and land it all on main.
-Changed:    `AGENTS.md`, `CLAUDE.md`, `.clinerules`, `.roorules`, `.windsurfrules`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.cursor/rules/engine-and-features.mdc`, `.cursor/rules/android-wrapper.mdc`, `.github/instructions/engine-and-features.instructions.md`, `.github/instructions/android-wrapper.instructions.md`, `scripts/verify-agent-config.ts`, `src/domain/improvements/claims/IMP-428.json`, `src/domain/improvements/entries/imp-428.ts`, `src/domain/improvements/prose/imp-428.ts`, `IMPROVEMENTS.md`
+Changed:    `AGENTS.md`, `CLAUDE.md`, `.clinerules`, `.roorules`, `.windsurfrules`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.cursor/rules/engine-and-features.mdc`, `.cursor/rules/android-wrapper.mdc`, `.github/instructions/engine-and-features.instructions.md`, `.github/instructions/android-wrapper.instructions.md`, `scripts/verify-agent-config.ts`, `prompts/master_system_prompt.md`, `src/domain/improvements/claims/IMP-428.json`, `src/domain/improvements/entries/imp-428.ts`, `src/domain/improvements/prose/imp-428.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 **Automated Invariants Checked:**
 - `AGENTS.md` must contain `plans:claim -- claim|touch|release`, `8-hour window`, `--force` — *The canonical claim bullet: without the release path and the heartbeat, a hold either never frees or frees silently, which is the collision the rule exists to stop.*
 - `.cursor/rules/project.mdc` must contain `- **Claim before you start`, `PLAN_LIFECYCLE.md` — *A copy with the claim command but no lifecycle pointer leaves the child-claim and release mechanics unreadable on that platform.*
-- `scripts/verify-agent-config.ts` must contain `AGREED_BULLETS`, `SCOPED_FILES`, `CONTRADICTIONS` — *The three new checks are the fix: word-for-word agreement, scoped-carrier pointers, and reversed instructions. Dropping any one returns the gate to needle presence.*
+- `scripts/verify-agent-config.ts` must contain `AGREED_BULLETS`, `SCOPED_FILES`, `CONTRADICTIONS`, `BINDING_FILES`, `statement` — *The five new checks are the fix: word-for-word agreement, scoped-carrier pointers, reversed instructions, the binding carrier set, and a statement test that refuses a hard stop…*
+- `prompts/master_system_prompt.md` must contain `plans:claim -- claim|touch|release`, `8-hour window`, `--force`, `BOOT_ENTRY_LOCK_CHECKSUMS` — *Every platform loads this file and Aider loads it on every request; it was outside AGENT_FILES, so an agent that trusted it learned no claim rule while the gate stayed green.*
 - `.cursor/rules/engine-and-features.mdc` must contain `**Canonical source:** `AGENTS.md` §3` — *A path-scoped file with no canonical pointer survives an edit to AGENTS.md §3 while still teaching the old boundary.*
 - `.github/instructions/android-wrapper.instructions.md` must contain `**Canonical source:** `AGENTS.md` §2` — *Same failure mode on the wrapper side; §2 is where the thin-shell rule lives, so the pointer names that section rather than a generic file.*
 

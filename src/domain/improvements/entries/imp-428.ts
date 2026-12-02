@@ -47,6 +47,7 @@ export const IMP_428: ImprovementEntry = {
     '.github/instructions/engine-and-features.instructions.md',
     '.github/instructions/android-wrapper.instructions.md',
     'scripts/verify-agent-config.ts',
+    'prompts/master_system_prompt.md',
     'src/domain/improvements/claims/IMP-428.json',
     'src/domain/improvements/entries/imp-428.ts',
     'src/domain/improvements/prose/imp-428.ts',
@@ -71,9 +72,26 @@ export const IMP_428: ImprovementEntry = {
     },
     {
       filePath: 'scripts/verify-agent-config.ts',
-      requiredSubstrings: ['AGREED_BULLETS', 'SCOPED_FILES', 'CONTRADICTIONS'],
+      requiredSubstrings: [
+        'AGREED_BULLETS',
+        'SCOPED_FILES',
+        'CONTRADICTIONS',
+        'BINDING_FILES',
+        'statement',
+      ],
       rationale:
-        'The three new checks are the fix: word-for-word agreement, scoped-carrier pointers, and reversed instructions. Dropping any one returns the gate to needle presence.',
+        'The five new checks are the fix: word-for-word agreement, scoped-carrier pointers, reversed instructions, the binding carrier set, and a statement test that refuses a hard stop which names its token without stating the rule. Dropping any one returns the gate to needle presence.',
+    },
+    {
+      filePath: 'prompts/master_system_prompt.md',
+      requiredSubstrings: [
+        'plans:claim -- claim|touch|release',
+        '8-hour window',
+        '--force',
+        'BOOT_ENTRY_LOCK_CHECKSUMS',
+      ],
+      rationale:
+        'Every platform loads this file and Aider loads it on every request; it was outside AGENT_FILES, so an agent that trusted it learned no claim rule while the gate stayed green.',
     },
     {
       filePath: '.cursor/rules/engine-and-features.mdc',

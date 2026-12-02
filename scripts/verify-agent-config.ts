@@ -32,7 +32,8 @@
  *   5. `metadata.json` claiming a server-side capability while `package.json` has no server;
  *   6. the three binding documents losing the pointer that makes each of them load the others, or a
  *      rules receipt whose digests no longer match the files (`npm run rules:load`);
- *   7. a copy that re-words the claim rule, an instruction that reverses an invariant, or a
+ *   7. a copy that re-words the claim rule or names an invariant's token without stating the rule,
+ *      an instruction that reverses an invariant, a binding carrier with no claim protocol, or a
  *      path-scoped rule file that no longer names the `AGENTS.md` section that binds it.
  *
  * No dependencies and no network: this runs in the same sandbox as `preflight:lint`.
@@ -53,6 +54,12 @@ interface Invariant {
   label: string;
   /** Every needle must appear in the file for the invariant to count as carried. */
   needles: readonly string[];
+  /**
+   * When set, at least one line that carries every needle must also match this pattern: the carrier
+   * has to state the rule, not merely name its token. Without it a copy can write the opposite
+   * instruction on the same line and still pass a `text.includes` check.
+   */
+  statement?: RegExp;
 }
 
 const ROOT = process.cwd();
@@ -98,10 +105,30 @@ const AGENT_FILES: readonly AgentFile[] = [
  * means something weaker.
  */
 const INVARIANTS: readonly Invariant[] = [
-  { id: 'react-lock', label: 'React-only PWA lock', needles: ['React', 'TypeScript'] },
-  { id: 'boot-lock', label: 'Boot-entry lock', needles: ['BOOT_ENTRY_LOCK_CHECKSUMS'] },
-  { id: 'layers', label: 'Layer boundaries', needles: ['@domain/*', '@app/*'] },
-  { id: 'type-escape', label: 'No type escapes', needles: ['as any'] },
+  {
+    id: 'react-lock',
+    label: 'React-only PWA lock',
+    needles: ['React', 'TypeScript'],
+    statement: /(?:stays?|MUST (?:stay|remain)|never (?:convert|rewrite|migrate|recode))/i,
+  },
+  {
+    id: 'boot-lock',
+    label: 'Boot-entry lock',
+    needles: ['BOOT_ENTRY_LOCK_CHECKSUMS'],
+    statement: /(?:protect|never (?:edit|alter|touch))/i,
+  },
+  {
+    id: 'layers',
+    label: 'Layer boundaries',
+    needles: ['@domain/*', '@app/*'],
+    statement: /(?:never|zero|cannot)/i,
+  },
+  {
+    id: 'type-escape',
+    label: 'No type escapes',
+    needles: ['as any'],
+    statement: /(?:never|not|avoid|forbid)/i,
+  },
   { id: 'verify', label: 'Verify command', needles: ['npm run verify'] },
   {
     // Owner policy 2026-12-01: `npm run verify` is two halves, and a green half used to read like the
@@ -117,6 +144,7 @@ const INVARIANTS: readonly Invariant[] = [
     id: 'landing',
     label: 'Landing authority',
     needles: ['Landing Authority', 'commit, push and merge to `main`'],
+    statement: /(?:may|can) commit, push and merge/i,
   },
   {
     // Owner policy 2026-12-01: an owner-only tag rule must not become an owner-only push again, so
@@ -137,7 +165,12 @@ const INVARIANTS: readonly Invariant[] = [
     label: 'Logging destination',
     needles: ['src/domain/improvements/'],
   },
-  { id: 'live-hosting', label: 'Live-hosting lock', needles: ['release'] },
+  {
+    id: 'live-hosting',
+    label: 'Live-hosting lock',
+    needles: ['release', 'deploy-pages.yml'],
+    statement: /(?:never|off-limits)/i,
+  },
   {
     id: 'release-owner',
     label: 'Releases and tags are owner-only',
@@ -172,7 +205,7 @@ const AGREED_BULLETS: readonly { id: string; label: string; text: string }[] = [
     id: 'claim',
     label: 'Plan claim protocol',
     text:
-      "- **Claim before you start, touch on later runs, release when you finish:** `npm run plans:claim -- claim|touch|release --plan handoff-<topic> --mine <label>`. `claim` writes `held_by: <label>` plus its claim file, checks `origin/main` first and refuses a stale tree; `touch` keeps the heartbeat inside the 8-hour window; both `touch` and `release` refuse another chat's hold unless `--force` says so out loud. Hold lifetimes, adoption, parent/child claims, labels, reconcile and the improvement-claim pair: [`docs/agent/PLAN_LIFECYCLE.md`](./docs/agent/PLAN_LIFECYCLE.md).",
+      "- **Claim before you start, touch on later runs, release when you finish:** `npm run plans:claim -- claim|touch|release --plan handoff-<topic> --mine <label>`. `claim` writes `held_by: <label>` plus its claim file, checks `origin/main` first and refuses a stale tree; `touch` keeps the heartbeat inside the 8-hour window; both `touch` and `release` refuse another chat's hold unless `--force` says so out loud. Hold lifetimes, adoption, parent/child claims, labels, reconcile and the improvement-claim pair: `docs/agent/PLAN_LIFECYCLE.md`.",
   },
 ];
 
@@ -204,6 +237,26 @@ const SCOPED_FILES: readonly { path: string; platform: string; needles: readonly
     path: '.github/instructions/android-wrapper.instructions.md',
     platform: 'Copilot (android wrapper)',
     needles: ['**Canonical source:** `AGENTS.md` §2'],
+  },
+];
+
+/**
+ * Files every platform loads that are not a platform's own summary: `prompts/master_system_prompt.md`
+ * is the binding document the canonical files point at, and Aider loads it on every request. It was
+ * outside `AGENT_FILES` and carried no claim rule, so an agent that trusted it could start a plan
+ * another chat held while the gate stayed green.
+ */
+const BINDING_FILES: readonly { path: string; platform: string; needles: readonly string[] }[] = [
+  {
+    path: 'prompts/master_system_prompt.md',
+    platform: 'Master system prompt (every platform)',
+    needles: [
+      'plans:claim -- claim|touch|release',
+      '8-hour',
+      '--force',
+      'npm run handoff:sync',
+      'BOOT_ENTRY_LOCK_CHECKSUMS',
+    ],
   },
 ];
 
@@ -336,6 +389,23 @@ for (const file of AGENT_FILES) {
   files.set(file.path, text);
 }
 
+// 1a. Binding carriers: a file every platform loads needs the same claim rule as a platform file.
+const bindingFiles = new Map<string, string>();
+for (const file of BINDING_FILES) {
+  const text = readIfPresent(file.path);
+  if (text === undefined) {
+    problems.push(`${file.path} is missing (${file.platform} has no rule file)`);
+    continue;
+  }
+  bindingFiles.set(file.path, text);
+  const missing = file.needles.filter((needle) => !text.includes(needle));
+  if (missing.length > 0) {
+    problems.push(
+      `${file.path} — ${file.platform} never teaches the claim protocol (${missing.map((m) => `"${m}"`).join(', ')})`
+    );
+  }
+}
+
 // 1b. Close-out coverage: the procedure that wraps up a run must land it, not hand it back.
 const closeout = new Map<string, string>();
 for (const file of CLOSEOUT_FILES) {
@@ -437,13 +507,33 @@ for (const [filePath, text] of files) {
       problems.push(
         `${filePath} — ${invariant.label} missing (${missing.map((m) => `"${m}"`).join(', ')})`
       );
+      continue;
+    }
+    const statement = invariant.statement;
+    if (statement === undefined) continue;
+    // `AGENTS.md` is the canonical file: it defines the rule, so its own wording is the reference the
+    // copies are compared against, not something to re-check against itself. The statement check is
+    // for the carriers that restate it.
+    if (filePath === 'AGENTS.md') continue;
+    // Bullet scope, not file scope: each copy keeps one rule per bullet, so a rule's needles and its
+    // opposite cannot both count because they sit in different bullets of the same list.
+    const states = text
+      .split(/\n\s*\n|\n(?=- )/)
+      .map(normalizeRuleText)
+      .some(
+        (block) => invariant.needles.every((needle) => block.includes(needle)) && statement.test(block)
+      );
+    if (!states) {
+      problems.push(
+        `${filePath} — ${invariant.label} names its token but never states the rule on one line; a copy that says the opposite beside the keyword would pass a presence check`
+      );
     }
   }
 }
 
 // 1f. Agreement, not presence. A paraphrase is how one platform ends up on a weaker version of a
 // rule every other platform teaches, so the claim bullet is pinned word-for-word across the copies.
-for (const [filePath, text] of files) {
+for (const [filePath, text] of [...files, ...bindingFiles]) {
   const normalized = normalizeRuleText(text);
   for (const bullet of AGREED_BULLETS) {
     if (!normalized.includes(normalizeRuleText(bullet.text))) {
@@ -455,7 +545,7 @@ for (const [filePath, text] of files) {
 }
 
 // 1g. Reversed, not missing: an instruction that says the opposite of an invariant it also carries.
-for (const [filePath, text] of [...files, ...closeout, ...scopedRules]) {
+for (const [filePath, text] of [...files, ...closeout, ...scopedRules, ...bindingFiles]) {
   const lines = text.split('\n');
   for (const contradiction of CONTRADICTIONS) {
     const at = lines.findIndex((line) => contradiction.pattern.test(line));
@@ -502,7 +592,7 @@ for (const filePath of endingScope) {
 // 3. Citation resolution: every command and path a rule names must still exist.
 const citedScripts = new Set<string>();
 const citedFiles = new Set<string>();
-for (const [filePath, text] of [...files, ...closeout, ...scopedRules]) {
+for (const [filePath, text] of [...files, ...closeout, ...scopedRules, ...bindingFiles]) {
   for (const match of text.matchAll(/npm run ([a-z][a-z0-9:-]*)/g)) {
     citedScripts.add(match[1]);
   }
@@ -636,5 +726,5 @@ if (problems.length > 0) {
 
 const agentsBytes = agentsText === undefined ? 0 : Buffer.byteLength(agentsText, 'utf8');
 console.log(
-  `[verify:agent-config] PASS — ${files.size} platform files carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B); rules receipt ${rulesReceipt}.`
+  `[verify:agent-config] PASS — ${files.size} platform files carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding carrier(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B); rules receipt ${rulesReceipt}.`
 );
