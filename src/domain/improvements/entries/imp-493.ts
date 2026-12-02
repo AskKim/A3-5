@@ -44,10 +44,6 @@ export const IMP_493: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/components/SpeciesDashboardScreen.tsx',
-      requiredSubstrings: [],
-    },
-    {
       filePath: 'src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx',
       requiredSubstrings: ['Housing view mode', 'Add Location'],
     },

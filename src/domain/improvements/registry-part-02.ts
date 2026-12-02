@@ -101,11 +101,13 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: [
-          '<WipedStorageRecoveryModal',
-          'store.exportCanaryWarning',
-          'Save to Vault',
-        ],
+        requiredSubstrings: ['<AppShellModals', 'store.exportCanaryWarning', 'Save to Vault'],
+      },
+      {
+        // The overlay moved out of the boot-locked shell; the shell still mounts it through
+        // `AppShellModals`, so the render is pinned where it now lives.
+        filePath: 'src/components/ShellModals.tsx',
+        requiredSubstrings: ['<WipedStorageRecoveryModal'],
       },
     ],
   },

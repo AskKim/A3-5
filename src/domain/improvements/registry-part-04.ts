@@ -100,8 +100,13 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: [
           'subscribeOpenDialogCount',
           '__PEDIGREE_MARK_BOOT_STABLE__',
-          'routeKey="calendar-sync-confirm"',
+          '<AppShellModals',
         ],
+      },
+      {
+        // The calendar-sync guard moved with its overlay; only the mount stays in the shell.
+        filePath: 'src/components/ShellModals.tsx',
+        requiredSubstrings: ['routeKey="calendar-sync-confirm"'],
       },
       {
         filePath: 'src/hooks/useWorkspaceStore.ts',
@@ -355,10 +360,12 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       },
       {
         filePath: 'src/App.tsx',
-        requiredSubstrings: [
-          'HealthReferenceModal',
-          'vetDocsReminder.showBanner',
-        ],
+        requiredSubstrings: ['<AppShellModals', 'vetDocsReminder.showBanner'],
+      },
+      {
+        // The modal is rendered by the shell overlays, not by the shell itself.
+        filePath: 'src/components/ShellModals.tsx',
+        requiredSubstrings: ['<HealthReferenceModal'],
       },
       {
         filePath: 'src/components/settingsScreenStoreProps.ts',
