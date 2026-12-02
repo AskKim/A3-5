@@ -322,13 +322,13 @@ function hiddenPayloadBlock(): string[] {
   return [
     `### Vendored payloads owned by a hidden module (${files.length})`,
     '',
-    '`MODULE_BUILD_PAYLOADS` names the `public/` folder each hidden module owns; the build deletes that folder from `dist/` while the module is off, so it never enters the bundle or npm\'s dependency review. The bytes are still reviewable: `scripts/hidden-payload-manifest.json` records each file and `verify:module-hidability` fails when the tree and the manifest disagree.',
+    '`MODULE_BUILD_PAYLOADS` names the `public/` folder each hidden module owns; the build deletes that folder from `dist/` while the module is off, so it never enters the bundle or npm\'s dependency review. The bytes and their origin are still reviewable: `scripts/hidden-payload-manifest.json` records each file\'s owner, upstream package and version, size and SHA-256, and `verify:module-hidability` fails when the tree, the manifest, the `PAYLOAD_UPSTREAM` table or `THIRD_PARTY_NOTICES.md` disagree.',
     '',
-    '| File | Owner module | Bytes | SHA-256 |',
-    '| --- | --- | --- | --- |',
+    '| File | Upstream | Owner module | Bytes | SHA-256 |',
+    '| --- | --- | --- | --- | --- |',
     ...files.map(
       ([file, entry]) =>
-        `| \`${file}\` | \`${entry.module}\` | ${entry.bytes} | \`${entry.sha256.slice(0, 16)}…\` |`
+        `| \`${file}\` | ${entry.package} ${entry.version} | \`${entry.module}\` | ${entry.bytes} | \`${entry.sha256.slice(0, 16)}…\` |`
     ),
   ];
 }
