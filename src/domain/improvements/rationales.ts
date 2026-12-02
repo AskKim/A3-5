@@ -1355,4 +1355,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The helper is the one place that pairs untracking with closing; if it stops deleting from the active set first, a threw close leaves the connection tracked forever.",
   'IMP-460#src/domain/models.ts#1':
     "The overrides must stay spread last; a default placed after them would silently override the caller and change what the importer and hook write.",
+  'IMP-461#src/storage/localSyncChannels.ts#1':
+    "The runner is the only place the transaction is tracked now; if that call disappears, nothing aborts or untracks these transactions and a save can hang on a stalled write.",
 };

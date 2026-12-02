@@ -84,6 +84,39 @@ const LOGICAL_COUNTER_LS_KEY = 'pedigree_logical_counter_v1';
 const SYNC_IDB_TIMEOUT_MS = 7000;
 const SYNC_OUTBOX_LOCK_NAME = 'pedigree_sync_outbox_v1';
 const LOGICAL_COUNTER_LOCK_NAME = 'pedigree_logical_counter_v1';
+/**
+ * Runs one IndexedDB transaction in a promise that settles on the transaction's own arms, with the
+ * active-transaction tracking every call site used to repeat by hand. `body` performs the reads or
+ * writes and may settle early through the given `resolve` / `reject`; the transaction still untracks
+ * itself on complete, error and abort either way. The abort message is what a bare abort rejects with
+ * when the transaction carries no error of its own.
+ */
+export function runTrackedTx<T>(
+  db: IDBDatabase,
+  storeNames: string | string[],
+  mode: IDBTransactionMode,
+  body: (tx: IDBTransaction, resolve: (value: T) => void, reject: (reason?: unknown) => void) => void,
+  abortMessage = 'Transaction aborted'
+): Promise<T> {
+  return new Promise<T>((resolvePromise, rejectPromise) => {
+    const tx = db.transaction(storeNames, mode);
+    const untrackTx = trackActiveIdbTransaction(tx);
+    let settled = false;
+    const settle = (finish: () => void) => {
+      if (settled) return;
+      settled = true;
+      untrackTx();
+      finish();
+    };
+    const resolve = (value: T) => settle(() => resolvePromise(value));
+    const reject = (reason?: unknown) => settle(() => rejectPromise(reason));
+    tx.oncomplete = () => resolve(undefined as T);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error(abortMessage));
+    body(tx, resolve, reject);
+  });
+}
+
 export const TAB_SYNC_CHANNEL_NAME = 'pedigree_tab_sync_v1';
 export const DB_WRITE_EPOCH_LS_KEY = 'pedigree.dbWriteEpoch.v1';
 
@@ -343,23 +376,18 @@ export async function saveSyncCheckpointToIdb(
   try {
     await withSyncIdb(
       (db) =>
-        new Promise<void>((resolve, reject) => {
-          const tx = db.transaction(STORE_CHECKPOINTS, 'readwrite');
-          const untrackTx = trackActiveIdbTransaction(tx);
-          tx.objectStore(STORE_CHECKPOINTS).put(checkpoint);
-          tx.oncomplete = () => {
-            untrackTx();
-            resolve();
-          };
-          tx.onerror = () => {
-            untrackTx();
-            reject(tx.error);
-          };
-          tx.onabort = () => {
-            untrackTx();
-            reject(tx.error || new Error('Sync checkpoint aborted'));
-          };
-        })
+        runTrackedTx<void>(db, STORE_CHECKPOINTS, 'readwrite', (tx, resolve, reject) => {
+            tx.objectStore(STORE_CHECKPOINTS).put(checkpoint);
+            tx.oncomplete = () => {
+              resolve();
+            };
+            tx.onerror = () => {
+              reject(tx.error);
+            };
+            tx.onabort = () => {
+              reject(tx.error || new Error('Sync checkpoint aborted'));
+            };
+        }, 'Sync checkpoint aborted')
     );
   } catch {
     // Non-blocking safeguard
@@ -373,23 +401,18 @@ export async function loadSyncCheckpointFromIdb(
   try {
     return await withSyncIdb(
       (db) =>
-        new Promise<SyncCheckpointRecord | null>((resolve) => {
-          const tx = db.transaction(STORE_CHECKPOINTS, 'readonly');
-          const untrackTx = trackActiveIdbTransaction(tx);
-          const req = tx.objectStore(STORE_CHECKPOINTS).get(taskId);
-          req.onsuccess = () => {
-            untrackTx();
-            resolve((req.result as SyncCheckpointRecord) || null);
-          };
-          req.onerror = () => {
-            untrackTx();
-            resolve(null);
-          };
-          tx.onabort = () => {
-            untrackTx();
-            resolve(null);
-          };
-        })
+        runTrackedTx<SyncCheckpointRecord | null>(db, STORE_CHECKPOINTS, 'readonly', (tx, resolve, reject) => {
+            const req = tx.objectStore(STORE_CHECKPOINTS).get(taskId);
+            req.onsuccess = () => {
+              resolve((req.result as SyncCheckpointRecord) || null);
+            };
+            req.onerror = () => {
+              resolve(null);
+            };
+            tx.onabort = () => {
+              resolve(null);
+            };
+        }, 'Transaction aborted')
     );
   } catch {
     return null;
@@ -401,23 +424,18 @@ export async function clearSyncCheckpointFromIdb(taskId: string): Promise<void> 
   try {
     await withSyncIdb(
       (db) =>
-        new Promise<void>((resolve) => {
-          const tx = db.transaction(STORE_CHECKPOINTS, 'readwrite');
-          const untrackTx = trackActiveIdbTransaction(tx);
-          tx.objectStore(STORE_CHECKPOINTS).delete(taskId);
-          tx.oncomplete = () => {
-            untrackTx();
-            resolve();
-          };
-          tx.onerror = () => {
-            untrackTx();
-            resolve();
-          };
-          tx.onabort = () => {
-            untrackTx();
-            resolve();
-          };
-        })
+        runTrackedTx<void>(db, STORE_CHECKPOINTS, 'readwrite', (tx, resolve, reject) => {
+            tx.objectStore(STORE_CHECKPOINTS).delete(taskId);
+            tx.oncomplete = () => {
+              resolve();
+            };
+            tx.onerror = () => {
+              resolve();
+            };
+            tx.onabort = () => {
+              resolve();
+            };
+        }, 'Transaction aborted')
     );
   } catch {
     // Ignore
@@ -434,127 +452,122 @@ export async function appendSyncOperationsToIdb(
     try {
       return await withSyncIdb(
         (db) =>
-          new Promise<SyncOperation[]>((resolve, reject) => {
-            const tx = db.transaction(STORE_OUTBOX, 'readwrite');
-            const untrackTx = trackActiveIdbTransaction(tx);
-            const store = tx.objectStore(STORE_OUTBOX);
-            let writtenOps: SyncOperation[] = ops;
+          runTrackedTx<SyncOperation[]>(db, STORE_OUTBOX, 'readwrite', (tx, resolve, reject) => {
+              const store = tx.objectStore(STORE_OUTBOX);
+              let writtenOps: SyncOperation[] = ops;
 
-            if (typeof store.getAll === 'function') {
-              const existingReq = store.getAll();
+              if (typeof store.getAll === 'function') {
+                const existingReq = store.getAll();
 
-              existingReq.onsuccess = () => {
-                const existing = (existingReq.result as SyncOperation[]) || [];
-                const overflow = existing.length + ops.length - maxOperations;
-                if (overflow > 0) {
-                  const localDeviceId = getOrCreateLocalDeviceId();
-                  const trimmable = selectExportedOperationsToTrim({
-                    existing,
-                    overflow,
-                    localDeviceId,
-                    exportedUpTo: getExportedSyncCounter(localDeviceId),
-                  });
-                  for (const op of trimmable) {
-                    if (op?.op_id) store.delete(op.op_id);
-                  }
-                  const keptUnexported = overflow - trimmable.length;
-                  if (keptUnexported > 0) {
-                    // Nothing could be trimmed because no delta file has carried the work: the
-                    // outbox is no longer draining, which the user has to see, not just discover in
-                    // a log. The toast is deduped by signature, so repeated appends do not stack.
-                    emitAsyncErrorToast({
-                      title: 'Sync Outbox Is Full',
-                      detail: `${existing.length + ops.length} pending changes exceed the ${maxOperations}-change outbox, and ${keptUnexported} have not been written to a delta file yet, so nothing was trimmed. Open Sync and export a delta to drain it.`,
-                      severity: 'warning',
-                      sticky: true,
+                existingReq.onsuccess = () => {
+                  const existing = (existingReq.result as SyncOperation[]) || [];
+                  const overflow = existing.length + ops.length - maxOperations;
+                  if (overflow > 0) {
+                    const localDeviceId = getOrCreateLocalDeviceId();
+                    const trimmable = selectExportedOperationsToTrim({
+                      existing,
+                      overflow,
+                      localDeviceId,
+                      exportedUpTo: getExportedSyncCounter(localDeviceId),
+                    });
+                    for (const op of trimmable) {
+                      if (op?.op_id) store.delete(op.op_id);
+                    }
+                    const keptUnexported = overflow - trimmable.length;
+                    if (keptUnexported > 0) {
+                      // Nothing could be trimmed because no delta file has carried the work: the
+                      // outbox is no longer draining, which the user has to see, not just discover in
+                      // a log. The toast is deduped by signature, so repeated appends do not stack.
+                      emitAsyncErrorToast({
+                        title: 'Sync Outbox Is Full',
+                        detail: `${existing.length + ops.length} pending changes exceed the ${maxOperations}-change outbox, and ${keptUnexported} have not been written to a delta file yet, so nothing was trimmed. Open Sync and export a delta to drain it.`,
+                        severity: 'warning',
+                        sticky: true,
+                        category: 'lifecycle',
+                        canOpenDiagnostics: true,
+                      });
+                    }
+                    logDiagnosticEvent({
+                      level: 'warn',
                       category: 'lifecycle',
-                      canOpenDiagnostics: true,
+                      message:
+                        keptUnexported > 0
+                          ? `Sync outbox is over its ${maxOperations}-operation cap; dropped ${trimmable.length} already-exported operations and kept ${keptUnexported} that no delta file has carried yet.`
+                          : `Sync outbox reached its ${maxOperations}-operation cap; dropped ${trimmable.length} already-exported operations.`,
+                      details: {
+                        droppedOperations: trimmable.length,
+                        keptUnexportedOperations: keptUnexported,
+                      },
                     });
                   }
-                  logDiagnosticEvent({
-                    level: 'warn',
-                    category: 'lifecycle',
-                    message:
-                      keptUnexported > 0
-                        ? `Sync outbox is over its ${maxOperations}-operation cap; dropped ${trimmable.length} already-exported operations and kept ${keptUnexported} that no delta file has carried yet.`
-                        : `Sync outbox reached its ${maxOperations}-operation cap; dropped ${trimmable.length} already-exported operations.`,
-                    details: {
-                      droppedOperations: trimmable.length,
-                      keptUnexportedOperations: keptUnexported,
-                    },
+                  const usedByDevice = new Map<string, Set<number>>();
+                  const maxByDevice = new Map<string, number>();
+
+                  for (const ex of existing) {
+                    if (!ex || typeof ex.device_id !== 'string') continue;
+                    let used = usedByDevice.get(ex.device_id);
+                    if (!used) {
+                      used = new Set<number>();
+                      usedByDevice.set(ex.device_id, used);
+                    }
+                    if (typeof ex.logical_counter === 'number' && Number.isFinite(ex.logical_counter)) {
+                      used.add(ex.logical_counter);
+                      const prevMax = maxByDevice.get(ex.device_id) || 0;
+                      if (ex.logical_counter > prevMax) {
+                        maxByDevice.set(ex.device_id, ex.logical_counter);
+                      }
+                    }
+                  }
+
+                  const ls = getSafeLocalStorage();
+                  writtenOps = ops.map((op) => {
+                    let used = usedByDevice.get(op.device_id);
+                    if (!used) {
+                      used = new Set<number>();
+                      usedByDevice.set(op.device_id, used);
+                    }
+                    let counter = op.logical_counter;
+                    const currentMax = maxByDevice.get(op.device_id) || 0;
+                    if (used.has(counter)) {
+                      let lsMax = 0;
+                      try {
+                        lsMax = ls ? Number(ls.getItem(LOGICAL_COUNTER_LS_KEY) || '0') || 0 : 0;
+                      } catch {
+                        lsMax = 0;
+                      }
+                      counter = Math.max(currentMax, lsMax) + 1;
+                      try {
+                        ls?.setItem(LOGICAL_COUNTER_LS_KEY, String(counter));
+                      } catch {
+                        // Non-fatal
+                      }
+                    }
+                    used.add(counter);
+                    if (counter > currentMax) {
+                      maxByDevice.set(op.device_id, counter);
+                    }
+                    const normalizedOp = counter === op.logical_counter ? op : { ...op, logical_counter: counter };
+                    store.put(normalizedOp);
+                    return normalizedOp;
                   });
-                }
-                const usedByDevice = new Map<string, Set<number>>();
-                const maxByDevice = new Map<string, number>();
+                };
 
-                for (const ex of existing) {
-                  if (!ex || typeof ex.device_id !== 'string') continue;
-                  let used = usedByDevice.get(ex.device_id);
-                  if (!used) {
-                    used = new Set<number>();
-                    usedByDevice.set(ex.device_id, used);
-                  }
-                  if (typeof ex.logical_counter === 'number' && Number.isFinite(ex.logical_counter)) {
-                    used.add(ex.logical_counter);
-                    const prevMax = maxByDevice.get(ex.device_id) || 0;
-                    if (ex.logical_counter > prevMax) {
-                      maxByDevice.set(ex.device_id, ex.logical_counter);
-                    }
-                  }
-                }
-
-                const ls = getSafeLocalStorage();
-                writtenOps = ops.map((op) => {
-                  let used = usedByDevice.get(op.device_id);
-                  if (!used) {
-                    used = new Set<number>();
-                    usedByDevice.set(op.device_id, used);
-                  }
-                  let counter = op.logical_counter;
-                  const currentMax = maxByDevice.get(op.device_id) || 0;
-                  if (used.has(counter)) {
-                    let lsMax = 0;
-                    try {
-                      lsMax = ls ? Number(ls.getItem(LOGICAL_COUNTER_LS_KEY) || '0') || 0 : 0;
-                    } catch {
-                      lsMax = 0;
-                    }
-                    counter = Math.max(currentMax, lsMax) + 1;
-                    try {
-                      ls?.setItem(LOGICAL_COUNTER_LS_KEY, String(counter));
-                    } catch {
-                      // Non-fatal
-                    }
-                  }
-                  used.add(counter);
-                  if (counter > currentMax) {
-                    maxByDevice.set(op.device_id, counter);
-                  }
-                  const normalizedOp = counter === op.logical_counter ? op : { ...op, logical_counter: counter };
-                  store.put(normalizedOp);
-                  return normalizedOp;
-                });
-              };
-
-              existingReq.onerror = () => {
+                existingReq.onerror = () => {
+                  for (const op of ops) store.put(op);
+                };
+              } else {
                 for (const op of ops) store.put(op);
+              }
+              tx.oncomplete = () => {
+                resolve(writtenOps);
               };
-            } else {
-              for (const op of ops) store.put(op);
-            }
-            tx.oncomplete = () => {
-              untrackTx();
-              resolve(writtenOps);
-            };
-            tx.onerror = () => {
-              untrackTx();
-              reject(tx.error);
-            };
-            tx.onabort = () => {
-              untrackTx();
-              reject(tx.error || new Error('Sync outbox write aborted'));
-            };
-          })
+              tx.onerror = () => {
+                reject(tx.error);
+              };
+              tx.onabort = () => {
+                reject(tx.error || new Error('Sync outbox write aborted'));
+              };
+          }, 'Sync outbox write aborted')
       );
     } catch {
       return ops;
@@ -567,32 +580,27 @@ export async function loadAllSyncOperationsFromIdb(): Promise<SyncOperation[]> {
   try {
     return await withSyncIdb(
       (db) =>
-        new Promise<SyncOperation[]>((resolve, reject) => {
-          const tx = db.transaction(STORE_OUTBOX, 'readonly');
-          const untrackTx = trackActiveIdbTransaction(tx);
-          // Cursor, not `getAll()`: the result array the caller needs is the only one built, so the
-          // read costs one row at a time on top of the capped outbox instead of a second full copy.
-          const ops: SyncOperation[] = [];
-          const req = tx.objectStore(STORE_OUTBOX).openCursor();
-          req.onsuccess = () => {
-            const cursor = req.result;
-            if (cursor) {
-              ops.push(cursor.value as SyncOperation);
-              cursor.continue();
-              return;
-            }
-            untrackTx();
-            resolve(ops);
-          };
-          req.onerror = () => {
-            untrackTx();
-            reject(req.error);
-          };
-          tx.onabort = () => {
-            untrackTx();
-            reject(tx.error || new Error('Sync outbox read aborted'));
-          };
-        })
+        runTrackedTx<SyncOperation[]>(db, STORE_OUTBOX, 'readonly', (tx, resolve, reject) => {
+            // Cursor, not `getAll()`: the result array the caller needs is the only one built, so the
+            // read costs one row at a time on top of the capped outbox instead of a second full copy.
+            const ops: SyncOperation[] = [];
+            const req = tx.objectStore(STORE_OUTBOX).openCursor();
+            req.onsuccess = () => {
+              const cursor = req.result;
+              if (cursor) {
+                ops.push(cursor.value as SyncOperation);
+                cursor.continue();
+                return;
+              }
+              resolve(ops);
+            };
+            req.onerror = () => {
+              reject(req.error);
+            };
+            tx.onabort = () => {
+              reject(tx.error || new Error('Sync outbox read aborted'));
+            };
+        }, 'Sync outbox read aborted')
     );
   } catch {
     return [];
@@ -605,25 +613,20 @@ export async function replaceSyncOperationsInIdb(ops: SyncOperation[]): Promise<
     try {
       await withSyncIdb(
         (db) =>
-          new Promise<void>((resolve, reject) => {
-            const tx = db.transaction(STORE_OUTBOX, 'readwrite');
-            const untrackTx = trackActiveIdbTransaction(tx);
-            const store = tx.objectStore(STORE_OUTBOX);
-            store.clear();
-            for (const op of ops) store.put(op);
-            tx.oncomplete = () => {
-              untrackTx();
-              resolve();
-            };
-            tx.onerror = () => {
-              untrackTx();
-              reject(tx.error);
-            };
-            tx.onabort = () => {
-              untrackTx();
-              reject(tx.error || new Error('Sync outbox replace aborted'));
-            };
-          })
+          runTrackedTx<void>(db, STORE_OUTBOX, 'readwrite', (tx, resolve, reject) => {
+              const store = tx.objectStore(STORE_OUTBOX);
+              store.clear();
+              for (const op of ops) store.put(op);
+              tx.oncomplete = () => {
+                resolve();
+              };
+              tx.onerror = () => {
+                reject(tx.error);
+              };
+              tx.onabort = () => {
+                reject(tx.error || new Error('Sync outbox replace aborted'));
+              };
+          }, 'Sync outbox replace aborted')
       );
     } catch {
       // Ignore
@@ -640,48 +643,43 @@ export async function appendSyncConflictsToIdb(
   try {
     await withSyncIdb(
       (db) =>
-        new Promise<void>((resolve, reject) => {
-          const tx = db.transaction(STORE_CONFLICTS, 'readwrite');
-          const untrackTx = trackActiveIdbTransaction(tx);
-          const store = tx.objectStore(STORE_CONFLICTS);
-          for (const c of conflicts) store.put(c);
-          // Conflicts are a review record, not user data: keep the newest window so a device that
-          // syncs for months does not carry every historical conflict forever. The walk keeps only
-          // keys and timestamps, so trimming never holds the payloads it deletes.
-          const trimReq = store.openCursor();
-          const oldestFirst: { conflictId: string; detectedAt: string }[] = [];
-          trimReq.onsuccess = () => {
-            const cursor = trimReq.result;
-            if (cursor) {
-              const row = cursor.value as SyncConflictEntry;
-              if (row?.conflict_id) {
-                oldestFirst.push({
-                  conflictId: row.conflict_id,
-                  detectedAt: String(row.detected_at || ''),
-                });
+        runTrackedTx<void>(db, STORE_CONFLICTS, 'readwrite', (tx, resolve, reject) => {
+            const store = tx.objectStore(STORE_CONFLICTS);
+            for (const c of conflicts) store.put(c);
+            // Conflicts are a review record, not user data: keep the newest window so a device that
+            // syncs for months does not carry every historical conflict forever. The walk keeps only
+            // keys and timestamps, so trimming never holds the payloads it deletes.
+            const trimReq = store.openCursor();
+            const oldestFirst: { conflictId: string; detectedAt: string }[] = [];
+            trimReq.onsuccess = () => {
+              const cursor = trimReq.result;
+              if (cursor) {
+                const row = cursor.value as SyncConflictEntry;
+                if (row?.conflict_id) {
+                  oldestFirst.push({
+                    conflictId: row.conflict_id,
+                    detectedAt: String(row.detected_at || ''),
+                  });
+                }
+                cursor.continue();
+                return;
               }
-              cursor.continue();
-              return;
-            }
-            if (oldestFirst.length <= maxEntries) return;
-            oldestFirst.sort((a, b) => a.detectedAt.localeCompare(b.detectedAt));
-            for (const row of oldestFirst.slice(0, oldestFirst.length - maxEntries)) {
-              store.delete(row.conflictId);
-            }
-          };
-          tx.oncomplete = () => {
-            untrackTx();
-            resolve();
-          };
-          tx.onerror = () => {
-            untrackTx();
-            reject(tx.error);
-          };
-          tx.onabort = () => {
-            untrackTx();
-            reject(tx.error || new Error('Sync conflicts write aborted'));
-          };
-        })
+              if (oldestFirst.length <= maxEntries) return;
+              oldestFirst.sort((a, b) => a.detectedAt.localeCompare(b.detectedAt));
+              for (const row of oldestFirst.slice(0, oldestFirst.length - maxEntries)) {
+                store.delete(row.conflictId);
+              }
+            };
+            tx.oncomplete = () => {
+              resolve();
+            };
+            tx.onerror = () => {
+              reject(tx.error);
+            };
+            tx.onabort = () => {
+              reject(tx.error || new Error('Sync conflicts write aborted'));
+            };
+        }, 'Sync conflicts write aborted')
     );
   } catch {
     // Ignore
@@ -693,42 +691,37 @@ export async function loadAllSyncConflictsFromIdb(): Promise<SyncConflictEntry[]
   try {
     return await withSyncIdb(
       (db) =>
-        new Promise<SyncConflictEntry[]>((resolve, reject) => {
-          const tx = db.transaction(STORE_CONFLICTS, 'readonly');
-          const untrackTx = trackActiveIdbTransaction(tx);
-          // Newest-first review list, bounded while it is built: each row replaces the oldest held
-          // one once the cap is reached, so a legacy store cannot hand back an unbounded array.
-          const newest: SyncConflictEntry[] = [];
-          const req = tx.objectStore(STORE_CONFLICTS).openCursor();
-          req.onsuccess = () => {
-            const cursor = req.result;
-            if (cursor) {
-              const row = cursor.value as SyncConflictEntry;
-              if (row && typeof row.detected_at === 'string') {
-                newest.push(row);
-                if (newest.length > MAX_SYNC_CONFLICT_REVIEW_ROWS) {
-                  let oldestIndex = 0;
-                  for (let i = 1; i < newest.length; i += 1) {
-                    if (newest[i].detected_at < newest[oldestIndex].detected_at) oldestIndex = i;
+        runTrackedTx<SyncConflictEntry[]>(db, STORE_CONFLICTS, 'readonly', (tx, resolve, reject) => {
+            // Newest-first review list, bounded while it is built: each row replaces the oldest held
+            // one once the cap is reached, so a legacy store cannot hand back an unbounded array.
+            const newest: SyncConflictEntry[] = [];
+            const req = tx.objectStore(STORE_CONFLICTS).openCursor();
+            req.onsuccess = () => {
+              const cursor = req.result;
+              if (cursor) {
+                const row = cursor.value as SyncConflictEntry;
+                if (row && typeof row.detected_at === 'string') {
+                  newest.push(row);
+                  if (newest.length > MAX_SYNC_CONFLICT_REVIEW_ROWS) {
+                    let oldestIndex = 0;
+                    for (let i = 1; i < newest.length; i += 1) {
+                      if (newest[i].detected_at < newest[oldestIndex].detected_at) oldestIndex = i;
+                    }
+                    newest.splice(oldestIndex, 1);
                   }
-                  newest.splice(oldestIndex, 1);
                 }
+                cursor.continue();
+                return;
               }
-              cursor.continue();
-              return;
-            }
-            untrackTx();
-            resolve(newest.sort((a, b) => b.detected_at.localeCompare(a.detected_at)));
-          };
-          req.onerror = () => {
-            untrackTx();
-            reject(req.error);
-          };
-          tx.onabort = () => {
-            untrackTx();
-            reject(tx.error || new Error('Sync conflicts read aborted'));
-          };
-        })
+              resolve(newest.sort((a, b) => b.detected_at.localeCompare(a.detected_at)));
+            };
+            req.onerror = () => {
+              reject(req.error);
+            };
+            tx.onabort = () => {
+              reject(tx.error || new Error('Sync conflicts read aborted'));
+            };
+        }, 'Sync conflicts read aborted')
     );
   } catch {
     return [];
@@ -748,24 +741,19 @@ export async function deleteSyncConflictsFromIdb(
     try {
       await withSyncIdb(
         (db) =>
-          new Promise<void>((resolve, reject) => {
-            const tx = db.transaction(STORE_CONFLICTS, 'readwrite');
-            const untrackTx = trackActiveIdbTransaction(tx);
-            const store = tx.objectStore(STORE_CONFLICTS);
-            for (const conflictId of conflictIds) store.delete(conflictId);
-            tx.oncomplete = () => {
-              untrackTx();
-              resolve();
-            };
-            tx.onerror = () => {
-              untrackTx();
-              reject(tx.error);
-            };
-            tx.onabort = () => {
-              untrackTx();
-              reject(tx.error || new Error('Sync conflict delete aborted'));
-            };
-          })
+          runTrackedTx<void>(db, STORE_CONFLICTS, 'readwrite', (tx, resolve, reject) => {
+              const store = tx.objectStore(STORE_CONFLICTS);
+              for (const conflictId of conflictIds) store.delete(conflictId);
+              tx.oncomplete = () => {
+                resolve();
+              };
+              tx.onerror = () => {
+                reject(tx.error);
+              };
+              tx.onabort = () => {
+                reject(tx.error || new Error('Sync conflict delete aborted'));
+              };
+          }, 'Sync conflict delete aborted')
       );
     } catch {
       // Nothing to recover: the next load simply re-reads what survived.
@@ -779,27 +767,22 @@ export async function clearAllSyncStateInIdb(): Promise<void> {
     try {
       await withSyncIdb(
         (db) =>
-          new Promise<void>((resolve, reject) => {
-            const tx = db.transaction([STORE_OUTBOX, STORE_CONFLICTS, STORE_CHECKPOINTS], 'readwrite');
-            const untrackTx = trackActiveIdbTransaction(tx);
-            tx.objectStore(STORE_OUTBOX).clear();
-            tx.objectStore(STORE_CONFLICTS).clear();
-            if (db.objectStoreNames.contains(STORE_CHECKPOINTS)) {
-              tx.objectStore(STORE_CHECKPOINTS).clear();
-            }
-            tx.oncomplete = () => {
-              untrackTx();
-              resolve();
-            };
-            tx.onerror = () => {
-              untrackTx();
-              reject(tx.error);
-            };
-            tx.onabort = () => {
-              untrackTx();
-              reject(tx.error || new Error('Sync state clear aborted'));
-            };
-          })
+          runTrackedTx<void>(db, [STORE_OUTBOX, STORE_CONFLICTS, STORE_CHECKPOINTS], 'readwrite', (tx, resolve, reject) => {
+              tx.objectStore(STORE_OUTBOX).clear();
+              tx.objectStore(STORE_CONFLICTS).clear();
+              if (db.objectStoreNames.contains(STORE_CHECKPOINTS)) {
+                tx.objectStore(STORE_CHECKPOINTS).clear();
+              }
+              tx.oncomplete = () => {
+                resolve();
+              };
+              tx.onerror = () => {
+                reject(tx.error);
+              };
+              tx.onabort = () => {
+                reject(tx.error || new Error('Sync state clear aborted'));
+              };
+          }, 'Sync state clear aborted')
       );
     } catch {
       // Ignore
@@ -1022,30 +1005,25 @@ async function saveBackupSyncHandleToIdb(
   try {
     await withSyncIdb(
       (db) =>
-        new Promise<void>((resolve, reject) => {
-          const tx = db.transaction(STORE_HANDLES, 'readwrite');
-          const untrackTx = trackActiveIdbTransaction(tx);
-          const store = tx.objectStore(STORE_HANDLES);
-          const rec: StoredHandleRecord = {
-            key: BACKUP_SYNC_HANDLE_KEY,
-            handle,
-            folderName,
-            configuredAtIso,
-          };
-          store.put(rec);
-          tx.oncomplete = () => {
-            untrackTx();
-            resolve();
-          };
-          tx.onerror = () => {
-            untrackTx();
-            reject(tx.error);
-          };
-          tx.onabort = () => {
-            untrackTx();
-            reject(tx.error || new Error('Sync handle write aborted'));
-          };
-        })
+        runTrackedTx<void>(db, STORE_HANDLES, 'readwrite', (tx, resolve, reject) => {
+            const store = tx.objectStore(STORE_HANDLES);
+            const rec: StoredHandleRecord = {
+              key: BACKUP_SYNC_HANDLE_KEY,
+              handle,
+              folderName,
+              configuredAtIso,
+            };
+            store.put(rec);
+            tx.oncomplete = () => {
+              resolve();
+            };
+            tx.onerror = () => {
+              reject(tx.error);
+            };
+            tx.onabort = () => {
+              reject(tx.error || new Error('Sync handle write aborted'));
+            };
+        }, 'Sync handle write aborted')
     );
   } catch {
     // Non-fatal
@@ -1065,25 +1043,20 @@ async function loadBackupSyncHandleRecord(): Promise<StoredHandleRecord | null> 
   try {
     return await withSyncIdb(
       (db) =>
-        new Promise<StoredHandleRecord | null>((resolve) => {
-          const tx = db.transaction(STORE_HANDLES, 'readonly');
-          const untrackTx = trackActiveIdbTransaction(tx);
-          const store = tx.objectStore(STORE_HANDLES);
-          const req = store.get(BACKUP_SYNC_HANDLE_KEY);
-          req.onsuccess = () => {
-            const res = req.result as StoredHandleRecord | undefined;
-            untrackTx();
-            resolve(res?.handle ? res : null);
-          };
-          req.onerror = () => {
-            untrackTx();
-            resolve(null);
-          };
-          tx.onabort = () => {
-            untrackTx();
-            resolve(null);
-          };
-        })
+        runTrackedTx<StoredHandleRecord | null>(db, STORE_HANDLES, 'readonly', (tx, resolve, reject) => {
+            const store = tx.objectStore(STORE_HANDLES);
+            const req = store.get(BACKUP_SYNC_HANDLE_KEY);
+            req.onsuccess = () => {
+              const res = req.result as StoredHandleRecord | undefined;
+              resolve(res?.handle ? res : null);
+            };
+            req.onerror = () => {
+              resolve(null);
+            };
+            tx.onabort = () => {
+              resolve(null);
+            };
+        }, 'Transaction aborted')
     );
   } catch {
     return null;
@@ -1129,29 +1102,24 @@ export async function saveNamedDirectoryHandleToIdb(
   const configuredAtIso = getAdjustedNowIsoUtc();
   await withSyncIdb(
     (db) =>
-      new Promise<void>((resolve, reject) => {
-        const tx = db.transaction(STORE_HANDLES, 'readwrite');
-        const untrackTx = trackActiveIdbTransaction(tx);
-        const rec: StoredHandleRecord = {
-          key,
-          handle,
-          folderName,
-          configuredAtIso,
-        };
-        tx.objectStore(STORE_HANDLES).put(rec);
-        tx.oncomplete = () => {
-          untrackTx();
-          resolve();
-        };
-        tx.onerror = () => {
-          untrackTx();
-          reject(tx.error);
-        };
-        tx.onabort = () => {
-          untrackTx();
-          reject(tx.error || new Error('Directory handle write aborted'));
-        };
-      })
+      runTrackedTx<void>(db, STORE_HANDLES, 'readwrite', (tx, resolve, reject) => {
+          const rec: StoredHandleRecord = {
+            key,
+            handle,
+            folderName,
+            configuredAtIso,
+          };
+          tx.objectStore(STORE_HANDLES).put(rec);
+          tx.oncomplete = () => {
+            resolve();
+          };
+          tx.onerror = () => {
+            reject(tx.error);
+          };
+          tx.onabort = () => {
+            reject(tx.error || new Error('Directory handle write aborted'));
+          };
+      }, 'Directory handle write aborted')
   );
 }
 
@@ -1162,24 +1130,19 @@ export async function loadNamedDirectoryHandleFromIdb(
   try {
     return await withSyncIdb(
       (db) =>
-        new Promise<StoredHandleRecord | null>((resolve) => {
-          const tx = db.transaction(STORE_HANDLES, 'readonly');
-          const untrackTx = trackActiveIdbTransaction(tx);
-          const req = tx.objectStore(STORE_HANDLES).get(key);
-          req.onsuccess = () => {
-            untrackTx();
-            const res = req.result as StoredHandleRecord | undefined;
-            resolve(res?.handle ? res : null);
-          };
-          req.onerror = () => {
-            untrackTx();
-            resolve(null);
-          };
-          tx.onabort = () => {
-            untrackTx();
-            resolve(null);
-          };
-        })
+        runTrackedTx<StoredHandleRecord | null>(db, STORE_HANDLES, 'readonly', (tx, resolve, reject) => {
+            const req = tx.objectStore(STORE_HANDLES).get(key);
+            req.onsuccess = () => {
+              const res = req.result as StoredHandleRecord | undefined;
+              resolve(res?.handle ? res : null);
+            };
+            req.onerror = () => {
+              resolve(null);
+            };
+            tx.onabort = () => {
+              resolve(null);
+            };
+        }, 'Transaction aborted')
     );
   } catch {
     return null;
@@ -1191,23 +1154,18 @@ export async function deleteNamedDirectoryHandleFromIdb(key: string): Promise<vo
   try {
     await withSyncIdb(
       (db) =>
-        new Promise<void>((resolve) => {
-          const tx = db.transaction(STORE_HANDLES, 'readwrite');
-          const untrackTx = trackActiveIdbTransaction(tx);
-          tx.objectStore(STORE_HANDLES).delete(key);
-          tx.oncomplete = () => {
-            untrackTx();
-            resolve();
-          };
-          tx.onerror = () => {
-            untrackTx();
-            resolve();
-          };
-          tx.onabort = () => {
-            untrackTx();
-            resolve();
-          };
-        })
+        runTrackedTx<void>(db, STORE_HANDLES, 'readwrite', (tx, resolve, reject) => {
+            tx.objectStore(STORE_HANDLES).delete(key);
+            tx.oncomplete = () => {
+              resolve();
+            };
+            tx.onerror = () => {
+              resolve();
+            };
+            tx.onabort = () => {
+              resolve();
+            };
+        }, 'Transaction aborted')
     );
   } catch {
     // Ignore
@@ -1299,24 +1257,19 @@ export async function disconnectBackupSyncFolder(): Promise<BackupSyncStatus> {
     try {
       await withSyncIdb(
         (db) =>
-          new Promise<void>((resolve) => {
-            const tx = db.transaction(STORE_HANDLES, 'readwrite');
-            const untrackTx = trackActiveIdbTransaction(tx);
-            const store = tx.objectStore(STORE_HANDLES);
-            store.delete(BACKUP_SYNC_HANDLE_KEY);
-            tx.oncomplete = () => {
-              untrackTx();
-              resolve();
-            };
-            tx.onerror = () => {
-              untrackTx();
-              resolve();
-            };
-            tx.onabort = () => {
-              untrackTx();
-              resolve();
-            };
-          })
+          runTrackedTx<void>(db, STORE_HANDLES, 'readwrite', (tx, resolve, reject) => {
+              const store = tx.objectStore(STORE_HANDLES);
+              store.delete(BACKUP_SYNC_HANDLE_KEY);
+              tx.oncomplete = () => {
+                resolve();
+              };
+              tx.onerror = () => {
+                resolve();
+              };
+              tx.onabort = () => {
+                resolve();
+              };
+          }, 'Transaction aborted')
       );
     } catch {
       // Ignore
