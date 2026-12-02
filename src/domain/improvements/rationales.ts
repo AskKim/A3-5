@@ -3344,4 +3344,22 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The render test keeps the extracted show editor header reachable from the housing view after the split.',
   'IMP-504#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The Cages List Body Moves Out tracks this invariant in `speciesDashboardCageAndShow.render.test.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
+  'IMP-509#src/components/speciesDashboard/SpeciesFeedBlock.tsx#1':
+    'The slice moved this markup once; pinning it here is what stops "the feed inventory card stands alone" being undone by re-inlining.',
+  'IMP-509#src/components/SpeciesDashboardScreen.tsx#1':
+    'The screen composes the extracted part instead of a copy, which is what keeps "the feed inventory card stands alone" from becoming a second inline definition.',
+  'IMP-509#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The suite drives this through the dashboard, so the split is checked against the states a keeper reaches rather than by inspection.',
+  'IMP-510#src/components/speciesDashboard/SpeciesShowsList.tsx#1':
+    'The slice moved this markup once; pinning it here is what stops "the shows list moves out" being undone by re-inlining.',
+  'IMP-510#src/components/SpeciesDashboardScreen.tsx#1':
+    'The screen composes the extracted part instead of a copy, which is what keeps "the shows list moves out" from becoming a second inline definition.',
+  'IMP-510#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The suite drives this through the dashboard, so the split is checked against the states a keeper reaches rather than by inspection.',
+  'IMP-511#src/components/speciesDashboard/SpeciesShowEditorHeader.tsx#1':
+    'The slice moved this markup once; pinning it here is what stops "the show editor header stands alone" being undone by re-inlining.',
+  'IMP-511#src/components/SpeciesDashboardScreen.tsx#1':
+    'The screen composes the extracted part instead of a copy, which is what keeps "the show editor header stands alone" from becoming a second inline definition.',
+  'IMP-511#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The suite drives this through the dashboard, so the split is checked against the states a keeper reaches rather than by inspection.',
 };
