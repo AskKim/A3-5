@@ -54,7 +54,6 @@ render is stale.
 - [`agent/FULL_SWEEP_PHASES.md`](./agent/FULL_SWEEP_PHASES.md) — the repo-inventory and live-environment tables behind the full sweep.
 - [`agent/IOS_STORAGE_ROUTING.md`](./agent/IOS_STORAGE_ROUTING.md) — WebKit eviction, the native-SQLite bridge route and desktop parity.
 - [`agent/SILENT_CATCH_REASONS.md`](./agent/SILENT_CATCH_REASONS.md) — the durable classification of silent `catch` clauses.
-- [`agent/COVERAGE_DARK_LINES.md`](./agent/COVERAGE_DARK_LINES.md) — which coverage dark lines are closed by tests and which are unreachable by design, with the reason.
 - [`agent/SANDBOX_GIT_REFS.md`](./agent/SANDBOX_GIT_REFS.md) — the temporary note on the bare repo having no `remote.origin.fetch`, and the explicit fetch that works around it.
 
 ### Contracts

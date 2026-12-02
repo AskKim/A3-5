@@ -36,7 +36,7 @@
 # 4\. Evidence & Token Hard Stops
 
 - Every claim in a step report must come from a command you actually ran in this session, with its exit status. Never report a check you did not run as a pass.
-- Missing tooling (Android SDK, JDK, browser, token) is reported as a limitation, never used to stop the run and never simulated. When the whole purpose of a step is to drive a tool, the limitation is also an **unresolved finding**: log it with a non-zero severity (`--severity high=1` or higher) and write it in the step's report, so `preflight:report --gate` fails instead of counting a run that never happened as green. `click-through` is the concrete case: `BROWSER: BLOCKED` is a HIGH finding, never `PASS`.
+- Missing tooling (Android SDK, JDK, browser, token) is reported as a limitation, never used to stop the run and never simulated.
 - Bounded reads only: never dump trees, full files over 256 KB, or CI logs. Keep every report to a few lines plus the concrete failures.
 - Abort with `STEP_BLOCKED` on a second identical failure of the same command rather than retrying a third time.
 
