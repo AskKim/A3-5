@@ -9,10 +9,11 @@ done*).
 
 ## PART 1 — FOR HUMANS
 
-This workspace's git is a linked worktree of a shared bare repo, and the bare repo has no
-`remote.origin.fetch`, so `origin/main` is not a ref you can compare against until one is fetched into
-place. Until the workspace provisions the refspec, fetch explicitly with
-`git fetch origin main:refs/remotes/origin/main` before any ahead/behind or merge-base check.
+Every workspace here starts without `origin/main`, so `git status` cannot say whether your branch is
+ahead or behind. Fetch the tracking ref explicitly once per run —
+`git fetch origin +refs/heads/main:refs/remotes/origin/main` — and do not edit the shared bare
+repo's config: it is regenerated on every restore. This page is temporary and goes away when the
+workspace provisioning adds the refspec.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
