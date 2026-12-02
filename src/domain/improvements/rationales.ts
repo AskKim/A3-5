@@ -3255,4 +3255,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The tab id is what keeps two open tabs from being deduplicated as one writer; it is only used when `crypto.randomUUID` is missing, which is why the fallback matters here.',
   'IMP-485#src/storage/crashLogger.ts#1':
     'A session id appears in every diagnostic entry, so it must be unique per page load without the logger ever throwing — which is why the helper falls back instead of failing.',
+  'IMP-485#src/domain/models.ts#1':
+    'A record uuid is what a merge resolves a conflict by, so the no-`randomUUID` fallback builds it from the CSPRNG token rather than from `Math.random`.',
+  'IMP-485#src/engine/bridge/platformBridge.ts#1':
+    'A bridge request id pairs a native reply with its request; two requests sharing an id would cross-resolve, which is the failure a predictable generator makes likelier.',
+  'IMP-485#src/engine/storage/opfsStream.ts#1':
+    'The stream adapter names temporary files with this id; a collision writes over a chunk another write is still holding.',
+  'IMP-485#src/native/pedigreeBridge.ts#1':
+    'The native envelope request id is how a bridge reply finds its caller, so it needs the same guarantee as the platform bridge.',
+  'IMP-485#src/components/SpeciesDashboardScreen.tsx#1':
+    'The e-leg attachment id keys the attachment list inside one draft; a repeated id would make two photos look like one row.',
 };

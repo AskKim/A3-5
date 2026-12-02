@@ -8,6 +8,7 @@
  * Content-Agnostic Platform Bridge & Capability Implementation (`@engine/bridge/platformBridge.ts`).
  */
 
+import { randomHexToken } from '../primitives/randomToken';
 import { bytesToBase64Pure } from '../binaryEncoding';
 import {
   createDesktopBridgeDelegates,
@@ -242,8 +243,7 @@ function toArrayBuffer(bytes: Uint8Array | ArrayBuffer): ArrayBuffer {
 }
 
 function createBridgeRequestId(prefix: string): string {
-  const randomPart = Math.floor(Math.random() * 1_000_000_000).toString(36);
-  return `${prefix}_${Date.now().toString(36)}_${randomPart}`;
+  return `${prefix}_${Date.now().toString(36)}_${randomHexToken(6)}`;
 }
 
 export function getSyncPlatformCapabilities(options?: PlatformBridgeOptions): PlatformCapabilities {

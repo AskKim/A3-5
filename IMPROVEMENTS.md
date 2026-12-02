@@ -2947,7 +2947,7 @@ Status:     active
 ## 2026-12-02 — Tab, Session And Outbox Identifiers Come From The Platform CSPRNG
 Id:         IMP-485
 Why:        Two tabs or two queued operations should never share an identifier, and an identifier should not be guessable from the one beside it — even on a stripped-down WebView without a crypto API.
-Changed:    `src/engine/primitives/randomToken.ts`, `src/engine/primitives/genericSync.ts`, `src/engine/primitives/index.ts`, `src/engine/storage/crossTabSync.ts`, `src/storage/crashLogger.ts`, `src/engine/__tests__/randomToken.test.ts`, `EXTRACTION_INVENTORY.md`
+Changed:    `src/engine/primitives/randomToken.ts`, `src/engine/primitives/genericSync.ts`, `src/engine/primitives/index.ts`, `src/engine/storage/crossTabSync.ts`, `src/storage/crashLogger.ts`, `src/domain/models.ts`, `src/engine/bridge/platformBridge.ts`, `src/engine/storage/opfsStream.ts`, `src/native/pedigreeBridge.ts`, `src/components/SpeciesDashboardScreen.tsx`, `src/engine/__tests__/randomToken.test.ts`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-02 — The Add Chore Form Stands On Its Own

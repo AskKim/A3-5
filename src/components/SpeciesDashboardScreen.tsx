@@ -57,6 +57,7 @@ import {
 } from 'lucide-react';
 import React, { ComponentProps, Suspense, useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { randomHexToken } from '@engine/primitives/randomToken';
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
@@ -973,7 +974,7 @@ export function SpeciesDashboardScreen({
       for (const file of selected) {
         const optimized = await getImageOptimizerPort().optimizeImageFile(file, settings.imageOptimizationPreset);
         addedAttachments.push({
-          id: `eleg-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+          id: `eleg-${Date.now().toString(36)}-${randomHexToken(3)}`,
           fileName: optimized.originalFileName || file.name || 'e-leg-certificate',
           mimeType: optimized.mimeType,
           width: optimized.width,
