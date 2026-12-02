@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (476)
+## Logged Improvements (477)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2972,6 +2972,12 @@ Status:     active
 Id:         IMP-489
 Why:        The handoff existed because a passing aggregate hid a failing area: anyone reading only the totals would have concluded there was nothing to do while `verify:coverage` was red on hooks.…
 Changed:    `src/hooks/workspaceStore/storeFacades.ts`, `src/hooks/__tests__/useKeyboardInset.test.ts`, `src/hooks/workspaceStore/__tests__/storeFacades.test.ts`, `src/components/__tests__/DeviceCapabilityCard.test.tsx`, `src/components/__tests__/HelpDocumentationModal.test.tsx`, `src/components/__tests__/CloudAppFolderSyncPanel.test.tsx`, `src/utils/__tests__/webPdfActions.test.ts`, `docs/plans/handoff-coverage-gaps.yaml`, `src/domain/improvements/claims/IMP-489.json`, `src/domain/improvements/entries/imp-489.ts`, `src/domain/improvements/prose/imp-489.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Archive Worker, The Herd Print Paths And The Fallback Store Are Tested
+Id:         IMP-490
+Why:        The first pass cleared the hooks floor and four screens but left the worker at 0 % and the two largest files barely half tested; a green aggregate would keep hiding that.…
+Changed:    `src/storage/__tests__/archiveAndImportWorker.test.ts`, `src/storage/__tests__/archiveAndImportWorkerOpfs.test.ts`, `src/components/__tests__/herdScreenStoreProps.test.ts`, `src/components/__tests__/herdScreenPrintAndArchive.render.test.tsx`, `src/storage/__tests__/webSqliteAdapterJsonFallbackCollections.test.ts`, `src/storage/__tests__/support/collectionFixtures.ts`, `src/storage/__tests__/webSqliteAdapterCollections.test.ts`, `src/components/__tests__/DevelopmentErrorBoundary.render.test.tsx`, `src/components/__tests__/CalendarIntegrationModals.render.test.tsx`, `src/components/__tests__/herdLightboxes.render.test.tsx`, `src/app/__tests__/pedigreePdfActions.test.ts`, `docs/plans/handoff-coverage-gaps-2.yaml`, `src/domain/improvements/claims/IMP-490.json`, `src/domain/improvements/entries/imp-490.ts`, `src/domain/improvements/prose/imp-490.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — A Chore Row Owns Its Header And Buttons
