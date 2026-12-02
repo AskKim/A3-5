@@ -3438,4 +3438,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   "IMP-544#scripts/audit-docs.ts#1":
     "The check is one invariant of IMP-544 (`The `receipts` Trigger Opens A Reply With Its Evidence And Never Gates It`): the docs audit names the skill file, so renaming or deleting it is a reported finding instead of a skill nobody can find. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-410#src/components/ShellModals.tsx#1':
-    'One Module Per Route, Outside The Boot-Locked Shell: src/components/ShellModals.tsx keeps lazyNamedRoute, the behaviour this slice pins.',};
+    'One Module Per Route, Outside The Boot-Locked Shell: src/components/ShellModals.tsx keeps lazyNamedRoute, the behaviour this slice pins.',  "IMP-545#src/domain/pdfExporter.ts#1":
+    "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): the exporter must import `assemblePdfDocument` and return its result, and the forbidden `pdfChunks` name keeps the byte writer from growing back inside the exporter. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-545#src/domain/pdf/pdfDocument.ts#1":
+    "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): `assemblePdfDocument` and the `%PDF-1.4` header are what make the object table, the trailer and the header one tested unit, so the file tail cannot drift apart from the bytes it counts. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-545#src/domain/pdf/pdfPrimitives.ts#1":
+    "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): `toPdfAscii` and `isValidJpegImage` are the byte-level helpers that must stay in the primitives module, which is what keeps PDF escaping testable without building a whole document. It is evaluated with the entry and never added as a second copy of the same check.",
+  "IMP-546#src/domain/backupArchive.ts#1":
+    "The check is one invariant of IMP-546 (`Both Backup Builders Share One Photo Layout`): `selectArchivePhotos`, `archivePhotoPlacement` and their single call site keep both builders laying photos out through one function, so the two archives cannot disagree about where a photo lands. It is evaluated with the entry and never added as a second copy of the same check.",
+};
