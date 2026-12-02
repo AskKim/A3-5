@@ -50,6 +50,7 @@ import { HerdCareJournal } from './herd/HerdCareJournal';
 import { HerdBatchPrintPreview } from './herd/HerdBatchPrintPreview';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useVirtualWindow } from '../utils/useVirtualWindow';
+import { evaluateSetupState } from '../domain/onboarding';
 import { WeightTrendSvg } from './herd/WeightTrendSvg';
 import {
   AnimalWithdrawalEvaluation,
@@ -88,7 +89,9 @@ import {
   formatWeight,
   getSpeciesIdentifierLabels,
   getWeightInputMeta,
+  countSpeciesTestingRecords,
   isAnimalArchived,
+  isSampleTestingId,
   isAnimalAvailableForSale,
   normalizeOwnershipType,
   parseWeightInputToGrams,
@@ -177,6 +180,7 @@ type HerdFilterTab =
   | 'Active'
   | 'ForSale'
   | 'Archived'
+  | 'Sample'
   | 'Withdrawal'
   | 'NeedsAttention'
   | 'Conflicts';
@@ -236,7 +240,18 @@ export function HerdScreen({
   const idLabels = getSpeciesIdentifierLabels(speciesProfile.name);
 
   const [query, setQuery] = useState('');
-  const [filterKey, setFilterKey] = useState<HerdFilterTab>('all');
+  // A workspace that holds only sample records opens on the live herd: the sample data ships
+  // archived ancestors and opening on `all` would show them before the keeper's own records.
+  const sampleOnlyWorkspace = useMemo(() => {
+    const setup = evaluateSetupState(snapshot);
+    return setup.sampleRecordCount > 0 && setup.realRecordCount === 0;
+  }, [snapshot]);
+  const [filterKey, setFilterKey] = useState<HerdFilterTab>(sampleOnlyWorkspace ? 'Active' : 'all');
+  const speciesSampleRecordCount = useMemo(
+    () => countSpeciesTestingRecords(snapshot, speciesProfile.name),
+    [snapshot, speciesProfile.name]
+  );
+  const isSampleAnimal = (animal: { id: string }) => isSampleTestingId(animal.id);
   const [sortBy, setSortBy] = useState<HerdSortOption>('default');
   const [carrierFilterMode, setCarrierFilterMode] = useState<HerdCarrierFilterMode>('all');
   const [carrierTraitQuery, setCarrierTraitQuery] = useState('');
@@ -275,6 +290,25 @@ export function HerdScreen({
 
   const [editingAnimal, setEditingAnimal] = useState<Animal | null>(null);
   const [showAnimalModal, setShowAnimalModal] = useState(false);
+  // One ask per species per session before the first own animal is written into a herd that still
+  // holds sample rows: remove them first (the default) or knowingly keep both.
+  const [showSampleBeforeAdd, setShowSampleBeforeAdd] = useState(false);
+  const [sampleAddDecided, setSampleAddDecided] = useState<Record<string, boolean>>({});
+  const beginAddAnimal = () => {
+    if (speciesSampleRecordCount > 0 && !sampleAddDecided[speciesProfile.name]) {
+      setShowSampleBeforeAdd(true);
+      return;
+    }
+    setEditingAnimal(null);
+    setShowAnimalModal(true);
+  };
+  const finishSampleAsk = async (removeFirst: boolean) => {
+    setShowSampleBeforeAdd(false);
+    setSampleAddDecided((prev) => ({ ...prev, [speciesProfile.name]: true }));
+    if (removeFirst) await store.deleteSpeciesTestingData(speciesProfile.name);
+    setEditingAnimal(null);
+    setShowAnimalModal(true);
+  };
   const [showArchivedHerdsModal, setShowArchivedHerdsModal] = useState(false);
 
   // Print preview state
@@ -665,6 +699,7 @@ export function HerdScreen({
       if (filterKey === 'Archived' && !archived) return false;
       if (filterKey === 'Withdrawal' && !withdrawalByAnimalId.get(a.id)?.isActive) return false;
       if (filterKey === 'NeedsAttention' && !doesAnimalNeedAttention(a)) return false;
+      if (filterKey === 'Sample' && !isSampleTestingId(a.id)) return false;
       if (filterKey === 'Conflicts' && !conflictsByAnimalId.get(a.id)?.hasAnyConflict) {
         return false;
       }
@@ -2103,6 +2138,9 @@ export function HerdScreen({
                       ? ([['ForSale', `For Sale (${forSaleCount})`]] as const)
                       : []),
                     ['Archived', `Archived (${archivedCount})`],
+                    ...(speciesSampleRecordCount > 0 || filterKey === 'Sample'
+                      ? ([['Sample', 'Sample']] as const)
+                      : []),
                     ...(withdrawalCount > 0 || filterKey === 'Withdrawal'
                       ? ([['Withdrawal', `Withdrawal (${withdrawalCount})`]] as const)
                       : []),
@@ -2190,10 +2228,7 @@ export function HerdScreen({
 
               <button
                 type="button"
-                onClick={() => {
-                  setEditingAnimal(null);
-                  setShowAnimalModal(true);
-                }}
+                onClick={beginAddAnimal}
                 className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
               >
                 <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -2500,6 +2535,14 @@ export function HerdScreen({
                                       · Archived
                                     </span>
                                   )}
+                                  {isSampleAnimal(a) && (
+                                    <span
+                                      title="This animal belongs to the built-in sample herd"
+                                      className="text-[11px] font-semibold text-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 rounded-md px-1.5 py-0.5 shrink-0"
+                                    >
+                                      Sample
+                                    </span>
+                                  )}
                                   {isAnimalAvailableForSale(a) && (
                                     <span className="text-[11px] font-semibold text-[var(--workspace-sage)] inline-flex items-center gap-1 shrink-0 font-mono tabular-nums">
                                       · <Tag className="w-3 h-3" aria-hidden="true" />
@@ -2638,6 +2681,44 @@ export function HerdScreen({
             )}
           </div>
         </>
+      )}
+
+      {showSampleBeforeAdd && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sample-before-add-title"
+            className="w-full max-w-md rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-5 space-y-3"
+          >
+            <h2 id="sample-before-add-title" className="font-display text-lg font-semibold">
+              Sample {speciesProfile.name.toLowerCase()} data is still here
+            </h2>
+            <p className="text-xs text-[var(--workspace-muted)]">
+              This species holds {speciesSampleRecordCount.toLocaleString()} sample{' '}
+              {speciesSampleRecordCount === 1 ? 'record' : 'records'}. Remove them before you add your
+              own {speciesProfile.name.toLowerCase()}, or keep both? Only records that came with the
+              sample herd are removed — your own are never touched.
+            </p>
+            <div className="flex flex-col gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => void finishSampleAsk(true)}
+                className="min-h-[44px] rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+              >
+                Remove {speciesSampleRecordCount.toLocaleString()} sample{' '}
+                {speciesSampleRecordCount === 1 ? 'record' : 'records'}, then add
+              </button>
+              <button
+                type="button"
+                onClick={() => void finishSampleAsk(false)}
+                className="min-h-[44px] rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
+              >
+                Keep both
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {showAnimalModal && (

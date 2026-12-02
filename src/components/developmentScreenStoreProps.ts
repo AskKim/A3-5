@@ -23,6 +23,7 @@
  * behaviour change.
  */
 import type { ComponentProps } from 'react';
+import { PREDEFINED_SPECIES_PRESETS } from '../domain/models';
 import type { WorkspaceSnapshot } from '../domain/models';
 import type { DeviceCapabilityController } from '../storage/deviceCapabilityDetector';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
@@ -96,8 +97,10 @@ export function buildDevelopmentScreenProps(
     onHydrateSnapshotForExport: store.hydrateSnapshotForExport,
     onSaveManualOpfsVaultBackup: store.saveManualOpfsVaultBackup,
     onCreateVerifiedPreUpgradeBackup: store.createAndVerifyPreUpgradeBackup,
+    // One code path with the Getting Started sample choice and the Home strip: the developer
+    // console seeds through the same global sample-data action, not a second seeder.
     onSeedAllSpecies: () => {
-      void store.seedAllPredefinedSpecies();
+      void store.addSampleData(PREDEFINED_SPECIES_PRESETS.map((preset) => preset.name));
     },
     onClearAllRecords: () => {
       void store.clearAllRecordsKeepSpecies();
