@@ -3268,8 +3268,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The occupant chips are exported on their own so a cage card can be rendered without the hub, while the busy flag and unassign call stay with the screen.',
   'IMP-495#src/components/SpeciesDashboardScreen.tsx#1':
     'The dashboard must mount the extracted chips with the same unassign handler and busy test, or a slow unassign can be pressed twice.',
-  'IMP-495#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
-    'The render test is what keeps the extracted chips reachable from the housing view after the split.',
   'IMP-498#scripts/audit-docs.ts#1':
     'The sixth check and the widened index check are the whole point of IMP-498: without them a docs page can silently lose its plain-English half or fall out of `docs/README.md` again.',
   'IMP-498#docs/documentation-audit.md#1':
