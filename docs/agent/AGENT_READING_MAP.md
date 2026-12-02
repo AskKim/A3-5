@@ -37,7 +37,7 @@ skipped the load is the one shortcut nothing else can see.
 
 | Platform | File it reads | Bytes |
 | --- | --- | --- |
-| Codex / Freebuff / generic | `AGENTS.md` | 36,990 |
+| Codex / Freebuff / generic | `AGENTS.md` | 37,128 |
 | Gemini / AI Studio | `GEMINI.md` | 15,207 |
 | Claude Code | `CLAUDE.md` | 6,151 |
 | GitHub Copilot | `.github/copilot-instructions.md` | 5,745 |
@@ -45,7 +45,7 @@ skipped the load is the one shortcut nothing else can see.
 | Windsurf | `.windsurfrules` | 4,602 |
 | Cline | `.clinerules` | 5,198 |
 | Roo Code | `.roorules` | 5,276 |
-| Aider | `AGENTS.md` + `GEMINI.md` via `read:` | 52,197 |
+| Aider | `AGENTS.md` + `GEMINI.md` via `read:` | 52,335 |
 
 Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree,
 `AGENTS.md` wins and the copy is the bug.

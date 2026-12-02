@@ -40,12 +40,10 @@ export const HelpDocumentationModal = lazyNamedRoute<
   'Documentation & Species Guides'
 );
 
+
 import { ROUTES } from './routes';
 import { normalizeCalendarSyncSettings } from '../domain/models';
-import type {
-  WorkspaceRoute,
-  WorkspaceStore,
-} from '../hooks/workspaceStore/storeFacades';
+import type { WorkspaceRoute, WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import { RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { isAppRouteEnabled } from '@app/ModuleHider';

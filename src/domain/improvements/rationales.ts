@@ -3420,4 +3420,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-510#src/components/SpeciesDashboardScreen.tsx#1': "The check is one invariant of IMP-510 (`The Shows List Moves Out`): it names the tokens that keep that promise in `src/components/SpeciesDashboardScreen.tsx`, and it is evaluated with the entry rather than duplicated beside it.",
   'IMP-410#src/components/ShellModals.tsx#1':
     'One Module Per Route, Outside The Boot-Locked Shell: src/components/ShellModals.tsx keeps `lazyNamedRoute`, the behaviour this slice pins.',
+  'IMP-542#src/domain/reportGenerators.ts#1':
+    'Each Report Family Builds Its Own Body: src/domain/reportGenerators.ts keeps `switch (ctx.spec.id) {`, the behaviour this slice pins.',
+  'IMP-542#src/domain/reportGenerators/reports/rosterReports.ts#1':
+    'Each Report Family Builds Its Own Body: src/domain/reportGenerators/reports/rosterReports.ts keeps `export function rosterReport(`, the behaviour this slice pins.',
 };
