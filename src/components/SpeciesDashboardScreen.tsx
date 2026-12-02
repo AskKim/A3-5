@@ -61,6 +61,7 @@ import { randomHexToken } from '@engine/primitives/randomToken';
 import { lazyNamedRoute, RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
+import { DialogShell } from './DialogShell';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import {
   AnimalWithdrawalEvaluation,
@@ -3071,16 +3072,11 @@ export function SpeciesDashboardScreen({
 
       {/* Structured Show, Placements, Awards, Judge Notes & E-Leg Vault Editor Modal */}
       {showEditorOpen && (
-        <div
-          ref={showEditorDialogRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-label={editingShowId ? 'Edit Show & Results' : 'Add Show & Results'}
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !showSubmitLock.isSubmitting) {
-              closeShowEditor();
-            }
+        <DialogShell
+          dialogRef={showEditorDialogRef}
+          ariaLabel={editingShowId ? 'Edit Show & Results' : 'Add Show & Results'}
+          onBackdropDismiss={() => {
+            if (!showSubmitLock.isSubmitting) closeShowEditor();
           }}
           className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto"
         >
@@ -3727,7 +3723,7 @@ export function SpeciesDashboardScreen({
               </div>
             </div>
           </form>
-        </div>
+        </DialogShell>
       )}
 
       {eLegLightbox && (
