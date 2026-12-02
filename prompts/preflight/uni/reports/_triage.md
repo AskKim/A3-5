@@ -4,6 +4,7 @@
 SPAGHETTI: FLAG (5 HIGH) — 2026-11-30 -> prompts/preflight/uni/reports/spaghetti-audit.md
 MEMORY: FLAG (1 CRIT) — 2026-11-30 -> prompts/preflight/uni/reports/memory-audit.md
 SPAGHETTI: FLAG (7 HIGH) — 2026-11-30 -> prompts/preflight/uni/reports/spaghetti-audit.md
+MEMORY: FLAG (1 CRIT) — 2026-11-30 -> prompts/preflight/uni/reports/memory-audit.md
 MEMORY: PASS — 2026-11-30 -> prompts/preflight/uni/reports/memory-audit.md
 CRAWL: FLAG (1 HIGH open, score 74) — 2026-11-30 -> prompts/preflight/uni/reports/crawl-audit.md
 SECURITY-BASELINE: FLAG (0 CRIT, 7 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-baseline.md
@@ -23,13 +24,9 @@ A11Y: SCORE 78/100 | FLAG (regressed=0, known-open=1, unverified=2) — 2026-12-
 CI: SCORE 90/100 | PASS (reflow-browser 24/24 measured, perf baseline recorded, remote BLOCKED) — 2026-12-02 -> prompts/preflight/uni/reports/ci-health.md
 AGENT-OPT: SCORE 100/100 | PASS — 2026-12-02 -> prompts/preflight/uni/reports/agent-optimization-audit.md
 SPAGHETTI: FLAG (19 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/spaghetti-audit.md
+MEMORY: PASS — 2026-12-02 -> prompts/preflight/uni/reports/memory-audit.md
 SPAGHETTI: FLAG (14 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/spaghetti-audit.md
 ATTRIBUTION: FLAG (unresolved=1) — 2026-11-28 -> prompts/preflight/uni/reports/attribution-audit.md
 SPAGHETTI: FLAG (12 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/spaghetti-audit.md
 MEMORY: FLAG (crit=0 warn=1) — 2026-12-02 -> prompts/preflight/uni/reports/memory-audit.md
-DATA: FLAG (crit=0, high=0, score 62) — 2026-12-02 -> prompts/preflight/uni/reports/data-lifecycle.md
-CI: FLAG (score 84) — 2026-12-02 -> prompts/preflight/uni/reports/ci-health.md
-PLATFORM: SCORE 50/100 | FLAG (4 static rows clean, 4 runtime rows unverified) — 2026-12-02 -> prompts/preflight/uni/reports/platform-audit.md
-REGRESSION: SCORE 92 | PASS (0 CRIT, 0 HIGH, upgrade rehearsal unverified) — 2026-12-02 -> prompts/preflight/uni/reports/regression-audit.md
-SECURITY: PASS (0 CRIT, 0 HIGH, 1 MED, 2 LOW) — 2026-12-02 -> prompts/preflight/uni/reports/security-check.md
-SECURITY-BASELINE: FLAG (0 CRIT, 3 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/security-baseline.md
+MEMORY: FLAG (crit=0 warn=1) — 2026-12-02 -> prompts/preflight/uni/reports/memory-audit.md

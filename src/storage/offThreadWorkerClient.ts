@@ -215,9 +215,7 @@ function runInWorker<TResult>(
 
   return new Promise<TResult>((resolve, reject) => {
     const timer = setTimeout(() => {
-      // Do NOT delete this job first: `rejectAndResetWorker` is what rejects every pending job, so
-      // removing the timed-out one here leaves its promise unsettled forever and the caller's
-      // spinner up for good. It terminates the worker and rejects this job with the same reason.
+      pendingJobs.delete(id);
       rejectAndResetWorker(
         'Archive operation timed out in background worker. Try a smaller batch or ZIP.'
       );

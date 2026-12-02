@@ -23,12 +23,8 @@ export const IMP_113: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/components/ImportExportHubScreen.tsx',
-      requiredSubstrings: ['BULK_RESOLVE_LOCK_KEY'],
-    },
-    {
       filePath: 'src/components/hub/HubSyncPanel.tsx',
-      requiredSubstrings: ['Keep all applied', 'Use all alternate'],
+      requiredSubstrings: ['BULK_RESOLVE_LOCK_KEY', 'Keep all applied', 'Use all alternate'],
     },
     {
       filePath: 'src/hooks/workspaceStore/useSyncConflictResolution.ts',
