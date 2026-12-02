@@ -3335,4 +3335,20 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   "IMP-508#scripts/silent-catch-baseline.json#1": "The check is one invariant of IMP-508 (\"A Silent Catch Has To Write Down Its Reason\"): the tokens \"platformBridge.ts\" in scripts/silent-catch-baseline.json are what keep that promise, and the check is evaluated with the entry rather than as a second copy of the same rule.",
   "IMP-508#package.json#1": "The check is one invariant of IMP-508 (\"A Silent Catch Has To Write Down Its Reason\"): the tokens \"verify:silent-catches\" in package.json are what keep that promise, and the check is evaluated with the entry rather than as a second copy of the same rule.",
   "IMP-508#.github/workflows/ci.yml#1": "The check is one invariant of IMP-508 (\"A Silent Catch Has To Write Down Its Reason\"): the tokens \"verify:silent-catches\" in .github/workflows/ci.yml are what keep that promise, and the check is evaluated with the entry rather than as a second copy of the same rule.",
+  "IMP-514#src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx#1":
+    "The Show Editor Panel Is Finally Out keeps this markup in SpeciesShowFieldsGrid.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
+  "IMP-514#src/components/speciesDashboard/SpeciesShowFooter.tsx#1":
+    "The Show Editor Panel Is Finally Out keeps this markup in SpeciesShowFooter.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
+  "IMP-514#src/components/SpeciesDashboardScreen.tsx#1":
+    "The Show Editor Panel Is Finally Out keeps this markup in SpeciesDashboardScreen.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
+  'IMP-515#src/storage/__tests__/pedigreeOcrScanner.test.ts#1':
+    'The scanner is the one path where a wrong engine choice silently degrades a keeper\'s scan: the fast native detector must win when it fills slots, the worker must be skipped then, and its throw and timeout must still leave a manual draft instead of an error page.',
+  'IMP-515#src/components/__tests__/pedigreeOcrScannerPanel.render.test.tsx#1':
+    'The panel had 0.7 % of its lines run, so the review queue — the screen between a photo and the import — could break on progress, a page switch or slot editing and no suite would notice.',
+  'IMP-515#src/storage/__tests__/webImageOptimizer.test.ts#1':
+    'The optimizer decides what a phone uploads and what a backup stores; an inflated passthrough or a missing Compact retry costs storage the keeper cannot see, and only the byte-level arms prove neither happened.',
+  'IMP-515#src/storage/__tests__/storageProtection.test.ts#1':
+    'Clock skew and manual offline mode change timestamps and what the app believes it can reach; the rolling-backup lifecycle is the copy that survives a quota failure, so its write/list/load/delete arms are what a restore depends on.',
+  'IMP-515#src/engine/storage/__tests__/browserStorageAdapters.test.ts#1':
+    'The three adapters are the only way bytes reach memory, IndexedDB or OPFS; the quota-retry and VersionError-reset arms are exactly where a write either survives or is lost, and none of them had ever run.',
 };
