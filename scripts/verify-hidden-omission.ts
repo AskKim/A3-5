@@ -19,11 +19,14 @@
  *    omitted — the measured numbers live in `scripts/chunk-budget.json`.
  * 5. No `public/` payload a hidden module owns is still in `dist/`, and the manifest records what
  *    the payload plugin removed — so a module hidden for its size is checked, not assumed.
+ * 6. Every module stub the manifest records replaced a real chunk with a trivial one, and no chunk of
+ *    the stubbed module is emitted or precached — so hiding a route-less module's panel is checked
+ *    the same way its screen is.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { HIDDEN_MODULE_IDS, hiddenBuildPayloads } from '../src/app/moduleHiderIds';
+import { HIDDEN_MODULE_IDS, hiddenBuildPayloads, hiddenBuildStubs } from '../src/app/moduleHiderIds';
 import {
   hiddenContentModulesWithoutRoute,
   hiddenRouteIdsFor,
@@ -34,8 +37,12 @@ import {
 
 interface OmittedManifest {
   readonly omitted: readonly { id: string; modulePath: string; exportName: string }[];
+  readonly stubs?: readonly { id: string; modulePath: string; exportName: string }[];
   readonly payloads?: readonly { moduleId: string; path: string; bytes: number }[];
 }
+
+/** A stub chunk this size or larger is carrying the module it was meant to replace. */
+const STUB_MAX_BYTES = 2 * 1024;
 
 interface ChunkBudget {
   readonly chunkCount: number;
@@ -125,6 +132,60 @@ if (!manifest) {
     }
   }
 
+  // The code half for a route-less module: its panel is redirected to a stub, so the module's own
+  // chunk must be gone and the stand-in must be trivial. The panel merges into its importer's chunk
+  // rather than emitting one of its own, so "the chunk is absent" only proves the redirect ran when
+  // the module used to have a chunk — the applied-stub record is what proves it for an inlined panel.
+  const declaredStubs = hiddenBuildStubs(HIDDEN_MODULE_IDS);
+  const recordedStubs = manifest.stubs ?? [];
+  const declaredStubKeys = new Set(
+    declaredStubs.map((stub) => `${stub.moduleId}:${stub.modulePath}`)
+  );
+
+  for (const recorded of recordedStubs) {
+    if (!declaredStubKeys.has(`${recorded.id}:${recorded.modulePath}`)) {
+      fail(
+        `hidden-omitted.json records a stub for "${recorded.modulePath}" that MODULE_BUILD_STUBS no longer declares for \`${recorded.id}\` — rebuild.`
+      );
+    }
+    const base = path.basename(recorded.modulePath).replace(/\.tsx?$/, '');
+    const chunk = assets.find(
+      (file) => !file.includes(STUB_CHUNK) && (file === `${base}.js` || file.startsWith(`${base}-`))
+    );
+    if (chunk) {
+      fail(`\`${recorded.id}\` names "${base}" as a stub, but its chunk still ships: assets/${chunk}`);
+    }
+    const cached = precacheUrls.find(
+      (url) =>
+        !url.includes(STUB_CHUNK) &&
+        (path.basename(url).startsWith(`${base}-`) || path.basename(url) === `${base}.js`)
+    );
+    if (cached) {
+      fail(`\`${recorded.id}\` names "${base}" as a stub, but its chunk is still precached: ${cached}`);
+    }
+    // A lazy import (every route screen) gets a stub chunk of its own; a static one (a panel mounted by
+    // an active screen) is inlined into its importer, so absence proves nothing and the applied-stub
+    // record above is the proof. When a stub chunk does exist it must be trivial.
+    const stubChunk = assets.find((file) =>
+      file.startsWith(`${STUB_CHUNK}${recorded.exportName}-`)
+    );
+    if (stubChunk !== undefined) {
+      const stubBytes = fs.statSync(path.join(DIST, 'assets', stubChunk)).size;
+      if (stubBytes > STUB_MAX_BYTES) {
+        fail(
+          `the stub standing in for ${recorded.exportName} is ${stubBytes} bytes — a stub that size is carrying the module it replaced.`
+        );
+      }
+    }
+  }
+
+  for (const declared of declaredStubs) {
+    if (recordedStubs.some((recorded) => recorded.modulePath === declared.modulePath)) continue;
+    console.warn(
+      `[verify:hidden-omission] WARNING — "${declared.modulePath}" is declared in MODULE_BUILD_STUBS for \`${declared.moduleId}\`, but nothing imported it in this build, so no stub was applied (its importer may itself be omitted).`
+    );
+  }
+
   // Same reading as `verify-chunk-graph.ts`, so a run of either gate reports the same number.
   const precacheCount = precacheUrls.length;
   const precacheBytes = precacheUrls.reduce((sum, url) => {
@@ -158,7 +219,8 @@ if (!manifest) {
       const payloadKiB = Math.round(
         recordedPayloads.reduce((sum, record) => sum + record.bytes, 0) / 1024
       );
-      outcome = `no hidden module owns a screen, but ${declaredPayloads.length} hidden payload(s) left dist/ (${payloadKiB} KiB: ${declaredPayloads.map((payload) => payload.path).join(', ')})`;
+      const stubbed = recordedStubs.length === 0 ? '' : `, and ${recordedStubs.length} module stub(s) replaced code`;
+      outcome = `no hidden module owns a screen, but ${declaredPayloads.length} hidden payload(s) left dist/ (${payloadKiB} KiB: ${declaredPayloads.map((payload) => payload.path).join(', ')})${stubbed}`;
     } else if (dropped === 0) {
       outcome = `all ${HIDDEN_MODULE_IDS.length} hidden module(s) are route-less, so no screen was dropped and every screen still ships (see the WARNINGs above)`;
     } else {

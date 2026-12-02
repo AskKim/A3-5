@@ -27,6 +27,9 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Alpha 3 modularity pass: the content-agnostic engine and the reusable feature modules are now
   cleanly separated from the pedigree domain, and layer, cycle, extraction and Android gates fail the
   build if that boundary drifts.
+- Phone polish: tapping a field no longer zooms the page, the header and bottom bar stay clear of the
+  notch and home indicator in both orientations, a focused field keeps above the on-screen keyboard,
+  and the installed app opens on its dark plate instead of a white flash.
 
 ### Not in this release
 
