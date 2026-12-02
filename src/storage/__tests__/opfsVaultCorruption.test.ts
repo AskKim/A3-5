@@ -105,6 +105,10 @@ describe('OPFS vault corrupt-backup handling', () => {
 
     const rebuilt = await listOpfsVaultBackups();
     expect(rebuilt.some((item) => item.fileName === saved?.fileName)).toBe(true);
+    // A corrupt index is rebuilt silently only if the rebuild is also reported: the self-heal must
+    // not look identical to "no backups were ever saved".
+    const ring = localStorage.getItem('pedigree_crash_ring_v1') ?? '';
+    expect(ring).toContain('Vault index could not be parsed');
     await expect(loadOpfsVaultBackup(saved!.key)).resolves.toMatchObject({
       meta: { fileName: saved!.fileName },
     });

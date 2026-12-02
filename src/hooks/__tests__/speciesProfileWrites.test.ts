@@ -142,6 +142,26 @@ describe('saveSpeciesMemoAction', () => {
     expect(h.notify).not.toHaveBeenCalled();
   });
 
+  it('reports a refused memo write without telling the keeper it saved', async () => {
+    const h = createDeps();
+    const rabbit = h.snapshot.speciesProfiles[0];
+    h.deps.adapterRef.current = {
+      saveSpeciesProfile: async () => {
+        throw new Error('quota');
+      },
+      deleteSpeciesProfile: async () => {},
+    };
+
+    await saveSpeciesMemoAction(h.deps, rabbit.id, 'Needs a heat lamp');
+
+    expect(h.reportPersistenceFailure).toHaveBeenCalledWith(
+      'save Rabbit memo pad',
+      expect.any(Error)
+    );
+    expect(h.notify).not.toHaveBeenCalled();
+    expect(h.reloadFromAdapter).not.toHaveBeenCalled();
+  });
+
   it('does not rewrite an unchanged memo', async () => {
     const snapshot = makeEmptySnapshot();
     snapshot.speciesProfiles[0] = { ...snapshot.speciesProfiles[0], memoText: 'unchanged' };
@@ -195,6 +215,29 @@ describe('deleteSpeciesProfileAction', () => {
     expect(h.active).toEqual(['Sheep']);
     expect(h.goHome).toHaveBeenCalledTimes(1);
     expect(h.notify).toHaveBeenCalledWith('Rabbit removed from configured species.');
+  });
+
+  it('reports a refused species removal and keeps the species listed', async () => {
+    const snapshot = makeEmptySnapshot();
+    const h = createDeps(snapshot);
+    const rabbit = snapshot.speciesProfiles[0];
+    h.deps.adapterRef.current = {
+      saveSpeciesProfile: async () => {},
+      deleteSpeciesProfile: async () => {
+        throw new Error('quota');
+      },
+    };
+
+    await deleteSpeciesProfileAction(h.deps, rabbit);
+
+    expect(h.reportPersistenceFailure).toHaveBeenCalledWith(
+      'remove Rabbit species',
+      expect.any(Error)
+    );
+    expect(h.deleted).toHaveLength(0);
+    expect(h.reloadFromAdapter).not.toHaveBeenCalled();
+    expect(h.goHome).not.toHaveBeenCalled();
+    expect(h.notify).not.toHaveBeenCalled();
   });
 
   it('leaves the active species alone when another one was removed', async () => {
