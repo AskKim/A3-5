@@ -26,7 +26,7 @@ Support (`buildImprovementsRecoveryJson`), so the log below keeps the decision, 
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (311 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (313 improvements).
 
 ## Topics
 
@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (436)
+## Logged Improvements (439)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4193,7 +4193,7 @@ Status:     active
 
 ## 2026-12-02 — Landscape, Tap Delay, Keyboards And The Launch Flash
 Why:        After the mobile ergonomics pass landed, the owner asked for every follow-up it reported to be finished in one go — one commit, one deploy, proven on the deployed build rather than in the source — including the launch plates, with the…
-Changed:    `index.html`, `src/App.tsx`, `src/index.css`, `src/hooks/useKeyboardInset.ts`, `src/hooks/__tests__/useKeyboardInset.test.ts`, `src/components/CalendarIntegrationModals.tsx`, `src/components/FeedLedgerScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `vite.config.ts`, `public/splash/320x568@2x.png`, `public/splash/375x667@2x.png`, `public/splash/375x812@3x.png`, `public/splash/390x844@3x.png`, `public/splash/393x852@3x.png`, `public/splash/414x896@2x.png`, `public/splash/414x896@3x.png`, `public/splash/428x926@3x.png`, `public/splash/430x932@3x.png`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-446.ts`, `src/domain/improvements/prose/imp-446.ts`, `src/domain/improvements/claims/IMP-446.json`, `CHANGELOG.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Changed:    `index.html`, `src/App.tsx`, `src/index.css`, `src/hooks/useKeyboardInset.ts`, `src/hooks/__tests__/useKeyboardInset.test.ts`, `src/components/CalendarIntegrationModals.tsx`, `src/components/FeedLedgerScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `vite.config.ts`, `public/splash/320x568-2x.png`, `public/splash/375x667-2x.png`, `public/splash/375x812-3x.png`, `public/splash/390x844-3x.png`, `public/splash/393x852-3x.png`, `public/splash/414x896-2x.png`, `public/splash/414x896-3x.png`, `public/splash/428x926-3x.png`, `public/splash/430x932-3x.png`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-446.ts`, `src/domain/improvements/prose/imp-446.ts`, `src/domain/improvements/claims/IMP-446.json`, `CHANGELOG.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — Rule Files That Can Be Followed Literally, And Text That Is Data
@@ -4221,7 +4221,22 @@ Why:        Captured ideas are the one store where the user has typed something 
 Changed:    `src/storage/__tests__/capturedIdeasStore.test.ts`, `src/storage/capturedIdeasStore.ts`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-451.json`, `src/domain/improvements/entries/imp-451.ts`, `src/domain/improvements/prose/imp-451.ts`, `IMPROVEMENTS.md`
 Status:     active
 
+## 2026-12-02 — The Binder Is Built One Page At A Time
+Why:        The spaghetti audit measured functions, not files, and this was the largest single function in the app: every page kind edited the same 1,176 lines, so a change to the show table risked the cover certificate and no reviewer could see one…
+Changed:    `src/domain/binder.ts`, `src/domain/binderSections.ts`, `src/domain/improvements/claims/IMP-453.json`, `src/domain/improvements/entries/imp-453.ts`, `src/domain/improvements/prose/imp-453.ts`, `docs/plans/handoff-component-decomposition.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — A Brand-New Workspace Starts Empty, And Says So
+Why:        The owner decided on 2026-12-01 that the eleven-species sample workspace is a testing convenience, not the intended new-user experience: a new user should choose between that sample herd and their own setup.…
+Changed:    `src/domain/onboarding.ts`, `src/domain/models.ts`, `src/domain/syncAndExports.ts`, `src/domain/inputSanitization.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/sqliteRowMappers.ts`, `src/storage/sqliteRowWriters.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/domain/__tests__/onboarding.test.ts`, `src/storage/__tests__/webSqliteAdapterEphemeral.test.ts`, `src/storage/__tests__/webSqliteAdapterJsonFallback.test.ts`, `src/storage/__tests__/webSqliteAdapterRecovery.test.ts`, `src/storage/__tests__/crossTabLockAndReload.test.ts`, `src/storage/__tests__/nativeBackingStore.test.ts`, `src/storage/__tests__/restrictedBrowserAndBfcache.test.ts`, `src/domain/improvements/claims/IMP-454.json`, `src/domain/improvements/entries/imp-080.ts`, `src/domain/improvements/entries/imp-350.ts`, `src/domain/improvements/entries/imp-359.ts`, `src/domain/improvements/entries/imp-454.ts`, `src/domain/improvements/prose/imp-454.ts`, `docs/plans/handoff-new-user-onboarding.yaml`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+## 2026-12-02 — Dead Exports Removed Across App, Domain, Engine And Storage
+Why:        Keep the public surface honest: an export nothing calls reads as supported API, and the next agent may build on it instead of deleting it.
+Changed:    `src/app/pedigreeAppWiring.ts`, `src/domain/importedAnimalCompleteness.ts`, `src/domain/routePaths.ts`, `src/engine/primitives/genericSync.ts`, `src/engine/primitives/sanitization.ts`, `src/hooks/__tests__/slicePorts.test.ts`, `src/storage/localSyncChannels.ts`, `src/storage/storageProtection.ts`, `src/domain/improvements/entries/imp-455.ts`, `src/domain/improvements/prose/imp-455.ts`, `src/domain/improvements/claims/IMP-456.json`
+Status:     active
+
 ## 2026-12-02 — Rule Cost Back In Budget, Every Route Figure Measured, Roo On The Current Format
 Why:        The owner asked for every remaining item to be fixed until the audit could score 100, self-solving where possible, then to clean up the hand-offs and land it.
-Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.clinerules`, `.roorules`, `.roo/rules/project.md`, `.windsurfrules`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `prompts/master_system_prompt.md`, `.aider.conf.yml`, `docs/agent/AGENT_READING_MAP.md`, `docs/agent/IOS_STORAGE_ROUTING.md`, `docs/agent/FULL_SWEEP_PHASES.md`, `docs/agent/README.md`, `scripts/verify-agent-config.ts`, `src/domain/improvements/claims/IMP-455.json`, `src/domain/improvements/entries/imp-455.ts`, `src/domain/improvements/prose/imp-455.ts`, `IMPROVEMENTS.md`
+Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.clinerules`, `.roorules`, `.roo/rules/project.md`, `.windsurfrules`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `prompts/master_system_prompt.md`, `.aider.conf.yml`, `docs/agent/AGENT_READING_MAP.md`, `docs/agent/IOS_STORAGE_ROUTING.md`, `docs/agent/FULL_SWEEP_PHASES.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `docs/agent/README.md`, `scripts/verify-agent-config.ts`, `src/domain/improvements/claims/IMP-465.json`, `src/domain/improvements/entries/imp-465.ts`, `src/domain/improvements/prose/imp-465.ts`, `IMPROVEMENTS.md`
 Status:     active

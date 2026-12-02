@@ -11,11 +11,11 @@
  *
  * What moved, and why the gate now owns it:
  *
- * - `AGENTS.md` drops from 36,966 B to 34,776 B (84.9% of the 40,960 B ceiling) by moving the iOS
+ * - `AGENTS.md` drops from 36,966 B to 34,033 B (83.1% of the 40,960 B ceiling) by moving the iOS
  *   storage mechanism into `docs/agent/IOS_STORAGE_ROUTING.md` and the full-sweep Phase 2/3 tables
  *   into `docs/agent/FULL_SWEEP_PHASES.md`; the rules that must bite in the first few tool calls stay,
  *   each with a pointer.
- * - Aider reads `AGENTS.md` + `GEMINI.md` only (49,983 B/request instead of 62,572 B); the master
+ * - Aider reads `AGENTS.md` + `GEMINI.md` only (49,240 B/request instead of 61,829 B); the master
  *   prompt's protocol is already restated in `GEMINI.md`, so the third copy was cost without coverage.
  * - Current Roo releases read `.roo/rules/project.md`, not the legacy `.roorules`; both now exist and
  *   `verify:agent-config` fails if the two diverge.
@@ -52,6 +52,7 @@ export const IMP_465: ImprovementEntry = {
     'docs/agent/AGENT_READING_MAP.md',
     'docs/agent/IOS_STORAGE_ROUTING.md',
     'docs/agent/FULL_SWEEP_PHASES.md',
+    'docs/AGENT_RULES_GENERATED_FILES.md',
     'docs/agent/README.md',
     'scripts/verify-agent-config.ts',
     'src/domain/improvements/claims/IMP-465.json',

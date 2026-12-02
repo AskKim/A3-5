@@ -154,27 +154,7 @@ Minimum tokens and minimum round trips are requirements here, not preferences. T
   `PROMPT_CHANGES.md`) and this file — when a targeted edit is enough; where a generator owns
   the file, edit the source and regenerate once with its documented command:
   `npx tsx scripts/list-modules.ts --write` for `MODULES.md`, `npm run regen:ledgers` for the ledgers.
-- **Append-only ledgers (`IMPROVEMENTS.md`, `PROMPT_CHANGES.md`):** Both ledgers are generated files
-  — their whole content is a render of their registry. To log work, add the registry entry —
-  `src/domain/improvements/entries/imp-<NNN>.ts`, or `src/domain/promptRegistry.ts` for prompts — then
-  run `npm run regen:ledgers`. Never hand-edit a ledger: `npm run verify` re-renders it from the
-  registry and reports every line that drifts.
-  - **Improvements:** `decidedOn` opts the entry into the contract shape; `status` defaults to
-    `active`, and `rejected`, `supersededBy` and `commitSha` apply where relevant. Ids need not be
-    dense — a concurrent claim takes the next number. Reserve before writing:
-    `npm run improvements:id -- claim` writes `src/domain/improvements/claims/IMP-NNN.json`; push
-    that file to `main` first so the id is taken before the entry exists.
-  - **Prompts:** opt in with all three of `decidedOn`, `version` and `commitShaOrTag`. `supersedes`
-    is optional — omit it for a first kept version, which has nothing to replace — but
-    `status: superseded` requires `supersededBy`.
-  - **Gates:** `verify:improvements` and `verify:prompts` each check registry invariants, the ledger
-    header/entry contract and freshness against a fresh render, and both run in `npm run verify` and
-    in every gating workflow (`ci`, `deploy-pages`, `release`, `build-android-apk`). Both also reject
-    a half-opted-in entry (some ledger fields without the full opt-in), a `superseded` entry with no
-    `supersededBy`, and any entry outside the pinned legacy ID lists (`LEGACY_IMPROVEMENT_ENTRY_IDS`,
-    `LEGACY_PROMPT_ENTRY_IDS`) that omits the ledger fields, a `decidedOn` that is not a real
-    `YYYY-MM-DD` calendar date, and a `supersededBy` that names no registry entry — so a new entry
-    cannot be logged in the old shape.
+- **Append-only ledgers (`IMPROVEMENTS.md`, `PROMPT_CHANGES.md`):** generated renders of their registry. Log work by adding the entry — `src/domain/improvements/entries/imp-<NNN>.ts`, or `src/domain/promptRegistry.ts` for prompts — then `npm run regen:ledgers`; never hand-edit a ledger. Entry shape, claim-before-write order and the gate rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
 - **Skill edits:** `cloud_manage_skills` has no patch API: each save rewrites the whole skill and
   needs the owner's approval.
   **Therefore: never re-publish the account skill as part of ordinary repo work.** The canonical
