@@ -45,20 +45,27 @@ export const IMP_486: ImprovementEntry = {
       ],
     },
     {
+      filePath: 'src/components/SpeciesHubBlocks.tsx',
+      requiredSubstrings: [
+        '<NewTaskForm',
+        'submitTask={submitTask}',
+        'setTaskCategory={setTaskCategory}',
+      ],
+    },
+    {
+      filePath: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
+      requiredSubstrings: [
+        'Add Chore',
+        'Save Chore',
+      ],
+    },
+    {
       filePath: 'src/components/SpeciesDashboardScreen.tsx',
       requiredSubstrings: [
         'SpeciesHubBlocks',
         '<SpeciesHubBlockMap',
         'blockIds={orderedBlockIds}',
       ],
-    },
-    {
-      filePath: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
-      requiredSubstrings: ['Add Chore', 'Save Chore'],
-    },
-    {
-      filePath: 'src/components/SpeciesHubBlocks.tsx',
-      requiredSubstrings: ['<NewTaskForm', 'submitTask={submitTask}', 'setTaskCategory={setTaskCategory}'],
     },
   ],
 };

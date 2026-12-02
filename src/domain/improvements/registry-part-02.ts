@@ -771,12 +771,12 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/SpeciesDashboardScreen.tsx',
-        requiredSubstrings: ['isPalpationTask', 'isBirthCheckTask'],
-      },
-      {
         filePath: 'src/components/SpeciesHubBlocks.tsx',
-        requiredSubstrings: ['completeBreedingTaskWithOutcome'],
+        requiredSubstrings: [
+          'completeBreedingTaskWithOutcome',
+          'isPalpationTask',
+          'isBirthCheckTask',
+        ],
       },
     ],
   },
