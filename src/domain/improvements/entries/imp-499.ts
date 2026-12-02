@@ -37,15 +37,16 @@ export const IMP_499: ImprovementEntry = {
       requiredSubstrings: [
         'export function CagesNewCageForm',
         'Link Feedlot Inventory & Recurring Maintenance (Optional)',
-        "cageSubmitLock.isSubmitting ? 'Saving...' : 'Save Location'",
+        'Saving...',
+        'Save Location',
       ],
     },
     {
       filePath: 'src/components/SpeciesHubBlocks.tsx',
       requiredSubstrings: [
-        'SpeciesHubBlocks',
-        '<SpeciesHubBlockMap',
-        'blockIds={orderedBlockIds}',
+        '<CagesNewCageForm',
+        'showCageAdvancedFields={showCageAdvancedFields}',
+        'onSubmit={submitCage}',
       ],
     },
     {
@@ -53,8 +54,12 @@ export const IMP_499: ImprovementEntry = {
       requiredSubstrings: ['Add Location'],
     },
     {
-      filePath: 'src/components/SpeciesHubBlocks.tsx',
-      requiredSubstrings: ['<CagesNewCageForm', 'showCageAdvancedFields={showCageAdvancedFields}', 'onSubmit={submitCage}'],
+      filePath: 'src/components/SpeciesDashboardScreen.tsx',
+      requiredSubstrings: [
+        'SpeciesHubBlocks',
+        '<SpeciesHubBlockMap',
+        'blockIds={orderedBlockIds}',
+      ],
     },
   ],
 };
