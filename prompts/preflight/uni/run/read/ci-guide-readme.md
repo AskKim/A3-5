@@ -21,7 +21,7 @@ This readme is **dual-audience**: **Part 1** explains the step in plain English 
 - **Step ID:** ci-guide - **Type:** REUSABLE - **Phase:** B (antigravity)
 - **Run it when:** every release, against the exact commit being tagged.
 - **Reads:** GitHub Actions conclusions for that commit, `dist/` after a build.
-- **Writes:** nothing - report only.
-- **Pass signal:** `OK [ci-guide] files=0` with a per-workflow conclusion table.
+- **Writes:** `prompts/preflight/uni/reports/ci-health.md`, plus exactly one line in `prompts/preflight/uni/reports/_triage.md`; no source file is edited.
+- **Pass signal:** `OK [ci-guide] files=0 severity=crit<n>/high<n>/med<n>/low<n>/info<n> report=prompts/preflight/uni/reports/ci-health.md` with a per-workflow conclusion table.
 - **Fail signal:** `STEP_BLOCKED [ci-guide]: ...`.
 - **Notes:** Without a token or on a private repository, say the remote status could not be read rather than inferring it. Only files directly inside `prompts/` are published into the app; `prompts/preflight/uni/` must never appear in `dist/`.

@@ -28,6 +28,12 @@
 - `prompts/preflight/uni/preflight.config.json` must carry real values for `repo_url`, `live_url`, `subpath`, `dev_branch`, and `release_branch`; a `<placeholder>` left in it blocks the run at step 1 of the launcher.
 - `stale_hours` must be present and sane (default 24), and `phase_a_scope_paths` must still cover `src/`, `public/`, `index.html`, `package.json`, `manifest*`.
 
-# 4\. Exit Contract
+# 4\. Findings Report (required every run)
 
-- Emit `OK [scripts-lint-setup] files=<count>` or `STEP_BLOCKED [scripts-lint-setup]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
+- Write `prompts/preflight/uni/reports/scripts-lint.md` before the exit banner, including when you block; it is a completion record, not an audit.
+- Headings, present even when empty: `## Verdict` (`PASS`, or `FLAG (flagged=<n> unresolved=<n>)` when a script is missing or a mate readme is absent), `## Inventory` (each script with its `node --check` result, each manifest step with prompt and readme presence, the linter and prefix-linter verdicts, the config keys checked), `## Unresolved` (`None.` or one row per gap with the owner action), `## Files Changed` (`None.` — this step writes no repository file).
+- Close with `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, the same counts you pass to `preflight-log.mjs --severity`.
+
+# 5\. Exit Contract
+
+- Emit `OK [scripts-lint-setup] files=<count> report=prompts/preflight/uni/reports/scripts-lint.md` or `STEP_BLOCKED [scripts-lint-setup]: <1-2 line reason> | Reverted: <files> | Resume: fix issue and re-run launcher.`
