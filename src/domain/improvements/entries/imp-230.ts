@@ -30,8 +30,6 @@ export const IMP_230: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'"],
-      rationale:
-        'This entry carries the current component floors; without them the breeding suite could be deleted while the gate still passed at the old, lower numbers.',
     },
     {
       filePath: 'src/components/__tests__/breedingScreen.deep.render.test.tsx',
@@ -40,8 +38,6 @@ export const IMP_230: ImprovementEntry = {
         'Shift 1 uncompleted post-birth chore',
         'Input: Total Litter',
       ],
-      rationale:
-        'The duplicate-tattoo override, the stale-chore shift flag and the average-vs-total milestone mode are the three decisions whose silent loss would write wrong herd records or leave scheduled chores on the wrong dates.',
     },
   ],
 };

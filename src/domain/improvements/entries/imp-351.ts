@@ -34,20 +34,14 @@ id: 'IMP-351',
           'prunes resolved sync conflicts past the window and keeps an open one',
           'swaps in another tab’s herd and falls back to a species that still exists',
         ],
-        rationale:
-          'These are the three silent failures: a repair that never reached the disk, a review log that never shrank, and a screen that stayed stale after another tab saved.',
       },
       {
         filePath: 'vitest.config.ts',
         requiredSubstrings: ["'src/hooks/**': { statements:"],
-        rationale:
-          'Shape token, not a number: this is the newest entry that raises a floor, so an older pin would break the next ratchet.',
       },
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
-        rationale:
-          'This is the newest measurement; the next slice that moves the registry prose updates these numbers here and turns them back into shape tokens.',
       },
     ],
 };

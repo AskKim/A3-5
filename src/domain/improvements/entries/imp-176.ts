@@ -29,8 +29,6 @@ export const IMP_176: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', 'statements:', 'branches:'],
-      rationale:
-        'The numeric floors themselves are pinned by the newest entry that raised them (IMP-212); this entry only asserts the gate still declares global thresholds, so the boot-wiring suite cannot be deleted while the gate quietly stops checking anything.',
     },
     {
       filePath: 'src/storage/__tests__/crashLoggerGlobals.test.ts',
@@ -39,8 +37,6 @@ export const IMP_176: ImprovementEntry = {
         "'unhandledrejection'",
         'pedigree_session_heartbeat_v1',
       ],
-      rationale:
-        'The install call, the rejection listener and the heartbeat key are the three pieces that prove this suite exercises the boot path rather than the helpers alongside it.',
     },
   ],
 };

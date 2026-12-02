@@ -29,14 +29,10 @@ export const IMP_110: ImprovementEntry = {
         'export function planSyncOperationRetention',
         'DEFAULT_SYNC_RETENTION_POLICY',
       ],
-      rationale:
-        'Retention is a policy decision, not a storage detail; it has to stay a pure, testable function.',
     },
     {
       filePath: 'src/hooks/workspaceStore/useSyncOutbox.ts',
       requiredSubstrings: ['planSyncOperationRetention', 'replaceSyncOperationsWithRetention'],
-      rationale:
-        'Without the prune on the rewrite path the outbox silently returns to unbounded growth, which is exactly the regression this entry exists to prevent — and the policy stays in the hooks chunk, never the storage chunk.',
     },
   ],
 };

@@ -13,7 +13,8 @@ logging work means adding an entry here and regenerating — never editing the l
 | `granularity.ts` | Advisory fold-in detection for the current ledger day: same-category working-file overlap, entries per day, and a shared working file with the same-topic entry of another category. Registry parts, ledgers and renders are not counted as shared work. `verify:improvements` prints it; it never fails a gate. |
 | `topics.ts` | The ten threads the log is read by (`gate-chain`, `ledger-registry`, `plan-protocol`, …), each with its scope, plus the category fallback and the ledger's topic index. `resolveImprovementTopic` lives in `granularity.ts` and classifies an entry by its `topic`, then its working files, then its category. |
 | `types.ts` | `ImprovementEntry`, `ImprovementInvariant`, `ImprovementCategory`, ledger-field types. Shared so part modules do not import the assembling registry (a type-only cycle is still a cycle to the analyser). |
-| `rationales.ts` | Prose for each invariant, keyed `${entryId}#${filePath}#${ordinalForThatFile}`. Loaded only when explanations are displayed, so the registry chunk stays lean. |
+| `rationales.ts` | Every invariant's explanation, keyed `${entryId}#${filePath}#${ordinalForThatFile}`. An invariant **must not carry `rationale` inline** (the budget caps inline rationale bytes at 0), and a key that resolves no invariant is a stale explanation the budget counts (`findDeadRationaleKeys`). Loaded only when explanations are displayed, so the registry chunk stays lean. |
+| `registryBudget.ts` | The lid on the registry's own growth: `REGISTRY_FIELD_POLICY` classifies every `ImprovementEntry` field as eager/lazy/operational at compile time, and `evaluateRegistryBudget` compares the measured tree with the caps in `budget.json` (eager bytes, largest entry, ledger bytes, inline rationale, dead rationale keys). Growth is allowed per entry, never in bulk. `verify:improvements` enforces it; `--write-budget` is the only way a cap moves. |
 
 `src/domain/improvementRegistry.ts` is still the public surface: it assembles the parts, evaluates
 invariants, exports markdown/JSON, and owns `BOOT_ENTRY_LOCK_CHECKSUMS`.
@@ -55,6 +56,12 @@ outcome, not one per step:
 
 ## Rules
 
+- **A new field is classified before it is written.** Adding a field to `ImprovementEntry` fails
+  `tsc --noEmit` until it appears in `REGISTRY_FIELD_POLICY` (`registryBudget.ts`), and prose-scale
+  fields must be `lazy` — `improvements/prose/`, `improvements/rationales.ts` — because a field that
+  rides in every entry multiplies across 438 entries at once. The budget in `budget.json` lets one more
+  entry through (3,200 B eager, 1,200 B ledger) and stops a field on all of them; move a cap only with
+  `npm run verify:improvements -- --write-budget` in the commit that causes it.
 - **Append, never renumber.** Ids and ledger headings are anchors; `docs/handoff-state.json` records
   the newest `CHANGELOG.md` heading, and existing entries are never rewritten. Ids need not be dense:
   when a merge already claimed the next number, take the one after it. `verify:improvements` fails on

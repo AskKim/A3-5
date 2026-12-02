@@ -39,14 +39,10 @@ export const IMP_154: ImprovementEntry = {
     {
       filePath: 'src/components/DiagnosticsAndSupportPanel.tsx',
       requiredSubstrings: ['getDiagnosticsPort'],
-      rationale:
-        'Every log read/write in the panel must go through the port; a direct crashLogger import would restore the UI→storage edge.',
     },
     {
       filePath: 'src/components/AnimalEditorModal.tsx',
       requiredSubstrings: ['getImageOptimizerPort'],
-      rationale:
-        'Photo compression is a capability, not a storage call: the editor must keep using the injectable optimiser.',
     },
   ],
 };

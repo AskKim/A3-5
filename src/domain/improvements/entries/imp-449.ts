@@ -60,8 +60,6 @@ export const IMP_449: ImprovementEntry = {
         "from '../hooks/workspaceStore/storeFacades'",
       ],
       forbiddenSubstrings: ['onAddAnimalPhotos:'],
-      rationale:
-        'The door is a `Pick` of the store, not the facade intersection, and the adapters live in one bind function: a widened facade or a flat action list is the shape this entry replaced.',
     },
     {
       filePath: 'src/components/HerdScreen.tsx',
@@ -71,14 +69,10 @@ export const IMP_449: ImprovementEntry = {
         'const settings = snapshot.settings;',
       ],
       forbiddenSubstrings: ['onSaveAnimal: (', 'opfsSupported?: boolean;'],
-      rationale:
-        'The screen takes the door and derives its snapshot slices; a flat `onSaveAnimal` adapter prop or the dead OPFS flag would put the forty attributes back.',
     },
     {
       filePath: 'src/components/routes/herd.tsx',
       requiredSubstrings: ['buildHerdScreenProps({'],
-      rationale:
-        'The route keeps calling the narrowing builder, so the shell still hands the seam its facades rather than the screen the store.',
     },
   ],
 };

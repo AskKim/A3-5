@@ -31,15 +31,11 @@ export const IMP_328: ImprovementEntry = {
       filePath: 'src/domain/pairingMatrix.ts',
       requiredSubstrings: ['const TOP_BOTTLENECK_LIMIT'],
       forbiddenSubstrings: ['export const TOP_BOTTLENECK_LIMIT'],
-      rationale:
-        'The limits are read inside the matrix builder only; exporting them invites a second source of truth for the same number.',
     },
     {
       filePath: 'src/domain/carrierGenetics.ts',
       requiredSubstrings: ['const SPECIES_CARRIER_TRAIT_PRESETS'],
       forbiddenSubstrings: ['export const SPECIES_CARRIER_TRAIT_PRESETS'],
-      rationale:
-        'A preset table is data this module owns; a public name would let callers mutate the shape of the disclosure feature from outside.',
     },
   ],
 };

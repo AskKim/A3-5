@@ -32,8 +32,6 @@ export const IMP_159: ImprovementEntry = {
     {
       filePath: 'scripts/rehearse-engine-extraction.ts',
       requiredSubstrings: ['FORBIDDEN_LAYER_RE', 'collectForeignImports'],
-      rationale:
-        'The extraction rehearsal must name the reach-back check, or a framework test can quietly re-acquire a component dependency.',
     },
   ],
 };

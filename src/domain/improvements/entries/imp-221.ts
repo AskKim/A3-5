@@ -48,43 +48,31 @@ export const IMP_221: ImprovementEntry = {
       filePath: 'src/domain/bench.ts',
       requiredSubstrings: ['BENCH_BCS_PRESETS', 'BenchFocusMode'],
       forbiddenSubstrings: ['BARN_BENCH', 'BarnBench', 'barnBench'],
-      rationale:
-        'The quick-tap presets and focus modes are what the bench screen and store call, so both the module and its constants must keep the clipped names.',
     },
     {
       filePath: 'src/domain/journal.ts',
       requiredSubstrings: ['JournalEntry'],
       forbiddenSubstrings: ['BarnJournal', 'barnJournal'],
-      rationale:
-        'The journal engine and the entry type it reads name the same feature; a half-rename leaves the store importing a module path that no longer exists.',
     },
     {
       filePath: 'src/domain/scheduler.ts',
       requiredSubstrings: ['SchedulerSummary', 'GanttLane'],
       forbiddenSubstrings: ['BarnScheduler', 'barnScheduler'],
-      rationale:
-        'The Gantt timeline model and its summary are consumed by the scheduler drawer and the store; the forbidden spellings are the content names this entry removes.',
     },
     {
       filePath: 'src/domain/alerts.ts',
       requiredSubstrings: ['evaluateSpeciesCagesOccupancy'],
       forbiddenSubstrings: ['barnAlerts'],
-      rationale:
-        'Species alert evaluation is imported by the dashboard through this module path, so the file keeps its evaluator and loses the content prefix.',
     },
     {
       filePath: 'src/components/routes/bench.tsx',
       requiredSubstrings: ['BenchScreen'],
       forbiddenSubstrings: ['BarnBenchScreen', 'BarnJournalScreen'],
-      rationale:
-        'The lazy route boundaries are the only place the screen module names are written as strings, and the boot-lock checksum was regenerated for this file in the same change.',
     },
     {
       filePath: 'src/components/routes/journal.tsx',
       requiredSubstrings: ['JournalScreen'],
       forbiddenSubstrings: ['BarnBenchScreen', 'BarnJournalScreen'],
-      rationale:
-        'The lazy route boundaries are the only place the screen module names are written as strings, and the boot-lock checksum was regenerated for this file in the same change.',
     },
   ],
 };

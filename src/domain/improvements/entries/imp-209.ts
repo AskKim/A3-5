@@ -30,14 +30,10 @@ export const IMP_209: ImprovementEntry = {
     {
       filePath: 'src/domain/supportBundle.ts',
       requiredSubstrings: ['[email redacted]', '[path redacted]', '[secret redacted]'],
-      rationale:
-        'The three markers are the visible half of the contract; deleting a rule while the bundle still builds is the failure mode this pins.',
     },
     {
       filePath: 'src/storage/__tests__/crashLoggerRetention.test.ts',
       requiredSubstrings: ['kept under pressure', 'pedigree_emergency_trace_v1'],
-      rationale:
-        'The trim-to-one write and the session-trace fallback are the two memory-pressure paths a cleanup would most plausibly drop, because the friendly cap test still passes without them.',
     },
   ],
 };

@@ -29,14 +29,10 @@ export const IMP_130: ImprovementEntry = {
     {
       filePath: 'src/domain/promptRegistry.ts',
       requiredSubstrings: ['findLedgerOptInViolations', 'LEDGER_OPT_IN_FIELDS', 'supersededBy'],
-      rationale:
-        'The formatter falls back to the legacy block whenever the opt-in is incomplete; without this check that fallback is silent again.',
     },
     {
       filePath: 'scripts/verify-prompts.ts',
       requiredSubstrings: ['findLedgerOptInViolations', 'half-opted-in'],
-      rationale:
-        'A helper nothing calls is not a gate — the prompt verifier must run it and fail on it.',
     },
   ],
 };

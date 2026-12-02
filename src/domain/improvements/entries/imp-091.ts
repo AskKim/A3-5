@@ -31,21 +31,15 @@ export const IMP_091: ImprovementEntry = {
         'resolveEffectiveSnoozedUntilMs',
         'computeSnoozedUntilMs',
       ],
-      rationale:
-        'The storage keys and both policy functions live only here now; losing either key would silently reset reminders for existing installs.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ["from './workspaceStore/backupReminder'"],
       forbiddenSubstrings: ['pedigree.lastBackupMeta.v1', 'pedigree.backupReminderSnoozedUntil.v1'],
-      rationale:
-        'The hook must consume the slice rather than re-inline storage keys, which is how the four duplicated blocks appeared in the first place.',
     },
     {
       filePath: 'src/hooks/__tests__/backupReminder.test.ts',
       requiredSubstrings: ['never throws when storage is blocked', 'explicit zero', "treats missing, empty or unparsable snooze values as \"not snoozed\""],
-      rationale:
-        'These three cases encode the behaviour a future refactor is most likely to break: blocked storage, explicit zero versus absent, and corrupt values.',
     },
   ],
 };

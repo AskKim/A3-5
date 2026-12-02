@@ -29,26 +29,18 @@ export const IMP_310: ImprovementEntry = {
     {
       filePath: 'src/domain/improvements/entries/index.ts',
       requiredSubstrings: ['NEW_ENTRIES', 'IMP_310'],
-      rationale:
-        'The per-entry write path is the fix. Losing the export or the entry list puts new work back on the shared file.',
     },
     {
       filePath: 'src/domain/improvementRegistry.ts',
       requiredSubstrings: ['NEW_ENTRIES'],
-      rationale:
-        'The facade must spread the per-entry modules after the legacy parts, or a new entry never reaches the ledger.',
     },
     {
       filePath: 'src/domain/improvements/README.md',
       requiredSubstrings: ['entries/index.ts'],
-      rationale:
-        'The documented append target has to name the per-entry file, or the next reader recreates the conflict on registry-part-05.ts.',
     },
     {
       filePath: 'AGENTS.md',
       requiredSubstrings: ['fewest steps that still fit a single run'],
-      rationale:
-        'The slice rule is the portable part of the handoff: every agent platform reads AGENTS.md, and none of them reads a plan file it was not told to open.',
     },
   ],
   decidedOn: '2026-11-30',

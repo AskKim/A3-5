@@ -44,28 +44,20 @@ export const IMP_269: ImprovementEntry = {
       filePath: 'src/engine/render/htmlDocument.ts',
       requiredSubstrings: ['export function renderHtmlDocument', '<style>${styles}</style>', '<body>${body}</body>'],
       forbiddenSubstrings: ["from '"],
-      rationale:
-        'The shell must keep inserting styles and body verbatim and stay import-free: a dependency here is pulled into boot through the two boot-resident exporters.',
     },
     {
       filePath: 'vite.config.ts',
       requiredSubstrings: ['engine[\\\\/]render[\\\\/]htmlDocument'],
-      rationale:
-        'The shell must stay grouped into the existing boot chunk: as a standalone shared module it adds a boot chunk and 1 KiB, which is what the guardrail exists to prevent.',
     },
     {
       filePath: 'src/domain/batchPrint.ts',
       requiredSubstrings: ["from '@engine/render/htmlDocument'"],
       forbiddenSubstrings: ['<!DOCTYPE html>'],
-      rationale:
-        'Five of the 21 builders live here; an inlined doctype means one pipeline quietly left the shared shell.',
     },
     {
       filePath: 'src/domain/binder.ts',
       requiredSubstrings: ["from '@engine/render/htmlDocument'"],
       forbiddenSubstrings: ['<!DOCTYPE html>'],
-      rationale:
-        'The binder carries the largest CSS block and the conditional accent-ink meta line; both must go through the shell unchanged.',
     },
   ],
 };

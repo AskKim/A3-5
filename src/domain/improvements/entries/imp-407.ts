@@ -32,32 +32,22 @@ export const IMP_407: ImprovementEntry = {
     {
       filePath: 'AGENTS.md',
       requiredSubstrings: ['<SYSTEM_RULES_DIRECTIVE>', 'prompts/master_system_prompt.md', 'npm run rules:load'],
-      rationale:
-        'This is the file most agents actually receive, so the one sentence that sends them to the other two documents has to name the command that loads them; without it the load rule survives only in whichever file an agent happens to open.',
     },
     {
       filePath: 'GEMINI.md',
       requiredSubstrings: ['prompts/master_system_prompt.md', 'npm run rules:load'],
-      rationale:
-        'A platform that loads only its own file must still be told the other two exist — and that the load leaves a receipt the gate compares, so skipping it is detectable rather than deniable.',
     },
     {
       filePath: 'scripts/verify-agent-config.ts',
       requiredSubstrings: ['RULES_CHAIN', 'RULES_RECEIPT', 'rules receipt ${rulesReceipt}'],
-      rationale:
-        'The chain needles and the receipt comparison are the whole gate: dropping either one leaves a check that passes whether or not the rules were ever loaded.',
     },
     {
       filePath: 'scripts/agent-rules.ts',
       requiredSubstrings: ['RECEIPT_PATH', 'sha256', 'PROTOCOL', '--load'],
-      rationale:
-        'The receipt must be a digest of the files as loaded, written outside the tree; anything that writes it into the repo turns a per-session receipt into a committed artifact that the next session inherits as proof it never had.',
     },
     {
       filePath: 'package.json',
       requiredSubstrings: ['"rules:load": "tsx scripts/agent-rules.ts --load"'],
-      rationale:
-        'The three documents cite `npm run rules:load` by name, and `verify:agent-config` resolves every cited script — so removing the command fails the gate instead of leaving the rule files pointing at nothing.',
     },
   ],
 };

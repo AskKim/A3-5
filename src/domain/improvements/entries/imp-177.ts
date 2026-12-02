@@ -32,8 +32,6 @@ export const IMP_177: ImprovementEntry = {
     {
       filePath: 'scripts/verify-readmes.ts',
       requiredSubstrings: ['never named', 'exists in no folder', 'TEST_FILE', 'ELISION'],
-      rationale:
-        'Both failure modes and the two leniencies are the whole gate: dropping any of them lets a README silently lose a module or cite a moved file.',
     },
     {
       filePath: 'package.json',
@@ -41,14 +39,10 @@ export const IMP_177: ImprovementEntry = {
         '"verify:readmes": "tsx scripts/verify-readmes.ts"',
         'npm run verify:readmes',
       ],
-      rationale:
-        'A gate without an npm entry point is not run by anyone, and it must stay chained into the umbrella `verify` command.',
     },
     {
       filePath: '.github/workflows/ci.yml',
       requiredSubstrings: ['npm run verify:readmes'],
-      rationale:
-        'CI must run the README gate too, or the local umbrella is the only place that notices README drift.',
     },
     {
       filePath: 'src/utils/README.md',
@@ -58,14 +52,10 @@ export const IMP_177: ImprovementEntry = {
         'swap boundary',
         "utils: ['engine']",
       ],
-      rationale:
-        'The import rule and the two swap files are the facts a reuser cannot infer from the code, which is why the README exists at all.',
     },
     {
       filePath: 'src/features/reminders/index.ts',
       requiredSubstrings: ['Delivery belongs', 'IMP-170'],
-      rationale:
-        'The header must keep scheduling and delivery apart and point at the entry that records the split; a barrel that claims delivery is a trap for the next person wiring a channel.',
     },
   ],
 };

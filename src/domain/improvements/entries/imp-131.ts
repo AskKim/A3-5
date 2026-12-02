@@ -70,26 +70,18 @@ export const IMP_131: ImprovementEntry = {
     {
       filePath: 'README.md',
       requiredSubstrings: ['npm run verify', 'docs/README.md', 'scripts/README.md'],
-      rationale:
-        'The front page is where a new contributor gets the command list; a stale list sends them to a subset of the gates.',
     },
     {
       filePath: 'docs/README.md',
       requiredSubstrings: ['store-contract.md', 'src/hooks/workspaceStore/README.md', 'regen:ledgers'],
-      rationale:
-        'The index is only useful if it reaches the contract, the module maps and the generated-file rule.',
     },
     {
       filePath: 'scripts/README.md',
       requiredSubstrings: ['verify:chunks', 'verify:site-identity', 'regen:ledgers'],
-      rationale:
-        'The build-dependent gates and the one writing command are exactly the ones people forget.',
     },
     {
       filePath: 'src/hooks/workspaceStore/README.md',
       requiredSubstrings: ['runDestructiveRestore', 'invalidateSpeciesSelectorCache', 'verify:contract'],
-      rationale:
-        'The two rules that cause data loss when forgotten, plus the gate that guards the key surface.',
     },
   ],
 };

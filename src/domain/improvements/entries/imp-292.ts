@@ -37,22 +37,16 @@ export const IMP_292: ImprovementEntry = {
         'export function buildSpeciesDashboardScreenProps',
         "from '../hooks/workspaceStore/storeFacades'",
       ],
-      rationale:
-        'The mapping must stay typed against the facade Picks; accepting the whole store would put every key back in reach of the dashboard.',
     },
     {
       filePath: 'src/components/routes/dashboard.tsx',
       requiredSubstrings: ['buildSpeciesDashboardScreenProps({'],
       forbiddenSubstrings: ['onCompleteBreedingTask={store.completeBreedingTaskWithOutcome}'],
-      rationale:
-        'The shell passes the builder its sources, not the 46 dashboard attributes; a hand-wired block coming back is the state this entry replaces.',
     },
     {
       filePath: 'src/hooks/workspaceStore/useTaskCalendarActions.ts',
       requiredSubstrings: ["from './useBreedingAndTasks'"],
       forbiddenSubstrings: ['function downloadOfflineIcsForTasksAction'],
-      rationale:
-        'One .ICS implementation only: the calendar slice imports the shared function instead of carrying its own copy.',
     },
   ],
 };

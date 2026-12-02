@@ -77,14 +77,10 @@ export const IMP_446: ImprovementEntry = {
         'touch-action: manipulation',
         '--kb-inset, 0px',
       ],
-      rationale:
-        'The landscape gutters, the double-tap fix and the keyboard arithmetic live only here; nothing in the components repeats them, so removing one silently regresses a phone behaviour.',
     },
     {
       filePath: 'src/App.tsx',
       requiredSubstrings: ['safe-area-header', 'safe-area-inline', 'useKeyboardInset'],
-      rationale:
-        'The utilities are inert until the shell applies them — header, content column, bottom bar — and the variable they read is published by the hook mounted beside them.',
     },
     {
       filePath: 'index.html',
@@ -93,20 +89,14 @@ export const IMP_446: ImprovementEntry = {
         '/splash/390x844-3x.png',
         'viewport-fit=cover',
       ],
-      rationale:
-        'A launch plate that is not linked is dead weight, and `viewport-fit=cover` is what makes every `env(safe-area-inset-*)` in the stylesheet resolve to anything on iOS.',
     },
     {
       filePath: 'src/hooks/useKeyboardInset.ts',
       requiredSubstrings: ['keyboardInsetFor', 'visualViewport', "removeProperty('--kb-inset')"],
-      rationale:
-        'The measurement, the source it reads and the cleanup are the three parts a refactor could drop while leaving sheets that look right until a keyboard opens or the shell unmounts.',
     },
     {
       filePath: 'vite.config.ts',
       requiredSubstrings: ["'splash/**'"],
-      rationale:
-        'The launch plates are fetched by iOS, never by the app; precaching nine of them would spend the install budget on files the service worker has nothing to serve from.',
     },
   ],
 };

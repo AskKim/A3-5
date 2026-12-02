@@ -39,38 +39,26 @@ export const IMP_178: ImprovementEntry = {
         "'docs',",
         'is a layer with no README.md',
       ],
-      rationale:
-        'The per-layer requirement and the source-only owned set are the two things that stop the covered half of the tree shrinking back to a handful of folders.',
     },
     {
       filePath: 'src/domain/README.md',
       requiredSubstrings: ['models.ts', 'upgradeGate.ts', 'improvements/README.md'],
-      rationale:
-        'The purchase record, the release gate and the registry pointer are the pieces a reuser needs first; losing them makes the domain map useless.',
     },
     {
       filePath: 'src/app/README.md',
       requiredSubstrings: ['pedigreeAppWiring.ts', 'ports/'],
-      rationale:
-        'The wiring module and the ports boundary are the whole point of the app layer; without them the README would not describe a composition root.',
     },
     {
       filePath: 'src/components/README.md',
       requiredSubstrings: ['HerdScreen.tsx', 'ui-storage-coupling-budget.json'],
-      rationale:
-        'The screen catalog and the UI coupling budget are what keep components presentational instead of quietly reaching into storage.',
     },
     {
       filePath: 'src/hooks/README.md',
       requiredSubstrings: ['useWorkspaceStore.ts', 'workspaceStore/README.md'],
-      rationale:
-        'The hook is the only public surface and the slices have their own README; a reader must be sent to both.',
     },
     {
       filePath: 'src/native/README.md',
       requiredSubstrings: ['pedigreeBridge.ts', 'Correlated replies'],
-      rationale:
-        'The bridge module and the request/reply correlation rule are the contract the wrappers implement.',
     },
   ],
 };

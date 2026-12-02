@@ -44,8 +44,6 @@ export const IMP_429: ImprovementEntry = {
         '} = bindSpeciesDashboardActions(store, snapshot);',
       ],
       forbiddenSubstrings: ['onCompleteBreedingTask?: ('],
-      rationale:
-        'The screen takes the facade door and asks the seam for its adapter calls; the optional flat action prop is what the old forty-six-attribute interface looked like, so its return is the regression this pin catches.',
     },
     {
       filePath: 'src/components/speciesDashboardStoreProps.ts',
@@ -54,15 +52,11 @@ export const IMP_429: ImprovementEntry = {
         'export function bindSpeciesDashboardActions',
         "from '../hooks/workspaceStore/storeFacades'",
       ],
-      rationale:
-        "The screen's door is a Pick of the store rather than the whole surface, and the adapters live in one exported function: accepting `WorkspaceStore` here would put every key back in reach of the hub.",
     },
     {
       filePath: 'src/components/routes/dashboard.tsx',
       requiredSubstrings: ['buildSpeciesDashboardScreenProps({'],
       forbiddenSubstrings: ['activeSpeciesName'],
-      rationale:
-        'The route hands the builder its sources; the species the hub is on now comes from the store, so a route-level species name would be a second copy of it.',
     },
     {
       filePath: 'src/components/__tests__/speciesDashboardStoreProps.test.tsx',
@@ -70,14 +64,10 @@ export const IMP_429: ImprovementEntry = {
         'toHaveBeenCalledWith(SPECIES',
         'showHomeSummaryGrid: false }, { silent: true }',
       ],
-      rationale:
-        'The species forwarding and the silent settings patch are the two adapters a typecheck cannot protect; the test is what stops them drifting after the move into the screen.',
     },
     {
       filePath: 'src/components/__tests__/support/dashboardStoreStub.ts',
       requiredSubstrings: ['export function buildDashboardStoreStub'],
-      rationale:
-        'One stub for the four render suites keeps the facade door honest: a store key the hub gains or loses fails to compile here before any suite runs.',
     },
   ],
 };

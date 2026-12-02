@@ -30,14 +30,10 @@ export const IMP_109: ImprovementEntry = {
         'Execution Continuity',
         'only acceptable reason to stop with work left',
       ],
-      rationale:
-        'Without the continuity rule the resume workflow hands back after every verified milestone — the exact behaviour this entry exists to prevent.',
     },
     {
       filePath: 'GEMINI.md',
       requiredSubstrings: ['execution_policy', 'not a stopping point'],
-      rationale:
-        'The rule has to live in the always-loaded rules, not in a single handoff: a finished handoff is deleted, so a rule parked only in one disappears with it.',
     },
   ],
 };

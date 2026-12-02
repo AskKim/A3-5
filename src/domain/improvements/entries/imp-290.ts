@@ -41,8 +41,6 @@ export const IMP_290: ImprovementEntry = {
         'RETENTION_PRUNE_EVERY_N_WRITES',
         "store.index('timestampMs')",
       ],
-      rationale:
-        'Removing any one of these puts the heartbeat and the 30-second sampler back in front of real errors in a 500-entry window, or returns the prune to a full-store read.',
     },
     {
       filePath: 'src/domain/supportBundle.ts',
@@ -50,8 +48,6 @@ export const IMP_290: ImprovementEntry = {
         "mailto:${email ? encodeURIComponent(email) : ''}",
         'none configured',
       ],
-      rationale:
-        'The draft must keep opening with an empty To field while no support address exists, and must say so in the body.',
     },
   ],
 };

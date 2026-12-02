@@ -31,20 +31,14 @@ export const IMP_347: ImprovementEntry = {
         'prose?: ImprovementProseMap',
         'proseText.restorePlaybook',
       ],
-      rationale:
-        'The async loader, the optional map on the renderer and the playbook read are the three halves of the seam; without the last one the legacy branch silently keeps reading the entry field.',
     },
     {
       filePath: 'src/domain/__tests__/improvementRegistry.test.ts',
       requiredSubstrings: ['renders a byte-identical ledger from the lazily resolved prose map'],
-      rationale:
-        'This is the proof that lets S2–S4 move prose: a render through the map must equal the inline render, character for character.',
     },
     {
       filePath: 'src/components/DiagnosticsAndSupportPanel.tsx',
       requiredSubstrings: ['loadImprovementsProse()', 'formatImprovementsMarkdown(undefined, rationales, prose)'],
-      rationale:
-        'The panel is the only in-app consumer; if it stops awaiting the loader its download silently falls back to the entry fields and the split would ship a stale copy.',
     },
   ],
   decidedOn: '2026-11-30',

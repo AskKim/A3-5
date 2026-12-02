@@ -34,14 +34,10 @@ export const IMP_151: ImprovementEntry = {
     {
       filePath: 'src/components/AsyncErrorToastHost.tsx',
       requiredSubstrings: ['getDiagnosticsPort'],
-      rationale:
-        'The toast host must keep reading notices through the port; a direct crashLogger import would restore the UI→storage edge and bypass the injectable.',
     },
     {
       filePath: 'src/components/CrashErrorBoundary.tsx',
       requiredSubstrings: ['getDiagnosticsPort'],
-      rationale:
-        'A class error boundary cannot use a React context, so its diagnostics must go through the module-level port that tests can replace.',
     },
   ],
 };

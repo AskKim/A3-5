@@ -35,64 +35,46 @@ export const IMP_235: ImprovementEntry = {
       filePath: '.nvmrc',
       requiredSubstrings: ['26'],
       forbiddenSubstrings: ['22'],
-      rationale:
-        'The single declaration of the Node.js major every workflow, editor and local shell resolves; it has to match the `@types/node` major the app compiles against.',
     },
     {
       filePath: '.github/workflows/ci.yml',
       requiredSubstrings: ['node-version-file: .nvmrc'],
       forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
-      rationale:
-        'A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.',
     },
     {
       filePath: '.github/workflows/preflight.yml',
       requiredSubstrings: ['node-version-file: .nvmrc'],
       forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
-      rationale:
-        'A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.',
     },
     {
       filePath: '.github/workflows/release.yml',
       requiredSubstrings: ['node-version-file: .nvmrc'],
       forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
-      rationale:
-        'The release build must run on the same major the app is compiled and tested against, and that major lives in `.nvmrc`.',
     },
     {
       filePath: '.github/workflows/build-android-apk.yml',
       requiredSubstrings: ['node-version-file: .nvmrc'],
       forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
-      rationale:
-        'The APK ships the bundle this job builds; a different Node major here is a different bundle from the one CI verified.',
     },
     {
       filePath: '.github/workflows/security-audit.yml',
       requiredSubstrings: ['node-version-file: .nvmrc'],
       forbiddenSubstrings: ['node-version: "22"', "node-version: '22'"],
-      rationale:
-        'A literal here is how `22` kept reappearing: the version comes from `.nvmrc`, the one place the toolchain is declared.',
     },
     {
       filePath: '.github/workflows/reusable-build.yml',
       requiredSubstrings: ['node-version-file:', 'default: ".nvmrc"'],
       forbiddenSubstrings: ['node-version:', 'default: "22"'],
-      rationale:
-        'Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.',
     },
     {
       filePath: '.github/workflows/reusable-android-apk.yml',
       requiredSubstrings: ['node-version-file:', 'default: ".nvmrc"'],
       forbiddenSubstrings: ['node-version:', 'default: "22"'],
-      rationale:
-        'Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.',
     },
     {
       filePath: '.github/workflows/reusable-release.yml',
       requiredSubstrings: ['node-version-file:', 'default: ".nvmrc"'],
       forbiddenSubstrings: ['node-version:', 'default: "22"'],
-      rationale:
-        'Reusable workflows must take the file path, not a version string, or every caller inherits a pinned major it never chose.',
     },
   ],
 };

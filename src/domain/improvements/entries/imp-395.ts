@@ -27,14 +27,10 @@ export const IMP_395: ImprovementEntry = {
     {
       filePath: 'scripts/chunk-budget.json',
       requiredSubstrings: ['"ledger-prose"'],
-      rationale:
-        'The prose chunk is data only while the budget names it; without the entry its bytes count as code and the next ledger landing needs a hand-raise again.',
     },
     {
       filePath: 'scripts/verify-chunk-graph.ts',
       requiredSubstrings: ['DATA_CHUNK_SOURCE_RATIOS', 'dataChunkCeilings', 'typescriptSourceBytes'],
-      rationale:
-        'The derived per-chunk ceiling is the whole point: a later edit that re-pins a number, or drops the source walk, puts the per-entry budget edit back on the write path.',
     },
   ],
 };
