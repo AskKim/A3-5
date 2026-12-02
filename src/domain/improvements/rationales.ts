@@ -3438,4 +3438,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   "IMP-544#scripts/audit-docs.ts#1":
     "The check is one invariant of IMP-544 (`The `receipts` Trigger Opens A Reply With Its Evidence And Never Gates It`): the docs audit names the skill file, so renaming or deleting it is a reported finding instead of a skill nobody can find. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-410#src/components/ShellModals.tsx#1':
-    'One Module Per Route, Outside The Boot-Locked Shell: src/components/ShellModals.tsx keeps lazyNamedRoute, the behaviour this slice pins.',};
+    'One Module Per Route, Outside The Boot-Locked Shell: src/components/ShellModals.tsx keeps lazyNamedRoute, the behaviour this slice pins.','IMP-545#src/domain/pdfExporter.ts#1':
+    'The exporter still assembles its byte stream through the one shared writer and keeps its raster type public, so callers never depend on where the PDF object graph is built.',
+  'IMP-545#src/domain/pdf/pdfDocument.ts#1':
+    'One copy of the object/xref/trailer writer is the point: a second copy is how two exporters drift into different PDF headers on the same data.',
+  'IMP-545#src/domain/pdf/pdfPrimitives.ts#1':
+    'The byte-level primitives stay in one module the exporter imports, so a folding or escaping fix reaches every PDF instead of the one builder it was pasted into.',
+  'IMP-546#src/domain/backupArchive.ts#1':
+    'Both archive builders now choose photos and their folder placement through the same two helpers, so a full backup and a photo-only backup cannot disagree about which image lands where.',
+};

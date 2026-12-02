@@ -340,7 +340,7 @@ export async function saveRollingSnapshotBackup(
     );
     const shouldDehydrate = options?.dehydratePhotos ?? policy.dehydrateMirrorPhotos;
     const targetSnapshot = shouldDehydrate
-      ? stripPhotoDataUrlsFromSnapshot(snapshot)
+      ? stripPhotoDataUrlsFromSnapshot(snapshot, policy.snapshotThumbnailBudgetChars)
       : snapshot;
 
     if (targetSnapshot.animals.length === 0 && !options?.allowEmpty) {
