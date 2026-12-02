@@ -3474,6 +3474,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-571#src/domain/geneticsEngine.ts#1': "The provenance analyser and the locus writer are the surface both suites drive; a rename removes it.",
   'IMP-571#src/components/PWAInstallButton.tsx#1': "The install button is the only surface that renders the prompt or the iOS guide; a rename orphans the dialog suite.",
   'IMP-571#src/domain/__tests__/geneticsEngineFinalArms.test.ts#1': "The suite must keep the sire/dam/kit credit for an inferred allele and the queen’s son proof.",
+  'IMP-573#src/storage/pwaUpdateManager.ts#1': "The check and the registration init are the two seams this slice closes; a rename leaves them dark again.",
+  'IMP-573#docs/agent/COVERAGE_DARK_LINES.md#1': "The note must keep the unreachable list and the reason each line cannot be reached, so the next agent re-measures none of them.",
+  'IMP-573#vitest.config.ts#1': "The floors are the ratchet itself: they must stay derived from the measured run (measured − 1) rather than lowered when a slice is hard.",
+  'IMP-573#src/storage/__tests__/pwaUpdateFinalSeams.test.ts#1': "The suite must keep the rejecting-update answer and the no-registration guard, the two quiet seams a user never sees.",
   'IMP-571#src/components/__tests__/pwaInstallDialog.render.test.tsx#1': "The suite must keep the iOS guide openable and closable by both buttons, and the empty render where no install path exists.",
   'IMP-556#src/domain/__tests__/geneticsEngineProvenanceRemainder.test.ts#1': "The suite must keep the last coat names, the tentative X-linked note and the parent/offspring proofs a breeder reads.",
   'IMP-554#src/domain/__tests__/geneticsEngineRemainder.test.ts#1': "The suite must keep the lethal/health alerts, the refusals that leave a shorthand untouched, and the parent-proved X fills.",
@@ -3481,10 +3485,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-549#src/domain/__tests__/geneticsEngineSpeciesVarieties.test.ts#1': "The suite must keep naming every species' varieties and keep the chinchilla lethals and guinea-pig roan verdict ahead of the coat name.",
   'IMP-534#src/components/__tests__/printPreviewCopyFailure.render.test.tsx#1': "The render test must keep driving a failed clipboard copy through the print preview so the fallback the user is offered stays covered.",
   'IMP-534#src/components/__tests__/animalPhotoGalleryHydrationFailure.render.test.tsx#1': "The render test must keep mounting the gallery with a failing photo hydration so the recovery path is pinned rather than mocked away.",
-  'IMP-523#src/components/animalEditor/AnimalEditorPhotoSection.tsx#1': "IMP-523: src/components/animalEditor/AnimalEditorPhotoSection.tsx carries the tokens this check names; the rule and its playbook stay in the entry.",
-  'IMP-523#src/components/animalEditor/AnimalEditorArchivePrompt.tsx#1': "IMP-523: src/components/animalEditor/AnimalEditorArchivePrompt.tsx carries the tokens this check names; the rule and its playbook stay in the entry.",
-  'IMP-523#src/components/animalEditor/AnimalEditorSpeciesFields.tsx#1': "IMP-523: src/components/animalEditor/AnimalEditorSpeciesFields.tsx carries the tokens this check names; the rule and its playbook stay in the entry.",
-  'IMP-523#src/components/AnimalEditorModal.tsx#1': "IMP-523: src/components/AnimalEditorModal.tsx carries the tokens this check names; the rule and its playbook stay in the entry.",
   'IMP-527#docs/WIRING_GUIDE.md#1':
     "The check is one invariant of IMP-527 (`The Joints Get a Guide, and the Pages Say What Is True`): these tokens (`## PART 1 — FOR HUMANS`, `## PART 2 — FOR AI / DEVELOPERS`, `### 4. Routes and module hiding`, `### 8. Importer and exporter registry`) are what keep that promise in `docs/WIRING_GUIDE.md`. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-527#docs/README.md#1':
@@ -3605,6 +3605,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The route table must read the deep-link allowlist and module status or it misdescribes who can open a route.",
   'IMP-566#docs/knowledge/09-evaluation-and-review.md#1':
     "The evidence chapter is the record of what ran and what did not; both audience halves must stay.",
+  'IMP-523#src/components/animalEditor/AnimalEditorPhotoSection.tsx#1':
+    'The photo block moved out of the modal whole, so the three things that made it work in place still have to be in the file: the exported component, the select-photo label a person reads, and the remove handler that acts on the index the modal owns. A split that drops any of them returns a silent, unremovable thumbnail.',
+  'IMP-523#src/components/animalEditor/AnimalEditorArchivePrompt.tsx#1':
+    'The archive prompt replaces the editor only while an animal is Sold or Deceased, and it exists to get full photos and logs into OPFS before the save completes. Keeping the export, the offload label and the `onOffloadingChange(false)` reset in this module is what lets the modal treat it as one presentational switch instead of owning its state again.',
+  'IMP-523#src/components/animalEditor/AnimalEditorSpeciesFields.tsx#1':
+    'Breed, variety and cage/pen are one identity block: the cage field is the only place the live occupancy warning is shown, so the warning prop, its label and the capacity verdict belong together. Moving the markup without that reading is how a cage becomes over capacity while the form stays quiet.',
+  'IMP-523#src/components/AnimalEditorModal.tsx#1':
+    'The modal is the composition root for this slice: it keeps the state, the image optimiser and the file input ref, and composes the three extracted blocks. That the three child tags are still rendered here is the invariant — a module written but never mounted would leave the old inline block as the real UI.',
   'IMP-540#src/domain/__tests__/sampleDataPurge.test.ts#1':
     'Every purge is asserted against a snapshot that carries a seeded row, a live row and a foreign-species row in every collection, because that is the only shape in which a wrong filter is visible.',
   'IMP-540#src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx#1':
