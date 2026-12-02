@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (487)
+## Logged Improvements (491)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3112,8 +3112,32 @@ Why:        The show dialog is now a composer: header, field grid, results table
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx`, `src/components/speciesDashboard/SpeciesShowFooter.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-514.json`, `src/domain/improvements/entries/imp-514.ts`, `src/domain/improvements/prose/imp-514.ts`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
 
+## 2026-12-02 — The Rolling Backups Prove Themselves
+Id:         IMP-516
+Why:        These snapshots are what a breeder falls back on when the main save goes wrong, and until now only their absence was tested: the retention pass, the dehydration tier and the corrupt-record refusal had never executed.…
+Changed:    `src/storage/storageProtection.ts`, `src/storage/__tests__/storageProtectionRollingBackups.test.ts`, `docs/plans/handoff-storage-protection-coverage.yaml`, `src/domain/improvements/claims/IMP-516.json`, `src/domain/improvements/entries/imp-516.ts`, `src/domain/improvements/prose/imp-516.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
 ## 2026-12-02 — Share And Sanitiser Inputs Are Refused At The Parser, Not After It
 Id:         IMP-517
 Why:        Clearing a security queue should mean the hole is gone, not that the alert was argued away. The person sharing a file into the app and the person printing a pedigree should both get the protection the code claims it gives them.
 Changed:    `src/domain/suggestionsBacklog.ts`, `src/domain/importers/universalPedigreeImporter.ts`, `scripts/verify-indexability.ts`, `src/features/document-export/printStagePresenters.ts`, `src/domain/shareTargetIntake.ts`, `src/components/SettingsAndSyncScreen.tsx`, `src/domain/__tests__/suggestionsBacklog.test.ts`, `src/domain/__tests__/shareTargetIntake.test.ts`, `src/domain/__tests__/healthReference.test.ts`, `src/components/__tests__/printPreviewHelpers.test.ts`
+Status:     active
+
+## 2026-12-02 — Ten Bridge Failure Arms Finally Run
+Id:         IMP-520
+Why:        A diagnostic channel is only as good as the arms feeding it. Making the ring readable without testing what writes to it would have turned an invisible channel into a verified-looking one.
+Changed:    `src/engine/bridge/__tests__/platformBridgeFailureDiagnostics.test.ts`, `src/domain/improvements/claims/IMP-520.json`, `src/domain/improvements/entries/imp-520.ts`, `src/domain/improvements/prose/imp-520.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — Startup Recovery And Folder Refusals Say What Happened
+Id:         IMP-521
+Why:        A recovery path that has never failed in a test is a recovery path nobody has run. The diagnostics exist precisely for the moment the keeper has a broken workspace, and the failure that matters is the one where the recovery silently does…
+Changed:    `src/hooks/__tests__/startupHydrationRecovery.test.ts`, `src/hooks/__tests__/backupSyncFolderActions.test.tsx`, `src/domain/improvements/claims/IMP-521.json`, `src/domain/improvements/entries/imp-521.ts`, `src/domain/improvements/prose/imp-521.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Silent-Catch Rule Covers The Tooling Too
+Id:         IMP-522
+Why:        A gate that exempts the tooling is a gate with a hole where the enforcement lives. `verify-versions`, `verify-site-identity` and the other scripts fail closed by design, and a silent catch there is exactly the failure the rule exists to…
+Changed:    `scripts/verify-silent-catches.ts`, `scripts/silent-catch-baseline.json`, `docs/agent/SILENT_CATCH_REASONS.md`, `src/domain/improvements/claims/IMP-522.json`, `src/domain/improvements/entries/imp-522.ts`, `src/domain/improvements/prose/imp-522.ts`, `IMPROVEMENTS.md`
 Status:     active
