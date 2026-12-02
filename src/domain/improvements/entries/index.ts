@@ -11,6 +11,16 @@
  * fails on a stale index, a duplicate id or an id that a frozen part already holds.
  */
 import type { ImprovementEntry } from '../types';
+import { IMP_069 } from './imp-069';
+import { IMP_070 } from './imp-070';
+import { IMP_071 } from './imp-071';
+import { IMP_072 } from './imp-072';
+import { IMP_073 } from './imp-073';
+import { IMP_074 } from './imp-074';
+import { IMP_075 } from './imp-075';
+import { IMP_076 } from './imp-076';
+import { IMP_077 } from './imp-077';
+import { IMP_078 } from './imp-078';
 import { IMP_310 } from './imp-310';
 import { IMP_311 } from './imp-311';
 import { IMP_312 } from './imp-312';
@@ -115,6 +125,16 @@ import { IMP_425 } from './imp-425';
 import { IMP_426 } from './imp-426';
 
 export const NEW_ENTRIES: ImprovementEntry[] = [
+  IMP_069,
+  IMP_070,
+  IMP_071,
+  IMP_072,
+  IMP_073,
+  IMP_074,
+  IMP_075,
+  IMP_076,
+  IMP_077,
+  IMP_078,
   IMP_310,
   IMP_311,
   IMP_312,

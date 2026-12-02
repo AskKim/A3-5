@@ -2,33 +2,28 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Two chunks no longer import each other anywhere in the build. The fix was to
- * stop two storage modules reaching for a wrapper they did not need, and to put modules that are
- * always loaded together in the same chunk — not to add rows to the list of allowed cycles.
+ * PART 1 — FOR HUMANS: The biggest file in the repository was one list of 240 finished fixes, so every
+ * change to that list meant editing the same file as every other chat. This moves the first ten of
+ * those fixes into their own small files, one per fix, and proves the published log did not change by
+ * a single character.
  * PART 2 — FOR AI / DEVELOPERS: IMP-426, allocated from `claims/IMP-426.json` (claimToken below).
  *
- * The structural-debt handoff's first block: `scripts/chunk-cycle-allowlist.json` held 18 cycles at
- * 119 chunks / 657 static edges; it now holds none at 117 chunks / 636 edges. Four changes, each at
- * the module import that created the cycle:
+ * Batch 1 of `handoff-file-size`, row 1. `registry-part-05.ts` held 240 entries in 9,302 lines; the
+ * last ten have been retired verbatim into `entries/imp-069.ts` … `imp-078.ts`, each exporting
+ * `IMP_NNN: ImprovementEntry` with the object unchanged, and their existing `prose/imp-NNN.ts`
+ * modules untouched. Nothing was renumbered, rewritten or reordered.
  *
- * - `offThreadWorkerClient` and `capturedIdeasStore` imported the `storage/opfsTempStream` facade for
- *   helpers that live in `@engine/storage/opfsStream`. The facade also *is* the module that wires the
- *   domain UUID generator, so importing it pulled `opfsStream` and `domain/models` into a chunk the
- *   caller did not otherwise need. Both now import the engine module directly.
- * - `domain/importers/conflictResolver` imported `isSampleTestingId` from the demo-data generator;
- *   the predicate has lived in `models.ts` all along, so the production importer now reads it there.
- * - The `storage-sqlite` group took in the `sqlite*` helpers (including `sqliteRowMappers`),
- *   `storage/storageAdapter.interface`; `domain-foundations` took `taskMaster`, `journal`,
- *   `judgeNotebook`, `mileageTaxLog`, `backupStatus` and `cloudAppFolderSync`. Every member is code
- *   the same chunks already loaded — the IMP-274 `htmlDocument` precedent — so no boot byte, no
- *   normalizer definition and no behaviour moved.
+ * The proof that a move was a move: `npm run regen:ledgers` reports the generated region of
+ * `IMPROVEMENTS.md` unchanged (`git diff --stat IMPROVEMENTS.md` is empty), and `verify:improvements`,
+ * `verify:entries`, `verify:modules`, `verify:inventory`, `verify:readmes`, `audit:docs` and
+ * `verify:dual-audience` all pass. `entries/index.ts` and `entries/README.md` are regenerated, the ten
+ * inventory bullets are added, and the part file's header no longer claims a fixed id range.
  *
- * Measured on the same build: boot closure 32 chunks / 1,265 KiB -> 30 / 1,262, precache 149 / 5,841
- * KiB -> 147 / 5,832, largest code chunk unchanged at 526 KiB. All of it is recorded in
- * `scripts/chunk-budget.json` by `--write-budget`, so the ceilings came down with the graph.
- *
- * `MODULE_STATUS` hides `ocr-parser` at rest, so a hidden build used to tolerate the stale rows
- * silently; `verify:hidden-builds` refuses that tree for the same reason and could not be used here.
+ * One gate needed the same care the move is supposed to have: `verify:layers` read IMP-075's pinned
+ * `import path from 'node:path';` string as this module's own built-in import and failed a green
+ * tree. `audit-layers.ts` already exempts registry data from that check for the frozen parts and the
+ * prose modules; `entries/imp-NNN.ts` is the same kind of data, so the exemption now names it too.
+ * Import-direction rules still apply to every entry.
  *
  * Registered through the generated `./index.ts`; do not move it into a `registry-part-0N.ts` file.
  */
@@ -36,68 +31,47 @@ import type { ImprovementEntry } from '../types';
 
 export const IMP_426: ImprovementEntry = {
   id: 'IMP-426',
-  claimToken: '8c6c0a7f-4687-46c9-8c9d-49d45e98cc42',
-  title: 'Zero Circular Chunks: Ownership Fixed At The Import, Allowlist Emptied',
+  claimToken: '5af0a283-c878-436c-a823-c70172454598',
+  title: 'The Largest Registry Part Starts Giving Its Entries Their Own Files',
   category: 'ci-tooling',
   release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-12-02',
   status: 'active',
   files: [
-    'vite.config.ts',
-    'src/storage/offThreadWorkerClient.ts',
-    'src/storage/capturedIdeasStore.ts',
-    'src/domain/importers/conflictResolver.ts',
-    'scripts/chunk-cycle-allowlist.json',
-    'scripts/chunk-budget.json',
-    'src/storage/__tests__/postImportHardening.test.ts',
+    'docs/plans/handoff-file-size.yaml',
+    'scripts/audit-layers.ts',
+    'src/domain/improvements/registry-part-05.ts',
+    'src/domain/improvements/entries/imp-069.ts',
+    'src/domain/improvements/entries/imp-078.ts',
+    'src/domain/improvements/entries/index.ts',
+    'src/domain/improvements/entries/README.md',
     'src/domain/improvements/claims/IMP-426.json',
     'src/domain/improvements/entries/imp-426.ts',
     'src/domain/improvements/prose/imp-426.ts',
+    'EXTRACTION_INVENTORY.md',
+    'MODULES.md',
     'IMPROVEMENTS.md',
   ],
   invariants: [
     {
-      filePath: 'scripts/chunk-cycle-allowlist.json',
-      requiredSubstrings: ['[]'],
-      forbiddenSubstrings: ['<->'],
+      filePath: 'src/domain/improvements/registry-part-05.ts',
+      requiredSubstrings: ["id: 'IMP-079'"],
+      forbiddenSubstrings: ["id: 'IMP-069'", "id: 'IMP-078'"],
       rationale:
-        'The ratchet is empty because the graph is: a cycle key can only come back as a new failure, never as a re-recorded allowance.',
+        'A retired entry that lingers in the part file is a duplicate id, and `verify:entries` would reject it; pinning the first remaining id and forbidding the two batch edges makes a half-done move fail instead of landing.',
     },
     {
-      filePath: 'scripts/chunk-budget.json',
-      requiredSubstrings: ['"chunkCount": 117', '"staticEdges": 636'],
+      filePath: 'src/domain/improvements/entries/imp-069.ts',
+      requiredSubstrings: ['export const IMP_069: ImprovementEntry', "id: 'IMP-069'"],
       rationale:
-        'Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom.',
+        'The migrated module is what the registry now imports for that entry — if its export name or id drifts, the registry either fails to compile or silently shows the wrong record under the right title.',
     },
     {
-      filePath: 'src/storage/offThreadWorkerClient.ts',
-      forbiddenSubstrings: ["'./opfsTempStream'"],
+      filePath: 'docs/plans/handoff-file-size.yaml',
+      requiredSubstrings: ['registry-part-05.ts', 'AGENTS.md` §5.1'],
       rationale:
-        'Importing the facade here is what made offThreadWorkerClient and storage-sqlite import each other; the engine module carries the same helpers without the domain generator.',
-    },
-    {
-      filePath: 'src/storage/capturedIdeasStore.ts',
-      forbiddenSubstrings: ["'./opfsTempStream'"],
-      rationale:
-        'The ideas store only needs OPFS read/purge helpers, so the facade import was a one-way edge into the sqlite chunk for no behaviour.',
-    },
-    {
-      filePath: 'src/domain/importers/conflictResolver.ts',
-      forbiddenSubstrings: ["from '../sampleData'"],
-      rationale:
-        'A production importer that pulls the 3,000-line demo generator cannot be reasoned about separately; the predicate lives in models.ts.',
-    },
-    {
-      filePath: 'vite.config.ts',
-      requiredSubstrings: [
-        'sqliteIdbPersistence',
-        'sqliteRowMappers',
-        'taskMaster',
-        'cloudAppFolderSync',
-      ],
-      rationale:
-        'The four groupings are the fix for the remaining cycles; dropping one from its group rebuilds the cycle without failing a type check.',
+        'The plan is the only place that says which batches may proceed without further permission and which files still need the owner to name them; a rewritten plan that loses that split is how an agent starts refactoring a protected screen on its own.',
     },
   ],
 };
