@@ -125,18 +125,20 @@ in §4, and `script-src` never gains `unsafe-inline` — the plugin throws when 
 
 ## 10. Owner settings a commit cannot change
 
-Read 2026-12-01 with a token holding `contents` and `actions` write; these need permissions it lacks
-(`administration`, `vulnerability_alerts`, `security_events`), so they are recorded here with the page
-that changes them.
+Read 2026-12-02 with the project's `GH_TOKEN` (a fine-grained PAT authenticated as `AskKim`). It reads
+`actions`, `issues`, `pull_requests`, `checks`, `statuses`, `contents`, `metadata` and Pedigree's
+`pages`; the calls below are the ones it still cannot make. Each answers `403 Resource not accessible
+by personal access token` and names the missing permission in `x-accepted-github-permissions`, so
+every row quotes that header and the owner action that clears it.
 
 | Setting | Current state | Where | Why it matters |
 | --- | --- | --- | --- |
 | `Main` / `Release` rulesets | Pedigree `main`: require a pull request and the `Test, Typecheck & Build` check; `release`, and both A3-5 branches: `deletion` + `non_fast_forward` only, 0 bypass actors | *Settings → Rules → Rulesets* | A3-5 stays loose on purpose so the parallel agent chats land directly; Pedigree's live branches are strict |
 | `v*` tag rule | present in both repos: `refs/tags/v*`, `deletion` + `non_fast_forward`, 0 bypass actors | *Settings → Rules → Rulesets* | a released tag can no longer be moved or deleted, not even by an admin |
-| Dependabot alerts / security updates | enabled in both repos; bot PRs are open in each (`GET /dependabot/alerts` now 403s on the token's missing `security_events`, not on the setting) | *Settings → Security and quality → Advanced security* | `.github/dependabot.yml` groups the minors and ignores the gradle-wrapper and AGP-major bumps that cannot go green |
+| Dependabot alerts / security updates | enabled in both repos, bot PRs open in each; the read still fails: `GET /dependabot/alerts` → `403` (accepted: `vulnerability_alerts=read`) | *Settings → Security and quality → Advanced security*: grant the token **Dependabot alerts: Read** to verify this row | `.github/dependabot.yml` groups the minors and ignores the gradle-wrapper and AGP-major bumps that cannot go green |
 | Private vulnerability reporting | `enabled: true` (verified 2026-12-01: a signed-out visitor sees the button, and following it lands on sign-in before the form) | *Settings → Security and quality → Advanced security* | `SECURITY.md` points at this route |
-| Secret scanning / push protection | unreadable with this token | same page | a committed token is caught at push |
-| Actions default token permission | unreadable with this token | *Settings → Actions → General → Workflow permissions* | a new workflow that forgets `permissions:` inherits it |
+| Secret scanning / push protection | unreadable: `GET /secret-scanning/alerts` → `403` (accepted: `secret_scanning_alerts=read`) and `GET /repos/{o}/{r}` returns `security_and_analysis: null` without `administration=read`, so push protection's state cannot be read from either call | *Settings → Security and quality → Advanced security*: turn on **Secret scanning** and **Push protection**, then give the token **Secret scanning alerts: Read** so this row can be confirmed | a committed token is caught at push |
+| Actions default token permission | unreadable: `GET /actions/permissions/workflow` and `GET /actions/permissions` → `403` (accepted: `administration=read`) | *Settings → Actions → General → Workflow permissions*: set **Read repository contents and packages permissions** and leave **Allow GitHub Actions to create and approve pull requests** unchecked | a new workflow that forgets `permissions:` inherits it |
 
 ## 9. Must-hold properties (what `hardening-check` re-verifies)
 
