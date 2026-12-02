@@ -1345,4 +1345,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The binder section builders moved out of `binder.ts` into this module; the invariant now lives here, so the explanation must name the file the check reads.',
   'IMP-041#src/domain/binderSections.ts#6':
     'Same split: the section builders are only reachable through this module now, and a missing explanation would make the invariant unverifiable for a reader.',
+  'IMP-453#src/domain/binder.ts#1':
+    'The entry point stays the one place that assembles a binder: it resolves the palette, settings and stock once and hands each page builder a section context, so every page reads the same snapshot instead of re-deriving its own.',
+  'IMP-453#src/domain/binderSections.ts#1':
+    'Each page builder is its own exported function, so a page can change or be tested alone and the entry point keeps no copy of the markup; the shared escaping helper keeps animal-supplied text inert on every page.',
+  'IMP-453#src/domain/__tests__/binder.test.ts#1':
+    'The binder test checks the assembled document page by page, which is what keeps the split honest: a builder that stops being called shows up as a missing section rather than as a printable page that quietly went blank.',
 };
