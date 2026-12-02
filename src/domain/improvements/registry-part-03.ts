@@ -404,7 +404,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['normalizeShowResults', 'computeShowLegDeltas'],
       },
       {
-        filePath: 'src/domain/reportGenerators.ts',
+        filePath: 'src/domain/reportGenerators/reports/stockReports.ts',
         requiredSubstrings: ['computeAnimalShowSummary', 'gcProgress', 'showWins', 'showPoints'],
       },
       {
@@ -1149,12 +1149,8 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['FounderAndHeritabilityPanel', 'mode="breeding"'],
       },
       {
-        filePath: 'src/components/SpeciesDashboardScreen.tsx',
-        requiredSubstrings: ['SchedulerGantt', 'taskViewMode'],
-      },
-      {
         filePath: 'src/components/SpeciesHubBlocks.tsx',
-        requiredSubstrings: ['onReconcileOutboxOps'],
+        requiredSubstrings: ['SchedulerGantt', 'taskViewMode', 'onReconcileOutboxOps'],
       },
     ],
   },

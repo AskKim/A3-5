@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (504)
+## Logged Improvements (509)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3190,6 +3190,12 @@ Why:        A reader pressing a workflow button, staging a hosted build or packa
 Changed:    `.github/WORKFLOWS_GUIDE.md`, `.github/README.md`, `README.md`, `scripts/README.md`, `sites/README.md`, `android-wrapper/README.md`, `fastlane/README.md`, `prompts/preflight/uni/manifest/preflight.manifest.json`, `prompts/preflight/uni/run/release-plan.md`, `src/domain/humanAttentionRegister.ts`, `docs/HUMAN_ACK.md`, `docs/README.md`, `docs/plans/handoff-docs-peripheral-currency.yaml`, `src/domain/improvements/claims/IMP-531.json`, `src/domain/improvements/entries/imp-531.ts`, `src/domain/improvements/prose/imp-531.ts`, `IMPROVEMENTS.md`, `MODULES.md`
 Status:     active
 
+## 2026-12-02 — The Security Audit, the Install and the 404 Assertion Can Fail
+Id:         IMP-532
+Why:        The owner asked for a second pass over the work agents quietly step around. These were the items where the fix is a line and the risk is nil, so they were taken here rather than handed off;…
+Changed:    `.github/workflows/security-audit.yml`, `.github/workflows/ci.yml`, `.github/workflows/deploy-pages.yml`, `.npmrc`, `AGENTS.md`, `package.json`, `package-lock.json`, `docs/agent/AGENT_READING_MAP.md`, `docs/plans/handoff-quiet-debt-mechanical.yaml`, `docs/plans/handoff-antigravity-structural-debt.yaml`, `src/domain/improvements/claims/IMP-532.json`, `src/domain/improvements/entries/imp-532.ts`, `src/domain/improvements/prose/imp-532.ts`, `IMPROVEMENTS.md`
+Status:     active
+
 ## 2026-12-02 — The Hub Block Map Is One Module Over One Typed Deps
 Id:         IMP-533
 Why:        Break the board’s biggest function into named parts without changing a single pixel or a single handler, so an agent or a reader can work on the pen card without holding the whole board in view.
@@ -3214,8 +3220,32 @@ Why:        Finish clearing app-level chrome out of the boot-locked shell so the
 Changed:    `src/App.tsx`, `src/components/ShellModals.tsx`, `src/domain/improvements/entries/imp-541.ts`, `src/domain/improvements/prose/imp-541.ts`, `src/domain/improvements/claims/IMP-541.json`
 Status:     active
 
+## 2026-12-02 — Each Report Family Builds Its Own Body
+Id:         IMP-542
+Why:        Break the report generator into the modules its builders actually cluster into, so a reader or an agent can work on one report family without loading three thousand lines, and prove the generated reports did not change.
+Changed:    `src/domain/reportGenerators.ts`, `src/domain/reportGenerators/reportContext.ts`, `src/domain/reportGenerators/reportHelpers.ts`, `src/domain/reportGenerators/reports/birthCalendarReports.ts`, `src/domain/reportGenerators/reports/rosterReports.ts`, `src/domain/reportGenerators/reports/incomeReports.ts`, `src/domain/reportGenerators/reports/weightReports.ts`, `src/domain/reportGenerators/reports/breedingReports.ts`, `src/domain/reportGenerators/reports/healthReports.ts`, `src/domain/reportGenerators/reports/stockReports.ts`, `src/domain/reportGenerators/reports/economicsReports.ts`, `src/domain/reportGenerators/reports/crmReports.ts`, `src/domain/__tests__/reportModules.test.ts`, `src/domain/improvements/entries/imp-542.ts`, `src/domain/improvements/prose/imp-542.ts`, `src/domain/improvements/claims/IMP-542.json`
+Status:     active
+
 ## 2026-12-02 — Every Half-Filled Allele And Every Predicted Litter Is Proven
 Id:         IMP-543
 Why:        These are the sentences a breeder acts on: which parent an allele came from decides whether a pedigree is believed, and the pairing odds decide whether a mating is worth doing.…
 Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineProvenanceAutosomal.test.ts`, `src/domain/__tests__/geneticsEnginePairingSimulation.test.ts`, `docs/plans/handoff-coverage-connectivity-pwa.yaml`, `src/domain/improvements/claims/IMP-543.json`, `src/domain/improvements/entries/imp-543.ts`, `src/domain/improvements/prose/imp-543.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The `receipts` Trigger Opens A Reply With Its Evidence And Never Gates It
+Id:         IMP-544
+Why:        Answer from evidence, and say what that evidence is before the conclusion — without ever turning a reporting habit into a check that can fail or block a mission.
+Changed:    `AGENTS.md`, `docs/RECEIPTS_SKILL.md`, `docs/README.md`, `docs/agent/AGENT_READING_MAP.md`, `scripts/audit-docs.ts`, `src/domain/improvements/entries/imp-544.ts`, `src/domain/improvements/prose/imp-544.ts`, `src/domain/improvements/claims/IMP-544.json`
+Status:     active
+
+## 2026-12-02 — The PDF Writer Byte Helpers And File Tail Are Two Modules
+Id:         IMP-545
+Why:        Take the byte-level plumbing out of the PDF exporter so a reader can work on the pedigree layout without scrolling past ASCII folding and xref offsets, without changing a single byte of a printed pedigree.
+Changed:    `src/domain/pdfExporter.ts`, `src/domain/pdf/pdfPrimitives.ts`, `src/domain/pdf/pdfDocument.ts`, `src/domain/__tests__/pdfPrimitives.test.ts`, `src/domain/__tests__/pdfDocument.test.ts`, `src/domain/improvements/entries/imp-545.ts`, `src/domain/improvements/prose/imp-545.ts`, `src/domain/improvements/claims/IMP-545.json`
+Status:     active
+
+## 2026-12-02 — Both Backup Builders Share One Photo Layout
+Id:         IMP-546
+Why:        Collapse the audit's photo-manifest duplication pair without changing what a photos-only or full backup archive contains, so path and manifest changes are made in one place.
+Changed:    `src/domain/backupArchive.ts`, `src/domain/improvements/entries/imp-546.ts`, `src/domain/improvements/prose/imp-546.ts`, `src/domain/improvements/claims/IMP-546.json`
 Status:     active
