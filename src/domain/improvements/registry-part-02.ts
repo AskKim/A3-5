@@ -703,7 +703,9 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['evaluateSpeciesCagesOccupancy', 'shouldShowOverCapacityAlert'],
       },
       {
-        filePath: 'src/domain/binder.ts',
+        // The binder renderer moved to binderSections.ts (IMP-400 extraction); the table it
+        // renders is checked where it now lives.
+        filePath: 'src/domain/binderSections.ts',
         requiredSubstrings: ['(over capacity)'],
       },
     ],
