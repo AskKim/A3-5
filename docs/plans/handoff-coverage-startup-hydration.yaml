@@ -2,12 +2,13 @@ target_release: v0.1.0-alpha.4
 held_by: 20b18cc
 goal: "Take the largest still-dark, unclaimed real-behaviour surface measured fresh on this tree — `src/hooks/workspaceStore/useStartupHydration.ts` with 23 dark statements — against `src/storage/pwaUpdateManager.ts` (22), the residual `src/domain/geneticsEngine.ts` arms (17) and `PWAInstallButton` (5) — and raise it with honest public-entry-point tests, touching no floor, exclusion or include-list."
 status:
-  - [TODO] src/hooks/__tests__/startupHydrationRemainder.test.ts | `useStartupHydration.ts` still has 23 dark statements (170-174, 300-356, 421-439, 519): the restore branches that run during app boot. Read the hook, every caller and the existing suites, then drive the missing restore outcomes the way the app does and assert what the workspace shows after boot.
+  - [DONE] src/hooks/__tests__/startupHydrationRemainder.test.ts | `useStartupHydration.ts` still had 23 dark statements (170-174, 300-356, 421-439, 519): the boot restore branches. Took the reachable public behaviour through `resolveStartupLanding` and the `useStartupHydration` hook: the matched-species deep-link sentences for a missing animal, pen and chore; the rolling-backup crash recovery message; expired resolved-conflict pruning with the open row kept; the failed persistence probe leaving storage status alone; the negative-weight repair and its refused re-save; and the unmount-before-timer guard. | 10 tests landed; useStartupHydration 86.85/73.38/85.71/90.18 with 23 uncovered (152/175) → 95.42/84.67/90.47/98.77 with 8 uncovered (167/175); suite 3310 → 3337 tests; whole-tree 82.83/71.05/74.78/84.84 → 82.88/71.10/74.80/84.89.
+  - [DONE] src/domain/improvements/entries/ | Record the slice in one IMP entry after the claim id is allocated, then regenerate the ledgers with the repo scripts. | IMP-558 (`The Boot Path Says What Happened`), category `storage-reliability`, with rationale keys for the hook and the suite.
 constraints:
   - Never weaken a gate, floor, include-list or exclusion to make a row pass, and never silence a compiler error with `as any` / `@ts-ignore` / `@ts-expect-error`.
   - No snapshots and no guessed expectations: every expected value is read from the real hook or engine before it is asserted.
   - Leave every live hold alone — this slice adds one test file and its registry entry only.
   - The boot-lock files (`src/main.tsx`, `src/App.tsx`, `index.html`) stay untouched.
-decisions: "Fresh full measurement at 798d4959 (350 files / 3310 tests): useStartupHydration 23 dark, pwaUpdateManager 22, geneticsEngine 17, PWAInstallButton 5."
-verified: "pending"
-next_action: "pending"
+decisions: "Fresh full measurement at 798d4959 (350 files / 3310 tests): useStartupHydration 23 dark, pwaUpdateManager 22, geneticsEngine 17, PWAInstallButton 5. The wiped-recovery and empty-repair early returns stay dark as defensive code."
+verified: "Measured on the same tree with the suite excluded and included (full `vitest run --coverage`): `useStartupHydration.ts` 86.85% statements / 73.38% branches / 85.71% functions / 90.18% lines with 23 uncovered (152/175) before, 95.42 / 84.67 / 90.47 / 98.77 with 8 uncovered (167/175) after; whole-tree 82.83 / 71.05 / 74.78 / 84.84 → 82.88 / 71.10 / 74.80 / 84.89. Typecheck, gates, build and chunks green at the final tip; `modularLayerArchitecture` is green at 798d4959."
+next_action: "None — slice landed. Next pot: `src/storage/pwaUpdateManager.ts` (22 dark statements) or the residual genetics arms (17)."
