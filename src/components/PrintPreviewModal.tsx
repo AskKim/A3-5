@@ -57,6 +57,8 @@ import {
   isUnsafePrintStageUrlAttribute,
   sanitizePrintStageHtml,
 } from '@features/document-export';
+import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
+import { attachPreviewPinchAndWheelListeners } from '@features/document-export/printPreviewGestures';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
@@ -326,19 +328,27 @@ export function PrintPreviewModal({
 
       const vpRect = viewport.getBoundingClientRect();
       const sizerRect = sizerRef.current?.getBoundingClientRect();
-      const originLeft = sizerRect ? sizerRect.left - vpRect.left + viewport.scrollLeft : 12;
-      const originTop = sizerRect ? sizerRect.top - vpRect.top + viewport.scrollTop : 12;
 
       const focalVpX = clientX !== undefined ? clientX - vpRect.left : viewport.clientWidth / 2;
       const focalVpY = clientY !== undefined ? clientY - vpRect.top : viewport.clientHeight / 2;
 
-      const contentX = (viewport.scrollLeft + focalVpX - originLeft) / prevZoom;
-      const contentY = (viewport.scrollTop + focalVpY - originTop) / prevZoom;
+      const anchor = computeZoomAnchor({
+        viewportRect: vpRect,
+        sizerRect: sizerRect ?? null,
+        scrollLeft: viewport.scrollLeft,
+        scrollTop: viewport.scrollTop,
+        focalVpX,
+        focalVpY,
+        prevZoom,
+      });
+      const { scrollLeft, scrollTop } = computeZoomScrollTargets(
+        anchor,
+        nextZoom,
+        focalVpX,
+        focalVpY
+      );
 
-      const targetScrollLeft = originLeft + contentX * nextZoom - focalVpX;
-      const targetScrollTop = originTop + contentY * nextZoom - focalVpY;
-
-      applyVisualZoomFrame(nextZoom, targetScrollLeft, targetScrollTop);
+      applyVisualZoomFrame(nextZoom, scrollLeft, scrollTop);
 
       if (deferReactSync) {
         if (wheelSyncTimerRef.current !== null) {
@@ -356,139 +366,20 @@ export function PrintPreviewModal({
   );
 
   const attachPinchAndWheelListeners = useCallback(
-    (target: HTMLElement | Document, isInsideIframe: boolean) => {
-      let pinchStartDist = 0;
-      let pinchStartZoom = 1;
-      let pinchOriginLeft = 12;
-      let pinchOriginTop = 12;
-      let pinchContentX = 0;
-      let pinchContentY = 0;
-      let isPinching = false;
-      let pendingPinchFrame: number | null = null;
-      let latestTouchMetrics: { dist: number; midClientX: number; midClientY: number } | null =
-        null;
-
-      const toViewportCoords = (clientX: number, clientY: number) => {
-        if (!isInsideIframe || !iframeRef.current) {
-          return { x: clientX, y: clientY };
-        }
-        const iframeRect = iframeRef.current.getBoundingClientRect();
-        return {
-          x: iframeRect.left + clientX * zoomRef.current,
-          y: iframeRect.top + clientY * zoomRef.current,
-        };
-      };
-
-      const getTouchMetrics = (touches: TouchList) => {
-        const t0 = touches[0];
-        const t1 = touches[1];
-        const p0 = toViewportCoords(t0.clientX, t0.clientY);
-        const p1 = toViewportCoords(t1.clientX, t1.clientY);
-        return {
-          dist: Math.hypot(p1.x - p0.x, p1.y - p0.y),
-          midClientX: (p0.x + p1.x) / 2,
-          midClientY: (p0.y + p1.y) / 2,
-        };
-      };
-
-      const flushPinchFrame = () => {
-        pendingPinchFrame = null;
-        const viewport = viewportRef.current;
-        if (!viewport || !isPinching || !latestTouchMetrics || pinchStartDist <= 0) return;
-
-        const { dist, midClientX, midClientY } = latestTouchMetrics;
-        const vpRect = viewport.getBoundingClientRect();
-        const midVpX = midClientX - vpRect.left;
-        const midVpY = midClientY - vpRect.top;
-
-        const nextZoom = clampPreviewZoom(pinchStartZoom * (dist / pinchStartDist));
-        const targetScrollLeft = pinchOriginLeft + pinchContentX * nextZoom - midVpX;
-        const targetScrollTop = pinchOriginTop + pinchContentY * nextZoom - midVpY;
-
-        applyVisualZoomFrame(nextZoom, targetScrollLeft, targetScrollTop);
-      };
-
-      const onTouchStart = (e: TouchEvent) => {
-        const viewport = viewportRef.current;
-        if (!viewport) return;
-        if (e.touches.length === 2) {
-          if (e.cancelable) e.preventDefault();
-          const metrics = getTouchMetrics(e.touches);
-          if (metrics.dist <= 4) return;
-
-          const vpRect = viewport.getBoundingClientRect();
-          const sizerRect = sizerRef.current?.getBoundingClientRect();
-          pinchOriginLeft = sizerRect ? sizerRect.left - vpRect.left + viewport.scrollLeft : 12;
-          pinchOriginTop = sizerRect ? sizerRect.top - vpRect.top + viewport.scrollTop : 12;
-
-          isPinching = true;
-          pinchStartDist = metrics.dist;
-          pinchStartZoom = zoomRef.current;
-
-          const midVpX = metrics.midClientX - vpRect.left;
-          const midVpY = metrics.midClientY - vpRect.top;
-          pinchContentX = (viewport.scrollLeft + midVpX - pinchOriginLeft) / pinchStartZoom;
-          pinchContentY = (viewport.scrollTop + midVpY - pinchOriginTop) / pinchStartZoom;
-          latestTouchMetrics = metrics;
-
-          if (iframeRef.current) {
-            iframeRef.current.style.willChange = 'transform';
-          }
-        } else {
-          isPinching = false;
-        }
-      };
-
-      const onTouchMove = (e: TouchEvent) => {
-        if (!isPinching || e.touches.length !== 2) return;
-        if (e.cancelable) e.preventDefault();
-        latestTouchMetrics = getTouchMetrics(e.touches);
-        if (pendingPinchFrame === null) {
-          pendingPinchFrame = window.requestAnimationFrame(flushPinchFrame);
-        }
-      };
-
-      const finishPinch = (e: TouchEvent) => {
-        if (e.touches.length < 2 && isPinching) {
-          if (pendingPinchFrame !== null) {
-            window.cancelAnimationFrame(pendingPinchFrame);
-            flushPinchFrame();
-          }
-          isPinching = false;
-          latestTouchMetrics = null;
-          if (iframeRef.current) {
-            iframeRef.current.style.willChange = 'auto';
-          }
-          commitZoomToReact();
-        }
-      };
-
-      const onWheel = (e: WheelEvent) => {
-        if (!e.ctrlKey && !e.metaKey) return;
-        e.preventDefault();
-        const pt = toViewportCoords(e.clientX, e.clientY);
-        const clampedDelta = Math.max(-60, Math.min(60, e.deltaY));
-        const scaleFactor = Math.exp(-clampedDelta * 0.008);
-        applyZoomCentered(zoomRef.current * scaleFactor, pt.x, pt.y, true);
-      };
-
-      target.addEventListener('touchstart', onTouchStart as EventListener, { passive: false });
-      target.addEventListener('touchmove', onTouchMove as EventListener, { passive: false });
-      target.addEventListener('touchend', finishPinch as EventListener, { passive: true });
-      target.addEventListener('touchcancel', finishPinch as EventListener, { passive: true });
-      target.addEventListener('wheel', onWheel as EventListener, { passive: false });
-
-      return () => {
-        if (pendingPinchFrame !== null) {
-          window.cancelAnimationFrame(pendingPinchFrame);
-        }
-        target.removeEventListener('touchstart', onTouchStart as EventListener);
-        target.removeEventListener('touchmove', onTouchMove as EventListener);
-        target.removeEventListener('touchend', finishPinch as EventListener);
-        target.removeEventListener('touchcancel', finishPinch as EventListener);
-        target.removeEventListener('wheel', onWheel as EventListener);
-      };
-    },
+    (target: HTMLElement | Document, isInsideIframe: boolean) =>
+      attachPreviewPinchAndWheelListeners(
+        {
+          iframeRef,
+          viewportRef,
+          sizerRef,
+          zoomRef,
+          applyVisualZoomFrame,
+          applyZoomCentered,
+          commitZoomToReact,
+        },
+        target,
+        isInsideIframe
+      ),
     [applyVisualZoomFrame, applyZoomCentered, commitZoomToReact]
   );
 
