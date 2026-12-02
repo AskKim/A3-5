@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (538)
+## Logged Improvements (539)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3422,4 +3422,10 @@ Status:     active
 Id:         IMP-572
 Why:        Let someone change one hub section — its copy, its guard, or one download — without scrolling through nearly three thousand lines that mix markup with eight hundred lines of handlers.
 Changed:    `src/components/ImportExportHubScreen.tsx`, `src/components/hub/HubHeader.tsx`, `src/components/hub/HubSyncPanel.tsx`, `src/components/hub/HubBackupPanel.tsx`, `src/components/hub/HubImportsPanel.tsx`, `src/components/hub/useHubBackupActions.ts`, `src/components/hub/useHubImportActions.ts`, `src/components/__tests__/hubHeader.render.test.tsx`, `src/components/__tests__/hubSyncPanel.render.test.tsx`, `src/components/__tests__/hubBackupPanel.render.test.tsx`, `src/components/__tests__/hubImportsPanel.render.test.tsx`, `src/components/__tests__/useHubBackupActions.test.tsx`, `src/components/__tests__/useHubImportActions.test.tsx`, `src/components/__tests__/support/hubFixture.tsx`, `src/components/__tests__/support/hubSectionTypes.ts`, `src/components/README.md`, `src/domain/improvements/entries/imp-572.ts`, `src/domain/improvements/prose/imp-572.ts`, `src/domain/improvements/claims/IMP-572.json`
+Status:     active
+
+## 2026-12-02 — The Dev Preview, the Hidden Engine and the Map Now Check Themselves
+Id:         IMP-577
+Why:        Do the audit follow-ups rather than leaving them as advice: make the dev-only CSS path, the hidden engine, the map's own claims and the browser gate check themselves, and stop a refused deep link from looking broken.
+Changed:    `scripts/hidden-payload-manifest.ts`, `scripts/hidden-payload-manifest.json`, `scripts/verify-module-hidability.ts`, `scripts/knowledge-base.ts`, `src/app/devHmrClientStub.ts`, `src/app/__tests__/devHmrClientStub.test.ts`, `src/app/__tests__/hiddenPayloadManifest.test.ts`, `src/hooks/workspaceStore/deepLinkRouteNotice.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/__tests__/deepLinkRouteNotice.test.ts`, `src/domain/__tests__/gateScriptsFailClosed.test.ts`, `vite.config.ts`, `docs/agent/BROWSER_GATES_ROOTLESS.md`, `src/domain/improvements/entries/imp-577.ts`, `src/domain/improvements/prose/imp-577.ts`, `src/domain/improvements/claims/IMP-577.json`
 Status:     active
