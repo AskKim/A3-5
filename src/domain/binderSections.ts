@@ -48,10 +48,7 @@ import type { PedigreeSlot } from './pedigreeCalculator';
 import { computeAnimalShowSummary } from './showResults';
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import { escapeSafeHtml, sanitizeSafeRasterImageDataUrl } from './inputSanitization';
-/** Shared printable-binder contract types. They sit below `binder.ts` in the same module the
- * page builders live in, so the assembler and the builders share one definition without an
- * import cycle back up into the assembler. */
-
+/** Color PS paper mode: workspace accents on white paper, or pure black ink. */
 export type BinderColorMode = 'color' | 'ink_saver';
 
 export interface BinderOptions {
@@ -101,6 +98,7 @@ export interface AnimalKinshipSummary {
   inHerdRelatives: BinderRelatedAnimalEntry[];
   noteworthyRelatives: BinderRelatedAnimalEntry[];
 }
+
 
 /** Everything the page builders read, derived once by `generateSpeciesBinderHtml`. */
 export interface BinderSectionContext {
