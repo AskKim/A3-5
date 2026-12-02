@@ -3,6 +3,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # iOS native storage routing
 
+## PART 1 — FOR HUMANS
+
+On an iPhone or iPad, Apple's browser can erase a website's saved data after seven days without a
+visit. This page explains why the app must therefore save through native Apple storage, and how that
+bridge works without changing the web app.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 The detail behind `AGENTS.md` §4.2. The rule that must bite stays there; this page holds the reason
 and the mechanism.
 

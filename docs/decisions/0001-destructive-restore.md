@@ -1,5 +1,12 @@
 # ADR 0001 — Every destructive restore goes through one orchestrator
 
+## PART 1 — FOR HUMANS
+
+Restoring a backup replaces everything on the device. This decision says there is exactly one restore
+path and one order of steps, so no restore can skip the safety copy or clear the wrong caches.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 - **Status:** accepted (2026-11-27)
 - **Context:** `useBarnStore` grew three separate restore paths (OPFS vault, rolling IndexedDB,
   JSON/archive import). Each had its own copy of the same order, and only some of them took a
