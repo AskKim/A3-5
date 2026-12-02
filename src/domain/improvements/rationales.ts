@@ -1257,14 +1257,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The page converts the worker notice into a diagnostics entry and collects parked files at once, which is the only record a user or support reader can reach after an empty inbox.',
   'IMP-443#src/domain/__tests__/shareTargetIntake.test.ts#1':
     'These cases are the whole refusal matrix, and the worker cannot be booted in a test: without them a future refactor can silently turn every refusal back into an empty inbox.',
-  'IMP-475#src/domain/syncAndExports.ts#1':
-    'The backup reader funnels through these parsers, so the split only works while the facade keeps every entry point the callers already use.',
-  'IMP-475#src/domain/workspaceBackupParsing.ts#2':
-    'Each parser owns one table and rejects an envelope file with a sentence, which is what keeps a foreign file from being read as an empty backup.',
-  'IMP-475#src/domain/__tests__/syncAndExports.test.ts#3':
-    'The restore path is what turns a file into a workspace, so its tests are the only proof the split left every table and every refusal intact.',
-  'IMP-054#src/domain/workspaceBackupParsing.ts#5':
-    'The backup parsing module is where a vault envelope is recognised, so the wrong-envelope refusal has to stay in this file rather than drift back into the screen.',
   'IMP-452#src/hooks/useWorkspaceStore.ts#1':
     'Every write failure in the app funnels through this one reporter, so its branches decide what the screen says and what diagnostics keeps; a broken arm turns a full device into a bare "Could not save".',
   'IMP-452#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
@@ -3147,4 +3139,36 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The crawl surface follows the switch only while prerender reads the visible set and prunes the copied sitemap; a rebuild of both lists by hand is how a hidden screen keeps its page.',
   'IMP-482#src/app/moduleSharedCode.ts#1':
     'The shared-code register is the honest half of "why is this code still here?"; without `keptBy` the gate cannot prove the statement, and the entry becomes an excuse.',
+  'IMP-465#src/domain/improvements/registryBudget.ts#1':
+    'The per-file budget is the only thing keeping the improvement registry from swallowing the next file; the constant lives here so every reader and the gate agree on the number.',
+  'IMP-465#scripts/verify-improvements.ts#1':
+    'The gate measures against the same budget this module exports; a limit raised in only one of them would let the registry grow unnoticed.',
+  'IMP-465#src/domain/improvements/README.md#1':
+    'The README is where the next author learns the budget exists at all, and an unread budget is the one that gets exceeded.',
+  'IMP-466#src/domain/improvements/rationales.ts#1':
+    'This map is what the registry test reads, so a missing key here is exactly the failure this entry exists to prevent.',
+  'IMP-466#src/domain/improvements/registryBudget.ts#1':
+    'The registry budget is spent partly on rationale text, so the number and the rule that produces it stay in one place.',
+  'IMP-466#src/domain/improvements/README.md#1':
+    'A rule about writing entries is only followed where entries are added, and the README is that place.',
+  'IMP-481#src/hooks/useWorkspaceStore.ts#1':
+    'Every write failure in the app funnels through this reporter; its branches decide what the screen says and what diagnostics keeps.',
+  'IMP-481#src/hooks/__tests__/persistenceFailureReporting.test.tsx#1':
+    'Eleven action suites stub the port, so only a real hook against a failing adapter executes the quota and generic arms.',
+  'IMP-481#src/domain/importers/herdBossImporter.ts#1':
+    'A per-entry parse refusal is what keeps a malformed archive from importing as a shorter, silent success.',
+  'IMP-481#src/storage/localSyncChannels.ts#1':
+    'A failed checkpoint read has to be distinguishable from "no checkpoint", or the next sync re-sends a delta it already applied.',
+  'IMP-481#src/storage/opfsStorage.ts#1':
+    'The vault readers hold the only copy of a backup; a swallowed read failure is a lost backup that looks like an empty one.',
+  'IMP-481#src/engine/storage/opfsStream.ts#1':
+    'The stream reader\'s failure arm decides whether a truncated archive is reported or imported as complete.',
+  'IMP-481#src/engine/bridge/platformBridge.ts#1':
+    'The engine cannot import the app logger, so these are the one place a host failure has to reach the injected channel.',
+  'IMP-481#src/native/pedigreeBridge.ts#1':
+    'Native consumers surface their own exceptions here; an empty catch turns a native failure into a silent no-op.',
+  'IMP-481#src/storage/reminderScheduler.ts#1':
+    'A notification that never fires leaves no trace unless the scheduler records why it was refused.',
+  'IMP-481#src/app/ports/incomingFile.tsx#1':
+    'A dropped file has to come back as a per-file error, or a shared batch imports fewer files than the user chose and says nothing.',
 };
