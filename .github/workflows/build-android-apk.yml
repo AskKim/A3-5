@@ -30,10 +30,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
 
@@ -53,6 +53,9 @@ jobs:
       # Builds and verifies the TypeScript bridge + web bundle before packaging into Android assets.
       # Ensure Vite builds with `--base=/` so all asset URLs resolve cleanly from
       # https://appassets.androidplatform.net/index.html.
+      # One aggregate gate, not a hand-picked list: this step used to name eight of the chain's
+      # gates and silently stopped covering every gate added after that. `verify:sweep-parity`
+      # now fails if this workflow stops running `npm run verify:gates` or hand-picks one again.
       - name: Install PWA dependencies & run verification suite
         run: |
           if [ -f bun.lock ] || [ -f bun.lockb ]; then
@@ -62,15 +65,8 @@ jobs:
           else
             npm install --legacy-peer-deps --no-audit --no-fund
           fi
-          npm run verify:improvements
-          npm run verify:naming
-          npm run verify:prompts
-          npm run verify:layers
-          npm run verify:engine
-          npm run verify:extraction
-          npm run verify:dual-audience
           npm test
-          npm run lint
+          npm run verify:gates
 
       - name: Build production PWA bundle (root path)
         env:
@@ -87,13 +83,13 @@ jobs:
           test -f android-wrapper/app/src/main/assets/www/index.html
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: "temurin"
           java-version: "17"
 
       - name: Setup Gradle 8.13
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.13"
 

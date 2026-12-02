@@ -17,7 +17,8 @@
  * no longer has an open `[TODO]`/`[WIP]` step, and when the HUM ids and labels below stop matching
  * the `HUMAN_ITEMS` blocks in `prompts/preflight/uni/run/*.md`. That is the whole freshness
  * contract: the page cannot quietly describe work that has since finished or changed shape — the
- * gate goes red and names the row instead.
+ * gate goes red and names the row instead. No date gates the queue: the reviewed-on and decided-on
+ * values below are stamps a reader sees, never a deadline the gate enforces.
  *
  * `HUMAN_REGISTER_BYPASS` is the owner's waiver for one pin: the rows it covers stay in this
  * file and in every later version's queue, because a waiver is not a completion. The version in
@@ -92,8 +93,8 @@ export interface HumanOwnerCheck {
 }
 
 /**
- * Day the register was last reconciled with the repo. The gate checks the format and refuses a
- * future date; it cannot judge content, which is what the evidence anchors are for.
+ * Day the register was last reconciled with the repo, shown to the reader as a stamp. Nothing gates
+ * on it — the evidence anchors, not a calendar, are what keep the page honest.
  */
 export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-02';
 
@@ -130,6 +131,8 @@ export const HUMAN_REGISTER_OWNER_CHECKS: readonly HumanOwnerCheck[] = Object.fr
   { id: 'HUM-8', label: 'v* tag rule: Settings → Rules → Rulesets → New ruleset → New tag ruleset → Target tags "v*" → Enforcement Active → tick "Restrict deletions" and "Block force pushes" → Create. Done when a published tag is never moved or deleted, which is what makes it immutable.' },
   { id: 'HUM-9', label: 'Dependabot in both repos: AskKim/A3-5 and AskKim/Pedigree → Settings → Security and quality → Advanced security → "Dependabot alerts" on, then "Dependabot security updates" on; .github/dependabot.yml adds weekly npm, gradle and actions PRs. Done when a dependabot[bot] PR exists — the alerts API answers 403 saying "disabled" only while the feature is off, and "not accessible" once it is on.' },
   { id: 'HUM-10', label: 'Private vulnerability reporting on the live repo (AskKim/Pedigree): Settings → Security and quality → Advanced security → "Private vulnerability reporting" → Enable. Done when a signed-out visitor sees "Report a vulnerability" on `/security/advisories`, which is the route SECURITY.md sends a reporter to — the owner signed in as admin sees "New draft security advisory" instead, because admins open advisories directly rather than filing reports.' },
+  { id: 'HUM-12', label: 'Rollback anchors confirmed: the last good site commit, the last shipped APK `versionCode` and the last tag in `prompts/preflight/uni/reports/release-recovery.md` are still the versions you would return to, and none of them was guessed.' },
+  { id: 'HUM-13', label: 'Recovery route accepted: you have read the unpublish/revert path, the next patch number and the signing-certificate check, and you accept cutting this release with that way back (or you have recorded why no way back is needed).' },
   { id: 'HUM-5', label: 'Legal/licensing sign-off on `THIRD_PARTY_NOTICES.md`, and Search Console submission when the sitemap changed.' },
   { id: 'HUM-6', label: 'Final go/no-go on publishing the GitHub Release and updating the live site.' },
 ]);
@@ -228,7 +231,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action:
           'If you want it, cut it and exclude the publishing and Android-build workflows so a test copy cannot release anything.',
         doneWhen: 'The branch exists with the publishing workflows excluded, or you have decided against it.',
-        evidence: [{ path: 'AGENTS.md', contains: 'Personal/test branch' }],
+        evidence: [{ path: 'docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md', contains: 'Personal/test branch' }],
       },
     ],
   },
@@ -248,28 +251,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           'Add `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` under repository Settings → Secrets and variables → Actions.',
         doneWhen: 'The Android job’s warning about the debug-key fallback disappears.',
         evidence: [{ path: '.github/workflows/build-android-apk.yml', contains: 'ANDROID_KEYSTORE_PATH' }],
-      },
-      {
-        id: 'account-google-drive-sync',
-        title: 'Prove Google Drive AppFolder sync with a real account',
-        summary:
-          'The AppFolder transport is built and unit-tested, but no OAuth-connected Google account has ever pushed a delta from one device and read it back on another — the click-through audit found it could not be exercised from an agent sandbox.',
-        action:
-          'Connect a Google account in the app on two devices, push a delta from device A, read it on device B, then restore from it. Keep the token in that environment’s secret store — never in chat or the repo.',
-        doneWhen: 'A delta written on one device appears on the second and restores cleanly, with the whole cycle run against a real account.',
-        evidence: [{ path: 'src/storage/cloudAppFolderSync.ts', contains: 'spaces=appDataFolder' }],
-      },
-      {
-        id: 'account-onedrive-sync',
-        title: 'Prove OneDrive AppRoot sync and its offline promise',
-        summary:
-          'OneDrive has the same built-but-unproven transport as Google Drive, plus a promise the panel makes: local saves commit first and never roll back for a cloud error. Whether that holds under an offline or quota failure has never been seen with a real account.',
-        action:
-          'Run the same two-device push/read/restore cycle with a Microsoft account, then take the connection offline mid-sync (or exhaust the quota) and confirm the local records are intact.',
-        doneWhen: 'The cycle works end to end and an injected offline or quota failure leaves local records untouched.',
-        evidence: [
-          { path: 'src/storage/cloudAppFolderSync.ts', contains: 'createOneDriveAppRootTransport' },
-        ],
       },
       {
         id: 'account-search-console',
@@ -396,30 +377,11 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         plan: 'docs/plans/handoff-component-decomposition.yaml',
       },
       {
-        id: 'agents-structural-debt',
-        title: 'Structural debt — circular chunks and leaked layers',
-        summary: 'Eighteen circular chunk cycles remain against a zero target, plus one storage-to-domain crossing and a dead facade layer.',
-        action: 'Nothing for you; the plan is queued behind the release.',
-        doneWhen: 'The plan closes with a lower ratchet.',
-        evidence: [{ path: 'docs/plans/handoff-structural-debt.yaml', contains: 'opfsTempStream' }],
-        plan: 'docs/plans/handoff-structural-debt.yaml',
-      },
-      {
-        id: 'agents-store-facade',
-        title: 'Store facade adoption — the last screen',
-        summary: 'Every builder is in use; the dashboard screen still hand-wires its props instead of taking the facades directly.',
-        action: 'Nothing for you; the plan moves one screen at a time.',
-        doneWhen: 'The facade plan closes.',
-        evidence: [
-          { path: 'docs/plans/handoff-store-facade-adoption.yaml', contains: '[TODO] src/components/SpeciesDashboardScreen.tsx' },
-        ],
-        plan: 'docs/plans/handoff-store-facade-adoption.yaml',
-      },
-      {
         id: 'agents-coverage',
         title: 'Coverage — the dashboard screen and the components area',
         summary: 'Components are the thinnest coverage area, and the largest screen holds the biggest untested block.',
-        action: 'Nothing for you; the coverage thread resumes when picked up.',
+        action:
+          'Nothing for you; the coverage thread resumes when picked up. The one owner call left is on paper only: the archived-or-live verdict for the plan, if it ever comes up again.',
         doneWhen: 'The coverage plan resumes and closes.',
         evidence: [{ path: 'docs/plans/handoff-coverage-ratchet.yaml', contains: '[WIP]' }],
         plan: 'docs/plans/handoff-coverage-ratchet.yaml',

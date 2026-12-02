@@ -1273,6 +1273,212 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '9de30982',
     status: 'active',
   },
+  {
+    id: 'PRM-026',
+    promptFile: 'prompts/preflight/uni/run/agent-optimization-audit.md',
+    title: 'Agent Optimization Audit — Concurrency, Scoped Carriers And A Gate Cell Per Finding',
+    category: 'architecture-audit',
+    lifecycle: 'active',
+    lastEdited: '2026-12-02',
+    intent:
+      'Run 4 scored this multi-agent configuration 84/100 while every one of the six summary rule files omitted the claim protocol — two agents on two platforms could take the same plan, and the audit had no column in which that could appear. It also never gave a matrix row to the four scoped `.mdc` / `.instructions.md` carriers, never checked a file a platform no longer loads, and restated a 32 KB per-request budget that the gate had already moved to 40,960 B, so it would have reported `AGENTS.md` as over budget while `verify:agent-config` passed it.',
+    changeSummary:
+      'Rule 6 now reads `AGENTS_BUDGET_BYTES` from `scripts/verify-agent-config.ts` instead of remembering a number, and warns at 85% of budget before failing above it. The scope gains the scoped rule files, Aider as a carrier, and the instruments themselves as inputs. Eight rules are added: 21 concurrency safety (`plans:claim` claim/touch/release, the 8-hour heartbeat, label format, `--parent`/`--with-children`), 22 a two-platform collision simulation, 23 mode feasibility for inline/read-only surfaces, 24 instrument parity with the gate constants, 25 gate holes named file by file, 26 the report contract checked against `npm run preflight:lint` (the `_triage.md` line must carry its run date, which the v3 contract never asked for and the linter rejects), 27 platform-inventory honesty, and 28 a `gate: <id|none>` cell on every finding. The matrix gains `C` and `S` columns and every carrier gets a row; the score table is re-weighted to nine dimensions totalling 100, with concurrency safety at 12 and evidence discipline at 6; the report cap rises to 110 lines; and §1 permits `npm run rules:load` and `npm run verify:agent-config` as read-only evidence instead of forbidding the shell.',
+    trackedFiles: [
+      'prompts/preflight/uni/run/agent-optimization-audit.md',
+      'prompts/preflight/uni/run/read/agent-optimization-audit-readme.md',
+      'prompts/preflight/uni/reports/agent-optimization-audit.md',
+      'prompts/preflight/uni/reports/_triage.md',
+      'prompts/preflight/uni/manifest/preflight.manifest.json',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/run/agent-optimization-audit.md',
+        requiredSubstrings: [
+          'Concurrency safety (the point of a multi-agent tree)',
+          'Collision simulation',
+          'AGENTS_BUDGET_BYTES',
+          'Instrument parity with the gate\'s constants',
+          'gate: <invariant id|none>',
+        ],
+        rationale:
+          'Each pinned line is a defect run 4 missed and nothing else in the repository measures: claim coverage across platforms, a collision a reader can replay, a budget taken from the gate rather than recalled, and a per-finding gate cell that separates a file defect from an instrument hole.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/run/read/agent-optimization-audit-readme.md',
+        requiredSubstrings: ['matrix rows', 'concurrency'],
+        rationale:
+          'The companion readme is what the next human reads before the prompt; if it still describes eight root files the matrix has been quietly narrowed again.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the prompt from git rather than re-deriving it: rules 21–28, the `C`/`S` columns and the nine-dimension score table were chosen against the findings run 4 produced.',
+      'Keep rule 24 reading `AGENTS_BUDGET_BYTES` from `scripts/verify-agent-config.ts`; restating a byte number is what made the audit contradict its own gate.',
+      'Keep the two permitted commands in §1. A read-only audit that may not run the read-only gate can only report opinions about enforcement.',
+    ],
+    decidedOn: '2026-12-02',
+    version: '2026-12-02a',
+    commitShaOrTag: 'fdc337e9',
+    status: 'active',
+  },
+  {
+    id: 'PRM-027',
+    promptFile: 'prompts/preflight/uni/run/release-recovery.md',
+    title: 'Preflight Coverage — Reports, Triage Families And Gates An Agent Can Run',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-02',
+    intent:
+      'The collection asked an agent to run it whole while three of the steps it named did not exist, and three completed steps had promised artifacts that were never written: `a11y-setup` finished with no `reports/a11y-baseline.md`, `ci-guide` printed its conclusions into the transcript, and `release-check` still recited the version sites and the `npm run verify` body it had outgrown. The lint those steps rely on checked only structure, so a completed step without a report, a report without a completed step, a triage family nobody owned and a gate no prompt could reach all read green while nothing behind them ran.',
+    changeSummary:
+      'Adds the three missing steps: `release-recovery` (`run/release-recovery.md`, no `human_signoff` by design — the recovery is the one-way clock), `platform-check` (web, PWA update, export/deep-link and native a11y on a served build) and `data-lifecycle` (erase, storage quota and engine parity); both new render rows are `UNVERIFIED`. Folds the perf re-check into `ci-guide` (§3b runs `verify:reflow-browser`, writes `reports/ci-health.md` and a `CI` triage family) and the baseline plus re-check into `a11y-check` (declares `reports/a11y-baseline.md` and `reports/a11y-check.md`, `--rearm a11y-setup`, and `verify:a11y-targets` in `a11y-setup`). Gives `security-check` the dependency-maintenance duty and names `verify:indexability`, `verify:site-identity`, `verify:reflow-browser` and `verify:hidden-builds` in `ci-setup`. The manifest gains a root `coverage` block (reports, triage families, `staleDays`, `excludedGates`), the schema gains its shape and a per-step `report`, and `preflight-lint.mjs` reads all of it: a completed step with a missing report or a report with no completed step fails, an orphan or stale triage family fails, and a gate reachable from no prompt (by expanding `npm run` chains) fails unless listed with a reason. `reports/a11y-baseline.md`, `reports/a11y-check.md`, `reports/ci-health.md` are written, the `A11Y` and `CI` triage lines are added, and `HUM-12`/`HUM-13` are rendered into `docs/HUMAN_ACK.md`.',
+    trackedFiles: [
+      'prompts/preflight/uni/manifest/preflight.manifest.json',
+      'prompts/preflight/uni/manifest/manifest.schema.json',
+      'prompts/preflight/uni/scripts/preflight-lint.mjs',
+      'prompts/preflight/uni/run/release-recovery.md',
+      'prompts/preflight/uni/run/platform-check.md',
+      'prompts/preflight/uni/run/data-lifecycle.md',
+      'prompts/preflight/uni/run/read/release-recovery-readme.md',
+      'prompts/preflight/uni/run/read/platform-check-readme.md',
+      'prompts/preflight/uni/run/read/data-lifecycle-readme.md',
+      'prompts/preflight/uni/run/a11y-check.md',
+      'prompts/preflight/uni/run/a11y.md',
+      'prompts/preflight/uni/run/ci-guide.md',
+      'prompts/preflight/uni/run/ci-setup.md',
+      'prompts/preflight/uni/run/security-check.md',
+      'prompts/preflight/uni/reports/a11y-baseline.md',
+      'prompts/preflight/uni/reports/a11y-check.md',
+      'prompts/preflight/uni/reports/ci-health.md',
+      'prompts/preflight/uni/reports/_triage.md',
+      'docs/HUMAN_ACK.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/manifest/preflight.manifest.json',
+        requiredSubstrings: ['"coverage": {', '"release-recovery"', '"platform-check"'],
+        rationale:
+          'The coverage block is the register the lint rules read, so deleting it makes the report and triage checks skip instead of fail; the two step ids are what ties a prompt to a track an agent can run.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/scripts/preflight-lint.mjs',
+        requiredSubstrings: ['coverage.reports', 'coverage.triage', 'coverage.excludedGates'],
+        rationale:
+          'These three fields are the difference between a structural pass and a coverage check: without them the lint validates names while a report, a family or a gate can lose its owner.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/reports/ci-health.md',
+        requiredSubstrings: ['REFLOW-BROWSER:', 'CHUNKS:'],
+        rationale:
+          'The report contract asks for a measured verdict per gate, not a summary; these two rows are what a later run compares and what the `CI` triage line describes.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the manifest, schema, lint and reports as one set: the `coverage` register names steps and reports that the lint and the steps resolve, so a partial restore leaves a rule pointing at a step that no longer exists.',
+      'Keep `release-recovery` free of `human_signoff`: recovery is the one-way clock an agent runs, and its owner rows belong to `release-plan`\'s `HUMAN_ITEMS` block instead of making the step a human gate.',
+      'Keep the browser rows `UNVERIFIED` until a real sweep writes them: the baseline and re-check were rebuilt from the two machine gates, and inventing a browser pass is the report contract\'s own failure.',
+      'Run `npm run preflight:gen -- --write` after a manifest edit and then `npm run preflight:lint`; the launcher, template and `pf-release-uni.md` are derived, and a hand edit there fails `verify:readmes`.',
+    ],
+    decidedOn: '2026-12-02',
+    version: '2026-12-02b',
+    commitShaOrTag: '2532c230',
+    status: 'active',
+  },
+  {
+    id: 'PRM-028',
+    promptFile: 'prompts/master_system_prompt.md',
+    title: 'Self-Solve Is the Default, Failures Included',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-01',
+    intent:
+      'The canonical prompt resolved ambiguities for an agent but said nothing about a failure it could fix itself, so an owner running long or judge-driven work re-entered every red gate by hand. The two rules that made that worse were elsewhere: a mission stops on an errored turn, and a goal the judge cannot check stops as soon as it needs something, which reads as the agent asking permission to do work it was already given.',
+    changeSummary:
+      '§1\'s self-solve bullet now covers failures as well as ambiguities: a red gate, a failing test, a type error, a broken build, a flaky spec and a resolvable merge conflict are the next thing to fix, and not asking is the default. The stop list is closed and short — a missing credential or secret, a decision that changes scope, conflicting requirements, a premise that is factually wrong — and the bullet keeps the existing limits explicit: no forbidden step (live hosting, releases and tags, `import/`), and the same-error circuit breaker stands. It also points at the new `docs/MISSION_GOALS.md`, which carries the paste-ready goal for a judge-driven run: the handoff named, the gates and landing that close a block, the self-solve clause, and the claim ordered after the tree is clean.',
+    trackedFiles: [
+      'prompts/master_system_prompt.md',
+      'docs/MISSION_GOALS.md',
+      'docs/README.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/master_system_prompt.md',
+        requiredSubstrings: ['Self-Solve First — Failures Included', 'docs/MISSION_GOALS.md'],
+        rationale:
+          'The whole point is that a failure is fixed rather than reported; a rewrite that drops the phrase or the pointer puts the ask-first habit back in every chat.',
+      },
+      {
+        filePath: 'docs/MISSION_GOALS.md',
+        requiredSubstrings: ['STEP 0 — before claiming anything', 'SELF-SOLVE — default'],
+        rationale:
+          'The template is the paste-ready copy of the rule: the step that clears the tree before the claim, and the clause the judge reads as the agent\'s standing instruction.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the §1 bullet from git, keeping both halves: the default (fix what you can) and the closed stop list. A version with the default alone lets a run guess past a missing credential.',
+      'Keep the pointer to `docs/MISSION_GOALS.md`; the template and the rule drift apart if only one of them names the other.',
+      'Run `npm run regen:ledgers`, `npm run verify:prompts` and `npm run verify:agent-config` after any edit here.',
+    ],
+    decidedOn: '2026-12-01',
+    version: '2026-12-01e',
+    commitShaOrTag: '43c9db22',
+    status: 'active',
+  },
+  {
+    id: 'PRM-029',
+    promptFile: 'prompts/preflight/uni/run/agent-optimization-audit.md',
+    title: 'Agent Optimization Audit — Transitive Cost, Route Truth And Honest Stamps',
+    category: 'architecture-audit',
+    lifecycle: 'active',
+    lastEdited: '2026-12-02',
+    intent:
+      'Run 6 scored 89/100 and its own report proved the ruler was short in three places. It measured `AGENTS.md` at 36,679 B while the file it tells every agent to read first orders two more (63,000+ B before the first edit); it never opened `docs/agent/AGENT_READING_MAP.md`, whose nine byte figures were stale by up to 540 B and which nothing gates; and it never checked that a `Last-Edited` header is true — `AGENTS.md` and the master prompt claimed 2026-12-01 while their last commits landed 2026-12-02. A prompt that cannot see the page every session is told to read is auditing the tree it was shown, not the tree agents load.',
+    changeSummary:
+      'Adds rules 29–31: transitive first-read cost (a carrier that orders another read owns its bytes in the per-request total, with a HIGH when the obligate set alone is over `AGENTS_BUDGET_BYTES`), navigation truth (every route page resolves its paths and re-measures its byte claims, and a carrier missing from a route that claims to list every carrier is a warning), and header-stamp truth (`Last-Edited` compared with `git log -1 --format=%cs`). The scope gains the `docs/agent/` route pages as inputs, the report header names prompt v5, `SCOPE` gains a route-doc re-measure count, and the score table keeps its nine weights so the total stays comparable with earlier runs; rules 29–31 score inside context cost, citation integrity and canonical clarity. The companion readme records the same three defects.',
+    trackedFiles: [
+      'prompts/preflight/uni/run/agent-optimization-audit.md',
+      'prompts/preflight/uni/run/read/agent-optimization-audit-readme.md',
+      'prompts/preflight/uni/reports/agent-optimization-audit.md',
+      'prompts/preflight/uni/reports/_triage.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/preflight/uni/run/agent-optimization-audit.md',
+        requiredSubstrings: [
+          'Transitive first-read cost',
+          'Navigation truth',
+          'Header-stamp truth',
+          'prompt v5',
+          'route docs re-measured',
+        ],
+        rationale:
+          'Each pinned line is a defect run 6 missed while scoring the tree 89/100: the route cost, the stale cursor, the false stamp, and the report header that tells a reader which ruler produced the number.',
+      },
+      {
+        filePath: 'prompts/preflight/uni/run/read/agent-optimization-audit-readme.md',
+        requiredSubstrings: ['63,982', 'transitive'],
+        rationale:
+          'The readme is what the next human reads before running the step; if it still describes single-file cost, the prompt has been narrowed back without anyone noticing.',
+      },
+    ],
+    restorePlaybook: [
+      'Keep rule 29 reading the obligate set from the carrier itself and the budget from `scripts/verify-agent-config.ts`; restating either number is how v3 and v4 drifted from the gate.',
+      'Keep rule 30 re-measuring with `wc -c` at write time. A route page is the one file a new agent trusts before it trusts anything else; a remembered number there is worse than no number.',
+      'Keep rule 31 comparing the stamp with `git log -1 --format=%cs`. Bumping a stamp by hand without that comparison is how `AGENTS.md` advertised a date its text no longer had.',
+    ],
+    decidedOn: '2026-12-02',
+    version: '2026-12-02d',
+    commitShaOrTag: '64558cba',
+    status: 'active',
+  },
 ];
 
 /**

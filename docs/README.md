@@ -11,6 +11,9 @@ for everything behind it.
 | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) | The three-layer boundaries, the hybrid wrapper rule, and the domain guardrails. |
 | [`ARCHITECTURE_GUIDE.md`](./ARCHITECTURE_GUIDE.md) | The same architecture in plain English, plus the storage routing matrix. |
 | [`../AGENTS.md`](../AGENTS.md) | Binding rules for every assistant, including the full-sweep routine. |
+| [`AGENT_READING_MAP.md`](./agent/AGENT_READING_MAP.md) | What an assistant should read on a coding task, in what order, what to skip, and where each rule lives. |
+| [`PLAN_LIFECYCLE.md`](./agent/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and the improvement-claim pair. |
+| [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
 | [`../ROADMAP.md`](../ROADMAP.md) | Milestones, the current release scope, and the extraction strategy. |
 | [`../EXTRACTION_INVENTORY.md`](../EXTRACTION_INVENTORY.md) | File-by-file classification of what is content-agnostic and what is pedigree domain. |
 | [`../MODULES.md`](../MODULES.md) | Generated module split: every non-test source file, classified. |
@@ -89,6 +92,10 @@ in this repo is held to — verification is reported as one line, and pushback i
 tolerated. The binding text is in `../prompts/master_system_prompt.md` §1 and `../AGENTS.md` §1, pinned
 by `PRM-015` and `PRM-016`; the Admin screen shows this page in a modal, so it ships with the Admin
 chunk and stops being requested when the admin module is hidden.
+
+[`MISSION_GOALS.md`](./MISSION_GOALS.md) is the paste-ready goal template for `/mission` runs: the
+handoff it names, the gates and the landing that close a block, the self-solve default and the
+conditions that still stop a run, and why the claim comes after the branches are clean.
 
 ## Module-level documentation
 

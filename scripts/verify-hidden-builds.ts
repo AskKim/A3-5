@@ -22,7 +22,8 @@
  * What each flip is for: the admin cascade proves an owned screen follows its owner and that the
  * omission gate agrees; all fifteen content modules is the worst case for the chunk graph, where a
  * frozen cycle collapses into a subset of itself and must warn rather than fail (IMP-398); the
- * route-less framework module proves hiding plumbing drops launchers and ships the same bundle.
+ * route-less framework module proves hiding plumbing drops its launchers, its `public/` payload and its
+ * stubbed panel while the code the rest of the app imports stays.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -57,7 +58,8 @@ const SCENARIOS: readonly Scenario[] = [
   },
   {
     id: 'route-less',
-    label: 'ocr-parser (route-less plumbing: launchers and its public payload go, shared code stays)',
+    label:
+      'ocr-parser (route-less plumbing: launchers, public payload and panel stub go, shared code stays)',
     hide: ['ocr-parser'],
   },
 ];

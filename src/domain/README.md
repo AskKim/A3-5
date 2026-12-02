@@ -92,6 +92,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `deepLinkRoutes.ts` | Which workspaces an outside `?route=` link may open, for QR links, app shortcuts and the Android shell. |
 | `routePaths.ts` | The path each deep-linkable screen is prerendered at, and the reverse lookup the boot resolver and the offline worker share. |
 | `shareTargetInbox.ts` | The cache layout where a share-sheet POST parks a file until the import hub collects it. |
+| `shareTargetIntake.ts` | What a share-target POST keeps, why the rest was refused, and the one sentence the worker logs and the page records. |
 | `breederShowcase.ts` | A stand-alone breeder/for-sale page with no server. |
 | `showDocuments.ts` | Show entry forms and remark cards. |
 | `showResults.ts` | Show results, awards and grand-championship progress. |
@@ -140,3 +141,14 @@ npm run verify:layers         # import direction, DOM globals, content terms
 npm run verify:improvements   # registry invariants and ledger freshness
 npm run verify:readmes        # this README names every module in this folder
 ```
+
+## Sibling modules split off the largest domain files
+
+These are re-exported from the module they came out of, so no call site moved.
+
+| File | Holds |
+| --- | --- |
+| `models/clientRecords.ts` | Client, waitlist and reservation records with their normalisers. |
+| `reportGenerators/reportTypes.ts` | The report, column and row shapes the generators and serialisers share. |
+| `reportGenerators/exportFormats.ts` | CSV and printable-HTML report serialisers. |
+| `syncAndExports/thermalCageCard.ts` | The thermal cage card and PDF-ready snapshot builders. |

@@ -20,6 +20,12 @@
  * scored free instead of counted as held — so `held=` means someone is on it now, not that a line was
  * left behind. The gate keeps the label machine-readable and refuses a hold on a finished file.
  *
+ * It also owns the `[OWNER]` row: work only the owner can do must not be written as a `[TODO]`, because
+ * the next agent reads a `[TODO]` as its own work and either starts it or re-describes it. An
+ * `[OWNER]` row has to name the `humanAttentionRegister` row that owns it (`owner: <id>`), so the
+ * register stays the single owner queue, and it never counts as an open step — a plan whose only
+ * rows are `[OWNER]` is finished and is deleted, while the item lives on in the register.
+ *
  * It also refuses two status rows for the same step. Rebasing a plan over another chat's entry keeps
  * both copies, and a stale row left in front of the current one reads as the live measurement — the
  * coverage handoff carried a 70.27% importer row next to its 85.61% successor and a 33.57% store row
@@ -38,6 +44,7 @@ import {
   type PlanClaim,
 } from '../src/domain/planClaims';
 import { formatTouchedAge, planTouches } from './plan-activity';
+import { HUMAN_REGISTER_ITEMS } from '../src/domain/humanAttentionRegister';
 
 const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
 const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
@@ -45,9 +52,13 @@ const PLAN_FILE = /^(?:handoff|plan)(?:-[^/]*)?\.yaml$/;
 const OPEN_STEP = /^\s*-\s*\[(?:WIP|TODO)\]/m;
 const HELD_BY = /^held_by:[ \t]*([^\r\n]*?)[ \t]*$/m;
 const CLAIM_FILE = /^[^/]+\.json$/;
-const STEP_ROW = /^\s*-\s*\[(?:DONE|WIP|TODO)\]\s*(.+)$/;
+const STEP_ROW = /^\s*-\s*\[(?:DONE|WIP|TODO|OWNER)\]\s*(.+)$/;
 const STEP_LABEL = (row: string) => row.split(' | ')[0].trim();
 const OPEN_WIP_STEP = /^\s*-\s*\[WIP\]/m;
+const OWNER_ROW = /^\s*-\s*\[OWNER\]\s*(.+)$/;
+const OWNER_REFERENCE = /\bowner:\s*([a-z0-9]+(?:-[a-z0-9]+)*)/;
+const OWNER_ONLY = /^\s*-\s*\[OWNER\]/m;
+const REGISTER_IDS = new Set(HUMAN_REGISTER_ITEMS.map((item) => item.id));
 
 const args = process.argv.slice(2);
 const flagValue = (flag: string): string | undefined => {
@@ -111,7 +122,11 @@ if (!fs.existsSync(PLANS_DIR)) {
     const planName = file.replace(/\.yaml$/, '');
     const claim = claims.get(planName) ?? null;
     if (!isOpen) {
-      problems.push(`${file} has no open steps — finished files are deleted: git rm docs/plans/${file}`);
+      problems.push(
+        OWNER_ONLY.test(text)
+          ? `${file} has no open agent step — its remaining work is [OWNER], which lives in src/domain/humanAttentionRegister.ts: git rm docs/plans/${file}, and release any claim with it`
+          : `${file} has no open steps — finished files are deleted: git rm docs/plans/${file}`
+      );
       if (hold) problems.push(`${file} is still held_by: ${hold[1]} but has nothing left to do — delete it`);
       if (claim) {
         problems.push(`${file} still has claims/${planName}.json — release it in the run that deletes the plan`);
@@ -123,6 +138,19 @@ if (!fs.existsSync(PLANS_DIR)) {
     const firstSeen = new Map<string, number>();
     const rows = text.split(/\r?\n/);
     for (let index = 0; index < rows.length; index += 1) {
+      const owner = OWNER_ROW.exec(rows[index]);
+      if (owner) {
+        const reference = OWNER_REFERENCE.exec(owner[1]);
+        if (!reference) {
+          problems.push(
+            `${file}:${index + 1} is an [OWNER] row with no owner: <register-id> — name the humanAttentionRegister row that owns it (that file is the only owner queue), or make it [TODO] if an agent can do it`
+          );
+        } else if (!REGISTER_IDS.has(reference[1])) {
+          problems.push(
+            `${file}:${index + 1} names owner: ${reference[1]}, which is no row in src/domain/humanAttentionRegister.ts — add the row there, or fix the id`
+          );
+        }
+      }
       const row = STEP_ROW.exec(rows[index]);
       if (!row) continue;
       const label = STEP_LABEL(row[1]);

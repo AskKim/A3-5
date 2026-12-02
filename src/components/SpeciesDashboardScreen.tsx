@@ -13,7 +13,6 @@
  */
 
 import {
-  AlertCircle,
   AlertTriangle,
   ArrowDown,
   ArrowLeftRight,
@@ -27,7 +26,6 @@ import {
   Camera,
   Check,
   CheckSquare,
-  ClipboardCheck,
   DollarSign,
   Download,
   Edit3,
@@ -55,7 +53,6 @@ import {
   StickyNote,
   Trash2,
   UserPlus,
-  Users,
   X,
 } from 'lucide-react';
 import React, { ComponentProps, Suspense, useCallback, useEffect, useId, useMemo, useState } from 'react';
@@ -132,7 +129,6 @@ import {
 } from '../domain/showDocuments';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import { countSpeciesNonTestingRecords } from '../domain/sampleData';
-import { SpeciesMigrationOptions } from '../domain/speciesMigration';
 import {
   BinderOptions,
   buildBinderFileName,
@@ -148,10 +144,10 @@ import {
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../domain/taskMaster';
 import {
-  ActiveSpeciesData,
-  BreedingTaskCheckoffAction,
-  WorkspaceRoute,
-} from '../hooks/workspaceStore/storeFacades';
+  bindSpeciesDashboardActions,
+  type SpeciesDashboardStore,
+} from './speciesDashboardStoreProps';
+import type { ActiveSpeciesData, WorkspaceRoute } from '../hooks/workspaceStore/storeFacades';
 import { P2pReconciliationSummary } from '../domain/p2pSyncProtocol';
 import { SyncConflictEntry, SyncOperation } from '../domain/syncOutbox';
 import { BackupSyncStatus } from '../app/ports/localSyncChannels';
@@ -160,6 +156,9 @@ import { PrintPreviewModal } from './PrintPreviewModal';
 import { SpeciesEditorModal } from './SpeciesEditorModal';
 import { SpeciesMigrationModal } from './SpeciesMigrationModal';
 import type { ImportExportHubSection } from './ImportExportHubScreen';
+import { SpeciesAttentionAlerts } from './speciesDashboard/SpeciesAttentionAlerts';
+import { CertificateLightbox } from './speciesDashboard/CertificateLightbox';
+import { SpeciesPulseStrip } from './speciesDashboard/SpeciesPulseStrip';
 
 const SchedulerGantt = lazyNamedRoute<
   ComponentProps<typeof import('./SchedulerGantt')['SchedulerGantt']>
@@ -173,137 +172,48 @@ const HUB_BLOCK_MODULE_IDS: Partial<Record<SpeciesHubBlockId, string>> = {
 };
 
 const EMPTY_WITHDRAWAL_MAP = new Map<string, AnimalWithdrawalEvaluation>();
-const EMPTY_SYNC_OPERATIONS: SyncOperation[] = [];
 const EMPTY_SYNC_CONFLICTS: SyncConflictEntry[] = [];
+const NO_CONFLICT_REVIEW = async () => {};
 
-interface SpeciesDashboardScreenProps {
+export interface SpeciesDashboardScreenProps {
+  /** The workspace store, narrowed to the keys this screen may reach. */
+  store: SpeciesDashboardStore;
   snapshot: WorkspaceSnapshot;
   activeData: ActiveSpeciesData;
-  settings: WorkspaceSettings;
   isPinned: boolean;
-  existingSpeciesNames: string[];
   onNavigate: (route: WorkspaceRoute) => void;
   onOpenAnimal: (animalId: string) => void;
-  onToggleTask: (task: WorkspaceTask) => Promise<boolean | void> | void;
-  onCompleteBreedingTask?: (
-    task: WorkspaceTask,
-    outcome: BreedingTaskCheckoffAction
-  ) => Promise<boolean | void> | void;
-  onRecalculatePostBirthTasks?: (breedingId: string) => Promise<boolean | void> | void;
-  onSaveTask: (draft: Omit<WorkspaceTask, 'id' | 'createdAt' | 'updatedAt'>) => Promise<boolean | void> | void;
-  onDeleteTask: (id: string) => void;
-  onSaveCage: (
-    draft: Omit<CageLocation, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-  ) => Promise<boolean | void> | void;
-  onDeleteCage: (id: string) => void;
-  onAssignAnimalToCage?: (animalId: string, nextCageLabel: string) => Promise<boolean | void> | void;
-  onSaveShow: (
-    draft: Omit<ShowEvent, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-  ) => Promise<boolean | void> | void;
-  onDeleteShow: (id: string) => void;
-  onSeedSpeciesSample: (speciesName: string) => void;
-  onTogglePinSpecies: (speciesName: string) => void;
-  onSaveSpecies: (profile: SpeciesProfile) => Promise<boolean | void> | void;
-  onDeleteSpecies: (profile: SpeciesProfile) => void;
-  onDeleteSpeciesTestingData: (speciesName: string) => void;
-  onDeleteSpeciesNonTestingData: (speciesName: string) => void;
-  onDeleteAllSpeciesRecords: (speciesName: string) => void;
-  onDownloadTimestampedSpeciesBackup: (
-    speciesName: string,
-    reason?: SpeciesBackupReason
-  ) => Promise<void> | void;
-  onMigrateAnimalsSpecies: (
-    animalIds: string[],
-    targetSpecies: string,
-    options?: SpeciesMigrationOptions
-  ) => Promise<void> | void;
-  onMoveHubBlock?: (blockId: SpeciesHubBlockId, direction: 'up' | 'down' | 'top') => void;
-  onReorderHubBlocks?: (orderedIds: SpeciesHubBlockId[]) => void;
-  onExportTaskToCalendar?: (task: WorkspaceTask) => void;
-  onCopyTaskAppLink?: (task: WorkspaceTask) => void;
-  highlightedTaskId?: string | null;
-  onClearHighlightedTask?: () => void;
-  highlightedCageId?: string | null;
-  onClearHighlightedCage?: () => void;
-  onHideSummaryGrid?: () => void;
-  onLocateConflicts?: () => void;
   onOpenSettings: () => void;
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
-  onHydrateSnapshotForExport?: (
-    targetSnapshot?: WorkspaceSnapshot,
-    filterSpecies?: string
-  ) => Promise<WorkspaceSnapshot>;
-  deviceId?: string;
-  syncOperations?: SyncOperation[];
-  syncConflicts?: SyncConflictEntry[];
-  backupSyncStatus?: BackupSyncStatus | null;
-  onRescheduleTask?: (
-    task: WorkspaceTask,
-    nextDates: { startDateIso?: string; dueDateIso: string }
-  ) => Promise<boolean>;
-  onApplySmartEscalations?: (tasksToEscalate?: WorkspaceTask[]) => Promise<number>;
-  onReconcileOutboxOps?: (
-    incomingOps: SyncOperation[],
-    peerDeviceId?: string
-  ) => Promise<P2pReconciliationSummary>;
-  onResolveSyncConflict?: (conflictId: string, useSide: 'winning' | 'losing') => Promise<void>;
-  onDismissSyncConflict?: (conflictId: string) => Promise<void>;
-  onBuildLocalDeltaJson?: () => { filename: string; content: string };
   onOpenHealthReference?: (section?: 'all' | 'wikis' | 'pdfs') => void;
 }
 
 export function SpeciesDashboardScreen({
+  store,
   snapshot,
   activeData,
-  settings,
   isPinned,
-  existingSpeciesNames,
   onNavigate,
   onOpenAnimal,
-  onToggleTask,
-  onCompleteBreedingTask,
-  onRecalculatePostBirthTasks,
-  onSaveTask,
-  onDeleteTask,
-  onSaveCage,
-  onDeleteCage,
-  onAssignAnimalToCage,
-  onSaveShow,
-  onDeleteShow,
-  onSeedSpeciesSample,
-  onTogglePinSpecies,
-  onSaveSpecies,
-  onDeleteSpecies,
-  onDeleteSpeciesTestingData,
-  onDeleteSpeciesNonTestingData,
-  onDeleteAllSpeciesRecords,
-  onDownloadTimestampedSpeciesBackup,
-  onMigrateAnimalsSpecies,
-  onMoveHubBlock,
-  onReorderHubBlocks,
-  onExportTaskToCalendar,
-  onCopyTaskAppLink,
-  highlightedTaskId,
-  onClearHighlightedTask,
-  highlightedCageId,
-  onClearHighlightedCage,
-  onHideSummaryGrid,
-  onLocateConflicts,
   onOpenSettings,
   onOpenImportExportHub,
-  onHydrateSnapshotForExport,
-  deviceId = 'local-device',
-  syncOperations = EMPTY_SYNC_OPERATIONS,
-  syncConflicts = EMPTY_SYNC_CONFLICTS,
-  backupSyncStatus = null,
-  onRescheduleTask,
-  onApplySmartEscalations,
-  onReconcileOutboxOps,
-  onResolveSyncConflict,
-  onDismissSyncConflict,
-  onBuildLocalDeltaJson,
   onOpenHealthReference,
 }: SpeciesDashboardScreenProps) {
+  const {
+    onMigrateAnimalsSpecies,
+    onMoveHubBlock,
+    onReorderHubBlocks,
+    onExportTaskToCalendar,
+    onHideSummaryGrid,
+    onLocateConflicts,
+  } = bindSpeciesDashboardActions(store, snapshot);
+  const settings = snapshot.settings;
+  const existingSpeciesNames = snapshot.speciesProfiles.map((sp) => sp.name);
+  const { deviceId, syncOperations, highlightedTaskId, highlightedCageId, backupSyncStatus } = store;
+  // No conflict review reaches the hub: the shell supplies no conflicts and no review handlers.
+  const syncConflicts = EMPTY_SYNC_CONFLICTS;
+  const onResolveSyncConflict = NO_CONFLICT_REVIEW;
+  const onDismissSyncConflict = NO_CONFLICT_REVIEW;
   const {
     speciesProfile,
     animals,
@@ -396,12 +306,12 @@ export function SpeciesDashboardScreen({
   const openBinder = isAppRouteEnabled('binder') ? openBinderPreview : undefined;
 
   useEffect(() => {
-    if (!showBinderPreview || !binderOptions.includePhotos || !onHydrateSnapshotForExport) {
+    if (!showBinderPreview || !binderOptions.includePhotos) {
       setHydratedBinderSnapshot(null);
       return;
     }
     let cancelled = false;
-    void onHydrateSnapshotForExport(snapshot, speciesProfile.name).then((hydrated) => {
+    void store.hydrateSnapshotForExport(snapshot, speciesProfile.name).then((hydrated) => {
       if (!cancelled) {
         setHydratedBinderSnapshot(hydrated);
       }
@@ -409,7 +319,7 @@ export function SpeciesDashboardScreen({
     return () => {
       cancelled = true;
     };
-  }, [showBinderPreview, binderOptions.includePhotos, snapshot, speciesProfile.name, onHydrateSnapshotForExport]);
+  }, [showBinderPreview, binderOptions.includePhotos, snapshot, speciesProfile.name, store.hydrateSnapshotForExport]);
 
   const binderPreviewHtml = useMemo(() => {
     if (!showBinderPreview) return '';
@@ -449,7 +359,7 @@ export function SpeciesDashboardScreen({
       const nextIds = [...orderedBlockIds];
       const [moved] = nextIds.splice(fromIdx, 1);
       nextIds.splice(toIdx, 0, moved);
-      onReorderHubBlocks?.(nextIds);
+      onReorderHubBlocks(nextIds);
     }
     setDraggedBlockId(null);
     setDragOverBlockId(null);
@@ -865,7 +775,7 @@ export function SpeciesDashboardScreen({
     if (!taskTitle.trim()) return;
     await taskSubmitLock.runLocked(async () => {
       const linked = taskAnimalId ? herdById.get(taskAnimalId) : undefined;
-      const saved = await onSaveTask({
+      const saved = await store.saveTask({
         species: speciesProfile.name,
         title: taskTitle.trim(),
         category: taskCategory,
@@ -890,7 +800,7 @@ export function SpeciesDashboardScreen({
       const parsedStock = Number(cageFeedStockRemaining.trim());
       const parsedLow = Number(cageFeedLowThreshold.trim());
       const parsedInterval = Number(cageMaintIntervalDays.trim());
-      const saved = await onSaveCage({
+      const saved = await store.saveCage({
         species: speciesProfile.name,
         label: cageLabel.trim(),
         section: cageSection.trim(),
@@ -933,7 +843,7 @@ export function SpeciesDashboardScreen({
     const cleanLabel = editingCageLabel.trim();
     if (!cleanLabel) return;
     await cageAssignLock.runKeyLocked(`edit:${cage.id}`, async () => {
-      const saved = await onSaveCage({
+      const saved = await store.saveCage({
         id: cage.id,
         species: cage.species,
         label: cleanLabel,
@@ -960,7 +870,7 @@ export function SpeciesDashboardScreen({
   };
 
   const handleQuickAssignSelect = async (cage: CageLocation, animalId: string) => {
-    if (!animalId || !onAssignAnimalToCage) return;
+    if (!animalId) return;
     const animal = assignableAnimals.find((a) => a.id === animalId);
     if (!animal) return;
     const warning = evaluateCageAssignmentCapacityWarning({
@@ -985,26 +895,25 @@ export function SpeciesDashboardScreen({
     }
     setPendingCageAssignConfirm(null);
     await cageAssignLock.runKeyLocked(cage.id, async () => {
-      await onAssignAnimalToCage(animal.id, cage.label);
+      await store.assignAnimalToCage(animal.id, cage.label);
     });
   };
 
   const handleConfirmOverCapacityAssign = async () => {
-    if (!pendingCageAssignConfirm || !onAssignAnimalToCage) return;
+    if (!pendingCageAssignConfirm) return;
     const { cageId, cageLabel: targetLabel, animalId } = pendingCageAssignConfirm;
     await cageAssignLock.runKeyLocked(cageId, async () => {
-      await onAssignAnimalToCage(animalId, targetLabel);
+      await store.assignAnimalToCage(animalId, targetLabel);
       setPendingCageAssignConfirm(null);
     });
   };
 
   const handleUnassignFromCage = async (cageId: string, animalId: string) => {
-    if (!onAssignAnimalToCage) return;
     if (pendingCageAssignConfirm?.cageId === cageId) {
       setPendingCageAssignConfirm(null);
     }
     await cageAssignLock.runKeyLocked(`unassign:${animalId}`, async () => {
-      await onAssignAnimalToCage(animalId, '');
+      await store.assignAnimalToCage(animalId, '');
     });
   };
 
@@ -1098,7 +1007,7 @@ export function SpeciesDashboardScreen({
         .map((id) => showResultsByAnimalId[id])
         .filter((r): r is ShowAnimalResult => Boolean(r));
       const cleanResults = normalizeShowResults(rawResults, { dropEmpty: true });
-      const saved = await onSaveShow({
+      const saved = await store.saveShow({
         ...(editingShowId ? { id: editingShowId } : {}),
         species: speciesProfile.name,
         name: showName.trim(),
@@ -1185,7 +1094,7 @@ export function SpeciesDashboardScreen({
         <button
           type="button"
           aria-pressed={isPinned}
-          onClick={() => onTogglePinSpecies(speciesProfile.name)}
+          onClick={() => void store.togglePinSpeciesLanding(speciesProfile.name)}
           className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors ${
             isPinned
               ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
@@ -1219,7 +1128,7 @@ export function SpeciesDashboardScreen({
         ) : (
           <button
             type="button"
-            onClick={() => onSeedSpeciesSample(speciesProfile.name)}
+            onClick={() => store.seedSpeciesSampleData(speciesProfile.name)}
             className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1241,7 +1150,7 @@ export function SpeciesDashboardScreen({
         {totalRecordCount > 0 && (
           <button
             type="button"
-            onClick={() => onDownloadTimestampedSpeciesBackup(speciesProfile.name, 'manual')}
+            onClick={() => store.exportTimestampedSpeciesBackup(speciesProfile.name, 'manual')}
             title="Downloads timestamped .ZIP with species JSON, organized photos, and Printable Binder (.HTM)"
             className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
@@ -1327,7 +1236,7 @@ export function SpeciesDashboardScreen({
               <button
                 type="button"
                 onClick={() =>
-                  onDownloadTimestampedSpeciesBackup(
+                  store.exportTimestampedSpeciesBackup(
                     speciesProfile.name,
                     hubDeleteConfirm === 'non-testing'
                       ? 'pre-remove-non-testing'
@@ -1344,13 +1253,13 @@ export function SpeciesDashboardScreen({
               type="button"
               onClick={() => {
                 if (hubDeleteConfirm === 'testing') {
-                  onDeleteSpeciesTestingData(speciesProfile.name);
+                  void store.deleteSpeciesTestingData(speciesProfile.name);
                 } else if (hubDeleteConfirm === 'non-testing') {
-                  onDeleteSpeciesNonTestingData(speciesProfile.name);
+                  void store.deleteSpeciesNonTestingData(speciesProfile.name);
                 } else if (hubDeleteConfirm === 'remove-species') {
-                  onDeleteSpecies(speciesProfile);
+                  void store.deleteSpeciesProfile(speciesProfile);
                 } else {
-                  onDeleteAllSpeciesRecords(speciesProfile.name);
+                  void store.deleteAllSpeciesRecords(speciesProfile.name);
                 }
                 setHubDeleteConfirm(null);
               }}
@@ -1380,10 +1289,10 @@ export function SpeciesDashboardScreen({
           initialProfile={speciesProfile}
           existingNames={existingSpeciesNames}
           recordCount={totalRecordCount}
-          onSave={onSaveSpecies}
-          onDelete={onDeleteSpecies}
+          onSave={store.saveSpeciesProfile}
+          onDelete={store.deleteSpeciesProfile}
           onDownloadTimestampedBackup={(name) =>
-            onDownloadTimestampedSpeciesBackup(name, 'pre-remove-species')
+            store.exportTimestampedSpeciesBackup(name, 'pre-remove-species')
           }
           onClose={() => setShowSpeciesConfigModal(false)}
         />
@@ -1444,7 +1353,7 @@ export function SpeciesDashboardScreen({
             )}
             <button
               type="button"
-              onClick={() => onSeedSpeciesSample(speciesProfile.name)}
+              onClick={() => store.seedSpeciesSampleData(speciesProfile.name)}
               className="min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
             >
               Add Testing Data
@@ -1519,644 +1428,35 @@ export function SpeciesDashboardScreen({
 
   return (
     <div className="space-y-6">
-      {/* Compact 4-Metric Species Pulse Strip + Memo Pad Link */}
-      {showSummaryGrid ? (
-        <div className="flex flex-col lg:flex-row lg:items-stretch gap-2">
-          <div className="flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <section className="flex-1 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1">
-              {isAppRouteEnabled('herd') && (
-              <button
-                type="button"
-                onClick={() => onNavigate('herd')}
-                className="text-left px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
-              >
-                <span className="text-xs text-[var(--workspace-muted)] truncate">
-                  {speciesProfile.name} Herd
-                </span>
-                <span className="font-mono text-xs font-semibold tabular-nums whitespace-nowrap">
-                  {animals.length} ({activeHerdCount} active)
-                </span>
-              </button>
-              )}
+      <SpeciesPulseStrip
+        showSummaryGrid={showSummaryGrid}
+        onNavigate={onNavigate}
+        onHideSummaryGrid={onHideSummaryGrid}
+        onOpenHealthReference={onOpenHealthReference}
+        openBinder={openBinder}
+        speciesProfile={speciesProfile}
+        animals={animals}
+        activeHerdCount={activeHerdCount}
+        activeGestations={activeGestations}
+        openTasksCount={openTasksCount}
+        cages={cages}
+        upcomingShows={upcomingShows}
+        feedSummary={feedSummary}
+        crmSummary={crmSummary}
+        activeData={activeData}
+        settings={settings}
+      />
 
-              {isAppRouteEnabled('breeding') && (
-              <button
-                type="button"
-                onClick={() => onNavigate('breeding')}
-                className="text-left px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
-              >
-                <span className="text-xs text-[var(--workspace-muted)] truncate">
-                  {speciesProfile.birthEventLabel}s
-                </span>
-                <span className="font-mono text-xs font-semibold tabular-nums whitespace-nowrap">
-                  {activeGestations.length} active
-                </span>
-              </button>
-              )}
-
-              <div className="px-3 py-1.5 rounded-lg flex items-center justify-between gap-2">
-                <span className="text-xs text-[var(--workspace-muted)] truncate">Open Chores</span>
-                <span className="font-mono text-xs font-semibold tabular-nums">
-                  {openTasksCount}
-                </span>
-              </div>
-
-              <div className="px-3 py-1.5 rounded-lg flex items-center justify-between gap-2">
-                <span className="text-xs text-[var(--workspace-muted)] truncate">Cages / Shows</span>
-                <span className="font-mono text-xs font-semibold tabular-nums">
-                  {cages.length} / {upcomingShows.length}
-                </span>
-              </div>
-            </section>
-
-            {onHideSummaryGrid && (
-              <button
-                type="button"
-                onClick={onHideSummaryGrid}
-                className="self-end sm:self-center inline-flex items-center min-h-[24px] px-1 -mx-1 text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline whitespace-nowrap shrink-0"
-              >
-                Hide strip
-              </button>
-            )}
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-col xl:flex-row items-stretch gap-2 max-w-full">
-            {isAppRouteEnabled('bench') && (
-            <button
-              type="button"
-              onClick={() => onNavigate('bench')}
-              className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors shadow-sm"
-            >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
-                  <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                    Bench Mode
-                  </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
-                    Fast row weights, BCS &amp; trims
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-            </button>
-            )}
-
-            {isAppRouteEnabled('memo') && (
-            <button
-              type="button"
-              onClick={() => onNavigate('memo')}
-              className="bg-[var(--workspace-sage-tint)] border-2 border-[var(--workspace-sage)] hover:brightness-105 rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-all shadow-sm"
-            >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
-                  <StickyNote className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                    {speciesProfile.name} Note Pad
-                  </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
-                    Open permanent scratch pad
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-            </button>
-            )}
-
-            {isAppRouteEnabled('journal') && (
-            <button
-              type="button"
-              onClick={() => onNavigate('journal')}
-              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
-            >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
-                  <BookOpen className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                    Personal Journal
-                  </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
-                    {activeData.journalEntries.length} entr{activeData.journalEntries.length === 1 ? 'y' : 'ies'}
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-            </button>
-            )}
-
-            {isAppRouteEnabled('feed') && (
-            <button
-              type="button"
-              onClick={() => onNavigate('feed')}
-              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
-            >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
-                  <Package className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                    Feed &amp; Lot Ledger
-                  </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
-                    {feedSummary.activeBatches} active lot{feedSummary.activeBatches === 1 ? '' : 's'}
-                    {feedSummary.recallFlaggedBatches.length > 0
-                      ? ` · ${feedSummary.recallFlaggedBatches.length} flagged`
-                      : ''}
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-            </button>
-            )}
-
-            {isAppRouteEnabled('economics') && (
-            <button
-              type="button"
-              onClick={() => onNavigate('economics')}
-              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
-            >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
-                  <DollarSign className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                    Economics &amp; 4-H Ledger
-                  </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
-                    {activeData.ledgerEntries.length} ledger · {activeData.processingLogs.length} yield · {activeData.youthProjectBooks.length} 4-H
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-            </button>
-            )}
-
-            {isAppRouteEnabled('crm') && (
-            <button
-              type="button"
-              onClick={() => onNavigate('crm')}
-              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
-            >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
-                  <Users className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                    Client CRM &amp; Deposits
-                  </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
-                    {crmSummary.activeWaitlistCount} waitlist · {crmSummary.activeReservationsCount} holds
-                    {crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount > 0
-                      ? ` · ${crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount} due`
-                      : ''}
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-            </button>
-            )}
-
-            {isAppRouteEnabled('judge') && (settings.enableJudgeNotebook ||
-              activeData.judgeAssignments.length +
-                activeData.judgeClubs.length +
-                activeData.judgeExpenses.length >
-                0) && (
-              <button
-                type="button"
-                onClick={() => onNavigate('judge')}
-                className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
-              >
-                <span className="inline-flex items-center gap-2.5 min-w-0">
-                  <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
-                    <Gavel className="w-4 h-4" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                      Judge&apos;s Notebook
-                    </span>
-                    <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
-                      {activeData.judgeAssignments.length} show{activeData.judgeAssignments.length === 1 ? '' : 's'} · {activeData.judgeClubs.length} club{activeData.judgeClubs.length === 1 ? '' : 's'}
-                    </span>
-                  </span>
-                </span>
-                <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-              </button>
-            )}
-
-            {openBinder && (
-            <button
-              type="button"
-              onClick={openBinder}
-              className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
-            >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
-                  <BookOpen className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                    Printable Binder
-                  </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
-                    Print, PDF or .HTM book
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-            </button>
-            )}
-
-            {isAppRouteEnabled('healthReference') &&
-            onOpenHealthReference && (
-              <button
-                type="button"
-                onClick={() => onOpenHealthReference('all')}
-                className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors"
-              >
-                <span className="inline-flex items-center gap-2.5 min-w-0">
-                  <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
-                    <HeartPulse className="w-4 h-4" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                      Health Wikis &amp; Vet PDFs
-                    </span>
-                    <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
-                      Care guides &amp; local PDF folder
-                    </span>
-                  </span>
-                </span>
-                <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-wrap justify-end gap-2">
-          {isAppRouteEnabled('bench') && (
-          <button
-            type="button"
-            onClick={() => onNavigate('bench')}
-            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors shadow-sm"
-          >
-            <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
-                <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  Bench Mode
-                </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
-                  Fast row weights, BCS &amp; trims
-                </span>
-              </span>
-            </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-          </button>
-          )}
-
-          {isAppRouteEnabled('feed') && (
-          <button
-            type="button"
-            onClick={() => onNavigate('feed')}
-            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
-          >
-            <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
-                <Package className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  Feed &amp; Lot Ledger
-                </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
-                  {feedSummary.activeBatches} active lot{feedSummary.activeBatches === 1 ? '' : 's'}
-                </span>
-              </span>
-            </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-          </button>
-          )}
-
-          {isAppRouteEnabled('economics') && (
-          <button
-            type="button"
-            onClick={() => onNavigate('economics')}
-            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
-          >
-            <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
-                <DollarSign className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  Economics &amp; 4-H Ledger
-                </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
-                  {activeData.ledgerEntries.length} ledger · {activeData.youthProjectBooks.length} 4-H
-                </span>
-              </span>
-            </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-          </button>
-          )}
-
-          {isAppRouteEnabled('crm') && (
-          <button
-            type="button"
-            onClick={() => onNavigate('crm')}
-            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
-          >
-            <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
-                <Users className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  Client CRM &amp; Deposits
-                </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
-                  {crmSummary.activeWaitlistCount} waitlist · {crmSummary.activeReservationsCount} holds
-                  {crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount > 0
-                    ? ` · ${crmSummary.overdueReminderCount + crmSummary.dueSoonReminderCount} due`
-                    : ''}
-                </span>
-              </span>
-            </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-          </button>
-          )}
-
-          {openBinder && (
-          <button
-            type="button"
-            onClick={openBinder}
-            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
-          >
-            <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
-                <BookOpen className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  Printable Binder
-                </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
-                  Print, PDF or .HTM book
-                </span>
-              </span>
-            </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-          </button>
-          )}
-
-          {isAppRouteEnabled('memo') && (
-          <button
-            type="button"
-            onClick={() => onNavigate('memo')}
-            className="w-full sm:w-auto max-w-full bg-[var(--workspace-sage-tint)] border-2 border-[var(--workspace-sage)] hover:brightness-105 rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-all shadow-sm"
-          >
-            <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0">
-                <StickyNote className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  {speciesProfile.name} Note Pad
-                </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
-                  Open permanent scratch pad
-                </span>
-              </span>
-            </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-          </button>
-          )}
-
-          {isAppRouteEnabled('journal') && (
-          <button
-            type="button"
-            onClick={() => onNavigate('journal')}
-            className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
-          >
-            <span className="inline-flex items-center gap-2.5 min-w-0">
-              <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
-                <BookOpen className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                  Personal Journal
-                </span>
-                <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
-                  {activeData.journalEntries.length} entr{activeData.journalEntries.length === 1 ? 'y' : 'ies'}
-                </span>
-              </span>
-            </span>
-            <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-          </button>
-          )}
-
-          {isAppRouteEnabled('judge') && (settings.enableJudgeNotebook ||
-            activeData.judgeAssignments.length +
-              activeData.judgeClubs.length +
-              activeData.judgeExpenses.length >
-              0) && (
-            <button
-              type="button"
-              onClick={() => onNavigate('judge')}
-              className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
-            >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
-                  <Gavel className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                    Judge&apos;s Notebook
-                  </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight font-mono tabular-nums">
-                    {activeData.judgeAssignments.length} show{activeData.judgeAssignments.length === 1 ? '' : 's'}
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-            </button>
-          )}
-
-          {isAppRouteEnabled('healthReference') &&
-            onOpenHealthReference && (
-            <button
-              type="button"
-              onClick={() => onOpenHealthReference('all')}
-              className="w-full sm:w-auto max-w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 transition-colors"
-            >
-              <span className="inline-flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0">
-                  <HeartPulse className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-bold text-[var(--workspace-ink)] leading-tight">
-                    Health Wikis &amp; Vet PDFs
-                  </span>
-                  <span className="block text-[11px] text-[var(--workspace-muted)] leading-tight">
-                    Care guides &amp; local PDF folder
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* Needs Attention Animals Notice */}
-      {(attentionAlert.shouldShow || conflictedAnimalCount > 0) && (
-        <section
-          aria-label={`${speciesProfile.name} records needing attention`}
-          className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] rounded-2xl p-4 sm:p-5 space-y-3"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex items-start gap-2.5 min-w-0">
-              <AlertCircle
-                className="w-5 h-5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
-                aria-hidden="true"
-              />
-              <div className="space-y-0.5">
-                <h2 className="text-sm font-semibold text-[var(--workspace-ink)]">
-                  {attentionAlert.shouldShow ? (
-                    <>
-                      {attentionAlert.animals.length} {speciesProfile.name}{' '}
-                      {attentionAlert.animals.length === 1 ? 'Record Needs' : 'Records Need'}{' '}
-                      Attention
-                    </>
-                  ) : (
-                    <>
-                      {conflictedAnimalCount} {speciesProfile.name}{' '}
-                      {conflictedAnimalCount === 1 ? 'Record Has' : 'Records Have'} ID / Sex
-                      Conflicts
-                    </>
-                  )}
-                </h2>
-                <p className="text-xs text-[var(--workspace-muted)]">
-                  {attentionAlert.shouldShow
-                    ? 'Review and complete details (such as ID/tag, breed, or pedigree) or clear the flag once finished.'
-                    : 'Soft conflict warnings remain active until duplicate tattoos or parent sex mismatches are resolved.'}
-                  {attentionAlert.shouldShow && conflictedAnimalCount > 0
-                    ? ` (${activeConflictAnimalCount} active conflict${
-                        activeConflictAnimalCount === 1 ? '' : 's'
-                      }, ${conflictedAnimalCount} total conflicted)`
-                    : ''}
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 max-w-full">
-              {conflictedAnimalCount > 0 && onLocateConflicts && (
-                <button
-                  type="button"
-                  onClick={onLocateConflicts}
-                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  Locate Conflicts ({conflictedAnimalCount})
-                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-              )}
-              {isAppRouteEnabled('herd') && (
-              <button
-                type="button"
-                onClick={() => onNavigate('herd')}
-                className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-terracotta)]/50 text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
-              >
-                Open {speciesProfile.name} Herd
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-              )}
-            </div>
-          </div>
-
-          {attentionAlert.animals.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
-              {attentionAlert.animals.slice(0, 8).map((flagged) => (
-                <button
-                  key={flagged.id}
-                  type="button"
-                  onClick={() => onOpenAnimal(flagged.id)}
-                  className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
-                >
-                  <span>{flagged.name}</span>
-                  {flagged.tattoo && (
-                    <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
-                      ({flagged.tattoo})
-                    </span>
-                  )}
-                  <ArrowRight className="w-3 h-3 text-[var(--workspace-terracotta)]" aria-hidden="true" />
-                </button>
-              ))}
-              {attentionAlert.animals.length > 8 && (
-                <span className="text-xs text-[var(--workspace-muted)] px-1">
-                  +{attentionAlert.animals.length - 8} more in Herd
-                </span>
-              )}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* Over-Capacity Housing Welfare Alert */}
-      {cagesOccupancySummary.shouldShowOverCapacityAlert && (
-        <section
-          role="status"
-          aria-label={`${speciesProfile.name} cages over capacity`}
-          className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] rounded-2xl p-4 sm:p-5 space-y-2.5"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex items-start gap-2.5 min-w-0">
-              <AlertTriangle
-                className="w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0"
-                aria-hidden="true"
-              />
-              <div className="space-y-0.5">
-                <h2 className="text-sm font-semibold text-[var(--workspace-ink)] font-mono tabular-nums">
-                  {cagesOccupancySummary.totalOverCapacityCount}{' '}
-                  {speciesProfile.name}{' '}
-                  {cagesOccupancySummary.totalOverCapacityCount === 1 ? 'Cage / Pen' : 'Cages / Pens'}{' '}
-                  Over Capacity
-                </h2>
-                <p className="text-xs text-[var(--workspace-muted)]">
-                  {cagesOccupancySummary.overCapacityCages
-                    .slice(0, 4)
-                    .map((ev) => `${ev.cage.label} (${ev.ratioLabel})`)
-                    .join(' · ')}
-                  {cagesOccupancySummary.overCapacityCages.length > 4
-                    ? ` · +${cagesOccupancySummary.overCapacityCages.length - 4} more`
-                    : ''}
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                const el = document.getElementById('species-cages-block');
-                el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              }}
-              className="min-h-[36px] px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-danger)]/50 text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-            >
-              Review Cages
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        </section>
-      )}
-
+      <SpeciesAttentionAlerts
+        speciesProfile={speciesProfile}
+        attentionAlert={attentionAlert}
+        cagesOccupancySummary={cagesOccupancySummary}
+        conflictedAnimalCount={conflictedAnimalCount}
+        activeConflictAnimalCount={activeConflictAnimalCount}
+        onLocateConflicts={onLocateConflicts}
+        onOpenAnimal={onOpenAnimal}
+        onNavigate={onNavigate}
+      />
       {/* Main Reorderable Subunit Blocks */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2194,7 +1494,7 @@ export function SpeciesDashboardScreen({
                 {index > 1 && (
                   <button
                     type="button"
-                    onClick={() => onMoveHubBlock?.(blockId, 'top')}
+                    onClick={() => onMoveHubBlock(blockId, 'top')}
                     title={`Move ${blockLabelMap[blockId]} to top (#1)`}
                     aria-label={`Move ${blockLabelMap[blockId]} to top`}
                     className="min-h-[30px] min-w-[26px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
@@ -2205,7 +1505,7 @@ export function SpeciesDashboardScreen({
                 <button
                   type="button"
                   disabled={isFirst}
-                  onClick={() => onMoveHubBlock?.(blockId, 'up')}
+                  onClick={() => onMoveHubBlock(blockId, 'up')}
                   title={`Move ${blockLabelMap[blockId]} up`}
                   aria-label={`Move ${blockLabelMap[blockId]} up`}
                   className="min-h-[30px] min-w-[26px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
@@ -2215,7 +1515,7 @@ export function SpeciesDashboardScreen({
                 <button
                   type="button"
                   disabled={isLast}
-                  onClick={() => onMoveHubBlock?.(blockId, 'down')}
+                  onClick={() => onMoveHubBlock(blockId, 'down')}
                   title={`Move ${blockLabelMap[blockId]} down`}
                   aria-label={`Move ${blockLabelMap[blockId]} down`}
                   className="min-h-[30px] min-w-[26px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
@@ -2466,45 +1766,19 @@ export function SpeciesDashboardScreen({
                           syncOperations={syncOperations}
                           syncConflicts={syncConflicts}
                           backupSyncStatus={backupSyncStatus}
-                          onToggleTask={onToggleTask}
-                          onRescheduleTask={
-                            onRescheduleTask ??
-                            (async (task, nextDates) => {
-                              const res = await onSaveTask({
-                                ...task,
-                                startDateIso: nextDates.startDateIso ?? '',
-                                dueDateIso: nextDates.dueDateIso,
-                              });
-                              return res !== false;
-                            })
-                          }
-                          onApplySmartEscalations={
-                            onApplySmartEscalations ?? (async () => 0)
-                          }
-                          onDeleteTask={onDeleteTask}
+                          onToggleTask={store.toggleTaskCompleted}
+                          onRescheduleTask={store.rescheduleTask}
+                          onApplySmartEscalations={store.applySmartTaskEscalations}
+                          onDeleteTask={store.deleteTask}
                           onOpenAnimal={onOpenAnimal}
-                          onReconcileOutboxOps={
-                            onReconcileOutboxOps ??
-                            (async (ops, peerId) => ({
-                              peerDeviceId: peerId || 'peer',
-                              receivedOpsCount: ops.length,
-                              appliedOpCount: 0,
-                              taskOpsReceivedCount: ops.filter((o) => o.entity_type === 'task').length,
-                              newConflictCount: 0,
-                              newTaskConflictCount: 0,
-                              reconciledAtIso: new Date().toISOString(),
-                            }))
-                          }
+                          onReconcileOutboxOps={store.reconcileP2pOutboxOps}
                           onResolveSyncConflict={
                             onResolveSyncConflict ?? (async () => {})
                           }
                           onDismissSyncConflict={
                             onDismissSyncConflict ?? (async () => {})
                           }
-                          onBuildLocalDeltaJson={
-                            onBuildLocalDeltaJson ??
-                            (() => ({ filename: `delta_${deviceId}.json`, content: '{}' }))
-                          }
+                          onBuildLocalDeltaJson={store.buildLocalDeltaJsonPayload}
                         />
                       </Suspense>
                     </RouteErrorBoundary>
@@ -2529,7 +1803,6 @@ export function SpeciesDashboardScreen({
                           : undefined;
                         const canQuickCheckoff =
                           !t.completed &&
-                          Boolean(onCompleteBreedingTask) &&
                           Boolean(linkedBreeding && linkedBreeding.status !== 'Missed') &&
                           (isPalpationTask(t) || isBirthCheckTask(t));
                         const isRowBusy = taskToggleLock.isKeyLocked(t.id);
@@ -2554,8 +1827,10 @@ export function SpeciesDashboardScreen({
                                   type="button"
                                   disabled={isRowBusy}
                                   onClick={() => {
-                                    if (isHighlighted) onClearHighlightedTask?.();
-                                    void taskToggleLock.runKeyLocked(t.id, () => onToggleTask(t));
+                                    if (isHighlighted) store.setHighlightedTaskId(null);
+                                    void taskToggleLock.runKeyLocked(t.id, () =>
+                                      store.toggleTaskCompleted(t)
+                                    );
                                   }}
                                   aria-label={
                                     t.completed
@@ -2619,7 +1894,7 @@ export function SpeciesDashboardScreen({
                                         <span aria-hidden="true">·</span>
                                         <button
                                           type="button"
-                                          onClick={() => onClearHighlightedTask?.()}
+                                          onClick={() => store.setHighlightedTaskId(null)}
                                           className="text-[var(--workspace-sage)] font-semibold underline"
                                         >
                                           Opened from calendar (dismiss)
@@ -2628,7 +1903,7 @@ export function SpeciesDashboardScreen({
                                     )}
                                   </div>
 
-                                  {canQuickCheckoff && onCompleteBreedingTask && linkedBreeding && (
+                                  {canQuickCheckoff && linkedBreeding && (
                                     <div className="flex flex-wrap items-center gap-1.5 mt-2">
                                       {isPalpationTask(t) ? (
                                         <>
@@ -2637,7 +1912,7 @@ export function SpeciesDashboardScreen({
                                             disabled={isRowBusy}
                                             onClick={() =>
                                               void taskToggleLock.runKeyLocked(t.id, () =>
-                                                onCompleteBreedingTask(t, {
+                                                store.completeBreedingTaskWithOutcome(t, {
                                                   kind: 'palpated_positive',
                                                 })
                                               )
@@ -2652,7 +1927,7 @@ export function SpeciesDashboardScreen({
                                             disabled={isRowBusy}
                                             onClick={() =>
                                               void taskToggleLock.runKeyLocked(t.id, () =>
-                                                onCompleteBreedingTask(t, { kind: 'missed' })
+                                                store.completeBreedingTaskWithOutcome(t, { kind: 'missed' })
                                               )
                                             }
                                             className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
@@ -2694,7 +1969,7 @@ export function SpeciesDashboardScreen({
                                             disabled={isRowBusy}
                                             onClick={() =>
                                               void taskToggleLock.runKeyLocked(t.id, () =>
-                                                onCompleteBreedingTask(t, { kind: 'missed' })
+                                                store.completeBreedingTaskWithOutcome(t, { kind: 'missed' })
                                               )
                                             }
                                             className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
@@ -2721,24 +1996,22 @@ export function SpeciesDashboardScreen({
                                     <CalendarPlus className="w-4 h-4" />
                                   </button>
                                 )}
-                                {onCopyTaskAppLink && (
-                                  <button
-                                    type="button"
-                                    onClick={() => onCopyTaskAppLink(t)}
-                                    title="Copy direct app link for calendar event"
-                                    aria-label={`Copy app link for ${displayTitle}`}
-                                    className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-                                  >
-                                    <Link2 className="w-4 h-4" />
-                                  </button>
-                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => void store.copyTaskAppLink(t)}
+                                  title="Copy direct app link for calendar event"
+                                  aria-label={`Copy app link for ${displayTitle}`}
+                                  className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                                >
+                                  <Link2 className="w-4 h-4" />
+                                </button>
                                 <button
                                   type="button"
                                   onClick={() => {
                                     if (activeBirthCheckoffTaskId === t.id) {
                                       setActiveBirthCheckoffTaskId(null);
                                     }
-                                    onDeleteTask(t.id);
+                                    store.deleteTask(t.id);
                                   }}
                                   aria-label={`Delete chore ${displayTitle}`}
                                   className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
@@ -2748,12 +2021,12 @@ export function SpeciesDashboardScreen({
                               </div>
                             </div>
 
-                            {isBirthTrayOpen && onCompleteBreedingTask && (
+                            {isBirthTrayOpen && (
                               <form
                                 onSubmit={(e) => {
                                   e.preventDefault();
                                   void taskToggleLock.runKeyLocked(t.id, async () => {
-                                    const res = await onCompleteBreedingTask(t, {
+                                    const res = await store.completeBreedingTaskWithOutcome(t, {
                                       kind: 'birth_recorded',
                                       actualBirthDateIso: quickBirthDateIso || today,
                                       liveCount: Math.max(0, Math.round(Number(quickLiveCount) || 0)),
@@ -2934,13 +2207,13 @@ export function SpeciesDashboardScreen({
                                   ? ` · ${b.liveCount} live ${speciesProfile.offspringLabel}s`
                                   : ''}
                               </div>
-                              {staleCount > 0 && onRecalculatePostBirthTasks && (
+                              {staleCount > 0 && (
                                 <button
                                   type="button"
                                   disabled={breedingRecalcLock.isKeyLocked(b.id)}
                                   onClick={() =>
                                     void breedingRecalcLock.runKeyLocked(b.id, () =>
-                                      onRecalculatePostBirthTasks(b.id)
+                                      store.recalculateBreedingPostBirthTasks(b.id)
                                     )
                                   }
                                   className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
@@ -3250,12 +2523,12 @@ export function SpeciesDashboardScreen({
                       assignableAnimals={assignableAnimals}
                       boardModel={facilityBoardModel}
                       highlightedCageId={highlightedCageId}
-                      onClearHighlightedCage={onClearHighlightedCage}
+                      onClearHighlightedCage={() => store.setHighlightedCageId(null)}
                       onOpenAnimal={onOpenAnimal}
-                      onSaveCage={onSaveCage}
-                      onDeleteCage={onDeleteCage}
-                      onAssignAnimalToCage={onAssignAnimalToCage}
-                      onSaveTask={onSaveTask}
+                      onSaveCage={store.saveCage}
+                      onDeleteCage={store.deleteCage}
+                      onAssignAnimalToCage={store.assignAnimalToCage}
+                      onSaveTask={store.saveTask}
                       onPrintCageCardsForAnimals={handlePrintCageCardsForAnimals}
                       feedBatches={feedBatches}
                       onOpenFeedLedger={() => onNavigate('feed')}
@@ -3342,7 +2615,7 @@ export function SpeciesDashboardScreen({
                                               </span>
                                             ) : null}
                                           </button>
-                                          {onAssignAnimalToCage && (
+                                          {(
                                             <button
                                               type="button"
                                               disabled={unassignBusy}
@@ -3389,7 +2662,7 @@ export function SpeciesDashboardScreen({
                                     if (pendingCageAssignConfirm?.cageId === c.id) {
                                       setPendingCageAssignConfirm(null);
                                     }
-                                    onDeleteCage(c.id);
+                                    store.deleteCage(c.id);
                                   }}
                                   aria-label={`Remove location ${c.label}`}
                                   title={`Remove ${c.label}`}
@@ -3451,7 +2724,7 @@ export function SpeciesDashboardScreen({
                               </div>
                             )}
 
-                            {onAssignAnimalToCage && candidateAnimals.length > 0 && (
+                            {candidateAnimals.length > 0 && (
                               <div className="flex flex-wrap items-center gap-2">
                                 <div className="relative flex-1 min-w-[200px] max-w-sm">
                                   <UserPlus
@@ -3674,7 +2947,7 @@ export function SpeciesDashboardScreen({
                               </button>
                               <button
                                 type="button"
-                                onClick={() => onDeleteShow(s.id)}
+                                onClick={() => store.deleteShow(s.id)}
                                 aria-label={`Remove ${s.name}`}
                                 className="h-[34px] w-[34px] min-h-[24px] min-w-[24px] shrink-0 rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                               >
@@ -3934,15 +3207,15 @@ export function SpeciesDashboardScreen({
           assignableAnimals={assignableAnimals}
           boardModel={facilityBoardModel}
           highlightedCageId={highlightedCageId}
-          onClearHighlightedCage={onClearHighlightedCage}
+          onClearHighlightedCage={() => store.setHighlightedCageId(null)}
           onOpenAnimal={(animalId) => {
             setShowFullFacilityBoard(false);
             onOpenAnimal(animalId);
           }}
-          onSaveCage={onSaveCage}
-          onDeleteCage={onDeleteCage}
-          onAssignAnimalToCage={onAssignAnimalToCage}
-          onSaveTask={onSaveTask}
+          onSaveCage={store.saveCage}
+          onDeleteCage={store.deleteCage}
+          onAssignAnimalToCage={store.assignAnimalToCage}
+          onSaveTask={store.saveTask}
           onPrintCageCardsForAnimals={handlePrintCageCardsForAnimals}
           feedBatches={feedBatches}
           onOpenFeedLedger={() => {
@@ -4140,11 +3413,11 @@ export function SpeciesDashboardScreen({
               closeShowEditor();
             }
           }}
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center kb-overlay overflow-y-auto"
         >
           <form
             onSubmit={submitShow}
-            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl max-h-[92dvh] flex flex-col overflow-hidden shadow-xl"
+            className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-92 flex flex-col overflow-hidden shadow-xl"
           >
             <div className="px-5 py-4 border-b border-[var(--workspace-border)] flex items-center justify-between gap-3">
               <div>
@@ -4788,47 +4061,12 @@ export function SpeciesDashboardScreen({
         </div>
       )}
 
-      {/* E-Leg Certificate Full-Screen Lightbox */}
       {eLegLightbox && (
-        <div
-          ref={eLegLightboxRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-label={eLegLightbox.title}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeELegLightbox();
-          }}
-          className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
-        >
-          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
-            <div className="px-4 py-3 border-b border-[var(--workspace-border)] flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <div className="text-sm font-semibold truncate">{eLegLightbox.title}</div>
-                {eLegLightbox.subtitle && (
-                  <div className="text-xs text-[var(--workspace-muted)] truncate">
-                    {eLegLightbox.subtitle}
-                  </div>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={closeELegLightbox}
-                aria-label="Close certificate preview"
-                className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-4 bg-black/15 flex items-center justify-center max-h-[76dvh]">
-              <img
-                src={eLegLightbox.imageUrl}
-                alt={eLegLightbox.title}
-                className="max-h-[70dvh] w-auto object-contain rounded-lg"
-              />
-            </div>
-          </div>
-        </div>
+        <CertificateLightbox
+          eLegLightbox={eLegLightbox}
+          closeELegLightbox={closeELegLightbox}
+          eLegLightboxRef={eLegLightboxRef}
+        />
       )}
     </div>
   );

@@ -47,6 +47,21 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    # Three bumps here are decisions rather than routine updates, because `deploy-pages.yml` is the
+    # live publishing path: `verify:pages-publication` pins `configure-pages@v5`,
+    # `upload-pages-artifact@v3` and `deploy-pages@v4` on purpose, so a lone major bump fails a gate
+    # that exists to keep production publishing intact. Moving them means moving the pin, the
+    # workflow and the publication check together, in a change the owner asks for.
+    ignore:
+      - dependency-name: 'actions/configure-pages'
+        update-types:
+          - version-update:semver-major
+      - dependency-name: 'actions/upload-pages-artifact'
+        update-types:
+          - version-update:semver-major
+      - dependency-name: 'actions/deploy-pages'
+        update-types:
+          - version-update:semver-major
     groups:
       actions-minor:
         patterns:

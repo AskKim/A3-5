@@ -87,7 +87,7 @@
       "type": "REUSABLE",
       "phase": "A",
       "runners": ["ai-studio", "freebuff"],
-      "instruction": "read-only multi-agent rule audit (drift, invariant coverage, citation integrity, per-request context cost); writes `reports/agent-optimization-audit.md` plus one `_triage.md` line and edits no rule file",
+      "instruction": "read-only multi-agent rule audit (drift, invariant coverage including scoped carriers, claim/concurrency safety, citation integrity, per-request context cost read from the gate's own budget, gate holes); may run `npm run rules:load` and `npm run verify:agent-config` as evidence; writes `reports/agent-optimization-audit.md` plus one `_triage.md` line and edits no rule file",
       "description": "Rule-file drift and multi-agent readiness audit."
     },
     {
@@ -126,6 +126,26 @@
       "runners": ["ai-studio", "freebuff"],
       "instruction": "read-only behaviour audit (domain golden values, expectation churn, upgrade from the last shipped schema); writes `reports/regression-audit.md` plus one `_triage.md` line and edits no source",
       "description": "Domain correctness and upgrade-path regression audit."
+    },
+    {
+      "id": "platform-check",
+      "file": "run/platform-check.md",
+      "type": "REUSABLE",
+      "phase": "B",
+      "runners": ["antigravity", "freebuff"],
+      "instruction": "capability matrix, installed-client upgrade, native back/print and the iOS routing row",
+      "description": "Shell and installed-PWA behaviour check.",
+      "report": "reports/platform-audit.md"
+    },
+    {
+      "id": "data-lifecycle",
+      "file": "run/data-lifecycle.md",
+      "type": "REUSABLE",
+      "phase": "B",
+      "runners": ["antigravity", "freebuff"],
+      "instruction": "erase completeness, quota recovery, dual-engine parity and retention",
+      "description": "Data erase, quota and storage-engine parity audit.",
+      "report": "reports/data-lifecycle.md"
     },
     {
       "id": "release-check-p1",
@@ -240,6 +260,17 @@
       "description": "Phase-B release sanity check."
     },
     {
+      "id": "release-recovery",
+      "file": "run/release-recovery.md",
+      "type": "REUSABLE",
+      "phase": "B",
+      "runners": ["antigravity", "freebuff"],
+      "track": "release",
+      "instruction": "rollback anchors, forward-only site/tag/APK routes, hotfix and backport plan; owner rows HUM-12/13",
+      "description": "Rollback anchors and hotfix plan before publishing.",
+      "report": "reports/release-recovery.md"
+    },
+    {
       "id": "release-plan",
       "file": "run/release-plan.md",
       "type": "REUSABLE",
@@ -250,5 +281,39 @@
       "instruction": "release cut, post-deploy smoke test, human-only sign-off that is listed rather than performed",
       "description": "Final release plan and sign-off."
     }
-  ]
+  ],
+  "coverage": {
+    "reports": {
+      "a11y-setup": ["reports/a11y-baseline.md"],
+      "a11y-check": ["reports/a11y-check.md"],
+      "ci-guide": ["reports/ci-health.md"],
+      "platform-check": ["reports/platform-audit.md"],
+      "data-lifecycle": ["reports/data-lifecycle.md"],
+      "release-recovery": ["reports/release-recovery.md"]
+    },
+    "triage": {
+      "AGENT-OPT": ["agent-optimization-audit"],
+      "A11Y": ["a11y-check"],
+      "CI": ["ci-guide"],
+      "CRAWL": ["crawl-setup", "crawl-guide"],
+      "DATA": ["data-lifecycle"],
+      "MEMORY": ["memory-audit"],
+      "PLATFORM": ["platform-check"],
+      "REGRESSION": ["regression-check"],
+      "SECURITY": ["security-check"],
+      "SECURITY-BASELINE": ["security-setup"],
+      "SPAGHETTI": ["spaghetti-audit"]
+    },
+    "staleDays": 30,
+    "excludedGates": {
+      "handoff:list": "Helper that prints plans and their blockers; no step runs it, and no gate depends on it.",
+      "improvements:id": "Id-claim helper run before writing an entry, not a verification gate.",
+      "indexnow": "Manual sitemap submission after a deploy; explicitly not a gate in scripts/README.md.",
+      "regen:entries": "Ledger renderer used by regen:ledgers and the entries index; it writes, it does not verify.",
+      "relock:boot": "Boot-lock pinning tool, run only after a sanctioned boot-entry edit.",
+      "sites:stage": "Build staging for the Sites upload, not a check.",
+      "verify:build": "Aggregate of build, verify:chunks, verify:hidden-omission and verify:reflow-browser; the steps run those parts directly.",
+      "verify:hidden-builds": "Deliberately outside verify and CI by design (scripts/README.md): a three-build experiment, not a release gate."
+    }
+  }
 }

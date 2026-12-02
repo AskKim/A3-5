@@ -58,6 +58,7 @@ import {
 } from './domain/healthReference';
 import { isSameSpecies, normalizeCalendarSyncSettings } from './domain/models';
 import { useWorkspaceStore, WorkspaceRoute } from './hooks/useWorkspaceStore';
+import { useKeyboardInset } from './hooks/useKeyboardInset';
 import type { StorageAdapter } from './storage/storageAdapter';
 import { useDeviceCapability } from './storage/deviceCapabilityDetector';
 import { usePwaUpdateStatus } from './storage/pwaUpdateManager';
@@ -102,6 +103,9 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   const [showHerdSpeciesPicker, setShowHerdSpeciesPicker] = useState(false);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
+  // Publishes the on-screen keyboard's covered height as `--kb-inset`; the sheet utilities in
+  // `src/index.css` subtract it, because Safari ignores `interactive-widget=resizes-content`.
+  useKeyboardInset();
   const [showHelpDocs, setShowHelpDocs] = useState(false);
   // Narrow phones (< 360px) fold the secondary header actions into this disclosure so the
   // wordmark keeps its space instead of being squeezed out of the toolbar.
@@ -469,7 +473,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   if (store.isLoading) {
     return (
-      <main className="min-h-screen bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex items-center justify-center p-6">
+      <main className="min-h-dvh bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-3">
           <div className="h-5 w-44 rounded bg-[var(--workspace-subtle)]" />
           <div className="h-4 w-64 rounded bg-[var(--workspace-subtle)]" />
@@ -483,7 +487,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   if (!store.snapshot || !store.activeSpeciesData) {
     return (
-      <main className="min-h-screen bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex items-center justify-center p-6">
+      <main className="min-h-dvh bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-4">
           <h1 className="font-display text-lg font-semibold">
             Local Database Recovery Needed
@@ -641,7 +645,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   return (
     <PlatformBridgeProvider bridge={activeBridge}>
-    <div className="min-h-screen overflow-x-clip bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex flex-col pb-16 md:pb-8">
+    <div className="min-h-dvh overflow-x-clip bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex flex-col safe-area-content">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[var(--workspace-sage)] focus:text-[var(--workspace-on-sage)] focus:text-xs focus:font-semibold"
@@ -650,7 +654,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       </a>
 
       {/* 3-Zone Top Navigation Bar */}
-      <header className="sticky top-0 z-30 h-14 w-full bg-[var(--workspace-surface)]/95 backdrop-blur-md border-b border-[var(--workspace-border)] px-3 sm:px-6 flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
+      <header className="sticky top-0 z-30 min-h-14 safe-area-top safe-area-header w-full bg-[var(--workspace-surface)]/95 backdrop-blur-md border-b border-[var(--workspace-border)] flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="./"
@@ -924,7 +928,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-6 pt-5 space-y-5 focus:outline-none"
+        className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-3 sm:px-6 safe-area-inline pt-5 space-y-5 focus:outline-none"
       >
         {/* Page-level <h1> + route title/focus chrome for screens with no heading of their own */}
         <RouteHeading
@@ -1862,11 +1866,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       {/* Mobile Pocket-First Bottom Navigation Bar (< 768px) */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 h-14 bg-[var(--workspace-surface)]/95 backdrop-blur-md border-t border-[var(--workspace-border)] grid grid-cols-6 items-center"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 safe-area-nav safe-area-bottom safe-area-inline bg-[var(--workspace-surface)]/95 backdrop-blur-md border-t border-[var(--workspace-border)] grid grid-cols-6 items-center"
       >
         {(
           [
-            [ROUTES.home, 'Species', Home],
+            [ROUTES.home, 'Home', Home],
             [ROUTES.dashboard, 'Workspace', CalendarCheck],
             [ROUTES.herd, 'Herd', ListFilter],
             [ROUTES.breeding, 'Breeding', Sparkles],

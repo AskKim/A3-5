@@ -30,12 +30,13 @@ import { clientsClaim } from 'workbox-core';
 import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
 import { CacheFirst } from 'workbox-strategies';
+import { shareInboxKey } from './domain/shareTargetInbox';
 import {
-  SHARE_INBOX_CACHE,
-  SHARE_INBOX_NAME_HEADER,
-  SHARE_INBOX_SLOTS,
-  shareInboxKey,
-} from './domain/shareTargetInbox';
+  SHARE_INTAKE_MESSAGE_TYPE,
+  describeShareIntake,
+  intakeSharedFiles,
+  type ShareIntakeResult,
+} from './domain/shareTargetIntake';
 import { isRouteLandingPath, routeNameFromPathname } from './domain/routePaths';
 
 interface ServiceWorkerFetchEventLike extends Event {
@@ -75,49 +76,76 @@ function inboxKey(slot: number): string {
 const SHARE_INBOX_MAX_FILE_BYTES = 150 * 1024 * 1024;
 const SHARE_INBOX_MAX_TOTAL_BYTES = 300 * 1024 * 1024;
 
-/** Parks the shared files the browser posted to the manifest's share target action. */
-async function parkSharedFiles(request: Request): Promise<void> {
-  const form = await request.formData();
-  let acceptedBytes = 0;
-  const files = form.getAll('files').filter((entry): entry is File => {
-    if (!(entry instanceof File)) return false;
-    if (entry.size > SHARE_INBOX_MAX_FILE_BYTES) return false;
-    if (acceptedBytes + entry.size > SHARE_INBOX_MAX_TOTAL_BYTES) return false;
-    acceptedBytes += entry.size;
-    return true;
-  });
-  if (files.length === 0) return;
-  const cache = await caches.open(SHARE_INBOX_CACHE);
-  await Promise.all(
-    files.slice(0, SHARE_INBOX_SLOTS).map((file, slot) =>
-      cache.put(
-        inboxKey(slot),
-        new Response(file, {
-          headers: {
-            'content-type': file.type || 'application/octet-stream',
-            [SHARE_INBOX_NAME_HEADER]: encodeURIComponent(file.name),
-          },
-        })
-      )
-    )
-  );
+/**
+ * Posts the outcome to every open client, so a tab that is already running can react without a
+ * reload. Delivery is best-effort by design: the console line is the durable record, and one dead
+ * client must not stop the others from hearing about the share.
+ */
+async function notifyShareIntake(result: ShareIntakeResult): Promise<void> {
+  const clients = (
+    self as unknown as {
+      clients?: {
+        matchAll(options?: { includeUncontrolled?: boolean }): Promise<
+          Array<{ postMessage(message: unknown): void }>
+        >;
+      };
+    }
+  ).clients;
+  if (!clients) return;
+  try {
+    const openClients = await clients.matchAll({ includeUncontrolled: true });
+    for (const client of openClients) {
+      try {
+        client.postMessage({ type: SHARE_INTAKE_MESSAGE_TYPE, result });
+      } catch {
+        // A client that went away mid-post is not a reason to lose the share.
+      }
+    }
+  } catch {
+    // No clients list to read: nothing to notify, nothing to fail.
+  }
+}
+
+/**
+ * Takes the shared body, parks what it accepts, and reports the outcome to the console and to every
+ * open page. Never throws: the caller still has to answer with the redirect, and a share that
+ * cannot be stored must land on the import hub saying so rather than on an error page.
+ */
+async function handleSharedFiles(request: Request): Promise<void> {
+  let result: ShareIntakeResult;
+  try {
+    result = await intakeSharedFiles(request, {
+      openCache: (name) => caches.open(name),
+      keyForSlot: (slot) => inboxKey(slot),
+      maxFileBytes: SHARE_INBOX_MAX_FILE_BYTES,
+      maxTotalBytes: SHARE_INBOX_MAX_TOTAL_BYTES,
+    });
+  } catch {
+    // The intake reports its own failures; this is the seam if it ever stops doing that.
+    result = { status: 'rejected', reason: 'storage-failure' };
+  }
+  const line = describeShareIntake(result);
+  const rendered = `[sw] ${line.message}`;
+  if (line.level === 'error') console.error(rendered);
+  else if (line.level === 'warn') console.warn(rendered);
+  else console.info(rendered);
+  await notifyShareIntake(result);
 }
 
 self.addEventListener('fetch', (event) => {
   const fetchEvent = event as ServiceWorkerFetchEventLike;
   const { request } = fetchEvent;
+  // A non-POST is not a share: the manifest declares `method: POST`, so anything else is somebody
+  // else's request and is left to the network untouched. Silent by decision, not by default.
   if (request.method !== 'POST') return;
   // Only the manifest's share target posts to the app root; other POSTs are none of our business.
   if (new URL(request.url).pathname !== new URL('./', workerSelf().registration.scope).pathname)
     return;
   fetchEvent.respondWith(
     (async () => {
-      try {
-        await parkSharedFiles(request);
-      } catch {
-        // A malformed or oversized body must not strand the user on an error page: the redirect
-        // below still lands on the import hub, which simply finds an empty inbox.
-      }
+      await handleSharedFiles(request);
+      // Keep the 303 whatever happened above: a refused share must still land on the import hub,
+      // where the notice from `handleSharedFiles` explains why the inbox is empty.
       return Response.redirect(new URL('./?route=importExport&shared=1', request.url).toString(), 303);
     })()
   );

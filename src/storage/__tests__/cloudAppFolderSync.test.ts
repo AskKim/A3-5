@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CloudDeltaChunkBundle,
   CloudRemoteFileEntry,
@@ -14,15 +14,22 @@ import {
   clearCloudSyncMemoryToken,
   CloudSyncTransport,
   CloudSyncTransportError,
+  consumeCloudOAuthPkceCallback,
+  createGoogleDriveAppFolderTransport,
+  createOneDriveAppRootTransport,
   getCloudSyncClientState,
   getCloudSyncMemoryToken,
   hasCloudSyncMemoryToken,
   resetPersistedCloudCircuitBreaker,
   runCloudAppFolderSync,
   setCloudSyncMemoryToken,
+  startCloudOAuthPkceRedirect,
   updatePersistedCloudSyncSettings,
 } from '../cloudAppFolderSync';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import type { Mock } from 'vitest';
+
+type FetchArgs = [string, RequestInit | undefined];
 
 function createMemoryStorage(): Storage {
   const map = new Map<string, string>();
@@ -376,5 +383,545 @@ describe('storage/cloudAppFolderSync — memory-only tokens, chunk checkpoints &
     expect(res.ok).toBe(false);
     expect(res.circuitBreakerTripped).toBe(false);
     expect(hasCloudSyncMemoryToken('google_drive')).toBe(false);
+  });
+});
+
+describe('storage/cloudAppFolderSync — real provider transports', () => {
+  let memoryLocalStorage: Storage;
+  let memorySessionStorage: Storage;
+
+  beforeEach(() => {
+    memoryLocalStorage = createMemoryStorage();
+    memorySessionStorage = createMemoryStorage();
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: memoryLocalStorage,
+      configurable: true,
+    });
+    Object.defineProperty(globalThis, 'sessionStorage', {
+      value: memorySessionStorage,
+      configurable: true,
+    });
+    clearAllCloudSyncState();
+  });
+
+  afterEach(() => {
+    clearAllCloudSyncState();
+    vi.unstubAllGlobals();
+  });
+
+  function stubFetchJson(body: unknown, status = 200) {
+    const mock = vi.fn(async (..._args: FetchArgs) =>
+      new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+    );
+    vi.stubGlobal('fetch', mock);
+    return mock;
+  }
+
+  it('refuses to call Google Drive or OneDrive without a memory-only token', async () => {
+    const fetchMock = stubFetchJson({ files: [] });
+    const drive = createGoogleDriveAppFolderTransport();
+    const oneDrive = createOneDriveAppRootTransport();
+
+    for (const [transport, provider, reason] of [
+      [drive, 'google_drive', 'Google Drive AppFolder access token is missing.'],
+      [oneDrive, 'onedrive', 'OneDrive AppRoot access token is missing.'],
+    ] as const) {
+      await expect(transport.listFiles()).rejects.toMatchObject({
+        name: 'CloudSyncTransportError',
+        provider,
+        classification: { kind: 'auth_expired_401', isAuthExpired: true, status: 401 },
+      });
+      expect(reason).toContain(provider === 'onedrive' ? 'OneDrive' : 'Google Drive');
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('lists Google Drive app-folder files, dropping rows without an id or name', async () => {
+    setCloudSyncMemoryToken('google_drive', 'drive-token');
+    const fetchMock = stubFetchJson({
+      files: [
+        { id: 'f1', name: 'cp-delta-a.json', size: '42', modifiedTime: '2026-11-23T10:00:00Z' },
+        { id: 'f2', name: 'cp-delta-b.json', size: 'not-a-number' },
+        { id: 'f3' },
+        { name: 'no-id.json' },
+      ],
+    });
+
+    const files = await createGoogleDriveAppFolderTransport().listFiles();
+
+    expect(files).toEqual([
+      { id: 'f1', name: 'cp-delta-a.json', sizeBytes: 42, modifiedAtIso: '2026-11-23T10:00:00Z' },
+      { id: 'f2', name: 'cp-delta-b.json', sizeBytes: undefined, modifiedAtIso: undefined },
+    ]);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain('spaces=appDataFolder');
+    expect(url).toContain('pageSize=200');
+    expect(init?.method).toBe('GET');
+    expect(init?.headers).toMatchObject({ Authorization: 'Bearer drive-token' });
+  });
+
+  it('downloads Google Drive file text through the encoded media URL', async () => {
+    setCloudSyncMemoryToken('google_drive', 'drive-token');
+    const mock = vi.fn(async (..._args: FetchArgs) => new Response('{"format":"chunk"}', { status: 200 }));
+    vi.stubGlobal('fetch', mock);
+
+    const text = await createGoogleDriveAppFolderTransport().downloadFileText({
+      id: 'folder/file 1',
+      name: 'cp-delta-a.json',
+    });
+
+    expect(text).toBe('{"format":"chunk"}');
+    const [url, init] = mock.mock.calls[0];
+    expect(url).toBe(
+      'https://www.googleapis.com/drive/v3/files/folder%2Ffile%201?alt=media'
+    );
+    expect(init?.method).toBe('GET');
+  });
+
+  it('creates a Google Drive file with a multipart body and falls back to the file name', async () => {
+    setCloudSyncMemoryToken('google_drive', 'drive-token');
+    const fetchMock = stubFetchJson({ id: 'created-1', size: '0' });
+
+    const created = await createGoogleDriveAppFolderTransport().uploadJsonFile(
+      'cp-delta-a.json',
+      '{"ops":[]}'
+    );
+
+    expect(created).toEqual({
+      id: 'created-1',
+      name: 'cp-delta-a.json',
+      sizeBytes: undefined,
+      modifiedAtIso: undefined,
+    });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toContain('uploadType=multipart');
+    expect(init?.method).toBe('POST');
+    const contentType = (init?.headers as Record<string, string>)['Content-Type'];
+    const boundary = contentType.replace('multipart/related; boundary=', '');
+    const body = String(init?.body);
+    expect(body).toContain(`--${boundary}`);
+    expect(body).toContain('"parents":["appDataFolder"]');
+    expect(body).toContain('"name":"cp-delta-a.json"');
+    expect(body).toContain('{"ops":[]}');
+    expect(body.endsWith(`--${boundary}--`)).toBe(true);
+  });
+
+  it('patches an existing Google Drive file and keeps its id and name when the reply is empty', async () => {
+    setCloudSyncMemoryToken('google_drive', 'drive-token');
+    const fetchMock = stubFetchJson({});
+
+    const updated = await createGoogleDriveAppFolderTransport().uploadJsonFile(
+      'cp-delta-a.json',
+      '{"ops":[1]}',
+      'existing-9'
+    );
+
+    expect(updated).toEqual({
+      id: 'existing-9',
+      name: 'cp-delta-a.json',
+      sizeBytes: undefined,
+      modifiedAtIso: undefined,
+    });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(
+      'https://www.googleapis.com/upload/drive/v3/files/existing-9?uploadType=media&fields=id,name,size,modifiedTime'
+    );
+    expect(init?.method).toBe('PATCH');
+    expect(init?.body).toBe('{"ops":[1]}');
+  });
+
+  it('deletes Google Drive files through the encoded file id', async () => {
+    setCloudSyncMemoryToken('google_drive', 'drive-token');
+    const fetchMock = vi.fn(async (..._args: FetchArgs) => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await createGoogleDriveAppFolderTransport().deleteFile({ id: 'a b', name: 'x.json' });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('https://www.googleapis.com/drive/v3/files/a%20b');
+    expect(init?.method).toBe('DELETE');
+  });
+
+  it('classifies Google Drive write and read failures from the response body', async () => {
+    setCloudSyncMemoryToken('google_drive', 'drive-token');
+    const drive = createGoogleDriveAppFolderTransport();
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{"error":"quota failed"}', { status: 403 }))
+    );
+    await expect(drive.uploadJsonFile('a.json', '{}')).rejects.toMatchObject({
+      provider: 'google_drive',
+      classification: { kind: 'quota_exceeded_403', isQuotaBreakerTrigger: true },
+    });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{"error":"insufficientPermissions"}', { status: 403 }))
+    );
+    await expect(drive.listFiles()).rejects.toMatchObject({
+      classification: { kind: 'forbidden_403_other', isQuotaBreakerTrigger: false },
+    });
+
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 503 })));
+    await expect(drive.downloadFileText({ id: 'f1', name: 'a.json' })).rejects.toMatchObject({
+      classification: { kind: 'network_or_server', status: 503 },
+    });
+  });
+
+  it('still classifies a failure whose body cannot be read', async () => {
+    setCloudSyncMemoryToken('google_drive', 'drive-token');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        ({
+          ok: false,
+          status: 401,
+          headers: { get: () => null },
+          text: async () => {
+            throw new Error('stream already consumed');
+          },
+        }) as unknown as Response
+      )
+    );
+
+    await expect(createGoogleDriveAppFolderTransport().listFiles()).rejects.toMatchObject({
+      classification: { kind: 'auth_expired_401', isAuthExpired: true },
+    });
+  });
+
+  it('lists, downloads, uploads and deletes OneDrive AppRoot files', async () => {
+    setCloudSyncMemoryToken('onedrive', 'od-token');
+    const oneDrive = createOneDriveAppRootTransport();
+
+    const listMock = stubFetchJson({
+      value: [
+        { id: 'i1', name: 'cp-delta.json', size: 128, lastModifiedDateTime: '2026-11-23T09:00:00Z' },
+        { id: 'i2', name: 'cp-delta-2.json', size: '128' },
+        { name: 'no-id.json' },
+      ],
+    });
+    expect(await oneDrive.listFiles()).toEqual([
+      { id: 'i1', name: 'cp-delta.json', sizeBytes: 128, modifiedAtIso: '2026-11-23T09:00:00Z' },
+      { id: 'i2', name: 'cp-delta-2.json', sizeBytes: undefined, modifiedAtIso: undefined },
+    ]);
+    expect(String(listMock.mock.calls[0][0])).toContain('special/approot/children');
+
+    const downloadMock = vi.fn(async (..._args: FetchArgs) => new Response('{"a":1}', { status: 200 }));
+    vi.stubGlobal('fetch', downloadMock);
+    expect(await oneDrive.downloadFileText({ id: 'i 1', name: 'cp-delta.json' })).toBe('{"a":1}');
+    expect(String(downloadMock.mock.calls[0][0])).toBe(
+      'https://graph.microsoft.com/v1.0/me/drive/items/i%201/content'
+    );
+
+    const uploadMock = stubFetchJson({ id: 'up-1', size: 64 });
+    expect(await oneDrive.uploadJsonFile('cp delta.json', '{"ops":[]}')).toEqual({
+      id: 'up-1',
+      name: 'cp delta.json',
+      sizeBytes: 64,
+      modifiedAtIso: undefined,
+    });
+    const [uploadUrl, uploadInit] = uploadMock.mock.calls[0];
+    expect(uploadUrl).toBe(
+      'https://graph.microsoft.com/v1.0/me/drive/special/approot:/cp%20delta.json:/content'
+    );
+    expect(uploadInit?.method).toBe('PUT');
+    expect(uploadInit?.body).toBe('{"ops":[]}');
+
+    const deleteMock = vi.fn(async (..._args: FetchArgs) => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', deleteMock);
+    await oneDrive.deleteFile({ id: 'i 1', name: 'cp-delta.json' });
+    const [deleteUrl, deleteInit] = deleteMock.mock.calls[0];
+    expect(deleteUrl).toBe('https://graph.microsoft.com/v1.0/me/drive/items/i%201');
+    expect(deleteInit?.method).toBe('DELETE');
+  });
+
+  it('reports a OneDrive permission denial as a plain forbidden response', async () => {
+    setCloudSyncMemoryToken('onedrive', 'od-token');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{"error":"accessNotConfigured"}', { status: 403 }))
+    );
+
+    await expect(
+      createOneDriveAppRootTransport().uploadJsonFile('a.json', '{}')
+    ).rejects.toMatchObject({
+      provider: 'onedrive',
+      classification: { kind: 'forbidden_403_other', isQuotaBreakerTrigger: false },
+    });
+  });
+
+  it('fails fast without a fetch runtime and aborts a request that never answers', async () => {
+    setCloudSyncMemoryToken('google_drive', 'drive-token');
+    vi.stubGlobal('fetch', undefined);
+    await expect(createGoogleDriveAppFolderTransport().listFiles()).rejects.toThrow(
+      'Fetch API is unavailable in this runtime.'
+    );
+
+    vi.useFakeTimers();
+    try {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(
+          (..._args: FetchArgs) =>
+            new Promise<Response>((_resolve, reject) => {
+              const signal = _args[1]?.signal;
+              signal?.addEventListener('abort', () => reject(new Error('request aborted')));
+            })
+        )
+      );
+      const pending = createGoogleDriveAppFolderTransport().listFiles();
+      const settled = expect(pending).rejects.toThrow('request aborted');
+      await vi.advanceTimersByTimeAsync(20_001);
+      await settled;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
+  let memorySessionStorage: Storage;
+
+  function stubWindow(options: { crypto?: unknown; href?: string }): {
+    assign: Mock<(url: string) => void>;
+    replaceState: Mock<(data: unknown, title: string, url: string) => void>;
+  } {
+    const assign = vi.fn<(url: string) => void>();
+    const replaceState = vi.fn<(data: unknown, title: string, url: string) => void>();
+    vi.stubGlobal('window', {
+      crypto: options.crypto ?? globalThis.crypto,
+      location: {
+        origin: 'https://app.example',
+        pathname: '/pedigree/',
+        href: options.href ?? 'https://app.example/pedigree/',
+        assign,
+      },
+      history: { replaceState },
+    });
+    return { assign, replaceState };
+  }
+
+  beforeEach(() => {
+    memorySessionStorage = createMemoryStorage();
+    Object.defineProperty(globalThis, 'sessionStorage', {
+      value: memorySessionStorage,
+      configurable: true,
+    });
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: createMemoryStorage(),
+      configurable: true,
+    });
+    clearAllCloudSyncState();
+  });
+
+  afterEach(() => {
+    clearAllCloudSyncState();
+    vi.unstubAllGlobals();
+  });
+
+  it('refuses a blank client id and a browser without WebCrypto PKCE', async () => {
+    stubWindow({});
+    await expect(startCloudOAuthPkceRedirect('google_drive', '   ')).rejects.toThrow(
+      'Enter your OAuth Client ID first, or paste a memory-only access token.'
+    );
+
+    stubWindow({ crypto: {} });
+    await expect(startCloudOAuthPkceRedirect('google_drive', 'client-1')).rejects.toThrow(
+      'Browser WebCrypto PKCE is unavailable; paste a memory-only access token instead.'
+    );
+  });
+
+  it('refuses to start when session storage is blocked', async () => {
+    stubWindow({});
+    Object.defineProperty(globalThis, 'sessionStorage', {
+      value: {
+        getItem: () => null,
+        setItem: () => {
+          throw new Error('storage blocked');
+        },
+        removeItem: () => {},
+        clear: () => {},
+        key: () => null,
+        length: 0,
+      },
+      configurable: true,
+    });
+
+    await expect(startCloudOAuthPkceRedirect('onedrive', 'client-2')).rejects.toThrow(
+      'Session storage is blocked in this browser; paste a memory-only access token instead.'
+    );
+  });
+
+  it('stores a PKCE verifier and redirects to the provider authorize endpoint', async () => {
+    const { assign } = stubWindow({});
+
+    await startCloudOAuthPkceRedirect('google_drive', '  client-abc  ');
+
+    const pending = JSON.parse(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1') || '{}');
+    expect(pending.provider).toBe('google_drive');
+    expect(pending.clientId).toBe('client-abc');
+    expect(pending.codeVerifier.length).toBeGreaterThan(20);
+    expect(pending.state.startsWith('cpcloud_')).toBe(true);
+    expect(pending.redirectUri).toBe('https://app.example/pedigree/');
+
+    const redirect = String(assign.mock.calls[0][0]);
+    const url = new URL(redirect);
+    expect(`${url.origin}${url.pathname}`).toBe('https://accounts.google.com/o/oauth2/v2/auth');
+    expect(url.searchParams.get('client_id')).toBe('client-abc');
+    expect(url.searchParams.get('response_type')).toBe('code');
+    expect(url.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(url.searchParams.get('code_challenge')).toBeTruthy();
+    expect(url.searchParams.get('state')).toBe(pending.state);
+    expect(url.searchParams.get('redirect_uri')).toBe('https://app.example/pedigree/');
+  });
+
+  it('redirects OneDrive sign-in to the Microsoft identity endpoint', async () => {
+    const { assign } = stubWindow({});
+    await startCloudOAuthPkceRedirect('onedrive', 'client-od');
+    expect(String(assign.mock.calls[0][0])).toMatch(
+      /^https:\/\/login\.microsoftonline\.com\/common\/oauth2\/v2\.0\/authorize\?/
+    );
+  });
+
+  it('ignores a callback with no window, no pending request or a foreign state', async () => {
+    expect(await consumeCloudOAuthPkceCallback()).toEqual({ handled: false });
+
+    stubWindow({ href: 'https://app.example/pedigree/?state=cpcloud_x&code=c' });
+    expect(await consumeCloudOAuthPkceCallback()).toEqual({ handled: false });
+
+    memorySessionStorage.setItem(
+      'pedigree.cloudPkcePending.v1',
+      JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
+    );
+    stubWindow({ href: 'https://app.example/pedigree/?state=other&code=c' });
+    expect(await consumeCloudOAuthPkceCallback()).toEqual({ handled: false });
+    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeTruthy();
+  });
+
+  it('reports a corrupted pending request and a state mismatch as handled errors', async () => {
+    memorySessionStorage.setItem('pedigree.cloudPkcePending.v1', '{not-json');
+    stubWindow({ href: 'https://app.example/pedigree/?state=cpcloud_x&code=c' });
+    expect(await consumeCloudOAuthPkceCallback()).toEqual({
+      handled: true,
+      error: 'Corrupted pending OAuth PKCE state.',
+    });
+    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeNull();
+
+    memorySessionStorage.setItem(
+      'pedigree.cloudPkcePending.v1',
+      JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
+    );
+    stubWindow({ href: 'https://app.example/pedigree/?state=cpcloud_b&code=c' });
+    expect(await consumeCloudOAuthPkceCallback()).toEqual({
+      handled: true,
+      error: 'OAuth PKCE state mismatch.',
+    });
+  });
+
+  it('reports a declined consent and a callback without an authorization code', async () => {
+    memorySessionStorage.setItem(
+      'pedigree.cloudPkcePending.v1',
+      JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
+    );
+    stubWindow({ href: 'https://app.example/pedigree/?state=cpcloud_a&error=access_denied' });
+    expect(await consumeCloudOAuthPkceCallback()).toEqual({
+      handled: true,
+      provider: 'google_drive',
+      error: 'OAuth authorization declined (access_denied).',
+    });
+
+    memorySessionStorage.setItem(
+      'pedigree.cloudPkcePending.v1',
+      JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
+    );
+    stubWindow({ href: 'https://app.example/pedigree/?state=cpcloud_a' });
+    expect(await consumeCloudOAuthPkceCallback()).toEqual({
+      handled: true,
+      provider: 'google_drive',
+      error: 'OAuth callback missing authorization code.',
+    });
+  });
+
+  it('exchanges the authorization code for a memory-only token and cleans the URL', async () => {
+    memorySessionStorage.setItem(
+      'pedigree.cloudPkcePending.v1',
+      JSON.stringify({
+        provider: 'google_drive',
+        clientId: 'client-abc',
+        codeVerifier: 'verifier-1',
+        state: 'cpcloud_a',
+        redirectUri: 'https://app.example/pedigree/',
+      })
+    );
+    const { replaceState } = stubWindow({
+      href: 'https://app.example/pedigree/?state=cpcloud_a&code=auth-code&scope=drive#/home',
+    });
+    const fetchMock = vi.fn(async (..._args: FetchArgs) =>
+      new Response(JSON.stringify({ access_token: 'ya29-token' }), { status: 200 })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await consumeCloudOAuthPkceCallback();
+
+    expect(result).toEqual({ handled: true, provider: 'google_drive' });
+    expect(getCloudSyncMemoryToken('google_drive')).toBe('ya29-token');
+    expect(getCloudSyncClientState().settings).toMatchObject({ enabled: true, provider: 'google_drive' });
+
+    const [tokenUrl, tokenInit] = fetchMock.mock.calls[0];
+    expect(tokenUrl).toBe('https://oauth2.googleapis.com/token');
+    expect(tokenInit?.method).toBe('POST');
+    const body = new URLSearchParams(String(tokenInit?.body));
+    expect(body.get('grant_type')).toBe('authorization_code');
+    expect(body.get('code')).toBe('auth-code');
+    expect(body.get('code_verifier')).toBe('verifier-1');
+    expect(body.get('client_id')).toBe('client-abc');
+
+    expect(String(replaceState.mock.calls[0][2])).toBe('/pedigree/#/home');
+    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeNull();
+  });
+
+  it('reports token-exchange failures without storing a token', async () => {
+    const pending = JSON.stringify({
+      provider: 'onedrive',
+      clientId: 'client-od',
+      codeVerifier: 'verifier-2',
+      state: 'cpcloud_od',
+      redirectUri: 'https://app.example/pedigree/',
+    });
+    memorySessionStorage.setItem('pedigree.cloudPkcePending.v1', pending);
+    stubWindow({ href: 'https://app.example/pedigree/?state=cpcloud_od&code=auth-code' });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 400 })));
+
+    expect(await consumeCloudOAuthPkceCallback()).toEqual({
+      handled: true,
+      provider: 'onedrive',
+      error: 'OAuth token exchange failed (HTTP 400).',
+    });
+    expect(hasCloudSyncMemoryToken('onedrive')).toBe(false);
+
+    memorySessionStorage.setItem('pedigree.cloudPkcePending.v1', pending);
+    stubWindow({ href: 'https://app.example/pedigree/?state=cpcloud_od&code=auth-code' });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 200 })));
+    expect(await consumeCloudOAuthPkceCallback()).toEqual({
+      handled: true,
+      provider: 'onedrive',
+      error: 'OAuth token exchange succeeded without access_token.',
+    });
+
+    memorySessionStorage.setItem('pedigree.cloudPkcePending.v1', pending);
+    stubWindow({ href: 'https://app.example/pedigree/?state=cpcloud_od&code=auth-code' });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new Error('network down');
+      })
+    );
+    expect(await consumeCloudOAuthPkceCallback()).toEqual({
+      handled: true,
+      provider: 'onedrive',
+      error: 'network down',
+    });
+    expect(hasCloudSyncMemoryToken('onedrive')).toBe(false);
   });
 });

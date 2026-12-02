@@ -251,3 +251,32 @@ export function resolveScreenPath(root: string, importer: string, modulePath: st
     ? path.resolve(path.dirname(importer), modulePath)
     : path.resolve(root, modulePath.replace(/^\.?\//, ''));
 }
+
+/** A declared module stub resolved against the tree. */
+export interface ResolvedStubModule {
+  /** Absolute path without its extension — the key an import specifier resolves to. */
+  readonly key: string;
+  /** Absolute path of the file on disk. */
+  readonly file: string;
+}
+
+/**
+ * Resolves a `MODULE_BUILD_STUBS` entry to a real file.
+ *
+ * The plugin's `resolveId` hook sees an extensionless path (`./PedigreeOcrScannerPanel`), so the key it
+ * matches is the resolved path without `.tsx`/`.ts`. `null` means nothing is at that path, which the
+ * plugin turns into a build error: a stub that names no file would silently stub nothing.
+ *
+ * @param root Project root
+ * @param modulePath Path from the project root, extension optional
+ * @returns The match key and the file, or `null`
+ */
+export function resolveStubModule(root: string, modulePath: string): ResolvedStubModule | null {
+  const base = path.resolve(root, modulePath);
+  const candidates = [base, `${base}.tsx`, `${base}.ts`, path.join(base, 'index.tsx')];
+  const file = candidates.find(
+    (candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile()
+  );
+  if (file === undefined) return null;
+  return { key: file.replace(/\.tsx?$/, ''), file };
+}

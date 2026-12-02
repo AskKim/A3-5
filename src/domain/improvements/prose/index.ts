@@ -418,6 +418,33 @@ import { PROSE_IMP_419 } from './imp-419';
 import { PROSE_IMP_420 } from './imp-420';
 import { PROSE_IMP_421 } from './imp-421';
 import { PROSE_IMP_422 } from './imp-422';
+import { PROSE_IMP_423 } from './imp-423';
+import { PROSE_IMP_424 } from './imp-424';
+import { PROSE_IMP_425 } from './imp-425';
+import { PROSE_IMP_426 } from './imp-426';
+import { PROSE_IMP_427 } from './imp-427';
+import { PROSE_IMP_428 } from './imp-428';
+import { PROSE_IMP_429 } from './imp-429';
+import { PROSE_IMP_430 } from './imp-430';
+import { PROSE_IMP_431 } from './imp-431';
+import { PROSE_IMP_432 } from './imp-432';
+import { PROSE_IMP_433 } from './imp-433';
+import { PROSE_IMP_434 } from './imp-434';
+import { PROSE_IMP_435 } from './imp-435';
+import { PROSE_IMP_436 } from './imp-436';
+import { PROSE_IMP_437 } from './imp-437';
+import { PROSE_IMP_438 } from './imp-438';
+import { PROSE_IMP_439 } from './imp-439';
+import { PROSE_IMP_440 } from './imp-440';
+import { PROSE_IMP_441 } from './imp-441';
+import { PROSE_IMP_442 } from './imp-442';
+import { PROSE_IMP_443 } from './imp-443';
+import { PROSE_IMP_444 } from './imp-444';
+import { PROSE_IMP_445 } from './imp-445';
+import { PROSE_IMP_446 } from './imp-446';
+import { PROSE_IMP_447 } from './imp-447';
+import { PROSE_IMP_448 } from './imp-448';
+import { PROSE_IMP_450 } from './imp-450';
 
 export const IMPROVEMENTS_PROSE: ImprovementProseMap = {
   'IMP-001': PROSE_IMP_001,
@@ -826,4 +853,31 @@ export const IMPROVEMENTS_PROSE: ImprovementProseMap = {
   'IMP-420': PROSE_IMP_420,
   'IMP-421': PROSE_IMP_421,
   'IMP-422': PROSE_IMP_422,
+  'IMP-423': PROSE_IMP_423,
+  'IMP-424': PROSE_IMP_424,
+  'IMP-425': PROSE_IMP_425,
+  'IMP-426': PROSE_IMP_426,
+  'IMP-427': PROSE_IMP_427,
+  'IMP-428': PROSE_IMP_428,
+  'IMP-429': PROSE_IMP_429,
+  'IMP-430': PROSE_IMP_430,
+  'IMP-431': PROSE_IMP_431,
+  'IMP-432': PROSE_IMP_432,
+  'IMP-433': PROSE_IMP_433,
+  'IMP-434': PROSE_IMP_434,
+  'IMP-435': PROSE_IMP_435,
+  'IMP-436': PROSE_IMP_436,
+  'IMP-437': PROSE_IMP_437,
+  'IMP-438': PROSE_IMP_438,
+  'IMP-439': PROSE_IMP_439,
+  'IMP-440': PROSE_IMP_440,
+  'IMP-441': PROSE_IMP_441,
+  'IMP-442': PROSE_IMP_442,
+  'IMP-443': PROSE_IMP_443,
+  'IMP-444': PROSE_IMP_444,
+  'IMP-445': PROSE_IMP_445,
+  'IMP-446': PROSE_IMP_446,
+  'IMP-447': PROSE_IMP_447,
+  'IMP-448': PROSE_IMP_448,
+  'IMP-450': PROSE_IMP_450,
 };

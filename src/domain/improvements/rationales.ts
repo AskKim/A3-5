@@ -305,7 +305,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'App shell must mount WipedStorageRecoveryModal, Export Canary alerts, and 1-click Save to Vault on backup banners.',
   'IMP-019#vite.config.ts#1':
     'Vite build must target ES2018 / Safari 12+ (2018+ browsers) with manual prompt SW activation.',
-  'IMP-019#index.html#1':
+  'IMP-019#public/boot/guard.js#1':
     'ES5 pre-flight guard, 3-in-60s crash-loop circuit breaker, and ?emergency_reset=true recovery hatch must remain intact.',
   'IMP-019#src/utils/es2018Shims.ts#1':
     'Zero-bloat ES2018 runtime shims prevent missing globalThis/allSettled/fromEntries crashes on 2018 browsers.',
@@ -347,7 +347,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Default species combobox must support keyboard traversal and close on focus blur.',
   'IMP-021#src/App.tsx#1':
     'Root shell tracks open dialogs via subscribeOpenDialogCount (superseding rAF MutationObserver in IMP-052) and guards O/I/S/H/D/R/B/P/? shortcuts cleanly.',
-  'IMP-021#src/domain/syncAndExports.ts#1':
+  'IMP-021#src/domain/syncAndExports/thermalCageCard.ts#1':
     'PDF snapshot DTO exports must include cleared and ancestral lineage carrier disclosures.',
   'IMP-022#src/domain/pedigreeCalculator.ts#1':
     'Pure branch viewport helper keeps initial 4–6 gen DOM compact while preserving full-depth export slots.',
@@ -752,6 +752,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-052#.github/workflows/build-android-apk.yml#1':
     'Android APK CI must force NODE_ENV=production so jsx-dev-runtime never ships in APK assets.',
   'IMP-052#index.html#1':
+    'Brand faces ship from public/fonts and no Google Fonts CDN is contacted, so the page keeps its typeface offline and exposes no third-party font request.',
+  'IMP-052#public/boot/guard.js#1':
     'Preflight must allow Safari Lockdown/Private Ephemeral Mode, and the brand faces must stay self-hosted: IMP-376 replaced the async Google Fonts link with precached local files, so a font CDN reference is now a regression rather than a performance note.',
   'IMP-052#vite.config.ts#1':
     'Rolldown code-splitting must isolate vendor chunks and consolidate lucide-react micro-chunks.',
@@ -937,7 +939,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The Pages deploy must gate on the real base_path it is publishing, not one inferred from source.',
   'IMP-065#vite.config.ts#1':
     'Dev sourcemap stripping must only remove trailing EOF comments and skip Content-Length mutation on encoded responses.',
-  'IMP-065#index.html#1':
+  'IMP-065#public/boot/guard.js#1':
     'Pre-boot guard must separate transient module fetch/504 glitches from real ES2018 browser incompatibility and recover via cooldown-guarded reload.',
   'IMP-065#src/main.tsx#1':
     'Dev startup must reload cleanly once if a stale Service Worker controller intercepted the initial boot.',
@@ -1273,4 +1275,58 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A rolling backup that fails to read is data loss the caller must be able to see; returning null without a diagnostic is the swallow this entry closes.',
   'IMP-422#src/components/__tests__/crashErrorBoundarySupportSnapshot.render.test.tsx#1':
     'The test holds both halves of the contract: the diagnostic is recorded and the bundle names the omission, so neither half can be dropped in a later refactor.',
+  'IMP-035#src/components/herd/HerdBatchPrintPreview.tsx#1':
+    'The batch print button opens this module: it must keep calling the shared batch-print builder, or the preview and the downloaded sheet come from two different renderers.',
+  'IMP-036#src/domain/syncAndExports/thermalCageCard.ts#1':
+    'One thermal cage card renderer only: the herd screen, the dashboard preview and the printed sheet all read this module, so a second copy is the drift this pin catches.',
+  'IMP-435#src/components/SpeciesDashboardScreen.tsx#1':
+    'The hub still imports the pulse strip from its own module; inlining it again puts the summary back inside the screen this entry split.',
+  'IMP-435#src/components/speciesDashboard/SpeciesPulseStrip.tsx#1':
+    'The strip must stay an exported component so the hub mounts it as a child; without the export the split becomes dead files beside a regrown body.',
+  'IMP-435#src/components/speciesDashboard/SpeciesAttentionAlerts.tsx#1':
+    'The attention alerts keep one component of their own, so the hub has a single place for the alerts it shows instead of three ad-hoc blocks.',
+  'IMP-436#src/components/HerdScreen.tsx#1':
+    'The registry must compose the modules it was split into; a screen that stops importing them is a screen that regrew the body the split removed.',
+  'IMP-436#src/components/herd/HerdCareJournal.tsx#1':
+    'The care journal stays its own exported component, so the registry mounts it rather than re-implementing the list inline.',
+  'IMP-436#src/components/herd/HerdBatchPrintPreview.tsx#1':
+    'The preview must keep calling the shared batch-print builder, so what the user previews and what the download contains stay one renderer.',
+  'IMP-437#src/components/DevelopmentScreen.tsx#1':
+    'The destructive reset lab stays a mounted child of the console rather than a copy of its confirmations inside the shell.',
+  'IMP-437#src/components/importExport/ExportersSection.tsx#1':
+    'The exporters list renders from the registry entries (`exp.name`), so adding an exporter stays data instead of markup edits.',
+  'IMP-437#src/components/economics/ledgerDrafts.ts#1':
+    'Draft building leaves the screen with `ledgerToDraft` exported, so the ledger form and the imported rows share one mapping.',
+  'IMP-438#src/domain/models.ts#1':
+    'The client records live in their own module and models re-exports the shape; a second local definition is exactly the drift the split removes.',
+  'IMP-438#src/domain/reportGenerators/exportFormats.ts#1':
+    'CSV export stays one function, so a new report format cannot ship a second, divergent serialiser.',
+  'IMP-438#src/domain/syncAndExports/thermalCageCard.ts#1':
+    'The thermal cage card keeps one renderer for the printed card, the dashboard preview and the batch sheet.',
+  'IMP-434#src/storage/crashLogger.ts#1':
+    'The logger cannot report through the channel it just failed on: the fallback binding must be captured before the interceptor installs, the re-entrancy flag must stay, and the storage messages are the only record that the history is incomplete.',
+  'IMP-434#src/storage/__tests__/crashLoggerSelfReporting.test.ts#1':
+    'One test per storage arm keeps the failure observable: a broken IndexedDB must reach the console once, resolve the public function, and never feed its own message back into the log.',
+  'IMP-443#src/sw.ts#1':
+    'The worker is the only code that sees a share body, so the console line, the client postMessage and the intake call have to stay in the one handler that runs before the redirect.',
+  'IMP-443#src/domain/shareTargetIntake.ts#1':
+    'The intake must return refusals as values: the worker still owes the user a redirect, and a thrown storage error would replace the import hub with an error page.',
+  'IMP-443#src/app/ports/incomingFile.tsx#1':
+    'The page converts the worker notice into a diagnostics entry and collects parked files at once, which is the only record a user or support reader can reach after an empty inbox.',
+  'IMP-443#src/domain/__tests__/shareTargetIntake.test.ts#1':
+    'These cases are the whole refusal matrix, and the worker cannot be booted in a test: without them a future refactor can silently turn every refusal back into an empty inbox.',
+  'IMP-443#src/app/ports/__tests__/incomingFilePort.test.ts#1':
+    'The notice handler is judged by the diagnostic it records, so an accepted and a refused share each have a test that fails if the page stops listening.',
+  'IMP-442#prompts/preflight/uni/manifest/preflight.manifest.json#1':
+    'The coverage block is the register the new lint rules read. Without it the report and triage checks do not fail, they skip, which is the drift this fix exists to stop; the report pointer is what ties a completed step to a durable artifact, and `release-recovery` is the step that carries the one-way clock.',
+  'IMP-442#prompts/preflight/uni/scripts/preflight-lint.mjs#1':
+    'These four fields are read by the report, triage and gate rules: renaming one without the other silences a rule while every filename still matches, and `PREFLIGHT_LINT_FAILED` is the verdict that keeps an unowned track from reading like a pass.',
+  'IMP-442#prompts/preflight/uni/reports/_triage.md#1':
+    'The two families are the durable line a run verdict survives in; with them gone the report has no family and the a11y/CI track can vanish without breaking a structural check.',
+  'IMP-448#scripts/verify-reflow-browser.ts#1':
+    'A sweep that shares one browser cannot survive the first page that kills the process: `measureRoute` is the per-route process and its `finally` close, `LAUNCH_ARGS` carries the container-safe flags, `applyUserFontConfig` keeps a fontconfig-less runner from aborting Skia, and `fontFailureHint` turns that abort into the install that fixes it instead of a bare closed browser.',
+  'IMP-448#prompts/preflight/uni/reports/ci-health.md#1':
+    'The report is the durable half of the gate: a future run compares against `24/24` and the recorded LCP/TBT/CLS baseline, so a regression to `3 of 24` or to `UNVERIFIED` is visible in the report rather than buried in a transcript.',
+  'IMP-448#prompts/preflight/uni/reports/a11y-check.md#1':
+    'The a11y report must say which rows the rendered sweep actually answered; replacing those rows with `UNVERIFIED` again would hide that the 320 px pass measured titles, headings and accessible names, and the known-open count is what keeps the canvas and sorting gaps from disappearing into a green score.',
 };

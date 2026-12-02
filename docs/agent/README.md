@@ -1,0 +1,18 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Agent rules reference pages
+
+Binding detail behind the one-line rules in `AGENTS.md`, `GEMINI.md` and
+`prompts/master_system_prompt.md`. The always-loaded files keep the rules that must bite in the first
+few tool calls; these pages hold the tables, edge cases and mechanics those rules point at.
+
+They live in this subfolder so a cleanup pass over `docs/` can remove scratch material without
+touching them. A page here is not scratch: deleting one deletes a rule's explanation, so remove it
+only together with the pointer to it in the always-loaded file.
+
+| Page | What it holds |
+| --- | --- |
+| [`AGENT_READING_MAP.md`](./AGENT_READING_MAP.md) | Read order, per-platform file, ledgers to query instead of open, and where each rule's canonical text lives. |
+| [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) | Claim lifetimes, parent/child claims, labels, `verify:plans` and the improvement-claim pair. |
+| [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting hard stops and the blocked-check remedy format. |

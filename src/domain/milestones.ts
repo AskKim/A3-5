@@ -115,8 +115,10 @@ export const ALPHA_4_MILESTONES: ReleaseMilestone = {
       description:
         'Drive the allowlisted circular chunk edges and the dead store-facade layer to zero without changing runtime behaviour or the frozen store contract.',
       targetRelease: '0.1.0-alpha.4',
-      status: 'planned',
-      details: ['Worked in `docs/plans/handoff-structural-debt.yaml`'],
+      status: 'completed',
+      details: [
+        'Delivered as IMP-427 (cycle ratchet 18 -> 0, `scripts/chunk-cycle-allowlist.json` emptied at the imports that made the cycles), IMP-429 (the species hub takes the store facades) and IMP-430 (the import/export hub builder); the handoff plan finished and its file was deleted.',
+      ],
     },
     {
       id: 'standalone-engine-extraction',

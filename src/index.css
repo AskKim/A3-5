@@ -102,6 +102,11 @@ body {
   color: var(--workspace-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  /*
+   * A pull-to-refresh drag on a form must not reload the workspace, and the rubber band should end
+   * at the page rather than chaining to the browser chrome. Scrolling inside the page is untouched.
+   */
+  overscroll-behavior-y: contain;
 }
 
 .font-display {
@@ -183,6 +188,127 @@ label:has(> input[type='checkbox']) {
 
   .scrollbar-hidden::-webkit-scrollbar {
     display: none;
+  }
+
+  /*
+   * Mobile ergonomics — the two things a phone does that a desktop never does.
+   *
+   * iOS auto-zooms the page when a form control under 16px takes focus, and stays zoomed after the
+   * keyboard closes, so a keeper halfway through a form is left on a doubled layout. These controls
+   * inherit 12–14px from the cards they sit in — no field tag sets its own size — so the floor lives
+   * here instead of in ~630 tags, and `max()` leaves a deliberately larger control at its own size.
+   *
+   * Safe areas: `viewport-fit=cover` plus the installed app's translucent status bar mean the page
+   * is drawn edge to edge, so the shell insets itself — the sticky header clear of the clock and
+   * notch, the fixed bottom bar above the home indicator. `env()` resolves to 0 on every other
+   * platform, so these utilities are no-ops on desktop and in a browser with visible toolbars.
+   */
+  @media (max-width: 767px) {
+    /*
+     * Two spellings on purpose. The `[class]` forms out-specify the `text-xs` most tags carry, which
+     * is what a bare element selector loses to; the bare forms still catch a control with no class
+     * that inherits a small size from the card around it.
+     */
+    input[class]:not([type='checkbox']):not([type='radio']):not([type='range']),
+    select[class],
+    textarea[class],
+    input:not([type='checkbox']):not([type='radio']):not([type='range']),
+    select,
+    textarea {
+      font-size: max(16px, 1em);
+    }
+  }
+
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* The bar's own 3.5rem plus whatever the home indicator strip takes, so labels stay reachable. */
+  .safe-area-nav {
+    height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Keeps the last row of a screen clear of the bar, inset included. */
+  .safe-area-content {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (min-width: 768px) {
+    .safe-area-content {
+      padding-bottom: 2rem;
+    }
+  }
+
+  /*
+   * Landscape: the notch, the rounded corners and the home strip move to the sides, so the shell
+   * keeps its interactive content clear of `safe-area-inset-left/right` too. The header carries its
+   * own gutters on top of the inset so its edge-to-edge background still spans the screen, while the
+   * bottom bar and the content wrapper take the bare inset. Both resolve to 0 in portrait and on
+   * every platform without a notch, so nothing shifts where there is nothing to clear.
+   */
+  .safe-area-inline {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  .safe-area-header {
+    padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
+  }
+
+  @media (min-width: 640px) {
+    .safe-area-header {
+      padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
+      padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
+    }
+  }
+
+  /*
+   * Every tap target, on a touch device only: `manipulation` keeps panning and pinch-zoom and drops
+   * just the double-tap zoom, which is what was costing ~300ms of gesture detection on a chip or a
+   * bottom-bar tab. A class that sets its own `touch-action` (the pedigree pinch canvas) still wins
+   * on specificity, so gesture-dependent UI is untouched.
+   */
+  @media (hover: none) {
+    a[href],
+    button,
+    label,
+    summary,
+    [role='button'],
+    [role='tab'],
+    [role='option'],
+    [role='menuitem'] {
+      touch-action: manipulation;
+    }
+  }
+
+  /*
+   * Sheets and overlays with the keyboard open. `--kb-inset` is published by `useKeyboardInset`
+   * from `window.visualViewport`; it is 0 while the viewport is stable, so these classes are the
+   * same height and padding as the utilities they replaced until a keyboard actually appears.
+   */
+  .kb-sheet-88 {
+    max-height: calc(88dvh - var(--kb-inset, 0px));
+  }
+
+  .kb-sheet-92 {
+    max-height: calc(92dvh - var(--kb-inset, 0px));
+  }
+
+  .kb-overlay {
+    padding: 0.5rem;
+    padding-bottom: calc(0.5rem + var(--kb-inset, 0px));
+  }
+
+  @media (min-width: 640px) {
+    .kb-overlay {
+      padding: 1rem;
+      padding-bottom: calc(1rem + var(--kb-inset, 0px));
+    }
   }
 
   /* Prevent 1fr CSS Grid tracks from expanding past narrow viewports or card bounds */

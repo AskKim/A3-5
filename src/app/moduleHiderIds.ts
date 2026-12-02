@@ -5,7 +5,8 @@
  * PART 1 — FOR HUMANS: The one list of modules and the one word per module that says whether it is
  * on. `active` keeps a module; `hidden` takes its screens off the app and keeps its screen module out
  * of the release build — and, for a module that also owns files under `public/` for itself alone, drops
- * those files from `dist/` too (`MODULE_BUILD_PAYLOADS`). Code the rest of the app shares
+ * those files from `dist/` too (`MODULE_BUILD_PAYLOADS`). A module with no route of its own names the
+ * panels only it owns in `MODULE_BUILD_STUBS`, so those leave the graph as well. Code the rest of the app shares
  * (`judgeNotebook`, `carrierGenetics`, the importers behind the hub) still ships, because boot,
  * storage or a staying screen imports it.
  * PART 2 — FOR AI / DEVELOPERS:
@@ -25,8 +26,9 @@
  * That removes the screen at runtime (route, nav, shortcut, cards — see `MODULE_HIDER_BEHAVIOUR`)
  * and, because the build plugin reads `HIDDEN_MODULE_IDS`, stops the screen's module being emitted
  * or precached. Hiding an id that is not a route (framework plumbing such as `ocr-parser`) removes its
- * launchers and its declared build payloads (`MODULE_BUILD_PAYLOADS`), so nothing it owns alone reaches
- * the release: only its code stays, because screens that remain import it.
+ * launchers, its declared build payloads (`MODULE_BUILD_PAYLOADS`) and the panels it owns alone
+ * (`MODULE_BUILD_STUBS`), so nothing it owns alone reaches the release: only the code a staying screen
+ * imports for itself remains.
  */
 
 /**
@@ -153,6 +155,29 @@ export const MODULE_BUILD_PAYLOADS: Readonly<Partial<Record<AppModuleId, readonl
     'ocr-parser': ['ocr'],
   });
 
+/**
+ * Panels a module owns alone, which the build replaces with an empty stand-in while it is hidden.
+ *
+ * `MODULE_BUILD_PAYLOADS` handles files; this handles code that a staying screen imports directly and
+ * therefore keeps in its own chunk. `ocr-parser` is the measured case: the import hub mounts
+ * `PedigreeOcrScannerPanel` at module scope, so with a payload-only switch the panel and its parser glue
+ * stayed in the hub's 239 KiB chunk. Naming the module here redirects that import to `() => null` at
+ * build time, which takes the panel's module — and anything only it imports — out of the graph.
+ *
+ * Paths are from the project root and may omit the extension (`.tsx`, `.ts`, `index.tsx` are tried); a
+ * path that resolves to no file fails the build instead of quietly stubbing nothing.
+ */
+export const MODULE_BUILD_STUBS: Readonly<
+  Partial<Record<AppModuleId, readonly HiddenBuildStubSpec[]>>
+> = Object.freeze({
+  'ocr-parser': [
+    {
+      modulePath: 'src/components/PedigreeOcrScannerPanel',
+      exportName: 'PedigreeOcrScannerPanel',
+    },
+  ],
+});
+
 /** Shell screens that are not optional modules: home plus the settings and developer surfaces. */
 export const SHELL_ROUTE_IDS: readonly string[] = Object.freeze(['home', 'settings', 'development']);
 
@@ -168,6 +193,20 @@ export const MODULE_OWNERS: Readonly<Partial<Record<AppModuleId, AppModuleId>>> 
   suggestions: 'admin',
   modules: 'admin',
 });
+
+/** One panel a hidden module owns alone: the module and the named export its importer uses. */
+export interface HiddenBuildStubSpec {
+  /** Path from the project root, e.g. `src/components/PedigreeOcrScannerPanel`; extension optional. */
+  readonly modulePath: string;
+  /** Named export the importing screen uses, e.g. `PedigreeOcrScannerPanel`. */
+  readonly exportName: string;
+}
+
+/** A `MODULE_BUILD_STUBS` row together with the module that owns it. */
+export interface HiddenBuildStub extends HiddenBuildStubSpec {
+  /** Module id whose switch removed the panel, e.g. `ocr-parser`. */
+  readonly moduleId: AppModuleId;
+}
 
 /** One `public/` payload the build must leave out, with the module that owns it. */
 export interface HiddenBuildPayload {
@@ -215,6 +254,23 @@ export function hiddenBuildPayloads(
         moduleId,
         path: payloadPath,
       }));
+    })
+  );
+}
+
+/**
+ * The module stubs a build must apply, given the ids that are hidden.
+ *
+ * Same visibility rule as the payloads and the screens, so a panel follows its owner's switch too.
+ *
+ * @param hiddenIds Module ids whose status word is `hidden`
+ * @returns Stubs to apply, in module-id order
+ */
+export function hiddenBuildStubs(hiddenIds: readonly string[]): readonly HiddenBuildStub[] {
+  return Object.freeze(
+    (Object.keys(MODULE_BUILD_STUBS) as AppModuleId[]).flatMap((moduleId) => {
+      if (isRouteVisibleWithHidden(hiddenIds, moduleId)) return [];
+      return (MODULE_BUILD_STUBS[moduleId] ?? []).map((stub) => ({ moduleId, ...stub }));
     })
   );
 }
