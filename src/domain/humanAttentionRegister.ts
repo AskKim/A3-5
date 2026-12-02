@@ -349,6 +349,16 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen: 'A signed-out visitor can start a private report on A3-5, and the pinning decision is recorded rather than left at its default.',
         evidence: [{ path: 'docs/THREAT_MODEL.md', contains: 'private vulnerability reporting is off on A3-5' }],
       },
+      {
+        id: 'settings-pedigree-advisories',
+        title: 'Refresh the home repository’s three open dependency advisories',
+        summary:
+          'AskKim/Pedigree carries one CRITICAL and two MEDIUM Dependabot alerts: `cross-spawn` command injection on Windows and two `minimatch` advisories. The development copy is clean because its lockfile resolved past them, but the repository that ships next is not.',
+        action:
+          'In AskKim/Pedigree, update `cross-spawn` to 7.1.0 or later and `minimatch` to 11.0.8 or later (11.0.1 clears one of the two), re-run `npm audit --audit-level=high`, and confirm the three Dependabot alerts read fixed.',
+        doneWhen: 'All three alerts read fixed in AskKim/Pedigree and its `npm audit --audit-level=high` is clean.',
+        evidence: [{ path: 'docs/THREAT_MODEL.md', contains: 'Pedigree **3 open**' }],
+      },
     ],
   },
   {

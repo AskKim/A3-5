@@ -32,6 +32,30 @@ import {
 export const SHARE_INBOX_MAX_FILE_BYTES = 150 * 1024 * 1024;
 export const SHARE_INBOX_MAX_TOTAL_BYTES = 300 * 1024 * 1024;
 
+/**
+ * Overhead a multipart body carries beside its files: boundaries, part headers and the form fields.
+ * The declared `content-length` covers the whole body, so an early refusal has to leave room for it.
+ */
+const SHARE_BODY_HEADER_ALLOWANCE_BYTES = 64 * 1024;
+
+/**
+ * True when a share POST declares a body larger than every file it is allowed to park.
+ *
+ * `request.formData()` buffers the whole body before the per-file caps can look at `file.size`, so a
+ * body whose declared length already exceeds the total is refused before it is parsed. A missing or
+ * unparsable `content-length` is not evidence of size: the per-file and total caps still run after
+ * the parse, and a chunked body reaches them with its real byte counts.
+ */
+export function isDeclaredShareBodyTooLarge(
+  declaredLength: string | null,
+  maxTotalBytes: number = SHARE_INBOX_MAX_TOTAL_BYTES
+): boolean {
+  if (declaredLength === null) return false;
+  const declared = Number(declaredLength);
+  if (!Number.isFinite(declared) || declared <= 0) return false;
+  return declared > maxTotalBytes + SHARE_BODY_HEADER_ALLOWANCE_BYTES;
+}
+
 /** Message type the worker posts to open clients after every share-target POST. */
 export const SHARE_INTAKE_MESSAGE_TYPE = 'PEDIGREE_SHARE_INTAKE';
 
@@ -130,6 +154,11 @@ export async function intakeSharedFiles(
   request: Request,
   deps: ShareIntakeDeps
 ): Promise<ShareIntakeResult> {
+  const maxTotalBytes = deps.maxTotalBytes ?? SHARE_INBOX_MAX_TOTAL_BYTES;
+  if (isDeclaredShareBodyTooLarge(request.headers.get('content-length'), maxTotalBytes)) {
+    return { status: 'rejected', reason: 'too-large' };
+  }
+
   let form: FormData;
   try {
     form = await request.formData();
@@ -147,7 +176,6 @@ export async function intakeSharedFiles(
   }
 
   const maxFileBytes = deps.maxFileBytes ?? SHARE_INBOX_MAX_FILE_BYTES;
-  const maxTotalBytes = deps.maxTotalBytes ?? SHARE_INBOX_MAX_TOTAL_BYTES;
   const slots = deps.slots ?? SHARE_INBOX_SLOTS;
 
   let acceptedBytes = 0;

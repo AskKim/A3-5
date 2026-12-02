@@ -44,6 +44,22 @@ import {
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
+/**
+ * True when the URL's parsed host is `rabbit.org` or a subdomain of it.
+ *
+ * A substring test is not the same question: `https://evil.example/?next=rabbit.org` contains it
+ * and is not the restricted site, so the host is read as a host.
+ */
+function hostIsRabbitOrg(url: string): boolean {
+  let host: string;
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  return host === 'rabbit.org' || host.endsWith('.rabbit.org');
+}
+
 describe('healthReference — curated wikis, PDF metadata normalization & external folder backup reminders', () => {
   it('validates every curated health wiki URL as strict https:// and covers all predefined species', () => {
     expect(HEALTH_WIKI_REFERENCES.length).toBeGreaterThanOrEqual(PREDEFINED_SPECIES_PRESETS.length);
@@ -216,16 +232,19 @@ describe('healthReference — curated wikis, PDF metadata normalization & extern
 
   it('restricts House Rabbit Society by default and filters/blocks restricted domains and source names', () => {
     expect(DEFAULT_RESTRICTED_WIKI_SOURCES.some((s) => s.name === 'House Rabbit Society')).toBe(true);
-    expect(DEFAULT_RESTRICTED_WIKI_SOURCES.some((s) => s.domains.includes('rabbit.org'))).toBe(true);
+    expect(
+      DEFAULT_RESTRICTED_WIKI_SOURCES.some((s) => s.domains.some((domain) => domain === 'rabbit.org'))
+    ).toBe(true);
 
     // Built-in curated wikis must exclude House Rabbit Society / rabbit.org while keeping Rabbit coverage
     expect(
       HEALTH_WIKI_REFERENCES.some(
-        (ref) =>
-          ref.source.toLowerCase().includes('house rabbit society') ||
-          ref.url.toLowerCase().includes('rabbit.org')
+        (ref) => ref.source.toLowerCase().includes('house rabbit society') || hostIsRabbitOrg(ref.url)
       )
     ).toBe(false);
+    // The predicate this test stands on has to reject the look-alike a substring test would accept.
+    expect(hostIsRabbitOrg('https://evil.example/?next=rabbit.org')).toBe(false);
+    expect(hostIsRabbitOrg('https://care.rabbit.org/gi-stasis/')).toBe(true);
 
     const rabbitWikis = getHealthWikiLinksForSpecies('Rabbit');
     expect(rabbitWikis.speciesMatches.length).toBeGreaterThan(0);

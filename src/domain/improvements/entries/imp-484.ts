@@ -63,11 +63,13 @@ export const IMP_484: ImprovementEntry = {
     },
     {
       filePath: 'src/domain/suggestionsBacklog.ts',
-      requiredSubstrings: ['<script\\b[^>]*>[\\s\\S]*?<\\/script\\s*>'],
+      // The end-tag tolerance this entry introduced was `</script >` only; IMP-515 widened it to any
+      // end tag the parser accepts (`</script data-x>`), so the pinned shape follows the code.
+      requiredSubstrings: ['<script\\b[^>]*>[\\s\\S]*?<\\/script\\b[^>]*>'],
     },
     {
       filePath: 'scripts/verify-indexability.ts',
-      requiredSubstrings: ['<\\/script\\s*>'],
+      requiredSubstrings: ['<\\/script\\b[^>]*>'],
     },
   ],
 };
