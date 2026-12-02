@@ -39,7 +39,7 @@ export const IMP_231: ImprovementEntry = {
         'These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.',
     },
     {
-      filePath: 'src/domain/syncAndExports.ts',
+      filePath: 'src/domain/workspaceBackupParsing.ts',
       requiredSubstrings: ['rawSettings.workspaceName || rawSettings.warrenName', "typeof rawSettings.workspaceNameOnboarded === 'boolean'"],
       rationale:
         'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.',

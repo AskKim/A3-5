@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (444)
+## Logged Improvements (445)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1267,7 +1267,7 @@ npm run lint && npm run build
 - `src/domain/inputSanitization.ts` must contain `sanitizeSafeExternalHttpUrl` — *Showcase website links must enforce strict http/https protocol sanitization.*
 - `src/domain/breederShowcase.ts` must contain `buildBreederShowcaseResult`, `generateBreederShowcaseHtml`, `buildBreederShowcaseFileName` — *Pure TypeScript zero-server showcase HTML + stock sheet generator must stay decoupled from DOM.*
 - `src/domain/exporters/registry.ts` must contain `breeder-showcase-html`, `buildBreederShowcaseResult` — *Import/Export Hub exporter registry must retain breeder-showcase-html.*
-- `src/domain/syncAndExports.ts` must contain `breederEmail`, `askingPriceCents` — *JSON backup parser must preserve breeder contact info and animal asking prices.*
+- `src/domain/workspaceBackupParsing.ts` must contain `breederEmail`, `askingPriceCents`
 - `src/storage/webSqliteAdapter.ts` must contain `SQLITE_SCHEMA_VERSION`, `for_sale`, `asking_price_cents` — *SQLite schema v7+ must persist and migrate For-Sale columns and contact settings atomically.*
 - `src/components/AnimalEditorModal.tsx` must contain `askingPriceInput`, `saleNotes` — *Animal editor must expose For-Sale toggle, asking price, and buyer-facing listing notes.*
 - `src/components/SettingsAndSyncScreen.tsx` must contain `breederEmail`, `showcaseTagline` — *Barn settings must expose public showcase contact info and catalog tagline.*
@@ -3190,7 +3190,7 @@ Status:     active
 
 ## 2026-11-29 — Rename the Application-State Model Cluster to the Workspace Vocabulary
 Why:        With the hook released and the CSS, tokens and print names already on the workspace vocabulary, the owner greenlit the model cluster: the types and fields every screen shares still carried the barn word.
-Changed:    `src/domain/models.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/domain/inputSanitization.ts`, `src/storage/sqliteRowMappers.ts`, `src/storage/sqliteRowWriters.ts`, `src/storage/opfsStorage.ts`, `src/components/HomeSpeciesScreen.tsx`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Changed:    `src/domain/models.ts`, `src/domain/syncAndExports.ts`, `src/domain/workspaceBackupParsing.ts`, `src/domain/syncOutbox.ts`, `src/domain/inputSanitization.ts`, `src/storage/sqliteRowMappers.ts`, `src/storage/sqliteRowWriters.ts`, `src/storage/opfsStorage.ts`, `src/components/HomeSpeciesScreen.tsx`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-11-29 — Rename the State Hook and Its Slices to the Workspace Vocabulary
@@ -4264,4 +4264,9 @@ Status:     active
 ## 2026-12-02 — Rule Cost Back In Budget, Every Route Figure Measured, Roo On The Current Format
 Why:        The owner asked for every remaining item to be fixed until the audit could score 100, self-solving where possible, then to clean up the hand-offs and land it.
 Changed:    `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `.clinerules`, `.roorules`, `.roo/rules/project.md`, `.windsurfrules`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `prompts/master_system_prompt.md`, `.aider.conf.yml`, `docs/agent/AGENT_READING_MAP.md`, `docs/agent/IOS_STORAGE_ROUTING.md`, `docs/agent/FULL_SWEEP_PHASES.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `docs/agent/README.md`, `scripts/verify-agent-config.ts`, `src/domain/improvements/claims/IMP-470.json`, `src/domain/improvements/entries/imp-470.ts`, `src/domain/improvements/prose/imp-470.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — One Backup Reader Per Entity Family
+Why:        Restoring a backup is the one path where the app is trusted with everything a breeder has ever recorded, and it lived in a single function nobody could review one collection at a time.…
+Changed:    `src/domain/syncAndExports.ts`, `src/domain/workspaceBackupParsing.ts`, `src/domain/improvements/claims/IMP-475.json`, `src/domain/improvements/entries/imp-475.ts`, `src/domain/improvements/prose/imp-475.ts`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/README.md`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
