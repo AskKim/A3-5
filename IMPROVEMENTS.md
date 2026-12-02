@@ -2980,8 +2980,8 @@ Why:        This is the unit the handoff's `next_action` named: the row header w
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/TaskRowChrome.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-491.json`, `src/domain/improvements/entries/imp-491.ts`, `src/domain/improvements/prose/imp-491.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
 
-## 2026-12-02 — The Backup Archive Proves Its Species Scope, Streaming And Photo Merge
+## 2026-12-02 — The Pairings Card Stands On Its Own
 Id:         IMP-492
-Why:        The coverage plan that preceded this run was closed by its owner, and the successor handoff was live in another chat, so this slice took the largest unclaimed pool that protects breeder data.…
-Changed:    `src/domain/__tests__/backupArchive.test.ts`, `src/domain/backupArchive.ts`, `src/domain/improvements/claims/IMP-492.json`, `src/domain/improvements/entries/imp-492.ts`, `src/domain/improvements/prose/imp-492.ts`, `IMPROVEMENTS.md`
+Why:        The handoff named two families left on this row: the CRM reminder cards and the breeding panels. The reminders are not on this screen — `crmSummary` is computed here only to feed `SpeciesPulseStrip`, and the reminder cards themselves…
+Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/SpeciesBreedingsBlock.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-492.json`, `src/domain/improvements/entries/imp-492.ts`, `src/domain/improvements/prose/imp-492.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active

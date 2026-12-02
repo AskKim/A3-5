@@ -294,3 +294,12 @@ GitHub Pages subpath build* **success**, 13:40:46 → 13:40:48, running its chec
 all agree on https://askkim.github.io/A3-5/ (base "/A3-5/")`. The brand-new-profile cost is real and
 small: the sweep went from 20 s to 40 s with setup inside it, beside 16 s to install the browser.
 
+Re-run on the merged tree — `main`'s `3033d129` — in
+[46898832546](https://github.com/AskKim/A3-5/actions/runs/46898832546), on a branch whose head tree is
+byte-identical to that merge: steps 30–32 all **success**, with the same `24 rendered measurements …
+Each measurement finished Getting Started on its fresh profile` line and the subpath build's
+`[verify:site-identity] PASS — 12 canonicals, 12 sitemap URLs …`. `main` itself was being landed on by
+another chat every couple of minutes at that point, and each of its runs was superseded
+(`cancel-in-progress`) before reaching this step, so the evidence comes from the merged tree on a
+branch rather than from a run that another landing cancelled.
+

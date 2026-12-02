@@ -162,6 +162,8 @@ import { CertificateLightbox } from './speciesDashboard/CertificateLightbox';
 import { SpeciesPulseStrip } from './speciesDashboard/SpeciesPulseStrip';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { TaskRowActions, TaskRowHeader } from './speciesDashboard/TaskRowChrome';
+import { SpeciesBreedingsBlock } from './speciesDashboard/SpeciesBreedingsBlock';
+import { SpeciesCagesHeader } from './speciesDashboard/SpeciesCagesHeader';
 import { BirthCheckoffTray, TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
 
 const SchedulerGantt = lazyNamedRoute<
@@ -1885,105 +1887,23 @@ export function SpeciesDashboardScreen({
 
             if (blockId === 'breedings') {
               return (
-                <section key={blockId} {...dragProps} className={cardClass}>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex items-start gap-1.5 min-w-0">
-                      <span
-                        title="Drag block to reorder"
-                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
-                        aria-hidden="true"
-                      >
-                        <GripVertical className="w-4 h-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <h2 className="font-display text-lg font-semibold truncate">
-                            Upcoming {speciesProfile.birthEventLabel}s &amp; Active Pairings
-                          </h2>
-                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                            #{index + 1}
-                          </span>
-                        </div>
-                        <p className="text-xs text-[var(--workspace-muted)]">
-                          Calculated from {speciesProfile.gestationDays}-day {speciesProfile.name}{' '}
-                          gestation
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 max-w-full">
-                      {renderReorderControls()}
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('breeding')}
-                        className="min-h-[38px] max-w-full px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
-                      >
-                        Open Breeding Lab
-                      </button>
-                    </div>
-                  </div>
-
-                  {activeGestations.length === 0 ? (
-                    <p className="text-sm text-[var(--workspace-muted)] py-2">
-                      No active {speciesProfile.name.toLowerCase()} pairings right now.
-                    </p>
-                  ) : (
-                    <>
-                      <div className="divide-y divide-[var(--workspace-border)]">
-                      {activeGestations.map((b) => {
-                        const staleCount = stalePostBirthByBreedingId.get(b.id) ?? 0;
-                        return (
-                          <div key={b.id} className="py-3.5 first:pt-1 last:pb-1 space-y-1.5">
-                            <div className="flex items-center justify-between gap-3">
-                              <div className="font-medium text-sm">
-                                {b.damName} × {b.sireName}
-                              </div>
-                              <span className="text-xs font-mono tabular-nums text-[var(--workspace-sage)] font-medium">
-                                {formatBreedingStatusForSpecies(b.status, speciesProfile)} · COI{' '}
-                                {b.projectedCoiPercent.toFixed(2)}%
-                              </span>
-                            </div>
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums">
-                                Bred {formatReadableDate(b.bredDateIso)} ·{' '}
-                                {b.actualBirthDateIso
-                                  ? `${speciesProfile.birthEventLabel}: ${formatReadableDate(
-                                      b.actualBirthDateIso
-                                    )}`
-                                  : `Expected ${speciesProfile.birthEventLabel}: ${formatReadableDate(
-                                      b.expectedDueDateIso
-                                    )}`}
-                                {b.liveCount > 0
-                                  ? ` · ${b.liveCount} live ${speciesProfile.offspringLabel}s`
-                                  : ''}
-                              </div>
-                              {staleCount > 0 && (
-                                <button
-                                  type="button"
-                                  disabled={breedingRecalcLock.isKeyLocked(b.id)}
-                                  onClick={() =>
-                                    void breedingRecalcLock.runKeyLocked(b.id, () =>
-                                      store.recalculateBreedingPostBirthTasks(b.id)
-                                    )
-                                  }
-                                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 inline-flex items-center gap-1 disabled:opacity-55 whitespace-nowrap"
-                                >
-                                  {breedingRecalcLock.isKeyLocked(b.id) ? (
-                                    <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
-                                  ) : (
-                                    <RefreshCw className="w-3 h-3 text-[var(--workspace-sage)]" aria-hidden="true" />
-                                  )}
-                                  Shift {staleCount} Post-Birth Chore{staleCount === 1 ? '' : 's'}
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                      </div>
-                    </>
-                  )}
-                </section>
+                <SpeciesBreedingsBlock
+                  blockKey={blockId}
+                  dragProps={dragProps}
+                  cardClass={cardClass}
+                  index={index}
+                  speciesProfile={speciesProfile}
+                  activeGestations={activeGestations}
+                  stalePostBirthByBreedingId={stalePostBirthByBreedingId}
+                  isRecalculating={(breedingId) => breedingRecalcLock.isKeyLocked(breedingId)}
+                  onRecalculatePostBirth={(breedingId) =>
+                    void breedingRecalcLock.runKeyLocked(breedingId, () =>
+                      store.recalculateBreedingPostBirthTasks(breedingId)
+                    )
+                  }
+                  onOpenBreedingLab={() => onNavigate('breeding')}
+                  reorderControls={renderReorderControls()}
+                />
               );
             }
 
@@ -1995,120 +1915,28 @@ export function SpeciesDashboardScreen({
                   {...dragProps}
                   className={cardClass}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex items-start gap-1.5 min-w-0">
-                      <span
-                        title="Drag block to reorder"
-                        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
-                        aria-hidden="true"
-                      >
-                        <GripVertical className="w-4 h-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <h2 className="font-display text-lg font-semibold truncate">
-                            {speciesProfile.name} Cages &amp; Pens ({cages.length})
-                          </h2>
-                          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                            #{index + 1}
-                          </span>
-                        </div>
-                        <p className="text-xs text-[var(--workspace-muted)]">
-                          Visual hutch-row board, feedlot links &amp; QR cage cards
-                          {cagesOccupancySummary.shouldShowOverCapacityAlert && (
-                            <span className="ml-1.5 font-semibold text-[var(--workspace-danger)] font-mono tabular-nums">
-                              · {cagesOccupancySummary.totalOverCapacityCount} over capacity
-                            </span>
-                          )}
-                          {facilityBoardModel.totals.maintenanceDueOrOverdue > 0 && (
-                            <span className="ml-1.5 font-semibold text-[var(--workspace-terracotta)] font-mono tabular-nums">
-                              · {facilityBoardModel.totals.maintenanceDueOrOverdue} maint due
-                            </span>
-                          )}
-                          {facilityBoardModel.totals.lowFeedPens > 0 && (
-                            <span className="ml-1.5 font-semibold text-[var(--workspace-terracotta)] font-mono tabular-nums">
-                              · {facilityBoardModel.totals.lowFeedPens} low feed
-                            </span>
-                          )}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5 max-w-full">
-                      {renderReorderControls()}
-                      <div
-                        role="group"
-                        aria-label="Housing view mode"
-                        className="inline-flex rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setCageViewMode('board')}
-                          aria-pressed={cageViewMode === 'board'}
-                          title="Visual Hutch-Row & Pen Board"
-                          className={`min-h-[32px] px-2 py-1 rounded-md text-[11px] font-medium inline-flex items-center gap-1 ${
-                            cageViewMode === 'board'
-                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                          }`}
-                        >
-                          <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Board</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setCageViewMode('list')}
-                          aria-pressed={cageViewMode === 'list'}
-                          title="Compact Cage List"
-                          className={`min-h-[32px] px-2 py-1 rounded-md text-[11px] font-medium inline-flex items-center gap-1 ${
-                            cageViewMode === 'list'
-                              ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
-                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                          }`}
-                        >
-                          <List className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>List</span>
-                        </button>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setShowFullFacilityBoard(true)}
-                        title="Expand full-screen Hutch-Row & Pasture Board"
-                        className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
-                      >
-                        <Maximize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span className="hidden sm:inline">Expand</span>
-                      </button>
-                      {facilityBoardModel.totals.totalOccupants > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const allHoused = facilityBoardModel.sections.flatMap((s) =>
-                              s.pens.flatMap((p) => p.occupancy.occupants)
-                            );
-                            handlePrintCageCardsForAnimals(
-                              allHoused,
-                              `${speciesProfile.name} Facility`
-                            );
-                          }}
-                          title="Print QR-coded cage cards for all housed animals"
-                          className="min-h-[38px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
-                        >
-                          <QrCode className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span className="hidden sm:inline">QR Cards</span>
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        aria-expanded={showNewCageForm}
-                        onClick={() => setShowNewCageForm((v) => !v)}
-                        className="min-h-[38px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
-                      >
-                        <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>Add Location</span>
-                      </button>
-                    </div>
-                  </div>
+                  <SpeciesCagesHeader
+                    speciesProfile={speciesProfile}
+                    cageCount={cages.length}
+                    index={index}
+                    overCapacityCount={cagesOccupancySummary.totalOverCapacityCount}
+                    shouldShowOverCapacityAlert={cagesOccupancySummary.shouldShowOverCapacityAlert}
+                    maintenanceDueOrOverdue={facilityBoardModel.totals.maintenanceDueOrOverdue}
+                    lowFeedPens={facilityBoardModel.totals.lowFeedPens}
+                    totalOccupants={facilityBoardModel.totals.totalOccupants}
+                    viewMode={cageViewMode}
+                    onChangeViewMode={setCageViewMode}
+                    onExpandBoard={() => setShowFullFacilityBoard(true)}
+                    onPrintQrCards={() => {
+                      const allHoused = facilityBoardModel.sections.flatMap((s) =>
+                        s.pens.flatMap((p) => p.occupancy.occupants)
+                      );
+                      handlePrintCageCardsForAnimals(allHoused, `${speciesProfile.name} Facility`);
+                    }}
+                    showNewCageForm={showNewCageForm}
+                    onToggleNewCageForm={() => setShowNewCageForm((v) => !v)}
+                    reorderControls={renderReorderControls()}
+                  />
 
                   {showNewCageForm && (
                     <form
