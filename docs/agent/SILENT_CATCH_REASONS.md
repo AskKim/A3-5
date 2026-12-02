@@ -99,8 +99,9 @@ count.
 ## 5. The ratchet that holds this file to its own rule
 
 `npm run verify:silent-catches` runs in the `verify` chain and in CI. It is a static scan of tracked
-non-test `.ts`/`.tsx` under `src/` and it fails a `catch` that is **silent** (no reporter call, no
-rethrow) and carries **no comment**.
+non-test `.ts`/`.tsx` under `src/` and `scripts/` and it fails a `catch` that is **silent** (no reporter
+call, no rethrow) and carries **no comment**. `scripts/` is in scope because the tooling that decides
+whether a gate fails, a render is stale or a claim is held can swallow an error exactly like app code.
 
 - A **reporting** body calls one of: `report*`, `logDiagnostic*`, `recordDiagnostic*`, a hook name
   (`onError`, `onReadError`, `onParseError`, `onDiagnosticEvent`), `console.*`, `notify(`, `postMessage`,
@@ -112,6 +113,8 @@ rethrow) and carries **no comment**.
   reviewed diff; a lowered count prints a reminder to record the shrink.
 
 Measured on 2026-12-02 (landed tree, after `verify:coverage` on the same tip): **472 silent catches,
-231 of them with no written reason across 75 files**. That supersedes the §1 figures — those were
+231 of them with no written reason across 75 files**; widening the scan to `scripts/` measures **527
+silent catches, 281 of them without a reason across 95 files**, and that wider figure is the recorded
+baseline. That supersedes the §1 figures — those were
 measured before the reporter-aware scan and before this gate existed, so they count shape the way the
 older token list did.

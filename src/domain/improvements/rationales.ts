@@ -3335,10 +3335,22 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   "IMP-508#scripts/silent-catch-baseline.json#1": "The check is one invariant of IMP-508 (\"A Silent Catch Has To Write Down Its Reason\"): the tokens \"platformBridge.ts\" in scripts/silent-catch-baseline.json are what keep that promise, and the check is evaluated with the entry rather than as a second copy of the same rule.",
   "IMP-508#package.json#1": "The check is one invariant of IMP-508 (\"A Silent Catch Has To Write Down Its Reason\"): the tokens \"verify:silent-catches\" in package.json are what keep that promise, and the check is evaluated with the entry rather than as a second copy of the same rule.",
   "IMP-508#.github/workflows/ci.yml#1": "The check is one invariant of IMP-508 (\"A Silent Catch Has To Write Down Its Reason\"): the tokens \"verify:silent-catches\" in .github/workflows/ci.yml are what keep that promise, and the check is evaluated with the entry rather than as a second copy of the same rule.",
-  'IMP-514#src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx#1':
-    'The fields grid is exported on its own so the show editor\'s top can render without the screen, and it clears the pending withdrawal warning at the same point the inline markup did.',
-  'IMP-514#src/components/speciesDashboard/SpeciesShowFooter.tsx#1':
-    'The footer keeps its summary hint and Save disabled state reading the same submit lock, so the split cannot let a second save through.',
-  'IMP-514#src/components/SpeciesDashboardScreen.tsx#1':
-    'The dashboard must mount both extracted pieces inside the same scroll container, or the editor loses its layout and its scroll position.',
+  "IMP-514#src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx#1": "The check is one invariant of IMP-514 (\"The Show Editor Panel Is Finally Out\"): the tokens \"export function SpeciesShowFieldsGrid\", \"max-h-36 overflow-y-auto grid grid-cols-1\", \"setPendingShowWithdrawalWarning(null)\" in src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  "IMP-514#src/components/speciesDashboard/SpeciesShowFooter.tsx#1": "The check is one invariant of IMP-514 (\"The Show Editor Panel Is Finally Out\"): the tokens \"export function SpeciesShowFooter\", \"showSubmitLock.isSubmitting\", \"{showAnimalIds.length > 0 && (\" in src/components/speciesDashboard/SpeciesShowFooter.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  "IMP-514#src/components/SpeciesDashboardScreen.tsx#1": "The check is one invariant of IMP-514 (\"The Show Editor Panel Is Finally Out\"): the tokens \"<SpeciesShowFieldsGrid\", \"<SpeciesShowFooter\", \"p-5 overflow-y-auto space-y-4 text-xs flex-1\" in src/components/SpeciesDashboardScreen.tsx keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+
+
+
+  'IMP-520#src/engine/bridge/__tests__/platformBridgeFailureDiagnostics.test.ts#1':
+    'Every bridge failure arm now has a test that names its code, so a host rejection cannot go back to looking like success.',
+  'IMP-521#src/hooks/__tests__/startupHydrationRecovery.test.ts#1':
+    'Startup recovery has to say when a snapshot scan is skipped or fails, or a half-restored workspace looks healthy.',
+  'IMP-521#src/hooks/__tests__/backupSyncFolderActions.test.tsx#1':
+    'The re-authorise and disconnect refusals are pinned by their exact wording, because a silent refusal leaves the owner with a folder that does nothing.',
+  'IMP-522#scripts/verify-silent-catches.ts#1':
+    'The gate scans scripts as well as src, so tooling cannot keep a catch that swallows a failure the app would have reported.',
+  'IMP-522#scripts/silent-catch-baseline.json#1':
+    'The baseline records each tolerated silent catch by file, so an allowance is visible and a new one has to be added deliberately.',
+  'IMP-522#docs/agent/SILENT_CATCH_REASONS.md#1':
+    'The reasons page states the rule covers scripts too, which is what stops the next author from treating a tooling catch as exempt.',
 };
