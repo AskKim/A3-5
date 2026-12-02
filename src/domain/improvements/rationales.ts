@@ -1275,4 +1275,18 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A rolling backup that fails to read is data loss the caller must be able to see; returning null without a diagnostic is the swallow this entry closes.',
   'IMP-422#src/components/__tests__/crashErrorBoundarySupportSnapshot.render.test.tsx#1':
     'The test holds both halves of the contract: the diagnostic is recorded and the bundle names the omission, so neither half can be dropped in a later refactor.',
+  'IMP-035#src/components/herd/HerdBatchPrintPreview.tsx#1': 'The batch print HTML call is the piece that moved out of the herd screen, so pinning it in the preview that renders it keeps multi-select batch print wired to the code that actually draws the pages.',
+  'IMP-036#src/domain/syncAndExports/thermalCageCard.ts#1': 'The thermal cage card is where the QR deep link and its SVG are used; pinning both here keeps a single-card print from losing the animal profile link when the export module was split.',
+  'IMP-435#src/components/SpeciesDashboardScreen.tsx#1': 'The screen must keep rendering the strip through the extracted module; an inline copy left behind would be a second, drifting pulse strip.',
+  'IMP-435#src/components/speciesDashboard/SpeciesPulseStrip.tsx#1': 'The strip stays a presentational component taking the values and the navigate callback, so the dashboard keeps the only state that decides what it shows.',
+  'IMP-435#src/components/speciesDashboard/SpeciesAttentionAlerts.tsx#1': 'The attention notices keep their own file so the eight-chip limit and the cage-block scroll target cannot quietly diverge from the counts that feed them.',
+  'IMP-436#src/components/HerdScreen.tsx#1': 'The screen still mounts both extracted pieces; a section dropped in the move would leave the herd page missing its log or its batch preview without any test noticing the gap.',
+  'IMP-436#src/components/herd/HerdCareJournal.tsx#1': 'The journal stays presentational with the form state in the screen, so the care, health, BCS and ultrasound branches keep one source of truth for what is being logged.',
+  'IMP-436#src/components/herd/HerdBatchPrintPreview.tsx#1': 'Batch printing lives in the preview that hydrates photos and calls the page builder; pinning both keeps the close-time cleanup and the printed pages in one file.',
+  'IMP-437#src/components/DevelopmentScreen.tsx#1': 'The developer console still renders the extracted lab, so the destructive reset keeps exactly one entry point inside the console that arms it.',
+  'IMP-437#src/components/importExport/ExportersSection.tsx#1': 'The exporter grid and the registry name on its button are what tell five similar exports apart, so both stay pinned in the section that renders them.',
+  'IMP-437#src/components/economics/ledgerDrafts.ts#1': 'The ledger draft conversions are pure, which is why they can be pinned here and tested without mounting the ledger screen.',
+  'IMP-438#src/domain/models.ts#1': 'models.ts must keep re-exporting the client records it no longer defines; a call site forced onto the new path is the sign of a broken seam, not a tidy-up.',
+  'IMP-438#src/domain/reportGenerators/exportFormats.ts#1': 'The CSV and printable serialisers are the export surface, so pinning them in the module that holds them keeps the report export from depending on the generator internals.',
+  'IMP-438#src/domain/syncAndExports/thermalCageCard.ts#1': 'The cage card builder is the printed artefact the owner keeps for a cage, so it stays pinned in the module that now owns it rather than the module it left.',
 };
