@@ -15,6 +15,14 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-535#src/native/pedigreeBridgeDeadArms.test.ts#1':
+    "The check is one invariant of IMP-535 (`The Native Bridge Failure Arms Actually Run`): the tokens `BACK_HANDLER_ERROR`, `IOS_SYNC_SNAPSHOT_FAILED`, `ANDROID_POST_MESSAGE_FAILED`, `WEB_SHARE_FALLBACK` in src/native/pedigreeBridgeDeadArms.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-536#src/storage/__tests__/opfsDeadArms.test.ts#1':
+    "The check is one invariant of IMP-536 (`Storage, Sync And Worker Failure Arms Actually Run`): the tokens `Could not list OPFS /backups vault entries safely`, `Failed writing OPFS recovery dump` in src/storage/__tests__/opfsDeadArms.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-536#src/engine/storage/__tests__/opfsStream.test.ts#1':
+    "The check is one invariant of IMP-536 (`Storage, Sync And Worker Failure Arms Actually Run`): the tokens `QuotaExceededError during streamed OPFS write` in src/engine/storage/__tests__/opfsStream.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-536#src/storage/__tests__/archiveWorkerFallback.test.ts#1':
+    "The check is one invariant of IMP-536 (`Storage, Sync And Worker Failure Arms Actually Run`): the tokens `Web Worker unavailable in this browser context` in src/storage/__tests__/archiveWorkerFallback.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-016#src/components/routes/index.tsx#1':
     'One total view map is what keeps every route lazily loaded after the split: a route with no entry cannot render, and the shell never imports a screen itself.',
   'IMP-033#src/components/routes/development.tsx#1':
@@ -3375,6 +3383,9 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-524#src/domain/__tests__/geneticsEngineProvenance.test.ts#1': "The suite must keep pinning the parent credit, the X-chromosome rules and the sandbox refusal to invent a variety, which are the behaviours a breeder acts on.",
   'IMP-530#src/domain/geneticsEngine.ts#1': "The per-species classifiers, the preset builder and hidden-allele inference are the three public answers this entry covers; a rename removes the surface the suite drives.",
   'IMP-530#src/domain/__tests__/geneticsEngineTaxonomy.test.ts#1': "The suite must keep pinning the variety each species prints and the contradictions inference reports, not just that the functions return a string.",
+  'IMP-543#src/domain/geneticsEngine.ts#1': "Provenance, the pairing simulator and the sandbox evaluation are the three public answers this entry covers; a rename removes the surface the suites drive.",
+  'IMP-543#src/domain/__tests__/geneticsEngineProvenanceAutosomal.test.ts#1': "The suite must keep pinning which parent each allele is credited to and when a slot is reported as uncommitted, not just that a source string is returned.",
+  'IMP-543#src/domain/__tests__/geneticsEnginePairingSimulation.test.ts#1': "The suite must keep the odds, the sex split and every lethal or sensory alert at the severity the screen shows.",
   'IMP-534#src/components/__tests__/printPreviewCopyFailure.render.test.tsx#1': "The render test must keep driving a failed clipboard copy through the print preview so the fallback the user is offered stays covered.",
   'IMP-534#src/components/__tests__/animalPhotoGalleryHydrationFailure.render.test.tsx#1': "The render test must keep mounting the gallery with a failing photo hydration so the recovery path is pinned rather than mocked away.",
   'IMP-523#src/components/animalEditor/AnimalEditorPhotoSection.tsx#1': "IMP-523: src/components/animalEditor/AnimalEditorPhotoSection.tsx carries the tokens this check names; the rule and its playbook stay in the entry.",
@@ -3438,4 +3449,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   "IMP-544#scripts/audit-docs.ts#1":
     "The check is one invariant of IMP-544 (`The `receipts` Trigger Opens A Reply With Its Evidence And Never Gates It`): the docs audit names the skill file, so renaming or deleting it is a reported finding instead of a skill nobody can find. It is evaluated with the entry and never added as a second copy of the same check.",
   'IMP-410#src/components/ShellModals.tsx#1':
-    'One Module Per Route, Outside The Boot-Locked Shell: src/components/ShellModals.tsx keeps lazyNamedRoute, the behaviour this slice pins.',};
+    'One Module Per Route, Outside The Boot-Locked Shell: src/components/ShellModals.tsx keeps lazyNamedRoute, the behaviour this slice pins.',  'IMP-545#src/domain/pdfExporter.ts#1': "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): it names the tokens that keep that promise in `src/domain/pdfExporter.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-545#src/domain/pdf/pdfDocument.ts#1': "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): it names the tokens that keep that promise in `src/domain/pdf/pdfDocument.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-545#src/domain/pdf/pdfPrimitives.ts#1': "The check is one invariant of IMP-545 (`The PDF Writer Byte Helpers And File Tail Are Two Modules`): it names the tokens that keep that promise in `src/domain/pdf/pdfPrimitives.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+  'IMP-546#src/domain/backupArchive.ts#1': "The check is one invariant of IMP-546 (`Both Backup Builders Share One Photo Layout`): it names the tokens that keep that promise in `src/domain/backupArchive.ts`, and it is evaluated with the entry rather than duplicated beside it.",
+};
