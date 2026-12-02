@@ -1,0 +1,38 @@
+#!/bin/sh
+# PART 1 — FOR HUMANS: Runs the gates on the tree a merge would actually land — your commit and
+# `origin/main` together — before the push leaves this machine. That is the one tree nobody tested
+# while the two sides were green on their own, so it is where an "inherited" red comes from.
+# PART 2 — FOR AI / DEVELOPERS: `pre-merge:check --merged`, wired by `core.hooksPath=.githooks`
+# (`scripts/install-git-hooks.mjs`, `npm run prepare`).
+#
+# A rejected push is cheap to retry; a landed red tree costs every chat that merges after it a repair
+# run, because the failure is then indistinguishable from the merge that carried it. This hook closes
+# that gap locally. It never blocks for a reason it could not evaluate: a missing `node_modules` or an
+# unreachable remote prints SKIP/WARN and lets the push through, because a skip is not a pass and a
+# hook that fails on a network blip gets disabled. A red merged tree is the only thing it refuses.
+#
+# `git push --no-verify` bypasses it deliberately; `cloud_git push` and other hosted pushes may not run
+# local hooks at all, so the same check is available by hand as `npm run pre-merge:check -- --merged`.
+set -u
+
+cd "$(git rev-parse --show-toplevel)" 2>/dev/null || exit 0
+
+if [ ! -d node_modules ]; then
+  echo "[pre-push] SKIP — node_modules is missing, so the merged-tree gate could not run. Run 'npm ci' to arm it." >&2
+  exit 0
+fi
+
+if ! git fetch --quiet origin main 2>/dev/null; then
+  echo "[pre-push] WARN — origin/main is unreachable, so the merged-tree gate did NOT run." >&2
+  exit 0
+fi
+
+if ! npm run --silent pre-merge:check -- --merged --no-fetch; then
+  echo "" >&2
+  echo "[pre-push] BLOCKED — the tree HEAD merged with origin/main is not green (report above)." >&2
+  echo "[pre-push] Merge origin/main, repair the red gate, run the gates again, then push. A red tree is never landed." >&2
+  echo "[pre-push] Bypass once, deliberately, with: git push --no-verify" >&2
+  exit 1
+fi
+
+exit 0
