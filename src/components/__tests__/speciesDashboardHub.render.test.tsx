@@ -499,10 +499,16 @@ describe('SpeciesDashboardScreen empty species', () => {
     });
 
     expect(screen.getByText(`${species.name} Workspace Hub is Ready`)).toBeTruthy();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Add Testing Data' })[0]);
+    expect(screen.getAllByText(/Register your first/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Add sample data' })[0]);
     expect(handlers.seedSpeciesSampleData).toHaveBeenCalledWith(species.name);
 
-    fireEvent.click(screen.getByRole('button', { name: `Open ${species.name} Herd` }));
+    const register = screen.getByRole('button', { name: /Register your first/ });
+    const sample = screen.getAllByRole('button', { name: 'Add sample data' })[0]!;
+    expect(
+      register.compareDocumentPosition(sample) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    fireEvent.click(register);
     expect(handlers.navigate).toHaveBeenCalledWith('herd');
   });
 });

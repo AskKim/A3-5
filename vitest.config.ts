@@ -75,10 +75,10 @@ const config = defineConfig({
         functions: 68,
         lines: 77,
         // Per-area floors stop one area's gains paying for another's gaps: components are the
-        // thinnest shell (67.75% st) and domain the most mature (88.91% st), so a global average
+        // thinnest shell (67.80% st) and domain the most mature (88.91% st), so a global average
         // alone would let new untested screens ride on tested domain code. Measured on the same
         // 298-file run, aggregated from its own coverage-summary.json: domain 88.91/73.75/87.62/91.26,
-        // components 67.75/60.21/57.99/69.67, storage 77.72/67.22/76.00/79.81, hooks
+        // components 67.80/60.29/58.02/69.70, storage 77.72/67.22/76.00/79.81, hooks
         // 84.43/70.17/78.66/86.22, engine 77.17/68.41/83.05/79.94. Each floor still sits below its
         // area's measured value minus one point: domain 87/72/86/89, components 66/59/57/68, storage
         // 76/66/75/78, hooks 80/65/74/82, engine 75/66/81/78. The OPFS suites (IMP-373, IMP-378), the
@@ -86,7 +86,7 @@ const config = defineConfig({
         // earlier rises; the import/export hub's encrypted exports, photos archive, delta guards and
         // folder sync earned the first components rise to 65/57/55/67 (IMP-476, measured at
         // 66.67/58.56/56.98/68.49 against 64.44/56.97/55.86/66.08 with that suite taken out), and the
-        // merged tip then measured 67.75/60.21/57.99/69.67, which earns the second step to
+        // merged tip then measured 67.80/60.29/58.02/69.70, which earns the second step to
         // 66/59/57/68 recorded here.
         'src/domain/**': { statements: 87, branches: 72, functions: 86, lines: 89 },
         'src/components/**': { statements: 66, branches: 59, functions: 57, lines: 68 },

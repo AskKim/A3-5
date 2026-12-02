@@ -60,7 +60,7 @@
  * still holds only sample data skipping the backup. `useIdleMaintenance.ts` reads 91.43/81.16/100/96.77
  * after it.
  *
- * The floors then moved a second time on the merged tip: components measured 67.75/60.21/57.99/69.67
+ * The floors then moved a second time on the merged tip: components measured 67.80/60.29/58.02/69.70
  * over the whole suite, so the recorded floors are 66/59/57/68 rather than the 65/57/55/67 this entry
  * first earned.
  *
