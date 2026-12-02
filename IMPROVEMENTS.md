@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (305 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (306 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (426)
+## Logged Improvements (427)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7398,3 +7398,22 @@ Status:     active
 3. Keep `release-recovery` free of `human_signoff`: the recovery step is agent-executable by design, and its owner rows live in `release-plan`'s `HUMAN_ITEMS` block instead; making it a gate would put a human in the way of a recovery.
 4. Keep the new steps' browser rows marked `UNVERIFIED` until a real sweep writes them: `reports/a11y-baseline.md` and `reports/a11y-check.md` were rebuilt from the two machine gates, and claiming a browser pass that did not happen is the defect the report contract exists to prevent.
 5. Run `npm run preflight:gen -- --write` after any manifest edit, then `npm run preflight:lint`; the launcher, template and `pf-release-uni.md` are derived, and a hand edit there fails `verify:readmes`.
+
+## 2026-12-02 — Landscape, Tap Delay, Keyboards And The Launch Flash
+Why:        After the mobile ergonomics pass landed, the owner asked for every follow-up it reported to be finished in one go — one commit, one deploy, proven on the deployed build rather than in the source — including the launch plates, with the…
+Changed:    `index.html`, `src/App.tsx`, `src/index.css`, `src/hooks/useKeyboardInset.ts`, `src/hooks/__tests__/useKeyboardInset.test.ts`, `src/components/CalendarIntegrationModals.tsx`, `src/components/FeedLedgerScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `vite.config.ts`, `public/splash/320x568@2x.png`, `public/splash/375x667@2x.png`, `public/splash/375x812@3x.png`, `public/splash/390x844@3x.png`, `public/splash/393x852@3x.png`, `public/splash/414x896@2x.png`, `public/splash/414x896@3x.png`, `public/splash/428x926@3x.png`, `public/splash/430x932@3x.png`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-446.ts`, `src/domain/improvements/prose/imp-446.ts`, `src/domain/improvements/claims/IMP-446.json`, `CHANGELOG.md`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/index.css` must contain `safe-area-inset-left, 0px`, `touch-action: manipulation`, `--kb-inset, 0px` — *The landscape gutters, the double-tap fix and the keyboard arithmetic live only here; nothing in the components repeats them, so removing one silently regresses a phone behaviour.*
+- `src/App.tsx` must contain `safe-area-header`, `safe-area-inline`, `useKeyboardInset` — *The utilities are inert until the shell applies them — header, content column, bottom bar — and the variable they read is published by the hook mounted beside them.*
+- `index.html` must contain `apple-touch-startup-image`, `/splash/390x844@3x.png`, `viewport-fit=cover` — *A launch plate that is not linked is dead weight, and `viewport-fit=cover` is what makes every `env(safe-area-inset-*)` in the stylesheet resolve to anything on iOS.*
+- `src/hooks/useKeyboardInset.ts` must contain `keyboardInsetFor`, `visualViewport`, `removeProperty('--kb-inset')` — *The measurement, the source it reads and the cleanup are the three parts a refactor could drop while leaving sheets that look right until a keyboard opens or the shell unmounts.*
+- `vite.config.ts` must contain `'splash/**'` — *The launch plates are fetched by iOS, never by the app; precaching nine of them would spend the install budget on files the service worker has nothing to serve from.*
+
+**Restoration Playbook if Overwritten:**
+1. Landscape gutters are three classes in `src/index.css` applied in `src/App.tsx`; removing `.safe-area-inline` from the content column is enough to bring the old behaviour back, and `viewport-fit=cover` in `index.html` must stay or the whole inset layer returns 0.
+2. The keyboard inset is one hook plus three class swaps. If a new sheet can hold a text field, give it `.kb-sheet-88` / `.kb-sheet-92` and its overlay `.kb-overlay` instead of a `max-h-[Ndvh]` utility; a sheet left on the old utility will still hide a focused field on Safari.
+3. `splash/**` must stay in `globIgnores`: deleting it quietly adds ~110 KiB of never-fetched PNGs to every install, which the precache budget will then report as a regression rather than as the mistake it is.
+4. The plates are solid-colour PNGs generated with a throwaway script; to change the colour, regenerate them at `#141814` (or the new theme colour) at the same nine sizes and keep the media queries in step with the sizes actually shipped.
+5. Any edit to `src/App.tsx` or `index.html` fails the boot-entry gate until `npx tsx scripts/relock-boot.ts --write` re-pins the SHA-256 in `src/domain/improvementRegistry.ts` and the inventory lines with it.
