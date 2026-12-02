@@ -146,8 +146,6 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       'prompts/resume_backlog_plan_prompt.md',
       'prompts/fix_error_log_prompt.md',
       'src/domain/__tests__/releaseReadiness.test.ts',
-      'src/hooks/workspaceStore/collectionFinanceActions.ts',
-      'src/hooks/workspaceStore/collectionClientRegisterActions.ts',
     ],
     invariants: [
       {
@@ -170,12 +168,11 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ["import('../../domain/importers/conflictResolver')"],
       },
       {
-        // The ledger module moved into the collection slice's finance actions with IMP-282.
+        // The ledger and CRM modules moved into the collection slice with IMP-282.
         filePath: 'src/hooks/workspaceStore/collectionFinanceActions.ts',
         requiredSubstrings: ["import('../../domain/economicsLedger')"],
       },
       {
-        // The CRM module moved into the collection slice's client-register actions with IMP-282.
         filePath: 'src/hooks/workspaceStore/collectionClientRegisterActions.ts',
         requiredSubstrings: ["import('../../domain/clientCrm')"],
       },
