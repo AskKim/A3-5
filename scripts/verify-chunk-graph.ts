@@ -245,6 +245,9 @@ const DATA_CHUNK_SOURCE_RATIOS: Record<string, number> = {
   // Raw markdown keeps almost its full size once escaped into a JS string, so the loading margin
   // is small; anything that shrinks or grows per file still moves source and chunk together.
   'prompts-prose': 1.03,
+  // The explanation map is prose too, and it was the largest code chunk: counting it as code made
+  // every ledger entry raise `largestChunkKiB`. Its strings survive bundling almost verbatim at 1.0.
+  rationales: 1.0,
 };
 const REGISTRY_SOURCE_DIR = path.join(ROOT, 'src', 'domain', 'improvements');
 const REGISTRY_PROSE_DIR = path.join(REGISTRY_SOURCE_DIR, 'prose');
@@ -264,12 +267,18 @@ function sourceBytes(dir: string, extension: string): number {
 const typescriptSourceBytes = (dir: string): number => sourceBytes(dir, '.ts');
 
 const proseSourceTotal = typescriptSourceBytes(REGISTRY_PROSE_DIR);
-const registrySourceTotal = typescriptSourceBytes(REGISTRY_SOURCE_DIR) - proseSourceTotal;
+const singleFileBytes = (file: string): number => (fs.existsSync(file) ? fs.statSync(file).size : 0);
+const rationalesSourceTotal = singleFileBytes(path.join(REGISTRY_SOURCE_DIR, 'rationales.ts'));
+// The rationale map lives in this folder, so it leaves the metadata total before it is measured as
+// its own chunk — otherwise its bytes raise the improvement-registry ceiling as well.
+const registrySourceTotal =
+  typescriptSourceBytes(REGISTRY_SOURCE_DIR) - proseSourceTotal - rationalesSourceTotal;
 const promptsSourceTotal = sourceBytes(PROMPTS_SOURCE_DIR, '.md');
 const dataChunkSourceTotals: Record<string, number> = {
   'improvement-registry': registrySourceTotal,
   'ledger-prose': proseSourceTotal,
   'prompts-prose': promptsSourceTotal,
+  rationales: rationalesSourceTotal,
 };
 
 interface DataChunkCeiling {
