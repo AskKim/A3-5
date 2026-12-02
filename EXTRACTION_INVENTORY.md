@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (920 Non-Test Files: 35 in `src/engine/`, 885 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (922 Non-Test Files: 35 in `src/engine/`, 887 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -97,7 +97,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 863 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 865 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -216,6 +216,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/prose/imp-430.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-430.
 - `src/domain/improvements/entries/imp-434.ts` — `pedigree-domain` — The crash logger reports its own failed IndexedDB write, read, prune and clear through a pre-interception fallback, once per message and without re-entering itself.
 - `src/domain/improvements/prose/imp-434.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-434.
+- `src/domain/improvements/entries/imp-441.ts` — `pedigree-domain` — The species hub calls the store at the use site, and the seam keeps only the six calls that are not a rename.
+- `src/domain/improvements/prose/imp-441.ts` — `pedigree-domain` — Lazily loaded prose (summary, user intent, restore playbook) for IMP-441.
 - `src/domain/improvements/entries/imp-069.ts` — `pedigree-domain` — Decouples `src/utils/lazyRoute.tsx` (`app_chunk_reload_ts`, `--ui-*` CSS aliases in `src/index.css`, injectable diagnostic hooks), `src/utils/webFileActions.ts`….
 - `src/domain/improvements/entries/imp-070.ts` — `pedigree-domain` — Fixes a critical `WebSqliteAdapter` persistence bug where `persistToDiskLocked` and `findRecoveredBackupSnapshot` short-circuited on `!getSafeIndexedDb()` before….
 - `src/domain/improvements/entries/imp-071.ts` — `pedigree-domain` — Moves `binaryEncoding` and `archiveAndCsvUtils` into `src/engine` (shims remain in `src/domain`); renames `src/core/` to `src/domain/` (`@domain`) with the `App.tsx`….
