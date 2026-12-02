@@ -12,8 +12,11 @@
  * baseline presets (`New Zealand Red -> A_ B_ C_ D_ ee ww`, etc.) when editing Rabbits.
  */
 
-import { AlertCircle, AlertTriangle, Camera, Loader2, ShieldAlert, Trash2, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Loader2, ShieldAlert, X } from 'lucide-react';
 import React, { useId, useMemo, useRef, useState } from 'react';
+import { AnimalEditorArchivePrompt } from './animalEditor/AnimalEditorArchivePrompt';
+import { AnimalEditorPhotoSection } from './animalEditor/AnimalEditorPhotoSection';
+import { AnimalEditorSpeciesFields } from './animalEditor/AnimalEditorSpeciesFields';
 import {
   AnimalConcurrentConflictField,
   AnimalSaveDraft,
@@ -49,8 +52,6 @@ import {
   VarietyPresetDefinition,
 } from '../domain/geneticsEngine';
 import {
-  calculateSavingsPercent,
-  formatByteSizePure,
   ImageOptimizationPresetId,
   OptimizedImagePayload,
   resolveImageOptimizationPreset,
@@ -909,74 +910,16 @@ export function AnimalEditorModal({
         </div>
 
         {pendingOffloadPrompt ? (
-          <div className="p-6 space-y-4">
-            <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
-              <div className="font-semibold text-sm text-[var(--workspace-ink)]">
-                Offload full photos &amp; logs to OPFS <code className="font-mono">/archives</code>?
-              </div>
-              <p className="text-[var(--workspace-muted)] leading-relaxed">
-                <strong>{pendingOffloadPrompt.animalName}</strong> was saved as{' '}
-                <strong>{pendingOffloadPrompt.status}</strong>. You can keep its record in the local
-                Archived tab, or compress its full-resolution photos and care logs into an{' '}
-                <code className="font-mono">.archive.zip</code> bundle in OPFS{' '}
-                <code className="font-mono">/archives</code> (any sire/dam pedigree lineage links
-                stay intact as a lightweight Pedigree Reference stub).
-              </p>
-            </div>
-
-            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs cursor-pointer">
-              <input
-                type="checkbox"
-                checked={rememberAutoOffload}
-                onChange={(e) => setRememberAutoOffload(e.target.checked)}
-                className="mt-0.5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
-              />
-              <span>
-                <strong className="text-[var(--workspace-ink)]">
-                  Always auto-offload Sold/Deceased records
-                </strong>
-                <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                  Automatically archives future Sold or Deceased animals without prompting (can be
-                  changed anytime in Import &amp; Settings).
-                </span>
-              </span>
-            </label>
-
-            <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]">
-              <button
-                type="button"
-                disabled={offloadingNow}
-                onClick={() => {
-                  if (rememberAutoOffload) {
-                    onSetAutoOffloadRetired?.(true);
-                  }
-                  onClose();
-                }}
-                className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
-              >
-                Keep in Archived Tab
-              </button>
-              <button
-                type="button"
-                disabled={offloadingNow}
-                onClick={async () => {
-                  setOffloadingNow(true);
-                  try {
-                    if (rememberAutoOffload) {
-                      onSetAutoOffloadRetired?.(true);
-                    }
-                    await onOffloadRetiredAnimal?.(pendingOffloadPrompt.animalId);
-                  } finally {
-                    setOffloadingNow(false);
-                    onClose();
-                  }
-                }}
-                className="min-h-[42px] px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50"
-              >
-                {offloadingNow ? 'Offloading to /archives...' : 'Offload to OPFS /archives'}
-              </button>
-            </div>
-          </div>
+          <AnimalEditorArchivePrompt
+            prompt={pendingOffloadPrompt}
+            rememberAutoOffload={rememberAutoOffload}
+            onRememberAutoOffloadChange={setRememberAutoOffload}
+            offloadingNow={offloadingNow}
+            onOffloadingChange={setOffloadingNow}
+            onSetAutoOffloadRetired={() => onSetAutoOffloadRetired?.(true)}
+            onOffloadRetiredAnimal={onOffloadRetiredAnimal ?? (() => undefined)}
+            onClose={onClose}
+          />
         ) : (
         <form onSubmit={(e) => void handleSubmit(e)} className="flex-1 overflow-y-auto p-6 space-y-5">
           {remoteUpdatedWhileOpen && initialAnimal && !concurrentConflict && (
@@ -1575,97 +1518,21 @@ export function AnimalEditorModal({
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-            <div className="sm:col-span-2">
-              <label
-                htmlFor={`${baseId}-breed`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                Breed
-              </label>
-              <input
-                id={`${baseId}-breed`}
-                type="text"
-                list="breed-suggestions"
-                value={breed}
-                onChange={(e) => setBreed(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
-              />
-              <datalist id="breed-suggestions">
-                {speciesProfile.exampleBreeds.map((b) => (
-                  <option key={b} value={b} />
-                ))}
-              </datalist>
-            </div>
-
-            <div>
-              <label
-                htmlFor={`${baseId}-variety`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                Variety / Color
-              </label>
-              <input
-                id={`${baseId}-variety`}
-                type="text"
-                placeholder="e.g. Red"
-                value={variety}
-                onChange={(e) => setVariety(e.target.value)}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor={`${baseId}-cage`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
-              >
-                Cage / Pen Location
-              </label>
-              <input
-                id={`${baseId}-cage`}
-                type="text"
-                list="cage-suggestions"
-                placeholder="e.g. Hutch R-07"
-                value={cageLocation}
-                onChange={(e) => {
-                  setCageLocation(e.target.value);
-                  setPendingCapacityWarning(null);
-                }}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
-              />
-              <datalist id="cage-suggestions">
-                {speciesCages.map((c) => {
-                  const evalItem = cagesOccupancySummary.byCageId.get(c.id);
-                  return (
-                    <option key={c.id} value={c.label}>
-                      {evalItem ? `${c.label} (${evalItem.ratioLabel})` : c.label}
-                    </option>
-                  );
-                })}
-              </datalist>
-              {matchedCageEval && (
-                <div
-                  className={`mt-1 text-[11px] font-mono tabular-nums flex items-center gap-1 ${
-                    liveCageCapacityWarning?.wouldExceed || matchedCageEval.isOverCapacity
-                      ? 'text-[var(--workspace-danger)] font-semibold'
-                      : matchedCageEval.isAtCapacity
-                        ? 'text-[var(--workspace-terracotta)] font-medium'
-                        : 'text-[var(--workspace-muted)]'
-                  }`}
-                >
-                  {(liveCageCapacityWarning?.wouldExceed || matchedCageEval.isOverCapacity) && (
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  )}
-                  <span>
-                    {liveCageCapacityWarning?.wouldExceed
-                      ? `${matchedCageEval.cage.label}: ${matchedCageEval.ratioLabel} — saving puts at ${liveCageCapacityWarning.projectedOccupantCount}/${liveCageCapacityWarning.capacity} (over capacity)`
-                      : `${matchedCageEval.cage.label}: ${matchedCageEval.ratioLabel}`}
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
+          <AnimalEditorSpeciesFields
+            speciesProfile={speciesProfile}
+            speciesCages={speciesCages}
+            cagesOccupancySummary={cagesOccupancySummary}
+            matchedCageEval={matchedCageEval}
+            liveCageCapacityWarning={liveCageCapacityWarning}
+            baseId={baseId}
+            breed={breed}
+            setBreed={setBreed}
+            variety={variety}
+            setVariety={setVariety}
+            cageLocation={cageLocation}
+            setCageLocation={setCageLocation}
+            setPendingCapacityWarning={setPendingCapacityWarning}
+          />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
@@ -2336,86 +2203,15 @@ export function AnimalEditorModal({
             />
           </div>
 
-          {/* Direct Photo Upload & Compression Strip */}
-          <div className="border-t border-[var(--workspace-border)] pt-4 space-y-2.5">
-            <input
-              ref={photoInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              onChange={(e) => {
-                void handleSelectModalPhotos(e.target.files);
-                e.target.value = '';
-              }}
-            />
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span className="text-xs font-medium text-[var(--workspace-muted)]">
-                  Attach Animal Photos (Auto-Optimized to {activePreset.maxDimension}px WebP)
-                </span>
-                {stagedPhotos.length > 0 && (
-                  <div className="text-[11px] font-mono text-[var(--workspace-sage)]">
-                    Staged {stagedPhotos.length} photo{stagedPhotos.length === 1 ? '' : 's'} ·{' '}
-                    {formatByteSizePure(
-                      stagedPhotos.reduce((a, b) => a + b.storedBytes, 0)
-                    )}{' '}
-                    total (saved{' '}
-                    {calculateSavingsPercent(
-                      stagedPhotos.reduce((a, b) => a + b.originalBytes, 0),
-                      stagedPhotos.reduce((a, b) => a + b.storedBytes, 0)
-                    )}
-                    %)
-                  </div>
-                )}
-              </div>
-              <button
-                type="button"
-                disabled={isOptimizingPhotos}
-                onClick={() => photoInputRef.current?.click()}
-                className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
-              >
-                <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-                {isOptimizingPhotos ? 'Optimizing...' : '+ Select Photo(s)'}
-              </button>
-            </div>
-
-            {photoError && (
-              <div
-                role="alert"
-                className="p-2.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs"
-              >
-                {photoError}
-              </div>
-            )}
-
-            {stagedPhotos.length > 0 && (
-              <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                {stagedPhotos.map((p, idx) => (
-                  <div
-                    key={`${p.originalFileName}-${idx}`}
-                    className="relative w-16 h-16 rounded-xl overflow-hidden border border-[var(--workspace-border)] shrink-0"
-                  >
-                    <img
-                      src={p.thumbnailDataUrl}
-                      alt={p.originalFileName}
-                      className="w-full h-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setStagedPhotos((prev) => prev.filter((_, i) => i !== idx))
-                      }
-                      aria-label="Remove staged photo"
-                      className="absolute top-0.5 right-0.5 w-6 h-6 rounded-md bg-black/75 text-white flex items-center justify-center"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <AnimalEditorPhotoSection
+            inputRef={photoInputRef}
+            stagedPhotos={stagedPhotos}
+            isOptimizingPhotos={isOptimizingPhotos}
+            photoError={photoError}
+            maxDimension={activePreset.maxDimension}
+            onSelectFiles={handleSelectModalPhotos}
+            onRemovePhoto={(idx) => setStagedPhotos((prev) => prev.filter((_, i) => i !== idx))}
+          />
 
           {activeWithdrawal?.isActive &&
             !pendingWithdrawalWarning &&

@@ -352,6 +352,16 @@ stay open and read as work until the owner presses dismiss with the reasons in t
 - **Still could not check:** alert dismissals (needs `security_events` at write) and the APK's signing
   fingerprint (needs JDK 17 + the Android SDK). Both are unchanged from run 5.
 
+### One inherited red, repaired twice
+
+The merge also carried a red test from another chat's landing: `src/engine/bridge/__tests__/
+platformBridgeFailureDiagnostics.test.ts` used `herd.json`, `Herd report` and `pedigree_db` fixtures
+inside `@engine`, which `alpha3ModularWiring.test.ts` refuses (the engine layer carries no livestock
+terms). Two chats repaired it within the same hour — `44d8affe` on `main` and this run's own
+`6f247fd9`, whose version the merge resolved to `main`'s — so the fixtures are content-neutral, the
+suite is 2881/2881 with the floor green, and the test still drives the same export/print/storage
+failure arms.
+
 ### Handoff outcome
 
 `docs/plans/handoff-security-alert-debt.yaml` was claimed by `c907f08`, its agent rows landed as
