@@ -28,3 +28,9 @@ MEMORY: PASS — 2026-12-02 -> prompts/preflight/uni/reports/memory-audit.md
 SPAGHETTI: FLAG (14 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/spaghetti-audit.md
 ATTRIBUTION: FLAG (unresolved=1) — 2026-11-28 -> prompts/preflight/uni/reports/attribution-audit.md
 SPAGHETTI: FLAG (12 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/spaghetti-audit.md
+DATA: FLAG (crit=0, high=0, score 62) — 2026-12-02 -> prompts/preflight/uni/reports/data-lifecycle.md
+CI: FLAG (score 84) — 2026-12-02 -> prompts/preflight/uni/reports/ci-health.md
+PLATFORM: SCORE 50/100 | FLAG (4 static rows clean, 4 runtime rows unverified) — 2026-12-02 -> prompts/preflight/uni/reports/platform-audit.md
+REGRESSION: SCORE 92 | PASS (0 CRIT, 0 HIGH, upgrade rehearsal unverified) — 2026-12-02 -> prompts/preflight/uni/reports/regression-audit.md
+SECURITY: PASS (0 CRIT, 0 HIGH, 1 MED, 2 LOW) — 2026-12-02 -> prompts/preflight/uni/reports/security-check.md
+SECURITY-BASELINE: FLAG (0 CRIT, 3 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/security-baseline.md

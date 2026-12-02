@@ -1,24 +1,30 @@
-# Agent Optimization Audit | 2026-12-02T06:20:00Z | freebuff/Buffy | prompt v5 (run 8)
+# Agent Optimization Audit | 2026-12-02T17:04:15Z | freebuff (sweep) | prompt v5 (run 9)
 
-DELTA: was 93 → now 100 | **resolved:** `AGENTS.md` over 90% of its budget, Aider's 64,566 B read list, `.roorules` legacy-only Roo shape, and a reading map no gate measured | **new:** none | **still open:** none
+## Verdict
 
-## Score
+SCORE 98/100 | FLAG (flagged=1 unresolved=1)
+
+DELTA: was 100 → now 98 | **resolved:** none | **new:** the route total crossed the 60 KiB per-request guide (62,828 B) | **still open:** that route total, and the gate has no ceiling on it.
+
+## Inventory
+
+### Score
 
 | Dimension | Weight | Score | Evidence |
 | --- | --- | --- | --- |
-| Canonical clarity | 12 | 12 | `AGENTS.md:201` says three lines, `:205` scopes the 45-character limit to `STATUS:`; the ledger sub-rules now live behind `docs/AGENT_RULES_GENERATED_FILES.md` with the same wording; no carrier contradicts it |
-| Cross-file coherence | 15 | 15 | the injection bullet and the agreed claim bullet are byte-identical in all 9 full carriers; `.roo/rules/project.md` is byte-identical to `.roorules`, so both Roo shapes agree | gate: roo-mirror |
-| Invariant coverage | 15 | 15 | 8/8 platform files pass 17 invariants, 4 scoped carriers name their canonical section, master carrier covers every column | gate: `verify:agent-config` exit 0 |
-| Concurrency safety | 12 | 12 | claim bullet 9/9 including the refusal clause; `AGREED_BULLETS` pins that clause word-for-word | gate: claim |
-| Citation integrity | 12 | 12 | 25 cited scripts and 3 cited script paths resolve; the two new `docs/agent/` pointers resolve | gate: citations |
-| Context cost | 8 | 8 | route 62,052 B (AGENTS 34,256 + master 12,589 + GEMINI 15,207); `AGENTS.md` is 83.6% of 40,960 B; Aider reads 49,463 B | gate: budget + reading-map |
-| Enforcement & instrument parity | 14 | 14 | 17 invariants, 2 word-for-word rules, and checks 4b/4c/4d compare every route figure, the route sum, both Roo carriers and the site surface against disk | gate: reading-map |
-| Site agent surface | 6 | 6 | `llms.txt` 871 B, `robots.txt` 1,146 B naming 6 AI crawlers, `sitemap.xml` 1,633 B — all three now opened by the gate | gate: reading-map |
-| Evidence discipline | 6 | 6 | every figure above re-measured with `wc -c` this run; the mutation quoted below | gate: mutation |
+| Canonical clarity | 12 | 12 | `AGENTS.md` and `prompts/master_system_prompt.md` both stamp 2026-12-02 and that is their last commit date; no binding file contradicts the three-line opener or the 45-character `STATUS:` limit |
+| Cross-file coherence | 15 | 15 | the claim and injection bullets stay byte-identical across the 9 full carriers; `.roorules` and `.roo/rules/project.md` are both 5,276 B and the gate reports the pair agreeing |
+| Invariant coverage | 15 | 15 | `verify:agent-config` exit 0: 8 platform files carry 17 invariants, 4 scoped files name their canonical section |
+| Concurrency safety | 12 | 12 | the claim bullet is present in every full carrier, including the refusal clause, and the gate pins that clause word-for-word |
+| Citation integrity | 12 | 12 | the gate resolves 27 cited scripts and 3 cited script paths; `AGENT_READING_MAP.md` matches 10 files and its route sum |
+| Context cost | 8 | 6 | route 62,828 B = 1,388 B over the 60 KiB (61,440 B) per-request guide; `AGENTS.md` 34,743 B = 84.8% of its 40,960 B gate budget |
+| Enforcement & instrument parity | 14 | 14 | 17 invariants, 2 word-for-word rules, the Roo pair, the reading map's figures and the site surface all read by the gate; exit 0 on this tree |
+| Site agent surface | 6 | 6 | `llms.txt`, `robots.txt` and `sitemap.xml` present and opened by the gate |
+| Evidence discipline | 6 | 6 | every byte below re-measured with `wc -c` at write time; the one finding carries the command that proves it |
 
-**TOTAL 100/100** (run 7 93, run 6 89, run 5 72, run 4 84 on the v3 ruler, run 3 81, run 2 86, run 1 52). The four run-7 warnings were cost and shape, not contradiction; each is now fixed at the cause and gated so it cannot come back silently.
+**TOTAL 98/100** (run 8 100, run 7 93, run 6 89, run 5 72). The tree did not regress; the route grew by 776 B since run 8 while the 60 KiB guide stayed fixed, and the ruler is unchanged.
 
-## Coverage Matrix
+### Coverage Matrix
 
 | Carrier | R | L | E | T | V | G | P | N | B | C | S |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -40,29 +46,42 @@ DELTA: was 93 → now 100 | **resolved:** `AGENTS.md` over 90% of its budget, Ai
 
 Legend: `R` React lock · `L` live-hosting lock · `E` layer boundaries · `T` no type escapes · `V` verify command · `G` logging destination · `P` `PLANS:`/`STATUS:` · `N` turn-end line · `B` boot lock · `C` claim protocol · `S` block-boundary sync + landing. Scoped rows are `.` where the file is deliberately a subset; each names `AGENTS.md` as its source.
 
-## Surface
+### Surface
 
 | Carrier | Bytes | /request | Serves | Role |
 | --- | --- | --- | --- | --- |
-| `AGENTS.md` | 34,256 | 34,256 | Codex / Freebuff / generic | canonical |
-| `GEMINI.md` | 15,207 | 15,207 | Gemini / AI Studio | canonical (handoff) |
-| `prompts/master_system_prompt.md` | 12,589 | 12,589 | all (binding) | canonical |
+| `AGENTS.md` | 34,743 | 34,743 | Codebuff, generic agents | canonical |
+| `prompts/master_system_prompt.md` | 12,878 | +12,878 via the reading map | every agent that follows the map | canonical |
+| `GEMINI.md` | 15,207 | +15,207 via the reading map | Gemini / AI Studio | canonical copy |
 | `CLAUDE.md` | 6,151 | 6,151 | Claude Code | copy |
 | `.github/copilot-instructions.md` | 5,745 | 5,745 | Copilot | copy |
-| `.roorules` + `.roo/rules/project.md` | 5,276 | 5,276 | Roo Code (both shapes) | copy |
-| `.clinerules` | 5,198 | 5,198 | Cline | copy |
 | `.cursor/rules/project.mdc` | 4,753 | 4,753 | Cursor | copy |
+| `.roorules` + `.roo/rules/project.md` | 5,276 each | 5,276 | Roo | copy (pair identical) |
+| `.clinerules` | 5,198 | 5,198 | Cline | copy |
 | `.windsurfrules` | 4,602 | 4,602 | Windsurf | copy |
-| `.aider.conf.yml` + `read:` | 108 + 49,240 | 49,240 | Aider | config |
-| 4 scoped `.mdc` / `.instructions.md` | 3,028 | 532–957 each | Cursor / Copilot | copies, sourced |
+| `.aider.conf.yml` | 108 | 34,743 + 15,207 = 49,950 | Aider | config + read list |
+| `docs/agent/AGENT_READING_MAP.md` | 4,939 | orders the 3-file route | every new agent | route |
 
-## Findings
+[HIGH]
+- None.
 
-[INFO] `AGENTS.md` — 34,256 B is 83.6% of `AGENTS_BUDGET_BYTES` (40,960), under the 85% line this audit holds it to; the iOS storage routing detail, the full-sweep Phase 2/3 tables and the ledger entry/gate rules all moved behind named pointers in `docs/agent/` and `docs/AGENT_RULES_GENERATED_FILES.md` · gate: budget
-[INFO] `.aider.conf.yml` — `read:` is now `AGENTS.md` + `GEMINI.md`, 49,463 B/request; the master prompt left the list because `GEMINI.md` restates its protocol · gate: reading-map
-[INFO] Roo — `.roo/rules/project.md` now exists and is byte-identical to `.roorules`, so both the legacy root file and the current `.roo/rules/` directory carry the rules; the gate fails if either drifts · gate: roo-mirror
-[INFO] `docs/agent/AGENT_READING_MAP.md` — every byte figure, the route sum and both Roo carriers are now compared with disk by `verify:agent-config` checks 4b/4c, and 4d opens `public/llms.txt`, the AI-crawler policy in `public/robots.txt` and the sitemap line · gate: reading-map
-[INFO] enforcement proof, quoted: removing the refusal clause from `.windsurfrules` failed `"the claim bullet's refusal clause is word-for-word"`; dropping `.roo/rules/project.md` failed `"both Roo carriers agree"`; a stale figure in the reading map failed `"the row for `AGENTS.md` states a byte figure that is not its measured 34,256 B"` · gate: injection / roo-mirror / reading-map
-[INFO] this run also repaired drift it did not create: IMP-439 pinned a retired `App.tsx` hash, IMP-220/IMP-269 pinned binder section text after it moved to `src/domain/binderSections.ts`, and the inventory was missing `improvementClaims.ts`, `cloudAppFolderSync.ts` and the new domain README row · gate: improvements / inventory
+[WARN]
+- `AGENTS.md` + `prompts/master_system_prompt.md` + `GEMINI.md` — the reading map's ordered route totals 62,828 B (34,743 + 12,878 + 15,207), 1,388 B / 2.3% over the 60 KiB per-request guide, and `AGENTS.md` alone is 84.8% of the 40,960 B gate budget, so the next policy edit trips `verify:agent-config` (consequence: the cursor doc that every new agent follows now costs more than the guide allows, and the single file the gate loads has 6,217 B of headroom left) → move one section behind a pointer in `docs/` and keep the map's figures current · gate: budget (it enforces the 40,960 B single-file cap and checks the map's arithmetic, but caps no route sum — that is the instrument gap).
 
-SCOPE: 29 files read | 15 matrix rows (10 root carriers counting both Roo shapes as one, 4 scoped, 1 config, 1 gate) | 25 cited commands resolved | 4 route docs re-measured | 5 generated files measured not opened | gate exit 0
+[INFO]
+- `docs/agent/AGENT_READING_MAP.md` is now gate-checked (it "matches 10 file(s) and its route sum"), so the figures above are asserted by the same command that passed, not by this audit alone.
+- Aider's `read:` list is 49,950 B, inside the 60 KiB guide; no finding.
+
+## Unresolved
+
+| # | Finding | Owner action that closes it |
+| --- | --- | --- |
+| 1 | Route total 62,828 B vs the 60 KiB guide; `AGENTS.md` at 84.8% of its budget | Move a section to `docs/` behind a pointer; optionally add a route-sum ceiling to `verify:agent-config` |
+
+## Files Changed
+
+None — report-only sweep (this report only).
+
+SCOPE: 16 rule/route files read (8 root/platform, 4 scoped, Aider config + its 2 reads, the gate) | 15 matrix rows (8 root, 4 scoped, 2 config, 1 gate) | 27 cited scripts + 3 cited paths resolved by `verify:agent-config` exit 0 | 1 route doc re-measured (`AGENT_READING_MAP.md` 4,939 B) | 3 generated ledgers measured, not opened | `rules:load` exit 0, `verify:agent-config` exit 0
+
+SEVERITY: crit=0 high=0 med=1 low=0 info=0
