@@ -3292,4 +3292,20 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The dashboard must mount the extracted shows header with the same handlers; an inline copy would let the tested header and the shipped one diverge.',
   'IMP-500#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The render test proves the extracted shows header still reaches the housing view after the split.',
+  'IMP-495#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
+    'The cages list body is exported on its own so a location row can be rendered without the hub, while occupancy, edit and assign state stay with the screen.',
+  'IMP-501#src/storage/localSyncChannels.ts#1':
+    'One transaction runner owns the complete/error/abort arms; a channel that re-assigns them leaves the helper\u2019s own arms inert and the same cleanup pasted at every site.',
+  'IMP-501#src/storage/__tests__/runTrackedTx.test.ts#1':
+    'The suite proves a tracked transaction still aborts with the same message after the duplicated arms are deleted.',
+  'IMP-502#src/components/DialogShell.tsx#1':
+    'One dialog shell keeps focus trapping, Escape and focus restore in one place; eight per-modal copies are how one of them silently loses the trap.',
+  'IMP-503#src/components/__tests__/activeSpeciesDataFixture.ts#1':
+    'One ActiveSpeciesData builder keeps the component suites\u2019 fixtures honest; a straight copy that drifts from the type is a test that stops testing the real shape.',
+  'IMP-504#src/components/speciesDashboard/SpeciesCagesList.tsx#1':
+    'The cages list body is its own component so a location row can render without the hub, with the same values, setters, locks and handlers passed in.',
+  'IMP-504#src/components/SpeciesDashboardScreen.tsx#1':
+    'The dashboard must mount the extracted list with the same handlers; an inline copy lets the tested list and the shipped one diverge.',
+  'IMP-504#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
+    'The render test keeps the extracted cages list reachable from the housing view after the split.',
 };
