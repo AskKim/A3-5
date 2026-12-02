@@ -16,8 +16,8 @@ import {
   getSafeIndexedDb,
   closeTrackedDb,
   trackActiveIdbConnection,
-  trackActiveIdbTransaction,
 } from './storageProbes';
+import { runTrackedTx } from '@engine/storage/trackedTransaction';
 
 export const IDB_DB_NAME = 'pedigree_local_db';
 export const IDB_STORE_NAME = 'sqlite_files';
@@ -106,23 +106,17 @@ export async function idbGet<T>(key: string): Promise<T | undefined> {
   const db = await openSqliteIdb();
   trackActiveIdbConnection(db);
   try {
-    return await new Promise<T | undefined>((resolve, reject) => {
-      const tx = db.transaction(IDB_STORE_NAME, 'readonly');
-      const untrackTx = trackActiveIdbTransaction(tx);
-      const req = tx.objectStore(IDB_STORE_NAME).get(key);
-      req.onsuccess = () => {
-        untrackTx();
-        resolve(req.result as T | undefined);
-      };
-      req.onerror = () => {
-        untrackTx();
-        reject(req.error);
-      };
-      tx.onabort = () => {
-        untrackTx();
-        reject(tx.error || new Error('IndexedDB read transaction aborted.'));
-      };
-    });
+    return await runTrackedTx<T | undefined>(
+      db,
+      IDB_STORE_NAME,
+      'readonly',
+      (tx, resolve, reject) => {
+        const req = tx.objectStore(IDB_STORE_NAME).get(key);
+        req.onsuccess = () => resolve(req.result as T | undefined);
+        req.onerror = () => reject(req.error);
+      },
+      'IndexedDB read transaction aborted.'
+    );
   } finally {
     closeTrackedDb(db);
   }
@@ -174,26 +168,18 @@ async function idbWriteEntriesOnce(
   try {
     db = await openSqliteIdb();
     untrackDb = trackActiveIdbConnection(db);
-    await new Promise<void>((resolve, reject) => {
-      const tx = db!.transaction(IDB_STORE_NAME, 'readwrite');
-      const untrackTx = trackActiveIdbTransaction(tx);
-      const store = tx.objectStore(IDB_STORE_NAME);
-      for (const entry of entries) {
-        store.put(entry.value, entry.key);
-      }
-      tx.oncomplete = () => {
-        untrackTx();
-        resolve();
-      };
-      tx.onerror = () => {
-        untrackTx();
-        reject(tx.error);
-      };
-      tx.onabort = () => {
-        untrackTx();
-        reject(tx.error || new Error('IndexedDB write transaction aborted.'));
-      };
-    });
+    await runTrackedTx<void>(
+      db!,
+      IDB_STORE_NAME,
+      'readwrite',
+      (tx) => {
+        const store = tx.objectStore(IDB_STORE_NAME);
+        for (const entry of entries) {
+          store.put(entry.value, entry.key);
+        }
+      },
+      'IndexedDB write transaction aborted.'
+    );
   } finally {
     untrackDb?.();
     try {
@@ -244,23 +230,16 @@ export async function idbDelete(key: string): Promise<void> {
   const db = await openSqliteIdb();
   trackActiveIdbConnection(db);
   try {
-    await new Promise<void>((resolve) => {
-      const tx = db.transaction(IDB_STORE_NAME, 'readwrite');
-      const untrackTx = trackActiveIdbTransaction(tx);
-      tx.objectStore(IDB_STORE_NAME).delete(key);
-      tx.oncomplete = () => {
-        untrackTx();
-        resolve();
-      };
-      tx.onerror = () => {
-        untrackTx();
-        resolve();
-      };
-      tx.onabort = () => {
-        untrackTx();
-        resolve();
-      };
-    });
+    await runTrackedTx<void>(
+      db,
+      IDB_STORE_NAME,
+      'readwrite',
+      (tx) => {
+        tx.objectStore(IDB_STORE_NAME).delete(key);
+      },
+      undefined,
+      { settleOnFailure: () => undefined }
+    );
   } finally {
     closeTrackedDb(db);
   }
