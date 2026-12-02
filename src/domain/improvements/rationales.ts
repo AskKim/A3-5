@@ -3218,4 +3218,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The dashboard keeps the wiring: it must still render <NewTaskForm with submitTask and setTaskCategory, so the extraction moves the markup without changing who owns the state.",
   'IMP-486#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
     "The suite is what proves the form still saves from the dashboard: it opens Add Chore and presses Save Chore through the screen, not the component in isolation.",
+  'IMP-488#src/components/speciesDashboard/TaskCheckoffTray.tsx#1':
+    'The extracted tray owns both quick checkoffs: the plain task one and the birth-event one, and it only works while both keep the palpation choices and the single Save & Complete action.',
+  'IMP-488#src/components/SpeciesDashboardScreen.tsx#1':
+    'The hub has to mount both trays and clear the active birth-checkoff task on submit; a missing handler leaves the tray open after the save.',
+  'IMP-488#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
+    'The render test walks Palpated + through Record <birth event> to Save & Complete, which is what proves the extracted trays are still wired to the hub.',
 };
