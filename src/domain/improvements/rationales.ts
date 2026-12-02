@@ -3223,6 +3223,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The dashboard keeps the wiring for both trays, including the birth submit and setActiveBirthCheckoffTaskId(null), so the extraction changes where the markup lives and nothing about who clears the active checkoff.",
   'IMP-488#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
     "The suite is what proves both trays still save from the screen: it presses Palpated +, the species-labelled birth record and Save & Complete through the dashboard rather than the component in isolation.",
+  'IMP-476#src/hooks/__tests__/idleMaintenanceEffect.test.tsx#1':
+    "The idle effect is invisible until it is wrong: a paused or failed monthly backup, an unreadable canary and a hidden tab all have to stay pinned here, because a regression in any of them silently stops the vault backup and nothing else in the suite would notice.",
   'IMP-469#src/components/HerdScreen.tsx#1':
     'The herd registry is where silent mixing would hurt most: sample rows keep a visible chip and filter, and the first own animal in a species that still holds sample rows is asked about before it is written.',
   'IMP-489#src/hooks/workspaceStore/storeFacades.ts#1':
@@ -3234,7 +3236,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-489#src/components/__tests__/CloudAppFolderSyncPanel.test.tsx#1':
     'A quota failure must never render as a clean sync: the reset action and the memory-token clear are the two controls a keeper has when cloud storage stops accepting writes.',
   'IMP-489#src/utils/__tests__/webPdfActions.test.ts#1':
-    'The printed pedigree embeds JPEG bytes only, and the filename rule is what stops an HTML report from being saved as .html; without these cases a WebP passthrough or a wrong extension would ship.',
+    "The printed pedigree embeds JPEG bytes only, and the filename rule is what stops an HTML report from being saved as .html; without these cases a WebP passthrough or a wrong extension would ship.',",
   'IMP-484#src/features/document-export/printStagePresenters.ts#1':
     'The loop is what makes one pass insufficient, and the `data:image/` exception is what keeps a logo or a photo renderable while every navigation attribute refuses `data:` outright.',
   'IMP-484#src/domain/importers/universalPedigreeImporter.ts#1':

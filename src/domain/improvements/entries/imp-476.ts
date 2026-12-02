@@ -50,6 +50,20 @@
  * the photo cache past 80% of the limit while leaving it alone below. The store file reads
  * 79.27/66.42/60.31/81.13 from 74.77/54.28/57.14/76.72 on the full run.
  *
+ *
+ * A third suite (`idleMaintenanceEffect.test.tsx`, nine cases) runs `useIdleMaintenance`'s effect over
+ * mocked `opfsStorage` and a captured freeze listener: the monthly backup saving and refreshing the
+ * archive list, a paused backup leaving the canary alone, a non-pause failure swallowed, an unreadable
+ * canary surfacing its reason or the fallback sentence, a hidden tab and an in-flight run doing nothing,
+ * a null snapshot and a browser without OPFS returning early, the 3.5 s `setTimeout` fallback when
+ * `requestIdleCallback` is missing, the visible re-schedule and cancel on unmount, and a workspace that
+ * still holds only sample data skipping the backup. `useIdleMaintenance.ts` reads 91.43/81.16/100/96.77
+ * after it.
+ *
+ * The floors then moved a second time on the merged tip: components measured 67.80/60.29/58.02/69.70
+ * over the whole suite, so the recorded floors are 66/59/57/68 rather than the 65/57/55/67 this entry
+ * first earned.
+ *
  * One gate was red while this landed and is repaired here: IMP-028 and IMP-041 had no rationale
  * resolution for the invariant that moved to `binderSections.ts`, so `improvementRegistry.test.ts`
  * named both entries. The keys are added in the ordinal the resolver actually reads.
@@ -72,6 +86,8 @@ export const IMP_476: ImprovementEntry = {
     'src/components/ImportExportHubScreen.tsx',
     'src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx',
     'src/hooks/useWorkspaceStore.ts',
+    'src/hooks/__tests__/idleMaintenanceEffect.test.tsx',
+    'src/hooks/workspaceStore/useIdleMaintenance.ts',
     'src/domain/improvements/rationales.ts',
     'EXTRACTION_INVENTORY.md',
     'vitest.config.ts',
@@ -99,8 +115,16 @@ export const IMP_476: ImprovementEntry = {
       ],
     },
     {
+      filePath: 'src/hooks/__tests__/idleMaintenanceEffect.test.tsx',
+      requiredSubstrings: [
+        'Scheduled 30-day automatic backup',
+        'Background export canary verification could not read back probe.',
+        'falls back to a 3.5 s timer when the browser has no requestIdleCallback',
+      ],
+    },
+    {
       filePath: 'vitest.config.ts',
-      requiredSubstrings: ["'src/components/**': { statements: 65", 'branches: 57', 'lines: 67'],
+      requiredSubstrings: ["'src/components/**': { statements: 66", 'branches: 59', 'lines: 68'],
     },
   ],
 };
