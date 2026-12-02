@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (536)
+## Logged Improvements (537)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3410,4 +3410,10 @@ Status:     active
 Id:         IMP-571
 Why:        A breeder is told “dam” or “offspring” on an allele nobody typed in, and a phone owner is told how to install the app — both are sentences that must be right the first time, on a device where the reader cannot debug them.
 Changed:    `src/domain/__tests__/geneticsEngineFinalArms.test.ts`, `src/components/__tests__/pwaInstallDialog.render.test.tsx`, `src/domain/geneticsEngine.ts`, `src/components/PWAInstallButton.tsx`, `docs/plans/handoff-coverage-genetics-final.yaml`, `src/domain/improvements/claims/IMP-571.json`, `src/domain/improvements/entries/imp-571.ts`, `src/domain/improvements/prose/imp-571.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — A Metadata-Only Save Keeps The Tag And Receipt Photo Previews
+Id:         IMP-575
+Why:        A thumbnail is what the list renders; losing it turns every feed bag and receipt into a blank placeholder after an unrelated text edit, and the loss is invisible until the user scrolls that screen.
+Changed:    `src/storage/sqliteRowWriters.ts`, `src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts`, `src/domain/improvements/claims/IMP-575.json`, `src/domain/improvements/prose/imp-575.ts`, `IMPROVEMENTS.md`
 Status:     active
