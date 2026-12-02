@@ -3212,4 +3212,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The hub must mount the extracted form with the submit, category and priority handlers it owns; a prop dropped in the move makes Add Chore save the wrong field.',
   'IMP-486#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
     'The render test drives Add Chore through Save Chore, which is what proves the extracted form is still wired into the hub rather than merely imported.',
+  'IMP-469#src/components/HerdScreen.tsx#1':
+    'The herd registry is where silent mixing would hurt most: sample rows keep a visible chip and filter, and the first own animal in a species that still holds sample rows is asked about before it is written.',
 };
