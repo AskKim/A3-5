@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (502)
+## Logged Improvements (503)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3206,4 +3206,10 @@ Status:     active
 Id:         IMP-539
 Why:        Let a dialog change without editing — and rehashing — the boot-locked shell, while keeping every pixel and every handler exactly as it was.
 Changed:    `src/App.tsx`, `src/components/ShellModals.tsx`, `src/domain/improvements/entries/imp-539.ts`, `src/domain/improvements/prose/imp-539.ts`, `src/domain/improvements/claims/IMP-539.json`
+Status:     active
+
+## 2026-12-02 — The Header Overflow Popover Lives In ShellModals
+Id:         IMP-541
+Why:        Finish clearing app-level chrome out of the boot-locked shell so the header popover can change without rehashing `src/App.tsx`, with its rendering untouched.
+Changed:    `src/App.tsx`, `src/components/ShellModals.tsx`, `src/domain/improvements/entries/imp-541.ts`, `src/domain/improvements/prose/imp-541.ts`, `src/domain/improvements/claims/IMP-541.json`
 Status:     active
