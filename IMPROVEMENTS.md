@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (289 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (291 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (405)
+## Logged Improvements (408)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7059,3 +7059,47 @@ Status:     active
 1. To put a row back in the queue, remove it from nothing — it is already listed: drop it from `HUMAN_REGISTER_BYPASS.except` instead, which re-waives it, and add it back to `except` to return it to the queue.
 2. To un-waive the whole pin, delete `HUMAN_REGISTER_BYPASS` and the two page imports; the gate then fails on the missing constant, which is the intended signal to re-derive the queue by hand rather than by memory.
 3. Never tick a row to clear the page: a tick is a claim that the work happened, and `release.yml` still prints the owner checks — the waiver is the `allow_unacked` setting at dispatch, not a tick.
+
+## 2026-12-02 — The Crash Screen Says Why The Workspace Copy Is Missing
+Why:        The crash screen exists to rescue the user’s data, and it was silently shipping an empty support bundle when its own rescue read failed: support could not tell an empty workspace from a broken read, and the user had nothing to report…
+Changed:    `src/components/CrashErrorBoundary.tsx`, `src/storage/storageProtection.ts`, `src/domain/supportBundle.ts`, `src/components/__tests__/crashErrorBoundarySupportSnapshot.render.test.tsx`, `src/domain/improvements/claims/IMP-422.json`, `src/domain/improvements/entries/imp-422.ts`, `src/domain/improvements/prose/imp-422.ts`, `docs/plans/handoff-error-logging.yaml`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/components/CrashErrorBoundary.tsx` must contain `Support snapshot unavailable`, `snapshotOmissionReason`, `omissionReason` — *The crash screen is the last surface that can tell the user their records were not attached; the omission reason and its diagnostic are what stop an unreadable backup from reading…*
+- `src/domain/supportBundle.ts` must contain `Workspace Data:     Omitted —`, `snapshotOmissionReason` — *The report is the member a support reader actually opens, so the omission has to be printed there rather than inferred from a missing data file.*
+- `src/storage/storageProtection.ts` must contain `Rolling snapshot backup could not be read`, `logDiagnosticEvent` — *A rolling backup that fails to read is data loss the caller must be able to see; returning null without a diagnostic is the swallow this entry closes.*
+- `src/components/__tests__/crashErrorBoundarySupportSnapshot.render.test.tsx` must contain `Support snapshot unavailable`, `Workspace Data:     Omitted —`, `no rolling backup was found` — *The test holds both halves of the contract: the diagnostic is recorded and the bundle names the omission, so neither half can be dropped in a later refactor.*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the fallback order adapter first, rolling backup second — the omission reason is the only addition to that path.
+2. Keep `Support snapshot unavailable` on the `logDiagnosticEvent` call and `Workspace Data:     Omitted —` in `formatSupportReportText`: the render test asserts both, and they are the only record that the bundle is incomplete.
+3. A real read failure in `loadRollingSnapshotBackup` must stay logged; returning `null` without a diagnostic is the regression this entry exists to prevent.
+
+## 2026-12-02 — Every Way the Export Canary Fails Now Says Why
+Why:        The owner asked for the coverage ratchet to keep moving while a broader token was being minted, and the plan named this file's canary paths as its next slice.
+Changed:    `src/storage/__tests__/opfsExportCanary.test.ts`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/storage/__tests__/opfsExportCanary.test.ts` must contain `'OPFS canary probe could not be read back after writing.'`, `'Canary format header mismatch after OPFS read-back.'`, `vi.stubGlobal('document'`, `shouldRunExportCanary` — *Each substring pins one branch that was dark: the empty read-back, the verifier-supplied reason, the hidden-tab skip (a stubbed document, because the suite runs in node) and the…*
+
+**Restoration Playbook if Overwritten:**
+1. Keep the hidden-tab case on `vi.stubGlobal('document', …)`: the storage suites run in the node environment, so referencing `document` directly throws before the guard under test is reached.
+2. Keep the empty read-back and format cases driven through `corruptCanaryReads`, which wraps the in-memory root so the write is real and only the read-back is transformed; faking the whole OPFS would test the fake instead of the canary.
+3. If `runOpfsExportCanary` gains a policy argument, re-measure before touching any floor — the skip-heavy-ZIP flag is still uncovered because the tier comes from `detectCurrentDeviceCapability()` and cannot be driven honestly from this suite.
+
+## 2026-12-02 — The Rules Keep Their Meaning And Lose Their Wall
+Why:        The owner said assistants had started hesitating at the reading list because the master prompt and its associated files had grown long, and asked how to optimise and improve those files — plus the very long page files such as index.html —…
+Changed:    `AGENTS.md`, `GEMINI.md`, `docs/agent/AGENT_READING_MAP.md`, `docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`, `docs/agent/PLAN_LIFECYCLE.md`, `docs/README.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `AGENTS.md` must contain `docs/agent/AGENT_READING_MAP.md`, `docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md`, `gate row on the landed tip` — *Two pointers and one rule. A moved section that leaves no pointer is a deleted rule, so the pointer is pinned beside the surviving hard stop;…*
+- `GEMINI.md` must contain `docs/agent/PLAN_LIFECYCLE.md`, `PLANS: mine=`, `npm run handoff:sync` — *The file Gemini auto-loads must still teach the status line, the block-boundary sync and where the claim mechanics went — otherwise the pointer is the only copy a Gemini session…*
+- `docs/agent/AGENT_READING_MAP.md` must contain `Skip these`, `40,960 B`, `npm run rules:load` — *The map is only worth having if it names what to skip, states the budget the always-loaded file is held to, and points at the one command that proves the rules were loaded.…*
+
+**Restoration Playbook if Overwritten:**
+1. To undo the split, move the body of `docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md` back under the live-hosting section of `AGENTS.md` and the body of `docs/agent/PLAN_LIFECYCLE.md` back under `GEMINI.md` § Startup Check, then delete the pointers. Expect `verify:agent-config` to pass either way: it checks that the pointers and needles exist, not which file holds the prose.
+2. Never shrink these files by deleting a rule. The pinned tokens (`Hosting plumbing is live infrastructure`, `An explicit request is required`, `Releases and tags are the owner's own procedures`, `held_by:`, `--parent handoff-<parent>`, `--with-children`) are checked by `verify:improvements` and `verify:prompts` precisely because a rewrite dropped them once.
+3. The next candidates, in this order, are `index.html` (31,326 B with 456 lines of inline preflight script and 165 lines of inline CSS, boot-locked and needing `npm run relock:boot -- --write`) and `src/components/SpeciesDashboardScreen.tsx` (4,835 lines, protected by the Alpha 2 no-unrequested-refactor rule and so needing an explicit request).

@@ -1265,4 +1265,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The ownership map is the single switch: a reader must be able to see which cluster follows `admin` without reading the shell.',
   'IMP-309#src/app/moduleHiderIds.ts#1':
     'A page added to the owner cluster must follow the same switch, so it is registered and owned like the two screens beside it instead of being a fourth thing to hide by hand.',
+  'IMP-422#src/components/CrashErrorBoundary.tsx#1':
+    'The crash screen is the last surface that can tell the user their records were not attached; the omission reason and its diagnostic are what stop an unreadable backup from reading as an empty workspace.',
+  'IMP-422#src/domain/supportBundle.ts#1':
+    'The report is the member a support reader actually opens, so the omission has to be printed there rather than inferred from a missing data file.',
+  'IMP-422#src/storage/storageProtection.ts#1':
+    'A rolling backup that fails to read is data loss the caller must be able to see; returning null without a diagnostic is the swallow this entry closes.',
+  'IMP-422#src/components/__tests__/crashErrorBoundarySupportSnapshot.render.test.tsx#1':
+    'The test holds both halves of the contract: the diagnostic is recorded and the bundle names the omission, so neither half can be dropped in a later refactor.',
 };

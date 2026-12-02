@@ -28,7 +28,7 @@ import type { AppDeepLinkTarget } from '../../domain/qrCode';
 import { parseAppDeepLinkParams } from '../../domain/qrCode';
 import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
 import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
-import { readRememberedRoute } from '../useLastRouteMemory';
+import { readRememberedRoute, shouldRestoreRememberedRoute } from '../useLastRouteMemory';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import {
   analyzeWorkspaceDataHealth,
@@ -461,10 +461,16 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       const requestedRoute: WorkspaceRoute | null =
         pathRouteName ??
         aliasRouteName ??
-        // No route hint in the link or the path: fall back to the screen the user was last on, so
-        // a refresh mid-workflow returns there. A link that names an animal, cage or chore still
-        // decides the screen itself, and an emergency reset never restores anything.
-        (deepTarget.hasDeepLink || deepTarget.emergencyReset ? null : readRememberedRoute());
+        // No route hint in the link or the path: resume the screen the user was last on, so a
+        // refresh mid-workflow returns there. Only a refresh, a Back/Forward return or an installed
+        // cold start counts — a link tapped from another app lands on the landing screen instead of
+        // whatever screen this device happened to be left on. A link that names an animal, cage or
+        // chore still decides the screen itself, and an emergency reset never restores anything.
+        (deepTarget.hasDeepLink || deepTarget.emergencyReset
+          ? null
+          : shouldRestoreRememberedRoute()
+            ? readRememberedRoute()
+            : null);
       const landing = resolveStartupLanding(initial, deepTarget, requestedRoute);
       setActiveSpeciesName(landing.activeSpeciesName);
       setSelectedAnimalId(landing.selectedAnimalId);
