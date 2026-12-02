@@ -183,6 +183,11 @@ describe('ledgerContract — append-only header and entry shape', () => {
     expect(generated).toContain('Changed:    `IMPROVEMENTS.md` @ abc1234');
     expect(generated).toContain('Status:     active');
 
+    // Compact by design: the decision stays in the ledger, the checklist stays in the registry and
+    // the recovery bundle, so the log does not grow a playbook per fix.
+    expect(generated).not.toContain('**Restoration Playbook if Overwritten:**');
+    expect(generated).not.toContain('**Automated Invariants Checked:**');
+
     const report = evaluateLedgerContract(generated, 'improvements');
     expect(report.violations).toEqual([]);
     expect(report.contractEntries).toBe(1);

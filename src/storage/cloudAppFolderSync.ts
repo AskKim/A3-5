@@ -147,7 +147,15 @@ function readPersistedCloudSyncState(): CloudSyncPersistedState {
     const raw = ls.getItem(CLOUD_SYNC_STATE_LS_KEY);
     if (!raw) return createDefaultCloudSyncState();
     return normalizeCloudSyncPersistedState(JSON.parse(raw));
-  } catch {
+  } catch (err) {
+    // A corrupt or unreadable entry is not the same as "never connected": say so, then start
+    // from defaults so the screen still renders.
+    logDiagnosticEvent({
+      level: 'warn',
+      category: 'storage',
+      message: 'Cloud sync state could not be read; starting from defaults',
+      error: err,
+    });
     return createDefaultCloudSyncState();
   }
 }
@@ -157,8 +165,15 @@ function writePersistedCloudSyncState(state: CloudSyncPersistedState): void {
     const ls = getSafeLocalStorage();
     if (!ls) return;
     ls.setItem(CLOUD_SYNC_STATE_LS_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage restriction in private mode / quota-full localStorage
+  } catch (err) {
+    // Private mode and quota-full localStorage refuse the write; without this entry the app
+    // reads as "not connected" after a reload and nothing explains why.
+    logDiagnosticEvent({
+      level: 'warn',
+      category: 'storage',
+      message: 'Cloud sync state could not be saved',
+      error: err,
+    });
   }
 }
 
@@ -224,13 +239,15 @@ export function clearAllCloudSyncState(): void {
     const ls = getSafeLocalStorage();
     ls?.removeItem(CLOUD_SYNC_STATE_LS_KEY);
   } catch {
-    // Ignore storage cleanup error
+    // Deliberately silent: disconnect already discarded the in-memory state, so there is no
+    // record left to lose and nothing to report.
   }
   try {
     const ss = getSafeSessionStorage();
     ss?.removeItem(CLOUD_PKCE_PENDING_SS_KEY);
   } catch {
-    // Ignore sessionStorage cleanup error
+    // Deliberately silent: the PKCE pending record is single-use and already consumed by the
+    // callback, so a failed cleanup loses nothing.
   }
 }
 
@@ -309,6 +326,8 @@ async function assertCloudResponseOk(
   try {
     bodyText = await res.text();
   } catch {
+    // Deliberately silent: the status code still classifies the failure; an unreadable body
+    // only costs the message detail.
     bodyText = '';
   }
   const classification = classifyCloudHttpResponse({
