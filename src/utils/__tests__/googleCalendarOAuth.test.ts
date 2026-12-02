@@ -1,0 +1,223 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The no-Firebase Google sign-in — the redirect it opens, the exchange that
+ * comes back, and the read-only event fetch — checked without ever talking to Google.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Every assertion here protects a consequence the owner would only notice later: a redirect missing
+ * its PKCE challenge or its calendar scopes, a token exchange that quietly sends a client secret or
+ * skips the verifier, a state value accepted from another tab, a 401 that leaves a dead token in
+ * memory, or a fetch that asks for the wrong window.
+ */
+import { webcrypto } from 'node:crypto';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import {
+  consumeGoogleCalendarOAuthCallback,
+  fetchUpcomingGoogleCalendarEvents,
+  getCurrentGoogleCalendarUser,
+  getGoogleCalendarAccessToken,
+  resetGoogleCalendarClientConfiguration,
+  setGoogleCalendarAccessToken,
+  startGoogleCalendarOAuthRedirect,
+} from '../googleCalendarClient';
+
+const ORIGIN = 'https://app.test';
+const PATH = '/Pedigree/';
+const PENDING_KEY = 'pedigree.calendarPkcePending.v1';
+const realLocation = window.location;
+
+let assignMock: Mock;
+
+function stubLocation(href: string): void {
+  assignMock = vi.fn();
+  Object.defineProperty(window, 'location', {
+    value: { href, origin: ORIGIN, pathname: PATH, search: '', hash: '', assign: assignMock },
+    configurable: true,
+    writable: true,
+  });
+}
+
+/** Minimal fetch stand-in: only what the client reads (ok/status/headers/json). */
+function jsonResponse(body: unknown, status = 200) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    headers: { get: () => null },
+    json: async () => body,
+  } as unknown as Response;
+}
+
+function makeIdToken(claims: Record<string, unknown>): string {
+  const payload = Buffer.from(JSON.stringify(claims)).toString('base64url');
+  return `header.${payload}.signature`;
+}
+
+function queuePending(state: string, overrides: Record<string, unknown> = {}): void {
+  window.sessionStorage.setItem(
+    PENDING_KEY,
+    JSON.stringify({
+      clientId: 'client-123.apps.googleusercontent.com',
+      codeVerifier: 'verifier-abc',
+      state,
+      redirectUri: `${ORIGIN}${PATH}`,
+      ...overrides,
+    })
+  );
+}
+
+beforeEach(() => {
+  Object.defineProperty(window, 'crypto', { value: webcrypto, configurable: true });
+  window.sessionStorage.clear();
+  resetGoogleCalendarClientConfiguration();
+  stubLocation(`${ORIGIN}${PATH}`);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  Object.defineProperty(window, 'location', {
+    value: realLocation,
+    configurable: true,
+    writable: true,
+  });
+});
+
+describe('startGoogleCalendarOAuthRedirect', () => {
+  it('opens a PKCE authorization-code redirect with the calendar scopes and no secret', async () => {
+    await startGoogleCalendarOAuthRedirect('client-123.apps.googleusercontent.com');
+
+    expect(assignMock).toHaveBeenCalledTimes(1);
+    const target = new URL(String(assignMock.mock.calls[0][0]));
+    expect(target.origin).toBe('https://accounts.google.com');
+    expect(target.searchParams.get('client_id')).toBe('client-123.apps.googleusercontent.com');
+    expect(target.searchParams.get('redirect_uri')).toBe(`${ORIGIN}${PATH}`);
+    expect(target.searchParams.get('response_type')).toBe('code');
+    expect(target.searchParams.get('code_challenge_method')).toBe('S256');
+    expect(target.searchParams.get('code_challenge')).toBeTruthy();
+    expect(target.searchParams.get('access_type')).toBe('online');
+    expect(target.searchParams.get('client_secret')).toBeNull();
+
+    const scope = target.searchParams.get('scope') || '';
+    expect(scope).toContain('https://www.googleapis.com/auth/calendar.events');
+    expect(scope).toContain('https://www.googleapis.com/auth/calendar.calendarlist.readonly');
+
+    const pending = JSON.parse(window.sessionStorage.getItem(PENDING_KEY) || '{}');
+    expect(pending.clientId).toBe('client-123.apps.googleusercontent.com');
+    expect(pending.codeVerifier).toEqual(expect.any(String));
+    expect(pending.state).toBe(target.searchParams.get('state'));
+  });
+
+  it('refuses to start without an owner-supplied client ID', async () => {
+    await expect(startGoogleCalendarOAuthRedirect('   ')).rejects.toThrow(/Client ID/);
+    expect(assignMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('consumeGoogleCalendarOAuthCallback', () => {
+  it('exchanges the code with the verifier, keeps the token in memory, and names the account', async () => {
+    queuePending('cpcal_state', {});
+    stubLocation(`${ORIGIN}${PATH}?state=cpcal_state&code=auth-code&scope=calendar`);
+    const fetchMock = vi.fn(async () =>
+      jsonResponse({
+        access_token: 'tok-1',
+        id_token: makeIdToken({ sub: 'user-1', email: 'keeper@example.com' }),
+      })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+
+    const result = await consumeGoogleCalendarOAuthCallback();
+
+    expect(result.handled).toBe(true);
+    expect(result.error).toBeUndefined();
+    expect(result.user?.email).toBe('keeper@example.com');
+    expect(getGoogleCalendarAccessToken()).toBe('tok-1');
+    expect(getCurrentGoogleCalendarUser()?.uid).toBe('user-1');
+    expect(window.sessionStorage.getItem(PENDING_KEY)).toBeNull();
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://oauth2.googleapis.com/token');
+    const body = new URLSearchParams(String(init.body));
+    expect(body.get('grant_type')).toBe('authorization_code');
+    expect(body.get('code')).toBe('auth-code');
+    expect(body.get('code_verifier')).toBe('verifier-abc');
+    expect(body.get('client_id')).toBe('client-123.apps.googleusercontent.com');
+    expect(body.get('client_secret')).toBeNull();
+  });
+
+  it('rejects a callback whose state does not match the pending request', async () => {
+    queuePending('cpcal_other', {});
+    stubLocation(`${ORIGIN}${PATH}?state=cpcal_state&code=auth-code`);
+    const fetchMock = vi.fn(async () => jsonResponse({ access_token: 'tok-1' }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+
+    const result = await consumeGoogleCalendarOAuthCallback();
+
+    expect(result.handled).toBe(true);
+    expect(result.error).toMatch(/did not match/);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(getGoogleCalendarAccessToken()).toBeNull();
+  });
+
+  it('does nothing when the URL is not a sign-in callback', async () => {
+    const result = await consumeGoogleCalendarOAuthCallback();
+    expect(result.handled).toBe(false);
+  });
+});
+
+describe('fetchUpcomingGoogleCalendarEvents', () => {
+  it('reads a dated window and maps timed and all-day events', async () => {
+    setGoogleCalendarAccessToken('tok-1');
+    const fetchMock = vi.fn(async () =>
+      jsonResponse({
+        items: [
+          {
+            id: 'event-1',
+            summary: 'Vet visit',
+            start: { dateTime: '2026-12-03T09:00:00Z' },
+            end: { dateTime: '2026-12-03T10:00:00Z' },
+            htmlLink: 'https://calendar.google.com/e/1',
+          },
+          { id: 'event-2', start: { date: '2026-12-04' }, end: { date: '2026-12-05' } },
+          { id: '', summary: 'dropped' },
+        ],
+      })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const events = await fetchUpcomingGoogleCalendarEvents({
+      accessToken: 'tok-1',
+      calendarId: 'primary',
+      days: 7,
+      timeMinIso: '2026-12-01T00:00:00.000Z',
+    });
+
+    expect(events).toHaveLength(2);
+    expect(events[0].summary).toBe('Vet visit');
+    expect(events[0].allDay).toBe(false);
+    expect(events[1].allDay).toBe(true);
+    expect(events[1].summary).toBe('(no title)');
+
+    const requested = new URL(String((fetchMock.mock.calls[0] as unknown[])[0]));
+    expect(requested.pathname).toBe('/calendar/v3/calendars/primary/events');
+    expect(requested.searchParams.get('singleEvents')).toBe('true');
+    expect(requested.searchParams.get('orderBy')).toBe('startTime');
+    expect(requested.searchParams.get('maxResults')).toBe('25');
+    expect(requested.searchParams.get('timeMin')).toBe('2026-12-01T00:00:00.000Z');
+    expect(requested.searchParams.get('timeMax')).toBe('2026-12-08T00:00:00.000Z');
+  });
+
+  it('drops the cached token when Google reports it expired', async () => {
+    setGoogleCalendarAccessToken('tok-1');
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({}, 401)));
+
+    await expect(
+      fetchUpcomingGoogleCalendarEvents({ accessToken: 'tok-1', calendarId: 'primary' })
+    ).rejects.toThrow('GOOGLE_AUTH_EXPIRED');
+    expect(getGoogleCalendarAccessToken()).toBeNull();
+  });
+});

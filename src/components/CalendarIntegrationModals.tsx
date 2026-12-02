@@ -81,7 +81,7 @@ interface CalendarSyncConfirmModalProps {
   userEmail?: string | null;
   isBusy: boolean;
   isOnline: boolean;
-  onSignIn: () => Promise<boolean>;
+  onSignIn: (clientId?: string) => Promise<boolean>;
   onConfirmGoogleSync: () => Promise<void>;
   onFallbackOfflineIcs: () => void;
   onCancel: () => void;
@@ -196,10 +196,17 @@ export function CalendarSyncConfirmModal({
                 Offline .ICS &amp; Web Calendar Templates Ready
               </div>
               <p className="text-[var(--workspace-muted)]">
-                Direct Google account sign-in is disabled (no cloud/Firebase auth dependency). Use{' '}
-                <strong>Download Offline .ICS</strong> below for any calendar app, or open a quick
-                browser template link when syncing a single chore.
+                Sign in with your own Google OAuth Client ID — no Firebase and no background sync —
+                or use <strong>Download Offline .ICS</strong> below for any calendar app, plus a
+                quick browser template link when syncing a single chore.
               </p>
+              <SignInWithGoogleButton
+                onClick={() => {
+                  void onSignIn(config.googleCalendarOAuthClientId);
+                }}
+                disabled={isBusy}
+                label="Sign in with Google"
+              />
             </div>
           )}
 
