@@ -142,6 +142,40 @@ export function bumpRecordRevision(previous?: { _rev?: number } | null): number 
 }
 
 /**
+ * The envelope every outbox write builds: which entity, both versions, the device, the logical
+ * counter and the timestamp. Call sites that already hold those facts pass them here instead of
+ * spelling the same seven fields out beside every `diffEntityFieldsToOperations` call.
+ */
+export type DiffEnvelopeParams<T extends { id: string; _rev?: number }> = {
+  entityType: SyncEntityType;
+  previous: T | undefined;
+  next: T;
+  deviceId: string;
+  nextCounter: () => number;
+  timestamp?: string;
+  recordRev?: number;
+};
+
+export function buildDiffEnvelope<T extends { id: string; _rev?: number }>(
+  deps: { deviceId: string; allocateNextLogicalCounter: () => number },
+  entityType: SyncEntityType,
+  previous: T | undefined,
+  next: T,
+  timestamp: string,
+  recordRev?: number
+): DiffEnvelopeParams<T> {
+  return {
+    entityType,
+    previous,
+    next,
+    deviceId: deps.deviceId,
+    nextCounter: deps.allocateNextLogicalCounter,
+    timestamp,
+    recordRev,
+  };
+}
+
+/**
  * Computes fine-grained field-level `SyncOperation` diffs between two versions of a plain entity.
  */
 export function diffEntityFieldsToOperations<T extends { id: string; _rev?: number }>(params: {

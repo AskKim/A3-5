@@ -1363,12 +1363,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The helper is the one place that pairs untracking with closing; if it stops deleting from the active set first, a threw close leaves the connection tracked forever.",
   'IMP-460#src/domain/models.ts#1':
     "The overrides must stay spread last; a default placed after them would silently override the caller and change what the importer and hook write.",
+  'IMP-461#src/storage/localSyncChannels.ts#1':
+    "The runner is the only place the transaction is tracked now; if that call disappears, nothing aborts or untracks these transactions and a save can hang on a stalled write.",
+  'IMP-462#src/domain/syncOutbox.ts#1':
+    "The allocator must stay a function reference so each operation gets its own counter; calling it while building the envelope would hand every field in one write the same counter.",
   'IMP-054#src/domain/workspaceBackupParsing.ts#1':
-    'Sale fields still come back out of a JSON backup after the reader split, so the parser that owns them has to keep naming `breederEmail` and `askingPriceCents`.',
+    'One reader per entity family keeps a re-import honest: the parser and the exporter share their field names, so a backup written here is read back without a shape guess.',
   'IMP-475#src/domain/syncAndExports.ts#1':
-    'The entry point must dispatch to every entity-family reader by name; folding one reader back into this file is the 995-line function the split exists to prevent.',
+    'The entry point keeps calling the per-family readers rather than re-inlining a parse, so the two cannot drift apart silently.',
   'IMP-475#src/domain/workspaceBackupParsing.ts#1':
-    'Each entity family keeps its own exported reader here, including the vault-envelope message, so the promised byte-identical parse cannot quietly lose a family.',
+    'Per-family readers stay in their own module, so the sync/export entry keeps one import and the parse rules stay testable on their own.',
   'IMP-475#src/domain/__tests__/syncAndExports.test.ts#1':
-    'The backup round-trip test is the proof that the split changed no parsed output, so it must keep covering both the parser and the exporter.',
+    'The suite drives a real export-to-import round trip, which is what proves the split kept the backup format compatible.',
 };
