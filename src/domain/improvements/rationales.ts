@@ -3326,4 +3326,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The Cages List Body Moves Out tracks this invariant in `SpeciesDashboardScreen.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
   'IMP-504#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1':
     'The Cages List Body Moves Out tracks this invariant in `speciesDashboardCageAndShow.render.test.tsx`: the slice keeps that markup in its own module, so the screen beside it renders one copy and the two cannot drift apart.',
+  "IMP-509#src/components/speciesDashboard/SpeciesFeedBlock.tsx#1":
+    "The Feed Inventory Card Stands Alone keeps this markup in SpeciesFeedBlock.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
+  "IMP-509#src/components/SpeciesDashboardScreen.tsx#1":
+    "The Feed Inventory Card Stands Alone keeps this markup in SpeciesDashboardScreen.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
+  "IMP-509#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1":
+    "The Feed Inventory Card Stands Alone keeps this markup in speciesDashboardCageAndShow.render.test.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
+  "IMP-510#src/components/speciesDashboard/SpeciesShowsList.tsx#1":
+    "The Shows List Moves Out keeps this markup in SpeciesShowsList.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
+  "IMP-510#src/components/SpeciesDashboardScreen.tsx#1":
+    "The Shows List Moves Out keeps this markup in SpeciesDashboardScreen.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
+  "IMP-510#src/components/__tests__/speciesDashboardCageAndShow.render.test.tsx#1":
+    "The Shows List Moves Out keeps this markup in speciesDashboardCageAndShow.render.test.tsx, so the screen beside it renders one copy and the two cannot drift apart.",
 };
