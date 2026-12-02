@@ -33,14 +33,10 @@ export const IMP_318: ImprovementEntry = {
         'storeBatches: this.streamSalvageStoreBatches()',
         'queryObjectBatchesFromDb(this.db',
       ],
-      rationale:
-        'The rescue must stay streamed: a `SELECT *` back into `stores:` restores the CRIT the rerun reported.',
     },
     {
       filePath: 'src/storage/sqliteSnapshotReaders.ts',
       requiredSubstrings: ['export function* queryObjectBatchesFromDb', 'stmt.free();'],
-      rationale:
-        'One statement per table, freed in `finally`: a leaked prepared statement pins the page cache for the rest of the session.',
     },
   ],
 };

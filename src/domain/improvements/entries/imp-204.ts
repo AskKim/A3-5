@@ -33,8 +33,6 @@ export const IMP_204: ImprovementEntry = {
         'propagates a mid-transaction abort that is not a quota error without touching caches',
         'retries a signal-carrying request that throws TypeError without the signal',
       ],
-      rationale:
-        'These four cases are the decisions this suite exists to protect — which cleanup a failed write triggers, that a non-primary write leaves the fallback alone, that a non-quota abort is not retried, and that a never-granted lock still lets the write through. Deleting or renaming one would drop the proof while the suite still passed.',
     },
   ],
 };

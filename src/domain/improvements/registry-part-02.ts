@@ -73,8 +73,6 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       {
         filePath: 'src/hooks/workspaceStore/useIdleMaintenance.ts',
         requiredSubstrings: ['runOpfsExportCanary', 'shouldRunExportCanary', 'saveOpfsVaultBackup'],
-        rationale:
-          'The idle backup and canary moved out of the store; the vault-orchestration guard follows the tokens to the module that now runs them.',
       },
       {
         filePath: 'src/components/UnifiedBackupVaultPanel.tsx',
@@ -236,8 +234,6 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       {
         filePath: 'src/hooks/workspaceStore/useSnapshotReload.ts',
         requiredSubstrings: ['registerFreezeLifecycleListener', 'subscribeCrossTabDbCommits'],
-        rationale:
-          'The freeze listener moved with the snapshot reload; the pause guard follows it so a later store trim cannot delete the background-pause path.',
       },
       {
         filePath: 'src/components/AsyncErrorToastHost.tsx',
@@ -1028,8 +1024,6 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         // exposes `commitBenchEntry` and the `bench` route.
         filePath: 'src/hooks/workspaceStore/useCareLogActions.ts',
         requiredSubstrings: ['buildBenchCommitPlan'],
-        rationale:
-          'The Barn Bench commit plan is built beside the care-log write it feeds; this token proves the queue still goes through the shared planner.',
       },
       {
         filePath: 'src/components/BenchScreen.tsx',

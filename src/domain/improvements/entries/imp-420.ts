@@ -38,14 +38,10 @@ export const IMP_420: ImprovementEntry = {
         "outdatedReasons.push('Browser canvas lacks WebP encoding",
         "outdatedReasons.push('Browser lacks hardware createImageBitmap",
       ],
-      rationale:
-        'A feature gap is not age. iOS Safari on every version fails the canvas WebP probe by design, so folding that probe into the version list makes "Older Browser Compatibility Mode" fire on the newest phone — the exact false positive a keeper reads as the app being broken. Version majors decide the verdict; a capability gap belongs in `unavailableFeatures`, where the card names what replaces it.',
     },
     {
       filePath: 'src/domain/__tests__/deviceCapability.test.ts',
       requiredSubstrings: ['keeps a capability gap out of the outdated verdict on a current iPhone'],
-      rationale:
-        'The regression this guards is invisible on desktop Chromium, which supports WebP encoding: only an iOS user agent with both probes false shows it, so the test pins that exact combination (iOS 17.5, no WebP, no createImageBitmap) and expects an empty `outdatedReasons` with the WebP gap still listed.',
     },
   ],
 };

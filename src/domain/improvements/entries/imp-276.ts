@@ -30,8 +30,6 @@ export const IMP_276: ImprovementEntry = {
         '<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->',
         'this file is permanent project documentation',
       ],
-      rationale:
-        'The line-1 marker is what keeps an automated sync from deleting the file; the note is what keeps a human from clearing it.',
     },
   ],
 };

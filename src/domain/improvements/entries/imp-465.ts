@@ -38,20 +38,14 @@ export const IMP_465: ImprovementEntry = {
     {
       filePath: 'src/domain/improvements/registryBudget.ts',
       requiredSubstrings: ['REGISTRY_FIELD_POLICY', 'evaluateRegistryBudget', 'eagerBytesPerExtraEntry'],
-      rationale:
-        'The policy is what makes a new field a compile error, and the per-entry allowance is what separates one more fix from one more field on all of them; removing either returns the registry to runaway growth.',
     },
     {
       filePath: 'scripts/verify-improvements.ts',
       requiredSubstrings: ['measureRegistryBudget', '--write-budget', 'evaluateRegistryBudget'],
-      rationale:
-        'The gate has to measure the tree itself and be the only way a cap moves, or the budget becomes a comment that drifts from the payload it describes.',
     },
     {
       filePath: 'src/domain/improvements/README.md',
       requiredSubstrings: ['registryBudget.ts', 'budget.json'],
-      rationale:
-        'The folder README is what a chat reads before adding a field; a guard it does not mention is a surprise failure in somebody else’s commit.',
     },
   ],
 };

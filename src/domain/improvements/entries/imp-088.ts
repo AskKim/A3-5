@@ -22,8 +22,6 @@ export const IMP_088: ImprovementEntry = {
     {
       filePath: 'vite.config.ts',
       requiredSubstrings: ['globPatterns: ['],
-      rationale:
-        'Superseded by IMP-243 on the owner instruction; that entry pins the exclusion and the runtime cache that replaced it.',
     },
   ],
 };

@@ -34,8 +34,6 @@ export const IMP_320: ImprovementEntry = {
         'reloadFromAdapterSilently',
         'reconcileReloadSelections',
       ],
-      rationale:
-        'Both reload paths must stay in this module: the cross-tab and freeze-resume effects call the silent one, and the slice-core port is the full one.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
@@ -43,14 +41,10 @@ export const IMP_320: ImprovementEntry = {
         'const { reloadFromAdapter, reloadFromAdapterSilently } = useSnapshotReload({',
         'reloadFromAdapter,',
       ],
-      rationale:
-        'The hook must be built before `sliceCorePorts`; a later call would hand the slices a stale reload and the memo would capture an undefined port.',
     },
     {
       filePath: 'src/hooks/__tests__/snapshotReload.test.ts',
       requiredSubstrings: ['drops every selection whose record vanished in the reload'],
-      rationale:
-        'The reload is the only place a deleted record can empty the user selection; losing this case lets a deleted animal stay open on another device.',
     },
   ],
 };

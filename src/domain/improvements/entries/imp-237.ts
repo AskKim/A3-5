@@ -24,15 +24,11 @@ export const IMP_237: ImprovementEntry = {
       filePath: 'ARCHITECTURE.md',
       requiredSubstrings: ['`models.ts`: Canonical entities (`WorkspaceSettings`', 'Defines the `StorageAdapter` contract'],
       forbiddenSubstrings: ['BarnStorageAdapter', 'BarnSettings'],
-      rationale:
-        'These two lines are the first description of the domain models and the storage contract a contributor reads; a stale or invented type name sends them looking for a symbol that is not in the tree.',
     },
     {
       filePath: 'EXTRACTION_INVENTORY.md',
       requiredSubstrings: ['Alpha 2 `StorageAdapter` contract', '`WorkspaceSnapshot`'],
       forbiddenSubstrings: ['BarnStorageAdapter', 'BarnDatabaseSnapshot'],
-      rationale:
-        'The inventory is the extraction map; a contract name that does not exist makes the extraction read as if the storage boundary were already branded.',
     },
   ],
 };

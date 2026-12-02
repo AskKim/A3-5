@@ -30,14 +30,10 @@ export const IMP_153: ImprovementEntry = {
     {
       filePath: 'scripts/verify-plans.ts',
       requiredSubstrings: ['[WIP]', 'git rm docs/plans/', 'process.exit(1)'],
-      rationale:
-        'Removing the failure path or the printed fix would let a finished file pass silently again, which is exactly the state this entry exists to prevent.',
     },
     {
       filePath: 'package.json',
       requiredSubstrings: ['npm run verify:plans'],
-      rationale:
-        'The gate only protects the suite while it is inside `npm run verify`; a standalone script nobody calls catches nothing.',
     },
   ],
 };

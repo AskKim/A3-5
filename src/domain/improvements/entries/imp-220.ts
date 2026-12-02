@@ -45,21 +45,15 @@ export const IMP_220: ImprovementEntry = {
       filePath: 'src/domain/binder.ts',
       requiredSubstrings: ['generateSpeciesBinderHtml', 'BinderOptions'],
       forbiddenSubstrings: ['BarnBinder', 'barnBinder', 'Barn Binder'],
-      rationale:
-        'The module, its public types and its generator are the identifiers every other layer imports; the forbidden spellings are exactly what this rename exists to remove.',
     },
     {
       filePath: 'src/domain/exporters/registry.ts',
       requiredSubstrings: ["id: 'binder-htm'", "exporterId: 'binder-htm'"],
       forbiddenSubstrings: ['barn-binder-htm'],
-      rationale:
-        'The exporter id is what the hub runs and what every result reports back, so the descriptor and its payload return must keep the same short id.',
     },
     {
       filePath: 'src/domain/__tests__/binder.test.ts',
       requiredSubstrings: ['generateSpeciesBinderHtml', "'cedar-ridge-workspace-rabbit-binder-2026-11-16.htm'"],
-      rationale:
-        'The suite is the only place that pins the generated download filename and the automatic ZIP inclusion, so it moves and stays asserted with the module.',
     },
   ],
 };

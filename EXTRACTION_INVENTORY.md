@@ -31,7 +31,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (953 Non-Test Files: 35 in `src/engine/`, 918 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (955 Non-Test Files: 35 in `src/engine/`, 920 in `src/domain/`)
 
 ### 1.1 Content-Agnostic Engine Modules (`extractable-engine` — 35 files in `src/engine/`; the two `src/domain/` compatibility shims were retired in IMP-142)
 - `src/engine/index.ts` — `extractable-engine` — Top-level modular engine entry barrel exposing strictly domain-free primitives, codecs, bridge, storage, and sync surfaces.
@@ -100,7 +100,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 893 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 895 files)
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Alternative pedigree certificate templates and layouts.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Animal conflict detection and lineage validation rules.
 - `src/domain/backupArchive.ts` — `pedigree-domain` — Pedigree backup ZIP builder and parser.
@@ -144,6 +144,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/improvements/registryBudget.ts` — `pedigree-domain` — The lid on the registry's growth: compile-time field classification plus a recorded byte budget enforced by `verify:improvements`.
 - `src/domain/improvements/entries/imp-465.ts` — `pedigree-domain` — IMP-465: a new field must be classified before it multiplies.
 - `src/domain/improvements/prose/imp-465.ts` — `pedigree-domain` — Lazily loaded prose for IMP-465: why the guard is structural rather than another diet.
+- `src/domain/improvements/entries/imp-466.ts` — `pedigree-domain` — IMP-466: every invariant explanation lives in the lazy rationale map, and the budget forbids inline ones.
+- `src/domain/improvements/prose/imp-466.ts` — `pedigree-domain` — Lazily loaded prose for IMP-466: the evacuation, the pruned keys and the ratchet that keeps them out.
 - `src/domain/improvements/entries/imp-450.ts` — `pedigree-domain` — IMP-450: the log reads by topic and renders by decision.
 - `src/domain/improvements/prose/imp-450.ts` — `pedigree-domain` — Lazily loaded prose for IMP-450: why the log carries topics and why the compact ledger keeps the checklist elsewhere.
 - `src/domain/improvements/types.ts` — `pedigree-domain` — Shared registry types (entry, invariant, category, release) so part modules avoid a registry import cycle.

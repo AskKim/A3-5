@@ -49,35 +49,25 @@ export const IMP_222: ImprovementEntry = {
         'pedigree-task:',
       ],
       forbiddenSubstrings: ['UID:barn-task-', 'PRODID:-//The Free Pedigree Project', 'barn-tasks'],
-      rationale:
-        'The producer id, the event UID prefix and the Google event-id salt are the calendar identity keys; all three now carry the bare `pedigree` token and the old spellings must not come back, because a second rename duplicates already-synced events.',
     },
     {
       filePath: 'src/app/pedigreeAppWiring.ts',
       requiredSubstrings: ["prodId: '-//pedigree//calendar//EN'", 'buildPedigreeTasksIcsFeed'],
       forbiddenSubstrings: ['BarnTasks', 'buildBarnTasksIcsFeed'],
-      rationale:
-        'The modular wiring builds the second ICS feed; it must match the calendar engine on the producer id and on the exported builder name.',
     },
     {
       filePath: 'src/domain/exporters/registry.ts',
       requiredSubstrings: ["'all-pedigree-tasks'"],
       forbiddenSubstrings: ["'all-barn-chores'"],
-      rationale:
-        'The hub builds the multi-task ICS filename here; it must use the same neutral token as the single-task hint, or the same calendar exports under two naming schemes.',
     },
     {
       filePath: 'scripts/verify-contract-changelog.ts',
       requiredSubstrings: ['storeContract.keys.json', 'docs/contracts/store-contract.md'],
       forbiddenSubstrings: ['barnStoreContract', 'barn-store-contract'],
-      rationale:
-        'The gate resolves the snapshot and the doc by literal path; renaming the artifacts without moving the constants turns the contract check into a missing-file failure.',
     },
     {
       filePath: 'docs/contracts/store-contract.md',
       requiredSubstrings: ['## Changelog', '- Keys: 201', 'commitBenchEntry'],
-      rationale:
-        'The renamed contract doc keeps its declared key count and the changelog line that explains the bench key rename, so the gate still proves the snapshot is intentional.',
     },
   ],
 };

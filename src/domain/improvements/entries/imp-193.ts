@@ -31,20 +31,14 @@ export const IMP_193: ImprovementEntry = {
     {
       filePath: 'src/domain/promptsCatalog.ts',
       requiredSubstrings: ['isCataloguedPromptPath', 'PROMPTS_CATALOG_NON_PROMPT_SEGMENTS'],
-      rationale:
-        'One exported predicate decides what the directory lists; if a second, drifting copy of that rule appears, the screen and the disk scanner can disagree about the same folder.',
     },
     {
       filePath: 'src/components/PromptsDirectoryScreen.tsx',
       requiredSubstrings: ["import.meta.glob('/prompts/**/*.md'"],
-      rationale:
-        'The recursive glob is what puts the preflight prompts on the screen; narrowing it back to `/prompts/*` silently hides twenty-two of them again.',
     },
     {
       filePath: 'vite.config.ts',
       requiredSubstrings: ['collectPromptFiles'],
-      rationale:
-        'The disk scanner feeds the Force Refresh path and the shipped `prompts-manifest.json`; a non-recursive scan would make Refresh claim files disappeared.',
     },
     {
       filePath: 'src/domain/__tests__/promptsCatalog.test.ts',
@@ -53,8 +47,6 @@ export const IMP_193: ImprovementEntry = {
         'expect(paths).toEqual(',
         'expect(stepPrompts).toHaveLength(',
       ],
-      rationale:
-        'The inventory test is the only thing that fails when a prompt is added or the glob stops reaching it, so it must name a real preflight step and keep the total pinned. The invariant pins the assertions, not a literal count: a number here drifts on every added prompt and would force a registry edit just to add a step.',
     },
   ],
 };

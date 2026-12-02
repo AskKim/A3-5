@@ -29,14 +29,10 @@ export const IMP_223: ImprovementEntry = {
       filePath: 'src/engine/index.ts',
       requiredSubstrings: ['nothing specific to one content domain'],
       forbiddenSubstrings: ['specific to animals'],
-      rationale:
-        'The engine entry header is the first thing a reader or extractor sees; it must state the domain-free promise without using a domain word, and the plural is what slipped through before.',
     },
     {
       filePath: 'src/domain/__tests__/modularLayerArchitecture.test.ts',
       requiredSubstrings: ['rabbitry', 'animals?', "walkNonTestTsFiles('src/features')"],
-      rationale:
-        'The widened pattern and the feature-folder audit are the durable part of this sweep: without them the next plural or species word leaks in exactly as animals did.',
     },
   ],
 };

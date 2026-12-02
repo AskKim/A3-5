@@ -29,15 +29,11 @@ export const IMP_107: ImprovementEntry = {
         'getPendingBreedingCleanupTasks',
         'recalculatePostBirthTasksForBreeding',
       ],
-      rationale:
-        'A breeding write that forgets to clear or shift its chores leaves the barn showing work for a litter that will never arrive.',
     },
     {
       filePath: 'src/hooks/workspaceStore/useBreedingAndTasks.ts',
       requiredSubstrings: ["from './useBreeding'"],
       forbiddenSubstrings: ['const logBreedingWithCascade = useCallback('],
-      rationale:
-        'Re-inlining any one breeding callback would split the date coupling that this module exists to hold together.',
     },
     {
       filePath: 'src/hooks/__tests__/breeding.test.ts',
@@ -45,8 +41,6 @@ export const IMP_107: ImprovementEntry = {
         'clears pending chores when the breeding is marked missed',
         'refuses to run before a birth date is recorded',
       ],
-      rationale:
-        'These two guard the cleanup and the precondition that keeps a wrong-date recalculation from silently moving chores.',
     },
   ],
 };

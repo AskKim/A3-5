@@ -38,15 +38,11 @@ export const IMP_270: ImprovementEntry = {
         'commitBenchEntryAction',
         'deleteCareLogAction',
       ],
-      rationale:
-        'The weight/leg cascade lives beside the care-log write only because these three actions are the only writers of both.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ['useCareLogActions({'],
       forbiddenSubstrings: ['const addCareLog = useCallback('],
-      rationale:
-        'A reintroduced inline `addCareLog` copy would silently diverge from the cascade the slice tests pin.',
     },
   ],
 };

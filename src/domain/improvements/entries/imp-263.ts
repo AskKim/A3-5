@@ -34,15 +34,11 @@ export const IMP_263: ImprovementEntry = {
       filePath: 'src/domain/feedInventory.ts',
       requiredSubstrings: ["from '@engine/codecs/csvCells'", 'escapeCsvCell'],
       forbiddenSubstrings: ['function escapeCsvCell('],
-      rationale:
-        'The import is the fix and the local definition is the regression: a private escaper here silently drops the formula-injection guard from the feed ledger again.',
     },
     {
       filePath: 'src/engine/codecs/csvCells.ts',
       requiredSubstrings: ['sanitizeCsvFormulaCell', 'escapeCsvCellWithLimit'],
       forbiddenSubstrings: ["from 'fflate'", "from 'node:", 'document.', 'window.'],
-      rationale:
-        'This module exists because it has no dependencies: adding a ZIP, DOM or Node import here re-inflates the boot closure that made the original one-line fix impossible.',
     },
   ],
 };

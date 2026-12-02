@@ -32,14 +32,10 @@ export const IMP_301: ImprovementEntry = {
     {
       filePath: 'src/storage/crashLogger.ts',
       requiredSubstrings: ['normalizeSupportEmail', "openCursor(null, 'prev')", 'MAX_IDB_ENTRIES'],
-      rationale:
-        'Dropping the address normalizer or the capped cursor read brings back a discarded recipient and a full-store read.',
     },
     {
       filePath: 'src/domain/supportBundle.ts',
       requiredSubstrings: ['MAX_BUNDLE_LOG_ENTRIES'],
-      rationale:
-        'Without the cap a mail bundle grows with the store; 200 newest entries explain a failure without shipping everything.',
     },
   ],
 };

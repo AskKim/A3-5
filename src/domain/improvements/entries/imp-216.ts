@@ -41,32 +41,22 @@ export const IMP_216: ImprovementEntry = {
         '"name": "The Free Pedigree Project"',
         '<meta property="og:site_name" content="The Free Pedigree Project" />',
       ],
-      rationale:
-        'The page title and social tags are what search engines, link previews and the installed PWA show, so the new name has to be there and the old one must not creep back in a later template refresh.',
     },
     {
       filePath: 'src/app/appConfig.interface.ts',
       requiredSubstrings: ["appName: overrides?.appName ?? 'The Free Pedigree Project'"],
-      rationale:
-        'This is the single default every screen, export and about dialog reads the app name from; a stale default would rename the app everywhere at once.',
     },
     {
       filePath: 'src/components/AboutModal.tsx',
       requiredSubstrings: ['The Free Pedigree Project'],
-      rationale:
-        'The About dialog is the in-app identity statement a breeder sees when checking the version, so it must carry the current name.',
     },
     {
       filePath: 'public/404.html',
       requiredSubstrings: ['The Free Pedigree Project - GitHub Pages SPA Fallback'],
-      rationale:
-        'The Pages fallback page is the second surface the name appears on, and the improvement registry pins this exact banner as a drift check.',
     },
     {
       filePath: 'src/storage/sqliteIdbPersistence.ts',
       requiredSubstrings: ["IDB_DB_NAME = 'pedigree_local_db'"],
-      rationale:
-        'The canonical name is the only database the app opens; IMP-257 retired the pre-rename copy path once the owner confirmed no install has ever held data under the old name.',
     },
   ],
 };

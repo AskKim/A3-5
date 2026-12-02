@@ -28,14 +28,10 @@ export const IMP_157: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/hooks/**'"],
-      rationale:
-        'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, because without them the suites could be deleted while the global gate still passed.',
     },
     {
       filePath: 'src/components/__tests__/speciesPanels.render.test.tsx',
       requiredSubstrings: ['Confirm Clear', 'Founder-Loss Ledger', 'Save Harvest'],
-      rationale:
-        'These three assertions are the only proof that the clear-notes gate, the tab switch and the harvest form actually render; dropping them would leave the suite counting mounts instead of behaviour.',
     },
   ],
 };

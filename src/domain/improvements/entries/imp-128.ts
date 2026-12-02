@@ -30,20 +30,14 @@ export const IMP_128: ImprovementEntry = {
     {
       filePath: 'src/domain/snapshotChecksum.ts',
       requiredSubstrings: ['computeSnapshotChecksum', 'sha256HexPure', 'VOLATILE_KEYS'],
-      rationale:
-        'Volatile payload exclusion is what keeps checksum verification from failing every real restore.',
     },
     {
       filePath: 'src/hooks/workspaceStore/restoreOrchestrator.ts',
       requiredSubstrings: ['verifyChecksum', 'computeSnapshotChecksum', 'Restore checksum verification failed'],
-      rationale:
-        'A restore path without the checksum gate only proves the row count survived.',
     },
     {
       filePath: 'src/hooks/workspaceStore/useOpfsVaultActions.ts',
       requiredSubstrings: ['verifyChecksum: true'],
-      rationale:
-        'Every restore plan must opt into the checksum check, or the default leaves it off.',
     },
   ],
 };

@@ -38,15 +38,11 @@ export const IMP_273: ImprovementEntry = {
         'goHome',
       ],
       forbiddenSubstrings: ["from '../../hooks/useWorkspaceStore'"],
-      rationale:
-        'Removal must keep its records guard, and the slice may never import from the store it is split out of — that is the cycle the narrowed `goHome` port exists to avoid.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ['useSpeciesProfileWrites({'],
       forbiddenSubstrings: ['const deleteSpeciesProfile = useCallback('],
-      rationale:
-        'A second inline delete would bypass the safety snapshot and the pin cleanup that the removal path owns.',
     },
   ],
 };

@@ -32,15 +32,11 @@ export const IMP_095: ImprovementEntry = {
         'cloudSyncProviderLabel',
         'startCloudSyncPkceAction',
       ],
-      rationale:
-        'The provider label and the injectable client port are what keep the four actions testable; recreating the label inline is how OneDrive and Drive toasts drift apart.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ["from './workspaceStore/useCloudSyncActions'"],
       forbiddenSubstrings: ['const startCloudSyncPkce = useCallback('],
-      rationale:
-        'Re-inlining an auth control would split the settings write from the state mirror and can strand a token without an enabled provider.',
     },
     {
       filePath: 'src/hooks/__tests__/cloudSyncActions.test.ts',
@@ -48,8 +44,6 @@ export const IMP_095: ImprovementEntry = {
         'held in memory only',
         'persists provider, client id and enabled before redirecting',
       ],
-      rationale:
-        'Memory-only tokens are a privacy promise, and persisting settings before redirecting is what lets the OAuth callback find its provider.',
     },
   ],
 };

@@ -34,8 +34,6 @@ export const IMP_338: ImprovementEntry = {
         'A handoff is finished',
         'Never offer, claim or start another handoff',
       ],
-      rationale:
-        'The closing line is the only place the owner sees what the run needs; if it offers more work while commits are unlanded, the run looks finished when it is not.',
     },
     {
       filePath: 'GEMINI.md',
@@ -43,8 +41,6 @@ export const IMP_338: ImprovementEntry = {
         'Landing Authority, then the next claim',
         'finish that landing before claiming anything new',
       ],
-      rationale:
-        'Claiming is how a new handoff starts, so the landing rule has to sit next to the claim rules rather than only in the turn-end formatting section.',
     },
   ],
 };

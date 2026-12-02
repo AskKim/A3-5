@@ -61,7 +61,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (439)
+## Logged Improvements (440)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -4239,4 +4239,9 @@ Status:     active
 ## 2026-12-02 — A New Field Must Be Classified Before It Multiplies
 Why:        The owner asked for every remaining cleanup idea to be executed, and warned about the one failure that has repeatedly made this log worse: it runs away in size whenever a field is added to it.…
 Changed:    `src/domain/improvements/registryBudget.ts`, `src/domain/improvements/budget.json`, `src/domain/__tests__/registryBudget.test.ts`, `scripts/verify-improvements.ts`, `src/domain/improvements/README.md`, `src/domain/improvements/claims/IMP-465.json`, `src/domain/improvements/entries/imp-465.ts`, `src/domain/improvements/prose/imp-465.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — Every Explanation Lives In The Lazy Map, And The Registry Cannot Take It Back
+Why:        The owner asked for the remaining cleanup in the improvement system to be carried out, and warned that every earlier attempt to shrink it was undone by the next field.…
+Changed:    `src/domain/improvements/entries/imp-001.ts`, `src/domain/improvements/entries/imp-453.ts`, `src/domain/improvements/registry-part-01.ts`, `src/domain/improvements/rationales.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/__tests__/registryBudget.test.ts`, `src/domain/improvements/README.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `src/domain/improvements/claims/IMP-466.json`, `src/domain/improvements/entries/imp-466.ts`, `src/domain/improvements/prose/imp-466.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active

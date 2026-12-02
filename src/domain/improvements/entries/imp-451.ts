@@ -72,20 +72,14 @@ export const IMP_451: ImprovementEntry = {
         'Could not persist captured idea to offline browser storage.',
         'Captured ideas limit (500) reached.',
       ],
-      rationale:
-        'Without a stubbed IndexedDB factory, an OPFS root and a backing adapter the suite can only reach the localStorage fallback — which is exactly the state this file was in at 38% — and the "no store accepted it" and cap refusals are the two messages a user actually sees.',
     },
     {
       filePath: 'src/storage/capturedIdeasStore.ts',
       requiredSubstrings: ['withQuotaRetry', 'purgeOpfsTmp', 'MAX_CAPTURED_IDEAS_COUNT'],
-      rationale:
-        'The purge-and-retry wrapper, the bounded list and the cap are the three protections that keep a captured idea either saved or honestly refused; dropping one turns a full device into a silent data loss.',
     },
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ["'src/storage/**': { statements: 76", 'branches: 66', 'functions: 75'],
-      rationale:
-        'The newest entry pins the measured storage floor; older entries keep the shape token so the next ratchet edits one place. A floor is raised only in the commit that adds the tests earning it.',
     },
   ],
 };

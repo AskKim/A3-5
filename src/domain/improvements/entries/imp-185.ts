@@ -31,8 +31,6 @@ export const IMP_185: ImprovementEntry = {
         'STATUS: <state of the work now>',
         'One line, ≤ 45 characters in total',
       ],
-      rationale:
-        'Without the heading, the length cap and the topic-then-plan shape, the line degrades back to long, stale, unlabelled prose that cannot be pasted into a chat title.',
     },
   ],
 };

@@ -29,14 +29,10 @@ export const IMP_195: ImprovementEntry = {
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'"],
-      rationale:
-        'The floors this entry earned are pinned by the newest entry; keeping only the shape here means the next ratchet cannot be blocked by a stale number while the economics suite still has to stay in place.',
     },
     {
       filePath: 'src/components/__tests__/economicsLedger.render.test.tsx',
       requiredSubstrings: ['General Facility Ledger (2)', 'Save Processing Log', 'Save Project Book', 'Confirm'],
-      rationale:
-        'The ledger table, the harvest form, the project book and the destructive confirmation are the four contracts this suite exists to protect.',
     },
   ],
 };

@@ -71,8 +71,6 @@ export const IMP_454: ImprovementEntry = {
     {
       filePath: 'src/domain/onboarding.ts',
       requiredSubstrings: ['evaluateSetupState', 'needsGettingStarted', 'sampleRecordCount'],
-      rationale:
-        'This module is the only definition of "brand new" versus "somebody uses this"; a screen or a strip that re-implements it will drift from the prompt the user already answered.',
     },
     {
       filePath: 'src/storage/webSqliteAdapter.ts',
@@ -82,27 +80,19 @@ export const IMP_454: ImprovementEntry = {
         'initializeEphemeralSeed',
         'initializeSeedEmptySqlite',
       ],
-      rationale:
-        'These are the automatic boot paths. One reintroduced sample seed fills a real breeder workspace with test animals on a crash, a private-browsing session or a corrupt database.',
     },
     {
       filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
       requiredSubstrings: ['buildEmptyShellSnapshot'],
       forbiddenSubstrings: ['buildFullPredefinedSampleSnapshot'],
-      rationale:
-        'Emergency startup recovery is the last place that must not invent records: it runs when the database just failed, and the owner is about to be asked what to do.',
     },
     {
       filePath: 'src/domain/models.ts',
       requiredSubstrings: ['setupCompletedAt', 'initialWorkspaceMode'],
-      rationale:
-        'Both settings are optional and additive on purpose: an older build must round-trip a newer backup without dropping the flag that keeps Getting Started from re-prompting.',
     },
     {
       filePath: 'src/storage/sqliteRowWriters.ts',
       requiredSubstrings: ['setupCompletedAt', 'initialWorkspaceMode'],
-      rationale:
-        'The fields only survive a save and a restart if the writer emits them; the mapper alone would read a key nothing writes.',
     },
   ],
 };

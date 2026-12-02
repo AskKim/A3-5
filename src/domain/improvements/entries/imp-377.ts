@@ -24,8 +24,6 @@ export const IMP_377: ImprovementEntry = {
     {
       filePath: 'scripts/verify-sweep-hygiene.ts',
       requiredSubstrings: ['process.versions.node', 'WARN', 'mkdtemp'],
-      rationale:
-        'The warning is only real while the gate reads the running runtime; keeping it out of `problems` is what makes it a warn rather than a fail.',
     },
   ],
   rejected:

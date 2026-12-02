@@ -39,22 +39,16 @@ export const IMP_315: ImprovementEntry = {
         "HIDDEN_MODULES.add('report-dto')",
         'Download Raw',
       ],
-      rationale:
-        'This case is the only guard that a future format module cannot take the native disaster-recovery doors with it.',
     },
     {
       filePath: 'src/app/moduleHiderIds.ts',
       requiredSubstrings: ['export const FRAMEWORK_MODULE_IDS'],
       forbiddenSubstrings: ["'document-export',"],
-      rationale:
-        'The id was retired as an app module; re-adding it without a surface brings the inert switch back.',
     },
     {
       filePath: 'src/app/adminModuleReference.ts',
       requiredSubstrings: ["id: 'herdboss'"],
       forbiddenSubstrings: ["id: 'document-export'"],
-      rationale:
-        'The chart is a Record over AppModuleId, so a row cannot outlive its registration.',
     },
   ],
 };

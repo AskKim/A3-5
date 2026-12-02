@@ -30,14 +30,10 @@ export const IMP_117: ImprovementEntry = {
         'export function planSyncConflictRetention',
         'conflict.resolved === true',
       ],
-      rationale:
-        'The resolved check is the safety property: expiring an open conflict destroys an undecided choice.',
     },
     {
       filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
       requiredSubstrings: ['planSyncConflictRetention', 'deleteSyncConflictsFromIdb'],
-      rationale:
-        'A planner nobody calls leaves the log growing forever — the state this entry replaces.',
     },
   ],
 };

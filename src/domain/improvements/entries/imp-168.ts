@@ -36,14 +36,10 @@ export const IMP_168: ImprovementEntry = {
     {
       filePath: 'src/components/PrintPreviewModal.tsx',
       requiredSubstrings: ['@features/document-export'],
-      rationale:
-        'The modal must keep consuming the feature presenters instead of re-inlining its own copy of the CSS scoping and sanitising rules.',
     },
     {
       filePath: 'src/features/document-export/printStagePresenters.ts',
       requiredSubstrings: ['export function clampPreviewZoom', 'sanitizePrintStageHtml'],
-      rationale:
-        'The presenters are the shared contract for printable surfaces; losing either symbol sends the UI back to a component-local copy.',
     },
   ],
 };

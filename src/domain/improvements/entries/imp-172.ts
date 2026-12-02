@@ -31,14 +31,10 @@ export const IMP_172: ImprovementEntry = {
         'Paste host Offer code',
         'Push Outbox to Peer',
       ],
-      rationale:
-        'The port mock, the offer-code input and the connected-only push control are what make this a wiring test of the drawer rather than of the transport.',
     },
     {
       filePath: 'vitest.config.ts',
       requiredSubstrings: ['thresholds:', "'src/components/**'", "'src/engine/**'"],
-      rationale:
-        'The floors did not move in this change, so the entry only guards that the per-area thresholds still exist.',
     },
   ],
 };

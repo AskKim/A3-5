@@ -37,8 +37,6 @@ export const IMP_206: ImprovementEntry = {
         'resolves each concurrent request only with the reply that carries its own id',
         'skips a handler that throws',
       ],
-      rationale:
-        'These four cases are the contract: the two-frame export, the legacy fallback that keeps the same request id, id-based correlation when replies arrive out of order, and a broken back handler that cannot swallow the press. Deleting one would drop the proof while the suite still passed.',
     },
     {
       filePath: 'src/native/pedigreeBridge.test.ts',
@@ -46,8 +44,6 @@ export const IMP_206: ImprovementEntry = {
         'accepts the asset origin and the opaque "null" origin for native frames',
         'falls back to the asset origin when the document origin is opaque',
       ],
-      rationale:
-        'The engine layer cannot name a domain, so the receiving-side origin rules live in the shell adapter suite; these two cases are the acceptance half that the old rejection-only test never proved.',
     },
     {
       filePath: 'scripts/verify-android.ts',
@@ -55,8 +51,6 @@ export const IMP_206: ImprovementEntry = {
         'Bridge conformance spec pins the wire protocol and the origin guard',
         'BRIDGE_CONFORMANCE_SPEC',
       ],
-      rationale:
-        'The gate is what makes the pointers in both wrapper contracts real: without it the spec could be deleted and the documentation would keep claiming coverage it no longer has.',
     },
   ],
 };

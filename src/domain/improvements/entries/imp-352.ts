@@ -35,8 +35,6 @@ id: 'IMP-352',
           'Ephemeral In-Memory Store (Private/Restricted Mode)',
           'keeps the original photo bytes when a later save only carries the thumbnail',
         ],
-        rationale:
-          'The engine mock is what reaches the fallback at all, the engine name is what the About screen shows, and the photo merge is the one write that can silently destroy bytes the user cannot retype.',
       },
       {
         filePath: 'src/storage/__tests__/webSqliteAdapterCollections.test.ts',
@@ -45,8 +43,6 @@ id: 'IMP-352',
           'terminates on a parent cycle and clamps an oversized depth to eight generations',
           'refuses to grow past the record cap',
         ],
-        rationale:
-          'A pedigree walk that loops on corrupt parent links or grows without a cap freezes the tab; these three cases are the guards, so renaming them must fail the ledger gate.',
       },
       {
         filePath: 'src/storage/webSqliteAdapter.ts',
@@ -54,20 +50,14 @@ id: 'IMP-352',
           'else if (this.fallbackSnapshot) {',
           'const MAX_RECORDS = 512;',
         ],
-        rationale:
-          'Dropping the fallback branch turns every save in a session without SQLite into a no-op, and dropping the cap lets a wide pedigree request read the table forever.',
       },
       {
         filePath: 'scripts/chunk-budget.json',
         requiredSubstrings: ["\"dataChunkKiB\":"],
-        rationale:
-          'This entry pins the measured data-chunk ceiling; older entries carry the shape token, so the next ratchet edits one place rather than history.',
       },
       {
         filePath: 'vitest.config.ts',
         requiredSubstrings: ["'src/storage/**': { statements:", 'thresholds: {'],
-        rationale:
-          'Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.',
       },
     ],
 };

@@ -29,15 +29,11 @@ export const IMP_100: ImprovementEntry = {
         'OPFS_ARCHIVE_STORAGE_PORT',
         'loadBundleBuilder',
       ],
-      rationale:
-        'The lazy bundle builder keeps `backupVault` and its ZIP code out of the main chunk; a static import here would silently undo that split.',
     },
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ["from './workspaceStore/useOpfsArchiveOffload'"],
       forbiddenSubstrings: ['const offloadAnimalsToOpfsArchiveInternal = useCallback('],
-      rationale:
-        'Offload deletes live animals; re-inlining it next to snapshot state invites reading React state instead of the adapter and archiving the wrong barn.',
     },
     {
       filePath: 'src/hooks/__tests__/opfsArchiveOffload.test.ts',
@@ -45,8 +41,6 @@ export const IMP_100: ImprovementEntry = {
         'drops stale selections',
         'stays disabled with a toast when OPFS archives are unavailable',
       ],
-      rationale:
-        'Selections must not survive an offload that removed their animal, and a browser without OPFS must keep the animals in the Archived tab rather than pretending to offload.',
     },
   ],
 };

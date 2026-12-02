@@ -29,21 +29,15 @@ export const IMP_120: ImprovementEntry = {
     {
       filePath: 'src/components/DevelopmentScreen.tsx',
       requiredSubstrings: ['DevelopmentScreen'],
-      rationale:
-        'The screen file anchors the rename; if it disappears the rest of the renames are dangling.',
     },
     {
       filePath: 'src/domain/developmentGuardrails.ts',
       requiredSubstrings: ['evaluateStorageQuotaForOperation'],
-      rationale:
-        'The guardrails module carries the page policy; it must stay findable under the new name.',
     },
     {
       filePath: 'src/components/routes/development.tsx',
       requiredSubstrings: ['DevelopmentScreen'],
       forbiddenSubstrings: ['techyStuff'],
-      rationale:
-        'The route key was the last place the old section title survived in code.',
     },
   ],
 };

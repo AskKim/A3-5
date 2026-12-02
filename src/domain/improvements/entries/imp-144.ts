@@ -28,14 +28,10 @@ export const IMP_144: ImprovementEntry = {
     {
       filePath: 'src/components/DiagnosticsAndSupportPanel.tsx',
       requiredSubstrings: ['isMountedRef', 'if (!isMountedRef.current) return'],
-      rationale:
-        'The awaits in `refreshDiagnostics` can resolve after unmount; without this guard the update is dispatched into a document that no longer exists.',
     },
     {
       filePath: 'src/components/__tests__/backupExportSurfaces.render.test.tsx',
       requiredSubstrings: ['drops a diagnostics refresh that resolves after the panel unmounts', 'readEmergencyTraceSpy'],
-      rationale:
-        'That call sits inside the guarded tail of `refreshDiagnostics`, so a spy on it is the only signal React exposes: an update on an unmounted root is a silent no-op.',
     },
   ],
 };

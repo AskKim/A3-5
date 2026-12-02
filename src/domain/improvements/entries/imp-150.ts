@@ -34,14 +34,10 @@ export const IMP_150: ImprovementEntry = {
     {
       filePath: 'src/hooks/useWorkspaceStore.ts',
       requiredSubstrings: ['createStoreNoticeActions', 'completeReservationSale'],
-      rationale:
-        'The notice closures and the sale workflow must stay in their slices; recreating them inline would put the `return {` literal back in the business of building behaviour.',
     },
     {
       filePath: 'src/hooks/__tests__/storeContract.keys.json',
       requiredSubstrings: ['clearStatusMessage', 'locateConflictsInHerd', 'completeReservationSale'],
-      rationale:
-        'These keys survived a move of their implementation, which is exactly what the frozen snapshot is there to prove.',
     },
   ],
 };

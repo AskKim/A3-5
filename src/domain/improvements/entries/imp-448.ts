@@ -54,20 +54,14 @@ export const IMP_448: ImprovementEntry = {
         'fontFailureHint',
         '--disable-dev-shm-usage',
       ],
-      rationale:
-        'A sweep that shares one browser cannot survive the first page that kills the process: `measureRoute` is the per-route process and its `finally` close, `LAUNCH_ARGS` carries the container-safe flags, `applyUserFontConfig` keeps a fontconfig-less runner from aborting Skia, and `fontFailureHint` turns that abort into the install that fixes it instead of a bare closed browser.',
     },
     {
       filePath: 'prompts/preflight/uni/reports/ci-health.md',
       requiredSubstrings: ['REFLOW-BROWSER: PASS', '24/24 measurements', 'PERF: baseline recorded'],
-      rationale:
-        'The report is the durable half of the gate: a future run compares against `24/24` and the recorded LCP/TBT/CLS baseline, so a regression to `3 of 24` or to `UNVERIFIED` is visible in the report rather than buried in a transcript.',
     },
     {
       filePath: 'prompts/preflight/uni/reports/a11y-check.md',
       requiredSubstrings: ['24/24 rendered measurements', 'measured, PASS', 'KNOWN-OPEN: 1'],
-      rationale:
-        'The a11y report must say which rows the rendered sweep actually answered; replacing those rows with `UNVERIFIED` again would hide that the 320 px pass measured titles, headings and accessible names, and the known-open count is what keeps the canvas and sorting gaps from disappearing into a green score.',
     },
   ],
 };

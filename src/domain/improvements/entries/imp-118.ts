@@ -33,15 +33,11 @@ export const IMP_118: ImprovementEntry = {
       filePath: 'src/components/routes/development.tsx',
       requiredSubstrings: ["label: 'Development'"],
       forbiddenSubstrings: ['The Development'],
-      rationale:
-        'The old settings-section title was the page name by accident; keeping it out of the route table is the point of this entry. The route label moved out of the boot shell with IMP-410.',
     },
     {
       filePath: 'src/components/DevelopmentScreen.tsx',
       requiredSubstrings: ['Development'],
       forbiddenSubstrings: ['The Development'],
-      rationale:
-        'User-visible copy must not reintroduce the section title as a page name.',
     },
   ],
 };

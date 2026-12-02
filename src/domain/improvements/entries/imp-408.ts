@@ -27,14 +27,10 @@ export const IMP_408: ImprovementEntry = {
     {
       filePath: 'src/hooks/useLastRouteMemory.ts',
       requiredSubstrings: ['resolveDeepLinkableRouteName', 'pedigree:lastRoute'],
-      rationale:
-        'The remembered value goes through the same allowlist as a deep link, so a stale or hand-edited key cannot route the shell to a screen this build does not ship.',
     },
     {
       filePath: 'src/hooks/workspaceStore/useStartupHydration.ts',
       requiredSubstrings: ['readRememberedRoute', 'deepTarget.hasDeepLink'],
-      rationale:
-        'Restoring must never outrank a link: a share target that names an animal decides the screen, and an emergency reset restores nothing.',
     },
   ],
 };

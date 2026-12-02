@@ -28,8 +28,6 @@ export const IMP_137: ImprovementEntry = {
     {
       filePath: 'GEMINI.md',
       requiredSubstrings: ['PLANS: mine=', 'held=', '--verbose'],
-      rationale:
-        'The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.',
     },
     {
       filePath: 'prompts/resume_backlog_plan_prompt.md',
@@ -37,8 +35,6 @@ export const IMP_137: ImprovementEntry = {
         're-scan `docs/plans/handoff-*.yaml` after every closure',
         'List **every** open `handoff-*.yaml`',
       ],
-      rationale:
-        'The resume path decides when a run is finished, so the all-files scan and the re-scan rule have to live there.',
     },
     {
       filePath: 'prompts/start_new_backlog_prompt.md',
@@ -46,8 +42,6 @@ export const IMP_137: ImprovementEntry = {
         'scan every `handoff-*.yaml`, not just the first',
         'a finished file is not a finished directory',
       ],
-      rationale:
-        'The backlog gate is the other place that can start unrelated work while a handoff is still open.',
     },
   ],
 };
