@@ -28,6 +28,14 @@ import {
 } from '../cloudAppFolderSync';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { Mock } from 'vitest';
+import { logDiagnosticEvent } from '../crashLogger';
+
+vi.mock('../crashLogger', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../crashLogger')>();
+  return { ...actual, logDiagnosticEvent: vi.fn() };
+});
+
+const logDiagnosticEventMock = vi.mocked(logDiagnosticEvent);
 
 type FetchArgs = [string, RequestInit | undefined];
 
@@ -923,5 +931,39 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
       error: 'network down',
     });
     expect(hasCloudSyncMemoryToken('onedrive')).toBe(false);
+  });
+
+  it('says the persisted cloud state was unreadable instead of silently reading as never connected', () => {
+    logDiagnosticEventMock.mockClear();
+    (globalThis.localStorage as Storage).setItem('pedigree.cloudSyncState.v1', '{not json');
+
+    expect(() => getCloudSyncClientState()).not.toThrow();
+    expect(logDiagnosticEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: 'warn',
+        category: 'storage',
+        message: 'Cloud sync state could not be read; starting from defaults',
+      })
+    );
+  });
+
+  it('keeps the in-memory cloud state when a private-mode write refuses to persist it', () => {
+    logDiagnosticEventMock.mockClear();
+    const quotaErr = Object.assign(new Error('QuotaExceededError'), {
+      name: 'QuotaExceededError',
+    });
+    (globalThis.localStorage as Storage).setItem = () => {
+      throw quotaErr;
+    };
+
+    expect(() => updatePersistedCloudSyncSettings({ enabled: true, provider: 'google_drive' })).not.toThrow();
+    expect(logDiagnosticEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: 'warn',
+        category: 'storage',
+        message: 'Cloud sync state could not be saved',
+        error: quotaErr,
+      })
+    );
   });
 });

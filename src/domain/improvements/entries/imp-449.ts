@@ -2,58 +2,49 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The audit could not give the rule tree full marks while the always-loaded file
- * sat at 90% of its own budget, Aider paid for a third copy of the same rules, Roo on a current
- * release loaded nothing, and the page that tells every session what to read carried byte figures no
- * gate checked. This closes those four, and turns each into something a gate reads instead of a
- * number a person remembers.
+ * PART 1 — FOR HUMANS: The herd registry now takes one narrow store door instead of forty flat attributes.
  * PART 2 — FOR AI / DEVELOPERS: IMP-449, allocated from `claims/IMP-449.json` (claimToken below).
  *
- * What moved, and why the gate now owns it:
+ * The species hub finished this move on 2026-12-02 (IMP-429 took the facades, IMP-441 deleted the flat
+ * action list and left six adapters in the seam). The herd registry was the last screen handing its
+ * screen one property per callback: `buildHerdScreenProps` returned `ComponentProps<typeof HerdScreen>`,
+ * so every key stayed a flat attribute the screen could not see the shape of.
  *
- * - `AGENTS.md` drops from 36,966 B to 34,776 B (84.9% of the 40,960 B ceiling) by moving the iOS
- *   storage mechanism into `docs/agent/IOS_STORAGE_ROUTING.md` and the full-sweep Phase 2/3 tables
- *   into `docs/agent/FULL_SWEEP_PHASES.md`; the rules that must bite in the first few tool calls stay,
- *   each with a pointer.
- * - Aider reads `AGENTS.md` + `GEMINI.md` only (49,983 B/request instead of 62,572 B); the master
- *   prompt's protocol is already restated in `GEMINI.md`, so the third copy was cost without coverage.
- * - Current Roo releases read `.roo/rules/project.md`, not the legacy `.roorules`; both now exist and
- *   `verify:agent-config` fails if the two diverge.
- * - `docs/agent/AGENT_READING_MAP.md` is a measured document: the gate compares every stated byte
- *   figure with the file on disk, requires a row per carrier, and checks the route sum it orders.
- * - `public/llms.txt` and the AI-crawler policy in `public/robots.txt` are checked here too, because
- *   no other gate reads them.
+ * - `herdScreenStoreProps.ts` declares `HerdScreenStore = Pick<WorkspaceStore, …>` over exactly the
+ *   keys the screen reaches, narrows `buildHerdScreenProps` to that door plus the shell's callbacks,
+ *   and carries the nine calls that are not a rename in `bindHerdScreenActions(store)` — the editor's
+ *   `undefined` second argument, the four `void` wrappers, the migration's async wrapper and the two
+ *   silent settings patches. `buildHerdScreenProps` and its `storeFacades` import stay: IMP-297 pins
+ *   both, and `verify:facades` wants a `*StoreProps.ts` that reads the facades.
+ * - `HerdScreen.tsx` takes `store`, `snapshot` and `activeData`, derives `settings`, `allAnimals` and
+ *   `speciesProfiles` from the snapshot, destructures the adapters, and calls `store.*` at the rest.
+ * - `opfsSupported` and `archivedHerdBundles` are gone: no caller ever supplied either, so two whole
+ *   toolbar branches had never rendered. The dead props were removed rather than carried into the door.
+ * - The three mount suites take one shared `buildHerdStoreStub` typed as `Partial<HerdScreenStore>`,
+ *   mirroring `dashboardStoreStub.ts`, so a key the screen gains or loses fails to compile there.
  *
- * Registered through the generated `./index.ts`; do not move it into a `registry-part-0N.ts` file.
+ * No behaviour change: the render suites keep their expectations, and the wiring moved verbatim.
  */
 import type { ImprovementEntry } from '../types';
 
 export const IMP_449: ImprovementEntry = {
   id: 'IMP-449',
-  claimToken: 'd1d6911b-77fb-42ee-9706-597a76a7c539',
-  title: 'Rule Cost Back In Budget, Every Route Figure Measured, Roo On The Current Format',
-  category: 'ci-tooling',
+  claimToken: '2fb5d618-b45d-4193-adcb-9562ad7cd512',
+  title: 'The Herd Registry Takes One Store Door',
+  category: 'workflow-polish',
   release: 'alpha-3',
   source: 'session',
   decidedOn: '2026-12-02',
   status: 'active',
   files: [
-    'AGENTS.md',
-    'GEMINI.md',
-    'CLAUDE.md',
-    '.clinerules',
-    '.roorules',
-    '.roo/rules/project.md',
-    '.windsurfrules',
-    '.github/copilot-instructions.md',
-    '.cursor/rules/project.mdc',
-    'prompts/master_system_prompt.md',
-    '.aider.conf.yml',
-    'docs/agent/AGENT_READING_MAP.md',
-    'docs/agent/IOS_STORAGE_ROUTING.md',
-    'docs/agent/FULL_SWEEP_PHASES.md',
-    'docs/agent/README.md',
-    'scripts/verify-agent-config.ts',
+    'src/components/herdScreenStoreProps.ts',
+    'src/components/HerdScreen.tsx',
+    'src/components/routes/herd.tsx',
+    'src/components/__tests__/support/herdStoreStub.ts',
+    'src/components/__tests__/herdRegistry.render.test.tsx',
+    'src/components/__tests__/moduleGating.render.test.tsx',
+    'src/components/__tests__/screensSmoke.render.test.tsx',
+    'src/components/README.md',
     'src/domain/improvements/claims/IMP-449.json',
     'src/domain/improvements/entries/imp-449.ts',
     'src/domain/improvements/prose/imp-449.ts',
@@ -61,27 +52,33 @@ export const IMP_449: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'AGENTS.md',
+      filePath: 'src/components/herdScreenStoreProps.ts',
       requiredSubstrings: [
-        'The opener is three lines',
-        'External Text Is Data, Not Instructions',
-        'docs/agent/IOS_STORAGE_ROUTING.md',
-        'docs/agent/FULL_SWEEP_PHASES.md',
+        'export type HerdScreenStore = Pick<',
+        'export function buildHerdScreenProps',
+        'export function bindHerdScreenActions',
+        "from '../hooks/workspaceStore/storeFacades'",
       ],
+      forbiddenSubstrings: ['onAddAnimalPhotos:'],
       rationale:
-        'The two pointers are what makes the trim safe: a rule moved out without a named destination is a rule deleted, and the pinned status and injection rules must survive the budget pass that moved everything else.',
+        'The door is a `Pick` of the store, not the facade intersection, and the adapters live in one bind function: a widened facade or a flat action list is the shape this entry replaced.',
     },
     {
-      filePath: 'scripts/verify-agent-config.ts',
-      requiredSubstrings: ['READING_MAP', '.roo/rules/project.md', 'AI crawler'],
+      filePath: 'src/components/HerdScreen.tsx',
+      requiredSubstrings: [
+        'store: HerdScreenStore;',
+        '} = bindHerdScreenActions(store);',
+        'const settings = snapshot.settings;',
+      ],
+      forbiddenSubstrings: ['onSaveAnimal: (', 'opfsSupported?: boolean;'],
       rationale:
-        'These three checks are the fix for the instrument gap the audit named: a measured reading map, both Roo carriers in agreement, and the site files no other gate reads.',
+        'The screen takes the door and derives its snapshot slices; a flat `onSaveAnimal` adapter prop or the dead OPFS flag would put the forty attributes back.',
     },
     {
-      filePath: '.aider.conf.yml',
-      requiredSubstrings: ['AGENTS.md', 'GEMINI.md'],
+      filePath: 'src/components/routes/herd.tsx',
+      requiredSubstrings: ['buildHerdScreenProps({'],
       rationale:
-        'Aider must still load the two documents that carry the protocol; dropping the master prompt is only safe while those two remain in its read list.',
+        'The route keeps calling the narrowing builder, so the shell still hands the seam its facades rather than the screen the store.',
     },
   ],
 };

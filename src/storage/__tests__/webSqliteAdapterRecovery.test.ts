@@ -18,6 +18,7 @@
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot } from '../../domain/models';
+import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 
 vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
@@ -165,8 +166,9 @@ function sqliteHeader(bytes: Uint8Array): string {
   return new TextDecoder().decode(bytes.slice(0, 5));
 }
 
-async function bootSeeded(kv: Map<string, unknown>, tabId: string): Promise<WebSqliteAdapter> {
+async function bootEmpty(kv: Map<string, unknown>, tabId: string): Promise<WebSqliteAdapter> {
   const adapter = new WebSqliteAdapter(tabId);
+  // A fresh boot no longer seeds sample data; a test that needs records writes them itself.
   await adapter.initialize({ allowSeedFresh: true });
   return adapter;
 }
@@ -198,7 +200,8 @@ describe('WebSqliteAdapter startup recovery', () => {
 
   it('recovers a corrupted primary file from the mirror and explains it to the owner', async () => {
     const kv = installInMemoryIdb();
-    const first = await bootSeeded(kv, 'recovery-tab-1');
+    const first = await bootEmpty(kv, 'recovery-tab-1');
+    await first.replaceSnapshot(buildFullPredefinedSampleSnapshot());
     const seeded = await first.loadSnapshot();
 
     kv.set(IDB_PRIMARY_KEY, JUNK_BYTES);
@@ -227,22 +230,24 @@ describe('WebSqliteAdapter startup recovery', () => {
     expect(adapter.getCorruptionRecoveryNotice()).toBeNull();
   });
 
-  it('seeds a working fallback store when the owner accepts a fresh start after corruption', async () => {
+  it('starts an empty workspace when the owner accepts a fresh start after corruption', async () => {
     const kv = installInMemoryIdb();
     kv.set(IDB_PRIMARY_KEY, JUNK_BYTES);
 
     const adapter = new WebSqliteAdapter('recovery-tab-4');
     const snapshot = await adapter.initialize({ allowSeedFresh: true });
 
-    expect(snapshot.animals.length).toBeGreaterThan(0);
+    // A fresh start is the user's workspace, not the sample herd; loading samples stays explicit.
+    expect(snapshot.animals).toEqual([]);
+    expect(snapshot.speciesProfiles.length).toBeGreaterThan(0);
     expect(adapter.getWipedRecoveryContext()).toBeNull();
     const mirror = kv.get(IDB_FALLBACK_SNAPSHOT_KEY) as WorkspaceSnapshot | undefined;
-    expect(mirror?.animals.length).toBeGreaterThan(0);
+    expect(mirror?.animals).toEqual([]);
   });
 
   it('never auto-seeds an emptied store when prior-use evidence exists', async () => {
     const kv = installInMemoryIdb();
-    const first = await bootSeeded(kv, 'recovery-tab-5');
+    const first = await bootEmpty(kv, 'recovery-tab-5');
     await first.replaceSnapshot({ ...makeEmptySnapshot(), speciesProfiles: [] });
     kv.delete(IDB_FALLBACK_SNAPSHOT_KEY);
     markPriorUseSentinelFromSnapshot({
@@ -263,7 +268,7 @@ describe('WebSqliteAdapter startup recovery', () => {
 describe('WebSqliteAdapter cross-tab and reset transitions', () => {
   it('reloads a herd another tab committed after this tab loaded', async () => {
     const kv = installInMemoryIdb();
-    const stale = await bootSeeded(kv, 'recovery-tab-7');
+    const stale = await bootEmpty(kv, 'recovery-tab-7');
     const writer = new WebSqliteAdapter('recovery-tab-8');
     await writer.initialize();
     await writer.saveAnimal(makeAnimal('cross-tab-1', { name: 'Cross Tab Kid' }));
@@ -277,9 +282,10 @@ describe('WebSqliteAdapter cross-tab and reset transitions', () => {
 
   it('falls back to the JSON mirror when the newer primary bytes are corrupt', async () => {
     const kv = installInMemoryIdb();
-    const stale = await bootSeeded(kv, 'recovery-tab-9');
+    const stale = await bootEmpty(kv, 'recovery-tab-9');
     const writer = new WebSqliteAdapter('recovery-tab-10');
     await writer.initialize();
+    await writer.replaceSnapshot(buildFullPredefinedSampleSnapshot());
     const writerSnapshot = await writer.loadSnapshot();
     await writer.saveSettings({ ...writerSnapshot.settings, workspaceName: 'Mirror Only Farm' });
 
@@ -289,12 +295,12 @@ describe('WebSqliteAdapter cross-tab and reset transitions', () => {
     expect(stale.engineName).toBe('Local IndexedDB Store');
     const snapshot = await stale.loadSnapshot();
     expect(snapshot.animals.length).toBeGreaterThan(0);
-    expect(stale.getLoadedEpoch()).toBe(2);
+    expect(stale.getLoadedEpoch()).toBe(3);
   });
 
   it('reconnects to the persisted database and drops the mirror on resetConnection', async () => {
     const kv = installInMemoryIdb();
-    const adapter = await bootSeeded(kv, 'recovery-tab-11');
+    const adapter = await bootEmpty(kv, 'recovery-tab-11');
     await adapter.saveAnimal(makeAnimal('reset-1', { name: 'Reset Survivor' }));
     expect(kv.has(IDB_FALLBACK_SNAPSHOT_KEY)).toBe(true);
 
@@ -309,20 +315,21 @@ describe('WebSqliteAdapter cross-tab and reset transitions', () => {
     expect(reloaded.animals.some((a) => a.id === 'reset-1')).toBe(true);
   });
 
-  it('rebuildCleanDatabase drops the herd, reseeds and leaves a loadable file', async () => {
+  it('rebuildCleanDatabase drops the herd and leaves an empty, loadable workspace', async () => {
     const kv = installInMemoryIdb();
-    const adapter = await bootSeeded(kv, 'recovery-tab-13');
+    const adapter = await bootEmpty(kv, 'recovery-tab-13');
     await adapter.saveAnimal(makeAnimal('rebuild-1', { name: 'Doomed Animal' }));
 
     const clean = await adapter.rebuildCleanDatabase();
 
     expect(clean.animals.some((a) => a.id === 'rebuild-1')).toBe(false);
-    expect(clean.animals.length).toBeGreaterThan(0);
+    expect(clean.animals).toEqual([]);
+    expect(clean.speciesProfiles.length).toBeGreaterThan(0);
     expect(adapter.getWipedRecoveryContext()).toBeNull();
 
     const reopened = new WebSqliteAdapter('recovery-tab-14');
     const reloaded = await reopened.initialize();
     expect(reloaded.animals.some((a) => a.id === 'rebuild-1')).toBe(false);
-    expect(reloaded.animals.length).toBeGreaterThan(0);
+    expect(reloaded.animals).toEqual([]);
   });
 });

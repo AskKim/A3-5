@@ -333,7 +333,9 @@ describe('Restricted-Browser Probes, Web Lock Timeouts, bfcache Release & Epheme
     try {
       const adapter = new WebSqliteAdapter('private-tab');
       const initial = await adapter.initialize({ lightweightPhotos: true });
-      expect(initial.animals.length).toBeGreaterThan(0);
+      // A restricted session boots an empty workspace — never the sample herd.
+      expect(initial.animals).toEqual([]);
+      expect(initial.speciesProfiles.length).toBeGreaterThan(0);
       expect(adapter.isEphemeralMode()).toBe(true);
       expect(adapter.engineName).toContain('Ephemeral');
 

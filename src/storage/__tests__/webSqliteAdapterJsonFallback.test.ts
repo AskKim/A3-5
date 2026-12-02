@@ -70,12 +70,14 @@ afterEach(() => {
 });
 
 describe('JSON fallback when SQLite cannot load', () => {
-  it('boots the seeded herd on the in-memory JSON store and says so', async () => {
+  it('boots an empty workspace on the in-memory JSON store and says so', async () => {
     const { adapter, snapshot } = await boot('fallback-boot');
 
     expect(adapter.isEphemeralMode()).toBe(true);
     expect(adapter.engineName).toBe('Ephemeral In-Memory Store (Private/Restricted Mode)');
-    expect(snapshot.animals.length).toBeGreaterThan(0);
+    // A restricted session must not fill itself with sample records either.
+    expect(snapshot.animals).toEqual([]);
+    expect(snapshot.speciesProfiles.length).toBeGreaterThan(0);
     expect(adapter.getLoadedEpoch()).toBeGreaterThanOrEqual(1);
     expect(adapter.getWipedRecoveryContext()).toBeNull();
     expect(adapter.getCorruptionRecoveryNotice()).toBeNull();
