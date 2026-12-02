@@ -104,14 +104,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1497 TypeScript/TSX/CSS files, 252,857 lines.
+- **Source files:** 1497 TypeScript/TSX/CSS files, 252,847 lines.
 - **Tests:** 385 test files, 96,818 lines, run by Vitest.
 - **Module split:** 1497 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1427 content-specific modules.
 - **npm scripts:** 71 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1136 | 112,011 |
+| `src/domain/` | 1136 | 112,001 |
 | `src/components/` | 150 | 78,622 |
 | `src/storage/` | 37 | 19,709 |
 | `src/hooks/` | 64 | 17,716 |
@@ -1287,12 +1287,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 470 entries and renders 418 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 470 entries and renders 417 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
 | 2026-12-02 | The Judge's Notebook Is A Composition Shell |
-| 2026-12-02 | The Import/Export Hub Is A Composition Shell |
 | 2026-12-02 | The Last Provenance Questions And The iPhone Install Guide |
 | 2026-12-02 | Imported Numbers Read A Decimal Comma Instead Of Rescaling It |
 | 2026-12-02 | An Inch Mark In A Cell Stops Swallowing The Next Row |
@@ -1303,6 +1302,7 @@ The registry holds 470 entries and renders 418 contract-shaped, dated ledger ent
 | 2026-12-02 | Calendar Exports Fold Content Lines And Normalise An Offset Stamp |
 | 2026-12-02 | The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout |
 | 2026-12-02 | Show Class Brackets Use Calendar Months And The Local Day |
+| 2026-12-02 | The Herd Screen Is A Composition Shell |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 

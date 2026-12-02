@@ -219,7 +219,6 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `economics/ProcessingTab.tsx` | The meat and pelt section: butcher-schedule alerts, yield KPIs, the status filter and the harvest log list. |
 | `economics/ProjectsTab.tsx` | The 4-H / FFA section: project book cards with their financial strip and inline feed-log drawer. |
 | `economics/EconomicsModals.tsx` | The economics overlay stack: ledger editor, receipt lightbox, harvest editor, project editor and the completion report preview. |
-<<<<<<< HEAD
 | `hub/HubHeader.tsx` | The import/export hub's page header, quick route controls, live telemetry strip and section jump bar. |
 | `hub/HubSyncPanel.tsx` | The hub's sync and multi-device sub-unit: pairing and provider controls, passphrase options, folder sync and the cloud circuit-breaker warning. |
 | `hub/HubBackupPanel.tsx` | The hub's system-backup section: backup card, optional encryption, redundant full-system archives and the OPFS vault card. |
@@ -237,5 +236,3 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `judge/JudgePrintPreviews.tsx` | Both printable previews for the notebook: the annual summary and the per-show judging agreement, each behind `PrintPreviewModal` and its own open flag. |
 | `judge/judgeNotebookTypes.ts` | The notebook's shared type surface: the section union and the three editor form states. Types only. |
 | `judge/judgeStatusTone.ts` | The bid-status tint switch that colours the status pills on the show cards and in the header. |
-=======
->>>>>>> origin/main
