@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The written explanation for IMP-490, kept out of the boot payload.
+ * PART 1 — FOR HUMANS: The written explanation for IMP-491, kept out of the boot payload.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Lazily resolved prose for one entry: `loadImprovementsProse()` dynamic-imports the generated
@@ -11,7 +11,7 @@
  */
 import type { ImprovementProse } from '../types';
 
-export const PROSE_IMP_490: ImprovementProse = {
+export const PROSE_IMP_491: ImprovementProse = {
   summary:
     'The keyboard inset reached three sheets out of twenty-nine fixed overlays: `FeedLedgerScreen`, `CalendarIntegrationModals` and `SpeciesDashboardScreen` carried `kb-sheet-*`/`kb-overlay`, and every other modal — the animal editor, the print preview, the ledger forms, the lightboxes — kept a bare `max-h-[90vh]` and `p-4`, so on an iPhone the keyboard covered the field the keeper had just tapped. All twenty-nine now wear the same two classes. `kb-overlay` is a scrim that keeps clear of the notch on all four sides (`max(0.5rem, env(safe-area-inset-*))`), reserves the keyboard at the bottom, scrolls when the sheet is taller than what is left, and top-aligns the sheet while `html[data-kb-open]` is set, which `useKeyboardInset` now writes beside `--kb-inset`. The sheet caps subtract the inset but never more than `45dvh`, because a 736×414 landscape phone with a 300px keyboard left an 81px sheet — too short for a label and a field — where the clamped cap gives about 195px and the overlay can scroll it clear. Two smaller gaps close with it: `scroll-padding` on `html` so a skip link or `scrollIntoView` target does not hide under the sticky header or behind the fixed bar, and a phone-only 44px `min-height` for buttons, role-buttons, summaries and classed links — `[class]` out-specifies the `min-h-[34px]` those tags carry, the same trick the 16px field floor uses — which fixes the 40×38 chips and the 65×24 wordmark without restating 44px in ~550 places. `index.html` gains a landscape and an iPad launch plate for every device it already covered (17 new solid PNGs, ~180 KiB, still outside the precache), and the two `theme-color` metas are now media-scoped so the chrome is right before script, with `syncThemeColorMeta` collapsing them to the app’s own light/dark choice at runtime. The update notice was never silent at the source level — `initPwaUpdater` passes `onNeedRefresh` and `App` renders both the notify and the auto banner — but a dismissal was permanent, so a keeper who tapped "Later" never heard about that waiting worker again; `rearmDismissedUpdateNotice` brings it back after six hours on the next focus.',
   userIntent:

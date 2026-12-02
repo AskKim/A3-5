@@ -5,16 +5,16 @@
  * PART 1 — FOR HUMANS: Every sheet in the app now makes room for the phone keyboard and for the
  * notch, not just the three that happened to carry the classes, and the phone's top bar follows the
  * theme chosen in the app.
- * PART 2 — FOR AI / DEVELOPERS: IMP-490, the execution of the eight findings the 2026-12-02 mobile
- * and PWA audit reported. Allocated from `claims/IMP-490.json` (claimToken below). Registered
+ * PART 2 — FOR AI / DEVELOPERS: IMP-491, the execution of the eight findings the 2026-12-02 mobile
+ * and PWA audit reported. Allocated from `claims/IMP-491.json` (claimToken below). Registered
  * through the generated `./index.ts`; do not move this entry into a `registry-0N.ts` part file.
  */
 
 import type { ImprovementEntry } from '../types';
 
-export const IMP_490: ImprovementEntry = {
-  id: 'IMP-490',
-  claimToken: 'a47adc54-e42d-4941-bc58-45102800a163',
+export const IMP_491: ImprovementEntry = {
+  id: 'IMP-491',
+  claimToken: 'bff4ddb4-3196-4991-9809-0f05f0fca2b8',
   title: 'Every Sheet Clears The Keyboard And The Notch, Not Just Three',
   category: 'stability-pwa',
   release: 'post-alpha.3',
@@ -31,7 +31,7 @@ export const IMP_490: ImprovementEntry = {
     'src/storage/__tests__/pwaUpdateManager.test.ts',
     'index.html',
     'public/splash',
-    'src/domain/improvements/claims/IMP-490.json',
+    'src/domain/improvements/claims/IMP-491.json',
     'src/domain/improvements/entries/imp-490.ts',
     'src/domain/improvements/prose/imp-490.ts',
   ],

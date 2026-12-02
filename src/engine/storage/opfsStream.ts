@@ -12,6 +12,7 @@
  * sync/promise compatibility, and QuotaExceededError `/tmp` purge-and-retry recovery.
  */
 
+import { randomHexToken } from '../primitives/randomToken';
 import {
   acquireForegroundTransferLease,
   getSafeStorageManager,
@@ -110,7 +111,7 @@ function defaultUniqueToken(): string {
   if (c && typeof c.randomUUID === 'function') {
     return c.randomUUID();
   }
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  return `${Date.now().toString(36)}-${randomHexToken(5)}`;
 }
 
 async function readBlobArrayBufferSafe(blob: Blob): Promise<ArrayBuffer> {

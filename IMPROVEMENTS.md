@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (461)
+## Logged Improvements (464)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1573,7 +1573,7 @@ Status:     active
 Id:         IMP-233
 Why:        With the hook released and the CSS, tokens and print names already on the workspace vocabulary, the owner greenlit the model cluster: the types and fields every screen shares still carried the barn word.
 Changed:    `src/domain/models.ts`, `src/domain/syncAndExports.ts`, `src/domain/workspaceBackupParsing.ts`, `src/domain/syncOutbox.ts`, `src/domain/inputSanitization.ts`, `src/storage/sqliteRowMappers.ts`, `src/storage/sqliteRowWriters.ts`, `src/storage/opfsStorage.ts`, `src/components/HomeSpeciesScreen.tsx`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
-Status:     active
+Status:     superseded by IMP-231
 
 ## 2026-11-29 — Rename the State Hook and Its Slices to the Workspace Vocabulary
 Id:         IMP-234
@@ -2917,7 +2917,7 @@ Status:     active
 ## 2026-12-02 — The Hub`s Encrypted Exports, Delta Guards And Folder Sync Are Tested
 Id:         IMP-476
 Why:        The hub is the one screen where the whole herd leaves the device, and its plain download and restore handlers were the only paths with a test: every passphrase branch, the photos archive, the caution panel`s own fallback and the entire…
-Changed:    `src/components/__tests__/importExportHubBackupRestore.render.test.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/domain/improvements/rationales.ts`, `EXTRACTION_INVENTORY.md`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-476.json`, `src/domain/improvements/entries/imp-476.ts`, `src/domain/improvements/prose/imp-476.ts`, `IMPROVEMENTS.md`
+Changed:    `src/components/__tests__/importExportHubBackupRestore.render.test.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/hooks/__tests__/pauseReportingAndHeapCeiling.test.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/__tests__/idleMaintenanceEffect.test.tsx`, `src/hooks/workspaceStore/useIdleMaintenance.ts`, `src/domain/improvements/rationales.ts`, `EXTRACTION_INVENTORY.md`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-476.json`, `src/domain/improvements/entries/imp-476.ts`, `src/domain/improvements/prose/imp-476.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — A Failed Save, Unreadable Import, Lost Read And Silent Bridge Say So
@@ -2938,10 +2938,28 @@ Why:        These are the actions a screen calls to write one row, and they all 
 Changed:    `src/hooks/workspaceStore/useCollectionActions.ts`, `src/hooks/workspaceStore/collectionActionDeps.ts`, `src/hooks/workspaceStore/collectionFinanceActions.ts`, `src/hooks/workspaceStore/collectionClientRegisterActions.ts`, `src/hooks/workspaceStore/collectionLogActions.ts`, `src/hooks/workspaceStore/collectionJudgeNotebookActions.ts`, `src/hooks/workspaceStore/collectionCrmReminderActions.ts`, `src/hooks/workspaceStore/collectionBackupImportActions.ts`, `src/hooks/workspaceStore/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-483.json`, `src/domain/improvements/entries/imp-483.ts`, `src/domain/improvements/prose/imp-483.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
 Status:     active
 
+## 2026-12-02 — The Print-Stage Sanitiser Reaches A Fixed Point And Reads Schemes Like The Parser
+Id:         IMP-484
+Why:        A printed page must not become a script host because a document was assembled one character at a time, and the person printing a pedigree should not lose their logo while that is guaranteed.
+Changed:    `src/features/document-export/printStagePresenters.ts`, `src/components/PrintPreviewModal.tsx`, `src/domain/importers/universalPedigreeImporter.ts`, `src/domain/suggestionsBacklog.ts`, `scripts/verify-indexability.ts`, `src/components/__tests__/printPreviewHelpers.test.ts`, `src/domain/__tests__/suggestionsBacklog.test.ts`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`
+Status:     active
+
+## 2026-12-02 — Tab, Session And Outbox Identifiers Come From The Platform CSPRNG
+Id:         IMP-485
+Why:        Two tabs or two queued operations should never share an identifier, and an identifier should not be guessable from the one beside it — even on a stripped-down WebView without a crypto API.
+Changed:    `src/engine/primitives/randomToken.ts`, `src/engine/primitives/genericSync.ts`, `src/engine/primitives/index.ts`, `src/engine/storage/crossTabSync.ts`, `src/storage/crashLogger.ts`, `src/domain/models.ts`, `src/engine/bridge/platformBridge.ts`, `src/engine/storage/opfsStream.ts`, `src/native/pedigreeBridge.ts`, `src/components/SpeciesDashboardScreen.tsx`, `src/engine/__tests__/randomToken.test.ts`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
 ## 2026-12-02 — The Add Chore Form Stands On Its Own
 Id:         IMP-486
 Why:        The dashboard is the screen a breeder opens every day, and its size is why a one-field change meant reading a 150-line block of unrelated markup.…
 Changed:    `src/components/SpeciesDashboardScreen.tsx`, `src/components/speciesDashboard/NewTaskForm.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-486.json`, `src/domain/improvements/entries/imp-486.ts`, `src/domain/improvements/prose/imp-486.ts`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — One Group, One Fold-In Rule, A Hard Budget
+Id:         IMP-487
+Why:        A check that appears in seven entries is one definition, not seven proofs: nobody could see the repetition, and a fix to one copy could not be found.…
+Changed:    `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-233.ts`, `src/domain/improvements/README.md`, `prompts/master_system_prompt.md`, `docs/AGENT_RULES_GENERATED_FILES.md`, `scripts/verify-improvements.ts`, `src/domain/__tests__/improvementRegistry.test.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `scripts/verify-inventory.ts`, `src/domain/improvements/claims/IMP-487.json`, `src/domain/improvements/entries/imp-487.ts`, `IMPROVEMENTS.md`, `MODULES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-02 — The Breeding Checkoff Stands On Its Own
@@ -2957,7 +2975,7 @@ Changed:    `src/hooks/workspaceStore/storeFacades.ts`, `src/hooks/__tests__/use
 Status:     active
 
 ## 2026-12-02 — Every Sheet Clears The Keyboard And The Notch, Not Just Three
-Id:         IMP-490
+Id:         IMP-491
 Why:        The audit was run on the deployed build precisely because the previous pass had only proved the three sheets it had touched. A keeper on a phone does not care which component a modal lives in: the animal editor and the print preview are…
-Changed:    `src/index.css`, `src/hooks/useKeyboardInset.ts`, `src/hooks/workspaceStore/useWorkspaceShellEffects.ts`, `src/storage/themeColorSync.ts`, `src/storage/pwaUpdateManager.ts`, `src/storage/__tests__/themeColorSync.test.ts`, `src/storage/__tests__/pwaUpdateManager.test.ts`, `index.html`, `public/splash`, `src/domain/improvements/claims/IMP-490.json`, `src/domain/improvements/entries/imp-490.ts`, `src/domain/improvements/prose/imp-490.ts`
+Changed:    `src/index.css`, `src/hooks/useKeyboardInset.ts`, `src/hooks/workspaceStore/useWorkspaceShellEffects.ts`, `src/storage/themeColorSync.ts`, `src/storage/pwaUpdateManager.ts`, `src/storage/__tests__/themeColorSync.test.ts`, `src/storage/__tests__/pwaUpdateManager.test.ts`, `index.html`, `public/splash`, `src/domain/improvements/claims/IMP-491.json`, `src/domain/improvements/entries/imp-490.ts`, `src/domain/improvements/prose/imp-490.ts`
 Status:     active
