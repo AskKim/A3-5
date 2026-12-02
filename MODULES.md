@@ -5,12 +5,12 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1424
-- **Reusable Framework (non-content-specific):** 69 (4.8%)
+- **Total Non-Test Source Modules:** 1426
+- **Reusable Framework (non-content-specific):** 71 (5.0%)
   - Engine Foundation (`src/engine/`): 37
-  - Non-Content Features (`src/features/`): 20
+  - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1355 (95.2%)
+- **Content-Specific Modules:** 1355 (95.0%)
   - Domain Engines (`src/domain/`): 1091
   - App Composition & Configs (`src/app/`): 35
   - Storage Adapters & Workers (`src/storage/`): 33
@@ -32,7 +32,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (69)
+## 1. Reusable Framework / Non-Content-Specific Modules (71)
 
 ### Engine Foundation (`src/engine/`, `@engine/*`) (37)
 
@@ -76,7 +76,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/storage/trackedTransaction.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/sync/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 
-### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (20)
+### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (22)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -91,6 +91,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/csv-importer/types.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/document-export/htmlPrintPackage.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/document-export/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
+| `src/features/document-export/printPreviewGestures.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/document-export/printStagePresenters.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/featureModule.interface.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/ics-calendar/icsBuilder.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
@@ -100,6 +101,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/ocr-parser/ocrTextPipeline.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/reminders/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/reminders/reminderSchedule.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
+| `src/features/viewport/zoomFocalPoint.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 
 ### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (12)
 

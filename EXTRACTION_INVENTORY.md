@@ -30,11 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-<<<<<<< HEAD
 ## 1. `src/engine/` & `src/domain/` File-by-File Inventory (1128 Non-Test Files: 37 in `src/engine/`, 1091 in `src/domain/`)
-=======
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (1116 Non-Test Files: 36 in `src/engine/`, 1080 in `src/domain/`)
->>>>>>> origin/main
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -108,7 +104,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-<<<<<<< HEAD
 ### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 1064 files)
 - `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — One entry module and one prose module per improvement (964 files), listed as one group so a new entry never grows this list.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -325,7 +320,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/upgradeGate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
-## 2. `src/features/` File-by-File Inventory (20 Non-Test Files — All `extractable-feature`)
+## 2. `src/features/` File-by-File Inventory (22 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.
 - `src/features/featureModule.interface.ts` — `extractable-feature` — Reusable feature module lifecycle contract (`IFeatureModule`).
@@ -343,6 +338,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/features/reminders/index.ts` — `extractable-feature` — On-device reminders feature barrel (IMP-170).
 - `src/features/reminders/reminderSchedule.ts` — `extractable-feature` — Pure reminder schedule builder over dated tasks and milestone offsets: lead reminders, watermark dedupe, snooze deferral, grace/horizon windows and deterministic ordering (IMP-170).
 - `src/features/document-export/printStagePresenters.ts` — `extractable-feature` — Pure print-stage presenters lifted out of `PrintPreviewModal`: zoom clamping, `#barn-print-stage` CSS scoping, `@page`/orientation detection, executable-markup stripping and abort detection (IMP-168).
+- `src/features/document-export/printPreviewGestures.ts` — `extractable-feature` — The print preview's pinch, Ctrl/Cmd-wheel and pan listener wiring lifted verbatim out of `PrintPreviewModal`, taking the modal's refs and zoom callbacks (IMP-552).
+- `src/features/viewport/zoomFocalPoint.ts` — `extractable-feature` — The zoom-around-a-focal-point arithmetic the pedigree tree and the print preview both ran, with the ceilings left to each screen (IMP-552).
 - `src/features/ics-calendar/index.ts` — `extractable-feature` — iCalendar feature barrel.
 - `src/features/ics-calendar/icsBuilder.ts` — `extractable-feature` — RFC 5545 `.ics` calendar generator.
 - `src/features/ocr-parser/index.ts` — `extractable-feature` — OCR parser feature barrel.
