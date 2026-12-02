@@ -228,10 +228,6 @@ export function allocateNextLogicalCounter(): number {
   }
 }
 
-export async function allocateNextLogicalCounterLocked(): Promise<number> {
-  return withCrossTabLock(LOGICAL_COUNTER_LOCK_NAME, async () => allocateNextLogicalCounter());
-}
-
 async function openSyncIdb(): Promise<IDBDatabase> {
   const dbName = SYNC_IDB_NAME;
   return new Promise((resolve, reject) => {

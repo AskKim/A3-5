@@ -407,7 +407,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['computeAnimalShowSummary', 'gcProgress', 'showWins', 'showPoints'],
       },
       {
-        filePath: 'src/domain/binder.ts',
+        filePath: 'src/domain/binderSections.ts',
         requiredSubstrings: ['computeAnimalShowSummary', 'Show Legs / GC Progress'],
       },
       {
