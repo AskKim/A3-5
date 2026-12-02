@@ -3211,8 +3211,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The hub must mount the extracted form with the submit, category and priority handlers it owns; a prop dropped in the move makes Add Chore save the wrong field.',
   'IMP-486#src/components/__tests__/speciesDashboardHub.render.test.tsx#1':
     'The render test drives Add Chore through Save Chore, which is what proves the extracted form is still wired into the hub rather than merely imported.',
-  'IMP-487#src/components/DiagnosticsAndSupportPanel.tsx#1':
-    'Rendering the registry in a settings panel pulled the 446 KiB registry and the ledger-prose chunk in just to re-create a committed file; the committed text cannot drift the way a second renderer can.',
   'IMP-487#src/domain/improvementRegistry.ts#1':
     'One definition is checked once and reported against every owner; without the grouping, 73 repeated checks read as 73 pieces of evidence and a fix to one copy cannot be found.',
   'IMP-487#src/domain/improvements/entries/imp-233.ts#1':
