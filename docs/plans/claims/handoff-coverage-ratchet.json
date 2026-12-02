@@ -1,6 +1,7 @@
 {
   "plan": "handoff-coverage-ratchet",
-  "label": "c20b18",
-  "claimedAt": "2026-12-01T13:56:33Z",
-  "heartbeatAt": "2026-12-01T16:55:36Z"
+  "label": "c907f08",
+  "claimedAt": "2026-12-02T01:07:26Z",
+  "heartbeatAt": "2026-12-02T01:07:26Z",
+  "baseSha": "8cda87fda4daf8e13302830aed7ed082c3f1bd67"
 }
