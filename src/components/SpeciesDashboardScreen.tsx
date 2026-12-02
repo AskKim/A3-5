@@ -166,6 +166,7 @@ import { SpeciesBreedingsBlock } from './speciesDashboard/SpeciesBreedingsBlock'
 import { SpeciesCagesHeader } from './speciesDashboard/SpeciesCagesHeader';
 import { CageOccupantChips } from './speciesDashboard/CageOccupantChips';
 import { CagesNewCageForm } from './speciesDashboard/CagesNewCageForm';
+import { SpeciesShowsHeader } from './speciesDashboard/SpeciesShowsHeader';
 import { BirthCheckoffTray, TaskQuickCheckoff } from './speciesDashboard/TaskCheckoffTray';
 
 const SchedulerGantt = lazyNamedRoute<
@@ -2253,43 +2254,13 @@ export function SpeciesDashboardScreen({
             if (blockId === 'shows') {
               return (
                 <section key={blockId} {...dragProps} className={cardClass}>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex items-start gap-1.5 min-w-0">
-                    <span
-                      title="Drag block to reorder"
-                      className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
-                      aria-hidden="true"
-                    >
-                      <GripVertical className="w-4 h-4" />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <h2 className="font-display text-lg font-semibold truncate">
-                          Shows &amp; Events
-                        </h2>
-                        <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
-                          #{index + 1}
-                        </span>
-                      </div>
-                      <p className="text-xs text-[var(--workspace-muted)]">
-                        Show strings &amp; entry deadlines for {speciesProfile.name}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 max-w-full">
-                    {renderReorderControls()}
-                    <button
-                      type="button"
-                      aria-expanded={showEditorOpen}
-                      onClick={openNewShowEditor}
-                      className="min-h-[38px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
-                    >
-                      <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>Add Show</span>
-                    </button>
-                  </div>
-                </div>
+                <SpeciesShowsHeader
+                  speciesName={speciesProfile.name}
+                  index={index}
+                  showEditorOpen={showEditorOpen}
+                  onAddShow={openNewShowEditor}
+                  reorderControls={renderReorderControls()}
+                />
 
                 {shows.length === 0 ? (
                   <p className="text-sm text-[var(--workspace-muted)]">
