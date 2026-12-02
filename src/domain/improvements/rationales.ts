@@ -3613,4 +3613,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Breed, variety and cage/pen are one identity block: the cage field is the only place the live occupancy warning is shown, so the warning prop, its label and the capacity verdict belong together. Moving the markup without that reading is how a cage becomes over capacity while the form stays quiet.',
   'IMP-523#src/components/AnimalEditorModal.tsx#1':
     'The modal is the composition root for this slice: it keeps the state, the image optimiser and the file input ref, and composes the three extracted blocks. That the three child tags are still rendered here is the invariant — a module written but never mounted would leave the old inline block as the real UI.',
+  'IMP-540#src/domain/__tests__/sampleDataPurge.test.ts#1':
+    'Every purge is asserted against a snapshot that carries a seeded row, a live row and a foreign-species row in every collection, because that is the only shape in which a wrong filter is visible.',
+  'IMP-540#src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx#1':
+    "The herd workbench is tested through the store it actually reads, so a filter, sort or bulk action that stops reaching the rows fails here rather than in a breeder's hands.",
+  'IMP-540#src/components/__tests__/herdScreenModalsAndBatchPrint.render.test.tsx#1':
+    "Mounting the real print preview is what reaches the screen's option wiring, so photo hydration and the batch card options stay covered instead of being mocked away.",
+  'IMP-540#src/components/__tests__/printPreviewModes.render.test.tsx#1':
+    'The printed document is asserted as text and as the accent-ink marker, so the script and link scrubbing cannot regress while the iframe internals change.',
+  'IMP-540#src/components/__tests__/importExportHubModes.render.test.tsx#1':
+    "The hub's destructive actions are tested through their confirmations, so an import or export that skips its warning is caught before it can overwrite a workspace.",
+  'IMP-540#src/storage/__tests__/webSqliteAdapterDarkPaths.test.ts#1':
+    "The JSON fallback is the arm that keeps the app usable when SQLite cannot start, so every collection is driven through it rather than trusting the primary engine's tests.",
 };
