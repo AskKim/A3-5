@@ -390,6 +390,18 @@ label:has(> input[type='checkbox']) {
   }
 
   /*
+   * The print preview is the one panel that changes its height at `sm` (92dvh on a phone, 88vh on a
+   * tablet). A variant class per breakpoint would be nicer, but the panel already carries `kb-h-92`
+   * and a second, prefixed custom utility cannot be written with the Tailwind variant syntax the
+   * rest of the tree uses, so the breakpoint lives here beside the class it modifies.
+   */
+  @media (min-width: 640px) {
+    .kb-h-88vh-sm {
+      height: calc(88vh - min(var(--kb-inset, 0px), 45dvh));
+    }
+  }
+
+  /*
    * The scrim every sheet is centred in. It replaces the old `p-*` utilities on the overlay so the
    * same class can do three jobs a padding utility cannot: keep clear of the notch and the rounded
    * corners on all four sides, reserve the keyboard's height at the bottom, and scroll when the

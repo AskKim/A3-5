@@ -3252,4 +3252,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-489#src/utils/__tests__/webPdfActions.test.ts#1': "The check is one invariant of IMP-489 (`The Hooks Floor Holds, And Four Untested Screens Speak For Themselves`): these tokens (`rasterDataUrlToPdfJpeg`, `buildAndDownloadPdfDocument`) are what keep that promise in `src/utils/__tests__/webPdfActions.test.ts`. It is evaluated with the entry and never added as a second copy of the same check.",  'IMP-487#scripts/verify-inventory.ts#1': 'The count is the gate: a grouped bullet whose declared number stops matching the walk is red, so grouping cannot hide a module and a new batch cannot pass silently.',
   'IMP-487#src/domain/__tests__/modularLayerArchitecture.test.ts#1': 'The expectation moved to the group line for the files the group covers, and it is stated here rather than the test inventing a second rule.',
 
+  'IMP-491#src/index.css#1':
+    'Every fixed overlay shares one scrim and one family of caps: a sheet that restates its own padding or max-height drops the keyboard and notch handling in silence, which is exactly how three files kept it and twenty-six did not.',
+  'IMP-491#src/hooks/useKeyboardInset.ts#1':
+    'The inset number alone cannot top-align a sheet, so the attribute and the variable have to be written and withdrawn together or the layout is half-applied after a rotation.',
+  'IMP-491#src/storage/pwaUpdateManager.ts#1':
+    'A dismissal without an expiry is a permanent silence: the waiting worker is real, and nothing else in the app will mention it again.',
+  'IMP-491#src/storage/themeColorSync.ts#1':
+    'Two media-scoped metas paint the first frame; leaving both after boot is what put a light status bar over a dark app, so one value has to win.',
+  'IMP-491#index.html#1':
+    'A launch plate is picked by media query alone: a device with no plate for its orientation gets a blank window rather than another size, so the landscape and iPad pairs are part of the same guarantee.',
 };

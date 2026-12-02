@@ -900,7 +900,7 @@ export function PrintPreviewModal({
       }}
       className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
-      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl kb-h-92 sm:kb-h-88vh max-h-full flex flex-col overflow-hidden shadow-2xl">
+      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl kb-h-92 kb-h-88vh-sm max-h-full flex flex-col overflow-hidden shadow-2xl">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 px-3 sm:px-5 py-3 border-b border-[var(--workspace-border)] min-w-0">
           <div className="flex items-center justify-between gap-2 min-w-0">
             <h2 className="text-sm sm:text-base font-semibold truncate min-w-0">{title}</h2>
