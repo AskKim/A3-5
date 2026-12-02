@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (503)
+## Logged Improvements (504)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3212,4 +3212,10 @@ Status:     active
 Id:         IMP-541
 Why:        Finish clearing app-level chrome out of the boot-locked shell so the header popover can change without rehashing `src/App.tsx`, with its rendering untouched.
 Changed:    `src/App.tsx`, `src/components/ShellModals.tsx`, `src/domain/improvements/entries/imp-541.ts`, `src/domain/improvements/prose/imp-541.ts`, `src/domain/improvements/claims/IMP-541.json`
+Status:     active
+
+## 2026-12-02 — Every Half-Filled Allele And Every Predicted Litter Is Proven
+Id:         IMP-543
+Why:        These are the sentences a breeder acts on: which parent an allele came from decides whether a pedigree is believed, and the pairing odds decide whether a mating is worth doing.…
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineProvenanceAutosomal.test.ts`, `src/domain/__tests__/geneticsEnginePairingSimulation.test.ts`, `docs/plans/handoff-coverage-connectivity-pwa.yaml`, `src/domain/improvements/claims/IMP-543.json`, `src/domain/improvements/entries/imp-543.ts`, `src/domain/improvements/prose/imp-543.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
