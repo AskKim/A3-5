@@ -24,7 +24,7 @@ and follow the restoration playbook below.
 ## Release Milestone Classification
 
 - **Alpha 2 (v0.1.0-alpha.2 — Released Baseline):** `IMP-001` through `IMP-064` (64 improvements).
-- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (303 improvements).
+- **Alpha 3 (v0.1.0-alpha.3 — Active Deliverables):** `IMP-065` onwards (304 improvements).
 
 ## Quick Verification & Recovery Commands
 
@@ -41,7 +41,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (422)
+## Logged Improvements (423)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -7322,10 +7322,28 @@ Changed:    `src/domain/improvementRegistry.ts`, `src/domain/improvements/ration
 Status:     active
 
 **Automated Invariants Checked:**
-- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': 'f8171772d643bc6eaa1e258fb9edd03a9d1ee847b327c2a16ac0c702f0af28d2'` — *The boot lock must name the App.tsx that is actually on disk; a stale hash turns every later test run red for a change that already landed, and hides the next real shell edit…*
+- `src/domain/improvementRegistry.ts` must contain `'src/App.tsx': '615f3cccc4e5321052ab17049bd9186137e1b31282995360e754fbbd9aa553a7'` — *The boot lock must name the App.tsx that is actually on disk; a stale hash turns every later test run red for a change that already landed, and hides the next real shell edit…*
 - `src/domain/improvements/rationales.ts` must contain `'IMP-438#src/domain/models.ts#1'`, `'IMP-436#src/components/herd/HerdCareJournal.tsx#1'` — *Every invariant needs an explanation the registry test can resolve; these two keys stand for the fourteen that the extraction entries and their retargeted legacy invariants were…*
 
 **Restoration Playbook if Overwritten:**
 1. Recompute `BOOT_ENTRY_LOCK_CHECKSUMS` for a changed shell file with `sha256sum src/App.tsx` and paste the hash; never silence `modularLayerArchitecture.test.ts` instead, since that test is the only thing that notices an unrecorded shell edit.
 2. When an invariant moves file or a new one is added, add its explanation to `src/domain/improvements/rationales.ts` in the same commit — the key is `${entryId}#${filePath}#${ordinalForThatFile}` and `improvementRegistry.test.ts` fails on a missing one.
 3. Keep `verify:coverage` as the only coverage gate: the per-area shards drop the floors on purpose, so a green shard is a report, not a verdict.
+
+## 2026-12-02 — The Phone Stops Zooming, Sinking And Reloading Itself
+Why:        After the owner confirmed the bottom-bar label fix on both his phone and the built-in browser, he asked what else the mobile handling was getting wrong, then told me to patch every finding in one pass, self-solve what I could, and then…
+Changed:    `index.html`, `src/App.tsx`, `src/index.css`, `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-440.ts`, `src/domain/improvements/prose/imp-440.ts`, `src/domain/improvements/claims/IMP-440.json`, `EXTRACTION_INVENTORY.md`, `IMPROVEMENTS.md`
+Status:     active
+
+**Automated Invariants Checked:**
+- `src/index.css` must contain `max(16px, 1em)`, `env(safe-area-inset-bottom, 0px)`, `overscroll-behavior-y: contain` — *The zoom floor, the inset arithmetic and the pull-to-refresh guard are all one-liners in this file: delete any of them and the phone regresses silently, because nothing else in…*
+- `src/App.tsx` must contain `safe-area-top`, `safe-area-nav`, `safe-area-content`, `min-h-dvh` — *The classes are only useful where the shell applies them — header, bottom bar, content wrapper — and `min-h-screen` is the 100vh form that is taller than the visible area on…*
+  - Forbidden regression: `min-h-screen`
+- `index.html` must contain `viewport-fit=cover`, `interactive-widget=resizes-content` — *Without `viewport-fit=cover` every `env(safe-area-inset-*)` resolves to 0 and the whole inset layer becomes dead CSS; the keyboard hint belongs beside it in the same meta tag.*
+- `src/domain/improvementRegistry.ts` must contain `export const BOOT_ENTRY_LOCK_CHECKSUMS`, `'src/App.tsx'`, `'index.html'` — *The two edited entry files must stay pinned by their new hashes: the lock is what makes an accidental shell edit show up as a red gate instead of a background change.*
+
+**Restoration Playbook if Overwritten:**
+1. To undo the zoom floor only, delete the `@media (max-width: 767px)` rule in `src/index.css`; the fields fall back to the 12–14px they inherit. Do not instead set sizes on individual tags — that is the drift the single rule exists to prevent.
+2. To undo the insets, remove `safe-area-top` from the header, `safe-area-nav safe-area-bottom` from the bottom bar and `safe-area-content` from the shell wrapper, and remove `viewport-fit=cover` from the viewport meta in the same change; leaving the meta behind would put the page under the notch with no compensation.
+3. Any edit to `src/App.tsx` or `index.html` fails the boot-entry gate until `npx tsx scripts/relock-boot.ts --write` re-pins the SHA-256 and the new hash lands with the change; that is the guard working, not a broken build.
+4. If a tall modal is still covered by the keyboard, the fix belongs in that modal (`max-height` in `dvh`, or a `visualViewport` inset) rather than in this entry: IMP-440 covers the shell and the controls, not every sheet.
