@@ -246,7 +246,7 @@ Pedigree-side item.
 
 | Finding | Run 5 |
 | --- | --- |
-| Code scanning, A3-5 | **21 open → 0 with code work left.** Twelve closed by IMP-484 (the sanitiser family: fixed-point strip, whitespace end tags, `&amp;` decoded last, one URL-scheme predicate), five by IMP-485 (`@engine/primitives/randomToken` replaces every `Math.random` fallback), four dismissed with a written reason in `security-check.md` run 5. |
+| Code scanning, A3-5 | **21 open → 11, none with code work left.** IMP-484 and IMP-485 cleared the ten that were fixable (five `js/insecure-randomness`, the URL-scheme predicate, `js/double-escaping`, three importer sanitiser rows), as the scan at `58caf39b` confirms. Six remaining rows are the rule re-reporting the new sanitiser code's *shape*, and five are dismissal-class (dev-only config, two already-sanitised `src` values, two test assertions) — **0 dismissals recorded**, because this token cannot write `security_events`. |
 | Code scanning, Pedigree | **20 open** on the older tree, plus two `actions/missing-workflow-permissions` rows A3-5 fixed long ago. The home repo's dev copy is the one that ships next. |
 | Dependabot, A3-5 | **on, 0 open.** `cross-spawn` is absent from the lockfile and `minimatch` is 11.0.9. |
 | Dependabot, Pedigree | **3 open**, one **CRITICAL**: `cross-spawn` command injection on Windows (`>=7.0.0 <7.1.0` → 7.1.0). Owner action on the home repo, recorded in the plan's owner row. |

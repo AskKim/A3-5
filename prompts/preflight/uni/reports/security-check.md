@@ -176,12 +176,12 @@ scanning are now readable), so this run replaces the previous "could not check" 
 state. Verdict: **FLAG — 0 CRIT in this tree, 3 HIGH, 1 MED, 0 LOW**, every one of them an owner
 setting or a Pedigree-side item rather than code in this repository.
 
-### The 21 open A3-5 code-scanning alerts, triaged to zero open work
+### The 21 A3-5 code-scanning alerts run 5 triaged (21 → 11)
 
 | Rule | Count | Where | Outcome |
 | --- | --- | --- | --- |
-| `js/incomplete-multi-character-sanitization` | 6 | `printStagePresenters.ts:169` ×3, `universalPedigreeImporter.ts:356` ×2, `vite.config.ts:144` | **5 fixed** (IMP-484: the strip now runs to a fixed point, so a tag spliced out of a nested block cannot survive). `vite.config.ts` is `apply: 'serve'` only — a dev-server transform on HTML Vite just generated — so it is a dismissal, not a fix |
-| `js/bad-tag-filter` | 4 | `verify-indexability.ts:78`, `suggestionsBacklog.ts:305`, `universalPedigreeImporter.ts:103,357` | **fixed** — every script/style regex now accepts the whitespace end tag (`</script >`) the HTML parser accepts |
+| `js/incomplete-multi-character-sanitization` | 6 | `printStagePresenters.ts:169` ×3, `universalPedigreeImporter.ts:356` ×2, `vite.config.ts:144` | **2 closed, 3 still reported on the new code.** IMP-484 runs the strip to a fixed point, so a tag spliced out of a nested block cannot survive; the rule keeps flagging the strip's *shape*. `vite.config.ts` is `apply: 'serve'` only — a dev-server transform on HTML Vite just generated — so it is a dismissal, not a fix |
+| `js/bad-tag-filter` | 4 | `verify-indexability.ts:78`, `suggestionsBacklog.ts:305`, `universalPedigreeImporter.ts:103,357` | **1 closed, 3 still reported.** Every script/style regex now accepts the whitespace end tag (`</script >`) the HTML parser accepts; the rule flags the construct rather than a live hole |
 | `js/double-escaping` | 1 | `universalPedigreeImporter.ts:78` | **fixed** — `&amp;` is decoded last, so `&amp;lt;script&amp;gt;` is text after one pass, not a tag |
 | `js/incomplete-url-scheme-check` | 1 | `PrintPreviewModal.tsx:736` | **fixed** — `isUnsafePrintStageUrlAttribute` is the one predicate for the string pass and the DOM scrub, and it refuses `data:` on navigation while keeping `data:image/*` on `src` |
 | `js/insecure-randomness` | 5 | `genericSync.ts:167,193`, `crossTabSync.ts:30`, `crashLogger.ts:127`, `usePhotoMutations.ts:107` | **fixed** — `@engine/primitives/randomToken` replaces every `Math.random` fallback (IMP-485). The `usePhotoMutations` alert is line drift: the generator there is `createOutboxOperation`, which now reaches the CSPRNG helper |
@@ -190,16 +190,18 @@ setting or a Pedigree-side item rather than code in this repository.
 
 Twelve fixed by IMP-484, five by IMP-485, four dismissals with the reason above.
 
-**Measured after the fix landed:** 21 open → **14** at scan `50b58966`. Nine of the fourteen are the
-rule re-reporting *the new code*, not leftovers: `js/incomplete-multi-character-sanitization` on the
-fixed-point strip and `js/bad-tag-filter` on the whitespace-tolerant regexes are shape heuristics —
-the rule wants a different construct, and these three call sites already run the strip to a fixed
-point and delete every residual tag, so the pattern is right even though the rule is not satisfied.
-`js/insecure-randomness` on `genericSync.ts:168,194` and `usePhotoMutations.ts:107` still points at
-`50b58966`, which predates the `generateUuid` fix in the next commit; those three should close on the
-following scan. The four dismissals plus `vite.config.ts`'s dev-only row need `security_events:
-write`, which this token deliberately does not hold, so the owner presses five dismissals and the
-nine shape rows after reading the reasons above.
+**Measured on the landed tip:** 21 open → **11** at scan `58caf39b`. The three `js/insecure-randomness`
+rows cleared themselves once the `generateUuid` fix was scanned, so the CSPRNG family is now zero.
+The eleven that remain are: **six** where the rule re-reports *the new code* — `js/incomplete-multi-character-sanitization`
+triple on the fixed-point strip and `js/bad-tag-filter` on the three whitespace-tolerant regexes — which
+are shape heuristics (the rule wants a different construct; each call site already runs the strip to a
+fixed point and deletes every residual tag), and **five** dismissal-class rows: `vite.config.ts:144`
+(`apply: 'serve'` only), two `js/xss-through-dom` rows whose value is already through
+`sanitizeSafeRasterImageDataUrl`, and the two `healthReference.test.ts` assertions.
+
+**Dismissals recorded: 0.** The API returns `state: dismissed` count 0, and this token cannot write
+`security_events`, so all five still show as open and read as work. They need the owner's press with
+the reasons above; nothing in this tree can close them.
 
 ### Repository reads that were 403 in run 4
 
@@ -211,7 +213,7 @@ nine shape rows after reading the reasons above.
   `firebase-applet-config.json:4` (`b52a5fe`) and `export/part-01.md:1826`. Nothing in this tree
   references it; a leaked key is live until Google says otherwise, so it is owner row
   `settings-rotate-leaked-key`.
-- **Code scanning: on.** A3-5 21 open (above), Pedigree 20 open on the older tree plus two
+- **Code scanning: on.** A3-5 **11** open (21 when run 5 started; above), Pedigree 20 open on the older tree plus two
   `actions/missing-workflow-permissions` rows A3-5 has already fixed.
 - **Actions default token permission: read**, `can_approve_pull_request_reviews: false` in both — the
   H7 finding is fully closed, not just "workflows declare `permissions:`".
