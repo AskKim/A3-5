@@ -3,6 +3,13 @@
 The browser-side implementation layer. It talks to `@engine/storage/*` contracts and to the pedigree
 domain; UI and hooks talk only to this layer, never to IndexedDB, OPFS or `sql.js` directly.
 
+## Wiring
+
+The adapter is chosen at the composition root, not here: `pedigreeAppWiring.ts` builds it and passes
+the native store as `backingStore`. That seam, and the iOS eviction reason behind it, is § 2 of
+[`docs/WIRING_GUIDE.md`](../../docs/WIRING_GUIDE.md) plus
+[`docs/agent/IOS_STORAGE_ROUTING.md`](../../docs/agent/IOS_STORAGE_ROUTING.md).
+
 ## SQLite (the primary store)
 
 | File | Owns |

@@ -3,6 +3,12 @@
 Layer 2. Each folder is a self-contained engine with a small public entry point, usable without the
 pedigree domain. They may import `@engine/*` and their own files, and nothing else.
 
+## Wiring
+
+Nothing in this layer is wired to anything: a feature is handed its vocabulary and capabilities by the
+caller, and the app layer does the assembly (§ 1 and § 8 of
+[`docs/WIRING_GUIDE.md`](../../docs/WIRING_GUIDE.md)). That is what keeps a feature extractable.
+
 ## Catalog
 
 | Feature | Entry | What it does |

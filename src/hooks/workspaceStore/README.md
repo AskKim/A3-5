@@ -1,8 +1,12 @@
 # `src/hooks/workspaceStore/` — Barn Store Slices
 
-`useWorkspaceStore.ts` is one flat store with a 200-key public surface that every screen consumes. It was
+`useWorkspaceStore.ts` is one flat store with a 205-key public surface that every screen consumes. It was
 split by concern, not by feature: each file below owns one policy or one group of mutations, and the
 store keeps ownership of state, persistence and wiring.
+
+The store is the meeting point of the composition root and the screens: the adapter and bridge arrive
+from `src/app/pedigreeAppWiring.ts`, the slices receive ports, and screens read the facades. That seam
+is § 1 of [`docs/WIRING_GUIDE.md`](../../../docs/WIRING_GUIDE.md).
 
 The return shape is a contract. `src/hooks/__tests__/storeContract.keys.json` freezes the key set,
 `docs/contracts/store-contract.md` records why it changes, and `npm run verify:contract` fails
@@ -10,9 +14,9 @@ when the two disagree.
 
 ## The boundary (the split is closed)
 
-The series ended on 2026-11-30 at 1,790 lines; the 2026-12-01 slices — the sync outbox, the shared port bundles and the OAuth-callback effect — left it at 1,711. What is left in `useWorkspaceStore.ts` is the layer, not
-work waiting to move: state and its setters, the ports every slice is handed, the wiring calls, and the
-200-key return literal. Three things stay inline on purpose:
+The series ended on 2026-11-30 at 1,790 lines; the 2026-12-01 slices — the sync outbox, the shared port bundles and the OAuth-callback effect — left it at
+1,726. What is left in `useWorkspaceStore.ts` is the layer, not work waiting to move: state and its
+setters, the ports every slice is handed, the wiring calls, and the 205-key return literal. Three things stay inline on purpose:
 
 - the `sliceCorePorts` memo, because every wiring call spreads it and its position among the hooks is
   part of the contract;
@@ -106,13 +110,6 @@ store may gain a wiring call and a key, never a body.
 | `collectionCrmReminderActions.ts` | The master task a CRM follow-up reminder creates. |
 | `collectionBackupImportActions.ts` | The JSON and archive backup installers behind a restore. |
 | `useCollectionActions.ts` | The record collections that share one shape — ledgers, processing logs, project books, contacts, waitlists, reservations, wool, mileage, journal, judges — plus JSON/ZIP backup import and the reservation sale hand-off. |
-| `collectionActionDeps.ts` | The port bundle every collection action family takes, so the composer and the per-family hooks cannot drift apart. |
-| `collectionFinanceActions.ts` | The ledger entries, processing batches and youth project books family of collection actions. |
-| `collectionLogActions.ts` | The wool harvests, mileage and journal entries family of collection actions. |
-| `collectionClientRegisterActions.ts` | The client contacts, waitlist and animal reservations family of collection actions. |
-| `collectionCrmReminderActions.ts` | The CRM follow-up task a reminder creates, as one collection action family. |
-| `collectionJudgeNotebookActions.ts` | The judge clubs, assignments and expenses family of collection actions. |
-| `collectionBackupImportActions.ts` | The JSON and archive backup import installers half of the collection actions. |
 | `useBackupFileTransfers.ts` | The four file entry points: platform import apply (merge plus conflict flags), SQLite export with the empty-database guard, pre-restore inspection and the import that writes a safety rolling backup before replacing the workspace. |
 | `useStorageStatus.ts` | The storage panel: status check, OPFS temp purge, the four vault/archive listings settled together, and the persistent-storage request with both of its answers reported. |
 | `useStartupHydration.ts` | Boot: the load with its rolling-backup and sample-snapshot recovery, the pure first-screen landing decision (scanned link, route hint, pinned species), and the deferred probes that must not block first paint. |
@@ -140,7 +137,7 @@ sub-hook was extracted it holds 1,711 lines and nothing else, in five groups.
    order.
 4. **Wiring calls** — one `const { … } = useSomething({ …sliceCorePorts, … })` per slice, top to
    bottom in dependency order. Adding a slice adds a call here and a row to the map above.
-5. **The return literal** — the 200-key contract. Frozen by
+5. **The return literal** — the 205-key contract. Frozen by
    `src/hooks/__tests__/storeContract.keys.json` and `npm run verify:contract`.
 
 Judgement call for the next extraction: if the code you want to move owns state, sits in one of the

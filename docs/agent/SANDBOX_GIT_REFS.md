@@ -17,6 +17,15 @@ workspace provisioning adds the refspec.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
+## PART 1 — FOR HUMANS
+
+When this workspace is rebuilt from GitHub, Git on the machine starts without a saved pointer to the
+project's shared `main` branch. Ordinary commands then cannot answer "is my work behind?", and a fetch
+only leaves a temporary note rather than the usual `origin/main` name. The fix is one command, given
+below, run once per restored workspace; the shared setup itself cannot be changed from here.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 ## Symptom
 
 An agent workspace here is a linked worktree of a shared bare repo (`/workspace/repo.git`) whose

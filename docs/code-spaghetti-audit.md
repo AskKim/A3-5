@@ -10,7 +10,7 @@ the ratchets and budgets the fixes left behind.
 
 | Field | Value |
 | --- | --- |
-| Status | **Complete** — the Q1→Q7 queue and A1 landed (IMP-274…282), all 25 allowlisted chunk cycles are mapped (Round 7), and the ratchet rows hold the post-fix numbers |
+| Status | **Complete** — the Q1→Q7 queue and A1 landed (IMP-274…282), Round 7 mapped the 25 chunk cycles the allowlist then held, and IMP-427 has since emptied `scripts/chunk-cycle-allowlist.json`; the ratchet rows hold the post-fix numbers measured on 2026-12-02 |
 | First scan | 2026-11-29 |
 | Scope | `src/` only: 489 `.ts`/`.tsx` files, 246,440 lines, measured on `e576c46` before any fix |
 | Companion plan | none — the handoff was deleted in the run that finished Q7, per the AGENTS finished-plan rule |

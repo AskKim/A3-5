@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (493)
+## Logged Improvements (497)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3152,4 +3152,28 @@ Status:     active
 Id:         IMP-523
 Why:        The animal editor is being taken apart the same way the show editor was: each self-contained block becomes a file the modal composes, without changing a single rendered attribute.
 Changed:    `src/components/AnimalEditorModal.tsx`, `src/components/animalEditor/AnimalEditorArchivePrompt.tsx`, `src/components/animalEditor/AnimalEditorPhotoSection.tsx`, `src/components/animalEditor/AnimalEditorSpeciesFields.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-523.json`, `src/domain/improvements/entries/imp-523.ts`, `src/domain/improvements/prose/imp-523.ts`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Provenance Of Every Allele Is Proven
+Id:         IMP-524
+Why:        This is the screen that tells a breeder which parent an allele came from and what a pairing may throw. A wrong provenance line sends someone to the wrong animal; an invented variety in the sandbox sends them to the wrong pairing.…
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngineProvenance.test.ts`, `docs/plans/handoff-coverage-genetics-engine.yaml`, `src/domain/improvements/claims/IMP-524.json`, `src/domain/improvements/entries/imp-524.ts`, `src/domain/improvements/prose/imp-524.ts`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Animal Editor Genetics Leave, and the Form State Becomes One Reducer
+Id:         IMP-525
+Why:        The modal is now a composer of five animal-editor modules plus a reducer for what it edits; the row is finished and the handoff no longer carries AnimalEditorModal work.
+Changed:    `src/components/AnimalEditorModal.tsx`, `src/components/animalEditor/AnimalEditorGeneticsSection.tsx`, `src/components/animalEditor/useAnimalEditorForm.ts`, `src/components/__tests__/animalEditorForm.test.tsx`, `src/components/README.md`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-525.json`, `src/domain/improvements/entries/imp-525.ts`, `src/domain/improvements/prose/imp-525.ts`, `MODULES.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Joints Get a Guide, and the Pages Say What Is True
+Id:         IMP-527
+Why:        A contributor adding a storage backend, a bridge verb, a screen, a format or a worker should not have to reverse-engineer the order the parts are plugged in, and a reader should not be told the store has 200 keys when it has 205.
+Changed:    `docs/WIRING_GUIDE.md`, `docs/README.md`, `src/README.md`, `src/app/README.md`, `src/app/pedigreeAppWiring.ts`, `src/storage/README.md`, `src/storage/webSqliteAdapter.ts`, `src/native/README.md`, `src/native/pedigreeBridge.ts`, `src/hooks/useWorkspaceStore.ts`, `src/hooks/README.md`, `src/hooks/workspaceStore/README.md`, `src/features/README.md`, `src/components/routes/index.tsx`, `src/domain/README.md`, `src/domain/improvementRegistry.ts`, `src/app/ports/README.md`, `src/components/README.md`, `docs/agent/SANDBOX_GIT_REFS.md`, `docs/agent/AGENT_READING_MAP.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `docs/ARCHITECTURE_GUIDE.md`, `docs/documentation-audit.md`, `docs/THREAT_MODEL.md`, `docs/decisions/0001-destructive-restore.md`, `docs/decisions/0004-defer-history-rewrite.md`, `docs/code-spaghetti-audit.md`, `docs/plans/handoff-docs-wiring-currency.yaml`, `src/domain/improvements/claims/IMP-527.json`, `src/domain/improvements/entries/imp-527.ts`, `src/domain/improvements/prose/imp-527.ts`, `IMPROVEMENTS.md`, `MODULES.md`
+Status:     active
+
+## 2026-12-02 — The HerdBoss Import Is One Runner Over Named Passes
+Id:         IMP-529
+Why:        Keep the HerdBoss import reviewable — one named pass per CSV family — without changing a single imported value, and without a reader having to hold 1,698 lines in their head to check one pass.
+Changed:    `src/domain/importers/herdBossImporter.ts`, `src/domain/improvements/entries/imp-529.ts`, `src/domain/improvements/prose/imp-529.ts`, `src/domain/improvements/claims/IMP-529.json`
 Status:     active
