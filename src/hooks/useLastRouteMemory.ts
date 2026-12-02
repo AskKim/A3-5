@@ -89,6 +89,8 @@ export function readRememberedRoute(storage: RouteStorage | null = resolveStorag
   try {
     return resolveDeepLinkableRouteName(storage.getItem(LAST_ROUTE_STORAGE_KEY));
   } catch {
+    // Silent by decision: route memory is a convenience, so an unreadable value simply means
+    // "start on the landing screen". Nothing is lost, so logging it would only be noise.
     return null;
   }
 }

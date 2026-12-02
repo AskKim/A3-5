@@ -27,6 +27,8 @@ import { pedigreeBridge } from '../../../native/pedigreeBridge';
 // assertion here is the entry it asks for, not where it lands.
 vi.mock('../../../storage/crashLogger', () => ({ logDiagnosticEvent: vi.fn() }));
 
+const logDiagnosticEventMock = vi.mocked(logDiagnosticEvent);
+
 afterEach(() => {
   resetIncomingFilePort();
   vi.unstubAllGlobals();
@@ -282,5 +284,42 @@ describe('web file launch port', () => {
     await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(1));
     const file = await webIncomingFilePort.toFile(listener.mock.calls[0]?.[0]);
     expect(file?.name).toBe('bundle.zip');
+  });
+
+  it('records a native handoff that arrived without readable bytes', async () => {
+    logDiagnosticEventMock.mockClear();
+
+    const file = await nativeIncomingFilePort.toFile({
+      filename: 'herd.json',
+      mimeType: 'application/json',
+      source: 'share',
+    });
+
+    expect(file).toBeNull();
+    expect(logDiagnosticEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: 'warn',
+        message: 'The native shell delivered a file with no readable bytes',
+      })
+    );
+  });
+
+  it('records a payload that cannot be decoded instead of dropping it silently', async () => {
+    logDiagnosticEventMock.mockClear();
+
+    const file = await nativeIncomingFilePort.toFile({
+      filename: 'herd.json',
+      mimeType: 'application/json',
+      source: 'share',
+      base64Data: '!!!not-base64!!!',
+    });
+
+    expect(file).toBeNull();
+    expect(logDiagnosticEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: 'warn',
+        message: 'An incoming file could not be decoded and was dropped',
+      })
+    );
   });
 });

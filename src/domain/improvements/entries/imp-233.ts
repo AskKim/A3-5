@@ -21,6 +21,7 @@ export const IMP_233: ImprovementEntry = {
   files: [
     'src/domain/models.ts',
     'src/domain/syncAndExports.ts',
+    'src/domain/workspaceBackupParsing.ts',
     'src/domain/syncOutbox.ts',
     'src/domain/inputSanitization.ts',
     'src/storage/sqliteRowMappers.ts',
@@ -39,10 +40,10 @@ export const IMP_233: ImprovementEntry = {
         'These three types are the shared vocabulary every screen and storage mapper names; a stray barn type re-enters through the domain barrel and pulls the old wording back with it.',
     },
     {
-      filePath: 'src/domain/syncAndExports.ts',
+      filePath: 'src/domain/workspaceBackupParsing.ts',
       requiredSubstrings: ['rawSettings.workspaceName || rawSettings.warrenName', "typeof rawSettings.workspaceNameOnboarded === 'boolean'"],
       rationale:
-        'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import.',
+        'A backup written before the rename carries the old keys; without the fallback the stored name silently reverts to the default on import. The reader moved here with IMP-475, so the pin follows the code.',
     },
     {
       filePath: 'src/domain/syncOutbox.ts',

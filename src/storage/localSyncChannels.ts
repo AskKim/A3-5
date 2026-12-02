@@ -370,6 +370,14 @@ export async function loadSyncCheckpointFromIdb(
   taskId: string
 ): Promise<SyncCheckpointRecord | null> {
   if (!getSafeIndexedDb()) return null;
+  // A failed read is not "no checkpoint": re-sending or skipping a delta silently is the loss this
+  // reports. `req.onerror` and `tx.onabort` can both fire for one read, so say it once.
+  let reportedFailure = false;
+  const reportReadFailure = (message: string, error?: unknown) => {
+    if (reportedFailure) return;
+    reportedFailure = true;
+    logDiagnosticEvent({ level: 'warn', category: 'storage', message, error });
+  };
   try {
     return await withSyncIdb(
       (db) =>
@@ -383,15 +391,18 @@ export async function loadSyncCheckpointFromIdb(
           };
           req.onerror = () => {
             untrackTx();
+            reportReadFailure('Sync checkpoint could not be read; resuming from a fresh delta position', req.error);
             resolve(null);
           };
           tx.onabort = () => {
             untrackTx();
+            reportReadFailure('Sync checkpoint transaction aborted; resuming from a fresh delta position', tx.error);
             resolve(null);
           };
         })
     );
-  } catch {
+  } catch (error) {
+    reportReadFailure('Sync checkpoint store could not be opened', error);
     return null;
   }
 }
@@ -1159,6 +1170,14 @@ export async function loadNamedDirectoryHandleFromIdb(
   key: string
 ): Promise<StoredHandleRecord | null> {
   if (!getSafeIndexedDb()) return null;
+  // A stored handle that cannot be read is not the same as one that was never saved: the user must
+  // reconnect the sync folder, and this line is the only record that it happened.
+  let reportedFailure = false;
+  const reportReadFailure = (message: string, error?: unknown) => {
+    if (reportedFailure) return;
+    reportedFailure = true;
+    logDiagnosticEvent({ level: 'warn', category: 'storage', message, error });
+  };
   try {
     return await withSyncIdb(
       (db) =>
@@ -1173,15 +1192,18 @@ export async function loadNamedDirectoryHandleFromIdb(
           };
           req.onerror = () => {
             untrackTx();
+            reportReadFailure('Saved sync folder handle could not be read; reconnect the folder to resume automatic sync', req.error);
             resolve(null);
           };
           tx.onabort = () => {
             untrackTx();
+            reportReadFailure('Saved sync folder handle read aborted; reconnect the folder to resume automatic sync', tx.error);
             resolve(null);
           };
         })
     );
-  } catch {
+  } catch (error) {
+    reportReadFailure('Saved sync folder handle store could not be opened', error);
     return null;
   }
 }
