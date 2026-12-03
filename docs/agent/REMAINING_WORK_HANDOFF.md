@@ -70,18 +70,21 @@ when behaviour or a rule changed.
 ## 1. Held plans — another chat owns these
 
 Claim ages are from `plans:claim -- list` at the base commit. Do not claim, edit or tick a held plan;
-the holder touches its heartbeat, and releases or finishes it.
+the holder touches its heartbeat, and releases or finishes it. Exception: §1.1 is the importer plan
+handed off on 2026-12-03 — its claim is released, so it is free to claim and is kept here only until
+the page's next refresh.
 
 | Plan | Holder | Heartbeat | Open rows |
 | --- | --- | --- | --- |
-| `handoff-calendar-import` | `calendar-import` (legacy label) | 4.0h | 4 |
 | `handoff-coverage-gaps-10` | `c41d21c` | 1.7h | 8 |
 | `handoff-component-decomposition` | `c7808f7` | 1.6h | 1 |
 
-### 1.1 `handoff-calendar-import` — bring a keeper's calendar into the record book
+### 1.1 `handoff-calendar-import` — bring a keeper's calendar into the record book (**free**, handed off)
 
 Goal: species codes, an `.ics` read-in, and a review that shows what matched before anything is
 written. Four rows are left; the settings, reader, matching grammar and review dialog are `[DONE]`.
+**Released 2026-12-03 with `--reason handed-off`:** the claim file and `held_by:` are gone, so any
+chat may claim it; it stays under this heading only until the page's next refresh.
 
 **Row `apply` — create breeding records from confirmed rows.**
 - *What:* the review dialog shows matches but confirming a row still writes nothing.
@@ -204,8 +207,10 @@ Everything else in the plan is `[DONE]` with byte-identical render dumps recorde
 
 ## 2. Open plans — unclaimed on the base commit
 
-Four plans are free. Two are `WORKED-UNCLAIMED` — edited inside the 8-hour window with no claim file —
-so read their recent commits before re-solving a row, and claim (or confirm abandoned) first.
+The plans below are free — four at the base read, plus `handoff-calendar-import` (released with
+`--reason handed-off` on 2026-12-03) and `handoff-hosted-servers` (added the same day). Two are
+`WORKED-UNCLAIMED` — edited inside the 8-hour window with no claim file — so read their recent
+commits before re-solving a row, and claim (or confirm abandoned) first.
 
 ### 2.1 `handoff-antigravity-structural-debt` — 12 rows (**Antigravity only**)
 
@@ -472,6 +477,33 @@ are green (the plan's own constraint), plus its own condition:
   `npm run regen:ledgers`. **Done when** the entry is in the ledger, `IMPROVEMENTS.md` is the fresh
   render, and the landing set is green.
 - *Blocker:* the alpha.3 release (owner procedure) and, for M6, the licence and repository decisions.
+
+### 2.5 `handoff-hosted-servers` — the site's preview and production servers (**owner approval**, not code)
+
+The two Freebuff Sites environments of project `ab3a665d-3756-4893-9df0-110e9418154b` are not serving
+this tree. The preview is **published but frozen** on the 2026-12-01 deployment — `/build.json` names
+`assets/index-5FOmHT3y.js`, built `2026-12-01T21:15:38Z`, `/version.json` says `0.1.0-alpha.3` — and a
+redeploy from a different chat is refused with `site_deployed_from_another_chat`. Production has
+**never been deployed**: `deployed_at` is null, `published` is false, and
+`https://a3-5-26wjz8.freebuff.site/` answers 404. So the owner's phone still runs a build without the
+restore-checksum fix that landed as `1c5e16a8`.
+
+- *Rows:* **preview** — rebuild and stage `main` (`npm ci`, `npm run build`, `npm run sites:stage`),
+  then deploy `sites/deploy.json` with `replaceChat` naming the chat that owns the current deployment
+  (`00e46e3e-76e8-4f63-8b51-fc8527ef32f6`) and read `/build.json` back. **production** — deploy the
+  same staged manifest, then `sites_set_published` once the preview checks out. **phone** — load the
+  redeployed preview and restore the same rolling backup without the checksum error.
+- *Why open:* the code is landed and green; what is missing is a deployment, and the preview's belongs
+  to another chat, so `sites_deploy` refuses this one by name.
+- *Next action:* the owner confirms the replacement; then rebuild, stage, deploy the preview with
+  `replaceChat`, read the build back, and ask for the production go-ahead before publishing it.
+- *Files:* `sites/deploy.json`, `sites/worker.js`, `sites/public/` (generated), the `sites_*` tools.
+- *Constraints:* `replaceChat` and the production publish are the owner's calls, never an agent's;
+  build from a clean, green `main`; `sites/public/` is generated and never committed; GitHub Pages
+  (`release`, `deploy-pages.yml`, the Pages source) stays untouched; no credential in the tree or
+  chat; do not unpublish, delete or recreate the site to escape the refusal.
+- *Blocker:* owner — the replacement confirmation and the production publish authorization. An agent
+  can rebuild and stage, not replace either environment.
 
 ---
 
