@@ -21,11 +21,11 @@ here replaces the rules it points at — it says which rule lives where, and wha
 
 | # | File | Bytes | Why |
 | --- | --- | --- | --- |
-| 1 | [`../AGENTS.md`](../../AGENTS.md) | 40,084 | Canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex / Freebuff. |
+| 1 | [`../AGENTS.md`](../../AGENTS.md) | 40,409 | Canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex / Freebuff. |
 | 2 | [`../prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | 13,433 | Binding on every platform: output protocol, execution and token rules, coding invariants. |
 | 3 | [`../GEMINI.md`](../../GEMINI.md) | 15,378 | Handoff and plan protocol: the `PLANS:` line, claims, auto-handoff schema, resume/cleanup. |
 
-The real per-request cost of this route is the sum of the three — **68,895 B**, not `AGENTS.md`
+The real per-request cost of this route is the sum of the three — **69,220 B**, not `AGENTS.md`
 alone — and it is what a platform pays before its first edit, so it is the number to watch when a
 rule grows.
 
@@ -37,7 +37,7 @@ skipped the load is the one shortcut nothing else can see.
 
 | Platform | File it reads | Bytes |
 | --- | --- | --- |
-| Codex / Freebuff / generic | `AGENTS.md` | 40,084 |
+| Codex / Freebuff / generic | `AGENTS.md` | 40,409 |
 | Gemini / AI Studio | `GEMINI.md` | 15,378 |
 | Claude Code | `CLAUDE.md` | 6,304 |
 | GitHub Copilot | `.github/copilot-instructions.md` | 5,898 |

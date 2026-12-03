@@ -239,6 +239,7 @@ answer is never mistaken for a finished job.
   commit, gates, merge `origin/main`, land — so at a boundary the count is zero; `--allow-unlanded`
   exists only for a mid-block look and says so in its output. `plans:claim` refuses a claim from a
   stale tree; a block with red gates is fixed or reverted, never landed to be fixed later.
+- **Land inside one window.** `.githooks/pre-push` pins the tip it fetched into the gate check (`--require-tip`), so a landing by another chat during the run refuses this push by name instead of landing a tree main has moved past; merge again and re-run. Rule: [`docs/agent/LANDING_WINDOW.md`](docs/agent/LANDING_WINDOW.md).
 - **Check the landing instead of assuming it.** `git fetch origin main` and confirm the run's commit (or
   a merge containing it) is the tip or in `origin/main`'s history, then report that SHA in the closing
   line. A rejected push, a merge left uncommitted, or a "pushed" branch that main does not contain is
