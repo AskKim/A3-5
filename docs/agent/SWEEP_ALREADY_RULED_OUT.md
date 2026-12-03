@@ -54,7 +54,7 @@ Measured on `57d3a162` on 2026-12-03. A later tip invalidates the numbers, not t
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
 | Chunk graph | `npm run verify:chunks` (after `build`) | PASS — no new circular chunk import, every bundle budget held |
 | Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 151/151 precache entries, 120/120 chunks; the OCR payload stays out of the release build and a stub replaces its code |
-| Improvement registry | `npm run verify:improvements` | PASS — 551/551 improvements across 757 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
+| Improvement registry | `npm run verify:improvements` | PASS — 551/551 improvements across 758 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
 | Entry claims | `npm run verify:entries` | PASS — 483 per-file entries, index and README current |
 | Prompt invariants | `npm run verify:prompts` (inside gates) | PASS — 32/32 |
 | Plans | `npm run verify:plans` | PASS — 7 open plan files, each hold reconciled with its claim |
