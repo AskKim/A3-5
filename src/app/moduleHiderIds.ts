@@ -29,16 +29,6 @@
  * launchers, its declared build payloads (`MODULE_BUILD_PAYLOADS`) and the panels it owns alone
  * (`MODULE_BUILD_STUBS`), so nothing it owns alone reaches the release: only the code a staying screen
  * imports for itself remains.
- *
- * The changelog follows the switch, in both directions: `verify:changelog-modules` fails a release
- * note that advertises a hidden module (or never says it is missing), and after flipping one word
- * here `npm run changelog:modules -- --write` strips the line and adds the "not in this build" note.
- * Terms for each hideable feature live in `./moduleChangelog.ts`.
- *
- * A hidden module stays auditable: its source, its suite and `npm run dev` all still include it, and
- * `npm run build:audit` builds the app with every hidden module shipped on purpose (`hiddenModuleIdsForBuild`).
- * The release build (`vite build`) keeps honoring the switch, so this is an inspection path, not a
- * second release path.
  */
 
 /**
@@ -147,18 +137,6 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
 export const HIDDEN_MODULE_IDS: readonly AppModuleId[] = Object.freeze(
   (Object.keys(MODULE_STATUS) as AppModuleId[]).filter((id) => MODULE_STATUS[id] === 'hidden')
 );
-
-/**
- * The ids a build should omit, given whether it is an audit build.
- *
- * An audit build asks for none, so every hidden module ships and can be exercised, read and printed
- * against — the reason an OCR module hidden for its payload size must not become un-auditable. The
- * release build passes `false`, so `MODULE_STATUS` stays the only switch. No app code calls this:
- * both build plugins and `verify:hidden-omission` do, through `PEDIGREE_HIDDEN_AUDIT=1`.
- */
-export function hiddenModuleIdsForBuild(auditBuild: boolean): readonly AppModuleId[] {
-  return auditBuild ? Object.freeze([] as AppModuleId[]) : HIDDEN_MODULE_IDS;
-}
 
 /**
  * Files under `public/` that exist only for one module.
