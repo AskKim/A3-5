@@ -15,22 +15,28 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const HOOK = join(process.cwd(), 'scripts/post-git-merge.sh');
-// Every path the hook stages, not only the ledger renders: it now rebuilds the knowledge base and
-// the owner-check doc too, and a fixture missing one of them made the staging step itself fail.
 const RENDERED = [
   'IMPROVEMENTS.md',
   'PROMPT_CHANGES.md',
   'MODULES.md',
   'EXTRACTION_INVENTORY.md',
   'KNOWLEDGE_BASE.md',
-  join('docs', 'HUMAN_ACK.md'),
+  'docs/HUMAN_ACK.md',
 ];
+
+/** Write every rendered file, creating the directory a nested one needs. */
+function writeRenders(dir: string, body: string): void {
+  for (const file of RENDERED) {
+    mkdirSync(dirname(join(dir, file)), { recursive: true });
+    writeFileSync(join(dir, file), body);
+  }
+}
 
 /** A throwaway repository holding the real hook and nothing else. */
 function fixture(): string {
@@ -49,20 +55,19 @@ function run(dir: string, args: string[] = [], path?: string) {
   });
 }
 
-/**
- * Stubs every binary a render step can start (`npx` and a bare `node`) first on PATH, so the
- * fixture never needs the real toolchain. The owner-check render is a `node` step, and stubbing
- * only `npx` made this suite red on a tree whose hook was otherwise correct.
- */
-function stubBins(dir: string, body: string): string {
+/** A stand-in command first on PATH, so a render step never needs the real toolchain. */
+function stubBin(dir: string, name: string, body: string): string {
   const bin = join(dir, 'bin');
   mkdirSync(bin, { recursive: true });
-  for (const name of ['npx', 'node']) {
-    const file = join(bin, name);
-    writeFileSync(file, `#!/bin/sh\n${body}\n`);
-    chmodSync(file, 0o755);
-  }
-  return `${bin}:${process.env.PATH ?? ''}`;
+  const file = join(bin, name);
+  writeFileSync(file, `#!/bin/sh\n${body}\n`);
+  chmodSync(file, 0o755);
+  return bin;
+}
+
+/** A stub `npx` first on PATH, so a render step never needs the real toolchain. */
+function stubNpx(dir: string, body: string): string {
+  return `${stubBin(dir, 'npx', body)}:${process.env.PATH ?? ''}`;
 }
 
 describe('post-merge renderer', () => {
@@ -77,7 +82,7 @@ describe('post-merge renderer', () => {
   it('fails loudly when a render step dies instead of swallowing it', () => {
     const dir = fixture();
     mkdirSync(join(dir, 'node_modules'));
-    const result = run(dir, [], stubBins(dir, 'exit 1'));
+    const result = run(dir, [], stubNpx(dir, 'exit 1'));
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('STALE RENDERS');
     expect(result.stderr).toContain("the step 'registry entries' failed");
@@ -86,17 +91,51 @@ describe('post-merge renderer', () => {
   it('stages the fresh renders with --stage so the commit cannot carry the old ones', () => {
     const dir = fixture();
     mkdirSync(join(dir, 'node_modules'));
-    for (const file of RENDERED) {
-      mkdirSync(dirname(join(dir, file)), { recursive: true });
-      writeFileSync(join(dir, file), '# fresh render\n');
-    }
-    const result = run(dir, ['--stage'], stubBins(dir, 'exit 0'));
+    writeRenders(dir, '# fresh render\n');
+    const bin = stubBin(dir, 'npm', 'exit 0');
+    const node = stubBin(dir, 'node', 'exit 0');
+    const result = run(dir, ['--stage'], `${bin}:${node}:${stubNpx(dir, 'exit 0')}`);
     expect(result.status, result.stderr).toBe(0);
     const staged = spawnSync('git', ['diff', '--cached', '--name-only'], {
       cwd: dir,
       encoding: 'utf8',
     });
     expect(staged.stdout).toContain('IMPROVEMENTS.md');
+  });
+
+  it('rebuilds the knowledge base, so a merge cannot land it stale', () => {
+    const dir = fixture();
+    mkdirSync(join(dir, 'node_modules'));
+    writeRenders(dir, '# stale render\n');
+    const log = join(dir, 'renders.log');
+    const npm = stubBin(
+      dir,
+      'npm',
+      [
+        `echo "$@" >> ${log}`,
+        'case "$*" in',
+        "  *knowledge:write*) echo '# fresh knowledge base' > KNOWLEDGE_BASE.md ;;",
+        'esac',
+        'exit 0',
+      ].join('\n')
+    );
+    const node = stubBin(
+      dir,
+      'node',
+      [`echo "$@" >> ${log}`, 'mkdir -p docs', "echo '# fresh owner checks' > docs/HUMAN_ACK.md", 'exit 0'].join('\n')
+    );
+    const result = run(dir, ['--stage'], `${npm}:${node}:${stubNpx(dir, 'exit 0')}`);
+    expect(result.status, result.stderr).toBe(0);
+    // The hook must ask for the knowledge render: `verify:knowledge-base` is the gate a merge kept
+    // turning red because this script rebuilt the other rendered files and not this one.
+    const logText = existsSync(log) ? readFileSync(log, 'utf8') : '';
+    expect(logText, 'the merge renderer never asked for a knowledge-base render').toContain(
+      'knowledge:write'
+    );
+    expect(logText, 'the merge renderer never asked for an owner-check render').toContain('human-ack.mjs');
+    expect(existsSync(join(dir, 'KNOWLEDGE_BASE.md'))).toBe(true);
+    const staged = spawnSync('git', ['diff', '--cached', '--name-only'], { cwd: dir, encoding: 'utf8' });
+    expect(staged.stdout).toContain('KNOWLEDGE_BASE.md');
   });
 
   it('refuses the commit when --stage cannot render (pre-commit teeth)', () => {

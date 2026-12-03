@@ -20,7 +20,7 @@
  * Nothing is written here yet: the dialog reports what it matched. Creating the pairings is the next
  * slice, and keeping the review read-only until then means a wrong match cannot become a record.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Animal, SpeciesProfile } from '../domain/models';
 import {
   matchCalendarEvents,
@@ -58,24 +58,37 @@ export function CalendarImportModal({
   settings,
   initialIcsText,
 }: CalendarImportModalProps) {
+  const rowsFor = (text: string): CalendarImportRow[] =>
+    matchCalendarEvents({
+      events: parseIcsEvents(text).map((event, index) => ({
+        eventId: event.uid || `event-${index}`,
+        summary: event.summary,
+        dateIso: event.startIso,
+        allDay: event.allDay,
+      })),
+      speciesProfiles,
+      animals,
+      settings,
+    });
+
   const [rows, setRows] = useState<CalendarImportRow[]>(() =>
-    initialIcsText
-      ? matchCalendarEvents({
-          events: parseIcsEvents(initialIcsText).map((event, index) => ({
-            eventId: event.uid || `event-${index}`,
-            summary: event.summary,
-            dateIso: event.startIso,
-            allDay: event.allDay,
-          })),
-          speciesProfiles,
-          animals,
-          settings,
-        })
-      : []
+    initialIcsText ? rowsFor(initialIcsText) : []
   );
-  const [fileName, setFileName] = useState('');
+  const [fileName, setFileName] = useState(initialIcsText ? 'Sample calendar' : '');
   const [showAll, setShowAll] = useState(false);
   const [picks, setPicks] = useState<Record<string, ManualPick>>({});
+
+  // A caller can reopen the dialog with a different built-in calendar (the Settings sample): seeding it
+  // on open is what makes "load the sample" work more than once, since this component stays mounted.
+  useEffect(() => {
+    if (!open || !initialIcsText) return;
+    setRows(rowsFor(initialIcsText));
+    setFileName('Sample calendar');
+    setPicks({});
+    setShowAll(false);
+    // rowsFor closes over animals/settings; re-seeding on every render of those would wipe manual picks.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, initialIcsText]);
 
   const animalsById = useMemo(() => {
     const map = new Map<string, Animal>();

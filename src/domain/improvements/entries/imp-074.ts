@@ -22,7 +22,7 @@ export const IMP_074: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/components/SettingsAndSyncScreen.tsx',
+      filePath: 'src/components/settings-sync/SettingsOverviewPanel.tsx',
       requiredSubstrings: [
         'Settings &amp; Preferences',
         'onOpenAdmin',

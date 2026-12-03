@@ -95,7 +95,7 @@ export const IMP_589: ImprovementEntry = {
     },
     {
       filePath: 'src/domain/__tests__/postGitMergeHook.test.ts',
-      requiredSubstrings: ['stubBins', "'KNOWLEDGE_BASE.md'"],
+      requiredSubstrings: ['stubBin', "'KNOWLEDGE_BASE.md'"],
     },
   ],
 };
