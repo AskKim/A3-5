@@ -156,7 +156,12 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/domain/pairingMatrix.ts',
       'src/domain/__tests__/pairingMatrix.test.ts',
       'src/components/PairingComparisonMatrix.tsx',
-      'src/components/BreedingScreen.tsx',
+      'src/components/breeding/PairingLoggerSection.tsx',
+      'src/components/breeding/GeneticsBreakdownSection.tsx',
+      'src/components/breeding/BreedingLabsPanels.tsx',
+      'src/components/breeding/BreedingLedgerSection.tsx',
+      'src/components/breeding/LitterOutcomeModal.tsx',
+      'src/components/breeding/useBreedingBindings.tsx',
     ],
     invariants: [
       {
@@ -179,7 +184,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/BreedingScreen.tsx',
+        filePath: 'src/components/breeding/BreedingLabsPanels.tsx',
         requiredSubstrings: ['PairingComparisonMatrix', 'handleLoadPairingFromMatrix'],
       },
     ],
@@ -196,7 +201,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/components/ColoredGenotypeDisplay.tsx',
       'src/components/PedigreeScreen.tsx',
       'src/components/HerdScreen.tsx',
-      'src/components/BreedingScreen.tsx',
+      'src/components/breeding/GeneticsBreakdownSection.tsx',
     ],
     invariants: [
       {
@@ -220,7 +225,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['ColoredGenotypeDisplay', 'AlleleProvenanceLegend'],
       },
       {
-        filePath: 'src/components/PedigreeScreen.tsx',
+        filePath: 'src/components/pedigree/usePedigreeScreenBindings.tsx',
         requiredSubstrings: [
           'analyzePedigreeTree',
           'analyzeAlleleProvenance',
@@ -234,9 +239,12 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['analyzeAlleleProvenance', 'ColoredGenotypeDisplay'],
       },
       {
-        filePath: 'src/components/BreedingScreen.tsx',
+        filePath: 'src/components/breeding/useBreedingBindings.tsx',
+        requiredSubstrings: ['analyzeAlleleProvenance'],
+      },
+      {
+        filePath: 'src/components/breeding/GeneticsBreakdownSection.tsx',
         requiredSubstrings: [
-          'analyzeAlleleProvenance',
           'ColoredGenotypeDisplay',
           'AlleleProvenanceLegend',
         ],
@@ -440,7 +448,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['ShowAnimalResult', 'SHOW_AWARD_OPTIONS', 'eLegLightboxRef', 'showSubmitLock'],
       },
       {
-        filePath: 'src/components/PedigreeScreen.tsx',
+        filePath: 'src/components/pedigree/usePedigreeScreenBindings.tsx',
         requiredSubstrings: ['computeAnimalShowSummary', 'subjectShowSummary'],
       },
       {
@@ -458,7 +466,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/domain/geneticsEngine.ts',
       'src/domain/__tests__/geneticsEngine.test.ts',
       'src/components/CoatExplorerSandbox.tsx',
-      'src/components/BreedingScreen.tsx',
+      'src/components/breeding/BreedingLabsPanels.tsx',
     ],
     invariants: [
       {
@@ -479,7 +487,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/BreedingScreen.tsx',
+        filePath: 'src/components/breeding/BreedingLabsPanels.tsx',
         requiredSubstrings: ['<CoatExplorerSandbox'],
       },
     ],
@@ -499,7 +507,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/storage/webSqliteAdapter.ts',
       'src/hooks/useWorkspaceStore.ts',
       'src/components/GrowthAndSurvivalLab.tsx',
-      'src/components/BreedingScreen.tsx',
+      'src/components/breeding/BreedingLabsPanels.tsx',
       'src/components/HerdScreen.tsx',
       'src/App.tsx',
     ],
@@ -540,8 +548,12 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/BreedingScreen.tsx',
-        requiredSubstrings: ['<GrowthAndSurvivalLab', 'litterWeightMilestones'],
+        filePath: 'src/components/breeding/BreedingLabsPanels.tsx',
+        requiredSubstrings: ['<GrowthAndSurvivalLab'],
+      },
+      {
+        filePath: 'src/components/breeding/useBreedingBindings.tsx',
+        requiredSubstrings: ['litterWeightMilestones'],
       },
       {
         filePath: 'src/domain/reportGenerators.ts',
@@ -611,7 +623,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/FeedLedgerScreen.tsx',
+        filePath: 'src/components/feed-ledger/useFeedLedgerBindings.tsx',
         requiredSubstrings: [
           'FeedLedgerScreen',
           'captureFeedTagWithPreCompressionOcr',
@@ -979,7 +991,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/components/WoolHarvestPanel.tsx',
       'src/components/HerdScreen.tsx',
       'src/components/PedigreeScreen.tsx',
-      'src/components/BreedingScreen.tsx',
+      'src/components/breeding/BreedingLedgerSection.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
       'src/App.tsx',
       'src/domain/__tests__/woolFiber.test.ts',
@@ -1156,11 +1168,11 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/PedigreeScreen.tsx',
+        filePath: 'src/components/pedigree/PedigreeFounderAnalytics.tsx',
         requiredSubstrings: ['FounderAndHeritabilityPanel', 'mode="pedigree"'],
       },
       {
-        filePath: 'src/components/BreedingScreen.tsx',
+        filePath: 'src/components/breeding/BreedingLabsPanels.tsx',
         requiredSubstrings: ['FounderAndHeritabilityPanel', 'mode="breeding"'],
       },
       {

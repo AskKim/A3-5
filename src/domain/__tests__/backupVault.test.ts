@@ -430,6 +430,69 @@ describe('Archived Herds bundle offload, Pedigree Stub preservation & restore', 
     expect(rebuiltMeta.checksumSha256).toBe(built.indexEntry.checksumSha256);
   });
 
+  it('keeps live animals, photos and care logs whose ids are not a stub of this archive', () => {
+    const snap = makeRichSnapshot();
+    const built = buildArchivedAnimalsBundle(snap, ['arch-sire', 'arch-unlinked-sold']);
+    const unpacked = unpackArchivedAnimalBundle(built.zipBytes, snap.settings);
+
+    // The live workspace still holds newer records with the same ids (never offloaded here).
+    const liveSnap: WorkspaceSnapshot = {
+      ...snap,
+      animals: snap.animals.map((a) =>
+        a.id === 'arch-sire' ? { ...a, name: 'Live Edited Sire', notes: 'edited after the bundle' } : a
+      ),
+    };
+    const merged = mergeRestoredArchiveIntoSnapshot(liveSnap, unpacked, {
+      restoreToActiveStatus: true,
+    });
+
+    expect(merged.restoredAnimalCount).toBe(0);
+    expect(merged.restoredPhotoCount).toBe(0);
+    expect(merged.restoredCareLogCount).toBe(0);
+    expect(merged.skippedAnimalCount).toBe(2);
+    expect(merged.skippedPhotoCount).toBe(2);
+    expect(merged.skippedCareLogCount).toBe(1);
+    expect(merged.skippedConflictCount).toBe(5);
+    const keptSire = merged.nextSnapshot.animals.find((a) => a.id === 'arch-sire')!;
+    expect(keptSire.name).toBe('Live Edited Sire');
+    expect(keptSire.notes).toBe('edited after the bundle');
+    expect(merged.nextSnapshot.animals).toHaveLength(snap.animals.length);
+    expect(merged.nextSnapshot.animalPhotos).toHaveLength(2);
+    expect(merged.nextSnapshot.careLogs.map((l) => l.id)).toEqual(snap.careLogs.map((l) => l.id));
+    expect(merged.nextSnapshot.careLogs.some((l) => l.id === 'log-sire')).toBe(true);
+  });
+
+  it('restores an archive twice without reverting edits made after the first restore', () => {
+    const snap = makeRichSnapshot();
+    const built = buildArchivedAnimalsBundle(snap, ['arch-sire', 'arch-unlinked-sold']);
+    const unpacked = unpackArchivedAnimalBundle(built.zipBytes, snap.settings);
+
+    const first = mergeRestoredArchiveIntoSnapshot(built.nextActiveSnapshot, unpacked, {
+      restoreToActiveStatus: true,
+    });
+    expect(first.restoredAnimalCount).toBe(2);
+    expect(first.skippedConflictCount).toBe(0);
+
+    const edited: WorkspaceSnapshot = {
+      ...first.nextSnapshot,
+      animals: first.nextSnapshot.animals.map((a) =>
+        a.id === 'arch-sire' ? { ...a, name: 'Edited After Restore' } : a
+      ),
+    };
+    const second = mergeRestoredArchiveIntoSnapshot(edited, unpacked, {
+      restoreToActiveStatus: true,
+    });
+
+    expect(second.restoredAnimalCount).toBe(0);
+    expect(second.restoredPhotoCount).toBe(0);
+    expect(second.restoredCareLogCount).toBe(0);
+    expect(second.skippedConflictCount).toBe(5);
+    expect(second.nextSnapshot.animals.find((a) => a.id === 'arch-sire')!.name).toBe(
+      'Edited After Restore'
+    );
+    expect(second.nextSnapshot.animals).toHaveLength(edited.animals.length);
+  });
+
   it('refuses an archive bundle stamped for a newer schema', () => {
     const snap = makeRichSnapshot();
     const built = buildArchivedAnimalsBundle(snap, ['arch-sire']);

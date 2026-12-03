@@ -349,7 +349,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Database health checks must report duplicate within-species tattoos and parent sex mismatches.',
   'IMP-014#src/components/AnimalEditorModal.tsx#1':
     'Single-animal editor must warn on same-sex duplicate tattoos and require explicit override typing.',
-  'IMP-014#src/components/BreedingScreen.tsx#1':
+  'IMP-014#src/components/breeding/useBreedingBindings.tsx#1':
     'Bulk litter creation must enforce the same duplicate tattoo override guardrail.',
   'IMP-014#src/components/herd/AnimalProfileView.tsx#1':
     'The herd page still surfaces and compares duplicate-tattoo peers, now from the profile module that renders the animal page.',
@@ -437,7 +437,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Global non-blocking toast stack must render auto-dismissing minor notices, sticky error alerts, and severity-only Tap to Resume controls.',
   'IMP-020#src/components/AnimalEditorModal.tsx#1':
     'Animal editor modal Save/Delete actions must prevent rapid double-tap duplicate animals.',
-  'IMP-020#src/components/BreedingScreen.tsx#1':
+  'IMP-020#src/components/breeding/useBreedingBindings.tsx#1':
     'Breeding Log and Outcome forms must block rapid double-submits and hold entered fields on storage error.',
   'IMP-020#src/components/HerdScreen.tsx#1':
     'Care log form and inline quick animal actions must prevent duplicate writes cleanly.',
@@ -457,7 +457,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'PDF snapshot DTO exports must include cleared and ancestral lineage carrier disclosures.',
   'IMP-022#src/domain/pedigreeCalculator.ts#1':
     'Pure branch viewport helper keeps initial 4–6 gen DOM compact while preserving full-depth export slots.',
-  'IMP-022#src/components/PedigreeScreen.tsx#1':
+  'IMP-022#src/components/pedigree/usePedigreeScreenBindings.tsx#1':
     'Interactive pedigree chart must lazy-expand Gen 4+ branches on demand without losing focus or keyboard access.',
   'IMP-022#src/domain/upgradeGate.ts#1':
     'Pure pre-flight Upgrade Gate evaluates revoked builds, paused updates, Safe-Harbor schema floors, and schemaDelta>=2 backup gates.',
@@ -535,9 +535,9 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Barn store must cache lazily fetched SQLite/OPFS pedigree ancestors in a bounded LRU map.',
   'IMP-027#src/domain/pedigreeCalculator.ts#1':
     'Branch summaries must surface externally detected Gen 4+ ancestors before full depth is loaded in RAM.',
-  'IMP-027#src/components/PedigreeScreen.tsx#1':
+  'IMP-027#src/components/pedigree/usePedigreeScreenBindings.tsx#1':
     'Pedigree screen must scope initial tree to Gen 0–3 and hydrate Gen 4+ on branch expand or print.',
-  'IMP-027#src/components/BreedingScreen.tsx#1':
+  'IMP-027#src/components/breeding/useBreedingBindings.tsx#1':
     'Breeding & litter ledger must filter and virtualize large pairing histories cleanly.',
   'IMP-027#src/components/HerdScreen.tsx#1':
     'Herd roster list must virtualize rows via useVirtualWindow with HERD_PAGE_SIZE pre-layout fallback.',
@@ -571,7 +571,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Store must expose queued FIFO mutations for post-birth task recalculation and one-click breeding task outcome checkoffs with cleanup.',
   'IMP-029#src/components/SpeciesEditorModal.tsx#1':
     'Species Editor must allow configuring optional per-breed gestation, weaning, rebreed, maturity, and milestone day overrides.',
-  'IMP-029#src/components/BreedingScreen.tsx#1':
+  'IMP-029#src/components/breeding/useBreedingBindings.tsx#1':
     'Breeding Lab must resolve breed overrides in previews, offer one-tap post-birth chore shifting, and surface automatic Missed cleanup notice.',
   'IMP-029#src/components/SpeciesHubBlocks.tsx#1':
     'Species Hub task list must support one-click Palpation & Birth Check checkoffs and inline post-birth chore shifting on active pairings.',
@@ -651,19 +651,17 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TS multi-candidate comparison matrix must share one species COI evaluator, run carrier lineage + Punnett simulations, and remain zero-DOM.',
   'IMP-037#src/components/PairingComparisonMatrix.tsx#1':
     'Breeding Lab comparison matrix UI must render anchor/candidate selectors, sort/filter controls, coat genetics notice, and Load in Logger wiring.',
-  'IMP-037#src/components/BreedingScreen.tsx#1':
-    'BreedingScreen must mount PairingComparisonMatrix and connect Load in Logger to the Cage-Side Pairing Logger.',
   'IMP-038#src/domain/geneticsEngine.ts#1':
     'Pure TS allele provenance classifier must support Mendelian elimination, offspring inference, X-linked loci, and custom species isolation without DOM dependencies.',
   'IMP-038#src/domain/pedigreeAnalysis.ts#1':
     'Pure TS pedigree convergence and ARBA registration evaluator must scope ARBA rules to Rabbit/Cavy Gen 0–3 nodes and remain zero-DOM.',
   'IMP-038#src/components/ColoredGenotypeDisplay.tsx#1':
     'Reusable provenance renderer must style Sire, Dam, Offspring, Manual, and Unverified alleles with accessible labels and legend.',
-  'IMP-038#src/components/PedigreeScreen.tsx#1':
+  'IMP-038#src/components/pedigree/usePedigreeScreenBindings.tsx#1':
     'PedigreeScreen must wire Dim Unique convergence spotlighting, ARBA registration flags, and color-coded node alleles.',
   'IMP-038#src/components/HerdScreen.tsx#1':
     'HerdScreen Genetics & Allele Inference card must display color-coded allele provenance and uncommitted inference previews.',
-  'IMP-038#src/components/BreedingScreen.tsx#1':
+  'IMP-038#src/components/breeding/GeneticsBreakdownSection.tsx#1':
     'BreedingScreen Coat Color Punnett panel must display color-coded Sire/Dam allele provenance alongside locus pair highlights.',
   'IMP-039#src/domain/models.ts#1':
     'BarnSettings must persist optional breederLogoDataUrl and models.ts must expose pure ARBA lbs.oz dot notation formatters.',
@@ -707,7 +705,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Shareable pedigree cards must badge show legs, GC eligibility, awards, and points.',
   'IMP-041#src/components/SpeciesDashboardScreen.tsx#1':
     'Species Hub must expose the accessible Show & Results Editor Modal, multi-award toggles, E-Leg photo vault uploader, and lightbox viewer.',
-  'IMP-041#src/components/PedigreeScreen.tsx#1':
+  'IMP-041#src/components/pedigree/usePedigreeScreenBindings.tsx#1':
     'PedigreeScreen must surface show honors and forward shows/careLogs to all pedigree exports.',
   'IMP-041#src/components/HerdScreen.tsx#1':
     'HerdScreen profile must display GC progress bar, show history, E-Leg vault lightbox, and forward shows/careLogs to formal prints.',
@@ -715,8 +713,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TS Coat Explorer Sandbox evaluator and hypothetical animal shell builder must remain zero-DOM and custom-species isolated.',
   'IMP-042#src/components/CoatExplorerSandbox.tsx#1':
     'Breeding Lab Coat Explorer Sandbox UI must remain strictly ephemeral (no persistence writes) with What-If Single & Cross modes and ColorGeneticsNotice.',
-  'IMP-042#src/components/BreedingScreen.tsx#1':
-    'BreedingScreen must mount CoatExplorerSandbox inside Breeding Lab.',
   'IMP-043#src/domain/models.ts#1':
     'Target weight curve points and litter weight-gain milestone types/normalizers must remain intact on SpeciesProfile and BreedingRecord.',
   'IMP-043#src/domain/growthAnalytics.ts#1':
@@ -727,8 +723,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Store must persist species target weight curves, litter milestones, and launch preselected multi-animal growth comparisons.',
   'IMP-043#src/components/GrowthAndSurvivalLab.tsx#1':
     'GrowthAndSurvivalLab UI must expose Comparative Rate of Gain charts with goal/cohort overlays and Litter Survival & Parent Curves.',
-  'IMP-043#src/components/BreedingScreen.tsx#1':
-    'BreedingScreen must mount GrowthAndSurvivalLab and expose litter weight milestone editing inside the Outcome modal.',
   'IMP-043#src/domain/reportGenerators.ts#1':
     'Reports catalog and generator must expose Litter Survival & Parent Performance Report.',
   'IMP-044#src/domain/models.ts#1':
@@ -743,7 +737,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'SQLite persistence schema and adapter methods must store and hydrate feed batches and intake allocations.',
   'IMP-044#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose species-isolated feed ledger mutations, cage stock sync, and idle biosecurity auto-purge.',
-  'IMP-044#src/components/FeedLedgerScreen.tsx#1':
+  'IMP-044#src/components/feed-ledger/useFeedLedgerBindings.tsx#1':
     'FeedLedgerScreen must provide purchase/OCR scanning, intake allocations, lot traceability, and offline manufacturer contacts.',
   'IMP-045#src/domain/importers/pdfScanExtractor.ts#1':
     'Pure TS offline PDF vector text (`BT...ET`) and embedded `/DCTDecode` JPEG extractor must remain zero-DOM.',
@@ -828,8 +822,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'HerdScreen must still provide the Pet-Sale Birth Certificate preview and import the WoolHarvestPanel that IMP-050 added.',
   'IMP-050#src/components/herd/AnimalProfileView.tsx#1':
     'The herd page still mounts WoolHarvestPanel and wires onSaveWoolHarvest, now from the profile module the screen composes.',
-  'IMP-050#src/components/BreedingScreen.tsx#1':
-    'BreedingScreen must expose Breeding Certificate preview controls.',
   'IMP-050#src/components/SpeciesDashboardScreen.tsx#1':
     'SpeciesDashboardScreen must expose Show Entry Form and Remark Cards print/email previews directly from ShowEvents.',
   'IMP-051#src/domain/pedigreeAnalytics.ts#1':
@@ -848,10 +840,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'FounderAndHeritabilityPanel must render subject founder balance, herd bottleneck ledger, and cohort h² SVG trends.',
   'IMP-051#src/components/SchedulerGantt.tsx#1':
     'SchedulerGantt must render interactive drag/resize Gantt lanes, smart escalations, and LAN P2P sync controls.',
-  'IMP-051#src/components/PedigreeScreen.tsx#1':
+  'IMP-051#src/components/pedigree/PedigreeFounderAnalytics.tsx#1':
     'PedigreeScreen must lazy-mount FounderAndHeritabilityPanel in pedigree mode.',
-  'IMP-051#src/components/BreedingScreen.tsx#1':
-    'BreedingScreen must lazy-mount FounderAndHeritabilityPanel in breeding mode.',
   'IMP-051#src/components/SpeciesHubBlocks.tsx#1':
     'SpeciesDashboardScreen must expose List/Gantt chore view switching and mount lazy-loaded SchedulerGantt.',
   'IMP-052#.env.example#1':
@@ -2589,7 +2579,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The launcher must stop asking a runner to hand-edit the state, or it reintroduces the gap the writer closed.',
   'IMP-325#src/storage/localSyncChannels.ts#1':
     'A `getAll()` back into any of the three reads restores the peak the memory audit reported.',
-  'IMP-325#src/components/FeedLedgerScreen.tsx#1':
+  'IMP-325#src/components/feed-ledger/useFeedLedgerBindings.tsx#1':
     'The copy toast must keep its timer in a ref and clear it, or a fast navigation leaves the entry id retained.',
   'IMP-326#vitest.config.ts#1':
     'The trial result has to survive next to the setting, or the next agent re-runs the same 126-second experiment and ships 16 red files.',
@@ -3922,6 +3912,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The render pass exists so the gates judge a mergeable tree; it must not also excuse a landing commit that carries the pre-merge render, so the stale paths are named instead of silently rebuilt.',
   'IMP-600#src/domain/__tests__/postGitMergeHook.test.ts#1':
     'The hook and the check are two halves of one hole — the hook must render the knowledge base and the check must refuse a tree without it — so the shell script is driven in a throwaway repository rather than asserted by reading it.',
+  'IMP-604#src/domain/planClaims.ts#1':
+    'The check lives on the label shape rather than on the optional kind, because `kind` is written by whoever writes the file — a rule that only applies when the claim volunteers is not a rule.',
+  'IMP-604#src/domain/__tests__/planClaims.test.ts#1':
+    'The fixture now carries the branch every real claim has, so the tests exercise the shape the CLI writes instead of one no chat ever produces.',
   'IMP-602#src/domain/planClaims.ts#1':
     'The parser is the only trust boundary a claim file crosses, and it promised a one-line reason while throwing a TypeError on a non-string branch; a 32-only branch pattern also retired the label/branch rule for every 24-hex chat id in this repo, so both are pinned here.',
   'IMP-602#src/domain/__tests__/planClaims.test.ts#1':
@@ -3944,4 +3938,74 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The verification code must stay derived from the fingerprints the handshake used, which is what makes a substituted pairing code show different strings on the two devices.',
   'IMP-599#src/components/SchedulerGantt.tsx#1':
     'A derivation nobody displays protects nothing: the code has to be on screen beside the pairing controls for the two humans to compare.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerHeader.tsx#1':
+    'The header owns the recall banner and the KPI strip, so a flagged lot has to stay visible at the top of the ledger before any tab is opened.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerInventoryTab.tsx#1':
+    'The search field and the tag-photo lifecycle line live in the inventory tab; keeping both proves filtering and the purge status are still reachable where the owner looks for them.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerAllocationsTab.tsx#1':
+    'The cage-feed sync option belongs to the allocation form: dropping it would silently stop allocations from updating a pen\'s feed level.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerBiosecurityTab.tsx#1':
+    'The purge policy and the lot traceability lookup are the biosecurity tab: both tokens pin the section that turns a recalled lot into an action.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerBatchModal.tsx#1':
+    'The batch modal takes the brand input ref and the OCR capture, so the focus trap and the pre-compression scan stay wired to the dialog they belong to.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerTagPhotoLightbox.tsx#1':
+    'The lightbox keeps the dialog ref: a photo viewer without the accessible dialog wiring loses focus trapping and escape handling.',
+  'IMP-606#src/components/feed-ledger/feedLedgerTypes.ts#1':
+    'The props interface and the batch draft builder are the contract every panel picks its slice from; the empty draft is what a new purchase starts as.',
+  'IMP-606#src/components/feed-ledger/useFeedLedgerBindings.tsx#1':
+    'The bindings hook is the only place state lives: the copy-toast timer ref must stay cleared there or a fast navigation keeps a phone entry selected.',
+  'IMP-606#src/components/FeedLedgerScreen.tsx#1':
+    'The shell must import the panels and call the one hook, so the screen cannot quietly grow markup again.',
+  'IMP-607#src/components/pedigree/usePedigreeScreenBindings.tsx#1':
+    'The branch expansion, lazy ancestor fetch and print-modal handlers only exist where the chart state lives, so the bindings hook is the one module that must keep them.',
+  'IMP-607#src/components/pedigree/usePedigreeScreenBindings.tsx#2':
+    'Allele provenance, tree analysis and the dimming and flag toggles are computed once per render in the hook, so the four names are asserted together there instead of on the screen that renders them.',
+  'IMP-607#src/components/pedigree/PedigreeControlsPanel.tsx#1':
+    'The controls panel is the only door to depth, zoom and the print preview, so its export label is asserted where the owner actually presses it.',
+  'IMP-607#src/components/pedigree/PedigreeCanvas.tsx#1':
+    'The chart is the screen\'s reason to exist, so its panel must keep exporting the component the shell mounts.',
+  'IMP-607#src/components/pedigree/PedigreeBreadcrumb.tsx#1':
+    'The trail only reads returns history, so its landmark label is the stable thing to assert beside the export.',
+  'IMP-607#src/components/pedigree/PedigreeOffspringStrip.tsx#1':
+    'The offspring strip is a single conditional block whose only contract is the component the shell mounts.',
+  'IMP-607#src/components/pedigree/PedigreeFounderAnalytics.tsx#1':
+    'The founder panel is lazily imported and route-bounded, so the mode and component names are what prove it still renders in pedigree mode.',
+  'IMP-607#src/components/pedigree/PedigreeLinkParentDialog.tsx#1':
+    'The assign-parent dialog owns the archived-candidate path and its own search field, so the toggle label is asserted on the dialog.',
+  'IMP-607#src/components/pedigree/BlankTemplatePrintPreview.tsx#1':
+    'The blank-template preview builds its own filename and options payload, so the filename builder is asserted where it is called.',
+  'IMP-607#src/components/pedigree/PedigreeEmptyState.tsx#1':
+    'An empty pedigree still offers the blank-template print entry, so that copy and the handler it calls are asserted together.',
+  'IMP-607#src/components/PedigreeScreen.tsx#1':
+    'The screen must stay a composition shell: it calls the bindings hook and mounts the canvas, and never re-declares the state those panels read.',
+  'IMP-608#src/components/breeding/PairingLoggerSection.tsx#1':
+    'The cage-side pairing logger must keep every parent picker, quick-add toggle, date, status, fee and notes control it renders inline while it moves out of the screen.',
+  'IMP-608#src/components/breeding/GeneticsBreakdownSection.tsx#1':
+    'The live genetics column must keep rendering the Wright COI readout, allele provenance and the colour-coded genotype display for the selected pair.',
+  'IMP-608#src/components/breeding/BreedingLabsPanels.tsx#1':
+    'The sandbox and analytics wrappers must keep mounting the coat explorer, the comparison matrix, the growth lab, the heritability panel and the breeding calendar.',
+  'IMP-608#src/components/breeding/BreedingLedgerSection.tsx#1':
+    'The history ledger must keep its search, status filter, virtual window and two-press delete while it moves out of the screen.',
+  'IMP-608#src/components/breeding/LitterOutcomeModal.tsx#1':
+    'The litter outcome dialog must keep its counts, ultrasound fields, milestones, offspring drafts, tattoo-conflict override and post-birth chore shifting.',
+  'IMP-608#src/components/breeding/useBreedingBindings.tsx#1':
+    'Every breeding hook, handler, lock and override gate must stay in one behaviour-bearing module that returns typed bindings the panels slice.',
+  'IMP-608#src/components/BreedingScreen.tsx#1':
+    'The breeding screen must stay a composition shell that mounts the extracted panels over one bindings hook, not a stub and not a second copy of them.',
+  'IMP-037#src/components/breeding/BreedingLabsPanels.tsx#1':
+    'The breeding labs panel must mount PairingComparisonMatrix and connect Load in Logger back to the cage-side logger.',
+  'IMP-042#src/components/breeding/BreedingLabsPanels.tsx#1':
+    'The breeding labs panel must mount CoatExplorerSandbox inside the breeding lab.',
+  'IMP-043#src/components/breeding/BreedingLabsPanels.tsx#1':
+    'The breeding labs panel must mount GrowthAndSurvivalLab and the litter weight milestone editing it feeds.',
+  'IMP-050#src/components/breeding/BreedingLedgerSection.tsx#1':
+    'The history ledger must keep the breeding certificate preview control that opens the print modal.',
+  'IMP-051#src/components/breeding/BreedingLabsPanels.tsx#1':
+    'The breeding labs panel must keep the lazy-mounted FounderAndHeritabilityPanel in breeding mode.',
+  'IMP-038#src/components/breeding/useBreedingBindings.tsx#1':
+    'The breeding bindings hook must keep running analyzeAlleleProvenance for the selected pair before the panel renders its flags.',
+  'IMP-043#src/components/breeding/useBreedingBindings.tsx#1':
+    'The breeding bindings hook must keep resolving the litter weight milestones the outcome dialog edits.',
+  'IMP-050#src/components/BreedingScreen.tsx#1':
+    'The breeding screen must keep the certificate preview modal that composes the printable certificate from the ledger row.',
 };

@@ -439,6 +439,13 @@ export function PairingComparisonMatrix({
                 {Math.min(candidatePool.length, UI_MAX_SELECTABLE_CANDIDATES)})
               </button>
 
+              {selectedCandidateIds.length >= UI_MAX_SELECTABLE_CANDIDATES && (
+                <p role="status" className="basis-full text-[11px] text-[var(--workspace-terracotta)]">
+                  Compare up to {UI_MAX_SELECTABLE_CANDIDATES} candidates — remove one to add
+                  another.
+                </p>
+              )}
+
               <div className="flex flex-wrap items-center gap-1.5">
                 {anchorAnimal?.breed && (
                   <button

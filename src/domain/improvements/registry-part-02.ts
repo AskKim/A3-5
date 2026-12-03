@@ -181,7 +181,12 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/hooks/useWorkspaceStore.ts',
       'src/components/AsyncErrorToastHost.tsx',
       'src/components/AnimalEditorModal.tsx',
-      'src/components/BreedingScreen.tsx',
+      'src/components/breeding/PairingLoggerSection.tsx',
+      'src/components/breeding/GeneticsBreakdownSection.tsx',
+      'src/components/breeding/BreedingLabsPanels.tsx',
+      'src/components/breeding/BreedingLedgerSection.tsx',
+      'src/components/breeding/LitterOutcomeModal.tsx',
+      'src/components/breeding/useBreedingBindings.tsx',
       'src/components/HerdScreen.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
       'src/components/SpeciesEditorModal.tsx',
@@ -245,7 +250,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['useAsyncSubmitLock'],
       },
       {
-        filePath: 'src/components/BreedingScreen.tsx',
+        filePath: 'src/components/breeding/useBreedingBindings.tsx',
         requiredSubstrings: ['breedingSubmitLock', 'outcomeSubmitLock'],
       },
       {
@@ -339,7 +344,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['buildPedigreeBranchViewport', 'getGen3BranchesWithKnownAncestors'],
       },
       {
-        filePath: 'src/components/PedigreeScreen.tsx',
+        filePath: 'src/components/pedigree/usePedigreeScreenBindings.tsx',
         requiredSubstrings: ['expandedGen3Branches', 'buildPedigreeBranchViewport'],
       },
       {
@@ -618,7 +623,12 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/hooks/useWorkspaceStore.ts',
       'src/App.tsx',
       'src/components/PedigreeScreen.tsx',
-      'src/components/BreedingScreen.tsx',
+      'src/components/breeding/PairingLoggerSection.tsx',
+      'src/components/breeding/GeneticsBreakdownSection.tsx',
+      'src/components/breeding/BreedingLabsPanels.tsx',
+      'src/components/breeding/BreedingLedgerSection.tsx',
+      'src/components/breeding/LitterOutcomeModal.tsx',
+      'src/components/breeding/useBreedingBindings.tsx',
       'src/components/HerdScreen.tsx',
       'src/components/ReportsScreen.tsx',
     ],
@@ -640,11 +650,11 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['hasKnownAncestors', 'externalKnownBranches'],
       },
       {
-        filePath: 'src/components/PedigreeScreen.tsx',
+        filePath: 'src/components/pedigree/usePedigreeScreenBindings.tsx',
         requiredSubstrings: ['gen0To3BaseMap', 'fetchAndMergeBranchAncestors', 'handleOpenPrintModal'],
       },
       {
-        filePath: 'src/components/BreedingScreen.tsx',
+        filePath: 'src/components/breeding/useBreedingBindings.tsx',
         requiredSubstrings: ['useVirtualWindow', 'breedingVirtual', 'ledgerStatusFilter'],
       },
       {
@@ -730,7 +740,12 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/hooks/useWorkspaceStore.ts',
       'src/App.tsx',
       'src/components/SpeciesEditorModal.tsx',
-      'src/components/BreedingScreen.tsx',
+      'src/components/breeding/PairingLoggerSection.tsx',
+      'src/components/breeding/GeneticsBreakdownSection.tsx',
+      'src/components/breeding/BreedingLabsPanels.tsx',
+      'src/components/breeding/BreedingLedgerSection.tsx',
+      'src/components/breeding/LitterOutcomeModal.tsx',
+      'src/components/breeding/useBreedingBindings.tsx',
       'src/components/SpeciesDashboardScreen.tsx',
     ],
     invariants: [
@@ -771,7 +786,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/BreedingScreen.tsx',
+        filePath: 'src/components/breeding/useBreedingBindings.tsx',
         requiredSubstrings: [
           'onRecalculatePostBirthTasks',
           'outcomeStalePostBirth',

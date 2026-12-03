@@ -1,0 +1,814 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The litter and birth outcome dialog: status, counts, ultrasound, milestones, offspring drafts, tattoo-conflict override and post-birth task shifting.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Moved verbatim out of `BreedingScreen`; it owns no state. Every hook, handler, lock and gate
+ * stays in the screen's bindings hook, and this panel takes a `Pick<BreedingBindings, …>` slice.
+ */
+
+import { AlertTriangle, FileText, Loader2, Plus, RefreshCw, Search, Trash2, UserPlus, X } from 'lucide-react';
+import {
+  addDaysIso,
+  Animal,
+  applyAnimalNamePrefix,
+  WorkspaceSettings,
+  BiologicalSex,
+  BREEDING_STATUSES,
+  BreedingRecord,
+  BreedingStatus,
+  formatBreedingStatusForSpecies,
+  formatCurrencyCents,
+  formatReadableDate,
+  formatSexForSpecies,
+  formatWeight,
+  formatWeightInputValue,
+  getSpeciesIdentifierLabels,
+  getWeightInputMeta,
+  isAnimalArchived,
+  LitterWeightMilestone,
+  normalizeCurrencyCode,
+  normalizeLitterWeightMilestones,
+  normalizeServiceFeeDirection,
+  normalizeUltrasoundResult,
+  parseWeightInputToGrams,
+  resolveSpeciesWeightUnit,
+  ServiceFeeDirection,
+  TargetWeightPoint,
+  todayDateIso,
+  ULTRASOUND_RESULTS,
+  UltrasoundResult,
+  createEmptyAnimal,
+} from '../../domain/models';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+import { DialogShell } from '../DialogShell';
+
+import type { BreedingBindings } from './useBreedingBindings';
+
+export type LitterOutcomeModalProps = Pick<
+  BreedingBindings,
+  | 'baseId'
+  | 'closeOutcomeModal'
+  | 'editingRecord'
+  | 'effectiveWeightUnit'
+  | 'hasLitterTattooConflict'
+  | 'idLabels'
+  | 'litterTattooConflicts'
+  | 'notes'
+  | 'outBirthIso'
+  | 'outConflictError'
+  | 'outFeeDirection'
+  | 'outFeeInput'
+  | 'outFostered'
+  | 'outLive'
+  | 'outMilestones'
+  | 'outNotes'
+  | 'outOffspringDrafts'
+  | 'outOverrideInput'
+  | 'outRegisterCount'
+  | 'outShiftPostBirthTasks'
+  | 'outStatus'
+  | 'outStillborn'
+  | 'outUltrasoundDateIso'
+  | 'outUltrasoundFetalCount'
+  | 'outUltrasoundProjectedDueIso'
+  | 'outUltrasoundResult'
+  | 'outWeaned'
+  | 'outcomeDialogRef'
+  | 'outcomeMissedCleanupCount'
+  | 'outcomeStalePostBirth'
+  | 'outcomeSubmitLock'
+  | 'resolvedCurrency'
+  | 'setBreedingCertPreview'
+  | 'setOutBirthIso'
+  | 'setOutConflictError'
+  | 'setOutFeeDirection'
+  | 'setOutFeeInput'
+  | 'setOutFostered'
+  | 'setOutLive'
+  | 'setOutMilestones'
+  | 'setOutNotes'
+  | 'setOutOffspringDrafts'
+  | 'setOutOverrideInput'
+  | 'setOutShiftPostBirthTasks'
+  | 'setOutStatus'
+  | 'setOutStillborn'
+  | 'setOutUltrasoundDateIso'
+  | 'setOutUltrasoundFetalCount'
+  | 'setOutUltrasoundProjectedDueIso'
+  | 'setOutUltrasoundResult'
+  | 'setOutWeaned'
+  | 'speciesProfile'
+  | 'status'
+  | 'submitOutcome'
+  | 'syncOffspringDraftCount'
+  | 'weightInputMeta'
+>;
+
+export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
+  const { baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outFeeDirection, outFeeInput, outFostered, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, resolvedCurrency, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFeeDirection, setOutFeeInput, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
+  return (
+    <>
+    {/* Litter / Birth Outcome Modal */}
+    {editingRecord && (
+      <DialogShell
+        dialogRef={outcomeDialogRef}
+        ariaLabel="Update Litter Outcome"
+        onBackdropDismiss={closeOutcomeModal}
+        className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
+      >
+        <form
+          onSubmit={submitOutcome}
+          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-90vh flex flex-col overflow-hidden"
+        >
+          <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-[var(--workspace-border)] shrink-0">
+            <h3 className="font-display text-lg font-semibold">
+              Update {speciesProfile.birthEventLabel}: {editingRecord.damName} ×{' '}
+              {editingRecord.sireName}
+            </h3>
+            <button
+              type="button"
+              disabled={outcomeSubmitLock.isSubmitting}
+              onClick={closeOutcomeModal}
+              aria-label="Close Update Litter Outcome dialog"
+              className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0 disabled:opacity-55"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-6 space-y-4">
+
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label
+                htmlFor={`${baseId}-out-status`}
+                className="block text-[var(--workspace-muted)] mb-1"
+              >
+                Status
+              </label>
+              <select
+                id={`${baseId}-out-status`}
+                value={outStatus}
+                onChange={(e) => {
+                  const next = e.target.value as BreedingStatus;
+                  setOutStatus(next);
+                  if ((next === 'Born' || next === 'Weaned') && !outBirthIso) {
+                    setOutBirthIso(
+                      editingRecord.actualBirthDateIso ||
+                        editingRecord.expectedDueDateIso ||
+                        todayDateIso()
+                    );
+                  }
+                }}
+                className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+              >
+                {BREEDING_STATUSES.map((st) => (
+                  <option key={st} value={st}>
+                    {formatBreedingStatusForSpecies(st, speciesProfile)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label
+                htmlFor={`${baseId}-out-birth`}
+                className="block text-[var(--workspace-muted)] mb-1"
+              >
+                Actual {speciesProfile.birthEventLabel} Date
+              </label>
+              <input
+                id={`${baseId}-out-birth`}
+                type="date"
+                value={outBirthIso}
+                onChange={(e) => setOutBirthIso(e.target.value)}
+                className="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
+              />
+            </div>
+          </div>
+
+          {outcomeStalePostBirth.staleEntries.length > 0 && (
+            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/50 text-xs cursor-pointer">
+              <input
+                type="checkbox"
+                checked={outShiftPostBirthTasks}
+                onChange={(e) => setOutShiftPostBirthTasks(e.target.checked)}
+                className="mt-0.5 accent-[var(--workspace-sage)]"
+              />
+              <span>
+                <strong>
+                  Shift {outcomeStalePostBirth.staleEntries.length} uncompleted post-birth chore
+                  {outcomeStalePostBirth.staleEntries.length === 1 ? '' : 's'}
+                </strong>{' '}
+                (weaning, rebreed &amp; post-birth milestones) to{' '}
+                <span className="font-mono font-semibold">
+                  {formatReadableDate(outBirthIso)}
+                </span>
+              </span>
+            </label>
+          )}
+
+          {outStatus === 'Missed' && outcomeMissedCleanupCount > 0 && (
+            <div className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/70 text-xs text-[var(--workspace-ink)]">
+              Saving as <strong>Missed</strong> will automatically clear{' '}
+              <strong className="font-mono">{outcomeMissedCleanupCount}</strong> pending
+              nestbox, {speciesProfile.birthEventLabel.toLowerCase()}, weaning, and rebreed
+              chore{outcomeMissedCleanupCount === 1 ? '' : 's'} linked to this pairing.
+            </div>
+          )}
+
+          <div className="grid grid-cols-4 gap-2 text-xs">
+            <div>
+              <label
+                htmlFor={`${baseId}-out-live`}
+                className="block text-[var(--workspace-muted)] mb-1"
+              >
+                Live Born
+              </label>
+              <input
+                id={`${baseId}-out-live`}
+                type="number"
+                min={0}
+                value={outLive}
+                onChange={(e) => setOutLive(e.target.value)}
+                className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor={`${baseId}-out-stillborn`}
+                className="block text-[var(--workspace-muted)] mb-1"
+              >
+                Stillborn
+              </label>
+              <input
+                id={`${baseId}-out-stillborn`}
+                type="number"
+                min={0}
+                value={outStillborn}
+                onChange={(e) => setOutStillborn(e.target.value)}
+                className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor={`${baseId}-out-fostered`}
+                className="block text-[var(--workspace-muted)] mb-1"
+              >
+                Fostered +/-
+              </label>
+              <input
+                id={`${baseId}-out-fostered`}
+                type="number"
+                value={outFostered}
+                onChange={(e) => setOutFostered(e.target.value)}
+                className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor={`${baseId}-out-weaned`}
+                className="block text-[var(--workspace-muted)] mb-1"
+              >
+                Weaned
+              </label>
+              <input
+                id={`${baseId}-out-weaned`}
+                type="number"
+                min={0}
+                value={outWeaned}
+                onChange={(e) => setOutWeaned(e.target.value)}
+                className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
+            <div className="font-semibold text-[var(--workspace-ink)]">
+              Ultrasound Confirmation (Optional)
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label
+                  htmlFor={`${baseId}-out-us-date`}
+                  className="block text-[var(--workspace-muted)] mb-1"
+                >
+                  Scan Date
+                </label>
+                <input
+                  id={`${baseId}-out-us-date`}
+                  type="date"
+                  value={outUltrasoundDateIso}
+                  onChange={(e) => setOutUltrasoundDateIso(e.target.value)}
+                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor={`${baseId}-out-us-result`}
+                  className="block text-[var(--workspace-muted)] mb-1"
+                >
+                  Scan Result
+                </label>
+                <select
+                  id={`${baseId}-out-us-result`}
+                  value={outUltrasoundResult}
+                  onChange={(e) => setOutUltrasoundResult(e.target.value as UltrasoundResult)}
+                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+                >
+                  {ULTRASOUND_RESULTS.map((opt) => (
+                    <option key={opt.value || 'none'} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label
+                  htmlFor={`${baseId}-out-us-fetal`}
+                  className="block text-[var(--workspace-muted)] mb-1"
+                >
+                  Est. Fetal Count
+                </label>
+                <input
+                  id={`${baseId}-out-us-fetal`}
+                  type="number"
+                  min={0}
+                  max={30}
+                  placeholder="Optional"
+                  value={outUltrasoundFetalCount}
+                  onChange={(e) => setOutUltrasoundFetalCount(e.target.value)}
+                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor={`${baseId}-out-us-due`}
+                  className="block text-[var(--workspace-muted)] mb-1"
+                >
+                  Ultrasound Due Date Override
+                </label>
+                <input
+                  id={`${baseId}-out-us-due`}
+                  type="date"
+                  value={outUltrasoundProjectedDueIso}
+                  onChange={(e) => setOutUltrasoundProjectedDueIso(e.target.value)}
+                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 text-xs">
+            <div>
+              <label
+                htmlFor={`${baseId}-out-fee-dir`}
+                className="block text-[var(--workspace-muted)] mb-1"
+              >
+                Stud / Service Fee
+              </label>
+              <select
+                id={`${baseId}-out-fee-dir`}
+                value={outFeeDirection}
+                onChange={(e) => setOutFeeDirection(e.target.value as ServiceFeeDirection)}
+                className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+              >
+                <option value="none">No Service Fee</option>
+                <option value="earned">Earned (Stud Income)</option>
+                <option value="paid">Paid (Outside Service)</option>
+              </select>
+            </div>
+            {outFeeDirection !== 'none' && (
+              <div>
+                <label
+                  htmlFor={`${baseId}-out-fee-amount`}
+                  className="block text-[var(--workspace-muted)] mb-1"
+                >
+                  Amount ({resolvedCurrency})
+                </label>
+                <input
+                  id={`${baseId}-out-fee-amount`}
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="0.00"
+                  value={outFeeInput}
+                  onChange={(e) => setOutFeeInput(e.target.value)}
+                  className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Litter Weight-Gain Milestones (3-week, 6-week, 8-week / Weaning) */}
+          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-semibold text-[var(--workspace-ink)]">
+                Litter Weight-Gain Milestones ({weightInputMeta.shortUnit})
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {[
+                  { age: 21, label: '3-Week (21d)' },
+                  { age: 42, label: '6-Week (42d)' },
+                  { age: 56, label: '8-Week Weaning' },
+                ].map((preset) => (
+                  <button
+                    key={preset.age}
+                    type="button"
+                    onClick={() =>
+                      setOutMilestones((prev) => [
+                        ...prev,
+                        {
+                          id: `lwm-${preset.age}-${Date.now()}`,
+                          ageDaysInput: String(preset.age),
+                          label: preset.label,
+                          liveCountInput: outLive || '1',
+                          weightInput: '',
+                          entryMode: 'total',
+                        },
+                      ])
+                    }
+                    className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] hover:bg-[var(--workspace-subtle)]"
+                  >
+                    +{preset.age}d
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOutMilestones((prev) => [
+                      ...prev,
+                      {
+                        id: `lwm-custom-${Date.now()}`,
+                        ageDaysInput: '',
+                        label: 'Custom Check',
+                        liveCountInput: outLive || '1',
+                        weightInput: '',
+                        entryMode: 'total',
+                      },
+                    ])
+                  }
+                  className="min-h-[28px] px-2 py-0.5 rounded-md border border-[var(--workspace-sage)]/60 bg-[var(--workspace-sage-tint)] text-[11px] font-medium inline-flex items-center gap-0.5"
+                >
+                  <Plus className="w-3 h-3" aria-hidden="true" />
+                  Custom
+                </button>
+              </div>
+            </div>
+
+            {outMilestones.length === 0 ? (
+              <p className="text-[11px] text-[var(--workspace-muted)]">
+                Track litter totals at 21d, 42d, or 56d weaning to chart maternal milking &amp;
+                sire growth curves across seasons.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {outMilestones.map((row, idx) => {
+                  const parsedGrams = parseWeightInputToGrams(
+                    row.weightInput,
+                    effectiveWeightUnit
+                  );
+                  const countNum = Math.max(1, Number(row.liveCountInput) || Number(outLive) || 1);
+                  const avgGrams =
+                    parsedGrams > 0
+                      ? row.entryMode === 'avg'
+                        ? parsedGrams
+                        : Math.round(parsedGrams / countNum)
+                      : 0;
+                  return (
+                    <div
+                      key={row.id}
+                      className="p-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-1.5"
+                    >
+                      <div className="grid grid-cols-12 gap-1.5 items-center">
+                        <input
+                          type="number"
+                          min={0}
+                          max={365}
+                          placeholder="Days"
+                          aria-label={`Milestone ${idx + 1} age in days`}
+                          value={row.ageDaysInput}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setOutMilestones((prev) =>
+                              prev.map((m) =>
+                                m.id === row.id ? { ...m, ageDaysInput: val } : m
+                              )
+                            );
+                          }}
+                          className="col-span-2 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Label"
+                          aria-label={`Milestone ${idx + 1} label`}
+                          value={row.label}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setOutMilestones((prev) =>
+                              prev.map((m) => (m.id === row.id ? { ...m, label: val } : m))
+                            );
+                          }}
+                          className="col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                        />
+                        <input
+                          type="number"
+                          min={1}
+                          max={50}
+                          placeholder="Count"
+                          aria-label={`Milestone ${idx + 1} live offspring weighed`}
+                          value={row.liveCountInput}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setOutMilestones((prev) =>
+                              prev.map((m) =>
+                                m.id === row.id ? { ...m, liveCountInput: val } : m
+                              )
+                            );
+                          }}
+                          className="col-span-2 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                        />
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          placeholder={weightInputMeta.shortUnit}
+                          aria-label={`Milestone ${idx + 1} weight in ${weightInputMeta.shortUnit}`}
+                          value={row.weightInput}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setOutMilestones((prev) =>
+                              prev.map((m) =>
+                                m.id === row.id ? { ...m, weightInput: val } : m
+                              )
+                            );
+                          }}
+                          className="col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOutMilestones((prev) => prev.filter((m) => m.id !== row.id))
+                          }
+                          aria-label={`Remove milestone ${idx + 1}`}
+                          className="col-span-1 min-h-[34px] flex items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--workspace-muted)]">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOutMilestones((prev) =>
+                                prev.map((m) =>
+                                  m.id === row.id
+                                    ? {
+                                        ...m,
+                                        entryMode: m.entryMode === 'total' ? 'avg' : 'total',
+                                      }
+                                    : m
+                                )
+                              )
+                            }
+                            className="underline hover:text-[var(--workspace-ink)]"
+                          >
+                            Input: {row.entryMode === 'total' ? 'Total Litter' : 'Avg per Offspring'}
+                          </button>
+                        </div>
+                        {avgGrams > 0 && (
+                          <span className="font-mono tabular-nums">
+                            Avg/{speciesProfile.offspringLabel}:{' '}
+                            {formatWeight(avgGrams, effectiveWeightUnit)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="space-y-2.5 text-xs">
+            <div>
+              <label
+                htmlFor={`${baseId}-out-register-count`}
+                className="block text-[var(--workspace-muted)] mb-1"
+              >
+                Auto-Create Junior {speciesProfile.offspringLabel} Records in Herd (0 – 16)
+              </label>
+              <input
+                id={`${baseId}-out-register-count`}
+                type="number"
+                min={0}
+                max={16}
+                value={outRegisterCount}
+                onChange={(e) => syncOffspringDraftCount(e.target.value)}
+                className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+              />
+            </div>
+
+            {outOffspringDrafts.length > 0 && (
+              <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5">
+                <div className="font-semibold text-[var(--workspace-ink)]">
+                  Review {speciesProfile.offspringLabel} Names, {idLabels.shortLabel}s &amp; Sex
+                </div>
+                <div className="space-y-2 max-h-56 overflow-y-auto pr-0.5">
+                  {outOffspringDrafts.map((row, idx) => {
+                    const rowConflict = litterTattooConflicts.find((c) => c.rowIndex === idx);
+                    return (
+                      <div
+                        key={idx}
+                        className={`grid grid-cols-1 sm:grid-cols-12 gap-1.5 items-center p-2 rounded-lg border ${
+                          rowConflict
+                            ? 'bg-[var(--workspace-terracotta-tint)]/70 border-[var(--workspace-terracotta)]'
+                            : 'bg-[var(--workspace-surface)] border-[var(--workspace-border)]'
+                        }`}
+                      >
+                        <input
+                          type="text"
+                          aria-label={`${speciesProfile.offspringLabel} #${idx + 1} name`}
+                          placeholder="Name"
+                          value={row.name}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setOutOffspringDrafts((prev) =>
+                              prev.map((r, rIdx) => (rIdx === idx ? { ...r, name: val } : r))
+                            );
+                          }}
+                          className="sm:col-span-5 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                        />
+                        <input
+                          type="text"
+                          aria-label={`${speciesProfile.offspringLabel} #${idx + 1} ${idLabels.shortLabel}`}
+                          placeholder={idLabels.shortLabel}
+                          value={row.tattoo}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setOutConflictError(null);
+                            setOutOffspringDrafts((prev) =>
+                              prev.map((r, rIdx) => (rIdx === idx ? { ...r, tattoo: val } : r))
+                            );
+                          }}
+                          className={`sm:col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border font-mono text-xs ${
+                            rowConflict
+                              ? 'border-[var(--workspace-terracotta)]'
+                              : 'border-[var(--workspace-border)]'
+                          }`}
+                        />
+                        <select
+                          aria-label={`${speciesProfile.offspringLabel} #${idx + 1} sex`}
+                          value={row.sex}
+                          onChange={(e) => {
+                            const val = e.target.value as BiologicalSex;
+                            setOutConflictError(null);
+                            setOutOffspringDrafts((prev) =>
+                              prev.map((r, rIdx) => (rIdx === idx ? { ...r, sex: val } : r))
+                            );
+                          }}
+                          className="sm:col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                        >
+                          <option value="Female">
+                            {formatSexForSpecies('Female', speciesProfile)}
+                          </option>
+                          <option value="Male">
+                            {formatSexForSpecies('Male', speciesProfile)}
+                          </option>
+                          <option value="Unknown">Unknown</option>
+                        </select>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {hasLitterTattooConflict && (
+                  <div
+                    role="alert"
+                    className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2"
+                  >
+                    <div className="flex items-start gap-2">
+                      <AlertTriangle
+                        className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <div className="space-y-1 text-[11px]">
+                        <div className="font-semibold text-[var(--workspace-ink)]">
+                          Duplicate {idLabels.shortLabel} detected for same sex within{' '}
+                          {speciesProfile.name}
+                        </div>
+                        <ul className="list-disc pl-4 space-y-0.5 text-[var(--workspace-muted)]">
+                          {litterTattooConflicts.map((c) => {
+                            const existingNames = c.existingMatches
+                              .map((m) => `${m.name} (${m.tattoo})`)
+                              .join(', ');
+                            const peerNums = c.batchPeerIndices.map((pi) => `#${pi + 1}`).join(', ');
+                            return (
+                              <li key={c.rowIndex}>
+                                Row #{c.rowIndex + 1} (
+                                <span className="font-mono font-semibold text-[var(--workspace-ink)]">
+                                  {c.tattoo}
+                                </span>
+                                , {formatSexForSpecies(c.sex, speciesProfile)}):
+                                {existingNames ? ` matches existing ${existingNames}` : ''}
+                                {existingNames && peerNums ? ' and' : ''}
+                                {peerNums ? ` duplicates litter row ${peerNums}` : ''}.
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1 pt-1">
+                      <label
+                        htmlFor={`${baseId}-litter-override`}
+                        className="block text-[11px] font-medium text-[var(--workspace-ink)]"
+                      >
+                        Type <span className="font-mono font-bold">override</span> to allow
+                        duplicate {idLabels.shortLabel}(s), or change the IDs above:
+                      </label>
+                      <input
+                        id={`${baseId}-litter-override`}
+                        type="text"
+                        value={outOverrideInput}
+                        onChange={(e) => {
+                          setOutOverrideInput(e.target.value);
+                          setOutConflictError(null);
+                        }}
+                        placeholder="Type override to confirm"
+                        className="w-full min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {outConflictError && (
+                  <div
+                    role="alert"
+                    className="text-[11px] font-semibold text-[var(--workspace-danger)]"
+                  >
+                    {outConflictError}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <input
+            type="text"
+            aria-label="Litter outcome notes"
+            placeholder="Litter notes (fostering details, nest quality, weights)"
+            value={outNotes}
+            onChange={(e) => setOutNotes(e.target.value)}
+            className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+            {editingRecord ? (
+              <button
+                type="button"
+                onClick={() =>
+                  setBreedingCertPreview({ breeding: editingRecord, customNotes: outNotes })
+                }
+                className="min-h-[40px] px-3.5 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
+              >
+                <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+                Breeding Cert
+              </button>
+            ) : (
+              <span />
+            )}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={outcomeSubmitLock.isSubmitting}
+                onClick={closeOutcomeModal}
+                className="min-h-[40px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium disabled:opacity-55"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={outcomeSubmitLock.isSubmitting}
+                aria-busy={outcomeSubmitLock.isSubmitting}
+                className="min-h-[40px] px-5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+              >
+                {outcomeSubmitLock.isSubmitting && (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                )}
+                {outcomeSubmitLock.isSubmitting ? 'Saving Outcome...' : 'Save Outcome'}
+              </button>
+            </div>
+          </div>
+          </div>
+        </form>
+      </DialogShell>
+    )}
+
+    </>
+  );
+}
