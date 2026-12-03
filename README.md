@@ -100,6 +100,10 @@ npm run build
 npm run verify:chunks
 ```
 
+A module switched to `hidden` leaves the release build but stays auditable: its source, its suite
+and `npm run dev` still include it, and `npm run build:audit` builds it into `dist/` on purpose
+(`verify:hidden-omission` then checks nothing was omitted). Never publish an audit build.
+
 Individual gates, their allowlists and what each one fails on are listed in
 [scripts/README.md](./scripts/README.md). A Pages-subpath build additionally runs
 `npm run verify:site-identity -- --base="/<repo-name>/"`.

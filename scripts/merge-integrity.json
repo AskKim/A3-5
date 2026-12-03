@@ -7,8 +7,7 @@
     "src/hooks/workspaceStore/deepLinkRouteNotice.ts",
     "src/hooks/__tests__/deepLinkRouteNotice.test.ts",
     "src/domain/improvements/entries/imp-580.ts",
-    "src/domain/improvements/prose/imp-580.ts",
-    "src/app/__tests__/hiddenAuditBuild.test.ts"
+    "src/domain/improvements/prose/imp-580.ts"
   ],
   "ignorePathPrefixes": [
     "docs/plans/"
@@ -47,16 +46,16 @@
       "reason": "This branch's re-merge kept its own tree while recording main and dropped 1 path(s) (src/app/__tests__/hiddenAuditBuild.test.ts); restored in a later commit on this branch."
     },
     {
-      "merge": "5f90009533b82bc098ddf021382e1f566d423a5c",
-      "reason": "Another sync merge that recorded the other side but kept this branch's tree, dropping the hidden-audit build test; restored from its own commit and now pinned in mustExist."
+      "merge": "e236b0b7bfce2b8bb0f569e6bdbd58746e57b104",
+      "reason": "Another chat's merge kept its own tree and dropped IMP-586's entry and prose; its implementation is not in this tree, so the record is left to that chat rather than half-restored."
     },
     {
       "merge": "549ce46c0db2a9e6e49dd96e7c17e328f6317515",
-      "reason": "This merge carries main's intended retirement of the superseded hidden-audit build test (57d3a16): the other side deleted the file deliberately, and its replacement devHmrClientStub.test.ts is pinned in mustExist."
+      "reason": "Another chat's merge kept its own tree and dropped the hidden-audit test; that chat restored the file and its export on main, so the drop is recorded rather than repeated."
     },
     {
-      "merge": "e236b0b7bfce2b8bb0f569e6bdbd58746e57b104",
-      "reason": "IMP-586 was claimed by two chats in the same minute and the older claim landed first, so this branch's own imp-586 entry/prose — never on main — were renamed to IMP-587 inside this merge. The id moved; no landed file was lost."
+      "merge": "5f90009533b82bc098ddf021382e1f566d423a5c",
+      "reason": "Another chat's merge kept its own tree and dropped the hidden-audit test; that chat restored the file and its export on main, so the drop is recorded rather than repeated."
     }
   ]
 }
