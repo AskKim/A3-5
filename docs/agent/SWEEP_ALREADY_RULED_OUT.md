@@ -19,8 +19,10 @@ deleted by rule, so this page is where the campaign's memory has to live.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-03, sync-and-rescan cycle (the red `main` tip: the merge-time render set, the
-pre-merge check's masking render, and the derived-document pipeline around them) — every number below
+**Last-Edited:** 2026-12-03, tip-proof cycle (the whole gate set re-run at the tip, with the suite's
+figures quoted against the commit they were read at; the finding that a green suite older than the
+tip is unmeasured), then the sync-and-rescan cycle before it (the red `main` tip: the merge-time
+render set, the pre-merge check's masking render, and the derived-document pipeline around them) — every number below
 was re-run on the tree this commit lands on, and every path it names was checked against that tree.
 The recent cycles before this one covered calendar slots and exporter payloads, CSV import/export
 numerics, quote handling, weight units, the archive/pedigree entry point, the precache/chunk counts
@@ -57,7 +59,7 @@ that tree in the same cycle. A later tip invalidates the numbers, not the comman
 | Check | Command | Result |
 | --- | --- | --- |
 | Types and invariant gates | `npm run verify:gates` | PASS — `verify:sweep-parity` counts 36 chained gates and every one is green |
-| Full suite under the coverage floors | `npm run verify:coverage` | PASS — every test file green under the unchanged floors; the run prints its own file and percentage totals, which are not quoted here because a sibling landing adds a file and moves them |
+| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 457 test files green under the unchanged floors. The figures are per commit and are quoted with the commit they were read at: at `5dbd7e65`, 88.72% statements (45,726/51,534), 77.15% branches (38,460/49,846), 83.57% functions (8,983/10,749), 90.58% lines (42,346/46,746). A later landing adds a file and moves them; re-run rather than reuse the row |
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
 | Chunk graph | `npm run verify:chunks` (after `build`) | PASS — no new circular chunk import, every bundle budget held |
 | Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 151/151 precache entries, 120/120 chunks; the OCR payload stays out of the release build and a stub replaces its code |
@@ -70,6 +72,12 @@ that tree in the same cycle. A later tip invalidates the numbers, not the comman
 npm run verify    # gates, then the full suite under the floors
 npm run build && npm run verify:chunks && npm run verify:hidden-omission
 ```
+
+**Green at an older commit is not green.** On 2026-12-03 a full suite run green at `9b0ca284` was
+followed by eleven sibling landings, and the next run found `releaseReadiness` red because a component
+split had moved the file its pin names — every gate had stayed green throughout, since none of them
+runs the suite. The rule the next cycle inherits: run the whole set at the tip you are reporting on,
+quote the commit with the numbers, and treat a green run older than the tip as unmeasured.
 
 ### Landed from this campaign
 
