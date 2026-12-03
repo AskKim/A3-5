@@ -22,7 +22,7 @@ on:
         default: true
         type: boolean
       allow_unacked:
-        description: "Deprecated: retained for older dispatch links. Owner checks never block the build."
+        description: "Release even though owner checks are still open in docs/HUMAN_ACK.md"
         required: false
         default: false
         type: boolean
@@ -64,10 +64,10 @@ jobs:
             npm install --legacy-peer-deps --no-audit --no-fund
           fi
 
-      - name: Print the owner sign-off queue (advisory, never blocks)
-        # Read-only: the rows are a record for the owner, not a gate on the build. The step prints
-        # the open checks into the run summary and always succeeds.
-        run: node prompts/preflight/uni/scripts/human-ack.mjs --check
+      - name: Check owner sign-off queue
+        env:
+          ALLOW_UNACKED: ${{ inputs.allow_unacked }}
+        run: node prompts/preflight/uni/scripts/human-ack.mjs --check --allow-unacked "$ALLOW_UNACKED"
 
       - name: Refuse the release while a PreFlight wart is open
         # Reads the severity each step logged in docs/handoff-state.json, plus whether the report

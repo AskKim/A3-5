@@ -55,10 +55,13 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
 1. **The tree.** Every path in `mustExist` — the files a landing has already dropped once — is
    present. History-free, so it also runs in CI's shallow checkout and turns `main` red on the
    landing that drops one again.
-2. **The merges.** Every merge reachable from `origin/main` (else `FETCH_HEAD`, else `HEAD`) but not
-   from `cutoff` is audited. A path the merge deleted is a drop when both parents had it, or when
-   one parent added it after the merge base. A path absent from the merge base was deleted on purpose by one side, so it is not a drop. The failure names the merge, the paths, and whether the
-   tree was a whole-parent copy. `ignorePathPrefixes` keeps the plan files under `docs/plans/` out of
+2. **The merges.** Every merge reachable from `HEAD` (else `origin/main`, else `FETCH_HEAD`) but not
+   from `cutoff` is audited. `HEAD` comes first on purpose: the landings a push is about to carry
+   exist only on the branch, so auditing `origin/main` alone would check every merge except the ones
+   being landed — and a merge committed locally is exactly when a stale tree becomes a drop.
+   A path the merge deleted is a drop when both parents had it, or when one parent added it after
+   the merge base. A path absent from the merge base was deleted on purpose by one side, so it is
+   not a drop. The failure names the merge, the paths, and whether the tree was a whole-parent copy. `ignorePathPrefixes` keeps the plan files under `docs/plans/` out of
    leg 2: a finished plan is deleted in the run that finishes it, so a merge carrying that deletion
    is the plan lifecycle, not a lost landing.
 

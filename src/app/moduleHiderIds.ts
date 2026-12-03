@@ -36,9 +36,9 @@
  * Terms for each hideable feature live in `./moduleChangelog.ts`.
  *
  * A hidden module stays auditable: its source, its suite and `npm run dev` all still include it, and
- * `npm run build:audit` builds the app with every hidden module shipped on purpose (`hiddenModuleIdsForBuild`).
- * The release build (`vite build`) keeps honoring the switch, so this is an inspection path, not a
- * second release path.
+ * `npm run build:audit` builds the app with every hidden module shipped on purpose
+ * (`hiddenModuleIdsForBuild`). The release build (`vite build`) keeps honoring the switch, so this is
+ * an inspection path, not a second release path.
  */
 
 /**

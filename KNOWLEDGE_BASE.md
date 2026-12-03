@@ -113,21 +113,21 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1511 TypeScript/TSX/CSS files, 254,393 lines.
-- **Tests:** 393 test files, 100,971 lines, run by Vitest.
+- **Source files:** 1511 TypeScript/TSX/CSS files, 254,429 lines.
+- **Tests:** 393 test files, 100,966 lines, run by Vitest.
 - **Module split:** 1511 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1441 content-specific modules.
 - **npm scripts:** 77 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1158 | 112,914 |
-| `src/components/` | 139 | 78,206 |
+| `src/domain/` | 1158 | 112,979 |
+| `src/components/` | 139 | 78,201 |
 | `src/storage/` | 37 | 19,776 |
 | `src/hooks/` | 65 | 17,836 |
-| `src/engine/` | 37 | 11,889 |
-| `src/app/` | 37 | 4,048 |
+| `src/engine/` | 37 | 11,934 |
+| `src/app/` | 37 | 4,008 |
 | `src/utils/` | 12 | 3,466 |
-| `src/features/` | 21 | 2,469 |
+| `src/features/` | 21 | 2,440 |
 | `src/App.tsx/` | 1 | 1,662 |
 | `src/native/` | 1 | 1,192 |
 | `src/index.css/` | 1 | 582 |
@@ -750,7 +750,8 @@ Other app modules: `appConfig.interface.ts` (the app configuration contract), `m
 visibility check), `moduleSharedCode.ts` (route-less modules whose code is genuinely shared),
 `adminModuleReference.ts` (human copy for the Admin chart, keyed by `AppModuleId` so a registry change
 fails the typecheck), `animalCsvConfig.ts`, `animalProfileSchema.ts`,
-`pedigreeCalendarClient.ts` (ICS feature bound to pedigree terms), `pedigreePdfActions.ts` (document
+`pedigreeCalendarClient.ts` (the Google Calendar transport re-exported for the app, with each task's
+event payload supplied by `calendarExport.ts`), `pedigreePdfActions.ts` (document
 export bound to pedigree/cage-card jobs) and `PlatformBridgeContext.tsx` (the React context that lets a
 screen reach the bridge without importing it).
 
@@ -1320,7 +1321,7 @@ The registry holds 481 entries and renders 428 contract-shaped, dated ledger ent
 
 | Date | Entry |
 | --- | --- |
-| 2026-12-03 | The Full Sweep Drives The Launcher Instead Of Previewing It |
+| 2026-12-02 | A Landing Merge That Drops Landed Files Fails The Gate |
 | 2026-12-02 | The Same-Entity Operation Order Is One Total Key |
 | 2026-12-02 | A Logical Counter Never Reverses Under A Refused Storage Write |
 | 2026-12-02 | The Pedigree Workbench, Settings Hub And Remaining Engine Seams Are Tested |

@@ -362,7 +362,7 @@ describe('backup downloads', () => {
     fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
 
     expect((await screen.findByRole('alert')).textContent).toMatch(
-      /Enter an encryption passphrase of at least 4 characters/i
+      /Enter an encryption passphrase of at least 8 characters/i
     );
     expect(downloaded.textChunks).toHaveLength(0);
   });
@@ -858,7 +858,7 @@ describe('peer delta imports and folder sync', () => {
     fireEvent.click(screen.getByRole('button', { name: /Sync Local Shared Folder/i }));
 
     expect((await screen.findByRole('alert')).textContent).toMatch(
-      /Enter a sync passphrase of at least 4 characters or turn off encrypted folder sync/i
+      /Enter a sync passphrase of at least 8 characters or turn off encrypted folder sync/i
     );
     expect(syncWithPickedDirectory).not.toHaveBeenCalled();
   });

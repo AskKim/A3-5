@@ -11,7 +11,7 @@
  */
 
 import { utf8StringToBytes } from '@engine/binaryEncoding';
-import { escapeIcsText, formatIcsAlarmTrigger } from '@engine/codecs/textFormats';
+import { escapeIcsText, foldIcsContentLines, formatIcsAlarmTrigger } from '@engine/codecs/textFormats';
 import { sha256HexPure } from '@engine/primitives/crypto';
 import {
   sanitizePlainText,
@@ -66,35 +66,6 @@ function formatUtcStamp(isoUtc?: string): string {
   }
   const clean = source.replace(/[-:]/g, '').replace(/\.\d+/, '');
   return clean.endsWith('Z') ? clean : `${clean}Z`;
-}
-
-/** RFC 5545 caps a content line at 75 octets; a continuation starts with a single space. */
-const ICS_MAX_LINE_OCTETS = 75;
-
-/**
- * Fold every content line to the 75-octet limit, never splitting a UTF-8 sequence: the split point
- * moves back to the last whole code point that still fits, and the remainder continues on a line
- * that begins with one space.
- */
-function foldContentLines(lines: readonly string[]): string[] {
-  const folded: string[] = [];
-  for (const line of lines) {
-    let chunk = '';
-    let chunkBytes = 0;
-    for (const codePoint of line) {
-      const size = utf8StringToBytes(codePoint).length;
-      if (chunkBytes + size > ICS_MAX_LINE_OCTETS) {
-        folded.push(chunk);
-        chunk = ` ${codePoint}`;
-        chunkBytes = 1 + size;
-      } else {
-        chunk += codePoint;
-        chunkBytes += size;
-      }
-    }
-    folded.push(chunk);
-  }
-  return folded;
 }
 
 function addMinutesToDateAndTime(
@@ -213,7 +184,7 @@ export function buildGenericIcsCalendar(
   }
 
   lines.push('END:VCALENDAR');
-  const icsText = `${foldContentLines(lines).join('\r\n')}\r\n`;
+  const icsText = `${foldIcsContentLines(lines).join('\r\n')}\r\n`;
 
   return {
     icsText,
