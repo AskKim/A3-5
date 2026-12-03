@@ -220,7 +220,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['ColoredGenotypeDisplay', 'AlleleProvenanceLegend'],
       },
       {
-        filePath: 'src/components/PedigreeScreen.tsx',
+        filePath: 'src/components/pedigree/usePedigreeScreenBindings.tsx',
         requiredSubstrings: [
           'analyzePedigreeTree',
           'analyzeAlleleProvenance',
@@ -440,7 +440,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['ShowAnimalResult', 'SHOW_AWARD_OPTIONS', 'eLegLightboxRef', 'showSubmitLock'],
       },
       {
-        filePath: 'src/components/PedigreeScreen.tsx',
+        filePath: 'src/components/pedigree/usePedigreeScreenBindings.tsx',
         requiredSubstrings: ['computeAnimalShowSummary', 'subjectShowSummary'],
       },
       {
@@ -1156,7 +1156,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/PedigreeScreen.tsx',
+        filePath: 'src/components/pedigree/PedigreeFounderAnalytics.tsx',
         requiredSubstrings: ['FounderAndHeritabilityPanel', 'mode="pedigree"'],
       },
       {
