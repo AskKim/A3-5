@@ -4025,6 +4025,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The split leaves useBreedingBindings doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
   'IMP-608#src/components/BreedingScreen.tsx#1':
     'The split leaves BreedingScreen doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-605#src/domain/__tests__/universalPedigreeImporterLifecycleColumns.test.ts#1':
+    'The keeper’s own export carries the sold, culled and deceased record and the exact grams; reading the rounded label back instead would move the weight on every round trip.',
   'IMP-612#src/domain/calendarImportSettings.ts#1':
     'The refusal has to sit in the writer, because the component already warns and saves anyway — the domain call is the only place that sees both the edit and the existing map.',
   'IMP-612#src/domain/__tests__/calendarImportSettings.test.ts#1':
