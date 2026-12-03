@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (557)
+## Logged Improvements (558)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3536,4 +3536,10 @@ Status:     active
 Id:         IMP-593
 Why:        A slice picked by dark line count and uncovered branches on the fresh 59323285 report, after excluding the two files another pot or the boot lock owns (App.tsx 147 dark, AnimalEditorModal 140).…
 Changed:    `src/native/__tests__/pedigreeBridgePlatformCalls.test.ts`, `src/utils/__tests__/webFileActionsBranches.test.ts`, `src/components/__tests__/breedingCalendarPanelFlows.render.test.tsx`, `src/components/__tests__/carrierTraitComboboxFlows.render.test.tsx`, `src/components/__tests__/facilityPenBoardFlows.render.test.tsx`, `src/components/__tests__/pairingComparisonMatrixFlows.render.test.tsx`, `src/components/__tests__/coatExplorerSandboxFlows.render.test.tsx`, `src/components/__tests__/promptsDirectoryScreenFlows.render.test.tsx`, `src/storage/__tests__/webSqliteAdapterResiduals2.test.ts`, `docs/plans/handoff-coverage-gaps-7.yaml`, `src/domain/improvements/claims/IMP-593.json`, `src/domain/improvements/entries/imp-593.ts`, `src/domain/improvements/prose/imp-593.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Herd-Facing Screens Are Tested Through Their Remaining Flows
+Id:         IMP-594
+Why:        A slice picked by dark line count on the fresh f3898931 report, after excluding the boot-locked App.tsx and the AnimalEditorModal another chat owns.…
+Changed:    `src/components/__tests__/pedigreeScreenResiduals.render.test.tsx`, `src/components/__tests__/judgeNotebookScreenFlows.render.test.tsx`, `src/components/__tests__/benchScreenFlows.render.test.tsx`, `src/components/__tests__/speciesMemoScreenFlows.render.test.tsx`, `src/components/__tests__/speciesDashboardScreenFlows.render.test.tsx`, `src/components/__tests__/homeSpeciesScreenFlows.render.test.tsx`, `src/components/__tests__/breedingScreenResiduals.render.test.tsx`, `docs/plans/handoff-coverage-gaps-8.yaml`, `src/domain/improvements/claims/IMP-594.json`, `src/domain/improvements/entries/imp-594.ts`, `src/domain/improvements/prose/imp-594.ts`, `IMPROVEMENTS.md`
 Status:     active
