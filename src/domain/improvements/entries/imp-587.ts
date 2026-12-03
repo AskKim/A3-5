@@ -41,7 +41,7 @@ export const IMP_587: ImprovementEntry = {
     'docs/FULL_SWEEP_SKILL.md',
     'prompts/preflight/uni/scripts/preflight-log.mjs',
     'prompts/preflight/uni/scripts/sweep-status.mjs',
-    'prompts/preflight/uni/pf-launcher-uni-plain-words.md',
+    'prompts/preflight/uni/pf-launcher-uni-plain-words-readme.md',
     'src/domain/__tests__/preflightPlan.test.ts',
     'src/domain/improvements/entries/imp-587.ts',
     'src/domain/improvements/prose/imp-587.ts',
