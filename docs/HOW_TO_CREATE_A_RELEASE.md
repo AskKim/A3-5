@@ -13,6 +13,16 @@ newest release workflow; use **Path 2** after that branch has been updated from 
 
 > **Owner decision (2026-12-01): every release is a manual dispatch.** Nothing publishes a release by itself. You open **Actions → Release PWA & Android Bundle → Run workflow**, and that press is the only thing that builds, verifies and — when you tick the box — creates the tag and the GitHub Release. **Never push a `v*.*.*` tag:** `release.yml` still listens for tag pushes, so a pushed tag is the one path that starts a release without your press. Use **Option A** below. The trigger itself stays — owner decision 2026-12-01: the workflows are left exactly as they are, so this warning is the safeguard rather than a pending edit.
 
+> **There is no in-place upgrade path from Alpha 1 or Alpha 2 to Alpha 3.** No tag exists for either
+> alpha, so no published build can be installed and moved forward, and the app's own gate refuses a
+> direct swap: `public/version.json` ships `schemaVersion: 6` with `minDirectUpgradeSchema: 4`, so an
+> install below schema v4 is routed to the safe-harbor reset (verified backup → clear cached shell →
+> re-import) and any jump of two or more schema versions demands a SHA-256 verified pre-upgrade backup
+> first (`src/domain/upgradeGate.ts`). The supported path is: export a verified backup, install Alpha 3
+> clean, re-import. Never describe Alpha 3 as an in-place upgrade from Alpha 1 or Alpha 2 in release
+> notes, a store listing or a support reply — this is a property of the release history, not a defect
+> waiting on a fix.
+
 ---
 
 ### Path 1: Creating a Release RIGHT NOW (Before Updating an Older Branch)
