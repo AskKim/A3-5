@@ -45,7 +45,7 @@ export const IMP_573: ImprovementEntry = {
     },
     {
       filePath: 'vitest.config.ts',
-      requiredSubstrings: ['measured value − 1 point', "'src/storage/**': { statements: 86"],
+      requiredSubstrings: ['measured value − 1 point', "'src/storage/**': { statements: 89"],
     },
     {
       filePath: 'src/storage/__tests__/pwaUpdateFinalSeams.test.ts',
