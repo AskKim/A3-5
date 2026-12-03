@@ -19,8 +19,8 @@ deleted by rule, so this page is where the campaign's memory has to live.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-03 — measured on the merge of `main` at `bd18f1f7` (ten commits past the
-`57d3a162` retirement below) with this handoff commit on top.
+**Last-Edited:** 2026-12-03 — measured on `main` at `9f4e4ac4` (eleven commits past the `57d3a162`
+retirement below) with this handoff commit on top.
 
 Every row below was produced by running code on the tip named in the row, not by reading and hoping.
 A row that says "reviewed" was read line by line with the specific arm in mind; a row that says a
@@ -54,7 +54,7 @@ Measured on `57d3a162` on 2026-12-03. A later tip invalidates the numbers, not t
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
 | Chunk graph | `npm run verify:chunks` (after `build`) | PASS — no new circular chunk import, every bundle budget held |
 | Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 151/151 precache entries, 120/120 chunks; the OCR payload stays out of the release build and a stub replaces its code |
-| Improvement registry | `npm run verify:improvements` | PASS — 549/549 improvements across 755 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
+| Improvement registry | `npm run verify:improvements` | PASS — 549/549 improvements across 756 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
 | Entry claims | `npm run verify:entries` | PASS — 481 per-file entries, index and README current |
 | Prompt invariants | `npm run verify:prompts` (inside gates) | PASS — 32/32 |
 | Plans | `npm run verify:plans` | PASS — 7 open plan files, each hold reconciled with its claim |
