@@ -12,5 +12,10 @@
   "ignorePathPrefixes": [
     "docs/plans/"
   ],
-  "allowedDrops": []
+  "allowedDrops": [
+    {
+      "merge": "29bfe07d673299db578966545f9661fa4654fd47",
+      "reason": "Another chat's no-op landing: it owns the module-changelog gate (`verify:changelog-modules`) and its three files are absent from main's tree while that chat still holds the work, so this entry records the loss for it to re-land instead of this branch adopting its files."
+    }
+  ]
 }

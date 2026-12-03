@@ -113,10 +113,10 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1507 TypeScript/TSX/CSS files, 254,115 lines.
-- **Tests:** 391 test files, 100,812 lines, run by Vitest.
-- **Module split:** 1507 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1437 content-specific modules.
-- **npm scripts:** 76 declared in `package.json`.
+- **Source files:** 1506 TypeScript/TSX/CSS files, 253,763 lines.
+- **Tests:** 391 test files, 100,767 lines, run by Vitest.
+- **Module split:** 1506 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1436 content-specific modules.
+- **npm scripts:** 74 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -124,8 +124,8 @@ claim to be current.
 | `src/components/` | 139 | 78,172 |
 | `src/storage/` | 37 | 19,776 |
 | `src/hooks/` | 65 | 17,836 |
-| `src/engine/` | 37 | 11,886 |
-| `src/app/` | 37 | 3,988 |
+| `src/engine/` | 37 | 11,889 |
+| `src/app/` | 36 | 3,633 |
 | `src/utils/` | 12 | 3,466 |
 | `src/features/` | 21 | 2,469 |
 | `src/App.tsx/` | 1 | 1,662 |
@@ -144,13 +144,13 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Non-content features (`src/features/`) | 21 | 1.4% |
 | Reusable utilities (`src/utils/`) | 12 | 0.8% |
 | Domain engines (`src/domain/`) | 1154 | 76.6% |
-| App composition (`src/app/`) | 37 | 2.5% |
+| App composition (`src/app/`) | 36 | 2.4% |
 | Storage adapters (`src/storage/`) | 37 | 2.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 65 | 4.3% |
 | UI screens (`src/components/`) | 139 | 9.2% |
 | Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1507 | 100% |
+| **Total** | 1506 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -978,7 +978,7 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently chains 35 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently chains 34 commands:
 
 - `npm run lint`
 - `npm run verify:improvements`
@@ -995,7 +995,6 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 - `npm run verify:extraction`
 - `npm run verify:android`
 - `npm run verify:versions`
-- `npm run verify:changelog-modules`
 - `npm run verify:dual-audience`
 - `npm run verify:knowledge-base`
 - `npm run verify:facades`
@@ -1020,11 +1019,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-76 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+74 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (43)**
+**Verification gates (42)**
 
 | Script | Command |
 | --- | --- |
@@ -1043,7 +1042,6 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:extraction` | `tsx scripts/rehearse-engine-extraction.ts` |
 | `npm run verify:android` | `tsx scripts/verify-android.ts` |
 | `npm run verify:versions` | `tsx scripts/verify-versions.ts` |
-| `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
 | `npm run verify:naming` | `tsx scripts/verify-naming.ts` |
 | `npm run verify:gates` | `npm run lint && npm run verify:improvements && npm run verify:entries && npm run verify:naming && npm run verify:prompts && npm run verify:modules && npm run verify:module-hidability && npm run audit:docs -- --check && n` |
 | `npm run verify:chunks` | `tsx scripts/verify-chunk-graph.ts` |
@@ -1063,7 +1061,6 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:sweep-hygiene` | `tsx scripts/verify-sweep-hygiene.ts` |
 | `npm run verify:pages-publication` | `tsx scripts/verify-pages-publication.ts` |
 | `npm run verify:silent-catches` | `tsx scripts/verify-silent-catches.ts` |
-| `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
 | `npm run verify:memory` | `tsx scripts/verify-memory-budget.ts` |
 | `npm run verify:coverage` | `vitest run --coverage && node -e "process.stdout.write('\n[verify:coverage] PASS — the suite and the coverage floor are green.\n[verify:coverage] ' + (process.env.VERIFY_GATES_SEPARATE==='1' ? 'The gate row is its own st` |
 | `npm run verify:site-identity` | `tsx scripts/verify-site-identity.ts` |
@@ -1071,6 +1068,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:facades` | `tsx scripts/verify-facades.ts` |
 | `npm run verify:human-ack` | `node prompts/preflight/uni/scripts/human-ack.mjs --verify` |
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
+| `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
 
 **Generators and registries (7)**
 
@@ -1122,12 +1120,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:hooks` | `COVERAGE_AREA=hooks vitest run src/hooks --coverage && node -e "console.log('[coverage:hooks] the hooks shard is green: its tests pass and its coverage is in coverage/shards/hooks/ — reported, not enforced, because verif` |
 | `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
 
-**Other (3)**
+**Other (2)**
 
 | Script | Command |
 | --- | --- |
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
-| `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
 | `npm run verify` | `npm run verify:gates && npm run verify:coverage` |
 
 **Dependencies (generated).**

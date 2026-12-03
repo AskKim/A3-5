@@ -73,8 +73,10 @@ npm run verify:merge-integrity
 ```
 
 Then merge `origin/main` again and land. If the deletion was intended — a real removal, not a merge
-accident — add the merge to `allowedDrops` in `scripts/merge-integrity.json` with the reason. The
-list may shrink; an entry that no longer corresponds to a dropping merge fails the gate.
+accident — add the merge to `allowedDrops` in `scripts/merge-integrity.json` with the reason. An
+entry also fits a drop another chat still owns: name that chat and what it has to re-land, so the
+loss is recorded instead of adopted by a branch that does not own the feature. The list may shrink;
+an entry that no longer corresponds to a dropping merge fails the gate.
 
 ### Landings must merge, not overwrite
 

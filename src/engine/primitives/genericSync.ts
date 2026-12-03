@@ -106,18 +106,21 @@ export function compareSameEntityGenericSyncOperations<TEntityType extends strin
   a: GenericSyncOperation<TEntityType>,
   b: GenericSyncOperation<TEntityType>
 ): number {
-  if (
-    a.entity_type === b.entity_type &&
-    a.entity_uuid === b.entity_uuid &&
-    typeof a.record_rev === 'number' &&
-    Number.isFinite(a.record_rev) &&
-    typeof b.record_rev === 'number' &&
-    Number.isFinite(b.record_rev) &&
-    a.record_rev !== b.record_rev
-  ) {
-    return a.record_rev - b.record_rev;
+  if (a.entity_type === b.entity_type && a.entity_uuid === b.entity_uuid) {
+    // One key, not two: a revision-bearing operation outranks a rev-less one (revisions only exist
+    // on operations written after the record-revision feature, so a rev-less operation is older by
+    // construction), and equal revisions fall through to the timestamp/counter/device order. Mixing
+    // "compare revisions when both carry one" with "compare timestamps otherwise" is not a total
+    // order — it cycles — and a cycling comparator makes the merge outcome depend on arrival order.
+    const revA = revisionKey(a.record_rev);
+    const revB = revisionKey(b.record_rev);
+    if (revA !== revB) return revA < revB ? -1 : 1;
   }
   return compareGenericSyncOperations(a, b);
+}
+
+function revisionKey(rev: unknown): number {
+  return typeof rev === 'number' && Number.isFinite(rev) ? rev : Number.NEGATIVE_INFINITY;
 }
 
 /**
