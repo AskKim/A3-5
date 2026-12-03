@@ -4100,4 +4100,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The pair pins both halves of the fix: the message names the unresolvable cutoff, and it states that the merge audit never ran — the difference between a skip and a pass.',
   'IMP-615#src/domain/__tests__/mergeIntegrityAudit.test.ts#1':
     'The test name is the contract it holds: a full clone with a cutoff that does not resolve must fail, not skip to a pass.',
+  'IMP-616#scripts/lib/merge-integrity.ts#1':
+    'The pair pins the diagnosis and its consequence: the message names the ancestry failure, and it states that no exemption is stale — which is the half whose absence produced the advice to delete live entries.',
+  'IMP-616#src/domain/__tests__/mergeIntegrityAudit.test.ts#1':
+    'The test name is the harm in one line: a ref older than the cutoff must not turn recorded exemptions into stale ones.',
 };

@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (579)
+## Logged Improvements (580)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3668,4 +3668,10 @@ Status:     active
 Id:         IMP-615
 Why:        A settings mistake must not look like a clean history: otherwise the run that thinks it proved main proved nothing, and the loss it was meant to catch stays invisible.
 Changed:    `scripts/lib/merge-integrity.ts`, `src/domain/__tests__/mergeIntegrityAudit.test.ts`, `src/domain/improvements/claims/IMP-615.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — An Older Ref Does Not Make Every Merge-Audit Exemption Stale
+Id:         IMP-616
+Why:        A guard that answers a question you did not ask, with advice that removes the guard, is more dangerous than one that says it cannot answer.
+Changed:    `scripts/lib/merge-integrity.ts`, `src/domain/__tests__/mergeIntegrityAudit.test.ts`, `src/domain/improvements/claims/IMP-616.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
 Status:     active

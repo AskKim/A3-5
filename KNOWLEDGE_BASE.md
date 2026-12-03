@@ -113,14 +113,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1675 TypeScript/TSX/CSS files, 270,453 lines.
+- **Source files:** 1677 TypeScript/TSX/CSS files, 270,522 lines.
 - **Tests:** 475 test files, 121,150 lines, run by Vitest.
-- **Module split:** 1675 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1604 content-specific modules.
+- **Module split:** 1677 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1606 content-specific modules.
 - **npm scripts:** 79 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1221 | 118,011 |
+| `src/domain/` | 1223 | 118,080 |
 | `src/components/` | 239 | 88,551 |
 | `src/storage/` | 37 | 19,824 |
 | `src/hooks/` | 65 | 17,889 |
@@ -143,14 +143,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 2.2% |
 | Non-content features (`src/features/`) | 22 | 1.3% |
 | Reusable utilities (`src/utils/`) | 12 | 0.7% |
-| Domain engines (`src/domain/`) | 1221 | 72.9% |
+| Domain engines (`src/domain/`) | 1223 | 72.9% |
 | App composition (`src/app/`) | 37 | 2.2% |
 | Storage adapters (`src/storage/`) | 37 | 2.2% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 65 | 3.9% |
 | UI screens (`src/components/`) | 239 | 14.3% |
 | Root entry & styles (`src/`) | 4 | 0.2% |
-| **Total** | 1675 | 100% |
+| **Total** | 1677 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1317,10 +1317,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 511 entries and renders 458 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 512 entries and renders 459 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-03 | An Older Ref Does Not Make Every Merge-Audit Exemption Stale |
 | 2026-12-03 | A Missing Merge-Audit Cutoff Is A Failure, Not A Skip |
 | 2026-12-03 | The Merge Audit Names A Ref It Cannot Read Instead Of Passing |
 | 2026-12-03 | The Merge-Integrity Arm That Catches A Reverted Fix Is Now Tested |
@@ -1332,7 +1333,6 @@ The registry holds 511 entries and renders 458 contract-shaped, dated ledger ent
 | 2026-12-03 | The Feed Ledger Screen Is A Composition Shell Over Named Panels |
 | 2026-12-03 | The Pipeline Refusals And The Persistence Layer Are Tested |
 | 2026-12-03 | A Chat-Shaped Claim Label Is Traced To Its Branch Whatever Kind Says |
-| 2026-12-03 | Clearing A Species Calendar Code Reaches The Stored Spelling |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 
