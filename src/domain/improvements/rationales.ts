@@ -4088,4 +4088,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The notice rows, the file-action error and the blocked-print banner are the only feedback a failed export gives.',
   'IMP-611#src/components/print-preview/PreviewStage.tsx#1':
     'The stage is the sandboxed frame itself; without the srcDoc binding and the scroll containment the preview shows nothing usable.',
+  'IMP-613#scripts/lib/merge-integrity.ts#1':
+    'The two arms are the gate’s whole verdict on a lost landing — a kept pre-fix copy and an entry that no longer excuses anything — so the test runs both rather than trusting the file to keep them.',
+  'IMP-613#src/domain/__tests__/mergeIntegrityAudit.test.ts#1':
+    'The test’s first case is the shape that actually bit main: the other side never touched the file, the branch fixed it, and the merge kept the other copy with no conflict to resolve.',
 };

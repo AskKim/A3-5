@@ -339,8 +339,8 @@ did not receive `GOA` either — the write deleted first and normalization then 
    the pre-fix copy of both files, so a landed repair was undone without a conflict. Restored from
    `5a0dae26` in this pass (byte-identical again at the stamp, 11 tests green) and
    recorded here so the next cycle knows to re-check this file after any merge that touches
-   `BreedingScreen`. `verify:merge-integrity` passed throughout, because it audits only the merges
-   named in its own list — widening that audit is left as a tooling item.
+   `BreedingScreen`. `verify:merge-integrity` passed throughout; its audit does cover every merge since
+   its cutoff, but the arm had no test until IMP-613 (see *Forward work at `b621c9c2`*).
 
 3. **A retired register section left its own render test red at the tip (medium).** `1e33ddb4` fails
    `verify:coverage`: `humanAttentionRegister.ts` no longer publishes the *What the agents are doing*
@@ -392,6 +392,45 @@ Deferred, as product decisions: which species keeps a contested code when two sa
 now refuses rather than sorts), and whether the editor should block the save visibly instead of leaving
 the field to fall back to the existing code on blur. The a11y/contrast/reflow/browser-floor guarantees
 are gate-checked here; `verify:reflow-browser` needs Chromium and was not run in this pass.
+
+### Forward work at `b621c9c2`: the merge-integrity arm is now proved
+
+The previous pass closed with a tooling item: *`verify:merge-integrity` audits only the merges named in
+its own list, so widening that audit is left as a tooling item.* Re-reading `scripts/verify-merge-integrity.ts`
+at `b621c9c2` corrected that: it audits **every** merge reachable from the checked ref and not from
+`config.cutoff` (`git rev-list --merges <ref> ^<cutoff>`), and `allowedDrops` excuses paths, never a
+merge. What was actually missing is proof: the script read its config and called `process.exit` at
+module scope, so no test could drive a single arm, and the arm that catches a quietly reverted fix — a
+file that changed on one side only, which the merge kept at the other side's copy — had never been run
+in either direction. That arm is the one this campaign needed when `55a5adbf` lost the calendar-code
+guard.
+
+- **Red witness (executed at `b621c9c2`).** `src/domain/__tests__/mergeIntegrityAudit.test.ts` was
+  written first against `scripts/lib/merge-integrity.ts`, which did not exist: vitest reported the file
+  as `FAIL … Tests no tests` with the unresolved import, i.e. the arm could not be exercised at all.
+- **Fix (IMP-613).** The analysis moved to `scripts/lib/merge-integrity.ts` as
+  `analyzeMergeIntegrity({ root, ref, config })`; `scripts/verify-merge-integrity.ts` is now the thin
+  CLI (config, ref, printing, exit) with byte-identical output. The test builds three throwaway git
+  repositories: a branch that lands the fix and a `main` that only adds an unrelated file, merged so
+  the merge keeps `main`'s copy (the gate must name the merge and `src/guard.ts`); the same merge with
+  an `allowedDrops` entry naming that path (clean, and the entry must not read as stale); and a merge
+  that carries the fix (clean). 3 tests green, and the whole file is green inside `verify:coverage`.
+- **The CLI's contract is unchanged, measured both ways on this tree.** `npm run verify:merge-integrity`
+  prints the same PASS line on this repository; in a throwaway repo with `mustExist: ["src/nope.ts"]`
+  it still fails with `restored path is missing from the tree: src/nope.ts` and exit 1.
+- **Deliberately not widened.** Adding files *both* sides changed (a conflict resolution that keeps
+  one side) was measured on this history first: 219 keeps per sweep, mostly deliberate render and
+  registry merges. It would need an exemption story before it could be a gate, so it is recorded here
+  rather than implemented.
+
+Also re-proved at `b621c9c2`, by execution: the guard in `calendarImportSettings.ts` is present and its
+suite is 11 green; `withSpeciesCalendarCode({Rabbit:'RAB', Goat:'GOA'}, 'Rabbit', 'GOA')` returns both
+entries (`{"Goat":"GOA","Rabbit":"RAB"}`), the lowercase form too, a free code still writes and a clear
+still clears; `parsePlanClaim` still accepts a slug label and a `c<six hex>` label with the branch it
+names (kind omitted or `chat`), refuses the absent/`main`/mismatched branch, refuses `kind: 'project'`
+on a chat-shaped label and `kind: 'chat'` on a slug, and refuses a non-string branch; a live
+`ca8c2a4` branch resolves while a mismatched one is refused; `touch`/`release --mine c123456` still
+refuse a plan held by `ca8c2a4` and `reconcile` rebuilds a clobbered `held_by` in one pass.
 
 ### Still open, and the next entry points
 
