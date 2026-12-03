@@ -113,15 +113,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1566 TypeScript/TSX/CSS files, 259,332 lines.
+- **Source files:** 1577 TypeScript/TSX/CSS files, 261,315 lines.
 - **Tests:** 446 test files, 114,661 lines, run by Vitest.
-- **Module split:** 1566 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1495 content-specific modules.
+- **Module split:** 1577 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1506 content-specific modules.
 - **npm scripts:** 78 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1184 | 115,018 |
-| `src/components/` | 167 | 80,638 |
+| `src/domain/` | 1186 | 115,186 |
+| `src/components/` | 176 | 82,453 |
 | `src/storage/` | 37 | 19,784 |
 | `src/hooks/` | 65 | 17,840 |
 | `src/engine/` | 37 | 11,978 |
@@ -140,17 +140,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 37 | 2.4% |
+| Engine foundation (`src/engine/`) | 37 | 2.3% |
 | Non-content features (`src/features/`) | 22 | 1.4% |
 | Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1184 | 75.6% |
-| App composition (`src/app/`) | 37 | 2.4% |
-| Storage adapters (`src/storage/`) | 37 | 2.4% |
+| Domain engines (`src/domain/`) | 1186 | 75.2% |
+| App composition (`src/app/`) | 37 | 2.3% |
+| Storage adapters (`src/storage/`) | 37 | 2.3% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 65 | 4.2% |
-| UI screens (`src/components/`) | 167 | 10.7% |
+| State hooks (`src/hooks/`) | 65 | 4.1% |
+| UI screens (`src/components/`) | 176 | 11.2% |
 | Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1566 | 100% |
+| **Total** | 1577 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1142,8 +1142,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.3` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.83.0` | 119 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 207 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.83.0` | 128 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 216 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 16 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 6 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1316,10 +1316,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 493 entries and renders 440 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 494 entries and renders 441 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-03 | The Settings And Sync Screen Is A Composition Shell Over Named Panels |
 | 2026-12-03 | The Developer Console Is A Composition Shell Over Named Panels |
 | 2026-12-03 | A Calendar Can Be Read Back In, Matched By Species Code, And Reviewed Before Anything Is Written |
 | 2026-12-03 | The Herd-Facing Screens Are Tested Through Their Remaining Flows |
@@ -1331,7 +1332,6 @@ The registry holds 493 entries and renders 440 contract-shaped, dated ledger ent
 | 2026-12-03 | Date Arithmetic Refuses A Non-Finite Day Offset |
 | 2026-12-03 | The Full Sweep Drives The Launcher Instead Of Previewing It |
 | 2026-12-03 | Repair Workspace Survives A Photo Row With No Timestamp |
-| 2026-12-02 | A Landing Merge That Drops Landed Files Fails The Gate |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 

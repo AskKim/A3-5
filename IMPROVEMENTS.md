@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (561)
+## Logged Improvements (562)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3560,4 +3560,10 @@ Status:     active
 Id:         IMP-596
 Why:        The decomposition row listed DevelopmentScreen as the next 2,000+ component, and it was the only one whose regions were already separated by comments rather than entangled state: four workspaces behind a tab switcher, a header, a telemetry…
 Changed:    `src/components/DevelopmentScreen.tsx`, `src/components/development/DevelopmentHeader.tsx`, `src/components/development/HostTelemetryStrip.tsx`, `src/components/development/CapabilityMatrix.tsx`, `src/components/development/ConsoleWorkspaceTabs.tsx`, `src/components/development/StorageWorkspace.tsx`, `src/components/development/RuntimeSyncWorkspace.tsx`, `src/components/development/LogsSupportWorkspace.tsx`, `src/components/development/MaintenanceWorkspace.tsx`, `src/components/development/developmentTypes.ts`, `src/components/development/runtimeBrowserMatrix.ts`, `src/components/__tests__/developmentPanels.render.test.tsx`, `src/components/__tests__/runtimeBrowserMatrix.test.ts`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-596.json`, `src/domain/improvements/entries/imp-596.ts`, `src/domain/improvements/prose/imp-596.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Settings And Sync Screen Is A Composition Shell Over Named Panels
+Id:         IMP-597
+Why:        The decomposition row listed SettingsAndSyncScreen as the largest remaining component at ~3,042 lines, and it was the one screen whose sections were already delimited by comments and a `subunitOpen` map: an overview plus six named subunits…
+Changed:    `src/components/SettingsAndSyncScreen.tsx`, `src/components/settings-sync/SettingsOverviewPanel.tsx`, `src/components/settings-sync/IdentitySection.tsx`, `src/components/settings-sync/SpeciesStandardsSection.tsx`, `src/components/settings-sync/StorageMemorySection.tsx`, `src/components/settings-sync/AppearanceSection.tsx`, `src/components/settings-sync/CalendarSection.tsx`, `src/components/settings-sync/BackupInstallShortcutsSection.tsx`, `src/components/settings-sync/settingsSyncTypes.tsx`, `src/components/settings-sync/useSettingsSyncBindings.tsx`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-597.json`, `src/domain/improvements/entries/imp-597.ts`, `src/domain/improvements/prose/imp-597.ts`, `IMPROVEMENTS.md`
 Status:     active

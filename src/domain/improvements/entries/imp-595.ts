@@ -84,7 +84,7 @@ export const IMP_595: ImprovementEntry = {
       requiredSubstrings: ['Show every calendar entry', 'rowConfirmedDam'],
     },
     {
-      filePath: 'src/components/SettingsAndSyncScreen.tsx',
+      filePath: 'src/components/settings-sync/CalendarSection.tsx',
       requiredSubstrings: ['Calendar import codes', 'withSpeciesCalendarCode'],
     },
   ],
