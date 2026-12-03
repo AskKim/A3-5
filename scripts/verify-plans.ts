@@ -34,6 +34,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  PLAN_CHAT_LABEL,
   PLAN_HOLD_LABEL,
   PLAN_HOLD_QUIET_HOURS,
   childClaimProblem,
@@ -77,6 +78,7 @@ const held: { file: string; label: string }[] = [];
 const expiring: { file: string; label: string; hoursLeft: number }[] = [];
 const quiet: { file: string; label: string; ageHours: number }[] = [];
 const workedUnclaimed: { file: string; touchedHoursAgo: number }[] = [];
+const legacyLabels: { file: string; label: string }[] = [];
 const claims = new Map<string, PlanClaim>();
 const openPlans = new Set<string>();
 
@@ -194,6 +196,11 @@ if (!fs.existsSync(PLANS_DIR)) {
       );
       continue;
     }
+    // A hold written before the c<hex6> rule keeps working: failing it would strand the chat that
+    // still has to `touch` or `release` it. It is reported instead, so the source is not hidden.
+    if (!PLAN_CHAT_LABEL.test(hold[1]) && claim?.kind !== 'project') {
+      legacyLabels.push({ file, label: hold[1] });
+    }
     const verdict = planHoldState(hold[1], claim, NOW);
     if (verdict.state === 'unclaimed') {
       problems.push(
@@ -286,4 +293,12 @@ if (open.length === 0) {
         .join(', ')} — no claim file, so the report calls it free: claim it, or confirm it is abandoned`
     );
   }
+}
+
+if (legacyLabels.length > 0) {
+  console.log(
+    `[verify:plans] LEGACY-LABEL ${legacyLabels
+      .map((entry) => `${slug(entry.file)} (${entry.label})`)
+      .join(', ')} — a hold from before the c<hex6> rule: it keeps working until released, and new holds must be c<first six hex of the chat id> or pass --project-holder`
+  );
 }

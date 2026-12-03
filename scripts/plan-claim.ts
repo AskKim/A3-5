@@ -32,8 +32,11 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  PLAN_CHAT_LABEL,
   PLAN_HOLD_LABEL,
   PLAN_HOLD_QUIET_HOURS,
+  chatLabelFromBranch,
+  planLabelKind,
   PLAN_NAME,
   holdMarkerRepair,
   holdOwnershipProblem,
@@ -271,10 +274,28 @@ function syncBeforeClaim(): void {
   }
 }
 
+/**
+ * `--mine` in any form a person types, as the label the claim stores: a full chat id or its six hex
+ * become `c<hex6>`, so a chat that pastes its id and one that types its label agree.
+ */
+function normaliseMine(raw: string): string {
+  if (/^[0-9a-f]{32}$/i.test(raw)) return `c${raw.slice(0, 6).toLowerCase()}`;
+  if (/^[0-9a-f]{6}$/i.test(raw)) return `c${raw.toLowerCase()}`;
+  return raw;
+}
+
+/**
+ * The current branch, through git rather than `.git/HEAD`: in a linked worktree `.git` is a file, so
+ * the old read failed silently and every claim there recorded no branch at all — which is also why
+ * a claim could not be checked against the chat it names.
+ */
 function branch(): string | undefined {
   try {
-    const head = fs.readFileSync(path.join(process.cwd(), '.git/HEAD'), 'utf8').trim();
-    return head.startsWith('ref: ') ? head.slice(5).replace(/^refs\/heads\//, '') : 'detached';
+    const head = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
+      cwd: process.cwd(),
+      encoding: 'utf8',
+    }).trim();
+    return head && head !== 'HEAD' ? head : undefined;
   } catch {
     return undefined;
   }
@@ -283,7 +304,7 @@ function branch(): string | undefined {
 function main(): void {
   const [command = 'list'] = args;
   const plan = flagValue('--plan');
-  const mine = flagValue('--mine');
+  const mine = normaliseMine(flagValue('--mine') ?? '');
 
   switch (command) {
     case 'claim': {
@@ -296,6 +317,23 @@ function main(): void {
       syncBeforeClaim();
       const parent = flagValue('--parent');
       const existing = newestClaim(plan);
+      // A label that names a chat must be this chat's, so the hold traces to one branch. A slug is
+      // only for a project-level holder, or for renewing a hold that predates the rule: refusing
+      // those would strand another chat mid-run on a label its own `touch` still needs.
+      const legacyHolder = existing?.label === mine && !PLAN_CHAT_LABEL.test(mine);
+      if (PLAN_CHAT_LABEL.test(mine)) {
+        const expected = chatLabelFromBranch(branch());
+        if (expected && expected !== mine) {
+          fail(
+            `--mine ${mine} is not this chat: ${branch()} is ${expected}. A chat holds as c<first six hex of its chat id>, so the hold maps to one branch`
+          );
+        }
+      } else if (!args.includes('--project-holder') && !legacyHolder) {
+        fail(
+          '--mine must be c<first six hex of the chat id> (the six hex in this chat\u2019s freebuff/<chat id> branch); a project-level holder passes --project-holder with a kebab slug'
+        );
+      }
+      const kind = legacyHolder ? (existing?.kind ?? 'legacy') : planLabelKind(mine);
       const verdict = resolveClaim(existing, mine, Date.now());
       if (verdict.action === 'refuse') {
         fail(
@@ -339,6 +377,7 @@ function main(): void {
         writeClaim(parent, {
           plan: parent,
           label: mine,
+          kind,
           claimedAt: parentVerdict.action === 'renew' && parentExisting ? parentExisting.claimedAt : now,
           heartbeatAt: now,
           ...(branch() ? { branch: branch() as string } : {}),
@@ -357,6 +396,7 @@ function main(): void {
       const claim: PlanClaim = {
         plan,
         label: mine,
+        kind,
         claimedAt: verdict.action === 'renew' && existing ? existing.claimedAt : now,
         heartbeatAt: now,
         ...(branch() ? { branch: branch() as string } : {}),

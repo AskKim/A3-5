@@ -3895,4 +3895,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A crash log is read by support and shipped in a backup, so the capture, redaction, rotation and storage-unavailable arms are pinned on the entry a reader gets and on nothing sensitive being written.',
   'IMP-598#src/domain/__tests__/backupArchiveBranches.test.ts#1':
     'An archive that opens successfully and restores the wrong herd is worse than one that refuses, so the validation, encryption-metadata, photo-entry and corrupt-archive arms are pinned on the contents and the refusal message.',
+  'IMP-600#scripts/pre-merge-check.ts#1':
+    'The render pass exists so the gates judge a mergeable tree; it must not also excuse a landing commit that carries the pre-merge render, so the stale paths are named instead of silently rebuilt.',
+  'IMP-600#src/domain/__tests__/postGitMergeHook.test.ts#1':
+    'The hook and the check are two halves of one hole — the hook must render the knowledge base and the check must refuse a tree without it — so the shell script is driven in a throwaway repository rather than asserted by reading it.',
 };
