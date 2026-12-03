@@ -543,6 +543,10 @@ was re-labelled to get here. Measured against the configured floors:
 | `src/hooks/` | 86.85 | 71.84 | 79.82 | 88.68 | 85/70/78/87 PASS |
 | `src/engine/` | 86.64 | 76.52 | 91.40 | 89.24 | 85/75/90/88 PASS |
 
+Those four chunks ran on this branch's tip before the final sync merge; the merged tip re-ran
+`verify:gates`, `build`, `verify:chunks` and `verify:hidden-omission` green afterwards, and the
+coverage floor itself was not re-measured across that last merge — CI owns it on `main`.
+
 The Kotlin changes are **statically verified only**: `verify:android` passes (20 wrapper checks) and
 no APK or Kotlin compile is possible on this host (no `kotlinc`, no JDK 17, no Android SDK), so the
 bounded-share path and the three panel entry points need one click-through on a machine with the SDK
