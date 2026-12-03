@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (567)
+## Logged Improvements (568)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3596,4 +3596,10 @@ Status:     active
 Id:         IMP-603
 Why:        A keeper who restores an old backup cannot clear or change a species calendar code: the field looks empty or changed, the save reports success, and the importer keeps matching the code the keeper just removed.
 Changed:    `src/domain/calendarImportSettings.ts`, `src/domain/__tests__/calendarImportSettings.test.ts`, `src/domain/improvements/claims/IMP-603.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — A Chat-Shaped Claim Label Is Traced To Its Branch Whatever Kind Says
+Id:         IMP-604
+Why:        A chat that wants a plan without being traced to its branch simply omits one optional field, and the gate agrees — so the hold that was supposed to map to exactly one branch maps to none, and the next collision is unexplained.
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `src/domain/improvements/claims/IMP-604.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
 Status:     active
