@@ -1,0 +1,532 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Breeding calendar flows: the month grid and its navigation, the bred/due/birth/wean markers,
+ * the KPI strip, the selected-day inspector, the moon and holiday toggles, and the opt-in weather
+ * drawer's enable, unit, manual-coordinate, search, refresh and strip paths.
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BreedingCalendarPanel } from '../BreedingCalendarPanel';
+import {
+  DEFAULT_WEATHER_FORECAST_SETTINGS,
+  todayDateIso,
+  type Animal,
+  type BreedingRecord,
+  type ShowEvent,
+  type SpeciesProfile,
+  type WorkspaceSettings,
+  type WorkspaceTask,
+} from '../../domain/models';
+import { makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import type { WeatherForecastBundle } from '../../domain/breedingCalendar';
+
+const weatherMocks = vi.hoisted(() => ({
+  readCached: vi.fn(),
+  isFresh: vi.fn(),
+  fetchForecast: vi.fn(),
+  searchLocations: vi.fn(),
+}));
+
+vi.mock('../../app/ports/weatherForecast', () => ({
+  readCachedWeatherForecast: (...args: unknown[]) => weatherMocks.readCached(...args),
+  isWeatherCacheFresh: (...args: unknown[]) => weatherMocks.isFresh(...args),
+  fetchWeeklyWeatherForecast: (...args: unknown[]) => weatherMocks.fetchForecast(...args),
+  searchWeatherLocations: (...args: unknown[]) => weatherMocks.searchLocations(...args),
+}));
+
+const TODAY = todayDateIso();
+const [YEAR, MONTH] = TODAY.split('-').map(Number);
+
+function dateOn(day: number): string {
+  return `${YEAR}-${String(MONTH).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+const species: SpeciesProfile = makeSpeciesProfile('Rabbit');
+
+const dam: Animal = {
+  id: 'a-dam',
+  name: 'Daisy',
+  species: 'Rabbit',
+  sex: 'Female',
+  breed: 'New Zealand',
+  variety: 'White',
+  tattoo: 'D1',
+  genotypeRaw: '',
+  createdAt: TODAY,
+  updatedAt: TODAY,
+} as Animal;
+
+const sire: Animal = {
+  id: 'a-sire',
+  name: 'Buck',
+  species: 'Rabbit',
+  sex: 'Male',
+  breed: 'New Zealand',
+  variety: 'White',
+  tattoo: 'S1',
+  genotypeRaw: '',
+  createdAt: TODAY,
+  updatedAt: TODAY,
+} as Animal;
+
+function breeding(overrides: Partial<BreedingRecord> = {}): BreedingRecord {
+  return {
+    id: 'b1',
+    species: 'Rabbit',
+    sireId: sire.id,
+    damId: dam.id,
+    sireName: sire.name,
+    damName: dam.name,
+    bredDateIso: dateOn(2),
+    expectedDueDateIso: dateOn(24),
+    actualBirthDateIso: '',
+    projectedCoiPercent: 0,
+    liveCount: 0,
+    stillbornCount: 0,
+    fosteredCount: 0,
+    weanedCount: 0,
+    offspringCreated: false,
+    status: 'Bred',
+    notes: '',
+    createdAt: `${TODAY}T00:00:00.000Z`,
+    updatedAt: `${TODAY}T00:00:00.000Z`,
+    ...overrides,
+  };
+}
+
+function task(overrides: Partial<WorkspaceTask> = {}): WorkspaceTask {
+  return {
+    id: 't1',
+    species: 'Rabbit',
+    title: 'Nestbox check',
+    category: 'Nestbox',
+    priority: 'High',
+    dueDateIso: dateOn(12),
+    linkedAnimalId: dam.id,
+    linkedAnimalName: dam.name,
+    linkedBreedingId: '',
+    completed: false,
+    createdAt: TODAY,
+    updatedAt: TODAY,
+    ...overrides,
+  };
+}
+
+function show(overrides: Partial<ShowEvent> = {}): ShowEvent {
+  return {
+    id: 's1',
+    species: 'Rabbit',
+    name: 'Spring Classic',
+    location: 'Fairgrounds',
+    sanctioningBody: 'ARBA',
+    eventDateIso: dateOn(15),
+    entryDeadlineIso: '',
+    enteredAnimalIds: [dam.id],
+    notes: '',
+    createdAt: TODAY,
+    updatedAt: TODAY,
+    ...overrides,
+  };
+}
+
+function weatherSettings(overrides: Partial<WorkspaceSettings> = {}): WorkspaceSettings {
+  return {
+    id: 'default',
+    workspaceName: 'Meadowbrook Rabbitry',
+    breederName: 'Breeder',
+    preferredUnit: 'lbs_oz',
+    defaultSpecies: 'Rabbit',
+    weatherForecast: { ...DEFAULT_WEATHER_FORECAST_SETTINGS },
+    ...overrides,
+  } as WorkspaceSettings;
+}
+
+function bundle(overrides: Partial<WeatherForecastBundle> = {}): WeatherForecastBundle {
+  return {
+    fetchedAtIso: `${TODAY}T06:30:00.000Z`,
+    locationLabel: 'Copper Creek',
+    latitude: 44.5,
+    longitude: -72.9,
+    days: [
+      {
+        dateIso: dateOn(5),
+        tempMaxC: 10,
+        tempMinC: 0,
+        precipitationProbabilityMax: 40,
+        weatherCode: 3,
+        label: 'Overcast',
+        iconEmoji: '☁️',
+      },
+      {
+        dateIso: dateOn(6),
+        tempMaxC: 20,
+        tempMinC: 5,
+        precipitationProbabilityMax: null,
+        weatherCode: 0,
+        label: 'Clear Sky',
+        iconEmoji: '☀️',
+      },
+    ],
+    ...overrides,
+  };
+}
+
+function renderPanel(options: {
+  breedings?: BreedingRecord[];
+  tasks?: WorkspaceTask[];
+  shows?: ShowEvent[];
+  settings?: WorkspaceSettings;
+  onUpdateSettings?: (patch: Partial<WorkspaceSettings>) => Promise<void> | void;
+} = {}) {
+  const onUpdateSettings = options.onUpdateSettings ?? vi.fn();
+  render(
+    <BreedingCalendarPanel
+      speciesProfile={species}
+      breedings={options.breedings ?? [breeding()]}
+      tasks={options.tasks ?? [task()]}
+      shows={options.shows ?? [show()]}
+      animals={[dam, sire]}
+      settings={options.settings ?? weatherSettings()}
+      onUpdateSettings={onUpdateSettings}
+    />
+  );
+  return { onUpdateSettings };
+}
+
+beforeEach(() => {
+  weatherMocks.readCached.mockReturnValue(null);
+  weatherMocks.isFresh.mockReturnValue(true);
+  weatherMocks.fetchForecast.mockResolvedValue({
+    bundle: null,
+    source: 'offline',
+    message: 'You are offline — showing the last saved forecast.',
+  });
+  weatherMocks.searchLocations.mockResolvedValue({ results: [], offline: false });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+describe('BreedingCalendarPanel month grid', () => {
+  it('renders the header, weekday row and month KPI counts', () => {
+    renderPanel();
+
+    expect(screen.getByRole('heading', { name: /Rabbit Breeding & Moon Calendar/i })).toBeTruthy();
+    for (const day of ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']) {
+      expect(screen.getByText(day)).toBeTruthy();
+    }
+    const kpi = screen.getByText(/Month Events:/).closest('span');
+    expect(kpi?.textContent).toContain('4');
+    expect(screen.getByText(/^Due:/).textContent).toContain('1');
+    expect(screen.getByText(/^Kindlings:/).textContent).toContain('0');
+    expect(screen.getByText(/^Chores:/).textContent).toContain('1');
+    expect(screen.getByText(/^Shows:/).textContent).toContain('1');
+  });
+
+  it('prints the bred, due, chore and show events on their days', () => {
+    renderPanel();
+
+    expect(screen.getByText('Bred: Daisy × Buck')).toBeTruthy();
+    expect(screen.getByText('Due (Kindling): Daisy × Buck')).toBeTruthy();
+    expect(screen.getByText('Nestbox check')).toBeTruthy();
+    expect(screen.getByText('Show: Spring Classic')).toBeTruthy();
+  });
+
+  it('collapses a busy day to two events and a more-count', () => {
+    renderPanel({
+      tasks: [
+        task({ id: 't1', title: 'Nestbox check', dueDateIso: dateOn(9) }),
+        task({ id: 't2', title: 'Weigh kits', category: 'Care', dueDateIso: dateOn(9) }),
+        task({ id: 't3', title: 'Palpate doe', category: 'Palpation', dueDateIso: dateOn(9) }),
+        task({ id: 't4', title: 'Clean cages', category: 'Care', dueDateIso: dateOn(9) }),
+      ],
+      breedings: [],
+      shows: [],
+    });
+
+    expect(screen.getByText('+2 more')).toBeTruthy();
+  });
+
+  it('moves a month at a time and returns to today', () => {
+    renderPanel();
+    const nav = screen.getByRole('group', { name: 'Calendar month navigation' });
+    const readMonth = () => within(nav).getByText(/\w+ \d{4}/).textContent;
+    const initialLabel = readMonth();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
+    expect(readMonth()).not.toBe(initialLabel);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
+    expect(readMonth()).toBe(initialLabel);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }));
+    expect(readMonth()).toBe(initialLabel);
+  });
+
+  it('shows the selected day schedule and an empty-day sentence', () => {
+    renderPanel();
+
+    fireEvent.click(screen.getByRole('button', { name: /^12/ }));
+    const aside = screen.getByRole('complementary', { name: 'Selected day details' });
+    expect(within(aside).getByText('Workspace Schedule (1)')).toBeTruthy();
+    expect(within(aside).getByText('Nestbox check')).toBeTruthy();
+    expect(within(aside).getByText('Nestbox · Daisy')).toBeTruthy();
+
+    const emptyDay = Math.min(28, 20);
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${emptyDay}`) }));
+    expect(
+      within(aside).getByText(
+        'No rabbit breeding events, tasks, or shows scheduled on this date.'
+      )
+    ).toBeTruthy();
+  });
+
+  it('marks a completed chore as done while keeping its title', () => {
+    renderPanel({ tasks: [task({ completed: true })] });
+    fireEvent.click(screen.getByRole('button', { name: /^12/ }));
+
+    const aside = screen.getByRole('complementary', { name: 'Selected day details' });
+    expect(within(aside).getByText('Nestbox check')).toBeTruthy();
+  });
+
+  it('toggles moon phases and holidays off the grid', () => {
+    renderPanel();
+    const moon = screen.getByRole('button', { name: /Moon Phases/ });
+    const holidays = screen.getByRole('button', { name: /Holidays/ });
+    expect(moon.getAttribute('aria-pressed')).toBe('true');
+
+    fireEvent.click(moon);
+    expect(moon.getAttribute('aria-pressed')).toBe('false');
+    expect(screen.queryByText(/% lit · Day/)).toBeNull();
+
+    fireEvent.click(holidays);
+    expect(holidays.getAttribute('aria-pressed')).toBe('false');
+  });
+});
+
+describe('BreedingCalendarPanel weather drawer', () => {
+  it('opens the opt-in drawer and enables weather through the settings writer', async () => {
+    const { onUpdateSettings } = renderPanel();
+
+    fireEvent.click(screen.getByRole('button', { name: /Weather Opt-In/ }));
+    expect(screen.getByText(/Optional Online 7-Day Weather Strip/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Enable Weather' }));
+    await waitFor(() =>
+      expect(onUpdateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          weatherForecast: expect.objectContaining({ enabled: true }),
+        }),
+        { silent: false }
+      )
+    );
+  });
+
+  it('writes the temperature unit silently', async () => {
+    const { onUpdateSettings } = renderPanel();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Weather Opt-In' }));
+    fireEvent.click(screen.getByRole('button', { name: '°C' }));
+
+    await waitFor(() =>
+      expect(onUpdateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          weatherForecast: expect.objectContaining({ temperatureUnit: 'C' }),
+        }),
+        { silent: true }
+      )
+    );
+  });
+
+  it('refuses an out-of-range latitude and longitude in the manual form', () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Weather Opt-In' }));
+
+    fireEvent.change(screen.getByLabelText('Latitude'), { target: { value: '120' } });
+    fireEvent.change(screen.getByLabelText('Longitude'), { target: { value: '10' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Enter a valid latitude between -90 and 90.'
+    );
+
+    fireEvent.change(screen.getByLabelText('Latitude'), { target: { value: '44' } });
+    fireEvent.change(screen.getByLabelText('Longitude'), { target: { value: '200' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Enter a valid longitude between -180 and 180.'
+    );
+  });
+
+  it('saves manual coordinates and falls back to a coordinate label', async () => {
+    const { onUpdateSettings } = renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Weather Opt-In' }));
+
+    fireEvent.change(screen.getByLabelText('Latitude'), { target: { value: '45' } });
+    fireEvent.change(screen.getByLabelText('Longitude'), { target: { value: '-72' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(onUpdateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          weatherForecast: expect.objectContaining({
+            enabled: true,
+            locationLabel: '45.00, -72.00',
+            latitude: 45,
+            longitude: -72,
+          }),
+        }),
+        { silent: false }
+      )
+    );
+    await waitFor(() => expect(weatherMocks.fetchForecast).toHaveBeenCalled());
+  });
+
+  it('disables weather and refreshes a saved location through the port', async () => {
+    const settings = weatherSettings({
+      weatherForecast: {
+        enabled: true,
+        locationLabel: 'Copper Creek',
+        latitude: 44.5,
+        longitude: -72.9,
+        temperatureUnit: 'F',
+      },
+    });
+    const { onUpdateSettings } = renderPanel({ settings });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    await waitFor(() =>
+      expect(weatherMocks.fetchForecast).toHaveBeenCalledWith({
+        latitude: 44.5,
+        longitude: -72.9,
+        locationLabel: 'Copper Creek',
+        forceRefresh: true,
+      })
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Disable Weather' }));
+    await waitFor(() =>
+      expect(onUpdateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          weatherForecast: expect.objectContaining({ enabled: false }),
+        }),
+        { silent: false }
+      )
+    );
+  });
+
+  it('lists a searched city and applies it to the forecast settings', async () => {
+    weatherMocks.searchLocations.mockResolvedValue({
+      results: [{ label: 'Madison, WI', latitude: 43.07, longitude: -89.4 }],
+      offline: false,
+    });
+    weatherMocks.fetchForecast.mockResolvedValue({
+      bundle: bundle(),
+      source: 'live',
+      message: 'Live 7-day forecast updated.',
+    });
+    const { onUpdateSettings } = renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Weather Opt-In' }));
+
+    fireEvent.change(screen.getByPlaceholderText(/Madison, WI or Columbus, OH/), {
+      target: { value: 'Madison' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    const result = await screen.findByText('Madison, WI');
+    expect(screen.getByText('43.07, -89.40')).toBeTruthy();
+    fireEvent.click(result);
+
+    await waitFor(() =>
+      expect(onUpdateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          weatherForecast: expect.objectContaining({
+            enabled: true,
+            locationLabel: 'Madison, WI',
+            latitude: 43.07,
+            longitude: -89.4,
+          }),
+        }),
+        { silent: false }
+      )
+    );
+    expect(await screen.findByText('Live 7-day forecast updated.')).toBeTruthy();
+  });
+
+  it('shows the search port error instead of a result list', async () => {
+    weatherMocks.searchLocations.mockResolvedValue({
+      results: [],
+      offline: false,
+      error: 'Enter at least 2 characters to search.',
+    });
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Weather Opt-In' }));
+
+    fireEvent.change(screen.getByPlaceholderText(/Madison, WI or Columbus, OH/), {
+      target: { value: 'M' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+
+    expect(
+      (await screen.findByRole('alert')).textContent
+    ).toBe('Enter at least 2 characters to search.');
+  });
+
+  it('renders the cached 7-day strip with temperatures and the day inspector weather', () => {
+    weatherMocks.readCached.mockReturnValue(bundle());
+    const settings = weatherSettings({
+      weatherForecast: {
+        enabled: true,
+        locationLabel: 'Copper Creek',
+        latitude: 44.5,
+        longitude: -72.9,
+        temperatureUnit: 'F',
+      },
+    });
+    renderPanel({ settings });
+
+    expect(screen.getByText('Copper Creek')).toBeTruthy();
+    expect(screen.getByText(/Overcast/)).toBeTruthy();
+    expect(screen.getByText(/Clear Sky/)).toBeTruthy();
+    expect(screen.getByText(/Updated .* UTC/)).toBeTruthy();
+
+    const stripDay = screen.getByText(/Overcast/).closest('button');
+    expect(stripDay).not.toBeNull();
+    fireEvent.click(stripDay!);
+
+    const aside = screen.getByRole('complementary', { name: 'Selected day details' });
+    expect(within(aside).getByText('Overcast')).toBeTruthy();
+    expect(within(aside).getByText(/High .* · Low /)).toBeTruthy();
+    expect(within(aside).getByText(/40% precip/)).toBeTruthy();
+  });
+
+  it('surfaces the offline message the forecast port returns', async () => {
+    weatherMocks.fetchForecast.mockResolvedValue({
+      bundle: null,
+      source: 'offline',
+      message: 'You are offline — showing the last saved forecast.',
+    });
+    const settings = weatherSettings({
+      weatherForecast: {
+        enabled: true,
+        locationLabel: 'Copper Creek',
+        latitude: 44.5,
+        longitude: -72.9,
+        temperatureUnit: 'F',
+      },
+    });
+    renderPanel({ settings });
+
+    await waitFor(() =>
+      expect(
+        screen.getByText('You are offline — showing the last saved forecast.')
+      ).toBeTruthy()
+    );
+  });
+});

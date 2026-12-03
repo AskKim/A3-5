@@ -13,7 +13,11 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ModuleReferenceScreen } from '../ModuleReferenceScreen';
 import { APP_MODULES, CONTENT_MODULE_IDS, FRAMEWORK_MODULE_IDS } from '../../app/ModuleHider';
-import { MODULE_EVIDENCE_LABELS, MODULE_HIDE_EFFECT_LABELS } from '../../app/adminModuleReference';
+import {
+  MODULE_CHECK_LABELS,
+  MODULE_EVIDENCE_LABELS,
+  MODULE_HIDE_EFFECT_LABELS,
+} from '../../app/adminModuleReference';
 
 afterEach(cleanup);
 
@@ -49,6 +53,21 @@ describe('ModuleReferenceScreen', () => {
     expect(within(frameworkTable).getByText('csv-importer')).toBeTruthy();
     expect(within(frameworkTable).getByText('modules')).toBeTruthy();
     expect(within(contentTable).getByText('herd')).toBeTruthy();
+  });
+
+  it('names who checked a module outside its suite, AI and person side by side', () => {
+    renderReference();
+
+    const contentTable = screen.getByRole('table', {
+      name: /Content modules: screens and feature packs/i,
+    });
+    const pedigreeRow = within(contentTable).getByText('pedigree').closest('tr');
+    expect(pedigreeRow).toBeTruthy();
+    const row = within(pedigreeRow as HTMLElement);
+
+    expect(row.getByText(MODULE_CHECK_LABELS.ai)).toBeTruthy();
+    expect(row.getByText(/Codebuff/)).toBeTruthy();
+    expect(row.getByText(/primary photo/i)).toBeTruthy();
   });
 
   it('states the hide outcome and test evidence for a module, so the chart is actionable', () => {

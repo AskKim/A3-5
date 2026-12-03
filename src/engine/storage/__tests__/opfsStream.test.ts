@@ -9,20 +9,26 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  configureOpfsIdGenerator,
   flushActiveOpfsHandles,
   getActiveOpfsHandleCount,
   getActiveTempFiles,
+  getOpfsRoot,
   getOpfsSubdir,
   isOpfsQuotaError,
+  isOpfsSupported,
   isTempOpfsFileActive,
   listDirEntries,
   markTempOpfsFileActive,
+  openOpfsFileChunkWriter,
   probeOpfsRuntime,
   purgeOpfsTmp,
+  readOpfsFileBytes,
   readOpfsFileText,
   readTempOpfsFileAsBlob,
   registerOpfsDiagnosticLogger,
   releaseActiveOpfsHandles,
+  removeOpfsEntrySafe,
   removeTempOpfsFile,
   resetOpfsProbesForTests,
   safeAwaitOpfsClose,
@@ -39,6 +45,7 @@ import {
   writeTempOpfsFileStreamed,
   type OpfsDirectoryHandle,
   type OpfsFileHandle,
+  type OpfsSyncAccessHandle,
   type OpfsWritableStream,
 } from '../opfsStream';
 
@@ -131,6 +138,7 @@ const installRoot = () => {
 afterEach(() => {
   setOpfsRootResolverForTest(null);
   resetOpfsProbesForTests();
+  vi.unstubAllGlobals();
 });
 
 describe('Engine opfsStream handle hygiene', () => {
@@ -379,5 +387,438 @@ describe('whole-file OPFS writes under quota pressure', () => {
     expect(events.some((entry) => entry.includes('Corrective action'))).toBe(true);
     expect(events.some((entry) => entry.includes('QuotaExceededError during OPFS write'))).toBe(true);
     await expect(readOpfsFileText(dir, 'records.bin')).resolves.toBe('payload');
+  });
+});
+
+/** A directory whose file handles only expose the Safari-style sync access handle. */
+const makeSyncHandleDir = () => {
+  const written: Uint8Array[] = [];
+  const writes: Array<{ at: number | null; length: number }> = [];
+  const truncations: number[] = [];
+  let flushes = 0;
+  let closes = 0;
+
+  const viewOf = (buffer: ArrayBuffer | ArrayBufferView): Uint8Array => {
+    if (buffer instanceof Uint8Array) return new Uint8Array(buffer);
+    if (ArrayBuffer.isView(buffer)) {
+      return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+    }
+    return new Uint8Array(buffer);
+  };
+
+  const syncHandle: OpfsSyncAccessHandle = {
+    write: (buffer, options) => {
+      const view = viewOf(buffer);
+      writes.push({ at: options?.at ?? null, length: view.byteLength });
+      written.push(view.slice());
+      return view.byteLength;
+    },
+    flush: () => {
+      flushes += 1;
+    },
+    getSize: () => written.reduce((total, chunk) => total + chunk.byteLength, 0),
+    truncate: (newSize) => {
+      truncations.push(newSize);
+    },
+    close: () => {
+      closes += 1;
+    },
+  };
+
+  const fileHandle: OpfsFileHandle = {
+    kind: 'file',
+    name: 'streamed.bin',
+    getFile: async () => new Blob(written as BlobPart[]),
+    createSyncAccessHandle: async () => syncHandle,
+  };
+
+  const dir: OpfsDirectoryHandle = {
+    kind: 'directory',
+    name: 'sync',
+    getDirectoryHandle: async () => dir,
+    getFileHandle: async () => fileHandle,
+    removeEntry: async () => undefined,
+  };
+
+  return {
+    dir,
+    written,
+    writes,
+    truncations,
+    get flushes() {
+      return flushes;
+    },
+    get closes() {
+      return closes;
+    },
+  };
+};
+
+describe('Engine opfsStream sync access handle writes', () => {
+  it('truncates first, writes 256 KiB byte slices at increasing offsets and flushes once', async () => {
+    const fake = makeSyncHandleDir();
+    const payload = new Uint8Array(600 * 1024);
+    for (let i = 0; i < payload.length; i++) payload[i] = i & 0xff;
+
+    await writeFileToOpfsDir(fake.dir, 'streamed.bin', payload);
+
+    expect(fake.truncations).toEqual([0]);
+    expect(fake.writes.map((write) => write.at)).toEqual([0, 262_144, 524_288]);
+    expect(fake.writes.map((write) => write.length)).toEqual([262_144, 262_144, 90_112]);
+    expect(fake.written.reduce((total, chunk) => total + chunk.byteLength, 0)).toBe(payload.byteLength);
+    expect(fake.flushes).toBe(1);
+    expect(fake.closes).toBe(1);
+  });
+
+  it('encodes strings and splits a long one on the 128 Ki characters boundary without breaking a pair', async () => {
+    const fake = makeSyncHandleDir();
+    const text = `${'a'.repeat(131_071)}😀tail`;
+
+    await writeFileToOpfsDir(fake.dir, 'streamed.bin', text);
+
+    // The 131 072nd slice boundary lands on the emoji's high surrogate, so it moves one code unit
+    // later rather than splitting the character into two invalid halves.
+    const firstSlice = new TextDecoder().decode(fake.written[0]);
+    expect(firstSlice).toHaveLength(131_073);
+    expect(firstSlice.endsWith('😀')).toBe(true);
+    expect(fake.written).toHaveLength(2);
+    expect(new TextDecoder().decode(fake.written[1])).toBe('tail');
+  });
+
+  it('reports the flushed byte size from the sync handle when a chunk writer closes', async () => {
+    const fake = makeSyncHandleDir();
+    const writer = await openOpfsFileChunkWriter(fake.dir, 'streamed.bin');
+
+    await writer.write('alpha');
+    await writer.write(new Uint8Array([1, 2, 3]));
+    await expect(writer.close()).resolves.toEqual({ byteSize: 8 });
+    await expect(writer.close()).resolves.toEqual({ byteSize: null });
+    await expect(writer.write('late')).rejects.toThrow('OPFS chunk writer is already closed.');
+    await expect(writer.abort()).resolves.toBeUndefined();
+    expect(fake.closes).toBe(1);
+  });
+
+  it('aborts a sync writer by closing the handle without flushing', async () => {
+    const fake = makeSyncHandleDir();
+    const writer = await openOpfsFileChunkWriter(fake.dir, 'streamed.bin');
+    await writer.write('partial');
+    await writer.abort();
+    expect(fake.closes).toBe(1);
+    expect(fake.flushes).toBe(0);
+    await expect(writer.close()).resolves.toEqual({ byteSize: null });
+  });
+});
+
+describe('Engine opfsStream chunk boundaries on a writable stream', () => {
+  it('splits a long string, a big byte array and passes a blob straight through', async () => {
+    const fs = installRoot();
+    fs.files.set('wide.txt', { parts: [], closes: 0 });
+
+    const longText = 'x'.repeat(300_000);
+    await writeFileToOpfsDir(fs.root, 'wide.txt', longText);
+    const textParts = fs.files.get('wide.txt')?.parts ?? [];
+    expect(textParts.map((part) => (typeof part === 'string' ? part.length : 0))).toEqual([
+      131_072, 131_072, 37_856,
+    ]);
+    await expect(readOpfsFileText(fs.root, 'wide.txt')).resolves.toBe(longText);
+
+    fs.files.set('wide.bin', { parts: [], closes: 0 });
+    const bytes = new Uint8Array(600 * 1024);
+    await writeFileToOpfsDir(fs.root, 'wide.bin', bytes);
+    const byteParts = (fs.files.get('wide.bin')?.parts ?? []) as Uint8Array[];
+    expect(byteParts.map((part) => part.byteLength)).toEqual([262_144, 262_144, 90_112]);
+
+    fs.files.set('copy.txt', { parts: [], closes: 0 });
+    await writeFileToOpfsDir(fs.root, 'copy.txt', new Blob(['blob payload']));
+    await expect(readOpfsFileText(fs.root, 'copy.txt')).resolves.toBe('blob payload');
+  });
+
+  it('closes the writable and surfaces a non-quota write failure without retrying', async () => {
+    const fs = installRoot();
+    const events: string[] = [];
+    registerOpfsDiagnosticLogger((event) => events.push(`${event.level}:${event.message}`));
+    fs.nextWriteFailure.value = new Error('disk on fire');
+    const dir = await fs.root.getDirectoryHandle('files', { create: true });
+
+    await expect(writeFileToOpfsDir(dir, 'records.bin', 'payload')).rejects.toThrow('disk on fire');
+
+    expect(events.some((entry) => entry.includes('Corrective action'))).toBe(false);
+    expect(fs.files.get('records.bin')?.closes).toBe(1);
+  });
+
+  it('refuses a file handle with neither writable factory and reports the factory failure', async () => {
+    const unusable: OpfsFileHandle = {
+      kind: 'file',
+      name: 'odd.bin',
+      getFile: async () => new Blob([]),
+    };
+    const dir: OpfsDirectoryHandle = {
+      kind: 'directory',
+      getDirectoryHandle: async () => dir,
+      getFileHandle: async () => unusable,
+      removeEntry: async () => undefined,
+    };
+
+    await expect(writeFileToOpfsDir(dir, 'odd.bin', 'data')).rejects.toThrow(
+      'OPFS file handle supports neither createWritable nor createSyncAccessHandle.'
+    );
+
+    const events: string[] = [];
+    registerOpfsDiagnosticLogger((event) => events.push(`${event.level}:${event.message}`));
+    const refusing: OpfsFileHandle = {
+      kind: 'file',
+      name: 'locked.bin',
+      getFile: async () => new Blob([]),
+      createWritable: async () => {
+        throw new Error('write lock held elsewhere');
+      },
+    };
+    const lockedDir: OpfsDirectoryHandle = {
+      kind: 'directory',
+      getDirectoryHandle: async () => lockedDir,
+      getFileHandle: async () => refusing,
+      removeEntry: async () => undefined,
+    };
+
+    await expect(writeFileToOpfsDir(lockedDir, 'locked.bin', 'data')).rejects.toThrow(
+      'write lock held elsewhere'
+    );
+    expect(events.some((entry) => entry.startsWith('error:Failed to create OPFS writable stream'))).toBe(
+      true
+    );
+  });
+
+  it('skips empty chunks, accepts an async source, and propagates a failing source', async () => {
+    const fs = installRoot();
+    const dir = await fs.root.getDirectoryHandle('files', { create: true });
+
+    await writeChunksToOpfsDir(dir, 'async.txt', async function* produce() {
+      yield '';
+      yield new Uint8Array(0);
+      yield 'async ';
+      yield 'chunks';
+    });
+    await expect(readOpfsFileText(dir, 'async.txt')).resolves.toBe('async chunks');
+
+    await writeChunksToOpfsDir(dir, 'empty.txt', () => []);
+    await expect(readOpfsFileText(dir, 'empty.txt')).resolves.toBe('');
+
+    fs.files.set('broken.txt', { parts: [], closes: 0 });
+    await expect(
+      writeChunksToOpfsDir(dir, 'broken.txt', function* produce() {
+        yield 'first';
+        throw new Error('source failed');
+      })
+    ).rejects.toThrow('source failed');
+    expect(fs.files.get('broken.txt')?.closes).toBe(1);
+  });
+});
+
+describe('Engine opfsStream reads, removal and ids', () => {
+  it('reads bytes back, reports read failures through the callback and removes only what exists', async () => {
+    const fs = installRoot();
+    await writeFileToOpfsDir(fs.root, 'bytes.bin', new Uint8Array([9, 8, 7]));
+
+    const bytes = await readOpfsFileBytes(fs.root, 'bytes.bin');
+    expect([...(bytes ?? [])]).toEqual([9, 8, 7]);
+
+    const readErrors: unknown[] = [];
+    await expect(readOpfsFileBytes(fs.root, 'absent.bin', (error) => readErrors.push(error))).resolves.toBeNull();
+    await expect(readOpfsFileText(fs.root, 'absent.txt', (error) => readErrors.push(error))).resolves.toBeNull();
+    expect(readErrors).toHaveLength(2);
+
+    await expect(removeOpfsEntrySafe(fs.root, 'bytes.bin')).resolves.toBe(true);
+    await expect(removeOpfsEntrySafe(fs.root, 'bytes.bin')).resolves.toBe(false);
+
+    const tempErrors: unknown[] = [];
+    await expect(readTempOpfsFileAsBlob('never-written.csv', (error) => tempErrors.push(error))).resolves.toBeNull();
+    expect(tempErrors).toHaveLength(1);
+    await expect(removeTempOpfsFile('never-written.csv')).resolves.toBeUndefined();
+  });
+
+  it('lists a directory that only publishes values(), skipping handles with no name', async () => {
+    const fileHandle = (name: string): OpfsFileHandle => ({
+      kind: 'file',
+      name,
+      getFile: async () => new Blob([]),
+    });
+    const dir: OpfsDirectoryHandle = {
+      kind: 'directory',
+      getDirectoryHandle: async () => dir,
+      getFileHandle: async (name) => fileHandle(name),
+      removeEntry: async () => undefined,
+      values: () =>
+        (async function* iterate() {
+          yield fileHandle('alpha.txt');
+          yield { kind: 'file', getFile: async () => new Blob([]) } as unknown as OpfsFileHandle;
+          yield fileHandle('beta.txt');
+        })(),
+    };
+
+    const listed = await listDirEntries(dir);
+    expect(listed.map((entry) => entry.name)).toEqual(['alpha.txt', 'beta.txt']);
+  });
+
+  it('sanitises the temp file name, honours a custom id, and falls back when the id generator throws', async () => {
+    const fs = installRoot();
+    configureOpfsIdGenerator(() => 'AbCdEfGh');
+    const named = await writeTempOpfsFile('My Export File!!', 'x', 'CSV', { keepActiveAfterWrite: true });
+    expect(named?.fileName).toMatch(/^my-export-file-+-[a-z0-9]+-abcdefgh\.csv$/i);
+    expect(isTempOpfsFileActive(named?.fileName ?? '')).toBe(true);
+    await removeTempOpfsFile(named?.fileName ?? '');
+
+    configureOpfsIdGenerator(() => {
+      throw new Error('no ids left');
+    });
+    const fallback = await writeTempOpfsFile('', 'y');
+    expect(fallback?.fileName).toMatch(/^export-[a-z0-9]+-[a-z0-9]+\.tmp$/);
+    expect(fs.files.has(fallback?.fileName ?? '')).toBe(true);
+  });
+
+  it('answers null when the tmp namespace cannot be created', async () => {
+    setOpfsRootResolverForTest(async () => ({
+      kind: 'directory',
+      getDirectoryHandle: async () => {
+        throw new Error('namespace refused');
+      },
+      getFileHandle: async () => {
+        throw new Error('no files');
+      },
+      removeEntry: async () => undefined,
+    }));
+
+    await expect(writeTempOpfsFileStreamed('csv', 'csv', async () => undefined)).resolves.toBeNull();
+    await expect(writeTempOpfsFile('csv', 'data')).resolves.toBeNull();
+    await expect(readTempOpfsFileAsBlob('anything.csv')).resolves.toBeNull();
+    await expect(getOpfsSubdir('backups')).resolves.toBeNull();
+  });
+
+  it('reports a rejected root resolver and stays answerable', async () => {
+    const events: string[] = [];
+    registerOpfsDiagnosticLogger((event) => events.push(`${event.level}:${event.message}`));
+    setOpfsRootResolverForTest(async () => {
+      throw new Error('resolver blocked');
+    });
+
+    await expect(getOpfsRoot()).resolves.toBeNull();
+    expect(events.some((entry) => entry.startsWith('warn:OPFS root resolver rejected'))).toBe(true);
+  });
+});
+
+describe('Engine opfsStream runtime probing without a test resolver', () => {
+  it('reports unsupported when the browser publishes no storage manager', async () => {
+    vi.stubGlobal('navigator', {});
+    expect(isOpfsSupported()).toBe(false);
+    await expect(probeOpfsRuntime()).resolves.toEqual({
+      supported: false,
+      reason: 'navigator.storage.getDirectory is unavailable',
+    });
+    await expect(getOpfsRoot()).resolves.toBeNull();
+  });
+
+  it('reports unsupported when the storage manager has no getDirectory', async () => {
+    vi.stubGlobal('navigator', { storage: {} });
+    expect(isOpfsSupported()).toBe(false);
+    await expect(probeOpfsRuntime()).resolves.toEqual({
+      supported: false,
+      reason: 'navigator.storage.getDirectory is unavailable',
+    });
+  });
+
+  it('blocks a manager whose root is null and remembers the refusal', async () => {
+    const storage = {
+      getDirectory: vi.fn<() => Promise<unknown>>(async () => null),
+    };
+    vi.stubGlobal('navigator', { storage });
+
+    await expect(probeOpfsRuntime()).resolves.toEqual({
+      supported: false,
+      reason: 'OPFS root directory returned null',
+    });
+    expect(isOpfsSupported()).toBe(false);
+    await expect(getOpfsRoot()).resolves.toBeNull();
+    expect(storage.getDirectory).toHaveBeenCalledTimes(1);
+
+    storage.getDirectory.mockImplementation(async () => ({ kind: 'directory' }) as unknown as FileSystemDirectoryHandle);
+    await expect(getOpfsRoot()).resolves.toBeNull();
+    expect(storage.getDirectory).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports the manager error and blocks it after a rejected root', async () => {
+    const storage = {
+      getDirectory: vi.fn(async () => {
+        throw new Error('permission denied');
+      }),
+    };
+    vi.stubGlobal('navigator', { storage });
+
+    await expect(probeOpfsRuntime()).resolves.toEqual({
+      supported: false,
+      reason: 'permission denied',
+    });
+    // The probe's refusal is remembered: the next root request never touches the manager again.
+    await expect(getOpfsRoot()).resolves.toBeNull();
+    expect(storage.getDirectory).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Engine opfsStream tmp purge edge arms', () => {
+  it('skips directories, ignores an unreadable size, and survives a listing failure', async () => {
+    const dirWithEntries: OpfsDirectoryHandle = {
+      kind: 'directory',
+      getDirectoryHandle: async () => dirWithEntries,
+      getFileHandle: async () => {
+        throw new Error('NotFoundError');
+      },
+      removeEntry: async () => undefined,
+      entries: () =>
+        (async function* iterate() {
+          yield ['nested', { kind: 'directory', name: 'nested' } as OpfsDirectoryHandle];
+          yield [
+            'ghost.bin',
+            {
+              kind: 'file',
+              name: 'ghost.bin',
+              getFile: async () => {
+                throw new Error('unreadable');
+              },
+            } as OpfsFileHandle,
+          ];
+          yield ['real.bin', { kind: 'file', name: 'real.bin', getFile: async () => new Blob(['abcd']) } as OpfsFileHandle];
+        })(),
+    };
+
+    setOpfsRootResolverForTest(async () => ({
+      kind: 'directory',
+      getDirectoryHandle: async (name) => (name === 'tmp' ? dirWithEntries : dirWithEntries),
+      getFileHandle: async () => {
+        throw new Error('NotFoundError');
+      },
+      removeEntry: async () => undefined,
+    }));
+
+    await expect(purgeOpfsTmp()).resolves.toEqual({ filesRemoved: 2, bytesFreed: 4 });
+
+    const failing: OpfsDirectoryHandle = {
+      kind: 'directory',
+      getDirectoryHandle: async () => failing,
+      getFileHandle: async () => {
+        throw new Error('NotFoundError');
+      },
+      removeEntry: async () => undefined,
+      entries: () => {
+        throw new Error('listing exploded');
+      },
+    };
+    setOpfsRootResolverForTest(async () => ({
+      kind: 'directory',
+      getDirectoryHandle: async () => failing,
+      getFileHandle: async () => {
+        throw new Error('NotFoundError');
+      },
+      removeEntry: async () => undefined,
+    }));
+
+    await expect(purgeOpfsTmp()).resolves.toEqual({ filesRemoved: 0, bytesFreed: 0 });
   });
 });

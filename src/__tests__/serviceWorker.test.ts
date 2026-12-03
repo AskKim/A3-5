@@ -1,0 +1,717 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Boots the offline worker outside a browser and drives a shared file, a
+ * navigation and an offline chunk through it — so the code that answers a share before the app
+ * exists is proven by assertions instead of by a manual install.
+ *
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Behavioural suite for `src/sw.ts`. The worker has no exports and runs its whole body at import:
+ * it precaches, registers three routes and adds four listeners. The harness therefore mocks the two
+ * workbox modules, builds the worker-only members of `self` (`__WB_MANIFEST`, `registration.scope`,
+ * `skipWaiting`, `clients`), installs a `caches` double, and imports the module once per test with
+ * `vi.resetModules()` after capturing every registered listener and route.
+ *
+ * Every expectation is an observable outcome: the Response the worker answers with, the cache
+ * writes it makes, the message it posts to open pages and the console sentence it logs. No test
+ * reaches a private helper and none touches the worker's own source.
+ */
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SHARE_INBOX_CACHE } from '../domain/shareTargetInbox';
+import { SHARE_INTAKE_MESSAGE_TYPE } from '../domain/shareTargetIntake';
+
+const workbox = vi.hoisted(() => ({
+  precacheAndRoute: vi.fn(),
+  cleanupOutdatedCaches: vi.fn(),
+  registerRoute: vi.fn(),
+}));
+
+vi.mock('workbox-precaching', () => ({
+  precacheAndRoute: workbox.precacheAndRoute,
+  cleanupOutdatedCaches: workbox.cleanupOutdatedCaches,
+}));
+
+vi.mock('workbox-routing', () => ({
+  registerRoute: workbox.registerRoute,
+}));
+
+const APP_ORIGIN = self.location.origin;
+const SCOPE = `${APP_ORIGIN}/`;
+const MANIFEST = [
+  { url: '/index.html', revision: 'rev-index' },
+  { url: '/assets/main-abc.js', revision: 'rev-main' },
+];
+
+type Listener = (event: Event) => void;
+interface RouteContext {
+  request: Request;
+  url: URL;
+}
+type RoutePredicate = (context: RouteContext) => boolean;
+type RouteHandler = (context: RouteContext) => Promise<Response>;
+
+interface CacheDouble {
+  put: (key: RequestInfo | URL, response: Response) => Promise<void>;
+  match: (key: RequestInfo | URL, query?: CacheQueryOptions) => Promise<Response | undefined>;
+}
+
+interface FakeClient {
+  postMessage: (message: unknown) => void;
+}
+
+interface WorkerBoot {
+  listenerFor(type: string): Listener;
+  routes: Array<[RoutePredicate, RouteHandler]>;
+  skipWaiting: ReturnType<typeof vi.fn>;
+  claim: ReturnType<typeof vi.fn>;
+  matchAll: ReturnType<typeof vi.fn>;
+}
+
+/** Installs the worker-only members jsdom's `window` does not have. */
+function installWorkerSelf(options: {
+  clients?: FakeClient[] | 'missing';
+  matchAll?: () => Promise<FakeClient[]>;
+} = {}): Pick<WorkerBoot, 'skipWaiting' | 'claim' | 'matchAll'> {
+  const skipWaiting = vi.fn(async () => undefined);
+  const claim = vi.fn(async () => undefined);
+  const matchAll = vi.fn(
+    options.matchAll ??
+      (async () => (options.clients === 'missing' || !options.clients ? [] : options.clients))
+  );
+
+  Object.defineProperty(self, '__WB_MANIFEST', { configurable: true, value: MANIFEST });
+  Object.defineProperty(self, 'registration', {
+    configurable: true,
+    value: { scope: SCOPE, installing: null, waiting: null, active: null },
+  });
+  Object.defineProperty(self, 'skipWaiting', { configurable: true, value: skipWaiting });
+  Object.defineProperty(self, 'clients', {
+    configurable: true,
+    value: options.clients === 'missing' ? undefined : { claim, matchAll },
+  });
+
+  return { skipWaiting, claim, matchAll };
+}
+
+/** Imports the worker with the listeners it registers captured, then restores `addEventListener`. */
+async function bootWorker(): Promise<WorkerBoot> {
+  vi.resetModules();
+  workbox.precacheAndRoute.mockClear();
+  workbox.cleanupOutdatedCaches.mockClear();
+  workbox.registerRoute.mockClear();
+
+  const listeners = new Map<string, Listener[]>();
+  const originalAddEventListener = self.addEventListener;
+  Object.defineProperty(self, 'addEventListener', {
+    configurable: true,
+    value: (type: string, listener: Listener) => {
+      const bucket = listeners.get(type) ?? [];
+      bucket.push(listener);
+      listeners.set(type, bucket);
+    },
+  });
+
+  await import('../sw');
+
+  Object.defineProperty(self, 'addEventListener', {
+    configurable: true,
+    value: originalAddEventListener,
+  });
+
+  return {
+    listenerFor(type: string) {
+      const found = listeners.get(type);
+      if (!found || found.length === 0) throw new Error(`no "${type}" listener was registered`);
+      return found[0];
+    },
+    routes: workbox.registerRoute.mock.calls as Array<[RoutePredicate, RouteHandler]>,
+    skipWaiting: bootHandles.skipWaiting,
+    claim: bootHandles.claim,
+    matchAll: bootHandles.matchAll,
+  };
+}
+
+/** The boot-time `self` members a test needs to assert on are installed before import. */
+let bootHandles: Pick<WorkerBoot, 'skipWaiting' | 'claim' | 'matchAll'> = {
+  skipWaiting: vi.fn(),
+  claim: vi.fn(),
+  matchAll: vi.fn(),
+};
+
+/** A fetch event whose `respondWith` answer the test can await. */
+function dispatchFetch(
+  listener: Listener,
+  request: Request
+): { respondWith: ReturnType<typeof vi.fn>; answered: Promise<Response> | undefined } {
+  const respondWith = vi.fn();
+  listener({ request, respondWith } as unknown as Event);
+  const answered = respondWith.mock.calls[0]?.[0] as Promise<Response> | undefined;
+  return { respondWith, answered };
+}
+
+/**
+ * A share POST whose parsed body is the given form.
+ *
+ * The multipart encoding itself is covered by `shareTargetIntake.test.ts`; here the subject is the
+ * worker's wiring, so the parsed `FormData` is handed to the request directly. The `File` instances
+ * are the environment's own, which is what the intake's `instanceof File` check reads.
+ */
+function makeShareRequest(options: {
+  files?: File[];
+  title?: string;
+  text?: string;
+  url?: string;
+  declaredLength?: string;
+}): Request {
+  const form = new FormData();
+  for (const file of options.files ?? []) form.append('files', file);
+  if (options.title) form.append('title', options.title);
+  if (options.text) form.append('text', options.text);
+  if (options.url) form.append('url', options.url);
+  return shareRequestWithForm(form, options.declaredLength);
+}
+
+function shareRequestWithForm(form: FormData, declaredLength?: string): Request {
+  const request = new Request(SCOPE, {
+    method: 'POST',
+    headers: declaredLength ? { 'content-length': declaredLength } : undefined,
+  });
+  Object.defineProperty(request, 'formData', { configurable: true, value: async () => form });
+  return request;
+}
+
+function navigateRequest(target: string, mode: string = 'navigate'): Request {
+  const request = new Request(target.startsWith('http') ? target : `${APP_ORIGIN}${target}`);
+  Object.defineProperty(request, 'mode', { configurable: true, value: mode });
+  return request;
+}
+
+function stubCaches(options: {
+  match?: (key: RequestInfo | URL, query?: CacheQueryOptions) => Promise<Response | undefined>;
+  open?: (name: string) => Promise<CacheDouble>;
+}): { match: ReturnType<typeof vi.fn>; open: ReturnType<typeof vi.fn> } {
+  const match = vi.fn(options.match ?? (async () => undefined));
+  const open = vi.fn(options.open ?? (async () => ({ put: async () => undefined })));
+  vi.stubGlobal('caches', { match, open });
+  return { match, open };
+}
+
+function quietConsole(): {
+  info: ReturnType<typeof vi.spyOn>;
+  warn: ReturnType<typeof vi.spyOn>;
+  error: ReturnType<typeof vi.spyOn>;
+} {
+  return {
+    info: vi.spyOn(console, 'info').mockImplementation(() => undefined),
+    warn: vi.spyOn(console, 'warn').mockImplementation(() => undefined),
+    error: vi.spyOn(console, 'error').mockImplementation(() => undefined),
+  };
+}
+
+beforeEach(() => {
+  bootHandles = installWorkerSelf();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.resetModules();
+});
+
+describe('worker boot — what a first load must do before any request arrives', () => {
+  it('precaches the injected manifest, cleans old revisions and registers three routes', async () => {
+    const worker = await bootWorker();
+
+    expect(workbox.precacheAndRoute).toHaveBeenCalledTimes(1);
+    expect(workbox.precacheAndRoute).toHaveBeenCalledWith(MANIFEST);
+    expect(workbox.cleanupOutdatedCaches).toHaveBeenCalledTimes(1);
+    expect(worker.routes).toHaveLength(3);
+    for (const [predicate, handler] of worker.routes) {
+      expect(typeof predicate).toBe('function');
+      expect(typeof handler).toBe('function');
+    }
+  });
+
+  it('adds the fetch, message and activate listeners the page relies on', async () => {
+    const worker = await bootWorker();
+
+    expect(typeof worker.listenerFor('fetch')).toBe('function');
+    expect(typeof worker.listenerFor('message')).toBe('function');
+    expect(typeof worker.listenerFor('activate')).toBe('function');
+  });
+});
+
+describe('share target — a POST arrives before any page code', () => {
+  it('parks an accepted file in the inbox, answers 303 and tells every open page', async () => {
+    const put = vi.fn(async () => undefined);
+    const { open } = stubCaches({ open: async () => ({ put, match: async () => undefined }) });
+    const client = { postMessage: vi.fn() };
+    bootHandles = installWorkerSelf({ clients: [client] });
+    const consoleLines = quietConsole();
+    const worker = await bootWorker();
+
+    const request = makeShareRequest({
+      files: [new File(['{"animals":[]}'], 'backup.json', { type: 'application/json' })],
+    });
+    const { answered } = dispatchFetch(worker.listenerFor('fetch'), request);
+
+    const response = await answered;
+    expect(response?.status).toBe(303);
+    expect(response?.headers.get('location')).toBe(
+      `${APP_ORIGIN}/?route=importExport&shared=1`
+    );
+
+    expect(open).toHaveBeenCalledWith(SHARE_INBOX_CACHE);
+    expect(put).toHaveBeenCalledTimes(1);
+    const [key, parked] = put.mock.calls[0] as unknown as [string, Response];
+    expect(key).toBe(`${SCOPE}__shared-file-0`);
+    expect(parked.headers.get('content-type')).toBe('application/json');
+    expect(parked.headers.get('x-shared-file-name')).toBe('backup.json');
+
+    expect(consoleLines.info).toHaveBeenCalledWith('[sw] 1 shared file parked for import');
+    expect(bootHandles.matchAll).toHaveBeenCalledWith({ includeUncontrolled: true });
+    expect(client.postMessage).toHaveBeenCalledWith({
+      type: SHARE_INTAKE_MESSAGE_TYPE,
+      result: { status: 'accepted', fileCount: 1, totalBytes: 14, skippedCount: 0 },
+    });
+  });
+
+  it('refuses a text-only share with a warning and still lands on the import hub', async () => {
+    const put = vi.fn(async () => undefined);
+    stubCaches({ open: async () => ({ put, match: async () => undefined }) });
+    const consoleLines = quietConsole();
+    const worker = await bootWorker();
+
+    const { answered } = dispatchFetch(
+      worker.listenerFor('fetch'),
+      makeShareRequest({ title: 'A pedigree page' })
+    );
+
+    await expect(answered).resolves.toHaveProperty('status', 303);
+    expect(put).not.toHaveBeenCalled();
+    expect(consoleLines.warn).toHaveBeenCalledWith(
+      '[sw] A shared link or text arrived; only files can be imported'
+    );
+  });
+
+  it('refuses an empty share without writing to the inbox', async () => {
+    const put = vi.fn(async () => undefined);
+    stubCaches({ open: async () => ({ put, match: async () => undefined }) });
+    const consoleLines = quietConsole();
+    const worker = await bootWorker();
+
+    const { answered } = dispatchFetch(worker.listenerFor('fetch'), makeShareRequest({}));
+
+    await expect(answered).resolves.toHaveProperty('status', 303);
+    expect(put).not.toHaveBeenCalled();
+    expect(consoleLines.warn).toHaveBeenCalledWith(
+      '[sw] A share arrived with no file, link or text'
+    );
+  });
+
+  it('reports an unreadable body as an error line instead of throwing', async () => {
+    stubCaches({});
+    const consoleLines = quietConsole();
+    const worker = await bootWorker();
+
+    const brokenBody = new Request(SCOPE, {
+      method: 'POST',
+      headers: { 'content-type': 'multipart/form-data' },
+      body: 'this is not a multipart body',
+    });
+    const { answered } = dispatchFetch(worker.listenerFor('fetch'), brokenBody);
+
+    await expect(answered).resolves.toHaveProperty('status', 303);
+    expect(consoleLines.error).toHaveBeenCalledWith('[sw] A shared payload could not be read');
+  });
+
+  it('refuses a declared body over the cap before it is parsed', async () => {
+    const put = vi.fn(async () => undefined);
+    stubCaches({ open: async () => ({ put, match: async () => undefined }) });
+    const consoleLines = quietConsole();
+    const worker = await bootWorker();
+
+    const { answered } = dispatchFetch(
+      worker.listenerFor('fetch'),
+      makeShareRequest({
+        files: [new File(['small'], 'small.json')],
+        declaredLength: String(400 * 1024 * 1024),
+      })
+    );
+
+    await expect(answered).resolves.toHaveProperty('status', 303);
+    expect(put).not.toHaveBeenCalled();
+    expect(consoleLines.warn).toHaveBeenCalledWith(
+      '[sw] A shared file was refused: it exceeds the import size limit'
+    );
+  });
+
+  it('reports a cache that will not open, and still answers the redirect', async () => {
+    stubCaches({
+      open: async () => {
+        throw new Error('cache storage is unavailable');
+      },
+    });
+    const consoleLines = quietConsole();
+    const worker = await bootWorker();
+
+    const { answered } = dispatchFetch(
+      worker.listenerFor('fetch'),
+      makeShareRequest({ files: [new File(['x'], 'x.json')] })
+    );
+
+    await expect(answered).resolves.toHaveProperty('status', 303);
+    expect(consoleLines.error).toHaveBeenCalledWith(
+      '[sw] A shared file could not be stored for import'
+    );
+  });
+
+  it('leaves a GET untouched — only the manifest POST is a share', async () => {
+    stubCaches({});
+    const worker = await bootWorker();
+
+    const { respondWith } = dispatchFetch(
+      worker.listenerFor('fetch'),
+      new Request(SCOPE, { method: 'GET' })
+    );
+
+    expect(respondWith).not.toHaveBeenCalled();
+  });
+
+  it('leaves a POST to another path untouched — the share target posts to the root', async () => {
+    stubCaches({});
+    const worker = await bootWorker();
+
+    const { respondWith } = dispatchFetch(
+      worker.listenerFor('fetch'),
+      new Request(`${SCOPE}api/upload`, { method: 'POST', body: 'x' })
+    );
+
+    expect(respondWith).not.toHaveBeenCalled();
+  });
+
+  it('keeps notifying the other tabs when one client has already gone away', async () => {
+    stubCaches({});
+    const consoleLines = quietConsole();
+    const gone: FakeClient = {
+      postMessage: () => {
+        throw new Error('client is closed');
+      },
+    };
+    const alive: FakeClient = { postMessage: vi.fn() };
+    bootHandles = installWorkerSelf({ clients: [gone, alive] });
+    const worker = await bootWorker();
+
+    const { answered } = dispatchFetch(
+      worker.listenerFor('fetch'),
+      makeShareRequest({ files: [new File(['x'], 'x.json')] })
+    );
+
+    await expect(answered).resolves.toHaveProperty('status', 303);
+    expect(consoleLines.info).toHaveBeenCalledTimes(1);
+    expect(alive.postMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it('answers the share even when the client list itself cannot be read', async () => {
+    stubCaches({});
+    quietConsole();
+    bootHandles = installWorkerSelf({
+      matchAll: async () => {
+        throw new Error('clients is unavailable');
+      },
+    });
+    const worker = await bootWorker();
+
+    const { answered } = dispatchFetch(
+      worker.listenerFor('fetch'),
+      makeShareRequest({ files: [new File(['x'], 'x.json')] })
+    );
+
+    await expect(answered).resolves.toHaveProperty('status', 303);
+  });
+
+  it('answers the share when the worker has no clients list at all', async () => {
+    stubCaches({});
+    quietConsole();
+    bootHandles = installWorkerSelf({ clients: 'missing' });
+    const worker = await bootWorker();
+
+    const { answered } = dispatchFetch(
+      worker.listenerFor('fetch'),
+      makeShareRequest({ files: [new File(['x'], 'x.json')] })
+    );
+
+    await expect(answered).resolves.toHaveProperty('status', 303);
+  });
+});
+
+describe('navigation — a shell for the app, a real 404 for everything else', () => {
+  it('accepts a same-origin navigate request for a screen without an extension', async () => {
+    const worker = await bootWorker();
+    const [isAppNavigation] = worker.routes[0];
+
+    expect(
+      isAppNavigation({ request: navigateRequest('/herd/'), url: new URL(`${APP_ORIGIN}/herd/`) })
+    ).toBe(true);
+  });
+
+  it('rejects a non-navigation request, a denylisted path, a file and another origin', async () => {
+    const worker = await bootWorker();
+    const [isAppNavigation] = worker.routes[0];
+
+    expect(
+      isAppNavigation({
+        request: navigateRequest('/herd/', 'cors'),
+        url: new URL(`${APP_ORIGIN}/herd/`),
+      })
+    ).toBe(false);
+    expect(
+      isAppNavigation({
+        request: navigateRequest('/api/status'),
+        url: new URL(`${APP_ORIGIN}/api/status`),
+      })
+    ).toBe(false);
+    expect(
+      isAppNavigation({
+        request: navigateRequest('/version.json'),
+        url: new URL(`${APP_ORIGIN}/version.json`),
+      })
+    ).toBe(false);
+    expect(
+      isAppNavigation({
+        request: navigateRequest('/llms.txt'),
+        url: new URL(`${APP_ORIGIN}/llms.txt`),
+      })
+    ).toBe(false);
+    expect(
+      isAppNavigation({
+        request: navigateRequest('https://elsewhere.example/herd/'),
+        url: new URL('https://elsewhere.example/herd/'),
+      })
+    ).toBe(false);
+  });
+
+  it('serves the landing shell from the precache', async () => {
+    const { match } = stubCaches({ match: async () => new Response('landing shell') });
+    const worker = await bootWorker();
+    const [, respondToNavigation] = worker.routes[0];
+
+    const response = await respondToNavigation({
+      request: navigateRequest('/'),
+      url: new URL(SCOPE),
+    });
+
+    await expect(response.text()).resolves.toBe('landing shell');
+    expect(match).toHaveBeenCalledWith(`${SCOPE}index.html`, { ignoreSearch: true });
+  });
+
+  it('serves a known screen shell from the precache', async () => {
+    const { match } = stubCaches({ match: async () => new Response('herd shell') });
+    const worker = await bootWorker();
+    const [, respondToNavigation] = worker.routes[0];
+
+    const response = await respondToNavigation({
+      request: navigateRequest('/herd/'),
+      url: new URL(`${APP_ORIGIN}/herd/`),
+    });
+
+    await expect(response.text()).resolves.toBe('herd shell');
+    expect(match).toHaveBeenCalledWith(`${SCOPE}herd/index.html`, { ignoreSearch: true });
+  });
+
+  it('falls through to the network when a known screen is not precached yet', async () => {
+    stubCaches({ match: async () => undefined });
+    const fetchMock = vi.fn(async () => new Response('network shell'));
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    const [, respondToNavigation] = worker.routes[0];
+
+    const request = navigateRequest('/settings/');
+    const response = await respondToNavigation({
+      request,
+      url: new URL(`${APP_ORIGIN}/settings/`),
+    });
+
+    await expect(response.text()).resolves.toBe('network shell');
+    expect(fetchMock).toHaveBeenCalledWith(request);
+  });
+
+  it('answers with the cached 404 document when an uncached shell meets a dead network', async () => {
+    const { match } = stubCaches({
+      match: async (key) =>
+        String(key).endsWith('404.html') ? new Response('cached not-found page') : undefined,
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        throw new Error('offline');
+      })
+    );
+    const worker = await bootWorker();
+    const [, respondToNavigation] = worker.routes[0];
+
+    const response = await respondToNavigation({
+      request: navigateRequest('/pedigree/'),
+      url: new URL(`${APP_ORIGIN}/pedigree/`),
+    });
+
+    expect(response.status).toBe(404);
+    expect(response.statusText).toBe('Not Found');
+    expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    await expect(response.text()).resolves.toBe('cached not-found page');
+    expect(match).toHaveBeenCalledWith(`${SCOPE}404.html`, { ignoreSearch: true });
+  });
+
+  it('generates a no-index 404 document for an unknown path', async () => {
+    stubCaches({ match: async () => undefined });
+    const worker = await bootWorker();
+    const [, respondToNavigation] = worker.routes[0];
+
+    const response = await respondToNavigation({
+      request: navigateRequest('/no-such-screen/'),
+      url: new URL(`${APP_ORIGIN}/no-such-screen/`),
+    });
+
+    expect(response.status).toBe(404);
+    const body = await response.text();
+    expect(body).toContain('noindex');
+    expect(body).toContain('Page not found');
+  });
+});
+
+describe('runtime caches — the two files kept out of the precache stay usable offline', () => {
+  it('matches only same-origin diagnostics chunks for the first route', async () => {
+    const worker = await bootWorker();
+    const [matchesDiagnostics] = worker.routes[1];
+
+    expect(
+      matchesDiagnostics({
+        request: new Request(`${APP_ORIGIN}/assets/improvement-registry-a1b2.js`),
+        url: new URL(`${APP_ORIGIN}/assets/improvement-registry-a1b2.js`),
+      })
+    ).toBe(true);
+    expect(
+      matchesDiagnostics({
+        request: new Request(`${APP_ORIGIN}/assets/rationales-a1b2.js`),
+        url: new URL(`${APP_ORIGIN}/assets/rationales-a1b2.js`),
+      })
+    ).toBe(true);
+    expect(
+      matchesDiagnostics({
+        request: new Request(`${APP_ORIGIN}/assets/main-a1b2.js`),
+        url: new URL(`${APP_ORIGIN}/assets/main-a1b2.js`),
+      })
+    ).toBe(false);
+    expect(
+      matchesDiagnostics({
+        request: new Request('https://cdn.example/improvement-registry-a1b2.js'),
+        url: new URL('https://cdn.example/improvement-registry-a1b2.js'),
+      })
+    ).toBe(false);
+  });
+
+  it('matches only the OCR engine files for the second route', async () => {
+    const worker = await bootWorker();
+    const [matchesOcr] = worker.routes[2];
+
+    for (const path of [
+      '/ocr/worker.min.js',
+      '/ocr/tesseract-core-simd.wasm.js',
+      '/ocr/eng.traineddata.gz',
+    ]) {
+      expect(
+        matchesOcr({ request: new Request(`${APP_ORIGIN}${path}`), url: new URL(`${APP_ORIGIN}${path}`) })
+      ).toBe(true);
+    }
+    expect(
+      matchesOcr({
+        request: new Request(`${APP_ORIGIN}/ocr/some-other-file.js`),
+        url: new URL(`${APP_ORIGIN}/ocr/some-other-file.js`),
+      })
+    ).toBe(false);
+  });
+
+  it('serves a cached diagnostics chunk without touching the network', async () => {
+    const cached = new Response('cached chunk');
+    const { match } = stubCaches({ match: async () => cached });
+    const fetchMock = vi.fn(async () => new Response('network chunk'));
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    const [, cacheFirst] = worker.routes[1];
+
+    const request = new Request(`${APP_ORIGIN}/assets/improvement-registry-a1b2.js`);
+    const response = await cacheFirst({ request, url: new URL(request.url) });
+
+    await expect(response.text()).resolves.toBe('cached chunk');
+    expect(match).toHaveBeenCalledWith(request, { cacheName: 'diagnostics-chunks' });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('stores a successful first fetch under the route cache and answers with it', async () => {
+    const put = vi.fn(async () => undefined);
+    const { open } = stubCaches({ open: async () => ({ put, match: async () => undefined }) });
+    const fetchMock = vi.fn(async () => new Response('fresh wasm', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    const [, cacheFirst] = worker.routes[2];
+
+    const request = new Request(`${APP_ORIGIN}/ocr/worker.min.js`);
+    const response = await cacheFirst({ request, url: new URL(request.url) });
+
+    await expect(response.text()).resolves.toBe('fresh wasm');
+    expect(open).toHaveBeenCalledWith('ocr-engine');
+    expect(put).toHaveBeenCalledTimes(1);
+    const [storedKey, storedResponse] = put.mock.calls[0] as unknown as [Request, Response];
+    expect(storedKey).toBe(request);
+    await expect(storedResponse.text()).resolves.toBe('fresh wasm');
+  });
+
+  it('never stores a failed answer as the cached copy', async () => {
+    const put = vi.fn(async () => undefined);
+    const { open } = stubCaches({ open: async () => ({ put, match: async () => undefined }) });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('missing engine', { status: 404 }))
+    );
+    const worker = await bootWorker();
+    const [, cacheFirst] = worker.routes[2];
+
+    const request = new Request(`${APP_ORIGIN}/ocr/eng.traineddata.gz`);
+    const response = await cacheFirst({ request, url: new URL(request.url) });
+
+    expect(response.status).toBe(404);
+    expect(open).not.toHaveBeenCalled();
+    expect(put).not.toHaveBeenCalled();
+  });
+});
+
+describe('worker lifecycle messages', () => {
+  it('activates a waiting worker when the page asks it to', async () => {
+    const worker = await bootWorker();
+
+    worker.listenerFor('message')({ data: { type: 'SKIP_WAITING' } } as unknown as Event);
+
+    expect(bootHandles.skipWaiting).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores a message that is not the skip-waiting request', async () => {
+    const worker = await bootWorker();
+
+    worker.listenerFor('message')({ data: { type: 'SOMETHING_ELSE' } } as unknown as Event);
+    worker.listenerFor('message')({ data: undefined } as unknown as Event);
+
+    expect(bootHandles.skipWaiting).not.toHaveBeenCalled();
+  });
+
+  it('claims the open pages when the worker activates', async () => {
+    const worker = await bootWorker();
+
+    worker.listenerFor('activate')({} as unknown as Event);
+
+    expect(bootHandles.claim).toHaveBeenCalledTimes(1);
+  });
+});

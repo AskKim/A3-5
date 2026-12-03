@@ -1521,9 +1521,9 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
       },
       {
         filePath: 'prompts/preflight/uni/reports/attribution-audit.md',
-        requiredSubstrings: ['## Verdict', '## Unresolved', 'SEVERITY: crit=0 high=1'],
+        requiredSubstrings: ['## Verdict', '## Unresolved', 'SEVERITY: crit=0'],
         rationale:
-          'The run record is the file a person opens before tagging; an entry without `## Unresolved` reads as clean, which is the failure this report exists to stop.',
+          'The run record is the file a person opens before tagging; an entry without `## Unresolved` reads as clean, which is the failure this report exists to stop. The severity line is pinned to a zero-critical shape rather than a fixed count: a clean run legitimately drops the high count to zero, and a pin that demanded one `high` failed the report for reporting the truth.',
       },
       {
         filePath: 'prompts/preflight/uni/scripts/preflight-final-report.mjs',

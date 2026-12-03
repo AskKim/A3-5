@@ -329,9 +329,10 @@ describe('BreedingScreen ledger', () => {
       onDeleteBreeding,
       onRecalculatePostBirthTasks,
     });
-    fireEvent.click(
-      screen.getAllByRole('button', { name: 'Delete breeding record' })[0]
-    );
+    fireEvent.click(screen.getAllByRole('button', { name: 'Delete breeding record' })[0]);
+    // One press only arms the delete; the record is untouched until the confirm press.
+    expect(onDeleteBreeding).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm delete breeding record' }));
     expect(onDeleteBreeding).toHaveBeenCalledWith(bredRecord.id);
 
     const shift = screen.getByRole('button', { name: /Shift 1 Post-Birth Chore/ });

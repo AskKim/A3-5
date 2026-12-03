@@ -10,9 +10,11 @@
  *
  * Every persisted file header carries a format tag (`pedigree-backup`, `pedigree-vault-backup`, …)
  * built on the content-neutral `pedigree-` prefix: a format tag is an internal id, not branding,
- * so it never carries the product name. Writers and readers use the canonical tag only: the
- * pre-rename prefix was retired before any install held data, so there is no compatibility
- * spelling to keep.
+ * so it never carries the product name.
+ *
+ * Writers and readers use the canonical tag only, and the match is exact. Earlier alpha builds did
+ * write the pre-rename spelling, so a file carrying it is refused by design: the owner's no-migration
+ * decision (2026-12-02) means there is no reader for the old header, not that no such file exists.
  */
 
 /** Canonical format-tag prefix, used by every writer in this app. */

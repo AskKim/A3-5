@@ -9,7 +9,9 @@ import {
   escapeCsvCell,
   escapeCsvCellWithLimit,
   escapeIcsText,
+  foldIcsContentLines,
   formatIcsAlarmTrigger,
+  ICS_MAX_CONTENT_LINE_OCTETS,
 } from '../codecs/textFormats';
 
 describe('Engine textFormats codecs', () => {
@@ -35,5 +37,24 @@ describe('Engine textFormats codecs', () => {
     expect(formatIcsAlarmTrigger(15)).toBe('-PT15M');
     expect(formatIcsAlarmTrigger(120)).toBe('-PT2H');
     expect(formatIcsAlarmTrigger(2880)).toBe('-P2D');
+  });
+
+  it('folds RFC-5545 content lines at the 75-octet cap without splitting a code point', () => {
+    const encoder = new TextEncoder();
+    const lines = foldIcsContentLines([
+      `SUMMARY:${'a'.repeat(100)}`,
+      `DESCRIPTION:${'\u00e9'.repeat(50)}`,
+    ]);
+
+    expect(ICS_MAX_CONTENT_LINE_OCTETS).toBe(75);
+    expect(lines.length).toBeGreaterThan(2);
+    for (const line of lines) {
+      expect(encoder.encode(line).length).toBeLessThanOrEqual(75);
+    }
+    // Every continuation starts with exactly one space, and nothing is lost or cut: stripping that
+    // one space and joining the chunks back returns the unfolded input.
+    const unfolded = lines.map((line) => (line.startsWith(' ') ? line.slice(1) : line)).join('');
+    expect(unfolded).toBe(`SUMMARY:${'a'.repeat(100)}DESCRIPTION:${'\u00e9'.repeat(50)}`);
+    expect(foldIcsContentLines(['END:VCALENDAR'])).toEqual(['END:VCALENDAR']);
   });
 });

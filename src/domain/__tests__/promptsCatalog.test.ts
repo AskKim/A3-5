@@ -64,6 +64,7 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
         'prompts/preflight/uni/run/backup-setup.md',
         'prompts/preflight/uni/run/ci-guide.md',
         'prompts/preflight/uni/run/ci-setup.md',
+        'prompts/preflight/uni/run/click-through.md',
         'prompts/preflight/uni/run/core-hygiene.md',
         'prompts/preflight/uni/run/crawl-guide.md',
         'prompts/preflight/uni/run/crawl-setup.md',
@@ -88,7 +89,7 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
         'prompts/preflight/uni/run/ver-update.md',
       ])
     );
-    expect(paths).toHaveLength(40);
+    expect(paths).toHaveLength(41);
 
     // Readmes, the pristine launcher template and the JSON schema doc are not prompts.
     expect(paths.some((entryPath) => entryPath.includes('/read/'))).toBe(false);
@@ -111,7 +112,7 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
     const stepPrompts = manifest.entries.filter((entry) =>
       entry.relativePath.startsWith('prompts/preflight/uni/run/')
     );
-    expect(stepPrompts).toHaveLength(30);
+    expect(stepPrompts).toHaveLength(31);
     for (const entry of stepPrompts) {
       expect(entry.title.length).toBeGreaterThan(3);
       expect(entry.summary.length).toBeGreaterThan(20);
@@ -126,7 +127,7 @@ describe('promptsCatalog — /prompts/ inventory, protection flags & active/arch
     ).toBe('Core Hygiene & PII Check');
 
     const { active, archived } = partitionPromptsByStatus(manifest.entries);
-    expect(active).toHaveLength(37);
+    expect(active).toHaveLength(38);
     expect(archived.map((e) => e.relativePath)).toEqual([
       'prompts/master_system_prompt_old_v4.md',
       'prompts/master_system_prompt_old_v2.md',

@@ -1720,9 +1720,6 @@ export function SettingsAndSyncScreen({
                         <span className="text-[var(--workspace-ink)]">
                           Include animal&apos;s primary photo on printed .HTM / PDF pedigrees
                         </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/45">
-                          Coming Soon
-                        </span>
                       </label>
                     </div>
                   </div>

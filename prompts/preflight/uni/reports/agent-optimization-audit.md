@@ -1,68 +1,71 @@
-# Agent Optimization Audit | 2026-12-02T06:20:00Z | freebuff/Buffy | prompt v5 (run 8)
+# Agent Optimization Audit | 2026-12-03T05:20:00Z | freebuff | prompt v5 (run 10)
 
-DELTA: was 93 → now 100 | **resolved:** `AGENTS.md` over 90% of its budget, Aider's 64,566 B read list, `.roorules` legacy-only Roo shape, and a reading map no gate measured | **new:** none | **still open:** none
+DELTA: was 91 → now 88 | resolved none | new: AGENT_READING_MAP's stale byte rows (six figures), the unguarded 388 KB ledger pointer, and a 59 B budget drift | still open: scoped-carrier hard stops, AGENTS budget, route sum, AGENTS stamp, GEMINI stamp, Aider auto-test
+
+## Verdict
+SCORE 88/100 | FLAG (flagged=8 unresolved=5)
 
 ## Score
 
 | Dimension | Weight | Score | Evidence |
 | --- | --- | --- | --- |
-| Canonical clarity | 12 | 12 | `AGENTS.md:201` says three lines, `:205` scopes the 45-character limit to `STATUS:`; the ledger sub-rules now live behind `docs/AGENT_RULES_GENERATED_FILES.md` with the same wording; no carrier contradicts it |
-| Cross-file coherence | 15 | 15 | the injection bullet and the agreed claim bullet are byte-identical in all 9 full carriers; `.roo/rules/project.md` is byte-identical to `.roorules`, so both Roo shapes agree | gate: roo-mirror |
-| Invariant coverage | 15 | 15 | 8/8 platform files pass 17 invariants, 4 scoped carriers name their canonical section, master carrier covers every column | gate: `verify:agent-config` exit 0 |
-| Concurrency safety | 12 | 12 | claim bullet 9/9 including the refusal clause; `AGREED_BULLETS` pins that clause word-for-word | gate: claim |
-| Citation integrity | 12 | 12 | 25 cited scripts and 3 cited script paths resolve; the two new `docs/agent/` pointers resolve | gate: citations |
-| Context cost | 8 | 8 | route 62,052 B (AGENTS 34,256 + master 12,589 + GEMINI 15,207); `AGENTS.md` is 83.6% of 40,960 B; Aider reads 49,463 B | gate: budget + reading-map |
-| Enforcement & instrument parity | 14 | 14 | 17 invariants, 2 word-for-word rules, and checks 4b/4c/4d compare every route figure, the route sum, both Roo carriers and the site surface against disk | gate: reading-map |
-| Site agent surface | 6 | 6 | `llms.txt` 871 B, `robots.txt` 1,146 B naming 6 AI crawlers, `sitemap.xml` 1,633 B — all three now opened by the gate | gate: reading-map |
-| Evidence discipline | 6 | 6 | every figure above re-measured with `wc -c` this run; the mutation quoted below | gate: mutation |
+| Canonical clarity | 12 | 10 | `AGENTS.md` stamp 2026-12-02 vs last commit 2026-12-03; `docs/agent/AGENT_READING_MAP.md` stamp 2026-12-02 vs 2026-12-03; `GEMINI.md` carries no stamp — rules 31/10 |
+| Cross-file coherence | 15 | 15 | no `PENDING:`/`HELD:` retired protocol in any carrier (`grep` empty); claim/touch/release/sync counts agree across the 8 root carriers |
+| Invariant coverage | 15 | 13 | 8/8 root carriers pass the gate's 17 invariants; the 4 scoped carriers leave T/P/N/B/C/S blank (matrix below) |
+| Concurrency safety | 12 | 12 | `plans:claim` present in all 8 root carriers (2 bullets each, 1 in GEMINI.md which owns the protocol) and one shared sync bullet |
+| Citation integrity | 12 | 10 | 29 cited scripts and 3 cited paths resolve (gate exit 0); `BOOT_ENTRY_LOCK_CHECKSUMS` still lives in `src/domain/improvementRegistry.ts:311`; the reading map's stated bytes are stale in six rows |
+| Context cost | 8 | 3 | AGENTS.md 39,764 B = 97.08% of 40,960 B; route sum 67,849 B > 60 KB; an unguarded pointer sends agents to a 388,202 B ledger |
+| Enforcement & instrument parity | 14 | 13 | gate checks the 8 root carriers, budget, reading-map paths and route sum, citations, close-out and receipts — not the scoped columns or the stamps |
+| Site agent surface | 6 | 6 | `public/llms.txt` 871 B, `robots.txt` names GPTBot/ClaudeBot/CCBot/Google-Extended, sitemap present; gate reports the surface consistent |
+| Evidence discipline | 6 | 6 | every byte figure re-measured with `wc -c`; both evidence commands quoted with exit 0 |
 
-**TOTAL 100/100** (run 7 93, run 6 89, run 5 72, run 4 84 on the v3 ruler, run 3 81, run 2 86, run 1 52). The four run-7 warnings were cost and shape, not contradiction; each is now fixed at the cause and gated so it cannot come back silently.
+**TOTAL 88/100** (run 9 91, run 8 100, run 7 93, run 6 89).
 
 ## Coverage Matrix
 
 | Carrier | R | L | E | T | V | G | P | N | B | C | S |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `AGENTS.md` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `GEMINI.md` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `prompts/master_system_prompt.md` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 | `CLAUDE.md` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `GEMINI.md` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `.clinerules` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `.roorules` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `.windsurfrules` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 | `.github/copilot-instructions.md` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
 | `.cursor/rules/project.mdc` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `.windsurfrules` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `.clinerules` | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| Roo (`.roorules` + `.roo/rules/project.md`) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `.cursor/rules/engine-and-features.mdc` | . | . | Y | . | Y | . | . | . | . | . | . |
+| `.cursor/rules/engine-and-features.mdc` | . | Y | Y | . | Y | . | . | . | . | . | . |
 | `.cursor/rules/android-wrapper.mdc` | Y | . | Y | . | . | . | . | . | . | . | . |
-| `.github/instructions/engine-and-features.instructions.md` | . | . | Y | . | Y | . | . | . | . | . | . |
-| `.github/instructions/android-wrapper.instructions.md` | Y | . | Y | . | . | . | . | . | . | . | . |
-| `.aider.conf.yml` (`read:` = `AGENTS.md`, `GEMINI.md`) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `verify:agent-config` (gate row) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
+| `.github/instructions/engine-and-features.instructions.md` | . | Y | Y | . | Y | . | . | . | . | . | . |
+| `.github/instructions/android-wrapper.instructions.md` | Y | . | . | . | . | . | . | . | . | . | . |
+| `.aider.conf.yml` (read: AGENTS.md, GEMINI.md) | . | . | . | . | . | . | . | . | . | . | . |
 
-Legend: `R` React lock · `L` live-hosting lock · `E` layer boundaries · `T` no type escapes · `V` verify command · `G` logging destination · `P` `PLANS:`/`STATUS:` · `N` turn-end line · `B` boot lock · `C` claim protocol · `S` block-boundary sync + landing. Scoped rows are `.` where the file is deliberately a subset; each names `AGENTS.md` as its source.
+## Inventory
 
-## Surface
+Surface (measured `wc -c` this run): `AGENTS.md` 39,764 · `GEMINI.md` 15,207 · `CLAUDE.md` 6,151 · `.github/copilot-instructions.md` 5,745 · `.roorules` 5,276 · `.clinerules` 5,198 · `.cursor/rules/project.mdc` 4,753 · `.windsurfrules` 4,602 · `.cursor/rules/engine-and-features.mdc` 957 · `.github/instructions/engine-and-features.instructions.md` 819 · `.cursor/rules/android-wrapper.mdc` 720 · `.github/instructions/android-wrapper.instructions.md` 532 · `.aider.conf.yml` 108 · route doc `docs/agent/AGENT_READING_MAP.md` 5,043 (route sum 67,849 B).
+Per-request load: one root file (4.6–39.8 KB); Aider reads AGENTS.md + GEMINI.md = 54,971 B; the reading map obliges AGENTS + master + GEMINI = 67,849 B (~16.9k tokens).
+Generated files measured, never opened: `IMPROVEMENTS.md` 388,202 · `MODULES.md` 186,062 · `EXTRACTION_INVENTORY.md` 100,480 · `PROMPT_CHANGES.md` 56,168 B.
+Discoverability: `.github/structure.txt` lists all 8 root carriers plus `.cursor/rules/` and `.github/instructions/` (`grep` hit per carrier); README names `AGENTS.md`; the reading map resolves its 10 paths (gate checks this).
+Instrument: `npm run verify:agent-config` PASS, exit 0 — "8 platform files carry 17 invariants and 2 word-for-word rule(s) … AGENTS.md 39,764 B (budget 40,960 B); the reading map matches 10 file(s) and its route sum; rules receipt current." `npm run rules:load` exit 0.
 
-| Carrier | Bytes | /request | Serves | Role |
-| --- | --- | --- | --- | --- |
-| `AGENTS.md` | 34,256 | 34,256 | Codex / Freebuff / generic | canonical |
-| `GEMINI.md` | 15,207 | 15,207 | Gemini / AI Studio | canonical (handoff) |
-| `prompts/master_system_prompt.md` | 12,589 | 12,589 | all (binding) | canonical |
-| `CLAUDE.md` | 6,151 | 6,151 | Claude Code | copy |
-| `.github/copilot-instructions.md` | 5,745 | 5,745 | Copilot | copy |
-| `.roorules` + `.roo/rules/project.md` | 5,276 | 5,276 | Roo Code (both shapes) | copy |
-| `.clinerules` | 5,198 | 5,198 | Cline | copy |
-| `.cursor/rules/project.mdc` | 4,753 | 4,753 | Cursor | copy |
-| `.windsurfrules` | 4,602 | 4,602 | Windsurf | copy |
-| `.aider.conf.yml` + `read:` | 108 + 49,240 | 49,240 | Aider | config |
-| 4 scoped `.mdc` / `.instructions.md` | 3,028 | 532–957 each | Cursor / Copilot | copies, sourced |
+[HIGH] `.cursor/rules/engine-and-features.mdc`, `.cursor/rules/android-wrapper.mdc`, `.github/instructions/engine-and-features.instructions.md`, `.github/instructions/android-wrapper.instructions.md` — a Cursor/Copilot agent editing `src/engine`, `src/features`, `src/utils` or `android-wrapper/` auto-loads only these; each names its canonical section but carries no no-type-escape rule, no `PLANS:`/turn-end protocol, no boot lock and no claim/sync bullet (`grep -c 'plans:claim'` = 0 on all four), so it can edit, skip a claim and log nowhere → add the missing bullets or one gate-resolved pointer line · gate: none
+[WARN] `AGENTS.md` — 39,764 B of 40,960 B (97.08%, ~9,941 tokens), 1,196 B left for the next policy; run 9 measured 39,705 B, so the file grew 59 B → move one block behind a pointer · gate: budget
+[WARN] reading-map route — AGENTS 39,764 + master 12,878 + GEMINI 15,207 = 67,849 B per request (>60 KB, 165.6% of the gate budget) → stop obliging the full ledger read · gate: reading-map
+[WARN] `docs/agent/AGENT_READING_MAP.md` — six stated byte figures are stale against `wc -c`: §2 AGENTS 37,201 vs 39,764 and Aider 52,408 vs 54,971; §3 `IMPROVEMENTS.md` 344,206 vs 388,202, `EXTRACTION_INVENTORY.md` 50,159 vs 100,480, `MODULES.md` 165,079 vs 186,062, `PROMPT_CHANGES.md` 56,172 vs 56,168; §5 39,705 vs 39,764 → re-measure the tables in the edit that changes them · gate: none
+[WARN] `AGENTS.md` — header stamp 2026-12-02, `git log -1 --format=%cs` 2026-12-03 (rule 31); `docs/agent/AGENT_READING_MAP.md` has the same 1-day gap → refresh both stamps with the edit · gate: none
+[WARN] `GEMINI.md` — no `Last-Edited` line at all (`grep -in 'last.edited' GEMINI.md` empty while every other carrier has one), so drift is undetectable after the fact (rule 10) → add a stamp · gate: none
+[WARN] `.aider.conf.yml` — `auto-test: true` with `test-cmd: npm test` runs the whole 398-file suite after every Aider edit, beside `auto-lint` (`tsc`); measured cost, not a preference (rule 12) → set `auto-test: false` and keep `npm run verify` at block boundaries · gate: none
+[WARN] `AGENTS.md:37` — "Consult `ARCHITECTURE.md`, … and `IMPROVEMENTS.md`" sends an agent into a 388,202 B generated ledger with no measure-not-open instruction (rule 7) → point at `npm run verify:improvements` / `grep src/domain/improvements/` instead · gate: none
 
-## Findings
+SCOPE: 16 files read | 13 matrix rows (8 root, 4 scoped, 1 config) | 32 cited commands resolved | 1 route doc re-measured | 4 generated files measured not opened | gate exit 0
 
-[INFO] `AGENTS.md` — 34,256 B is 83.6% of `AGENTS_BUDGET_BYTES` (40,960), under the 85% line this audit holds it to; the iOS storage routing detail, the full-sweep Phase 2/3 tables and the ledger entry/gate rules all moved behind named pointers in `docs/agent/` and `docs/AGENT_RULES_GENERATED_FILES.md` · gate: budget
-[INFO] `.aider.conf.yml` — `read:` is now `AGENTS.md` + `GEMINI.md`, 49,463 B/request; the master prompt left the list because `GEMINI.md` restates its protocol · gate: reading-map
-[INFO] Roo — `.roo/rules/project.md` now exists and is byte-identical to `.roorules`, so both the legacy root file and the current `.roo/rules/` directory carry the rules; the gate fails if either drifts · gate: roo-mirror
-[INFO] `docs/agent/AGENT_READING_MAP.md` — every byte figure, the route sum and both Roo carriers are now compared with disk by `verify:agent-config` checks 4b/4c, and 4d opens `public/llms.txt`, the AI-crawler policy in `public/robots.txt` and the sitemap line · gate: reading-map
-[INFO] enforcement proof, quoted: removing the refusal clause from `.windsurfrules` failed `"the claim bullet's refusal clause is word-for-word"`; dropping `.roo/rules/project.md` failed `"both Roo carriers agree"`; a stale figure in the reading map failed `"the row for `AGENTS.md` states a byte figure that is not its measured 34,256 B"` · gate: injection / roo-mirror / reading-map
-[INFO] this run also repaired drift it did not create: IMP-439 pinned a retired `App.tsx` hash, IMP-220/IMP-269 pinned binder section text after it moved to `src/domain/binderSections.ts`, and the inventory was missing `improvementClaims.ts`, `cloudAppFolderSync.ts` and the new domain README row · gate: improvements / inventory
+## Unresolved
+- Scoped carriers' missing hard stops (T/P/N/B/C/S) — owner action: add four bullets or a gate-resolved pointer.
+- AGENTS budget headroom 1,196 B and route sum 67,849 B — owner action: move detail behind a pointer.
+- Six stale byte rows in the reading map — owner action: re-measure the tables.
+- AGENTS + reading-map stamps, GEMINI stamp — owner action: one-line edits each.
+- Aider `auto-test` and the unguarded `IMPROVEMENTS.md` pointer — owner action: one-line edits each.
 
-SCOPE: 29 files read | 15 matrix rows (10 root carriers counting both Roo shapes as one, 4 scoped, 1 config, 1 gate) | 25 cited commands resolved | 4 route docs re-measured | 5 generated files measured not opened | gate exit 0
+## Files Changed
+`prompts/preflight/uni/reports/agent-optimization-audit.md`
+
+SEVERITY: crit=0 high=1 med=7 low=0 info=0

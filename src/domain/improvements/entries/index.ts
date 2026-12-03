@@ -450,6 +450,7 @@ import { IMP_536 } from './imp-536';
 import { IMP_537 } from './imp-537';
 import { IMP_538 } from './imp-538';
 import { IMP_539 } from './imp-539';
+import { IMP_540 } from './imp-540';
 import { IMP_541 } from './imp-541';
 import { IMP_542 } from './imp-542';
 import { IMP_543 } from './imp-543';
@@ -479,7 +480,26 @@ import { IMP_568 } from './imp-568';
 import { IMP_569 } from './imp-569';
 import { IMP_570 } from './imp-570';
 import { IMP_571 } from './imp-571';
+import { IMP_573 } from './imp-573';
+import { IMP_575 } from './imp-575';
+import { IMP_576 } from './imp-576';
 import { IMP_577 } from './imp-577';
+import { IMP_578 } from './imp-578';
+import { IMP_579 } from './imp-579';
+import { IMP_580 } from './imp-580';
+import { IMP_581 } from './imp-581';
+import { IMP_582 } from './imp-582';
+import { IMP_583 } from './imp-583';
+import { IMP_584 } from './imp-584';
+import { IMP_585 } from './imp-585';
+import { IMP_586 } from './imp-586';
+import { IMP_587 } from './imp-587';
+import { IMP_588 } from './imp-588';
+import { IMP_589 } from './imp-589';
+import { IMP_590 } from './imp-590';
+import { IMP_591 } from './imp-591';
+import { IMP_592 } from './imp-592';
+import { IMP_593 } from './imp-593';
 
 export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_069,
@@ -921,6 +941,7 @@ export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_537,
   IMP_538,
   IMP_539,
+  IMP_540,
   IMP_541,
   IMP_542,
   IMP_543,
@@ -950,5 +971,24 @@ export const NEW_ENTRIES: ImprovementEntry[] = [
   IMP_569,
   IMP_570,
   IMP_571,
+  IMP_573,
+  IMP_575,
+  IMP_576,
   IMP_577,
+  IMP_578,
+  IMP_579,
+  IMP_580,
+  IMP_581,
+  IMP_582,
+  IMP_583,
+  IMP_584,
+  IMP_585,
+  IMP_586,
+  IMP_587,
+  IMP_588,
+  IMP_589,
+  IMP_590,
+  IMP_591,
+  IMP_592,
+  IMP_593,
 ];

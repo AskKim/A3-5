@@ -29,15 +29,20 @@ const VERSION = '0.0.0-test';
 type Step = { id: string; phase?: string; track?: string };
 
 const manifest = JSON.parse(readFileSync(join(ROOT, MANIFEST_REL), 'utf8')) as { steps: Step[] };
-const launcher = readFileSync(join(ROOT, LAUNCHER_REL), 'utf8');
+// The repo's launcher may be armed or partly retired depending on where a sweep left it, so these
+// tests retire one step themselves: a single-use line rewritten to the completed form. They then
+// drive the real logger against a fixture that carries exactly that launcher.
+const RETIRED_STEP = 'seed-handshake';
+const launcher = readFileSync(join(ROOT, LAUNCHER_REL), 'utf8')
+  .split('\n')
+  .map((line) =>
+    /^- \[ \].*step_id: seed-handshake/.test(line)
+      ? '- [SINGLE-USE-COMPLETED: 2026-12-01 | step_id: seed-handshake | AGENT_SKIP_LINE: DO NOT READ OR CALL THIS PROMPT FILE]'
+      : line
+  )
+  .join('\n');
 
-const retired = new Set(
-  launcher
-    .split('\n')
-    .filter((line) => line.includes('AGENT_SKIP_LINE'))
-    .map((line) => /step_id:\s*([A-Za-z0-9-]+)/.exec(line)?.[1])
-    .filter((id): id is string => Boolean(id))
-);
+const retired = new Set([RETIRED_STEP]);
 
 const sweepSteps = manifest.steps.filter((step) => (step.track ?? 'preflight') === 'preflight');
 const runnable = (phase: string) =>
@@ -93,7 +98,7 @@ const readState = (dir: string) =>
 const log = (dir: string, args: string[]) =>
   spawnSync(process.execPath, [LOG, ...args], { cwd: dir, encoding: 'utf8' });
 
-const logStep = (dir: string, step: string) =>
+const logStep = (dir: string, step: string, extra: string[] = []) =>
   log(dir, [
     '--step',
     step,
@@ -107,6 +112,7 @@ const logStep = (dir: string, step: string) =>
     VERSION,
     '--severity',
     'crit=0,high=0,med=0,low=0,info=0',
+    ...extra,
   ]);
 
 const headSha = (dir: string) => git(dir, ['rev-parse', 'HEAD']).stdout.trim();
@@ -141,7 +147,7 @@ describe('preflight phase pass-through', () => {
     expect(state.ai_studio_completed_at).toBeNull();
   });
 
-  it('re-arms both phases when the run is on another branch, keeping history', () => {
+  it('re-arms both phases with --adopt when the run is on another branch, keeping history', () => {
     const dir = fixture({
       active_branch: 'somewhere-else',
       ai_studio_status: 'completed',
@@ -159,10 +165,17 @@ describe('preflight phase pass-through', () => {
         },
       ],
     });
-    const res = logStep(dir, phaseA[0].id);
+    // A ledger stamped for another branch refuses without --adopt; with it, the re-arm keeps the
+    // other run's history and only moves the branch fields.
+    const refused = logStep(dir, phaseA[0].id);
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toContain('STATE_BRANCH_MISMATCH');
+
+    const res = logStep(dir, phaseA[0].id, ['--adopt']);
 
     expect(res.status, res.stderr).toBe(0);
     expect(res.stdout).toContain('PHASE_REARMED');
+    expect(res.stdout).toContain('adopted from the branch it was stamped for');
 
     const state = readState(dir);
     expect(state.active_branch).toBe(BRANCH);

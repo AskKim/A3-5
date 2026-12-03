@@ -37,6 +37,7 @@
 | security-check | preflight | `run/security-check.md` | REUSABLE | B | antigravity → freebuff |
 | ci-guide | preflight | `run/ci-guide.md` | REUSABLE | B | antigravity → freebuff |
 | release-check-p2 | release | `run/release-check.md` | REUSABLE | B | antigravity → freebuff |
+| click-through | preflight | `run/click-through.md` | REUSABLE | B | antigravity → freebuff |
 | release-recovery | release | `run/release-recovery.md` | REUSABLE | B | antigravity → freebuff |
 | release-plan | release | `run/release-plan.md` | REUSABLE | B | antigravity → freebuff |
 

@@ -64,8 +64,10 @@ export function retiredStepIds(launcherPath) {
   const ids = new Set();
   if (!existsSync(launcherPath)) return ids;
   for (const line of readFileSync(launcherPath, 'utf8').split('\n')) {
-    if (!line.includes('AGENT_SKIP_LINE')) continue;
-    const match = /step_id:\s*([A-Za-z0-9-]+)/.exec(line);
+    // Only a line that IS the completed form retires a step. An active line ends with the
+    // instruction "Rewrite to `[SINGLE-USE-COMPLETED: ... | AGENT_SKIP_LINE ...]`", so matching
+    // the marker anywhere retired every first-time step of a freshly armed launcher.
+    const match = /^\s*-\s*\[SINGLE-USE-COMPLETED:[^\]]*step_id:\s*([A-Za-z0-9-]+)/.exec(line);
     if (match) ids.add(match[1]);
   }
   return ids;

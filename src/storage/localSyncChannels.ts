@@ -220,17 +220,33 @@ export function getOrCreateLocalDeviceId(): string {
   }
 }
 
+/**
+ * Highest logical counter this tab has handed out. The exported watermark is the highest counter a
+ * written delta carried, and `selectExportedOperationsToTrim` treats every local operation at or
+ * below it as already exported — so counters must never go backwards. They did: a refused
+ * localStorage write (quota, or a storage policy that allows reads but not writes) falls back to
+ * `Date.now()`, and the next successful write resumes from the small stored value, handing out a
+ * counter far below the timestamp a delta has already recorded. This keeps the sequence monotonic.
+ */
+let lastIssuedLogicalCounter = 0;
+
 export function allocateNextLogicalCounter(): number {
   const ls = getSafeLocalStorage();
-  if (!ls) return Date.now();
-  try {
-    const curr = Number(ls.getItem(LOGICAL_COUNTER_LS_KEY) || '0') || 0;
-    const next = curr + 1;
-    ls.setItem(LOGICAL_COUNTER_LS_KEY, String(next));
-    return next;
-  } catch {
-    return Date.now();
+  let candidate: number;
+  if (!ls) {
+    candidate = Date.now();
+  } else {
+    try {
+      const curr = Number(ls.getItem(LOGICAL_COUNTER_LS_KEY) || '0') || 0;
+      candidate = curr + 1;
+      ls.setItem(LOGICAL_COUNTER_LS_KEY, String(candidate));
+    } catch {
+      candidate = Date.now();
+    }
   }
+  const next = Math.max(candidate, lastIssuedLogicalCounter + 1);
+  lastIssuedLogicalCounter = next;
+  return next;
 }
 
 async function openSyncIdb(): Promise<IDBDatabase> {

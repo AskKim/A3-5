@@ -1,36 +1,46 @@
-# Accessibility Check | 2026-12-02T05:16:00Z | Buffy (Codebuff) | freebuff | 0.1.0-alpha.3
+# Accessibility Check | 2026-12-03T13:20:00Z | freebuff | freebuff/c6d4b256055330dd8245c665 @ 0.1.0-alpha.3
 
 SCORE: 78/100
 REGRESSED: 0
 KNOWN-OPEN: 1
+BASELINE: prompts/preflight/uni/reports/a11y-baseline.md (2026-12-03, retired-step report)
 
-This run repeats the report contract and adds the browser half. `a11y-check` used to print its score
-into the transcript and write nothing, so every run's `REGRESSED:` count died with the chat; the
-baseline it compares against (`reports/a11y-baseline.md`) had never been written at all. The browser
-rows that were `UNVERIFIED` in the last pass were measured this time on a served `dist/`, after
-`verify:reflow-browser` was repaired (its 3-of-24 crash was Skia aborting on a container with no
-fontconfig, not a layout failure).
+## Verdict
+
+FLAG (regressed=0, known-open=1, score 78) against the baseline above. No criterion regressed: the four
+gate-measured rows are green on this tree, and the rendered rows are unmeasured in this runner rather
+than changed.
+
+## Inventory
 
 | Criterion | Measured value | vs baseline |
 |---|---|---|
-| Target sizes (2.5.8) | 1114 controls, 130 icon-only, all >= 24 px | unchanged, PASS |
-| Computed classNames | 5 resolved | unchanged, PASS |
-| Reflow (link-openable) | 12 routes x 2 viewports = 24/24 rendered measurements, 0 retries, no page overflow (`verify:reflow-browser`) | unchanged, PASS |
-| Form-control shrink | 29 `flex-1` controls state a shrink policy | unchanged, PASS |
-| Route titles / focus move | 24/24 measurements answered to their own `ROUTE_TITLES` name; 8 routes need a record and stay unmeasured | measured, PASS |
-| One `<h1>` per route | 1 `<h1>` on each of the 8 distinct screens the sweep reached; `lang="en-US"` on all 12 navigations | measured, PASS |
-| Names on the rendered page | 0 visible images without `alt`, 0 visible buttons with no accessible name, 0 visible form controls with no label across the 12 navigations | measured, PASS |
-| Contrast, both themes | not measured in a browser here | UNVERIFIED |
-| Modals, live regions, error path | not measured in a browser here | UNVERIFIED |
-| Canvas pedigree, `aria-sort`, import drop zone | no text equivalent for the canvas yet; `aria-sort` not on sortable headers; the import drop zone has no keyboard path | KNOWN-OPEN (reported, not a regression) |
+| Target sizes (2.5.8) | `verify:a11y-targets` exit 0 — control sizes and icon-only names gated | unchanged, PASS |
+| Contrast (1.4.11 / AA) | `verify:contrast` exit 0 — light + dark pairs, control-border floor | unchanged, PASS |
+| Reflow (source) | `verify:reflow` exit 0 — shrink policies and link-openable routes | unchanged, PASS |
+| Browser floor | `verify:browser-floor` exit 0 | unchanged, PASS |
+| Rendered reflow / names / titles | `verify:reflow-browser` **BLOCKED (no Chromium binary)** | UNVERIFIED (prior pass 2026-12-02: 24/24) |
+| Modals, live regions, error path | needs interaction | UNVERIFIED |
+| Canvas text equivalent, `aria-sort`, keyboard import | still absent | KNOWN-OPEN, unchanged |
 
-REGRESSED rows: none. Six criteria groups are measured green on this commit — the two source gates
-(`verify:a11y-targets`, `verify:reflow`) plus the rendered sweep's reflow, title, heading and
-accessible-name rows, taken from 24 measurements of the served build. The two `UNVERIFIED` rows are
-the ones a sweep at 320 px cannot answer: contrast needs both themes, and modal/live-region/error
-inertness needs interaction. They are never reported as `PASS`.
+Route vocabulary: 20 routes in `ROUTE_TITLES`; 12 are link-openable and page-emitting, the rest are
+reached through Settings/Admin cards and are not separate crawlable URLs.
 
-SCOPE: 6 measured criteria groups (4 gate-backed, 2 from the served build), 2 UNVERIFIED (contrast;
-modals/live regions/error path), 1 KNOWN-OPEN (canvas, `aria-sort`, import drop zone). Evidence:
-`npm run -s verify:a11y-targets`, `npm run -s verify:reflow` and `npm run -s verify:reflow-browser`
-all exit 0 on this commit; the DOM counts come from the same 12-route pass at 320x512@2x.
+## Unresolved
+
+| Item | Owner action that closes it |
+|---|---|
+| Data visualisation and import keyboard gap (canvas text equivalent, `aria-sort`, keyboard-reachable file input) | Owner decision, then a component change measured by the browser half |
+
+## Files Changed
+
+`prompts/preflight/uni/reports/a11y-check.md`
+
+## Durable measurement record
+
+- Prior rendered pass (2026-12-02, the last run that had a browser): 24/24 rendered measurements,
+  `measured, PASS`. It is quoted as prior evidence, never as this run's result.
+- This run (2026-12-03): no Chromium binary exists in this container, so `verify:reflow-browser` did
+  not run and the rendered rows stay UNVERIFIED instead of inheriting that pass.
+
+SEVERITY: crit=0 high=0 med=0 low=1 info=0

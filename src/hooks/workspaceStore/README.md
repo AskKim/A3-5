@@ -78,6 +78,7 @@ store may gain a wiring call and a key, never a body.
 | `useSpeciesProfileActions.ts` | Save a species profile; a rename moves every species-addressed record in one snapshot replace. |
 | `useReservationSale.ts` | Complete a reservation sale: ledger, animal, waitlist and reservation in one slot. |
 | `storeNoticeActions.ts` | Clear/dismiss banner state and locate herd conflicts; the closures behind the return literal. |
+| `deepLinkRouteNotice.ts` | The sentence for a `?route=` hint this build will not open — switched off, or not linkable on its own — and silence for a name the route vocabulary does not know. |
 | `startupSchemaNotice.ts` | The one banner slot's precedence rule: a live error wins, the newer-database warning returns when it clears, and one Dismiss press clears only what is on screen. |
 | `useAlertDismissals.ts` | Ignore task ids, clear one species' alert group, dismiss the species memo. |
 | `useSpeciesDataActions.ts` | Whole-snapshot species actions that are not backup or migration: seeding, the three purges, clear-keeping-species and factory reset. |
