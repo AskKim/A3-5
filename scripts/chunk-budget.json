@@ -3,20 +3,21 @@
   "staticEdges": 684,
   "largestChunkKiB": 368,
   "precacheEntries": 152,
-  "precacheKiB": 5507,
+  "precacheKiB": 5520,
   "dataChunks": [
     "improvement-registry",
     "ledger-prose",
     "prompts-prose",
     "rationales"
   ],
-  "dataChunkKiB": 2802,
+  "dataChunkKiB": 2812,
   "dataPrecacheKiB": 669,
   "boot": {
     "maxChunks": 32,
     "maxKiB": 1288,
     "chunks": [
       "calendarExport",
+      "calendarImportSettings",
       "capturedIdeasStore",
       "clientRecords",
       "crypto",
@@ -46,8 +47,7 @@
       "vendor-react",
       "vendor-zip",
       "webFileActions",
-      "woolFiber",
-      "calendarImportSettings"
+      "woolFiber"
     ]
   }
 }
