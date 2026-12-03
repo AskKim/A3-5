@@ -317,6 +317,8 @@ export function parseGenericP2pWirePayload<
   rawText: string,
   options: {
     ackKind: string;
+    /** Delta kinds this caller speaks; a payload whose `kind` is any other string is refused. */
+    deltaKinds?: readonly string[];
     maxOperations?: number;
     validateOperation: (op: unknown) => op is TOperation;
     invalidPayloadMessage?: string;
@@ -329,6 +331,19 @@ export function parseGenericP2pWirePayload<
 } {
   const maxOps = options.maxOperations ?? 100_000;
   const parsed = JSON.parse(rawText) as Record<string, unknown> | unknown[];
+  if (
+    parsed &&
+    !Array.isArray(parsed) &&
+    typeof parsed.kind === 'string' &&
+    parsed.kind !== options.ackKind &&
+    options.deltaKinds &&
+    options.deltaKinds.length > 0 &&
+    !options.deltaKinds.includes(parsed.kind)
+  ) {
+    throw new Error(
+      options.invalidPayloadMessage || 'Payload is not a valid P2P or delta outbox message.'
+    );
+  }
   if (parsed && !Array.isArray(parsed) && parsed.kind === options.ackKind) {
     return {
       messageKind: 'ack',
@@ -389,13 +404,24 @@ export function decodeGenericP2pSignalToken(
   if (!clean) {
     throw new Error('Paste a peer connection code first.');
   }
+  const prefixLabel = signalPrefix ? signalPrefix.replace(/:$/, '') : 'P2P';
+  const invalidCodeMessage = `Invalid LAN P2P pairing code. Copy the full ${prefixLabel} token from your peer device.`;
   let jsonStr = clean;
   if (signalPrefix && clean.startsWith(signalPrefix)) {
-    const b64 = clean.slice(signalPrefix.length).trim();
-    const bytes = base64ToBytes(b64);
-    jsonStr = bytesToUtf8String(bytes);
+    try {
+      const b64 = clean.slice(signalPrefix.length).trim();
+      const bytes = base64ToBytes(b64);
+      jsonStr = bytesToUtf8String(bytes);
+    } catch {
+      throw new Error(invalidCodeMessage);
+    }
   }
-  const parsed = JSON.parse(jsonStr) as Partial<GenericP2pSignalEnvelope>;
+  let parsed: Partial<GenericP2pSignalEnvelope>;
+  try {
+    parsed = JSON.parse(jsonStr) as Partial<GenericP2pSignalEnvelope>;
+  } catch {
+    throw new Error(invalidCodeMessage);
+  }
   if (
     !parsed ||
     parsed.v !== 1 ||
@@ -403,10 +429,7 @@ export function decodeGenericP2pSignalToken(
     typeof parsed.sdp !== 'string' ||
     !parsed.sdp.trim()
   ) {
-    const prefixLabel = signalPrefix ? signalPrefix.replace(/:$/, '') : 'P2P';
-    throw new Error(
-      `Invalid LAN P2P pairing code. Copy the full ${prefixLabel} token from your peer device.`
-    );
+    throw new Error(invalidCodeMessage);
   }
   return {
     v: 1,

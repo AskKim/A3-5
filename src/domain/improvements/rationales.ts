@@ -3697,4 +3697,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-583 (`A Logical Counter Never Reverses Under A Refused Storage Write`): the tokens `const next = Math.max(candidate, lastIssuedLogicalCounter + 1);`, `let lastIssuedLogicalCounter = 0;` in src/storage/localSyncChannels.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-583#src/storage/__tests__/logicalCounterMonotonic.test.ts#1':
     "The check is one invariant of IMP-583 (`A Logical Counter Never Reverses Under A Refused Storage Write`): the tokens `keeps an operation clear of the watermark a delta file already carried`, `hands out strictly increasing counters across refusal, recovery and no-storage` in src/storage/__tests__/logicalCounterMonotonic.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-590#src/domain/cloudAppFolderSync.ts#1':
+    'Only text that actually means the storage is full may pause cloud sync and schedule pruning, so the hint is `storage space` or `out of space` rather than any word containing "space".',
+  'IMP-590#src/engine/primitives/genericSync.ts#1':
+    'A peer payload is applied under these rules, so a kind the caller did not list is refused instead of being read as this version — and a corrupt pairing code reports a pairing-code error rather than a JSON syntax error.',
+  'IMP-590#src/domain/p2pSyncProtocol.ts#1':
+    'The domain layer names the one wire kind it speaks, so the engine check can stay generic while this protocol stays strict.',
+  'IMP-590#src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts#1':
+    'The two 403 bodies that used to read as quota failures are the red case, and the write fallback plus the scope deny are pinned beside them so the fix cannot be declared done by widening or narrowing the wrong branch.',
+  'IMP-590#src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts#1':
+    'A foreign protocol version and an unrelated kind are the red cases, and the kinds this app does speak, its delta files, bare arrays, acks and a real envelope round-trip are pinned as the behaviour that must not move.',
 };

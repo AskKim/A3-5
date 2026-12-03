@@ -415,10 +415,11 @@ export function classifyCloudHttpResponse(params: {
       bodyLower.includes('storagequotaexceeded') ||
       bodyLower.includes('insufficientstorage') ||
       bodyLower.includes('limitexceeded') ||
-      bodyLower.includes('ratelimitexceeded') ||
-      bodyLower.includes('dailylimitexceeded') ||
-      bodyLower.includes('space') ||
-      bodyLower.includes('storage full') ||
+              bodyLower.includes('ratelimitexceeded') ||
+        bodyLower.includes('dailylimitexceeded') ||
+        bodyLower.includes('storage space') ||
+        bodyLower.includes('out of space') ||
+        bodyLower.includes('storage full') ||
       bodyLower.includes('exceeded');
 
     if (explicitQuotaHint || (params.isWriteOperation === true && !explicitPermissionDeny)) {
