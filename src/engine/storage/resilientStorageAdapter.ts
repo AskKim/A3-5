@@ -286,21 +286,51 @@ export async function restorePortableStorageBundle(
     }
   }
 
+  // A destructive restore snapshots what it is about to clear, so a mid-restore failure can put
+  // the previous entries back instead of leaving the destination half-written.
+  let priorEntries: Array<{ key: string; value: string | Uint8Array }> | null = null;
   if (options.clearExisting) {
+    priorEntries = [];
+    for (const key of await adapter.keys()) {
+      const raw = await adapter.getItem(key);
+      if (raw !== null) priorEntries.push({ key, value: raw });
+    }
     await adapter.clear();
   }
 
-  let restoredCount = 0;
-  for (const entry of parsed.entries) {
-    const decoded =
-      entry.encoding === 'base64' ? base64ToBytesPure(entry.value) : entry.value;
-    await adapter.setItem(entry.key, decoded);
-    restoredCount += 1;
-  }
+  try {
+    let restoredCount = 0;
+    for (const entry of parsed.entries) {
+      const decoded =
+        entry.encoding === 'base64' ? base64ToBytesPure(entry.value) : entry.value;
+      await adapter.setItem(entry.key, decoded);
+      restoredCount += 1;
+    }
 
-  if (hasStorageOperation(adapter, 'flush')) {
-    await adapter.flush?.();
-  }
+    if (hasStorageOperation(adapter, 'flush')) {
+      await adapter.flush?.();
+    }
 
-  return { restoredCount };
+    return { restoredCount };
+  } catch (err) {
+    if (priorEntries) {
+      try {
+        await adapter.clear();
+        for (const prior of priorEntries) {
+          await adapter.setItem(prior.key, prior.value);
+        }
+        if (hasStorageOperation(adapter, 'flush')) {
+          await adapter.flush?.();
+        }
+      } catch (rollbackErr) {
+        const reason = err instanceof Error ? err.message : String(err);
+        const rollbackReason =
+          rollbackErr instanceof Error ? rollbackErr.message : String(rollbackErr);
+        throw new Error(
+          `Portable storage bundle restore failed (${reason}) and the previous entries could not be restored (${rollbackReason})`
+        );
+      }
+    }
+    throw err;
+  }
 }

@@ -548,10 +548,36 @@ export async function appendSyncOperationsToIdb(
           }, 'Sync outbox write aborted', { valueAtComplete: () => writtenOps });
         }
       );
-    } catch {
-      return ops;
+    } catch (err) {
+      const failure = err instanceof Error ? err : new Error(String(err));
+      logDiagnosticEvent({
+        level: 'error',
+        category: 'storage',
+        message:
+          'Sync outbox write failed — the operations were not queued and will not reach a peer until a later edit re-queues them',
+        error: failure,
+      });
+      throw failure;
     }
   });
+}
+
+/**
+ * Append ops to the durable outbox and report whether the transaction committed.
+ *
+ * The caller must not extend its in-memory queue or tell the user "saved" on `ok: false`; the
+ * diagnostic is already logged, and `error` is the signal to surface.
+ */
+export async function queueSyncOperations(
+  ops: SyncOperation[],
+  options?: { maxOperations?: number }
+): Promise<{ ok: true; writtenOps: SyncOperation[] } | { ok: false; writtenOps: []; error: Error }> {
+  try {
+    const writtenOps = await appendSyncOperationsToIdb(ops, options);
+    return { ok: true, writtenOps };
+  } catch (err) {
+    return { ok: false, writtenOps: [], error: err instanceof Error ? err : new Error(String(err)) };
+  }
 }
 
 export async function loadAllSyncOperationsFromIdb(): Promise<SyncOperation[]> {
@@ -1273,24 +1299,30 @@ async function checkpointDirectorySyncPause(params: {
   peerFilesRead: number;
   incomingOps: SyncOperation[];
 }): Promise<never> {
+  let queuedCount = 0;
   if (params.incomingOps.length > 0) {
-    await appendSyncOperationsToIdb(params.incomingOps);
+    const queued = await queueSyncOperations(params.incomingOps);
+    if (queued.ok) queuedCount = queued.writtenOps.length;
   }
   await saveSyncCheckpointToIdb({
     taskId: 'directory_sync',
     folderName: params.folderName,
     phase: params.phase,
     peerFilesRead: params.peerFilesRead,
-    incomingOpsQueued: params.incomingOps.length,
+    // Only what the transaction committed may be reported as queued.
+    incomingOpsQueued: queuedCount,
     updatedAtIso: getAdjustedNowIsoUtc(),
   });
   logDiagnosticEvent({
     level: 'info',
     category: 'lifecycle',
-    message: `Folder sync (${params.folderName}) paused on background hide at phase "${params.phase}" (${params.incomingOps.length} incoming ops checkpointed)`,
+    message: `Folder sync (${params.folderName}) paused on background hide at phase "${params.phase}" (${queuedCount}/${params.incomingOps.length} incoming ops checkpointed)`,
   });
   throw new BackgroundPausedError('Folder Sync', {
-    checkpointSummary: `${params.incomingOps.length} peer delta operation(s) saved safely before background pause.`,
+    checkpointSummary:
+      queuedCount === params.incomingOps.length
+        ? `${queuedCount} peer delta operation(s) saved safely before background pause.`
+        : `${queuedCount} of ${params.incomingOps.length} peer delta operation(s) could be saved before background pause; the rest were not queued.`,
   });
 }
 

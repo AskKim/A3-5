@@ -279,6 +279,7 @@ async function runStreamedZipMainThreadFallback(
         animalCount: staged.meta.animalCount,
         binderCount: staged.meta.binderCount,
         totalImageBinaryBytes: staged.meta.totalImageBinaryBytes,
+        skippedPhotoCount: staged.meta.skippedPhotoCount,
       };
     }
   }
@@ -303,6 +304,7 @@ async function runStreamedZipMainThreadFallback(
     animalCount: meta.animalCount,
     binderCount: meta.binderCount,
     totalImageBinaryBytes: meta.totalImageBinaryBytes,
+    skippedPhotoCount: meta.skippedPhotoCount,
   };
 }
 

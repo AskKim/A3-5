@@ -86,6 +86,8 @@ export interface BackupArchiveBuildResult {
   animalCount: number;
   binderCount: number;
   totalImageBinaryBytes: number;
+  /** Photos that could not be read even as a thumbnail, so the caller can name them. */
+  skippedPhotoCount: number;
 }
 
 /** Summary of a streamed ZIP archive. */
@@ -95,6 +97,8 @@ export interface StreamingZipArchiveSummary {
   animalCount: number;
   binderCount: number;
   totalImageBinaryBytes: number;
+  /** Photos that could not be read even as a thumbnail, so the caller can name them. */
+  skippedPhotoCount: number;
 }
 
 /** Decoded backup archive: snapshot, photos and format. */
@@ -231,6 +235,23 @@ function archivePhotoPlacement(
   return { archivePath, manifestEntry };
 }
 
+/**
+ * Decodes the best image bytes an archive can carry for one photo: its full payload when that
+ * reads, otherwise its thumbnail. A photo with neither is skipped and counted, never dropped
+ * silently — a backup that quietly omits an image still looks complete to the keeper.
+ */
+function decodeArchivePhotoPayload(
+  photo: AnimalPhoto
+): { decoded: { mimeType: string; bytes: Uint8Array }; usedThumbnail: boolean } | null {
+  const full = dataUrlToBinary(photo.dataUrl, photo.mimeType);
+  if (full && full.bytes.byteLength > 0) return { decoded: full, usedThumbnail: false };
+  const thumbnail = dataUrlToBinary(photo.thumbnailDataUrl, photo.mimeType);
+  if (thumbnail && thumbnail.bytes.byteLength > 0) {
+    return { decoded: thumbnail, usedThumbnail: true };
+  }
+  return null;
+}
+
 function buildArchivePhotoEntries(
   snapshot: WorkspaceSnapshot,
   filterSpecies?: string
@@ -239,6 +260,7 @@ function buildArchivePhotoEntries(
   manifest: BackupPhotoManifestEntry[];
   animalCount: number;
   totalImageBinaryBytes: number;
+  skippedPhotoCount: number;
 } {
   const { photos, animalById } = selectArchivePhotos(snapshot, filterSpecies);
 
@@ -248,10 +270,15 @@ function buildArchivePhotoEntries(
   const countPerAnimal = new Map<string, number>();
   const uniqueAnimalsWithPhotos = new Set<string>();
   let totalImageBinaryBytes = 0;
+  let skippedPhotoCount = 0;
 
   for (const photo of photos) {
-    const decoded = dataUrlToBinary(photo.dataUrl, photo.mimeType);
-    if (!decoded || decoded.bytes.byteLength === 0) continue;
+    const payload = decodeArchivePhotoPayload(photo);
+    if (!payload) {
+      skippedPhotoCount += 1;
+      continue;
+    }
+    const { decoded } = payload;
 
     const animal = animalById.get(photo.animalId);
     const { archivePath, manifestEntry } = archivePhotoPlacement(
@@ -275,6 +302,7 @@ function buildArchivePhotoEntries(
     manifest,
     animalCount: uniqueAnimalsWithPhotos.size,
     totalImageBinaryBytes,
+    skippedPhotoCount,
   };
 }
 
@@ -286,10 +314,8 @@ export function buildPhotosOnlyZipArchive(
   snapshot: WorkspaceSnapshot,
   filterSpecies?: string
 ): BackupArchiveBuildResult {
-  const { zipFiles, manifest, animalCount, totalImageBinaryBytes } = buildArchivePhotoEntries(
-    snapshot,
-    filterSpecies
-  );
+  const { zipFiles, manifest, animalCount, totalImageBinaryBytes, skippedPhotoCount } =
+    buildArchivePhotoEntries(snapshot, filterSpecies);
 
   const manifestPayload = {
     format: 'pedigree-photos-archive-v1',
@@ -310,6 +336,11 @@ export function buildPhotosOnlyZipArchive(
         'The Free Pedigree Project — Portable Animal Photos Archive',
         `Exported: ${nowIsoUtc()}`,
         `Photos Included: ${manifest.length} across ${animalCount} animal(s)`,
+        ...(skippedPhotoCount > 0
+          ? [
+              `Skipped: ${skippedPhotoCount} photo(s) whose image data could not be read.`,
+            ]
+          : []),
         '',
         'Folders inside photos/ hold standard viewable image files (.webp / .jpg / .png).',
         'Use "Merge Backup (.JSON / .ZIP)" in Workspace Settings -> Open Data Portability & Backups',
@@ -325,6 +356,7 @@ export function buildPhotosOnlyZipArchive(
     animalCount,
     binderCount: 0,
     totalImageBinaryBytes,
+    skippedPhotoCount,
   };
 }
 
@@ -350,11 +382,10 @@ export function buildCompleteBackupZipFiles(
   animalCount: number;
   binderCount: number;
   totalImageBinaryBytes: number;
+  skippedPhotoCount: number;
 } {
-  const { zipFiles, manifest, totalImageBinaryBytes } = buildArchivePhotoEntries(
-    snapshot,
-    filterSpecies
-  );
+  const { zipFiles, manifest, totalImageBinaryBytes, skippedPhotoCount } =
+    buildArchivePhotoEntries(snapshot, filterSpecies);
 
   const scopedSnapshot: WorkspaceSnapshot = filterSpecies
     ? {
@@ -500,6 +531,9 @@ export function buildCompleteBackupZipFiles(
         `Animals: ${scopedSnapshot.animals.length}`,
         `Photos: ${manifest.length}`,
         `Printable Binders: ${binderCount}`,
+        ...(skippedPhotoCount > 0
+          ? [`Skipped: ${skippedPhotoCount} photo(s) whose image data could not be read.`]
+          : []),
         '',
         'Contents:',
         '- pedigree-backup.json: Complete herd, lineage, breeding, chore, care log, and species memo pad database.',
@@ -520,6 +554,7 @@ export function buildCompleteBackupZipFiles(
     animalCount: scopedSnapshot.animals.length,
     binderCount,
     totalImageBinaryBytes,
+    skippedPhotoCount,
   };
 }
 
@@ -533,7 +568,7 @@ export function buildCompleteBackupZipArchive(
     targetSpecies?: string;
   }
 ): BackupArchiveBuildResult {
-  const { zipFiles, photoCount, animalCount, binderCount, totalImageBinaryBytes } =
+  const { zipFiles, photoCount, animalCount, binderCount, totalImageBinaryBytes, skippedPhotoCount } =
     buildCompleteBackupZipFiles(snapshot, filterSpecies, extraMeta);
 
   return {
@@ -542,6 +577,7 @@ export function buildCompleteBackupZipArchive(
     animalCount,
     binderCount,
     totalImageBinaryBytes,
+    skippedPhotoCount,
   };
 }
 
@@ -659,6 +695,7 @@ async function streamArchivePhotoEntries(
   manifest: BackupPhotoManifestEntry[];
   animalCount: number;
   totalImageBinaryBytes: number;
+  skippedPhotoCount: number;
 }> {
   const { photos, animalById } = selectArchivePhotos(snapshot, filterSpecies);
 
@@ -667,10 +704,15 @@ async function streamArchivePhotoEntries(
   const countPerAnimal = new Map<string, number>();
   const uniqueAnimalsWithPhotos = new Set<string>();
   let totalImageBinaryBytes = 0;
+  let skippedPhotoCount = 0;
 
   for (const photo of photos) {
-    const decoded = dataUrlToBinary(photo.dataUrl, photo.mimeType);
-    if (!decoded || decoded.bytes.byteLength === 0) continue;
+    const payload = decodeArchivePhotoPayload(photo);
+    if (!payload) {
+      skippedPhotoCount += 1;
+      continue;
+    }
+    const { decoded } = payload;
 
     const animal = animalById.get(photo.animalId);
     const { archivePath, manifestEntry } = archivePhotoPlacement(
@@ -697,6 +739,7 @@ async function streamArchivePhotoEntries(
     manifest,
     animalCount: uniqueAnimalsWithPhotos.size,
     totalImageBinaryBytes,
+    skippedPhotoCount,
   };
 }
 
@@ -750,12 +793,8 @@ export async function streamPhotosOnlyZipArchive(
   const { zip, flushChunks, getTotalZipBytes } = createStreamingZipDriver(onChunk);
 
   try {
-    const { manifest, animalCount, totalImageBinaryBytes } = await streamArchivePhotoEntries(
-      zip,
-      snapshot,
-      filterSpecies,
-      flushChunks
-    );
+    const { manifest, animalCount, totalImageBinaryBytes, skippedPhotoCount } =
+      await streamArchivePhotoEntries(zip, snapshot, filterSpecies, flushChunks);
 
     await pushPhotoManifestToZipDeflate(zip, manifest, filterSpecies, flushChunks);
 
@@ -763,6 +802,9 @@ export async function streamPhotosOnlyZipArchive(
       'The Free Pedigree Project — Portable Animal Photos Archive',
       `Exported: ${nowIsoUtc()}`,
       `Photos Included: ${manifest.length} across ${animalCount} animal(s)`,
+      ...(skippedPhotoCount > 0
+        ? [`Skipped: ${skippedPhotoCount} photo(s) whose image data could not be read.`]
+        : []),
       '',
       'Folders inside photos/ hold standard viewable image files (.webp / .jpg / .png).',
       'Use "Merge Backup (.JSON / .ZIP)" in Workspace Settings -> Open Data Portability & Backups',
@@ -779,6 +821,7 @@ export async function streamPhotosOnlyZipArchive(
       animalCount,
       binderCount: 0,
       totalImageBinaryBytes,
+      skippedPhotoCount,
     };
   } catch (err) {
     try {
@@ -808,12 +851,8 @@ export async function streamCompleteBackupZipArchive(
   const { zip, flushChunks, getTotalZipBytes } = createStreamingZipDriver(onChunk);
 
   try {
-    const { manifest, totalImageBinaryBytes } = await streamArchivePhotoEntries(
-      zip,
-      snapshot,
-      filterSpecies,
-      flushChunks
-    );
+    const { manifest, totalImageBinaryBytes, skippedPhotoCount } =
+      await streamArchivePhotoEntries(zip, snapshot, filterSpecies, flushChunks);
 
     const scopedSnapshot: WorkspaceSnapshot = filterSpecies
       ? {
@@ -952,6 +991,9 @@ export async function streamCompleteBackupZipArchive(
       `Animals: ${scopedSnapshot.animals.length}`,
       `Photos: ${manifest.length}`,
       `Printable Binders: ${binderCount}`,
+      ...(skippedPhotoCount > 0
+        ? [`Skipped: ${skippedPhotoCount} photo(s) whose image data could not be read.`]
+        : []),
       '',
       'Contents:',
       '- pedigree-backup.json: Complete herd, lineage, breeding, chore, care log, and species memo pad database.',
@@ -973,6 +1015,7 @@ export async function streamCompleteBackupZipArchive(
       animalCount: scopedSnapshot.animals.length,
       binderCount,
       totalImageBinaryBytes,
+      skippedPhotoCount,
     };
   } catch (err) {
     try {
