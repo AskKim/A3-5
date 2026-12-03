@@ -2028,7 +2028,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-203#scripts/verify-android.ts#1':
     'The permission footprint is a literal allowlist, so the parked lock can only add USE_BIOMETRIC by editing this list deliberately — a manifest permission added without that edit fails the gate instead of shipping silently.',
   'IMP-204#src/storage/__tests__/quotaRecovery.test.ts#1':
-    'These four cases are the decisions this suite exists to protect — which cleanup a failed write triggers, that a non-primary write leaves the fallback alone, that a non-quota abort is not retried, and that a never-granted lock still lets the write through. Deleting or renaming one would drop the proof while the suite still passed.',
+    'These four cases are the decisions this suite exists to protect — which cleanup a failed write triggers (the fallback mirror survives the purge and is deleted only after the retry commits, so a second failure still has a copy), that a non-primary write leaves the fallback alone, that a non-quota abort is not retried, and that a never-granted lock still lets the write through. Deleting or renaming one would drop the proof while the suite still passed.',
   'IMP-205#src/storage/webSqliteSchema.ts#1':
     'The matrix builds its fixtures from these two exports; without them the test would have to duplicate the ALTER list, and a new migration column could ship without the suite seeing it.',
   'IMP-205#src/storage/__tests__/schemaMigrations.test.ts#1':
@@ -3840,6 +3840,18 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The review is where a keeper decides what is true, so the all-entries toggle and the confirmed-only match counters are asserted as the behaviour that keeps an unconfirmed guess out of the record.',
   'IMP-595#src/components/settings-sync/CalendarSection.tsx#1':
     'The codes are the only thing the importer cannot infer, so the settings section must name them and save through the one helper that keeps them unique.',
+  'IMP-589#src/domain/importers/csvColumnMapper.ts#1':
+    'One mapping per header is the whole contract of this file: the exporter writes `Registration_No`, `Weight_Grams` and the disposition columns, and a near-miss alias or a missing target field silently drops the keeper’s record instead of failing the import.',
+  'IMP-589#src/domain/importers/universalPedigreeImporter.ts#1':
+    'The CSV pass is where a mapped column becomes a record, so the exact-grams column must win over the rounded display text and every disposition value must reach both the created animal and the existing animal the importer merges into — filling only absent fields, so a placeholder ancestor is never invented into a sold animal.',
+  'IMP-589#src/engine/codecs/archiveAndCsvUtils.ts#2':
+    'Money and yes/no cells are the two shapes a spreadsheet writes and `Number()` reads wrong; keeping both here, pure and term-free, is what stops a third local copy of a money parser from drifting from this one again.',
+  'IMP-589#src/domain/models.ts#1':
+    'A weight editor that can store `Infinity` breaks every consumer downstream — the formatter shows `Infinity`, JSON writes `null`, the CSV writes `Infinity` — so the gram parser must answer “unweighed” for a non-finite value exactly as it does for a negative one.',
+  'IMP-589#src/domain/__tests__/csvSelfExportRoundTrip.test.ts#1':
+    'The round trip is the promise: export writes the herd, import reads it back, and the assertion names each disposition field and the exact gram value so a future column rename fails here rather than in a keeper’s records.',
+  'IMP-589#src/domain/__tests__/postGitMergeHook.test.ts#1':
+    'The fixture is the hook’s test double: every binary a render step starts must be stubbed and every path it stages must exist, or the suite goes red on a correct hook — which is how `main` carried a failing test after the owner-check render landed and two staged paths were added, until the fixture stubbed `node` and wrote every render.',
   'IMP-001#src/components/settings-sync/BackupInstallShortcutsSection.tsx#1':
     'The backup warning and its one-click route into the hub are read on the backup panel, so the fast path is asserted where the button the owner presses actually lives.',
   'IMP-077#src/components/settings-sync/SettingsOverviewPanel.tsx#1':
@@ -3910,6 +3922,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The render pass exists so the gates judge a mergeable tree; it must not also excuse a landing commit that carries the pre-merge render, so the stale paths are named instead of silently rebuilt.',
   'IMP-600#src/domain/__tests__/postGitMergeHook.test.ts#1':
     'The hook and the check are two halves of one hole — the hook must render the knowledge base and the check must refuse a tree without it — so the shell script is driven in a throwaway repository rather than asserted by reading it.',
+  'IMP-602#src/domain/planClaims.ts#1':
+    'The parser is the only trust boundary a claim file crosses, and it promised a one-line reason while throwing a TypeError on a non-string branch; a 32-only branch pattern also retired the label/branch rule for every 24-hex chat id in this repo, so both are pinned here.',
+  'IMP-602#src/domain/__tests__/planClaims.test.ts#1':
+    'The 24-hex case is the live one and the 25-hex case must stay undefined, so the test measures both spellings rather than asserting the pattern reads well.',
+  'IMP-603#src/domain/calendarImportSettings.ts#1':
+    'The reader normalises the species name and the writer did not, which is how a clear silently kept the old code; the two halves have to match on the same expression.',
+  'IMP-603#src/domain/__tests__/calendarImportSettings.test.ts#1':
+    'The stored spelling is the v1-backup one, so the test writes `rabbit` and saves `Rabbit` — the mismatch a restored workspace actually has.',
   'IMP-599#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/IncomingFileBridge.kt#1':
     'The bounded loop is the only thing standing between an exported-activity `content://` stream and an `OutOfMemoryError` or ANR, which `catch (Exception)` cannot intercept; `stream.readBytes()` must never come back.',
   'IMP-599#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt#1':

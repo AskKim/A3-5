@@ -113,18 +113,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1598 TypeScript/TSX/CSS files, 263,178 lines.
-- **Tests:** 457 test files, 117,885 lines, run by Vitest.
-- **Module split:** 1598 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1527 content-specific modules.
+- **Source files:** 1602 TypeScript/TSX/CSS files, 263,670 lines.
+- **Tests:** 459 test files, 118,105 lines, run by Vitest.
+- **Module split:** 1602 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1531 content-specific modules.
 - **npm scripts:** 78 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1195 | 116,088 |
-| `src/components/` | 188 | 83,373 |
-| `src/storage/` | 37 | 19,784 |
-| `src/hooks/` | 65 | 17,840 |
-| `src/engine/` | 37 | 11,978 |
+| `src/domain/` | 1199 | 116,465 |
+| `src/components/` | 188 | 83,406 |
+| `src/storage/` | 37 | 19,786 |
+| `src/hooks/` | 65 | 17,865 |
+| `src/engine/` | 37 | 12,033 |
 | `src/app/` | 37 | 4,084 |
 | `src/utils/` | 12 | 3,466 |
 | `src/features/` | 22 | 2,631 |
@@ -142,15 +142,15 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | --- | --- | --- |
 | Engine foundation (`src/engine/`) | 37 | 2.3% |
 | Non-content features (`src/features/`) | 22 | 1.4% |
-| Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1195 | 74.8% |
+| Reusable utilities (`src/utils/`) | 12 | 0.7% |
+| Domain engines (`src/domain/`) | 1199 | 74.8% |
 | App composition (`src/app/`) | 37 | 2.3% |
 | Storage adapters (`src/storage/`) | 37 | 2.3% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 65 | 4.1% |
-| UI screens (`src/components/`) | 188 | 11.8% |
-| Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1598 | 100% |
+| UI screens (`src/components/`) | 188 | 11.7% |
+| Root entry & styles (`src/`) | 4 | 0.2% |
+| **Total** | 1602 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1316,10 +1316,12 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 498 entries and renders 445 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 500 entries and renders 447 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-03 | Clearing A Species Calendar Code Reaches The Stored Spelling |
+| 2026-12-03 | A Plan Claim Is Traced To Its Branch Or Refused By Name |
 | 2026-12-03 | The Client CRM Screen Is A Composition Shell Over Named Panels |
 | 2026-12-03 | The Pre-Merge Check Refuses A Tree Whose Committed Renders Are Stale |
 | 2026-12-03 | The Shell, Share Inbox, Vault Reader And LAN Pairing Bound What They Accept |
@@ -1330,8 +1332,6 @@ The registry holds 498 entries and renders 445 contract-shaped, dated ledger ent
 | 2026-12-03 | The Herd-Facing Screens Are Tested Through Their Remaining Flows |
 | 2026-12-03 | The Specialist Panels, Prompts Directory, Native Bridge And File Actions Are Tested |
 | 2026-12-03 | The CRM, Photo Gallery, Outbox Merge, Feed Ledger, Backlog, Mileage Panel And Service Worker Are Tested |
-| 2026-12-03 | A Calendar Due Date Must Be A Real Day, Not Just YYYY-MM-DD |
-| 2026-12-03 | Cloud Quota Errors Are Quota Phrases And Peer Messages Must Speak A Known Version |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 

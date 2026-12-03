@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (566)
+## Logged Improvements (568)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3517,7 +3517,7 @@ Status:     active
 ## 2026-12-03 — CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote
 Id:         IMP-589
 Why:        A thousand-fold weight error and a silently truncated row are both invisible in the imported table: the herd looks complete and the numbers look plausible, and only a person who already knows the animal notices.
-Changed:    `src/features/csv-importer/csvParser.ts`, `src/engine/codecs/archiveAndCsvUtils.ts`, `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`, `src/domain/improvements/claims/IMP-589.json`, `src/domain/improvements/entries/imp-589.ts`, `src/domain/improvements/prose/imp-589.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Changed:    `src/features/csv-importer/csvParser.ts`, `src/engine/codecs/archiveAndCsvUtils.ts`, `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`, `src/domain/importers/csvColumnMapper.ts`, `src/domain/importers/importerTypes.ts`, `src/domain/importers/universalPedigreeImporter.ts`, `src/domain/models.ts`, `src/domain/__tests__/csvSelfExportRoundTrip.test.ts`, `src/domain/__tests__/postGitMergeHook.test.ts`, `src/domain/improvements/claims/IMP-589.json`, `src/domain/improvements/entries/imp-589.ts`, `src/domain/improvements/prose/imp-589.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-03 — Cloud Quota Errors Are Quota Phrases And Peer Messages Must Speak A Known Version
@@ -3590,4 +3590,16 @@ Status:     active
 Id:         IMP-601
 Why:        The decomposition row listed ClientCrmScreen as the largest remaining component at 2,669 lines. Its regions were already delimited by comments and by a tab switch, its dialogs each had their own boolean and lock, and every handler stayed…
 Changed:    `src/components/ClientCrmScreen.tsx`, `src/components/client-crm/ClientCrmHeader.tsx`, `src/components/client-crm/CrmWorkspace.tsx`, `src/components/client-crm/ReservationsTab.tsx`, `src/components/client-crm/WaitlistTab.tsx`, `src/components/client-crm/ClientsTab.tsx`, `src/components/client-crm/ClientFormDialog.tsx`, `src/components/client-crm/WaitlistFormDialog.tsx`, `src/components/client-crm/ReservationFormDialog.tsx`, `src/components/client-crm/PaymentDialog.tsx`, `src/components/client-crm/CompleteSaleDialog.tsx`, `src/components/client-crm/crmSelectors.ts`, `src/components/client-crm/crmTypes.ts`, `src/domain/improvements/claims/IMP-601.json`, `src/domain/improvements/entries/imp-601.ts`, `src/domain/improvements/prose/imp-601.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — A Plan Claim Is Traced To Its Branch Or Refused By Name
+Id:         IMP-602
+Why:        Two chats claim the same plan, or a chat claims one under a label that is not its own, and the gate that was written to stop that quietly agreed — so the next landing collided with work already in flight, and the repair landed under the…
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `src/domain/improvements/claims/IMP-602.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — Clearing A Species Calendar Code Reaches The Stored Spelling
+Id:         IMP-603
+Why:        A keeper who restores an old backup cannot clear or change a species calendar code: the field looks empty or changed, the save reports success, and the importer keeps matching the code the keeper just removed.
+Changed:    `src/domain/calendarImportSettings.ts`, `src/domain/__tests__/calendarImportSettings.test.ts`, `src/domain/improvements/claims/IMP-603.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
 Status:     active

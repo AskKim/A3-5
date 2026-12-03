@@ -23,6 +23,12 @@ export const IMP_589: ImprovementEntry = {
     'src/engine/codecs/archiveAndCsvUtils.ts',
     'src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts',
     'src/domain/__tests__/resilienceAndUniversalImport.test.ts',
+    'src/domain/importers/csvColumnMapper.ts',
+    'src/domain/importers/importerTypes.ts',
+    'src/domain/importers/universalPedigreeImporter.ts',
+    'src/domain/models.ts',
+    'src/domain/__tests__/csvSelfExportRoundTrip.test.ts',
+    'src/domain/__tests__/postGitMergeHook.test.ts',
     'src/domain/improvements/claims/IMP-589.json',
     'src/domain/improvements/entries/imp-589.ts',
     'src/domain/improvements/prose/imp-589.ts',
@@ -54,6 +60,42 @@ export const IMP_589: ImprovementEntry = {
         'reads 1.234 as one point two three four',
         'throws instead of importing a truncated field',
       ],
+    },
+    {
+      filePath: 'src/domain/importers/csvColumnMapper.ts',
+      requiredSubstrings: ["'registrationno'", "key: 'weightGrams'", "key: 'salePriceCents'"],
+    },
+    {
+      filePath: 'src/domain/importers/universalPedigreeImporter.ts',
+      requiredSubstrings: [
+        "pickField(row, 'weightGrams')",
+        "parseCurrencyToCents(pickField(row, 'salePriceCents'))",
+        'if (!existing.salePriceCents && meta.salePriceCents)',
+      ],
+    },
+    {
+      filePath: 'src/engine/codecs/archiveAndCsvUtils.ts',
+      requiredSubstrings: [
+        'export function parseCurrencyToCents',
+        'export function parseBooleanCell',
+        'An exponent is not money',
+      ],
+    },
+    {
+      filePath: 'src/domain/models.ts',
+      requiredSubstrings: ['if (!Number.isFinite(numeric) || numeric <= 0) return 0;'],
+    },
+    {
+      filePath: 'src/domain/__tests__/csvSelfExportRoundTrip.test.ts',
+      requiredSubstrings: [
+        'keeps every recorded disposition field and the exact gram weight',
+        'parseCurrencyToCents',
+        'parseBooleanCell',
+      ],
+    },
+    {
+      filePath: 'src/domain/__tests__/postGitMergeHook.test.ts',
+      requiredSubstrings: ['stubBin', "'KNOWLEDGE_BASE.md'"],
     },
   ],
 };

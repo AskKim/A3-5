@@ -204,19 +204,21 @@ export async function idbSetAtomic(
       if (onPurgeTemp) {
         await onPurgeTemp().catch(() => undefined);
       }
-      if (isPrimaryWrite && !includesFallbackWrite) {
-        await idbDelete(IDB_FALLBACK_SNAPSHOT_KEY).catch(() => {});
-      }
       logDiagnosticEvent({
         level: 'warn',
         category: 'storage',
         message:
-          'Corrective action: QuotaExceededError on IndexedDB write — purged OPFS /tmp and non-essential fallback cache before retrying once.',
+          'Corrective action: QuotaExceededError on IndexedDB write — purged OPFS /tmp caches before retrying once.',
       });
     }
   );
 
   if (result.retriedAfterQuotaPurge) {
+    // The fallback mirror is only redundant once the primary write has committed; deleting it
+    // before the retry would leave neither copy if that retry failed too.
+    if (isPrimaryWrite && !includesFallbackWrite) {
+      await idbDelete(IDB_FALLBACK_SNAPSHOT_KEY).catch(() => undefined);
+    }
     logDiagnosticEvent({
       level: 'info',
       category: 'storage',
