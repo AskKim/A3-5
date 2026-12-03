@@ -25,8 +25,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The sweep contract and the launcher were written in one commit, and the blanket 'never auto-fix' left the launcher's own ledger and reports with no legal writer, which is how a sweep came to lint a machine it never drove. Naming the record as output, and the probe as a pre-check rather than the run, is what keeps the rule honest without forbidding the run it describes.",
   'IMP-585#scripts/verify-merge-integrity.ts#1':
     'A merge that keeps one parent tree while recording the other deletes files nobody removed; the audit has to read both parents and the merge base, or the loss looks like an intended deletion.',
-  'IMP-585#scripts/verify-merge-integrity.ts#2':
-    'A merge can drop work without deleting anything: it keeps the branch copy of a file the other side changed, so the file is present, no delete diff names it, and the loss only shows up as a file that never gains the other side\u2019s edits. The leg asks `git diff` which of the one-sided changes the merge does not carry, and `regeneratedPaths` keeps rebuilt renders out of it.',
   'IMP-585#scripts/merge-integrity.json#1':
     'The restored paths are what make the loss concrete: the gate can stay honest in a shallow clone only because it asks about the exact files a landing has already eaten.',
   'IMP-585#vite.config.ts#1':
@@ -307,8 +305,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Standard npm scripts power local & CI verification.',
   'IMP-008#.github/workflows/deploy-pages.yml#1':
     'GitHub Pages deployment strictly requires Bun and passes dynamic --base on CLI.',
-  'IMP-008#vite.config.ts#2':
-    'Relative PWA manifest fields ensure installability on both root (/) and GitHub Pages subpaths (/Pedigree/).',
   'IMP-009#src/main.tsx#1':
     'Root mount must remain wrapped in `CrashErrorBoundary` with global handlers active.',
   'IMP-009#src/domain/dataHealthCheck.ts#1':
@@ -743,8 +739,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'SQLite persistence schema and adapter methods must store and hydrate feed batches and intake allocations.',
   'IMP-044#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose species-isolated feed ledger mutations, cage stock sync, and idle biosecurity auto-purge.',
-  'IMP-044#src/components/FeedLedgerScreen.tsx#1':
-    'FeedLedgerScreen must provide purchase/OCR scanning, intake allocations, lot traceability, and offline manufacturer contacts.',
   'IMP-045#src/domain/importers/pdfScanExtractor.ts#1':
     'Pure TS offline PDF vector text (`BT...ET`) and embedded `/DCTDecode` JPEG extractor must remain zero-DOM.',
   'IMP-045#src/domain/importers/pedigreeOcrParser.ts#1':
@@ -2061,8 +2055,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The deposit arithmetic, the hand-off toggles and the reminder check-in are the three writes whose silent regression would cost a breeder money, so the suite pins them by value.',
   'IMP-212#vitest.config.ts#1':
     'Losing an area glob turns its share of the suite back into global average, which is exactly how one areau2019s gains pay for anotheru2019s gaps.',
-  'IMP-212#vitest.config.ts#2':
-    'The global numbers are pinned here, once, by the newest entry to raise them: an older entry that also pinned them would break on every raise and train the next hand to edit history instead of reading it.',
   'IMP-213#docs/decisions/0002-platform-depth-gates.md#1':
     'Those three name the re-measure path, the static Android gate and the coverage floors; losing them turns the page into prose that no longer matches what CI enforces.',
   'IMP-213#docs/README.md#1':
@@ -2589,8 +2581,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The launcher must stop asking a runner to hand-edit the state, or it reintroduces the gap the writer closed.',
   'IMP-325#src/storage/localSyncChannels.ts#1':
     'A `getAll()` back into any of the three reads restores the peak the memory audit reported.',
-  'IMP-325#src/components/FeedLedgerScreen.tsx#1':
-    'The copy toast must keep its timer in a ref and clear it, or a fast navigation leaves the entry id retained.',
   'IMP-326#vitest.config.ts#1':
     'The trial result has to survive next to the setting, or the next agent re-runs the same 126-second experiment and ships 16 red files.',
   'IMP-333#src/hooks/workspaceStore/README.md#1':
@@ -2617,8 +2607,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A hidden-module build legitimately boots fewer chunks, so removals must warn while anything is hidden; an addition must keep failing, and with nothing hidden the allowlist must stay exact or the ratchet stops ratcheting.',
   'IMP-340#scripts/verify-hidden-omission.ts#1':
     'A hidden content module with no route omits no screen; without the warning, a manifest listing six of seven hidden ids reads as a bug instead of the documented behaviour.',
-  'IMP-340#scripts/verify-hidden-omission.ts#2':
-    'The PASS line must read the hide list, not the omission manifest: hiding only route-less modules omits no screen, and reporting that as “nothing hidden” hides a real flip in the log.',
   'IMP-340#src/app/ModuleHider.ts#1':
     'The file a release reviewer opens first must not describe hiding as surface-only; the build plugin drops a hidden screen from the bundle and the precache.',
   'IMP-340#scripts/hidden-omission-plan.ts#1':
@@ -2701,10 +2689,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Shape tokens, not numbers: this entry owns the current floors, so the next ratchet edits one place rather than history.',
   'IMP-353#src/storage/__tests__/localSyncChannelsFolderSync.test.ts#1':
     'These three cases are the whole point of the folder channel: peer-only reads, a bounded scan, and encrypted deltas that stay locked without the passphrase.',
-  'IMP-353#src/storage/__tests__/localSyncChannelsFolderSync.test.ts#2':
-    'The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.',
-  'IMP-353#src/storage/__tests__/localSyncChannelsFolderSync.test.ts#3':
-    'A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.',
   'IMP-353#scripts/chunk-budget.json#1':
     'The budget file must keep a data-chunk ceiling of its own; the number is re-measured by `--write-budget`, so pinning the key keeps this invariant true across every ratchet instead of forcing a hand edit.',
   'IMP-353#vitest.config.ts#1':
@@ -2839,8 +2823,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The dynamic import is the whole point of the slice: without it the prose rides in the data chunk again, and without the map lookup `loadImprovementsProse()` returns nothing for a moved entry.',
   'IMP-379#scripts/registry-entries.ts#1':
     'Eleven entries written with four-space keys kept a full duplicate of their prose beside the module, because the old pattern only matched two spaces; this pin keeps the inline check indentation-agnostic.',
-  'IMP-379#scripts/registry-entries.ts#2':
-    'These are the three halves of the new gate: it detects a prose field left inline, generates `prose/index.ts`, and fails when that generated index drifts.',
   'IMP-379#src/domain/improvements/entries/imp-310.ts#1':
     'A per-file entry never carries prose again; the forbidden token is what catches a hand-written entry that skips the prose module.',
   'IMP-379#src/domain/__tests__/improvementRegistry.test.ts#1':
@@ -2891,8 +2873,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The resume prompt is the one a second run reads to finish a half-done plan, so it has to land that run too rather than hand the landing back.',
   'IMP-383#scripts/verify-agent-config.ts#1':
     'Eight platform copies are only as good as the gate that reads them; remove this invariant and six of them can quietly go back to asking for permission.',
-  'IMP-383#scripts/verify-agent-config.ts#2':
-    'The 2026-12-01 sweep fixed the six platform release bullets and both backlog prompts by hand; without the `landed-row` invariant, the `CLOSEOUT_FILES` needles and the retired-wording pattern, the next rewrite can put the unlanded handoff back in all nine places.',
   'IMP-384#scripts/verify-chunk-graph.ts#1':
     'The derivation is the whole change: without the ratio, the source walk or the derived ceiling the gate falls back to comparing against a number somebody has to remember to raise.',
   'IMP-384#scripts/chunk-budget.json#1':
@@ -2941,8 +2921,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Without the command the only cure for a drifted token is a hand edit of a claim file, and `verify:entries` names a repair nobody can run. The sweep has to run inside `claim`, or dead reservations are only ever cleared by hand.',
   'IMP-392#vitest.config.ts#1':
     'Deleting the line silently returns the suite to the one worker vitest picks from the core count on a two-core machine, which is the 275s run this replaced.',
-  'IMP-392#vitest.config.ts#2':
-    'The faster worker count is only safe while each test file still gets its own module world; turning isolation off to win more seconds fails 16 files on shared state.',
   'IMP-393#src/components/settingsScreenStoreProps.ts#1':
     'The calendar gate is the one decision in this mapping that is not a rename: moving it into the shell would make the screen\\\\\'s launcher depend on who renders it, which is what the seam removes.',
   'IMP-393#src/components/routes/settings.tsx#1':
@@ -3844,8 +3822,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'One mapping per header is the whole contract of this file: the exporter writes `Registration_No`, `Weight_Grams` and the disposition columns, and a near-miss alias or a missing target field silently drops the keeper’s record instead of failing the import.',
   'IMP-589#src/domain/importers/universalPedigreeImporter.ts#1':
     'The CSV pass is where a mapped column becomes a record, so the exact-grams column must win over the rounded display text and every disposition value must reach both the created animal and the existing animal the importer merges into — filling only absent fields, so a placeholder ancestor is never invented into a sold animal.',
-  'IMP-589#src/engine/codecs/archiveAndCsvUtils.ts#2':
-    'Money and yes/no cells are the two shapes a spreadsheet writes and `Number()` reads wrong; keeping both here, pure and term-free, is what stops a third local copy of a money parser from drifting from this one again.',
   'IMP-589#src/domain/models.ts#1':
     'A weight editor that can store `Infinity` breaks every consumer downstream — the formatter shows `Infinity`, JSON writes `null`, the CSV writes `Infinity` — so the gram parser must answer “unweighed” for a non-finite value exactly as it does for a negative one.',
   'IMP-589#src/domain/__tests__/csvSelfExportRoundTrip.test.ts#1':
@@ -3880,7 +3856,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-601#src/components/ClientCrmScreen.tsx#1':
     'The screen builds one bindings object over the same state, locks and handlers, so React memo identity and re-renders are unchanged.',
 
-  'IMP-597#src/components/settings-sync/SettingsOverviewPanel.tsx#1':
+'IMP-597#src/components/settings-sync/SettingsOverviewPanel.tsx#1':
     'The overview panel is the only door to the sections it lists, so its exported name, its title and its Open All control are what the shell composes.',
   'IMP-597#src/components/settings-sync/IdentitySection.tsx#1':
     'Identity owns the farm, contact and logo fields, so its exported component and its anchored section id are what the shell mounts.',
@@ -3968,4 +3944,28 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Every photo the keeper adds goes through these helpers, so the clamps, the no-canvas fallback, the decode failure and the released-canvas throw are all pairs the UI has to survive without losing the picture.',
   'IMP-605#src/utils/__tests__/useVirtualWindowBranches.test.ts#1':
     'The window is what decides which rows exist in the DOM; an empty or short list, a scroll past the end and a viewport resize must all compute a window rather than render nothing or everything.',
+  'IMP-044#src/components/FeedLedgerScreen.tsx#1':
+    'The feed ledger shell must keep loading the same workspace data it loaded inline, so the panels it renders now show the same stock and reminders as before the split.',
+  'IMP-325#src/components/FeedLedgerScreen.tsx#1':
+    'The split screen must still reach the same CSV export and reminder actions, so a keeper’s ledger workflow does not depend on which component holds the button.',
+  'IMP-008#vite.config.ts#2':
+    'Relative PWA manifest fields ensure installability on both root (/) and GitHub Pages subpaths (/Pedigree/).',
+  'IMP-212#vitest.config.ts#2':
+    'The global numbers are pinned here, once, by the newest entry to raise them: an older entry that also pinned them would break on every raise and train the next hand to edit history instead of reading it.',
+  'IMP-340#scripts/verify-hidden-omission.ts#2':
+    'The PASS line must read the hide list, not the omission manifest: hiding only route-less modules omits no screen, and reporting that as “nothing hidden” hides a real flip in the log.',
+  'IMP-353#src/storage/__tests__/localSyncChannelsFolderSync.test.ts#2':
+    'The archive subfolder is where expiring backups are offloaded, and the failed write is the one path that must never look like a successful push.',
+  'IMP-353#src/storage/__tests__/localSyncChannelsFolderSync.test.ts#3':
+    'A resume that ignores a revoked permission would write into a folder the user has taken away; the reason and folder name are what the screen shows.',
+  'IMP-379#scripts/registry-entries.ts#2':
+    'These are the three halves of the new gate: it detects a prose field left inline, generates `prose/index.ts`, and fails when that generated index drifts.',
+  'IMP-383#scripts/verify-agent-config.ts#2':
+    'The 2026-12-01 sweep fixed the six platform release bullets and both backlog prompts by hand; without the `landed-row` invariant, the `CLOSEOUT_FILES` needles and the retired-wording pattern, the next rewrite can put the unlanded handoff back in all nine places.',
+  'IMP-392#vitest.config.ts#2':
+    'The faster worker count is only safe while each test file still gets its own module world; turning isolation off to win more seconds fails 16 files on shared state.',
+  'IMP-585#scripts/verify-merge-integrity.ts#2':
+    'A merge can drop work without deleting anything: it keeps the branch copy of a file the other side changed, so the file is present, no delete diff names it, and the loss only shows up as a file that never gains the other side\u2019s edits. The leg asks `git diff` which of the one-sided changes the merge does not carry, and `regeneratedPaths` keeps rebuilt renders out of it.',
+  'IMP-589#src/engine/codecs/archiveAndCsvUtils.ts#2':
+    'Money and yes/no cells are the two shapes a spreadsheet writes and `Number()` reads wrong; keeping both here, pure and term-free, is what stops a third local copy of a money parser from drifting from this one again.',
 };
