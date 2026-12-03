@@ -303,6 +303,39 @@ function stepsWithoutAction(text: string): { line: number; label: string }[] {
   return found;
 }
 
+/**
+ * A push-triggered workflow that cancels its own in-progress run never finishes on a busy branch.
+ *
+ * `cancel-in-progress: true` is right for a pull request, where the superseded run is dead work. On a
+ * branch that takes a push every minute or two it is a permanent canceller: each new push kills the
+ * run before it, so the last steps never execute and the tip is never observed green —
+ * `ci.yml` ended `cancelled` at steps 29–30 for every landing until this leg existed. The fix is a
+ * ref guard, so a `push` trigger and a flat `true` in the same file is what this reports.
+ */
+function pushTriggeredCancel(text: string): number[] {
+  const lines = text.split(/\r?\n/);
+  const onIndex = lines.findIndex((line) => /^on:/.test(line));
+  if (onIndex === -1) return [];
+  let hasPush = /^on:\s*\S/.test(lines[onIndex]) && /\bpush\b/.test(lines[onIndex]);
+  if (!hasPush) {
+    for (let index = onIndex + 1; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (line.trim() === '') continue;
+      if (/^\S/.test(line)) break;
+      if (/^\s+push:/.test(line)) {
+        hasPush = true;
+        break;
+      }
+    }
+  }
+  if (!hasPush) return [];
+  const found: number[] = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    if (/^\s*cancel-in-progress:\s*true\s*$/.test(lines[index])) found.push(index + 1);
+  }
+  return found;
+}
+
 const WORKFLOW_DIR = path.join(process.cwd(), '.github/workflows');
 for (const file of fs
   .readdirSync(WORKFLOW_DIR)
@@ -311,6 +344,11 @@ for (const file of fs
   for (const step of stepsWithoutAction(text)) {
     problems.push(
       `.github/workflows/${file}:${step.line} step "${step.label}" has no \`run:\` or \`uses:\` — GitHub rejects the whole workflow file, so every run shows zero jobs and no gate in it executes`
+    );
+  }
+  for (const line of pushTriggeredCancel(text)) {
+    problems.push(
+      `.github/workflows/${file}:${line} cancels in-progress runs (\`cancel-in-progress: true\`) although it triggers on \`push\` — on a branch that lands every minute or two each push kills the run before it, so the tip is never verified; guard it with a ref check (github.ref != 'refs/heads/main')`
     );
   }
 }
