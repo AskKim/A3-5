@@ -10,8 +10,8 @@
     "prompts-prose",
     "rationales"
   ],
-  "dataChunkKiB": 2752,
-  "dataPrecacheKiB": 663,
+  "dataChunkKiB": 2764,
+  "dataPrecacheKiB": 662,
   "boot": {
     "maxChunks": 31,
     "maxKiB": 1285,
