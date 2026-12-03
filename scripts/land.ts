@@ -10,7 +10,8 @@
  * the checks only run once the commit is on a branch. This script breaks that chicken-and-egg
  * without a pull request and without git credentials, because it talks to the API instead:
  *
- *   1. refuses a dirty tree, or a tree that does not contain `origin/main`;
+ *   1. refuses a dirty tree, and warns when the tree does not yet contain `origin/main` —
+ *      pushing the branch is harmless either way, and the promotion step re-checks ancestry;
  *   2. runs the merged-tree gate chain (`pre-merge:check --merged`) unless `--skip-gates`;
  *   3. pushes the sha to `refs/heads/land/<sha>` with the API token — the branch is what
  *      puts the commit on GitHub at all, so the required workflows can start on it;
@@ -265,7 +266,12 @@ async function main(): Promise<void> {
   const remoteMain = git(['rev-parse', '--short', 'origin/main']);
   if (!remoteMain) fail(2, 'cannot read origin/main; is `origin` reachable?');
   if (!fastForwardable('origin/main', sha)) {
-    fail(1, `origin/main (${remoteMain}) is not in ${sha.slice(0, 7)} — merge origin/main, re-run the gates, then land.`);
+    // Pushing the branch is harmless when main is ahead (nothing is promoted here), and main
+    // moves every minute or two, so this is a note rather than a refusal: the promotion step
+    // re-reads main and refuses unless the sha still contains it.
+    console.log(
+      `[land] note — origin/main (${remoteMain}) is ahead of ${sha.slice(0, 7)}; merge it and re-run the gates before relying on this promotion.`,
+    );
   }
 
   if (!skipGates) {

@@ -84,8 +84,9 @@ merged-tree gates, pushes the sha to `refs/heads/land/<sha>` with the API token,
 check runs until the required ones are green, then moves `main` with `force: false` (a fast-forward
 or nothing) and deletes the branch.
 
-It refuses a dirty tree, a tree that does not contain `origin/main`, a required check that came
-back red, and a `main` that moved while the checks ran. Every refusal leaves the branch in place
+It refuses a dirty tree, a required check that came back red, and a `main` that moved while the
+checks ran — and it only warns when `main` is already ahead at the start, because pushing the
+branch is harmless and the promotion re-checks ancestry. Every refusal leaves the branch in place
 and names it, so the gate run behind it is not thrown away. `--dry-run` prints the plan and the
 checks already on the sha and changes nothing; `--skip-gates` is for a window where the gates
 just ran on this exact tree.
