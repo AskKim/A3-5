@@ -1,6 +1,6 @@
 # Agent Instructions: The Free Pedigree Project
 
-**Last-Edited Timestamp:** 2026-12-02
+**Last-Edited Timestamp:** 2026-12-03
 
 <SYSTEM_RULES_DIRECTIVE>
 Before reading code, answering questions, or proposing edits, load all three binding rule sets — this file, `GEMINI.md` and `prompts/master_system_prompt.md` — with `npm run rules:load`, then follow every rule, token-spend limit and coding invariant in them.
@@ -219,7 +219,11 @@ answer is never mistaken for a finished job.
   a red tree is never pushed; state is synced by merging `origin/main`, never by force-push, rebase
   or rewriting another chat's commits; rendered ledgers are regenerated rather than hand-resolved; a
   rejected push is merged and re-checked, not forced; and `release`, `deploy-pages.yml`, `release.yml`
-  and the Pages source stay untouched (§11) — the authority covers `main` only. This repo's `main` is deliberately unprotected while the dev work runs — land directly here, and never read a rejected push as a licence to add a ruleset or turn this policy into pull requests; protection arrives with the live copy. A handoff is finished
+  and the Pages source stay untouched (§11) — the authority covers `main` only. Since 2026-12-03
+  `main` requires two fast checks (ruleset `Main`, no bypass): push a branch, let `Preflight CI` and
+  `Validate Workflows…` go green on that sha, fast-forward `main` to it, delete the branch. A direct
+  push of an unseen sha is refused by the remote — the rule working, never a licence to remove or
+  bypass it ([recipe](docs/agent/LANDING_WINDOW.md)). A handoff is finished
   only when its commits are on `main`: a local commit, an unpushed branch or a green local gate run is
   not a landing, so land it instead of asking. Never offer, claim or start another handoff while this
   run's work is unlanded.

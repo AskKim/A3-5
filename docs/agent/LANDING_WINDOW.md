@@ -43,6 +43,34 @@ a caller that never passes the flag — a hosted push that runs no local hook �
 `--require-tip <sha>` pins a different one deliberately, and `npm run pre-merge:check -- --merged --require-tip
 "$(git rev-parse FETCH_HEAD)"` is the by-hand form of what the hook does.
 
+## With required checks on `main` (from 2026-12-03)
+
+Ruleset `Main` requires two checks — `Preflight CI` and `Validate Workflows, Protected Folders &
+Architecture` — with **no bypass**, because every agent here pushes as the owner and an admin bypass
+would exempt all of them. Landing therefore has two steps instead of one:
+
+1. **Prove the sha.** Push the commit to a branch. Pushes to branches are unrestricted, and the two
+   checks attach to that commit's sha — not to the branch (check runs are per commit).
+2. **Promote the sha.** Fast-forward `main` to the same sha: `git push origin <branch>:main`, or the
+   hosted path with the same commit. Because that sha already carries green runs, the push is
+   allowed. Delete the branch afterwards (§8).
+
+No pull request and no review are involved. What changes is the second refusal: a **direct push of a
+commit the checks have never seen** is rejected by the remote, not by the hook. That is the rule
+doing its job — merge `origin/main`, re-run on the branch, promote the new sha, and never treat the
+rejection as a reason to remove or bypass the ruleset.
+
+The local `--require-tip` check above still runs and still matters: it is what stops a green run from
+describing a stale tree. It is no longer the only guarantee — the remote now enforces the sha too.
+
+### Why not all four checks
+
+`Test, Typecheck & Build` and the APK build take minutes, while `main` here takes a landing every
+minute or two. A required check that finishes slower than the branch moves means every promotion
+needs a fresh merge, which makes a fresh sha, which needs a fresh run — at this cadence the queue can
+starve itself. The two fast checks are the part that fits the window. Making the build a required
+check needs either a slower landing rate or a PR/merge-queue path first.
+
 ## What it does not do
 
 It does not stop another chat from pushing: it stops *this* chat from landing a tree that is no longer current. It also does not make a red tree landable — the same hook still refuses that — and `verify:merge-integrity` still fails a merge that dropped the other side's edits.
