@@ -37,14 +37,14 @@ inside a coding run.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Provenance.** The ledger was read on 2026-12-03 at `da85ef37` (this page's parent) with `npm run verify:plans` and
-`npm run plans:claim -- list`: **8 open plan files, 47 open rows, 2 held, 1 quiet**. The ledger moves
-under sibling landings — four plans closed and three opened while this page was being written — so
-re-run the three commands below before trusting a count; the grouping below is the state at that base
-commit. Every "present on
+**Provenance.** The ledger was read on 2026-12-03 on the tip this page lands with, with `npm run verify:plans` and
+`npm run plans:claim -- list`: **9 open plan files, 53 open rows, 2 held, 1 quiet**, measured at
+`42ce3152`. The ledger moves under sibling landings — four plans closed and four opened while this page
+was being written — so re-run the three commands below before trusting a count; a later tip invalidates
+the counts, not the commands. Every "present on
 `main`" claim below was checked against that tree with `grep`, `wc -l`, `test -e`, `git log
 --diff-filter=A` or a test run, and the evidence is quoted with the item. Gates at that tip:
-`verify:gates` PASS; `verify:coverage` PASS (457 files, 4,436 tests, floors held); `build`,
+`verify:gates` PASS; `verify:coverage` PASS (460 files, 4,451 tests, floors held); `build`,
 `verify:chunks` and `verify:hidden-omission` PASS — all re-run for this page's landing, and every path
 claim below was checked against that tree. Re-measure before quoting a number
 from this page — a later tip invalidates the figures, not the commands.
@@ -174,7 +174,7 @@ starting point to re-measure, not a target to copy:
 
 ## 2. Open plans — unclaimed on the base commit
 
-Five plans are free. Two are `WORKED-UNCLAIMED` — edited inside the 8-hour window with no claim file —
+Six plans are free. Three are `WORKED-UNCLAIMED` — edited inside the 8-hour window with no claim file —
 so read their recent commits before re-solving a row, and claim (or confirm abandoned) first.
 
 ### 2.1 `handoff-antigravity-structural-debt` — 12 rows (**Antigravity only**)
@@ -353,7 +353,7 @@ green before the next opens.
 
 Same Antigravity-only constraint; free, no claim, no claim file by design. Its premise has moved: the
 plan exists because a previous run stopped before `verify:coverage`, and coverage is **green** at this
-tip (457 files / 4,436 tests, floors held). Rows 2–7 are conditional work ("fix what the run
+tip (460 files / 4,451 tests, floors held). Rows 2–7 are conditional work ("fix what the run
 names", "tests added for the fix", "gates", "build and chunk gates", "registry entry", "landing on
 main"), so with no failure there is nothing to fix.
 
@@ -473,6 +473,27 @@ are green (the plan's own constraint), plus its own condition:
 
 ---
 
+### 2.6 `handoff-fresh-eyes-edge-cases` — six recorded edge-case findings (free, WORKED-UNCLAIMED)
+
+A fresh-eyes rescan found fourteen user-visible defects; eight small ones are `[DONE]` and landed in
+that plan's own session. The six below are **recorded findings, deliberately not claimed**: each needs an
+owner decision, a transport change or a runtime this sandbox does not have. That is why the plan is
+`WORKED-UNCLAIMED` — edited minutes before this page was read, with no claim file.
+
+| Row | What it is, and why it is still open | Next action | Files | Done when | Blocker |
+| --- | --- | --- | --- | --- | --- |
+| `src/domain/backupVault.ts` | `mergeRestoredArchiveIntoSnapshot` lets every bundle row win over the live one, so restoring a still-listed archive silently reverts an animal's name, notes and status and still reports success. | Treat a row whose id exists and is not an offloaded stub of this `archiveKey` as a conflict: skip it, count it, and surface the count where the restore toast is built (`useSyncActions.ts`). | `src/domain/backupVault.ts`, `src/hooks/workspaceStore/useSyncActions.ts`, its tests | A conflicting row is skipped, counted, and named in the restore report; a genuinely offloaded stub still restores. | **Owner:** skip versus rename, before the row is taken. |
+| `src/storage/localSyncChannels.ts and src/hooks/useWorkspaceStore.ts` | An IndexedDB failure appending the sync outbox is swallowed (`catch { return ops }`), the ops are merged as if committed, and the peer-ops counter still says "saved safely"; the edits vanish on reload. | Make the write report failure; do not extend the in-memory queue or the user-facing count unless the transaction committed. | those two files and the sync-channel tests | A failed checkpoint leaves the queue and the count unchanged and the failure visible to the caller. | **Owner:** how a failed checkpoint should present to the user. |
+| `src/engine/storage/resilientStorageAdapter.ts` | `restorePortableStorageBundle(..., { clearExisting: true })` clears then writes entry by entry with no transaction, so a mid-way quota/IO failure leaves a partial restore and the old data gone. Latent today (only tests pass the flag). | Stage into a temporary prefix and swap on success, or snapshot and rewrite the prior entries in the catch. | `src/engine/storage/resilientStorageAdapter.ts`, its tests | An injected failure mid-restore leaves the previous entries intact and the caller sees the failure. | None — needs a code change, not a decision. |
+| `src/domain/backupArchive.ts` | A "complete" ZIP backup silently drops any photo whose `dataUrl` will not decode (`continue` before the manifest), so the export succeeds with a smaller count and no warning. | Fall back to `thumbnailDataUrl` the way `buildArchivedAnimalsBundle` does, and/or return a skipped count the export notification names. | `src/domain/backupArchive.ts`, the export notification, its tests | A photo with an undecodable `dataUrl` is kept via its thumbnail or counted as skipped, and the export report names it. | None. |
+| `src/components/GrowthAndSurvivalLab.tsx and src/components/PairingComparisonMatrix.tsx` | Both caps refuse silently: growth evicts the oldest selection at eight animals with no notice (shifting every chart colour), and the pairing matrix ignores the tap at 24 and leaves the checkbox unticked. | Refuse the new selection at the cap and show a one-line, screen-reader-visible notice naming the cap (and the evicted animal, if eviction is kept). | those two components and their render tests | At the cap, the selection is unchanged and an SR-visible line names the cap; no silent eviction. | None. |
+| `sites/worker.js and scripts/verify-indexability.ts` | The hosted Worker answers any path `env.ASSETS` misses with the app shell at HTTP 200, while the service worker and crawl gate promise a real `404.html` at 404; the gate only reads `dist/`, so a hosted origin can serve a thin duplicate and still pass. | Serve the 404 document with its status and extend the soft-404 leg to assert the Worker's fallback. | `sites/worker.js`, `scripts/verify-indexability.ts` | The hosted fallback serves the 404 document at status 404, and the gate fails when it serves the shell instead. | **Needs a Workers/workerd run** this runner cannot provide. |
+
+- *Commands, per row:* the row's own suite via `npx vitest run <path>`, `npm run verify:gates`, then the
+  landing set; the Worker row also needs `wrangler dev`/workerd locally before any deploy.
+- *Note on its `verified:` line:* the plan records 459 files / 4,441 tests including coverage; this page's
+  own measurement of the tip is 460 files / 4,451 tests, so re-measure rather than copy either number.
+
 ## 3. Quiet holds — one on this tip
 
 A quiet hold is a claim whose heartbeat is older than the 8-hour window: the plan is **scored free** by
@@ -562,7 +583,7 @@ Nothing below is an agent decision, and none of it should be silently resolved b
 ## 6. Re-verify this page's own claims
 
 ```bash
-npm run verify:plans                       # 8 open / 2 held / 1 quiet at da85ef37
+npm run verify:plans                       # 9 open / 2 held / 1 quiet, measured at 42ce3152
 npm run plans:claim -- list                # the holds and their ages
 npm run verify:plan-freshness              # open rows quoting numbers the tree contradicts
 npx vitest run \
