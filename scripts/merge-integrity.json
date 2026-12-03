@@ -56,6 +56,10 @@
     {
       "merge": "5f90009533b82bc098ddf021382e1f566d423a5c",
       "reason": "Another chat's merge kept its own tree and dropped the hidden-audit test; that chat restored the file and its export on main, so the drop is recorded rather than repeated."
+    },
+    {
+      "merge": "0078c4312328605a7c583f6bce3af3cf7634e0b0",
+      "reason": "The merge that lands IMP-591's claim carried origin/main's own cleanup (286d9c3 removed the six retired-step preflight reports) while this branch's side still held them; the deletion is that commit's intent, recorded here rather than restored."
     }
   ]
 }
