@@ -27,10 +27,17 @@ if ! git fetch --quiet origin main 2>/dev/null; then
   exit 0
 fi
 
-if ! npm run --silent pre-merge:check -- --merged --no-fetch; then
+# Serialize the landing, not just the gate run: `main` here is landed on by several chats at once,
+# and a green run that lands ten commits late describes a tree nobody has any more. The tip fetched
+# above is pinned into the gate check, which re-reads it after the gates, so a chat that landed in
+# between makes this push fail with both shas named instead of landing an unverified merge.
+TIP=$(git rev-parse --verify --quiet 'FETCH_HEAD^{commit}' 2>/dev/null || echo '')
+
+if ! npm run --silent pre-merge:check -- --merged --no-fetch --require-tip "$TIP"; then
   echo "" >&2
-  echo "[pre-push] BLOCKED — the tree HEAD merged with origin/main is not green (report above)." >&2
-  echo "[pre-push] Merge origin/main, repair the red gate, run the gates again, then push. A red tree is never landed." >&2
+  echo "[pre-push] BLOCKED — the tree HEAD merged with origin/main is not green, or origin/main moved" >&2
+  echo "[pre-push] while the gates ran (report above). Merge origin/main, re-run the gates, then push:" >&2
+  echo "[pre-push] a red tree, or a tree main has moved past, is never landed." >&2
   echo "[pre-push] Bypass once, deliberately, with: git push --no-verify" >&2
   exit 1
 fi
