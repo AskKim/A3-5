@@ -37,9 +37,9 @@ inside a coding run.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Provenance.** The ledger was read on 2026-12-03 at `bce9d69b` (this page's parent) with `npm run verify:plans` and
-`npm run plans:claim -- list`: **9 open plan files, 48 open rows, 3 held, 1 quiet**. The ledger moves
-under sibling landings — three plans closed and three opened while this page was being written — so
+**Provenance.** The ledger was read on 2026-12-03 at `da85ef37` (this page's parent) with `npm run verify:plans` and
+`npm run plans:claim -- list`: **8 open plan files, 47 open rows, 2 held, 1 quiet**. The ledger moves
+under sibling landings — four plans closed and three opened while this page was being written — so
 re-run the three commands below before trusting a count; the grouping below is the state at that base
 commit. Every "present on
 `main`" claim below was checked against that tree with `grep`, `wc -l`, `test -e`, `git log
@@ -74,9 +74,8 @@ the holder touches its heartbeat, and releases or finishes it.
 
 | Plan | Holder | Heartbeat | Open rows |
 | --- | --- | --- | --- |
-| `handoff-calendar-import` | `calendar-import` (legacy label) | 2.7h | 4 |
-| `handoff-coverage-gaps-10` | `c41d21c` | 0.4h | 8 |
-| `handoff-claim-parse-holes` | `ca8c2a4` | 0.4h | 1 |
+| `handoff-calendar-import` | `calendar-import` (legacy label) | 2.9h | 4 |
+| `handoff-coverage-gaps-10` | `c41d21c` | 0.6h | 8 |
 
 ### 1.1 `handoff-calendar-import` — bring a keeper's calendar into the record book
 
@@ -140,7 +139,7 @@ written. Four rows are left; the settings, reader, matching grammar and review d
 
 ### 1.2 `handoff-coverage-gaps-10` — eight more coverage surfaces
 
-Held by `c41d21c` (0.4h), eight rows, one per file. Like the plan it succeeds, it adds tests only and
+Held by `c41d21c` (0.6h), eight rows, one per file. Like the plan it succeeds, it adds tests only and
 changes no production file. The plan's figures come from its own report on `5976cc60`, so they are a
 starting point to re-measure, not a target to copy:
 
@@ -172,31 +171,6 @@ starting point to re-measure, not a target to copy:
   coverage rises, no floor/include/exclusion moved, and no snapshot-only or private-helper assertion
   was added.
 - *Blocker:* none — held.
-
-### 1.3 `handoff-claim-parse-holes` — land the claim-parser repairs
-
-Held by `ca8c2a4` (0.4h). Five of its six rows are `[DONE]`: the parser now refuses a non-string branch,
-a chat-kind claim with no traceable branch, and a project kind on a chat-shaped label (`b15ef0b9`), the
-calendar-code clear follows the workspace's spelling of the species, and the witnesses are in
-`src/domain/__tests__/planClaims.test.ts`. One row is left.
-
-- *What:* the `landing` row — the two improvement entries, the campaign page's rescan row and the renders
-  go to `main` together, and the plan file and its claim are deleted in that same commit.
-- *Why still open:* the two ids are **claimed but not registered**: `src/domain/improvements/claims/IMP-602.json`
-  and `IMP-603.json` exist, no `imp-602.ts` / `imp-603.ts` entry exists, and neither id appears in
-  `src/domain/improvementRegistry.ts` or `IMPROVEMENTS.md` — which is why `verify:improvements` passes at
-  565 entries. The SWEEP page also carries no rescan row for this pass.
-- *Next action:* add the two entries in the registry's own shape, add the rescan row to
-  `docs/agent/SWEEP_ALREADY_RULED_OUT.md` naming what was observed at which commit and the four holes the
-  probe found, regenerate the ledger, then delete the plan file and its claim in the landing commit.
-- *Files:* `src/domain/improvements/entries/imp-602.ts` and `imp-603.ts` (new),
-  `docs/agent/SWEEP_ALREADY_RULED_OUT.md`, `IMPROVEMENTS.md` (render), `docs/plans/handoff-claim-parse-holes.yaml`,
-  `docs/plans/claims/handoff-claim-parse-holes.json`.
-- *Commands:* `npm run regen:ledgers`, `npm run verify:improvements`, `npm run verify:entries`,
-  `npm run verify:gates`, `npm run plans:claim -- release --plan handoff-claim-parse-holes --mine ca8c2a4 --reason finished`.
-- *Done when:* IMP-602 and IMP-603 are in the registry and in a fresh ledger render, the rescan row names
-  the observed commit, the plan file and its claim are gone, and the gate half is green.
-- *Blocker:* none — held; the claim files are the only trace left, so the entries must use those tokens.
 
 ## 2. Open plans — unclaimed on the base commit
 
@@ -504,7 +478,7 @@ are green (the plan's own constraint), plus its own condition:
 A quiet hold is a claim whose heartbeat is older than the 8-hour window: the plan is **scored free** by
 `verify:plans` and `claim` will adopt it, but the holder named on the file is still the last chat that
 worked it. On this tip that is `handoff-coverage-close`, held as `20b18cc` (a pre-`c<hex6>` legacy
-label) with a heartbeat of 21.4h, so it appears as `QUIET coverage-close (20b18cc, 21h)`. Its rows are coverage work of the same kind as `handoff-coverage-gaps-10`, and it is the only plan here
+label) with a heartbeat of 21.6h, so it appears as `QUIET coverage-close (20b18cc, 21h)`. Its rows are coverage work of the same kind as `handoff-coverage-gaps-10`, and it is the only plan here
 whose hold a chat may adopt without waiting for a release — claim it (the command records the adoption)
 or ask its holder to confirm it abandoned.
 
@@ -548,16 +522,20 @@ its holder's to edit. Each one means the plan reads staler than the tree does:
    were already present in the code when this audit read them (`knowledge:write` in the merge hook,
    `staleRenders()` refusing in the pre-merge check, the hook witness asserting it), and the base commit
    no longer carries the plan file or its claim — its holder finished the page refresh and closed it.
-3. **`handoff-component-decomposition`'s `next_action` is stale (now §2.3).** It names `SettingsAndSyncScreen
+3. **`handoff-claim-parse-holes` closed while this page was written.** Its one open row was the
+   landing of IMP-602/IMP-603: the entries now exist (`src/domain/improvements/entries/imp-602.ts`,
+   `imp-603.ts`), both ids appear in `IMPROVEMENTS.md`, and the plan file and its claim are gone from the
+   base commit. Recorded here so the next reader does not look for a one-row plan that is finished.
+4. **`handoff-component-decomposition`'s `next_action` is stale (now §2.3).** It names `SettingsAndSyncScreen
    3,042` as next and counts "nine 2,000+ line components"; that screen is 476 lines at the tip and only
    six components are left over 2,000. Its `MainActivity.kt 918` is also stale — the file is 961. The
    live remainder is the six files over 2,000 lines listed in §2.3 plus `MainActivity.kt`.
-4. **`handoff-antigravity-structural-debt` numbers drifted:** `rationales.ts` is 3,904 lines (plan says
+5. **`handoff-antigravity-structural-debt` numbers drifted:** `rationales.ts` is 3,904 lines (plan says
    3,858) and the silent-catch baseline is 96 files / 280 violations (plan says 197). Re-measure before
    quoting either.
-5. **`handoff-antigravity-verify-coverage`'s premise is satisfied:** coverage is green, so rows 2–7
+6. **`handoff-antigravity-verify-coverage`'s premise is satisfied:** coverage is green, so rows 2–7
    have no failure to fix and only the close-out remains.
-6. **`handoff-oauth` and `handoff-v4-engine-extraction` are not agent work at all** — one needs owner
+7. **`handoff-oauth` and `handoff-v4-engine-extraction` are not agent work at all** — one needs owner
    accounts, the other waits on the alpha.3 release and a licence decision. They are listed so a
    reader does not mistake "free" for "takeable".
 
@@ -584,7 +562,7 @@ Nothing below is an agent decision, and none of it should be silently resolved b
 ## 6. Re-verify this page's own claims
 
 ```bash
-npm run verify:plans                       # 9 open / 3 held / 1 quiet at bce9d69b
+npm run verify:plans                       # 8 open / 2 held / 1 quiet at da85ef37
 npm run plans:claim -- list                # the holds and their ages
 npm run verify:plan-freshness              # open rows quoting numbers the tree contradicts
 npx vitest run \
