@@ -346,6 +346,36 @@ function main(): void {
     }
   }
 
+  // 6b. The hosted Worker keeps the same navigation contract as the warm service worker. `dist/`
+  // checks alone let the hosted copy regress to a 200 shell fallback without any build failing.
+  let hostedWorker = '';
+  try {
+    hostedWorker = readText(path.resolve('sites', 'worker.js'));
+  } catch {
+    // The missing file is the reported problem; there is no worker text to inspect.
+    problems.push('sites/worker.js is missing, so the hosted copy has no navigation fallback to check.');
+  }
+  if (hostedWorker) {
+    if (!hostedWorker.includes('/404.html')) {
+      problems.push(
+        'sites/worker.js does not name /404.html — an unknown path on the hosted copy must answer with the 404 document, not the app shell.'
+      );
+    }
+    if (!/status:\s*404/.test(hostedWorker)) {
+      problems.push(
+        'sites/worker.js never returns status 404 for a miss — the hosted copy would answer unknown paths as if they were real pages.'
+      );
+    }
+    if (
+      /status:\s*200/.test(hostedWorker) ||
+      hostedWorker.includes("env.ASSETS.fetch(new URL('/', url)")
+    ) {
+      problems.push(
+        'sites/worker.js falls back to the landing/index document at status 200 — that is a soft 404; serve the 404 document at status 404 instead.'
+      );
+    }
+  }
+
   // 7. Crawl budget.
   const legacyManifest = path.join(distDir, 'prompts-manifest.json');
   try {
