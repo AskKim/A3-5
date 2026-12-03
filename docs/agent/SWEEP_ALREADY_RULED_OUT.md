@@ -19,7 +19,8 @@ deleted by rule, so this page is where the campaign's memory has to live.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-03 (handoff tip `57d3a162`)
+**Last-Edited:** 2026-12-03 — measured on the merge of `main` at `bd18f1f7` (ten commits past the
+`57d3a162` retirement below) with this handoff commit on top.
 
 Every row below was produced by running code on the tip named in the row, not by reading and hoping.
 A row that says "reviewed" was read line by line with the specific arm in mind; a row that says a
@@ -49,11 +50,11 @@ Measured on `57d3a162` on 2026-12-03. A later tip invalidates the numbers, not t
 | Check | Command | Result |
 | --- | --- | --- |
 | Types and invariant gates | `npm run verify:gates` | PASS — `verify:sweep-parity` counts 36 chained gates and every one is green |
-| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 392 test files, 3730 tests; statements 85.23% (43365/50875), branches 73.31% (36184/49357), functions 77.67% (8240/10608), lines 87.18% (40256/46175) |
+| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 393 test files; statements 85.24% (43379/50889), branches 73.32% (36206/49379), functions 77.68% (8242/10610), lines 87.18% (40267/46186) |
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
 | Chunk graph | `npm run verify:chunks` (after `build`) | PASS — no new circular chunk import, every bundle budget held |
 | Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 151/151 precache entries, 120/120 chunks; the OCR payload stays out of the release build and a stub replaces its code |
-| Improvement registry | `npm run verify:improvements` | PASS — 549/549 improvements across 754 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
+| Improvement registry | `npm run verify:improvements` | PASS — 549/549 improvements across 755 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
 | Entry claims | `npm run verify:entries` | PASS — 481 per-file entries, index and README current |
 | Prompt invariants | `npm run verify:prompts` (inside gates) | PASS — 32/32 |
 | Plans | `npm run verify:plans` | PASS — 7 open plan files, each hold reconciled with its claim |
@@ -104,16 +105,13 @@ here only so the registry count reads correctly — it is not this campaign's fi
 | Parent-sex warning wording (`PARENT_SEX_MISMATCH`) | Clean snapshot with a dam whose `sex` is the lowercase `female`, then every writer that sets `sex` | The warning is real (`sire.sex !== 'Male'` is the rule), and every importer and exporter writes `Male`/`Female`/`Unknown`, so only a genuinely unset sex reaches the "Unknown-sex parent link" label |
 | Zoom focal math (`zoomFocalPoint`) | Round-trip against a moving-content model | The drift the first model showed was the model's constant-height assumption, not the code |
 
-### Retired in this campaign
+### The `hiddenAuditBuild` episode: retired, then restored by `main`
 
-| Path | Why it went | Evidence |
-| --- | --- | --- |
-| `src/app/__tests__/hiddenAuditBuild.test.ts` | Its import, `hiddenModuleIdsForBuild`, no longer exists in `src/app/moduleHiderIds.ts` — the build now reads the route modules instead of a second omit list — so the file could only ever be red; its subject is covered by `src/app/__tests__/hiddenOmissionPlan.test.ts`. A landing merge had resurrected it, and three of its assertions failed when run. | Retired in `57d3a162`; `grep -r hiddenModuleIdsForBuild src/` finds no match, and `hiddenOmissionPlan.test.ts` is the live escape-hatch witness |
-
-The merge-integrity gate had earlier been told to restore that path, because the record of its
-original loss predated the export's removal. Removing the stale `allowedDrops` entry and deleting the
-file in the same commit is what settles it: the gate now reports neither a dropped path nor a stale
-entry.
+| Tip | What was true there |
+| --- | --- |
+| `57d3a162` (2026-12-03, this campaign) | `src/app/__tests__/hiddenAuditBuild.test.ts` imported `hiddenModuleIdsForBuild`, which `src/app/moduleHiderIds.ts` no longer exported at that tip, so the file could only ever be red — a landing merge had resurrected it and three of its assertions failed when run. The campaign retired it and removed the stale `allowedDrops` entry that had been telling `verify:merge-integrity` to restore it. |
+| `4221ce33` (2026-12-03, on `main`, *finish the remaining review items*) | The same commit restored both the export (`src/app/moduleHiderIds.ts:159`) and the test, so the retirement is reversed. The file is live: `npx vitest run src/app/__tests__/hiddenAuditBuild.test.ts` is 3/3 green, and `src/app/__tests__/hiddenOmissionPlan.test.ts` covers the plugin's route-module half. |
+| Now | Do not retire it again without checking the export first: `grep -n 'export function hiddenModuleIdsForBuild' src/app/moduleHiderIds.ts` must come back empty before the file is deleted, or the suite goes red. |
 
 ### The three leads, each closed by running it
 
@@ -160,10 +158,9 @@ npx vitest run src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts \
   src/domain/__tests__/sameEntityOrderTransitive.test.ts
 ```
 
-Every path this page names resolves on the landing tip with two deliberate exceptions, both of which
-the page itself marks as absent: `src/app/__tests__/hiddenAuditBuild.test.ts` (retired above) and
-`src/engine/storage/sqliteOpfsVfsAdapter.ts` (a V4 plan's own creation target). Check a new row's
-paths with `test -e <path>` before landing it, and treat a third miss as a stale row.
+Every path this page names resolves on the landing tip with one deliberate exception the page itself
+marks as absent: `src/engine/storage/sqliteOpfsVfsAdapter.ts`, a V4 plan's own creation target. Check
+a new row's paths with `test -e <path>` before landing it, and treat any other miss as a stale row.
 
 ### A merge can strip a record — check the objects, not the worktree
 
