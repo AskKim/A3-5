@@ -25,7 +25,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { hiddenBuildPayloads, hiddenModuleIdsForBuild } from '../src/app/moduleHiderIds.ts';
+import { HIDDEN_MODULE_IDS, hiddenBuildPayloads } from '../src/app/moduleHiderIds.ts';
 import { HIDDEN_OMITTED_MANIFEST } from './vite-plugin-omit-hidden-screens.ts';
 
 /** One payload recorded in `dist/hidden-omitted.json`. */
@@ -85,9 +85,7 @@ export function omitHiddenPayloadsPlugin(): Plugin {
       outDir = path.resolve(config.root, config.build.outDir);
     },
     closeBundle() {
-      // An audit build ships hidden payloads too, so the module stays inspectable.
-      const auditBuild = process.env.PEDIGREE_HIDDEN_AUDIT === '1';
-      const declared = hiddenBuildPayloads(hiddenModuleIdsForBuild(auditBuild));
+      const declared = hiddenBuildPayloads(HIDDEN_MODULE_IDS);
       if (declared.length === 0) return;
 
       const removed: RecordedPayload[] = [];

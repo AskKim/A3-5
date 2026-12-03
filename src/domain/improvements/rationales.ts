@@ -15,6 +15,16 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-585#scripts/verify-merge-integrity.ts#1':
+    'A merge that keeps one parent tree while recording the other deletes files nobody removed; the audit has to read both parents and the merge base, or the loss looks like an intended deletion.',
+  'IMP-585#scripts/merge-integrity.json#1':
+    'The restored paths are what make the loss concrete: the gate can stay honest in a shallow clone only because it asks about the exact files a landing has already eaten.',
+  'IMP-585#vite.config.ts#1':
+    'The stub is served as a string, so the only way the tested text and the served text stay one thing is the constant the build imports from the module.',
+  'IMP-585#src/hooks/workspaceStore/useStartupHydration.ts#1':
+    'A link into a screen this build will not open reads as broken unless startup says which screen it asked for, and an unknown parameter stays quiet.',
+  'IMP-585#src/app/devHmrClientStub.ts#1':
+    'Dev CSS injection calls `updateStyle` and `removeStyle`; a no-op there serves the whole preview unstyled while production stays correct.',
   'IMP-584#src/engine/primitives/genericSync.ts#1':
     "The check is one invariant of IMP-584 (`The Same-Entity Operation Order Is One Total Key`): the tokens `const revA = revisionKey(a.record_rev);`, `function revisionKey(rev: unknown): number {` in src/engine/primitives/genericSync.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-584#src/domain/__tests__/sameEntityOrderTransitive.test.ts#1':
