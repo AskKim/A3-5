@@ -25,6 +25,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A link into a screen this build will not open reads as broken unless startup says which screen it asked for, and an unknown parameter stays quiet.',
   'IMP-585#src/app/devHmrClientStub.ts#1':
     'Dev CSS injection calls `updateStyle` and `removeStyle`; a no-op there serves the whole preview unstyled while production stays correct.',
+  'IMP-586#src/domain/dataHealthCheck.ts#1':
+    "The check is one invariant of IMP-586 (`Repair Workspace Survives A Photo Row With No Timestamp`): the tokens `(Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0) ||`, `safeStr(a.createdAt).localeCompare(safeStr(b.createdAt))` in src/domain/dataHealthCheck.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-586#src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts#1':
+    "The check is one invariant of IMP-586 (`Repair Workspace Survives A Photo Row With No Timestamp`): the tokens `normalises the Cover Photo instead of throwing on the missing timestamp`, `leaves no auto-repairable issue behind on a snapshot that mixes every repairable kind` in src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-584#src/engine/primitives/genericSync.ts#1':
     "The check is one invariant of IMP-584 (`The Same-Entity Operation Order Is One Total Key`): the tokens `const revA = revisionKey(a.record_rev);`, `function revisionKey(rev: unknown): number {` in src/engine/primitives/genericSync.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-584#src/domain/__tests__/sameEntityOrderTransitive.test.ts#1':
