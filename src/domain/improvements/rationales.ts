@@ -17,6 +17,10 @@ import type { ImprovementRationaleMap } from './types';
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-587#prompts/preflight/uni/scripts/preflight-log.mjs#1':
     "The plan is the sweep's read half: `trackOf` keeps the five release-track steps out of it, the retired set keeps a single-use step from being re-offered, and the branch+version key is the same one `sweepStatus` uses, so a plan can never disagree with the completeness verdict the release gate reads. `read_only` is the promise that makes re-reading it harmless mid-run.",
+  'IMP-587#prompts/preflight/uni/scripts/sweep-status.mjs#1':
+    "`completedStepIds` is the one branch+version filter the release gate already trusts; exporting it and the phase-ordered `planSteps` means the plan a sweep reads cannot drift from the verdict `--require-sweep` gives, and the release track stays out of both by the same `trackOf` rule.",
+  'IMP-587#src/domain/__tests__/preflightPlan.test.ts#1':
+    "Each assertion is one promise a sweep relies on: phase order (A before B), the release track never offered, a plan that writes nothing, and ai-studio refused at the logger when it reaches for a Phase B step — the bracket in the launcher is advice, and this is the gate that makes it hold in the ledger.",
   'IMP-587#AGENTS.md#1':
     "The sweep contract and the launcher were written in one commit, and the blanket 'never auto-fix' left the launcher's own ledger and reports with no legal writer, which is how a sweep came to lint a machine it never drove. Naming the record as output, and the probe as a pre-check rather than the run, is what keeps the rule honest without forbidding the run it describes.",
   'IMP-585#scripts/verify-merge-integrity.ts#1':
