@@ -16,7 +16,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { UniversalPedigreeImporter } from '../importers/universalPedigreeImporter';
-import { makeEmptySnapshot } from './testFixtures';
+import { makeAnimal, makeEmptySnapshot } from './testFixtures';
 
 function csv(rows: string[]): { fileName: string; bytes: Uint8Array } {
   return {
@@ -87,5 +87,43 @@ describe('UniversalPedigreeImporter — lifecycle columns', () => {
     );
 
     expect(preview.animals[0].weightGrams).toBe(2000);
+  });
+
+  it('fills the lifecycle fields of an animal the keeper already has', () => {
+    const existing = makeAnimal('existing-1', {
+      name: 'Maple',
+      tattoo: 'MP-1',
+      rufusLevel: undefined,
+      ownershipType: undefined,
+      culled: undefined,
+      soldDateIso: undefined,
+      salePriceCents: undefined,
+      buyerName: undefined,
+      deceasedDateIso: undefined,
+      deathCause: undefined,
+    });
+    const snapshot = makeEmptySnapshot({ animals: [existing] });
+
+    const preview = UniversalPedigreeImporter.parse(
+      [
+        csv([
+          'Species,Name,Ear_Tag,Sex,Rufus_Intensity,Ownership,Culled,Sold_Date,Sale_Price,Buyer,Deceased_Date,Death_Cause',
+          'Rabbit,Maple,MP-1,Doe,Medium,Owned,Yes,2026-03-01,90,Ada Lovelace,2026-04-02,Age',
+        ]),
+      ],
+      snapshot,
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+
+    const maple = preview.animals.find((animal) => animal.name === 'Maple');
+    expect(maple?.id).toBe('existing-1');
+    expect(maple?.rufusLevel).toBe('Medium');
+    expect(maple?.ownershipType).toBe('Owned');
+    expect(maple?.culled).toBe(true);
+    expect(maple?.soldDateIso).toContain('2026-03-01');
+    expect(maple?.salePriceCents).toBe(9000);
+    expect(maple?.buyerName).toBe('Ada Lovelace');
+    expect(maple?.deceasedDateIso).toContain('2026-04-02');
+    expect(maple?.deathCause).toBe('Age');
   });
 });
