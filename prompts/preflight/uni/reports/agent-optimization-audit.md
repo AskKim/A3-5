@@ -65,6 +65,22 @@ SCOPE: 16 files read | 13 matrix rows (8 root, 4 scoped, 1 config) | 32 cited co
 - AGENTS + reading-map stamps, GEMINI stamp — owner action: one-line edits each.
 - Aider `auto-test` and the unguarded `IMPROVEMENTS.md` pointer — owner action: one-line edits each.
 
+## Re-check 2026-12-03T16:12Z — the scoped-carrier HIGH is closed
+
+The four scoped carriers the HIGH row names each gained one hard-stops bullet covering the columns
+they left blank (T/P/N/B/C/S): no `as any`, `@ts-ignore` or `@ts-expect-error`; the boot-locked files
+untouched; the `PLANS:` opener; `plans:claim` before starting; `handoff:sync` at each block boundary;
+and the `Verified:` + `Need from you:` close-out, each citing `AGENTS.md` §5.3, §7, §8. Files:
+`.cursor/rules/engine-and-features.mdc`, `.cursor/rules/android-wrapper.mdc`,
+`.github/instructions/engine-and-features.instructions.md`,
+`.github/instructions/android-wrapper.instructions.md`.
+
+Measured after the edit, not assumed: `grep -c 'plans:claim'` is 1 on each of the four (was 0), and
+`npm run verify:agent-config` PASSes with "4 scoped rule files name their canonical section" — the
+same gate output quoted in the Inventory above. The score itself was not re-run; the 7 WARN rows
+(AGENTS budget 1,196 B of headroom, 67,849 B route sum, six stale byte rows, two stamps, Aider
+`auto-test`, the unguarded ledger pointer) are untouched and still open.
+
 ## Files Changed
 `prompts/preflight/uni/reports/agent-optimization-audit.md`
 
