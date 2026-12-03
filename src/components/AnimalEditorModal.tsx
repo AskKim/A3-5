@@ -210,6 +210,7 @@ export function AnimalEditorModal({
     message: string;
   } | null>(null);
   const overrideInputRef = useRef<HTMLInputElement | null>(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
 
   const openedAnimalBaseRef = useRef<Animal | null>(initialAnimal);
   const prevInitialAnimalIdRef = useRef<string | undefined>(initialAnimal?.id);
@@ -770,7 +771,12 @@ export function AnimalEditorModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      // `required` passes for whitespace, so name it here instead of a silent no-op.
+      setSubmitGuardError('Enter a name for this animal before saving.');
+      nameInputRef.current?.focus();
+      return;
+    }
     if (sexChangeMismatchError) {
       setSubmitGuardError(sexChangeMismatchError);
       return;
@@ -878,6 +884,7 @@ export function AnimalEditorModal({
               </label>
               <input
                 id={`${baseId}-name`}
+                ref={nameInputRef}
                 type="text"
                 required
                 placeholder="e.g. Copper Creek Ruby Rose"

@@ -34,6 +34,8 @@ import {
   isAnimalArchived,
   isSameSpecies,
   normalizeAnimalStatus,
+  normalizeOwnershipType,
+  normalizeRufusLevel,
   nowIsoUtc,
   PREDEFINED_SPECIES_PRESETS,
   resolveSpeciesProfile,
@@ -42,6 +44,8 @@ import {
 import {
   extractVirtualEntries,
   normalizeFlexibleDateIso,
+  parseBooleanCell,
+  parseCurrencyToCents,
   parseDelimitedTable,
   parseFlexibleWeightToGrams,
 } from '@engine/codecs/archiveAndCsvUtils';
@@ -866,6 +870,17 @@ function parsePedigreeFiles(
         cageLocation?: string;
         breederName?: string;
         ownerName?: string;
+        rufusLevel?: Animal['rufusLevel'];
+        needsAttention?: boolean;
+        ownershipType?: Animal['ownershipType'];
+        culled?: boolean;
+        cullDateIso?: string;
+        cullReason?: string;
+        soldDateIso?: string;
+        salePriceCents?: number;
+        buyerName?: string;
+        deceasedDateIso?: string;
+        deathCause?: string;
       },
       seedHint: string,
       defaultBreed = '',
@@ -888,6 +903,18 @@ function parsePedigreeFiles(
             if (!existing.weightGrams && meta.weightGrams) existing.weightGrams = meta.weightGrams;
             if (!existing.registrationNumber && meta.registrationNumber) existing.registrationNumber = meta.registrationNumber;
             if (!existing.grandChampionNumber && meta.grandChampionNumber) existing.grandChampionNumber = meta.grandChampionNumber;
+            if (!existing.rufusLevel && meta.rufusLevel) existing.rufusLevel = meta.rufusLevel;
+            if (!existing.ownershipType && meta.ownershipType) existing.ownershipType = meta.ownershipType;
+            if (existing.archived === undefined && meta.archived !== undefined) existing.archived = meta.archived;
+            if (existing.needsAttention === undefined && meta.needsAttention !== undefined) existing.needsAttention = meta.needsAttention;
+            if (existing.culled === undefined && meta.culled !== undefined) existing.culled = meta.culled;
+            if (!existing.cullDateIso && meta.cullDateIso) existing.cullDateIso = meta.cullDateIso;
+            if (!existing.cullReason && meta.cullReason) existing.cullReason = meta.cullReason;
+            if (!existing.soldDateIso && meta.soldDateIso) existing.soldDateIso = meta.soldDateIso;
+            if (!existing.salePriceCents && meta.salePriceCents) existing.salePriceCents = meta.salePriceCents;
+            if (!existing.buyerName && meta.buyerName) existing.buyerName = meta.buyerName;
+            if (!existing.deceasedDateIso && meta.deceasedDateIso) existing.deceasedDateIso = meta.deceasedDateIso;
+            if (!existing.deathCause && meta.deathCause) existing.deathCause = meta.deathCause;
             if (!existing.legsCount && meta.legsCount) existing.legsCount = meta.legsCount;
             if (!existing.cageLocation && meta.cageLocation) existing.cageLocation = meta.cageLocation;
             if (!existing.breederName && meta.breederName) existing.breederName = meta.breederName;
@@ -946,6 +973,17 @@ function parsePedigreeFiles(
         cageLocation: meta.cageLocation || '',
         breederName: meta.breederName || '',
         ownerName: meta.ownerName || '',
+        ...(meta.rufusLevel ? { rufusLevel: meta.rufusLevel } : {}),
+        ...(meta.ownershipType ? { ownershipType: meta.ownershipType } : {}),
+        ...(meta.needsAttention !== undefined ? { needsAttention: meta.needsAttention } : {}),
+        ...(meta.culled !== undefined ? { culled: meta.culled } : {}),
+        ...(meta.cullDateIso ? { cullDateIso: meta.cullDateIso } : {}),
+        ...(meta.cullReason ? { cullReason: meta.cullReason } : {}),
+        ...(meta.soldDateIso ? { soldDateIso: meta.soldDateIso } : {}),
+        ...(meta.salePriceCents ? { salePriceCents: meta.salePriceCents } : {}),
+        ...(meta.buyerName ? { buyerName: meta.buyerName } : {}),
+        ...(meta.deceasedDateIso ? { deceasedDateIso: meta.deceasedDateIso } : {}),
+        ...(meta.deathCause ? { deathCause: meta.deathCause } : {}),
         sireId: '',
         damId: '',
         notes: meta.notes,
@@ -1189,13 +1227,33 @@ function parsePedigreeFiles(
           const sex = normalizeSexLoose(pickField(row, 'sex'));
           const birthDateIso = normalizeFlexibleDateIso(pickField(row, 'birthDateIso'));
           const wtUnit = pickField(row, 'weightUnit');
-          const weightGrams = parseFlexibleWeightToGrams(pickField(row, 'weight'), wtUnit);
+          // The app's own export writes both the human `Weight` ("10 lb 4 oz") and the exact
+          // `Weight_Grams` the record stores; reading the rounded display text back would move the
+          // weight by a gram or two on every round trip, so the exact column wins when it is there.
+          const gramsCell = pickField(row, 'weightGrams');
+          const weightGrams = gramsCell
+            ? parseFlexibleWeightToGrams(gramsCell, 'g')
+            : parseFlexibleWeightToGrams(pickField(row, 'weight'), wtUnit);
           const regNum = pickField(row, 'registrationNumber');
           const gcNum = pickField(row, 'grandChampionNumber');
           const legs = Math.max(0, Number(pickField(row, 'legsCount')) || 0);
           const genotypeRaw = pickField(row, 'genotypeRaw');
           const rawStatus = pickField(row, 'status');
           const status = rawStatus ? normalizeAnimalStatus(rawStatus) : 'Active';
+          const rufusRaw = pickField(row, 'rufusLevel');
+          const rufusLevel = rufusRaw ? normalizeRufusLevel(rufusRaw) : undefined;
+          const ownershipRaw = pickField(row, 'ownershipType');
+          const ownershipType = ownershipRaw ? normalizeOwnershipType(ownershipRaw, 'Owned') : undefined;
+          const archivedCell = parseBooleanCell(pickField(row, 'archived'));
+          const needsAttention = parseBooleanCell(pickField(row, 'needsAttention'));
+          const culled = parseBooleanCell(pickField(row, 'culled'));
+          const cullDateIso = normalizeFlexibleDateIso(pickField(row, 'cullDateIso'));
+          const cullReason = sanitizeSingleLineText(pickField(row, 'cullReason'), 200);
+          const soldDateIso = normalizeFlexibleDateIso(pickField(row, 'soldDateIso'));
+          const salePriceCents = parseCurrencyToCents(pickField(row, 'salePriceCents'));
+          const buyerName = sanitizeSingleLineText(pickField(row, 'buyerName'), 140);
+          const deceasedDateIso = normalizeFlexibleDateIso(pickField(row, 'deceasedDateIso'));
+          const deathCause = sanitizeSingleLineText(pickField(row, 'deathCause'), 200);
           const cageLocation = sanitizeSingleLineText(pickField(row, 'cageLocation'), 100);
           const breederName = sanitizeSingleLineText(pickField(row, 'breederName'), 140);
           const ownerName = sanitizeSingleLineText(pickField(row, 'ownerName'), 140);
@@ -1216,11 +1274,22 @@ function parsePedigreeFiles(
               genotypeRaw,
               sex,
               status,
-              archived: isAnimalArchived({ status }),
+              archived: archivedCell ?? isAnimalArchived({ status }),
               cageLocation,
               breederName,
               ownerName,
               notes,
+              rufusLevel,
+              needsAttention,
+              ownershipType,
+              culled,
+              cullDateIso,
+              cullReason,
+              soldDateIso,
+              salePriceCents,
+              buyerName,
+              deceasedDateIso,
+              deathCause,
               isUnknown: false,
             },
             `${entry.entryPath}-r${rIdx}`,

@@ -946,7 +946,7 @@ Status:     active
 ## 2026-11-28 — Checksum-Level Restore Verification
 Id:         IMP-128
 Why:        Restores verified only row counts, so a backup that landed the right number of animals with the wrong field values passed verification and silently overwrote the barn.
-Changed:    `src/domain/snapshotChecksum.ts`, `src/domain/__tests__/snapshotChecksum.test.ts`, `src/hooks/workspaceStore/restoreOrchestrator.ts`, `src/hooks/workspaceStore/useOpfsVaultActions.ts`, `src/hooks/workspaceStore/useRollingBackupActions.ts`, `src/hooks/__tests__/restoreOrchestrator.test.ts`
+Changed:    `src/domain/snapshotChecksum.ts`, `src/domain/__tests__/snapshotChecksum.test.ts`, `src/hooks/workspaceStore/restoreOrchestrator.ts`, `src/hooks/workspaceStore/useOpfsVaultActions.ts`, `src/hooks/workspaceStore/useRollingBackupActions.ts`, `src/hooks/__tests__/restoreOrchestrator.test.ts`, `src/storage/__tests__/settingsRoundTripChecksum.test.ts`
 Status:     active
 
 ## 2026-11-28 — Prompt Changelog Wires Up Like the Improvements Ledger
@@ -3517,7 +3517,7 @@ Status:     active
 ## 2026-12-03 — CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote
 Id:         IMP-589
 Why:        A thousand-fold weight error and a silently truncated row are both invisible in the imported table: the herd looks complete and the numbers look plausible, and only a person who already knows the animal notices.
-Changed:    `src/features/csv-importer/csvParser.ts`, `src/engine/codecs/archiveAndCsvUtils.ts`, `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`, `src/domain/improvements/claims/IMP-589.json`, `src/domain/improvements/entries/imp-589.ts`, `src/domain/improvements/prose/imp-589.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Changed:    `src/features/csv-importer/csvParser.ts`, `src/engine/codecs/archiveAndCsvUtils.ts`, `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`, `src/domain/importers/csvColumnMapper.ts`, `src/domain/importers/importerTypes.ts`, `src/domain/importers/universalPedigreeImporter.ts`, `src/domain/models.ts`, `src/domain/__tests__/csvSelfExportRoundTrip.test.ts`, `src/domain/__tests__/postGitMergeHook.test.ts`, `src/domain/improvements/claims/IMP-589.json`, `src/domain/improvements/entries/imp-589.ts`, `src/domain/improvements/prose/imp-589.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-03 — Cloud Quota Errors Are Quota Phrases And Peer Messages Must Speak A Known Version

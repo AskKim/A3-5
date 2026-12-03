@@ -31,9 +31,18 @@ export function normalizeRouteBase(base: string): string {
   return stripped ? `/${stripped}/` : '/';
 }
 
-/** Absolute path of a prerendered screen, e.g. `/Pedigree/herd/`. */
+/**
+ * Absolute path of a screen, e.g. `/Pedigree/herd/`.
+ *
+ * `home` is not a prerendered page: it is the landing page itself, so its address is the
+ * deployment base. Without this the nav renders `/home/`, which no build emits and the offline
+ * worker answers with the 404 shell — a modified click (new tab, copy address) would break.
+ */
 export function routeHrefFor(name: string, base = '/'): string {
-  return `${normalizeRouteBase(base)}${name.replace(/^\/+|\/+$/g, '')}/`;
+  const normalizedBase = normalizeRouteBase(base);
+  const screen = name.replace(/^\/+|\/+$/g, '');
+  if (!screen || screen === 'home') return normalizedBase;
+  return `${normalizedBase}${screen}/`;
 }
 
 /**
