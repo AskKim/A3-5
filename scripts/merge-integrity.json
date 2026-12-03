@@ -60,13 +60,6 @@
         "scripts/merge-integrity.json"
       ],
       "reason": "The other side carried the pre-fix copy of both files (the silent revert this pass found and recorded: 55a5adbf lost the guard from 5a0dae26) and an out-of-range rationale ledger edit. This branch re-applies the fix, its test and the allowedDrops bookkeeping, so my copy is the corrected one."
-    },
-    {
-      "merge": "11f174df812caf833dcd84ed7706208cd1355fc7",
-      "paths": [
-        "scripts/merge-integrity.json"
-      ],
-      "reason": "This is the gate's own bookkeeping file: the other side carried the version without this landing's entries and without the corrected full-sha key for the calendar merge, so this branch's copy is the corrected one (it names IMP-612's landing and the silent revert repair)."
     }
   ]
 }
