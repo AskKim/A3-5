@@ -283,4 +283,10 @@ The three owner-side rows in this baseline were read from the GitHub API instead
 - **INFO:** all three rulesets are `active`, so deletion and force-push are blocked on `main`, `release`
   and tags; `npm audit --audit-level=high` on the current tree finds 0 vulnerabilities.
 
-SEVERITY: crit=0 high=2 med=0 low=0 info=1
+## Re-run counts — 2026-12-03
+
+Counts re-measured individually outside the launcher at `1c5e16a8` (this step is retired behind its
+`AGENT_SKIP_LINE`); the narrative above is the earlier pass and its gradings are that pass's. No
+critical remains.
+
+SEVERITY: crit=0 high=0 med=5 low=4 info=2

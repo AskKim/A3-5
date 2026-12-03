@@ -296,3 +296,12 @@ SEVERITY: crit=0 high=1 med=1 low=0 info=0
 - Live crawl (`200`-serving origin, cold curl, 404-on-miss) BLOCKED — no deployed origin reachable from this container.
 
 SEVERITY: crit=0 high=1 med=1 low=0 info=0
+
+## Re-run counts — 2026-12-03
+
+Counts re-measured individually outside the launcher at `1c5e16a8` (this step is retired behind its
+`AGENT_SKIP_LINE`); the narrative above is the earlier pass, kept as written. The HIGH is unchanged and
+owner-only: Search Console / Bing verification and sitemap submission still have no evidence in the
+tree (HUM-11, `docs/HUMAN_ACK.md`).
+
+SEVERITY: crit=0 high=1 med=1 low=1 info=2

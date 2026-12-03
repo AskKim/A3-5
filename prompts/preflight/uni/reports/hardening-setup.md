@@ -17,4 +17,9 @@ The recorded sink count in §5 is lower than today's measured 11. That is a **co
 
 `prompts/preflight/uni/reports/hardening-setup.md`
 
-SEVERITY: crit=0 high=0 med=0 low=1 info=1
+## Re-run counts — 2026-12-03
+
+Counts re-measured individually outside the launcher at `1c5e16a8` (this step is retired behind its
+`AGENT_SKIP_LINE`); the narrative above is the earlier pass, kept as written.
+
+SEVERITY: crit=0 high=0 med=2 low=3 info=2
