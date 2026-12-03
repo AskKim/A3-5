@@ -11,9 +11,14 @@
  * ZIP archive framing. Zero domain terms and zero cross-feature imports.
  */
 
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { strFromU8, strToU8, zipSync } from 'fflate';
 import { utf8StringToBytes } from '@engine/binaryEncoding';
-import { sha256HexPure } from '@engine/primitives';
+import {
+  MAX_JSON_BACKUP_BYTES,
+  safeUnzipArchive,
+  sha256HexPure,
+  validateUploadFileSize,
+} from '@engine/primitives';
 import {
   exportPortableStorageBundle,
   type IStorageAdapter,
@@ -23,6 +28,26 @@ import {
 import type { IFeatureModule } from '../featureModule.interface';
 
 export const PORTABLE_VAULT_FORMAT = 'engine-portable-vault-v1' as const;
+
+/** The only archive entry this vault format reads or writes. */
+const PORTABLE_VAULT_ENTRY = 'vault-backup.json';
+const PORTABLE_VAULT_ARCHIVE_NAME = 'vault-backup.zip';
+/**
+ * A well-formed archive holds exactly one entry; the slack exists so export framing can grow
+ * without a code change, not so an archive of thousands of entries is inflated. The limit counts
+ * every entry the archive declares, including ones the entry filter goes on to discard.
+ */
+const PORTABLE_VAULT_MAX_ENTRIES = 8;
+
+function assertPortableVaultJsonWithinLimit(byteSize: number): void {
+  const sizeCheck = validateUploadFileSize(
+    PORTABLE_VAULT_ENTRY,
+    byteSize,
+    MAX_JSON_BACKUP_BYTES,
+    'a portable vault JSON payload'
+  );
+  if (!sizeCheck.ok) throw new Error(sizeCheck.error);
+}
 
 export interface PortableVaultEnvelope {
   readonly format: typeof PORTABLE_VAULT_FORMAT;
@@ -74,7 +99,7 @@ export async function exportPortableVault(
   const jsonText = JSON.stringify(envelope, null, 2);
   if (options.compressZip) {
     const bytes = zipSync({
-      'vault-backup.json': [strToU8(jsonText), { level: 6 }],
+      [PORTABLE_VAULT_ENTRY]: [strToU8(jsonText), { level: 6 }],
     });
     return { envelope, jsonText, bytes, compressed: true };
   }
@@ -103,16 +128,27 @@ export function parseAndVerifyPortableVault(
   if (input instanceof Uint8Array) {
     const isZip = input.length >= 4 && input[0] === 0x50 && input[1] === 0x4b;
     if (isZip) {
-      const files = unzipSync(input);
-      const entry = files['vault-backup.json'];
+      // Declared sizes and the entry count are checked by the filter before anything is inflated,
+      // and only the vault entry is admitted, so a hostile archive cannot buy an allocation here.
+      const files = safeUnzipArchive(input, {
+        archiveName: PORTABLE_VAULT_ARCHIVE_NAME,
+        maxEntries: PORTABLE_VAULT_MAX_ENTRIES,
+        maxEntryBytes: MAX_JSON_BACKUP_BYTES,
+        entryFilter: (entryPath) => entryPath === PORTABLE_VAULT_ENTRY,
+      });
+      const entry = files[PORTABLE_VAULT_ENTRY];
       if (!entry) {
         throw new Error('Missing vault-backup.json inside compressed vault archive');
       }
       parsed = JSON.parse(strFromU8(entry));
     } else {
+      assertPortableVaultJsonWithinLimit(input.byteLength);
       parsed = JSON.parse(strFromU8(input));
     }
   } else if (typeof input === 'string') {
+    // UTF-8 bytes are never fewer than UTF-16 code units, so the char count is a safe lower bound
+    // that refuses an oversized payload without first allocating a copy of it.
+    assertPortableVaultJsonWithinLimit(input.length);
     parsed = JSON.parse(input);
   } else {
     parsed = input;

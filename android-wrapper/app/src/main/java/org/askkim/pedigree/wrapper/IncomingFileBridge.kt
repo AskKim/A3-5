@@ -9,6 +9,7 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Base64
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 
 /**
  * Forwards files the shell was launched with (`IncomingFileBridge.kt`).
@@ -88,16 +89,20 @@ class IncomingFileBridge(
                 return null
             }
 
-            val bytes = readBytes(uri) ?: return null
-            payload.put("sizeBytes", bytes.size)
-            if (bytes.size <= MAX_PAYLOAD_BYTES) {
-                payload.put("base64Data", Base64.encodeToString(bytes, Base64.NO_WRAP))
+            // A provider's declared size is only a claim, but consulting it first means a share the
+            // provider already reports as oversized never opens a stream at all.
+            val declaredSize = queryDeclaredSize(uri)
+            if (declaredSize != null && declaredSize > MAX_PAYLOAD_BYTES) {
+                payload.put("sizeBytes", declaredSize)
+                recordTooLarge(declaredSize)
             } else {
-                diagnostics.record(
-                    DiagnosticRingBuffer.LEVEL_WARN,
-                    "INCOMING_FILE_TOO_LARGE",
-                    "Incoming file exceeded $MAX_PAYLOAD_BYTES bytes; forwarded metadata only"
-                )
+                when (val read = readBytesBounded(uri) ?: return null) {
+                    is IncomingFileRead.Complete -> {
+                        payload.put("sizeBytes", read.bytes.size)
+                        payload.put("base64Data", Base64.encodeToString(read.bytes, Base64.NO_WRAP))
+                    }
+                    IncomingFileRead.TooLarge -> recordTooLarge(null)
+                }
             }
 
             JSONObject().apply {
@@ -109,12 +114,61 @@ class IncomingFileBridge(
         }
     }
 
-    private fun readBytes(uri: Uri): ByteArray? {
+    private fun recordTooLarge(declaredSize: Long?) {
+        diagnostics.record(
+            DiagnosticRingBuffer.LEVEL_WARN,
+            "INCOMING_FILE_TOO_LARGE",
+            if (declaredSize != null) {
+                "Incoming file declared $declaredSize bytes, over the $MAX_PAYLOAD_BYTES ceiling; forwarded metadata only"
+            } else {
+                "Incoming file exceeded $MAX_PAYLOAD_BYTES bytes; forwarded metadata only"
+            }
+        )
+    }
+
+    /**
+     * Reads at most [MAX_PAYLOAD_BYTES] + 1 bytes, so an endless or multi-gigabyte stream handed over
+     * by another app can never allocate a payload larger than the ceiling. Reading past the ceiling is
+     * itself the proof that the file is oversized ([IncomingFileRead.TooLarge]), and the stream is
+     * closed without another byte being read; `InputStream.readBytes()` is deliberately not used
+     * because it grows until EOF, which is an `OutOfMemoryError` (an `Error`, not an `Exception`) for a
+     * stream this code does not control.
+     */
+    private fun readBytesBounded(uri: Uri): IncomingFileRead? {
         return try {
-            streamOpener?.invoke(uri)?.use { stream -> stream.readBytes() }
+            streamOpener?.invoke(uri)?.use { stream ->
+                val buffer = ByteArray(READ_CHUNK_BYTES)
+                val collected = ByteArrayOutputStream(READ_INITIAL_CAPACITY_BYTES)
+                var total = 0
+                while (total < MAX_PAYLOAD_BYTES + 1) {
+                    val read = stream.read(buffer, 0, minOf(buffer.size, MAX_PAYLOAD_BYTES + 1 - total))
+                    if (read <= 0) break
+                    collected.write(buffer, 0, read)
+                    total += read
+                }
+                if (total > MAX_PAYLOAD_BYTES) {
+                    IncomingFileRead.TooLarge
+                } else {
+                    IncomingFileRead.Complete(collected.toByteArray())
+                }
+            }
         } catch (_: Exception) {
             null
         }
+    }
+
+    private fun queryDeclaredSize(uri: Uri): Long? {
+        return try {
+            declaredSizeResolver?.invoke(uri)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** Capped read outcome: the whole stream, or proof it ran past the ceiling. */
+    private sealed class IncomingFileRead {
+        class Complete(val bytes: ByteArray) : IncomingFileRead()
+        object TooLarge : IncomingFileRead()
     }
 
     private fun resolveFilename(uri: Uri, intent: Intent): String {
@@ -142,9 +196,12 @@ class IncomingFileBridge(
     /** Injected by the Activity so this class never holds a `Context` of its own. */
     var streamOpener: ((Uri) -> java.io.InputStream?)? = null
     var displayNameResolver: ((Uri) -> String?)? = null
+    var declaredSizeResolver: ((Uri) -> Long?)? = null
 
     companion object {
         const val MAX_PAYLOAD_BYTES = 4 * 1024 * 1024
         private const val MAX_FILENAME_LENGTH = 120
+        private const val READ_CHUNK_BYTES = 64 * 1024
+        private const val READ_INITIAL_CAPACITY_BYTES = 8 * 1024
     }
 }

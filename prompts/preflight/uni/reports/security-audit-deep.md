@@ -427,3 +427,103 @@ configured floors:
 The two failures the earlier whole-suite attempts surfaced were re-run in isolation before this pass
 (`archiveWorkerFallback`, `breedingScreen.deep`, `opfsStorage`) and passed; this measurement ran them
 inside their chunks, where they passed again, so nothing was re-labelled to get here.
+
+## Run 8 — the surfaces runs 1–7 had not read, and N3 made tamper-evident (2026-12-03, `main@5242322`)
+
+A pass over the three surfaces no earlier run had read properly: the Kotlin shell *around* the
+native bridge (share intake, activity entry points), the service worker *in front of* the share
+target, and the archive reader *behind* the backup vault. Every row names the line that decides it.
+**Counts: 0 CRIT, 0 HIGH, 2 MED, 3 LOW** — none of the five was in runs 1–7. Run 6's N3 is closed
+below; the owner-setting rows are unchanged and re-read in `docs/THREAT_MODEL.md` §10.
+
+**S1 (MED) — an incoming share was read to EOF before its own size cap. FIXED.**
+`IncomingFileBridge.kt:91` ran `val bytes = readBytes(uri)` and only then consulted
+`if (bytes.size <= MAX_PAYLOAD_BYTES)` (`:93`); `readBytes` was `stream.readBytes()`, which grows a
+`ByteArrayOutputStream` until EOF. `MainActivity` is exported with `ACTION_VIEW`/`ACTION_SEND`
+filters for `content://` streams (`AndroidManifest.xml:62-79`, `MainActivity.kt:139-141`, `:165`), so
+any app on the device could hand the shell a multi-GB stream and kill it with an `OutOfMemoryError`
+— an `Error`, so the surrounding `catch (_: Exception)` never saw it — or hand it an endless stream
+and hang the main thread (ANR). The read is now `readBytesBounded` (`:137`): a fixed 64 KiB buffer
+loop capped at `MAX_PAYLOAD_BYTES + 1`, returning `IncomingFileRead.Complete` / `TooLarge`; an
+over-cap stream is closed unread, forwarded as metadata only, and no `sizeBytes` the read did not
+establish is claimed. The provider's `OpenableColumns.SIZE` is used only as a cheap pre-check
+(`:95`), never as the guarantee.
+
+**S2 (LOW) — the "strictly `BuildConfig.DEBUG`" developer panel was reachable in a release build. FIXED.**
+`MainActivity.kt:61-66` states the invariant; `openDeveloperPanel` (`:730`) had no debug guard, and
+three release paths reached it — the 5-corner tap (`:99-101`), the origin-locked bridge's
+`OPEN_DEV_PANEL` (`:587-589`) and `handleDiagnosticsShortcutIntent` (`:720-727`, called from
+`onCreate` `:156` and `onNewIntent` `:164`). Because the activity is exported, another app could
+`startActivity` a component-targeted `OPEN_DIAGNOSTICS` intent at it. The gate now lives in
+`openDeveloperPanel` itself (`DEV_PANEL_REFUSED`), so a future caller cannot reintroduce the hole,
+and the diagnostics shortcut additionally requires the intent to be addressed to this shell's own
+package (which the real launcher shortcut is, via `res/xml/shortcuts.xml`).
+
+**S3 (MED) — any website could post into the share inbox, and an open tab fed it into restore. FIXED.**
+`src/sw.ts:137-152` accepted any POST whose pathname was the scope root, checking only the method
+and the URL — never `Origin`, `Sec-Fetch-Site` or `mode`. `intakeSharedFiles`
+(`src/domain/shareTargetIntake.ts:152-221`) capped size only and parked up to three files, and
+`applyShareIntakeNotice` (`src/app/ports/incomingFile.tsx:272-280`) immediately delivered them into
+`handleBackupArchiveUpload(file, 'replace')` (`ImportExportHubScreen.tsx:975-1000`) — the
+restore/Replace dialog. A `no-cors` cross-site `FormData` POST is safelisted (no preflight), so a
+drive-by page could make that prompt appear, labelled as launched, on a device that never shared
+anything. `isForeignShareRequest` (`shareTargetIntake.ts:128`) now refuses an explicit
+`cross-site`/`same-site` value or a foreign or `null` `Origin` with the new `foreign-origin` reason
+**before any body is read** (`:251`), so nothing is parked and auto-delivery cannot fire; a
+header-less POST — what the OS share sheet produces — stays accepted, and a same-origin page POST
+still works. *Limitation:* the header matrix could not be measured on a real device here, so the rule
+refuses only what a cross-site page provably sets.
+
+**S4 (LOW) — a share body with no `content-length` was buffered in full before any cap. FIXED.**
+`src/sw.ts:124-131` → `request.formData()` (`shareTargetIntake.ts:161`) after
+`isDeclaredShareBodyTooLarge` returned false for a missing length (`:53-60`), so the caps bounded
+what was *stored*, not what was *parsed*. `readBoundedShareBody` (`:155`) now counts bytes through
+the stream, cancels one chunk past `maxTotalBytes + SHARE_BODY_HEADER_ALLOWANCE_BYTES` and returns
+`too-large`, and the buffered bytes go back through a `Response` so the multipart boundary survives.
+
+**S5 (LOW) — the portable vault inflated every archive entry before verifying any of it. FIXED.**
+`src/features/backup-vault/portableVault.ts:106` called fflate's raw `unzipSync(input)` with no
+options, so every entry was inflated before the `vault-backup.json` lookup (`:107`) and the SHA-256
+check (`:137-141`); `:111`, `:113` and `:116` then `JSON.parse`d unbounded strings. Every other
+archive path in the tree already goes through `safeUnzipArchive` (`src/domain/backupArchive.ts:1033`,
+`src/domain/backupVault.ts:578`, `src/engine/primitives/crypto.ts:303`), which is the shape this now
+takes: an entry filter admitting only `vault-backup.json`, an eight-entry cap, the per-entry ceiling
+and `MAX_JSON_BACKUP_BYTES` on both JSON branches. Reachability was low — the function is re-exported
+at `src/app/pedigreeAppWiring.ts:411` and no screen calls it — which is why it is LOW rather than the
+same-class N4 at MED.
+
+**N3 (run 6 LOW) — LAN pairing codes are unsigned SDP. CLOSED as tamper-evident.**
+`decodeP2pGenericSignalToken` still cannot tell who wrote a code, and it still cannot: the code
+travels through a chat or a screenshot, so any signature would travel with it. What a commit can do
+is make a substitution *visible*, and it now does: the SDP each device builds carries its own DTLS
+certificate fingerprint, so `extractSdpDtlsFingerprint` / `deriveP2pPairingSas`
+(`src/domain/p2pSyncProtocol.ts`) hash the **two fingerprints the handshake really used** into an
+eight-character code, and the pairing panel in `SchedulerGantt.tsx` shows it on both screens with the
+instruction to compare before syncing. An attacker who answers a different offer produces a
+different pair of fingerprints, so the two devices display different codes instead of silently
+pairing with the relay. *Residual, recorded rather than guessed:* the comparison is a user action,
+not a blocking gate — a hard confirm step (and a stated expiry shown beside the code) is a UX
+decision the owner has not made, and the code paths stay exactly as they are until it is.
+
+### Owner-decision items, unchanged and re-read
+
+Not code, and not re-litigated here: **private vulnerability reporting off on A3-5**; **`allowed_actions: all`**
+and **`sha_pinning_required: false`** in both repositories; the **six dismissal-class code-scanning
+rows**, which need `security_events: write` this token does not hold; Pedigree's three Dependabot
+alerts and its one `google_api_key` secret-scanning alert. Each lives in `docs/THREAT_MODEL.md` §10
+with the settings page that changes it.
+
+### Verification of this run
+
+Every TypeScript guard is pinned by a test that fails on the pre-fix source: six share-intake tests
+(origin matrix, refused share never parked, chunked body over the cap), six vault-cap tests (entry
+count, a declared 2 GB entry refused before inflate, an oversized JSON payload, the honest round trip
+still restoring), six pairing-code tests (normalisation, determinism, the token round trip, a
+substituted offer, a description with no fingerprint) and two rendered-drawer tests (the code shown,
+and changed when the answer is swapped) — the two render tests were run against the pre-fix component
+and failed, as the share and vault tests were run against the pre-fix intake and reader. `tsc
+--noEmit` is clean and `verify:gates`/`verify:coverage`/`build`/`verify:chunks` are recorded in the
+landing commit. The Kotlin changes are **statically verified only**: `verify:android` passes (20
+wrapper checks) and no APK or Kotlin compile is possible on this host (no `kotlinc`, no JDK 17, no
+Android SDK), so the bounded-share path and the three panel entry points need one click-through on a
+machine with the SDK before a release tag.

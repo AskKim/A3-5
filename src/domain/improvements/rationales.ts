@@ -255,8 +255,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Global dismissible/snoozable reminder banner alerts breeders when real edits are unbacked.',
   'IMP-001#src/components/ImportExportHubScreen.tsx#1':
     'Import/Export Hub exports must show live backup timestamps and record external exports immediately.',
-  'IMP-001#src/components/SettingsAndSyncScreen.tsx#1':
-    'Settings must surface live top-level backup warnings and route exports directly to Import / Export Hub.',
   'IMP-002#src/domain/syncAndExports.ts#1':
     'Pre-removal species JSON exports require distinct timestamped filenames and reason metadata.',
   'IMP-002#src/domain/sampleData.ts#1':
@@ -3396,8 +3394,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The suite exercises the composed facade, which is the only shape a screen uses; per-module tests would miss a missing delegation.',
   'IMP-457#src/app/ports/cloudAppFolderSync.ts#1':
     'This file carries part of this slice; the pin is what stops a later refactor from dropping that part silently.',
-  'IMP-062#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/PedigreeAssetPathHandler.kt#1':
-    'The APK wrapper must only serve the PWA it was built with: the asset handler answers `status.json` from the packaged files, so a stale shell cannot report readiness for assets it does not have.',
   'IMP-457#src/components/SettingsAndSyncScreen.tsx#1':
     'Settings has to reach cloud sync through the `../app/ports/cloudAppFolderSync` door, so a later adapter swap never makes the screen import `storage/` directly.',
   'IMP-486#src/components/speciesDashboard/NewTaskForm.tsx#1':
@@ -3867,4 +3863,22 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The bindings hook is where every handler and probe now lives, so its export, its return type and one normalisation it performs are asserted together.',
   'IMP-597#src/components/SettingsAndSyncScreen.tsx#1':
     'The screen must stay a composition shell: it imports a panel and calls the hook, and never re-declares the state those panels read.',
+  'IMP-062#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/PedigreeAssetPathHandler.kt#1':
+    'The Android wrapper hands the WebView a scoped asset URL, so the handler that maps it is the one place the path rules are kept.',
+  'IMP-598#src/domain/__tests__/universalPedigreeImporterFlows.test.ts#1':
+    'An import is judged by what lands in the herd afterwards, so the created species, the linked ancestors, the skipped rows and the conflict text are asserted as the record the keeper inspects.',
+  'IMP-598#src/engine/__tests__/archiveAndCsvUtilsBranches.test.ts#1':
+    'A payload arrives in whatever shape the sender had, so the entry names, the decoded text and the parsed numbers are the contract every importer downstream depends on.',
+  'IMP-598#src/hooks/__tests__/useBreedingResiduals.test.ts#1':
+    'A breeding write becomes chores and a litter, so the dates, the queued calendar entries and the junior drafts are asserted as what the breeder acts on the next morning.',
+  'IMP-598#src/storage/__tests__/localSyncChannelsBranches.test.ts#1':
+    'A delta that cannot be read must never be applied, so the plain, encrypted and wrong-passphrase results and the pause checkpoint are the safety contract of the sync path.',
+  'IMP-598#src/engine/__tests__/platformBridgeBranches.test.ts#1':
+    'The same app ships into browsers, the Android shell and iOS, so each host\'s reported capability and printed value are what decides which path the user gets.',
+  'IMP-598#src/storage/__tests__/vetDocsFolderBranches.test.ts#1':
+    'The vet folder is optional and permission-bound, so the unsupported, unconnected, denied and disconnected states are asserted as the sentences the keeper reads.',
+  'IMP-598#src/storage/__tests__/crashLoggerBranches.test.ts#1':
+    'A crash log is read by support and must never leak secrets, so the redaction, the window cap and the toast rules are asserted as the entry that is actually written.',
+  'IMP-598#src/domain/__tests__/backupArchiveBranches.test.ts#1':
+    'A restore must put files back where the keeper expects them, so the sanitised folder names, the photo manifest and the refusals are asserted as the archive a restore reads.',
 };
