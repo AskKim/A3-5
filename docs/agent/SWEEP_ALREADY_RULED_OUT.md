@@ -482,6 +482,38 @@ input, and can the new skip path swallow a real problem now that the ref is call
   library sees them, and the library re-checks whatever it is handed; leg 1's working-tree check for
   `mustExist` is intended (it is the history-free leg that CI's shallow checkout relies on).
 
+### Rescan at `21b074ae`: an older ref made every exemption look stale
+
+The rescan re-read the cutoff branch as it now stands in `scripts/lib/merge-integrity.ts`, its suite, the
+CLI wrapper, IMP-615's registry entry and rationale keys, and asked the questions the fix newly raises.
+
+- **Found (`21b074ae`, medium — false red with harmful advice).** The cutoff guard proved the cutoff
+  resolves, but not that it is an ancestor of the ref being audited. With a caller-supplied ref older
+  than the configured cutoff, `git rev-list --merges <ref> ^<cutoff>` is empty, so `usedAllowed` stays
+  empty and the stale-entry check fires. Observed by execution in a throwaway repo (merge recorded, an
+  `allowedDrops` entry naming it, `cutoff` at the tip, `ref` at the merge's first parent):
+  `problems` = `stale allowedDrops entry: 8210618b… is not a merge in the audited range`. Acting on that
+  advice deletes a live exemption and re-arms exactly the loss the entry records, so the misleading
+  remediation is worse than the missing audit.
+- **Red witness.** A sixth case in `src/domain/__tests__/mergeIntegrityAudit.test.ts` builds that shape:
+  it failed at this commit with `AssertionError: expected [ Array(1) ] to deeply equal []`.
+- **Fix (IMP-616).** Before reading the range the module asks `git merge-base --is-ancestor <cutoff> <ref>`;
+  when it fails it pushes a named SKIP note (`the configured cutoff … is not an ancestor of <ref>, so no
+  merge range can be read here and no allowedDrops entry is stale`) and audits nothing, so no entry is
+  called stale. 6/6 green, `tsc` clean, and `npm run verify:merge-integrity` prints the unchanged PASS
+  line here (the live cutoff is an ancestor of HEAD).
+- **Probed and ruled out (do not re-investigate):** `cutoff: ''` and `cutoff: '   '` now fail as
+  configuration problems rather than resolving — `git cat-file -e '^{commit}'` exits 128, so the guard
+  catches them (the message prints an empty id, cosmetic only); a short sha and an annotated tag both
+  resolve and range correctly; a *non-ancestor* cutoff (an orphan commit) is now named by the ancestry
+  skip instead of silently auditing the whole history; `HEAD` before `FETCH_HEAD` in the CLI means a
+  divergent `FETCH_HEAD` cannot be audited by accident; and the CLI's `JSON.parse(...) as
+  MergeIntegrityConfig` cast needs no schema layer — a missing `allowedDrops` throws, which is red, never
+  a pass.
+- **Still open (owner decision):** the shallow-clone skip for leg 2 stays as documented (CI's
+  `fetch-depth: 1` keeps leg 1 only); widening the audit to files both sides changed, the
+  `mergeDeltaOperations` conflict rule and the lone-dot locale rule in `parseCsvNumber` are untouched.
+
 ### Still open, and the next entry points
 
 Nothing below has been driven to a verdict yet; each is a candidate for one cycle, proved by running

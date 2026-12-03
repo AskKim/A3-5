@@ -253,6 +253,14 @@ if (!ref) {
     `configured cutoff ${options.config.cutoff.slice(0, 12)} is not a commit in this clone, so the merge audit never ran: ` +
       'fix `cutoff` in scripts/merge-integrity.json. A full clone holds every committed id; only a shallow checkout may skip leg 2, and it says so.'
   );
+} else if (!git(['merge-base', '--is-ancestor', options.config.cutoff, ref]).ok) {
+  // A cutoff that is not an ancestor of the ref means the merge range cannot be read: the caller is
+  // asking about a ref that predates it (or a diverged history). Reading it anyway left the range empty
+  // and then called every `allowedDrops` entry stale — advice that deletes a live exemption and re-arms
+  // the loss it records (observed at 21b074ae).
+  notes.push(
+    `SKIP — the configured cutoff ${options.config.cutoff.slice(0, 12)} is not an ancestor of ${ref}, so no merge range can be read here and no allowedDrops entry is stale.`
+  );
 } else {
   const merges = git(['rev-list', '--merges', ref, `^${options.config.cutoff}`])
     .out.split('\n')
