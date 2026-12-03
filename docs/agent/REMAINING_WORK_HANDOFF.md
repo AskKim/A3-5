@@ -44,7 +44,7 @@ page was being written — so re-run the three commands below before trusting a 
 invalidates the counts, not the commands. Every "present on
 `main`" claim below was checked against that tree with `grep`, `wc -l`, `test -e`, `git log
 --diff-filter=A` or a test run, and the evidence is quoted with the item. Gates at that tip:
-`verify:gates` PASS; `verify:coverage` PASS (473 files, 4,587 tests, floors held); `build`,
+`verify:gates` PASS; `verify:coverage` PASS (474 files, 4,592 tests at `f95a87c3`, floors held); `build`,
 `verify:chunks` and `verify:hidden-omission` PASS — all re-run for this page's landing, and every path
 claim below was checked against that tree. Re-measure before quoting a number
 from this page — a later tip invalidates the figures, not the commands.
@@ -384,7 +384,7 @@ green before the next opens.
 
 Same Antigravity-only constraint; free, no claim, no claim file by design. Its premise has moved: the
 plan exists because a previous run stopped before `verify:coverage`, and coverage is **green** at this
-tip (473 files / 4,587 tests, floors held). Rows 2–7 are conditional work ("fix what the run
+tip (474 files / 4,592 tests at `f95a87c3`, floors held). Rows 2–7 are conditional work ("fix what the run
 names", "tests added for the fix", "gates", "build and chunk gates", "registry entry", "landing on
 main"), so with no failure there is nothing to fix.
 
