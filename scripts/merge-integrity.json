@@ -15,7 +15,11 @@
   "allowedDrops": [
     {
       "merge": "29bfe07d673299db578966545f9661fa4654fd47",
-      "reason": "Another chat's no-op landing: it owns the module-changelog gate (`verify:changelog-modules`) and its three files are absent from main's tree while that chat still holds the work, so this entry records the loss for it to re-land instead of this branch adopting its files."
+      "reason": "A no-op landing that dropped the module-changelog gate's three files; they are restored in the merge that carries this file, so the entry records the structural loss history keeps rather than a wanted deletion."
+    },
+    {
+      "merge": "ea9888cc318b3e9c34db705fa0b3826aa35993da",
+      "reason": "The same chat's next landing dropped the same three module-changelog files again; restored in the merge that carries this file, so this is the recorded loss, not an intended removal."
     }
   ]
 }

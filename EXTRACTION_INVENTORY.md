@@ -566,7 +566,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 3. `src/app/` File-by-File Inventory (36 Non-Test Files — All `pedigree-domain`)
+## 3. `src/app/` File-by-File Inventory (37 Non-Test Files — All `pedigree-domain`)
 
 - `src/app/index.ts` — `pedigree-domain` — Application layer barrel export.
 - `src/app/appConfig.interface.ts` — `pedigree-domain` — Re-exports the sterilized `IAppConfiguration` contract from `@engine/primitives/appConfig`, keeps `AppRuntimeServices`, and adds the `IPedigreeAppConfiguration` domain fields.
@@ -575,6 +575,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/ModuleHider.ts` — `pedigree-domain` — The Module Hider: framework and content module registrations (`status: 'active'`) plus this app's metadata, species and terminology configuration; exports `AppModuleId`, the two id lists the Admin chart is keyed by, `isAppRouteEnabled` and `PEDIGREE_APP_CONFIG` (the two-sided hiding contract itself lives in `adminModuleReference.ts`, off the boot chunk).
 - `src/app/adminModuleReference.ts` — `pedigree-domain` — Human copy for the Admin module chart: per-module summary, hide effect, evidence class and driving suite, plus the chart/summary builders the Admin screen renders. Keyed by `AppModuleId` so registry drift is a typecheck failure.
 - `src/app/devHmrClientStub.ts` — `pedigree-domain` — The dev-only Vite HMR stand-in served as `/@vite/client`: the exact source string `vite.config.ts` answers with, real `updateStyle`/`removeStyle` (dev CSS injection is part of the module contract, IMP-566) and a socket-free hot context. Exported as a string so the tested text and the served text cannot drift.
+- `src/app/moduleChangelog.ts` — `pedigree-domain` — Per-switchable-module changelog words plus the pure rule both directions: a changelog line offering a hidden module fails, and a hidden module the changelog never mentions fails; `scripts/changelog-modules.ts` reads it.
 - `src/app/animalProfileSchema.ts` — `pedigree-domain` — Domain animal profile schema normalization and JSON serialization.
 - `src/app/animalCsvConfig.ts` — `pedigree-domain` — Pedigree animal CSV import/export schemas.
 - `src/app/pedigreeAppWiring.ts` — `pedigree-domain` — Sole composition layer connecting `@engine/*` primitives/storage/bridges and `@features/*` to The Free Pedigree Project domain workflows.

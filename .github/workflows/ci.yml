@@ -99,6 +99,9 @@ jobs:
       - name: Verify no landing merge dropped a file main already had
         run: npm run verify:merge-integrity
 
+      - name: Verify the changelog does not offer a module this build hides
+        run: npm run verify:changelog-modules
+
       - name: Verify module catalog, Android wrapper, contract and versions
       - name: Verify module catalog, Android wrapper, contract, versions and changelog
       - name: Verify module catalog, Android wrapper, contract and versions
