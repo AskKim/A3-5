@@ -21,11 +21,11 @@ here replaces the rules it points at — it says which rule lives where, and wha
 
 | # | File | Bytes | Why |
 | --- | --- | --- | --- |
-| 1 | [`../AGENTS.md`](../../AGENTS.md) | 39,623 | Canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex / Freebuff. |
-| 2 | [`../prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | 13,433 | Binding on every platform: output protocol, execution and token rules, coding invariants. |
-| 3 | [`../GEMINI.md`](../../GEMINI.md) | 15,378 | Handoff and plan protocol: the `PLANS:` line, claims, auto-handoff schema, resume/cleanup. |
+| 1 | [`../AGENTS.md`](../../AGENTS.md) | 39,763 | Canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex / Freebuff. |
+| 2 | [`../prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | 13,657 | Binding on every platform: output protocol, execution and token rules, coding invariants. |
+| 3 | [`../GEMINI.md`](../../GEMINI.md) | 15,608 | Handoff and plan protocol: the `PLANS:` line, claims, auto-handoff schema, resume/cleanup. |
 
-The real per-request cost of this route is the sum of the three — **68,434 B**, not `AGENTS.md`
+The real per-request cost of this route is the sum of the three — **69,028 B**, not `AGENTS.md`
 alone — and it is what a platform pays before its first edit, so it is the number to watch when a
 rule grows.
 
@@ -37,16 +37,16 @@ skipped the load is the one shortcut nothing else can see.
 
 | Platform | File it reads | Bytes |
 | --- | --- | --- |
-| Codex / Freebuff / generic | `AGENTS.md` | 39,511 |
-| Freebuff (runner page, reached through the pointer in `AGENTS.md` §1 — not auto-loaded) | `FREEBUFF.md` | 10,012 |
-| Gemini / AI Studio | `GEMINI.md` | 15,378 |
-| Claude Code | `CLAUDE.md` | 6,304 |
-| GitHub Copilot | `.github/copilot-instructions.md` | 5,898 |
+| Codex / Freebuff / generic | `AGENTS.md` | 39,763 |
+| Freebuff (runner page, reached through the pointer in `AGENTS.md` §1 — not auto-loaded) | `FREEBUFF.md` | 10,645 |
+| Gemini / AI Studio | `GEMINI.md` | 15,608 |
+| Claude Code | `CLAUDE.md` | 6,449 |
+| GitHub Copilot | `.github/copilot-instructions.md` | 6,043 |
 | Cursor | `.cursor/rules/project.mdc` | 4,906 |
 | Windsurf | `.windsurfrules` | 4,755 |
 | Cline | `.clinerules` | 5,351 |
 | Roo Code | `.roorules` | 5,429 |
-| Aider | `AGENTS.md` + `GEMINI.md` via `read:` | 55,462 |
+| Aider | `AGENTS.md` + `GEMINI.md` via `read:` | 55,371 |
 
 Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree,
 `AGENTS.md` wins and the copy is the bug.
