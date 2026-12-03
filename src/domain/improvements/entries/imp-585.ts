@@ -30,6 +30,15 @@
  * `VITE_HMR_CLIENT_STUB_SOURCE`, tested as a string), startup hydration names a refused `?route=`
  * through `explainUnavailableRouteHint`, and `docs/agent/MERGE_INTEGRITY.md` carries the full account.
  * The guard's first run found a live drop in main's own tip and two in this branch's re-merges.
+ *
+ * A third check covers the quieter half: a merge does not have to copy a whole tree to lose work, it
+ * can keep its own copy of a single file the other side changed, and nothing shows it \u2014 the file
+ * still exists, so no delete diff names it and `git log -- <path>` stays silent while the stale copy
+ * carries forward. For every merge since `cutoff`, a path that changed on one side only since the
+ * merge base must match that side's blob in the merge; `regeneratedPaths` and every `merge=ours` file
+ * are exempt because a merge rebuilds those. Five historical landings (`b75e9f07`, `5d146ca9`,
+ * `8e0f3df0`, `8e7d8c39`, `1787368d`) were still holding 20 such paths, now recorded in
+ * `allowedDrops` as losses this run does not repair rather than as wanted rollbacks.
  */
 import type { ImprovementEntry } from '../types';
 
@@ -73,8 +82,12 @@ export const IMP_585: ImprovementEntry = {
       requiredSubstrings: ['allowedDrops', 'ignorePathPrefixes', 'merge-base', 'excuses the paths it names'],
     },
     {
+      filePath: 'scripts/verify-merge-integrity.ts',
+      requiredSubstrings: ['notCarriedFrom', 'regeneratedPaths'],
+    },
+    {
       filePath: 'scripts/merge-integrity.json',
-      requiredSubstrings: ['mustExist', 'docs/agent/BROWSER_GATES_ROOTLESS.md'],
+      requiredSubstrings: ['mustExist', 'docs/agent/BROWSER_GATES_ROOTLESS.md', 'regeneratedPaths'],
     },
     {
       filePath: 'vite.config.ts',
