@@ -38,13 +38,13 @@ inside a coding run.
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Provenance.** The ledger was read on 2026-12-03 on the tip this page lands with, with `npm run verify:plans` and
-`npm run plans:claim -- list`: **9 open plan files, 50 open rows, 2 held, 1 quiet**, measured at
-`d14ba872`. The ledger moves under sibling landings — seven plans closed and seven opened while this
+`npm run plans:claim -- list`: **8 open plan files, 47 open rows, 3 held, 1 quiet**, measured at
+`b5ce9ea2`. The ledger moves under sibling landings — seven plans closed and seven opened while this
 page was being written — so re-run the three commands below before trusting a count; a later tip
 invalidates the counts, not the commands. Every "present on
 `main`" claim below was checked against that tree with `grep`, `wc -l`, `test -e`, `git log
 --diff-filter=A` or a test run, and the evidence is quoted with the item. Gates at that tip:
-`verify:gates` PASS; `verify:coverage` PASS (474 files, 4,592 tests at `f95a87c3`, floors held); `build`,
+`verify:gates` PASS; `verify:coverage` PASS (473 files, 4,587 tests, floors held); `build`,
 `verify:chunks` and `verify:hidden-omission` PASS — all re-run for this page's landing, and every path
 claim below was checked against that tree. Re-measure before quoting a number
 from this page — a later tip invalidates the figures, not the commands.
@@ -70,14 +70,78 @@ when behaviour or a rule changed.
 ## 1. Held plans — another chat owns these
 
 Claim ages are from `plans:claim -- list` at the base commit. Do not claim, edit or tick a held plan;
-the holder touches its heartbeat, and releases or finishes it.
+the holder touches its heartbeat, and releases or finishes it. Exception: §1.1 is the importer plan
+handed off on 2026-12-03 — its claim is released, so it is free to claim and is kept here only until
+the page's next refresh.
 
 | Plan | Holder | Heartbeat | Open rows |
 | --- | --- | --- | --- |
-| `handoff-coverage-gaps-10` | `c41d21c` | 2.0h | 8 |
-| `handoff-component-decomposition` | `c7808f7` | 1.8h | 1 |
+| `handoff-coverage-gaps-10` | `c41d21c` | 1.7h | 8 |
+| `handoff-component-decomposition` | `c7808f7` | 1.6h | 1 |
 
-### 1.1 `handoff-coverage-gaps-10` — eight more coverage surfaces
+### 1.1 `handoff-calendar-import` — bring a keeper's calendar into the record book (**free**, handed off)
+
+Goal: species codes, an `.ics` read-in, and a review that shows what matched before anything is
+written. Four rows are left; the settings, reader, matching grammar and review dialog are `[DONE]`.
+**Released 2026-12-03 with `--reason handed-off`:** the claim file and `held_by:` are gone, so any
+chat may claim it; it stays under this heading only until the page's next refresh.
+
+**Row `apply` — create breeding records from confirmed rows.**
+- *What:* the review dialog shows matches but confirming a row still writes nothing.
+- *Why open:* `logBreedingWithCascade` appears 0 times in `src/components/CalendarImportModal.tsx` at
+  the tip, so the write path the row names does not exist yet.
+- *Next action:* call `logBreedingWithCascade` for each confirmed row, with the calendar event's date
+  as the bred date and the species profile's due-date rule applied as it already is for a manual
+  breeding.
+- *Files:* `src/components/CalendarImportModal.tsx`, `src/domain/calendarImportMatching.ts`,
+  `src/hooks/workspaceStore/useBreeding.ts` (the cascade entry point).
+- *Commands:* `npx vitest run src/components/__tests__/calendarImportModal.render.test.tsx`,
+  then the full landing set.
+- *Done when:* a confirmed row produces one breeding record whose bred date is the event date and
+  whose due date matches the species profile rule; an unconfirmed suggestion writes nothing; the
+  existing modal suite still passes; one IMP entry records the write path.
+
+**Row `google` — feed the account fetch into the same review.**
+- *What:* the Settings Google fetch is not wired into the review, and one account's multiple
+  calendars cannot be chosen between.
+- *Why open:* the review is opened from the settings sections, but the fetch path itself is a separate
+  control that never yields review rows.
+- *Next action:* route fetched events through the same matching/review surface, and add a calendar
+  chooser when the account returns more than one.
+- *Files:* `src/components/settings-sync/CalendarSection.tsx`,
+  `src/components/CalendarImportModal.tsx`, the Google client already used by the settings section.
+- *Commands:* `npx vitest run src/components/__tests__/CalendarIntegrationModals.render.test.tsx`
+  `src/components/__tests__/calendarImportModal.render.test.tsx`.
+- *Done when:* fetched events appear as review rows with the same matching as `.ics`; a multi-calendar
+  account can pick which calendar to read; nothing hits the network on launch; the `.ics` path still
+  works with no account connected.
+
+**Row `species page` — move the code editor onto the species page.**
+- *What:* species codes are edited in Settings; the row wants them on `SpeciesEditorModal`.
+- *Why open:* measured on the tip, `speciesCode` / `calendarImport` appear 0 times in
+  `src/components/SpeciesEditorModal.tsx`, so the editor is still Settings-only.
+- *Next action:* render the code editor in `SpeciesEditorModal`, writing the same
+  `calendarImportSettings` storage the Settings section writes, and remove the duplicate editor from
+  Settings.
+- *Files:* `src/components/SpeciesEditorModal.tsx`, `src/domain/calendarImportSettings.ts`,
+  `src/components/settings-sync/CalendarSection.tsx`.
+- *Commands:* `npx vitest run src/components/__tests__/speciesEditorModal.deep.render.test.tsx`
+  `src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx`.
+- *Done when:* a species code is editable from the species page and survives reload/backup through the
+  existing settings extra JSON; two species still cannot share a code (case-insensitive); Settings no
+  longer offers a second editor.
+
+**Row `hub entry` — expose the review from the Import/Export hub.**
+- *What:* the hub's calendar card offers only the `.ics` export; the review has no entry point there.
+- *Why open:* no hub module references `CalendarImport` at the tip.
+- *Next action:* add the review action to the hub calendar card, beside the export.
+- *Files:* `src/components/hub/HubImportsPanel.tsx` (or the card module it composes),
+  `src/components/CalendarImportModal.tsx`.
+- *Commands:* `npx vitest run src/components/__tests__/hubImportsPanel.render.test.tsx`.
+- *Done when:* the hub card opens the same review, with the same no-write-until-confirmed rule, and
+  the export beside it is unchanged.
+
+### 1.2 `handoff-coverage-gaps-10` — eight more coverage surfaces
 
 Held by `c41d21c` (1.7h), eight rows, one per file. Like the plan it succeeds, it adds tests only and
 changes no production file. The plan's figures come from its own report on `5976cc60`, so they are a
@@ -112,7 +176,7 @@ starting point to re-measure, not a target to copy:
   was added.
 - *Blocker:* none — held.
 
-### 1.2 `handoff-component-decomposition` — the much-larger-than-1,000 cluster
+### 1.3 `handoff-component-decomposition` — the much-larger-than-1,000 cluster
 
 One row is left, and it is a queue rather than a single edit: `much-larger-than-1,000 cluster`.
 Everything else in the plan is `[DONE]` with byte-identical render dumps recorded in the row.
@@ -143,10 +207,10 @@ Everything else in the plan is `[DONE]` with byte-identical render dumps recorde
 
 ## 2. Open plans — unclaimed on the base commit
 
-Six plans are free. Three are `WORKED-UNCLAIMED` — edited inside the 8-hour window with no claim
-file — so read their recent commits before re-solving a row, and claim (or confirm abandoned) first:
-`handoff-antigravity-structural-debt`, `handoff-calendar-import` (released with `--reason handed-off`
-on 2026-12-03) and `handoff-hosted-servers` (added the same day).
+The plans below are free — four at the base read, plus `handoff-calendar-import` (released with
+`--reason handed-off` on 2026-12-03) and `handoff-hosted-servers` (added the same day). Two are
+`WORKED-UNCLAIMED` — edited inside the 8-hour window with no claim file — so read their recent
+commits before re-solving a row, and claim (or confirm abandoned) first.
 
 ### 2.1 `handoff-antigravity-structural-debt` — 12 rows (**Antigravity only**)
 
@@ -325,7 +389,7 @@ green before the next opens.
 
 Same Antigravity-only constraint; free, no claim, no claim file by design. Its premise has moved: the
 plan exists because a previous run stopped before `verify:coverage`, and coverage is **green** at this
-tip (474 files / 4,592 tests at `f95a87c3`, floors held). Rows 2–7 are conditional work ("fix what the run
+tip (473 files / 4,587 tests, floors held). Rows 2–7 are conditional work ("fix what the run
 names", "tests added for the fix", "gates", "build and chunk gates", "registry entry", "landing on
 main"), so with no failure there is nothing to fix.
 
@@ -424,10 +488,10 @@ redeploy from a different chat is refused with `site_deployed_from_another_chat`
 `https://a3-5-26wjz8.freebuff.site/` answers 404. So the owner's phone still runs a build without the
 restore-checksum fix that landed as `1c5e16a8`.
 
-- *Rows:* **`sites/deploy.json` (preview)** — rebuild and stage `main` (`npm ci`, `npm run build`, `npm run sites:stage`),
+- *Rows:* **preview** — rebuild and stage `main` (`npm ci`, `npm run build`, `npm run sites:stage`),
   then deploy `sites/deploy.json` with `replaceChat` naming the chat that owns the current deployment
-  (`00e46e3e-76e8-4f63-8b51-fc8527ef32f6`) and read `/build.json` back. **`sites/deploy.json` (production)** — deploy the
-  same staged manifest, then `sites_set_published` once the preview checks out. **`(blocked: owner-device)` the owner's phone** — load the
+  (`00e46e3e-76e8-4f63-8b51-fc8527ef32f6`) and read `/build.json` back. **production** — deploy the
+  same staged manifest, then `sites_set_published` once the preview checks out. **phone** — load the
   redeployed preview and restore the same rolling backup without the checksum error.
 - *Why open:* the code is landed and green; what is missing is a deployment, and the preview's belongs
   to another chat, so `sites_deploy` refuses this one by name.
@@ -443,75 +507,12 @@ restore-checksum fix that landed as `1c5e16a8`.
 
 ---
 
-### 2.6 `handoff-calendar-import` — bring a keeper's calendar into the record book (**free**, handed off)
-
-Goal: species codes, an `.ics` read-in, and a review that shows what matched before anything is
-written. Four rows are left; the settings, reader, matching grammar and review dialog are `[DONE]`.
-**Released 2026-12-03 with `--reason handed-off`:** the claim file and `held_by:` are gone, so any
-chat may claim it, but it is `WORKED-UNCLAIMED` — edited minutes before this ledger read, no claim
-file — so read its recent commits and claim it (or confirm it abandoned) before re-solving a row.
-
-**Row `apply` — create breeding records from confirmed rows.**
-- *What:* the review dialog shows matches but confirming a row still writes nothing.
-- *Why open:* `logBreedingWithCascade` appears 0 times in `src/components/CalendarImportModal.tsx` at
-  the tip, so the write path the row names does not exist yet.
-- *Next action:* call `logBreedingWithCascade` for each confirmed row, with the calendar event's date
-  as the bred date and the species profile's due-date rule applied as it already is for a manual
-  breeding.
-- *Files:* `src/components/CalendarImportModal.tsx`, `src/domain/calendarImportMatching.ts`,
-  `src/hooks/workspaceStore/useBreeding.ts` (the cascade entry point).
-- *Commands:* `npx vitest run src/components/__tests__/calendarImportModal.render.test.tsx`,
-  then the full landing set.
-- *Done when:* a confirmed row produces one breeding record whose bred date is the event date and
-  whose due date matches the species profile rule; an unconfirmed suggestion writes nothing; the
-  existing modal suite still passes; one IMP entry records the write path.
-
-**Row `google` — feed the account fetch into the same review.**
-- *What:* the Settings Google fetch is not wired into the review, and one account's multiple
-  calendars cannot be chosen between.
-- *Why open:* the review is opened from the settings sections, but the fetch path itself is a separate
-  control that never yields review rows.
-- *Next action:* route fetched events through the same matching/review surface, and add a calendar
-  chooser when the account returns more than one.
-- *Files:* `src/components/settings-sync/CalendarSection.tsx`,
-  `src/components/CalendarImportModal.tsx`, the Google client already used by the settings section.
-- *Commands:* `npx vitest run src/components/__tests__/CalendarIntegrationModals.render.test.tsx`
-  `src/components/__tests__/calendarImportModal.render.test.tsx`.
-- *Done when:* fetched events appear as review rows with the same matching as `.ics`; a multi-calendar
-  account can pick which calendar to read; nothing hits the network on launch; the `.ics` path still
-  works with no account connected.
-
-**Row `species page` — move the code editor onto the species page.**
-- *What:* species codes are edited in Settings; the row wants them on `SpeciesEditorModal`.
-- *Why open:* measured on the tip, `speciesCode` / `calendarImport` appear 0 times in
-  `src/components/SpeciesEditorModal.tsx`, so the editor is still Settings-only.
-- *Next action:* render the code editor in `SpeciesEditorModal`, writing the same
-  `calendarImportSettings` storage the Settings section writes, and remove the duplicate editor from
-  Settings.
-- *Files:* `src/components/SpeciesEditorModal.tsx`, `src/domain/calendarImportSettings.ts`,
-  `src/components/settings-sync/CalendarSection.tsx`.
-- *Commands:* `npx vitest run src/components/__tests__/speciesEditorModal.deep.render.test.tsx`
-  `src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx`.
-- *Done when:* a species code is editable from the species page and survives reload/backup through the
-  existing settings extra JSON; two species still cannot share a code (case-insensitive); Settings no
-  longer offers a second editor.
-
-**Row `hub entry` — expose the review from the Import/Export hub.**
-- *What:* the hub's calendar card offers only the `.ics` export; the review has no entry point there.
-- *Why open:* no hub module references `CalendarImport` at the tip.
-- *Next action:* add the review action to the hub calendar card, beside the export.
-- *Files:* `src/components/hub/HubImportsPanel.tsx` (or the card module it composes),
-  `src/components/CalendarImportModal.tsx`.
-- *Commands:* `npx vitest run src/components/__tests__/hubImportsPanel.render.test.tsx`.
-- *Done when:* the hub card opens the same review, with the same no-write-until-confirmed rule, and
-  the export beside it is unchanged.
-
 ## 3. Quiet holds — one on this tip
 
 A quiet hold is a claim whose heartbeat is older than the 8-hour window: the plan is **scored free** by
 `verify:plans` and `claim` will adopt it, but the holder named on the file is still the last chat that
 worked it. On this tip that is `handoff-coverage-close`, held as `20b18cc` (a pre-`c<hex6>` legacy
-label) with a heartbeat of 23.0h, so it appears as `QUIET coverage-close (20b18cc, 23h)`. Its rows are coverage work of the same kind as `handoff-coverage-gaps-10`, and it is the only plan here
+label) with a heartbeat of 22.8h, so it appears as `QUIET coverage-close (20b18cc, 23h)`. Its rows are coverage work of the same kind as `handoff-coverage-gaps-10`, and it is the only plan here
 whose hold a chat may adopt without waiting for a release — claim it (the command records the adoption)
 or ask its holder to confirm it abandoned.
 
@@ -555,11 +556,11 @@ its holder's to edit. Each one means the plan reads staler than the tree does:
    were already present in the code when this audit read them (`knowledge:write` in the merge hook,
    `staleRenders()` refusing in the pre-merge check, the hook witness asserting it), and the base commit
    no longer carries the plan file or its claim — its holder finished the page refresh and closed it.
-3. **`handoff-component-decomposition`'s `next_action` is stale (now §1.2).** It names `SettingsAndSyncScreen
+3. **`handoff-component-decomposition`'s `next_action` is stale (now §1.3).** It names `SettingsAndSyncScreen
    3,042` as next and counts "nine 2,000+ line components"; that screen is 476 lines at the tip, and only
    three components are left over 2,000 (2,243 / 2,043 / 2,001) because the four screens it listed next
    were split by IMP-606–608. Its `MainActivity.kt 918` is also stale — the file is 961. The live
-   remainder is the three files listed in §1.2 plus `MainActivity.kt`.
+   remainder is the three files listed in §1.3 plus `MainActivity.kt`.
 4. **`handoff-antigravity-structural-debt` numbers drifted:** `rationales.ts` is 4,028 lines and `models.ts`
    3,571 (plan says 3,858 and 3,568), and the silent-catch baseline is 93 files / 277 uncommented
    catches (plan says 197). Re-measure before
@@ -584,7 +585,6 @@ Nothing below is an agent decision, and none of it should be silently resolved b
 | --- | --- | --- |
 | Google and Microsoft two-device AppFolder/AppRoot proofs | Needs real accounts and two devices; no agent environment has either | `handoff-oauth` |
 | Whether V4 work starts, and under which licence | The plan is post-`0.1.0-alpha.3` and publishing needs a licence call (AGPL-3.0-or-later today) plus new repos | `handoff-v4-engine-extraction` M6/M7 |
-| The two Freebuff Sites deployments: the preview replacement (`replaceChat`) and the production publish | The preview deployment belongs to another chat and production was never deployed, so the refusal is an ownership fact; publishing makes a public URL | `handoff-hosted-servers` |
 | The alpha.3 release itself | Tags and the release workflow are the owner's procedure; agents stop at a green gate row | `docs/HOW_TO_CREATE_A_RELEASE.md` |
 | The two Antigravity-only plans: keep the platform lock, or open them to other platforms | Their own constraint forbids any other platform from claiming or executing them, and one is `WORKED-UNCLAIMED` (edited before the ledger read, no claim) | §2.1, §2.2 |
 | Four campaign-level calls recorded by the sweep handoff (conflict-supersede wording, CSV locale for a lone dot triplet, weight round-trip exactness, what a permission-less write 403 means) | Each changes visible behaviour for real records; the measured evidence and both directions are already written down | `docs/agent/SWEEP_ALREADY_RULED_OUT.md` § *Still open* |
@@ -594,7 +594,7 @@ Nothing below is an agent decision, and none of it should be silently resolved b
 ## 6. Re-verify this page's own claims
 
 ```bash
-npm run verify:plans                       # 9 open / 2 held / 1 quiet, measured at d14ba872
+npm run verify:plans                       # 8 open / 3 held / 1 quiet, measured at b5ce9ea2
 npm run plans:claim -- list                # the holds and their ages
 npm run verify:plan-freshness              # open rows quoting numbers the tree contradicts
 npx vitest run \

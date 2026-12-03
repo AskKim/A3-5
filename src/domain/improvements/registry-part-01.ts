@@ -341,8 +341,12 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['evaluateImprovementInvariants', 'IMPROVEMENTS_REGISTRY'],
       },
       {
-        filePath: 'src/components/DiagnosticsAndSupportPanel.tsx',
-        requiredSubstrings: ['IMPROVEMENTS_REGISTRY', 'formatImprovementsMarkdown', 'buildImprovementsRecoveryJson'],
+        filePath: 'src/components/diagnostics/useDiagnosticsBindings.ts',
+        requiredSubstrings: ['IMPROVEMENTS_REGISTRY'],
+      },
+      {
+        filePath: 'src/components/diagnostics/DiagnosticsImprovementsLogCard.tsx',
+        requiredSubstrings: ['formatImprovementsMarkdown', 'buildImprovementsRecoveryJson'],
       },
     ],
   },
