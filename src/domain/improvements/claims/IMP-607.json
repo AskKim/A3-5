@@ -1,8 +1,8 @@
 {
   "id": "IMP-607",
-  "token": "298c7a77-d783-4de3-ba8e-ec6421a9b500",
-  "branch": "freebuff/a8c2a4634c44ec436ce4f123",
-  "claimedAt": "2026-12-03T18:23:19.790Z",
-  "baseRef": "FETCH_HEAD",
-  "baseSha": "52ab67b70b73fbafbeb62d25b85288e67723c001"
+  "token": "1a6d1e9c-8e5f-4056-b620-6fe7dd776c0e",
+  "branch": "buffy/pedigree",
+  "claimedAt": "2026-12-03T17:38:46.637Z",
+  "baseRef": "origin/main",
+  "baseSha": "da8035196404051c044dcfbd7f68b20aa986bbd6"
 }
