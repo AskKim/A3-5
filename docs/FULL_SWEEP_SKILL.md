@@ -58,6 +58,24 @@ never weaken a gate.
 - Tools available here: shell, git, network, browser automation, artifact/doc output.
   Record what is missing instead of assuming it exists.
 
+0b. UNPRIVILEGED CONTAINER
+- Missing browser libraries or fonts are a setup gap, not a code finding. Without root, extract
+  distro packages instead of installing them: `apt-get download` works unprivileged when you point
+  its state and cache directories into $HOME (`-o Dir::State::Lists=$HOME/.apt/lists -o
+  Dir::Cache::Archives=$HOME/.apt/archives -o Debug::NoLocking=1`), `dpkg-deb -x <deb> $HOME/.apt/root`
+  unpacks them, and the check runs under `LD_LIBRARY_PATH=$HOME/.apt/root/usr/lib/x86_64-linux-gnu`.
+  Repeat until `ldd <browser binary> | grep 'not found'` is empty, then start the binary once to
+  prove it launches before blaming a page.
+- A browser that dies mid-run with a Skia/fontconfig error needs fonts, not a smaller viewport: extract
+  the font packages and point `FONTCONFIG_FILE` at a minimal `<fontconfig>` that names their directory.
+- Python tooling: `python3 -m venv ~/.tool-venv && ~/.tool-venv/bin/pip install <pkg>` when the system
+  Python refuses installs.
+- A pinned runtime (`engines`, `.nvmrc`, `.tool-versions`) can be unpacked from the official tarball
+  into $HOME and placed first on PATH; report when a check ran on the wrong major.
+- An extra measurement dependency goes in with `--no-save --no-package-lock` so the manifest, lockfile
+  and working tree stay clean. Never `sudo`, never install system-wide, never write into `/var`, and
+  list everything added in the report's availability table.
+
 1. VERIFY PHASE (in order, continue after a failure so one run reports everything)
    install -> typecheck -> lint -> unit tests -> extra invariant/verify gates -> build ->
    docs or generated-file drift checks. Capture exit codes. Keep installs lockfile-based.
