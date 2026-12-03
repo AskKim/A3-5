@@ -4025,4 +4025,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The split leaves useBreedingBindings doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
   'IMP-608#src/components/BreedingScreen.tsx#1':
     'The split leaves BreedingScreen doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-612#src/domain/calendarImportSettings.ts#1':
+    'The refusal has to sit in the writer, because the component already warns and saves anyway — the domain call is the only place that sees both the edit and the existing map.',
+  'IMP-612#src/domain/__tests__/calendarImportSettings.test.ts#1':
+    'The test writes a v1-shaped map and saves a code held by the other species, which is the exact pair a keeper hits when a restored backup and the species page disagree on spelling.',
 };

@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (573)
+## Logged Improvements (574)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3632,4 +3632,10 @@ Status:     active
 Id:         IMP-608
 Why:        BreedingScreen was the second-largest remaining component in the decomposition row at 2,391 lines, and its markup was already split into five comment-delimited regions — the pairing logger, the genetics column, the sandbox panels, the…
 Changed:    `src/components/breeding/PairingLoggerSection.tsx`, `src/components/breeding/GeneticsBreakdownSection.tsx`, `src/components/breeding/BreedingLabsPanels.tsx`, `src/components/breeding/BreedingLedgerSection.tsx`, `src/components/breeding/LitterOutcomeModal.tsx`, `src/components/breeding/useBreedingBindings.tsx`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-608.json`, `src/domain/improvements/entries/imp-602.ts`, `src/domain/improvements/prose/imp-602.ts`
+Status:     active
+
+## 2026-12-03 — Saving A Species Calendar Code Another Species Owns Keeps The Code It Had
+Id:         IMP-612
+Why:        A keeper tries a code on a second species, the page says it is taken, and their species loses the code it had — a silent setting loss with no error and no undo beyond re-typing the old code from memory.
+Changed:    `src/domain/calendarImportSettings.ts`, `src/domain/__tests__/calendarImportSettings.test.ts`, `src/domain/improvements/claims/IMP-612.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
 Status:     active
