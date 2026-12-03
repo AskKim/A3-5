@@ -3868,19 +3868,23 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-062#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/PedigreeAssetPathHandler.kt#1':
     'The Android wrapper hands the WebView a scoped asset URL, so the handler that maps it is the one place the path rules are kept.',
   'IMP-598#src/domain/__tests__/universalPedigreeImporterFlows.test.ts#1':
-    'An import is judged by what lands in the herd afterwards, so the created species, the linked ancestors, the skipped rows and the conflict text are asserted as the record the keeper inspects.',
+    'The universal importer is where an unfamiliar file becomes a herd, so each arm is asserted through the animals, parent links and warnings the keeper reads after the import rather than through the parsing helpers.',
   'IMP-598#src/engine/__tests__/archiveAndCsvUtilsBranches.test.ts#1':
-    'A payload arrives in whatever shape the sender had, so the entry names, the decoded text and the parsed numbers are the contract every importer downstream depends on.',
+    'Every caller of these codecs reads the produced CSV or the archive entries back, so the quoting, BOM, line-ending and path-normalisation arms are pinned on the text that comes out.',
   'IMP-598#src/hooks/__tests__/useBreedingResiduals.test.ts#1':
-    'A breeding write becomes chores and a litter, so the dates, the queued calendar entries and the junior drafts are asserted as what the breeder acts on the next morning.',
+    'The breeder acts on the rows and dates this hook returns, so the pairing, due-date recalculation, litter and deletion arms are asserted on that returned API instead of on the store internals.',
   'IMP-598#src/storage/__tests__/localSyncChannelsBranches.test.ts#1':
-    'A delta that cannot be read must never be applied, so the plain, encrypted and wrong-passphrase results and the pause checkpoint are the safety contract of the sync path.',
+    'A channel that closes badly strands a peer mid-sync, so the open/close, fan-out, unsupported-transport and teardown arms are pinned on the messages a peer receives and the state left behind.',
   'IMP-598#src/engine/__tests__/platformBridgeBranches.test.ts#1':
-    'The same app ships into browsers, the Android shell and iOS, so each host\'s reported capability and printed value are what decides which path the user gets.',
+    'The same build runs in a browser and inside the native shell, so the capability and value a caller receives are asserted on each host shape, bridge present and bridge absent.',
   'IMP-598#src/storage/__tests__/vetDocsFolderBranches.test.ts#1':
-    'The vet folder is optional and permission-bound, so the unsupported, unconnected, denied and disconnected states are asserted as the sentences the keeper reads.',
+    'A vet document is evidence the keeper may need later, so the listing, missing-folder, name-collision and delete arms are pinned on what is listed and what remains after a delete.',
   'IMP-598#src/storage/__tests__/crashLoggerBranches.test.ts#1':
-    'A crash log is read by support and must never leak secrets, so the redaction, the window cap and the toast rules are asserted as the entry that is actually written.',
+    'A crash log is read by support and shipped in a backup, so the capture, redaction, rotation and storage-unavailable arms are pinned on the entry a reader gets and on nothing sensitive being written.',
   'IMP-598#src/domain/__tests__/backupArchiveBranches.test.ts#1':
-    'A restore must put files back where the keeper expects them, so the sanitised folder names, the photo manifest and the refusals are asserted as the archive a restore reads.',
+    'An archive that opens successfully and restores the wrong herd is worse than one that refuses, so the validation, encryption-metadata, photo-entry and corrupt-archive arms are pinned on the contents and the refusal message.',
+  'IMP-600#scripts/pre-merge-check.ts#1':
+    'The render pass exists so the gates judge a mergeable tree; it must not also excuse a landing commit that carries the pre-merge render, so the stale paths are named instead of silently rebuilt.',
+  'IMP-600#src/domain/__tests__/postGitMergeHook.test.ts#1':
+    'The hook and the check are two halves of one hole — the hook must render the knowledge base and the check must refuse a tree without it — so the shell script is driven in a throwaway repository rather than asserted by reading it.',
 };

@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (563)
+## Logged Improvements (564)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3572,4 +3572,10 @@ Status:     active
 Id:         IMP-598
 Why:        A slice picked by dark line count on the fresh 52423227 report, after excluding the boot-locked App.tsx, the AnimalEditorModal another chat owns, and the screens `handoff-component-decomposition` is splitting in flight…
 Changed:    `src/domain/__tests__/universalPedigreeImporterFlows.test.ts`, `src/engine/__tests__/archiveAndCsvUtilsBranches.test.ts`, `src/hooks/__tests__/useBreedingResiduals.test.ts`, `src/storage/__tests__/localSyncChannelsBranches.test.ts`, `src/engine/__tests__/platformBridgeBranches.test.ts`, `src/storage/__tests__/vetDocsFolderBranches.test.ts`, `src/storage/__tests__/crashLoggerBranches.test.ts`, `src/domain/__tests__/backupArchiveBranches.test.ts`, `docs/plans/handoff-coverage-gaps-9.yaml`, `src/domain/improvements/claims/IMP-598.json`, `src/domain/improvements/entries/imp-598.ts`, `src/domain/improvements/prose/imp-598.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Pre-Merge Check Refuses A Tree Whose Committed Renders Are Stale
+Id:         IMP-600
+Why:        A chat merges `main`, sees every check pass, pushes, and the next chat opens to a red tip it did not cause — the failure looks like the merge broke it, so every chat after it pays a repair run and the ledger records the repair under the…
+Changed:    `scripts/pre-merge-check.ts`, `scripts/post-git-merge.sh`, `src/domain/__tests__/postGitMergeHook.test.ts`, `src/domain/improvements/claims/IMP-600.json`, `src/domain/improvements/entries/imp-599.ts`, `src/domain/improvements/prose/imp-599.ts`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
 Status:     active
