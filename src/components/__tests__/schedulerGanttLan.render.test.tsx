@@ -15,7 +15,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SchedulerGantt } from '../SchedulerGantt';
 import { addDaysIso, todayDateIso } from '../../domain/models';
 import type { WorkspaceSnapshot, WorkspaceTask, SpeciesProfile } from '../../domain/models';
-import type { P2pReconciliationSummary } from '../../domain/p2pSyncProtocol';
+import {
+  deriveP2pPairingSas,
+  encodeP2pSignalToken,
+  type P2pReconciliationSummary,
+} from '../../domain/p2pSyncProtocol';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 
 const mocks = vi.hoisted(() => {
@@ -240,5 +244,79 @@ describe('SchedulerGantt LAN handshake', () => {
     expect(mocks.controller.close).toHaveBeenCalled();
   });
 
+  it('shows the verification code both devices derive from the two DTLS fingerprints', async () => {
+    const offerSdp = pairingSdp('11');
+    const answerSdp = pairingSdp('22');
+    const offerToken = pairingToken('offer', 'host', offerSdp);
+    const answerToken = pairingToken('answer', 'guest', answerSdp);
+    mocks.controller.createOfferToken.mockResolvedValueOnce(offerToken);
+    renderDrawer();
 
+    fireEvent.click(screen.getByRole('button', { name: 'Generate LAN Offer Code' }));
+    await vi.waitFor(() =>
+      expect((screen.getByLabelText('Local LAN Offer Code') as HTMLTextAreaElement).value).toBe(
+        offerToken
+      )
+    );
+    expect(screen.queryByTestId('lan-pairing-sas')).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('Paste peer Answer code'), {
+      target: { value: answerToken },
+    });
+
+    await vi.waitFor(() =>
+      expect(screen.getByTestId('lan-pairing-sas').textContent).toBe(
+        deriveP2pPairingSas(offerSdp, answerSdp)
+      )
+    );
+    expect(screen.getByTestId('lan-pairing-sas').textContent).toMatch(/^[0-9A-F]{4}-[0-9A-F]{4}$/);
+  });
+
+  it('changes the verification code when the answer was swapped in transit', async () => {
+    const offerSdp = pairingSdp('11');
+    mocks.controller.createOfferToken.mockResolvedValueOnce(pairingToken('offer', 'host', offerSdp));
+    renderDrawer();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Generate LAN Offer Code' }));
+    await vi.waitFor(() => expect(screen.getByLabelText('Local LAN Offer Code')).toBeTruthy());
+
+    fireEvent.change(screen.getByLabelText('Paste peer Answer code'), {
+      target: { value: pairingToken('answer', 'guest', pairingSdp('22')) },
+    });
+    await vi.waitFor(() => expect(screen.getByTestId('lan-pairing-sas')).toBeTruthy());
+    const honestCode = screen.getByTestId('lan-pairing-sas').textContent;
+
+    fireEvent.change(screen.getByLabelText('Paste peer Answer code'), {
+      target: { value: pairingToken('answer', 'relay', pairingSdp('33')) },
+    });
+    await vi.waitFor(() => expect(screen.getByTestId('lan-pairing-sas').textContent).not.toBe(honestCode));
+  });
 });
+
+/** A 32-byte SHA-256 DTLS fingerprint as an SDP writes it. */
+function pairingFingerprint(byte: string): string {
+  return Array.from({ length: 32 }, () => byte)
+    .join(':')
+    .toUpperCase();
+}
+
+function pairingSdp(byte: string): string {
+  return [
+    'v=0',
+    'o=- 1 2 IN IP4 127.0.0.1',
+    's=-',
+    `a=fingerprint:sha-256 ${pairingFingerprint(byte)}`,
+    'a=setup:actpass',
+    'm=application 9 UDP/DTLS/SCTP webrtc-datachannel',
+  ].join('\r\n');
+}
+
+function pairingToken(type: 'offer' | 'answer', deviceId: string, sdp: string): string {
+  return encodeP2pSignalToken({
+    v: 1,
+    type,
+    deviceId,
+    sdp,
+    createdAtIso: '2026-12-03T00:00:00.000Z',
+  });
+}

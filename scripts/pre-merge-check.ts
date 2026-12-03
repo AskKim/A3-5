@@ -35,6 +35,13 @@
  *     `core.excludesFile` naming it — no shared git config and no repo file is touched;
  *   - the first failing line of each red gate is quoted, because "verify:plans failed" alone does not
  *     tell a reader whether the merge would fix it;
+ *   - `--merged` also refuses **your own** commits when their renders are stale: the render pass below
+ *     rebuilds them for the gates, so a render it had to change is a render the commit does not
+ *     carry — the gates then pass on a tree nobody pushes. Two sibling landings on 2026-12-03 left
+ *     `main` red on `verify:knowledge-base` exactly that way, so the stale paths are named and the
+ *     check exits 1 with the commands that fix them. Only the tree at `HEAD` is judged this way: the
+ *     fetched tip moves every few minutes here, and a render it needs is refreshed by the merge
+ *     commit the pusher writes, so blaming the pusher for it would make every push a red herring;
  *   - a gate whose failure is `Cannot find module '<name>'` for a package the fetched `package.json`
  *     declares and this clone's `node_modules` does not hold is reported as `STALE`, not `FAIL`: the
  *     fetched commit is not red, the install is behind, and the run closes with exit 2 (unevaluated)
@@ -218,12 +225,91 @@ function cleanup(): void {
   git(['worktree', 'prune']);
 }
 
+/** The derived documents `scripts/post-git-merge.sh` rebuilds in a real worktree. */
+const RENDERED_PATHS = new Set([
+  'IMPROVEMENTS.md',
+  'PROMPT_CHANGES.md',
+  'MODULES.md',
+  'EXTRACTION_INVENTORY.md',
+  'KNOWLEDGE_BASE.md',
+  'src/domain/improvements/entries/index.ts',
+  'src/domain/improvements/entries/README.md',
+  'src/domain/improvements/prose/index.ts',
+  'src/domain/improvements/prose/README.md',
+]);
+
+/** Rebuild every derived document in `cwd`, so the gates judge a tree a commit could carry. */
+function rebuildRenders(cwd: string, env: NodeJS.ProcessEnv): void {
+  const renders: { label: string; command: string; args: string[] }[] = [
+    { label: 'registry entries', command: 'npx', args: ['tsx', 'scripts/registry-entries.ts', '--write'] },
+    { label: 'ledgers', command: 'npx', args: ['tsx', 'scripts/regen-ledgers.ts', '--write'] },
+    { label: 'module list', command: 'npx', args: ['tsx', 'scripts/list-modules.ts', '--write'] },
+    { label: 'inventory counts', command: 'npx', args: ['tsx', 'scripts/verify-inventory.ts', '--write'] },
+    { label: 'knowledge base', command: 'npm', args: ['run', 'knowledge:write'] },
+    { label: 'rules receipt', command: 'npm', args: ['run', '--silent', 'rules:load'] },
+  ];
+  for (const render of renders) {
+    const result = spawnSync(render.command, render.args, { cwd, encoding: 'utf8', env });
+    if ((result.status ?? 1) !== 0) {
+      const detail =
+        `${result.stdout ?? ''}${result.stderr ?? ''}`
+          .split('\n')
+          .map((line) => line.trim())
+          .find((line) => /FAIL|error|Error:/.test(line)) ?? 'no output';
+      cleanup();
+      fail(1, `the tree at ${cwd} cannot rebuild its ${render.label}: ${detail}`);
+    }
+  }
+}
+
+/** Rendered files the merge pass had to change: the tree a commit would carry does not hold them. */
+function staleRenders(cwd: string): string[] {
+  const status = spawnSync('git', ['status', '--porcelain'], { cwd, encoding: 'utf8' });
+  return (status.stdout ?? '')
+    .split('\n')
+    .map((line) => (line.length > 3 ? line.slice(3).trim() : ''))
+    .filter((file) => RENDERED_PATHS.has(file));
+}
+
 try {
   const added = git(['worktree', 'add', '--detach', worktree, worktreeBase]);
   if (added.status !== 0) {
     fail(2, `could not create a worktree at ${worktreeBase}.\n${added.output.trim()}`);
   }
+  fs.symlinkSync(modulesPath, path.join(worktree, 'node_modules'), 'dir');
+  // The symlink is untracked and `verify:agent-config` reads an untracked file as work in progress,
+  // which would report the fetched commit red for a reason the commit has nothing to do with. The
+  // excludes file lives outside both the repo and the worktree, so nothing is left behind.
+  ignoreDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pre-merge-ignore-'));
+  const ignoreFile = path.join(ignoreDir, 'exclude');
+  fs.writeFileSync(ignoreFile, 'node_modules\n');
+  const gateEnv = {
+    ...process.env,
+    GIT_CONFIG_COUNT: '1',
+    GIT_CONFIG_KEY_0: 'core.excludesFile',
+    GIT_CONFIG_VALUE_0: ignoreFile,
+  };
+
   if (RUN_MERGE) {
+    // Judge this chat's own tree first. A render that has to change here is a render the commit
+    // being pushed does not carry, and the gates below would pass anyway because this pass rebuilt
+    // it — that masking is how two landings on 2026-12-03 left `main` red on `verify:knowledge-base`.
+    // Judging the *merged* tree instead would blame the pusher for the fetched tip, which moves
+    // every few minutes here and is refreshed by the merge commit the pusher's own hook writes.
+    rebuildRenders(worktree, gateEnv);
+    const staleHead = staleRenders(worktree);
+    if (staleHead.length > 0) {
+      cleanup();
+      fail(
+        1,
+        `the commits being landed carry stale renders: ${staleHead.join(', ')}.\n` +
+          '    The render pass rebuilt them here, so the gates would pass on a tree no commit carries.\n' +
+          '    Run `npm run regen:entries`, `npm run regen:ledgers`,\n' +
+          '    `npx tsx scripts/list-modules.ts --write`, `npx tsx scripts/verify-inventory.ts --write`\n' +
+          '    and `npm run knowledge:write`, then commit the result before pushing.'
+      );
+    }
+    spawnSync('git', ['reset', '--hard', 'HEAD'], { cwd: worktree, encoding: 'utf8' });
     // Hooks are off for this merge: the throwaway worktree must not run the ledger regeneration, and
     // the real merge result (attributes, merge drivers and all) is what the gates should judge.
     const merge = spawnSync(
@@ -247,48 +333,13 @@ try {
           'Resolve the merge first, then re-run.'
       );
     }
-  }
-  fs.symlinkSync(modulesPath, path.join(worktree, 'node_modules'), 'dir');
-  // The symlink is untracked and `verify:agent-config` reads an untracked file as work in progress,
-  // which would report the fetched commit red for a reason the commit has nothing to do with. The
-  // excludes file lives outside both the repo and the worktree, so nothing is left behind.
-  ignoreDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pre-merge-ignore-'));
-  const ignoreFile = path.join(ignoreDir, 'exclude');
-  fs.writeFileSync(ignoreFile, 'node_modules\n');
-  const gateEnv = {
-    ...process.env,
-    GIT_CONFIG_COUNT: '1',
-    GIT_CONFIG_KEY_0: 'core.excludesFile',
-    GIT_CONFIG_VALUE_0: ignoreFile,
-  };
-
-  if (RUN_MERGE) {
     // Every derived document here is `merge=ours` or a fresh render, so a tree straight out of `git
     // merge` describes the pre-merge world: the ledgers miss the other side's entries, the knowledge
     // base misses its new modules, and the gates fail on work the merge itself never touched. The
     // hooks that would rebuild them are off in this worktree on purpose, so rebuild the renders here
     // and judge the tree a real merge commit would contain. The rules receipt is the same kind of
     // state: `verify:agent-config` compares it against the tree, and a real merge refreshes it.
-    const renders: { label: string; command: string; args: string[] }[] = [
-      { label: 'registry entries', command: 'npx', args: ['tsx', 'scripts/registry-entries.ts', '--write'] },
-      { label: 'ledgers', command: 'npx', args: ['tsx', 'scripts/regen-ledgers.ts', '--write'] },
-      { label: 'module list', command: 'npx', args: ['tsx', 'scripts/list-modules.ts', '--write'] },
-      { label: 'inventory counts', command: 'npx', args: ['tsx', 'scripts/verify-inventory.ts', '--write'] },
-      { label: 'knowledge base', command: 'npm', args: ['run', 'knowledge:write'] },
-      { label: 'rules receipt', command: 'npm', args: ['run', '--silent', 'rules:load'] },
-    ];
-    for (const render of renders) {
-      const result = spawnSync(render.command, render.args, { cwd: worktree, encoding: 'utf8', env: gateEnv });
-      if ((result.status ?? 1) !== 0) {
-        const detail =
-          `${result.stdout ?? ''}${result.stderr ?? ''}`
-            .split('\n')
-            .map((line) => line.trim())
-            .find((line) => /FAIL|error|Error:/.test(line)) ?? 'no output';
-        cleanup();
-        fail(1, `the merged tree cannot rebuild its ${render.label}: ${detail}`);
-      }
-    }
+    rebuildRenders(worktree, gateEnv);
     process.stdout.write(
       '[pre-merge] rebuilt the derived ledgers, module list, knowledge base and rules receipt in the merged tree\n'
     );

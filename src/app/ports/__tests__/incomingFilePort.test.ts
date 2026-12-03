@@ -183,6 +183,27 @@ describe('share intake notices from the service worker', () => {
     );
   });
 
+  it('records a refused foreign-origin share without collecting the inbox', () => {
+    const open = vi.fn(async () => emptyCache());
+    vi.stubGlobal('caches', { open });
+
+    const handled = applyShareIntakeNotice({
+      type: SHARE_INTAKE_MESSAGE_TYPE,
+      result: { status: 'rejected', reason: 'foreign-origin' },
+    });
+
+    expect(handled).toBe(true);
+    expect(vi.mocked(logDiagnosticEvent)).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: 'warn',
+        message:
+          'Share intake: A share from another site was refused; only this device and app can share files',
+      })
+    );
+    // Nothing was parked for this notice, and a refusal must never start the delivery pass.
+    expect(open).not.toHaveBeenCalled();
+  });
+
   it('ignores a message it did not build itself', () => {
     expect(applyShareIntakeNotice({ type: 'SKIP_WAITING' })).toBe(false);
     expect(
