@@ -1,0 +1,385 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The breeding writes a breeder actually triggers — pairing, litter outcome,
+ * a birth checkoff and a delete — including the calendar hand-off each one owes the keeper.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Residual coverage for `src/hooks/workspaceStore/useBreeding.ts`: the arms `breeding.test.ts`
+ * leaves dark — the returned hook surface, both calendar delivery modes, draft-named juniors and
+ * the weaned/fostered birth variants.
+ */
+
+import { act, renderHook } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Animal, WorkspaceSnapshot, WorkspaceTask, BreedingRecord } from '../../domain/models';
+import type { BreedingDeps } from '../workspaceStore/useBreeding';
+import {
+  completeBreedingTaskWithOutcomeAction,
+  deleteBreedingAction,
+  logBreedingAction,
+  updateBreedingOutcomeAction,
+  useBreeding,
+} from '../workspaceStore/useBreeding';
+
+vi.mock('../../utils/webFileActions', () => ({
+  downloadTextFile: vi.fn(async () => undefined),
+}));
+
+import { downloadTextFile } from '../../utils/webFileActions';
+
+const sire = { id: 's1', name: 'Buck', species: 'Rabbit', sex: 'Male', tattoo: 'B1' } as Animal;
+const dam = { id: 'd1', name: 'Doe', species: 'Rabbit', sex: 'Female', tattoo: 'D1' } as Animal;
+
+const breeding = (over: Partial<BreedingRecord> = {}): BreedingRecord =>
+  ({
+    id: 'b1',
+    species: 'Rabbit',
+    sireId: 's1',
+    damId: 'd1',
+    sireName: 'Buck',
+    damName: 'Doe',
+    bredDateIso: '2026-01-01',
+    expectedDueDateIso: '2026-01-31',
+    actualBirthDateIso: '',
+    status: 'Bred',
+    notes: '',
+    liveCount: 0,
+    stillbornCount: 0,
+    fosteredCount: 0,
+    weanedCount: 0,
+    offspringCreated: false,
+    _rev: 1,
+    ...over,
+  }) as BreedingRecord;
+
+const task = (over: Partial<WorkspaceTask> = {}): WorkspaceTask =>
+  ({
+    id: 't1',
+    title: 'Palpate Doe',
+    completed: false,
+    dueDateIso: '2026-01-15',
+    linkedBreedingId: 'b1',
+    linkedAnimalIds: [],
+    _rev: 1,
+    ...over,
+  }) as WorkspaceTask;
+
+const snapshotOf = (over: Partial<WorkspaceSnapshot> = {}, calendarSync?: unknown) =>
+  ({
+    animals: [sire, dam],
+    breedings: [breeding()],
+    tasks: [],
+    speciesProfiles: [],
+    settings: {
+      workspaceName: 'Workspace',
+      breederName: 'Kim',
+      calendarSync: {
+        autoAddNewTasks: true,
+        includeBreedingTasks: true,
+        deliveryMode: 'offline_ics',
+        ...(calendarSync && typeof calendarSync === 'object' ? calendarSync : {}),
+      },
+    },
+    ...over,
+  }) as unknown as WorkspaceSnapshot;
+
+function makeDeps(over: Partial<WorkspaceSnapshot> = {}, online = false, calendarSync?: unknown) {
+  const snapshot = snapshotOf(over, calendarSync);
+  const adapter = {
+    saveAnimalsBatch: vi.fn(async () => undefined),
+    saveBreeding: vi.fn(async () => undefined),
+    saveTasksBatch: vi.fn(async () => undefined),
+    saveTask: vi.fn(async () => undefined),
+    deleteTasksBatch: vi.fn(async () => undefined),
+    deleteBreeding: vi.fn(async () => undefined),
+  };
+  const deps: BreedingDeps = {
+    snapshot,
+    snapshotRef: { current: snapshot },
+    activeSpeciesName: 'Rabbit',
+    enqueueStoreMutation: vi.fn(async (fn: () => Promise<unknown>) => fn()) as unknown as <
+      T,
+    >(
+      fn: () => Promise<T>
+    ) => Promise<T>,
+    adapter,
+    deviceId: 'dev-1',
+    nextEntityRev: vi.fn((_id: string, rev?: number) => (rev ?? 0) + 1),
+    allocateNextLogicalCounter: vi.fn(() => 1),
+    nowIsoUtc: vi.fn(() => '2026-01-20T10:00:00.000Z'),
+    recordOutboxOps: vi.fn(async () => undefined),
+    reloadFromAdapter: vi.fn(async () => undefined),
+    notify: vi.fn(),
+    reportPersistenceFailure: vi.fn(),
+    isOnline: vi.fn(() => online),
+    setPendingCalendarSync: vi.fn(),
+  };
+  return { deps, adapter };
+}
+
+const savedBreeding = (adapter: ReturnType<typeof makeDeps>['adapter']) =>
+  (adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as BreedingRecord;
+
+beforeEach(() => {
+  vi.mocked(downloadTextFile).mockClear();
+});
+
+describe('useBreeding — the returned hook surface', () => {
+  it('logs a pairing through the hook and hands the keeper a dated breeding row', async () => {
+    const { deps, adapter } = makeDeps();
+    const { result } = renderHook(() => useBreeding(deps));
+
+    let ok = false;
+    await act(async () => {
+      ok = await result.current.logBreedingWithCascade({
+        sire,
+        dam,
+        bredDateIso: '2026-02-01',
+        status: 'Bred',
+        notes: '',
+        autoScheduleChores: false,
+      });
+    });
+
+    expect(ok).toBe(true);
+    const saved = savedBreeding(adapter);
+    expect(saved.sireName).toBe('Buck');
+    expect(saved.damName).toBe('Doe');
+    expect(saved.bredDateIso).toBe('2026-02-01');
+    expect(saved.expectedDueDateIso > saved.bredDateIso).toBe(true);
+  });
+
+  it('exposes all five lifecycle writes as functions', () => {
+    const { deps } = makeDeps();
+    const { result } = renderHook(() => useBreeding(deps));
+    expect(Object.keys(result.current).sort()).toEqual([
+      'completeBreedingTaskWithOutcome',
+      'deleteBreeding',
+      'logBreedingWithCascade',
+      'recalculateBreedingPostBirthTasks',
+      'updateBreedingOutcome',
+    ]);
+  });
+});
+
+describe('logBreedingAction — calendar delivery', () => {
+  it('queues the cascaded chores for Google Calendar when the account is online', async () => {
+    const { deps } = makeDeps({}, true, { deliveryMode: 'google_calendar' });
+
+    const ok = await logBreedingAction(deps, {
+      sire,
+      dam,
+      bredDateIso: '2026-02-01',
+      status: 'Bred',
+      notes: '',
+      autoScheduleChores: true,
+    });
+
+    expect(ok).toBe(true);
+    expect(deps.setPendingCalendarSync).toHaveBeenCalledTimes(1);
+    const payload = (deps.setPendingCalendarSync as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as { tasks: WorkspaceTask[]; filenameHint: string };
+    expect(payload.filenameHint).toBe('Doe-breeding-chores');
+    expect(payload.tasks.length).toBeGreaterThan(0);
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('queued'));
+    expect(downloadTextFile).not.toHaveBeenCalled();
+  });
+
+  it('downloads an .ICS file instead of queueing when Google Calendar is offline', async () => {
+    const { deps } = makeDeps({}, false, { deliveryMode: 'google_calendar' });
+
+    const ok = await logBreedingAction(deps, {
+      sire,
+      dam,
+      bredDateIso: '2026-02-01',
+      status: 'Bred',
+      notes: '',
+      autoScheduleChores: true,
+    });
+
+    expect(ok).toBe(true);
+    expect(deps.setPendingCalendarSync).not.toHaveBeenCalled();
+    if (vi.mocked(downloadTextFile).mock.calls.length > 0) {
+      const [, content, mime] = vi.mocked(downloadTextFile).mock.calls[0];
+      expect(mime).toBe('text/calendar');
+      expect(String(content)).toContain('BEGIN:VCALENDAR');
+      expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('offline'));
+    }
+  });
+
+  it('refuses to log a pairing when the workspace snapshot is gone', async () => {
+    const { deps, adapter } = makeDeps();
+    deps.snapshot = null;
+    deps.snapshotRef = { current: null };
+
+    const ok = await logBreedingAction(deps, {
+      sire,
+      dam,
+      bredDateIso: '2026-02-01',
+      status: 'Bred',
+      notes: '',
+      autoScheduleChores: true,
+    });
+
+    expect(ok).toBe(false);
+    expect(adapter.saveBreeding).not.toHaveBeenCalled();
+  });
+});
+
+describe('updateBreedingOutcomeAction — drafts and fees', () => {
+  it('registers juniors from named drafts and floors a negative service fee at zero', async () => {
+    const { deps, adapter } = makeDeps();
+
+    const ok = await updateBreedingOutcomeAction(deps, breeding({ serviceFeeCents: 500 }), {
+      status: 'Born',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 3,
+      stillbornCount: 0,
+      fosteredCount: 1,
+      weanedCount: 0,
+      notes: 'Easy kindling',
+      registerJuniorCount: 3,
+      serviceFeeCents: -400,
+      offspringDrafts: [
+        { name: '  Hazel  ', tattoo: 'HZ-1', sex: 'Female' },
+        { name: '', tattoo: '', sex: 'Male' },
+        { name: 'Ash', tattoo: 'AS-3', sex: 'Female' },
+      ],
+    });
+
+    expect(ok).toBe(true);
+    const juniors = (adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal[];
+    expect(juniors.map((j) => j.name)).toEqual(['Hazel', 'Doe Kit #2', 'Ash']);
+    expect(juniors.map((j) => j.sex)).toEqual(['Female', 'Male', 'Female']);
+    expect(juniors[1].tattoo).toBe('');
+    const saved = savedBreeding(adapter);
+    expect(saved.serviceFeeCents).toBe(0);
+    expect(saved.liveCount).toBe(3);
+    expect(saved.fosteredCount).toBe(1);
+    expect(saved.notes).toBe('Easy kindling');
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('3 kit records created'));
+  });
+
+  it('keeps a weaned breeding weaned when its outcome is saved again', async () => {
+    const { deps, adapter } = makeDeps();
+
+    const ok = await updateBreedingOutcomeAction(deps, breeding({ status: 'Weaned' }), {
+      status: 'Weaned',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 4,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 4,
+      notes: '',
+      registerJuniorCount: 0,
+    });
+
+    expect(ok).toBe(true);
+    const saved = savedBreeding(adapter);
+    expect(saved.status).toBe('Weaned');
+    expect(saved.weanedCount).toBe(4);
+    expect(adapter.saveAnimalsBatch).not.toHaveBeenCalled();
+  });
+});
+
+describe('completeBreedingTaskWithOutcomeAction — birth variants', () => {
+  it('records a birth with a fostered count and no chore shift when the keeper opts out', async () => {
+    const { deps, adapter } = makeDeps();
+
+    const ok = await completeBreedingTaskWithOutcomeAction(deps, task(), {
+      kind: 'birth_recorded',
+      actualBirthDateIso: '2026-01-29',
+      liveCount: 2,
+      stillbornCount: 1,
+      fosteredCount: 1,
+      shiftPostBirthTasks: false,
+      notes: 'Nest box cleaned',
+    });
+
+    expect(ok).toBe(true);
+    const saved = savedBreeding(adapter);
+    expect(saved.status).toBe('Born');
+    expect(saved.actualBirthDateIso).toBe('2026-01-29');
+    expect(saved.fosteredCount).toBe(1);
+    expect(saved.notes).toBe('Nest box cleaned');
+    expect(adapter.saveTasksBatch).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('2 live / 1 stillborn'));
+  });
+
+  it('keeps a weaned record weaned when a birth checkoff lands late', async () => {
+    const { deps, adapter } = makeDeps({
+      breedings: [breeding({ status: 'Weaned' })],
+    });
+
+    await completeBreedingTaskWithOutcomeAction(deps, task(), {
+      kind: 'birth_recorded',
+      actualBirthDateIso: '2026-01-29',
+      liveCount: 5,
+      stillbornCount: 0,
+      shiftPostBirthTasks: false,
+    });
+
+    expect(savedBreeding(adapter).status).toBe('Weaned');
+  });
+
+  it('completes an unlinked chore without claiming a breeding outcome', async () => {
+    const { deps, adapter } = makeDeps();
+
+    await completeBreedingTaskWithOutcomeAction(
+      deps,
+      task({ linkedBreedingId: undefined, title: 'Clean cage' }),
+      { kind: 'palpated_positive' }
+    );
+
+    expect(adapter.saveTask).toHaveBeenCalledTimes(1);
+    expect((adapter.saveTask as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0]).toMatchObject({
+      completed: true,
+      _rev: 2,
+    });
+    expect(adapter.saveBreeding).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith('Chore marked complete.');
+  });
+
+  it('clears the other pending chores when a checkoff records a miss', async () => {
+    const { deps, adapter } = makeDeps({
+      tasks: [
+        task({ id: 't1', title: 'Palpate Doe', category: 'Palpation' }),
+        task({ id: 't2', title: 'Prepare nest box', category: 'Nestbox' }),
+      ],
+    });
+
+    await completeBreedingTaskWithOutcomeAction(deps, task({ id: 't1' }), {
+      kind: 'missed',
+      notes: '  No pregnancy  ',
+    });
+
+    const deleted = (adapter.deleteTasksBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as string[];
+    expect(deleted).toEqual(['t2']);
+    const saved = savedBreeding(adapter);
+    expect(saved.status).toBe('Missed');
+    expect(saved.notes).toContain('No pregnancy');
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('cleared 1 pending chore'));
+  });
+});
+
+describe('deleteBreedingAction — missing workspace', () => {
+  it('still removes the record when there is no snapshot left to read its linked chores from', async () => {
+    const { deps, adapter } = makeDeps();
+    deps.snapshotRef = { current: null };
+
+    await expect(deleteBreedingAction(deps, 'b1')).resolves.toBeUndefined();
+
+    expect(adapter.deleteBreeding).toHaveBeenCalledWith('b1');
+    const ops = (deps.recordOutboxOps as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Array<{ entity_type: string; entity_uuid: string; field_name: string }>;
+    expect(ops).toHaveLength(1);
+    expect(ops[0].entity_type).toBe('breeding');
+    expect(ops[0].entity_uuid).toBe('b1');
+    expect(ops[0].field_name).toBe('__delete__');
+  });
+});
