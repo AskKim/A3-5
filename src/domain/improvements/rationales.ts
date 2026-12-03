@@ -15,6 +15,10 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-584#src/engine/primitives/genericSync.ts#1':
+    "The check is one invariant of IMP-584 (`The Same-Entity Operation Order Is One Total Key`): the tokens `const revA = revisionKey(a.record_rev);`, `function revisionKey(rev: unknown): number {` in src/engine/primitives/genericSync.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-584#src/domain/__tests__/sameEntityOrderTransitive.test.ts#1':
+    "The check is one invariant of IMP-584 (`The Same-Entity Operation Order Is One Total Key`): the tokens `does not cycle when revisions and rev-less operations are mixed`, `makes two devices converge on the highest revision whatever order they receive it in` in src/domain/__tests__/sameEntityOrderTransitive.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-580#scripts/hidden-payload-manifest.ts#1':
     'A hash proves which bytes ship, not which upstream they came from; the package and version beside it are what make an older build with a valid hash fail review.',
   'IMP-580#scripts/verify-module-hidability.ts#1':

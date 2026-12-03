@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (547)
+## Logged Improvements (548)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3476,4 +3476,10 @@ Status:     active
 Id:         IMP-583
 Why:        The outbox is the list of changes another device has not seen yet. Trimming it is safe only because the counter proves the change already left the device;…
 Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/logicalCounterMonotonic.test.ts`, `src/domain/improvements/claims/IMP-583.json`, `src/domain/improvements/entries/imp-583.ts`, `src/domain/improvements/prose/imp-583.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Same-Entity Operation Order Is One Total Key
+Id:         IMP-584
+Why:        Sync promises that two devices holding the same changes show the same record. An ordering that depends on which delta happened to arrive first breaks that promise quietly: the animal is 60 g on one phone and 70 g on the other with nothing…
+Changed:    `src/engine/primitives/genericSync.ts`, `src/domain/__tests__/sameEntityOrderTransitive.test.ts`, `src/domain/improvements/claims/IMP-584.json`, `src/domain/improvements/entries/imp-584.ts`, `src/domain/improvements/prose/imp-584.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
