@@ -19,6 +19,19 @@
  * report, never an exception that would strand the user. Messages carry counts and reasons only —
  * never a file name, a path or the shared text, all of which end up in diagnostics and in
  * `postMessage` payloads the page logs.
+ *
+ * Two gates run before anything is parsed, because a share body arrives from the network and the
+ * worker is the only code standing in front of it:
+ *
+ * 1. **Origin.** The manifest's share target is a POST to the app root, which any site can also send
+ *    (`multipart/form-data` is CORS-safelisted, so a `no-cors` cross-site POST needs no preflight).
+ *    Only the browser's own share sheet — which sends no `Origin` and `Sec-Fetch-Site: none` — and
+ *    this app's own pages are allowed to park a file; a `cross-site`/`same-site` request or a foreign
+ *    `Origin` is refused with `foreign-origin`, so a drive-by page cannot make the restore prompt
+ *    appear in an open tab.
+ * 2. **Size before parse.** A declared `content-length` is refused early, and the body is then read
+ *    through a bounded reader, so a chunked body that declares nothing stops at the cap instead of
+ *    being buffered whole by `request.formData()`.
  */
 
 import {
@@ -64,7 +77,8 @@ export type ShareIntakeReason =
   | 'storage-failure'
   | 'too-large'
   | 'empty-payload'
-  | 'text-only';
+  | 'text-only'
+  | 'foreign-origin';
 
 export type ShareIntakeResult =
   | { status: 'accepted'; fileCount: number; totalBytes: number; skippedCount: number }
@@ -81,6 +95,11 @@ export interface ShareIntakeDeps {
   maxFileBytes?: number;
   maxTotalBytes?: number;
   slots?: number;
+  /**
+   * The origin this worker serves. Required to judge a request that carries an `Origin` header: with
+   * no origin to compare against, such a request is refused rather than trusted.
+   */
+  selfOrigin?: string;
 }
 
 export interface ShareIntakeLogLine {
@@ -94,7 +113,76 @@ const SHARE_INTAKE_REASONS: readonly ShareIntakeReason[] = [
   'too-large',
   'empty-payload',
   'text-only',
+  'foreign-origin',
 ];
+
+/**
+ * True when a share POST did not come from this app's own origin.
+ *
+ * `Sec-Fetch-Site` is the deciding header: `cross-site` and `same-site` are somebody else's page, so
+ * they are refused whatever else the request claims. The browser's own share-target POST carries
+ * `none` (or no `Sec-Fetch-Site` at all in older engines), which is accepted as long as it brings no
+ * foreign `Origin`. An explicit `Origin` — including the `null` a sandboxed frame sends — must equal
+ * `selfOrigin`; when the caller supplies none, an `Origin` cannot be verified and is refused.
+ */
+export function isForeignShareRequest(
+  headers: { get(name: string): string | null },
+  selfOrigin?: string
+): boolean {
+  const site = headers.get('sec-fetch-site')?.trim().toLowerCase();
+  if (site === 'cross-site' || site === 'same-site') return true;
+  const origin = headers.get('origin')?.trim();
+  if (!origin) return false;
+  if (!selfOrigin) return true;
+  return origin.toLowerCase() !== selfOrigin.trim().toLowerCase();
+}
+
+type BoundedShareBody =
+  | { status: 'read'; bytes: ArrayBuffer }
+  | { status: 'too-large' }
+  | { status: 'unreadable' }
+  | { status: 'no-stream' };
+
+/**
+ * Reads a request body up to `maxBytes`, cancelling the stream the moment the cap is crossed.
+ *
+ * `request.formData()` buffers whatever it is given, so a chunked share that declares no
+ * `content-length` would be held in memory in full before the per-file caps could look at it. This
+ * reader pulls the stream chunk by chunk and stops one chunk past the cap, which is the most a
+ * multipart body can need beyond the files it carries. A request with no body stream (a test double,
+ * or an engine that exposes none) reports `no-stream` so the caller keeps its old path.
+ */
+async function readBoundedShareBody(request: Request, maxBytes: number): Promise<BoundedShareBody> {
+  const body = request.body;
+  if (!body || typeof body.getReader !== 'function') return { status: 'no-stream' };
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        return { status: 'too-large' };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    await reader.cancel().catch(() => undefined);
+    return { status: 'unreadable' };
+  }
+  const buffer = new ArrayBuffer(total);
+  const bytes = new Uint8Array(buffer);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { status: 'read', bytes: buffer };
+}
 
 /**
  * Narrows a `postMessage` payload back to a result. The page must not trust a message it did not
@@ -135,6 +223,11 @@ export function describeShareIntake(result: ShareIntakeResult): ShareIntakeLogLi
       return { level: 'error', message: 'A shared payload could not be read' };
     case 'storage-failure':
       return { level: 'error', message: 'A shared file could not be stored for import' };
+    case 'foreign-origin':
+      return {
+        level: 'warn',
+        message: 'A share from another site was refused; only this device and app can share files',
+      };
   }
 }
 
@@ -155,13 +248,28 @@ export async function intakeSharedFiles(
   deps: ShareIntakeDeps
 ): Promise<ShareIntakeResult> {
   const maxTotalBytes = deps.maxTotalBytes ?? SHARE_INBOX_MAX_TOTAL_BYTES;
+  if (isForeignShareRequest(request.headers, deps.selfOrigin)) {
+    return { status: 'rejected', reason: 'foreign-origin' };
+  }
   if (isDeclaredShareBodyTooLarge(request.headers.get('content-length'), maxTotalBytes)) {
     return { status: 'rejected', reason: 'too-large' };
   }
 
+  const body = await readBoundedShareBody(
+    request,
+    maxTotalBytes + SHARE_BODY_HEADER_ALLOWANCE_BYTES
+  );
+  if (body.status === 'too-large') return { status: 'rejected', reason: 'too-large' };
+  if (body.status === 'unreadable') return { status: 'rejected', reason: 'unreadable-body' };
+
   let form: FormData;
   try {
-    form = await request.formData();
+    // A bounded read is handed back as a response with the original headers, so `FormData` still
+    // sees the multipart boundary it needs — without ever holding more than the cap in memory.
+    form =
+      body.status === 'read'
+        ? await new Response(body.bytes, { headers: request.headers }).formData()
+        : await request.formData();
   } catch {
     return { status: 'rejected', reason: 'unreadable-body' };
   }

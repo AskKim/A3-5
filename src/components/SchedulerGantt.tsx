@@ -48,6 +48,8 @@ import {
 import {
   createP2pAckWireMessage,
   createP2pDeltaWireMessage,
+  decodeP2pSignalToken,
+  deriveP2pPairingSas,
   P2pReconciliationSummary,
   P2pWireMessage,
   parseP2pWireOrDeltaPayload,
@@ -377,6 +379,26 @@ export function SchedulerGantt({
     sessionRef.current = ctrl;
     return ctrl;
   }, [deviceId]);
+
+  /**
+   * The verification code both screens must agree on: a digest of the two DTLS fingerprints this
+   * exchange really used. A pairing code substituted in transit makes the two devices derive
+   * different strings, so a swap is visible before any operation is reconciled.
+   */
+  const p2pVerificationCode = useMemo(() => {
+    const decodeSdp = (token: string): string | null => {
+      if (!token.trim()) return null;
+      try {
+        return decodeP2pSignalToken(token).sdp;
+      } catch {
+        return null;
+      }
+    };
+    const offerSdp = decodeSdp(localOfferToken) ?? decodeSdp(remoteOfferInput);
+    const answerSdp = decodeSdp(localAnswerToken) ?? decodeSdp(remoteAnswerInput);
+    if (!offerSdp || !answerSdp) return null;
+    return deriveP2pPairingSas(offerSdp, answerSdp);
+  }, [localOfferToken, remoteOfferInput, localAnswerToken, remoteAnswerInput]);
 
   const handleCreateOffer = async () => {
     setP2pBusy(true);
@@ -828,6 +850,28 @@ export function SchedulerGantt({
               )}
             </div>
           </div>
+
+          {p2pVerificationCode && (
+            <div
+              role="status"
+              aria-label="LAN pairing verification code"
+              className="p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-sage)] space-y-1"
+            >
+              <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+                Pairing verification code
+              </div>
+              <div
+                data-testid="lan-pairing-sas"
+                className="font-mono text-lg tracking-[0.2em] text-[var(--workspace-ink)] tabular-nums"
+              >
+                {p2pVerificationCode}
+              </div>
+              <div className="text-[11px] text-[var(--workspace-muted)]">
+                Both devices must show the same code before you sync. If they differ, the pairing
+                code was swapped in transit — close the session and generate a new one.
+              </div>
+            </div>
+          )}
 
           {/* Shared LAN Folder & Manual Delta Fallback */}
           <div className="p-3 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2.5">

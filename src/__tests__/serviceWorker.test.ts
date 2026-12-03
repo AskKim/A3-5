@@ -166,19 +166,26 @@ function makeShareRequest(options: {
   text?: string;
   url?: string;
   declaredLength?: string;
+  headers?: Record<string, string>;
 }): Request {
   const form = new FormData();
   for (const file of options.files ?? []) form.append('files', file);
   if (options.title) form.append('title', options.title);
   if (options.text) form.append('text', options.text);
   if (options.url) form.append('url', options.url);
-  return shareRequestWithForm(form, options.declaredLength);
+  return shareRequestWithForm(form, options.declaredLength, options.headers);
 }
 
-function shareRequestWithForm(form: FormData, declaredLength?: string): Request {
+function shareRequestWithForm(
+  form: FormData,
+  declaredLength?: string,
+  extraHeaders?: Record<string, string>
+): Request {
+  const headers: Record<string, string> = { ...(extraHeaders ?? {}) };
+  if (declaredLength) headers['content-length'] = declaredLength;
   const request = new Request(SCOPE, {
     method: 'POST',
-    headers: declaredLength ? { 'content-length': declaredLength } : undefined,
+    headers: Object.keys(headers).length > 0 ? headers : undefined,
   });
   Object.defineProperty(request, 'formData', { configurable: true, value: async () => form });
   return request;
@@ -327,6 +334,54 @@ describe('share target — a POST arrives before any page code', () => {
 
     await expect(answered).resolves.toHaveProperty('status', 303);
     expect(consoleLines.error).toHaveBeenCalledWith('[sw] A shared payload could not be read');
+  });
+
+  it('refuses a cross-site share without parking anything in the inbox', async () => {
+    const put = vi.fn(async () => undefined);
+    stubCaches({ open: async () => ({ put, match: async () => undefined }) });
+    const client = { postMessage: vi.fn() };
+    bootHandles = installWorkerSelf({ clients: [client] });
+    const consoleLines = quietConsole();
+    const worker = await bootWorker();
+
+    const request = makeShareRequest({
+      files: [new File(['{"animals":[]}'], 'drive-by.json', { type: 'application/json' })],
+      headers: { 'sec-fetch-site': 'cross-site' },
+    });
+    const { answered } = dispatchFetch(worker.listenerFor('fetch'), request);
+
+    await expect(answered).resolves.toHaveProperty('status', 303);
+    expect(put).not.toHaveBeenCalled();
+    expect(consoleLines.warn).toHaveBeenCalledWith(
+      '[sw] A share from another site was refused; only this device and app can share files'
+    );
+    // The page hears the refusal, so it never collects the inbox on a foreign share.
+    expect(client.postMessage).toHaveBeenCalledWith({
+      type: SHARE_INTAKE_MESSAGE_TYPE,
+      result: { status: 'rejected', reason: 'foreign-origin' },
+    });
+  });
+
+  it('still parks a share from this app or the browser share sheet', async () => {
+    const put = vi.fn(async () => undefined);
+    stubCaches({ open: async () => ({ put, match: async () => undefined }) });
+    quietConsole();
+    const worker = await bootWorker();
+
+    const sameOrigin = makeShareRequest({
+      files: [new File(['{}'], 'own.json', { type: 'application/json' })],
+      headers: { 'sec-fetch-site': 'same-origin' },
+    });
+    const shareSheet = makeShareRequest({
+      files: [new File(['{}'], 'sheet.json', { type: 'application/json' })],
+      headers: { 'sec-fetch-site': 'none' },
+    });
+
+    for (const request of [sameOrigin, shareSheet]) {
+      const { answered } = dispatchFetch(worker.listenerFor('fetch'), request);
+      await expect(answered).resolves.toHaveProperty('status', 303);
+    }
+    expect(put).toHaveBeenCalledTimes(2);
   });
 
   it('refuses a declared body over the cap before it is parsed', async () => {
