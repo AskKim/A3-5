@@ -648,6 +648,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
       'src/storage/pedigreeOcrScanner.ts',
       'src/components/PedigreeOcrScannerPanel.tsx',
       'src/components/ExternalImporterPanel.tsx',
+      'src/components/external-importer/useExternalImporterBindings.tsx',
       'src/components/ImportExportHubScreen.tsx',
     ],
     invariants: [
@@ -681,7 +682,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/ExternalImporterPanel.tsx',
+        filePath: 'src/components/external-importer/useExternalImporterBindings.tsx',
         requiredSubstrings: ['externalOcrPreview', 'onClearExternalOcrPreview'],
       },
       {
