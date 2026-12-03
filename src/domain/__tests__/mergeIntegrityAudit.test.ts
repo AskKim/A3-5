@@ -1,0 +1,123 @@
+// @vitest-environment node
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The merge-integrity gate is the only thing that notices a landing merge quietly
+ * keeping an old copy of a file whose fix had already landed. This suite proves it does notice, in a
+ * throwaway repository, so the arm cannot be refactored away while the gate stays green.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `analyzeMergeIntegrity` is exercised against real merges built with git: the revert shape (first
+ * parent carries the fix, the merge keeps the second parent's copy), the same merge excused by an
+ * `allowedDrops` entry, and a merge that carries the fix (the clean shape).
+ */
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { analyzeMergeIntegrity } from '../../../scripts/lib/merge-integrity';
+
+const repos: string[] = [];
+
+function git(dir: string, args: string[]): string {
+  const run = spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+  if ((run.status ?? 1) !== 0) {
+    throw new Error(`git ${args.join(' ')} failed: ${(run.stderr ?? '').trim()}`);
+  }
+  return (run.stdout ?? '').trim();
+}
+
+function repo(): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'merge-integrity-'));
+  repos.push(dir);
+  fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+  git(dir, ['init', '-q', '-b', 'main', '.']);
+  git(dir, ['config', 'user.email', 'probe@example.com']);
+  git(dir, ['config', 'user.name', 'Probe']);
+  git(dir, ['config', 'commit.gpgsign', 'false']);
+  return dir;
+}
+
+function write(dir: string, file: string, body: string): void {
+  fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+  fs.writeFileSync(path.join(dir, file), body);
+}
+
+/**
+ * The shape this campaign actually hit: `main` never touched the file, the branch's fix did, and the
+ * merge resolution kept `main`'s pre-fix copy. Returns the merge commit.
+ */
+function revertMerge(dir: string, options: { keepFix: boolean }): string {
+  write(dir, 'src/guard.ts', 'export const guard = 1;\n');
+  git(dir, ['add', '-A']);
+  git(dir, ['commit', '-qm', 'base']);
+
+  git(dir, ['checkout', '-qb', 'fix']);
+  write(dir, 'src/guard.ts', 'export const guard = 1;\nexport const fixed = true;\n');
+  git(dir, ['add', '-A']);
+  git(dir, ['commit', '-qm', 'land the fix']);
+
+  git(dir, ['checkout', '-q', 'main']);
+  write(dir, 'src/other.ts', 'export const other = 1;\n');
+  git(dir, ['add', '-A']);
+  git(dir, ['commit', '-qm', 'unrelated work on main']);
+
+  git(dir, ['checkout', '-q', 'fix']);
+  git(dir, ['merge', '-q', '--no-commit', '--no-ff', 'main']);
+  if (!options.keepFix) git(dir, ['checkout', 'main', '--', 'src/guard.ts']);
+  git(dir, ['commit', '-qm', 'merge main']);
+  return git(dir, ['rev-parse', 'HEAD']);
+}
+
+function config(dir: string, allowedDrops: { merge: string; paths: string[]; reason: string }[] = []) {
+  return {
+    cutoff: git(dir, ['rev-list', '--max-parents=0', 'HEAD']),
+    mustExist: [] as string[],
+    regeneratedPaths: [] as string[],
+    ignorePathPrefixes: [] as string[],
+    allowedDrops,
+  };
+}
+
+afterEach(() => {
+  for (const dir of repos.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
+});
+
+describe('merge-integrity content drops', () => {
+  it('names a merge that kept the other side of a file one side had fixed', () => {
+    const dir = repo();
+    const merge = revertMerge(dir, { keepFix: false });
+
+    const { problems } = analyzeMergeIntegrity({ root: dir, ref: 'HEAD', config: config(dir) });
+
+    expect(problems.join('\n')).toContain(merge.slice(0, 12));
+    expect(problems.join('\n')).toContain('src/guard.ts');
+    expect(problems.join('\n')).toContain('kept its own copy');
+  });
+
+  it('accepts the same merge when its allowedDrops entry names the path, and does not call it stale', () => {
+    const dir = repo();
+    const merge = revertMerge(dir, { keepFix: false });
+
+    const { problems } = analyzeMergeIntegrity({
+      root: dir,
+      ref: 'HEAD',
+      config: config(dir, [
+        { merge, paths: ['src/guard.ts'], reason: 'probe: the resolution is the intended one' },
+      ]),
+    });
+
+    expect(problems).toEqual([]);
+  });
+
+  it('stays quiet when the merge carries the fixed copy', () => {
+    const dir = repo();
+    revertMerge(dir, { keepFix: true });
+
+    const { problems } = analyzeMergeIntegrity({ root: dir, ref: 'HEAD', config: config(dir) });
+
+    expect(problems).toEqual([]);
+  });
+});

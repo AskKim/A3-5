@@ -3704,9 +3704,9 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     "The check is one invariant of IMP-584 (`The Same-Entity Operation Order Is One Total Key`): the tokens `const revA = revisionKey(a.record_rev);`, `function revisionKey(rev: unknown): number {` in src/engine/primitives/genericSync.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-585#scripts/merge-integrity.json#1':
     'The restored paths are what make the loss concrete: the gate can stay honest in a shallow clone only because it asks about the exact files a landing has already eaten.',
-  'IMP-585#scripts/verify-merge-integrity.ts#1':
+  'IMP-585#scripts/lib/merge-integrity.ts#1':
     'A merge that keeps one parent tree while recording the other deletes files nobody removed; the audit has to read both parents and the merge base, or the loss looks like an intended deletion.',
-  'IMP-585#scripts/verify-merge-integrity.ts#2':
+  'IMP-585#scripts/lib/merge-integrity.ts#2':
     'A merge can drop work without deleting anything: it keeps the branch copy of a file the other side changed, so the file is present, no delete diff names it, and the loss only shows up as a file that never gains the other side\u2019s edits. The leg asks `git diff` which of the one-sided changes the merge does not carry, and `regeneratedPaths` keeps rebuilt renders out of it.',
   'IMP-585#src/app/devHmrClientStub.ts#1':
     'Dev CSS injection calls `updateStyle` and `removeStyle`; a no-op there serves the whole preview unstyled while production stays correct.',
