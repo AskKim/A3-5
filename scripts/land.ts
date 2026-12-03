@@ -102,6 +102,18 @@ function git(args: string[]): string {
   }
 }
 
+function conflictMarkers(): string {
+  try {
+    return execFileSync('git', ['grep', '-l', '-e', '^<<<<<<< ', '--', '.'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  } catch {
+    // `git grep` exits 1 when nothing matches, which is the healthy answer here.
+    return '';
+  }
+}
+
 function token(): string {
   const value = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
   if (!value) fail(2, 'no GH_TOKEN or GITHUB_TOKEN in the environment — the API path needs one.');
@@ -265,6 +277,11 @@ async function main(): Promise<void> {
 
   const dirty = git(['status', '--porcelain']);
   if (dirty) fail(1, `working tree is not clean — commit or discard first:\n${dirty}`);
+
+  // A resolved-looking tree can still carry `<<<<<<<` lines: `git add -A` clears the unmerged
+  // state, so the commit looks ordinary and every gate behind it runs on a broken file.
+  const marked = conflictMarkers();
+  if (marked) fail(1, `these tracked files still contain conflict markers — resolve them first:\n${marked}`);
 
   git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
   const remoteMain = git(['rev-parse', '--short', 'origin/main']);
