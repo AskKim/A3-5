@@ -52,7 +52,7 @@ export const IMP_283: ImprovementEntry = {
       requiredSubstrings: ["isAppRouteEnabled('healthReference')"],
     },
     {
-      filePath: 'src/components/SettingsAndSyncScreen.tsx',
+      filePath: 'src/components/settings-sync/SettingsOverviewPanel.tsx',
       requiredSubstrings: ["isAppRouteEnabled('healthReference') && onOpenHealthReference", 'Health Library'],
     },
     {

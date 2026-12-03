@@ -18,16 +18,20 @@ export const IMP_077: ImprovementEntry = {
   files: ['src/components/SettingsAndSyncScreen.tsx'],
   invariants: [
     {
-      filePath: 'src/components/SettingsAndSyncScreen.tsx',
-      requiredSubstrings: [
-        'createDefaultSubunitOpenMap',
-        'handleToggleOpenAll',
-        'Open All',
-        'Collapse All',
-        'jumpToSection',
-        'Species, Workspace &amp; Pedigree Standards',
-        'Backup, Sync, Install &amp; Shortcuts',
-      ],
+      filePath: 'src/components/settings-sync/settingsSyncTypes.tsx',
+      requiredSubstrings: ['createDefaultSubunitOpenMap'],
+    },
+    {
+      filePath: 'src/components/settings-sync/SettingsOverviewPanel.tsx',
+      requiredSubstrings: ['handleToggleOpenAll', 'Open All', 'Collapse All', 'jumpToSection'],
+    },
+    {
+      filePath: 'src/components/settings-sync/SpeciesStandardsSection.tsx',
+      requiredSubstrings: ['Species, Workspace &amp; Pedigree Standards'],
+    },
+    {
+      filePath: 'src/components/settings-sync/BackupInstallShortcutsSection.tsx',
+      requiredSubstrings: ['Backup, Sync, Install &amp; Shortcuts'],
     },
   ],
 };

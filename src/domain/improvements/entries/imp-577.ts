@@ -74,7 +74,7 @@ export const IMP_577: ImprovementEntry = {
       requiredSubstrings: ['resolveGoogleCalendarClientId', "prompt: 'none'"],
     },
     {
-      filePath: 'src/components/SettingsAndSyncScreen.tsx',
+      filePath: 'src/components/settings-sync/CalendarSection.tsx',
       requiredSubstrings: ['hasShippedGoogleCalendarClientId', 'nothing leaves this device'],
     },
     {
