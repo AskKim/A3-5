@@ -285,6 +285,15 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `breeding/BreedingLedgerSection.tsx` | The species breeding and litter history ledger with its search, status filter, virtual window and two-press delete. |
 | `breeding/LitterOutcomeModal.tsx` | The litter and birth outcome dialog: counts, ultrasound, milestones, offspring drafts, the tattoo-conflict override and chore shifting. |
 | `breeding/useBreedingBindings.tsx` | Every hook, handler, lock and gate behind the breeding screen, returned as typed bindings the panels take a slice of. |
+| `external-importer/ExternalImporterHeader.tsx` | The importer header: title, platform badge and summary line. |
+| `external-importer/PlatformSpeciesSelector.tsx` | Source-platform picker plus the instant-open default-species combobox, its listbox and its hint line. |
+| `external-importer/ArchiveStagingSection.tsx` | The multi-ZIP/CSV/JSON staging controls, the staged-file tray, the starter template download and the parse notices. |
+| `external-importer/ImportPreviewSection.tsx` | The live preview card: the summary grid and the three review sections it mounts in order. |
+| `external-importer/ImportMappingSection.tsx` | The spreadsheet column mapper, the unresolved sire/dam links and the device-capability caution. |
+| `external-importer/ImportReviewSection.tsx` | The lifecycle review, custom-species schedule card, conflict resolver, photo optimisation, media notice and progress bar. |
+| `external-importer/ImportCommitSection.tsx` | The ZIP manifest inspector and the merge button with its running progress. |
+| `external-importer/useExternalImporterBindings.tsx` | Every hook, parser call, staged-archive state, lock and handler behind the importer, returned as typed bindings the sections take a slice of. |
+| `external-importer/externalImporterTypes.ts` | The importer's props contract. |
 | `importExport/ExportersSection.tsx` | Hub section 03: the exporter grid and its category icons. |
 | `economics/ledgerDrafts.ts` | The economics ledger's draft types and pure record/form conversions. |
 | `economics/EconomicsHeaderBar.tsx` | The economics header bar and its four section tabs, with the per-section action cluster and the dismissable action notice. |
