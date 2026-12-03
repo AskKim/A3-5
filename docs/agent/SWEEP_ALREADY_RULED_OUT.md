@@ -339,6 +339,15 @@ did not receive `GOA` either — the write deleted first and normalization then 
    `BreedingScreen`. `verify:merge-integrity` passed throughout, because it audits only the merges
    named in its own list — widening that audit is left as a tooling item.
 
+3. **A retired register section left its own render test red at the tip (medium).** `1e33ddb4` fails
+   `verify:coverage`: `humanAttentionRegister.ts` no longer publishes the *What the agents are doing*
+   section (its plan closed and the handoff was deleted), but
+   `humanAttentionRegisterPage.render.test.tsx` still asserted that heading and the `read only` badge
+   only that section carried, so the suite was red on `main`. Root cause is the duplication: the test
+   restated section data it could read. It now loops `HUMAN_REGISTER_SECTIONS` for the headings and
+   counts the badges the data promises, so a section added or retired moves the assertion with it.
+   The failing suite on `main` was the red witness; the same file is green after the change.
+
 Re-proved at the same tip, by running it:
 
 - **IMP-604's rule, 12 cases executed against `parsePlanClaim`.** Slug label, no `kind`, no branch →
@@ -373,9 +382,8 @@ Re-proved at the same tip, by running it:
 - **The sibling landings' own suites** (`backupArchive`, `backupVault`, the growth-lab and
   pairing-matrix render tests) run green at this tip: 63 tests across 4 files.
 
-Full `verify:coverage` at this tip: 474 files green, 89.04% statements
-(46,211/51,894), 77.33% branches (38,765/50,127), 83.90% functions (9,089/10,833), 90.90% lines
-(42,784/47,064).
+Full `verify:coverage` after that fix: 474 files green, 89.04% statements (46,210/51,894),
+77.32% branches (38,760/50,127), 83.90% functions (9,089/10,833), 90.90% lines (42,784/47,064).
 
 Deferred, as product decisions: which species keeps a contested code when two saves race (the writer
 now refuses rather than sorts), and whether the editor should block the save visibly instead of leaving
