@@ -113,15 +113,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1568 TypeScript/TSX/CSS files, 259,686 lines.
-- **Tests:** 456 test files, 117,681 lines, run by Vitest.
-- **Module split:** 1568 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1497 content-specific modules.
+- **Source files:** 1569 TypeScript/TSX/CSS files, 259,869 lines.
+- **Tests:** 457 test files, 117,788 lines, run by Vitest.
+- **Module split:** 1569 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1498 content-specific modules.
 - **npm scripts:** 78 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1186 | 115,285 |
-| `src/components/` | 167 | 80,684 |
+| `src/domain/` | 1187 | 115,415 |
+| `src/components/` | 167 | 80,737 |
 | `src/storage/` | 37 | 19,784 |
 | `src/hooks/` | 65 | 17,840 |
 | `src/engine/` | 37 | 11,978 |
@@ -143,14 +143,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 2.4% |
 | Non-content features (`src/features/`) | 22 | 1.4% |
 | Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1186 | 75.6% |
+| Domain engines (`src/domain/`) | 1187 | 75.7% |
 | App composition (`src/app/`) | 37 | 2.4% |
 | Storage adapters (`src/storage/`) | 37 | 2.4% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 65 | 4.1% |
-| UI screens (`src/components/`) | 167 | 10.7% |
+| UI screens (`src/components/`) | 167 | 10.6% |
 | Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1568 | 100% |
+| **Total** | 1569 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
