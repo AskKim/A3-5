@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (550)
+## Logged Improvements (551)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3494,4 +3494,10 @@ Status:     active
 Id:         IMP-586
 Why:        Repair is the button a person presses when their data looks broken. A crash there is the worst possible answer: it neither fixes the gallery nor explains it, and the same click worked for everyone whose photos happened to carry timestamps.
 Changed:    `src/domain/dataHealthCheck.ts`, `src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts`, `src/domain/improvements/claims/IMP-586.json`, `src/domain/improvements/entries/imp-586.ts`, `src/domain/improvements/prose/imp-586.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-03 — The Full Sweep Drives The Launcher Instead Of Previewing It
+Id:         IMP-587
+Why:        The owner traced the sweep back to its definition commit and asked why the launcher it was written to call had been reduced to a lint and a dry-run;…
+Changed:    `AGENTS.md`, `docs/FULL_SWEEP_SKILL.md`, `prompts/preflight/uni/scripts/preflight-log.mjs`, `src/domain/improvements/entries/imp-587.ts`, `src/domain/improvements/prose/imp-587.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/rationales.ts`, `src/domain/improvements/claims/IMP-587.json`, `IMPROVEMENTS.md`
 Status:     active

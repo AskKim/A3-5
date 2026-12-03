@@ -113,14 +113,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1513 TypeScript/TSX/CSS files, 254,513 lines.
+- **Source files:** 1515 TypeScript/TSX/CSS files, 254,653 lines.
 - **Tests:** 394 test files, 101,053 lines, run by Vitest.
-- **Module split:** 1513 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1443 content-specific modules.
+- **Module split:** 1515 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1445 content-specific modules.
 - **npm scripts:** 77 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1160 | 113,063 |
+| `src/domain/` | 1162 | 113,168 |
 | `src/components/` | 139 | 78,201 |
 | `src/storage/` | 37 | 19,776 |
 | `src/hooks/` | 65 | 17,836 |
@@ -131,7 +131,7 @@ claim to be current.
 | `src/App.tsx/` | 1 | 1,662 |
 | `src/native/` | 1 | 1,192 |
 | `src/index.css/` | 1 | 582 |
-| `src/sw.ts/` | 1 | 265 |
+| `src/sw.ts/` | 1 | 300 |
 | `src/main.tsx/` | 1 | 88 |
 
 **Module split (generated).**
@@ -143,14 +143,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 2.4% |
 | Non-content features (`src/features/`) | 21 | 1.4% |
 | Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1160 | 76.7% |
+| Domain engines (`src/domain/`) | 1162 | 76.7% |
 | App composition (`src/app/`) | 37 | 2.4% |
 | Storage adapters (`src/storage/`) | 37 | 2.4% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 65 | 4.3% |
 | UI screens (`src/components/`) | 139 | 9.2% |
 | Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1513 | 100% |
+| **Total** | 1515 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1136,34 +1136,31 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 Every package in `package.json` is listed below with the reason it is there and the number of source files that name it. The install is `npm ci` from the committed lockfile; `.npmrc` sets `legacy-peer-deps=true`, `audit=false` and `fund=false`. The `workbox-build` override pins its `glob` dependency.
 
-### Runtime dependencies (13)
+### Runtime dependencies (8)
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
-| `@tailwindcss/vite` | `^4.3.5` | 2 | Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain. |
-| `@vitejs/plugin-react` | `^6.3.0` | 2 | JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform. |
 | `fflate` | `^0.8.3` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `^1.83.0` | 100 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
 | `react` | `^19.3.1` | 186 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 16 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 6 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
-| `vite` | `^8.4.0` | 6 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
-| `workbox-core` | `^7.4.1` | 2 | Service-worker helpers (`clientsClaim`) in the hand-written worker. |
 | `workbox-precaching` | `^7.4.1` | 2 | Precache of the built shell from `self.__WB_MANIFEST`, plus outdated-cache cleanup. |
-| `workbox-routing` | `^7.4.1` | 2 | Runtime route registration for the OCR engine cache and the navigation fallback. |
-| `workbox-strategies` | `^7.4.1` | 2 | `CacheFirst` for the OCR engine assets the app serves from its own origin. |
+| `workbox-routing` | `^7.4.1` | 2 | Runtime route registration for the navigation fallback and the two cache-first routes. |
 
-### Development dependencies (15)
+### Development dependencies (18)
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
+| `@tailwindcss/vite` | `^4.3.5` | 2 | Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain. |
 | `@testing-library/dom` | `^10.4.2` | 1 | DOM queries for the component test suite. |
 | `@testing-library/react` | `^16.3.3` | 1 | Renders real components under Vitest/jsdom. |
 | `@types/node` | `^26.6.11` | 2 | Node types for the build config and the `scripts/` gates. |
 | `@types/react` | `^19.3.0` | 1 | React type definitions. |
 | `@types/react-dom` | `^19.3.0` | 1 | React DOM type definitions. |
 | `@types/sql.js` | `^1.16.1` | 2 | Type definitions for the `sql.js` WASM API. |
+| `@vitejs/plugin-react` | `^6.3.0` | 2 | JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform. |
 | `@vitest/coverage-v8` | `^5.1.2` | 1 | V8 coverage provider behind `verify:coverage` and the coverage floors. |
 | `fake-indexeddb` | `^6.2.8` | 5 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
 | `jsdom` | `^31.0.1` | 0 | The DOM environment the component and hook suites run in. |
@@ -1171,6 +1168,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 0 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
+| `vite` | `^8.4.0` | 6 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 3 | The test runner for the 336 suites under `src/**/__tests__`. |
 
@@ -1317,10 +1315,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 482 entries and renders 429 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 483 entries and renders 430 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-03 | The Full Sweep Drives The Launcher Instead Of Previewing It |
 | 2026-12-03 | Repair Workspace Survives A Photo Row With No Timestamp |
 | 2026-12-02 | A Landing Merge That Drops Landed Files Fails The Gate |
 | 2026-12-02 | The Same-Entity Operation Order Is One Total Key |
@@ -1332,7 +1331,6 @@ The registry holds 482 entries and renders 429 contract-shaped, dated ledger ent
 | 2026-12-02 | The Receipt Batch Reader Keeps One Id-Only Path |
 | 2026-12-02 | The Calendar Client Ships With The App, And A Returning Tab Connects Silently |
 | 2026-12-02 | A Timed-Out Background Job Rejects Instead Of Hanging Forever |
-| 2026-12-02 | A Metadata-Only Save Keeps The Tag And Receipt Photo Previews |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 
