@@ -274,6 +274,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/components/CarrierTraitCombobox.tsx',
       'src/components/SearchableParentPicker.tsx',
       'src/components/ExternalImporterPanel.tsx',
+      'src/components/external-importer/useExternalImporterBindings.tsx',
       'src/App.tsx',
       'src/components/SettingsAndSyncScreen.tsx',
       'src/components/HomeSpeciesScreen.tsx',
@@ -297,7 +298,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['aria-activedescendant', 'stepEnabledComboboxIndex'],
       },
       {
-        filePath: 'src/components/ExternalImporterPanel.tsx',
+        filePath: 'src/components/external-importer/PlatformSpeciesSelector.tsx',
         requiredSubstrings: ['aria-activedescendant', 'stepEnabledComboboxIndex', 'speciesOptionRefs'],
       },
       {
@@ -870,6 +871,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       'src/domain/importers/csvColumnMapper.ts',
       'src/domain/importers/universalPedigreeImporter.ts',
       'src/components/ExternalImporterPanel.tsx',
+      'src/components/external-importer/useExternalImporterBindings.tsx',
       'src/domain/__tests__/resilienceAndUniversalImport.test.ts',
     ],
     invariants: [
@@ -886,12 +888,12 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['resolveCsvColumnAssignments', 'unresolvedParentLinks', 'csvTables'],
       },
       {
-        filePath: 'src/components/ExternalImporterPanel.tsx',
-        requiredSubstrings: [
-          'Download Starter CSV Template',
-          'handleCsvColumnSelectionChange',
-          'unresolvedParentLinks',
-        ],
+        filePath: 'src/components/external-importer/ArchiveStagingSection.tsx',
+        requiredSubstrings: ['Download Starter CSV Template'],
+      },
+      {
+        filePath: 'src/components/external-importer/ImportMappingSection.tsx',
+        requiredSubstrings: ['handleCsvColumnSelectionChange', 'unresolvedParentLinks'],
       },
     ],
   },

@@ -1,0 +1,42 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: the importer's title row: what platform is being imported and what it does.
+ * PART 2 — FOR AI / DEVELOPERS: header markup only; every value comes from the bindings slice.
+ */
+import {
+  FolderUp,
+} from 'lucide-react';
+import type {
+  ExternalImporterBindings,
+} from './useExternalImporterBindings';
+
+export type ExternalImporterHeaderProps = Pick<
+  ExternalImporterBindings,
+  | 'importer'
+>;
+export function ExternalImporterHeader(props: ExternalImporterHeaderProps) {
+  const { importer } = props;
+
+  return (
+    <>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <div className="inline-flex items-center gap-2">
+            <h2 className="font-display text-xl font-semibold">
+              External Platform Importer
+            </h2>
+            <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-semibold">
+              {importer.badge}
+            </span>
+          </div>
+          <p className="text-xs text-[var(--workspace-muted)] mt-1">
+            {importer.summary}
+          </p>
+        </div>
+        <FolderUp className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+      </div>
+    </>
+  );
+}

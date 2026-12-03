@@ -1,0 +1,712 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: every behaviour behind the importer, kept in one place so the sections stay presentational.
+ * PART 2 — FOR AI / DEVELOPERS: props, state, parsers, probes, locks and handlers returned as typed bindings.
+ */
+
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  readBlobAsArrayBuffer,
+} from '../../utils/es2018Shims';
+import {
+  analyzeWorkspaceAnimalConflicts,
+} from '../../domain/animalConflicts';
+import {
+  ImageOptimizationPresetId,
+} from '../../domain/imageOptimizationSpec';
+import {
+  AnimalConflictFieldKey,
+  buildInitialConflictSelections,
+  ConflictSelectionMap,
+  FieldResolutionChoice,
+  makeConflictSelectionKey,
+} from '../../domain/importers/conflictResolver';
+import {
+  makeCsvColumnOverrideKey,
+} from '../../domain/importers/csvColumnMapper';
+import {
+  buildStarterCsvTemplate,
+} from '../../domain/importers/csvStarterTemplate';
+import {
+  CsvColumnMappingSelection,
+  CustomSpeciesImportOverride,
+  PlatformImportPreview,
+  RawArchiveInput,
+} from '../../domain/importers/importerTypes';
+import {
+  getPlatformImporterById,
+  PLATFORM_IMPORTERS,
+} from '../../domain/importers/registry';
+import {
+  AnimalPhoto,
+  isSameSpecies,
+  PREDEFINED_SPECIES_PRESETS,
+} from '../../domain/models';
+import {
+  getImageOptimizerPort,
+  type BatchImportPhotoProgress,
+} from '../../app/ports/imageOptimizer';
+import {
+  parseExternalImportOffThread,
+} from '../../app/ports/offThreadWorkerClient';
+import {
+  formatReadableByteLimit,
+  MAX_CSV_TEXT_BYTES,
+  MAX_EXTERNAL_IMPORT_FILES,
+  MAX_EXTERNAL_IMPORT_TOTAL_BYTES,
+  MAX_ZIP_ARCHIVE_BYTES,
+  validateUploadFileSize,
+} from '../../domain/inputSanitization';
+import {
+  copyTextWithFallback,
+  downloadTextFile,
+} from '../../utils/webFileActions';
+import {
+  clampComboboxIndex,
+} from '../../utils/comboboxNav';
+import type {
+  ExternalImporterPanelProps,
+} from './externalImporterTypes';
+
+export type ExternalImporterBindings = ReturnType<typeof useExternalImporterBindings>;
+export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
+  const {
+    snapshot,
+    activeSpeciesName,
+    deviceCapabilityAssessment,
+    externalOcrPreview = null,
+    onClearExternalOcrPreview,
+    availablePlatformIds,
+    onCommitImport,
+  } = props;
+  const baseId = useId();
+  const platformImporters = availablePlatformIds
+    ? PLATFORM_IMPORTERS.filter((entry) => availablePlatformIds.includes(entry.id))
+    : PLATFORM_IMPORTERS;
+  const fallbackPlatformId = platformImporters[0]?.id ?? PLATFORM_IMPORTERS[0].id;
+  const [selectedPlatformId, setSelectedPlatformId] = useState<string>(fallbackPlatformId);
+  const [fallbackSpecies, setFallbackSpecies] = useState<string>(
+    activeSpeciesName || snapshot.settings.defaultSpecies || 'Rabbit'
+  );
+  const [speciesMenuOpen, setSpeciesMenuOpen] = useState<boolean>(false);
+  const [isFilteringSpecies, setIsFilteringSpecies] = useState<boolean>(false);
+  const [speciesActiveIndex, setSpeciesActiveIndex] = useState<number>(-1);
+
+  const [customSpeciesOverrides, setCustomSpeciesOverrides] = useState<
+    Record<string, CustomSpeciesImportOverride>
+  >({});
+  const [conflictSelections, setConflictSelections] = useState<ConflictSelectionMap>({});
+  const [expandedConflictIds, setExpandedConflictIds] = useState<Record<string, boolean>>({});
+  const [archiveOverrides, setArchiveOverrides] = useState<Record<string, boolean>>({});
+  const [showImportLifecycleList, setShowImportLifecycleList] = useState<boolean>(false);
+
+  const [stagedArchives, setStagedArchives] = useState<RawArchiveInput[]>([]);
+  const [parseError, setParseError] = useState<string | null>(null);
+  const [templateNotice, setTemplateNotice] = useState<string | null>(null);
+  const [csvColumnMapping, setCsvColumnMapping] = useState<
+    Record<string, CsvColumnMappingSelection>
+  >({});
+  const [createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked] =
+    useState<boolean>(true);
+  const [showDiagnostics, setShowDiagnostics] = useState<boolean>(false);
+  const [copiedReport, setCopiedReport] = useState<boolean>(false);
+  const [manualCopyDiagnostic, setManualCopyDiagnostic] = useState<boolean>(false);
+  const [isImporting, setIsImporting] = useState<boolean>(false);
+  const [importAndOptimizePhotos, setImportAndOptimizePhotos] = useState<boolean>(true);
+  const [importPreset, setImportPreset] = useState<ImageOptimizationPresetId>(
+    snapshot.settings.imageOptimizationPreset || 'balanced'
+  );
+  const [photoProgress, setPhotoProgress] = useState<BatchImportPhotoProgress | null>(null);
+  const [notePhotoFilenames, setNotePhotoFilenames] = useState<boolean>(false);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const speciesComboRef = useRef<HTMLDivElement | null>(null);
+  const speciesInputRef = useRef<HTMLInputElement | null>(null);
+  const speciesOptionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  // A hidden platform leaves the selector without a stale value: the first visible one takes over.
+  const activePlatformId = platformImporters.some((entry) => entry.id === selectedPlatformId)
+    ? selectedPlatformId
+    : fallbackPlatformId;
+  const importer = getPlatformImporterById(activePlatformId);
+
+  useEffect(() => {
+    if (snapshot.settings.imageOptimizationPreset) {
+      setImportPreset(snapshot.settings.imageOptimizationPreset);
+    }
+  }, [snapshot.settings.imageOptimizationPreset]);
+
+  // Close Default Species dropdown when clicking outside
+  useEffect(() => {
+    if (!speciesMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (
+        speciesComboRef.current &&
+        e.target instanceof Node &&
+        !speciesComboRef.current.contains(e.target)
+      ) {
+        setSpeciesMenuOpen(false);
+        setIsFilteringSpecies(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [speciesMenuOpen]);
+
+  // Build combined list of configured species + any predefined presets not currently in snapshot
+  const dropdownSpeciesOptions = useMemo(() => {
+    const list: Array<{
+      name: string;
+      subtitle: string;
+      isCustomConfigured: boolean;
+    }> = [];
+    const seen = new Set<string>();
+
+    for (const sp of snapshot.speciesProfiles) {
+      const key = sp.name.trim().toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const isPreset = PREDEFINED_SPECIES_PRESETS.some((p) => isSameSpecies(p.name, sp.name));
+      list.push({
+        name: sp.name,
+        subtitle: `${sp.maleLabel} · ${sp.femaleLabel} · ${sp.offspringLabel} · ${sp.gestationDays}d`,
+        isCustomConfigured: !isPreset,
+      });
+    }
+
+    for (const preset of PREDEFINED_SPECIES_PRESETS) {
+      const key = preset.name.trim().toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      list.push({
+        name: preset.name,
+        subtitle: `${preset.maleLabel} · ${preset.femaleLabel} · ${preset.offspringLabel} · ${preset.gestationDays}d`,
+        isCustomConfigured: false,
+      });
+    }
+
+    if (!isFilteringSpecies || !fallbackSpecies.trim()) {
+      return list;
+    }
+
+    const q = fallbackSpecies.trim().toLowerCase();
+    const matching = list.filter(
+      (item) =>
+        item.name.toLowerCase().includes(q) || item.subtitle.toLowerCase().includes(q)
+    );
+    const others = list.filter(
+      (item) =>
+        !item.name.toLowerCase().includes(q) && !item.subtitle.toLowerCase().includes(q)
+    );
+    return [...matching, ...others];
+  }, [snapshot.speciesProfiles, fallbackSpecies, isFilteringSpecies]);
+
+  const typedSpeciesIsBrandNew = useMemo(() => {
+    const clean = fallbackSpecies.trim();
+    if (!clean) return false;
+    const inConfigured = snapshot.speciesProfiles.some((sp) => isSameSpecies(sp.name, clean));
+    const inPresets = PREDEFINED_SPECIES_PRESETS.some((p) => isSameSpecies(p.name, clean));
+    return !inConfigured && !inPresets;
+  }, [fallbackSpecies, snapshot.speciesProfiles]);
+
+  const speciesDisplayOptions = useMemo(() => {
+    const items: Array<
+      | { kind: 'custom'; name: string }
+      | { kind: 'preset'; name: string; subtitle: string; isCustomConfigured: boolean }
+    > = [];
+    if (typedSpeciesIsBrandNew && fallbackSpecies.trim()) {
+      items.push({ kind: 'custom', name: fallbackSpecies.trim() });
+    }
+    for (const opt of dropdownSpeciesOptions) {
+      items.push({ kind: 'preset', ...opt });
+    }
+    return items;
+  }, [typedSpeciesIsBrandNew, fallbackSpecies, dropdownSpeciesOptions]);
+
+  useEffect(() => {
+    if (!speciesMenuOpen) {
+      setSpeciesActiveIndex(-1);
+      return;
+    }
+    setSpeciesActiveIndex((prev) => clampComboboxIndex(prev, speciesDisplayOptions.length));
+  }, [speciesMenuOpen, speciesDisplayOptions.length]);
+
+  useEffect(() => {
+    if (!speciesMenuOpen || speciesActiveIndex < 0) return;
+    speciesOptionRefs.current[speciesActiveIndex]?.scrollIntoView?.({ block: 'nearest' });
+  }, [speciesMenuOpen, speciesActiveIndex]);
+
+  const handleStageFiles = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    setParseError(null);
+    try {
+      const stagedCount = stagedArchives.length;
+      if (stagedCount + fileList.length > MAX_EXTERNAL_IMPORT_FILES) {
+        setParseError(
+          `You can stage up to ${MAX_EXTERNAL_IMPORT_FILES} import files at once to protect mobile memory.`
+        );
+        return;
+      }
+
+      let cumulativeBytes = stagedArchives.reduce((sum, item) => sum + item.bytes.byteLength, 0);
+      for (let i = 0; i < fileList.length; i++) {
+        const f = fileList[i];
+        const isZip = f.name.toLowerCase().endsWith('.zip');
+        const check = validateUploadFileSize(
+          f.name,
+          f.size,
+          isZip ? MAX_ZIP_ARCHIVE_BYTES : MAX_CSV_TEXT_BYTES,
+          isZip ? 'an import .ZIP archive' : 'an import table / pedigree file'
+        );
+        if (!check.ok) {
+          setParseError(check.error);
+          return;
+        }
+        cumulativeBytes += f.size;
+        if (cumulativeBytes > MAX_EXTERNAL_IMPORT_TOTAL_BYTES) {
+          setParseError(
+            `Combined staged files exceed the ${formatReadableByteLimit(MAX_EXTERNAL_IMPORT_TOTAL_BYTES)} mobile memory limit. Stage fewer or smaller files.`
+          );
+          return;
+        }
+      }
+
+      const additions: RawArchiveInput[] = [];
+      for (let i = 0; i < fileList.length; i++) {
+        const f = fileList[i];
+        const buf = await readBlobAsArrayBuffer(f);
+        additions.push({
+          fileName: f.name,
+          bytes: new Uint8Array(buf),
+        });
+      }
+      onClearExternalOcrPreview?.();
+      setStagedArchives((prev) => {
+        const next = [...prev];
+        for (const add of additions) {
+          const dupIdx = next.findIndex((x) => x.fileName === add.fileName);
+          if (dupIdx >= 0) next[dupIdx] = add;
+          else next.push(add);
+        }
+        return next;
+      });
+    } catch (err: unknown) {
+      // The staging tray's error line shows this; nothing else needs recording.
+      setParseError(err instanceof Error ? err.message : 'Could not read selected archive file(s).');
+    }
+  };
+
+  const [archivePreview, setArchivePreview] = useState<PlatformImportPreview | null>(null);
+  const [previewParseError, setPreviewParseError] = useState<string | null>(null);
+  const [isParsingArchive, setIsParsingArchive] = useState(false);
+  const parseRequestSeqRef = useRef(0);
+
+  useEffect(() => {
+    if (externalOcrPreview?.key) {
+      setStagedArchives([]);
+      setCsvColumnMapping({});
+      setConflictSelections({});
+      setArchiveOverrides({});
+      setParseError(null);
+    }
+  }, [externalOcrPreview?.key]);
+
+  useEffect(() => {
+    const reqId = ++parseRequestSeqRef.current;
+    if (stagedArchives.length === 0) {
+      setArchivePreview(null);
+      setPreviewParseError(null);
+      setIsParsingArchive(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsParsingArchive(true);
+    setPreviewParseError(null);
+
+    void parseExternalImportOffThread(importer.id, stagedArchives, snapshot, {
+      fallbackSpeciesName: fallbackSpecies.trim() || 'Rabbit',
+      customSpeciesOverrides,
+      appendDeferredImageFilenamesToNotes: notePhotoFilenames,
+      csvColumnMapping:
+        Object.keys(csvColumnMapping).length > 0 ? csvColumnMapping : undefined,
+      createPlaceholderAncestorsForUnlinked: createPlaceholdersForUnlinked,
+    })
+      .then((parsed) => {
+        if (cancelled || parseRequestSeqRef.current !== reqId) return;
+        setArchivePreview(parsed);
+        setPreviewParseError(null);
+      })
+      .catch((err: unknown) => {
+        if (cancelled || parseRequestSeqRef.current !== reqId) return;
+        setArchivePreview(null);
+        setPreviewParseError(
+          err instanceof Error ? err.message : 'Failed to unpack or parse archive.'
+        );
+      })
+      .finally(() => {
+        if (!cancelled && parseRequestSeqRef.current === reqId) {
+          setIsParsingArchive(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    stagedArchives,
+    importer.id,
+    snapshot,
+    fallbackSpecies,
+    customSpeciesOverrides,
+    notePhotoFilenames,
+    csvColumnMapping,
+    createPlaceholdersForUnlinked,
+  ]);
+
+  const preview = stagedArchives.length > 0 ? archivePreview : externalOcrPreview?.preview ?? null;
+  const effectiveParseError = parseError || previewParseError;
+
+  // Seed default choices for any newly detected preexisting animal contradictions without clobbering user picks
+  useEffect(() => {
+    if (!preview || preview.conflicts.length === 0) {
+      return;
+    }
+    const defaults = buildInitialConflictSelections(preview.conflicts);
+    setConflictSelections((prev) => {
+      const next: ConflictSelectionMap = { ...defaults };
+      for (const [key, val] of Object.entries(prev)) {
+        if (key in next) {
+          next[key] = val;
+        }
+      }
+      return next;
+    });
+    setExpandedConflictIds((prev) => {
+      const next = { ...prev };
+      preview.conflicts.forEach((c, idx) => {
+        if (next[c.animalId] === undefined) {
+          // Auto-expand all when <= 5 conflicts, or the first 2 when larger
+          next[c.animalId] = preview.conflicts.length <= 5 || idx < 2;
+        }
+      });
+      return next;
+    });
+  }, [preview]);
+
+  const rawStagedPhotoBytes = useMemo(() => {
+    if (!preview) return 0;
+    return preview.stagedPhotos.reduce((acc, p) => acc + p.bytes.byteLength, 0);
+  }, [preview]);
+
+  const totalContradictingFieldsCount = useMemo(() => {
+    if (!preview) return 0;
+    return preview.conflicts.reduce((acc, c) => acc + c.contradictions.length, 0);
+  }, [preview]);
+
+  const previewDataIntegritySummary = useMemo(() => {
+    if (!preview || preview.animals.length === 0) return null;
+    const incomingIds = new Set(preview.animals.map((a) => a.id));
+    const combined = new Map(snapshot.animals.map((a) => [a.id, a]));
+    for (const a of preview.animals) {
+      combined.set(a.id, a);
+    }
+    const summaries = analyzeWorkspaceAnimalConflicts(Array.from(combined.values()));
+    let dupCount = 0;
+    let sexMismatchCount = 0;
+    for (const summary of summaries.values()) {
+      if (!summary.hasActiveConflict) continue;
+      const involvesImport =
+        incomingIds.has(summary.animalId) ||
+        summary.duplicateTattooPeers.some((p) => incomingIds.has(p.peer.id)) ||
+        (summary.sireSexMismatch ? incomingIds.has(summary.sireSexMismatch.parent.id) : false) ||
+        (summary.damSexMismatch ? incomingIds.has(summary.damSexMismatch.parent.id) : false);
+      if (!involvesImport) continue;
+      if (summary.activeKinds.includes('duplicate_tattoo')) dupCount++;
+      if (summary.activeKinds.includes('parent_sex_mismatch')) sexMismatchCount++;
+    }
+    if (dupCount === 0 && sexMismatchCount === 0) return null;
+    return { dupCount, sexMismatchCount };
+  }, [preview, snapshot.animals]);
+
+  const updateCustomSpeciesField = (
+    speciesName: string,
+    patch: Partial<CustomSpeciesImportOverride>
+  ) => {
+    const key = speciesName.trim().toLowerCase();
+    setCustomSpeciesOverrides((prev) => ({
+      ...prev,
+      [key]: {
+        ...(prev[key] || {}),
+        ...patch,
+      },
+    }));
+  };
+
+  const setFieldChoice = (
+    animalId: string,
+    field: AnimalConflictFieldKey,
+    choice: FieldResolutionChoice
+  ) => {
+    setConflictSelections((prev) => ({
+      ...prev,
+      [makeConflictSelectionKey(animalId, field)]: choice,
+    }));
+  };
+
+  const setAllChoicesForAnimal = (animalId: string, target: 'existing' | 'incoming') => {
+    if (!preview) return;
+    const found = preview.conflicts.find((c) => c.animalId === animalId);
+    if (!found) return;
+    setConflictSelections((prev) => {
+      const next = { ...prev };
+      for (const item of found.contradictions) {
+        next[makeConflictSelectionKey(animalId, item.field)] = target;
+      }
+      return next;
+    });
+  };
+
+  const setAllChoicesBulk = (target: 'existing' | 'incoming') => {
+    if (!preview) return;
+    setConflictSelections((prev) => {
+      const next = { ...prev };
+      for (const c of preview.conflicts) {
+        for (const item of c.contradictions) {
+          next[makeConflictSelectionKey(c.animalId, item.field)] = target;
+        }
+      }
+      return next;
+    });
+  };
+
+  const copiedReportTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copiedReportTimerRef.current !== null) {
+        clearTimeout(copiedReportTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyDiagnostic = async () => {
+    if (!preview) return;
+    const mode = await copyTextWithFallback(preview.schemaDiagnosticReport);
+    if (mode !== 'unsupported') {
+      setManualCopyDiagnostic(false);
+      setCopiedReport(true);
+      if (copiedReportTimerRef.current !== null) {
+        clearTimeout(copiedReportTimerRef.current);
+      }
+      copiedReportTimerRef.current = setTimeout(() => {
+        copiedReportTimerRef.current = null;
+        setCopiedReport(false);
+      }, 2500);
+      return;
+    }
+    setCopiedReport(false);
+    setManualCopyDiagnostic(true);
+  };
+
+  const handleDownloadStarterCsvTemplate = async () => {
+    setParseError(null);
+    setTemplateNotice(null);
+    try {
+      const targetSpecies =
+        fallbackSpecies.trim() || activeSpeciesName || snapshot.settings.defaultSpecies || 'Rabbit';
+      const template = buildStarterCsvTemplate(targetSpecies, snapshot.speciesProfiles);
+      await downloadTextFile(template.filename, template.content, 'text/csv;charset=utf-8');
+      setTemplateNotice(
+        `Downloaded ${template.filename} with standard columns (${template.headers.slice(0, 11).join(', ')}) and 3 linked sample rows. Fill it out in Excel or Google Sheets, then upload it using Universal Pedigree / Spreadsheets.`
+      );
+    } catch (err: unknown) {
+      // The template notice under the staging controls carries the failure to the owner.
+      setParseError(
+        err instanceof Error ? err.message : 'Could not download Starter CSV Template.'
+      );
+    }
+  };
+
+  const handleCsvColumnSelectionChange = (
+    entryPath: string,
+    header: string,
+    autoMatchedField: string,
+    nextValue: string
+  ) => {
+    const key = makeCsvColumnOverrideKey(entryPath, header);
+    setCsvColumnMapping((prev) => {
+      const next = { ...prev };
+      if (nextValue === '') {
+        if (autoMatchedField) {
+          next[key] = '__ignore__';
+        } else {
+          delete next[key];
+        }
+      } else if (nextValue === autoMatchedField) {
+        delete next[key];
+      } else {
+        next[key] = nextValue as CsvColumnMappingSelection;
+      }
+      return next;
+    });
+  };
+
+  const handleCommit = async () => {
+    if (!preview || isImporting) return;
+    setIsImporting(true);
+    setParseError(null);
+    try {
+      let optimizedPhotos: AnimalPhoto[] = [];
+      if (importAndOptimizePhotos && preview.stagedPhotos.length > 0) {
+        setPhotoProgress({
+          completed: 0,
+          total: preview.stagedPhotos.length,
+          savedBytesSoFar: 0,
+        });
+        const batchResult = await getImageOptimizerPort().optimizeStagedImporterPhotos(
+          preview.stagedPhotos,
+          importPreset,
+          (prog) => setPhotoProgress(prog)
+        );
+        optimizedPhotos = batchResult.photos;
+      }
+
+      const previewToCommit: PlatformImportPreview =
+        Object.keys(archiveOverrides).length > 0
+          ? {
+              ...preview,
+              animals: preview.animals.map((a) =>
+                a.id in archiveOverrides ? { ...a, archived: archiveOverrides[a.id] } : a
+              ),
+            }
+          : preview;
+
+      await onCommitImport(previewToCommit, optimizedPhotos, conflictSelections);
+      setStagedArchives([]);
+      setCsvColumnMapping({});
+      setConflictSelections({});
+      setArchiveOverrides({});
+      setShowImportLifecycleList(false);
+      setShowDiagnostics(false);
+      onClearExternalOcrPreview?.();
+    } catch (err: unknown) {
+      // The commit bar and preview error line surface the failed import; the lock is released in finally.
+      setParseError(
+        err instanceof Error ? err.message : 'Failed while optimizing or importing archive data.'
+      );
+    } finally {
+      setPhotoProgress(null);
+      setIsImporting(false);
+    }
+  };
+
+  const hasImportableRecords = Boolean(
+    preview &&
+      (preview.animals.length > 0 ||
+        preview.stagedPhotos.length > 0 ||
+        preview.breedings.length > 0 ||
+        preview.careLogs.length > 0 ||
+        preview.cages.length > 0 ||
+        preview.tasks.length > 0)
+  );
+
+  return {
+    snapshot,
+    activeSpeciesName,
+    deviceCapabilityAssessment,
+    externalOcrPreview,
+    onClearExternalOcrPreview,
+    availablePlatformIds,
+    onCommitImport,
+    baseId,
+    platformImporters,
+    fallbackPlatformId,
+    selectedPlatformId,
+    setSelectedPlatformId,
+    fallbackSpecies,
+    setFallbackSpecies,
+    speciesMenuOpen,
+    setSpeciesMenuOpen,
+    isFilteringSpecies,
+    setIsFilteringSpecies,
+    speciesActiveIndex,
+    setSpeciesActiveIndex,
+    customSpeciesOverrides,
+    setCustomSpeciesOverrides,
+    conflictSelections,
+    setConflictSelections,
+    expandedConflictIds,
+    setExpandedConflictIds,
+    archiveOverrides,
+    setArchiveOverrides,
+    showImportLifecycleList,
+    setShowImportLifecycleList,
+    stagedArchives,
+    setStagedArchives,
+    parseError,
+    setParseError,
+    templateNotice,
+    setTemplateNotice,
+    csvColumnMapping,
+    setCsvColumnMapping,
+    createPlaceholdersForUnlinked,
+    setCreatePlaceholdersForUnlinked,
+    showDiagnostics,
+    setShowDiagnostics,
+    copiedReport,
+    setCopiedReport,
+    manualCopyDiagnostic,
+    setManualCopyDiagnostic,
+    isImporting,
+    setIsImporting,
+    importAndOptimizePhotos,
+    setImportAndOptimizePhotos,
+    importPreset,
+    setImportPreset,
+    photoProgress,
+    setPhotoProgress,
+    notePhotoFilenames,
+    setNotePhotoFilenames,
+    fileInputRef,
+    speciesComboRef,
+    speciesInputRef,
+    speciesOptionRefs,
+    activePlatformId,
+    importer,
+    dropdownSpeciesOptions,
+    typedSpeciesIsBrandNew,
+    speciesDisplayOptions,
+    handleStageFiles,
+    archivePreview,
+    setArchivePreview,
+    previewParseError,
+    setPreviewParseError,
+    isParsingArchive,
+    setIsParsingArchive,
+    parseRequestSeqRef,
+    preview,
+    effectiveParseError,
+    rawStagedPhotoBytes,
+    totalContradictingFieldsCount,
+    previewDataIntegritySummary,
+    updateCustomSpeciesField,
+    setFieldChoice,
+    setAllChoicesForAnimal,
+    setAllChoicesBulk,
+    copiedReportTimerRef,
+    handleCopyDiagnostic,
+    handleDownloadStarterCsvTemplate,
+    handleCsvColumnSelectionChange,
+    handleCommit,
+    hasImportableRecords,
+  };
+}

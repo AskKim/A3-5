@@ -58,7 +58,7 @@
         "src/domain/improvements/entries/imp-609.ts",
         "src/domain/improvements/prose/imp-609.ts"
       ],
-      "reason": "That entry carried this branch's own claim token for IMP-609, and origin/main had meanwhile landed IMP-609 for another branch (`buffy/breeding`, token bbc4f133). Keeping both would leave two entries for one id and fail verify:improvements, so the module was renumbered to IMP-612 in the same landing (the claim and entry for IMP-612 land in the following commit) rather than restored."
+      "reason": "That entry carried this branch's own claim token for IMP-609, and origin/main had meanwhile landed IMP-609 for another branch (`buffy/breeding`, token bbc4f133). Keeping both would leave two entries for one id and fail verify:improvements, so the module was renumbered to IMP-612 in this landing rather than restored."
     },
     {
       "merge": "3cd11c1e9a0a375a6ee7600ef65d3767cc0391ca",
@@ -66,7 +66,7 @@
         "src/domain/calendarImportSettings.ts",
         "src/domain/__tests__/calendarImportSettings.test.ts"
       ],
-      "reason": "That merge kept the pre-fix copy, which is the silent revert this pass found: the guard landed in 5a0dae26 and the files came back without it at 55a5adbf. Restoring from f7893235 would re-introduce the data-loss bug, so the correct content is 5a0dae26's, restored in b2860d17 with the IMP-612 test."
+      "reason": "That merge kept the pre-fix copy, which is the silent revert this pass found: the guard landed in 5a0dae26 and the files came back without it at 55a5adbf. Restoring from f7893235 would re-introduce the data-loss bug, so the correct content is 5a0dae26's, re-applied with the IMP-612 test in this landing."
     }
   ]
 }

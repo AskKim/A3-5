@@ -89,19 +89,20 @@ describe('species code lookups', () => {
     expect(speciesCodeFor(withSpeciesCalendarCode(lower, 'Rabbit', 'GOA'), 'rabbit')).toBe('GOA');
   });
 
-  it('keeps the existing code when the new one belongs to another species', () => {
-    // The page warns "Used by X" as the keeper types, so a save of a taken code must not also drop
-    // the code the species already had: measured, `Rabbit: RAB` + save `GOA` (Goat's) left no
-    // Rabbit entry at all.
-    const two = normalizeCalendarImportSettings({ speciesCodes: { Rabbit: 'RAB', Goat: 'GOA' } });
-    expect(withSpeciesCalendarCode(two, 'Rabbit', 'GOA').speciesCodes).toEqual({ Rabbit: 'RAB', Goat: 'GOA' });
-    expect(withSpeciesCalendarCode(two, 'Rabbit', 'goa').speciesCodes).toEqual({ Rabbit: 'RAB', Goat: 'GOA' });
-    expect(withSpeciesCalendarCode(two, 'Aardvark', 'RAB').speciesCodes).toEqual({ Rabbit: 'RAB', Goat: 'GOA' });
-  });
-
   it('sets and clears a code through the helper the editor saves with', () => {
     const withGoat = withSpeciesCalendarCode(settings, 'Goat', 'g1');
     expect(withGoat.speciesCodes).toEqual({ Goat: 'G1', Rabbit: 'RAB' });
     expect(withSpeciesCalendarCode(withGoat, 'Goat', '').speciesCodes).toEqual({ Rabbit: 'RAB' });
   });
+  it('keeps the existing code when the new one belongs to another species', () => {
+    // Saving a code the page already marks *Used by Goat* used to delete Rabbit's own code and then
+    // refuse the new one, so the keeper lost a code they never asked to clear.
+    const coded = normalizeCalendarImportSettings({ speciesCodes: { Rabbit: 'RAB', Goat: 'GOA' } });
+    const kept = { Rabbit: 'RAB', Goat: 'GOA' };
+    expect(withSpeciesCalendarCode(coded, 'Rabbit', 'GOA').speciesCodes).toEqual(kept);
+    expect(withSpeciesCalendarCode(coded, 'Rabbit', 'goa').speciesCodes).toEqual(kept);
+    expect(withSpeciesCalendarCode(coded, 'Sheep', 'GOA').speciesCodes).toEqual(kept);
+    expect(speciesCodeFor(withSpeciesCalendarCode(coded, 'Rabbit', 'G1'), 'Rabbit')).toBe('G1');
+  });
+
 });
