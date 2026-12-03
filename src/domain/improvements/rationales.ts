@@ -3839,4 +3839,18 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The review is where a keeper decides what is true, so the all-entries toggle and the confirmed-only match counters are asserted as the behaviour that keeps an unconfirmed guess out of the record.',
   'IMP-595#src/components/SettingsAndSyncScreen.tsx#1':
     'The codes are the only thing the importer cannot infer, so the settings section must name them and save through the one helper that keeps them unique.',
+  'IMP-599#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/IncomingFileBridge.kt#1':
+    'The bounded loop is the only thing standing between an exported-activity `content://` stream and an `OutOfMemoryError` or ANR, which `catch (Exception)` cannot intercept; `stream.readBytes()` must never come back.',
+  'IMP-599#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt#1':
+    'The debug gate has to live at the panel entry point, because the 5-corner tap, the bridge message and the exported diagnostics shortcut all reach it.',
+  'IMP-599#src/domain/shareTargetIntake.ts#1':
+    'The origin decision has to run before the body is read and before anything is parked, or a drive-by POST still reaches the restore prompt; the bounded body keeps a chunked upload from buffering past the cap.',
+  'IMP-599#src/sw.ts#1':
+    'The intake can only tell the OS share sheet from a cross-site page if the worker hands it its own origin; without this the refusal degrades to accepting everything.',
+  'IMP-599#src/features/backup-vault/portableVault.ts#1':
+    'Every archive reader goes through the pre-inflate caps; a raw `unzipSync` inflates a zip bomb before the checksum that would reject it ever runs.',
+  'IMP-599#src/domain/p2pSyncProtocol.ts#1':
+    'The verification code must stay derived from the fingerprints the handshake used, which is what makes a substituted pairing code show different strings on the two devices.',
+  'IMP-599#src/components/SchedulerGantt.tsx#1':
+    'A derivation nobody displays protects nothing: the code has to be on screen beside the pairing controls for the two humans to compare.',
 };

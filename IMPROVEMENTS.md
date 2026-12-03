@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (561)
+## Logged Improvements (562)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3560,4 +3560,10 @@ Status:     active
 Id:         IMP-596
 Why:        The decomposition row listed DevelopmentScreen as the next 2,000+ component, and it was the only one whose regions were already separated by comments rather than entangled state: four workspaces behind a tab switcher, a header, a telemetry…
 Changed:    `src/components/DevelopmentScreen.tsx`, `src/components/development/DevelopmentHeader.tsx`, `src/components/development/HostTelemetryStrip.tsx`, `src/components/development/CapabilityMatrix.tsx`, `src/components/development/ConsoleWorkspaceTabs.tsx`, `src/components/development/StorageWorkspace.tsx`, `src/components/development/RuntimeSyncWorkspace.tsx`, `src/components/development/LogsSupportWorkspace.tsx`, `src/components/development/MaintenanceWorkspace.tsx`, `src/components/development/developmentTypes.ts`, `src/components/development/runtimeBrowserMatrix.ts`, `src/components/__tests__/developmentPanels.render.test.tsx`, `src/components/__tests__/runtimeBrowserMatrix.test.ts`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-596.json`, `src/domain/improvements/entries/imp-596.ts`, `src/domain/improvements/prose/imp-596.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Shell, Share Inbox, Vault Reader And LAN Pairing Bound What They Accept
+Id:         IMP-599
+Why:        The previous security runs had read the native bridge, the Markdown renderer and the P2P codec, and left one finding open because it needed a product decision.…
+Changed:    `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/IncomingFileBridge.kt`, `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt`, `src/domain/shareTargetIntake.ts`, `src/sw.ts`, `src/features/backup-vault/portableVault.ts`, `src/features/backup-vault/__tests__/portableVaultCaps.test.ts`, `src/domain/p2pSyncProtocol.ts`, `src/components/SchedulerGantt.tsx`, `src/domain/__tests__/p2pPairingSas.test.ts`, `src/components/__tests__/schedulerGanttLan.render.test.tsx`, `src/domain/__tests__/shareTargetIntake.test.ts`, `src/__tests__/serviceWorker.test.ts`, `src/app/ports/__tests__/incomingFilePort.test.ts`, `docs/plans/handoff-security-followup.yaml`, `prompts/preflight/uni/reports/security-audit-deep.md`, `src/domain/improvements/claims/IMP-599.json`, `src/domain/improvements/entries/imp-599.ts`, `src/domain/improvements/prose/imp-599.ts`, `IMPROVEMENTS.md`
 Status:     active
