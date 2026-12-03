@@ -41,7 +41,7 @@ export const IMP_291: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/components/SettingsAndSyncScreen.tsx',
+      filePath: 'src/components/settings-sync/useSettingsSyncBindings.tsx',
       requiredSubstrings: [
         "const calendarModuleEnabled = isAppRouteEnabled('ics-calendar')",
         "const peerSyncModuleEnabled = isAppRouteEnabled('p2p-sync')",

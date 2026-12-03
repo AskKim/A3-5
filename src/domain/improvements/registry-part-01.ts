@@ -50,7 +50,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['backupStatus', 'recordBackupExport'],
       },
       {
-        filePath: 'src/components/SettingsAndSyncScreen.tsx',
+        filePath: 'src/components/settings-sync/BackupInstallShortcutsSection.tsx',
         requiredSubstrings: ['backupStatus', "onOpenImportExportHub('backup')"],
       },
     ],
