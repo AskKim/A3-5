@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (553)
+## Logged Improvements (554)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3512,4 +3512,10 @@ Status:     active
 Id:         IMP-589
 Why:        A thousand-fold weight error and a silently truncated row are both invisible in the imported table: the herd looks complete and the numbers look plausible, and only a person who already knows the animal notices.
 Changed:    `src/features/csv-importer/csvParser.ts`, `src/engine/codecs/archiveAndCsvUtils.ts`, `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`, `src/domain/improvements/claims/IMP-589.json`, `src/domain/improvements/entries/imp-589.ts`, `src/domain/improvements/prose/imp-589.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-03 — Cloud Quota Errors Are Quota Phrases And Peer Messages Must Speak A Known Version
+Id:         IMP-590
+Why:        A permissions problem that reads as "your drive is full" pauses sync and starts deleting old backups, a message from a newer phone gets applied under the old rules, and a mistyped pairing code reports a developer error at the exact moment…
+Changed:    `src/domain/cloudAppFolderSync.ts`, `src/engine/primitives/genericSync.ts`, `src/domain/p2pSyncProtocol.ts`, `src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts`, `src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts`, `src/domain/improvements/claims/IMP-590.json`, `src/domain/improvements/entries/imp-590.ts`, `src/domain/improvements/prose/imp-590.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
 Status:     active

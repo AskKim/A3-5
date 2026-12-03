@@ -19,8 +19,11 @@ deleted by rule, so this page is where the campaign's memory has to live.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-03, rescan cycle — every number below was re-run on the tree this commit
-lands on, and every path it names was checked against that tree.
+**Last-Edited:** 2026-12-03, rescan cycle (networking surface: cloud HTTP classification, peer-wire
+version gating, pairing-code errors) — every number below was re-run on the tree this commit lands
+on, and every path it names was checked against that tree. The two most recent cycles before this one
+covered CSV import/export numerics, quote handling, weight units, the archive/pedigree entry point
+and the precache/chunk counts, so this cycle did not re-drive them.
 
 Every row below was produced by running code on the tip named in the row, not by reading and hoping.
 A row that says "reviewed" was read line by line with the specific arm in mind; a row that says a
@@ -55,8 +58,8 @@ that tree in the same cycle. A later tip invalidates the numbers, not the comman
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
 | Chunk graph | `npm run verify:chunks` (after `build`) | PASS — no new circular chunk import, every bundle budget held |
 | Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 151/151 precache entries, 120/120 chunks; the OCR payload stays out of the release build and a stub replaces its code |
-| Improvement registry | `npm run verify:improvements` | PASS — 553/553 improvements across 761 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
-| Entry claims | `npm run verify:entries` | PASS — 485 per-file entries, index and README current |
+| Improvement registry | `npm run verify:improvements` | PASS — 554/554 improvements across 763 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
+| Entry claims | `npm run verify:entries` | PASS — 486 per-file entries, index and README current |
 | Prompt invariants | `npm run verify:prompts` (inside gates) | PASS — 32/32 |
 | Plans | `npm run verify:plans` | PASS — 7 open plan files, each hold reconciled with its claim |
 
@@ -78,12 +81,14 @@ npm run build && npm run verify:chunks && npm run verify:hidden-omission
 | IMP-586 | *Repair workspace* survives a photo row with no timestamp: the Cover Photo sort defaults `sortOrder` and `createdAt` instead of throwing `undefined.localeCompare`, so the repair completes on the corrupt rows it exists for. | `src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts` |
 | IMP-589 | CSV import reads a lone dot triplet as a decimal (`1.234` was 1234) and refuses a file that ends inside a quoted field instead of importing the rest of the line as one cell; the engine weight parser reads a grouping comma (`1,234 lbs` was 454 g). | `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts` |
 | IMP-588 | Date arithmetic refuses a non-finite day offset: `addDaysIso` returned the literal string `NaN-NaN-NaN`, which passed every `if (!iso)` guard and was stored as a real due date; it now answers `''`, the same "no date" a missing base date gets. | `src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts` |
+| IMP-590 | A cloud 403 whose body merely contained the word "space" ("Workspace not found", "namespace not found") was classified as a storage-quota failure, which pauses automated sync and schedules pruning of older cloud backups; the hint is now `storage space` / `out of space`. A peer wire payload declaring a protocol kind this app does not speak is refused instead of applied as if it were v1, and a mistyped pairing code reports the pairing-code message instead of `Unexpected token …`. | `src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts`, `src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts` |
 
 Each witness asserts the fixed behaviour through the real exported function, so reverting its fix
 turns it red; the landing cycle ran it red first and green after. `src/storage/localSyncChannels.ts`
-(583), `src/engine/primitives/genericSync.ts` (584), `src/domain/dataHealthCheck.ts` (586) and
-`src/domain/models.ts` (588, one guard in `addDaysIso`) are the only production files those fixes
-touched.
+(583), `src/engine/primitives/genericSync.ts` (584 and the wire-kind/parse guard of 590),
+`src/domain/dataHealthCheck.ts` (586), `src/domain/models.ts` (588, one guard in `addDaysIso`),
+`src/domain/cloudAppFolderSync.ts` and `src/domain/p2pSyncProtocol.ts` (590) are the only production
+files those fixes touched.
 
 IMP-585 (*A Landing Merge That Drops Landed Files Fails The Gate*) is a sibling chat's guard, listed
 here only so the registry count reads correctly — it is not this campaign's fix.
@@ -124,6 +129,11 @@ here only so the registry count reads correctly — it is not this campaign's fi
 | File ending inside a quoted field (`parseCsvTable` and the engine `parseDelimitedTable`) | A two-column table whose second row opens a quote and stops, with and without a trailing newline, and the same truncation behind a title preamble; near misses: a closed quoted field holding a delimiter, a doubled quote, the embedded-newline name, and a file that ends mid-row with no open quote | Both parsers now throw `... ends inside a quoted field opened on row N: add the closing quote or remove it.` where they used to return the plausible row `{name: 'abc,1', id: ''}` with the delimiter swallowed into the cell; all four near misses import exactly as before, and the archive importer's existing try/catch turns the throw into its per-file warning |
 | Grouped weight through the non-CSV importer (`parseFlexibleWeightToGrams`, `src/engine/codecs/archiveAndCsvUtils.ts`) | `1,234 lbs`, `1,234.5 lbs`, `12,5 kg`, `1.234 lbs`, `8.5 lbs`, `8 lbs 4 oz`, `3850 g`, `42 kg` | Was 454 g for a 1,234 lb animal and 12,000 g for 12.5 kg; now 559,733 g and 12,500 g, with the unambiguous forms unchanged — the same grouping rule the CSV number parser uses. The dot case was already correct here (560 g), so IMP-589's dot defect was CSV-only |
 | CSV export → import round-trip for weight (downstream of the numeric change) | Exported a 560 g animal with `exportAnimalsCsv`, read the weight cell, and re-imported the whole CSV through `createAnimalCsvSchemaConfig` | The cell is the human `1 lb 4 oz` and re-import stores 567 g: a pre-existing 7 g drift from the display format, unchanged by this cycle and listed as a lead below rather than widened into it |
+| Cloud HTTP classification (`classifyCloudHttpResponse`, `src/domain/cloudAppFolderSync.ts`) | Every status the comment names plus the boundaries: 200, 299, 302, 401, 403 with bodies `storageQuotaExceeded`, `Workspace not found`, `namespace not found`, `insufficientPermissions`, `Insufficient Permission`, 409, 429, 503, 507, each with and without `isWriteOperation` | **Defect, landed as IMP-590.** The `space` hint matched "workspace" and "namespace", so a permissions or not-found 403 answered `quota_exceeded_403` with `isQuotaBreakerTrigger: true` — the trigger that pauses automated sync and prunes older cloud backups. Now only `storage space` / `out of space` (plus the existing `quota`, `space`-free limit phrases, `storage full`, `exceeded`) count; 507, 401, the write fallback and the scope deny are unchanged |
+| Peer wire kind (`parseP2pWireOrDeltaPayload`, `src/engine/primitives/genericSync.ts`) | A payload declaring `pedigree-p2p-delta-v9`, an unrelated `kind` carrying `operations`, this app's own `pedigree-p2p-delta-v1` packet, a real `pedigree-delta-v1` file (`format`, not `kind`), a bare operations array, an ack packet, a foreign ack version, garbage JSON, and the operation ceiling at and one past | **Defect, landed as IMP-590.** The parser only compared `kind` to the ack kind, so a foreign version or an unrelated kind was parsed and applied under v1 rules; a kind the caller does not list now throws `/valid Pedigree P2P or delta outbox message/`. Delta files, bare arrays, acks and the 100,000-operation ceiling behave exactly as before |
+| Pairing-code errors (`decodeP2pSignalToken`) | A valid `CP-LAN1:` offer envelope round-trip, `!!!not-base64!!!`, `CP-LAN1:@@@…`, truncated JSON, `{}`, `{"v":2…}`, empty input | **Defect, landed as IMP-590.** The shape check existed but the `JSON.parse` did not, so a corrupt code surfaced `Unexpected token '!', …`; the base64/UTF-8/parse steps now sit in one try/catch that raises `/Invalid LAN P2P pairing code/`. The empty-input message and the `v`/`type`/`sdp` checks are unchanged |
+| Archive inspector photo bytes (`estimateDataUrlByteLength`, `computePhotoPayloadBytes` in `src/domain/archiveInspector.ts`) | Read the accounting arm by arm: `storedBytes > 0` wins, otherwise the data URL's base64 payload × 3/4, otherwise 0; compared with the earlier decoded-byte probe (overstates a padded payload by at most 2 bytes) | **Not a defect.** The preferred source is the real stored size, and the fallback errs high by at most the padding — the safe side for a storage figure. No change |
+| Exporter parent columns (`src/domain/exporters/registry.ts`) | Read the animal and breeding row builders against their headers: `Sire_ID`/`Sire` and `Dam_ID`/`Dam` | **Not a defect.** Both exporters write the id and the name in separate columns, resolving the name through `animalById`; a dangling parent leaves the id visible with a blank name rather than inventing one. The remaining exporter questions (BOM, empty herd, archived-only herd) stay open below |
 | The verifiers themselves (`verify:merge-integrity`, `verify:improvements`, `verify:entries`) | Pointed each at a deliberately broken input, then restored the file and ran it again | All three failed with a named cause and exit 1: a `mustExist` path that is not in the tree (`restored path is missing from the tree: src/domain/__tests__/thisFileDoesNotExist.ts`), one edited ledger line (`1 freshness drift(s) between IMPROVEMENTS.md and src/domain/improvementRegistry.ts`), a deleted claim (`imp-586.ts has no claim`) and a mismatched claim token (`imp-588.ts does not carry the token of claims/IMP-588.json`); each returned PASS on the restored tree |
 
 ### The `hiddenAuditBuild` episode: retired, then restored by `main`
@@ -144,8 +154,8 @@ here only so the registry count reads correctly — it is not this campaign's fi
 
 ### Still open, and the next entry points
 
-Nothing below has been driven yet; each is a candidate for one cycle, proved by running the exported
-function rather than reading it.
+Nothing below has been driven to a verdict yet; each is a candidate for one cycle, proved by running
+the exported function rather than reading it.
 
 - **The concurrent-field conflict rule (probe executed, decision still open)** —
   `mergeDeltaOperations` in `src/domain/syncOutbox/merge.ts`. Every branch has now been driven (see
@@ -178,14 +188,24 @@ function rather than reading it.
   this cycle, unchanged by IMP-589). An exact grams column on export, preferred on import, would make
   the round-trip lossless; neither side is wrong alone, so it is a format change to decide on rather
   than a defect to patch quietly.
-- **P2P envelope validation** — `src/domain/p2pSyncProtocol.ts`. Try a foreign protocol version, an
-  empty payload, a message for another workspace and a repeated nonce.
-- **Cloud folder reconciliation** — `src/domain/cloudAppFolderSync.ts`. The question is whether a
-  stale in-memory snapshot can win over a newer remote file.
-- **Exporters beyond escaping** — `src/domain/exporters/` and `src/domain/csvExport.ts`: parent-name
-  resolution from `sireId`/`damId`, the UTF-8 BOM, an empty herd and an archived-only herd.
-- **Archive inspector byte accounting** — `estimateDataUrlByteLength` and `computePhotoPayloadBytes`
-  in `src/domain/archiveInspector.ts` against real data URLs with and without `storedBytes`.
+- **Closed this cycle (networking):** *P2P envelope validation (the version/kind half)*, which landed as IMP-590
+  with the wire-kind row above, and the pairing-code message beside it. Re-prove with
+  `npx vitest run src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts` (6 tests). Still not
+  driven on that surface: a message addressed to another workspace (the wire packet carries no
+  workspace id, so this is a design question, not a check) and a repeated nonce.
+- **Owner decision: what a 403 on a write with no permission wording means** —
+  `classifyCloudHttpResponse` in `src/domain/cloudAppFolderSync.ts`. With the "space" false positive
+  fixed, a write that answers 403 with no permission tokens is still classified as a quota failure
+  (`quota_exceeded_403`) and trips the breaker, because Google Drive reports a full drive that way and
+  the alternative is retrying a write that will never succeed. Measured both ways: the write fallback
+  trips the breaker for an empty body (pauses sync, protects local edits), while a non-write 403 with
+  the same body does not. Whether a write should pause all sync or only the upload is a product call.
+- **Cloud folder reconciliation** — `src/domain/cloudAppFolderSync.ts`. Still open, now narrower: the
+  403 classification is fixed; the untouched question is whether a stale in-memory snapshot can win
+  over a newer remote file. Drive it through `normalizeCloudSyncPersistedState` and the merge planner
+  rather than by reading.
+- **Exporters beyond escaping** — `src/domain/exporters/` and `src/domain/csvExport.ts`: the parent
+  columns are cleared above; the UTF-8 BOM, an empty herd and an archived-only herd are still open.
 - **Chunk and precache budgets** move whenever prose is added to a record: re-record only the growth a
   real change caused, with `npx tsx scripts/verify-chunk-graph.ts --write-budget`, and name the merge
   and the delta in the commit message. Never re-record to turn a red check green.
@@ -196,11 +216,13 @@ function rather than reading it.
 ### How to re-verify this page's own claims
 
 ```bash
-npm run verify:improvements   # the nine records above must still be listed and intact (553/553)
-npm run verify:entries        # every entry's claim token still pairs with its claim (485 entries)
+npm run verify:improvements   # the ten records above must still be listed and intact (554/554)
+npm run verify:entries        # every entry's claim token still pairs with its claim (486 entries)
 npm run verify:gates          # no gate regressed while a row was re-worded (36 chained gates)
 npx vitest run src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts \
-  src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts
+  src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts \
+  src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts \
+  src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts
 npx vitest run src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts \
   src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts \
   src/storage/__tests__/workerTimeoutRejectsJob.test.ts \
@@ -235,6 +257,11 @@ git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-588#'
 git show origin/main:src/features/csv-importer/csvParser.ts | grep -c 'ends inside a quoted field'     # 1
 git show origin/main:src/engine/codecs/archiveAndCsvUtils.ts | grep -c 'ends inside a quoted field'    # 1
 git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-589#'                     # 4
+git show origin/main:src/domain/cloudAppFolderSync.ts | grep -c "includes('storage space')"         # 1
+git show origin/main:src/domain/cloudAppFolderSync.ts | grep -c "includes('space')"                # 0
+git show origin/main:src/engine/primitives/genericSync.ts | grep -c 'options.deltaKinds.includes'  # 1
+git show origin/main:src/domain/p2pSyncProtocol.ts | grep -c 'deltaKinds: \[PEDIGREE_P2P_DELTA_KIND\]'  # 1
+git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-590#'                     # 5
 ```
 
 **A landing merge can also revert this page itself.** At `5149762e` on 2026-12-03 `origin/main`'s copy

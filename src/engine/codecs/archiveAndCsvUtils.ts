@@ -673,7 +673,7 @@ export function parseFlexibleWeightToGrams(
 
   // A comma is a grouping mark only when it groups exactly three digits (`1,234`); otherwise it is
   // the decimal mark a European export writes (`12,5`). Before this, the number pattern stopped at
-  // the comma, so `1,234 lbs` parsed as 1 lb — 454 g stored for a 1,234 lb animal (IMP-589).
+  // the comma, so `1,234` parsed as 1 — a thousandth of the stated measure (IMP-589).
   const numMatch = s.match(/-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+,\d+|-?\d+(?:\.\d+)?/);
   if (!numMatch) return 0;
   const token = numMatch[0];
