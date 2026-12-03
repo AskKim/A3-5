@@ -993,28 +993,6 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The header owns the console title and the back-to-settings control, so the old brand cannot reappear in the shell while the header still renders the current one.',
   'IMP-061#src/components/development/ConsoleWorkspaceTabs.tsx#1':
     'The workspace switcher owns the tab labels, so renaming a workspace is one edit in one file rather than a sweep across the console.',
-  'IMP-596#src/components/development/DevelopmentHeader.tsx#1':
-    'The header keeps the engine badge, the schema version, the back-to-settings control, the three hub links and the Open All Sections toggle in one place, so collapsing and reopening the console stays a single control.',
-  'IMP-596#src/components/development/HostTelemetryStrip.tsx#1':
-    'The telemetry strip keeps the tier assessment, storage headroom, database footprint and the network/update/outbox counters visible together; it is the first thing an operator reads when the console opens.',
-  'IMP-596#src/components/development/CapabilityMatrix.tsx#1':
-    'The permanent non-closeable tier matrix keeps its data attribute and its comparison table, so the reference cannot be dropped from the console while the shell still compiles.',
-  'IMP-596#src/components/development/ConsoleWorkspaceTabs.tsx#1':
-    'The switcher keeps rendering a segmented control with its accessible label, so the four workspaces stay one navigable set rather than a row of loose buttons.',
-  'IMP-596#src/components/development/StorageWorkspace.tsx#1':
-    'The storage workspace keeps the quota pre-flight probe, the persistence lock, the OPFS inspector and canary, the prior-use sentinel and the collection footprint together, because they are read as one story about how much room the workspace really has.',
-  'IMP-596#src/components/development/RuntimeSyncWorkspace.tsx#1':
-    'The runtime workspace keeps the connectivity governor and everything it feeds — clock skew, update policy, the feature matrix, the live handles and the sync outbox — in one panel, so a sync report is not spread across files.',
-  'IMP-596#src/components/development/LogsSupportWorkspace.tsx#1':
-    'The logs workspace keeps the support panel, the validated manual trigger and the seeding tool together: recording a breadcrumb and reproducing the problem are one workflow.',
-  'IMP-596#src/components/development/MaintenanceWorkspace.tsx#1':
-    'The maintenance workspace keeps mounting the existing DestructiveResetLab rather than copying its phrase gates, so the armed-reset rules still have one owner.',
-  'IMP-596#src/components/development/developmentTypes.ts#1':
-    'The screen props and the live-handle snapshot type live here, not in the screen, so the panels can name their slices with Pick<> without importing the screen back into a cycle.',
-  'IMP-596#src/components/development/runtimeBrowserMatrix.ts#1':
-    'The fourteen-signal matrix stays a pure function of the probes, so a new signal is one row in one place rather than a second list inside the panel.',
-  'IMP-596#src/components/DevelopmentScreen.tsx#1':
-    'The screen imports its workspaces from development/ and no longer carries their markup, which is what makes it a composition shell instead of the console itself.',
   'IMP-061#src/domain/developmentGuardrails.ts#1':
     'Pure TypeScript developer console tab registry, 15-subunit collapsible state helpers, and 20-collection snapshot footprint calculator must remain DOM-free.',
   'IMP-061#src/storage/storageProbes.ts#1':
