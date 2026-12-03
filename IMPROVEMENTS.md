@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (578)
+## Logged Improvements (579)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3662,4 +3662,10 @@ Status:     active
 Id:         IMP-614
 Why:        A gate that answers "clean" when it audited nothing is worse than a red gate: it teaches the next run to trust a silence it never earned.
 Changed:    `scripts/lib/merge-integrity.ts`, `src/domain/__tests__/mergeIntegrityAudit.test.ts`, `src/domain/improvements/claims/IMP-614.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — A Missing Merge-Audit Cutoff Is A Failure, Not A Skip
+Id:         IMP-615
+Why:        A settings mistake must not look like a clean history: otherwise the run that thinks it proved main proved nothing, and the loss it was meant to catch stays invisible.
+Changed:    `scripts/lib/merge-integrity.ts`, `src/domain/__tests__/mergeIntegrityAudit.test.ts`, `src/domain/improvements/claims/IMP-615.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
 Status:     active

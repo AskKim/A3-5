@@ -4096,4 +4096,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The token pair is the whole fix: one proves the ref is resolved before the range is used, the other that the failure is spoken as a SKIP naming what could not be audited.',
   'IMP-614#src/domain/__tests__/mergeIntegrityAudit.test.ts#1':
     'The test name is the defect in one line — a ref that cannot be read must be named, not reported as a clean pass over zero merges.',
+  'IMP-615#scripts/lib/merge-integrity.ts#1':
+    'The pair pins both halves of the fix: the message names the unresolvable cutoff, and it states that the merge audit never ran — the difference between a skip and a pass.',
+  'IMP-615#src/domain/__tests__/mergeIntegrityAudit.test.ts#1':
+    'The test name is the contract it holds: a full clone with a cutoff that does not resolve must fail, not skip to a pass.',
 };
