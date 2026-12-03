@@ -46,6 +46,21 @@ const CODE_CLASS =
   'rounded bg-[var(--workspace-subtle)] px-1 py-0.5 font-mono text-[0.92em] text-[var(--workspace-ink)]';
 const LINK_CLASS = 'text-[var(--workspace-sage)] underline underline-offset-2 break-words';
 
+/**
+ * The link targets the operator pages may produce: an `https`/`http` address, a `mailto` address, an
+ * app-root path (`/docs/x`) or an in-page fragment. These documents are agent-editable text, so a
+ * target outside this set — `javascript:`, `data:`, `vbscript:`, `file:`, a protocol-relative
+ * `//host` — renders as text instead of an `href`. The CSP does not cover this: `script-src 'self'`
+ * stops a `javascript:` navigation from executing, but nothing stops a link that walks the page
+ * away from the app or hands a `data:` document to the browser.
+ */
+const SAFE_LINK_TARGET = /^(?:https?:\/\/[^\s]+|mailto:[^\s]+|\/(?!\/)[^\s]*|#[^\s]+)$/i;
+
+function safeLinkTarget(raw: string): string {
+  const candidate = raw.trim();
+  return SAFE_LINK_TARGET.test(candidate) ? candidate : '';
+}
+
 function renderInline(text: string, keyBase: string): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
   let cursor = 0;
@@ -68,9 +83,10 @@ function renderInline(text: string, keyBase: string): React.ReactNode[] {
       nodes.push(<em key={key}>{renderInline(token.slice(1, -1), key)}</em>);
     } else {
       const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token);
-      if (link) {
+      const href = link ? safeLinkTarget(link[2]) : '';
+      if (link && href) {
         nodes.push(
-          <a key={key} href={link[2]} target="_blank" rel="noreferrer noopener" className={LINK_CLASS}>
+          <a key={key} href={href} target="_blank" rel="noreferrer noopener" className={LINK_CLASS}>
             {link[1]}
           </a>
         );

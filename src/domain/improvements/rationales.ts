@@ -25,6 +25,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The sweep contract and the launcher were written in one commit, and the blanket 'never auto-fix' left the launcher's own ledger and reports with no legal writer, which is how a sweep came to lint a machine it never drove. Naming the record as output, and the probe as a pre-check rather than the run, is what keeps the rule honest without forbidding the run it describes.",
   'IMP-585#scripts/verify-merge-integrity.ts#1':
     'A merge that keeps one parent tree while recording the other deletes files nobody removed; the audit has to read both parents and the merge base, or the loss looks like an intended deletion.',
+  'IMP-585#scripts/verify-merge-integrity.ts#2':
+    'A merge can drop work without deleting anything: it keeps the branch copy of a file the other side changed, so the file is present, no delete diff names it, and the loss only shows up as a file that never gains the other side\u2019s edits. The leg asks `git diff` which of the one-sided changes the merge does not carry, and `regeneratedPaths` keeps rebuilt renders out of it.',
   'IMP-585#scripts/merge-integrity.json#1':
     'The restored paths are what make the loss concrete: the gate can stay honest in a shallow clone only because it asks about the exact files a landing has already eaten.',
   'IMP-585#vite.config.ts#1':

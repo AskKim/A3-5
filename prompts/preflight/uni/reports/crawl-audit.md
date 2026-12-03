@@ -295,3 +295,39 @@ SEVERITY: crit=0 high=1 med=1 low=0 info=0
 - Live crawl (`200`-serving origin, cold curl, 404-on-miss) BLOCKED — no deployed origin reachable from this container.
 
 SEVERITY: crit=0 high=1 med=1 low=0 info=0
+
+## Re-check | 2026-12-03T13:25:00Z | freebuff | freebuff/c6d4b256055330dd8245c665 @ 0.1.0-alpha.3
+
+SCORE: 92 -> 92
+ISSUES: 1 (crit=0 high=1 med=0 low=0)
+CRAWLER VIEW: text=729 h1=1
+URL SPACE: sitemap=12 screens=20
+
+[HIGH] Search Console / Bing verification and sitemap submission still have no evidence in the tree; human-only, tracked as HUM-11 (unchanged).
+[FIXED] The `/A3-5/` base mismatch recorded earlier today is closed: `verify:site-identity --base="/A3-5/"` now exits 0 — 12 canonicals, 12 sitemap URLs, `robots.txt` and the `404.html` redirect all agree on `https://askkim.github.io/A3-5/`.
+[PASS] `npm run build -- --base="/A3-5/"` exit 0; `verify:indexability` PASS — 12 pages, 300+ characters and 7+ anchors each, JSON-LD parses, no reachable artifact above 100 KB outside JS/CSS.
+[PASS] `dist/robots.txt` carries the sitemap URL; `dist/404.html` is `noindex`; `manifest.webmanifest` keeps `id`/`scope`/`start_url` at `./`; 4 JSON-LD blocks parse (WebApplication, WebSite, WebPage, BreadcrumbList).
+[PASS] Crawl-trap scan: no non-page artifact above 50 KB in `dist/`.
+[INFO] 12 of the 20 `ROUTE_TITLES` screens are separately indexable; the other 8 live behind Settings/Admin cards and are query-param screens, not separate URLs.
+[INFO] Live crawl BLOCKED — no deployed origin is reachable from this container and no browser exists here.
+
+## Verdict
+
+FLAG (flagged=1 unresolved=1)
+
+## Inventory
+
+See the Re-check block above and the round register earlier in this file.
+
+## Unresolved
+
+| Item | Owner action that closes it |
+|---|---|
+| Search Console / Bing verification + sitemap submission (HUM-11) | Verify both properties, submit the sitemap, record the URL count and date here |
+| Live crawl of the deployed origin | Run from a host with network access to the live URL and a browser for the rendered half |
+
+## Files Changed
+
+`prompts/preflight/uni/reports/crawl-audit.md`
+
+SEVERITY: crit=0 high=1 med=0 low=0 info=0
