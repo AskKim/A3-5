@@ -628,7 +628,12 @@ describe('PedigreeBridge native channels and browser fallbacks', () => {
     expect(diagnostics(bridge)).toContain('REJECTED_UNTRUSTED_ORIGIN');
     bridge.handleIncomingNativeMessage('{not json');
     bridge.handleIncomingNativeMessage({});
-    expect(bridge.getDiagnosticEvents()).toHaveLength(1);
+    // Each refusal is recorded, and none of the three reaches a handler.
+    expect(diagnostics(bridge)).toEqual([
+      'REJECTED_UNTRUSTED_ORIGIN',
+      'MALFORMED_NATIVE_ENVELOPE',
+      'MALFORMED_NATIVE_ENVELOPE',
+    ]);
   });
 
   it('delivers an incoming file to every listener and reports an incomplete envelope', () => {
