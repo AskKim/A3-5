@@ -9,8 +9,10 @@ permissions:
   contents: read
 
 concurrency:
+  # Same reason as `ci.yml`: this workflow runs on every push, so on `main` a flat `true` killed
+  # each run at the next landing and left no completed guardrail run to read.
   group: guardrails-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   validate-guardrails:
