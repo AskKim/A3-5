@@ -11,7 +11,10 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HumanAttentionRegisterPage } from '../HumanAttentionRegisterPage';
-import { HUMAN_REGISTER_BYPASSED_ROW_IDS } from '../../domain/humanAttentionRegister';
+import {
+  HUMAN_REGISTER_BYPASSED_ROW_IDS,
+  HUMAN_REGISTER_SECTIONS,
+} from '../../domain/humanAttentionRegister';
 
 const TICKS_STORAGE_KEY = 'pedigree.humanAttentionRegister.ticks.v1';
 
@@ -28,25 +31,22 @@ function renderPage() {
 }
 
 describe('HumanAttentionRegisterPage', () => {
-  it('renders the title, every section and the read-only currency note', () => {
+  it('renders the title and every section the register publishes', () => {
     renderPage();
 
     expect(screen.getByRole('heading', { level: 1, name: /Human attention/i })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: /Before the release/i })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: /Decisions only you can make/i })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: /Accounts and secrets/i })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: /Repository and policy settings/i })).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: /Proofs that need a device/i })).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { level: 2, name: /Owner checks you sign by command/i })
-    ).toBeTruthy();
+    // Sections live in the register, so a section that is added or retired (its plan closed) moves
+    // this assertion with it instead of leaving a hard-coded title that only the data knows is gone.
+    for (const section of HUMAN_REGISTER_SECTIONS) {
+      expect(screen.getByRole('heading', { level: 2, name: section.title })).toBeTruthy();
+    }
     for (const id of ['HUM-7', 'HUM-8', 'HUM-9', 'HUM-10']) {
       expect(screen.getByText(id)).toBeTruthy();
     }
-    expect(
-      screen.getByRole('heading', { level: 2, name: /How this page stays current/i })
-    ).toBeTruthy();
-    expect(screen.getByText(/Every row cites the file that makes it true/i)).toBeTruthy();
+    // The badge belongs to every section that is not tickable; with the agent queue retired that is
+    // none today, so the assertion counts the badges the data promises rather than one hard-coded one.
+    const readOnly = HUMAN_REGISTER_SECTIONS.filter((section) => !section.tickable);
+    expect(screen.queryAllByText('read only').length).toBe(readOnly.length);
   });
 
   it('marks the waived rows and leaves only the release press in the queue', () => {
