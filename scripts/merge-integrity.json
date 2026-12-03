@@ -53,6 +53,10 @@
     {
       "merge": "549ce46c0db2a9e6e49dd96e7c17e328f6317515",
       "reason": "This merge carries main's intended retirement of the superseded hidden-audit build test (57d3a16): the other side deleted the file deliberately, and its replacement devHmrClientStub.test.ts is pinned in mustExist."
+    },
+    {
+      "merge": "e236b0b7bfce2b8bb0f569e6bdbd58746e57b104",
+      "reason": "IMP-586 was claimed by two chats in the same minute and the older claim landed first, so this branch's own imp-586 entry/prose — never on main — were renamed to IMP-587 inside this merge. The id moved; no landed file was lost."
     }
   ]
 }

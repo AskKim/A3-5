@@ -17,7 +17,7 @@ import {
 } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { dirname } from 'node:path';
-import { nextMissingStepId, phaseStatus, sweepStatus } from './sweep-status.mjs';
+import { nextMissingStepId, phaseStatus, sweepStatus, trackOf } from './sweep-status.mjs';
 import { anchorSummary, phaseAScopeHash, retiredStepIds } from './state-facts.mjs';
 import { signItemsOfStep } from './human-ack.mjs';
 
@@ -92,6 +92,75 @@ if (status === 'completed' && step?.human_signoff && !humanSignoff) {
       'queued for the owner in docs/HUMAN_ACK.md. Pass --human-signoff "<who/how>" only when the ' +
       'checks below were actually done in this run.'
   );
+}
+
+// Read-only planning half for a sweep that drives the launcher instead of previewing it: the
+// remaining sweep-track steps in phase order, with the prompt and report each one owns. Writes
+// nothing and takes no lock, so it can be re-read at any point in the run. `--dry-run` on
+// preflight-run-context.mjs previews the environment; this previews the work.
+if (args.includes('--plan')) {
+  const planPlatform = getArg('--platform') ?? 'freebuff';
+  const state = (() => {
+    try {
+      return JSON.parse(readFileSync('docs/handoff-state.json', 'utf8'));
+    } catch {
+      return null;
+    }
+  })();
+  const steps = manifestSteps();
+  const retired = new Set(retiredStepIds(state ?? {}));
+  const done = new Set(
+    (state?.history ?? [])
+      .filter(
+        (entry) =>
+          entry &&
+          entry.status === 'completed' &&
+          entry.branch === state.active_branch &&
+          entry.version === state.target_version
+      )
+      .map((entry) => entry.step_id)
+  );
+  const ordered = ['A', 'B'].flatMap((phaseName) =>
+    steps.filter(
+      (candidate) =>
+        trackOf(candidate) === 'preflight' &&
+        candidate.phase === phaseName &&
+        !retired.has(candidate.id) &&
+        (candidate.runners ?? []).includes(planPlatform)
+    )
+  );
+  const remaining = ordered.filter((candidate) => !done.has(candidate.id));
+  console.log(
+    JSON.stringify(
+      {
+        ok: true,
+        read_only: true,
+        platform: planPlatform,
+        branch: state?.active_branch ?? null,
+        version: state?.target_version ?? null,
+        next: remaining[0]
+          ? {
+              id: remaining[0].id,
+              phase: remaining[0].phase,
+              file: `prompts/preflight/uni/${remaining[0].file}`,
+              report: remaining[0].report ? `prompts/preflight/uni/${remaining[0].report}` : null,
+            }
+          : null,
+        remaining: remaining.length,
+        completed: ordered.length - remaining.length,
+        total: ordered.length,
+        steps: remaining.map((candidate) => ({
+          id: candidate.id,
+          phase: candidate.phase,
+          file: `prompts/preflight/uni/${candidate.file}`,
+          report: candidate.report ? `prompts/preflight/uni/${candidate.report}` : null,
+        })),
+      },
+      null,
+      2
+    )
+  );
+  process.exit(0);
 }
 
 if (!stepId || !['completed', 'failed', 'skipped'].includes(status) || !PLATFORMS.includes(platform)) {
