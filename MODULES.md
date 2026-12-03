@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1535
+- **Total Non-Test Source Modules:** 1547
 - **Reusable Framework (non-content-specific):** 71 (4.6%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1464 (95.4%)
-  - Domain Engines (`src/domain/`): 1180
+- **Content-Specific Modules:** 1476 (95.4%)
+  - Domain Engines (`src/domain/`): 1182
   - App Composition & Configs (`src/app/`): 37
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 140
+  - UI Screens & Modals (`src/components/`): 150
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -122,9 +122,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1464)
+## 2. Content-Specific Modules (1476)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (1180)
+### Domain Engines & Compatibility Facades (`src/domain/`) (1182)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -671,6 +671,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-593.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-594.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-595.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-596.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/granularity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-001.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1232,6 +1233,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/prose/imp-593.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-594.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-595.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-596.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/rationales.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/registry-part-01.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1469,7 +1471,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (140)
+### Content-Specific UI Screens & Modals (`src/components/`) (150)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1497,7 +1499,17 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/ColoredGenotypeDisplay.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ColorGeneticsNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CrashErrorBoundary.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/development/CapabilityMatrix.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/development/ConsoleWorkspaceTabs.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/development/DestructiveResetLab.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/development/DevelopmentHeader.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/development/developmentTypes.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/development/HostTelemetryStrip.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/development/LogsSupportWorkspace.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/development/MaintenanceWorkspace.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/development/runtimeBrowserMatrix.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/development/RuntimeSyncWorkspace.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/development/StorageWorkspace.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/DevelopmentErrorBoundary.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/DevelopmentScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/developmentScreenStoreProps.ts` | Content-specific React screen, panel, or modal component. |
