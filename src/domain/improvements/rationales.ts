@@ -3831,4 +3831,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Home is the first screen of the day, so its card order, agenda horizon and every alert are asserted as the cards and sentences the breeder acts on.',
   'IMP-594#src/components/__tests__/breedingScreenResiduals.render.test.tsx#1':
     'A breeding record becomes a litter, so the quick-typed dam, the shared carrier warning and the milestone restore are asserted as the dates and warnings the breeder signs off on.',
+  'IMP-595#src/domain/calendarImportSettings.ts#1':
+    'Two species sharing a code would make every imported entry ambiguous, so the pattern, the upper-casing, the one-owner rule and the names the rest of the app already stores are the contract this file keeps.',
+  'IMP-595#src/domain/calendarImportMatching.ts#1':
+    'Hand-typed and dictated titles are the normal case, so the entry point, the tolerant verb set and the suggestion path must survive a misspelt verb and a near-miss name without dropping the entry.',
+  'IMP-595#src/components/CalendarImportModal.tsx#1':
+    'The review is where a keeper decides what is true, so the all-entries toggle and the confirmed-only match counters are asserted as the behaviour that keeps an unconfirmed guess out of the record.',
+  'IMP-595#src/components/SettingsAndSyncScreen.tsx#1':
+    'The codes are the only thing the importer cannot infer, so the settings section must name them and save through the one helper that keeps them unique.',
 };
