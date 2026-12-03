@@ -40,7 +40,7 @@ left dark in either.
 
 ## Unreachable by design
 
-Eleven lines at the 2026-12-02 merged tip (statement counts from the full 372-file run). Every row
+Ten lines at the 2026-12-03 merged tip (statement counts from the full 457-file run). Every row
 below is a guard, a defensive branch or an early return whose owning call sites already exclude the
 state that would take it. None of them is a missing test.
 
@@ -49,7 +49,6 @@ state that would take it. None of them is a missing test.
 | Line | Code | Why no honest caller reaches it |
 | --- | --- | --- |
 | 306 | `return \`${patternPrefix}Red / Orange\`` in the non-extension (ee) rabbit red branch | `w` here is always a token from the `W` locus, whose alleles are `W`/`w`. Every reachable value is consumed earlier: `ww` → 301, `_`-bearing (`W_`, `w_`, `__`) → 302, and `WW`/`Ww` start with `W` → 303. Only an allele outside the locus definition could fall through, and `parseGenotypeString` rejects those. |
-| 1073 | `return a1 <= a2 ? …` when `!locusDef` | `normalizePairWithSpec` is called from `parseGenotypeString`, `setLocusInGenotypeString` and `inferHiddenAlleles`, and each resolves `locusDef` from the species spec and returns/skips before the call when the locus is unknown — an unknown locus key is dropped by `setLocusInGenotypeString` (measured: writing locus `Z` for Cat returns an empty string and stores nothing). |
 | 1575 | `return false` in `parentHasAllele` | Call sites are guarded by `sire &&` / `dam &&` and by `a1 !== '_'` / `a2 !== '_'`, so the pair and the allele are always present and real. |
 | 1585 | `return false` in `parentCanSupplyAllele` | Same call-site guards: only reached with an existing parent's pair and a non-`_` allele. |
 | 1595 | `return false` in `parentFullyKnownWithout` | Same: `getAnimalPairsForSpecies` always returns a pair for every spec locus, so the `!pair` arm cannot fire for a parent that exists, and the allele is non-`_` at every call site. |
