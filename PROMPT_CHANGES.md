@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 33
+- **Active Prompt Trackers:** 34
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (34)
+## Logged Prompt Revisions (35)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -558,4 +558,19 @@ Status:     active
 **Recovery Playbook if Broken or Overwritten:**
 1. Recreate `FREEBUFF.md` beside `GEMINI.md`: the one-verdict verification rule first, then the runner sections, then the shared non-negotiables copied from `AGENTS.md`.
 2. Restore the pointer in `AGENTS.md` section 1 and the `FREEBUFF.md` row in `docs/agent/AGENT_READING_MAP.md` section 2, re-measured with `wc -c`.
+3. Run `npm run rules:load`, `npm run regen:ledgers`, `npm run verify:agent-config` and `npm run verify:prompts` after any edit here.
+
+## FREEBUFF 2026-12-03c — The Freebuff Page Pins Its Runner Rules And Points At The Live Path
+Prompt:     FREEBUFF.md @ 3e1f8f6d
+Why:        The first Freebuff page carried its runner rules in prose the gate never read: the five-minute cap, the sandbox reset, the single Cloud browser and the secrets route could all be deleted in a tidy-up with every check green.…
+Changed:    `FREEBUFF.md` now names GitHub Pages from `release` as the live site and `npm run sites:stage` as an optional publish path only; it names `cloud_git` for push, since a bare `git push` has no credentials, the refused-push recovery (`git commit --no-edit` concludes a hook-left merge, plan files under `docs/plans/` are…
+Status:     active
+
+**Protected Invariants:**
+- `FREEBUFF.md` must contain `Verified: PASS`, `background process type is unavailable`, `never by a name pattern`, `Cloud browser panel is the only browser`, `Settings → Project settings → Secrets`, `cloud_git`, `never the shipping route`, `--require-tip` — *These are the runner-only rules: the one-verdict report, the five-minute shell, the sandbox reset, the single browser, the secrets route, the real git tool, the live path and the…*
+- `FREEBUFF.md` must contain `prompts/master_system_prompt.md`, `AGENTS.md`, `npm run rules:load` — *The page is reached only through `AGENTS.md` §1, so it has to send the session back to the three binding documents and the command that loads them.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the eight pinned runner lines in `FREEBUFF.md` first, then the shared non-negotiables, copied from `AGENTS.md` rather than paraphrased.
+2. Keep the row in `docs/agent/AGENT_READING_MAP.md` §2 stating the page's measured bytes and that it is reached through a pointer, not auto-loaded.
 3. Run `npm run rules:load`, `npm run regen:ledgers`, `npm run verify:agent-config` and `npm run verify:prompts` after any edit here.

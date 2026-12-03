@@ -80,6 +80,15 @@ describe('species code lookups', () => {
     expect(speciesClaimingCode(settings, '')).toBeNull();
   });
 
+  it('clears a code stored under another spelling of the same species', () => {
+    // A workspace restored from a v1 backup stores `rabbit` while the editor saves `Rabbit`; the
+    // reader is case-insensitive, so a write that is not loses the save on clear.
+    const lower = normalizeCalendarImportSettings({ speciesCodes: { rabbit: 'RAB' } });
+    expect(withSpeciesCalendarCode(lower, 'Rabbit', '').speciesCodes).toEqual({});
+    expect(withSpeciesCalendarCode(lower, 'Rabbit', 'GOA').speciesCodes).toEqual({ Rabbit: 'GOA' });
+    expect(speciesCodeFor(withSpeciesCalendarCode(lower, 'Rabbit', 'GOA'), 'rabbit')).toBe('GOA');
+  });
+
   it('sets and clears a code through the helper the editor saves with', () => {
     const withGoat = withSpeciesCalendarCode(settings, 'Goat', 'g1');
     expect(withGoat.speciesCodes).toEqual({ Goat: 'G1', Rabbit: 'RAB' });

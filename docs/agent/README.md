@@ -31,3 +31,4 @@ only together with the pointer to it in the always-loaded file.
 | [`COVERAGE_DARK_LINES.md`](./COVERAGE_DARK_LINES.md) | The ratchet's closing record: dark lines closed by tests, and the ones unreachable by design with the call-site reason. |
 | [`MERGE_INTEGRITY.md`](./MERGE_INTEGRITY.md) | The landing-merge shape that deleted already-landed files, why history simplification hid it, the repair, and the guard's two legs. |
 | [`SWEEP_ALREADY_RULED_OUT.md`](./SWEEP_ALREADY_RULED_OUT.md) | The sweep campaign's handoff: what the project is, the state it was verified in, every landed fix and ruled-out surface with the check behind it, what is retired, the open leads and the next entry points. |
+| [`REMAINING_WORK_HANDOFF.md`](./REMAINING_WORK_HANDOFF.md) | The queue index: every open plan item grouped by hold state, each with why it is open, the next action, files, commands, acceptance and blocker, plus the ledger corrections and the owner-only decisions. |
