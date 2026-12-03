@@ -9,8 +9,11 @@ on:
       - 'old/**'
 
 concurrency:
+  # `main` takes a push every minute or two while several chats land at once, so a flat `true`
+  # cancelled each run before its last steps and the tip was never seen green. A push to `main`
+  # always finishes; pull requests still cancel the superseded run.
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
