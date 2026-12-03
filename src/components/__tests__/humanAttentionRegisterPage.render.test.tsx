@@ -28,7 +28,7 @@ function renderPage() {
 }
 
 describe('HumanAttentionRegisterPage', () => {
-  it('renders the title, every section and the read-only agent note', () => {
+  it('renders the title, every section and the read-only currency note', () => {
     renderPage();
 
     expect(screen.getByRole('heading', { level: 1, name: /Human attention/i })).toBeTruthy();
@@ -44,9 +44,9 @@ describe('HumanAttentionRegisterPage', () => {
       expect(screen.getByText(id)).toBeTruthy();
     }
     expect(
-      screen.getByRole('heading', { level: 2, name: /What the agents are doing/i })
+      screen.getByRole('heading', { level: 2, name: /How this page stays current/i })
     ).toBeTruthy();
-    expect(screen.getByText('read only')).toBeTruthy();
+    expect(screen.getByText(/Every row cites the file that makes it true/i)).toBeTruthy();
   });
 
   it('marks the waived rows and leaves only the release press in the queue', () => {
