@@ -307,7 +307,7 @@ Re-proved clean at the same commit, by running it:
 Executed on 2026-12-03 at the tip `5a0dae26`, by calling the exported functions with `npx tsx`, by
 driving the `plans:claim` CLI against throwaway plans, and by round-tripping a settings block through
 `sql.js`; the whole pass was run once more, unchanged in result, after the last sibling merge of the
-cycle. One data-loss defect was found and fixed (IMP-609). It was first measured at `33814e69`, and
+cycle. One data-loss defect was found and fixed (IMP-612). It was first measured at `33814e69`, and
 `src/domain/calendarImportSettings.ts` was byte-identical between that commit and `52ab67b7`
 (`git diff --name-only 33814e69 52ab67b7 -- <that file>` printed nothing), so the defect was live
 across the whole stretch until the fix landed in `5a0dae26`.
