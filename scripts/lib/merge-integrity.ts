@@ -176,8 +176,11 @@ function regeneratedWithoutStrategy(patterns: string[]): string[] {
  * to the person who resolved it.
  */
 function unilateralChanges(base: string, first: string, second: string): { firstOnly: string[]; secondOnly: string[] } {
+  // `-z`: without it git C-quotes a non-ASCII path (`"src/g\303\244rd.ts"`), and every later
+  // `-- <path>` or `<commit>:<path>` lookup then asks about a file that does not exist, so a reverted
+  // fix in such a path was invisible to this leg.
   const namesOf = (ref: string): Set<string> =>
-    new Set(git(['diff', '--name-only', '--no-renames', base, ref]).out.split('\n').filter(Boolean));
+    new Set(git(['diff', '--name-only', '--no-renames', '-z', base, ref]).out.split('\0').filter(Boolean));
   const firstChanged = namesOf(first);
   const secondChanged = namesOf(second);
   return {
@@ -201,13 +204,13 @@ function notCarriedFrom(merge: string, side: string, paths: string[]): Set<strin
     const chunk = paths.slice(index, index + CHUNK);
     const result = spawnSync(
       'git',
-      ['diff', '--name-only', '--no-renames', side, merge, '--', ...chunk],
+      ['diff', '--name-only', '--no-renames', '-z', side, merge, '--', ...chunk],
       { cwd: activeRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
     );
     if ((result.status ?? 1) !== 0) {
       throw new Error(`git diff ${side.slice(0, 7)}..${merge.slice(0, 7)} failed: ${(result.stderr ?? '').trim()}`);
     }
-    for (const line of (result.stdout ?? '').split('\n')) if (line) changed.add(line);
+    for (const line of (result.stdout ?? '').split('\0')) if (line) changed.add(line);
   }
   return changed;
 }
@@ -371,8 +374,8 @@ if (!ref) {
       // as a whole-tree copy that discarded the branch's own edits. `dda8b389` reverted this block by
       // merging from a base before it, which is the loss this gate exists to name.
       const keptChanged = base
-        ? git(['diff', '--name-only', '--no-renames', base, kept]).out.split('\n').filter(Boolean)
-        : git(['diff', '--name-only', '--diff-filter=M', kept, merge]).out.split('\n').filter(Boolean);
+        ? git(['diff', '--name-only', '--no-renames', '-z', base, kept]).out.split('\0').filter(Boolean)
+        : git(['diff', '--name-only', '--diff-filter=M', '-z', kept, merge]).out.split('\0').filter(Boolean);
       liveOverwrites = keptChanged
         .filter((rel) => !ignorePrefixes.some((prefix) => rel.startsWith(prefix)) && !exempt(rel))
         .filter((rel) => {

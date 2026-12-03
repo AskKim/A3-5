@@ -514,6 +514,37 @@ CLI wrapper, IMP-615's registry entry and rationale keys, and asked the question
   `fetch-depth: 1` keeps leg 1 only); widening the audit to files both sides changed, the
   `mergeDeltaOperations` conflict rule and the lone-dot locale rule in `parseCsvNumber` are untouched.
 
+### Rescan at `e9e4b6d0`: a non-ASCII filename hid its reverted fix
+
+The rescan read the ancestry branch as it now stands (`git merge-base --is-ancestor <cutoff> <ref>` before
+the range), its sixth test, and the CLI wrapper, then probed the questions that branch raises and walked
+the rest of the audit's path handling.
+
+- **Found (`e9e4b6d0`, medium — silent miss).** Every diff the audit parses asked git for changed paths
+  without `-z`. With `core.quotePath` at its default, git C-quotes a non-ASCII filename (`src/gärd.ts`
+  becomes `"src/g\303\244rd.ts"`), so the audit's later `<commit>:<path>` existence probe and its
+  `-- <path>` diff both asked about a file that does not exist and the path dropped out of the arm
+  entirely. Observed by execution with the same revert shape the suite already covers against
+  `src/guard.ts`: `src/guard.ts` → drop reported, `src/gärd.ts` → `problems: []`. The repository has no
+  non-ASCII paths today (`git ls-files | grep -c '[^ -~]'` → 0), so the loss is latent, but it would be
+  silent for exactly the species/breed-named files this project is likely to gain.
+- **Red witness.** A seventh case in `src/domain/__tests__/mergeIntegrityAudit.test.ts` builds the revert
+  with `src/gärd.ts`; at this commit it failed with `AssertionError: expected '' to contain 'a81d9840ace1'`.
+- **Fix (IMP-617).** `unilateralChanges`, `notCarriedFrom` and the whole-tree `keptChanged` diff now pass
+  `-z` and split on NUL (`deletedPaths` and `ls-files` already did), so paths stay byte-exact. 7/7 green,
+  `tsc` clean, and `npm run verify:merge-integrity` prints the unchanged PASS line here.
+- **Probed and ruled out (do not re-investigate):** the ancestry check uses exit status only, and after
+  the `cat-file -e`/`rev-parse` validations a 128 (unrelated history or bad object) is not constructible
+  in a full clone — a *valid non-ancestor* (exit 1) is the case that reaches the skip, and it is the one
+  the sixth test pins; `cutoff` as an annotated tag or a short sha resolves and ranges correctly; the
+  ancestry check and the range read the same two names in one process, so they cannot observe different
+  commits; the CLI passes only `HEAD`/`origin/main`/`FETCH_HEAD` after `^{commit}` resolution, so the
+  library is handed resolved names; `diff --name-only` needs no quoting fix for spaces (only unusual
+  bytes are quoted), which is why the `-z` fix above covers it too.
+- **Still open (owner decision):** the shallow-clone skip for leg 2 (CI's `fetch-depth: 1`); widening the
+  audit to files both sides changed; the `mergeDeltaOperations` conflict rule; the lone-dot locale rule in
+  `parseCsvNumber`.
+
 ### Still open, and the next entry points
 
 Nothing below has been driven to a verdict yet; each is a candidate for one cycle, proved by running
