@@ -7,7 +7,7 @@
  * handlers live in one bindings hook, and the 3,042-line screen is 476 lines that mount them.
  * PART 2 — FOR AI / DEVELOPERS: IMP-597, the `SettingsAndSyncScreen` slice of
  * `handoff-component-decomposition`. Every moved block is byte-verbatim; the equivalence harness
- * dumps 13 states from a worktree pinned at b8808103 and from this tree and compares them.
+ * dumps 13 states from a worktree pinned at the pre-split tip 319dfe70 and from the landed tree and compares them.
  * Allocated from `claims/IMP-597.json` (claimToken below). Registered through the generated
  * `./index.ts`; do not move this entry into a `registry-0N.ts` part file.
  */

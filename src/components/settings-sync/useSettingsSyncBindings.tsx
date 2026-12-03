@@ -135,6 +135,7 @@ import type {
 } from '../../app/ports/cloudAppFolderSync';
 
 import type { SettingsAndSyncScreenProps, SettingsSectionId, SettingsSubunitId } from './settingsSyncTypes';
+import { buildCalendarImportSample } from '../../domain/calendarImportSample';
 import {
   ANDROID_APK_RELEASES_URL,
   SETTINGS_SECTION_IDS,
@@ -208,6 +209,21 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     );
   };
 
+  const openCalendarImport = (icsText?: string) => {
+    setCalendarImportSample(icsText);
+    setCalendarImportOpen(true);
+  };
+
+  /** The walk-through calendar: built from this herd, so every row in the review is a real case. */
+  const startSampleCalendarImport = () => {
+    const sample = buildCalendarImportSample({
+      speciesProfiles,
+      animals: snapshot.animals,
+      settings: calendarImport,
+    });
+    openCalendarImport(sample.ics);
+  };
+
   const toggleAlarmOffset = (minutes: number) => {
     const exists = selectedAlarmOffsets.includes(minutes);
     const nextList = exists
@@ -227,6 +243,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   // ID, a pasted short-lived token for a build that cannot redirect, and a read-only event preview.
   const [googleTokenDraft, setGoogleTokenDraft] = useState('');
   const [calendarImportOpen, setCalendarImportOpen] = useState(false);
+  const [calendarImportSample, setCalendarImportSample] = useState<string | undefined>(undefined);
   // Code drafts are kept as typed so a single character is visible while it is being entered; the
   // settings update normalises (upper-case, 2–3 alphanumerics) when the field is left.
   const [speciesCodeDrafts, setSpeciesCodeDrafts] = useState<Record<string, string>>({});
@@ -720,6 +737,10 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     googleTokenDraft,
     setGoogleTokenDraft,
     calendarImportOpen,
+    calendarImportSample,
+    setCalendarImportSample,
+    openCalendarImport,
+    startSampleCalendarImport,
     setCalendarImportOpen,
     speciesCodeDrafts,
     setSpeciesCodeDrafts,
