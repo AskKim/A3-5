@@ -38,7 +38,10 @@ The window check needs no credentials and no extra ref, because the remote alrea
 
 Ordinary pushes need nothing: the hook pins and checks by itself. A full sweep (build plus the suite, 10–15 minutes) will usually lose the window while another chat keeps landing — merge the new tip, re-run, and push again; the refusal is the check doing its job, not a failure of the run.
 
-`npm run pre-merge:check -- --merged --require-tip "$(git rev-parse FETCH_HEAD)"` runs the same check by hand, which is what a hosted push that skips local hooks has to do.
+`--merged` carries the check by default: it records the tip it fetched and re-reads it after the gate chain, so
+a caller that never passes the flag — a hosted push that runs no local hook — is held to the same window.
+`--require-tip <sha>` pins a different one deliberately, and `npm run pre-merge:check -- --merged --require-tip
+"$(git rev-parse FETCH_HEAD)"` is the by-hand form of what the hook does.
 
 ## What it does not do
 
