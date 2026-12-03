@@ -4,16 +4,14 @@
 name: Build Android APK
 
 on:
+  # Unfiltered for the same reason as `ci.yml`: a required check that a path filter skips never
+  # reports, and an unreported check blocks that SHA for good.
   push:
     branches:
       - main
-    paths-ignore:
-      - 'old/**'
   pull_request:
     branches:
       - main
-    paths-ignore:
-      - 'old/**'
   workflow_dispatch:
 
 permissions:
