@@ -97,6 +97,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `folds the shipped task feed to the 75-octet cap` in src/domain/__tests__/calendarExport.test.ts keeps that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-564#src/app/README.md#1':
     "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `gives it each task's event payload from \`@domain/calendarExport\`` in src/app/README.md keeps the corrected provenance — that file is the Google transport, not the ICS feature binding — evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/app/pedigreeAppWiring.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `no screen calls it yet` and `buildIcsCalendarForTasks` in src/app/pedigreeAppWiring.ts keep the adapter marked test-only beside the feed the app really ships, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/app/moduleSharedCode.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `task-to-feed adapter` in src/app/moduleSharedCode.ts keeps the hidden-module justification naming the boot wiring that actually imports the .ics builder, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/app/adminModuleReference.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `the .ics builder code stays with the boot wiring that imports it` in src/app/adminModuleReference.ts keeps the Admin chart's hide note true, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-564#docs/knowledge/05-engine-features-app.md#1':
     "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `the Google Calendar transport re-exported for the app` in docs/knowledge/05-engine-features-app.md keeps the corrected provenance in the knowledge chapter, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-564#src/features/ics-calendar/__tests__/icsLineFolding.test.ts#1':
