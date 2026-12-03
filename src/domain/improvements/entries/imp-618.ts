@@ -37,12 +37,13 @@ export const IMP_618: ImprovementEntry = {
     'src/domain/improvements/claims/IMP-618.json',
     'src/domain/improvements/entries/imp-618.ts',
     'src/domain/improvements/prose/imp-618.ts',
+    'src/domain/improvements/rationales.ts',
   ],
   invariants: [
     {
       filePath: 'FREEBUFF.md',
       requiredSubstrings: [
-        'When it and `AGENTS.md` disagree, `AGENTS.md` wins',
+        'when it and `AGENTS.md` disagree, `AGENTS.md` wins',
         'EXISTING INCOMPLETE: …',
         'quiet=<n>',
         'two fast checks',

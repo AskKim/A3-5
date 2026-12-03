@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (581)
+## Logged Improvements (582)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3680,4 +3680,11 @@ Status:     active
 Id:         IMP-617
 Why:        A guard that cannot see a file because of how its name is spelled is worse than no guard: it reports a clean history it never actually read.
 Changed:    `scripts/lib/merge-integrity.ts`, `src/domain/__tests__/mergeIntegrityAudit.test.ts`, `src/domain/improvements/claims/IMP-617.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — The Freebuff Page Stops Contradicting The Ruleset And Drops No Handoff Status
+Id:         IMP-618
+Why:        Freebuff got its own platform rule file beside the three binding documents. It had to add the runner's rules, not replace them — and two lines had quietly drifted into contradicting the ruleset and dropping the handoff status line, which…
+Changed:    `FREEBUFF.md`, `docs/agent/AGENT_READING_MAP.md`, `src/domain/improvements/claims/IMP-618.json`, `src/domain/improvements/entries/imp-618.ts`, `src/domain/improvements/prose/imp-618.ts`, `src/domain/improvements/rationales.ts`
+Rejected:   Copying the whole Startup Check from `GEMINI.md` would have added a second long rule block to a 9.9 KB carrier and still left the route accounting short; only the missing clauses moved.
 Status:     active
