@@ -1,6 +1,7 @@
 # Triage log — one line per audit run, oldest first. Each line names the date of the run it reports
 # and the report it wrote; a report that states a score carries it on the line. A line is a record of
 # its run, not a claim about today's tree: read the report for the current numbers.
+SECURITY-BASELINE: FLAG (0 CRIT, 3 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-baseline.md
 SPAGHETTI: FLAG (5 HIGH) — 2026-11-30 -> prompts/preflight/uni/reports/spaghetti-audit.md
 MEMORY: FLAG (1 CRIT) — 2026-11-30 -> prompts/preflight/uni/reports/memory-audit.md
 SPAGHETTI: FLAG (7 HIGH) — 2026-11-30 -> prompts/preflight/uni/reports/spaghetti-audit.md
@@ -30,8 +31,6 @@ MEMORY: FLAG (crit=0 warn=1) — 2026-12-02 -> prompts/preflight/uni/reports/mem
 A11Y: FLAG (regressed=0, known-open=1, score 78) — 2026-12-03 -> prompts/preflight/uni/reports/a11y-check.md
 CRAWL: FLAG (1 HIGH, 1 MED, score 92) — 2026-12-03 -> prompts/preflight/uni/reports/crawl-audit.md
 CI: FLAG (2 HIGH) — 2026-12-03 -> prompts/preflight/uni/reports/ci-health.md
-HARDENING: PASS (1 LOW) — 2026-12-03 -> prompts/preflight/uni/reports/hardening-audit.md
-CORE-HYGIENE: FLAG (1 LOW) — 2026-12-03 -> prompts/preflight/uni/reports/core-hygiene.md
 SPAGHETTI: FLAG (4 HIGH) — 2026-12-03 -> prompts/preflight/uni/reports/spaghetti-audit.md
 MEMORY: PASS — 2026-12-03 -> prompts/preflight/uni/reports/memory-audit.md
 AGENT-OPT: SCORE 91/100 | FLAG (1 HIGH) — 2026-12-03 -> prompts/preflight/uni/reports/agent-optimization-audit.md
