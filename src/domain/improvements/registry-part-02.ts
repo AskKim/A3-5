@@ -965,12 +965,11 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/DevelopmentScreen.tsx',
-        requiredSubstrings: [
-          'DevelopmentScreen',
-          'data-permanent-tier-hierarchy="true"',
-          'DEVICE_CAPABILITY_TIER_LIST',
-          'destructiveArmed',
-        ],
+        requiredSubstrings: ['DevelopmentScreen', 'destructiveArmed'],
+      },
+      {
+        filePath: 'src/components/development/CapabilityMatrix.tsx',
+        requiredSubstrings: ['data-permanent-tier-hierarchy="true"', 'DEVICE_CAPABILITY_TIER_LIST'],
       },
       {
         filePath: 'src/components/SettingsAndSyncScreen.tsx',
