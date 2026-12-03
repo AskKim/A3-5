@@ -144,7 +144,18 @@ if (!ref) {
     const candidates = [
       ...new Set([...deletedPaths(merge, first), ...deletedPaths(merge, second)]),
     ].filter((rel) => !ignorePrefixes.some((prefix) => rel.startsWith(prefix)));
-    if (candidates.length === 0) continue;
+    const tree = git(['rev-parse', `${merge}^{tree}`]).out;
+    const firstTree = git(['rev-parse', `${first}^{tree}`]).out;
+    const secondTree = git(['rev-parse', `${second}^{tree}`]).out;
+    // A whole-tree copy discards the other side's edits inside files that still exist, which the
+    // deletion scan below cannot see: without this the merge passes as long as no file vanished.
+    const wholeCopyOf =
+      tree === firstTree && firstTree !== secondTree
+        ? first
+        : tree === secondTree && firstTree !== secondTree
+          ? second
+          : null;
+    if (candidates.length === 0 && wholeCopyOf === null) continue;
 
     const inFirst = presentPaths(first, candidates);
     const inSecond = presentPaths(second, candidates);
@@ -157,15 +168,30 @@ if (!ref) {
       // nobody removed. A path absent from the merge base was removed on purpose by one side.
       return (firstHad && secondHad) || (!firstHad && !baseHad) || (!secondHad && !baseHad);
     });
-    if (dropped.length === 0) continue;
+    if (dropped.length === 0 && wholeCopyOf === null) continue;
     if (allowed.has(merge)) {
       usedAllowed.add(merge);
       continue;
     }
 
-    const tree = git(['rev-parse', `${merge}^{tree}`]).out;
-    const firstTree = git(['rev-parse', `${first}^{tree}`]).out;
-    const secondTree = git(['rev-parse', `${second}^{tree}`]).out;
+    if (dropped.length === 0) {
+      const kept = wholeCopyOf === first ? second : first;
+      const overwritten = git(['diff', '--name-only', '--diff-filter=M', kept, merge])
+        .out.split('\n')
+        .filter((rel) => rel && !ignorePrefixes.some((prefix) => rel.startsWith(prefix)));
+      if (overwritten.length === 0) continue;
+      const listed = overwritten.slice(0, MAX_PATHS_REPORTED);
+      problems.push(
+        `merge ${merge.slice(0, 12)} replaced its whole tree with ${wholeCopyOf === first ? 'its first' : 'its second'} parent\u2019s, ` +
+          `discarding ${overwritten.length} file(s) the other side had changed: ` +
+          `${listed.join(', ')}${overwritten.length > listed.length ? `, and ${overwritten.length - listed.length} more` : ''}\n` +
+          `    ${subject(merge)}\n` +
+          `    cause: a whole-tree copy keeps every path that still exists, so only the edits inside them are lost \u2014 a file that lost its content does not vanish from \`git log\`.\n` +
+          `    restore them (\`git checkout ${wholeCopyOf} -- <paths>\`) and merge ${ref} again; if the loss was intended, list the merge in ${CONFIG_PATH} \`allowedDrops\` with the reason.`
+      );
+      continue;
+    }
+
     const cause =
       tree === firstTree && firstTree !== secondTree
         ? 'the merge keeps its first parent\u2019s tree exactly while recording the other parent, the shape `git merge -s ours` (or resolving every path to one side) leaves. Nothing from the other side was integrated.'
@@ -194,12 +220,12 @@ if (!ref) {
 for (const note of notes) process.stdout.write(`[verify:merge-integrity] ${note}\n`);
 if (problems.length > 0) {
   process.stdout.write(
-    `[verify:merge-integrity] FAIL — a landing lost files that had already landed:\n${problems
+    `[verify:merge-integrity] FAIL — a landing lost files or edits that had already landed:\n${problems
       .map((problem) => `  - ${problem}`)
       .join('\n')}\n`
   );
   process.exit(1);
 }
 process.stdout.write(
-  '[verify:merge-integrity] PASS — every restored path is in the tree, and no audited merge dropped a path its other side still had.\n'
+  '[verify:merge-integrity] PASS — every restored path is in the tree, and no audited merge dropped a path or overwrote the other side\u2019s edits.\n'
 );

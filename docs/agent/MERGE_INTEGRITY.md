@@ -61,7 +61,13 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
    being landed — and a merge committed locally is exactly when a stale tree becomes a drop.
    A path the merge deleted is a drop when both parents had it, or when one parent added it after
    the merge base. A path absent from the merge base was deleted on purpose by one side, so it is
-   not a drop. The failure names the merge, the paths, and whether the tree was a whole-parent copy. `ignorePathPrefixes` keeps the plan files under `docs/plans/` out of
+   not a drop. The failure names the merge, the paths, and whether the tree was a whole-parent copy. 3. **The shape.** A merge whose tree equals one parent's tree while the other parent differs is a
+   whole-tree copy: the other side's edits inside files that still exist are gone, and no file
+   vanished for step 2 to notice. It fails on its own, naming the files the other side had changed.
+   Proven on a synthetic repository where both sides edited one existing file and the merge kept
+   one side with `git merge -s ours`; the gate named the file.
+
+   `ignorePathPrefixes` keeps the plan files under `docs/plans/` out of
    leg 2: a finished plan is deleted in the run that finishes it, so a merge carrying that deletion
    is the plan lifecycle, not a lost landing.
 
