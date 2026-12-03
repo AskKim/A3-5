@@ -108,8 +108,12 @@ function snapshot(dir: string): Record<string, string> {
   return out;
 }
 
-function plan(dir: string, platform: string): { ids: string[]; phases: string[]; json: Record<string, unknown> } {
-  const run = spawnSync(process.execPath, [SCRIPT, '--plan', '--platform', platform], {
+function plan(
+  dir: string,
+  platform: string,
+  branch = BRANCH
+): { ids: string[]; phases: string[]; json: Record<string, unknown> } {
+  const run = spawnSync(process.execPath, [SCRIPT, '--plan', '--platform', platform, '--branch', branch], {
     cwd: dir,
     encoding: 'utf8',
   });
@@ -164,6 +168,81 @@ describe('preflight-log --plan', () => {
     // a2/b2 must not leak into either list.
     expect(plan(dir, 'ai-studio').ids).toEqual(['a1']);
     expect(plan(dir, 'antigravity').ids).toEqual(['b1']);
+  });
+
+  it('reports a ledger stamped for another branch without refusing the read', () => {
+    const dir = fixture();
+
+    const own = plan(dir, 'freebuff');
+    expect(own.json.branch_mismatch).toBe(false);
+    expect(own.json.adopt_hint).toBeNull();
+
+    const foreign = plan(dir, 'freebuff', 'another-branch');
+    expect(foreign.json.branch_mismatch).toBe(true);
+    expect(foreign.json.branch).toBe(BRANCH);
+    expect(foreign.json.current_branch).toBe('another-branch');
+    expect(String(foreign.json.adopt_hint)).toContain('--adopt');
+  });
+
+  it('refuses to rearm another branch\'s ledger unless --adopt is passed', () => {
+    const dir = fixture();
+    const statePath = join(dir, 'docs/handoff-state.json');
+    const before = readFileSync(statePath, 'utf8');
+
+    const refused = spawnSync(
+      process.execPath,
+      [
+        SCRIPT,
+        '--step',
+        'a2',
+        '--status',
+        'completed',
+        '--platform',
+        'freebuff',
+        '--branch',
+        'another-branch',
+        '--severity',
+        'crit=0,high=0,med=0,low=0,info=0',
+      ],
+      { cwd: dir, encoding: 'utf8' }
+    );
+
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toContain('STATE_BRANCH_MISMATCH');
+    expect(refused.stderr).toContain("stamped for test-branch");
+    expect(readFileSync(statePath, 'utf8')).toBe(before);
+  });
+
+  it('adopts the ledger with --adopt and keeps the other history', () => {
+    const dir = fixture();
+
+    const adopted = spawnSync(
+      process.execPath,
+      [
+        SCRIPT,
+        '--step',
+        'a2',
+        '--status',
+        'completed',
+        '--platform',
+        'freebuff',
+        '--branch',
+        'another-branch',
+        '--adopt',
+        '--severity',
+        'crit=0,high=0,med=0,low=0,info=0',
+      ],
+      { cwd: dir, encoding: 'utf8' }
+    );
+
+    expect(adopted.status, adopted.stderr).toBe(0);
+    expect(adopted.stdout).toContain('adopted from the branch it was stamped for');
+    const state = JSON.parse(readFileSync(join(dir, 'docs/handoff-state.json'), 'utf8')) as {
+      active_branch: string;
+      history: { step_id: string }[];
+    };
+    expect(state.active_branch).toBe('another-branch');
+    expect(state.history.map((entry) => entry.step_id)).toEqual(['a1', 'a2']);
   });
 
   it('refuses to log a Phase B step from ai-studio', () => {
