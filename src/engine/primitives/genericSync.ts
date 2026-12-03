@@ -106,18 +106,21 @@ export function compareSameEntityGenericSyncOperations<TEntityType extends strin
   a: GenericSyncOperation<TEntityType>,
   b: GenericSyncOperation<TEntityType>
 ): number {
-  if (
-    a.entity_type === b.entity_type &&
-    a.entity_uuid === b.entity_uuid &&
-    typeof a.record_rev === 'number' &&
-    Number.isFinite(a.record_rev) &&
-    typeof b.record_rev === 'number' &&
-    Number.isFinite(b.record_rev) &&
-    a.record_rev !== b.record_rev
-  ) {
-    return a.record_rev - b.record_rev;
+  if (a.entity_type === b.entity_type && a.entity_uuid === b.entity_uuid) {
+    // One key, not two: a revision-bearing operation outranks a rev-less one (revisions only exist
+    // on operations written after the record-revision feature, so a rev-less operation is older by
+    // construction), and equal revisions fall through to the timestamp/counter/device order. Mixing
+    // "compare revisions when both carry one" with "compare timestamps otherwise" is not a total
+    // order — it cycles — and a cycling comparator makes the merge outcome depend on arrival order.
+    const revA = revisionKey(a.record_rev);
+    const revB = revisionKey(b.record_rev);
+    if (revA !== revB) return revA < revB ? -1 : 1;
   }
   return compareGenericSyncOperations(a, b);
+}
+
+function revisionKey(rev: unknown): number {
+  return typeof rev === 'number' && Number.isFinite(rev) ? rev : Number.NEGATIVE_INFINITY;
 }
 
 /**
@@ -314,6 +317,8 @@ export function parseGenericP2pWirePayload<
   rawText: string,
   options: {
     ackKind: string;
+    /** Delta kinds this caller speaks; a payload whose `kind` is any other string is refused. */
+    deltaKinds?: readonly string[];
     maxOperations?: number;
     validateOperation: (op: unknown) => op is TOperation;
     invalidPayloadMessage?: string;
@@ -326,6 +331,19 @@ export function parseGenericP2pWirePayload<
 } {
   const maxOps = options.maxOperations ?? 100_000;
   const parsed = JSON.parse(rawText) as Record<string, unknown> | unknown[];
+  if (
+    parsed &&
+    !Array.isArray(parsed) &&
+    typeof parsed.kind === 'string' &&
+    parsed.kind !== options.ackKind &&
+    options.deltaKinds &&
+    options.deltaKinds.length > 0 &&
+    !options.deltaKinds.includes(parsed.kind)
+  ) {
+    throw new Error(
+      options.invalidPayloadMessage || 'Payload is not a valid P2P or delta outbox message.'
+    );
+  }
   if (parsed && !Array.isArray(parsed) && parsed.kind === options.ackKind) {
     return {
       messageKind: 'ack',
@@ -386,13 +404,24 @@ export function decodeGenericP2pSignalToken(
   if (!clean) {
     throw new Error('Paste a peer connection code first.');
   }
+  const prefixLabel = signalPrefix ? signalPrefix.replace(/:$/, '') : 'P2P';
+  const invalidCodeMessage = `Invalid LAN P2P pairing code. Copy the full ${prefixLabel} token from your peer device.`;
   let jsonStr = clean;
   if (signalPrefix && clean.startsWith(signalPrefix)) {
-    const b64 = clean.slice(signalPrefix.length).trim();
-    const bytes = base64ToBytes(b64);
-    jsonStr = bytesToUtf8String(bytes);
+    try {
+      const b64 = clean.slice(signalPrefix.length).trim();
+      const bytes = base64ToBytes(b64);
+      jsonStr = bytesToUtf8String(bytes);
+    } catch {
+      throw new Error(invalidCodeMessage);
+    }
   }
-  const parsed = JSON.parse(jsonStr) as Partial<GenericP2pSignalEnvelope>;
+  let parsed: Partial<GenericP2pSignalEnvelope>;
+  try {
+    parsed = JSON.parse(jsonStr) as Partial<GenericP2pSignalEnvelope>;
+  } catch {
+    throw new Error(invalidCodeMessage);
+  }
   if (
     !parsed ||
     parsed.v !== 1 ||
@@ -400,10 +429,7 @@ export function decodeGenericP2pSignalToken(
     typeof parsed.sdp !== 'string' ||
     !parsed.sdp.trim()
   ) {
-    const prefixLabel = signalPrefix ? signalPrefix.replace(/:$/, '') : 'P2P';
-    throw new Error(
-      `Invalid LAN P2P pairing code. Copy the full ${prefixLabel} token from your peer device.`
-    );
+    throw new Error(invalidCodeMessage);
   }
   return {
     v: 1,

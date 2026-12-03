@@ -58,6 +58,38 @@ never weaken a gate.
 - Tools available here: shell, git, network, browser automation, artifact/doc output.
   Record what is missing instead of assuming it exists.
 
+0b. UNPRIVILEGED CONTAINER
+- Missing browser libraries or fonts are a setup gap, not a code finding. Without root, extract
+  distro packages instead of installing them: `apt-get download` works unprivileged when you point
+  its state and cache directories into $HOME (`-o Dir::State::Lists=$HOME/.apt/lists -o
+  Dir::Cache::Archives=$HOME/.apt/archives -o Debug::NoLocking=1`), `dpkg-deb -x <deb> $HOME/.apt/root`
+  unpacks them, and the check runs under `LD_LIBRARY_PATH=$HOME/.apt/root/usr/lib/x86_64-linux-gnu`.
+  Repeat until `ldd <browser binary> | grep 'not found'` is empty, then start the binary once to
+  prove it launches before blaming a page.
+- A browser that dies mid-run with a Skia/fontconfig error needs fonts, not a smaller viewport: extract
+  the font packages and point `FONTCONFIG_FILE` at a minimal `<fontconfig>` that names their directory.
+- Python tooling: `python3 -m venv ~/.tool-venv && ~/.tool-venv/bin/pip install <pkg>` when the system
+  Python refuses installs.
+- A pinned runtime (`engines`, `.nvmrc`, `.tool-versions`) can be unpacked from the official tarball
+  into $HOME and placed first on PATH; report when a check ran on the wrong major.
+- An extra measurement dependency goes in with `--no-save --no-package-lock` so the manifest, lockfile
+  and working tree stay clean. Never `sudo`, never install system-wide, never write into `/var`, and
+  list everything added in the report's availability table.
+
+0c. THE PROJECT'S OWN LAUNCHER OR RUN LEDGER
+- If the repo ships a launcher that walks prompt files and records each step in a state file (for
+example prompts/preflight/** with a handoff-state.json), the sweep runs it end to end: read its
+read-only plan, follow each step prompt, record each step with its own logger, then print its
+rolled-up issue table. Previewing it (a dry run, a lint, a context probe) is a pre-check, not the
+run, and must not be reported as the launcher having passed.
+- Those steps are prose prompts for an agent, not programs: no script can execute them, so the
+sweep performs the work and the logger only records it. Never tick a step complete without its
+severity or finding counts, and never summarise a nonzero count away.
+- The launcher's own record — its state file, its step reports and its self-rewrites — is the
+sweep's output. Editing source to make it pass is still forbidden.
+- A state file keyed to a branch may belong to another branch or run; say so instead of accepting
+its verdict.
+
 1. VERIFY PHASE (in order, continue after a failure so one run reports everything)
    install -> typecheck -> lint -> unit tests -> extra invariant/verify gates -> build ->
    docs or generated-file drift checks. Capture exit codes. Keep installs lockfile-based.

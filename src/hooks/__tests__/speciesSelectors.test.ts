@@ -10,8 +10,8 @@ import {
   selectSpeciesTasks,
 } from '../workspaceStore/speciesSelectors';
 
-const animal = (id: string, name: string, rev: number, species = 'Sheep'): Animal =>
-  ({ id, name, species, _rev: rev, status: 'Active' }) as Animal;
+const animal = (id: string, name: string, rev: number, species = 'Sheep', updatedAt = ''): Animal =>
+  ({ id, name, species, _rev: rev, updatedAt, status: 'Active' }) as Animal;
 
 describe('collectionRevKey', () => {
   beforeEach(() => resetSpeciesSelectorCache());
@@ -30,6 +30,12 @@ describe('collectionRevKey', () => {
 
   it('treats an absent collection as empty', () => {
     expect(collectionRevKey(undefined)).toBe(collectionRevKey([]));
+  });
+
+  it('changes when a row is edited in place without moving its _rev (SQLite rows carry none)', () => {
+    const stored = [animal('a', 'Ada', 0, 'Sheep', '2026-12-01T00:00:00.000Z')];
+    const renamed = [animal('a', 'Ada Renamed', 0, 'Sheep', '2026-12-02T00:00:00.000Z')];
+    expect(collectionRevKey(stored)).not.toBe(collectionRevKey(renamed));
   });
 });
 
@@ -51,6 +57,19 @@ describe('dataset replacement', () => {
     const after = selectSpeciesAnimals([animal('a', 'Zed', 1)], 'Sheep');
     expect(after).not.toBe(before);
     expect(after[0].name).toBe('Zed');
+  });
+
+  it('shows a rename that only moved updatedAt, not _rev', () => {
+    const before = selectSpeciesAnimals(
+      [animal('a', 'Ada', 0, 'Sheep', '2026-12-01T00:00:00.000Z')],
+      'Sheep'
+    );
+    const after = selectSpeciesAnimals(
+      [animal('a', 'Ada Renamed', 0, 'Sheep', '2026-12-02T00:00:00.000Z')],
+      'Sheep'
+    );
+    expect(after).not.toBe(before);
+    expect(after[0].name).toBe('Ada Renamed');
   });
 
   it('scopes the memo key to the dataset generation', () => {

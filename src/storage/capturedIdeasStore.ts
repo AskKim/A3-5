@@ -64,6 +64,24 @@ function sortIdeasNewestFirst(ideas: readonly CapturedIdeaEntry[]): CapturedIdea
   return [...ideas].sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
 }
 
+/**
+ * `createdAtIso` is the only ordering key a captured idea carries, so two saves inside one
+ * millisecond used to tie and `sort` kept whichever store answered first — green on a fast local
+ * machine, newest-first inverted on a CI runner (`capturedIdeasStore` CI 46964412185, and again as
+ * APK 46987741461 when a merge reverted this). A save that lands at or before the newest stored idea
+ * is therefore stamped 1 ms after it: monotonic without changing the clock's meaning.
+ */
+function nextCapturedIdeaTimestamp(existing: readonly CapturedIdeaEntry[]): string {
+  const now = nowIsoUtc();
+  const newest = existing.reduce<string>((latest, idea) =>
+    idea.createdAtIso > latest ? idea.createdAtIso : latest
+  , '');
+  if (!newest || now > newest) return now;
+  const newestMs = Date.parse(newest);
+  if (Number.isNaN(newestMs)) return now;
+  return new Date(newestMs + 1).toISOString();
+}
+
 function parseIdeaList(raw: unknown): CapturedIdeaEntry[] {
   if (!Array.isArray(raw)) return [];
   const valid: CapturedIdeaEntry[] = [];
@@ -342,7 +360,7 @@ export async function saveCapturedIdea(rawText: string): Promise<{
   const entry: CapturedIdeaEntry = {
     id: generateUuid(),
     text: sanitized.sanitizedText,
-    createdAtIso: nowIsoUtc(),
+    createdAtIso: nextCapturedIdeaTimestamp(existing),
   };
 
   const nextIdeas = sortIdeasNewestFirst([entry, ...existing]).slice(0, MAX_CAPTURED_IDEAS_COUNT);

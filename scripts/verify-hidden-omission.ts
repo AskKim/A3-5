@@ -40,6 +40,8 @@ interface OmittedManifest {
   readonly omitted: readonly { id: string; modulePath: string; exportName: string }[];
   readonly stubs?: readonly { id: string; modulePath: string; exportName: string }[];
   readonly payloads?: readonly { moduleId: string; path: string; bytes: number }[];
+  /** `true` when `npm run build:audit` shipped every hidden module on purpose. */
+  readonly auditBuild?: boolean;
 }
 
 /** A stub chunk this size or larger is carrying the module it was meant to replace. */
@@ -66,6 +68,137 @@ function readJson<T>(file: string): T | null {
   }
 }
 
+/**
+ * The precache was only ever a count, so a worker that precached 151 entries while missing a boot
+ * chunk (or holding a stale one) passed. The set is compared against the PWA config itself —
+ * `injectManifest.globPatterns` minus `globIgnores`, minus the worker — so the two declarations
+ * cannot drift: a file the config says to cache but the worker does not is a screen that fails
+ * offline, and a cached file the config does not intend is a stale `dist/` or an edited ignore list.
+ * `maximumFileSizeToCacheInBytes` is read too, because Workbox silently skips an oversized match.
+ */
+function verifyPrecacheSetEquality(precacheUrls: readonly string[]): void {
+  const configFile = path.resolve('vite.config.ts');
+  if (!fs.existsSync(configFile)) {
+    fail('vite.config.ts is missing, so the precache set cannot be compared with the PWA glob.');
+    return;
+  }
+  const config = fs.readFileSync(configFile, 'utf8');
+  const configList = (key: string): string[] => {
+    const match = new RegExp(`${key}:\\s*\\[([^\\]]*)\\]`).exec(config);
+    return match ? [...match[1].matchAll(/['"]([^'"]+)['"]/g)].map((entry) => entry[1]) : [];
+  };
+  const globPatterns = configList('globPatterns');
+  const globIgnores = configList('globIgnores');
+  if (globPatterns.length === 0) {
+    fail('vite.config.ts declares no `injectManifest.globPatterns` — the precache contract is unreadable.');
+    return;
+  }
+  const sizeMatch = /maximumFileSizeToCacheInBytes:\s*([\d*\s]+)/.exec(config);
+  const sizeLimit = sizeMatch
+    ? sizeMatch[1].split('*').reduce((product, part) => product * Number(part.trim()), 1)
+    : Number.POSITIVE_INFINITY;
+
+  const include = globPatterns.map(globToRegExp);
+  const ignore = globIgnores.map(globToRegExp);
+  // The plugin precaches three things the glob cannot match: the manifest it generates, and the
+  // `includeAssets` entries it adds by hand (the icons and the apple-touch plate).
+  const pluginAssets = new Set(['manifest.webmanifest', ...configList('includeAssets')]);
+  const intended: string[] = [];
+  const oversized: string[] = [];
+  for (const file of listDistFiles(DIST)) {
+    // The worker never precaches itself, and Workbox adds it after the manifest is injected.
+    if (file === 'sw.js') continue;
+    if (!pluginAssets.has(file) && !include.some((pattern) => pattern.test(file))) continue;
+    if (!pluginAssets.has(file) && ignore.some((pattern) => pattern.test(file))) continue;
+    const bytes = fs.statSync(path.join(DIST, file)).size;
+    if (bytes > sizeLimit) oversized.push(`${file} (${Math.round(bytes / 1024)} KiB)`);
+    else intended.push(file);
+  }
+
+  const actual = precacheUrls.map((url) => url.replace(/^\.?\//, '').split('?')[0]);
+  const intendedSet = new Set(intended);
+  const actualSet = new Set(actual);
+
+  for (const file of intended) {
+    if (!actualSet.has(file)) {
+      fail(
+        `\`${file}\` matches the PWA precache glob but is not in the service-worker precache — it would not work offline.`
+      );
+    }
+  }
+  for (const url of actualSet) {
+    if (!intendedSet.has(url)) {
+      fail(
+        `the service-worker precache holds \`${url}\`, which the PWA glob does not intend (a stale dist/ or an edited globIgnores) — rebuild and check.`
+      );
+    }
+    if (!fs.existsSync(path.join(DIST, url))) {
+      fail(
+        `the service-worker precache lists \`${url}\`, which is not in dist/ — an installed copy would 404 on it.`
+      );
+    }
+  }
+  for (const file of oversized) {
+    console.warn(
+      `[verify:hidden-omission] WARNING — \`${file}\` matches the precache glob but exceeds maximumFileSizeToCacheInBytes, so Workbox skips it.`
+    );
+  }
+  if (intended.length === 0) {
+    fail('the PWA precache glob matches no file in dist/ — the glob or the build output changed.');
+  }
+}
+
+function listDistFiles(dir: string, prefix = ''): string[] {
+  const found: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) found.push(...listDistFiles(path.join(dir, entry.name), relative));
+    else found.push(relative);
+  }
+  return found;
+}
+
+/** The subset of glob syntax vite-plugin-pwa's glob list uses: `**`, `*`, `?` and `{a,b}`. */
+function globToRegExp(glob: string): RegExp {
+  let source = '';
+  for (let index = 0; index < glob.length; index += 1) {
+    const char = glob[index];
+    if (char === '*') {
+      if (glob[index + 1] === '*') {
+        index += 1;
+        if (glob[index + 1] === '/') {
+          index += 1;
+          source += '(?:.*/)?';
+        } else {
+          source += '.*';
+        }
+      } else {
+        source += '[^/]*';
+      }
+      continue;
+    }
+    if (char === '{') {
+      const end = glob.indexOf('}', index);
+      // An unmatched brace is escaped rather than swallowed: without this the loop would step back
+      // to `index = -1` and never finish, hanging the gate on a config typo.
+      if (end === -1) {
+        source += '\\{';
+        continue;
+      }
+      const alternatives = glob.slice(index + 1, end).split(',');
+      source += `(?:${alternatives.map((part) => part.replace(/[.+^$()|[\]\\]/g, '\\$&')).join('|')})`;
+      index = end;
+      continue;
+    }
+    if (char === '?') {
+      source += '[^/]';
+      continue;
+    }
+    source += /[.+^$()|[\]\\]/.test(char) ? `\\${char}` : char;
+  }
+  return new RegExp(`^${source}$`);
+}
+
 const manifest = readJson<OmittedManifest>(path.join(DIST, 'hidden-omitted.json'));
 const budget = readJson<ChunkBudget>(path.resolve('scripts/chunk-budget.json'));
 const screenless: string[] = [];
@@ -75,6 +208,33 @@ if (!manifest) {
 } else if (!budget) {
   fail('scripts/chunk-budget.json could not be read, so the precache count has no baseline.');
 } else {
+  // `npm run build:audit` ships hidden modules on purpose so they stay auditable. Assert the
+  // opposite of an omission build — nothing omitted, every declared payload present — and say so
+  // loudly: the precache and budget numbers belong to the release build and are not asserted here.
+  if (manifest.auditBuild === true) {
+    if (manifest.omitted.length > 0 || (manifest.stubs ?? []).length > 0) {
+      fail(
+        'hidden-omitted.json marks an audit build but also records omitted screens or stubs — a build cannot be both.'
+      );
+    }
+    for (const payload of hiddenBuildPayloads(HIDDEN_MODULE_IDS)) {
+      if (!fs.existsSync(path.join(DIST, payload.path))) {
+        fail(
+          `audit build: \`${payload.moduleId}\` is still hidden, so its payload should be present for inspection, but ${payload.path}/ is missing.`
+        );
+      }
+    }
+    if (failures.length > 0) {
+      console.error(`[verify:hidden-omission] FAIL — ${failures.length} problem(s):`);
+      for (const message of failures) console.error(`  - ${message}`);
+      process.exit(1);
+    }
+    console.log(
+      `[verify:hidden-omission] PASS — AUDIT build: ${HIDDEN_MODULE_IDS.length} hidden module(s) shipped on purpose (${HIDDEN_MODULE_IDS.join(', ') || 'none'}) so they stay auditable; omission and precache budgets are not asserted.`
+    );
+    process.exit(0);
+  }
+
   const parsed = parseRouteScreens(loadRouteSources(process.cwd()));
   const expected = planHiddenOmission(
     parsed,
@@ -228,6 +388,8 @@ if (!manifest) {
     return sum + (fs.existsSync(file) ? fs.statSync(file).size : 0);
   }, 0);
   const precacheKiB = Math.round(precacheBytes / 1024);
+
+  verifyPrecacheSetEquality(precacheUrls);
 
   if (precacheCount > budget.precacheEntries) {
     fail(

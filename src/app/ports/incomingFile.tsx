@@ -33,7 +33,12 @@ import {
   isShareIntakeResult,
 } from '../../domain/shareTargetIntake';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
-import { pedigreeBridge, type IncomingExternalFile } from '../../native/pedigreeBridge';
+import {
+  MAX_INCOMING_BASE64_CHARS,
+  isIncomingBase64WithinLimit,
+  pedigreeBridge,
+  type IncomingExternalFile,
+} from '../../native/pedigreeBridge';
 
 export type { IncomingExternalFile };
 
@@ -84,11 +89,35 @@ function bytesToFile(bytes: Uint8Array, name: string, type: string): File {
   return new File([new Blob([copy.buffer], { type })], name, { type });
 }
 
+/**
+ * Decodes a shell-supplied payload only after checking its encoded length. The bridge refuses an
+ * envelope over the same ceiling, so this is the second of two guards rather than the only one: a
+ * port given bytes another way still cannot make the page allocate a buffer past the import limit.
+ * `maxBase64Chars` exists so the boundary is testable without building a 200 MB string.
+ */
+export function readNativeIncomingFileBytes(
+  file: IncomingExternalFile,
+  maxBase64Chars: number = MAX_INCOMING_BASE64_CHARS
+): Uint8Array | null {
+  if (!file.base64Data) {
+    return null;
+  }
+  if (!isIncomingBase64WithinLimit(file.base64Data, maxBase64Chars)) {
+    logDiagnosticEvent({
+      level: 'warn',
+      category: 'storage',
+      message: 'Refused to decode an incoming file larger than the import limit',
+    });
+    return null;
+  }
+  return decodeBase64(file.base64Data);
+}
+
 /** The native implementation: the singleton bridge's incoming-file channel. */
 export const nativeIncomingFilePort: IncomingFilePort = {
   isSupported: () => pedigreeBridge.isNativeWrapper(),
   subscribe: (listener) => pedigreeBridge.onIncomingFile(listener),
-  readBytes: (file) => (file.base64Data ? decodeBase64(file.base64Data) : null),
+  readBytes: (file) => readNativeIncomingFileBytes(file),
   toFile: async (file) => {
     const bytes = nativeIncomingFilePort.readBytes(file);
     if (!bytes) {

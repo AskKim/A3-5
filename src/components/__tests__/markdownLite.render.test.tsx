@@ -39,6 +39,29 @@ describe('MarkdownLite', () => {
     expect(container.textContent).not.toContain('`');
   });
 
+  it('refuses a link target outside the allowlist, so a document cannot produce an executable href', () => {
+    const container = renderMarkdown(
+      'See [a](javascript:alert) then [b](data:text/html;base64,PHNjcmlwdD4=) and [c](file:///etc/passwd) or [d](//evil.example/x).'
+    );
+
+    expect(container.querySelectorAll('a')).toHaveLength(0);
+    expect(container.textContent).toContain('javascript:alert');
+  });
+
+  it('keeps the target shapes the operator pages use: https, mailto, an app-root path and a fragment', () => {
+    const container = renderMarkdown(
+      '[a](https://example.com/x) [b](mailto:owner@example.com) [c](/docs/threat-model) [d](#part-2)'
+    );
+
+    const hrefs = Array.from(container.querySelectorAll('a')).map((anchor) => anchor.getAttribute('href'));
+    expect(hrefs).toEqual([
+      'https://example.com/x',
+      'mailto:owner@example.com',
+      '/docs/threat-model',
+      '#part-2',
+    ]);
+  });
+
   it('renders bullet and numbered lists as list elements with every item', () => {
     const container = renderMarkdown('- first\n- second\n\n1. one\n2. two');
 

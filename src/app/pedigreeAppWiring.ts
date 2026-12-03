@@ -239,6 +239,9 @@ export async function createPedigreeStorageRuntime(options: {
     namespace: options.namespace || 'pedigree_alpha3',
     bridge,
     preferSqliteWasm: options.preferSqliteWasm ?? true,
+    // A memory-only fallback looks like success and loses the herd on reload. Fail loudly instead:
+    // the wiped-storage recovery dialog is the supported path back from a dead durable store.
+    allowMemoryFallback: false,
   });
   return { bridge, storage };
 }
@@ -441,6 +444,10 @@ export async function downloadPedigreeDocumentHtml(
   return dispatchHtmlDownloadPackage(bridge, pkg, filename, 'save');
 }
 
+/**
+ * Binds `@features/ics-calendar` to `WorkspaceTask` rows. Tested, but no screen calls it yet: the
+ * feed the app ships is `buildIcsCalendarForTasks` in `@domain/calendarExport`.
+ */
 export function buildPedigreeTasksIcsFeed(
   tasks: readonly WorkspaceTask[],
   options: {

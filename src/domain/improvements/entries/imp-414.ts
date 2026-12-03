@@ -22,7 +22,13 @@ export const IMP_414: ImprovementEntry = {
   invariants: [
     {
       filePath: 'vite.config.ts',
-      requiredSubstrings: ['stubViteHmrClientPlugin', "'/@vite/client'", 'createHotContext'],
+      requiredSubstrings: ['stubViteHmrClientPlugin', "'/@vite/client'"],
+    },
+    {
+      // The stub text lives in its own module so the served string and the tested one cannot drift;
+      // the socket refusal this entry pins is still the stub's `createHotContext`.
+      filePath: 'src/app/devHmrClientStub.ts',
+      requiredSubstrings: ['createHotContext'],
     },
   ],
 };

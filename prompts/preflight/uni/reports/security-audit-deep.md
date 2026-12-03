@@ -264,3 +264,166 @@ decision are owner settings; they now live as two register rows (`settings-rotat
 `settings-a3-5-security-toggles`) rather than a plan, because the register is the only owner queue
 and a finished handoff is deleted. Dismissing the four false positives needs `security_events:
 write`, which this token does not hold by design.
+
+## Run 6 — the surface a fresh pass found after the baseline (2026-12-03, `main@114da462`)
+
+A new pass over the surfaces runs 1–5 did not read: bridge envelopes and the legacy window receiver,
+the LAN pairing codec, the Markdown renderer the Admin pages use, the share inbox and the native file
+envelope. Same evidence rule as every run above: each row names the line that decides it. **Counts:
+0 CRIT, 0 HIGH, 1 MED, 3 LOW** — none of the four was in run 1–5. The print preview's frame and the
+reference-library PDF frame were re-read and stay as they are: the first is sandboxed, the second is
+the withdrawn false positive with its browser measurement recorded in run 3. What runs 1–5 left open
+is owner state, not code — private vulnerability reporting off on A3-5, `allowed_actions: all`,
+`sha_pinning_required: false`, four dismissal-class code-scanning rows — and it is re-read in
+`docs/THREAT_MODEL.md` §10 rather than restated here.
+
+**N1 (MED) — a rendered document can put any scheme into an `href`. FIXED in this run.**
+`src/components/MarkdownLite.tsx` rendered `[label](target)` as `<a href={target}>` with no scheme
+check. The documents it renders are the operator pages under `src/app/adminDocs/`, which are
+agent-editable text, so a `javascript:`, `data:`, `vbscript:`, `file:` or protocol-relative `//host`
+target reached an `href` from content that a commit — or a careless doc edit — controls. The shipped
+CSP narrows this (`script-src 'self'` stops a `javascript:` navigation from executing) but does not
+close it: nothing stops the page walking away from the app, or handing a `data:` document to the
+browser. `SAFE_LINK_TARGET` now admits only `https`/`http`, `mailto`, an app-root path and a
+fragment; anything else renders as its own text. `markdownLite.render.test.tsx` pins both directions
+(four refused payloads, four allowed shapes).
+*Why not a shared helper:* `sanitizeSafeExternalHttpUrl` (`src/engine/primitives/sanitization.ts:276`)
+is right for a single external URL and rejects the app-root and fragment targets these pages use; the
+guard belongs beside the renderer that needs it.
+
+**N2 (LOW) — the legacy bridge receiver skips the origin check by construction. OPEN.**
+`src/native/pedigreeBridge.ts:839` installs `window.__pedigreeBridgeReceive = (message) =>
+handleIncomingNativeMessage(message)` for the shell's `evaluateJavascript` fallback, and
+`handleIncomingNativeMessage` (`:683`) only checks an origin that is passed in — so this path checks
+nothing, and the `origin === 'null'` exemption in the same guard would accept an opaque origin anyway.
+Any script running in the page can therefore deliver an envelope the app treats as native
+(`OPEN_EXTERNAL_FILE`, `NATIVE_BACK`, `CONTAINER_INFO_RESULT`). Same-origin script execution is
+already a full compromise, which is why this is LOW rather than a hole; it is still a trust boundary
+declared in the threat model and enforced on only one of its two paths.
+*What it needs:* the fallback path to prove it is the shell — a per-session nonce the native side
+sends once over the `WebMessageListener` and the JS receiver requires, or a single dispatcher with the
+origin check written once and both callers going through it. Not invented in this run: the nonce
+touches `MainActivity`/`WebViewAssetLoader` setup and the bridge conformance tests.
+
+**N3 (LOW) — a LAN pairing code is an unauthenticated SDP. OPEN.**
+`decodeGenericP2pSignalToken` (`src/engine/primitives/genericSync.ts:399`, through
+`src/domain/p2pSyncProtocol.ts:164` and `src/storage/p2pLanChannel.ts:69`) base64-decodes a JSON
+envelope and validates only `v`, `type` and a non-empty `sdp`. There is no signature, no expiry on
+`createdAtIso`, and no binding to a device identity, so whoever can swap the pasted or scanned code —
+the code travels through a chat, a note or a screenshot — sits in the middle of a session the user
+believes is their own device. The DataChannel is DTLS-encrypted to whichever SDP was accepted, which
+makes the substitution a clean MITM rather than a downgrade.
+*What it needs:* a short authentication string the two screens compare (or a fingerprint of the
+DTLS certificate shown beside the code), plus a freshness window on `createdAtIso`. Both are a
+protocol/UI change, so they are recorded, not half-built.
+
+**N4 (LOW) — an incoming native file envelope is not size-capped. OPEN.**
+`normalizeIncomingFile` (`src/native/pedigreeBridge.ts:787`) copies `base64Data` into the file object
+with no length check, `readBytes` decodes it (`src/app/ports/incomingFile.tsx:91`), and the
+shell-reported `sizeBytes` is never compared with what was decoded. A share of a very large file —
+or any caller of N2's receiver — buffers and decodes it before the import path's own
+150 MB / 300 MB limits are consulted. The share-target inbox already caps its side
+(`src/sw.ts:84-85`), so the native hop is the only unbounded one.
+*What it needs:* a cap in `normalizeIncomingFile` that matches `MAX_EXTERNAL_IMPORT_TOTAL_BYTES` and
+a decoded-length check in `readBytes`, with a diagnostic when an envelope is refused, so a large
+share fails the same way a large import does.
+
+### Verified clean in this pass
+
+`postMessage`/`MessagePort` handlers were read one by one: the worker client validates response
+shape, `crossTabSync` accepts only its own envelope kinds, the archive worker validates request
+kinds, and the service-worker message listener acts on one literal (`SKIP_WAITING`) only. The share
+inbox caps before buffering (`src/sw.ts:84-85,128-129`). Native filename, MIME type, snapshot id and
+format extension all pass a Kotlin sanitiser (`FileAndExportBridge.kt:451`, `NativeBackupVault.kt:521`).
+SQL is bound, not interpolated: no template-literal `exec` exists in `src/`. No dynamic `new RegExp`
+takes untrusted input; the renderer's pattern is a constant. `sanitizeSafeExternalHttpUrl` and
+`sanitizeSafeRasterImageDataUrl` are the only URL/image constructors, and the breeder showcase and
+every exporter go through them.
+
+## Run 7 — N2 and N4 closed, and what is left for the owner (2026-12-03, `main@37917947`)
+
+The two findings run 6 recorded as defence-in-depth gaps were code-reachable and are now closed with
+tests that fail on the pre-fix tree. One design item stays open because it needs a product decision,
+and the owner settings are unchanged. **Counts: 0 CRIT, 0 HIGH, 0 MED, 1 LOW + owner state** (run 6
+was 0 / 0 / 1 / 3 + owner state).
+
+**N2 (was LOW) — both native message entry paths now enforce the same validation. CLOSED.**
+`handleIncomingNativeMessage` (`src/native/pedigreeBridge.ts`) still applies the origin policy the
+`WebMessageListener` hands it, and now delegates the envelope itself to `deliverNativeEnvelope` — the
+one validator both paths share, which parses the envelope, reports a malformed one
+(`MALFORMED_NATIVE_ENVELOPE`), reports an unknown type (`UNKNOWN_NATIVE_ENVELOPE`) instead of dropping
+it silently, and applies the incoming-file limits below. The origin-less fallback
+`window.__pedigreeBridgeReceive` no longer calls that method at all: it calls
+`handleLegacyNativeMessage`, which derives the source it is willing to trust — the call must come from
+this document's own `window`, and that document's origin must equal `getExpectedOrigin()` — and refuses
+everything else with `REJECTED_UNTRUSTED_SOURCE` before parsing anything. A foreign window, a
+sandboxed frame and an opaque `null` document are therefore no longer a way around the listener's
+check, and the `WebMessageListener`'s own `null`-origin exemption stays as it was (it is a real wrapper
+frame, pinned by the existing suite).
+*Tests:* four in `pedigreeBridge.test.ts` (`legacy native receiver validation`) — foreign window,
+opaque document, malformed/unknown envelope, and a legitimate payload that still reaches the
+incoming-file listeners with its fields intact. They fail on the pre-fix source (the method did not
+exist and the global called the unvalidated entry point); the 38 pre-existing bridge/port tests stay
+green, so the bridge is not narrowed into uselessness.
+
+**N4 (was LOW) — the encoded payload is bounded before it is decoded. CLOSED.**
+`MAX_INCOMING_BASE64_CHARS` is derived from the import path's own single-file ceiling —
+`Math.ceil((MAX_JSON_BACKUP_BYTES * 4) / 3) + 4`, four characters per three bytes plus padding — so a
+file the importer would accept is never refused at this hop. Two guards enforce it:
+`normalizeIncomingFile` refuses an envelope whose `base64Data` exceeds the ceiling, or whose declared
+`sizeBytes` exceeds `MAX_JSON_BACKUP_BYTES`, before the file object is handed to any listener
+(`INCOMING_FILE_TOO_LARGE`); and `readNativeIncomingFileBytes`
+(`src/app/ports/incomingFile.tsx`) checks the encoded length before `atob` runs, so even a port fed
+bytes another way cannot make the page allocate a decoded buffer past the limit. The declared size is
+never used to size an allocation — it is a claim, and the guard treats it as one.
+*Tests:* the boundary is exercised at the port with an explicit ceiling (at-limit decodes, over-limit
+refuses), plus a bridge test for a declared size two orders past the limit; all assert `atob` was not
+called where the payload is refused, which is the allocation the finding was about. Three of them fail
+on the pre-fix source.
+
+**N3 (LOW) — LAN pairing codes are unsigned base64 SDP. OPEN, and it is a product decision.**
+Nothing additive closes it honestly. A freshness window on `createdAtIso` is not safe to add blind:
+pairing codes are pasted or scanned by hand, and a code that a user carries to another device and
+pastes a few minutes later must keep working — the window would have to be a UX promise the app makes
+("this code expires in N minutes"), shown in the UI, not a silent server-side rule. Single-use needs
+state (a used-token set with its own storage and its own expiry) and pairing is deliberately
+stateless. Binding to the session that generated it only helps if the receiving screen can compare
+something the sender shows — a short authentication string derived from the DTLS fingerprint, or a
+four-word code — which is new UI in two screens plus a conformance test. **The exact design question:**
+does the owner want pairing to gain a verification step (SAS/fingerprint compare) and a stated expiry,
+accepting the extra tap; or is out-of-band trust in the code (it travels through a chat or a QR the
+user controls) the accepted posture, recorded rather than fixed? Until that is answered, the codec
+stays as it is, and run 6's evidence stands.
+
+### Owner-decision items, unchanged and re-read
+
+Not code, and not re-litigated here: **private vulnerability reporting off on A3-5** (`SECURITY.md`
+routes to `/security/advisories`, which does not exist there); **`allowed_actions: all`** and
+**`sha_pinning_required: false`** in both repositories; and the **four dismissal-class code-scanning
+rows**, which need `security_events: write` this token does not hold. Each lives in
+`docs/THREAT_MODEL.md` §10 with the settings page that changes it.
+
+### Verification of this run (chunked, because one aggregate run overruns the shell)
+
+`verify:coverage` over this tree exceeded the five-minute shell cap on every attempt (three runs,
+375 s, 592 s and one that never completed), so the floor was measured as four bounded runs over every
+test directory — `src/domain` (126 files, 51 s), `src/components` (89, 154 s),
+`src/storage` + `src/hooks` (148, 115 s) and `src/engine` + `src/app` + `src/native` +
+`src/features` + `src/utils` + `src/__tests__` (46, 18 s). **409/409 test files passed**, and the
+four `coverage-final.json` maps were summed per counter — every file is instrumented in each chunk, so
+the sums are the union, not an average. The figures below are the run on the merged tree (merge
+`6637a3dd`, eight commits of other work in it), not the pre-merge one. Merged totals against the
+configured floors:
+
+| Scope | Statements | Branches | Functions | Lines | Floor (st/br/fn/ln) |
+| --- | --- | --- | --- | --- | --- |
+| global | 86.57 | 74.80 | 80.02 | 88.43 | 82/70/73/84 PASS |
+| `src/domain/` | 93.05 | 78.41 | 92.52 | 94.95 | 89/75/87/91 PASS |
+| `src/components/` | 77.87 | 71.04 | 69.38 | 79.69 | 69/62/59/71 PASS |
+| `src/storage/` | 90.03 | 75.99 | 90.46 | 92.10 | 86/73/87/89 PASS |
+| `src/hooks/` | 86.85 | 71.84 | 79.82 | 88.68 | 85/70/78/87 PASS |
+| `src/engine/` | 86.58 | 76.43 | 91.40 | 89.17 | 81/70/89/83 PASS |
+
+The two failures the earlier whole-suite attempts surfaced were re-run in isolation before this pass
+(`archiveWorkerFallback`, `breedingScreen.deep`, `opfsStorage`) and passed; this measurement ran them
+inside their chunks, where they passed again, so nothing was re-labelled to get here.

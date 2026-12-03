@@ -468,7 +468,7 @@ export function ImportExportHubScreen({
       setBackupError(null);
       if (encryptBackupExport && backupExportPassphrase.length < 4) {
         setBackupError(
-          'Enter an encryption passphrase of at least 4 characters before exporting an encrypted backup.'
+          'Enter an encryption passphrase of at least 8 characters before exporting an encrypted backup.'
         );
         return;
       }
@@ -525,7 +525,7 @@ export function ImportExportHubScreen({
       setBackupError(null);
       if (encryptBackupExport && backupExportPassphrase.length < 4) {
         setBackupError(
-          'Enter an encryption passphrase of at least 4 characters before exporting an encrypted backup.'
+          'Enter an encryption passphrase of at least 8 characters before exporting an encrypted backup.'
         );
         return;
       }
@@ -585,7 +585,7 @@ export function ImportExportHubScreen({
     setBackupError(null);
     if (encryptBackupExport && backupExportPassphrase.length < 4) {
       setBackupError(
-        'Enter an encryption passphrase of at least 4 characters before exporting an encrypted backup.'
+        'Enter an encryption passphrase of at least 8 characters before exporting an encrypted backup.'
       );
       return;
     }
@@ -652,7 +652,7 @@ export function ImportExportHubScreen({
     }
     if (encryptBackupExport && backupExportPassphrase.length < 4) {
       setBackupError(
-        'Enter an encryption passphrase of at least 4 characters before exporting an encrypted backup.'
+        'Enter an encryption passphrase of at least 8 characters before exporting an encrypted backup.'
       );
       return;
     }
@@ -1161,7 +1161,7 @@ export function ImportExportHubScreen({
   const handleDirectorySync = async () => {
     if (encryptOutgoingSync && syncPassphrase.length < 4) {
       setSyncError(
-        'Enter a sync passphrase of at least 4 characters or turn off encrypted folder sync.'
+        'Enter a sync passphrase of at least 8 characters or turn off encrypted folder sync.'
       );
       return;
     }
@@ -1573,7 +1573,7 @@ export function ImportExportHubScreen({
                       type={showSyncPassphrase ? 'text' : 'password'}
                       value={syncPassphrase}
                       onChange={(e) => setSyncPassphrase(e.target.value)}
-                      placeholder="Shared workspace passphrase (min 4 chars — never saved)"
+                      placeholder="Shared workspace passphrase (min 8 chars — never saved)"
                       autoComplete="off"
                       className="flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs sm:text-sm"
                     />
@@ -1642,7 +1642,7 @@ export function ImportExportHubScreen({
                   setSyncError(null);
                   if (encryptOutgoingSync && syncPassphrase.length < 4) {
                     setSyncError(
-                      'Enter a sync passphrase of at least 4 characters before exporting an encrypted delta.'
+                      'Enter a sync passphrase of at least 8 characters before exporting an encrypted delta.'
                     );
                     return;
                   }
@@ -1976,7 +1976,7 @@ export function ImportExportHubScreen({
                       type={showBackupExportPassphrase ? 'text' : 'password'}
                       value={backupExportPassphrase}
                       onChange={(e) => setBackupExportPassphrase(e.target.value)}
-                      placeholder="Enter export passphrase (min 4 chars — kept in memory only)"
+                      placeholder="Enter export passphrase (min 8 chars — kept in memory only)"
                       autoComplete="new-password"
                       className="flex-1 min-w-0 min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                     />

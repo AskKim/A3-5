@@ -255,3 +255,32 @@ Verdict: **FLAG — 0 CRIT, 3 HIGH, 1 MED, 2 INFO** (was 0 / 4 / 2 / 2).
   `script-src` is hash-based with no `unsafe-inline`, and `connect-src` matches §4's allowlist.
 - §7 Governance — **OK.** `SECURITY.md` exists with versions, route and expectations; the threat model
   exists and states the shipped policy rather than "no CSP today".
+
+## Re-check — 2026-12-03
+
+- Workflow permissions: 34 of 34 workflows declare a top-level `permissions:` block.
+- Tracked files: only `.env.example` matches the secret-file patterns; no `.pem`, `.p12`, `.jks` or `.keystore` tracked.
+- History scan: every `-----BEGIN`/`AKIA`/`ghp_`/`github_pat_`/`sk_live_`/`AIza` hit is the security prompt or report text itself, or the minified tesseract wasm payload. No live credential.
+- CSP: shipped from the build via the Vite plugin; print frame sandboxed; native shell keeps `allowBackup=false` and no `addJavascriptInterface`.
+- `.gitignore` has no `*.pem` / `*.p12` / `*.pfx` / `*.key` pattern — a key written by hand would not be ignored. MED, owner action.
+- Rulesets still allow any action with `sha_pinning_required: false`; the tree happens to be pinned. HIGH, owner action in Settings → Actions.
+- Secret scanning and APK signing BLOCKED: no admin token, no JDK/SDK.
+
+SEVERITY: crit=0 high=1 med=1 low=0 info=0
+
+## Owner-side re-check | 2026-12-03T13:25:00Z | freebuff | GH_TOKEN present
+
+The three owner-side rows in this baseline were read from the GitHub API instead of carried:
+
+- **Dependabot: closed.** `GET /repos/AskKim/A3-5/dependabot/alerts?state=open` → 0 open alerts (was 3).
+- **Required status checks: still absent (HIGH).** `GET /repos/AskKim/A3-5/rulesets` → 3 active rulesets
+  (Main branch, Release branch, Release Tags). The `Main` ruleset enforces only `deletion` and
+  `non_fast_forward`; it declares **no** `required_status_checks`, and
+  `GET /branches/main/protection` answers "Branch not protected". A red `ci.yml` therefore reaches
+  `main`: `114da462` and the newer `47c98b44` both sit on main with `ci.yml` failed.
+- **Private vulnerability reporting: still off (HIGH).** `GET /private-vulnerability-reporting` →
+  `{"enabled": false}`.
+- **INFO:** all three rulesets are `active`, so deletion and force-push are blocked on `main`, `release`
+  and tags; `npm audit --audit-level=high` on the current tree finds 0 vulnerabilities.
+
+SEVERITY: crit=0 high=2 med=0 low=0 info=1

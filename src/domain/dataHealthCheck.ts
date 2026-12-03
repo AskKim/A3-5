@@ -656,7 +656,14 @@ export function repairWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthRe
     photosByAnimal.set(photo.animalId, list);
   }
   for (const [animalId, list] of photosByAnimal.entries()) {
-    list.sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt));
+    // Repair is where corrupt rows end up, so a photo that arrived without `sortOrder` or
+    // `createdAt` (older schema, hand-edited import) is ordered by its defaults instead of throwing
+    // `undefined.localeCompare` — the analyse pass never reads those fields, so nothing warned first.
+    list.sort(
+      (a, b) =>
+        (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0) ||
+        safeStr(a.createdAt).localeCompare(safeStr(b.createdAt))
+    );
     const primaries = list.filter((p) => p.isPrimary);
     if (primaries.length !== 1 && list.length > 0) {
       const winnerId = (primaries[0] || list[0]).id;

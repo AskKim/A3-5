@@ -5,9 +5,9 @@ file by hand: the items come from the HUMAN_ITEMS blocks in the prompt modules, 
 come from `docs/human-ack-signoffs.json` via `npm run human-ack -- sign <id>`. -->
 
 Every row here needs a person: a real device, a printed PDF, a dashboard only you can sign
-into. These checks used to stop the preflight run. Now the run finishes and the rows wait —
-and `.github/workflows/release.yml` prints whatever is still open at the moment you press it,
-then stops unless you tick `allow_unacked` on the dispatch.
+into. These checks never stop the preflight run or the release build. The run finishes, the
+rows wait, and `.github/workflows/release.yml` prints whatever is still open when you press it,
+then builds anyway. A tick is a record that the check happened, not a switch that unlocks anything.
 
 Tick one:
 

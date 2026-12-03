@@ -357,7 +357,7 @@ async function deriveAesGcmKeyGeneric(
   salt: Uint8Array,
   iterations: number,
   usage: 'encrypt' | 'decrypt',
-  minPassphraseLength = 4
+  minPassphraseLength = 8
 ): Promise<CryptoKey> {
   if (!passphrase || passphrase.length < minPassphraseLength) {
     throw new Error(`Enter a passphrase of at least ${minPassphraseLength} characters.`);

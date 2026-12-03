@@ -9,8 +9,8 @@
  * merge you eventually land cannot make you renumber the entry.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Allocation reads three sources: the local registry, the base branch (`origin/main`, else the last
- * fetch), and the claims already on disk or on that branch. A claim is one small JSON file under
+ * Allocation reads three sources: the local registry, the base branch (the newer of `origin/main`
+ * and the last fetch), and the claims already on disk or on that branch. A claim is one small JSON file under
  * `src/domain/improvements/claims/`; because it lands on `main` before the entry does, the next
  * chat's `next` call sees the number as taken and moves on, instead of both writing the same id and
  * one of them renumbering after a fetch-merge-rebuild round.
@@ -165,12 +165,24 @@ function idsAtRef(ref: string): string[] {
   return ids;
 }
 
+/**
+ * The ref a new claim is measured against: the newer of the fetched main and the tracking ref.
+ * `origin/main` alone is wrong in this clone — with no `remote.origin.fetch` refspec, `git fetch`
+ * writes only `FETCH_HEAD` and leaves the tracking ref at the commit this clone was made from, so a
+ * claim recorded a `baseSha` from a tree main had already moved past. A normal clone has both refs
+ * on one commit, where the comparison is a no-op.
+ */
 function resolveBaseRef(explicit?: string): string | null {
   if (explicit) return explicit;
-  for (const ref of ['origin/main', 'FETCH_HEAD']) {
-    if (runGit(['rev-parse', '--verify', '--quiet', ref]) !== null) return ref;
+  const resolved = ['origin/main', 'FETCH_HEAD'].filter(
+    (ref) => runGit(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]) !== null
+  );
+  if (resolved.length === 0) return null;
+  let chosen = resolved[0];
+  for (const ref of resolved.slice(1)) {
+    if (runGit(['merge-base', '--is-ancestor', chosen, ref]) !== null) chosen = ref;
   }
-  return null;
+  return chosen;
 }
 
 function readFlag(args: string[], name: string): string | undefined {

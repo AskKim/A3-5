@@ -10,15 +10,11 @@
  * `baseSpeciesData` used to re-filter and re-sort every collection whenever the snapshot object
  * changed identity, which any settings or outbox write does. Each selector here is a pure function
  * of one collection plus the active species, so the store can memoise it on a cheap signature of
- * the rows' `id`, `_rev` and `updatedAt` instead of on the snapshot object: an untouched collection
- * keeps both its result and the array identity downstream memos compare against.
+ * the rows' `id`/`_rev` pairs instead of on the snapshot object: an untouched collection keeps
+ * both its result and the array identity downstream memos compare against.
  *
- * The signature is FNV-1a over `id:rev:updatedAt` in row order, so any write (revision bump, insert,
- * delete, or a field edit that only moves `updatedAt`) changes it, and the bounded cache cannot
- * grow with the session. `_rev` alone is not enough: the SQLite tables persist `updated_at` but no
- * `_rev` column, so a reloaded row carries no revision and an edit would otherwise look unchanged.
- * A backup restore can also reuse ids and revisions for different content, so every key is scoped to
- * a dataset epoch that those operations bump via `invalidateSpeciesSelectorCache()`. Because a restore or import can
+ * The signature is FNV-1a over `id:rev` in row order, so any write (revision bump, insert, delete)
+ * changes it, and the bounded cache cannot grow with the session. Because a restore or import can
  * put the same ids back at the same revisions with different content, every key is also scoped to
  * a dataset epoch that those operations bump via `invalidateSpeciesSelectorCache()`.
  */
@@ -79,6 +75,10 @@ export function resetSpeciesSelectorCache(): void {
 /**
  * Cheap signature of a collection: its length plus an FNV-1a hash of `id:rev:updatedAt` in row
  * order. Unchanged rows keep the same signature even when the snapshot object around them is new.
+ *
+ * `updatedAt` is part of the token because SQLite rows carry no `_rev`: without it an edit that
+ * keeps the same ids and revisions produces the same signature, and the memo serves the herd list
+ * from before the rename.
  */
 export function collectionRevKey(rows: readonly RevRow[] | undefined): string {
   const list = rows ?? [];

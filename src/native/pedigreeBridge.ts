@@ -10,8 +10,27 @@
  */
 
 import { randomHexToken } from '../engine/primitives/randomToken';
+import { MAX_JSON_BACKUP_BYTES } from '../engine/primitives/sanitization';
 
 type NativePlatform = 'android' | 'ios' | 'web';
+
+/**
+ * The largest base64 string a shell hand-off may carry. Derived from the import path's own
+ * single-file ceiling (`MAX_JSON_BACKUP_BYTES`), so a file the importer would accept is never
+ * refused at this hop: base64 spends four characters per three bytes, plus the padding byte.
+ */
+export const MAX_INCOMING_BASE64_CHARS = Math.ceil((MAX_JSON_BACKUP_BYTES * 4) / 3) + 4;
+
+/**
+ * True when an encoded payload is small enough to decode inside the import limit. Checked before
+ * `atob` runs, so an oversized envelope is refused without allocating its decoded buffer.
+ */
+export function isIncomingBase64WithinLimit(
+  data: string,
+  maxChars: number = MAX_INCOMING_BASE64_CHARS
+): boolean {
+  return data.length <= Math.max(0, maxChars);
+}
 
 interface NativeEnvelope<TPayload extends Record<string, unknown> = Record<string, unknown>> {
   type: string;
@@ -134,6 +153,20 @@ function getWindowRef(): WindowWithNativeBridge | undefined {
     return undefined;
   }
   return window as WindowWithNativeBridge;
+}
+
+/**
+ * The document origin a window reports, or an empty string when it has none or is opaque. A
+ * sandboxed frame and a `data:`/`file:` document answer `null`, which is not a source the legacy
+ * receiver trusts.
+ */
+function readWindowOrigin(win: Window | null | undefined): string {
+  if (!win || typeof win !== 'object') {
+    return '';
+  }
+  const location = (win as { location?: { origin?: unknown } }).location;
+  const origin = location && typeof location.origin === 'string' ? location.origin.trim() : '';
+  return origin && origin !== 'null' ? origin : '';
 }
 
 function toUint8Array(input: Uint8Array | ArrayBuffer): Uint8Array {
@@ -690,8 +723,51 @@ export class PedigreeBridge {
       return;
     }
 
+    this.deliverNativeEnvelope(rawData);
+  }
+
+  /**
+   * The legacy entry point the shell drives through `evaluateJavascript`:
+   * `window.__pedigreeBridgeReceive('<json>')`. It carries no origin of its own, so — unlike the
+   * `WebMessageListener` path, which is handed one — it derives the source it is willing to trust
+   * and refuses everything else: the call must come from this document's own window, and that
+   * document must be the app at the expected origin. A foreign window, a sandboxed frame and an
+   * opaque `null` origin are all refused, so the origin-less path is not a way around the listener's
+   * check. An accepted call then runs the same envelope parsing and the same payload limits, which
+   * is why the two paths cannot disagree about what a native message may carry.
+   */
+  public handleLegacyNativeMessage(
+    rawData: unknown,
+    sourceWindow: Window | null | undefined = getWindowRef()
+  ): void {
+    const shellWindow = getWindowRef();
+    const sourceOrigin = readWindowOrigin(sourceWindow);
+    if (
+      !shellWindow ||
+      sourceWindow !== shellWindow ||
+      !sourceOrigin ||
+      sourceOrigin !== this.getExpectedOrigin()
+    ) {
+      this.recordDiagnostic(
+        'warn',
+        'REJECTED_UNTRUSTED_SOURCE',
+        'Ignored a legacy native message that did not come from the app document'
+      );
+      return;
+    }
+
+    this.deliverNativeEnvelope(rawData);
+  }
+
+  /** The one envelope validator both native entry paths go through. */
+  private deliverNativeEnvelope(rawData: unknown): void {
     const envelope = parseEnvelope(rawData);
     if (!envelope) {
+      this.recordDiagnostic(
+        'warn',
+        'MALFORMED_NATIVE_ENVELOPE',
+        'Ignored a native envelope that carried no usable type'
+      );
       return;
     }
 
@@ -741,7 +817,14 @@ export class PedigreeBridge {
         this.pendingContainerInfo.delete(envelope.requestId);
         pending.resolve(this.normalizeContainerInfo(envelope.payload));
       }
+      return;
     }
+
+    this.recordDiagnostic(
+      'warn',
+      'UNKNOWN_NATIVE_ENVELOPE',
+      'Ignored a native envelope of an unknown type: ' + envelope.type
+    );
   }
 
   public destroy(): void {
@@ -791,6 +874,16 @@ export class PedigreeBridge {
     if (!filename) {
       return null;
     }
+    // A declared size over the import ceiling is refused before anything is buffered or decoded: the
+    // envelope is the shell's own claim, so it is not trusted to be honest about it.
+    if (typeof data.sizeBytes === 'number' && data.sizeBytes > MAX_JSON_BACKUP_BYTES) {
+      this.recordDiagnostic(
+        'warn',
+        'INCOMING_FILE_TOO_LARGE',
+        'Refused an incoming file the shell declared larger than the import limit'
+      );
+      return null;
+    }
     const file: IncomingExternalFile = {
       filename: filename,
       mimeType: typeof data.mimeType === 'string' && data.mimeType ? data.mimeType : 'application/octet-stream',
@@ -800,6 +893,16 @@ export class PedigreeBridge {
       file.sizeBytes = data.sizeBytes;
     }
     if (typeof data.base64Data === 'string' && data.base64Data) {
+      // Refused on the encoded length, before the page decodes it into a byte array: an oversized
+      // payload must not be able to allocate its decoded buffer first and be judged afterwards.
+      if (!isIncomingBase64WithinLimit(data.base64Data)) {
+        this.recordDiagnostic(
+          'warn',
+          'INCOMING_FILE_TOO_LARGE',
+          'Refused an incoming file whose encoded payload exceeds the import limit'
+        );
+        return null;
+      }
       file.base64Data = data.base64Data;
     }
     return file;
@@ -836,8 +939,10 @@ export class PedigreeBridge {
     }
 
     if (!this.listenerAttached) {
+      // The origin-less fallback goes through its own validated entry point, not the listener's:
+      // `handleIncomingNativeMessage` would accept a call that carries no origin at all.
       win.__pedigreeBridgeReceive = (message: unknown) => {
-        this.handleIncomingNativeMessage(message);
+        this.handleLegacyNativeMessage(message);
       };
       this.listenerAttached = true;
     }

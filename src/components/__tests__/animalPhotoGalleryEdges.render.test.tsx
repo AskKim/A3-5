@@ -1,0 +1,435 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The photo gallery's edges, as a breeder hits them: the empty screen, a batch
+ * that is too big or the wrong kind of file, a photo the optimiser cannot decode, captions that save
+ * or refuse to, a full-size image that arrives late from local storage, the delete confirmation, and
+ * the viewer's arrow keys.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `AnimalPhotoGallery` (`src/components/AnimalPhotoGallery.tsx`) — the paths the hydration-failure
+ * suite and the two-photo mount suite do not reach: upload guards, partial decode failures, caption
+ * and primary/delete error text, the lazy full-res read while it is still pending, arrow-key
+ * stepping with wrap-around, Escape, and the drop handler. Every assertion is a sentence, an image
+ * URL or a callback the breeder would observe; the optimiser is the real port with a fake behind it.
+ */
+
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  resetImageOptimizerPort,
+  setImageOptimizerPort,
+  type ImageOptimizerPort,
+} from '../../app/ports/imageOptimizer';
+import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import type { AnimalPhoto } from '../../domain/models';
+import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
+
+const snapshot = buildFullPredefinedSampleSnapshot();
+const animal = snapshot.animals[0];
+
+const PIXEL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+function makePhoto(id: string, overrides: Partial<AnimalPhoto> = {}): AnimalPhoto {
+  return {
+    id,
+    species: animal.species,
+    animalId: animal.id,
+    isPrimary: false,
+    sortOrder: 0,
+    caption: '',
+    originalFileName: `${id}.jpg`,
+    mimeType: 'image/jpeg',
+    width: 800,
+    height: 600,
+    originalBytes: 120_000,
+    storedBytes: 60_000,
+    thumbnailDataUrl: PIXEL,
+    dataUrl: PIXEL,
+    createdAt: '2026-11-01T10:00:00.000Z',
+    updatedAt: '2026-11-01T10:00:00.000Z',
+    ...overrides,
+  };
+}
+
+function optimized(name: string) {
+  return {
+    originalFileName: name,
+    mimeType: 'image/webp',
+    width: 1024,
+    height: 768,
+    originalBytes: 900_000,
+    storedBytes: 120_000,
+    savingsPercent: 87,
+    thumbnailDataUrl: PIXEL,
+    dataUrl: PIXEL,
+  };
+}
+
+function imageFile(name: string, size = 1024): File {
+  const file = new File(['x'], name, { type: 'image/jpeg' });
+  Object.defineProperty(file, 'size', { value: size });
+  return file;
+}
+
+function chooseFiles(input: HTMLInputElement, files: File[]) {
+  Object.defineProperty(input, 'files', { value: files, configurable: true });
+  fireEvent.change(input);
+}
+
+const optimizeImageFile = vi.fn(async (file: File) => optimized(file.name));
+
+const optimizerPort: ImageOptimizerPort = {
+  optimizeImageFile,
+  optimizeStagedImporterPhotos: async () => ({
+    photos: [],
+    totalOriginalBytes: 0,
+    totalStoredBytes: 0,
+    failedFiles: [],
+  }),
+};
+
+type GalleryProps = Parameters<typeof AnimalPhotoGallery>[0];
+
+function renderGallery(overrides: Partial<GalleryProps> = {}) {
+  const handlers = {
+    onAddPhotos: vi.fn(async () => undefined),
+    onSetPrimary: vi.fn(async () => undefined),
+    onUpdateCaption: vi.fn(async () => undefined),
+    onDeletePhoto: vi.fn(async () => undefined),
+    onLoadFullPhoto: vi.fn(async () => null as string | null),
+  };
+  const view = render(
+    <AnimalPhotoGallery
+      animal={animal}
+      photos={[makePhoto('p1', { isPrimary: true, caption: 'Best side profile' })]}
+      onAddPhotos={handlers.onAddPhotos}
+      onSetPrimary={handlers.onSetPrimary}
+      onUpdateCaption={handlers.onUpdateCaption}
+      onDeletePhoto={handlers.onDeletePhoto}
+      onLoadFullPhoto={handlers.onLoadFullPhoto}
+      {...overrides}
+    />
+  );
+  const input = view.container.querySelector('input[type="file"]') as HTMLInputElement;
+  return { ...handlers, ...view, input };
+}
+
+beforeEach(() => {
+  optimizeImageFile.mockReset();
+  optimizeImageFile.mockImplementation(async (file: File) => optimized(file.name));
+  setImageOptimizerPort(optimizerPort);
+});
+
+afterEach(() => {
+  cleanup();
+  resetImageOptimizerPort();
+  vi.restoreAllMocks();
+});
+
+describe('AnimalPhotoGallery — upload guards', () => {
+  it('offers the empty state and refuses a batch that is not made of images', () => {
+    const { container } = render(
+      <AnimalPhotoGallery
+        animal={animal}
+        photos={[]}
+        onAddPhotos={vi.fn()}
+        onSetPrimary={vi.fn()}
+        onUpdateCaption={vi.fn()}
+        onDeletePhoto={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(`Add 1 or multiple photos for ${animal.name}`)).toBeTruthy();
+    expect(screen.getByText('Animal Photos (0)')).toBeTruthy();
+
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    chooseFiles(input, [new File(['notes'], 'notes.txt', { type: 'text/plain' })]);
+
+    expect(
+      screen.getByText('Please choose one or more image files (JPG, PNG, WebP, AVIF, GIF).')
+    ).toBeTruthy();
+    expect(optimizeImageFile).not.toHaveBeenCalled();
+  });
+
+  it('refuses a batch larger than the mobile-memory cap before optimising anything', () => {
+    const { input } = renderGallery();
+    const files = Array.from({ length: 51 }, (_, index) => imageFile(`photo-${index}.jpg`));
+
+    chooseFiles(input, files);
+
+    expect(
+      screen.getByText(
+        'Selected 51 images. To protect mobile browser memory, please add up to 50 photos per batch.'
+      )
+    ).toBeTruthy();
+    expect(optimizeImageFile).not.toHaveBeenCalled();
+  });
+
+  it('refuses an oversized photo and names it', () => {
+    const { input } = renderGallery();
+
+    chooseFiles(input, [imageFile('huge.jpg', 51 * 1024 * 1024)]);
+
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain('huge.jpg');
+    expect(optimizeImageFile).not.toHaveBeenCalled();
+  });
+
+  it('adds the optimised batch and asks for a primary once two photos exist', async () => {
+    const onAddPhotos = vi.fn(async () => undefined);
+    const { input } = renderGallery({ onAddPhotos });
+
+    chooseFiles(input, [imageFile('first.jpg')]);
+
+    await waitFor(() =>
+      expect(onAddPhotos).toHaveBeenCalledWith([expect.objectContaining({ originalFileName: 'first.jpg' })])
+    );
+    expect(optimizeImageFile).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports the files the optimiser could not decode and still adds the rest', async () => {
+    optimizeImageFile.mockImplementation(async (file: File) => {
+      if (file.name === 'broken.heic') throw new Error('cannot decode');
+      return optimized(file.name);
+    });
+    const onAddPhotos = vi.fn(async () => undefined);
+    const { input } = renderGallery({ onAddPhotos });
+
+    chooseFiles(input, [imageFile('good.jpg'), imageFile('broken.heic')]);
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          'Could not decode 1 file(s): broken.heic. Try exporting HEIC/RAW images as JPG or PNG.'
+        )
+      ).toBeTruthy()
+    );
+    expect(onAddPhotos).toHaveBeenCalledWith([
+      expect.objectContaining({ originalFileName: 'good.jpg' }),
+    ]);
+  });
+
+  it('accepts a dropped image the same way as the file picker', async () => {
+    const onAddPhotos = vi.fn(async () => undefined);
+    const { container } = renderGallery({ onAddPhotos });
+
+    fireEvent.drop(container.firstElementChild as HTMLElement, {
+      dataTransfer: { files: [imageFile('dropped.jpg')], types: ['Files'] },
+    });
+
+    await waitFor(() =>
+      expect(onAddPhotos).toHaveBeenCalledWith([
+        expect.objectContaining({ originalFileName: 'dropped.jpg' }),
+      ])
+    );
+  });
+});
+
+describe('AnimalPhotoGallery — primary prompt', () => {
+  it('prompts for a primary when a second photo is added and dismisses on Done', async () => {
+    const { input, rerender } = renderGallery({ photos: [makePhoto('p1', { isPrimary: true })] });
+
+    chooseFiles(input, [imageFile('second.jpg')]);
+    await waitFor(() => expect(optimizeImageFile).toHaveBeenCalledTimes(1));
+
+    rerender(
+      <AnimalPhotoGallery
+        animal={animal}
+        photos={[makePhoto('p1', { isPrimary: true }), makePhoto('p2')]}
+        onAddPhotos={vi.fn()}
+        onSetPrimary={vi.fn()}
+        onUpdateCaption={vi.fn()}
+        onDeletePhoto={vi.fn()}
+      />
+    );
+
+    expect(
+      await screen.findByText('Choose Your Primary Photo (Multiple Photos Uploaded)')
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
+    expect(screen.getByText('Primary Photo for Profile & Printed Pedigree')).toBeTruthy();
+  });
+});
+
+describe('AnimalPhotoGallery — caption and primary writes', () => {
+  it('saves a changed caption on blur and confirms it', async () => {
+    const onUpdateCaption = vi.fn(async () => undefined);
+    renderGallery({ onUpdateCaption });
+
+    const caption = screen.getByLabelText('Photo caption');
+    fireEvent.change(caption, { target: { value: '  Left ear tattoo  ' } });
+    fireEvent.blur(caption);
+
+    await waitFor(() => expect(onUpdateCaption).toHaveBeenCalledWith('p1', 'Left ear tattoo'));
+    expect(await screen.findByText('Saved')).toBeTruthy();
+  });
+
+  it('saves on Enter and skips the write when the caption did not change', async () => {
+    const onUpdateCaption = vi.fn(async () => undefined);
+    renderGallery({ onUpdateCaption });
+
+    const caption = screen.getByLabelText('Photo caption');
+    fireEvent.blur(caption);
+    expect(onUpdateCaption).not.toHaveBeenCalled();
+
+    fireEvent.change(caption, { target: { value: 'Front view' } });
+    caption.focus();
+    fireEvent.keyDown(caption, { key: 'Enter' });
+
+    await waitFor(() => expect(onUpdateCaption).toHaveBeenCalledWith('p1', 'Front view'));
+  });
+
+  it('shows the caption writer’s own error when the save is refused', async () => {
+    const onUpdateCaption = vi.fn(async () => {
+      throw new Error('Caption write refused');
+    });
+    renderGallery({ onUpdateCaption });
+
+    const caption = screen.getByLabelText('Photo caption');
+    fireEvent.change(caption, { target: { value: 'New angle' } });
+    fireEvent.blur(caption);
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Caption write refused');
+  });
+
+  it('promotes a secondary photo and reports a refused promotion', async () => {
+    const onSetPrimary = vi.fn(async () => {
+      throw new Error('Primary update refused');
+    });
+    renderGallery({
+      photos: [makePhoto('p1'), makePhoto('p2', { isPrimary: true, caption: 'Second' })],
+      onSetPrimary,
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Set as Cover' }));
+
+    await waitFor(() => expect(onSetPrimary).toHaveBeenCalledWith('p1'));
+    expect((await screen.findByRole('alert')).textContent).toContain('Primary update refused');
+  });
+});
+
+describe('AnimalPhotoGallery — delete confirmation', () => {
+  it('deletes only after the inline confirmation and closes it', async () => {
+    const onDeletePhoto = vi.fn(async () => undefined);
+    renderGallery({ onDeletePhoto });
+
+    fireEvent.click(screen.getByLabelText('Delete photo'));
+    expect(onDeletePhoto).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
+
+    fireEvent.click(screen.getByLabelText('Delete photo'));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+
+    await waitFor(() => expect(onDeletePhoto).toHaveBeenCalledWith('p1'));
+    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
+  });
+
+  it('surfaces a refused delete instead of hiding it', async () => {
+    const onDeletePhoto = vi.fn(async () => {
+      throw new Error('Delete refused');
+    });
+    renderGallery({ onDeletePhoto });
+
+    fireEvent.click(screen.getByLabelText('Delete photo'));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Delete refused');
+  });
+});
+
+describe('AnimalPhotoGallery — lazy full-size read', () => {
+  it('shows a loading badge while the full photo is pending, then swaps in the hydrated URL', async () => {
+    let resolveLoad: (url: string | null) => void = () => undefined;
+    const onLoadFullPhoto = vi.fn(
+      () =>
+        new Promise<string | null>((resolve) => {
+          resolveLoad = resolve;
+        })
+    );
+    const { container } = renderGallery({
+      photos: [
+        makePhoto('p1', { isPrimary: true, caption: 'Pending', dataUrl: '', thumbnailDataUrl: PIXEL }),
+      ],
+      onLoadFullPhoto,
+    });
+
+    expect(await screen.findByText('Loading full photo...')).toBeTruthy();
+    expect(onLoadFullPhoto).toHaveBeenCalledWith('p1');
+
+    await act(async () => {
+      resolveLoad('blob:hydrated-full');
+    });
+
+    await waitFor(() => expect(screen.queryByText('Loading full photo...')).toBeNull());
+    const image = container.querySelector('img') as HTMLImageElement;
+    expect(image.src).toBe('blob:hydrated-full');
+  });
+
+  it('does not ask for a full-size copy when the photo already carries one', () => {
+    const onLoadFullPhoto = vi.fn(async () => null);
+    renderGallery({ onLoadFullPhoto });
+
+    expect(onLoadFullPhoto).not.toHaveBeenCalled();
+  });
+});
+
+describe('AnimalPhotoGallery — viewer keyboard', () => {
+  it('steps forward and backward with wrap-around and closes on Escape', () => {
+    renderGallery({
+      photos: [
+        makePhoto('p1', { isPrimary: true, caption: 'Best side profile' }),
+        makePhoto('p2', { caption: 'Second angle' }),
+      ],
+    });
+
+    fireEvent.click(screen.getAllByLabelText('Inspect full size')[0]);
+    expect(screen.getByLabelText('Close photo viewer')).toBeTruthy();
+    expect(screen.getByText(/\(1\/2/)).toBeTruthy();
+
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByText(/\(2\/2/)).toBeTruthy();
+
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByText(/\(1\/2/)).toBeTruthy();
+
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(screen.getByText(/\(2\/2/)).toBeTruthy();
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByLabelText('Close photo viewer')).toBeNull();
+  });
+
+  it('explains a photo whose image is missing from this device, in the card and the viewer', () => {
+    renderGallery({
+      photos: [
+        makePhoto('p1', {
+          isPrimary: true,
+          caption: 'Synced only',
+          originalFileName: 'field-day.jpg',
+          dataUrl: '',
+          thumbnailDataUrl: '',
+        }),
+      ],
+    });
+
+    expect(
+      screen.getByText(
+        'Photo metadata synced. Restore a Photos-Only or Complete .ZIP backup to view this image.'
+      )
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByLabelText('Inspect full size'));
+
+    expect(screen.getAllByText('field-day.jpg')).toHaveLength(2);
+    expect(
+      screen.getAllByText('Restore a Photos-Only or Complete .ZIP backup to view this image.')
+    ).toHaveLength(1);
+  });
+});
