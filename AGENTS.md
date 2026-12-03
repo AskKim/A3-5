@@ -31,6 +31,7 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 
 - **Start Here (Read Cheap, Read Once):** `docs/agent/AGENT_READING_MAP.md` is the one-screen map of what to read on a coding task, in what order, what to skip, and where each rule lives — read it before scanning this repository.
 - **Canonical Rules File:** `prompts/master_system_prompt.md` (do not delete, move, or edit without explicit confirmation from the user).
+- **Freebuff-Specific Rules:** the runner's own rules — one-line verify verdict, five-minute shell, sandbox reset, single Cloud browser — live in [`FREEBUFF.md`](FREEBUFF.md) beside this file; read it with the three binding documents.
 - **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a loosened gate, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things. Directive: `prompts/master_system_prompt.md` §1.
 - **Release & Branch Context:** Alpha 2 (`0.1.0-alpha.2`) is released; Alpha 3 (`0.1.0-alpha.3`) modularity is the active line inside `ask-kim/pedigree`. Shared `@engine/*` and reusable `@features/*` code moves into a standalone `engine` only after full modularity, so it needs no second rewrite. Unrelated future apps live in separate repositories.
 - **Canonical Repository Home:** `https://github.com/AskKim/Pedigree` is the permanent home. Another repo, fork, AI Studio import, sandbox, export or foreign branch is a **development copy**: its branch name, workflow failures and missing Pages site are not facts about the home repo. Framework-split caveat: `GEMINI.md` § *Canonical Repository Home*.
@@ -239,6 +240,7 @@ answer is never mistaken for a finished job.
   commit, gates, merge `origin/main`, land — so at a boundary the count is zero; `--allow-unlanded`
   exists only for a mid-block look and says so in its output. `plans:claim` refuses a claim from a
   stale tree; a block with red gates is fixed or reverted, never landed to be fixed later.
+- **Land inside one window.** `.githooks/pre-push` pins the tip it fetched into the gate check (`--require-tip`), so a landing by another chat during the run refuses this push by name instead of landing a tree main has moved past; merge again and re-run. Rule: [`docs/agent/LANDING_WINDOW.md`](docs/agent/LANDING_WINDOW.md).
 - **Check the landing instead of assuming it.** `git fetch origin main` and confirm the run's commit (or
   a merge containing it) is the tip or in `origin/main`'s history, then report that SHA in the closing
   line. A rejected push, a merge left uncommitted, or a "pushed" branch that main does not contain is
