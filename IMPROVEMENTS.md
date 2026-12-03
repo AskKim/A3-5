@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (560)
+## Logged Improvements (562)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2611,7 +2611,7 @@ Status:     active
 ## 2026-12-01 — A Cancelled Folder Picker Says So Instead Of Looking Untouched
 Id:         IMP-419
 Why:        A button that does nothing when you dismiss its dialog is indistinguishable from a button that is broken, and the fix must not cry error at someone who simply changed their mind.…
-Changed:    `src/components/ImportExportHubScreen.tsx`
+Changed:    `src/components/hub/HubSyncPanel.tsx`, `src/components/hub/useHubImportActions.ts`
 Status:     active
 
 ## 2026-12-01 — A Current iPhone Is Not An Old Browser
@@ -3424,6 +3424,12 @@ Why:        A coverage ratchet that never states where it stops is just a standi
 Changed:    `src/storage/__tests__/pwaUpdateFinalSeams.test.ts`, `src/storage/__tests__/pwaUpdateRemainder.test.ts`, `src/components/__tests__/pwaInstallDialog.render.test.tsx`, `src/domain/__tests__/geneticsEngineFinalArms.test.ts`, `docs/agent/COVERAGE_DARK_LINES.md`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-573.json`, `src/domain/improvements/entries/imp-573.ts`, `src/domain/improvements/prose/imp-573.ts`, `docs/plans/handoff-coverage-close.yaml`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
+## 2026-12-02 — The Judge's Notebook Is A Composition Shell
+Id:         IMP-574
+Why:        Let someone change one judge-notebook panel — a filter, an editor field, a print preview — without scrolling through nearly three thousand lines that mix nine regions with the state they share.
+Changed:    `src/components/JudgeNotebookScreen.tsx`, `src/components/judge/JudgeHeader.tsx`, `src/components/judge/JudgeShowsTab.tsx`, `src/components/judge/JudgeContractsTab.tsx`, `src/components/judge/JudgeExpensesTab.tsx`, `src/components/judge/JudgeClubsTab.tsx`, `src/components/judge/JudgeAssignmentModal.tsx`, `src/components/judge/JudgeClubModal.tsx`, `src/components/judge/JudgeExpenseModal.tsx`, `src/components/judge/JudgePrintPreviews.tsx`, `src/components/judge/judgeNotebookTypes.ts`, `src/components/judge/judgeStatusTone.ts`, `src/components/README.md`
+Status:     active
+
 ## 2026-12-02 — A Metadata-Only Save Keeps The Tag And Receipt Photo Previews
 Id:         IMP-575
 Why:        A thumbnail is what the list renders; losing it turns every feed bag and receipt into a blank placeholder after an unrelated text edit, and the loss is invisible until the user scrolls that screen.
@@ -3554,4 +3560,10 @@ Status:     active
 Id:         IMP-596
 Why:        The decomposition row listed DevelopmentScreen as the next 2,000+ component, and it was the only one whose regions were already separated by comments rather than entangled state: four workspaces behind a tab switcher, a header, a telemetry…
 Changed:    `src/components/DevelopmentScreen.tsx`, `src/components/development/DevelopmentHeader.tsx`, `src/components/development/HostTelemetryStrip.tsx`, `src/components/development/CapabilityMatrix.tsx`, `src/components/development/ConsoleWorkspaceTabs.tsx`, `src/components/development/StorageWorkspace.tsx`, `src/components/development/RuntimeSyncWorkspace.tsx`, `src/components/development/LogsSupportWorkspace.tsx`, `src/components/development/MaintenanceWorkspace.tsx`, `src/components/development/developmentTypes.ts`, `src/components/development/runtimeBrowserMatrix.ts`, `src/components/__tests__/developmentPanels.render.test.tsx`, `src/components/__tests__/runtimeBrowserMatrix.test.ts`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-596.json`, `src/domain/improvements/entries/imp-596.ts`, `src/domain/improvements/prose/imp-596.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Data Pipeline Is Tested From Import To Backup
+Id:         IMP-598
+Why:        A slice picked by dark line count on the fresh 52423227 report, after excluding the boot-locked App.tsx, the AnimalEditorModal another chat owns, and the screens `handoff-component-decomposition` is splitting in flight…
+Changed:    `src/domain/__tests__/universalPedigreeImporterFlows.test.ts`, `src/engine/__tests__/archiveAndCsvUtilsBranches.test.ts`, `src/hooks/__tests__/useBreedingResiduals.test.ts`, `src/storage/__tests__/localSyncChannelsBranches.test.ts`, `src/engine/__tests__/platformBridgeBranches.test.ts`, `src/storage/__tests__/vetDocsFolderBranches.test.ts`, `src/storage/__tests__/crashLoggerBranches.test.ts`, `src/domain/__tests__/backupArchiveBranches.test.ts`, `docs/plans/handoff-coverage-gaps-9.yaml`, `src/domain/improvements/claims/IMP-598.json`, `src/domain/improvements/entries/imp-598.ts`, `src/domain/improvements/prose/imp-598.ts`, `IMPROVEMENTS.md`
 Status:     active
