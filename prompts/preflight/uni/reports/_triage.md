@@ -39,3 +39,6 @@ ATTRIBUTION: PASS — 2026-12-03 -> prompts/preflight/uni/reports/attribution-au
 PLATFORM: FLAG (1 HIGH, 1 MED, score 78) — 2026-12-03 -> prompts/preflight/uni/reports/platform-audit.md
 DATA: FLAG (0 CRIT, 3 MED, score 74) — 2026-12-03 -> prompts/preflight/uni/reports/data-lifecycle.md
 SECURITY: PASS — 2026-12-03 -> prompts/preflight/uni/reports/security-check.md
+A11Y: FLAG (regressed=0, known-open=3, score 78) — 2026-12-03 -> prompts/preflight/uni/reports/a11y-baseline.md
+CRAWL: FLAG (1 HIGH, 1 MED, score 92) — 2026-12-03 -> prompts/preflight/uni/reports/crawl-audit.md
+SECURITY-BASELINE: FLAG (0 CRIT, 1 HIGH) — 2026-12-03 -> prompts/preflight/uni/reports/security-baseline.md

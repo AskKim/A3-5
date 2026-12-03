@@ -1039,6 +1039,159 @@
         "low": 2,
         "info": 3
       }
+    },
+    {
+      "step_id": "seed-handshake",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "a11y-setup",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 1,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "crawl-setup",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 1,
+        "med": 1,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "ci-setup",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "hardening-setup",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 1,
+        "info": 1
+      }
+    },
+    {
+      "step_id": "ai-baseline",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "scripts-lint-setup",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "backup-setup",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "security-setup",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 1,
+        "med": 1,
+        "low": 0,
+        "info": 0
+      }
     }
   ],
   "last_error": null
