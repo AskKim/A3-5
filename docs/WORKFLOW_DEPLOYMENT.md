@@ -59,10 +59,11 @@ Twenty-three reusable workflows and two callers exist. Nine of the reusable file
 
 | Caller | Triggers | Jobs |
 | --- | --- | --- |
-| `ci-reusable.yml` | `pull_request` → `main`, `workflow_dispatch` | changes, lint-workflows, guard, build, pwa-audit, android-apk, roundtrip, schema-guard, license-check, smoke |
+| `ci-reusable.yml` | `pull_request` → `main`, `workflow_dispatch` | changes, lint-workflows, guard, build, pwa-audit, android-apk, roundtrip, license-check, smoke |
 | `repo-ops.yml` | `workflow_dispatch`, weekly `0 2 * * 0` (Sunday 02:00) | health, hygiene, web-extras, security-data |
 
-`ci.yml` remains byte-identical and keeps gating `main`; `ci-reusable.yml` runs beside it as the trial.
+`ci.yml` keeps gating `main` on every push and pull request and also calls the storage-schema guard,
+so a direct landing is covered; `ci-reusable.yml` runs beside it as the trial.
 
 ### Wired library
 
@@ -75,7 +76,7 @@ Twenty-three reusable workflows and two callers exist. Nine of the reusable file
 | `reusable-android-apk.yml` | Stages `dist/` into `app/src/main/assets/www/` before Gradle; runs only when `android-wrapper/**` changes |
 | `reusable-actionlint.yml` | Pinned to actionlint 1.7.12 |
 | `reusable-roundtrip-test.yml` | Scoped to the five backup/import/export suites |
-| `reusable-schema-guard.yml` | Blocking; globs name the schema surface (DDL, both adapters, migrations) rather than all of `src/storage` |
+| `reusable-schema-guard.yml` | Blocking, called from `ci.yml` on push and pull_request. Globs name the schema surface (DDL, schema modules, both adapters); a push diffs the commit it replaced, so a multi-commit landing is seen whole |
 | `reusable-license-check.yml` | AGPL-3.0 substring check; SPDX headers off (no file carries one) |
 | `reusable-smoke-test.yml` | `workflow_dispatch` only; waits for `navigator.serviceWorker.ready` before cutting the network |
 | `reusable-repo-health.yml` | Six checks; files or updates one digest issue, and only when it has findings |

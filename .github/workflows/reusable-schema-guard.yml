@@ -35,7 +35,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 2
+          # Full history: on a push the comparison base is the commit the push replaced, not the
+          # tip's parent, so a multi-commit push is seen whole instead of only its last commit.
+          fetch-depth: 0
 
       - name: Require Schema Version Bump When Storage Files Change
         shell: bash
@@ -44,6 +46,7 @@ jobs:
           VERSION_FILE: ${{ inputs.version-file }}
           VERSION_RE: ${{ inputs.version-pattern }}
           ADVISORY: ${{ inputs.advisory }}
+          EVENT_BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
           BASE="HEAD~1"
@@ -52,6 +55,14 @@ jobs:
             if git rev-parse --verify "origin/${GITHUB_BASE_REF}" >/dev/null 2>&1; then
               BASE="origin/${GITHUB_BASE_REF}"
             fi
+          elif [ -n "${EVENT_BEFORE:-}" ] && [ "$EVENT_BEFORE" != "0000000000000000000000000000000000000000" ] && git rev-parse --verify "${EVENT_BEFORE}^{commit}" >/dev/null 2>&1; then
+            # A push to `main`: compare against what was there before it, so every commit in the push
+            # is in the diff and a schema edit in the first of several cannot slip past.
+            BASE="$EVENT_BEFORE"
+          fi
+          if ! git rev-parse --verify "${BASE}^{commit}" >/dev/null 2>&1; then
+            echo "No usable comparison base (${BASE}); nothing to diff."
+            exit 0
           fi
           export BASE
           node -e '

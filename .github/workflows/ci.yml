@@ -177,3 +177,15 @@ jobs:
           grep -q "${SUBPATH}assets/" dist/index.html
           grep -q "${SUBPATH}manifest.webmanifest" dist/index.html
           npm run verify:site-identity -- --base="$SUBPATH"
+
+  # A storage-schema change without a `SQLITE_SCHEMA_VERSION` bump ships a silent migration: on-device
+  # data opens against a shape the code no longer writes. This runs on every push as well as every pull
+  # request, because `main` takes direct pushes and a PR-only guard watched the one path that never
+  # happens. The globs name the schema surface and the version file is the module that holds the
+  # constant, so a bump written there — not a re-export of it — is what satisfies the check.
+  schema-guard:
+    uses: ./.github/workflows/reusable-schema-guard.yml
+    with:
+      schema-globs: "src/storage/sqliteSchema.ts,src/storage/webSqliteSchema.ts,src/storage/webSqliteAdapter.ts,src/storage/sqliteWasmStorageAdapter.ts,src/engine/storage/sqliteWasmStorageAdapter.ts"
+      version-file: src/storage/webSqliteSchema.ts
+      advisory: false
