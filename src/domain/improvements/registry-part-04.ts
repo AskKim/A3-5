@@ -769,7 +769,7 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/DiagnosticsAndSupportPanel.tsx',
+        filePath: 'src/components/diagnostics/useDiagnosticsBindings.ts',
         requiredSubstrings: ['visibleSections', 'collapsible'],
       },
       {
@@ -845,8 +845,8 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: ["from '@engine/binaryEncoding'"],
       },
       {
-        filePath: 'src/components/DiagnosticsAndSupportPanel.tsx',
-        requiredSubstrings: ['loadImprovementRegistryModule', "import('../domain/improvementRegistry')"],
+        filePath: 'src/components/diagnostics/useDiagnosticsBindings.ts',
+        requiredSubstrings: ['loadImprovementRegistryModule', "import('../../domain/improvementRegistry')"],
       },
       {
         filePath: 'vite.config.ts',
