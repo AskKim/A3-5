@@ -42,20 +42,20 @@ describe('parseCsvTable: a quote left open at the end of the file fails', () => 
   });
 
   it('names the row the quote was opened on', () => {
-    expect(() => parseCsvTable('name,id\nDoe,1\n"abc,2\n')).toThrow(/row 3/);
+    expect(() => parseCsvTable('name,id\nAlpha,1\n"abc,2\n')).toThrow(/row 3/);
   });
 
   it('keeps every legitimately quoted file importing', () => {
     expect(parseCsvTable('name,id\n"abc,1",2\n').rows[0]).toEqual({ name: 'abc,1', id: '2' });
-    expect(parseCsvTable('name,id\n"Doe ""B""",2\n').rows[0]).toEqual({ name: 'Doe "B"', id: '2' });
-    expect(parseCsvTable('name,id\n"Doe, ""Bunny""\nJr",A1\n').rows[0]).toEqual({
-      name: 'Doe, "Bunny"\nJr',
+    expect(parseCsvTable('name,id\n"A ""B""",2\n').rows[0]).toEqual({ name: 'A "B"', id: '2' });
+    expect(parseCsvTable('name,id\n"Widget, ""Gadget""\nJr",A1\n').rows[0]).toEqual({
+      name: 'Widget, "Gadget"\nJr',
       id: 'A1',
     });
   });
 
   it('keeps a file that ends mid-row without an open quote importing', () => {
-    expect(parseCsvTable('name,id\nDoe')).toEqual({ headers: ['name', 'id'], rows: [{ name: 'Doe', id: '' }] });
+    expect(parseCsvTable('name,id\nAlpha')).toEqual({ headers: ['name', 'id'], rows: [{ name: 'Alpha', id: '' }] });
   });
 });
 
@@ -69,7 +69,7 @@ describe('parseDelimitedTable: the non-CSV import entry point has the same rule'
 
   it('keeps legitimately quoted and mid-row files importing', () => {
     expect(parseDelimitedTable('name,id\n"abc,1",2\n').rows[0]).toEqual({ name: 'abc,1', id: '2' });
-    expect(parseDelimitedTable('name,id\nDoe').rows[0]).toEqual({ name: 'Doe', id: '' });
+    expect(parseDelimitedTable('name,id\nAlpha').rows[0]).toEqual({ name: 'Alpha', id: '' });
   });
 });
 
