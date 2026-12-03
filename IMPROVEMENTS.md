@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (564)
+## Logged Improvements (565)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3578,4 +3578,10 @@ Status:     active
 Id:         IMP-599
 Why:        The previous security runs had read the native bridge, the Markdown renderer and the P2P codec, and left one finding open because it needed a product decision.…
 Changed:    `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/IncomingFileBridge.kt`, `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt`, `src/domain/shareTargetIntake.ts`, `src/sw.ts`, `src/features/backup-vault/portableVault.ts`, `src/features/backup-vault/__tests__/portableVaultCaps.test.ts`, `src/domain/p2pSyncProtocol.ts`, `src/components/SchedulerGantt.tsx`, `src/domain/__tests__/p2pPairingSas.test.ts`, `src/components/__tests__/schedulerGanttLan.render.test.tsx`, `src/domain/__tests__/shareTargetIntake.test.ts`, `src/__tests__/serviceWorker.test.ts`, `src/app/ports/__tests__/incomingFilePort.test.ts`, `docs/plans/handoff-security-followup.yaml`, `prompts/preflight/uni/reports/security-audit-deep.md`, `src/domain/improvements/claims/IMP-599.json`, `src/domain/improvements/entries/imp-599.ts`, `src/domain/improvements/prose/imp-599.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Pre-Merge Check Refuses A Tree Whose Committed Renders Are Stale
+Id:         IMP-600
+Why:        A chat merges `main`, sees every check pass, pushes, and the next chat opens to a red tip it did not cause — the failure looks like the merge broke it, so every chat after it pays a repair run and the ledger records the repair under the…
+Changed:    `scripts/pre-merge-check.ts`, `scripts/post-git-merge.sh`, `src/domain/__tests__/postGitMergeHook.test.ts`, `src/domain/improvements/claims/IMP-600.json`, `src/domain/improvements/entries/imp-599.ts`, `src/domain/improvements/prose/imp-599.ts`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
 Status:     active

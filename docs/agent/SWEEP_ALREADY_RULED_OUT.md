@@ -19,12 +19,14 @@ deleted by rule, so this page is where the campaign's memory has to live.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-03, rescan cycle (calendar slots and exporter payloads: impossible due dates,
-CSV table widths, cloud prune order, chunk planning, archive sizing) — every number below was re-run on
-the tree this commit lands on, and every path it names was checked against that tree. The recent
-cycles before this one covered CSV import/export numerics, quote handling, weight units, the
-archive/pedigree entry point, the precache/chunk counts and the cloud-403 / peer-wire / pairing-code
-validation, so this cycle did not re-drive them.
+**Last-Edited:** 2026-12-03, sync-and-rescan cycle (the red `main` tip: the merge-time render set, the
+pre-merge check's masking render, and the derived-document pipeline around them) — every number below
+was re-run on the tree this commit lands on, and every path it names was checked against that tree.
+The recent cycles before this one covered calendar slots and exporter payloads, CSV import/export
+numerics, quote handling, weight units, the archive/pedigree entry point, the precache/chunk counts
+and the cloud-403 / peer-wire / pairing-code validation, so this cycle did not re-drive them. This
+cycle's finding came out of the sync itself: the tip was red twice on `verify:knowledge-base` for a
+cause no gate could see (below).
 
 Every row below was produced by running code on the tip named in the row, not by reading and hoping.
 A row that says "reviewed" was read line by line with the specific arm in mind; a row that says a
@@ -59,10 +61,10 @@ that tree in the same cycle. A later tip invalidates the numbers, not the comman
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
 | Chunk graph | `npm run verify:chunks` (after `build`) | PASS — no new circular chunk import, every bundle budget held |
 | Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 151/151 precache entries, 120/120 chunks; the OCR payload stays out of the release build and a stub replaces its code |
-| Improvement registry | `npm run verify:improvements` | PASS — 555/555 improvements across 764 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
-| Entry claims | `npm run verify:entries` | PASS — 487 per-file entries, index and README current |
-| Prompt invariants | `npm run verify:prompts` (inside gates) | PASS — 32/32 |
-| Plans | `npm run verify:plans` | PASS — 7 open plan files, each hold reconciled with its claim |
+| Improvement registry | `npm run verify:improvements` | PASS — 563/563 improvements across 826 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
+| Entry claims | `npm run verify:entries` | PASS — 495 per-file entries, index and README current |
+| Prompt invariants | `npm run verify:prompts` (inside gates) | PASS — 33/33 |
+| Plans | `npm run verify:plans` | PASS — 8 open plan files, each hold reconciled with its claim |
 
 ```bash
 npm run verify    # gates, then the full suite under the floors
@@ -83,10 +85,12 @@ npm run build && npm run verify:chunks && npm run verify:hidden-omission
 | IMP-589 | CSV import reads a lone dot triplet as a decimal (`1.234` was 1234) and refuses a file that ends inside a quoted field instead of importing the rest of the line as one cell; the engine weight parser reads a grouping comma (`1,234 lbs` was 454 g). | `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts` |
 | IMP-588 | Date arithmetic refuses a non-finite day offset: `addDaysIso` returned the literal string `NaN-NaN-NaN`, which passed every `if (!iso)` guard and was stored as a real due date; it now answers `''`, the same "no date" a missing base date gets. | `src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts` |
 | IMP-591 | A task whose due date is impossible (`2026-13-01`, `2026-02-30`) exported `DTSTART:20261301` / `DTSTART:20260230` — a value no calendar client can parse, so the event was dropped on import while the export reported success. The three emitters now gate on `isRealIsoCalendarDate`, which keeps the `YYYY-MM-DD` shape and confirms the day exists. | `src/domain/__tests__/calendarImpossibleDueDate.test.ts` |
+| IMP-600 | A merge rebuilt four of the six derived documents, and the pre-push check rebuilt all six inside a throwaway worktree — so `verify:knowledge-base` and `verify:human-ack` passed on a tree no commit carried, and `main`'s tip was red for the next chat (twice in one morning). `KNOWLEDGE_BASE.md` and `docs/HUMAN_ACK.md` are now part of `scripts/post-git-merge.sh` and staged with the commit that carries the merge, and `scripts/pre-merge-check.ts` refuses the commits being landed when their own renders are stale, naming the five commands that fix them. | `src/domain/__tests__/postGitMergeHook.test.ts` |
 | IMP-590 | A cloud 403 whose body merely contained the word "space" ("Workspace not found", "namespace not found") was classified as a storage-quota failure, which pauses automated sync and schedules pruning of older cloud backups; the hint is now `storage space` / `out of space`. A peer wire payload declaring a protocol kind this app does not speak is refused instead of applied as if it were v1, and a mistyped pairing code reports the pairing-code message instead of `Unexpected token …`. | `src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts`, `src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts` |
 
 Each witness asserts the fixed behaviour through the real exported function, so reverting its fix
-turns it red; the landing cycle ran it red first and green after. `src/storage/localSyncChannels.ts`
+turns it red; the landing cycle ran it red first and green after. IMP-600's witness drives the real
+merge hook in a throwaway repository instead, because its failure mode lived in a shell script. `src/storage/localSyncChannels.ts`
 (583), `src/engine/primitives/genericSync.ts` (584 and the wire-kind/parse guard of 590),
 `src/domain/dataHealthCheck.ts` (586), `src/domain/models.ts` (588, one guard in `addDaysIso`),
 `src/domain/cloudAppFolderSync.ts` and `src/domain/p2pSyncProtocol.ts` (590) and
@@ -146,6 +150,12 @@ here only so the registry count reads correctly — it is not this campaign's fi
 | Cloud persisted state and settings clamps (`normalizeCloudSyncPersistedState`, `normalizeCloudSyncSettings`) | Drove the guards with real payloads: 2,510 op ids plus a blank and two padded duplicates, a non-object state, and `storageTightThresholdPercent: 150` with `provider: 'not-a-provider'` | The list comes back as 2,500 ids (`op-10` … `op-2509`), de-duplicated and without the blank; a non-object state returns the version-1 default; the threshold clamps to 98 and the unknown provider falls back to `google_drive` |
 | The verifiers themselves (`verify:merge-integrity`, `verify:improvements`, `verify:entries`) | Pointed each at a deliberately broken input, then restored the file and ran it again | All three failed with a named cause and exit 1: a `mustExist` path that is not in the tree (`restored path is missing from the tree: src/domain/__tests__/thisFileDoesNotExist.ts`), one edited ledger line (`1 freshness drift(s) between IMPROVEMENTS.md and src/domain/improvementRegistry.ts`), a deleted claim (`imp-586.ts has no claim`) and a mismatched claim token (`imp-588.ts does not carry the token of claims/IMP-588.json`); each returned PASS on the restored tree |
 
+| Derived-document render set (`scripts/post-git-merge.sh` vs the gates that compare renders) | Enumerated every writer in `package.json` and `scripts/` that emits a committed document (`registry-entries`, `regen-ledgers`, `list-modules`, `verify-inventory`, `knowledge-base`, `human-ack`, `hidden-payload-manifest`, `changelog-modules`) and matched each against the merge path and the gate that reads it | **Defect, landed as IMP-600.** Two gate-checked renders — `KNOWLEDGE_BASE.md` (`verify:knowledge-base`) and `docs/HUMAN_ACK.md` (`verify:human-ack`) — were rebuilt by no merge, so any merge landed the pre-merge copy; the tip was red twice on the knowledge base in one morning. The payloads manifest is written at build time from `MODULE_BUILD_PAYLOADS` and is not merge-derived; the changelog needs a human sentence in `moduleChangelog.ts`, which no render can invent |
+| The masking half of the same pipeline (`pre-merge-check.ts --merged`) | Put an unrendered `KNOWLEDGE_BASE.md` in a commit and ran the check: it printed `PASS verify:knowledge-base`, because its render pass had rebuilt the file inside the throwaway worktree | **Defect, landed as IMP-600.** The check now rebuilds and judges the tree at `HEAD` and exits 1 with `the commits being landed carry stale renders: KNOWLEDGE_BASE.md`, printing the five commands. The merged-tree verdict was tried first and rejected on measurement: `origin/main` advanced 5–11 commits during a single check, so it failed every push for a render the pusher cannot commit |
+| `verify:knowledge-base` teeth (mutation probe) | Appended one junk line to `KNOWLEDGE_BASE.md`, ran the gate, restored the file and ran it again | The gate failed naming the file and its fix (`KNOWLEDGE_BASE.md is out of date with the code … Run npm run knowledge:write`), and passed on the restored tree — the gate was sound, the pipeline around it was not |
+| `verify:merge-integrity`'s whole-tree verdict | Two merges this cycle: one whose tree was byte-identical to its second parent (a render commit of mine that origin had already reproduced exactly) reported `replaced its whole tree … discarding 23 file(s)`; a later landing merge genuinely reverted `scripts/post-git-merge.sh` to a four-render list, and the history leg did not name it | The false positive was fixed upstream while this cycle ran (`19b0e22f fix(merge-integrity): count only real whole-tree losses`), so the tree-identity arm is closed by that commit; the real revert is why both renders now live in the merge path — a lost render heals at the next merge instead of landing as a regression |
+| The Freebuff runner's git surface (environment, not code) | `node -v` → 24.22.1 against `.nvmrc` 26; a plain `git push` → `fatal: could not read Username for 'https://github.com'`; after a rejected hosted push, the worktree gitdir held `MERGE_HEAD`/`AUTO_MERGE` and `MM` worktree copies of files the merge had already staged | The Node gap is a `verify:sweep-hygiene` WARN, not a red gate, and CI still installs 26.x. Hosted pushes go through the authenticated `cloud_git` path only; a rejected one is recovered with `rm -f <gitdir>/{MERGE_HEAD,AUTO_MERGE,MERGE_MSG,MERGE_MODE}`, `git update-index -q --refresh`, `git reset --hard HEAD`, then a fresh merge — never by pushing the half-merged tree |
+
 ### The `hiddenAuditBuild` episode: retired, then restored by `main`
 
 | Tip | What was true there |
@@ -161,6 +171,24 @@ here only so the registry count reads correctly — it is not this campaign's fi
 | `allocateNextLogicalCounter` timestamp-vs-counter trim | Stubbed only the storage surface so `setItem` throws for one allocation and works either side; drove the real `allocateNextLogicalCounter`, `buildDeltaFilePayload`, `getExportedSyncCounter` and `selectExportedOperationsToTrim` | **Real defect, landed as IMP-583.** Counters 1, 2, 3, then `Date.now()` under the refused write, then 4 after recovery; a delta carrying the first four set the watermark to the timestamp, and the trim returned the counter-4 operation — a change no delta had carried. The allocator is now monotonic per tab (`lastIssuedLogicalCounter`), so the same run returns `[]`. |
 | `finiteNonNeg` fallback audit | Fed every non-zero fallback a negative through the real mappers (`mapSpeciesProfileRow`, `mapCageRow`) | **Not a defect.** `-5` gestation, `-1` rebreed and `-9` wean days come back as the species defaults 31/28/42, and `-3` capacity comes back as 1 through `Math.max(1, …)`; the wool sanitizer uses the same pattern and drops the field when the result is not positive. Every non-zero fallback is a documented default, never a plausible wrong number. |
 | Archive/OPFS salvage against a hand-built corrupt vault | Called the real `unpackArchivedAnimalBundle` with eight bytes of garbage and with a truncated ZIP local header | **Not a defect.** Both throw `Could not open ZIP archive … Ensure the file is a valid, uncorrupted .zip archive.` — a corrupt archive is refused at the boundary instead of being unpacked into a partial herd. |
+
+### Closed this cycle: the red `main` tip
+
+The tip went red on `verify:knowledge-base` twice on 2026-12-03 (once at `9bf8e2a2`→`b8808103`, once
+at `112d6f47`) because a merge rebuilt four of the six derived documents, and the pre-push check
+rebuilt all six in a throwaway worktree and passed. Both halves are landed as IMP-600. The rule for
+the next cycle: **a new committed render must join both lists** — the render set in
+`scripts/post-git-merge.sh` and `RENDERED_PATHS` in `scripts/pre-merge-check.ts` — or the same hole
+reopens silently. Prove it with `npx vitest run src/domain/__tests__/postGitMergeHook.test.ts` (5
+tests) and by committing an unrendered document and watching `npm run pre-merge:check -- --merged`
+refuse it.
+
+The same rescan caught a second red at the tip that no gate covers: the settings split moved the
+rendered app version into `src/components/settings-sync/SettingsOverviewPanel.tsx`, and
+`src/domain/__tests__/releaseReadiness.test.ts` still pinned the old surface, so the suite was red on
+`PEDIGREE_APP_CONFIG.metadata.appVersion` while every gate stayed green. The pin now follows the
+panel that draws the version, and the same test still refuses a typed `0.1.0-alpha` literal on both
+surfaces. Re-prove with `npx vitest run src/domain/__tests__/releaseReadiness.test.ts` (8 tests).
 
 ### Still open, and the next entry points
 
@@ -235,14 +263,15 @@ the exported function rather than reading it.
 ### How to re-verify this page's own claims
 
 ```bash
-npm run verify:improvements   # the eleven records above must still be listed and intact (555/555)
-npm run verify:entries        # every entry's claim token still pairs with its claim (487 entries)
+npm run verify:improvements   # every record above must still be listed and intact (563/563)
+npm run verify:entries        # every entry's claim token still pairs with its claim (495 entries)
 npm run verify:gates          # no gate regressed while a row was re-worded (36 chained gates)
 npx vitest run src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts \
   src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts \
   src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts \
   src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts \
   src/domain/__tests__/calendarImpossibleDueDate.test.ts \
+  src/domain/__tests__/postGitMergeHook.test.ts \
   src/domain/__tests__/exportersRegistry.test.ts
 npx vitest run src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts \
   src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts \
@@ -287,6 +316,10 @@ git show origin/main:src/domain/calendarExport.ts | grep -c 'function isRealIsoC
 git show origin/main:src/domain/calendarExport.ts | grep -c 'isRealIsoCalendarDate(t.dueDateIso)'    # 1
 git ls-tree --name-only origin/main src/domain/improvements/entries/ | grep -cE 'imp-59[01]'         # 2
 git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-591#'                     # 2
+git show origin/main:scripts/post-git-merge.sh | grep -c 'knowledge:write'                          # 1
+git show origin/main:scripts/post-git-merge.sh | grep -c 'human-ack.mjs'                             # 1
+git show origin/main:scripts/pre-merge-check.ts | grep -c 'function staleRenders'                    # 1
+git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-600#'                     # 2
 ```
 
 **A landing merge can also revert this page itself.** At `5149762e` on 2026-12-03 `origin/main`'s copy

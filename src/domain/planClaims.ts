@@ -29,6 +29,24 @@ export const PLAN_HOLD_QUIET_HOURS = 8;
 /** The `held_by` label grammar, shared by the gate, the claim CLI and the claim files. */
 export const PLAN_HOLD_LABEL = /^[a-z0-9][a-z0-9-]{1,23}$/;
 
+/**
+ * The label a chat holds under: `c` plus the first six hex characters of its chat id, which are also
+ * the first six hex in its `freebuff/<chat id>` branch. Anything else is a project-level holder and
+ * says so (`--project-holder`), so a hold that names a chat can always be traced to one branch.
+ */
+export const PLAN_CHAT_LABEL = /^c[0-9a-f]{6}$/;
+
+/** The chat label a branch implies, or undefined for a branch no chat owns (`main`, a release line). */
+export function chatLabelFromBranch(branch: string | undefined): string | undefined {
+  const id = branch?.match(/^freebuff\/([0-9a-f]{32})$/)?.[1];
+  return id ? `c${id.slice(0, 6)}` : undefined;
+}
+
+/** Which kind of holder a label names: a traceable chat, or a project-level slug. */
+export function planLabelKind(label: string): 'chat' | 'project' {
+  return PLAN_CHAT_LABEL.test(label) ? 'chat' : 'project';
+}
+
 const UTC_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
 /** Plan file name without `.yaml`, e.g. `handoff-store-slices`. */
 export const PLAN_NAME = /^(?:handoff|plan)(?:-[a-z0-9-]+)?$/;
@@ -47,6 +65,11 @@ export interface PlanClaim {
    * `handoff:sync` reports the hold and how many commits behind it is.
    */
   baseSha?: string;
+  /**
+   * What the label names: a traceable chat (`chat`), a project-level holder (`project`), or a hold
+   * written before the rule (`legacy`). A chat label must equal the six hex in `branch`.
+   */
+  kind?: 'chat' | 'project' | 'legacy';
   /** The handoff this plan was split out of; the same chat must hold parent and child together. */
   parent?: string;
 }
@@ -72,6 +95,18 @@ export function parsePlanClaim(raw: unknown, expectedPlan: string): PlanClaim | 
   if (typeof claim.label !== 'string' || !PLAN_HOLD_LABEL.test(claim.label)) {
     return 'claim label is not a short kebab slug (a-z, 0-9, dash, 2-24 chars)';
   }
+  if (claim.kind !== undefined && claim.kind !== 'chat' && claim.kind !== 'project' && claim.kind !== 'legacy') {
+    return 'claim kind is not chat, project or legacy';
+  }
+  if (claim.kind === 'chat') {
+    if (!PLAN_CHAT_LABEL.test(claim.label)) {
+      return 'claim kind is chat, but the label is not c plus six hex of the chat id';
+    }
+    const expected = chatLabelFromBranch(claim.branch);
+    if (expected && expected !== claim.label) {
+      return `claim label ${claim.label} does not match its branch ${String(claim.branch)}, which is ${expected}`;
+    }
+  }
   if (typeof claim.claimedAt !== 'string' || !UTC_TIMESTAMP.test(claim.claimedAt)) {
     return 'claim claimedAt is not a UTC ISO timestamp';
   }
@@ -95,6 +130,7 @@ export function parsePlanClaim(raw: unknown, expectedPlan: string): PlanClaim | 
     heartbeatAt,
     ...(claim.branch ? { branch: claim.branch } : {}),
     ...(claim.baseSha ? { baseSha: claim.baseSha } : {}),
+    ...(claim.kind ? { kind: claim.kind } : {}),
     ...(claim.parent ? { parent: claim.parent } : {}),
   };
 }
