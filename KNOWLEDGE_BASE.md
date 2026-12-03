@@ -113,14 +113,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1511 TypeScript/TSX/CSS files, 254,415 lines.
+- **Source files:** 1511 TypeScript/TSX/CSS files, 254,429 lines.
 - **Tests:** 393 test files, 100,966 lines, run by Vitest.
 - **Module split:** 1511 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1441 content-specific modules.
 - **npm scripts:** 77 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1158 | 112,965 |
+| `src/domain/` | 1158 | 112,979 |
 | `src/components/` | 139 | 78,201 |
 | `src/storage/` | 37 | 19,776 |
 | `src/hooks/` | 65 | 17,836 |
@@ -750,7 +750,8 @@ Other app modules: `appConfig.interface.ts` (the app configuration contract), `m
 visibility check), `moduleSharedCode.ts` (route-less modules whose code is genuinely shared),
 `adminModuleReference.ts` (human copy for the Admin chart, keyed by `AppModuleId` so a registry change
 fails the typecheck), `animalCsvConfig.ts`, `animalProfileSchema.ts`,
-`pedigreeCalendarClient.ts` (ICS feature bound to pedigree terms), `pedigreePdfActions.ts` (document
+`pedigreeCalendarClient.ts` (the Google Calendar transport re-exported for the app, with each task's
+event payload supplied by `calendarExport.ts`), `pedigreePdfActions.ts` (document
 export bound to pedigree/cage-card jobs) and `PlatformBridgeContext.tsx` (the React context that lets a
 screen reach the bridge without importing it).
 
