@@ -444,6 +444,10 @@ export async function downloadPedigreeDocumentHtml(
   return dispatchHtmlDownloadPackage(bridge, pkg, filename, 'save');
 }
 
+/**
+ * Binds `@features/ics-calendar` to `WorkspaceTask` rows. Tested, but no screen calls it yet: the
+ * feed the app ships is `buildIcsCalendarForTasks` in `@domain/calendarExport`.
+ */
 export function buildPedigreeTasksIcsFeed(
   tasks: readonly WorkspaceTask[],
   options: {

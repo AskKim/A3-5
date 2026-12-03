@@ -101,6 +101,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `export const ICS_MAX_CONTENT_LINE_OCTETS = 75;`, `export function foldIcsContentLines(lines: readonly string[]): string[]` in src/engine/codecs/textFormats.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-564#src/features/ics-calendar/icsBuilder.ts#1':
     "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `foldIcsContentLines(lines).join` in src/features/ics-calendar/icsBuilder.ts keeps that promise — the content-agnostic builder folds through the one engine helper instead of its own copy — evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/app/pedigreeAppWiring.ts#1':
+    'The adapter is tested but no screen calls it, and the docblock says so, so the next reader does not mistake it for the feed the app ships.',
+  'IMP-564#src/app/moduleSharedCode.ts#1':
+    'The `ics-calendar` shared-code reason names the real caller, the task-to-feed adapter in the boot wiring, so the module chart stops claiming breeding and the scheduler call the feature.',
+  'IMP-564#src/app/adminModuleReference.ts#1':
+    'The hide note says the .ics builder code stays with the boot wiring that imports it, which is the only reason the code ships after the calendar screens are hidden.',
   'IMP-564#src/domain/calendarExport.ts#1':
     "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `foldIcsContentLines(lines).join` in src/domain/calendarExport.ts keeps that promise — the builder the hub card, Settings hand-off and hooks actually download folds too — evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-564#src/domain/__tests__/calendarExport.test.ts#1':

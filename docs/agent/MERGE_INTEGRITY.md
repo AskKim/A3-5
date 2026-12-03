@@ -63,7 +63,9 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
    being landed — and a merge committed locally is exactly when a stale tree becomes a drop.
    A path the merge deleted is a drop when both parents had it, or when one parent added it after
    the merge base. A path absent from the merge base was deleted on purpose by one side, so it is
-   not a drop. The failure names the merge, the paths, and whether the tree was a whole-parent copy.
+   not a drop. Only paths still missing from the audited tree are reported: a drop a later landing
+   restored is history, and reporting it forever buries the ones still missing. An `allowedDrops`
+   entry is needed only when the deletion is intended and the path is meant to stay gone. The failure names the merge, the paths, and whether the tree was a whole-parent copy.
    An `allowedDrops` entry is `{merge, paths, reason}` and excuses **only the paths it lists**:
    anything else the same merge dropped, or any file it still holds in the stale version, fails on
    its own. That is the difference between recording a loss and covering a merge — a one-path entry
@@ -78,8 +80,9 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
    diff mentions it, and `git log -- <path>` stays silent while the stale copy carries forward. For
    every merge since `cutoff`, a path that changed on one side only since the merge base must match
    that side's blob; anything else is a content drop. Only drops still in the tree are reported, so
-   a later landing that restored the content clears the finding. `regeneratedPaths` — and every path
-   `.gitattributes` marks `merge=ours` — are exempt, because a merge is expected to rebuild those
+   a later landing that restored the content clears the finding. A path the merged side *deleted* is
+   a deletion, not a stale copy, so it belongs to leg 2 and never gets a restore hint that would
+   delete the file. `regeneratedPaths` — and every path `.gitattributes` marks `merge=ours` — are exempt, because a merge is expected to rebuild those
    rather than carry them verbatim. Proven on a synthetic repository with a partial copy, which the
    shape leg above cannot see.
 
