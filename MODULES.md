@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1484
-- **Reusable Framework (non-content-specific):** 70 (4.7%)
+- **Total Non-Test Source Modules:** 1488
+- **Reusable Framework (non-content-specific):** 71 (4.8%)
   - Engine Foundation (`src/engine/`): 37
-  - Non-Content Features (`src/features/`): 21
+  - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1414 (95.3%)
-  - Domain Engines (`src/domain/`): 1134
+- **Content-Specific Modules:** 1417 (95.2%)
+  - Domain Engines (`src/domain/`): 1136
   - App Composition & Configs (`src/app/`): 35
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 64
-  - UI Screens & Modals (`src/components/`): 139
+  - UI Screens & Modals (`src/components/`): 140
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -32,7 +32,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (70)
+## 1. Reusable Framework / Non-Content-Specific Modules (71)
 
 ### Engine Foundation (`src/engine/`, `@engine/*`) (37)
 
@@ -76,7 +76,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/storage/trackedTransaction.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/sync/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 
-### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (21)
+### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (22)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -94,6 +94,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/document-export/printStagePresenters.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/featureModule.interface.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/ics-calendar/icsBuilder.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
+| `src/features/ics-calendar/icsReader.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/ics-calendar/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/ocr-parser/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
@@ -121,9 +122,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1414)
+## 2. Content-Specific Modules (1417)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (1134)
+### Domain Engines & Compatibility Facades (`src/domain/`) (1136)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -141,6 +142,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/breederShowcase.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/breedingCalendar.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/calendarImportMatching.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/calendarImportSettings.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/carrierGenetics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/clientCrm.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/cloudAppFolderSync.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1419,7 +1422,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (139)
+### Content-Specific UI Screens & Modals (`src/components/`) (140)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1438,6 +1441,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/BenchScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BreedingCalendarPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BreedingScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/CalendarImportModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarIntegrationModals.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CarrierTraitCombobox.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ClientCrmScreen.tsx` | Content-specific React screen, panel, or modal component. |

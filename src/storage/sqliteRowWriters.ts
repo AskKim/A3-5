@@ -70,7 +70,8 @@ import {
   WoolHarvest,
   YouthProjectBook,
 } from '../domain/models';
-import {
+
+import { normalizeCalendarImportSettings } from '../domain/calendarImportSettings';import {
   mergeEnteredAnimalIdsWithResults,
   normalizeShowResults,
 } from '../domain/showResults';
@@ -122,6 +123,9 @@ export function upsertSettingsRow(db: Database, s: WorkspaceSettings): void {
     breederWebsite: s.breederWebsite?.trim() || undefined,
     showcaseTagline: s.showcaseTagline?.trim() || undefined,
     calendarSync: s.calendarSync ? normalizeCalendarSyncSettings(s.calendarSync) : undefined,
+    calendarImport: s.calendarImport
+      ? normalizeCalendarImportSettings(s.calendarImport)
+      : undefined,
     weatherForecast: s.weatherForecast
       ? normalizeWeatherForecastSettings(s.weatherForecast)
       : undefined,
