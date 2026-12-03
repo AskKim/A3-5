@@ -24,4 +24,11 @@ Rendered rows (titles, headings, accessible names at 320 px) stay **UNVERIFIED**
 
 `prompts/preflight/uni/reports/a11y-baseline.md`
 
-SEVERITY: crit=0 high=0 med=0 low=1 info=0
+## Re-run counts — 2026-12-03
+
+Counts re-measured individually outside the launcher at `1c5e16a8` (this step is retired behind its
+`AGENT_SKIP_LINE`); the narrative above is the earlier pass, kept as written. The two MEDs are the
+missing `contentinfo` landmark (the shell `<footer>` sits inside `<main>`) and the pedigree chart that
+has no text or table equivalent; the rest are INFO items.
+
+SEVERITY: crit=0 high=0 med=2 low=0 info=7

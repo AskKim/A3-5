@@ -1676,6 +1676,181 @@
         "low": 1,
         "info": 2
       }
+    },
+    {
+      "step_id": "seed-handshake",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "1c5e16a895ecbe31968a35f5bd90da09bf7fcf2c",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T19:05:23Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/seed-handshake.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 2
+      }
+    },
+    {
+      "step_id": "a11y-setup",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "1c5e16a895ecbe31968a35f5bd90da09bf7fcf2c",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T19:05:23Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/a11y-baseline.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 2,
+        "low": 0,
+        "info": 7
+      }
+    },
+    {
+      "step_id": "crawl-setup",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "1c5e16a895ecbe31968a35f5bd90da09bf7fcf2c",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T19:05:23Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/crawl-audit.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 1,
+        "med": 1,
+        "low": 1,
+        "info": 2
+      }
+    },
+    {
+      "step_id": "ci-setup",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "1c5e16a895ecbe31968a35f5bd90da09bf7fcf2c",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T19:05:23Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/ci-setup.md",
+        ".github/workflows/ci.yml",
+        ".github/workflows/ci-reusable.yml",
+        ".github/workflows/reusable-schema-guard.yml",
+        "docs/WORKFLOW_DEPLOYMENT.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 2,
+        "low": 4,
+        "info": 4
+      }
+    },
+    {
+      "step_id": "hardening-setup",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "1c5e16a895ecbe31968a35f5bd90da09bf7fcf2c",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T19:05:23Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/hardening-setup.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 2,
+        "low": 3,
+        "info": 2
+      }
+    },
+    {
+      "step_id": "ai-baseline",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "1c5e16a895ecbe31968a35f5bd90da09bf7fcf2c",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T19:05:23Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/ai-baseline.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 1,
+        "low": 0,
+        "info": 1
+      }
+    },
+    {
+      "step_id": "scripts-lint-setup",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "1c5e16a895ecbe31968a35f5bd90da09bf7fcf2c",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T19:05:23Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/scripts-lint.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 1
+      }
+    },
+    {
+      "step_id": "backup-setup",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "1c5e16a895ecbe31968a35f5bd90da09bf7fcf2c",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T19:05:23Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/backup-setup.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 1
+      }
+    },
+    {
+      "step_id": "security-setup",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "1c5e16a895ecbe31968a35f5bd90da09bf7fcf2c",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T19:05:23Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/security-baseline.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 5,
+        "low": 4,
+        "info": 2
+      }
     }
   ],
   "last_error": null
