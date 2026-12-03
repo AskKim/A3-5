@@ -1,0 +1,21 @@
+target_release: v0.1.0-alpha.3
+held_by: c41a105
+goal: "Close the remaining Alpha 3 review items that need code: make the wiped-storage dialog honest about older-format vaults while keeping alpha.3 restores as the self-rescue path, correct the prose that still contradicts the no-migration decision, add the missing confirmation before a breeding record is deleted, raise the encryption passphrase floor to 8 with matching copy, and stop a failed durable write from silently becoming memory-only. Decisions that belong to the owner (the preflight wart gate, the live Pages hosting headers, the preflight branch state) are recorded in `decisions:` rather than changed."
+status:
+  - [TODO] src/components/WipedStorageRecoveryModal.tsx | Distinguish an alpha.3 vault (restore it) from an older-format vault (name it as an earlier build, keep it visible but do not offer it as the primary action), keeping the JSON/ZIP upload and rolling restores.
+  - [TODO] src/domain/formatTags.ts | Remove the false claim that the pre-rename prefix was retired before any install held data; state the actual history and the strict-match rule.
+  - [TODO] src/domain/improvements/prose/imp-257.ts | Restate the restore playbook without the counterfactual "unless a release with real user data shipped under an older name" — no migration is the decision, not a hypothetical.
+  - [TODO] src/components/BreedingScreen.tsx | Require a second, explicit press before deleting a breeding record, matching the safety the herd screens already have.
+  - [TODO] src/engine/primitives/crypto.ts | Raise the default passphrase floor to 8 characters and update the Import / Export copy that promises 4.
+  - [TODO] src/app/pedigreeAppWiring.ts | Pass `allowMemoryFallback: false` so a storage failure is reported instead of silently running on memory, with the recovery dialog as the path forward.
+  - [TODO] src/components/__tests__/tierARecoveryAndEditor.render.test.tsx | Assert the legacy-vault label and that an alpha.3 vault keeps the primary restore action.
+  - [TODO] docs/plans/handoff-alpha3-finish.yaml | Record the verification run and the owner decisions, then delete this file in the same run that finishes it.
+constraints:
+  - Never remove the "Restore Latest OPFS Backup" action for vaults this build wrote; it is the self-rescue path, not a migration.
+  - Do not import alpha.2 vaults; the refusal stays, only the message becomes honest.
+  - Boot-locked files (`src/main.tsx`, `src/App.tsx`, `index.html`) stay untouched.
+  - `release`, `release.yml`, `deploy-pages.yml` and the Pages source stay untouched.
+  - No gate, floor or allowlist may be weakened to make this land.
+decisions: "Docs-only decisions recorded here instead of code: (1) the preflight wart gate stays a hard release step with `allow_warts` as the owner override — it is the owner's release press, not the agent run; (2) the clickjacking finding is accepted for this pin: the correct fix is a response header GitHub Pages cannot send, and a client-side frame-bust would need the boot lock broken for a weaker defence, so the residual risk is written down rather than papered over; (3) `verify:hidden-builds` stays opt-in (three full builds) and is named in the release runbook, not in CI; (4) `docs/handoff-state.json` is owned by the release chat's branch and is not rewritten from this one; (5) chunk budgets are green on the current tree, so no re-record is needed; (6) registry hygiene (empty `requiredSubstrings`, missing rationales, stale tokens) re-measured clean by `verify:improvements` on the current tree."
+verified: "pending"
+next_action: "pending"
