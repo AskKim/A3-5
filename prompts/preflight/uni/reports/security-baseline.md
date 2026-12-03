@@ -255,3 +255,15 @@ Verdict: **FLAG — 0 CRIT, 3 HIGH, 1 MED, 2 INFO** (was 0 / 4 / 2 / 2).
   `script-src` is hash-based with no `unsafe-inline`, and `connect-src` matches §4's allowlist.
 - §7 Governance — **OK.** `SECURITY.md` exists with versions, route and expectations; the threat model
   exists and states the shipped policy rather than "no CSP today".
+
+## Re-check — 2026-12-03
+
+- Workflow permissions: 34 of 34 workflows declare a top-level `permissions:` block.
+- Tracked files: only `.env.example` matches the secret-file patterns; no `.pem`, `.p12`, `.jks` or `.keystore` tracked.
+- History scan: every `-----BEGIN`/`AKIA`/`ghp_`/`github_pat_`/`sk_live_`/`AIza` hit is the security prompt or report text itself, or the minified tesseract wasm payload. No live credential.
+- CSP: shipped from the build via the Vite plugin; print frame sandboxed; native shell keeps `allowBackup=false` and no `addJavascriptInterface`.
+- `.gitignore` has no `*.pem` / `*.p12` / `*.pfx` / `*.key` pattern — a key written by hand would not be ignored. MED, owner action.
+- Rulesets still allow any action with `sha_pinning_required: false`; the tree happens to be pinned. HIGH, owner action in Settings → Actions.
+- Secret scanning and APK signing BLOCKED: no admin token, no JDK/SDK.
+
+SEVERITY: crit=0 high=1 med=1 low=0 info=0

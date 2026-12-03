@@ -285,3 +285,13 @@ deep-link and rendered-link-graph half was not run.
 None.
 
 SEVERITY: crit=0 high=1 med=1 low=0 info=0
+
+## Re-check — 2026-12-03 (`/A3-5/` base)
+
+- `npm run build -- --base="/A3-5/"` exit 0; `dist/.nojekyll` present.
+- `verify:indexability` PASS — 12 pages, 12 sitemap URLs, 300+ characters and 7+ anchors each, structured data valid, no reachable artifact above 100 KB outside JS/CSS.
+- `verify:site-identity --base="/A3-5/"` **FAIL**: `404.html` redirects (script and fallback link) to `/Pedigree/` instead of the build base. The home-base build is clean, so this is the dev-copy base pinning already recorded, not a product defect.
+- Search Console / Bing verification still absent (HUM-11), so sitemap submission remains unproven.
+- Live crawl (`200`-serving origin, cold curl, 404-on-miss) BLOCKED — no deployed origin reachable from this container.
+
+SEVERITY: crit=0 high=1 med=1 low=0 info=0
