@@ -93,7 +93,7 @@ const readState = (dir: string) =>
 const log = (dir: string, args: string[]) =>
   spawnSync(process.execPath, [LOG, ...args], { cwd: dir, encoding: 'utf8' });
 
-const logStep = (dir: string, step: string) =>
+const logStep = (dir: string, step: string, extra: string[] = []) =>
   log(dir, [
     '--step',
     step,
@@ -107,6 +107,7 @@ const logStep = (dir: string, step: string) =>
     VERSION,
     '--severity',
     'crit=0,high=0,med=0,low=0,info=0',
+    ...extra,
   ]);
 
 const headSha = (dir: string) => git(dir, ['rev-parse', 'HEAD']).stdout.trim();
@@ -141,7 +142,7 @@ describe('preflight phase pass-through', () => {
     expect(state.ai_studio_completed_at).toBeNull();
   });
 
-  it('re-arms both phases when the run is on another branch, keeping history', () => {
+  it('re-arms both phases with --adopt when the run is on another branch, keeping history', () => {
     const dir = fixture({
       active_branch: 'somewhere-else',
       ai_studio_status: 'completed',
@@ -159,10 +160,17 @@ describe('preflight phase pass-through', () => {
         },
       ],
     });
-    const res = logStep(dir, phaseA[0].id);
+    // A ledger stamped for another branch refuses without --adopt; with it, the re-arm keeps the
+    // other run's history and only moves the branch fields.
+    const refused = logStep(dir, phaseA[0].id);
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toContain('STATE_BRANCH_MISMATCH');
+
+    const res = logStep(dir, phaseA[0].id, ['--adopt']);
 
     expect(res.status, res.stderr).toBe(0);
     expect(res.stdout).toContain('PHASE_REARMED');
+    expect(res.stdout).toContain('adopted from the branch it was stamped for');
 
     const state = readState(dir);
     expect(state.active_branch).toBe(BRANCH);
