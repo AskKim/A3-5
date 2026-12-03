@@ -38,8 +38,8 @@ inside a coding run.
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Provenance.** The ledger was read on 2026-12-03 on the tip this page lands with, with `npm run verify:plans` and
-`npm run plans:claim -- list`: **9 open plan files, 48 open rows, 4 held, 1 quiet**, measured at
-`e3dc60f2`. The ledger moves under sibling landings — six plans closed and six opened while this
+`npm run plans:claim -- list`: **10 open plan files, 49 open rows, 5 held, 1 quiet**, measured at
+`fce4532f`. The ledger moves under sibling landings — seven plans closed and seven opened while this
 page was being written — so re-run the three commands below before trusting a count; a later tip
 invalidates the counts, not the commands. Every "present on
 `main`" claim below was checked against that tree with `grep`, `wc -l`, `test -e`, `git log
@@ -74,10 +74,11 @@ the holder touches its heartbeat, and releases or finishes it.
 
 | Plan | Holder | Heartbeat | Open rows |
 | --- | --- | --- | --- |
-| `handoff-calendar-import` | `calendar-import` (legacy label) | 3.4h | 4 |
-| `handoff-coverage-gaps-10` | `c41d21c` | 1.1h | 8 |
-| `handoff-component-decomposition` | `c7808f7` | 1.0h | 1 |
-| `handoff-fresh-eyes-edge-cases` | `c90bd31` | 0.5h | 1 |
+| `handoff-calendar-import` | `calendar-import` (legacy label) | 3.6h | 4 |
+| `handoff-coverage-gaps-10` | `c41d21c` | 1.3h | 8 |
+| `handoff-component-decomposition` | `c7808f7` | 1.2h | 1 |
+| `handoff-fresh-eyes-edge-cases` | `c90bd31` | 0.7h | 1 |
+| `handoff-calendar-code-keep` | `ca8c2a4` | 0.2h | 1 |
 
 ### 1.1 `handoff-calendar-import` — bring a keeper's calendar into the record book
 
@@ -141,7 +142,7 @@ written. Four rows are left; the settings, reader, matching grammar and review d
 
 ### 1.2 `handoff-coverage-gaps-10` — eight more coverage surfaces
 
-Held by `c41d21c` (1.1h), eight rows, one per file. Like the plan it succeeds, it adds tests only and
+Held by `c41d21c` (1.3h), eight rows, one per file. Like the plan it succeeds, it adds tests only and
 changes no production file. The plan's figures come from its own report on `5976cc60`, so they are a
 starting point to re-measure, not a target to copy:
 
@@ -221,6 +222,26 @@ its status). The plan's evidence block names the tests beside each. One row is o
 - *Commands:* `npm run verify:plans`, `npm run regen:ledgers`, then the landing set.
 - *Done when:* the audit record names every landing commit, the plan and its claim are gone, and
   `verify:plans` reads 8 open plans / 47 rows / 3 held / 1 quiet.
+- *Blocker:* none — held.
+
+### 1.6 `handoff-calendar-code-keep` — a taken calendar code no longer clears the keeper's own
+
+Held by `ca8c2a4` (0.2h). Four rows are `[DONE]`: the rescan (IMP-604's parse matrix, the live claims,
+the calendar writer/reader path and the title/match grammar re-proved at `33814e69`), the domain-level refusal of
+a taken code (`src/domain/calendarImportSettings.ts`), its red-then-green witness
+(`src/domain/__tests__/calendarImportSettings.test.ts`), and the campaign rescan row. One row is open:
+
+- *What:* land the entries, the page, the renders and this plan's deletion in one commit.
+- *Why still open:* the code fix is done and tested, but the plan file and its claim are still on `main`.
+- *Next action:* add the IMP entry for the taken-code save, update
+  `docs/agent/SWEEP_ALREADY_RULED_OUT.md` with the defect and the deferred duplicate-code product
+  decision, then delete the plan and its claim in the landing commit.
+- *Files:* `docs/plans/handoff-calendar-code-keep.yaml`, `docs/agent/SWEEP_ALREADY_RULED_OUT.md`,
+  `src/domain/improvements/entries/`, `docs/plans/claims/`.
+- *Commands:* `npx vitest run src/domain/__tests__/calendarImportSettings.test.ts`, `npm run regen:ledgers`,
+  `npm run verify:gates`, then the landing set.
+- *Done when:* the IMP entry and the rescan row are in, the page names the fix, the plan and its claim are
+  gone, and moving a code between species still works by clearing the holder first.
 - *Blocker:* none — held.
 
 ## 2. Open plans — unclaimed on the base commit
@@ -592,7 +613,7 @@ Nothing below is an agent decision, and none of it should be silently resolved b
 ## 6. Re-verify this page's own claims
 
 ```bash
-npm run verify:plans                       # 9 open / 4 held / 1 quiet, measured at e3dc60f2
+npm run verify:plans                       # 10 open / 5 held / 1 quiet, measured at fce4532f
 npm run plans:claim -- list                # the holds and their ages
 npm run verify:plan-freshness              # open rows quoting numbers the tree contradicts
 npx vitest run \
