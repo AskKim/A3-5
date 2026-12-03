@@ -27,7 +27,9 @@ here replaces the rules it points at — it says which rule lives where, and wha
 
 The real per-request cost of this route is the sum of the three — **68,959 B**, not `AGENTS.md`
 alone — and it is what a platform pays before its first edit, so it is the number to watch when a
-rule grows.
+rule grows. A Freebuff session pays one carrier more, because `AGENTS.md` §1 sends it to
+`FREEBUFF.md` beside them: its route is **78,882 B** across four files, so that is the figure to
+budget against on that platform.
 
 Run `npm run rules:load` once per session. It loads all three, prints the reply protocol they require,
 and writes the receipt `npm run verify:agent-config` compares against the files — a session that
@@ -38,7 +40,7 @@ skipped the load is the one shortcut nothing else can see.
 | Platform | File it reads | Bytes |
 | --- | --- | --- |
 | Codex / Freebuff / generic | `AGENTS.md` | 39,648 |
-| Freebuff (runner page, reached through the pointer in `AGENTS.md` §1 — not auto-loaded) | `FREEBUFF.md` | 10,313 |
+| Freebuff (runner page, reached through the pointer in `AGENTS.md` §1 — not auto-loaded) | `FREEBUFF.md` | 9,923 |
 | Gemini / AI Studio | `GEMINI.md` | 15,605 |
 | Claude Code | `CLAUDE.md` | 6,446 |
 | GitHub Copilot | `.github/copilot-instructions.md` | 6,040 |
