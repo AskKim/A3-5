@@ -7,7 +7,8 @@
     "src/hooks/workspaceStore/deepLinkRouteNotice.ts",
     "src/hooks/__tests__/deepLinkRouteNotice.test.ts",
     "src/domain/improvements/entries/imp-580.ts",
-    "src/domain/improvements/prose/imp-580.ts"
+    "src/domain/improvements/prose/imp-580.ts",
+    "src/app/__tests__/hiddenAuditBuild.test.ts"
   ],
   "ignorePathPrefixes": [
     "docs/plans/"
@@ -44,6 +45,10 @@
     {
       "merge": "11942636982250887ab309c788b6814347f8c900",
       "reason": "This branch's re-merge kept its own tree while recording main and dropped 1 path(s) (src/app/__tests__/hiddenAuditBuild.test.ts); restored in a later commit on this branch."
+    },
+    {
+      "merge": "5f90009533b82bc098ddf021382e1f566d423a5c",
+      "reason": "Another sync merge that recorded the other side but kept this branch's tree, dropping the hidden-audit build test; restored from its own commit and now pinned in mustExist."
     }
   ]
 }
