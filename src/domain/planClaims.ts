@@ -110,22 +110,25 @@ export function parsePlanClaim(raw: unknown, expectedPlan: string): PlanClaim | 
   if (claim.branch !== undefined && typeof claim.branch !== 'string') {
     return 'claim branch is not a string';
   }
-  if (claim.kind === 'chat') {
-    if (!PLAN_CHAT_LABEL.test(claim.label)) {
-      return 'claim kind is chat, but the label is not c plus six hex of the chat id';
-    }
-    const expected = chatLabelFromBranch(claim.branch);
-    if (!expected) {
-      return `claim kind is chat, but its branch ${JSON.stringify(claim.branch ?? null)} is not a chat branch (freebuff/<chat id>) to trace the label to`;
-    }
-    if (expected !== claim.label) {
-      return `claim label ${claim.label} does not match its branch ${String(claim.branch)}, which is ${expected}`;
-    }
+  if (claim.kind === 'chat' && !PLAN_CHAT_LABEL.test(claim.label)) {
+    return 'claim kind is chat, but the label is not c plus six hex of the chat id';
   }
   // A chat-shaped label declaring itself project-level would drop out of `verify:plans`'s
   // legacy-label report, so the two halves have to agree here instead.
   if (claim.kind === 'project' && PLAN_CHAT_LABEL.test(claim.label)) {
     return `claim kind is project, but its label ${claim.label} is chat-shaped (c plus six hex) — use kind chat with its branch`;
+  }
+  // The branch is the only evidence a label belongs to a chat, so it is required by the label's
+  // shape, not by the optional `kind`: leaving `kind` off was a way round the rule, and a hold
+  // nothing traces is exactly what this parser exists to refuse.
+  if (PLAN_CHAT_LABEL.test(claim.label)) {
+    const expected = chatLabelFromBranch(claim.branch);
+    if (!expected) {
+      return `claim label ${claim.label} is chat-shaped (c plus six hex), but its branch ${JSON.stringify(claim.branch ?? null)} is not a chat branch (freebuff/<chat id>) to trace it to`;
+    }
+    if (expected !== claim.label) {
+      return `claim label ${claim.label} does not match its branch ${String(claim.branch)}, which is ${expected}`;
+    }
   }
   if (typeof claim.claimedAt !== 'string' || !UTC_TIMESTAMP.test(claim.claimedAt)) {
     return 'claim claimedAt is not a UTC ISO timestamp';
