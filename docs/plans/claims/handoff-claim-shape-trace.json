@@ -1,0 +1,9 @@
+{
+  "plan": "handoff-claim-shape-trace",
+  "label": "ca8c2a4",
+  "kind": "chat",
+  "claimedAt": "2026-12-03T17:53:22Z",
+  "heartbeatAt": "2026-12-03T17:53:22Z",
+  "branch": "freebuff/a8c2a4634c44ec436ce4f123",
+  "baseSha": "0864a7f0d25a98356f3240d97bf8abb29898213b"
+}
