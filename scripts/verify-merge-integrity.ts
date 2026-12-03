@@ -128,6 +128,34 @@ function oursMergedPaths(): Set<string> {
   return names;
 }
 
+/** Paths `.gitattributes` gives any merge driver, so a merge never lands as a textual conflict. */
+function strategyPaths(): Set<string> {
+  const names = new Set<string>();
+  const file = path.join(ROOT, '.gitattributes');
+  if (!fs.existsSync(file)) return names;
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    const [name, ...rest] = line.trim().split(/\s+/);
+    if (name && !name.startsWith('#') && rest.some((attr) => attr.startsWith('merge='))) names.add(name);
+  }
+  return names;
+}
+
+/**
+ * Every path `regeneratedPaths` exempts is a render, so `.gitattributes` has to name a merge driver for
+ * it too. A landing that drops the line makes the exemption inert and the next merge conflicts on a
+ * document nobody should hand-resolve: `KNOWLEDGE_BASE.md` lost its `merge=ours` line that way and
+ * conflicted on every merge after it.
+ */
+function regeneratedWithoutStrategy(patterns: string[]): string[] {
+  if (patterns.length === 0) return [];
+  const regexes = patterns.map((source) => new RegExp(source));
+  const strategised = strategyPaths();
+  return git(['ls-files', '-z'])
+    .out.split('\0')
+    .filter((rel) => rel !== '')
+    .filter((rel) => regexes.some((pattern) => pattern.test(rel)) && !strategised.has(rel));
+}
+
 /**
  * Files that changed on exactly one side since the fork, which the merge therefore has no reason to
  * resolve: it must carry that side's blob. A file both sides touched is a real conflict and is left
@@ -358,6 +386,14 @@ if (!ref) {
         `    ${subject(merge)}\n` +
         `    cause: ${cause}\n` +
         `    restore them (\`git checkout ${merge}^2 -- <paths>\`) and merge ${ref} again; if the deletion was intended, add these exact paths to the merge\u2019s \`allowedDrops\` entry in ${CONFIG_PATH}.`
+    );
+  }
+
+  const unguarded = regeneratedWithoutStrategy(config.regeneratedPaths ?? []);
+  if (unguarded.length > 0) {
+    problems.push(
+      `${unguarded.length} generated path(s) have no \`merge=<driver>\` line in .gitattributes: ${unguarded.join(', ')}. ` +
+        'The generated-path exemption only holds while the attribute is there; restore the line so the next merge does not conflict on a render.'
     );
   }
 

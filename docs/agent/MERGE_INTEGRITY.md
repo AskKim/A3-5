@@ -52,7 +52,7 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
 ### What the guard does
 
 `npm run verify:merge-integrity` (`scripts/verify-merge-integrity.ts`) reads
-`scripts/merge-integrity.json` and checks three legs:
+`scripts/merge-integrity.json` and checks five legs:
 
 1. **The tree.** Every path in `mustExist` — the files a landing has already dropped once — is
    present. History-free, so it also runs in CI's shallow checkout and turns `main` red on the
@@ -85,6 +85,13 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
    delete the file. `regeneratedPaths` — and every path `.gitattributes` marks `merge=ours` — are exempt, because a merge is expected to rebuild those
    rather than carry them verbatim. Proven on a synthetic repository with a partial copy, which the
    shape leg above cannot see.
+
+5. **The strategy.** Every path `regeneratedPaths` exempts is a render, so `.gitattributes` must
+   name a merge driver for it (`merge=ours`, or `merge=budget` for the chunk budget). Without the
+   line the exemption is inert and the next merge lands a textual conflict on a document nobody
+   should hand-resolve: `KNOWLEDGE_BASE.md` lost its `merge=ours` line that way and conflicted on
+   every merge after it, and the first run of this leg found six more renders in the same state. A
+   planted removal of one line fails the gate naming that file.
 
    `ignorePathPrefixes` keeps the plan files under `docs/plans/` out of
    leg 2: a finished plan is deleted in the run that finishes it, so a merge carrying that deletion
