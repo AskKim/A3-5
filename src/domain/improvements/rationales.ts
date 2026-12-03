@@ -438,8 +438,6 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Transactional batch CareLog persistence prevents multi-flush overhead when logging combined bench entries.',
   'IMP-035#src/components/HerdScreen.tsx#1':
     'HerdScreen multi-select bulk bar must launch batch print previews and clean up hydrated photos on close.',
-  'IMP-035#src/components/PrintPreviewModal.tsx#1':
-    'Print preview modal must render live layout switcher and batch print options toolbar.',
   'IMP-035#src/components/herd/HerdBatchPrintPreview.tsx#1':
     'The batch print button opens this module: it must keep calling the shared batch-print builder, or the preview and the downloaded sheet come from two different renderers.',
   'IMP-035#src/components/herd/HerdBulkActionBar.tsx#1':
@@ -478,16 +476,12 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Pure TS allele provenance classifier must support Mendelian elimination, offspring inference, X-linked loci, and custom species isolation without DOM dependencies.',
   'IMP-038#src/domain/pedigreeAnalysis.ts#1':
     'Pure TS pedigree convergence and ARBA registration evaluator must scope ARBA rules to Rabbit/Cavy Gen 0–3 nodes and remain zero-DOM.',
-  'IMP-039#src/components/PrintPreviewModal.tsx#1':
-    'PrintPreviewModal must expose orientation toggle, lbs.oz dot toggle, logo controls, and direct Download .PDF action.',
   'IMP-039#src/domain/models.ts#1':
     'BarnSettings must persist optional breederLogoDataUrl and models.ts must expose pure ARBA lbs.oz dot notation formatters.',
   'IMP-039#src/domain/pdfExporter.ts#1':
     'Pure TS offline PDF 1.4 generator must emit valid PDF binaries with JPEG XObjects and zero DOM dependencies.',
   'IMP-039#src/domain/syncAndExports.ts#1':
     'generateEvansPedigreeHtml must support Landscape/Portrait @page sizing, ARBA lbs.oz dot weights, and header logo rendering.',
-  'IMP-040#src/components/PrintPreviewModal.tsx#1':
-    'PrintPreviewModal must allow switching between Formal Certificate and Shareable Card and picking color, border, and layout presets.',
   'IMP-040#src/domain/exporters/registry.ts#1':
     'Exporters registry must expose Shareable Pedigree Card (.HTML) alongside 8-gen Evans .HTM.',
   'IMP-040#src/domain/models.ts#1':
@@ -2703,8 +2697,6 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Advisory response is not a control while alerts are off and nothing opens a PR; the actions ecosystem is the one that can change what CI executes.',
   'IMP-387#.github/workflows/ci.yml#1':
     'A workflow with no permissions block inherits the repository default, and this one runs on fork pull requests.',
-  'IMP-387#src/components/PrintPreviewModal.tsx#1':
-    'Removing the sandbox puts every generated document back on the app origin with IndexedDB in reach of one escaping miss.',
   'IMP-387#src/storage/ocrEngineAssets.ts#1':
     'The library keeps a jsDelivr default in its own bundle; the explicit paths plus blob-URL off are the only thing that stops a remote worker load.',
   'IMP-387#src/sw.ts#1':
@@ -4070,4 +4062,30 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The lazy registry import belongs to the recovery log that renders it, so the lazy-load boundary stays asserted where it now lives.',
   'IMP-610#src/components/DiagnosticsAndSupportPanel.tsx#1':
     'The shell is the only place that decides which group renders, so its invariant holds the composition rather than any moved markup.',
+  'IMP-035#src/components/print-preview/BatchPrintPanel.tsx#1':
+    'The batch bar must keep rendering the live layout switcher and its print option toggles.',
+  'IMP-039#src/components/print-preview/PreviewToolbar.tsx#1':
+    'The toolbar must keep the direct Download .PDF action next to the other export buttons.',
+  'IMP-039#src/components/print-preview/PedigreeStylePanel.tsx#1':
+    'The pedigree bar must keep the orientation toggle, the lbs.oz dot toggle and the breeder logo controls.',
+  'IMP-040#src/components/print-preview/PedigreeStylePanel.tsx#1':
+    'The pedigree bar must allow switching between Formal Certificate and Shareable Card and picking colour, border and layout presets.',
+  'IMP-387#src/components/print-preview/PreviewStage.tsx#1':
+    'Removing the sandbox puts every generated document back on the app origin with IndexedDB in reach of one escaping miss.',
+  'IMP-611#src/components/PrintPreviewModal.tsx#1':
+    'The shell must keep the controller object and the two exported file-action helpers: the helpers are the tested API and the controller is the only way a panel reads modal state.',
+  'IMP-611#src/components/print-preview/printPreviewTypes.tsx#1':
+    'Moving the props interface here is what lets panels take a Pick slice without importing the modal back; the three exports are the contract.',
+  'IMP-611#src/components/print-preview/PreviewToolbar.tsx#1':
+    'The toolbar is where an export starts, so the zoom and download controls must stay reachable from the title row.',
+  'IMP-611#src/components/print-preview/PedigreeStylePanel.tsx#1':
+    'The pedigree bar owns the format switch and the presets; losing it would silently drop the shareable-card export.',
+  'IMP-611#src/components/print-preview/BinderOptionsPanel.tsx#1':
+    'The binder bar holds the cover/signature and photo switches that decide what a printed binder contains.',
+  'IMP-611#src/components/print-preview/BatchPrintPanel.tsx#1':
+    'The batch bar resolves the layout spec itself, so the layout picker and the sheet options cannot drift apart.',
+  'IMP-611#src/components/print-preview/PreviewNotices.tsx#1':
+    'The notice rows, the file-action error and the blocked-print banner are the only feedback a failed export gives.',
+  'IMP-611#src/components/print-preview/PreviewStage.tsx#1':
+    'The stage is the sandboxed frame itself; without the srcDoc binding and the scroll containment the preview shows nothing usable.',
 };

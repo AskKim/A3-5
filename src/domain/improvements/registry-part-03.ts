@@ -44,7 +44,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['loadAnimalPhotoDataUrlsBatch'],
       },
       {
-        filePath: 'src/components/PrintPreviewModal.tsx',
+        filePath: 'src/components/print-preview/BatchPrintPanel.tsx',
         requiredSubstrings: [
           'batchPrintOptions',
           'onChangeBatchPrintOptions',
@@ -291,8 +291,12 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['buildPedigreePdfBytes', 'PdfRasterImage', '/DCTDecode'],
       },
       {
-        filePath: 'src/components/PrintPreviewModal.tsx',
-        requiredSubstrings: ['onDownloadPdf', 'Download .PDF', 'ARBA lbs.oz (10.04)', 'Portrait (8.5'],
+        filePath: 'src/components/print-preview/PreviewToolbar.tsx',
+        requiredSubstrings: ['onDownloadPdf', 'Download .PDF'],
+      },
+      {
+        filePath: 'src/components/print-preview/PedigreeStylePanel.tsx',
+        requiredSubstrings: ['ARBA lbs.oz (10.04)', 'Portrait (8.5'],
       },
     ],
   },
@@ -349,7 +353,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['shareable-pedigree-card', 'generateShareablePedigreeCardHtml'],
       },
       {
-        filePath: 'src/components/PrintPreviewModal.tsx',
+        filePath: 'src/components/print-preview/PedigreeStylePanel.tsx',
         requiredSubstrings: [
           'pedigreeDocMode',
           'onChangePedigreeDocMode',

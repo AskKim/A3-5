@@ -46,7 +46,7 @@ export const IMP_387: ImprovementEntry = {
       requiredSubstrings: ['workerBlobURL: false', 'ocr/'],
     },
     {
-      filePath: 'src/components/PrintPreviewModal.tsx',
+      filePath: 'src/components/print-preview/PreviewStage.tsx',
       requiredSubstrings: ['sandbox="allow-same-origin"', 'referrerPolicy="no-referrer"'],
     },
     {
