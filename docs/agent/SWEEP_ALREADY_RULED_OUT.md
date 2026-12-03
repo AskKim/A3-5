@@ -302,15 +302,18 @@ Re-proved clean at the same commit, by running it:
   swap and looks like a bug. Re-run it with `Male`/`Female` and `Dam x Copper Creek Buck` resolves
   `sire=Copper Creek Buck`, `dam=Dam`, `sexResolvedOrder: true`.
 
-### Rescan at `d73d0085`: the claim rule held, and the code save lost data twice
+### Rescan at `77ffdcbb`: the claim rule held, and the code save lost data twice
 
-Executed on 2026-12-03 at the tip `d73d0085`, by calling the exported functions with `npx tsx`, by
+Executed on 2026-12-03 at `1e33ddb4` (and at every sibling tip merged before it), by calling the
+exported functions with `npx tsx`, by
 driving the `plans:claim` CLI against throwaway plans, and by round-tripping a settings block through
 `sql.js`. The whole probe set was run again, unchanged in result, at every sibling tip this pass
 merged (`52ab67b7`, `5a0dae26`, `55a5adbf`, `98481994`, `95f745ca`, `6855715b`, `efdb8a3`,
-`d73d0085`); the landing itself took eleven of those merges because other chats kept advancing `main`
-while this branch's gates ran, and every one of them re-ran the probes before the push. So the results
-below describe the tree as it stands at the stamp: the guard is in `calendarImportSettings.ts`, the
+`d73d0085`, `1e33ddb4`); the landing itself took a dozen of those merges because other chats kept
+advancing `main` while this branch's gates ran, and every one of them re-ran the probes before the
+push. The fixes this section reports land in `77ffdcbb`, the commit this section is stamped at, so
+everything after it is documentation, renders and registry data. The results below describe the tree
+as it stands at the stamp: the guard is in `calendarImportSettings.ts`, the
 writer returns the species' own code when the new one belongs to someone else (measured
 `{ Goat: 'GOA', rabbit: 'RAB' }` for `withSpeciesCalendarCode(..., 'Rabbit', 'GOA')`), and
 `calendarImportSettings.test.ts` runs 11 tests green. Two defects were found: a data-loss bug in the calendar-code writer
