@@ -469,7 +469,15 @@ function main(): void {
         console.log(`[plans:claim] ${child.plan} released with its parent (${child.label}).`);
       }
       if (fs.existsSync(claimPath(plan))) fs.rmSync(claimPath(plan));
-      setHeldBy(plan, null);
+      // An orphan claim — the plan file was finished and deleted, the claim was left behind — is
+      // exactly what its owner has to be able to clear. Writing the marker needs the file, so a
+      // missing one is reported instead of thrown: the claim is gone either way, and a failed exit
+      // here told the owner a working release had not happened.
+      if (fs.existsSync(path.join(PLANS_DIR, `${plan}.yaml`))) {
+        setHeldBy(plan, null);
+      } else {
+        console.log(`[plans:claim] ${plan}.yaml is already gone — the claim was all that was left.`);
+      }
       console.log(
         existing
           ? `[plans:claim] ${plan} released from ${existing.label}${reason ? ` (${reason})` : ''}.`
