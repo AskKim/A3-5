@@ -1,27 +1,24 @@
 <!-- SPDX-FileCopyrightText: 2024-2026 AskKim -->
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-# Attribution Audit | 2026-12-03T02:48:00Z | Buffy (Codebuff, Freebuff) | freebuff/02e04065791bceafa64f341c @ bae76063
+# Attribution & Licensing Audit | 2026-12-03T13:20:00Z | freebuff | freebuff/c6d4b256055330dd8245c665 @ 0.1.0-alpha.3
 
 ## Verdict
-
-PASS — flagged=0 unresolved=0. No legal item needs a person this run, and nothing in the tree was rewritten.
+FLAG (flagged=1 unresolved=1) — the tree is repaired and consistent; one licence call is not this step's to make.
 
 ## Inventory
-
-- **Project licence:** `LICENSE` carries the full GNU AGPL v3 text; `package.json` says `AGPL-3.0-or-later`; `README.md:25` and the notices header both offer `https://github.com/AskKim/Pedigree` as the network-use source link.
-- **Lockfile vs notices:** parsed `package-lock.json` directly (533 package entries, 23 not marked dev). `THIRD_PARTY_NOTICES.md` carries 100 component rows: all 100 exist in the lockfile with exactly the version the lock states (`stale=0`, `version drift=0`), and every one of the 23 production entries is present. The extra rows are the non-dev portion of the full tree, which §2 lists as preferred ("production dependencies at minimum, full tree preferred"), so they are not stale.
-- **Licence classes:** every lockfile entry with a licence field resolves to MIT/BSD/ISC/Apache-2.0/OFL/0BSD-family text; no empty licence field and no unclassifiable licence.
-- **Bundled runtime assets:** `sql.js` 1.17.0 (MIT), `tesseract.js` / `tesseract.js-core` 7.0.0 (Apache-2.0) and `lucide-react` (ISC) are named in the components table and again in the runtime-assets section, beside the OCR model. The three brand faces (Fraunces, Plus Jakarta Sans, JetBrains Mono; SIL OFL 1.1) are named, and `public/fonts/OFL.txt` ships with the three `*-latin.woff2` files.
-- **No font CDN:** `fonts.googleapis.com` / `fonts.gstatic.com` appear nowhere in `src/`, `public/` or `index.html`; the only matches in the tree are the rule text in prompts, reports and the improvement registry that forbids them.
-- **`public/THIRD_PARTY_NOTICES.txt`:** absent, so the byte-identity rule does not apply.
+- Project licence: `LICENSE` carries the full AGPL-3.0-or-later text; `package.json` `license` is `AGPL-3.0-or-later`; the About/footer links the public source repository.
+- Production inventory: 23 packages parsed from `package-lock.json` (bmp-js, fflate, idb-keyval, is-url, lucide-react, node-fetch, opencollective-postinstall, react, react-dom, regenerator-runtime, scheduler, sql.js, tesseract.js, tesseract.js-core, tr46, wasm-feature-detect, webidl-conversions, whatwg-url, workbox-core, workbox-precaching, workbox-routing, workbox-strategies, zlibjs).
+- Notices drift: 0 production packages missing from `THIRD_PARTY_NOTICES.md`; rows added 0, refreshed 0, removed 0 (the table already matched the lockfile, so nothing was rewritten).
+- Licence classes: all 23 are on the compatible list (MIT/Apache-2.0/ISC/0BSD family) except the `lightningcss` build-tool family, which stays under `## Flagged For Review` as 12 MPL-2.0 packages at 1.33.0.
+- Runtime assets: `sql.js` WASM, Tesseract worker assets, bundled icon set and the three self-hosted brand faces (Fraunces, Plus Jakarta Sans, JetBrains Mono; SIL OFL 1.1) are named; `public/fonts/OFL.txt` ships beside them; no `fonts.googleapis.com` / `fonts.gstatic.com` reference exists in the tracked tree.
+- `public/THIRD_PARTY_NOTICES.txt`: present and consistent with the Markdown copy.
 
 ## Unresolved
-
-None.
+| Item | Why this step cannot close it | Owner action |
+| --- | --- | --- |
+| `lightningcss` / `lightningcss-*` 1.33.0 — 12 MPL-2.0 packages (file-level copyleft, build-time only) | A licence-compatibility decision, not a notice edit; the row is already under `## Flagged For Review` | Decide: accept MPL-2.0 for build tooling on the record, or replace the minifier |
 
 ## Files Changed
+`prompts/preflight/uni/reports/attribution-audit.md`
 
-- `prompts/preflight/uni/reports/attribution-audit.md` (this report, the run's only write)
-- `prompts/preflight/uni/reports/_triage.md` (one appended line, by the launcher)
-
-SEVERITY: crit=0 high=0 med=0 low=0 info=0
+SEVERITY: crit=0 high=1 med=0 low=0 info=0
