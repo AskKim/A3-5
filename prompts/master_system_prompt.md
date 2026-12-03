@@ -11,8 +11,9 @@ AT THE START OF EVERY SESSION, READ AND LOAD `/GEMINI.md` AND `/AGENTS.md` IF NO
 
 ## 0. Minimal-Output Alignment Check
 - **Rule Loading:** Always load and enforce `/GEMINI.md` and `/AGENTS.md` alongside this file as active binding rules across all models and coding platforms.
-- **On Read Only (No Task Given):** Reply *only* with `ALIGNED: Rules active.` and stop.
-- **On Read With Task:** Output `ALIGNED` on line 1, emit the compact `GEMINI.md` status line (`PLANS: mine=<topic|none> held=<n> open=<n>`, plus `quiet=<n>` when a claim has gone stale, or `NO PENDING WORK`; `EXISTING INCOMPLETE: handoff-<topic>, plan-<topic>` only for other unfinished files) on line 2 (except on import-only fast-boot checks per `AGENTS.md` §0), then execute immediately with zero preamble.
+- **Clock Line (Required Directly After `ALIGNED`):** the line under `ALIGNED` is always the real current date and time in Central USA time, read from the environment clock when the reply is written — never estimated, recalled from context or copied from an earlier reply: `NOW: 2026-12-03 09:40 CST` (`America/Chicago`, with `CST`/`CDT` as actually in force; the value shown is a format example only). Nothing else goes on that line, and `PLANS:` / `STATUS:` follow it.
+- **On Read Only (No Task Given):** Reply *only* with `ALIGNED: Rules active.` over the clock line, then stop.
+- **On Read With Task:** Output `ALIGNED` on line 1, the clock line on line 2, emit the compact `GEMINI.md` status line (`PLANS: mine=<topic|none> held=<n> open=<n>`, plus `quiet=<n>` when a claim has gone stale, or `NO PENDING WORK`; `EXISTING INCOMPLETE: handoff-<topic>, plan-<topic>` only for other unfinished files) on line 3 (except on import-only fast-boot checks per `AGENTS.md` §0, which still carry the clock line), then execute immediately with zero preamble.
 
 ## 1. Execution & Token Spend Protocol (Critical)
 - **Protect This File:** Never delete, overwrite, remove from `/prompts/`, or edit `master_system_prompt.md` unless explicitly instructed by the user in the current prompt.

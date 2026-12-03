@@ -113,14 +113,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1568 TypeScript/TSX/CSS files, 259,399 lines.
+- **Source files:** 1568 TypeScript/TSX/CSS files, 259,459 lines.
 - **Tests:** 454 test files, 117,124 lines, run by Vitest.
 - **Module split:** 1568 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1497 content-specific modules.
 - **npm scripts:** 78 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1186 | 115,085 |
+| `src/domain/` | 1186 | 115,145 |
 | `src/components/` | 167 | 80,638 |
 | `src/storage/` | 37 | 19,784 |
 | `src/hooks/` | 65 | 17,840 |
@@ -1316,10 +1316,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 494 entries and renders 440 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 494 entries and renders 441 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-03 | The Data Pipeline Is Tested From Import To Backup |
 | 2026-12-03 | The Developer Console Is A Composition Shell Over Named Panels |
 | 2026-12-03 | A Calendar Can Be Read Back In, Matched By Species Code, And Reviewed Before Anything Is Written |
 | 2026-12-03 | The Herd-Facing Screens Are Tested Through Their Remaining Flows |
@@ -1331,7 +1332,6 @@ The registry holds 494 entries and renders 440 contract-shaped, dated ledger ent
 | 2026-12-03 | Date Arithmetic Refuses A Non-Finite Day Offset |
 | 2026-12-03 | The Full Sweep Drives The Launcher Instead Of Previewing It |
 | 2026-12-03 | Repair Workspace Survives A Photo Row With No Timestamp |
-| 2026-12-02 | A Landing Merge That Drops Landed Files Fails The Gate |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 
