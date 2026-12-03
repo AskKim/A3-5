@@ -38,8 +38,8 @@ inside a coding run.
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Provenance.** The ledger was read on 2026-12-03 at `c0610781` (this page's parent) with `npm run verify:plans` and
-`npm run plans:claim -- list`: **7 open plan files, 39 open rows, 2 held, 0 quiet**. The ledger moves
-under sibling landings — one plan closed while this page was being written — so re-run the three
+`npm run plans:claim -- list`: **7 open plan files, 43 open rows, 2 held, 0 quiet**. The ledger moves
+under sibling landings — two plans closed and one opened while this page was being written — so re-run the three
 commands below before trusting a count; the grouping below is the state at that base commit. Every "present on
 `main`" claim below was checked against that tree with `grep`, `wc -l`, `test -e`, `git log
 --diff-filter=A` or a test run, and the evidence is quoted with the item. Gates at that tip:
@@ -73,7 +73,7 @@ the holder touches its heartbeat, and releases or finishes it.
 | Plan | Holder | Heartbeat | Open rows |
 | --- | --- | --- | --- |
 | `handoff-calendar-import` | `calendar-import` (legacy label) | 2.3h | 4 |
-| `handoff-sweep-red-tip-and-rescan` | `ca8c2a4` | 1.3h | 4 |
+| `handoff-coverage-gaps-10` | `c41d21c` | 0.2h | 8 |
 
 ### 1.1 `handoff-calendar-import` — bring a keeper's calendar into the record book
 
@@ -135,40 +135,40 @@ written. Four rows are left; the settings, reader, matching grammar and review d
 - *Done when:* the hub card opens the same review, with the same no-write-until-confirmed rule, and
   the export beside it is unchanged.
 
-### 1.2 `handoff-sweep-red-tip-and-rescan` — cure the recurring red tip, then rescan
+### 1.2 `handoff-coverage-gaps-10` — eight more coverage surfaces
 
-Four rows. The first three appear **already landed on `main`**; the fourth is a page refresh that must
-be re-run at the landing tip.
+Held by `c41d21c` (0.2h), eight rows, one per file. Like the plan it succeeds, it adds tests only and
+changes no production file. The plan's figures come from its own report on `5976cc60`, so they are a
+starting point to re-measure, not a target to copy:
 
-- *What:* the red `main` tip caused by merges that never carried their regenerated `KNOWLEDGE_BASE.md`,
-  the merge-time render that missed it, and the pre-merge check that repaired staleness instead of
-  refusing it. The four rows and what the tip shows for each:
+| Row (target) | Plan's measure (lines / branches) | Test file the row adds |
+| --- | --- | --- |
+| `src/domain/importers/universalPedigreeImporter.ts` | 89.89% / 71.11%, 56 dark lines | `src/domain/__tests__/universalPedigreeImporterResiduals.test.ts` |
+| `src/engine/codecs/archiveAndCsvUtils.ts` | 87.07% / 81.68%, 42 dark | `src/engine/__tests__/archiveAndCsvUtilsRefusals.test.ts` |
+| `src/domain/backupArchive.ts` | 89.28% / 77.27%, 45 dark | `src/domain/__tests__/backupArchiveGuards.test.ts` |
+| `src/storage/crashLogger.ts` | 92.59% / 79.87%, 45 dark | `src/storage/__tests__/crashLoggerCorruptState.test.ts` |
+| `src/storage/localSyncChannels.ts` | 90.76% / 79.09%, 53 dark | `src/storage/__tests__/localSyncChannelsResiduals.test.ts` |
+| `src/engine/storage/sqliteWasmStorageAdapter.ts` | 72.94% / 51.92%, 46 dark | `src/engine/storage/__tests__/sqliteWasmStorageAdapterBranches.test.ts` |
+| `src/utils/canvasUtils.ts` | 41.42% / 36.36%, 41 dark | `src/utils/__tests__/canvasUtilsBranches.test.ts` |
+| `src/utils/useVirtualWindow.ts` | 72.28% / 61.81%, 51 dark | `src/utils/__tests__/useVirtualWindowBranches.test.ts` |
 
-  | Row | State on `main` at the tip | What is left |
-  | --- | --- | --- |
-  | `scripts/post-git-merge.sh` | `knowledge:write` present (2 hits) | Confirm it is staged with the merge commit, not only rendered |
-  | `src/domain/__tests__/postGitMergeHook.test.ts` | Asserts `knowledge:write` (2 hits) | Run it; confirm it is red on a hook without the render |
-  | `scripts/pre-merge-check.ts` | `staleRenders()` refuses merged commits (lines 283–320) | Confirm it names the paths and the fix command |
-  | `docs/agent/SWEEP_ALREADY_RULED_OUT.md` | Last-Edited 2026-12-03 | Re-run every claim at the landing tip and rewrite the open leads |
-- *Why open:* the ledger still says `[TODO]` for all four, but on this page's base commit
-  `scripts/post-git-merge.sh` contains `knowledge:write` (2 hits), `scripts/pre-merge-check.ts` has
-  `staleRenders()` and refuses merged commits with stale renders, and
-  `src/domain/__tests__/postGitMergeHook.test.ts` asserts `knowledge:write` (2 hits). The landed
-  registry row for the same cure is IMP-600, recorded in `SWEEP_ALREADY_RULED_OUT.md`.
-- *Next action (holder):* run the witness, confirm the three code rows against their acceptance text,
-  then do the fourth — refresh `docs/agent/SWEEP_ALREADY_RULED_OUT.md` at the tip being landed with the
-  red-tip cause and cure, the rescan rows proved this cycle, the re-run counts and the remaining
-  leads — and close the plan with its claim.
-- *Files:* `scripts/post-git-merge.sh`, `src/domain/__tests__/postGitMergeHook.test.ts`,
-  `scripts/pre-merge-check.ts`, `docs/agent/SWEEP_ALREADY_RULED_OUT.md`.
-- *Commands:* `npx vitest run src/domain/__tests__/postGitMergeHook.test.ts`,
-  `npm run verify:knowledge-base`, `npm run verify:gates`.
-- *Done when:* the hook test is green and its assertion is the witness for the render row; the
-  pre-merge check fails a merged tree with a stale render instead of repairing it; the campaign page
-  carries only claims re-run on the landing tip; every count and path in it resolves.
+- *What:* close the arms each row names — the nested-ZIP payload and degenerate Evans table, the
+  entry-count and total-byte refusals, the backup size guard and its injected writer fault, corrupt
+  stored crash-log state, the delta/permission/conflict/pause arms, the SQLite WASM open/migrate/read
+  arms, the canvas resize/encode/failure arms, and the virtual-window overscan/clamp/resize arms.
+- *Why open:* none of the eight test files exists yet, so every row's dark lines are still dark.
+- *Next action (holder):* one row per landing, in the plan's order — universal-import residuals, then
+  the archive refusals, then the persistence and utility rows — with a cheap deterministic fixture
+  (synthetic many-entry archive, a size-reporting handle, an injected writer fault, corrupt stored
+  JSON) rather than an awkward one.
+- *Files:* the eight targets above and the eight named test files.
+- *Commands:* `npx vitest run <the row's test file>`, then `npm run verify:coverage` (the only coverage
+  gate) and the full landing set.
+- *Done when:* each row's test drives the named public surface with real input, asserts the animals,
+  refusal reason, archive bytes, dimensions or window a keeper or caller observes, the file's measured
+  coverage rises, no floor/include/exclusion moved, and no snapshot-only or private-helper assertion
+  was added.
 - *Blocker:* none — held.
-
----
 
 ## 2. Open plans — unclaimed on the base commit
 
@@ -475,9 +475,10 @@ its holder's to edit. Each one means the plan reads staler than the tree does:
    `9dbb5a16` and pass (113 tests), and the base commit no longer carries the plan file or its claim —
    the audit's finding was that the rows were done, and the holder closed it. It is kept here as the
    worked example of this page's job, not as a queue item.
-2. **`handoff-sweep-red-tip-and-rescan`'s first three rows are present in the code** (`knowledge:write`
-   in the merge hook, `staleRenders()` refusing in the pre-merge check, and the hook witness asserting
-   it). Row four — the campaign page refresh — is the real remainder.
+2. **`handoff-sweep-red-tip-and-rescan` closed while this page was written.** Its first three rows
+   were already present in the code when this audit read them (`knowledge:write` in the merge hook,
+   `staleRenders()` refusing in the pre-merge check, the hook witness asserting it), and the base commit
+   no longer carries the plan file or its claim — its holder finished the page refresh and closed it.
 3. **`handoff-component-decomposition`'s `next_action` is stale (now §2.3).** It names `SettingsAndSyncScreen
    3,042` as next; that screen is 476 lines at the tip. The live remainder is the six files over 2,000
    lines listed in §2.3 plus `MainActivity.kt` (961, not 918).
