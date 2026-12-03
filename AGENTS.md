@@ -21,8 +21,9 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 - **Minimal Initial Screen Output:**
   - Suppress multi-line migration checklists, bulleted stack summaries, and postmortems. On clean GitHub import / boot-to-ready, output **only**:
     `ALIGNED`
+    `NOW: <YYYY-MM-DD HH:MM CST|CDT>` (real current Central USA date and time)
     `Ready: The Free Pedigree Project (port 3000).`
-  - On active coding tasks (non-import turns), follow `GEMINI.md` by emitting its status line right after `ALIGNED`, then the §7 `STATUS:` line: `PLANS: mine=<topic|none> held=<n> open=<n>` from `npm run verify:plans -- --mine <label>` (plus `quiet=<n>` when a claim's heartbeat has gone stale), or `NO PENDING WORK` when `docs/plans/` holds no plan file at all.
+  - On active coding tasks (non-import turns), follow `GEMINI.md` by emitting its status line right after the clock line that follows `ALIGNED`, then the §7 `STATUS:` line: `PLANS: mine=<topic|none> held=<n> open=<n>` from `npm run verify:plans -- --mine <label>` (plus `quiet=<n>` when a claim's heartbeat has gone stale), or `NO PENDING WORK` when `docs/plans/` holds no plan file at all.
 
 ---
 
@@ -173,7 +174,9 @@ Renders, merge hooks and claim pairs — procedure and fold-in rules: [`docs/AGE
 The owner reads progress from the chat title on a phone, so every reply opens with one line that fits
 there — condensed, current, and paste-ready as the chat name.
 
-- **The opener is three lines:** `ALIGNED`, then `PLANS: mine=<topic|none> held=<n> open=<n>` (`quiet=<n>` appended when a hold has gone stale), then
+- **The opener is three lines** under `ALIGNED`: the clock line `NOW: <YYYY-MM-DD HH:MM CST|CDT>`
+  — the real current date and time in Central USA time, read from the environment clock at reply
+  time, never estimated or copied from an earlier reply — then `PLANS: mine=<topic|none> held=<n> open=<n>` (`quiet=<n>` appended when a hold has gone stale), then
   `STATUS: <state of the work now>`. The `PLANS:` line answers whether this chat is on a plan and
   how many others are claimed; `STATUS:` is the working title — the owner reads it on a phone, so it
   names the plan or the patch in hand, never a finished step.
