@@ -287,6 +287,13 @@ export function WipedStorageRecoveryModal({
             </button>
           )}
 
+          {latest && (
+            <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
+              This restores a vault this build wrote. A backup from an earlier build is not
+              imported by design — restore its JSON or ZIP export below, or pick a snapshot.
+            </p>
+          )}
+
           {nonEmptyRollingBackups.length > 0 &&
             onRestoreRollingBackup &&
             nonEmptyRollingBackups.slice(0, 3).map((rb, idx) => (

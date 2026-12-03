@@ -14,7 +14,7 @@
  * and direct deep links back into the app's task entry.
  */
 
-import { escapeIcsText, formatIcsAlarmTrigger } from '@engine/codecs/textFormats';
+import { escapeIcsText, foldIcsContentLines, formatIcsAlarmTrigger } from '@engine/codecs/textFormats';
 import { sha256HexPure } from '@engine/primitives/crypto';
 import { escapeRegExp, slugifySegment } from '@engine/primitives/sanitization';
 import {
@@ -436,7 +436,7 @@ export function buildIcsCalendarForTasks(
         )}-${stamp}.ics`;
 
   return {
-    icsContent: `${lines.join('\r\n')}\r\n`,
+    icsContent: `${foldIcsContentLines(lines).join('\r\n')}\r\n`,
     eventCount: datedTasks.length,
     filename,
   };

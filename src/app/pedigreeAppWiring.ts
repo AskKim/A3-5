@@ -239,6 +239,9 @@ export async function createPedigreeStorageRuntime(options: {
     namespace: options.namespace || 'pedigree_alpha3',
     bridge,
     preferSqliteWasm: options.preferSqliteWasm ?? true,
+    // A memory-only fallback looks like success and loses the herd on reload. Fail loudly instead:
+    // the wiped-storage recovery dialog is the supported path back from a dead durable store.
+    allowMemoryFallback: false,
   });
   return { bridge, storage };
 }
