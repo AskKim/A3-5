@@ -27,6 +27,7 @@ export const IMP_605: ImprovementEntry = {
   status: 'active',
   files: [
     'src/domain/__tests__/universalPedigreeImporterResiduals.test.ts',
+    'src/domain/__tests__/universalPedigreeImporterLifecycleColumns.test.ts',
     'src/engine/__tests__/archiveAndCsvUtilsRefusals.test.ts',
     'src/domain/__tests__/backupArchiveGuards.test.ts',
     'src/storage/__tests__/crashLoggerCorruptState.test.ts',
@@ -46,6 +47,10 @@ export const IMP_605: ImprovementEntry = {
     {
       filePath: 'src/domain/__tests__/universalPedigreeImporterResiduals.test.ts',
       requiredSubstrings: ['reads a table that arrived inside a zip inside a zip', 'counts a nested sheet once'],
+    },
+    {
+      filePath: 'src/domain/__tests__/universalPedigreeImporterLifecycleColumns.test.ts',
+      requiredSubstrings: ['keeps the lifecycle record and the exact grams', 'falls back to the human weight label'],
     },
     {
       filePath: 'src/engine/__tests__/archiveAndCsvUtilsRefusals.test.ts',
