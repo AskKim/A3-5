@@ -88,7 +88,13 @@ function deletedPaths(commit: string, other: string): string[] {
   return (result.stdout ?? '').split('\0').filter(Boolean);
 }
 
-/** Which of `paths` exist in `commit`, asked in one `cat-file --batch-check`. */
+/**
+ * Which of `paths` exist in `commit`, asked in one `cat-file --batch-check`.
+ *
+ * The output echoes the *object* — `<sha> blob <size>`, or `<spec> missing` — not the input spec, so
+ * lines are matched to the inputs by position. Reading the output for the `<commit>:` prefix instead
+ * matched nothing, which quietly turned every leg that asks this question into a no-op.
+ */
 function presentPaths(commit: string, paths: string[]): Set<string> {
   const present = new Set<string>();
   if (paths.length === 0) return present;
@@ -98,12 +104,11 @@ function presentPaths(commit: string, paths: string[]): Set<string> {
     input: `${paths.map((rel) => `${commit}:${rel}`).join('\n')}\n`,
     maxBuffer: 64 * 1024 * 1024,
   });
-  const prefix = `${commit}:`;
-  for (const line of (result.stdout ?? '').split('\n')) {
-    if (!line || line.endsWith(' missing')) continue;
-    const spec = line.replace(/ [a-z]+ \d+$/, '');
-    if (spec.startsWith(prefix)) present.add(spec.slice(prefix.length));
-  }
+  const lines = (result.stdout ?? '').split('\n');
+  paths.forEach((rel, index) => {
+    const line = lines[index] ?? '';
+    if (line && !line.endsWith(' missing')) present.add(rel);
+  });
   return present;
 }
 
@@ -232,9 +237,14 @@ if (!ref) {
       oursMerged.has(rel) ||
       regenerated.some((pattern) => pattern.test(rel));
     const unilateral = base ? unilateralChanges(base, first, second) : { firstOnly: [], secondOnly: [] };
+    // Only files the side still has: a path the merged side deleted is a deletion, and leg 2 (or a
+    // deliberate retirement) owns it. Treating it as a stale copy would report a restore hint that
+    // deletes the file.
+    const secondPresent = presentPaths(second, unilateral.secondOnly.filter((rel) => !exempt(rel)));
+    const firstPresent = presentPaths(first, unilateral.firstOnly.filter((rel) => !exempt(rel)));
     const contentDrops = [
-      ...[...notCarriedFrom(merge, second, unilateral.secondOnly.filter((rel) => !exempt(rel)))].map((rel) => ({ rel, from: second })),
-      ...[...notCarriedFrom(merge, first, unilateral.firstOnly.filter((rel) => !exempt(rel)))].map((rel) => ({ rel, from: first })),
+      ...[...notCarriedFrom(merge, second, [...secondPresent])].map((rel) => ({ rel, from: second })),
+      ...[...notCarriedFrom(merge, first, [...firstPresent])].map((rel) => ({ rel, from: first })),
     ].filter((drop) => {
       // Only a loss still in the tree is red: a later landing that restored the side's content has
       // already repaired it, and re-reporting repaired history buries the live loss.
@@ -256,15 +266,20 @@ if (!ref) {
       // nobody removed. A path absent from the merge base was removed on purpose by one side.
       return (firstHad && secondHad) || (!firstHad && !baseHad) || (!secondHad && !baseHad);
     });
-    if (dropped.length === 0 && wholeCopyOf === null && contentDrops.length === 0) continue;
+    // A drop that a later landing restored is history, not a live loss: reporting it forever buries
+    // the ones still missing and forces an `allowedDrops` entry for a file the tree already has. Only
+    // paths absent from the audited tree are red, so an entry is needed only when the deletion is
+    // intended and the path is meant to stay gone.
+    const stillMissing = presentPaths(ref, dropped);
+    const liveDropped = dropped.filter((rel) => !stillMissing.has(rel));
+
+    if (liveDropped.length === 0 && wholeCopyOf === null && contentDrops.length === 0) continue;
 
     // An entry excuses the paths it names, never the merge: every other drop or overwrite in the
     // same merge still fails, so one recorded loss cannot cover a second one it did not mention.
     const excused = allowed.get(merge) ?? new Set<string>();
-    if (allowed.has(merge) && (dropped.length > 0 || wholeCopyOf !== null || contentDrops.length > 0)) {
-      usedAllowed.add(merge);
-    }
-    const unexcusedDrops = dropped.filter((rel) => !excused.has(rel));
+    let liveOverwrites: string[] = [];
+    const unexcusedDrops = liveDropped.filter((rel) => !excused.has(rel));
     const unexcusedContent = contentDrops.filter((drop) => !excused.has(drop.rel));
     const reportContentDrops = (): void => {
       if (unexcusedContent.length === 0) return;
@@ -287,15 +302,24 @@ if (!ref) {
     if (wholeCopyOf !== null) {
       const kept = wholeCopyOf === first ? second : first;
       otherSide = kept;
-      unexcusedOverwrites = git(['diff', '--name-only', '--diff-filter=M', kept, merge])
+      liveOverwrites = git(['diff', '--name-only', '--diff-filter=M', kept, merge])
         .out.split('\n')
         .filter((rel) => rel && !ignorePrefixes.some((prefix) => rel.startsWith(prefix)))
         .filter((rel) => {
-          if (excused.has(rel)) return false;
           const merged = git(['rev-parse', '--verify', '--quiet', `${merge}:${rel}`]).out;
           const current = git(['rev-parse', '--verify', '--quiet', `${ref}:${rel}`]).out;
           return merged !== '' && merged === current;
         });
+      unexcusedOverwrites = liveOverwrites.filter((rel) => !excused.has(rel));
+    }
+    // An entry is only in use while something it could excuse is still live: a repaired drop, or a
+    // whole-tree copy whose every overwritten file was restored, leaves nothing for it to excuse, and
+    // the stale-entry check below should then ask for its removal.
+    if (
+      allowed.has(merge) &&
+      (liveDropped.length > 0 || liveOverwrites.length > 0 || contentDrops.length > 0)
+    ) {
+      usedAllowed.add(merge);
     }
     if (unexcusedDrops.length === 0 && unexcusedOverwrites.length === 0 && unexcusedContent.length === 0) {
       continue;

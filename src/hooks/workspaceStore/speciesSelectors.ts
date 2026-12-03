@@ -43,7 +43,7 @@ import type {
 } from '../../domain/models';
 import { isSameSpecies } from '../../domain/models';
 
-type RevRow = { id: string; _rev?: number };
+type RevRow = { id: string; _rev?: number; updatedAt?: string };
 
 /** Small cache: kinds × species × a few revisions each, never unbounded. */
 const MAX_CACHE_ENTRIES = 64;
@@ -73,14 +73,18 @@ export function resetSpeciesSelectorCache(): void {
 }
 
 /**
- * Cheap signature of a collection: its length plus an FNV-1a hash of `id:rev` in row order.
- * Unchanged rows keep the same signature even when the snapshot object around them is new.
+ * Cheap signature of a collection: its length plus an FNV-1a hash of `id:rev:updatedAt` in row
+ * order. Unchanged rows keep the same signature even when the snapshot object around them is new.
+ *
+ * `updatedAt` is part of the token because SQLite rows carry no `_rev`: without it an edit that
+ * keeps the same ids and revisions produces the same signature, and the memo serves the herd list
+ * from before the rename.
  */
 export function collectionRevKey(rows: readonly RevRow[] | undefined): string {
   const list = rows ?? [];
   let hash = 0x811c9dc5;
   for (const row of list) {
-    const token = `${row.id}:${row._rev ?? 0}`;
+    const token = `${row.id}:${row._rev ?? 0}:${row.updatedAt ?? ''}`;
     for (let i = 0; i < token.length; i++) {
       hash ^= token.charCodeAt(i);
       hash = Math.imul(hash, 0x01000193);
