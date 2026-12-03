@@ -494,6 +494,8 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
   let currentRow: string[] = [];
   let currentCell = '';
   let inQuotes = false;
+  let quoteOpenedAtRow = 0;
+  let newlinesSeen = 0;
 
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
@@ -506,11 +508,13 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
           inQuotes = false;
         }
       } else {
+        if (ch === '\n') newlinesSeen++;
         currentCell += ch;
       }
     } else {
       if (ch === '"') {
         inQuotes = true;
+        quoteOpenedAtRow = newlinesSeen + 1;
       } else if (ch === delimiter) {
         currentRow.push(currentCell.trim());
         currentCell = '';
@@ -519,10 +523,18 @@ export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
         currentCell = '';
         commitParsedRow(currentRow);
         currentRow = [];
+        newlinesSeen++;
       } else {
         currentCell += ch;
       }
     }
+  }
+  if (inQuotes) {
+    // A truncated file used to be imported as a plausible row with its delimiter swallowed into the
+    // last cell; the CSV importer now refuses the same input (IMP-589).
+    throw new Error(
+      `Spreadsheet table ends inside a quoted field opened on row ${quoteOpenedAtRow}: add the closing quote or remove it.`
+    );
   }
   currentRow.push(currentCell.trim());
   commitParsedRow(currentRow);
@@ -659,9 +671,18 @@ export function parseFlexibleWeightToGrams(
     }
   }
 
-  const numMatch = s.match(/-?\d+(?:\.\d+)?/);
+  // A comma is a grouping mark only when it groups exactly three digits (`1,234`); otherwise it is
+  // the decimal mark a European export writes (`12,5`). Before this, the number pattern stopped at
+  // the comma, so `1,234 lbs` parsed as 1 lb — 454 g stored for a 1,234 lb animal (IMP-589).
+  const numMatch = s.match(/-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+,\d+|-?\d+(?:\.\d+)?/);
   if (!numMatch) return 0;
-  const val = Number(numMatch[0]);
+  const token = numMatch[0];
+  const normalized = token.includes(',')
+    ? /^-?\d{1,3}(?:,\d{3})+/.test(token)
+      ? token.replace(/,/g, '')
+      : token.replace(',', '.')
+    : token;
+  const val = Number(normalized);
   if (!Number.isFinite(val) || val <= 0) return 0;
 
   const unitHint = `${s} ${(rawUnit || '').toLowerCase()}`;

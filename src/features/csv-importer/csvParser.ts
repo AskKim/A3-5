@@ -142,6 +142,8 @@ export function parseCsvTable(
   let currentRow: string[] = [];
   let currentCell = '';
   let inQuotes = false;
+  let quoteOpenedAtRow = 0;
+  let newlinesSeen = 0;
 
   for (let i = 0; i < text.length; i += 1) {
     const ch = text[i];
@@ -154,6 +156,7 @@ export function parseCsvTable(
           inQuotes = false;
         }
       } else {
+        if (ch === '\n') newlinesSeen += 1;
         currentCell += ch;
       }
     } else if (ch === '"' && currentCell === '') {
@@ -161,6 +164,7 @@ export function parseCsvTable(
       // unquoted value (`5" pipe`) used to open one that never closed, swallowing the rest of the
       // file into that one cell.
       inQuotes = true;
+      quoteOpenedAtRow = newlinesSeen + 1;
     } else if (ch === delimiter) {
       currentRow.push(currentCell.trim());
       currentCell = '';
@@ -169,9 +173,17 @@ export function parseCsvTable(
       currentCell = '';
       commitRow(currentRow);
       currentRow = [];
+      newlinesSeen += 1;
     } else {
       currentCell += ch;
     }
+  }
+  if (inQuotes) {
+    // The file ended inside a quoted field: a truncated export used to import as a plausible row
+    // with the delimiter swallowed into the cell (IMP-589).
+    throw new Error(
+      `CSV ends inside a quoted field opened on row ${quoteOpenedAtRow}: add the closing quote or remove it.`
+    );
   }
   currentRow.push(currentCell.trim());
   commitRow(currentRow);
@@ -202,12 +214,20 @@ function formatUtcYmd(year: number, month: number, day: number): string {
  * when it groups three digits (`1,234`); otherwise it is the decimal mark a European export writes
  * (`12,5`), and a dot used the same way (`1.234,56`) is a grouping dot. Stripping every comma, as
  * this used to, turned a quoted `"12,5"` into 125 with no row error.
+ *
+ * A dot is a grouping mark only where grouping is unambiguous: either the value carries a decimal
+ * comma as well (`1.234,56`) or it has two or more groups (`1.234.567`). A lone dot triplet
+ * (`1.234`) is the US decimal form — the same default this function already gives a comma triplet
+ * (`1,234` stays 1234) — because reading it as a thousand turned a 1.234 lb weight into 1,234 lb
+ * with no row error (IMP-589). A European export writing `12.345` for 12345 therefore reads as
+ * 12.345; separating those needs a locale setting the importer does not have.
  */
 export function parseCsvNumber(raw: string): number {
   const s = raw.trim().replace(/\s+/g, '');
   if (!s) return NaN;
   if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) return Number(s.replace(/,/g, ''));
-  if (/^[+-]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) return Number(s.replace(/\./g, '').replace(',', '.'));
+  if (/^[+-]?\d{1,3}(\.\d{3})+,\d+$/.test(s)) return Number(s.replace(/\./g, '').replace(',', '.'));
+  if (/^[+-]?\d{1,3}(?:\.\d{3}){2,}$/.test(s)) return Number(s.replace(/\./g, ''));
   if (/^[+-]?\d+,\d+$/.test(s)) return Number(s.replace(',', '.'));
   return Number(s);
 }

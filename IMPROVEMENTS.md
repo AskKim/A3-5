@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (552)
+## Logged Improvements (553)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3506,4 +3506,10 @@ Status:     active
 Id:         IMP-588
 Why:        A due date that reads `NaN-NaN-NaN` is not a crash the person can act on — it is a blank in a schedule they are supposed to trust, arriving from a number they never saw.
 Changed:    `src/domain/models.ts`, `src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts`, `src/domain/improvements/claims/IMP-588.json`, `src/domain/improvements/entries/imp-588.ts`, `src/domain/improvements/prose/imp-588.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-03 — CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote
+Id:         IMP-589
+Why:        A thousand-fold weight error and a silently truncated row are both invisible in the imported table: the herd looks complete and the numbers look plausible, and only a person who already knows the animal notices.
+Changed:    `src/features/csv-importer/csvParser.ts`, `src/engine/codecs/archiveAndCsvUtils.ts`, `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`, `src/domain/improvements/claims/IMP-589.json`, `src/domain/improvements/entries/imp-589.ts`, `src/domain/improvements/prose/imp-589.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
 Status:     active

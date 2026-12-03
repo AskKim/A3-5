@@ -15,10 +15,6 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
-  'IMP-588#src/domain/models.ts#1':
-    "An unreadable base date and a non-finite offset both mean there is no date here, so both answer '': the callers already branch on that, and clamping to zero would schedule the record for its anchor day instead.",
-  'IMP-588#src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts#1':
-    "The boundary is the contract: NaN, +Infinity and -Infinity all answer '' rather than a string that merely looks like a date, so a non-finite offset cannot reach storage disguised as a day.",
   'IMP-587#prompts/preflight/uni/scripts/preflight-log.mjs#1':
     "The plan is the sweep's read half: `trackOf` keeps the five release-track steps out of it, the retired set keeps a single-use step from being re-offered, and the branch+version key is the same one `sweepStatus` uses, so a plan can never disagree with the completeness verdict the release gate reads. `read_only` is the promise that makes re-reading it harmless mid-run.",
   'IMP-587#prompts/preflight/uni/scripts/sweep-status.mjs#1':
@@ -37,6 +33,18 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A link into a screen this build will not open reads as broken unless startup says which screen it asked for, and an unknown parameter stays quiet.',
   'IMP-585#src/app/devHmrClientStub.ts#1':
     'Dev CSS injection calls `updateStyle` and `removeStyle`; a no-op there serves the whole preview unstyled while production stays correct.',
+  'IMP-589#src/features/csv-importer/csvParser.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the tokens `if (/^[+-]?\\d{1,3}(\\.\\d{3})+,\\d+$/.test(s))`, `ends inside a quoted field opened on row` in src/features/csv-importer/csvParser.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-589#src/engine/codecs/archiveAndCsvUtils.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the tokens `Spreadsheet table ends inside a quoted field opened on row`, `-?\\d{1,3}(?:,\\d{3})+` in src/engine/codecs/archiveAndCsvUtils.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-589#src/domain/__tests__/resilienceAndUniversalImport.test.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the token `refuses a quote left open at EOF` in src/domain/__tests__/resilienceAndUniversalImport.test.ts keeps that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-589#src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the tokens `reads 1.234 as one point two three four`, `throws instead of importing a truncated field` in src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-588#src/domain/models.ts#1':
+    "The check is one invariant of IMP-588 (`Date Arithmetic Refuses A Non-Finite Day Offset`): the token `if (!Number.isFinite(daysOffset)) return '';` in src/domain/models.ts keeps that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-588#src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts#1':
+    "The check is one invariant of IMP-588 (`Date Arithmetic Refuses A Non-Finite Day Offset`): the tokens `returns an empty string instead of NaN-NaN-NaN`, `never hands a caller a string that is neither a real date nor empty` in src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-586#src/domain/dataHealthCheck.ts#1':
     "The check is one invariant of IMP-586 (`Repair Workspace Survives A Photo Row With No Timestamp`): the tokens `(Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0) ||`, `safeStr(a.createdAt).localeCompare(safeStr(b.createdAt))` in src/domain/dataHealthCheck.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-586#src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts#1':
