@@ -521,9 +521,29 @@ count, a declared 2 GB entry refused before inflate, an oversized JSON payload, 
 still restoring), six pairing-code tests (normalisation, determinism, the token round trip, a
 substituted offer, a description with no fingerprint) and two rendered-drawer tests (the code shown,
 and changed when the answer is swapped) — the two render tests were run against the pre-fix component
-and failed, as the share and vault tests were run against the pre-fix intake and reader. `tsc
---noEmit` is clean and `verify:gates`/`verify:coverage`/`build`/`verify:chunks` are recorded in the
-landing commit. The Kotlin changes are **statically verified only**: `verify:android` passes (20
-wrapper checks) and no APK or Kotlin compile is possible on this host (no `kotlinc`, no JDK 17, no
-Android SDK), so the bounded-share path and the three panel entry points need one click-through on a
-machine with the SDK before a release tag.
+and failed, as the share and vault tests were run against the pre-fix intake and reader.
+
+The gates, the build and the chunk graph are green (`verify:gates`, `build`, `verify:chunks`,
+`verify:hidden-omission`). The aggregate `verify:coverage` again overran the five-minute shell on
+this tree, so the floor was measured as four bounded runs over every test directory — `src/domain`
+(129 files, 1,286 tests), `src/components` (120, 1,155), `src/storage` + `src/hooks` (149, 1,311)
+and `src/engine` + `src/app` + `src/native` + `src/features` + `src/utils` + `src/__tests__`
+(50, 554): **448/448 test files and 4,306/4,306 tests passed**, and the four `coverage-final.json`
+per-counter maps were summed per file (every file is instrumented in every chunk, so the sums are
+the union). One component test (`herdScreenPrintAndArchive`) failed inside its chunk under parallel
+load and passed alone and on the chunk's rerun; it is not in this slice's changed files and nothing
+was re-labelled to get here. Measured against the configured floors:
+
+| Scope | Statements | Branches | Functions | Lines | Floor (st/br/fn/ln) |
+| --- | --- | --- | --- | --- | --- |
+| global | 88.40 | 76.70 | 83.49 | 90.28 | 87/75/82/89 PASS |
+| `src/domain/` | 93.08 | 78.77 | 92.57 | 95.03 | 92/77/91/94 PASS |
+| `src/components/` | 84.03 | 76.30 | 77.14 | 85.74 | 83/75/76/84 PASS |
+| `src/storage/` | 90.13 | 76.07 | 90.46 | 92.21 | 89/75/89/91 PASS |
+| `src/hooks/` | 86.85 | 71.84 | 79.82 | 88.68 | 85/70/78/87 PASS |
+| `src/engine/` | 86.64 | 76.52 | 91.40 | 89.24 | 85/75/90/88 PASS |
+
+The Kotlin changes are **statically verified only**: `verify:android` passes (20 wrapper checks) and
+no APK or Kotlin compile is possible on this host (no `kotlinc`, no JDK 17, no Android SDK), so the
+bounded-share path and the three panel entry points need one click-through on a machine with the SDK
+before a release tag.
