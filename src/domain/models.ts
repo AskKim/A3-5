@@ -2116,9 +2116,14 @@ export function todayDateIso(): string {
 
 /**
  * Adds a signed integer number of calendar days to an ISO `YYYY-MM-DD` date string.
+ *
+ * Returns `''` for a base date it cannot read and for an offset that is not a finite number: a
+ * non-finite offset used to reach `Date.UTC(..., NaN)` and answer the literal `NaN-NaN-NaN`, which
+ * callers stored as a real due date (IMP-588). The empty answer is what every caller already drops.
  */
 export function addDaysIso(baseDateIso: string, daysOffset: number): string {
   if (!baseDateIso) return '';
+  if (!Number.isFinite(daysOffset)) return '';
   const parts = baseDateIso.split('-').map(Number);
   if (parts.length !== 3 || parts.some(Number.isNaN)) return '';
   const utc = Date.UTC(parts[0], parts[1] - 1, parts[2] + Math.round(daysOffset));
