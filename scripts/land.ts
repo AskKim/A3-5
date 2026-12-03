@@ -226,26 +226,20 @@ async function mainBranchSha(repo: string): Promise<string> {
  * `--skip-gates`), and the pre-push hook would re-refuse on a `main` that moved mid-wait.
  */
 function pushBranch(repo: string, branch: string, sha: string): void {
-  const remote = `https://github.com/${repo}.git`;
+  const secret = token();
+  // The token rides in the URL because this runner has no credential helper; git refuses a
+  // prompt with GIT_TERMINAL_PROMPT=0, and any message below is redacted before it is printed.
+  const remote = `https://x-access-token:${secret}@github.com/${repo}.git`;
   try {
-    execFileSync(
-      'git',
-      [
-        '-c',
-        'credential.helper=',
-        '-c',
-        `http.extraheader=Authorization: Bearer ${token()}`,
-        'push',
-        '--quiet',
-        '--no-verify',
-        remote,
-        `${sha}:refs/heads/${branch}`,
-      ],
-      { stdio: ['ignore', 'inherit', 'inherit'] },
-    );
-  } catch {
-    // git already printed its own refusal; this line adds the landing consequence only.
-    fail(1, `could not push ${sha.slice(0, 7)} to ${branch} — nothing was promoted and ${MAIN} is untouched.`);
+    execFileSync('git', ['push', '--quiet', '--no-verify', remote, `${sha}:refs/heads/${branch}`], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+    });
+  } catch (error) {
+    // git's own refusal is the useful part; it is redacted because the remote carries the token.
+    const raw = error instanceof Error && 'stderr' in error ? String(error.stderr) : '';
+    const detail = raw.split(secret).join('***').trim().split('\n').slice(-3).join('\n');
+    fail(1, `could not push ${sha.slice(0, 7)} to ${branch} — nothing was promoted and ${MAIN} is untouched.${detail ? `\n${detail}` : ''}`);
   }
 }
 
