@@ -40,6 +40,8 @@ interface OmittedManifest {
   readonly omitted: readonly { id: string; modulePath: string; exportName: string }[];
   readonly stubs?: readonly { id: string; modulePath: string; exportName: string }[];
   readonly payloads?: readonly { moduleId: string; path: string; bytes: number }[];
+  /** `true` when `npm run build:audit` shipped every hidden module on purpose. */
+  readonly auditBuild?: boolean;
 }
 
 /** A stub chunk this size or larger is carrying the module it was meant to replace. */
@@ -206,6 +208,33 @@ if (!manifest) {
 } else if (!budget) {
   fail('scripts/chunk-budget.json could not be read, so the precache count has no baseline.');
 } else {
+  // `npm run build:audit` ships hidden modules on purpose so they stay auditable. Assert the
+  // opposite of an omission build — nothing omitted, every declared payload present — and say so
+  // loudly: the precache and budget numbers belong to the release build and are not asserted here.
+  if (manifest.auditBuild === true) {
+    if (manifest.omitted.length > 0 || (manifest.stubs ?? []).length > 0) {
+      fail(
+        'hidden-omitted.json marks an audit build but also records omitted screens or stubs — a build cannot be both.'
+      );
+    }
+    for (const payload of hiddenBuildPayloads(HIDDEN_MODULE_IDS)) {
+      if (!fs.existsSync(path.join(DIST, payload.path))) {
+        fail(
+          `audit build: \`${payload.moduleId}\` is still hidden, so its payload should be present for inspection, but ${payload.path}/ is missing.`
+        );
+      }
+    }
+    if (failures.length > 0) {
+      console.error(`[verify:hidden-omission] FAIL — ${failures.length} problem(s):`);
+      for (const message of failures) console.error(`  - ${message}`);
+      process.exit(1);
+    }
+    console.log(
+      `[verify:hidden-omission] PASS — AUDIT build: ${HIDDEN_MODULE_IDS.length} hidden module(s) shipped on purpose (${HIDDEN_MODULE_IDS.join(', ') || 'none'}) so they stay auditable; omission and precache budgets are not asserted.`
+    );
+    process.exit(0);
+  }
+
   const parsed = parseRouteScreens(loadRouteSources(process.cwd()));
   const expected = planHiddenOmission(
     parsed,
