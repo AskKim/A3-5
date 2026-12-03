@@ -805,6 +805,9 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Store must expose species-isolated CRM mutations, atomic sale completion, and reminder task creation with delta outbox sync.',
   'IMP-049#src/components/ClientCrmScreen.tsx#1':
     'ClientCrmScreen must render reminders, reservation/deposit tracking, ranked waitlist matching, client directory, and printable sales agreements.',
+  'IMP-049#src/components/client-crm/WaitlistTab.tsx#1':
+    'The ranked waitlist and its stock matching moved verbatim into the Client CRM waitlist panel; promote-to-hold still opens the reservation editor with the chosen match, so the CRM still matches unreserved stock in one click.',
+
   'IMP-050#src/domain/models.ts#1':
     'WoolHarvest and IagarbScorecard domain models and normalizers must remain intact.',
   'IMP-050#src/domain/woolFiber.ts#1':
@@ -3845,7 +3848,27 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The standards subunit keeps its own heading, so the consolidated section name is asserted on the panel that renders it.',
   'IMP-077#src/components/settings-sync/BackupInstallShortcutsSection.tsx#1':
     'The backup and install subunit keeps its own heading, so the consolidated section name is asserted on the panel that renders it.',
-  'IMP-597#src/components/settings-sync/SettingsOverviewPanel.tsx#1':
+    // Client CRM split (IMP-601): one entry per panel, in panel order.
+  'IMP-601#src/components/client-crm/ClientCrmHeader.tsx#1':
+    'Every KPI card and reminder row still renders from the same summary it did inline, so the header keeps showing counts and urgency exactly as before.',
+  'IMP-601#src/components/client-crm/CrmWorkspace.tsx#1':
+    'The tabs, the CSV export names and the three filter selects still write the same state, so the workspace behaves the same behind a panel boundary.',
+  'IMP-601#src/components/client-crm/ReservationsTab.tsx#1':
+    'The reservation cards still use `evaluateReservationFinancials` for deposit coverage and balance, so money on each card is unchanged.',
+  'IMP-601#src/components/client-crm/WaitlistTab.tsx#1':
+    'The stock-match panel still calls `findWaitlistMatches` with the same animals, breedings and reservations, so suggestions match in one click.',
+  'IMP-601#src/components/client-crm/ClientsTab.tsx#1':
+    'Directory cards still show the same contact preferences, tags and per-client counts, so the buyer list reads the same.',
+  'IMP-601#src/components/client-crm/CompleteSaleDialog.tsx#1':
+    'The hand-off dialog still carries the same active-withdrawal disclosure, so a medication warning is never lost.',
+  'IMP-601#src/components/client-crm/crmSelectors.ts#1':
+    'The pure filters keep the same predicates and ordering, so search and status filters select exactly the same rows.',
+  'IMP-601#src/components/client-crm/crmTypes.ts#1':
+    'The props, drafts and bindings carry the same shapes, so the panels receive exactly what the screen held inline.',
+  'IMP-601#src/components/ClientCrmScreen.tsx#1':
+    'The screen builds one bindings object over the same state, locks and handlers, so React memo identity and re-renders are unchanged.',
+
+'IMP-597#src/components/settings-sync/SettingsOverviewPanel.tsx#1':
     'The overview panel is the only door to the sections it lists, so its exported name, its title and its Open All control are what the shell composes.',
   'IMP-597#src/components/settings-sync/IdentitySection.tsx#1':
     'Identity owns the farm, contact and logo fields, so its exported component and its anchored section id are what the shell mounts.',

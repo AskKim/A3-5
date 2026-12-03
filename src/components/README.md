@@ -240,6 +240,18 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `judge/JudgePrintPreviews.tsx` | The printable agreement and annual-summary previews. |
 | `judge/judgeNotebookTypes.ts` | The notebook's section union and three form states, types only. |
 | `judge/judgeStatusTone.ts` | The pure bid-status tint switch. |
+| `client-crm/ClientCrmHeader.tsx` | The Client CRM header: back-to-species, buyer-CRM badge, the five KPI cards and the follow-up/deposit reminder board. |
+| `client-crm/CrmWorkspace.tsx` | The CRM workspace chrome — tab bar, CSV export, search and the per-tab filter selects — framing the three tabs below. |
+| `client-crm/ReservationsTab.tsx` | Reservations & deposits tab: one article per reservation with its deposit progress bar, balances and the row actions. |
+| `client-crm/WaitlistTab.tsx` | Buyer waitlist tab: ranked inquiries with the stock-match panel and promote-to-hold. |
+| `client-crm/ClientsTab.tsx` | Client directory tab: buyer cards with contact preferences, tags and per-client counts. |
+| `client-crm/ClientFormDialog.tsx` | New/edit client contact dialog. |
+| `client-crm/WaitlistFormDialog.tsx` | New/edit waitlist inquiry dialog. |
+| `client-crm/ReservationFormDialog.tsx` | New/edit reservation dialog. |
+| `client-crm/PaymentDialog.tsx` | Record-payment dialog. |
+| `client-crm/CompleteSaleDialog.tsx` | Complete-handoff dialog, including the active-withdrawal disclosure. |
+| `client-crm/crmSelectors.ts` | Pure selectors: client map, reservable-stock and open-pairing lists, the three tab filters and the next queue rank. |
+| `client-crm/crmTypes.ts` | The CRM props interface, tab/filter unions, the three editor drafts, the cents parsers and the `CrmBindings` surface. |
 | `settings-sync/SettingsOverviewPanel.tsx` | The settings page's top panel: title, version, Offline-First badge, Open All / Collapse All, quick launchers, section jump navigation and the live status ribbon. |
 | `settings-sync/IdentitySection.tsx` | Settings subunit: farm name, contact block, address, logo upload against its sanitised sink and the showcase lines. |
 | `settings-sync/SpeciesStandardsSection.tsx` | Settings subunit: the species roster, preferred weight unit, default generations, report currency and the judge/pedigree toggles. |
