@@ -1,0 +1,8 @@
+{
+  "id": "IMP-606",
+  "token": "fc2270cf-3e98-4e17-ad35-aada74854e6f",
+  "branch": "buffy/feed-ledger",
+  "claimedAt": "2026-12-03T17:39:30.658Z",
+  "baseRef": "origin/main",
+  "baseSha": "da8035196404051c044dcfbd7f68b20aa986bbd6"
+}

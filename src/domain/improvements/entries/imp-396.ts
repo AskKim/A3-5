@@ -36,7 +36,7 @@ export const IMP_396: ImprovementEntry = {
       requiredSubstrings: ['exp.name'],
     },
     {
-      filePath: 'src/components/ExternalImporterPanel.tsx',
+      filePath: 'src/components/external-importer/ArchiveStagingSection.tsx',
       requiredSubstrings: ["'Staged Files'", "'File'"],
     },
     {

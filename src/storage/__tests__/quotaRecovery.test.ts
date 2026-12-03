@@ -170,7 +170,7 @@ afterEach(() => {
 });
 
 describe('idbSetAtomic quota recovery', () => {
-  it('purges the temp hook and the fallback snapshot before retrying a failed primary write', async () => {
+  it('purges the temp hook and retries before deleting the fallback snapshot once the primary commits', async () => {
     const fake = installWriteFakeIdb([
       { kind: 'error', error: makeQuotaError() },
       { kind: 'complete' },
@@ -186,8 +186,9 @@ describe('idbSetAtomic quota recovery', () => {
     expect(fake.txs).toHaveLength(3);
     expect(fake.txs[0].keys).toEqual([IDB_PRIMARY_KEY]);
     expect(fake.txs[0].mode).toBe('readwrite');
-    expect(fake.txs[1].deletes).toEqual([IDB_FALLBACK_SNAPSHOT_KEY]);
-    expect(fake.txs[2].keys).toEqual([IDB_PRIMARY_KEY]);
+    // The mirror survives the purge: if the retry fails too, the user still has that copy.
+    expect(fake.txs[1].keys).toEqual([IDB_PRIMARY_KEY]);
+    expect(fake.txs[2].deletes).toEqual([IDB_FALLBACK_SNAPSHOT_KEY]);
   });
 
   it('keeps the fallback snapshot when the failed write was not the primary database', async () => {
@@ -240,11 +241,11 @@ describe('idbSetAtomic quota recovery', () => {
     expect(fake.txs).toHaveLength(2);
   });
 
-  it('still retries when the fallback-snapshot delete itself aborts', async () => {
+  it('keeps the committed write when the post-retry fallback delete itself aborts', async () => {
     const fake = installWriteFakeIdb([
       { kind: 'error', error: makeQuotaError() },
-      { kind: 'abort', error: new Error('delete transaction aborted') },
       { kind: 'complete' },
+      { kind: 'abort', error: new Error('delete transaction aborted') },
     ]);
 
     await expect(
@@ -252,8 +253,8 @@ describe('idbSetAtomic quota recovery', () => {
     ).resolves.toBeUndefined();
 
     expect(fake.txs).toHaveLength(3);
-    expect(fake.txs[1].deletes).toEqual([IDB_FALLBACK_SNAPSHOT_KEY]);
-    expect(fake.txs[2].keys).toEqual([IDB_PRIMARY_KEY]);
+    expect(fake.txs[1].keys).toEqual([IDB_PRIMARY_KEY]);
+    expect(fake.txs[2].deletes).toEqual([IDB_FALLBACK_SNAPSHOT_KEY]);
   });
 
   it('surfaces the export-a-backup message when the retry hits the quota again', async () => {

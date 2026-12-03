@@ -341,8 +341,12 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['evaluateImprovementInvariants', 'IMPROVEMENTS_REGISTRY'],
       },
       {
-        filePath: 'src/components/DiagnosticsAndSupportPanel.tsx',
-        requiredSubstrings: ['IMPROVEMENTS_REGISTRY', 'formatImprovementsMarkdown', 'buildImprovementsRecoveryJson'],
+        filePath: 'src/components/diagnostics/useDiagnosticsBindings.ts',
+        requiredSubstrings: ['IMPROVEMENTS_REGISTRY'],
+      },
+      {
+        filePath: 'src/components/diagnostics/DiagnosticsImprovementsLogCard.tsx',
+        requiredSubstrings: ['formatImprovementsMarkdown', 'buildImprovementsRecoveryJson'],
       },
     ],
   },
@@ -398,6 +402,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       'src/domain/pedigreeCalculator.ts',
       'src/domain/dataHealthCheck.ts',
       'src/components/ExternalImporterPanel.tsx',
+      'src/components/external-importer/useExternalImporterBindings.tsx',
       'src/components/SettingsAndSyncScreen.tsx',
       'src/domain/__tests__/resilienceAndUniversalImport.test.ts',
     ],
@@ -419,8 +424,12 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['visitedPath: Set<string> = new Set()'],
       },
       {
-        filePath: 'src/components/ExternalImporterPanel.tsx',
-        requiredSubstrings: ['effectiveParseError', 'role="progressbar"'],
+        filePath: 'src/components/external-importer/ImportReviewSection.tsx',
+        requiredSubstrings: ['role="progressbar"'],
+      },
+      {
+        filePath: 'src/components/external-importer/ArchiveStagingSection.tsx',
+        requiredSubstrings: ['effectiveParseError'],
       },
     ],
   },
@@ -433,7 +442,12 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       'src/domain/animalConflicts.ts',
       'src/domain/dataHealthCheck.ts',
       'src/components/AnimalEditorModal.tsx',
-      'src/components/BreedingScreen.tsx',
+      'src/components/breeding/PairingLoggerSection.tsx',
+      'src/components/breeding/GeneticsBreakdownSection.tsx',
+      'src/components/breeding/BreedingLabsPanels.tsx',
+      'src/components/breeding/BreedingLedgerSection.tsx',
+      'src/components/breeding/LitterOutcomeModal.tsx',
+      'src/components/breeding/useBreedingBindings.tsx',
       'src/components/HerdScreen.tsx',
       'src/hooks/useWorkspaceStore.ts',
       'src/App.tsx',
@@ -457,7 +471,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['findSameSexDuplicateTattooCollisions', 'isOverrideConfirmationValid'],
       },
       {
-        filePath: 'src/components/BreedingScreen.tsx',
+        filePath: 'src/components/breeding/useBreedingBindings.tsx',
         requiredSubstrings: ['isOverrideConfirmationValid', 'isLitterOverrideConfirmed'],
       },
       {
@@ -498,6 +512,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       'src/components/HomeSpeciesScreen.tsx',
       'src/components/SettingsAndSyncScreen.tsx',
       'src/components/ExternalImporterPanel.tsx',
+      'src/components/external-importer/useExternalImporterBindings.tsx',
       'src/App.tsx',
       'src/domain/__tests__/deviceCapability.test.ts',
     ],
@@ -527,7 +542,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['DeviceCapabilityCard'],
       },
       {
-        filePath: 'src/components/ExternalImporterPanel.tsx',
+        filePath: 'src/components/external-importer/ImportMappingSection.tsx',
         requiredSubstrings: ['evaluateWorkloadForTier'],
       },
       {
@@ -579,6 +594,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       'src/hooks/useWorkspaceStore.ts',
       'src/components/AnimalPhotoGallery.tsx',
       'src/components/ExternalImporterPanel.tsx',
+      'src/components/external-importer/useExternalImporterBindings.tsx',
       'src/components/SettingsAndSyncScreen.tsx',
       'src/storage/__tests__/photoHydrationAndWorker.test.ts',
     ],
@@ -628,7 +644,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['onLoadFullPhoto', 'activePhotoSrc'],
       },
       {
-        filePath: 'src/components/ExternalImporterPanel.tsx',
+        filePath: 'src/components/external-importer/useExternalImporterBindings.tsx',
         requiredSubstrings: ['parseExternalImportOffThread', 'isParsingArchive'],
       },
       {

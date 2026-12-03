@@ -535,6 +535,65 @@ describe('backupArchive — merging a photos-only archive onto the local herd', 
     ]);
   });
 
+  it('falls back to the thumbnail when a photo full payload cannot be decoded, instead of dropping it', () => {
+    const snapshot = makeEmptySnapshot({
+      animals: [makeAnimal('ani-1')],
+      animalPhotos: [
+        makePhoto({ dataUrl: 'data:image/png;base64', thumbnailDataUrl: PNG_DATA_URL }),
+      ],
+    });
+
+    const archive = buildPhotosOnlyZipArchive(snapshot);
+    expect(archive.photoCount).toBe(1);
+    expect(archive.skippedPhotoCount).toBe(0);
+
+    const files = unzipSync(archive.bytes);
+    const manifest = JSON.parse(strFromU8(files['photos/manifest.json'])) as {
+      photos: BackupPhotoManifestEntry[];
+    };
+    expect(manifest.photos).toHaveLength(1);
+    const written = files[manifest.photos[0].archivePath];
+    expect(Buffer.from(written)).toEqual(Buffer.from(PNG_BYTES));
+  });
+
+  it('counts a photo with neither a decodable payload nor a thumbnail and names it in README.txt', () => {
+    const snapshot = makeEmptySnapshot({
+      animals: [makeAnimal('ani-1')],
+      animalPhotos: [
+        makePhoto({ dataUrl: 'data:image/png;base64', thumbnailDataUrl: '' }),
+      ],
+    });
+
+    const archive = buildPhotosOnlyZipArchive(snapshot);
+    expect(archive.photoCount).toBe(0);
+    expect(archive.skippedPhotoCount).toBe(1);
+
+    const files = unzipSync(archive.bytes);
+    const manifest = JSON.parse(strFromU8(files['photos/manifest.json'])) as {
+      photos: BackupPhotoManifestEntry[];
+    };
+    expect(manifest.photos).toHaveLength(0);
+    expect(strFromU8(files['README.txt'])).toContain(
+      'Skipped: 1 photo(s) whose image data could not be read.'
+    );
+  });
+
+  it('reports zero skipped photos for a healthy archive and streams the same count', async () => {
+    const snapshot = makeEmptySnapshot({
+      animals: [makeAnimal('ani-1')],
+      animalPhotos: [makePhoto()],
+    });
+
+    expect(buildPhotosOnlyZipArchive(snapshot).skippedPhotoCount).toBe(0);
+
+    const chunks: Uint8Array[] = [];
+    const summary = await streamPhotosOnlyZipArchive(snapshot, (chunk) => {
+      chunks.push(chunk);
+    });
+    expect(summary.photoCount).toBe(1);
+    expect(summary.skippedPhotoCount).toBe(0);
+  });
+
   it('leaves the local herd untouched when an archive carries no photos', () => {
     const local: WorkspaceSnapshot = makeEmptySnapshot({
       animals: [makeAnimal('ani-1')],

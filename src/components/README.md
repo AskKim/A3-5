@@ -153,7 +153,18 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `ImageCompressionNotice.tsx` | What the chosen image quality costs in storage. |
 | `DevelopmentScreen.tsx` | The developer/troubleshooting console workspaces. |
 | `DevelopmentErrorBoundary.tsx` | Fault containment for those developer screens. |
-| `DiagnosticsAndSupportPanel.tsx` | Crash and memory collection into one support file. |
+| `DiagnosticsAndSupportPanel.tsx` | Crash and memory collection into one support file; the composition shell over the nine `diagnostics/` cards and the group guards. |
+| `diagnostics/useDiagnosticsBindings.ts` | Every hook, handler, probe, lock and reset-phrase gate behind the diagnostics panel, returning one typed binding bag. |
+| `diagnostics/diagnosticsTypes.ts` | The diagnostics props interface and the live-log filter union. |
+| `diagnostics/DiagnosticsMetricsCard.tsx` | Diagnostics card: stored logs, errors/crashes, memory alerts and live JS heap. |
+| `diagnostics/DiagnosticsStorageCard.tsx` | Diagnostics card: honest storage persistence and native-container truth. |
+| `diagnostics/DiagnosticsRetentionCard.tsx` | Diagnostics card: retention window and verbose-mode controls. |
+| `diagnostics/DiagnosticsSupportExportCard.tsx` | Diagnostics card: support-bundle options, TXT/JSON/.ZIP exports, share sheet and mailto. |
+| `diagnostics/DiagnosticsLogViewer.tsx` | Diagnostics card: the expandable live log viewer with its three filters. |
+| `diagnostics/DiagnosticsPhotoPrunerCard.tsx` | Diagnostics card: photo footprint analysis and the orphan-attachment pruner. |
+| `diagnostics/DiagnosticsDatabaseHealthCard.tsx` | Diagnostics card: self-service health scan and non-destructive repair. |
+| `diagnostics/DiagnosticsCacheRecoveryCard.tsx` | Diagnostics card: connection reset and corrupted-cache recovery with its phrase gate. |
+| `diagnostics/DiagnosticsImprovementsLogCard.tsx` | Diagnostics card: the app improvements and GitHub-overwrite recovery log. |
 | `PromptsDirectoryScreen.tsx` | The prompt inventory and what each prompt is for. |
 | `AdminBuildStamp.tsx` | The admin-owned stamp at the top of Settings: the version, the running build's reference and, when `/build.json` names a different entry chunk, an "Outdated copy" line with a Reload. Hidden with the `admin` module. |
 | `MarkdownLite.tsx` | A small dependency-free Markdown renderer (headings, lists, tables, fenced code, quotes, inline bold/code/links) for the Admin operator pages, so they read as formatted text rather than raw source. |
@@ -240,6 +251,18 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `judge/JudgePrintPreviews.tsx` | The printable agreement and annual-summary previews. |
 | `judge/judgeNotebookTypes.ts` | The notebook's section union and three form states, types only. |
 | `judge/judgeStatusTone.ts` | The pure bid-status tint switch. |
+| `client-crm/ClientCrmHeader.tsx` | The Client CRM header: back-to-species, buyer-CRM badge, the five KPI cards and the follow-up/deposit reminder board. |
+| `client-crm/CrmWorkspace.tsx` | The CRM workspace chrome — tab bar, CSV export, search and the per-tab filter selects — framing the three tabs below. |
+| `client-crm/ReservationsTab.tsx` | Reservations & deposits tab: one article per reservation with its deposit progress bar, balances and the row actions. |
+| `client-crm/WaitlistTab.tsx` | Buyer waitlist tab: ranked inquiries with the stock-match panel and promote-to-hold. |
+| `client-crm/ClientsTab.tsx` | Client directory tab: buyer cards with contact preferences, tags and per-client counts. |
+| `client-crm/ClientFormDialog.tsx` | New/edit client contact dialog. |
+| `client-crm/WaitlistFormDialog.tsx` | New/edit waitlist inquiry dialog. |
+| `client-crm/ReservationFormDialog.tsx` | New/edit reservation dialog. |
+| `client-crm/PaymentDialog.tsx` | Record-payment dialog. |
+| `client-crm/CompleteSaleDialog.tsx` | Complete-handoff dialog, including the active-withdrawal disclosure. |
+| `client-crm/crmSelectors.ts` | Pure selectors: client map, reservable-stock and open-pairing lists, the three tab filters and the next queue rank. |
+| `client-crm/crmTypes.ts` | The CRM props interface, tab/filter unions, the three editor drafts, the cents parsers and the `CrmBindings` surface. |
 | `settings-sync/SettingsOverviewPanel.tsx` | The settings page's top panel: title, version, Offline-First badge, Open All / Collapse All, quick launchers, section jump navigation and the live status ribbon. |
 | `settings-sync/IdentitySection.tsx` | Settings subunit: farm name, contact block, address, logo upload against its sanitised sink and the showcase lines. |
 | `settings-sync/SpeciesStandardsSection.tsx` | Settings subunit: the species roster, preferred weight unit, default generations, report currency and the judge/pedigree toggles. |
@@ -249,6 +272,39 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `settings-sync/BackupInstallShortcutsSection.tsx` | Settings subunit: cloud folders, peer sync, install prompts, the APK offer and the shortcut list. |
 | `settings-sync/settingsSyncTypes.tsx` | The settings screen's props interface, section ids, unit labels and the pure module-scope helpers the panels share. |
 | `settings-sync/useSettingsSyncBindings.tsx` | Every hook, handler, probe, lock and reset-phrase gate behind the settings screen, returned as typed bindings the panels take a slice of. |
+| `feed-ledger/FeedLedgerHeader.tsx` | The feed ledger header: back-to-hub link, title block, export and recall actions, the biosecurity recall banner, the KPI strip and the three section tabs. |
+| `feed-ledger/FeedLedgerInventoryTab.tsx` | The inventory tab: search, filter chips, feed batch cards with mill lot rows, stock progress, tag-photo lifecycle status, the inline recall editor and the card actions. |
+| `feed-ledger/FeedLedgerAllocationsTab.tsx` | The intake allocations tab: the allocation form with cage-feed sync and the allocation history table with its delete confirmations. |
+| `feed-ledger/FeedLedgerBiosecurityTab.tsx` | The biosecurity tab: the tag-photo auto-purge policy, the lot traceability lookup and the offline manufacturer emergency directory. |
+| `feed-ledger/FeedLedgerBatchModal.tsx` | The feed batch editor modal: the pre-compression OCR capture box, OCR candidate chips, mill lot override fields, brand and product, bag and quantity math, cost, review and save. |
+| `feed-ledger/FeedLedgerTagPhotoLightbox.tsx` | The full tag-photo lightbox dialog. |
+| `feed-ledger/feedLedgerTypes.ts` | The feed ledger's props interface, tab and filter unions, the batch draft type and its pure builders. |
+| `feed-ledger/useFeedLedgerBindings.tsx` | Every hook, derived summary, handler, lock and reset gate behind the feed ledger, returned as typed bindings the panels take a slice of. |
+| `pedigree/pedigreeTypes.ts` | The pedigree screen's props interface, the 20%–200% tree-zoom band and `clampTreeZoom`, shared by the panels and the bindings hook. |
+| `pedigree/usePedigreeScreenBindings.tsx` | Every hook, handler, memo, probe, ref and lock behind the pedigree explorer, returned as typed bindings the panels take a slice of. |
+| `pedigree/PedigreeControlsPanel.tsx` | The pedigree controls toolbar: subject picker, 3–8 generation depth, zoom, export entries, the conflict alert, the retained soft warning and the ARBA readiness banner. |
+| `pedigree/PedigreeCanvas.tsx` | The pinch-to-zoom Bezier chart itself: node cards, genotype and flag overlays, connector paths, branch expanders, loading skeletons and the subject card. |
+| `pedigree/PedigreeBreadcrumb.tsx` | The back button and trail of previously explored pedigree subjects. |
+| `pedigree/PedigreeOffspringStrip.tsx` | The quick jump strip of the subject's offspring, with their sex and tattoo. |
+| `pedigree/PedigreeFounderAnalytics.tsx` | The lazily loaded founder-contribution and heritability panel, behind its own route error boundary. |
+| `pedigree/PedigreeLinkParentDialog.tsx` | The assign-parent dialog: candidate list, archived toggle, search, inline create form and footer. |
+| `pedigree/BlankTemplatePrintPreview.tsx` | The blank-pedigree print preview modal, with its generation and farm-header options and PDF download. |
+| `pedigree/PedigreeEmptyState.tsx` | The pedigree empty state before a subject exists, plus the blank-template print entry. |
+| `breeding/PairingLoggerSection.tsx` | The cage-side pairing logger: sire and dam pickers, quick-add, date, status, service fee, notes and the auto-scheduled task preview. |
+| `breeding/GeneticsBreakdownSection.tsx` | The live Wright COI and coat-colour Punnett column for the selected pair. |
+| `breeding/BreedingLabsPanels.tsx` | The coat explorer, comparison matrix, growth lab, heritability trends and breeding calendar wrappers beneath the logger. |
+| `breeding/BreedingLedgerSection.tsx` | The species breeding and litter history ledger with its search, status filter, virtual window and two-press delete. |
+| `breeding/LitterOutcomeModal.tsx` | The litter and birth outcome dialog: counts, ultrasound, milestones, offspring drafts, the tattoo-conflict override and chore shifting. |
+| `breeding/useBreedingBindings.tsx` | Every hook, handler, lock and gate behind the breeding screen, returned as typed bindings the panels take a slice of. |
+| `external-importer/ExternalImporterHeader.tsx` | The importer header: title, platform badge and summary line. |
+| `external-importer/PlatformSpeciesSelector.tsx` | Source-platform picker plus the instant-open default-species combobox, its listbox and its hint line. |
+| `external-importer/ArchiveStagingSection.tsx` | The multi-ZIP/CSV/JSON staging controls, the staged-file tray, the starter template download and the parse notices. |
+| `external-importer/ImportPreviewSection.tsx` | The live preview card: the summary grid and the three review sections it mounts in order. |
+| `external-importer/ImportMappingSection.tsx` | The spreadsheet column mapper, the unresolved sire/dam links and the device-capability caution. |
+| `external-importer/ImportReviewSection.tsx` | The lifecycle review, custom-species schedule card, conflict resolver, photo optimisation, media notice and progress bar. |
+| `external-importer/ImportCommitSection.tsx` | The ZIP manifest inspector and the merge button with its running progress. |
+| `external-importer/useExternalImporterBindings.tsx` | Every hook, parser call, staged-archive state, lock and handler behind the importer, returned as typed bindings the sections take a slice of. |
+| `external-importer/externalImporterTypes.ts` | The importer's props contract. |
 | `importExport/ExportersSection.tsx` | Hub section 03: the exporter grid and its category icons. |
 | `economics/ledgerDrafts.ts` | The economics ledger's draft types and pure record/form conversions. |
 | `economics/EconomicsHeaderBar.tsx` | The economics header bar and its four section tabs, with the per-section action cluster and the dismissable action notice. |

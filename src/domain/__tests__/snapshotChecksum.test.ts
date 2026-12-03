@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Animal, AnimalPhoto, WorkspaceSnapshot } from '../models';
+import type { Animal, AnimalPhoto, WorkspaceSettings, WorkspaceSnapshot } from '../models';
 import { computeSnapshotChecksum } from '../snapshotChecksum';
 
 const animal = (id: string, name: string, rev = 1): Animal =>
@@ -7,6 +7,10 @@ const animal = (id: string, name: string, rev = 1): Animal =>
 
 const photo = (id: string, dataUrl: string): AnimalPhoto =>
   ({ id, animalId: 'a1', species: 'Sheep', dataUrl, thumbnailDataUrl: 'thumb' }) as AnimalPhoto;
+
+/** A deliberately partial settings object, as an older backup file carries one. */
+const partialSettings = (over: Record<string, unknown>): WorkspaceSettings =>
+  over as unknown as WorkspaceSettings;
 
 const snapshot = (over: Partial<WorkspaceSnapshot> = {}): WorkspaceSnapshot =>
   ({
@@ -44,6 +48,32 @@ describe('computeSnapshotChecksum', () => {
     const before = computeSnapshotChecksum(snapshot());
     const after = computeSnapshotChecksum(snapshot({ animals: [animal('a1', 'Zed'), animal('a2', 'Bess')] }));
     expect(after).not.toBe(before);
+  });
+
+  it('treats settings fields the adapter defaults as unchanged', () => {
+    const older = snapshot({ settings: partialSettings({ defaultSpecies: 'Sheep' }) });
+    const withDefaults = snapshot({
+      settings: partialSettings({
+        defaultSpecies: 'Sheep',
+        currencyCode: 'USD',
+        customColors: {},
+        speciesHubBlockOrder: {},
+        autoOffloadRetiredToOpfs: false,
+        enableJudgeNotebook: false,
+        feedTagPurgeWindowDays: 60,
+      }),
+    });
+    expect(computeSnapshotChecksum(older)).toBe(computeSnapshotChecksum(withDefaults));
+  });
+
+  it('still catches a settings value a restore changed', () => {
+    const sixty = snapshot({
+      settings: partialSettings({ defaultSpecies: 'Sheep', feedTagPurgeWindowDays: 60 }),
+    });
+    const thirty = snapshot({
+      settings: partialSettings({ defaultSpecies: 'Sheep', feedTagPurgeWindowDays: 30 }),
+    });
+    expect(computeSnapshotChecksum(thirty)).not.toBe(computeSnapshotChecksum(sixty));
   });
 
   it('ignores the backup bookkeeping a restore deliberately strips', () => {

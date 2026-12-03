@@ -138,12 +138,18 @@ export function withSpeciesCalendarCode(
   code: string
 ): CalendarImportSettings {
   const current = normalizeCalendarImportSettings(raw);
-  const next: Record<string, string> = { ...current.speciesCodes };
   const key = normalizeSpeciesCodeKey(speciesName);
   const cleaned = normalizeSpeciesCalendarCode(code);
-  if (key) {
-    if (cleaned) next[key] = cleaned;
-    else delete next[key];
+  if (!key) return current;
+  // The reader is case-insensitive on the species name (a v1 backup carries `rabbit` where the
+  // editor saves `Rabbit`), so the writer has to be too: replacing only the exact spelling left the
+  // old code in place on clear, and a duplicate spelling there loses the save to the sort order.
+  const wanted = key.toLowerCase();
+  const next: Record<string, string> = {};
+  for (const [name, assigned] of Object.entries(current.speciesCodes)) {
+    if (normalizeSpeciesCodeKey(name).toLowerCase() === wanted) continue;
+    next[name] = assigned;
   }
+  if (cleaned) next[key] = cleaned;
   return normalizeCalendarImportSettings({ ...current, speciesCodes: next });
 }

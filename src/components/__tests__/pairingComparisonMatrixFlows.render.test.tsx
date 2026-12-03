@@ -332,4 +332,43 @@ describe('PairingComparisonMatrix — figures and filtering', () => {
     const row = tableRows().find((r) => r.textContent?.includes('Shadow Oak'));
     expect(row?.textContent).toContain('Archived');
   });
+
+  it('states the candidate cap and refuses a 25th selection without changing the 24', () => {
+    const manyMales = Array.from({ length: 25 }, (_, index) =>
+      makeAnimal(`cap-buck-${index}`, {
+        name: `Cap Buck ${index + 1}`,
+        tattoo: `CB${index + 1}`,
+        sex: 'Male',
+        breed: 'New Zealand',
+      })
+    );
+    const fx = lineageFixture();
+    renderMatrix({
+      males: manyMales,
+      herdById: new Map([
+        ...fx.herdById,
+        ...manyMales.map((male) => [male.id, male] as const),
+      ]),
+    });
+
+    expect(screen.queryByText(/Compare up to 24 candidates/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Select Top 24' }));
+
+    expect(screen.getByRole('button', { name: /\(24 \/ 24\)/ })).toBeTruthy();
+    expect(
+      screen.getByText(/Compare up to 24 candidates — remove one to add another\./)
+    ).toBeTruthy();
+
+    // The picker's remaining chips are visibly refused; a click must not change the count.
+    const refused = screen
+      .getAllByRole('button')
+      .find(
+        (button) =>
+          /Cap Buck/.test(button.textContent || '') &&
+          (button as HTMLButtonElement).disabled
+      );
+    expect(refused).toBeTruthy();
+    fireEvent.click(refused!);
+    expect(screen.getByRole('button', { name: /\(24 \/ 24\)/ })).toBeTruthy();
+  });
 });

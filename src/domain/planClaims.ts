@@ -36,9 +36,16 @@ export const PLAN_HOLD_LABEL = /^[a-z0-9][a-z0-9-]{1,23}$/;
  */
 export const PLAN_CHAT_LABEL = /^c[0-9a-f]{6}$/;
 
-/** The chat label a branch implies, or undefined for a branch no chat owns (`main`, a release line). */
+/**
+ * The chat label a branch implies, or undefined for a branch no chat owns (`main`, a release line).
+ *
+ * Freebuff chat ids are 24 hex characters (`freebuff/a8c2a4634c44ec436ce4f123`), and every live
+ * `freebuff/` branch in this repo measures 24; the 32-hex form is the older spelling, kept so a
+ * claim written against it still resolves. Requiring only 32 made this return undefined for every
+ * real branch, which silently retired the rule that a chat label must match the branch it holds.
+ */
 export function chatLabelFromBranch(branch: string | undefined): string | undefined {
-  const id = branch?.match(/^freebuff\/([0-9a-f]{32})$/)?.[1];
+  const id = branch?.match(/^freebuff\/([0-9a-f]{24}|[0-9a-f]{32})$/)?.[1];
   return id ? `c${id.slice(0, 6)}` : undefined;
 }
 
@@ -98,12 +105,28 @@ export function parsePlanClaim(raw: unknown, expectedPlan: string): PlanClaim | 
   if (claim.kind !== undefined && claim.kind !== 'chat' && claim.kind !== 'project' && claim.kind !== 'legacy') {
     return 'claim kind is not chat, project or legacy';
   }
-  if (claim.kind === 'chat') {
-    if (!PLAN_CHAT_LABEL.test(claim.label)) {
-      return 'claim kind is chat, but the label is not c plus six hex of the chat id';
-    }
+  // A claim file is data any chat can write, so a wrong type is a reported line, never a throw:
+  // `chatLabelFromBranch` would otherwise fail on `.match` and take the gate down with a stack trace.
+  if (claim.branch !== undefined && typeof claim.branch !== 'string') {
+    return 'claim branch is not a string';
+  }
+  if (claim.kind === 'chat' && !PLAN_CHAT_LABEL.test(claim.label)) {
+    return 'claim kind is chat, but the label is not c plus six hex of the chat id';
+  }
+  // A chat-shaped label declaring itself project-level would drop out of `verify:plans`'s
+  // legacy-label report, so the two halves have to agree here instead.
+  if (claim.kind === 'project' && PLAN_CHAT_LABEL.test(claim.label)) {
+    return `claim kind is project, but its label ${claim.label} is chat-shaped (c plus six hex) — use kind chat with its branch`;
+  }
+  // The branch is the only evidence a label belongs to a chat, so it is required by the label's
+  // shape, not by the optional `kind`: leaving `kind` off was a way round the rule, and a hold
+  // nothing traces is exactly what this parser exists to refuse.
+  if (PLAN_CHAT_LABEL.test(claim.label)) {
     const expected = chatLabelFromBranch(claim.branch);
-    if (expected && expected !== claim.label) {
+    if (!expected) {
+      return `claim label ${claim.label} is chat-shaped (c plus six hex), but its branch ${JSON.stringify(claim.branch ?? null)} is not a chat branch (freebuff/<chat id>) to trace it to`;
+    }
+    if (expected !== claim.label) {
       return `claim label ${claim.label} does not match its branch ${String(claim.branch)}, which is ${expected}`;
     }
   }

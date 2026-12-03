@@ -74,6 +74,28 @@ lines; against the fixed tree it passes.
 What that leaves unverified is only observation: no completed `main` run has been read since the fix.
 The next landing's run is the evidence, and steps 30–37 are still the ones never seen finishing in CI.
 
+## Re-check 2026-12-03T18:49Z — `main` now enforces two checks, and the guard that could deadlock it
+
+The owner's answer to this report's open HIGH is the fast gate: ruleset `Main` requires `Preflight CI`
+and `Validate Workflows, Protected Folders & Architecture`, with no bypass — every agent here pushes
+as the owner, so an admin bypass would exempt all of them and enforce nothing. `Test, Typecheck &
+Build` and the APK build stay unrequired: they run for minutes while `main` takes a landing every
+minute or two, so a required check slower than the branch moves leaves every promotion needing a
+fresh merge and a fresh run.
+
+Landing is now two steps — push a branch so the checks attach to that sha, then fast-forward `main`
+to the same sha. No pull request. The refusal a chat will now meet is the remote rejecting a sha the
+checks have never seen, which is the rule working rather than a sync bug; §8 and
+`docs/agent/LANDING_WINDOW.md` say so in the agent's own words.
+
+The deadlock that would have come with it is closed: `ci.yml` and `build-android-apk.yml` carried
+`paths-ignore: 'old/**'`, so an `old/**`-only change would never have reported the required check and
+that sha would have stayed blocked for good. Both filters are gone in this change.
+
+What this does **not** do: a red build can still reach `main`. Closing that needs the fast-gate job
+(`verify:gates`, ~20 s of gates on a cached install) as a third required check, or a PR/merge-queue
+path — both are follow-ups, and neither is claimed here.
+
 ## Files Changed
 
 `prompts/preflight/uni/reports/ci-health.md`, `prompts/preflight/uni/reports/_triage.md`

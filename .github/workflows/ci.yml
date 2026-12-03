@@ -1,12 +1,11 @@
 name: CI
 
 on:
+  # Deliberately unfiltered: `Test, Typecheck & Build` can be a required check on `main`, and a check
+  # skipped for a path never reports — which would block that SHA forever. Running on an
+  # `old/**`-only change costs one cached install, and a blocked tip costs far more.
   push:
-    paths-ignore:
-      - 'old/**'
   pull_request:
-    paths-ignore:
-      - 'old/**'
 
 concurrency:
   # `main` takes a push every minute or two while several chats land at once, so a flat `true`

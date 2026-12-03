@@ -15,9 +15,68 @@
  * Volatile keys are excluded on purpose: a committed read uses `lightweightPhotos`, so the same photo
  * arrives with a `thumbnailDataUrl` instead of a `dataUrl`. Those bytes are payload, not identity, and
  * hashing them would report a false mismatch on every successful restore.
+ *
+ * Settings are normalised to the shape the adapter reads back for the same reason. A backup loaded
+ * from a file or the rolling vault carries the settings object of the build that wrote it, and a
+ * writer column default (`currencyCode: 'USD'`, `feedTagPurgeWindowDays: 60`, `weatherForecast: {…}`)
+ * is absent there but present in the committed read. Hashing both as-is rejects a perfectly good
+ * restore of any backup older than the current settings shape, so both sides go through
+ * `settingsAsStorageReadsThem()` first.
  */
 import { sha256HexPure } from '../engine/primitives/crypto';
-import type { WorkspaceSnapshot } from './models';
+import { normalizeCalendarImportSettings } from './calendarImportSettings';
+import {
+  normalizeCalendarSyncSettings,
+  normalizeCurrencyCode,
+  normalizeFeedPurgeWindowDays,
+  normalizeWeatherForecastSettings,
+  normalizeWeightUnit,
+  type WorkspaceSettings,
+  type WorkspaceSnapshot,
+} from './models';
+
+/**
+ * The settings object as `upsertSettingsRow` + `mapSettingsRow` hand it back.
+ *
+ * Every entry mirrors a default the writer stores or the mapper fills, so an absent field on one side
+ * and that default on the other hash the same. Idempotent, and it only ever fills absent values — a
+ * value the payload states is kept, so a restore that lands different settings still fails the check.
+ */
+export function settingsAsStorageReadsThem(settings: WorkspaceSettings): WorkspaceSettings {
+  const s = settings as Partial<WorkspaceSettings>;
+  return {
+    ...settings,
+    id: s.id || 'workspace_settings',
+    preferredUnit: normalizeWeightUnit(s.preferredUnit, 'lbs_oz'),
+    currencyCode: normalizeCurrencyCode(s.currencyCode, 'USD'),
+    defaultSpecies: s.defaultSpecies || 'Rabbit',
+    pinnedLandingSpecies: s.pinnedLandingSpecies ?? '',
+    defaultGenerations:
+      s.defaultGenerations === 4 || s.defaultGenerations === 5 || s.defaultGenerations === 6
+        ? s.defaultGenerations
+        : 3,
+    themeMode: s.themeMode === 'dark' ? 'dark' : 'light',
+    customColors: s.customColors ?? {},
+    imageOptimizationPreset:
+      s.imageOptimizationPreset === 'compact' || s.imageOptimizationPreset === 'high_detail'
+        ? s.imageOptimizationPreset
+        : 'balanced',
+    showHomeSummaryGrid:
+      typeof s.showHomeSummaryGrid === 'boolean' ? s.showHomeSummaryGrid : true,
+    workspaceNameOnboarded: Boolean(s.workspaceNameOnboarded),
+    ignoredTaskIds: s.ignoredTaskIds ?? [],
+    dismissedTaskGroupKeys: s.dismissedTaskGroupKeys ?? {},
+    dismissedMemoAlertSignatures: s.dismissedMemoAlertSignatures ?? {},
+    speciesHubBlockOrder: s.speciesHubBlockOrder ?? {},
+    includePhotoOnPedigree: Boolean(s.includePhotoOnPedigree),
+    calendarSync: normalizeCalendarSyncSettings(s.calendarSync),
+    calendarImport: s.calendarImport ? normalizeCalendarImportSettings(s.calendarImport) : undefined,
+    weatherForecast: normalizeWeatherForecastSettings(s.weatherForecast),
+    autoOffloadRetiredToOpfs: Boolean(s.autoOffloadRetiredToOpfs),
+    feedTagPurgeWindowDays: normalizeFeedPurgeWindowDays(s.feedTagPurgeWindowDays, 60),
+    enableJudgeNotebook: Boolean(s.enableJudgeNotebook),
+  };
+}
 
 /** Payload-only fields: present in one read and absent in the other, never part of the record. */
 const VOLATILE_KEYS = new Set([
@@ -58,7 +117,7 @@ function canonicalize(value: unknown): unknown {
  * values hash the same regardless of collection or key order and of photo payload differences.
  */
 export function computeSnapshotChecksum(snapshot: WorkspaceSnapshot): string {
-  const settings: Record<string, unknown> = { ...snapshot.settings };
+  const settings: Record<string, unknown> = { ...settingsAsStorageReadsThem(snapshot.settings) };
   // Restores deliberately strip these; the committed read can carry them back.
   delete settings.lastBackupMeta;
   delete settings.backupReminderSnoozedUntilMs;

@@ -699,3 +699,58 @@ export function parseFlexibleWeightToGrams(
   return Math.round(val * 453.59237);
 }
 
+/**
+ * Reads a money cell into integer minor units (cents).
+ *
+ * A spreadsheet writes money as a person sees it — `$1,200.50`, `1 200,50 €`, `(12.50)` for a
+ * credit, `12.5` — so a bare `Number.parseFloat` is wrong twice over: it stops at a grouping comma
+ * (`1,200` answered 1) and answers `NaN` for a currency symbol. The separator rule mirrors
+ * `parseFlexibleWeightToGrams`: a lone comma groups only when it groups three digits, and when both
+ * marks are present the last one is the decimal mark. Empty, unreadable, non-finite and negative
+ * cells answer `0`, the same "no amount" answer the record editor's own parser gives.
+ */
+export function parseCurrencyToCents(raw: string | undefined): number {
+  const clean = (raw || '').trim();
+  if (!clean) return 0;
+  // An exponent is not money, and stripping the `e` would turn `1e400` into a plausible `1400`.
+  if (/\d\s*[eE]\s*[+-]?\d/.test(clean)) return 0;
+  const tokenMatch = clean.replace(/[^\d.,-]/g, '').match(/-?\d[\d.,]*/);
+  if (!tokenMatch) return 0;
+  const token = tokenMatch[0].replace(/[.,]+$/, '');
+  if (!/\d/.test(token)) return 0;
+
+  const lastComma = token.lastIndexOf(',');
+  const lastDot = token.lastIndexOf('.');
+  let normalized = token;
+  if (lastComma >= 0 && lastDot >= 0) {
+    normalized =
+      lastComma > lastDot
+        ? token.replace(/\./g, '').replace(/,/g, '.')
+        : token.replace(/,/g, '');
+  } else if (lastComma >= 0) {
+    normalized = /^-?\d{1,3}(?:,\d{3})+$/.test(token)
+      ? token.replace(/,/g, '')
+      : token.replace(/,/g, '.');
+  } else if ((token.match(/\./g) || []).length > 1) {
+    normalized = token.replace(/\./g, '');
+  }
+
+  const value = Number(normalized);
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  return Math.round(value * 100);
+}
+
+/**
+ * Reads a Yes/No cell into a boolean, or `undefined` when the cell does not state one.
+ *
+ * An unrecognised value is deliberately not `false`: a column headed `Archived` that says `maybe`
+ * must leave the record's own flag alone rather than silently un-archiving it.
+ */
+export function parseBooleanCell(raw: string | undefined): boolean | undefined {
+  const clean = (raw || '').trim().toLowerCase();
+  if (!clean) return undefined;
+  if (clean === 'yes' || clean === 'y' || clean === 'true' || clean === '1') return true;
+  if (clean === 'no' || clean === 'n' || clean === 'false' || clean === '0') return false;
+  return undefined;
+}
+

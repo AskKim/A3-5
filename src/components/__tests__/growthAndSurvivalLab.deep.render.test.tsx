@@ -462,4 +462,37 @@ describe('GrowthAndSurvivalLab survival tab', () => {
     expect(screen.getByText(/No settled rabbit litters recorded yet for bucks/)).toBeTruthy();
     expect(screen.getAllByText('—').length).toBeGreaterThan(0);
   });
+
+  it('refuses a ninth comparison at the cap, keeps the existing series and says why', () => {
+    const nine = Array.from({ length: 9 }, (_, index) =>
+      makeAnimal(`cap-animal-${index}`, {
+        name: `Cap Doe ${index + 1}`,
+        tattoo: `CP${index + 1}`,
+        sex: 'Female',
+        birthDateIso: '2026-01-01',
+        weightGrams: 1000 + index,
+      })
+    );
+    renderLab({
+      activeData: makeActiveData({ animals: nine }),
+      preselectedAnimalIds: nine.slice(0, 8).map((animal) => animal.id),
+    });
+
+    const first = screen.getByRole('checkbox', { name: /Cap Doe 1/ }) as HTMLInputElement;
+    const ninth = screen.getByRole('checkbox', { name: /Cap Doe 9/ }) as HTMLInputElement;
+    expect(first.checked).toBe(true);
+    expect(ninth.checked).toBe(false);
+    expect(screen.queryByText(/Compare up to 8 animals/)).toBeNull();
+
+    fireEvent.click(ninth);
+
+    expect(ninth.checked).toBe(false);
+    expect(first.checked).toBe(true);
+    expect(screen.getByText(/Compare up to 8 animals — remove one to add another\./)).toBeTruthy();
+    expect(screen.getByText(/Select Rabbits to Compare \(8\/8\)/)).toBeTruthy();
+
+    // Removing one clears the notice, so it cannot outlive the state it describes.
+    fireEvent.click(first);
+    expect(screen.queryByText(/Compare up to 8 animals/)).toBeNull();
+  });
 });

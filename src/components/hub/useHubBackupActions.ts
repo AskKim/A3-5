@@ -78,6 +78,16 @@ export interface useHubBackupActionsParams {
   recordBackupExport: ( format: 'zip' | 'sqlite' | 'json', fileName?: string ) => Promise<void> | void;
 }
 
+/**
+ * Names skipped photos in an export message instead of leaving only a smaller count — an archive
+ * that quietly omits an unreadable image still looks complete to the keeper.
+ */
+function skippedPhotoNote(count: number | undefined): string {
+  const skipped = count ?? 0;
+  if (skipped <= 0) return '';
+  return ` · ${skipped} photo${skipped === 1 ? '' : 's'} skipped (image data unreadable)`;
+}
+
 export function useHubBackupActions({
   activeDeviceTier,
   activeTierPolicy,
@@ -265,14 +275,14 @@ export function useHubBackupActions({
           await downloadBinaryFile(filename, finalBytes, 'application/zip');
           void recordBackupExport('zip', filename);
           setBackupFeedback(
-            `Saved encrypted ${filename} (${archive.animalCount} animals · ${archive.photoCount} photo files · ${archive.binderCount} Binder .HTM file${archive.binderCount === 1 ? '' : 's'} · ${formatByteSizePure(finalBytes.byteLength)}).`
+            `Saved encrypted ${filename} (${archive.animalCount} animals · ${archive.photoCount} photo files · ${archive.binderCount} Binder .HTM file${archive.binderCount === 1 ? '' : 's'} · ${formatByteSizePure(finalBytes.byteLength)}${skippedPhotoNote(archive.skippedPhotoCount)}).`
           );
         } else {
           const archive = await buildCompleteBackupZipToOpfsTmpOffThread(exportSnapshot);
           await downloadTempOpfsExport(baseFilename, archive, 'application/zip');
           void recordBackupExport('zip', baseFilename);
           setBackupFeedback(
-            `Saved ${baseFilename} (${archive.animalCount} animals · ${archive.photoCount} photo files · ${archive.binderCount} Binder .HTM file${archive.binderCount === 1 ? '' : 's'} · ${formatByteSizePure(archive.byteSize)}).`
+            `Saved ${baseFilename} (${archive.animalCount} animals · ${archive.photoCount} photo files · ${archive.binderCount} Binder .HTM file${archive.binderCount === 1 ? '' : 's'} · ${formatByteSizePure(archive.byteSize)}${skippedPhotoNote(archive.skippedPhotoCount)}).`
           );
         }
       } catch (err: unknown) {
@@ -325,13 +335,13 @@ export function useHubBackupActions({
           const filename = `pedigree-photos-${stampSlug}-encrypted.zip`;
           await downloadBinaryFile(filename, finalBytes, 'application/zip');
           setBackupFeedback(
-            `Saved encrypted ${filename} (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(finalBytes.byteLength)}).`
+            `Saved encrypted ${filename} (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(finalBytes.byteLength)}${skippedPhotoNote(archive.skippedPhotoCount)}).`
           );
         } else {
           const archive = await buildPhotosOnlyZipToOpfsTmpOffThread(exportSnapshot);
           await downloadTempOpfsExport(baseFilename, archive, 'application/zip');
           setBackupFeedback(
-            `Saved ${baseFilename} (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(archive.byteSize)}).`
+            `Saved ${baseFilename} (${archive.photoCount} organized image files across ${archive.animalCount} animals · ${formatByteSizePure(archive.byteSize)}${skippedPhotoNote(archive.skippedPhotoCount)}).`
           );
         }
       } catch (err: unknown) {

@@ -33,13 +33,17 @@
  *      file are present exactly when their build secrets are set, never as placeholders.
  *
  * Usage: `tsx scripts/verify-indexability.ts [--dist=dist] [--base=/Pedigree/]`
+ *
+ * Without `--base` it reads the base the build actually baked into `dist/index.html`, then falls
+ * back to the build's own resolution (explicit flag, `GITHUB_REPOSITORY`, `package.json#homepage`),
+ * so a copy deployed at the domain root is verified as built instead of being told it moved.
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds';
 import { visibleDeepLinkRoutes } from './hidden-omission-plan';
-import { resolveSiteIdentity } from './siteIdentity';
+import { resolveBuiltBase, resolveSiteIdentity } from './siteIdentity';
 
 const INTRO_START = '<!-- PRERENDER_INTRO_START -->';
 const INTRO_END = '<!-- PRERENDER_INTRO_END -->';
@@ -154,7 +158,9 @@ function walk(dir: string): string[] {
 
 function main(): void {
   const distDir = path.resolve(readArg('dist') ?? 'dist');
-  const resolution = resolveSiteIdentity({ base: readArg('base') });
+  // Default to the base the build actually used; `package.json#homepage` is only a fallback for a
+  // tree with no build yet, so a copy deployed at the root or a custom domain verifies as-is.
+  const resolution = resolveSiteIdentity({ base: readArg('base') ?? resolveBuiltBase(distDir) });
   const siteUrl = resolution.url.endsWith('/') ? resolution.url : `${resolution.url}/`;
   // Prerender, the sitemap rewrite and this gate all read the same visible set, so a page, its
   // sitemap entry and this expectation cannot drift apart when a module is hidden.

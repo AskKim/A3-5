@@ -540,14 +540,21 @@ export function useSyncActions(deps: SyncActionsDeps) {
           }
           const merged = mergeRestoredArchiveIntoSnapshot(freshBase, loaded.unpacked, options);
           await adapterRef.current!.replaceSnapshot(merged.nextSnapshot);
-          if (options?.deleteArchiveAfterRestore !== false) {
+          // A conflicting record was left as it is, so this was not a clean merge: keep the
+          // archive instead of deleting the only copy of what the user might still want.
+          const keepArchiveForConflicts =
+            options?.deleteArchiveAfterRestore !== false && merged.skippedConflictCount > 0;
+          if (options?.deleteArchiveAfterRestore !== false && !keepArchiveForConflicts) {
             await deleteOpfsHerdArchive(archiveKey);
           }
           clearPhotoCache(photoCacheRef);
           setWipedRecoveryContext(null);
           await reloadFromAdapter();
+          const conflictNote = keepArchiveForConflicts
+            ? ` ${merged.skippedConflictCount} existing record(s) were kept as they are (${merged.skippedAnimalCount} animal(s), ${merged.skippedPhotoCount} photo(s), ${merged.skippedCareLogCount} care log(s)); the archive was left in /archives.`
+            : '';
           notify(
-            `Restored ${merged.restoredAnimalCount} animal(s), ${merged.restoredPhotoCount} photo(s), and ${merged.restoredCareLogCount} care log(s) from OPFS /archives.`
+            `Restored ${merged.restoredAnimalCount} animal(s), ${merged.restoredPhotoCount} photo(s), and ${merged.restoredCareLogCount} care log(s) from OPFS /archives.${conflictNote}`
           );
         } catch (err) {
           reportPersistenceFailure('restore archived herd bundle', err);
