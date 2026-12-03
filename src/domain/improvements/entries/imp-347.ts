@@ -37,7 +37,7 @@ export const IMP_347: ImprovementEntry = {
       requiredSubstrings: ['renders a byte-identical ledger from the lazily resolved prose map'],
     },
     {
-      filePath: 'src/components/DiagnosticsAndSupportPanel.tsx',
+      filePath: 'src/components/diagnostics/DiagnosticsImprovementsLogCard.tsx',
       requiredSubstrings: ['loadImprovementsProse()', 'formatImprovementsMarkdown(undefined, rationales, prose)'],
     },
   ],

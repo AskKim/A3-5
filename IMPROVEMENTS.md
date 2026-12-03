@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (574)
+## Logged Improvements (575)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3638,4 +3638,10 @@ Status:     active
 Id:         IMP-609
 Why:        ExternalImporterPanel was the largest remaining panel in the decomposition row at 2,243 lines and already had comment-delimited regions for the staging tray, the preview, the column mapper, the conflict resolver and the diagnostics…
 Changed:    `src/components/external-importer/ExternalImporterHeader.tsx`, `src/components/external-importer/PlatformSpeciesSelector.tsx`, `src/components/external-importer/ArchiveStagingSection.tsx`, `src/components/external-importer/ImportPreviewSection.tsx`, `src/components/external-importer/ImportMappingSection.tsx`, `src/components/external-importer/ImportReviewSection.tsx`, `src/components/external-importer/ImportCommitSection.tsx`, `src/components/external-importer/useExternalImporterBindings.tsx`, `src/components/external-importer/externalImporterTypes.ts`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-609.json`, `src/domain/improvements/entries/imp-609.ts`, `src/domain/improvements/prose/imp-609.ts`
+Status:     active
+
+## 2026-12-03 — The Crash Log & Support Panel Is A Composition Shell Over Named Cards
+Id:         IMP-610
+Why:        The decomposition row listed the diagnostics panel as the last 2,000-line surface outside the screens, and it was already delimited by comment-headed regions: metrics, storage truth, retention, export, log viewer, pruner, health, recovery…
+Changed:    `src/components/DiagnosticsAndSupportPanel.tsx`, `src/components/diagnostics/diagnosticsTypes.ts`, `src/components/diagnostics/useDiagnosticsBindings.ts`, `src/components/diagnostics/DiagnosticsMetricsCard.tsx`, `src/components/diagnostics/DiagnosticsStorageCard.tsx`, `src/components/diagnostics/DiagnosticsRetentionCard.tsx`, `src/components/diagnostics/DiagnosticsSupportExportCard.tsx`, `src/components/diagnostics/DiagnosticsLogViewer.tsx`, `src/components/diagnostics/DiagnosticsPhotoPrunerCard.tsx`, `src/components/diagnostics/DiagnosticsDatabaseHealthCard.tsx`, `src/components/diagnostics/DiagnosticsCacheRecoveryCard.tsx`, `src/components/diagnostics/DiagnosticsImprovementsLogCard.tsx`, `src/components/README.md`, `src/domain/improvements/claims/IMP-610.json`, `src/domain/improvements/entries/imp-610.ts`, `src/domain/improvements/prose/imp-610.ts`, `IMPROVEMENTS.md`
 Status:     active
