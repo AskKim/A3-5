@@ -14,6 +14,10 @@
 
 import type { ImprovementRationaleMap } from './types';
 export const INVARIANT_RATIONALES: Record<string, string> = {
+  'IMP-618#FREEBUFF.md#1':
+    'This page is the copy a Freebuff session actually reads, so it has to keep naming `AGENTS.md` as canonical, stay free of the retired "main is unprotected" bullet, and carry the handoff-status clause — the clause is what makes a stripped reply visible instead of silent.',
+  'IMP-618#docs/agent/AGENT_READING_MAP.md#1':
+    'The reading map is the budget of record for rule additions: a Freebuff session pays four files, and the three-file sum the page used to quote understated the route by exactly the carrier it was describing.',
   'IMP-605#src/domain/__tests__/backupArchiveGuards.test.ts#1':
     'The size guards are the only thing between a mis-picked multi-gigabyte file and a tab that dies, and a writer that throws mid-stream must reject the archive rather than leave a half-written backup looking complete.',
   'IMP-605#src/domain/__tests__/universalPedigreeImporterResiduals.test.ts#1':
