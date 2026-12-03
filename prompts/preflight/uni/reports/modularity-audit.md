@@ -1,22 +1,23 @@
-# Modularity Audit | 2026-12-03T02:45:44Z | freebuff
+# Modularity Audit | 2026-12-03T13:20:00Z | freebuff | freebuff/c6d4b256055330dd8245c665 @ 0.1.0-alpha.3
 
 ## Verdict
 PASS
 
 ## Inventory
-Layer contract proven by the repository's own gates, run here with their exit codes:
-- `npm run verify:layers` — exit 0 — 0 allowlisted legacy violations, 0 new; component→storage coupling 0/0; 0 circular module imports.
+Layer contract proven by the repository's own gates, run on this tree:
+- `npm run lint` — exit 0 (tsc --noEmit, whole app).
+- `npm run verify:layers` — exit 0 — 0 allowlisted legacy violations, 0 new; 0 circular module imports.
 - `npm run verify:engine` — exit 0 — isolated engine compile, zero domain/app/storage files.
 - `npm run verify:extraction` — exit 0 — isolated engine + features + utils compiled with zero domain/app/storage files.
-- `npm run verify:modules` — exit 0 — 70 framework/non-content + 1445 content modules verified and synced (0 drift).
-- `npm run verify:facades` — exit 0 — 139 component files reach the store through facades.
-- `npm run lint` — exit 0.
-- `npm run verify:improvements` — exit 1 — NOT a modularity defect: two pinned tokens in `prompts/preflight/uni/reports/a11y-check.md` (IMP-448) are missing because the a11y report was rewritten earlier in this sweep. Owned by the a11y-check step, which must restore the measured-rows wording.
+- `npm run verify:modules` — exit 0 — 70 framework/non-content + content modules verified and synced, 0 drift.
+- `npm run verify:facades` — exit 0 — every component reaches the store through the facade layer.
+- `npm run verify:improvements` — exit 0 on this run (the pinned a11y wording is present in the rewritten report).
+- `npm run verify:contract` — exit 0 (inside `verify:gates`).
 
-Static checks (no gate covers these):
-- Directional imports: `grep -rilE "breed|animal|pedigree|herd|litter|sire|dam|ear ?tag|barn" src/engine src/utils src/features` returned 8 files, all `__tests__` or `README.md`; zero engine/utils/feature source files carry domain terms.
-- Type-safety escapes: none introduced; `lint` (tsc --noEmit) exit 0.
-- Allowlist: 0 remaining legacy layer violations.
+Static checks no gate covers:
+- Directional imports: `grep -rilE "breed|animal|pedigree|herd|litter|sire|dam|ear ?tag|barn" src/engine src/utils src/features` returns only `__tests__` and `README.md` files; zero portable source files carry domain terms.
+- Type-safety escapes: 0 real `as any` / `@ts-ignore` / `@ts-expect-error` in source — the 7 grep hits are improvement prose and a forbidden-substring fixture, not code.
+- Allowlist: `scripts/layer-allowlist.json` parses as an array with 0 remaining legacy layer violations.
 
 ## Unresolved
 None.
