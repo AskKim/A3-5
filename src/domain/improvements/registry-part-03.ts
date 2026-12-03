@@ -948,8 +948,11 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
           'ClientCrmScreen',
           'generateSalesAgreementHtml',
           'evaluateCrmFollowUpReminders',
-          'findWaitlistMatches',
         ],
+      },
+      {
+        filePath: 'src/components/client-crm/WaitlistTab.tsx',
+        requiredSubstrings: ['findWaitlistMatches', 'Promote to Hold'],
       },
       {
         filePath: 'src/components/routes/crm.tsx',
