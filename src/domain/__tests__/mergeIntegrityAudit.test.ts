@@ -132,6 +132,25 @@ describe('merge-integrity content drops', () => {
     expect(notes.join('\n')).toContain('no merge could be audited');
   });
 
+  it('does not call an allowedDrops entry stale when the audited ref predates the cutoff', () => {
+    const dir = repo();
+    const merge = revertMerge(dir, { keepFix: true });
+    const older = git(dir, ['rev-parse', 'HEAD^1']);
+    write(dir, 'src/later.ts', 'export const later = 1;\n');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'after the merge']);
+    const tip = git(dir, ['rev-parse', 'HEAD']);
+
+    const { problems, notes } = analyzeMergeIntegrity({
+      root: dir,
+      ref: older,
+      config: { ...config(dir), cutoff: tip, allowedDrops: [{ merge, paths: ['src/guard.ts'], reason: 'probe' }] },
+    });
+
+    expect(problems).toEqual([]);
+    expect(notes.join('\n')).toContain('ancestor');
+  });
+
   it('fails a full clone whose configured cutoff does not resolve instead of skipping to a pass', () => {
     const dir = repo();
     revertMerge(dir, { keepFix: true });
