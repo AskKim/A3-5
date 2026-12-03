@@ -24,9 +24,11 @@ only together with the pointer to it in the always-loaded file.
 | [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) | Claim lifetimes, parent/child claims, labels, `verify:plans` and the improvement-claim pair. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting hard stops and the blocked-check remedy format. |
 | [`IOS_STORAGE_ROUTING.md`](./IOS_STORAGE_ROUTING.md) | WebKit eviction, the mandatory native-SQLite bridge route and desktop-shell parity. |
+| [`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) | The browser / Android WebView / Apple / desktop shells and the `@engine/bridge/*` contract each one implements. |
 | [`FULL_SWEEP_PHASES.md`](./FULL_SWEEP_PHASES.md) | The repo-inventory (Phase 2) and live-agent-environment (Phase 3) tables behind the full sweep. |
 | [`SANDBOX_GIT_REFS.md`](./SANDBOX_GIT_REFS.md) | **Temporary:** the sandbox bare repo has no `remote.origin.fetch`, its config is regenerated on restore, and the one-off refspec fetch is how to get `origin/main`. Delete once provisioning fixes it. |
 | [`SILENT_CATCH_REASONS.md`](./SILENT_CATCH_REASONS.md) | The durable classification of silent `catch` clauses, so a later sweep starts from written reasons. |
 | [`COVERAGE_DARK_LINES.md`](./COVERAGE_DARK_LINES.md) | The ratchet's closing record: dark lines closed by tests, and the ones unreachable by design with the call-site reason. |
 | [`MERGE_INTEGRITY.md`](./MERGE_INTEGRITY.md) | The landing-merge shape that deleted already-landed files, why history simplification hid it, the repair, and the guard's two legs. |
 | [`SWEEP_ALREADY_RULED_OUT.md`](./SWEEP_ALREADY_RULED_OUT.md) | The sweep campaign's handoff: what the project is, the state it was verified in, every landed fix and ruled-out surface with the check behind it, what is retired, the open leads and the next entry points. |
+| [`REMAINING_WORK_HANDOFF.md`](./REMAINING_WORK_HANDOFF.md) | The queue index: every open plan item grouped by hold state, each with why it is open, the next action, files, commands, acceptance and blocker, plus the ledger corrections and the owner-only decisions. |

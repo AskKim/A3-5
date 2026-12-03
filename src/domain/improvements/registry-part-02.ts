@@ -593,8 +593,12 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['recordServerDateHeaderSkew', 'getAdjustedNowIsoUtc'],
       },
       {
-        filePath: 'src/components/ImportExportHubScreen.tsx',
-        requiredSubstrings: ['archiveExportLock', 'getAdjustedNowMs', 'archiveExportLock.runLocked'],
+        filePath: 'src/components/hub/useHubBackupActions.ts',
+        requiredSubstrings: ['archiveExportLock', 'archiveExportLock.runLocked'],
+      },
+      {
+        filePath: 'src/components/hub/useHubImportActions.ts',
+        requiredSubstrings: ['getAdjustedNowMs'],
       },
     ],
   },
@@ -816,12 +820,15 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/ImportExportHubScreen.tsx',
-        requiredSubstrings: [
-          'ImportExportHubScreen',
-          'ExternalImporterPanel',
-          'UnifiedBackupVaultPanel',
-          'BUILTIN_NON_NATIVE_EXPORTERS',
-        ],
+        requiredSubstrings: ['ImportExportHubScreen', 'BUILTIN_NON_NATIVE_EXPORTERS'],
+      },
+      {
+        filePath: 'src/components/hub/HubImportsPanel.tsx',
+        requiredSubstrings: ['ExternalImporterPanel'],
+      },
+      {
+        filePath: 'src/components/hub/HubBackupPanel.tsx',
+        requiredSubstrings: ['UnifiedBackupVaultPanel'],
       },
       {
         filePath: 'src/hooks/workspaceStore/workspaceRoutes.ts',
@@ -965,12 +972,11 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
       },
       {
         filePath: 'src/components/DevelopmentScreen.tsx',
-        requiredSubstrings: [
-          'DevelopmentScreen',
-          'data-permanent-tier-hierarchy="true"',
-          'DEVICE_CAPABILITY_TIER_LIST',
-          'destructiveArmed',
-        ],
+        requiredSubstrings: ['DevelopmentScreen', 'destructiveArmed'],
+      },
+      {
+        filePath: 'src/components/development/CapabilityMatrix.tsx',
+        requiredSubstrings: ['data-permanent-tier-hierarchy="true"', 'DEVICE_CAPABILITY_TIER_LIST'],
       },
       {
         filePath: 'src/components/SettingsAndSyncScreen.tsx',

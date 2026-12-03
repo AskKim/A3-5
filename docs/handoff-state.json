@@ -1,19 +1,19 @@
 {
   "schema_version": 2,
-  "active_branch": "freebuff/02e04065791bceafa64f341c",
+  "active_branch": "freebuff/c6d4b256055330dd8245c665",
   "target_version": "0.1.0-alpha.3",
   "resume_cursor": null,
-  "phase_a_scope_hash": "a31bde02ce3334a662ee75102622ecc1a006a596486e3265a42abd4646817fb2",
+  "phase_a_scope_hash": "779407ea1ecdd8feeffee877fe3ed4b135d0e6026aaed6639ca30c58988f050d",
   "ai_studio_status": "completed",
-  "ai_studio_completed_at": "2026-12-03T02:47:47Z",
-  "ai_studio_commit_sha": "bae76063c2853c14ba59ce62d897feb5f1be6253",
+  "ai_studio_completed_at": "2026-12-03T13:15:19Z",
+  "ai_studio_commit_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
   "improvement_log_anchor": {
     "file": "CHANGELOG.md",
     "top_heading": "# Changelog",
     "line_count": 40
   },
   "antigravity_status": "completed",
-  "antigravity_completed_at": "2026-12-03T02:47:48Z",
+  "antigravity_completed_at": "2026-12-03T13:15:19Z",
   "history": [
     {
       "step_id": "a11y-check",
@@ -1038,6 +1038,643 @@
         "med": 0,
         "low": 2,
         "info": 3
+      }
+    },
+    {
+      "step_id": "seed-handshake",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "a11y-setup",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 1,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "crawl-setup",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 1,
+        "med": 1,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "ci-setup",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "hardening-setup",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 1,
+        "info": 1
+      }
+    },
+    {
+      "step_id": "ai-baseline",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "scripts-lint-setup",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "backup-setup",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "security-setup",
+      "branch": "freebuff/02e04065791bceafa64f341c",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "286d9c39df4e771f9162989079fdee6b97f17207",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T04:22:17Z",
+      "touched_files": [],
+      "severity": {
+        "crit": 0,
+        "high": 1,
+        "med": 1,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "seed-handshake",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:18Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/seed-handshake.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      },
+      "error": "retired 2026-12-03; counts carried from its report"
+    },
+    {
+      "step_id": "a11y-setup",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:18Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/a11y-baseline.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 1,
+        "info": 0
+      },
+      "error": "retired 2026-12-03; counts carried from its report"
+    },
+    {
+      "step_id": "crawl-setup",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:18Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/crawl-audit.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 1,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      },
+      "error": "retired 2026-12-03; HUM-11 carried"
+    },
+    {
+      "step_id": "ci-setup",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:18Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/ci-setup.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      },
+      "error": "retired 2026-12-03; counts carried from its report"
+    },
+    {
+      "step_id": "hardening-setup",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:18Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/hardening-setup.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 1,
+        "info": 1
+      },
+      "error": "retired 2026-12-03; counts carried from its report"
+    },
+    {
+      "step_id": "a11y-check",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:18Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/a11y-check.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 1,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "modularity-check",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:18Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/modularity-audit.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "spaghetti-audit",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:18Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/spaghetti-audit.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 3,
+        "med": 2,
+        "low": 1,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "memory-audit",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/memory-audit.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "agent-optimization-audit",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/agent-optimization-audit.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 1,
+        "med": 7,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "reusability-check",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/reusability-audit.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 3,
+        "low": 1,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "core-hygiene",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/core-hygiene.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 1,
+        "info": 1
+      }
+    },
+    {
+      "step_id": "hardening-check",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/hardening-audit.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 1,
+        "info": 2
+      }
+    },
+    {
+      "step_id": "regression-check",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/regression-audit.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 1,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "attribution-audit",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/attribution-audit.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 1,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "platform-check",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/platform-audit.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 1,
+        "med": 1,
+        "low": 0,
+        "info": 1
+      }
+    },
+    {
+      "step_id": "data-lifecycle",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/data-lifecycle.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 3,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "ai-baseline",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/ai-baseline.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      },
+      "error": "retired 2026-12-03; counts carried from its report"
+    },
+    {
+      "step_id": "scripts-lint-setup",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/scripts-lint.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      },
+      "error": "retired 2026-12-03; counts carried from its report"
+    },
+    {
+      "step_id": "backup-setup",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/backup-setup.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      },
+      "error": "retired 2026-12-03; counts carried from its report"
+    },
+    {
+      "step_id": "security-setup",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/security-baseline.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 2,
+        "med": 0,
+        "low": 0,
+        "info": 1
+      },
+      "error": "retired 2026-12-03; owner-side rows re-read via GitHub API this run"
+    },
+    {
+      "step_id": "crawl-guide",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/crawl-audit.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 1,
+        "med": 0,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "backup-check",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/backup-check.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 3,
+        "low": 0,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "security-check",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/security-check.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 0,
+        "med": 1,
+        "low": 1,
+        "info": 0
+      }
+    },
+    {
+      "step_id": "ci-guide",
+      "branch": "freebuff/c6d4b256055330dd8245c665",
+      "version": "0.1.0-alpha.3",
+      "head_sha": "114da462d9c7566e6c255aa8ebe6f17c5651dd3f",
+      "platform": "freebuff",
+      "status": "completed",
+      "completed_at": "2026-12-03T13:15:19Z",
+      "touched_files": [
+        "prompts/preflight/uni/reports/ci-health.md"
+      ],
+      "severity": {
+        "crit": 0,
+        "high": 1,
+        "med": 0,
+        "low": 1,
+        "info": 2
       }
     }
   ],

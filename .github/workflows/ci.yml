@@ -9,8 +9,11 @@ on:
       - 'old/**'
 
 concurrency:
+  # `main` takes a push every minute or two while several chats land at once, so a flat `true`
+  # cancelled each run before its last steps and the tip was never seen green. A push to `main`
+  # always finishes; pull requests still cancel the superseded run.
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -102,8 +105,6 @@ jobs:
       - name: Verify the changelog does not offer a module this build hides
         run: npm run verify:changelog-modules
 
-      - name: Verify module catalog, Android wrapper, contract and versions
-      - name: Verify module catalog, Android wrapper, contract, versions and changelog
       - name: Verify module catalog, Android wrapper, contract and versions
         run: |
           npm run verify:modules

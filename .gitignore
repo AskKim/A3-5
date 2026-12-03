@@ -32,3 +32,4 @@ android-wrapper/app/src/main/assets/www/*
 # Staging copy of dist/ uploaded to Freebuff Sites (rebuilt by scripts/sites-stage.mjs)
 sites/public/
 sites/.wrangler/
+node_modules

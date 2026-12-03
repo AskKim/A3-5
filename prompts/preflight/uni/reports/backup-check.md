@@ -1,4 +1,4 @@
-# Pre-Merge Backup Check — 2026-12-03 | freebuff | bae76063
+# Pre-Merge Backup Check — 2026-12-03T13:20:00Z | freebuff | 114da462
 
 ## Verdict
 
@@ -7,9 +7,15 @@ round trips could not be exercised in this headless run and are marked UNVERIFIE
 
 ## Inventory
 
-- Snapshot freshness: `$HOME/pf-bundle-bae76063.bundle` matches current HEAD `bae76063`, 37,018,887 bytes, `git bundle verify` passes → fresh.
-- §2 test form, run: `npx vitest run opfsVaultCorruption.test.ts opfsStorageSalvage.test.ts passphraseAndClockSkew.test.ts` → 3 files, 33 tests passed (exit 0). Covers vault corruption salvage, storage repair and passphrase/clock-skew handling.
-- §2 browser round trip (export archive → import, CSV → importer preview), §3 OPFS vault list/download/restore and encrypted-archive re-open, wiped-storage canary: **UNVERIFIED** — no browser or device in this run; not claimed.
+- Snapshot freshness: `git bundle create $HOME/pf-bundle-114da462.bundle HEAD` at HEAD `114da462` →
+  38,050,825 bytes; `git bundle verify` reports a complete history and resolvable refs → fresh.
+  (The prior bundle for `286d9c39` belongs to another branch and is not counted.)
+- §2 test form, run here: `npx vitest run opfsVaultCorruption.test.ts opfsStorageSalvage.test.ts
+  passphraseAndClockSkew.test.ts` → 3 files, 33 tests passed (exit 0). Covers vault corruption
+  salvage, storage repair and passphrase/clock-skew handling.
+- §2 browser round trip (export archive → import, CSV → importer preview), §3 OPFS vault
+  list/download/restore and encrypted-archive re-open, wiped-storage canary: **UNVERIFIED** — no
+  browser and no device in this run; not claimed.
 - No destructive restore was attempted against any real vault.
 
 ## Unresolved

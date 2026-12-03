@@ -33,6 +33,11 @@
  *      with eight, so each silently stopped covering every gate added after that day (`build` and the
  *      two dist-reading gates stay exempt: they have to run on the packaged build).
  *
+ * Leg 10 validates workflow shape, not gate lists: a step with no `run:` or `uses:` makes the whole
+ * file invalid to GitHub, so the run shows zero jobs and no gate in it executes. A merge that left a
+ * duplicated `- name:` header did exactly that to `ci.yml` on 2026-12-03 while every local gate stayed
+ * green, because nothing parsed the steps.
+ *
  * Legs 6–8 read the table row by row and count only a backticked `npm run` in the **command cell**. An
  * earlier version scanned the whole section for the command text, so prose satisfied it: a sentence
  * warning against `npm test`, or a step label naming a gate, read as a step that runs it. A mention is
@@ -258,6 +263,92 @@ for (const [file, purpose] of Object.entries(SHIPPING_WORKFLOWS)) {
     if (BUILD_ONLY[gate] || !chainSet.has(gate)) continue;
     problems.push(
       `\`${file}\` (${purpose}) runs "${gate}" on its own beside the aggregate — drop it and let \`npm run verify:gates\` cover it, so the next gate added reaches it too`
+    );
+  }
+}
+
+/**
+ * Leg 10: every step carries an action.
+ *
+ * GitHub's own schema rejects a step that has neither `run:` nor `uses:`, and it rejects the entire
+ * workflow file rather than the step — so the run reports failure with zero jobs and the logs never
+ * name a gate. The step block ends at the next sibling item, which is what makes a duplicated `- name:`
+ * header visible: it holds no key of its own even though a `run:` follows it.
+ */
+function stepsWithoutAction(text: string): { line: number; label: string }[] {
+  const lines = text.split(/\r?\n/);
+  const found: { line: number; label: string }[] = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const item = /^(\s*)- (name|run|uses|env|with|id|if|shell):[ \t]*(.*)$/.exec(lines[index]);
+    if (!item) continue;
+    const indent = item[1].length;
+    const key = item[2];
+    let end = lines.length;
+    for (let next = index + 1; next < lines.length; next += 1) {
+      const sibling = /^(\s*)- \S/.exec(lines[next]);
+      if (sibling && sibling[1].length <= indent) {
+        end = next;
+        break;
+      }
+    }
+    const hasAction =
+      key === 'run' ||
+      key === 'uses' ||
+      lines.slice(index + 1, end).some((line) => {
+        const nested = /^(\s*)(run|uses):/.exec(line);
+        return nested !== null && nested[1].length > indent;
+      });
+    if (!hasAction) found.push({ line: index + 1, label: (item[3] || key).trim() });
+  }
+  return found;
+}
+
+/**
+ * A push-triggered workflow that cancels its own in-progress run never finishes on a busy branch.
+ *
+ * `cancel-in-progress: true` is right for a pull request, where the superseded run is dead work. On a
+ * branch that takes a push every minute or two it is a permanent canceller: each new push kills the
+ * run before it, so the last steps never execute and the tip is never observed green —
+ * `ci.yml` ended `cancelled` at steps 29–30 for every landing until this leg existed. The fix is a
+ * ref guard, so a `push` trigger and a flat `true` in the same file is what this reports.
+ */
+function pushTriggeredCancel(text: string): number[] {
+  const lines = text.split(/\r?\n/);
+  const onIndex = lines.findIndex((line) => /^on:/.test(line));
+  if (onIndex === -1) return [];
+  let hasPush = /^on:\s*\S/.test(lines[onIndex]) && /\bpush\b/.test(lines[onIndex]);
+  if (!hasPush) {
+    for (let index = onIndex + 1; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (line.trim() === '') continue;
+      if (/^\S/.test(line)) break;
+      if (/^\s+push:/.test(line)) {
+        hasPush = true;
+        break;
+      }
+    }
+  }
+  if (!hasPush) return [];
+  const found: number[] = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    if (/^\s*cancel-in-progress:\s*true\s*$/.test(lines[index])) found.push(index + 1);
+  }
+  return found;
+}
+
+const WORKFLOW_DIR = path.join(process.cwd(), '.github/workflows');
+for (const file of fs
+  .readdirSync(WORKFLOW_DIR)
+  .filter((entry) => entry.endsWith('.yml') || entry.endsWith('.yaml'))) {
+  const text = fs.readFileSync(path.join(WORKFLOW_DIR, file), 'utf8');
+  for (const step of stepsWithoutAction(text)) {
+    problems.push(
+      `.github/workflows/${file}:${step.line} step "${step.label}" has no \`run:\` or \`uses:\` — GitHub rejects the whole workflow file, so every run shows zero jobs and no gate in it executes`
+    );
+  }
+  for (const line of pushTriggeredCancel(text)) {
+    problems.push(
+      `.github/workflows/${file}:${line} cancels in-progress runs (\`cancel-in-progress: true\`) although it triggers on \`push\` — on a branch that lands every minute or two each push kills the run before it, so the tip is never verified; guard it with a ref check (github.ref != 'refs/heads/main')`
     );
   }
 }

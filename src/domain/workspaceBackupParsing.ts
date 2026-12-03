@@ -17,7 +17,8 @@ import { reconcileCarrierTraitLists } from './carrierGenetics';
 import { formatTagMatches } from './formatTags';
 import { formatGenotypeArray, parseGenotypeString } from './geneticsEngine';
 import { Animal, AnimalPhoto, AnimalReservation, JournalEntry, WorkspaceSettings, WorkspaceTask, BreedingRecord, BreedingStatus, CageLocation, CareLog, CareLogType, ClientContact, assertSchemaNotFromFuture, FeedAllocation, FeedAllocationTargetType, FeedBatch, generateUuid, isAnimalArchived, JudgeAssignment, JudgeClubContact, JudgeExpense, LedgerEntry, MileageLog, readDeclaredSchemaVersion, millisToDateIso, normalizeAnimalStatus, normalizeBiologicalSex, normalizeBreedScheduleOverrides, normalizeCalendarSyncSettings, normalizeClientKind, normalizeCurrencyCode, normalizeFeedPurgeWindowDays, normalizeHousingUnitType, normalizeIgnoredConflicts, normalizeLedgerCategory, normalizeLedgerEntryType, normalizeLitterWeightMilestones, normalizeOwnershipType, normalizePeltGrade, normalizePreferredContactMethod, normalizeProcessingStatus, normalizeReservationStatus, normalizeRufusLevel, normalizeServiceFeeDirection, normalizeTargetWeightCurve, normalizeUltrasoundResult, normalizeWaitlistIntent, normalizeWaitlistStatus, normalizeWeatherForecastSettings, normalizeWeightUnit, normalizeYouthOrgType, normalizeYouthProjectFeedLogs, nowIsoUtc, PREDEFINED_SPECIES_PRESETS, ProcessingLog, YouthProjectBook, ShowEvent, SpeciesProfile, TaskCategory, TaskPriority, todayDateIso, WaitlistEntry, WoolHarvest } from './models';
-import { normalizeJournalEntry } from './journal';
+
+import { normalizeCalendarImportSettings } from './calendarImportSettings';import { normalizeJournalEntry } from './journal';
 import { normalizeJudgeAssignment, normalizeJudgeClubContact, normalizeJudgeExpense } from './judgeNotebook';
 import { normalizeMileageLog } from './mileageTaxLog';
 import { normalizeWoolHarvest } from './woolFiber';
@@ -243,6 +244,9 @@ export function parseWorkspaceBackupSettings(
       rawSettings.showcaseTagline !== undefined
         ? sanitizeSingleLineText(rawSettings.showcaseTagline, 240) || undefined
         : fallbackSettings.showcaseTagline,
+    calendarImport: rawSettings.calendarImport
+      ? normalizeCalendarImportSettings(rawSettings.calendarImport)
+      : undefined,
     calendarSync: normalizeCalendarSyncSettings(
       rawSettings.calendarSync ?? fallbackSettings.calendarSync
     ),

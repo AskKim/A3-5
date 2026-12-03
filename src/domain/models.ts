@@ -16,6 +16,7 @@
  */
 
 import { randomHexToken } from '../engine/primitives/randomToken';
+import type { CalendarImportSettings } from './calendarImportSettings';
 import type { ImageOptimizationPresetId } from './imageOptimizationSpec';
 import type { CustomThemeColors } from './themePalette';
 
@@ -590,6 +591,8 @@ export interface WorkspaceSettings {
   breederWebsite?: string;
   showcaseTagline?: string;
   calendarSync?: CalendarSyncSettings;
+  /** Species codes, identifier field and pair order used by the calendar importer. */
+  calendarImport?: CalendarImportSettings;
   weatherForecast?: WeatherForecastSettings;
   autoOffloadRetiredToOpfs?: boolean;
   feedTagPurgeWindowDays?: FeedPurgeWindowDays;
@@ -2550,7 +2553,10 @@ export function parseWeightInputToGrams(input: string, unit: WeightUnit): number
   const clean = input.trim();
   if (!clean) return 0;
   const numeric = Number(clean);
-  if (Number.isNaN(numeric) || numeric <= 0) return 0;
+  // `Number('1e400')` and `Number('Infinity')` pass an `isNaN` check but answer Infinity, and a
+  // gram count has no honest infinite value: it must fall back to "unweighed" like every other
+  // unreadable input, not reach the CSV/JSON writers as `Infinity`.
+  if (!Number.isFinite(numeric) || numeric <= 0) return 0;
   if (unit === 'grams') return Math.round(numeric);
   if (unit === 'kg') return Math.round(numeric * 1000);
   return Math.round(numeric * 453.59237);
@@ -3145,6 +3151,7 @@ export function buildEmptyFallbackSettings(): WorkspaceSettings {
     speciesHubBlockOrder: {},
     includePhotoOnPedigree: false,
     calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS },
+    calendarImport: { speciesCodes: {}, identifierField: 'name', pairOrder: 'either' },
     autoOffloadRetiredToOpfs: false,
     updatedAt: ts,
   };

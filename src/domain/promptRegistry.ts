@@ -1607,6 +1607,165 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '60520c49',
     status: 'active',
   },
+  {
+    id: 'PRM-032',
+    promptFile: 'prompts/master_system_prompt.md',
+    title: 'Clock Line — Real Central Time Directly Under ALIGNED',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-03',
+    intent:
+      'The opener named the protocol but never said when the reply was written, so a reply carried no clock of its own and the owner inferred recency from the chat. A remembered or guessed time is worse than none: a stale stamp reads as the moment of the answer.',
+    changeSummary:
+      'Section 0 adds a required clock line: the line under `ALIGNED` is `NOW: <YYYY-MM-DD HH:MM CST|CDT>`, the real current date and time in Central USA time (`America/Chicago`), read from the environment clock when the reply is written and never estimated, recalled from context or copied from an earlier reply. Read-only alignment replies and import-only fast-boot replies carry it too, so `PLANS:` and `STATUS:` move down a line: `AGENTS.md` sections 0 and 7 and `GEMINI.md` now describe the same opener, and every platform copy (`CLAUDE.md`, Copilot, Cursor, Windsurf, Cline, Roo) carries the line.',
+    trackedFiles: [
+      'prompts/master_system_prompt.md',
+      'AGENTS.md',
+      'GEMINI.md',
+      'CLAUDE.md',
+      '.github/copilot-instructions.md',
+      '.cursor/rules/project.mdc',
+      '.windsurfrules',
+      '.clinerules',
+      '.roorules',
+      '.roo/rules/project.md',
+      'docs/agent/AGENT_READING_MAP.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/master_system_prompt.md',
+        requiredSubstrings: [
+          'Clock Line (Required Directly After `ALIGNED`)',
+          'America/Chicago',
+          'never estimated',
+        ],
+        rationale:
+          'Without the line in the canonical prompt no platform emits it, and wording that allows estimating a clock is how an invented time gets printed as if it were now.',
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['NOW: <YYYY-MM-DD HH:MM CST|CDT>', 'The opener is three lines'],
+        rationale:
+          'AGENTS.md is the copy Freebuff and Codex load; if it does not place the clock line under ALIGNED, PLANS: lands where the clock belongs.',
+      },
+      {
+        filePath: 'GEMINI.md',
+        requiredSubstrings: ['real current Central USA date and time'],
+        rationale:
+          'The PLANS: status line is emitted right after the clock line, so GEMINI.md has to name which line that is or the status lands under ALIGNED again.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore section 0 of `prompts/master_system_prompt.md`: the clock line, the read-only reply that keeps it, and the numbering that puts `PLANS:` third.',
+      'Keep `NOW: <YYYY-MM-DD HH:MM CST|CDT>` in every platform copy and in `AGENTS.md` section 7, then re-copy `.roorules` to `.roo/rules/project.md` and re-measure the byte figures in `docs/agent/AGENT_READING_MAP.md` with `wc -c`.',
+      'Run `npm run rules:load`, `npm run regen:ledgers`, `npm run verify:prompts` and `npm run verify:agent-config` after any edit here.',
+    ],
+    decidedOn: '2026-12-03',
+    version: '2026-12-03a',
+    commitShaOrTag: '6d0b12b1',
+    status: 'active',
+  },
+  {
+    id: 'PRM-033',
+    promptFile: 'FREEBUFF.md',
+    title: 'Freebuff Platform Page — The Runner Rules Move Out Of The Shared Files',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-03',
+    intent:
+      'Every other platform had a rule file of its own and Freebuff had none, so its runner facts were scattered through `AGENTS.md` and the preflight launcher. A session learned the five-minute shell, the sandbox reset and the one-verdict report by being failed by them, and there was no page to point a Freebuff run at.',
+    changeSummary:
+      '`FREEBUFF.md` is added beside `GEMINI.md`, led by the condensed verification report (`Verified: PASS` or `Verified: FAIL — <the check that failed>`, never a gate list, command line, count or timing) and followed by what is true of this runner only: a five-minute SYNC shell with no background mode, a worktree that drops `node_modules/` and `dist/` on restore, one Cloud browser and no local computer, Sites staging and project secrets, and git through the platform tool without force. The full sweep and handoff procedures stay in `AGENTS.md`, which points at the new file from section 1; `verify:agent-config` lists it as a platform carrier, so it carries every shared invariant and `docs/agent/AGENT_READING_MAP.md` states its measured bytes.',
+    trackedFiles: [
+      'FREEBUFF.md',
+      'AGENTS.md',
+      'docs/agent/AGENT_READING_MAP.md',
+      'scripts/verify-agent-config.ts',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'FREEBUFF.md',
+        requiredSubstrings: ['Verified: PASS', 'prompts/master_system_prompt.md', 'AGENTS.md'],
+        rationale:
+          'The page exists for the one-verdict report and for the pointer that binds it to the three documents; without either it reads as an optional extra rather than a rule.',
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['Freebuff-Specific Rules', 'FREEBUFF.md'],
+        rationale:
+          'Freebuff loads `AGENTS.md` and never this filename, so the pointer there is the only thing that makes the page reachable.',
+      },
+      {
+        filePath: 'scripts/verify-agent-config.ts',
+        requiredSubstrings: ["path: 'FREEBUFF.md'"],
+        rationale:
+          'A carrier outside the gate drifts silently; the entry is what keeps every shared invariant applying to the new file.',
+      },
+    ],
+    restorePlaybook: [
+      'Recreate `FREEBUFF.md` beside `GEMINI.md`: the one-verdict verification rule first, then the runner sections, then the shared non-negotiables copied from `AGENTS.md`.',
+      'Restore the pointer in `AGENTS.md` section 1 and the `FREEBUFF.md` row in `docs/agent/AGENT_READING_MAP.md` section 2, re-measured with `wc -c`.',
+      'Run `npm run rules:load`, `npm run regen:ledgers`, `npm run verify:agent-config` and `npm run verify:prompts` after any edit here.',
+    ],
+    decidedOn: '2026-12-03',
+    version: '2026-12-03b',
+    commitShaOrTag: 'f926c6ed',
+    status: 'active',
+  },
+  {
+    id: 'PRM-034',
+    promptFile: 'FREEBUFF.md',
+    title: 'The Freebuff Page Pins Its Runner Rules And Points At The Live Path',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-03',
+    intent:
+      'The first Freebuff page carried its runner rules in prose the gate never read: the five-minute cap, the sandbox reset, the single Cloud browser and the secrets route could all be deleted in a tidy-up with every check green. It also called Freebuff Sites the hosting path while the live site is Pages from `release`, and it did not say what a busy `main` costs — a rejected push, a hook-left `MERGE_HEAD`, plan files another chat owns.',
+    changeSummary:
+      '`FREEBUFF.md` now names GitHub Pages from `release` as the live site and `npm run sites:stage` as an optional publish path only; it names `cloud_git` for push, since a bare `git push` has no credentials, the refused-push recovery (`git commit --no-edit` concludes a hook-left merge, plan files under `docs/plans/` are another chat\'s), and the fact that the five-minute cap is why `npm run verify` runs as its two halves. Its shared landing and verify bullets gained the unprotected-`main` clause, the `--require-tip` window and the Chromium caveat for `verify:reflow-browser`. Its unique sections are pinned here so a later edit cannot delete them silently, and the reading map says the page is reached through a pointer rather than auto-loaded.',
+    trackedFiles: [
+      'FREEBUFF.md',
+      'docs/agent/AGENT_READING_MAP.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'FREEBUFF.md',
+        requiredSubstrings: [
+          'Verified: PASS',
+          'background process type is unavailable',
+          'never by a name pattern',
+          'Cloud browser panel is the only browser',
+          'Settings → Project settings → Secrets',
+          'cloud_git',
+          'never the shipping route',
+          '--require-tip',
+        ],
+        rationale:
+          'These are the runner-only rules: the one-verdict report, the five-minute shell, the sandbox reset, the single browser, the secrets route, the real git tool, the live path and the landing window. Without them the page is a shorter copy of `AGENTS.md` that costs 10 KB to read.',
+      },
+      {
+        filePath: 'FREEBUFF.md',
+        requiredSubstrings: ['prompts/master_system_prompt.md', 'AGENTS.md', 'npm run rules:load'],
+        rationale:
+          'The page is reached only through `AGENTS.md` §1, so it has to send the session back to the three binding documents and the command that loads them.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the eight pinned runner lines in `FREEBUFF.md` first, then the shared non-negotiables, copied from `AGENTS.md` rather than paraphrased.',
+      'Keep the row in `docs/agent/AGENT_READING_MAP.md` §2 stating the page\'s measured bytes and that it is reached through a pointer, not auto-loaded.',
+      'Run `npm run rules:load`, `npm run regen:ledgers`, `npm run verify:agent-config` and `npm run verify:prompts` after any edit here.',
+    ],
+    decidedOn: '2026-12-03',
+    version: '2026-12-03c',
+    commitShaOrTag: '3e1f8f6d',
+    status: 'active',
+  },
 ];
 
 /**

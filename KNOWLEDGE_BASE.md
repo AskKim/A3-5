@@ -113,25 +113,25 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1523 TypeScript/TSX/CSS files, 255,137 lines.
-- **Tests:** 400 test files, 101,752 lines, run by Vitest.
-- **Module split:** 1523 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1453 content-specific modules.
-- **npm scripts:** 77 declared in `package.json`.
+- **Source files:** 1602 TypeScript/TSX/CSS files, 263,740 lines.
+- **Tests:** 470 test files, 120,430 lines, run by Vitest.
+- **Module split:** 1602 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1531 content-specific modules.
+- **npm scripts:** 78 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1170 | 113,584 |
-| `src/components/` | 139 | 78,201 |
-| `src/storage/` | 37 | 19,776 |
-| `src/hooks/` | 65 | 17,836 |
-| `src/engine/` | 37 | 11,978 |
-| `src/app/` | 37 | 4,012 |
+| `src/domain/` | 1199 | 116,535 |
+| `src/components/` | 188 | 83,406 |
+| `src/storage/` | 37 | 19,786 |
+| `src/hooks/` | 65 | 17,865 |
+| `src/engine/` | 37 | 12,033 |
+| `src/app/` | 37 | 4,084 |
 | `src/utils/` | 12 | 3,466 |
-| `src/features/` | 21 | 2,460 |
+| `src/features/` | 22 | 2,631 |
 | `src/App.tsx/` | 1 | 1,662 |
-| `src/native/` | 1 | 1,192 |
+| `src/native/` | 1 | 1,297 |
 | `src/index.css/` | 1 | 582 |
-| `src/sw.ts/` | 1 | 300 |
+| `src/sw.ts/` | 1 | 305 |
 | `src/main.tsx/` | 1 | 88 |
 
 **Module split (generated).**
@@ -140,17 +140,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 37 | 2.4% |
-| Non-content features (`src/features/`) | 21 | 1.4% |
-| Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1170 | 76.8% |
-| App composition (`src/app/`) | 37 | 2.4% |
-| Storage adapters (`src/storage/`) | 37 | 2.4% |
+| Engine foundation (`src/engine/`) | 37 | 2.3% |
+| Non-content features (`src/features/`) | 22 | 1.4% |
+| Reusable utilities (`src/utils/`) | 12 | 0.7% |
+| Domain engines (`src/domain/`) | 1199 | 74.8% |
+| App composition (`src/app/`) | 37 | 2.3% |
+| Storage adapters (`src/storage/`) | 37 | 2.3% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 65 | 4.3% |
-| UI screens (`src/components/`) | 139 | 9.1% |
-| Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1523 | 100% |
+| State hooks (`src/hooks/`) | 65 | 4.1% |
+| UI screens (`src/components/`) | 188 | 11.7% |
+| Root entry & styles (`src/`) | 4 | 0.2% |
+| **Total** | 1602 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1021,11 +1021,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-77 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+78 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (43)**
+**Verification gates (44)**
 
 | Script | Command |
 | --- | --- |
@@ -1061,6 +1061,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:browser-floor` | `tsx scripts/verify-browser-floor.ts` |
 | `npm run verify:reflow` | `tsx scripts/verify-reflow.ts` |
 | `npm run verify:reflow-browser` | `tsx scripts/verify-reflow-browser.ts` |
+| `npm run verify:click-through` | `tsx scripts/click-through-browser.ts` |
 | `npm run verify:sweep-hygiene` | `tsx scripts/verify-sweep-hygiene.ts` |
 | `npm run verify:pages-publication` | `tsx scripts/verify-pages-publication.ts` |
 | `npm run verify:silent-catches` | `tsx scripts/verify-silent-catches.ts` |
@@ -1141,8 +1142,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.3` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.83.0` | 100 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 186 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.83.0` | 138 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 217 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 16 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 6 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1164,9 +1165,9 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@vitest/coverage-v8` | `^5.1.2` | 1 | V8 coverage provider behind `verify:coverage` and the coverage floors. |
 | `fake-indexeddb` | `^6.2.8` | 5 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
 | `jsdom` | `^31.0.1` | 0 | The DOM environment the component and hook suites run in. |
-| `playwright` | `^1.65.1` | 1 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
+| `playwright` | `^1.65.1` | 3 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
-| `tsx` | `^4.21.0` | 0 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `tsx` | `^4.21.0` | 1 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.0` | 6 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
@@ -1315,22 +1316,22 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 487 entries and renders 434 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 500 entries and renders 447 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
-| 2026-12-03 | A Calendar Due Date Must Be A Real Day, Not Just YYYY-MM-DD |
-| 2026-12-03 | Cloud Quota Errors Are Quota Phrases And Peer Messages Must Speak A Known Version |
-| 2026-12-03 | CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote |
-| 2026-12-03 | Date Arithmetic Refuses A Non-Finite Day Offset |
-| 2026-12-03 | The Full Sweep Drives The Launcher Instead Of Previewing It |
-| 2026-12-03 | Repair Workspace Survives A Photo Row With No Timestamp |
-| 2026-12-02 | A Landing Merge That Drops Landed Files Fails The Gate |
-| 2026-12-02 | The Same-Entity Operation Order Is One Total Key |
-| 2026-12-02 | A Logical Counter Never Reverses Under A Refused Storage Write |
-| 2026-12-02 | The Pedigree Workbench, Settings Hub And Remaining Engine Seams Are Tested |
-| 2026-12-02 | The Claim Gates Read The Newest Fetched Ref, Not A Frozen origin/main |
-| 2026-12-02 | The Hidden Payload Audit Records Each File’s Upstream |
+| 2026-12-03 | Clearing A Species Calendar Code Reaches The Stored Spelling |
+| 2026-12-03 | A Plan Claim Is Traced To Its Branch Or Refused By Name |
+| 2026-12-03 | The Client CRM Screen Is A Composition Shell Over Named Panels |
+| 2026-12-03 | The Pre-Merge Check Refuses A Tree Whose Committed Renders Are Stale |
+| 2026-12-03 | The Shell, Share Inbox, Vault Reader And LAN Pairing Bound What They Accept |
+| 2026-12-03 | The Data Pipeline Is Tested From Import To Backup |
+| 2026-12-03 | The Settings And Sync Screen Is A Composition Shell Over Named Panels |
+| 2026-12-03 | The Developer Console Is A Composition Shell Over Named Panels |
+| 2026-12-03 | A Calendar Can Be Read Back In, Matched By Species Code, And Reviewed Before Anything Is Written |
+| 2026-12-03 | The Herd-Facing Screens Are Tested Through Their Remaining Flows |
+| 2026-12-03 | The Specialist Panels, Prompts Directory, Native Bridge And File Actions Are Tested |
+| 2026-12-03 | The CRM, Photo Gallery, Outbox Merge, Feed Ledger, Backlog, Mileage Panel And Service Worker Are Tested |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 

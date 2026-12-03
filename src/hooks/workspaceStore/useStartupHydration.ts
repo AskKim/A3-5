@@ -500,9 +500,13 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
         try {
           // An alias link canonicalises to the screen's own path, so `?route=herd` and `herd/` are
           // one indexable URL with one body rather than two. Anything else only loses its query.
-          const canonicalHref = aliasRouteName
-            ? routeHrefFor(aliasRouteName, import.meta.env.BASE_URL)
-            : window.location.pathname;
+          // The path wins when both are present, so the rewrite must name the route that actually
+          // rendered — not the alias it outranked — or a refresh lands on a screen never shown.
+          const canonicalHref = pathRouteName
+            ? window.location.pathname
+            : aliasRouteName
+              ? routeHrefFor(aliasRouteName, import.meta.env.BASE_URL)
+              : window.location.pathname;
           window.history.replaceState({}, '', canonicalHref);
         } catch (historyErr) {
           logDiagnosticEvent({

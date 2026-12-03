@@ -1,9 +1,9 @@
 # The Free Pedigree Project
 
-> Offline-first pedigree and herd-record software for livestock breeders: one React + Vite + TypeScript page that keeps every record in the browser, with no account, no server and no upload.
+> Offline-first pedigree and herd-record software for livestock breeders: a React + Vite + TypeScript app that keeps every record in the browser, with no account, no server and no upload.
 
 ## Start here
-- [App](%SITE_URL%): the whole product is this one page; its screens open from it by `?route=`.
+- [App](%SITE_URL%): the landing page. Each screen also has its own prerendered URL under `%SITE_URL%<screen>/` (for example `%SITE_URL%herd/`); the sitemap lists them all. The older `?route=<screen>` form still works and canonicalises to that path after boot.
 - [Sitemap](%SITE_URL%sitemap.xml): every indexable URL.
 - [Crawl policy](%SITE_URL%robots.txt): the same non-content exclusions that apply to search engines apply to AI crawlers.
 

@@ -2,105 +2,55 @@
   "cutoff": "8956134b191463a40d29ee4ec19a944d0ca254a6",
   "mustExist": [
     "docs/agent/BROWSER_GATES_ROOTLESS.md",
+    "docs/agent/CLICK_THROUGH_EVIDENCE.md",
+    "scripts/browser-harness.ts",
+    "scripts/click-through-browser.ts",
+    "prompts/preflight/uni/run/click-through.md",
+    "prompts/preflight/uni/run/read/click-through-readme.md",
     "src/app/devHmrClientStub.ts",
     "src/app/__tests__/devHmrClientStub.test.ts",
     "src/hooks/workspaceStore/deepLinkRouteNotice.ts",
     "src/hooks/__tests__/deepLinkRouteNotice.test.ts",
     "src/domain/improvements/entries/imp-580.ts",
-    "src/domain/improvements/prose/imp-580.ts"
+    "src/domain/improvements/prose/imp-580.ts",
+    "docs/agent/FULL_SWEEP_PHASES.md",
+    "prompts/preflight/uni/manifest/preflight.manifest.json",
+    "prompts/preflight/uni/pf-release-uni.md",
+    "prompts/preflight/uni/run/ver-update.md",
+    "prompts/preflight/uni/scripts/human-ack.mjs",
+    "src/app/README.md",
+    "src/app/__tests__/adminModuleReference.test.ts",
+    "src/app/adminModuleReference.ts",
+    "src/app/moduleSharedCode.ts",
+    "src/app/pedigreeAppWiring.ts",
+    "src/components/ModuleReferenceScreen.tsx",
+    "src/components/SettingsAndSyncScreen.tsx",
+    "src/components/__tests__/moduleReferenceScreen.render.test.tsx",
+    "src/domain/__tests__/humanAck.test.ts",
+    "src/domain/improvements/entries/imp-564.ts",
+    "src/domain/improvements/prose/imp-564.ts",
+    "src/domain/milestones.ts"
   ],
   "ignorePathPrefixes": [
     "docs/plans/"
   ],
+  "regeneratedPaths": [
+    "^IMPROVEMENTS\\.md$",
+    "^PROMPT_CHANGES\\.md$",
+    "^MODULES\\.md$",
+    "^KNOWLEDGE_BASE\\.md$",
+    "^EXTRACTION_INVENTORY\\.md$",
+    "^docs/HUMAN_ACK\\.md$",
+    "^src/domain/improvements/(entries|prose)/(index\\.ts|README\\.md)$",
+    "^scripts/chunk-budget\\.json$"
+  ],
   "allowedDrops": [
     {
-      "merge": "29bfe07d673299db578966545f9661fa4654fd47",
+      "merge": "4b358f6a3d00ac9dc877eb390e393fd868e2106b",
       "paths": [
-        "prompts/preflight/uni/manifest/preflight.manifest.json",
-        "prompts/preflight/uni/pf-release-uni.md",
-        "prompts/preflight/uni/run/ver-update.md",
-        "scripts/changelog-modules.ts",
-        "src/app/__tests__/moduleChangelog.test.ts",
-        "src/app/moduleChangelog.ts",
-        "src/engine/primitives/genericSync.ts"
+        "src/domain/improvements/entries/imp-589.ts"
       ],
-      "reason": "A no-op landing that dropped the module-changelog gate's three files; they are restored in the merge that carries this file, so the entry records the structural loss history keeps rather than a wanted deletion. The merge also kept the branch\u2019s newer genericSync.ts over the other side\u2019s; the tree still holds that version and every consumer builds against it, so the path is named here rather than left to excuse itself. The kept side already carried the advisory owner-check wording and the other side still had the blocking text, so the tree holds the newer copy; naming it here keeps the entry to what it actually resolved."
-    },
-    {
-      "merge": "33736cec7d4979a2376bd1f612bc7d6cd73459f8",
-      "paths": [
-        ".github/workflows/ci.yml",
-        "docs/HUMAN_ACK.md",
-        "prompts/preflight/uni/run/ver-update.md",
-        "prompts/preflight/uni/scripts/human-ack.mjs",
-        "src/domain/__tests__/humanAck.test.ts",
-        "src/domain/improvements/entries/imp-414.ts",
-        "src/domain/improvements/entries/imp-566.ts",
-        "src/domain/improvements/entries/imp-584.ts",
-        "src/domain/improvements/prose/imp-498.ts",
-        "src/domain/improvements/prose/imp-584.ts",
-        "src/domain/milestones.ts",
-        "src/hooks/workspaceStore/README.md",
-        "src/hooks/workspaceStore/useStartupHydration.ts",
-        "vite.config.ts"
-      ],
-      "reason": "This branch re-merged main and kept its own tree, dropping IMP-584 entry and prose; both are restored in the next merge on this branch. The same re-merge also kept the branch\u2019s newer versions of these seven files; each one the tree holds today is ahead of the other side\u2019s rather than behind it, so they are named here instead of riding on the entry for the two files it dropped. The kept side already carried the advisory owner-check wording and the other side still had the blocking text, so the tree holds the newer copy; naming it here keeps the entry to what it actually resolved."
-    },
-    {
-      "merge": "8e0f3df0282f9191d874fe2498ab701b0b38eb67",
-      "paths": [
-        "src/app/__tests__/adminModuleReference.test.ts",
-        "src/components/ModuleReferenceScreen.tsx",
-        "src/components/SettingsAndSyncScreen.tsx",
-        "src/components/__tests__/moduleReferenceScreen.render.test.tsx"
-      ],
-      "reason": "The re-merge resolved these four module-reference files to its own copy while the other side had changed them. The other side's copy still imports MODULE_CHECK_LABELS and AdminModuleRow.checks, which adminModuleReference no longer exports, so restoring it breaks tsc while the tree's copy builds; recorded as a deliberate resolution rather than left as an unexplained revert."
-    },
-    {
-      "merge": "0612c8f910ce42de5c4851e3a81257a07bd8b2ae",
-      "paths": [
-        "docs/HUMAN_ACK.md",
-        "prompts/preflight/uni/scripts/human-ack.mjs",
-        "src/app/__tests__/adminModuleReference.test.ts",
-        "src/app/__tests__/hiddenAuditBuild.test.ts",
-        "src/components/ModuleReferenceScreen.tsx",
-        "src/components/SettingsAndSyncScreen.tsx",
-        "src/components/__tests__/moduleReferenceScreen.render.test.tsx",
-        "src/domain/__tests__/humanAck.test.ts",
-        "src/domain/milestones.ts"
-      ],
-      "reason": "This branch's merge kept its own tree while recording main, dropping a peer's hidden-audit build test; restored in the next commit. The merge also resolved these four module-reference files to the branch\u2019s side; the other side\u2019s version still imported MODULE_CHECK_LABELS, which adminModuleReference no longer exports, so the branch\u2019s copy is the one that builds. The kept side already carried the advisory owner-check wording and the other side still had the blocking text, so the tree holds the newer copy; naming it here keeps the entry to what it actually resolved."
-    },
-    {
-      "merge": "03195aa3201f7680d8282e964878aa0e16afd56d",
-      "paths": [
-        "docs/HUMAN_ACK.md",
-        "docs/agent/FULL_SWEEP_PHASES.md",
-        "prompts/preflight/uni/scripts/human-ack.mjs",
-        "src/app/__tests__/adminModuleReference.test.ts",
-        "src/app/__tests__/hiddenAuditBuild.test.ts",
-        "src/components/ModuleReferenceScreen.tsx",
-        "src/components/SettingsAndSyncScreen.tsx",
-        "src/components/__tests__/moduleReferenceScreen.render.test.tsx",
-        "src/domain/__tests__/humanAck.test.ts",
-        "src/domain/milestones.ts"
-      ],
-      "reason": "The merge that concluded the same sync dropped the same test again; restored and pinned in mustExist after it. The concluding merge of the same sync resolved the same four module-reference files to the branch\u2019s side, for the same reason: the other side\u2019s copy references exports the module no longer has. The kept side already carried the advisory owner-check wording and the other side still had the blocking text, so the tree holds the newer copy; naming it here keeps the entry to what it actually resolved."
-    },
-    {
-      "merge": "11942636982250887ab309c788b6814347f8c900",
-      "paths": [
-        "src/app/__tests__/hiddenAuditBuild.test.ts"
-      ],
-      "reason": "This branch's re-merge kept its own tree while recording main and dropped 1 path(s) (src/app/__tests__/hiddenAuditBuild.test.ts); restored in a later commit on this branch."
-    },
-    {
-      "merge": "e236b0b7bfce2b8bb0f569e6bdbd58746e57b104",
-      "paths": [
-        "src/domain/improvements/entries/imp-586.ts",
-        "src/domain/improvements/prose/imp-586.ts"
-      ],
-      "reason": "Another chat's merge kept its own tree and dropped IMP-586's entry and prose; its implementation is not in this tree, so the record is left to that chat rather than half-restored."
+      "reason": "The kept copy is the intended content: the other parent still pinned the fixture token `stubBins`, while main's repaired fixture renamed it to `stubBin`. The merge keeps the corrected token (the tree's registry check passes with `stubBin` and fails with `stubBins`), so restoring that parent would reintroduce a stale invariant the same run had just corrected."
     }
   ]
 }

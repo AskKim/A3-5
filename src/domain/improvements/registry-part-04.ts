@@ -652,8 +652,11 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
           'JudgeNotebookScreen',
           'detectJudgeDateConflicts',
           'generateJudgeContractHtml',
-          'PrintPreviewModal',
         ],
+      },
+      {
+        filePath: 'src/components/judge/JudgePrintPreviews.tsx',
+        requiredSubstrings: ['PrintPreviewModal'],
       },
       {
         filePath: 'src/components/routes/judge.tsx',
@@ -772,15 +775,21 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
       {
         filePath: 'src/components/DevelopmentScreen.tsx',
         requiredSubstrings: [
-          'DEVELOPER_CONSOLE_TABS',
           'DEVELOPER_CONSOLE_SUBUNIT_IDS',
           'createDefaultSubunitOpenMap',
-          'Open All Sections',
           'inspectOpfsNamespaces',
           'computeSnapshotCollectionFootprint',
           'detectCurrentBrowserCompatibility',
           'getTrackedActiveResourceCounts',
         ],
+      },
+      {
+        filePath: 'src/components/development/DevelopmentHeader.tsx',
+        requiredSubstrings: ['Open All Sections'],
+      },
+      {
+        filePath: 'src/components/development/ConsoleWorkspaceTabs.tsx',
+        requiredSubstrings: ['DEVELOPER_CONSOLE_TABS'],
       },
       {
         filePath: 'src/components/routes/importExport.tsx',

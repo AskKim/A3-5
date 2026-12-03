@@ -78,7 +78,8 @@ import {
   WoolHarvest,
   YouthProjectBook,
 } from '../domain/models';
-import {
+
+import { normalizeCalendarImportSettings } from '../domain/calendarImportSettings';import {
   mergeEnteredAnimalIdsWithResults,
   normalizeShowResults,
 } from '../domain/showResults';
@@ -325,6 +326,9 @@ export function mapSettingsRow(
         ? extraSettings.showcaseTagline.trim()
         : undefined,
     calendarSync: normalizeCalendarSyncSettings(extraSettings.calendarSync),
+    calendarImport: extraSettings.calendarImport
+      ? normalizeCalendarImportSettings(extraSettings.calendarImport)
+      : undefined,
     weatherForecast: normalizeWeatherForecastSettings(extraSettings.weatherForecast),
     lastBackupMeta:
       extraSettings.lastBackupMeta && typeof extraSettings.lastBackupMeta === 'object'

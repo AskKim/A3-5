@@ -40,9 +40,9 @@ left dark in either.
 
 ## Unreachable by design
 
-Ten lines at the 2026-12-02 merged tip. Every row below is a guard, a defensive branch or an early
-return whose owning call sites already exclude the state that would take it. None of them is a
-missing test. (Line 1073 was listed here earlier and is covered by the tip's full run.)
+Ten lines at the 2026-12-03 merged tip (statement counts from the full 457-file run). Every row
+below is a guard, a defensive branch or an early return whose owning call sites already exclude the
+state that would take it. None of them is a missing test.
 
 ### `src/domain/geneticsEngine.ts`
 

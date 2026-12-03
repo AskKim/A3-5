@@ -95,6 +95,7 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `BreedingScreen.tsx` | The breeding workspace: pair selection, possible coat colours, logging. |
 | `BreedingCalendarPanel.tsx` | The offline month calendar with moon phases and the opt-in weather strip. |
 | `CalendarIntegrationModals.tsx` | Google Calendar dispatch dialogs and their offline fallback. |
+| `CalendarImportModal.tsx` | Calendar-import review: matched rows, every entry behind one checkbox, and a picker for what did not match. |
 | `CoatExplorerSandbox.tsx` | What-if pairing playground for coat colours. |
 | `ColoredGenotypeDisplay.tsx` | Colour-coded genotype rendering with its legend. |
 | `ColorGeneticsNotice.tsx` | The inline "this is a prediction, not a certainty" note. |
@@ -212,6 +213,54 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `herd/HerdLegLightbox.tsx` | The herd screen's E-Leg certificate lightbox. |
 | `herd/HerdModalSuspenseBoundary.tsx` | The Suspense boundary that keeps a lazy modal from blanking the herd screen. |
 | `development/DestructiveResetLab.tsx` | The developer console's destructive-reset lab section. |
+| `development/DevelopmentHeader.tsx` | The console header: engine and schema badge, back-to-settings, the hub links and the collapse-or-open-everything control. |
+| `development/HostTelemetryStrip.tsx` | The collapsible host telemetry strip: tier, storage headroom, database footprint and the network/update/outbox counters. |
+| `development/CapabilityMatrix.tsx` | The permanent, non-closeable five-tier capability and memory hierarchy reference with its comparison table. |
+| `development/ConsoleWorkspaceTabs.tsx` | The segmented four-workspace switcher, with the unresolved-conflict count beside its icon. |
+| `development/StorageWorkspace.tsx` | Workspace 1: quota pre-flight, persistence lock, OPFS inspector and canary, prior-use sentinel and the collection footprint. |
+| `development/RuntimeSyncWorkspace.tsx` | Workspace 2: connectivity governor, clock skew, update policy and release-gate diff, feature matrix, live handles and the sync outbox. |
+| `development/LogsSupportWorkspace.tsx` | Workspace 3: the support panel, the validated manual diagnostic trigger and the sample-data seeding tool. |
+| `development/MaintenanceWorkspace.tsx` | Workspace 4: the maintenance panel and the safeguarded destructive reset lab. |
+| `development/developmentTypes.ts` | The console's shared types: its own props, the live-handle snapshot and the browser-matrix row. |
+| `development/runtimeBrowserMatrix.ts` | The pure builder behind the fourteen-signal browser compatibility matrix. |
+| `hub/HubHeader.tsx` | The import/export hub's page header, quick route controls, telemetry strip and section jump bar. |
+| `hub/HubSyncPanel.tsx` | Hub section: pairing and provider controls, passphrase options, folder sync, the cloud circuit-breaker warning and both bulk-conflict controls. |
+| `hub/HubBackupPanel.tsx` | Hub section: the backup card, optional encryption, redundant full-system archives and the OPFS vault card. |
+| `hub/HubImportsPanel.tsx` | Hub section: native merge/replace/SQLite entries, the encrypted-archive prompt, dry-run inspector, external importers and the paper OCR scanner. |
+| `hub/useHubBackupActions.ts` | The hub's backup export handlers: timestamped JSON, records-only JSON, complete and photos-only ZIPs, raw SQLite dump, archive upload and the pending-restore commit. |
+| `hub/useHubImportActions.ts` | The hub's import and sync handlers: delta uploads, resumable directory sync and the exporter runner. |
+| `judge/JudgeHeader.tsx` | The notebook's header: back-to-hub and economics links, year filter, CSVs, annual report, re-enable banner, double-booking warning, KPI strip and tab bar. |
+| `judge/JudgeShowsTab.tsx` | The shows and bids table with its search, bid, contract and timeframe filters and quick bid/contract actions. |
+| `judge/JudgeContractsTab.tsx` | The contracts and pipeline table with its agreement preview and mark-signed/paid controls. |
+| `judge/JudgeExpensesTab.tsx` | The expenses and mileage table with its search, category filter and reimbursement toggle. |
+| `judge/JudgeClubsTab.tsx` | The club contacts table with its add control and empty state. |
+| `judge/JudgeAssignmentModal.tsx` | The show/bid editor: validation, money fields, delete confirmation and its dialog ref. |
+| `judge/JudgeClubModal.tsx` | The club-contact editor and its validation. |
+| `judge/JudgeExpenseModal.tsx` | The expense editor: amount parsing, reimbursable toggle and validation. |
+| `judge/JudgePrintPreviews.tsx` | The printable agreement and annual-summary previews. |
+| `judge/judgeNotebookTypes.ts` | The notebook's section union and three form states, types only. |
+| `judge/judgeStatusTone.ts` | The pure bid-status tint switch. |
+| `client-crm/ClientCrmHeader.tsx` | The Client CRM header: back-to-species, buyer-CRM badge, the five KPI cards and the follow-up/deposit reminder board. |
+| `client-crm/CrmWorkspace.tsx` | The CRM workspace chrome — tab bar, CSV export, search and the per-tab filter selects — framing the three tabs below. |
+| `client-crm/ReservationsTab.tsx` | Reservations & deposits tab: one article per reservation with its deposit progress bar, balances and the row actions. |
+| `client-crm/WaitlistTab.tsx` | Buyer waitlist tab: ranked inquiries with the stock-match panel and promote-to-hold. |
+| `client-crm/ClientsTab.tsx` | Client directory tab: buyer cards with contact preferences, tags and per-client counts. |
+| `client-crm/ClientFormDialog.tsx` | New/edit client contact dialog. |
+| `client-crm/WaitlistFormDialog.tsx` | New/edit waitlist inquiry dialog. |
+| `client-crm/ReservationFormDialog.tsx` | New/edit reservation dialog. |
+| `client-crm/PaymentDialog.tsx` | Record-payment dialog. |
+| `client-crm/CompleteSaleDialog.tsx` | Complete-handoff dialog, including the active-withdrawal disclosure. |
+| `client-crm/crmSelectors.ts` | Pure selectors: client map, reservable-stock and open-pairing lists, the three tab filters and the next queue rank. |
+| `client-crm/crmTypes.ts` | The CRM props interface, tab/filter unions, the three editor drafts, the cents parsers and the `CrmBindings` surface. |
+| `settings-sync/SettingsOverviewPanel.tsx` | The settings page's top panel: title, version, Offline-First badge, Open All / Collapse All, quick launchers, section jump navigation and the live status ribbon. |
+| `settings-sync/IdentitySection.tsx` | Settings subunit: farm name, contact block, address, logo upload against its sanitised sink and the showcase lines. |
+| `settings-sync/SpeciesStandardsSection.tsx` | Settings subunit: the species roster, preferred weight unit, default generations, report currency and the judge/pedigree toggles. |
+| `settings-sync/StorageMemorySection.tsx` | Settings subunit: storage quota, persistence lock, image-optimisation preset and the retired-animal offload control. |
+| `settings-sync/AppearanceSection.tsx` | Settings subunit: light/dark preview, warm-theme presets, the per-role colour pickers and the reset control. |
+| `settings-sync/CalendarSection.tsx` | Settings subunit: calendar sync settings, alarm lead, the Google connection, the ICS import entry and its sample fixture. |
+| `settings-sync/BackupInstallShortcutsSection.tsx` | Settings subunit: cloud folders, peer sync, install prompts, the APK offer and the shortcut list. |
+| `settings-sync/settingsSyncTypes.tsx` | The settings screen's props interface, section ids, unit labels and the pure module-scope helpers the panels share. |
+| `settings-sync/useSettingsSyncBindings.tsx` | Every hook, handler, probe, lock and reset-phrase gate behind the settings screen, returned as typed bindings the panels take a slice of. |
 | `importExport/ExportersSection.tsx` | Hub section 03: the exporter grid and its category icons. |
 | `economics/ledgerDrafts.ts` | The economics ledger's draft types and pure record/form conversions. |
 | `economics/EconomicsHeaderBar.tsx` | The economics header bar and its four section tabs, with the per-section action cluster and the dismissable action notice. |

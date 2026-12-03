@@ -29,6 +29,31 @@ export const PLAN_HOLD_QUIET_HOURS = 8;
 /** The `held_by` label grammar, shared by the gate, the claim CLI and the claim files. */
 export const PLAN_HOLD_LABEL = /^[a-z0-9][a-z0-9-]{1,23}$/;
 
+/**
+ * The label a chat holds under: `c` plus the first six hex characters of its chat id, which are also
+ * the first six hex in its `freebuff/<chat id>` branch. Anything else is a project-level holder and
+ * says so (`--project-holder`), so a hold that names a chat can always be traced to one branch.
+ */
+export const PLAN_CHAT_LABEL = /^c[0-9a-f]{6}$/;
+
+/**
+ * The chat label a branch implies, or undefined for a branch no chat owns (`main`, a release line).
+ *
+ * Freebuff chat ids are 24 hex characters (`freebuff/a8c2a4634c44ec436ce4f123`), and every live
+ * `freebuff/` branch in this repo measures 24; the 32-hex form is the older spelling, kept so a
+ * claim written against it still resolves. Requiring only 32 made this return undefined for every
+ * real branch, which silently retired the rule that a chat label must match the branch it holds.
+ */
+export function chatLabelFromBranch(branch: string | undefined): string | undefined {
+  const id = branch?.match(/^freebuff\/([0-9a-f]{24}|[0-9a-f]{32})$/)?.[1];
+  return id ? `c${id.slice(0, 6)}` : undefined;
+}
+
+/** Which kind of holder a label names: a traceable chat, or a project-level slug. */
+export function planLabelKind(label: string): 'chat' | 'project' {
+  return PLAN_CHAT_LABEL.test(label) ? 'chat' : 'project';
+}
+
 const UTC_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
 /** Plan file name without `.yaml`, e.g. `handoff-store-slices`. */
 export const PLAN_NAME = /^(?:handoff|plan)(?:-[a-z0-9-]+)?$/;
@@ -47,6 +72,11 @@ export interface PlanClaim {
    * `handoff:sync` reports the hold and how many commits behind it is.
    */
   baseSha?: string;
+  /**
+   * What the label names: a traceable chat (`chat`), a project-level holder (`project`), or a hold
+   * written before the rule (`legacy`). A chat label must equal the six hex in `branch`.
+   */
+  kind?: 'chat' | 'project' | 'legacy';
   /** The handoff this plan was split out of; the same chat must hold parent and child together. */
   parent?: string;
 }
@@ -72,6 +102,34 @@ export function parsePlanClaim(raw: unknown, expectedPlan: string): PlanClaim | 
   if (typeof claim.label !== 'string' || !PLAN_HOLD_LABEL.test(claim.label)) {
     return 'claim label is not a short kebab slug (a-z, 0-9, dash, 2-24 chars)';
   }
+  if (claim.kind !== undefined && claim.kind !== 'chat' && claim.kind !== 'project' && claim.kind !== 'legacy') {
+    return 'claim kind is not chat, project or legacy';
+  }
+  // A claim file is data any chat can write, so a wrong type is a reported line, never a throw:
+  // `chatLabelFromBranch` would otherwise fail on `.match` and take the gate down with a stack trace.
+  if (claim.branch !== undefined && typeof claim.branch !== 'string') {
+    return 'claim branch is not a string';
+  }
+  if (claim.kind === 'chat' && !PLAN_CHAT_LABEL.test(claim.label)) {
+    return 'claim kind is chat, but the label is not c plus six hex of the chat id';
+  }
+  // A chat-shaped label declaring itself project-level would drop out of `verify:plans`'s
+  // legacy-label report, so the two halves have to agree here instead.
+  if (claim.kind === 'project' && PLAN_CHAT_LABEL.test(claim.label)) {
+    return `claim kind is project, but its label ${claim.label} is chat-shaped (c plus six hex) — use kind chat with its branch`;
+  }
+  // The branch is the only evidence a label belongs to a chat, so it is required by the label's
+  // shape, not by the optional `kind`: leaving `kind` off was a way round the rule, and a hold
+  // nothing traces is exactly what this parser exists to refuse.
+  if (PLAN_CHAT_LABEL.test(claim.label)) {
+    const expected = chatLabelFromBranch(claim.branch);
+    if (!expected) {
+      return `claim label ${claim.label} is chat-shaped (c plus six hex), but its branch ${JSON.stringify(claim.branch ?? null)} is not a chat branch (freebuff/<chat id>) to trace it to`;
+    }
+    if (expected !== claim.label) {
+      return `claim label ${claim.label} does not match its branch ${String(claim.branch)}, which is ${expected}`;
+    }
+  }
   if (typeof claim.claimedAt !== 'string' || !UTC_TIMESTAMP.test(claim.claimedAt)) {
     return 'claim claimedAt is not a UTC ISO timestamp';
   }
@@ -95,6 +153,7 @@ export function parsePlanClaim(raw: unknown, expectedPlan: string): PlanClaim | 
     heartbeatAt,
     ...(claim.branch ? { branch: claim.branch } : {}),
     ...(claim.baseSha ? { baseSha: claim.baseSha } : {}),
+    ...(claim.kind ? { kind: claim.kind } : {}),
     ...(claim.parent ? { parent: claim.parent } : {}),
   };
 }

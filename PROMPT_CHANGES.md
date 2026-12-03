@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 31
+- **Active Prompt Trackers:** 34
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (32)
+## Logged Prompt Revisions (35)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -527,3 +527,50 @@ Status:     active
 1. Keep `report` on every manifest step and keep `coverage.reports` owning the ones lint can enforce presence for; a step without a report path cannot be linked or found missing.
 2. Keep `preflight-final-report.mjs` failing closed on `WARTS_REPORT_MISSING` and on missing counts — unknown is not zero is the whole contract.
 3. Keep the `preflight:report -- --gate` step in `.github/workflows/release.yml` before packaging, and keep `allow_warts` the only override, defaulting to false.
+
+## master_system_prompt 2026-12-03a — Clock Line — Real Central Time Directly Under ALIGNED
+Prompt:     prompts/master_system_prompt.md @ 6d0b12b1
+Why:        The opener named the protocol but never said when the reply was written, so a reply carried no clock of its own and the owner inferred recency from the chat.…
+Changed:    Section 0 adds a required clock line: the line under `ALIGNED` is `NOW: <YYYY-MM-DD HH:MM CST|CDT>`, the real current date and time in Central USA time (`America/Chicago`), read from the environment clock when the reply is written and never estimated, recalled from context or copied from an earlier reply.…
+Status:     active
+
+**Protected Invariants:**
+- `prompts/master_system_prompt.md` must contain `Clock Line (Required Directly After `ALIGNED`)`, `America/Chicago`, `never estimated` — *Without the line in the canonical prompt no platform emits it, and wording that allows estimating a clock is how an invented time gets printed as if it were now.*
+- `AGENTS.md` must contain `NOW: <YYYY-MM-DD HH:MM CST|CDT>`, `The opener is three lines` — *AGENTS.md is the copy Freebuff and Codex load; if it does not place the clock line under ALIGNED, PLANS: lands where the clock belongs.*
+- `GEMINI.md` must contain `real current Central USA date and time` — *The PLANS: status line is emitted right after the clock line, so GEMINI.md has to name which line that is or the status lands under ALIGNED again.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore section 0 of `prompts/master_system_prompt.md`: the clock line, the read-only reply that keeps it, and the numbering that puts `PLANS:` third.
+2. Keep `NOW: <YYYY-MM-DD HH:MM CST|CDT>` in every platform copy and in `AGENTS.md` section 7, then re-copy `.roorules` to `.roo/rules/project.md` and re-measure the byte figures in `docs/agent/AGENT_READING_MAP.md` with `wc -c`.
+3. Run `npm run rules:load`, `npm run regen:ledgers`, `npm run verify:prompts` and `npm run verify:agent-config` after any edit here.
+
+## FREEBUFF 2026-12-03b — Freebuff Platform Page — The Runner Rules Move Out Of The Shared Files
+Prompt:     FREEBUFF.md @ f926c6ed
+Why:        Every other platform had a rule file of its own and Freebuff had none, so its runner facts were scattered through `AGENTS.md` and the preflight launcher.…
+Changed:    `FREEBUFF.md` is added beside `GEMINI.md`, led by the condensed verification report (`Verified: PASS` or `Verified: FAIL — <the check that failed>`, never a gate list, command line, count or timing) and followed by what is true of this runner only: a five-minute SYNC shell with no background mode, a worktree that…
+Status:     active
+
+**Protected Invariants:**
+- `FREEBUFF.md` must contain `Verified: PASS`, `prompts/master_system_prompt.md`, `AGENTS.md` — *The page exists for the one-verdict report and for the pointer that binds it to the three documents; without either it reads as an optional extra rather than a rule.*
+- `AGENTS.md` must contain `Freebuff-Specific Rules`, `FREEBUFF.md` — *Freebuff loads `AGENTS.md` and never this filename, so the pointer there is the only thing that makes the page reachable.*
+- `scripts/verify-agent-config.ts` must contain `path: 'FREEBUFF.md'` — *A carrier outside the gate drifts silently; the entry is what keeps every shared invariant applying to the new file.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Recreate `FREEBUFF.md` beside `GEMINI.md`: the one-verdict verification rule first, then the runner sections, then the shared non-negotiables copied from `AGENTS.md`.
+2. Restore the pointer in `AGENTS.md` section 1 and the `FREEBUFF.md` row in `docs/agent/AGENT_READING_MAP.md` section 2, re-measured with `wc -c`.
+3. Run `npm run rules:load`, `npm run regen:ledgers`, `npm run verify:agent-config` and `npm run verify:prompts` after any edit here.
+
+## FREEBUFF 2026-12-03c — The Freebuff Page Pins Its Runner Rules And Points At The Live Path
+Prompt:     FREEBUFF.md @ 3e1f8f6d
+Why:        The first Freebuff page carried its runner rules in prose the gate never read: the five-minute cap, the sandbox reset, the single Cloud browser and the secrets route could all be deleted in a tidy-up with every check green.…
+Changed:    `FREEBUFF.md` now names GitHub Pages from `release` as the live site and `npm run sites:stage` as an optional publish path only; it names `cloud_git` for push, since a bare `git push` has no credentials, the refused-push recovery (`git commit --no-edit` concludes a hook-left merge, plan files under `docs/plans/` are…
+Status:     active
+
+**Protected Invariants:**
+- `FREEBUFF.md` must contain `Verified: PASS`, `background process type is unavailable`, `never by a name pattern`, `Cloud browser panel is the only browser`, `Settings → Project settings → Secrets`, `cloud_git`, `never the shipping route`, `--require-tip` — *These are the runner-only rules: the one-verdict report, the five-minute shell, the sandbox reset, the single browser, the secrets route, the real git tool, the live path and the…*
+- `FREEBUFF.md` must contain `prompts/master_system_prompt.md`, `AGENTS.md`, `npm run rules:load` — *The page is reached only through `AGENTS.md` §1, so it has to send the session back to the three binding documents and the command that loads them.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the eight pinned runner lines in `FREEBUFF.md` first, then the shared non-negotiables, copied from `AGENTS.md` rather than paraphrased.
+2. Keep the row in `docs/agent/AGENT_READING_MAP.md` §2 stating the page's measured bytes and that it is reached through a pointer, not auto-loaded.
+3. Run `npm run rules:load`, `npm run regen:ledgers`, `npm run verify:agent-config` and `npm run verify:prompts` after any edit here.

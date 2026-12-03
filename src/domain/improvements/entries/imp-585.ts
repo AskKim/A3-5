@@ -18,14 +18,11 @@
  * how one bad landing became three, and how the dev HMR stub, `deepLinkRouteNotice.ts`, their tests
  * and `docs/agent/BROWSER_GATES_ROOTLESS.md` kept landing and then disappearing.
  *
- * `scripts/verify-merge-integrity.ts` reads `scripts/merge-integrity.json` and checks four legs: every
+ * `scripts/verify-merge-integrity.ts` reads `scripts/merge-integrity.json` and checks two legs: every
  * `mustExist` path is in the tree (history-free, so it runs in CI's shallow checkout and turns the
- * landing red immediately); no merge reachable from `origin/main` after `cutoff` deleted a path
+ * landing red immediately), and no merge reachable from `origin/main` after `cutoff` deleted a path
  * its other side still had — a path absent from the merge base was removed on purpose, and
- * `ignorePathPrefixes` keeps the `docs/plans/` lifecycle out of that leg; no merge kept one parent's
- * whole tree while the other differed; and no normal merge resolved a file back to its merge-base
- * blob while the other side had changed it, which is how `f437cb5d` reverted `moduleHiderIds.ts` and
- * `b75e9f07` reverted 14 files. An `allowedDrops` entry is
+ * `ignorePathPrefixes` keeps the `docs/plans/` lifecycle out of that leg. An `allowedDrops` entry is
  * `{merge, paths, reason}` and excuses only the paths it names \u2014 any other drop or still-stale file
  * in the same merge fails on its own; an entry that stops matching a dropping merge fails the gate. The
  * build only answers the history leg where history exists, so a shallow clone prints `SKIP` instead
@@ -33,6 +30,15 @@
  * `VITE_HMR_CLIENT_STUB_SOURCE`, tested as a string), startup hydration names a refused `?route=`
  * through `explainUnavailableRouteHint`, and `docs/agent/MERGE_INTEGRITY.md` carries the full account.
  * The guard's first run found a live drop in main's own tip and two in this branch's re-merges.
+ *
+ * A third check covers the quieter half: a merge does not have to copy a whole tree to lose work, it
+ * can keep its own copy of a single file the other side changed, and nothing shows it \u2014 the file
+ * still exists, so no delete diff names it and `git log -- <path>` stays silent while the stale copy
+ * carries forward. For every merge since `cutoff`, a path that changed on one side only since the
+ * merge base must match that side's blob in the merge; `regeneratedPaths` and every `merge=ours` file
+ * are exempt because a merge rebuilds those. Five historical landings (`b75e9f07`, `5d146ca9`,
+ * `8e0f3df0`, `8e7d8c39`, `1787368d`) were still holding 20 such paths, now recorded in
+ * `allowedDrops` as losses this run does not repair rather than as wanted rollbacks.
  */
 import type { ImprovementEntry } from '../types';
 
@@ -76,8 +82,12 @@ export const IMP_585: ImprovementEntry = {
       requiredSubstrings: ['allowedDrops', 'ignorePathPrefixes', 'merge-base', 'excuses the paths it names'],
     },
     {
+      filePath: 'scripts/verify-merge-integrity.ts',
+      requiredSubstrings: ['notCarriedFrom', 'regeneratedPaths'],
+    },
+    {
       filePath: 'scripts/merge-integrity.json',
-      requiredSubstrings: ['mustExist', 'docs/agent/BROWSER_GATES_ROOTLESS.md'],
+      requiredSubstrings: ['mustExist', 'docs/agent/BROWSER_GATES_ROOTLESS.md', 'regeneratedPaths'],
     },
     {
       filePath: 'vite.config.ts',

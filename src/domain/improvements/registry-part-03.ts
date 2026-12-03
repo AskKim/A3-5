@@ -673,7 +673,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['externalOcrPreview', 'onClearExternalOcrPreview'],
       },
       {
-        filePath: 'src/components/ImportExportHubScreen.tsx',
+        filePath: 'src/components/hub/HubImportsPanel.tsx',
         requiredSubstrings: ['<PedigreeOcrScannerPanel', 'stagedOcrPreview'],
       },
     ],
@@ -948,8 +948,11 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
           'ClientCrmScreen',
           'generateSalesAgreementHtml',
           'evaluateCrmFollowUpReminders',
-          'findWaitlistMatches',
         ],
+      },
+      {
+        filePath: 'src/components/client-crm/WaitlistTab.tsx',
+        requiredSubstrings: ['findWaitlistMatches', 'Promote to Hold'],
       },
       {
         filePath: 'src/components/routes/crm.tsx',

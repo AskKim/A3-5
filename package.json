@@ -64,6 +64,7 @@
     "verify:browser-floor": "tsx scripts/verify-browser-floor.ts",
     "verify:reflow": "tsx scripts/verify-reflow.ts",
     "verify:reflow-browser": "tsx scripts/verify-reflow-browser.ts",
+    "verify:click-through": "tsx scripts/click-through-browser.ts",
     "verify:sweep-hygiene": "tsx scripts/verify-sweep-hygiene.ts",
     "verify:pages-publication": "tsx scripts/verify-pages-publication.ts",
     "verify:silent-catches": "tsx scripts/verify-silent-catches.ts",

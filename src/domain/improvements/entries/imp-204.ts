@@ -28,7 +28,7 @@ export const IMP_204: ImprovementEntry = {
     {
       filePath: 'src/storage/__tests__/quotaRecovery.test.ts',
       requiredSubstrings: [
-        'purges the temp hook and the fallback snapshot before retrying a failed primary write',
+        'purges the temp hook and retries before deleting the fallback snapshot once the primary commits',
         'keeps the fallback snapshot when the failed write was not the primary database',
         'propagates a mid-transaction abort that is not a quota error without touching caches',
         'retries a signal-carrying request that throws TypeError without the signal',

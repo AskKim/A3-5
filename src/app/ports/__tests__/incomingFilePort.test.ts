@@ -16,6 +16,7 @@ import {
   getIncomingFilePort,
   installWebFileLaunchConsumer,
   nativeIncomingFilePort,
+  readNativeIncomingFileBytes,
   resetIncomingFilePort,
   setIncomingFilePort,
   webIncomingFilePort,
@@ -182,6 +183,27 @@ describe('share intake notices from the service worker', () => {
     );
   });
 
+  it('records a refused foreign-origin share without collecting the inbox', () => {
+    const open = vi.fn(async () => emptyCache());
+    vi.stubGlobal('caches', { open });
+
+    const handled = applyShareIntakeNotice({
+      type: SHARE_INTAKE_MESSAGE_TYPE,
+      result: { status: 'rejected', reason: 'foreign-origin' },
+    });
+
+    expect(handled).toBe(true);
+    expect(vi.mocked(logDiagnosticEvent)).toHaveBeenCalledWith(
+      expect.objectContaining({
+        level: 'warn',
+        message:
+          'Share intake: A share from another site was refused; only this device and app can share files',
+      })
+    );
+    // Nothing was parked for this notice, and a refusal must never start the delivery pass.
+    expect(open).not.toHaveBeenCalled();
+  });
+
   it('ignores a message it did not build itself', () => {
     expect(applyShareIntakeNotice({ type: 'SKIP_WAITING' })).toBe(false);
     expect(
@@ -321,5 +343,59 @@ describe('web file launch port', () => {
         message: 'An incoming file could not be decoded and was dropped',
       })
     );
+  });
+});
+
+describe('native incoming file size ceiling', () => {
+  const encoded = 'YWJj'; // "abc" — three bytes, four base64 characters
+  const envelope = (extra: Record<string, unknown> = {}) => ({
+    filename: 'herd.json',
+    mimeType: 'application/json',
+    source: 'share' as const,
+    base64Data: encoded,
+    ...extra,
+  });
+
+  it('decodes a payload exactly at the ceiling', () => {
+    const bytes = readNativeIncomingFileBytes(envelope(), encoded.length);
+
+    expect(bytes && Array.from(bytes)).toEqual([97, 98, 99]);
+  });
+
+  it('refuses an over-limit payload before the decoder runs', () => {
+    const atobSpy = vi.fn(() => 'abcd');
+    vi.stubGlobal('atob', atobSpy);
+
+    const bytes = readNativeIncomingFileBytes(
+      envelope({ base64Data: 'YWJjZA==' }),
+      encoded.length
+    );
+
+    expect(bytes).toBeNull();
+    expect(atobSpy).not.toHaveBeenCalled();
+    expect(logDiagnosticEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({ level: 'warn', message: expect.stringContaining('larger than the import limit') })
+    );
+  });
+
+  it('refuses an oversized declared payload without decoding anything', () => {
+    const atobSpy = vi.fn(() => 'abcd');
+    vi.stubGlobal('atob', atobSpy);
+
+    const bytes = readNativeIncomingFileBytes(
+      envelope({ base64Data: 'YWJjZA==', sizeBytes: 1_000_000_000_000 }),
+      encoded.length
+    );
+
+    expect(bytes).toBeNull();
+    expect(atobSpy).not.toHaveBeenCalled();
+  });
+
+  it('uses the bridge ceiling by default for the real port', () => {
+    const atobSpy = vi.fn(() => 'abc');
+    vi.stubGlobal('atob', atobSpy);
+
+    expect(nativeIncomingFilePort.readBytes(envelope())).toEqual(new Uint8Array([97, 98, 99]));
+    expect(atobSpy).toHaveBeenCalledTimes(1);
   });
 });

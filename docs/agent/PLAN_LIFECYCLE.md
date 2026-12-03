@@ -46,14 +46,27 @@ the parent off, the chat is still doing that work, just in a second file.
 
 ## Labels
 
-`c` plus the first six hex characters of the chat id (`c76027a`), so two chats are distinguishable
-without prose; a project-level holder may use a plain kebab slug (`platform-capabilities`). The label
-is 2–24 chars of `a-z`, `0-9`, `-`. One label per file; unrelated files may share one.
+A chat holds as `c` plus the first six hex characters of its chat id (`c76027a`) — the same six hex
+as its `freebuff/<chat id>` branch, so a hold always maps to exactly one branch. `plans:claim` accepts
+the label, the six hex or the full 32-hex id and normalises them all to that form, and it refuses a
+`c<hex6>` that is not the branch it is running on.
+
+A project-level holder — something that is not a chat — may hold under a plain kebab slug
+(`platform-capabilities`) and must say so with `--project-holder`; the claim records `kind: project`
+so the gate can tell the two apart. Without that flag a new hold cannot use a slug.
+
+The label is 2–24 chars of `a-z`, `0-9`, `-`. One label per file; unrelated files may share one.
+
+Holds written before this rule keep their slug until `release` and are recorded as `kind: legacy` on
+renewal: `verify:plans` reports them as `LEGACY-LABEL` instead of failing, so no chat is stranded
+mid-run, and no new hold can be created that is not traceable to a branch. Any label, slug included,
+releases and touches its own hold; a claim whose plan file was already finished and deleted is
+released the same way, which removes the claim and says the file was gone.
 
 ## What `verify:plans` owns
 
-It fails on a malformed label, on a `held_by:` with no claim file, on a claim and marker naming
-different chats, on a claim whose plan is finished or gone, on a hold left on a file with no open
+It fails on a malformed label, on a chat label that disagrees with its claim's branch, on a
+`held_by:` with no claim file, on a claim and marker naming different chats, on a claim whose plan is finished or gone, on a hold left on a file with no open
 steps, and on a secondary claim whose parent is not live under the same label.
 
 The marker and its claim are two files, so a merge can leave them naming different chats.

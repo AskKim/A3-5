@@ -1,0 +1,11 @@
+goal: Close the last way round the claim protocol's traceability rule — a chat-shaped label with the optional `kind` left off — and record this cycle's rescan.
+held_by: ca8c2a4
+status:
+  - [DONE] rescan | plan-claim CLI ownership/refusal paths, claim parsing, calendar title parsing, calendar-event matching (archive, tattoo fallback, cross-species, sex-swapped order) and the species-code reader/writer all re-proved at 8f7e84dc; one hole found
+  - [TODO] src/domain/planClaims.ts | a c<six hex> label needs a matching chat branch whatever `kind` says, with slug labels (the live legacy holds) still accepted
+  - [TODO] src/domain/__tests__/planClaims.test.ts | red-then-green witness, and a default fixture shaped like a real claim
+  - [TODO] docs/agent/SWEEP_ALREADY_RULED_OUT.md | rescan row at 8f7e84dc with what was re-proved clean and the one hole
+  - [TODO] landing | entries, page, renders and this plan's deletion in one commit
+constraints:
+  - The rule is additive and must keep every live claim on main valid — `handoff-coverage-gaps-10` (c41d21c) carries its branch, the two slug holds do not need one.
+  - No gate is loosened; the parser gets stricter and the fixtures get honest.
