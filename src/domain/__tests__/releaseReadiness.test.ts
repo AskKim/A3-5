@@ -96,7 +96,9 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
   it('renders the app version from the canonical constant instead of a typed literal', () => {
     const surfaces: ReadonlyArray<[string, string]> = [
       ['src/components/AboutModal.tsx', 'CURRENT_APP_VERSION'],
-      ['src/components/SettingsAndSyncScreen.tsx', 'PEDIGREE_APP_CONFIG.metadata.appVersion'],
+      // The settings split moved the rendered version into this panel; the pin follows the surface
+      // that draws it, so a typed literal cannot come back in the file the owner actually reads.
+      ['src/components/settings-sync/SettingsOverviewPanel.tsx', 'PEDIGREE_APP_CONFIG.metadata.appVersion'],
     ];
     for (const [relativePath, requiredToken] of surfaces) {
       const source = fs.readFileSync(path.join(ROOT_DIR, relativePath), 'utf8');
