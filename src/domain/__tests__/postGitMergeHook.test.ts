@@ -17,11 +17,26 @@
 import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const HOOK = join(process.cwd(), 'scripts/post-git-merge.sh');
-const RENDERED = ['IMPROVEMENTS.md', 'PROMPT_CHANGES.md', 'MODULES.md', 'EXTRACTION_INVENTORY.md', 'KNOWLEDGE_BASE.md'];
+const RENDERED = [
+  'IMPROVEMENTS.md',
+  'PROMPT_CHANGES.md',
+  'MODULES.md',
+  'EXTRACTION_INVENTORY.md',
+  'KNOWLEDGE_BASE.md',
+  'docs/HUMAN_ACK.md',
+];
+
+/** Write every rendered file, creating the directory a nested one needs. */
+function writeRenders(dir: string, body: string): void {
+  for (const file of RENDERED) {
+    mkdirSync(dirname(join(dir, file)), { recursive: true });
+    writeFileSync(join(dir, file), body);
+  }
+}
 
 /** A throwaway repository holding the real hook and nothing else. */
 function fixture(): string {
@@ -76,9 +91,10 @@ describe('post-merge renderer', () => {
   it('stages the fresh renders with --stage so the commit cannot carry the old ones', () => {
     const dir = fixture();
     mkdirSync(join(dir, 'node_modules'));
-    for (const file of RENDERED) writeFileSync(join(dir, file), '# fresh render\n');
+    writeRenders(dir, '# fresh render\n');
     const bin = stubBin(dir, 'npm', 'exit 0');
-    const result = run(dir, ['--stage'], `${bin}:${stubNpx(dir, 'exit 0')}`);
+    const node = stubBin(dir, 'node', 'exit 0');
+    const result = run(dir, ['--stage'], `${bin}:${node}:${stubNpx(dir, 'exit 0')}`);
     expect(result.status, result.stderr).toBe(0);
     const staged = spawnSync('git', ['diff', '--cached', '--name-only'], {
       cwd: dir,
@@ -90,9 +106,9 @@ describe('post-merge renderer', () => {
   it('rebuilds the knowledge base, so a merge cannot land it stale', () => {
     const dir = fixture();
     mkdirSync(join(dir, 'node_modules'));
-    for (const file of RENDERED) writeFileSync(join(dir, file), '# stale render\n');
+    writeRenders(dir, '# stale render\n');
     const log = join(dir, 'renders.log');
-    const bin = stubBin(
+    const npm = stubBin(
       dir,
       'npm',
       [
@@ -103,12 +119,20 @@ describe('post-merge renderer', () => {
         'exit 0',
       ].join('\n')
     );
-    const result = run(dir, ['--stage'], `${bin}:${stubNpx(dir, 'exit 0')}`);
+    const node = stubBin(
+      dir,
+      'node',
+      [`echo "$@" >> ${log}`, 'mkdir -p docs', "echo '# fresh owner checks' > docs/HUMAN_ACK.md", 'exit 0'].join('\n')
+    );
+    const result = run(dir, ['--stage'], `${npm}:${node}:${stubNpx(dir, 'exit 0')}`);
     expect(result.status, result.stderr).toBe(0);
     // The hook must ask for the knowledge render: `verify:knowledge-base` is the gate a merge kept
-    // turning red because this script rebuilt the other four rendered files and not this one.
+    // turning red because this script rebuilt the other rendered files and not this one.
     const logText = existsSync(log) ? readFileSync(log, 'utf8') : '';
-    expect(logText, 'the merge renderer never asked for knowledge:write').toContain('knowledge:write');
+    expect(logText, 'the merge renderer never asked for a knowledge-base render').toContain(
+      'knowledge:write'
+    );
+    expect(logText, 'the merge renderer never asked for an owner-check render').toContain('human-ack.mjs');
     expect(existsSync(join(dir, 'KNOWLEDGE_BASE.md'))).toBe(true);
     const staged = spawnSync('git', ['diff', '--cached', '--name-only'], { cwd: dir, encoding: 'utf8' });
     expect(staged.stdout).toContain('KNOWLEDGE_BASE.md');
