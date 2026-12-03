@@ -53,7 +53,7 @@ describe('parseIcsEvents', () => {
 
   it('keeps a local date-time as the wall clock it states', () => {
     const events = parseIcsEvents(
-      wrap(['BEGIN:VEVENT', 'SUMMARY:Schedule check', 'DTSTART:20261203T090000', 'END:VEVENT'].join('\n'))
+      wrap(['BEGIN:VEVENT', 'SUMMARY:Spring check', 'DTSTART:20261203T090000', 'END:VEVENT'].join('\n'))
     );
     expect(events[0].startIso).toBe('2026-12-03T09:00:00');
   });
