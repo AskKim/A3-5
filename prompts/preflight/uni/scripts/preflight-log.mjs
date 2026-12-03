@@ -116,13 +116,23 @@ if (args.includes('--plan')) {
   const steps = manifestSteps();
   const retired = new Set(retiredStepIds(state ?? {}));
   const { ordered, remaining } = planSteps(state, steps, planPlatform, retired);
+  // A plan is read-only, so it reports a foreign ledger instead of refusing: the caller needs to
+  // know before it logs the first step, and the first logged step is where the refusal lives.
+  const thisBranch = getArg('--branch') ?? currentBranch();
+  const stateBranch = state?.active_branch ?? null;
+  const branchMismatch = Boolean(stateBranch && thisBranch && stateBranch !== thisBranch);
   console.log(
     JSON.stringify(
       {
         ok: true,
         read_only: true,
         platform: planPlatform,
-        branch: state?.active_branch ?? null,
+        branch: stateBranch,
+        current_branch: thisBranch,
+        branch_mismatch: branchMismatch,
+        adopt_hint: branchMismatch
+          ? `docs/handoff-state.json belongs to ${stateBranch}; this run is ${thisBranch}. Logging a step here refuses until you pass --adopt, and the other run's history stays in the file.`
+          : null,
         version: state?.target_version ?? null,
         next: remaining[0]
           ? {
@@ -241,6 +251,26 @@ if (existsSync(lockPath)) {
   unlinkSync(lockPath);
 }
 
+// A ledger stamped for another branch is that run's record. Re-pointing it silently is how one
+// run's Phase A gets resumed by a different branch, so adopting it has to be said out loud.
+{
+  const plannedBranch = getArg('--branch') ?? currentBranch();
+  let stamped = null;
+  try {
+    stamped = JSON.parse(readFileSync(statePath, 'utf8')).active_branch ?? null;
+  } catch {
+    // No ledger yet, or unreadable: nothing to protect.
+  }
+  if (stamped && plannedBranch && stamped !== plannedBranch && !args.includes('--adopt')) {
+    console.error(
+      `STATE_BRANCH_MISMATCH: docs/handoff-state.json is stamped for ${stamped}, and this run is ${plannedBranch}. ` +
+        "That file is another run's record: re-pointing it would file this branch's steps under it and reset the other run's phase statuses. " +
+        'Finish on its branch, or pass --adopt to start a fresh record here — the other history stays in the file and in its branch.'
+    );
+    process.exit(1);
+  }
+}
+
 writeFileSync(lockPath, String(process.pid), 'utf8');
 try {
   let head = 'sandbox-uncommitted';
@@ -293,7 +323,11 @@ try {
     state.antigravity_status = 'pending';
     state.antigravity_completed_at = null;
     state.last_error = null;
-    console.log(`PHASE_REARMED [${branch} @ ${versionTag}]: phase statuses reset for this run.`);
+    console.log(
+      `PHASE_REARMED [${branch} @ ${versionTag}]: phase statuses reset for this run${
+        args.includes('--adopt') ? ', adopted from the branch it was stamped for' : ''
+      }.`
+    );
   }
 
   const entry = {
