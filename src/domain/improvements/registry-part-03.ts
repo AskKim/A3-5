@@ -611,7 +611,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         ],
       },
       {
-        filePath: 'src/components/FeedLedgerScreen.tsx',
+        filePath: 'src/components/feed-ledger/useFeedLedgerBindings.tsx',
         requiredSubstrings: [
           'FeedLedgerScreen',
           'captureFeedTagWithPreCompressionOcr',

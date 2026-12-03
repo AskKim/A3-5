@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (569)
+## Logged Improvements (570)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3608,4 +3608,10 @@ Status:     active
 Id:         IMP-604
 Why:        A chat that wants a plan without being traced to its branch simply omits one optional field, and the gate agrees — so the hold that was supposed to map to exactly one branch maps to none, and the next collision is unexplained.
 Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `src/domain/improvements/claims/IMP-604.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — The Feed Ledger Screen Is A Composition Shell Over Named Panels
+Id:         IMP-606
+Why:        The decomposition row listed FeedLedgerScreen as the largest remaining surface with its sections already delimited by comments and its tab guards, so splitting at those seams was the same shape as the console, settings, hub and judge…
+Changed:    `src/components/FeedLedgerScreen.tsx`, `src/components/feed-ledger/FeedLedgerHeader.tsx`, `src/components/feed-ledger/FeedLedgerInventoryTab.tsx`, `src/components/feed-ledger/FeedLedgerAllocationsTab.tsx`, `src/components/feed-ledger/FeedLedgerBiosecurityTab.tsx`, `src/components/feed-ledger/FeedLedgerBatchModal.tsx`, `src/components/feed-ledger/FeedLedgerTagPhotoLightbox.tsx`, `src/components/feed-ledger/feedLedgerTypes.ts`, `src/components/feed-ledger/useFeedLedgerBindings.tsx`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-606.json`, `src/domain/improvements/entries/imp-602.ts`, `src/domain/improvements/prose/imp-602.ts`, `IMPROVEMENTS.md`
 Status:     active
