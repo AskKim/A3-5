@@ -29,7 +29,7 @@ wins for the work and this page is the bug — fix the page.
   `plans:claim -- claim` will adopt it; `WORKED-UNCLAIMED` means it was edited inside the window with
   no claim, so read that plan's recent commits before you re-solve its rows.
 - **quiet** — a hold whose heartbeat is older than 8 hours. It appears on its own `QUIET` line, is
-  scored free, and is adopted by the next `claim`. Nothing is quiet on the tip this page was written at.
+  scored free, and is adopted by the next `claim`. One plan is quiet on the tip this page was written at — `handoff-coverage-close`, §3.1.
 
 **What only the owner can do** is in §5 of the developer half — real-account proofs, the licence and
 release gate for V4, and the two Antigravity-only plans nobody else may execute. Do not decide those
@@ -38,13 +38,13 @@ inside a coding run.
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Provenance.** The ledger was read on 2026-12-03 on the tip this page lands with, with `npm run verify:plans` and
-`npm run plans:claim -- list`: **8 open plan files, 47 open rows, 3 held, 1 quiet**, measured at
-`b5ce9ea2`. The ledger moves under sibling landings — seven plans closed and seven opened while this
+`npm run plans:claim -- list`: **7 open plan files, 41 open rows, 0 held, 1 quiet**, measured at
+`a846c6d2`. The ledger moves under sibling landings — seven plans closed and seven opened while this
 page was being written — so re-run the three commands below before trusting a count; a later tip
 invalidates the counts, not the commands. Every "present on
 `main`" claim below was checked against that tree with `grep`, `wc -l`, `test -e`, `git log
 --diff-filter=A` or a test run, and the evidence is quoted with the item. Gates at that tip:
-`verify:gates` PASS; `verify:coverage` PASS (473 files, 4,587 tests, floors held); `build`,
+`verify:gates` PASS; `verify:coverage` PASS (475 files, 4,600 tests, floors held); `build`,
 `verify:chunks` and `verify:hidden-omission` PASS — all re-run for this page's landing, and every path
 claim below was checked against that tree. Re-measure before quoting a number
 from this page — a later tip invalidates the figures, not the commands.
@@ -67,24 +67,34 @@ when behaviour or a rule changed.
 
 ---
 
-## 1. Held plans — another chat owns these
+## 1. Holds — none live at this tip, one quiet
 
-Claim ages are from `plans:claim -- list` at the base commit. Do not claim, edit or tick a held plan;
-the holder touches its heartbeat, and releases or finishes it. Exception: §1.1 is the importer plan
-handed off on 2026-12-03 — its claim is released, so it is free to claim and is kept here only until
-the page's next refresh.
+No plan file carries a live `held_by:` on the tip this page lands with. `plans:claim -- list` reports
+seven free plan files and one claim: `handoff-coverage-close`, under the legacy label `20b18cc`, whose
+heartbeat is outside the 8-hour window — the quiet hold in §3.1, which the next `claim` adopts.
 
-| Plan | Holder | Heartbeat | Open rows |
-| --- | --- | --- | --- |
-| `handoff-coverage-gaps-10` | `c41d21c` | 1.7h | 8 |
-| `handoff-component-decomposition` | `c7808f7` | 1.6h | 1 |
+The two plans this section named at the base read are finished and deleted, with their claims, by their
+own holders: `handoff-coverage-gaps-10` at `4b7574df` and `handoff-component-decomposition` at
+`22d079d6`. §4 records what of the tree still bears on them. The importer plan that was handed off here
+now leads §2 as the one ordinary agent-takeable plan.
 
-### 1.1 `handoff-calendar-import` — bring a keeper's calendar into the record book (**free**, handed off)
+## 2. Open plans — free to claim
+
+Six of the seven plan files are free, one per subsection below; the seventh is the quiet hold in §3.
+Three are `WORKED-UNCLAIMED` — edited inside the 8-hour window with no claim file
+(`handoff-calendar-import`, `handoff-hosted-servers`, `handoff-antigravity-structural-debt`) — so read a
+plan's recent commits before re-solving a row, and claim it first. §2.1 is ordinary agent work; §2.2 and
+§2.3 are platform-locked, §2.4 and §2.5 are owner-side, §2.6 waits on the owner's deployment call.
+
+### 2.1 `handoff-calendar-import` — bring a keeper's calendar into the record book
 
 Goal: species codes, an `.ics` read-in, and a review that shows what matched before anything is
 written. Four rows are left; the settings, reader, matching grammar and review dialog are `[DONE]`.
-**Released 2026-12-03 with `--reason handed-off`:** the claim file and `held_by:` are gone, so any
-chat may claim it; it stays under this heading only until the page's next refresh.
+**Free:** the 2026-12-03 `--reason handed-off` release left no claim file and no `held_by:`, so claim it
+with the command in its own `constraints:` block before editing a row. All four rows still fail their
+own "why open" test at this tip, re-measured here: `logBreedingWithCascade` 0 in
+`CalendarImportModal.tsx`, `CalendarImport` 0 in `hub/HubImportsPanel.tsx`, and `speciesCode` /
+`calendarImport` 0 in `SpeciesEditorModal.tsx`.
 
 **Row `apply` — create breeding records from confirmed rows.**
 - *What:* the review dialog shows matches but confirming a row still writes nothing.
@@ -141,78 +151,7 @@ chat may claim it; it stays under this heading only until the page's next refres
 - *Done when:* the hub card opens the same review, with the same no-write-until-confirmed rule, and
   the export beside it is unchanged.
 
-### 1.2 `handoff-coverage-gaps-10` — eight more coverage surfaces
-
-Held by `c41d21c` (1.7h), eight rows, one per file. Like the plan it succeeds, it adds tests only and
-changes no production file. The plan's figures come from its own report on `5976cc60`, so they are a
-starting point to re-measure, not a target to copy:
-
-| Row (target) | Plan's measure (lines / branches) | Test file the row adds |
-| --- | --- | --- |
-| `src/domain/importers/universalPedigreeImporter.ts` | 89.89% / 71.11%, 56 dark lines | `src/domain/__tests__/universalPedigreeImporterResiduals.test.ts` |
-| `src/engine/codecs/archiveAndCsvUtils.ts` | 87.07% / 81.68%, 42 dark | `src/engine/__tests__/archiveAndCsvUtilsRefusals.test.ts` |
-| `src/domain/backupArchive.ts` | 89.28% / 77.27%, 45 dark | `src/domain/__tests__/backupArchiveGuards.test.ts` |
-| `src/storage/crashLogger.ts` | 92.59% / 79.87%, 45 dark | `src/storage/__tests__/crashLoggerCorruptState.test.ts` |
-| `src/storage/localSyncChannels.ts` | 90.76% / 79.09%, 53 dark | `src/storage/__tests__/localSyncChannelsResiduals.test.ts` |
-| `src/engine/storage/sqliteWasmStorageAdapter.ts` | 72.94% / 51.92%, 46 dark | `src/engine/storage/__tests__/sqliteWasmStorageAdapterBranches.test.ts` |
-| `src/utils/canvasUtils.ts` | 41.42% / 36.36%, 41 dark | `src/utils/__tests__/canvasUtilsBranches.test.ts` |
-| `src/utils/useVirtualWindow.ts` | 72.28% / 61.81%, 51 dark | `src/utils/__tests__/useVirtualWindowBranches.test.ts` |
-
-- *What:* close the arms each row names — the nested-ZIP payload and degenerate Evans table, the
-  entry-count and total-byte refusals, the backup size guard and its injected writer fault, corrupt
-  stored crash-log state, the delta/permission/conflict/pause arms, the SQLite WASM open/migrate/read
-  arms, the canvas resize/encode/failure arms, and the virtual-window overscan/clamp/resize arms.
-- *Why open:* none of the eight test files exists yet, so every row's dark lines are still dark.
-- *Next action (holder):* one row per landing, in the plan's order — universal-import residuals, then
-  the archive refusals, then the persistence and utility rows — with a cheap deterministic fixture
-  (synthetic many-entry archive, a size-reporting handle, an injected writer fault, corrupt stored
-  JSON) rather than an awkward one.
-- *Files:* the eight targets above and the eight named test files.
-- *Commands:* `npx vitest run <the row's test file>`, then `npm run verify:coverage` (the only coverage
-  gate) and the full landing set.
-- *Done when:* each row's test drives the named public surface with real input, asserts the animals,
-  refusal reason, archive bytes, dimensions or window a keeper or caller observes, the file's measured
-  coverage rises, no floor/include/exclusion moved, and no snapshot-only or private-helper assertion
-  was added.
-- *Blocker:* none — held.
-
-### 1.3 `handoff-component-decomposition` — the much-larger-than-1,000 cluster
-
-One row is left, and it is a queue rather than a single edit: `much-larger-than-1,000 cluster`.
-Everything else in the plan is `[DONE]` with byte-identical render dumps recorded in the row.
-
-- *What:* split the remaining largest files, one slice per landing, largest-and-safest first.
-- *Why open:* at this page's base commit three components are still over 2,000 lines and
-  `android-wrapper/…/MainActivity.kt` is still 961:
-  `src/components/ExternalImporterPanel.tsx` 2,243, `DiagnosticsAndSupportPanel.tsx` 2,043,
-  `AnimalEditorModal.tsx` 2,001. The four screens this row used to name (`ClientCrmScreen` 2,669,
-  `FeedLedgerScreen` 2,558, `PedigreeScreen` 2,470, `BreedingScreen` 2,391) were split into named
-  panels by IMP-606–608 and no longer qualify. The row's own `next_action` is stale: it names
-  `SettingsAndSyncScreen 3,042` as next, and that screen is 476 lines on this tip, so its split has
-  already landed; it also counts `MainActivity.kt` as 918 lines, and the file is 961.
-- *Next action:* take the largest remaining file, delete dead exports first (pure deletion slices),
-  then move one render region or hook family per commit, keeping state and handlers in the screen
-  exactly as the closed rows do; record the new line count and the render-dump hash in the row.
-- *Files:* whichever of the three above is in hand, plus the new module under
-  `src/components/<area>/`; `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt`
-  (961 lines) when the Kotlin wrapper is taken, which needs a JDK-17 build check rather than a render
-  dump.
-- *Commands:* per slice `npm run verify:gates`, `npm run build`, `npm run verify:chunks`,
-  `npm run verify:hidden-omission`; the area's render suite under `src/components/__tests__/`.
-- *Done when:* each slice lands green with a byte-identical render dump against a worktree at the
-  merge base (clock frozen, `crypto.randomUUID` seeded, nothing normalised), the screen keeps every
-  hook, handler, lock and dialog ref it had, one IMP entry per slice, and the row closes when the three
-  files and `MainActivity.kt` are split.
-- *Blocker:* none — held by `c7808f7` (0.7h); the holder is on it.
-
-## 2. Open plans — unclaimed on the base commit
-
-The plans below are free — four at the base read, plus `handoff-calendar-import` (released with
-`--reason handed-off` on 2026-12-03) and `handoff-hosted-servers` (added the same day). Two are
-`WORKED-UNCLAIMED` — edited inside the 8-hour window with no claim file — so read their recent
-commits before re-solving a row, and claim (or confirm abandoned) first.
-
-### 2.1 `handoff-antigravity-structural-debt` — 12 rows (**Antigravity only**)
+### 2.2 `handoff-antigravity-structural-debt` — 12 rows (**Antigravity only**)
 
 The plan's first constraint binds: *"Antigravity AI only. No other coding platform (Freebuff, Codex,
 Claude, Cursor, Copilot, Gemini or AI Studio, Windsurf, Cline, Roo, Aider) may claim, adopt, split or
@@ -385,7 +324,7 @@ green before the next opens.
 - *Done when:* the count can be re-derived by a command, every extraction is behaviour byte-identical
   against a worktree, the count is recorded after each landing, and no commit bundles two bodies.
 
-### 2.2 `handoff-antigravity-verify-coverage` — 8 rows (**Antigravity only**)
+### 2.3 `handoff-antigravity-verify-coverage` — 8 rows (**Antigravity only**)
 
 Same Antigravity-only constraint; free, no claim, no claim file by design. Its premise has moved: the
 plan exists because a previous run stopped before `verify:coverage`, and coverage is **green** at this
@@ -416,7 +355,7 @@ main"), so with no failure there is nothing to fix.
   landing commit says why.
 - *Blocker:* none for the close-out; **platform-locked** — only an Antigravity run may execute it.
 
-### 2.3 `handoff-oauth` — 2 rows (**owner-account blocked**)
+### 2.4 `handoff-oauth` — 2 rows (**owner-account blocked**)
 
 Both rows are real-account proofs an agent sandbox cannot run: no account, no credential, no second
 device. `verified:` records the transports' suites as green and the proofs as owner-side.
@@ -433,7 +372,7 @@ device. `verified:` records the transports' suites as green and the proofs as ow
   records is a defect to fix.
 - *Blocker:* owner — needs real Google and Microsoft accounts and two devices.
 
-### 2.4 `handoff-v4-engine-extraction` — 8 rows (**release-gated, owner decisions**)
+### 2.5 `handoff-v4-engine-extraction` — 8 rows (**release-gated, owner decisions**)
 
 The plan is explicitly post-`0.1.0-alpha.3`: *"Do not start while 0.1.0-alpha.3 is unreleased."* The
 tree is still on `0.1.0-alpha.3` (`package.json`), so this is not startable yet. Recorded so the
@@ -478,7 +417,7 @@ are green (the plan's own constraint), plus its own condition:
   render, and the landing set is green.
 - *Blocker:* the alpha.3 release (owner procedure) and, for M6, the licence and repository decisions.
 
-### 2.5 `handoff-hosted-servers` — the site's preview and production servers (**owner approval**, not code)
+### 2.6 `handoff-hosted-servers` — the site's preview and production servers (**owner approval**, not code)
 
 The two Freebuff Sites environments of project `ab3a665d-3756-4893-9df0-110e9418154b` are not serving
 this tree. The preview is **published but frozen** on the 2026-12-01 deployment — `/build.json` names
@@ -503,7 +442,7 @@ restore-checksum fix that landed as `1c5e16a8`.
   (`release`, `deploy-pages.yml`, the Pages source) stays untouched; no credential in the tree or
   chat; do not unpublish, delete or recreate the site to escape the refusal.
 - *Blocker:* owner — the replacement confirmation and the production publish authorization. An agent
-  can rebuild and stage, not replace either environment.
+  can rebuild and stage, not replace either environment. The live state above is the last recorded observation: `sites_inspect` is not available on this runner's backend, so it was not re-checked at this tip.
 
 ---
 
@@ -556,23 +495,33 @@ its holder's to edit. Each one means the plan reads staler than the tree does:
    were already present in the code when this audit read them (`knowledge:write` in the merge hook,
    `staleRenders()` refusing in the pre-merge check, the hook witness asserting it), and the base commit
    no longer carries the plan file or its claim — its holder finished the page refresh and closed it.
-3. **`handoff-component-decomposition`'s `next_action` is stale (now §1.3).** It names `SettingsAndSyncScreen
-   3,042` as next and counts "nine 2,000+ line components"; that screen is 476 lines at the tip, and only
-   three components are left over 2,000 (2,243 / 2,043 / 2,001) because the four screens it listed next
-   were split by IMP-606–608. Its `MainActivity.kt 918` is also stale — the file is 961. The live
-   remainder is the three files listed in §1.3 plus `MainActivity.kt`.
-4. **`handoff-antigravity-structural-debt` numbers drifted:** `rationales.ts` is 4,028 lines and `models.ts`
-   3,571 (plan says 3,858 and 3,568), and the silent-catch baseline is 93 files / 277 uncommented
-   catches (plan says 197). Re-measure before
-   quoting any of them.
-5. **`handoff-antigravity-verify-coverage`'s premise is satisfied:** coverage is green, so rows 2–7
-   have no failure to fix and only the close-out remains.
+3. **`handoff-coverage-gaps-10` and `handoff-component-decomposition` closed after this page's base
+   read**, each with its claim: `4b7574df` deleted the coverage plan "again after a merge re-added it",
+   and `22d079d6` closed the cluster row and deleted its handoff. Their rows were done, so §1.2 and §1.3
+   are gone from this page. What the tree shows at this tip: `ExternalImporterPanel.tsx` 2,243 → 44
+   lines and `DiagnosticsAndSupportPanel.tsx` 2,043 → 201, so the splits landed;
+   `AnimalEditorModal.tsx` is 2,001 and is the only `.tsx` still over 2,000, and `MainActivity.kt` is
+   961.
+4. **`handoff-antigravity-structural-debt` numbers drifted:** `rationales.ts` is 4,111 lines and
+   `models.ts` 3,571 (the plan says 3,858 and 3,568), `geneticsEngine.ts` is 2,723, and the silent-catch
+   baseline is 96 files / 280 uncommented catches (the plan says 197). Re-measured at this tip;
+   re-measure again before quoting any of them.
+5. **`handoff-antigravity-verify-coverage`'s premise is satisfied:** coverage is green (475 files,
+   4,600 tests at this tip), so rows 2–7 have no failure to fix and only the close-out remains.
 6. **`handoff-oauth` and `handoff-v4-engine-extraction` are not agent work at all** — one needs owner
    accounts, the other waits on the alpha.3 release and a licence decision. They are listed so a
    reader does not mistake "free" for "takeable".
+7. **`handoff-v4-engine-extraction` row 7 trips a freshness `ADVICE`.** It names
+   `src/engine/storage/sqliteOpfsVfsAdapter.ts`, which does not exist and which the row does not say it
+   creates; the plan's M3 row is the one that creates it (§6), so the advice is noise rather than a
+   stale path. Recorded here rather than re-worded, because the file is its own plan's, not this page's.
+8. **A merge can re-add a deleted plan file.** `4b7574df` is the second deletion of
+   `handoff-coverage-gaps-10.yaml`: a sibling merge resolved a conflict by keeping its older side, the
+   finished plan reappeared, and `verify:plans` fails a plan whose rows are all `[DONE]` while the file
+   exists. After a merge, check `git ls-files docs/plans` before reading the ledger.
 
 `npm run verify:plan-freshness` is the machine check behind point 4; it fails an open row that quotes a
-budget the tree contradicts and advises on stale test totals. It cannot see points 1–3, which is why
+budget the tree contradicts and advises on stale test totals. It cannot see points 1–3 or 8, which is why
 they live here.
 
 ---
@@ -586,7 +535,7 @@ Nothing below is an agent decision, and none of it should be silently resolved b
 | Google and Microsoft two-device AppFolder/AppRoot proofs | Needs real accounts and two devices; no agent environment has either | `handoff-oauth` |
 | Whether V4 work starts, and under which licence | The plan is post-`0.1.0-alpha.3` and publishing needs a licence call (AGPL-3.0-or-later today) plus new repos | `handoff-v4-engine-extraction` M6/M7 |
 | The alpha.3 release itself | Tags and the release workflow are the owner's procedure; agents stop at a green gate row | `docs/HOW_TO_CREATE_A_RELEASE.md` |
-| The two Antigravity-only plans: keep the platform lock, or open them to other platforms | Their own constraint forbids any other platform from claiming or executing them, and one is `WORKED-UNCLAIMED` (edited before the ledger read, no claim) | §2.1, §2.2 |
+| The two Antigravity-only plans: keep the platform lock, or open them to other platforms | Their own constraint forbids any other platform from claiming or executing them, and one is `WORKED-UNCLAIMED` (edited before the ledger read, no claim) | §2.2, §2.3 |
 | Four campaign-level calls recorded by the sweep handoff (conflict-supersede wording, CSV locale for a lone dot triplet, weight round-trip exactness, what a permission-less write 403 means) | Each changes visible behaviour for real records; the measured evidence and both directions are already written down | `docs/agent/SWEEP_ALREADY_RULED_OUT.md` § *Still open* |
 
 ---
@@ -594,7 +543,7 @@ Nothing below is an agent decision, and none of it should be silently resolved b
 ## 6. Re-verify this page's own claims
 
 ```bash
-npm run verify:plans                       # 8 open / 3 held / 1 quiet, measured at b5ce9ea2
+npm run verify:plans                       # 7 open / 0 held / 1 quiet, measured at a846c6d2
 npm run plans:claim -- list                # the holds and their ages
 npm run verify:plan-freshness              # open rows quoting numbers the tree contradicts
 npx vitest run \

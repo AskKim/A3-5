@@ -400,24 +400,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
       },
     ],
   },
-  {
-    id: 'agents',
-    title: 'What the agents are doing (not yours)',
-    intro:
-      'Listed so it cannot be mistaken for your queue. These are code and documentation jobs with a plan behind each; the register only points at them.',
-    tickable: false,
-    items: [
-      {
-        id: 'agents-component-decomposition',
-        title: 'Component decomposition — seven HIGH findings',
-        summary: 'The largest functions in the app are still single bodies: a 1,678-line hook, a 4,836-line dashboard screen, and five more.',
-        action: 'Nothing for you; the plan works through the largest and safest first.',
-        doneWhen: 'The plan closes.',
-        evidence: [{ path: 'docs/plans/handoff-component-decomposition.yaml', contains: 'generateSpeciesBinderHtml' }],
-        plan: 'docs/plans/handoff-component-decomposition.yaml',
-      },
-    ],
-  },
 ]);
 
 /** Every row, in display order. */

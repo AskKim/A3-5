@@ -11,7 +11,7 @@ generated logs to query instead of opening. It also says what you can safely ski
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-03
+**Last-Edited:** 2026-12-02
 
 The cheap route through this repository. Every file an assistant is *required* to read is listed in
 §1 with its measured cost, so "I did not read everything" stops being a reasonable shortcut. Nothing
@@ -27,7 +27,9 @@ here replaces the rules it points at — it says which rule lives where, and wha
 
 The real per-request cost of this route is the sum of the three — **68,959 B**, not `AGENTS.md`
 alone — and it is what a platform pays before its first edit, so it is the number to watch when a
-rule grows.
+rule grows. A Freebuff session pays one carrier more, because `AGENTS.md` §1 sends it to
+`FREEBUFF.md` beside them: its route is **78,882 B** across four files, so that is the figure to
+budget against on that platform.
 
 Run `npm run rules:load` once per session. It loads all three, prints the reply protocol they require,
 and writes the receipt `npm run verify:agent-config` compares against the files — a session that
@@ -38,7 +40,7 @@ skipped the load is the one shortcut nothing else can see.
 | Platform | File it reads | Bytes |
 | --- | --- | --- |
 | Codex / Freebuff / generic | `AGENTS.md` | 39,648 |
-| Freebuff (runner page, reached through the pointer in `AGENTS.md` §1 — not auto-loaded) | `FREEBUFF.md` | 10,313 |
+| Freebuff (runner page, reached through the pointer in `AGENTS.md` §1 — not auto-loaded) | `FREEBUFF.md` | 9,923 |
 | Gemini / AI Studio | `GEMINI.md` | 15,605 |
 | Claude Code | `CLAUDE.md` | 6,446 |
 | GitHub Copilot | `.github/copilot-instructions.md` | 6,040 |
@@ -85,14 +87,13 @@ bundle.
 
 ## 5. Budgets — keep them by moving detail, not by dropping rules
 
-`AGENTS.md` is auto-loaded on every task and is gated at 40,960 B; it measured 39,648 B on
-2026-12-03, which is 96.8% of the ceiling with 1,312 B left. It had reached 99.2% (312 B left) as the
+`AGENTS.md` is auto-loaded on every task and is gated at 40,960 B; it measured 39,511 B on
+2026-12-03, which is 96.5% of the ceiling with 1,449 B left. It had reached 99.2% (312 B left) as the
 clock line took it from 97.9%, the Freebuff pointer from 98.4% and the landing-window rule from
-96.9% of the ceiling; this change's required-check rule then added 140 B, which is why its recipe
-lives in `LANDING_WINDOW.md` rather than here — and the receipts prose and the per-shell bridge
-detail moved to [`RECEIPTS_SKILL.md`](../RECEIPTS_SKILL.md) and
-[`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) behind their pointers.
-`GEMINI.md` measured 15,605 B. The pattern that keeps both honest: a rule that must
+96.9% of the ceiling; the receipts prose and the per-shell bridge detail now live in
+[`RECEIPTS_SKILL.md`](../RECEIPTS_SKILL.md) and [`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) behind
+their pointers.
+`GEMINI.md` measured 15,378 B. The pattern that keeps both honest: a rule that must
 bite in the first few tool calls stays in the always-loaded file as one line; its justification,
 tables and edge cases go to a page under `docs/` with a pointer. `docs/AGENT_RULES_GENERATED_FILES.md`,
 [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) and

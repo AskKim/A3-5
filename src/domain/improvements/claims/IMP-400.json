@@ -1,7 +1,7 @@
 {
   "id": "IMP-400",
   "token": "cc28b427-ed68-4aa7-858f-c9c95d442377",
-  "branch": "freebuff/907f08cbfe62a0b0e79181b0",
+  "branch": "main",
   "claimedAt": "2026-12-01T16:53:37.926Z",
   "baseRef": "origin/main",
   "baseSha": "43813ea6d166d87e4cd93a37a46f8a5989b545a2"

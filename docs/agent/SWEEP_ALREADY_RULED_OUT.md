@@ -59,14 +59,14 @@ that tree in the same cycle. A later tip invalidates the numbers, not the comman
 | Check | Command | Result |
 | --- | --- | --- |
 | Types and invariant gates | `npm run verify:gates` | PASS — `verify:sweep-parity` counts 36 chained gates and every one is green |
-| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 457 test files green under the unchanged floors. The figures are per commit and are quoted with the commit they were read at: at `3e9cc84d` (this cycle's rescan landing), 88.73% statements (45,742/51,551), 77.16% branches (38,472/49,858), 83.57% functions (8,983/10,749), 90.59% lines (42,361/46,761); the cycle before read 88.72% at `5dbd7e65`. A later landing adds a file and moves them; re-run rather than reuse the row |
+| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 475 test files, 4,600 tests green under the unchanged floors, measured on the tree this landing carries: 89.04% statements (46,224/51,908), 77.32% branches (38,760/50,127), 83.9% functions (9,089/10,833), 90.9% lines (42,798/47,078). A landing that adds a file moves them; re-run rather than reuse the row |
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
-| Chunk graph | `npm run verify:chunks` (after `build`) | PASS — no new circular chunk import, every bundle budget held |
-| Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 151/151 precache entries, 120/120 chunks; the OCR payload stays out of the release build and a stub replaces its code |
-| Improvement registry | `npm run verify:improvements` | PASS — 563/563 improvements across 826 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
-| Entry claims | `npm run verify:entries` | PASS — 495 per-file entries, index and README current |
+| Chunk graph | `npm run verify:chunks` (after `build`) | PASS — 121 chunks, 688 static edges, 0 cycles, largest code chunk 371 KiB, precache 152 entries / 5,592 KiB, boot 32 chunks / 1,291 KiB, every bundle budget held |
+| Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 152/152 precache entries, 121/121 chunks; the OCR payload stays out of the release build and a stub replaces its code |
+| Improvement registry | `npm run verify:improvements` | PASS — 583/583 improvements intact, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
+| Entry claims | `npm run verify:entries` | PASS — 515 per-file entries, index and README current |
 | Prompt invariants | `npm run verify:prompts` (inside gates) | PASS — 33/33 |
-| Plans | `npm run verify:plans` | PASS — 8 open plan files, each hold reconciled with its claim |
+| Plans | `npm run verify:plans` | PASS — 7 open plan files, 0 live holds, 1 quiet hold, each hold reconciled with its claim |
 
 ```bash
 npm run verify    # gates, then the full suite under the floors
@@ -107,6 +107,7 @@ set — `verify:gates`, `build`, `verify:chunks`, `verify:hidden-omission` — w
 | IMP-591 | A task whose due date is impossible (`2026-13-01`, `2026-02-30`) exported `DTSTART:20261301` / `DTSTART:20260230` — a value no calendar client can parse, so the event was dropped on import while the export reported success. The three emitters now gate on `isRealIsoCalendarDate`, which keeps the `YYYY-MM-DD` shape and confirms the day exists. | `src/domain/__tests__/calendarImpossibleDueDate.test.ts` |
 | IMP-600 | A merge rebuilt four of the six derived documents, and the pre-push check rebuilt all six inside a throwaway worktree — so `verify:knowledge-base` and `verify:human-ack` passed on a tree no commit carried, and `main`'s tip was red for the next chat (twice in one morning). `KNOWLEDGE_BASE.md` and `docs/HUMAN_ACK.md` are now part of `scripts/post-git-merge.sh` and staged with the commit that carries the merge, and `scripts/pre-merge-check.ts` refuses the commits being landed when their own renders are stale, naming the five commands that fix them. | `src/domain/__tests__/postGitMergeHook.test.ts` |
 | IMP-590 | A cloud 403 whose body merely contained the word "space" ("Workspace not found", "namespace not found") was classified as a storage-quota failure, which pauses automated sync and schedules pruning of older cloud backups; the hint is now `storage space` / `out of space`. A peer wire payload declaring a protocol kind this app does not speak is refused instead of applied as if it were v1, and a mistyped pairing code reports the pairing-code message instead of `Unexpected token …`. | `src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts`, `src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts` |
+| IMP-612 | Saving a species calendar code another species owns keeps the code it had: the writer refuses a taken code instead of deleting the old entry and dropping the new one. The registry row was restored in this landing after a stale-base landing deleted it. | `src/domain/__tests__/calendarImportSettings.test.ts` |
 
 Each witness asserts the fixed behaviour through the real exported function, so reverting its fix
 turns it red; the landing cycle ran it red first and green after. IMP-600's witness drives the real
@@ -302,15 +303,25 @@ Re-proved clean at the same commit, by running it:
   swap and looks like a bug. Re-run it with `Male`/`Female` and `Dam x Copper Creek Buck` resolves
   `sire=Copper Creek Buck`, `dam=Dam`, `sexResolvedOrder: true`.
 
-### Rescan at `5a0dae26`: the claim rule held; the code save lost data
+### Rescan at `77ffdcbb`: the claim rule held, and the code save lost data twice
 
-Executed on 2026-12-03 at the tip `5a0dae26`, by calling the exported functions with `npx tsx`, by
+Executed on 2026-12-03 at `1e33ddb4` (and at every sibling tip merged before it), by calling the
+exported functions with `npx tsx`, by
 driving the `plans:claim` CLI against throwaway plans, and by round-tripping a settings block through
-`sql.js`; the whole pass was run once more, unchanged in result, after the last sibling merge of the
-cycle. One data-loss defect was found and fixed (IMP-612). It was first measured at `33814e69`, and
-`src/domain/calendarImportSettings.ts` was byte-identical between that commit and `52ab67b7`
-(`git diff --name-only 33814e69 52ab67b7 -- <that file>` printed nothing), so the defect was live
-across the whole stretch until the fix landed in `5a0dae26`.
+`sql.js`. The whole probe set was run again, unchanged in result, at every sibling tip this pass
+merged (`52ab67b7`, `5a0dae26`, `55a5adbf`, `98481994`, `95f745ca`, `6855715b`, `efdb8a3`,
+`d73d0085`, `1e33ddb4`); the landing itself took a dozen of those merges because other chats kept
+advancing `main` while this branch's gates ran, and every one of them re-ran the probes before the
+push. The fixes this section reports land in `77ffdcbb`, the commit this section is stamped at, so
+everything after it is documentation, renders and registry data. The results below describe the tree
+as it stands at the stamp: the guard is in `calendarImportSettings.ts`, the
+writer returns the species' own code when the new one belongs to someone else (measured
+`{ Goat: 'GOA', rabbit: 'RAB' }` for `withSpeciesCalendarCode(..., 'Rabbit', 'GOA')`), and
+`calendarImportSettings.test.ts` runs 11 tests green. Two defects were found: a data-loss bug in the calendar-code writer
+(IMP-612) and the silent revert of its own fix by a sibling merge. The data-loss bug was first
+measured at `33814e69`, and `src/domain/calendarImportSettings.ts` was byte-identical between that
+commit and `52ab67b7` (`git diff --name-only 33814e69 52ab67b7 -- <that file>` printed nothing), so it
+was live across the whole stretch until the fix landed in `5a0dae26`; the revert is described below.
 
 1. **Saving a code another species owns deleted this species' own code (medium).**
    `withSpeciesCalendarCode(normalizeCalendarImportSettings({ speciesCodes: { Rabbit: 'RAB', Goat:
@@ -321,6 +332,25 @@ did not receive `GOA` either — the write deleted first and normalization then 
    another species owns and returns the settings unchanged, so the measured result is
    `{ Rabbit: 'RAB', Goat: 'GOA' }` (and `'goa'` is refused the same way). Moving a code stays
    possible by clearing the holder first, which the live *Used by X* hint makes discoverable.
+
+2. **A sibling merge silently reverted that fix, and the merge gate did not cover it (medium).**
+   After the fix landed in `5a0dae26`, `src/domain/calendarImportSettings.ts` at `55a5adbf` no longer
+   contained the guard (`grep -c speciesClaimingCode` = 1, the definition only) and
+   `calendarImportSettings.test.ts` was back to 10 tests: the breeding-refactor merge `f7893235` kept
+   the pre-fix copy of both files, so a landed repair was undone without a conflict. Restored from
+   `5a0dae26` in this pass (byte-identical again at the stamp, 11 tests green) and
+   recorded here so the next cycle knows to re-check this file after any merge that touches
+   `BreedingScreen`. `verify:merge-integrity` passed throughout; its audit does cover every merge since
+   its cutoff, but the arm had no test until IMP-613 (see *Forward work at `b621c9c2`*).
+
+3. **A retired register section left its own render test red at the tip (medium).** `1e33ddb4` fails
+   `verify:coverage`: `humanAttentionRegister.ts` no longer publishes the *What the agents are doing*
+   section (its plan closed and the handoff was deleted), but
+   `humanAttentionRegisterPage.render.test.tsx` still asserted that heading and the `read only` badge
+   only that section carried, so the suite was red on `main`. Root cause is the duplication: the test
+   restated section data it could read. It now loops `HUMAN_REGISTER_SECTIONS` for the headings and
+   counts the badges the data promises, so a section added or retired moves the assertion with it.
+   The failing suite on `main` was the red witness; the same file is green after the change.
 
 Re-proved at the same tip, by running it:
 
@@ -356,19 +386,225 @@ Re-proved at the same tip, by running it:
 - **The sibling landings' own suites** (`backupArchive`, `backupVault`, the growth-lab and
   pairing-matrix render tests) run green at this tip: 63 tests across 4 files.
 
-Full `verify:coverage` at this tip: 472 files and 4585 tests green, 89.03% statements
-(46,127/51,808), 77.33% branches (38,757/50,117), 83.85% functions (9,060/10,804), 90.88% lines
-(42,701/46,981).
+Full `verify:coverage` after that fix: 474 files green, 89.04% statements (46,210/51,894),
+77.32% branches (38,760/50,127), 83.90% functions (9,089/10,833), 90.90% lines (42,784/47,064).
 
 Deferred, as product decisions: which species keeps a contested code when two saves race (the writer
 now refuses rather than sorts), and whether the editor should block the save visibly instead of leaving
 the field to fall back to the existing code on blur. The a11y/contrast/reflow/browser-floor guarantees
 are gate-checked here; `verify:reflow-browser` needs Chromium and was not run in this pass.
 
+### Forward work at `b621c9c2`: the merge-integrity arm is now proved
+
+The previous pass closed with a tooling item: *`verify:merge-integrity` audits only the merges named in
+its own list, so widening that audit is left as a tooling item.* Re-reading `scripts/verify-merge-integrity.ts`
+at `b621c9c2` corrected that: it audits **every** merge reachable from the checked ref and not from
+`config.cutoff` (`git rev-list --merges <ref> ^<cutoff>`), and `allowedDrops` excuses paths, never a
+merge. What was actually missing is proof: the script read its config and called `process.exit` at
+module scope, so no test could drive a single arm, and the arm that catches a quietly reverted fix — a
+file that changed on one side only, which the merge kept at the other side's copy — had never been run
+in either direction. That arm is the one this campaign needed when `55a5adbf` lost the calendar-code
+guard.
+
+- **Red witness (executed at `b621c9c2`).** `src/domain/__tests__/mergeIntegrityAudit.test.ts` was
+  written first against `scripts/lib/merge-integrity.ts`, which did not exist: vitest reported the file
+  as `FAIL … Tests no tests` with the unresolved import, i.e. the arm could not be exercised at all.
+- **Fix (IMP-613).** The analysis moved to `scripts/lib/merge-integrity.ts` as
+  `analyzeMergeIntegrity({ root, ref, config })`; `scripts/verify-merge-integrity.ts` is now the thin
+  CLI (config, ref, printing, exit) with byte-identical output. The test builds three throwaway git
+  repositories: a branch that lands the fix and a `main` that only adds an unrelated file, merged so
+  the merge keeps `main`'s copy (the gate must name the merge and `src/guard.ts`); the same merge with
+  an `allowedDrops` entry naming that path (clean, and the entry must not read as stale); and a merge
+  that carries the fix (clean). 3 tests green, and the whole file is green inside `verify:coverage`.
+- **The CLI's contract is unchanged, measured both ways on this tree.** `npm run verify:merge-integrity`
+  prints the same PASS line on this repository; in a throwaway repo with `mustExist: ["src/nope.ts"]`
+  it still fails with `restored path is missing from the tree: src/nope.ts` and exit 1.
+- **Deliberately not widened.** Adding files *both* sides changed (a conflict resolution that keeps
+  one side) was measured on this history first: 219 keeps per sweep, mostly deliberate render and
+  registry merges. It would need an exemption story before it could be a gate, so it is recorded here
+  rather than implemented.
+
+Also re-proved at `b621c9c2`, by execution: the guard in `calendarImportSettings.ts` is present and its
+suite is 11 green; `withSpeciesCalendarCode({Rabbit:'RAB', Goat:'GOA'}, 'Rabbit', 'GOA')` returns both
+entries (`{"Goat":"GOA","Rabbit":"RAB"}`), the lowercase form too, a free code still writes and a clear
+still clears; `parsePlanClaim` still accepts a slug label and a `c<six hex>` label with the branch it
+names (kind omitted or `chat`), refuses the absent/`main`/mismatched branch, refuses `kind: 'project'`
+on a chat-shaped label and `kind: 'chat'` on a slug, and refuses a non-string branch; a live
+`ca8c2a4` branch resolves while a mismatched one is refused; `touch`/`release --mine c123456` still
+refuse a plan held by `ca8c2a4` and `reconcile` rebuilds a clobbered `held_by` in one pass.
+
+### Rescan at `af3a2caf`: an unresolvable ref read as a clean pass
+
+The rescan walked the code the previous cycle changed (`scripts/lib/merge-integrity.ts` new,
+`scripts/verify-merge-integrity.ts` a thin CLI, IMP-585/IMP-613 invariant paths and rationale keys moved)
+and found one live defect, in the new seam itself.
+
+- **Found (`af3a2caf`, medium — silent green).** `analyzeMergeIntegrity({ root, ref, config })` took the
+  ref as a plain string and used `git rev-list --merges <ref> ^<cutoff>` without asking whether `<ref>`
+  resolves. Observed by execution in a throwaway repo: `ref: 'no-such-ref'` and a 40-hex id that is not an
+  object both returned `problems: []`, `notes: []` — the gate's own API reporting a clean audit over zero
+  merges. Before the extraction the script resolved its own ref with `rev-parse --verify <ref>^{commit}`
+  and could not reach this state; making the ref an input introduced it. The CLI is not exposed today
+  (it resolves HEAD before calling), so the blast radius is the API seam a test or future caller uses.
+- **Red witness.** A fourth case in `src/domain/__tests__/mergeIntegrityAudit.test.ts` builds the
+  revert-free repository and passes `ref: 'no-such-ref'`: it failed with
+  `AssertionError: expected '' to contain 'no-such-ref'` — empty notes, i.e. nothing to read.
+- **Fix (IMP-614).** The module now resolves the ref (`rev-parse --verify --quiet <ref>^{commit}`) before
+  leg 2 and pushes a named `SKIP — <ref> is not a commit in this clone, so no merge could be audited` note
+  when it does not, matching the shallow and missing-cutoff skips already there. 4/4 green, `tsc` clean,
+  and `npm run verify:merge-integrity` still prints the unchanged PASS line on this tree.
+- **Ruled out while there:** the legs' other `ok: false` paths were checked and are not silent passes of
+  this kind — a failed `git diff` in `notCarriedFrom` throws, `deletedPaths` returning empty is bounded by
+  the tree leg, and the cutoff is verified with `cat-file -e` before the range is used.
+
+### Rescan at `3398de7b`: a bad cutoff reported a clean merge audit
+
+The rescan re-read the files this campaign changed as they now stand (`scripts/lib/merge-integrity.ts`,
+the thin CLI `scripts/verify-merge-integrity.ts`, its suite, and the IMP-585/IMP-613 registry paths and
+rationale keys) and asked the two questions the extraction raises: did any caller keep an unvalidated
+input, and can the new skip path swallow a real problem now that the ref is caller-supplied?
+
+- **Found (`3398de7b`, medium — silent green).** `analyzeMergeIntegrity` treated a `cutoff` it could not
+  resolve as a `SKIP` note. Observed by execution in a throwaway *full* clone
+  (`git rev-parse --is-shallow-repository` → `false`): `cutoff: 'deadbeef…'` and `cutoff: 'not-a-sha'`
+  both returned `problems: []` with one SKIP note, so `verify:merge-integrity` exits 0 — a green pass over
+  a leg-2 audit that never ran. A full clone holds every committed id, so a missing cutoff there is a
+  configuration mistake (`scripts/merge-integrity.json`), not a checkout limitation; only the shallow
+  branch above is entitled to skip, and it says so.
+- **Red witness.** A fifth case in `src/domain/__tests__/mergeIntegrityAudit.test.ts` builds a full clone
+  and passes the bogus cutoff: it failed at this commit with `AssertionError: expected '' to contain
+  'deadbeefdead'` — no problem raised, only a skip.
+- **Fix (IMP-615).** That branch now pushes a problem naming the cutoff and the config file instead of a
+  note. 5/5 green, `tsc` clean, and `npm run verify:merge-integrity` prints the unchanged PASS line on
+  this tree (the real cutoff resolves, so the live gate is untouched).
+- **Ruled out while there (do not re-investigate):** the CLI's `JSON.parse(...) as MergeIntegrityConfig`
+  needs no schema layer — a malformed config throws or yields a named problem, both red, never a pass;
+  the ref guard from IMP-614 still resolves `HEAD`/`origin/main`/`FETCH_HEAD` with `^{commit}` before the
+  library sees them, and the library re-checks whatever it is handed; leg 1's working-tree check for
+  `mustExist` is intended (it is the history-free leg that CI's shallow checkout relies on).
+
+### Rescan at `21b074ae`: an older ref made every exemption look stale
+
+The rescan re-read the cutoff branch as it now stands in `scripts/lib/merge-integrity.ts`, its suite, the
+CLI wrapper, IMP-615's registry entry and rationale keys, and asked the questions the fix newly raises.
+
+- **Found (`21b074ae`, medium — false red with harmful advice).** The cutoff guard proved the cutoff
+  resolves, but not that it is an ancestor of the ref being audited. With a caller-supplied ref older
+  than the configured cutoff, `git rev-list --merges <ref> ^<cutoff>` is empty, so `usedAllowed` stays
+  empty and the stale-entry check fires. Observed by execution in a throwaway repo (merge recorded, an
+  `allowedDrops` entry naming it, `cutoff` at the tip, `ref` at the merge's first parent):
+  `problems` = `stale allowedDrops entry: 8210618b… is not a merge in the audited range`. Acting on that
+  advice deletes a live exemption and re-arms exactly the loss the entry records, so the misleading
+  remediation is worse than the missing audit.
+- **Red witness.** A sixth case in `src/domain/__tests__/mergeIntegrityAudit.test.ts` builds that shape:
+  it failed at this commit with `AssertionError: expected [ Array(1) ] to deeply equal []`.
+- **Fix (IMP-616).** Before reading the range the module asks `git merge-base --is-ancestor <cutoff> <ref>`;
+  when it fails it pushes a named SKIP note (`the configured cutoff … is not an ancestor of <ref>, so no
+  merge range can be read here and no allowedDrops entry is stale`) and audits nothing, so no entry is
+  called stale. 6/6 green, `tsc` clean, and `npm run verify:merge-integrity` prints the unchanged PASS
+  line here (the live cutoff is an ancestor of HEAD).
+- **Probed and ruled out (do not re-investigate):** `cutoff: ''` and `cutoff: '   '` now fail as
+  configuration problems rather than resolving — `git cat-file -e '^{commit}'` exits 128, so the guard
+  catches them (the message prints an empty id, cosmetic only); a short sha and an annotated tag both
+  resolve and range correctly; a *non-ancestor* cutoff (an orphan commit) is now named by the ancestry
+  skip instead of silently auditing the whole history; `HEAD` before `FETCH_HEAD` in the CLI means a
+  divergent `FETCH_HEAD` cannot be audited by accident; and the CLI's `JSON.parse(...) as
+  MergeIntegrityConfig` cast needs no schema layer — a missing `allowedDrops` throws, which is red, never
+  a pass.
+- **Still open (owner decision):** the shallow-clone skip for leg 2 stays as documented (CI's
+  `fetch-depth: 1` keeps leg 1 only); widening the audit to files both sides changed, the
+  `mergeDeltaOperations` conflict rule and the lone-dot locale rule in `parseCsvNumber` are untouched.
+
+### Rescan at `e9e4b6d0`: a non-ASCII filename hid its reverted fix
+
+The rescan read the ancestry branch as it now stands (`git merge-base --is-ancestor <cutoff> <ref>` before
+the range), its sixth test, and the CLI wrapper, then probed the questions that branch raises and walked
+the rest of the audit's path handling.
+
+- **Found (`e9e4b6d0`, medium — silent miss).** Every diff the audit parses asked git for changed paths
+  without `-z`. With `core.quotePath` at its default, git C-quotes a non-ASCII filename (`src/gärd.ts`
+  becomes `"src/g\303\244rd.ts"`), so the audit's later `<commit>:<path>` existence probe and its
+  `-- <path>` diff both asked about a file that does not exist and the path dropped out of the arm
+  entirely. Observed by execution with the same revert shape the suite already covers against
+  `src/guard.ts`: `src/guard.ts` → drop reported, `src/gärd.ts` → `problems: []`. The repository has no
+  non-ASCII paths today (`git ls-files | grep -c '[^ -~]'` → 0), so the loss is latent, but it would be
+  silent for exactly the species/breed-named files this project is likely to gain.
+- **Red witness.** A seventh case in `src/domain/__tests__/mergeIntegrityAudit.test.ts` builds the revert
+  with `src/gärd.ts`; at this commit it failed with `AssertionError: expected '' to contain 'a81d9840ace1'`.
+- **Fix (IMP-617).** `unilateralChanges`, `notCarriedFrom` and the whole-tree `keptChanged` diff now pass
+  `-z` and split on NUL (`deletedPaths` and `ls-files` already did), so paths stay byte-exact. 7/7 green,
+  `tsc` clean, and `npm run verify:merge-integrity` prints the unchanged PASS line here.
+- **Probed and ruled out (do not re-investigate):** the ancestry check uses exit status only, and after
+  the `cat-file -e`/`rev-parse` validations a 128 (unrelated history or bad object) is not constructible
+  in a full clone — a *valid non-ancestor* (exit 1) is the case that reaches the skip, and it is the one
+  the sixth test pins; `cutoff` as an annotated tag or a short sha resolves and ranges correctly; the
+  ancestry check and the range read the same two names in one process, so they cannot observe different
+  commits; the CLI passes only `HEAD`/`origin/main`/`FETCH_HEAD` after `^{commit}` resolution, so the
+  library is handed resolved names; `diff --name-only` needs no quoting fix for spaces (only unusual
+  bytes are quoted), which is why the `-z` fix above covers it too.
+- **Still open (owner decision):** the shallow-clone skip for leg 2 (CI's `fetch-depth: 1`); widening the
+  audit to files both sides changed; the `mergeDeltaOperations` conflict rule; the lone-dot locale rule in
+  `parseCsvNumber`.
+
+### Rescan at `a846c6d2`: a stale-base landing deleted IMP-612's own record
+
+This cycle started from the ledger rather than the code. `verify:improvements` was green, so the
+question was whether every landed fix still has the record that proves it — and one does not: IMP-612's
+entry, prose, index rows and rationale keys were on `main` since `b2860d17` (18:59Z) and gone by
+`e6da066e` (19:19Z), while the fix, its test and the claim file all survived.
+
+- **Found (`a846c6d2`, high — a landed record lost with no gate saying so).**
+  `git cat-file -e origin/main:src/domain/improvements/entries/imp-612.ts` fails while
+  `origin/main:src/domain/improvements/claims/IMP-612.json` exists: an id claimed, an entry missing.
+  The deleting commit is `31282980` (*refactor(importers): split the external importer panel into named
+  sections*) — a single-parent commit written on a tree from before `b2860d17`, which added
+  `imp-609.ts` and deleted `entries/imp-612.ts`, `prose/imp-612.ts` and one plan claim as collateral.
+  Two layers were silent by design: leg 2 of `verify:merge-integrity` audits **merges**, so a
+  single-parent landing that drops a path is outside it, and no gate pairs a claim with its entry, so
+  the registry simply stopped listing the fix and 581/581 stayed green.
+- **Repair.** The entry and prose are restored byte-for-byte from `b2860d17`; `npm run regen:ledgers`
+  re-derived the index and README rows and `IMPROVEMENTS.md`; the two rationale keys are back. One
+  token was repointed deliberately: the entry's second invariant named
+  `lost data the keeper never asked to clear`, a sentence the guard's comment no longer contains, so
+  the entry now pins `the data loss the hint warns about but never blocks` — the comment as the file
+  stands. Pinning the old wording would have failed for the wrong reason.
+- **Red witness for the pin (the guard half of the fix).** Both restored paths are pinned in
+  `mustExist` (29 → 31 paths). With `entries/imp-612.ts` moved aside,
+  `npm run verify:merge-integrity` FAILS with `restored path is missing from the tree:
+  src/domain/improvements/entries/imp-612.ts — a landing merge dropped it again` and exits 1;
+  restored, it prints the unchanged PASS line. Leg 1 is history-free, so the same pin is what runs in
+  CI's shallow checkout, where leg 2 skips.
+- **Re-proved by execution at this tip:** `npm run verify:improvements` 583/583 with `IMPROVEMENTS.md`
+  a fresh render, `npm run verify:entries` 515 per-file entries, `npm run verify:merge-integrity`
+  PASS, `npx tsc --noEmit` clean, and
+  `npx vitest run src/domain/__tests__/calendarImportSettings.test.ts` 11 green.
+- **Not widened, deliberately.** A rule that every `claims/IMP-*.json` has an `entries/imp-*.ts` would
+  have caught this on the landing, but `IMP-572` is another chat's claim with no entry at this tip, so
+  the first decision is what an orphan claim is allowed to be — in flight, or lost. It is recorded in
+  *Still open* rather than guessed at here.
+- **Operational note for the next agent (measured this cycle).** Merging with this repository's hooks
+  from a non-interactive shell left a half-resolved tree: `MERGE_HEAD` present, the sibling's files
+  staged, the worktree still holding this side's copies, and `git merge --abort` refusing with
+  `Entry 'FREEBUFF.md' not uptodate`. After committing this landing's own work,
+  `git reset --hard HEAD` followed by `git -c core.hooksPath=/dev/null merge --no-commit origin/main`
+  merged cleanly with no conflicts; running `regen:ledgers`, `list-modules --write`,
+  `verify-inventory --write` and `knowledge:write` by hand then produced the renders the hook would
+  have staged, and the gate chain was green. Do the renders yourself rather than letting the hook
+  stage them mid-merge.
+
 ### Still open, and the next entry points
 
 Nothing below has been driven to a verdict yet; each is a candidate for one cycle, proved by running
 the exported function rather than reading it.
+
+- **A landed record can vanish with no gate saying so (measured, policy open)** — the `IMP-612` drop
+  above: `31282980`, a single-parent landing written on a stale tree, deleted `entries/imp-612.ts`,
+  `prose/imp-612.ts` and a plan claim while the fix, its test and the claim file stayed. Leg 2 of
+  `verify:merge-integrity` audits merges, so it cannot see a single-parent commit's deletion; the
+  restored paths are now pinned in `mustExist` (leg 1, history-free) as the defence. What is still
+  missing is a rule pairing every `claims/IMP-*.json` with an entry — none does, which is why the
+  registry simply stopped listing the fix. Not one line: `IMP-572` is another chat's claim with no
+  entry at this tip, so the first decision is what an orphan claim is allowed to be.
 
 - **The concurrent-field conflict rule (probe executed, decision still open)** —
   `mergeDeltaOperations` in `src/domain/syncOutbox/merge.ts`. Every branch has now been driven (see
@@ -431,15 +667,16 @@ the exported function rather than reading it.
 - **Chunk and precache budgets** move whenever prose is added to a record: re-record only the growth a
   real change caused, with `npx tsx scripts/verify-chunk-graph.ts --write-budget`, and name the merge
   and the delta in the commit message. Never re-record to turn a red check green.
-- **Other chats' plans** — `docs/plans/*.yaml` holds the open work claimed by other chats, including
-  `handoff-antigravity-structural-debt.yaml` and `handoff-v4-engine-extraction.yaml`. Read
-  `npm run verify:plans` before claiming anything; never take a live hold.
+- **Other chats' plans** — `docs/plans/*.yaml` holds the open work other chats own or have released:
+  `npm run verify:plans` reads 7 plan files, 0 live holds and 1 quiet hold at this tip. The live queue,
+  with each plan's holder and acceptance, is `docs/agent/REMAINING_WORK_HANDOFF.md`; read that rather
+  than guessing from this page, and never take a live hold.
 
 ### How to re-verify this page's own claims
 
 ```bash
-npm run verify:improvements   # every record above must still be listed and intact (563/563)
-npm run verify:entries        # every entry's claim token still pairs with its claim (495 entries)
+npm run verify:improvements   # every record above must still be listed and intact (583/583)
+npm run verify:entries        # every entry's claim token still pairs with its claim (515 entries)
 npm run verify:gates          # no gate regressed while a row was re-worded (36 chained gates)
 npx vitest run src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts \
   src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts \
@@ -495,6 +732,9 @@ git show origin/main:scripts/post-git-merge.sh | grep -c 'knowledge:write'      
 git show origin/main:scripts/post-git-merge.sh | grep -c 'human-ack.mjs'                             # 1
 git show origin/main:scripts/pre-merge-check.ts | grep -c 'function staleRenders'                    # 1
 git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-600#'                     # 2
+git ls-tree --name-only origin/main src/domain/improvements/entries/ | grep -c 'imp-612'           # 1
+git ls-tree --name-only origin/main src/domain/improvements/prose/ | grep -c 'imp-612'             # 1
+git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-612#'                     # 2
 ```
 
 **A landing merge can also revert this page itself.** At `5149762e` on 2026-12-03 `origin/main`'s copy

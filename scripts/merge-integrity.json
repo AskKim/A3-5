@@ -14,6 +14,8 @@
     "src/domain/improvements/entries/imp-580.ts",
     "src/domain/improvements/prose/imp-580.ts",
     "docs/agent/FULL_SWEEP_PHASES.md",
+    "src/domain/improvements/prose/imp-612.ts",
+    "src/domain/improvements/entries/imp-612.ts",
     "prompts/preflight/uni/manifest/preflight.manifest.json",
     "prompts/preflight/uni/pf-release-uni.md",
     "prompts/preflight/uni/run/ver-update.md",
@@ -51,6 +53,15 @@
         "src/domain/improvements/entries/imp-589.ts"
       ],
       "reason": "The kept copy is the intended content: the other parent still pinned the fixture token `stubBins`, while main's repaired fixture renamed it to `stubBin`. The merge keeps the corrected token (the tree's registry check passes with `stubBin` and fails with `stubBins`), so restoring that parent would reintroduce a stale invariant the same run had just corrected."
+    },
+    {
+      "merge": "d5acb380ec889f3df86ef098bf60055b4203e6eb",
+      "paths": [
+        "src/domain/calendarImportSettings.ts",
+        "src/domain/__tests__/calendarImportSettings.test.ts",
+        "scripts/merge-integrity.json"
+      ],
+      "reason": "The other side carried the pre-fix copy of both files (the silent revert this pass found and recorded: 55a5adbf lost the guard from 5a0dae26) and an out-of-range rationale ledger edit. This branch re-applies the fix, its test and the allowedDrops bookkeeping, so my copy is the corrected one."
     }
   ]
 }

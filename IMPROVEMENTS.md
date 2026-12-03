@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (576)
+## Logged Improvements (583)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3650,4 +3650,47 @@ Status:     active
 Id:         IMP-611
 Why:        The decomposition row listed PrintPreviewModal as a 1,936-line component that every printable export passes through, and it was already delimited by comment-headed regions: toolbar, three option bars, notices and the stage.…
 Changed:    `src/components/PrintPreviewModal.tsx`, `src/components/print-preview/printPreviewTypes.tsx`, `src/components/print-preview/PreviewToolbar.tsx`, `src/components/print-preview/PedigreeStylePanel.tsx`, `src/components/print-preview/BinderOptionsPanel.tsx`, `src/components/print-preview/BatchPrintPanel.tsx`, `src/components/print-preview/PreviewNotices.tsx`, `src/components/print-preview/PreviewStage.tsx`, `src/components/README.md`, `src/domain/improvements/claims/IMP-611.json`, `src/domain/improvements/entries/imp-611.ts`, `src/domain/improvements/prose/imp-611.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — Saving A Species Calendar Code Another Species Owns Keeps The Code It Had
+Id:         IMP-612
+Why:        A keeper tries a code on a second species, the page says it is taken, and their species loses the code it had — a silent setting loss with no error and no undo beyond re-typing the old code from memory.
+Changed:    `src/domain/calendarImportSettings.ts`, `src/domain/__tests__/calendarImportSettings.test.ts`, `src/domain/improvements/claims/IMP-612.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — The Merge-Integrity Arm That Catches A Reverted Fix Is Now Tested
+Id:         IMP-613
+Why:        A repair lands, a later merge quietly brings back the old file, and nobody notices until a keeper hits the bug again — the gate that exists for this must be provable, not merely present.
+Changed:    `scripts/lib/merge-integrity.ts`, `scripts/verify-merge-integrity.ts`, `src/domain/__tests__/mergeIntegrityAudit.test.ts`, `src/domain/improvements/claims/IMP-613.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — The Merge Audit Names A Ref It Cannot Read Instead Of Passing
+Id:         IMP-614
+Why:        A gate that answers "clean" when it audited nothing is worse than a red gate: it teaches the next run to trust a silence it never earned.
+Changed:    `scripts/lib/merge-integrity.ts`, `src/domain/__tests__/mergeIntegrityAudit.test.ts`, `src/domain/improvements/claims/IMP-614.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — A Missing Merge-Audit Cutoff Is A Failure, Not A Skip
+Id:         IMP-615
+Why:        A settings mistake must not look like a clean history: otherwise the run that thinks it proved main proved nothing, and the loss it was meant to catch stays invisible.
+Changed:    `scripts/lib/merge-integrity.ts`, `src/domain/__tests__/mergeIntegrityAudit.test.ts`, `src/domain/improvements/claims/IMP-615.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — An Older Ref Does Not Make Every Merge-Audit Exemption Stale
+Id:         IMP-616
+Why:        A guard that answers a question you did not ask, with advice that removes the guard, is more dangerous than one that says it cannot answer.
+Changed:    `scripts/lib/merge-integrity.ts`, `src/domain/__tests__/mergeIntegrityAudit.test.ts`, `src/domain/improvements/claims/IMP-616.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — A Non-ASCII Filename No Longer Hides Its Own Reverted Fix
+Id:         IMP-617
+Why:        A guard that cannot see a file because of how its name is spelled is worse than no guard: it reports a clean history it never actually read.
+Changed:    `scripts/lib/merge-integrity.ts`, `src/domain/__tests__/mergeIntegrityAudit.test.ts`, `src/domain/improvements/claims/IMP-617.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — The Freebuff Page Stops Contradicting The Ruleset And Drops No Handoff Status
+Id:         IMP-618
+Why:        Freebuff got its own platform rule file beside the three binding documents. It had to add the runner's rules, not replace them — and two lines had quietly drifted into contradicting the ruleset and dropping the handoff status line, which…
+Changed:    `FREEBUFF.md`, `docs/agent/AGENT_READING_MAP.md`, `src/domain/improvements/claims/IMP-618.json`, `src/domain/improvements/entries/imp-618.ts`, `src/domain/improvements/prose/imp-618.ts`, `src/domain/improvements/rationales.ts`
+Rejected:   Copying the whole Startup Check from `GEMINI.md` would have added a second long rule block to a 9.9 KB carrier and still left the route accounting short; only the missing clauses moved.
 Status:     active

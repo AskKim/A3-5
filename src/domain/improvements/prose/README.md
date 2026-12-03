@@ -593,3 +593,10 @@ move any that come back into a module here, or the data chunk grows again.
 | `imp-609.ts` | `IMP-609` |
 | `imp-610.ts` | `IMP-610` |
 | `imp-611.ts` | `IMP-611` |
+| `imp-612.ts` | `IMP-612` |
+| `imp-613.ts` | `IMP-613` |
+| `imp-614.ts` | `IMP-614` |
+| `imp-615.ts` | `IMP-615` |
+| `imp-616.ts` | `IMP-616` |
+| `imp-617.ts` | `IMP-617` |
+| `imp-618.ts` | `IMP-618` |

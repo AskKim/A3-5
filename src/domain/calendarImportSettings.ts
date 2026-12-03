@@ -141,6 +141,10 @@ export function withSpeciesCalendarCode(
   const key = normalizeSpeciesCodeKey(speciesName);
   const cleaned = normalizeSpeciesCalendarCode(code);
   if (!key) return current;
+  // A code another species already holds is a save we refuse, not a clear we apply: without this the
+  // write deleted this species' entry first and normalization then dropped the duplicate, so a keeper
+  // who typed a taken code lost the code they had — the data loss the hint warns about but never blocks.
+  if (cleaned && speciesClaimingCode(current, cleaned, key)) return current;
   // The reader is case-insensitive on the species name (a v1 backup carries `rabbit` where the
   // editor saves `Rabbit`), so the writer has to be too: replacing only the exact spelling left the
   // old code in place on clear, and a duplicate spelling there loses the save to the sort order.
