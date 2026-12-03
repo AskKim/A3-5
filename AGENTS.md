@@ -263,9 +263,12 @@ explicitly asks for it to be published.
 Purpose: one request produces the most comprehensive report this environment can
 generate about the repo, using three independent evidence sources — the repo's own
 gates, the Git/repo environment, and the agent environment (browser, static analysis,
-report artifact). Report only: never auto-fix, commit, push, upgrade dependencies, or
-weaken a gate to make it pass. Run every step even when an earlier one fails, so one
-run reports the whole picture.
+report artifact). Report only: never change source, auto-fix, commit, push, upgrade
+dependencies, or weaken a gate to make it pass. The launcher's own run record is the
+sweep's output, not a source edit: `docs/handoff-state.json`, the step reports under
+`prompts/preflight/uni/reports/`, and the launcher's single-use line rewrites are written
+by the run and never by hand, while nothing under `src/` is touched. Run every step even
+when an earlier one fails, so one run reports the whole picture.
 
 ### Phase 1 — The repo's own gates
 
@@ -317,7 +320,24 @@ gradle files free of Firebase, Google Play Services, Capacitor, Crashlytics, Amp
 Mixpanel; every `.github/workflows/*.yml` declares `name`, `on`, `jobs` (CI uses PyYAML —
 if `python3 -c 'import yaml'` is unavailable, say strict YAML validation could not run).
 
-Do **not** run `gen-preflight.mjs` in a sweep: it rewrites tracked docs.
+Run `gen-preflight.mjs` **without `--write`** in a sweep: it validates the manifest and the
+generated step lists and mutates nothing. `--write` is what rewrites tracked docs, and a
+sweep never passes it.
+
+### Step 6 drives the launcher — it does not preview it
+
+The launcher is part of the sweep, not a probe beside it. `docs/handoff-state.json` is the
+run's ledger: one `history[]` entry per step naming the runner, branch, version, HEAD, the
+files it touched and the severity it left unresolved, and `preflight:report` turns those
+severities into the wart table. So after the lint and the manifest validation, a sweep
+walks the launcher's steps for its own runner and logs each one:
+
+1. `node prompts/preflight/uni/scripts/preflight-log.mjs --plan --platform <runner>` (read-only) prints the remaining sweep-track steps in phase order, with the prompt file and report each one owns.
+2. For each step: open its `file`, do the work it describes, write its `report`, then record it with `--step <id> --status completed --platform <runner> --severity crit=<n>,high=<n>,med=<n>,low=<n>,info=<n> --files <csv>`. A step that cannot run is recorded `skipped` or `failed` with `--error`, never dropped.
+3. `freebuff` is named in both brackets, so it runs Phase A and then Phase B in the same sitting; `ai-studio` stops before Phase B and `antigravity` skips Phase A, which is what the brackets are for.
+4. When the last Phase B step is recorded, run `npm run -s preflight:report -- --write` and print its `WART REPORT` and `WART_TOTAL` lines verbatim. Never summarise a nonzero count away, and never report a step as clean without its severity line.
+
+The preview (`preflight-run-context.mjs --dry-run`) stays as the pre-check that names the environment, branch and version before step 1; it is not a substitute for the run.
 
 The APK itself cannot be compiled without JDK 17 plus the Android SDK (~3–4 GB). `verify:android`
 is the static stand-in (wrapper completeness, version alignment, manifest flags, dependency policy);

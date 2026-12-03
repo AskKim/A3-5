@@ -1353,6 +1353,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'These four fields are read by the report, triage and gate rules: renaming one without the other silences a rule while every filename still matches, and `PREFLIGHT_LINT_FAILED` is the verdict that keeps an unowned track from reading like a pass.',
   'IMP-442#prompts/preflight/uni/reports/_triage.md#1':
     'The two families are the durable line a run verdict survives in; with them gone the report has no family and the a11y/CI track can vanish without breaking a structural check.',
+  'IMP-586#prompts/preflight/uni/scripts/preflight-log.mjs#1':
+    'The plan is the sweep\'s read half: `trackOf` keeps the five release-track steps out of it, the retired set keeps a single-use step from being re-offered, and the branch+version key is the same one `sweepStatus` uses, so a plan can never disagree with the completeness verdict the release gate reads. `read_only` is the promise that makes re-reading it harmless mid-run.',
+  'IMP-586#AGENTS.md#1':
+    'The sweep contract and the launcher were written in one commit, and the blanket \'never auto-fix\' left the launcher\'s own ledger and reports with no legal writer, which is how a sweep came to lint a machine it never drove. Naming the record as output, and the probe as a pre-check rather than the run, is what keeps the rule honest without forbidding the run it describes.',
   'IMP-448#scripts/verify-reflow-browser.ts#1':
     'A sweep that shares one browser cannot survive the first page that kills the process: `measureRoute` is the per-route process and its `finally` close, `LAUNCH_ARGS` carries the container-safe flags, `applyUserFontConfig` keeps a fontconfig-less runner from aborting Skia, and `fontFailureHint` turns that abort into the install that fixes it instead of a bare closed browser.',
   'IMP-448#prompts/preflight/uni/reports/ci-health.md#1':

@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (548)
+## Logged Improvements (549)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3482,4 +3482,10 @@ Status:     active
 Id:         IMP-584
 Why:        Sync promises that two devices holding the same changes show the same record. An ordering that depends on which delta happened to arrive first breaks that promise quietly: the animal is 60 g on one phone and 70 g on the other with nothing…
 Changed:    `src/engine/primitives/genericSync.ts`, `src/domain/__tests__/sameEntityOrderTransitive.test.ts`, `src/domain/improvements/claims/IMP-584.json`, `src/domain/improvements/entries/imp-584.ts`, `src/domain/improvements/prose/imp-584.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-03 — The Full Sweep Drives The Launcher Instead Of Previewing It
+Id:         IMP-586
+Why:        The owner traced the sweep back to its definition commit and asked why the launcher it was written to call had been reduced to a lint and a dry-run;…
+Changed:    `AGENTS.md`, `docs/FULL_SWEEP_SKILL.md`, `prompts/preflight/uni/scripts/preflight-log.mjs`, `src/domain/improvements/entries/imp-586.ts`, `src/domain/improvements/prose/imp-586.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/rationales.ts`, `src/domain/improvements/claims/IMP-586.json`, `IMPROVEMENTS.md`
 Status:     active

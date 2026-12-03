@@ -76,6 +76,20 @@ never weaken a gate.
   and working tree stay clean. Never `sudo`, never install system-wide, never write into `/var`, and
   list everything added in the report's availability table.
 
+0c. THE PROJECT'S OWN LAUNCHER OR RUN LEDGER
+- If the repo ships a launcher that walks prompt files and records each step in a state file (for
+example prompts/preflight/** with a handoff-state.json), the sweep runs it end to end: read its
+read-only plan, follow each step prompt, record each step with its own logger, then print its
+rolled-up issue table. Previewing it (a dry run, a lint, a context probe) is a pre-check, not the
+run, and must not be reported as the launcher having passed.
+- Those steps are prose prompts for an agent, not programs: no script can execute them, so the
+sweep performs the work and the logger only records it. Never tick a step complete without its
+severity or finding counts, and never summarise a nonzero count away.
+- The launcher's own record — its state file, its step reports and its self-rewrites — is the
+sweep's output. Editing source to make it pass is still forbidden.
+- A state file keyed to a branch may belong to another branch or run; say so instead of accepting
+its verdict.
+
 1. VERIFY PHASE (in order, continue after a failure so one run reports everything)
    install -> typecheck -> lint -> unit tests -> extra invariant/verify gates -> build ->
    docs or generated-file drift checks. Capture exit codes. Keep installs lockfile-based.
