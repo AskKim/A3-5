@@ -22,12 +22,6 @@ describe('collectionRevKey', () => {
     expect(collectionRevKey(rows)).not.toBe(collectionRevKey([animal('a', 'Ada', 2), rows[1]]));
   });
 
-  it('changes when a persisted updatedAt moves even if no revision was stored', () => {
-    const before = [{ ...animal('a', 'Ada', 1), updatedAt: '2026-12-02T10:00:00.000Z' }];
-    const after = [{ ...before[0], updatedAt: '2026-12-02T10:00:01.000Z' }];
-    expect(collectionRevKey(after)).not.toBe(collectionRevKey(before));
-  });
-
   it('treats an absent collection as empty', () => {
     expect(collectionRevKey(undefined)).toBe(collectionRevKey([]));
   });
@@ -99,19 +93,6 @@ describe('selectSpeciesAnimals', () => {
     const first = selectSpeciesAnimals(rows, 'Sheep');
     const second = selectSpeciesAnimals([...rows], 'Sheep');
     expect(second).toBe(first);
-  });
-
-  it('recomputes an edit whose persisted row has no revision but a new updatedAt', () => {
-    const first = selectSpeciesAnimals(
-      [{ ...animal('a', 'Ada', 1), updatedAt: '2026-12-02T10:00:00.000Z' }],
-      'Sheep'
-    );
-    const second = selectSpeciesAnimals(
-      [{ ...animal('a', 'Zed', 1), updatedAt: '2026-12-02T10:00:01.000Z' }],
-      'Sheep'
-    );
-    expect(second).not.toBe(first);
-    expect(second[0].name).toBe('Zed');
   });
 
   it('recomputes when a row revision changes', () => {

@@ -19,7 +19,7 @@ export const IMP_217: ImprovementEntry = {
   decidedOn: '2026-11-29',
   status: 'active',
   files: [
-    'src/components/DevelopmentScreen.tsx',
+    'src/components/development/RuntimeSyncWorkspace.tsx',
     'src/app/pedigreeAppWiring.ts',
     'src/app/appConfig.interface.ts',
     'src/domain/importers/csvStarterTemplate.ts',
@@ -32,7 +32,7 @@ export const IMP_217: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/components/DevelopmentScreen.tsx',
+      filePath: 'src/components/development/RuntimeSyncWorkspace.tsx',
       requiredSubstrings: ['used by The Free'],
       forbiddenSubstrings: ['APIs used by Community'],
     },

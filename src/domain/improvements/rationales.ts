@@ -987,6 +987,12 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Cloud App-Folder Sync panel must provide opt-in provider/token controls, tight-storage chunk indicators, and circuit breaker reset actions.',
   'IMP-060#src/App.tsx#1':
     'App shell must display the persistent global 403/507 quota circuit breaker warning banner and wire cloud sync state into ImportExportHubScreen and SettingsAndSyncScreen.',
+  'IMP-033#src/components/development/CapabilityMatrix.tsx#1':
+    'The permanent tier matrix keeps its data attribute and comparison table in its own module, so the reference cannot be dropped from the console while the shell still compiles.',
+  'IMP-061#src/components/development/DevelopmentHeader.tsx#1':
+    'The header owns the console title and the back-to-settings control, so the old brand cannot reappear in the shell while the header still renders the current one.',
+  'IMP-061#src/components/development/ConsoleWorkspaceTabs.tsx#1':
+    'The workspace switcher owns the tab labels, so renaming a workspace is one edit in one file rather than a sweep across the console.',
   'IMP-061#src/domain/developmentGuardrails.ts#1':
     'Pure TypeScript developer console tab registry, 15-subunit collapsible state helpers, and 20-collection snapshot footprint calculator must remain DOM-free.',
   'IMP-061#src/storage/storageProbes.ts#1':
@@ -1365,7 +1371,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The care journal stays its own exported component, so the registry mounts it rather than re-implementing the list inline.',
   'IMP-436#src/components/herd/HerdBatchPrintPreview.tsx#1':
     'The preview must keep calling the shared batch-print builder, so what the user previews and what the download contains stay one renderer.',
-  'IMP-437#src/components/DevelopmentScreen.tsx#1':
+  'IMP-437#src/components/development/MaintenanceWorkspace.tsx#1':
     'The destructive reset lab stays a mounted child of the console rather than a copy of its confirmations inside the shell.',
   'IMP-437#src/components/importExport/ExportersSection.tsx#1':
     'The exporters list renders from the registry entries (`exp.name`), so adding an exporter stays data instead of markup edits.',
@@ -2018,7 +2024,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The Pages fallback page is the second surface the name appears on, and the improvement registry pins this exact banner as a drift check.',
   'IMP-216#src/storage/sqliteIdbPersistence.ts#1':
     'The canonical name is the only database the app opens; IMP-257 retired the pre-rename copy path once the owner confirmed no install has ever held data under the old name.',
-  'IMP-217#src/components/DevelopmentScreen.tsx#1':
+  'IMP-217#src/components/development/RuntimeSyncWorkspace.tsx#1':
     'This sentence is why the sweep was needed: the name was split over two JSX lines, so a line-based rename walked past it. The forbidden token catches the exact shape coming back.',
   'IMP-217#src/app/pedigreeAppWiring.ts#1':
     'The iCalendar producer id is the one brand string with no space in it, so both a text search and a naive replace missed it. IMP-222 clipped it the rest of the way to `pedigree`, and the old spelling stays forbidden so the content name cannot return.',

@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (538)
+## Logged Improvements (557)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1476,7 +1476,7 @@ Status:     active
 ## 2026-11-29 — Clear the Old Brand From Identifiers, Metadata and Download Names
 Id:         IMP-217
 Why:        A sweep for the old name turned up four places the rename missed because the string was not always written cleanly: a JSX sentence split across two lines, an iCalendar producer id with no space, the app slug, and the filenames and…
-Changed:    `src/components/DevelopmentScreen.tsx`, `src/app/pedigreeAppWiring.ts`, `src/app/appConfig.interface.ts`, `src/domain/importers/csvStarterTemplate.ts`, `src/storage/vetDocsFolder.ts`, `src/storage/localSyncChannels.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `src/domain/__tests__/binder.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Changed:    `src/components/development/RuntimeSyncWorkspace.tsx`, `src/app/pedigreeAppWiring.ts`, `src/app/appConfig.interface.ts`, `src/domain/importers/csvStarterTemplate.ts`, `src/storage/vetDocsFolder.ts`, `src/storage/localSyncChannels.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `src/domain/__tests__/binder.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-11-29 — Move Persisted Storage and Export Names to the New Brand
@@ -2719,7 +2719,7 @@ Status:     active
 ## 2026-12-02 — Three Three-Thousand-Line Screens Each Lose a Section
 Id:         IMP-437
 Why:        The owner asked for the remaining long files to be worked through from the handoff plan; this is one of its protected-module rows, done on that explicit request.
-Changed:    `src/components/DevelopmentScreen.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/development/DestructiveResetLab.tsx`, `src/components/importExport/ExportersSection.tsx`, `src/components/economics/ledgerDrafts.ts`, `src/domain/improvements/entries/imp-396.ts`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`, `src/domain/improvements/claims/IMP-437.json`, `src/domain/improvements/entries/imp-437.ts`, `src/domain/improvements/prose/imp-437.ts`
+Changed:    `src/components/development/MaintenanceWorkspace.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/development/DestructiveResetLab.tsx`, `src/components/importExport/ExportersSection.tsx`, `src/components/economics/ledgerDrafts.ts`, `src/domain/improvements/entries/imp-396.ts`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`, `src/domain/improvements/claims/IMP-437.json`, `src/domain/improvements/entries/imp-437.ts`, `src/domain/improvements/prose/imp-437.ts`
 Status:     active
 
 ## 2026-12-02 — The Domain Trio Splits Off Its Clients, Reports and Cage Cards
@@ -3238,6 +3238,12 @@ Why:        Let a dialog change without editing — and rehashing — the boot-l
 Changed:    `src/App.tsx`, `src/components/ShellModals.tsx`, `src/domain/improvements/entries/imp-539.ts`, `src/domain/improvements/prose/imp-539.ts`, `src/domain/improvements/claims/IMP-539.json`
 Status:     active
 
+## 2026-12-02 — The Sample Purges, Herd Workbench And Storage Exports Are Tested
+Id:         IMP-540
+Why:        One row per claimed file, each a single-run checkpoint, picked by dark lines on the current report rather than by the request's stale premise. The order follows what a keeper hits: the sample purges first because a wrong one erases real…
+Changed:    `src/domain/__tests__/sampleDataPurge.test.ts`, `src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx`, `src/components/__tests__/herdScreenModalsAndBatchPrint.render.test.tsx`, `src/components/__tests__/printPreviewModes.render.test.tsx`, `src/components/__tests__/importExportHubModes.render.test.tsx`, `src/storage/__tests__/webSqliteAdapterDarkPaths.test.ts`, `docs/plans/handoff-coverage-gaps-4.yaml`, `src/domain/improvements/claims/IMP-540.json`, `src/domain/improvements/entries/imp-540.ts`, `src/domain/improvements/prose/imp-540.ts`, `IMPROVEMENTS.md`
+Status:     active
+
 ## 2026-12-02 — The Header Overflow Popover Lives In ShellModals
 Id:         IMP-541
 Why:        Finish clearing app-level chrome out of the boot-locked shell so the header popover can change without rehashing `src/App.tsx`, with its rendering untouched.
@@ -3367,7 +3373,7 @@ Status:     active
 ## 2026-12-02 — Calendar Exports Fold Content Lines And Normalise An Offset Stamp
 Id:         IMP-564
 Why:        A calendar feed exists to be read by another program. A file that only looks right in the app that wrote it, and loses the description or the timestamp everywhere else, is a broken export even though nothing in this app complained.
-Changed:    `src/features/ics-calendar/icsBuilder.ts`, `src/features/ics-calendar/__tests__/icsLineFolding.test.ts`, `src/domain/improvements/claims/IMP-564.json`, `src/domain/improvements/prose/imp-564.ts`, `IMPROVEMENTS.md`
+Changed:    `src/features/ics-calendar/icsBuilder.ts`, `src/features/ics-calendar/__tests__/icsLineFolding.test.ts`, `src/engine/codecs/textFormats.ts`, `src/domain/calendarExport.ts`, `src/domain/__tests__/calendarExport.test.ts`, `src/app/README.md`, `docs/knowledge/05-engine-features-app.md`, `src/app/pedigreeAppWiring.ts`, `src/app/moduleSharedCode.ts`, `src/app/adminModuleReference.ts`, `src/domain/improvements/claims/IMP-564.json`, `src/domain/improvements/prose/imp-564.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — Two Gates That Reported PASS On A Real Violation Now Fail Closed
@@ -3418,8 +3424,116 @@ Why:        A coverage ratchet that never states where it stops is just a standi
 Changed:    `src/storage/__tests__/pwaUpdateFinalSeams.test.ts`, `src/storage/__tests__/pwaUpdateRemainder.test.ts`, `src/components/__tests__/pwaInstallDialog.render.test.tsx`, `src/domain/__tests__/geneticsEngineFinalArms.test.ts`, `docs/agent/COVERAGE_DARK_LINES.md`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-573.json`, `src/domain/improvements/entries/imp-573.ts`, `src/domain/improvements/prose/imp-573.ts`, `docs/plans/handoff-coverage-close.yaml`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
+## 2026-12-02 — A Metadata-Only Save Keeps The Tag And Receipt Photo Previews
+Id:         IMP-575
+Why:        A thumbnail is what the list renders; losing it turns every feed bag and receipt into a blank placeholder after an unrelated text edit, and the loss is invisible until the user scrolls that screen.
+Changed:    `src/storage/sqliteRowWriters.ts`, `src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts`, `src/domain/improvements/claims/IMP-575.json`, `src/domain/improvements/prose/imp-575.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — A Timed-Out Background Job Rejects Instead Of Hanging Forever
+Id:         IMP-576
+Why:        The timeout exists so a wedged archive job fails loudly instead of holding the UI hostage. A branch that leaves the promise pending is worse than no timeout at all: the user cannot retry, cannot see why, and the app looks frozen.
+Changed:    `src/storage/offThreadWorkerClient.ts`, `src/storage/__tests__/workerTimeoutRejectsJob.test.ts`, `src/domain/improvements/claims/IMP-576.json`, `src/domain/improvements/prose/imp-576.ts`, `IMPROVEMENTS.md`
+Status:     active
+
 ## 2026-12-02 — The Calendar Client Ships With The App, And A Returning Tab Connects Silently
 Id:         IMP-577
 Why:        The owner asked whether an end user could get a calendar connection "with the token which is a few clicks", or whether they would "have to go dig through some pages to find a key and bring it back" — and then drew the line this work has to…
 Changed:    `src/utils/googleCalendarClient.ts`, `src/app/pedigreeCalendarClient.ts`, `src/hooks/workspaceStore/useTaskCalendarActions.ts`, `src/hooks/workspaceStore/useWorkspaceShellEffects.ts`, `src/components/SettingsAndSyncScreen.tsx`, `src/utils/__tests__/googleCalendarOAuth.test.ts`, `src/hooks/__tests__/calendarExportAndGoogleSync.test.tsx`, `src/domain/improvements/claims/IMP-577.json`, `src/domain/improvements/entries/imp-577.ts`, `src/domain/improvements/prose/imp-577.ts`, `docs/knowledge/01-system-overview.md`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Receipt Batch Reader Keeps One Id-Only Path
+Id:         IMP-578
+Why:        A reader that claims to be id-only has to be id-only in the code a maintainer reads, and a repository that ships a file called `zzRepro…` is telling every future agent that scratch copies are acceptable there.
+Changed:    `src/storage/webSqlitePhotoReads.ts`, `src/storage/__tests__/webSqlitePhotoReads.test.ts`, `src/domain/improvements/claims/IMP-578.json`, `src/domain/improvements/entries/imp-578.ts`, `src/domain/improvements/prose/imp-578.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — A Lightweight Read Refuses A Preview Over The Cap
+Id:         IMP-579
+Why:        The cap exists so a per-photo preview cannot quietly become a full image retained for the whole session on a phone; a read path that skips it defeats the budget the memory gate measures, and the person who pays is the one whose tab gets…
+Changed:    `src/storage/sqliteSnapshotReaders.ts`, `src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts`, `src/domain/improvements/claims/IMP-579.json`, `src/domain/improvements/entries/imp-579.ts`, `src/domain/improvements/prose/imp-579.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Hidden Payload Audit Records Each File’s Upstream
+Id:         IMP-580
+Why:        Make the vendored-payload audit prove provenance as well as bytes, so swapping a file for an older upstream version is a failing gate rather than a valid hash.
+Changed:    `scripts/hidden-payload-manifest.ts`, `scripts/hidden-payload-manifest.json`, `scripts/verify-module-hidability.ts`, `src/app/__tests__/hiddenPayloadManifest.test.ts`, `scripts/knowledge-base.ts`, `THIRD_PARTY_NOTICES.md`, `KNOWLEDGE_BASE.md`, `src/domain/improvements/entries/imp-580.ts`, `src/domain/improvements/prose/imp-580.ts`, `src/domain/improvements/claims/IMP-580.json`
+Status:     active
+
+## 2026-12-02 — The Claim Gates Read The Newest Fetched Ref, Not A Frozen origin/main
+Id:         IMP-581
+Why:        A tool that measures sync state against a ref it never fetched into reports the opposite of the truth on the one checkout that needs it most, and the false answer looks exactly like a real gate failure.…
+Changed:    `scripts/registry-entries.ts`, `scripts/improvement-id.ts`, `scripts/README.md`, `src/domain/improvements/claims/IMP-581.json`, `src/domain/improvements/entries/imp-581.ts`, `src/domain/improvements/prose/imp-581.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Pedigree Workbench, Settings Hub And Remaining Engine Seams Are Tested
+Id:         IMP-582
+Why:        A slice picked by measurement, not by the request’s premise: the report ranks PedigreeScreen (161 dark lines) and SettingsAndSyncScreen (160) first, then pdfDocumentExtractor (114), opfsStream (102) and dataHealthCheck (101), with…
+Changed:    `src/components/__tests__/pedigreeScreenModes.render.test.tsx`, `src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx`, `src/engine/primitives/__tests__/pdfDocumentExtractor.test.ts`, `src/engine/storage/__tests__/opfsStream.test.ts`, `src/domain/__tests__/dataHealthCheck.test.ts`, `src/storage/__tests__/feedTagOcr.test.ts`, `docs/plans/handoff-coverage-gaps-5.yaml`, `src/domain/improvements/claims/IMP-582.json`, `src/domain/improvements/entries/imp-582.ts`, `src/domain/improvements/prose/imp-582.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — A Logical Counter Never Reverses Under A Refused Storage Write
+Id:         IMP-583
+Why:        The outbox is the list of changes another device has not seen yet. Trimming it is safe only because the counter proves the change already left the device;…
+Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/logicalCounterMonotonic.test.ts`, `src/domain/improvements/claims/IMP-583.json`, `src/domain/improvements/entries/imp-583.ts`, `src/domain/improvements/prose/imp-583.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Same-Entity Operation Order Is One Total Key
+Id:         IMP-584
+Why:        Sync promises that two devices holding the same changes show the same record. An ordering that depends on which delta happened to arrive first breaks that promise quietly: the animal is 60 g on one phone and 70 g on the other with nothing…
+Changed:    `src/engine/primitives/genericSync.ts`, `src/domain/__tests__/sameEntityOrderTransitive.test.ts`, `src/domain/improvements/claims/IMP-584.json`, `src/domain/improvements/entries/imp-584.ts`, `src/domain/improvements/prose/imp-584.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — A Landing Merge That Drops Landed Files Fails The Gate
+Id:         IMP-585
+Why:        Make a landing that silently discards files main already had a failing gate with the paths named, instead of a loss that only shows up days later as files that seem never to have existed.
+Changed:    `scripts/verify-merge-integrity.ts`, `scripts/merge-integrity.json`, `docs/agent/MERGE_INTEGRITY.md`, `docs/README.md`, `docs/agent/README.md`, `AGENTS.md`, `package.json`, `.github/workflows/ci.yml`, `scripts/README.md`, `src/app/devHmrClientStub.ts`, `src/app/__tests__/devHmrClientStub.test.ts`, `src/app/README.md`, `src/hooks/workspaceStore/deepLinkRouteNotice.ts`, `src/hooks/__tests__/deepLinkRouteNotice.test.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/workspaceStore/README.md`, `vite.config.ts`, `docs/agent/BROWSER_GATES_ROOTLESS.md`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/entries/imp-585.ts`, `src/domain/improvements/prose/imp-585.ts`, `src/domain/improvements/claims/IMP-585.json`
+Status:     active
+
+## 2026-12-03 — Repair Workspace Survives A Photo Row With No Timestamp
+Id:         IMP-586
+Why:        Repair is the button a person presses when their data looks broken. A crash there is the worst possible answer: it neither fixes the gallery nor explains it, and the same click worked for everyone whose photos happened to carry timestamps.
+Changed:    `src/domain/dataHealthCheck.ts`, `src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts`, `src/domain/improvements/claims/IMP-586.json`, `src/domain/improvements/entries/imp-586.ts`, `src/domain/improvements/prose/imp-586.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-03 — The Full Sweep Drives The Launcher Instead Of Previewing It
+Id:         IMP-587
+Why:        The owner traced the sweep back to its definition commit and asked why the launcher it was written to call had been reduced to a lint and a dry-run;…
+Changed:    `AGENTS.md`, `docs/FULL_SWEEP_SKILL.md`, `prompts/preflight/uni/scripts/preflight-log.mjs`, `prompts/preflight/uni/scripts/sweep-status.mjs`, `prompts/preflight/uni/pf-launcher-uni-plain-words-readme.md`, `src/domain/__tests__/preflightPlan.test.ts`, `src/domain/improvements/entries/imp-587.ts`, `src/domain/improvements/prose/imp-587.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/rationales.ts`, `src/domain/improvements/claims/IMP-587.json`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — Date Arithmetic Refuses A Non-Finite Day Offset
+Id:         IMP-588
+Why:        A due date that reads `NaN-NaN-NaN` is not a crash the person can act on — it is a blank in a schedule they are supposed to trust, arriving from a number they never saw.
+Changed:    `src/domain/models.ts`, `src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts`, `src/domain/improvements/claims/IMP-588.json`, `src/domain/improvements/entries/imp-588.ts`, `src/domain/improvements/prose/imp-588.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-03 — CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote
+Id:         IMP-589
+Why:        A thousand-fold weight error and a silently truncated row are both invisible in the imported table: the herd looks complete and the numbers look plausible, and only a person who already knows the animal notices.
+Changed:    `src/features/csv-importer/csvParser.ts`, `src/engine/codecs/archiveAndCsvUtils.ts`, `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`, `src/domain/improvements/claims/IMP-589.json`, `src/domain/improvements/entries/imp-589.ts`, `src/domain/improvements/prose/imp-589.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-03 — Cloud Quota Errors Are Quota Phrases And Peer Messages Must Speak A Known Version
+Id:         IMP-590
+Why:        A permissions problem that reads as "your drive is full" pauses sync and starts deleting old backups, a message from a newer phone gets applied under the old rules, and a mistyped pairing code reports a developer error at the exact moment…
+Changed:    `src/domain/cloudAppFolderSync.ts`, `src/engine/primitives/genericSync.ts`, `src/domain/p2pSyncProtocol.ts`, `src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts`, `src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts`, `src/domain/improvements/claims/IMP-590.json`, `src/domain/improvements/entries/imp-590.ts`, `src/domain/improvements/prose/imp-590.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-03 — A Calendar Due Date Must Be A Real Day, Not Just YYYY-MM-DD
+Id:         IMP-591
+Why:        The export says it wrote the chores, the file opens, and the phone calendar simply shows no event for one of them — no error anywhere, so the only way to notice is to remember a chore that never appeared.
+Changed:    `src/domain/calendarExport.ts`, `src/domain/__tests__/calendarImpossibleDueDate.test.ts`, `src/domain/improvements/claims/IMP-591.json`, `src/domain/improvements/entries/imp-591.ts`, `src/domain/improvements/prose/imp-591.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-03 — The CRM, Photo Gallery, Outbox Merge, Feed Ledger, Backlog, Mileage Panel And Service Worker Are Tested
+Id:         IMP-592
+Why:        A slice picked by measurement rather than by the request’s premise: the named archive/import worker was already at 100 %, so chasing it would have bought nothing, and the two other named files were down to residues (HerdScreen 93.23 %,…
+Changed:    `src/components/__tests__/clientCrmWorkflows.render.test.tsx`, `src/components/__tests__/animalPhotoGalleryEdges.render.test.tsx`, `src/components/__tests__/herdScreenResiduals.render.test.tsx`, `src/domain/__tests__/syncOutboxMergeResolution.test.ts`, `src/components/__tests__/feedLedgerWorkflows.render.test.tsx`, `src/components/__tests__/suggestionsBacklogWorkflows.render.test.tsx`, `src/components/__tests__/mileageTaxPanelWorkflows.render.test.tsx`, `src/__tests__/serviceWorker.test.ts`, `src/storage/__tests__/webSqliteAdapterResiduals.test.ts`, `docs/plans/handoff-coverage-gaps-6.yaml`, `src/domain/improvements/claims/IMP-592.json`, `src/domain/improvements/entries/imp-592.ts`, `src/domain/improvements/prose/imp-592.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Specialist Panels, Prompts Directory, Native Bridge And File Actions Are Tested
+Id:         IMP-593
+Why:        A slice picked by dark line count and uncovered branches on the fresh 59323285 report, after excluding the two files another pot or the boot lock owns (App.tsx 147 dark, AnimalEditorModal 140).…
+Changed:    `src/native/__tests__/pedigreeBridgePlatformCalls.test.ts`, `src/utils/__tests__/webFileActionsBranches.test.ts`, `src/components/__tests__/breedingCalendarPanelFlows.render.test.tsx`, `src/components/__tests__/carrierTraitComboboxFlows.render.test.tsx`, `src/components/__tests__/facilityPenBoardFlows.render.test.tsx`, `src/components/__tests__/pairingComparisonMatrixFlows.render.test.tsx`, `src/components/__tests__/coatExplorerSandboxFlows.render.test.tsx`, `src/components/__tests__/promptsDirectoryScreenFlows.render.test.tsx`, `src/storage/__tests__/webSqliteAdapterResiduals2.test.ts`, `docs/plans/handoff-coverage-gaps-7.yaml`, `src/domain/improvements/claims/IMP-593.json`, `src/domain/improvements/entries/imp-593.ts`, `src/domain/improvements/prose/imp-593.ts`, `IMPROVEMENTS.md`
 Status:     active

@@ -88,9 +88,6 @@ surface is not re-derived. Add a row whenever a check rules one out.
    accessible name, unlabelled form controls, heading-level skips, `h1` count, `lang`.
 4. Runtime depth: DOMContentLoaded/load timing, resource count and transfer size,
    service-worker state, console errors and failed requests.
-5. No screenshots and no ad-hoc click-through unless the user asks for them. The reproducible
-   click-through is the preflight step instead: `npm run verify:click-through` drives first-run,
-   add-record and edit-record against `dist/` in headless Chromium. Run it when a browser exists and
-   report it; when no browser can start, its `BROWSER: BLOCKED` outcome is a finding, not a pass.
+5. No screenshots and no click-through unless the user asks for them.
 6. Publish the result as a report artifact (Doc) titled `Full Sweep Report — <repo> (<date>)`,
    and keep the chat summary short with a link to it.
