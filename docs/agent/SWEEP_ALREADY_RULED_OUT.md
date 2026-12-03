@@ -210,6 +210,59 @@ rendered app version into `src/components/settings-sync/SettingsOverviewPanel.ts
 panel that draws the version, and the same test still refuses a typed `0.1.0-alpha` literal on both
 surfaces. Re-prove with `npx vitest run src/domain/__tests__/releaseReadiness.test.ts` (8 tests).
 
+### Rescan at `afbaf6e6`: the claim protocol's traceability rule was inert
+
+Observed on 2026-12-03 by calling the exported functions with `npx tsx` (no mocks), by running the
+`plans:claim` CLI, and by feeding a temporary plan+claim pair to `verify:plans`. Three parser holes
+and one settings bug were reproduced; the fixes are IMP-602 and IMP-603.
+
+1. **A chat could claim a plan under another chat's label (high).** `chatLabelFromBranch` demanded a
+   32-hex chat id, but every `freebuff/` branch here carries 24 —
+   `git ls-remote --heads origin | grep -o 'freebuff/[0-9a-f]*' | awk -F/ '{print length($2)}'`
+   answers `24` for every branch. The function therefore returned `undefined` for all of them, and
+   `scripts/plan-claim.ts` guards the label with `if (expected && expected !== mine)`: an undefined
+   expectation skips the guard. Measured: `npm run plans:claim -- claim --plan handoff-claim-parse-holes
+   --mine c123456` succeeded before the fix, and after it refuses with `--mine c123456 is not this
+   chat: freebuff/a8c2a4634c44ec436ce4f123 is ca8c2a4`. The pattern now accepts the 24-hex and the
+   older 32-hex spelling only; a 25-hex branch stays unrecognised.
+2. **A malformed claim crashed the gate (medium).** `parsePlanClaim({kind:'chat', branch: 5})` threw
+   `TypeError: branch?.match is not a function` out of `verify:plans` and `plans:claim` — a stack
+   trace where the parser contracts for a one-line reason, on a file any chat can write. It now
+   returns `claim branch is not a string`; the temporary pair was reported by `verify:plans` as
+   `claims/handoff-probe-tmp.json: claim branch is not a string` with no throw.
+3. **Two ways a hold could dodge the rule (low).** `{kind:'chat'}` with no branch was accepted with
+   nothing to trace its label to, and `{kind:'project', label:'c9361e0'}` was accepted although
+   `planLabelKind('c9361e0')` says `chat` — which also drops it from `verify:plans`'s legacy-label
+   report. Both refuse now. A claim with **no** `kind` still passes: it predates the rule, and the
+   live `handoff-calendar-import` hold on this tip is exactly that shape.
+4. **Clearing a species calendar code could silently do nothing (medium).** `speciesCodeFor` is
+   documented as case-insensitive because v1 backups store `rabbit` where the editor saves `Rabbit`,
+   but `withSpeciesCalendarCode` keyed only on the exact spelling: on a restored workspace, clearing
+   `Rabbit`'s field deleted a key that was not there and `{ rabbit: 'RAB' }` survived, so the keeper
+   cleared the code and the importer kept matching it. The writer now drops every spelling the reader
+   would match. Measured before/after at the domain level: `normalizeCalendarImportSettings({
+   speciesCodes: { rabbit: 'RAB' } })` + `withSpeciesCalendarCode(·, 'Rabbit', '')` left
+   `{ rabbit: 'RAB' }` and now yields `{}`.
+
+Re-prove all four with `npx vitest run src/domain/__tests__/planClaims.test.ts
+src/domain/__tests__/calendarImportSettings.test.ts` (50 tests) and `npm run verify:plans`.
+
+Ruled out at the same commit, by calling the functions rather than reading them:
+`normalizeSpeciesCalendarCode` maps `rab`, ` R.A.B ` → `RAB`, keeps `12`/`42`, and returns `''` for
+`A`, `AB1C`, `''`, `null`; `normalizeCalendarImportSettings` keeps the first species in sorted order
+when two claim one code (`{rabbit:'RAB', 'Rabbit ':'rab', goat:'GOA', goat2:'GOA'}` →
+`{goat:'GOA', rabbit:'RAB'}`) and falls back to `name`/`either` for unknown `identifierField` and
+`pairOrder`; `speciesClaimingCode` names the holder and ignores the species being re-saved.
+
+**A render committed apart from its source edit is stale by construction.** Measured this cycle: a
+claim-only commit carried a `KNOWLEDGE_BASE.md` rendered while `src/domain/planClaims.ts` still had
++20 uncommitted lines, and the pre-push check refused it (`the commits being landed carry stale
+renders: KNOWLEDGE_BASE.md`). A detached worktree at that commit re-rendered the same document and
+diffed `262,163` lines against `262,143` — the render was correct for the working tree and wrong for
+the commit. Rendering again in the working tree changed nothing; only committing the source edit with
+its render does. That is IMP-600's rule seen from the producing side, and it costs a full gate run
+per attempt when ignored.
+
 ### Still open, and the next entry points
 
 Nothing below has been driven to a verdict yet; each is a candidate for one cycle, proved by running

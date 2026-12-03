@@ -105,6 +105,46 @@ describe('chat labels', () => {
     expect(parsePlanClaim(claimOf({ kind: 'colleague' }), 'handoff-x')).toContain('claim kind');
   });
 
+  it('derives the label from the 24-hex chat id every live branch carries', () => {
+    // Measured on this repo: every `freebuff/` branch id is 24 hex. A 32-only pattern returned
+    // undefined for all of them, which retired the branch/label match rule without anyone seeing it.
+    expect(chatLabelFromBranch('freebuff/a8c2a4634c44ec436ce4f123')).toBe('ca8c2a4');
+    expect(chatLabelFromBranch(`freebuff/9361e0${'a'.repeat(18)}`)).toBe('c9361e0');
+    expect(chatLabelFromBranch('freebuff/a8c2a4634c44ec436ce4f12')).toBeUndefined();
+    expect(chatLabelFromBranch('freebuff/a8c2a4634c44ec436ce4f1234')).toBeUndefined();
+  });
+
+  it('refuses a branch of the wrong type instead of throwing at the gate', () => {
+    // A claim file is data another chat wrote: the parser reports it, and never lets a TypeError
+    // out of `verify:plans` or `plans:claim`, where a stack trace is not an actionable line.
+    for (const branch of [5, { ref: 'x' }, ['freebuff/x']]) {
+      expect(() => parsePlanClaim(claimOf({ kind: 'chat', branch }), 'handoff-x')).not.toThrow();
+      expect(parsePlanClaim(claimOf({ kind: 'chat', branch }), 'handoff-x')).toContain('branch');
+    }
+  });
+
+  it('refuses a chat claim with no chat branch to trace its label to', () => {
+    expect(parsePlanClaim(claimOf({ kind: 'chat' }), 'handoff-x')).toContain('chat branch');
+    expect(parsePlanClaim(claimOf({ kind: 'chat', branch: '' }), 'handoff-x')).toContain(
+      'chat branch'
+    );
+    expect(parsePlanClaim(claimOf({ kind: 'chat', branch: 'main' }), 'handoff-x')).toContain(
+      'chat branch'
+    );
+  });
+
+  it('refuses a project kind on a label that names a chat', () => {
+    // Otherwise a chat hold declares itself project-level and `verify:plans` stops reporting it.
+    expect(parsePlanClaim(claimOf({ kind: 'project' }), 'handoff-x')).toContain('chat-shaped');
+  });
+
+  it('still keeps a claim written before kind and branch were recorded', () => {
+    const legacy = parsePlanClaim(claimOf(), 'handoff-x');
+    if (typeof legacy === 'string') throw new Error(legacy);
+    expect(legacy.kind).toBeUndefined();
+    expect(legacy.branch).toBeUndefined();
+  });
+
   it('keeps a project holder and a hold written before the rule', () => {
     const project = parsePlanClaim(claimOf({ label: 'buffys8', kind: 'project' }), 'handoff-x');
     if (typeof project === 'string') throw new Error(project);
