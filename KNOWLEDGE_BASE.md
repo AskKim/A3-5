@@ -113,15 +113,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1636 TypeScript/TSX/CSS files, 267,538 lines.
+- **Source files:** 1647 TypeScript/TSX/CSS files, 268,234 lines.
 - **Tests:** 474 test files, 120,969 lines, run by Vitest.
-- **Module split:** 1636 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1565 content-specific modules.
+- **Module split:** 1647 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1576 content-specific modules.
 - **npm scripts:** 78 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1209 | 117,310 |
-| `src/components/` | 212 | 86,337 |
+| `src/domain/` | 1211 | 117,513 |
+| `src/components/` | 221 | 86,830 |
 | `src/storage/` | 37 | 19,824 |
 | `src/hooks/` | 65 | 17,889 |
 | `src/engine/` | 37 | 12,063 |
@@ -140,17 +140,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 37 | 2.3% |
+| Engine foundation (`src/engine/`) | 37 | 2.2% |
 | Non-content features (`src/features/`) | 22 | 1.3% |
 | Reusable utilities (`src/utils/`) | 12 | 0.7% |
-| Domain engines (`src/domain/`) | 1209 | 73.9% |
-| App composition (`src/app/`) | 37 | 2.3% |
-| Storage adapters (`src/storage/`) | 37 | 2.3% |
+| Domain engines (`src/domain/`) | 1211 | 73.5% |
+| App composition (`src/app/`) | 37 | 2.2% |
+| Storage adapters (`src/storage/`) | 37 | 2.2% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 65 | 4.0% |
-| UI screens (`src/components/`) | 212 | 13.0% |
+| State hooks (`src/hooks/`) | 65 | 3.9% |
+| UI screens (`src/components/`) | 221 | 13.4% |
 | Root entry & styles (`src/`) | 4 | 0.2% |
-| **Total** | 1636 | 100% |
+| **Total** | 1647 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1142,7 +1142,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.3` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.83.0` | 153 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `lucide-react` | `^1.83.0` | 158 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
 | `react` | `^19.3.1` | 226 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 16 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
@@ -1316,10 +1316,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 505 entries and renders 452 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 506 entries and renders 453 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-03 | The External Importer Panel Is A Composition Shell Over Named Sections |
 | 2026-12-03 | The Breeding Screen Is A Composition Shell Over Named Panels |
 | 2026-12-03 | The Pedigree Screen Is A Composition Shell Over Named Chart Panels |
 | 2026-12-03 | The Feed Ledger Screen Is A Composition Shell Over Named Panels |
@@ -1331,7 +1332,6 @@ The registry holds 505 entries and renders 452 contract-shaped, dated ledger ent
 | 2026-12-03 | The Pre-Merge Check Refuses A Tree Whose Committed Renders Are Stale |
 | 2026-12-03 | The Shell, Share Inbox, Vault Reader And LAN Pairing Bound What They Accept |
 | 2026-12-03 | The Data Pipeline Is Tested From Import To Backup |
-| 2026-12-03 | The Settings And Sync Screen Is A Composition Shell Over Named Panels |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 
