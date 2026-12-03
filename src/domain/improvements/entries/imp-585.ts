@@ -18,11 +18,14 @@
  * how one bad landing became three, and how the dev HMR stub, `deepLinkRouteNotice.ts`, their tests
  * and `docs/agent/BROWSER_GATES_ROOTLESS.md` kept landing and then disappearing.
  *
- * `scripts/verify-merge-integrity.ts` reads `scripts/merge-integrity.json` and checks two legs: every
+ * `scripts/verify-merge-integrity.ts` reads `scripts/merge-integrity.json` and checks four legs: every
  * `mustExist` path is in the tree (history-free, so it runs in CI's shallow checkout and turns the
- * landing red immediately), and no merge reachable from `origin/main` after `cutoff` deleted a path
+ * landing red immediately); no merge reachable from `origin/main` after `cutoff` deleted a path
  * its other side still had — a path absent from the merge base was removed on purpose, and
- * `ignorePathPrefixes` keeps the `docs/plans/` lifecycle out of that leg. An `allowedDrops` entry is
+ * `ignorePathPrefixes` keeps the `docs/plans/` lifecycle out of that leg; no merge kept one parent's
+ * whole tree while the other differed; and no normal merge resolved a file back to its merge-base
+ * blob while the other side had changed it, which is how `f437cb5d` reverted `moduleHiderIds.ts` and
+ * `b75e9f07` reverted 14 files. An `allowedDrops` entry is
  * `{merge, paths, reason}` and excuses only the paths it names \u2014 any other drop or still-stale file
  * in the same merge fails on its own; an entry that stops matching a dropping merge fails the gate. The
  * build only answers the history leg where history exists, so a shallow clone prints `SKIP` instead

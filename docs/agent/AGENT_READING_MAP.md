@@ -21,11 +21,11 @@ here replaces the rules it points at — it says which rule lives where, and wha
 
 | # | File | Bytes | Why |
 | --- | --- | --- | --- |
-| 1 | [`../AGENTS.md`](../../AGENTS.md) | 39,764 | Canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex / Freebuff. |
+| 1 | [`../AGENTS.md`](../../AGENTS.md) | 39,876 | Canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex / Freebuff. |
 | 2 | [`../prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | 12,878 | Binding on every platform: output protocol, execution and token rules, coding invariants. |
 | 3 | [`../GEMINI.md`](../../GEMINI.md) | 15,207 | Handoff and plan protocol: the `PLANS:` line, claims, auto-handoff schema, resume/cleanup. |
 
-The real per-request cost of this route is the sum of the three — **67,849 B**, not `AGENTS.md`
+The real per-request cost of this route is the sum of the three — **67,961 B**, not `AGENTS.md`
 alone — and it is what a platform pays before its first edit, so it is the number to watch when a
 rule grows.
 

@@ -18,19 +18,25 @@
  * `docs/agent/BROWSER_GATES_ROOTLESS.md` kept landing and then vanishing. Full account:
  * `docs/agent/MERGE_INTEGRITY.md`.
  *
- * Two legs, configured by `scripts/merge-integrity.json`:
+ * Four legs, configured by `scripts/merge-integrity.json`:
  *   1. every path in `mustExist` is present in the tree. Cheap, history-free, and it turns main red
  *      on the landing that drops one of them, even in a shallow CI checkout;
  *   2. no merge reachable from the checked ref but not from `cutoff` deleted a path its other side
  *      still had. A deletion is intended only when the merge base already lacked the path (one side
- *      removed it deliberately); `allowedDrops` records the exception with the reason it was made.
- *      An entry excuses the paths it names and nothing else: a merge it covers still fails for any
- *      other path it drops or overwrites, which is how a single-path entry once hid a stale
- *      `moduleHiderIds.ts` behind a merge whose other loss was recorded.
+ *      removed it deliberately);
+ *   3. no merge replaced its whole tree with one parent's while the other parent differed: the other
+ *      side's edits inside files that still exist are gone, and no path vanished for leg 2 to see;
+ *   4. no *normal* merge resolved a path to its merge-base blob while the other side had changed it
+ *      after the fork, and left it that way at the checked ref. That is the `f437cb5d` shape: a
+ *      fielded merge, not a whole-tree copy, so no file vanishes — only the other side's edits do.
+ *      `allowedDrops` records every exception with the reason it was made. An entry excuses the
+ *      paths it names and nothing else: a merge it covers still fails for any other path it drops,
+ *      overwrites or reverts, which is how a single-path entry once hid a stale `moduleHiderIds.ts`
+ *      behind a merge whose other loss was recorded.
  *
- * Leg 2 needs real history. A shallow clone cannot answer it, so the gate prints a `SKIP` line naming
- * the shallow checkout rather than passing silently — and CI keeps leg 1, which is the leg that
- * catches the paths this guard exists for.
+ * Legs 2–4 need real history. A shallow clone cannot answer them, so the gate prints a `SKIP` line
+ * naming the shallow checkout rather than passing silently — and CI keeps leg 1, which is the leg
+ * that catches the paths this guard exists for.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -82,23 +88,46 @@ function deletedPaths(commit: string, other: string): string[] {
   return (result.stdout ?? '').split('\0').filter(Boolean);
 }
 
-/** Which of `paths` exist in `commit`, asked in one `cat-file --batch-check`. */
-function presentPaths(commit: string, paths: string[]): Set<string> {
-  const present = new Set<string>();
-  if (paths.length === 0) return present;
+/**
+ * The blob id of each of `paths` that exists in `commit`, read in one `cat-file --batch-check`.
+ * Output lines answer the input lines in order but print the resolved object, not the input spec, so
+ * the path has to come from the input list: matching on an echoed spec matched nothing and made the
+ * three-way test below treat every deletion as a drop.
+ */
+function blobs(commit: string, paths: string[]): Map<string, string> {
+  const found = new Map<string, string>();
+  if (paths.length === 0) return found;
   const result = spawnSync('git', ['cat-file', '--batch-check'], {
     cwd: ROOT,
     encoding: 'utf8',
     input: `${paths.map((rel) => `${commit}:${rel}`).join('\n')}\n`,
     maxBuffer: 64 * 1024 * 1024,
   });
-  const prefix = `${commit}:`;
-  for (const line of (result.stdout ?? '').split('\n')) {
-    if (!line || line.endsWith(' missing')) continue;
-    const spec = line.replace(/ [a-z]+ \d+$/, '');
-    if (spec.startsWith(prefix)) present.add(spec.slice(prefix.length));
+  const lines = (result.stdout ?? '').split('\n');
+  paths.forEach((rel, index) => {
+    const line = lines[index];
+    if (!line || line.endsWith(' missing')) return;
+    found.set(rel, line.split(' ')[0]);
+  });
+  return found;
+}
+
+/** Paths `to` changes or deletes relative to `from`, with git's raw status letter. */
+function rawChanges(from: string, to: string): { path: string; status: string }[] {
+  const result = spawnSync('git', ['diff', '--raw', '--no-renames', '-z', from, to], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if ((result.status ?? 1) !== 0) return [];
+  const tokens = (result.stdout ?? '').split('\0');
+  const changes: { path: string; status: string }[] = [];
+  for (let i = 0; i + 1 < tokens.length; i += 2) {
+    const meta = tokens[i];
+    if (!meta.startsWith(':')) continue;
+    changes.push({ path: tokens[i + 1], status: meta.slice(meta.lastIndexOf(' ') + 1) });
   }
-  return present;
+  return changes;
 }
 
 function subject(commit: string): string {
@@ -160,11 +189,9 @@ if (!ref) {
         : tree === secondTree && firstTree !== secondTree
           ? second
           : null;
-    if (candidates.length === 0 && wholeCopyOf === null) continue;
-
-    const inFirst = presentPaths(first, candidates);
-    const inSecond = presentPaths(second, candidates);
-    const inBase = base ? presentPaths(base, candidates) : new Set<string>();
+    const inFirst = blobs(first, candidates);
+    const inSecond = blobs(second, candidates);
+    const inBase = base ? blobs(base, candidates) : new Map<string, string>();
     const dropped = candidates.filter((rel) => {
       const firstHad = inFirst.has(rel);
       const secondHad = inSecond.has(rel);
@@ -173,13 +200,45 @@ if (!ref) {
       // nobody removed. A path absent from the merge base was removed on purpose by one side.
       return (firstHad && secondHad) || (!firstHad && !baseHad) || (!secondHad && !baseHad);
     });
-    if (dropped.length === 0 && wholeCopyOf === null) continue;
 
-    // An entry excuses the paths it names, never the merge: every other drop or overwrite in the
-    // same merge still fails, so one recorded loss cannot cover a second one it did not mention.
+    // Leg 4 — a normal merge can revert a file without deleting it: it resolves the path to the blob
+    // it had before the fork while the other side had changed it since, so the file survives with
+    // stale content and `git log` shows no deletion. A whole-tree copy is leg 3's report and already
+    // names these paths, so this leg reads only merges that kept a mixed tree.
+    const reverted: { path: string; side: string }[] = [];
+    if (wholeCopyOf === null && base) {
+      const seen = new Set<string>();
+      for (const side of [second, first]) {
+        const changed = rawChanges(base, side)
+          .filter((change) => change.status === 'M')
+          .map((change) => change.path)
+          .filter((rel) => !ignorePrefixes.some((prefix) => rel.startsWith(prefix)));
+        if (changed.length === 0) continue;
+        const baseBlobs = blobs(base, changed);
+        const mergeBlobs = blobs(merge, changed);
+        const refBlobs = blobs(ref, changed);
+        for (const rel of changed) {
+          if (seen.has(rel)) continue;
+          const atBase = baseBlobs.get(rel);
+          // Still unrepaired: a path a later commit restored does not need an entry.
+          if (atBase === undefined || mergeBlobs.get(rel) !== atBase) continue;
+          if (refBlobs.get(rel) !== atBase) continue;
+          seen.add(rel);
+          reverted.push({ path: rel, side });
+        }
+      }
+    }
+
+    if (dropped.length === 0 && wholeCopyOf === null && reverted.length === 0) continue;
+
+    // An entry excuses the paths it names, never the merge: every other drop, overwrite or revert in
+    // the same merge still fails, so one recorded loss cannot cover a second one it did not mention.
     const excused = allowed.get(merge) ?? new Set<string>();
-    if (allowed.has(merge) && (dropped.length > 0 || wholeCopyOf !== null)) usedAllowed.add(merge);
+    if (allowed.has(merge) && (dropped.length > 0 || wholeCopyOf !== null || reverted.length > 0)) {
+      usedAllowed.add(merge);
+    }
     const unexcusedDrops = dropped.filter((rel) => !excused.has(rel));
+    const unexcusedReverts = reverted.filter((entry) => !excused.has(entry.path));
 
     // Only the overwrites nothing has repaired yet are live losses; a path a later commit restored
     // does not need an entry. This is what keeps a merge's entry to the paths still at risk.
@@ -198,11 +257,17 @@ if (!ref) {
           return merged !== '' && merged === current;
         });
     }
-    if (unexcusedDrops.length === 0 && unexcusedOverwrites.length === 0) continue;
+    if (
+      unexcusedDrops.length === 0 &&
+      unexcusedOverwrites.length === 0 &&
+      unexcusedReverts.length === 0
+    ) {
+      continue;
+    }
 
     const named = excused.size > 0 ? ` (its allowedDrops entry names only ${[...excused].join(', ')})` : '';
 
-    if (unexcusedDrops.length === 0) {
+    if (unexcusedOverwrites.length > 0) {
       const listed = unexcusedOverwrites.slice(0, MAX_PATHS_REPORTED);
       problems.push(
         `merge ${merge.slice(0, 12)} replaced its whole tree with ${wholeCopyOf === first ? 'its first' : 'its second'} parent\u2019s, ` +
@@ -212,23 +277,42 @@ if (!ref) {
           `    cause: a whole-tree copy keeps every path that still exists, so only the edits inside them are lost \u2014 a file that lost its content does not vanish from \`git log\`.\n` +
           `    restore them (\`git checkout ${otherSide} -- <paths>\`) and merge ${ref} again; if the loss was intended, add these exact paths to the merge\u2019s \`allowedDrops\` entry in ${CONFIG_PATH}.`
       );
-      continue;
     }
 
-    const cause =
-      tree === firstTree && firstTree !== secondTree
-        ? 'the merge keeps its first parent\u2019s tree exactly while recording the other parent, the shape `git merge -s ours` (or resolving every path to one side) leaves. Nothing from the other side was integrated.'
-        : tree === secondTree && firstTree !== secondTree
-          ? 'the merge keeps its second parent\u2019s tree exactly while recording the first, so the branch\u2019s own work was discarded.'
-          : 'the conflict resolution deleted them even though neither side had removed them.';
-    const shown = unexcusedDrops.slice(0, MAX_PATHS_REPORTED);
-    problems.push(
-      `merge ${merge.slice(0, 12)} dropped ${unexcusedDrops.length} path(s) the other side still had: ` +
-        `${shown.join(', ')}${unexcusedDrops.length > shown.length ? `, and ${unexcusedDrops.length - shown.length} more` : ''}${named}\n` +
-        `    ${subject(merge)}\n` +
-        `    cause: ${cause}\n` +
-        `    restore them (\`git checkout ${merge}^2 -- <paths>\`) and merge ${ref} again; if the deletion was intended, add these exact paths to the merge\u2019s \`allowedDrops\` entry in ${CONFIG_PATH}.`
-    );
+    if (unexcusedDrops.length > 0) {
+      const cause =
+        tree === firstTree && firstTree !== secondTree
+          ? 'the merge keeps its first parent\u2019s tree exactly while recording the other parent, the shape `git merge -s ours` (or resolving every path to one side) leaves. Nothing from the other side was integrated.'
+          : tree === secondTree && firstTree !== secondTree
+            ? 'the merge keeps its second parent\u2019s tree exactly while recording the first, so the branch\u2019s own work was discarded.'
+            : 'the conflict resolution deleted them even though neither side had removed them.';
+      const shown = unexcusedDrops.slice(0, MAX_PATHS_REPORTED);
+      problems.push(
+        `merge ${merge.slice(0, 12)} dropped ${unexcusedDrops.length} path(s) the other side still had: ` +
+          `${shown.join(', ')}${unexcusedDrops.length > shown.length ? `, and ${unexcusedDrops.length - shown.length} more` : ''}${named}\n` +
+          `    ${subject(merge)}\n` +
+          `    cause: ${cause}\n` +
+          `    restore them (\`git checkout ${merge}^2 -- <paths>\`) and merge ${ref} again; if the deletion was intended, add these exact paths to the merge\u2019s \`allowedDrops\` entry in ${CONFIG_PATH}.`
+      );
+    }
+
+    if (unexcusedReverts.length > 0) {
+      const sides = new Set(unexcusedReverts.map((entry) => entry.side));
+      const side = unexcusedReverts[0].side;
+      const sideLabel =
+        sides.size === 1
+          ? `its ${side === second ? 'second' : 'first'} parent (${side.slice(0, 12)})`
+          : 'a parent';
+      const shown = unexcusedReverts.map((entry) => entry.path).slice(0, MAX_PATHS_REPORTED);
+      problems.push(
+        `merge ${merge.slice(0, 12)} reverted ${unexcusedReverts.length} file(s) to their merge-base content, ` +
+          `discarding what ${sideLabel} had changed: ` +
+          `${shown.join(', ')}${unexcusedReverts.length > shown.length ? `, and ${unexcusedReverts.length - shown.length} more` : ''}${named}\n` +
+          `    ${subject(merge)}\n` +
+          `    cause: a normal fielded merge resolved these paths to the content they had before the fork while the other side had changed them, so the file is still there with stale content and \`git log\` shows no deletion \u2014 only the other side\u2019s edits are gone.\n` +
+          `    restore them (\`git checkout ${side} -- <paths>\`) and merge ${ref} again; if the revert was intended, add these exact paths to the merge\u2019s \`allowedDrops\` entry in ${CONFIG_PATH}.`
+      );
+    }
   }
 
   for (const entry of config.allowedDrops) {

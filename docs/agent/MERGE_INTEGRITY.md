@@ -50,7 +50,7 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
 ### What the guard does
 
 `npm run verify:merge-integrity` (`scripts/verify-merge-integrity.ts`) reads
-`scripts/merge-integrity.json` and checks two legs:
+`scripts/merge-integrity.json` and checks four legs:
 
 1. **The tree.** Every path in `mustExist` — the files a landing has already dropped once — is
    present. History-free, so it also runs in CI's shallow checkout and turns `main` red on the
@@ -65,17 +65,27 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
    An `allowedDrops` entry is `{merge, paths, reason}` and excuses **only the paths it lists**:
    anything else the same merge dropped, or any file it still holds in the stale version, fails on
    its own. That is the difference between recording a loss and covering a merge — a one-path entry
-   once stood in for a whole merge and let a stale `moduleHiderIds.ts` through behind it. 3. **The shape.** A merge whose tree equals one parent's tree while the other parent differs is a
-   whole-tree copy: the other side's edits inside files that still exist are gone, and no file
-   vanished for step 2 to notice. It fails on its own, naming the files the other side had changed.
-   Proven on a synthetic repository where both sides edited one existing file and the merge kept
-   one side with `git merge -s ours`; the gate named the file.
+   once stood in for a whole merge and let a stale `moduleHiderIds.ts` through behind it.
+3. **The whole-tree copy.** A merge whose tree equals one parent's tree while the other parent
+   differs is a whole-tree copy: the other side's edits inside files that still exist are gone, and
+   no file vanished for leg 2 to notice. It fails on its own, naming the files the other side had
+   changed. Proven on a synthetic repository where both sides edited one existing file and the merge
+   kept one side with `git merge -s ours`; the gate named the file.
+4. **The per-file revert.** A merge that keeps a mixed tree can still revert a single file: it
+   resolves the path to the blob it had before the fork while the other side had changed it since,
+   so the file stays, `git log` shows no deletion, and leg 2 sees nothing. The gate compares each
+   side's changes after the merge base with the merge's own blob, and fails when the merge wrote the
+   base blob back and the checked ref still holds it. `f437cb5d` is that shape: its `allowedDrops`
+   entry recorded one lost path while the same merge put a stale `moduleHiderIds.ts` back. The leg's
+   first full run named more of them, above all `b75e9f07`, which resolved 14 files main had changed
+   — the advisory owner-check wording, the no-root sweep section and IMP-564's three wiring files —
+   back to their pre-fork content.
 
-   `ignorePathPrefixes` keeps the plan files under `docs/plans/` out of
-   leg 2: a finished plan is deleted in the run that finishes it, so a merge carrying that deletion
-   is the plan lifecycle, not a lost landing.
+   `ignorePathPrefixes` keeps the plan files under `docs/plans/` out of legs 2 and 4: a finished plan
+   is deleted in the run that finishes it, so a merge carrying that deletion is the plan lifecycle,
+   not a lost landing.
 
-Leg 2 needs real history. A shallow clone prints a `SKIP` line naming the shallow checkout instead
+Legs 2–4 need real history. A shallow clone prints a `SKIP` line naming the shallow checkout instead
 of passing silently; CI still runs leg 1.
 
 ### Repairing a drop
@@ -84,6 +94,18 @@ of passing silently; CI still runs leg 1.
 git checkout <merge>^2 -- <paths>     # take the versions the dropped side still had
 npm run verify:merge-integrity
 ```
+
+A revert has no deletion to undo, so take the other side's copy back instead:
+
+```bash
+git checkout <merge>^2 -- <paths>
+npm run verify:merge-integrity
+```
+
+The gate reads the committed ref, so an uncommitted restore keeps reporting until it is committed.
+When the other side's copy no longer builds — the `8e0f3df0` module-reference files still import
+`MODULE_CHECK_LABELS`, which the module no longer exports — record those paths with that reason
+rather than resurrecting a copy that breaks `tsc`.
 
 Then merge `origin/main` again and land. If the deletion was intended — a real removal, not a merge
 accident — add the merge to `allowedDrops` in `scripts/merge-integrity.json` with that path in its

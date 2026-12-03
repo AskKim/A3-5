@@ -27,15 +27,6 @@
       "reason": "A no-op landing that dropped the module-changelog gate's three files; they are restored in the merge that carries this file, so the entry records the structural loss history keeps rather than a wanted deletion. The merge also kept the branch\u2019s newer genericSync.ts over the other side\u2019s; the tree still holds that version and every consumer builds against it, so the path is named here rather than left to excuse itself. The kept side already carried the advisory owner-check wording and the other side still had the blocking text, so the tree holds the newer copy; naming it here keeps the entry to what it actually resolved."
     },
     {
-      "merge": "ea9888cc318b3e9c34db705fa0b3826aa35993da",
-      "paths": [
-        "scripts/changelog-modules.ts",
-        "src/app/__tests__/moduleChangelog.test.ts",
-        "src/app/moduleChangelog.ts"
-      ],
-      "reason": "The same chat's next landing dropped the same three module-changelog files again; restored in the merge that carries this file, so this is the recorded loss, not an intended removal."
-    },
-    {
       "merge": "33736cec7d4979a2376bd1f612bc7d6cd73459f8",
       "paths": [
         ".github/workflows/ci.yml",
@@ -58,19 +49,12 @@
     {
       "merge": "8e0f3df0282f9191d874fe2498ab701b0b38eb67",
       "paths": [
-        "src/domain/improvements/entries/imp-584.ts",
-        "src/domain/improvements/prose/imp-584.ts"
+        "src/app/__tests__/adminModuleReference.test.ts",
+        "src/components/ModuleReferenceScreen.tsx",
+        "src/components/SettingsAndSyncScreen.tsx",
+        "src/components/__tests__/moduleReferenceScreen.render.test.tsx"
       ],
-      "reason": "The same re-merge dropped IMP-584 again through the generated-file resolution; restored in the merge after it."
-    },
-    {
-      "merge": "28c070803419253f6c8189b49aa0452c941746c9",
-      "paths": [
-        "scripts/changelog-modules.ts",
-        "src/app/__tests__/moduleChangelog.test.ts",
-        "src/app/moduleChangelog.ts"
-      ],
-      "reason": "This branch's own re-merge dropped the module-changelog gate's three files before the next merge restored them; the loss is recorded, not wanted."
+      "reason": "The re-merge resolved these four module-reference files to its own copy while the other side had changed them. The other side's copy still imports MODULE_CHECK_LABELS and AdminModuleRow.checks, which adminModuleReference no longer exports, so restoring it breaks tsc while the tree's copy builds; recorded as a deliberate resolution rather than left as an unexplained revert."
     },
     {
       "merge": "0612c8f910ce42de5c4851e3a81257a07bd8b2ae",
@@ -117,32 +101,6 @@
         "src/domain/improvements/prose/imp-586.ts"
       ],
       "reason": "Another chat's merge kept its own tree and dropped IMP-586's entry and prose; its implementation is not in this tree, so the record is left to that chat rather than half-restored."
-    },
-    {
-      "merge": "549ce46c0db2a9e6e49dd96e7c17e328f6317515",
-      "paths": [
-        "src/app/__tests__/hiddenAuditBuild.test.ts"
-      ],
-      "reason": "Another chat's merge kept its own tree and dropped the hidden-audit test; that chat restored the file and its export on main, so the drop is recorded rather than repeated."
-    },
-    {
-      "merge": "5f90009533b82bc098ddf021382e1f566d423a5c",
-      "paths": [
-        "src/app/__tests__/hiddenAuditBuild.test.ts"
-      ],
-      "reason": "Another chat's merge kept its own tree and dropped the hidden-audit test; that chat restored the file and its export on main, so the drop is recorded rather than repeated."
-    },
-    {
-      "merge": "0078c4312328605a7c583f6bce3af3cf7634e0b0",
-      "reason": "The merge that lands IMP-591's claim carried origin/main's own cleanup (286d9c3 removed the six retired-step preflight reports) while this branch's side still held them; the deletion is that commit's intent, recorded here rather than restored.",
-      "paths": [
-        "prompts/preflight/uni/reports/ai-baseline.md",
-        "prompts/preflight/uni/reports/backup-setup.md",
-        "prompts/preflight/uni/reports/ci-setup.md",
-        "prompts/preflight/uni/reports/hardening-setup.md",
-        "prompts/preflight/uni/reports/scripts-lint.md",
-        "prompts/preflight/uni/reports/seed-handshake.md"
-      ]
     }
   ]
 }
