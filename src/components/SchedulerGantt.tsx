@@ -391,6 +391,8 @@ export function SchedulerGantt({
       try {
         return decodeP2pSignalToken(token).sdp;
       } catch {
+        // A token that cannot be parsed has no description to compare, so there is nothing to
+        // report: the panel shows no verification code rather than one derived from nothing.
         return null;
       }
     };

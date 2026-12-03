@@ -315,6 +315,8 @@ export async function intakeSharedFiles(
       )
     );
   } catch {
+    // A cache write that fails mid-share (quota, eviction) is reported to the worker as a rejected
+    // share: the inbox stays empty and the caller logs `storage-failure`, so silence would hide it.
     return { status: 'rejected', reason: 'storage-failure' };
   }
 
