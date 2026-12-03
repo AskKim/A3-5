@@ -196,12 +196,12 @@ describe('Encoding decoder, delimited parser, flexible date & weight normalizati
     expect(decodeTextBytes(win1252Bytes)).toBe('Name\nCafé');
   });
 
-  it('parses semicolon/pipe tables, title preamble rows, and unclosed quotes gracefully', () => {
+  it('parses semicolon/pipe tables and title preamble rows, and refuses a quote left open at EOF', () => {
     const semiWithPreamble = [
       'Evans Rabbit Export - Spring 2026',
       'Name;Tattoo;Sex;Breed',
       'Copper;CC-01;Buck;New Zealand',
-      '"Willow; Jr.";CC-02;Doe;"Unclosed quote note',
+      '"Willow; Jr.";CC-02;Doe;"Quoted note"',
     ].join('\n');
 
     const semiResult = parseDelimitedTable(semiWithPreamble);
@@ -209,7 +209,17 @@ describe('Encoding decoder, delimited parser, flexible date & weight normalizati
     expect(semiResult.rows).toHaveLength(2);
     expect(semiResult.rows[0].Name).toBe('Copper');
     expect(semiResult.rows[1].Name).toBe('Willow; Jr.');
-    expect(semiResult.rows[1].Breed).toContain('Unclosed quote note');
+    expect(semiResult.rows[1].Breed).toBe('Quoted note');
+
+    // A file truncated inside a quoted field is refused instead of importing the rest of the line
+    // as one plausible cell (IMP-589).
+    const truncated = [
+      'Evans Rabbit Export - Spring 2026',
+      'Name;Tattoo;Sex;Breed',
+      'Copper;CC-01;Buck;New Zealand',
+      '"Willow; Jr.";CC-02;Doe;"Unclosed quote note',
+    ].join('\n');
+    expect(() => parseDelimitedTable(truncated)).toThrow(/ends inside a quoted field opened on row 4/);
 
     const pipeTable = 'ID|Name|Sire|Dam\nR1|Pip|Buck A|Doe B';
     const pipeResult = parseDelimitedTable(pipeTable);

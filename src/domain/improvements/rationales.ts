@@ -33,6 +33,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A link into a screen this build will not open reads as broken unless startup says which screen it asked for, and an unknown parameter stays quiet.',
   'IMP-585#src/app/devHmrClientStub.ts#1':
     'Dev CSS injection calls `updateStyle` and `removeStyle`; a no-op there serves the whole preview unstyled while production stays correct.',
+  'IMP-589#src/features/csv-importer/csvParser.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the tokens `if (/^[+-]?\\d{1,3}(\\.\\d{3})+,\\d+$/.test(s))`, `ends inside a quoted field opened on row` in src/features/csv-importer/csvParser.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-589#src/engine/codecs/archiveAndCsvUtils.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the tokens `Spreadsheet table ends inside a quoted field opened on row`, `-?\\d{1,3}(?:,\\d{3})+` in src/engine/codecs/archiveAndCsvUtils.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-589#src/domain/__tests__/resilienceAndUniversalImport.test.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the token `refuses a quote left open at EOF` in src/domain/__tests__/resilienceAndUniversalImport.test.ts keeps that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-589#src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the tokens `reads 1.234 as one point two three four`, `throws instead of importing a truncated field` in src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-588#src/domain/models.ts#1':
     "The check is one invariant of IMP-588 (`Date Arithmetic Refuses A Non-Finite Day Offset`): the token `if (!Number.isFinite(daysOffset)) return '';` in src/domain/models.ts keeps that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-588#src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts#1':

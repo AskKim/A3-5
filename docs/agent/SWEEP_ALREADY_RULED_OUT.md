@@ -55,8 +55,8 @@ that tree in the same cycle. A later tip invalidates the numbers, not the comman
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
 | Chunk graph | `npm run verify:chunks` (after `build`) | PASS — no new circular chunk import, every bundle budget held |
 | Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 151/151 precache entries, 120/120 chunks; the OCR payload stays out of the release build and a stub replaces its code |
-| Improvement registry | `npm run verify:improvements` | PASS — 552/552 improvements across 759 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
-| Entry claims | `npm run verify:entries` | PASS — 484 per-file entries, index and README current |
+| Improvement registry | `npm run verify:improvements` | PASS — 553/553 improvements across 761 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
+| Entry claims | `npm run verify:entries` | PASS — 485 per-file entries, index and README current |
 | Prompt invariants | `npm run verify:prompts` (inside gates) | PASS — 32/32 |
 | Plans | `npm run verify:plans` | PASS — 7 open plan files, each hold reconciled with its claim |
 
@@ -76,6 +76,7 @@ npm run build && npm run verify:chunks && npm run verify:hidden-omission
 | IMP-583 | A logical counter never reverses under a refused storage write: the allocator is monotonic per tab through `lastIssuedLogicalCounter`. | `src/storage/__tests__/logicalCounterMonotonic.test.ts` |
 | IMP-584 | The same-entity operation order is one total key, revision first, so the order is transitive across deltas. | `src/domain/__tests__/sameEntityOrderTransitive.test.ts` |
 | IMP-586 | *Repair workspace* survives a photo row with no timestamp: the Cover Photo sort defaults `sortOrder` and `createdAt` instead of throwing `undefined.localeCompare`, so the repair completes on the corrupt rows it exists for. | `src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts` |
+| IMP-589 | CSV import reads a lone dot triplet as a decimal (`1.234` was 1234) and refuses a file that ends inside a quoted field instead of importing the rest of the line as one cell; the engine weight parser reads a grouping comma (`1,234 lbs` was 454 g). | `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts` |
 | IMP-588 | Date arithmetic refuses a non-finite day offset: `addDaysIso` returned the literal string `NaN-NaN-NaN`, which passed every `if (!iso)` guard and was stored as a real due date; it now answers `''`, the same "no date" a missing base date gets. | `src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts` |
 
 Each witness asserts the fixed behaviour through the real exported function, so reverting its fix
@@ -119,6 +120,10 @@ here only so the registry count reads correctly — it is not this campaign's fi
 | Import pipeline (`parseCsvTable`, `parseAndValidateCsv`, `runCsvImport`) | Fed generated CSV back in: quoted commas/quotes/embedded newlines, CRLF, `sep=;`, empty file, header-only file, duplicate header names, duplicate ids in one file, a 1,234-style weight, a leap-day date, missing required field, bad enum, bad number, bad date, `maxRows` at and one past the limit, `maxBytes` one past | Quoted cells round-trip exactly and match the export side byte-for-byte; empty and header-only files are `ok: true` with zero rows; duplicate headers become `id`, `id (2)`, `id (3)`; duplicate ids are both kept and raise no row issue unless the schema's `validateRecord` dedupes them (then the second row is reported and skipped); the row ceiling throws `CSV table exceeds maximum row limit (2)` exactly one row past it |
 | Sync conflict resolver branches (`mergeDeltaOperations`) | Drove each arm with real operations: disjoint fields, identical value from another device, same field one day apart, same field 400 days apart with no `record_rev`, with revs 1 vs 5, and with equal revs; a duplicate `op_id`; an invalid operation; `__create__` on an existing id; `__delete__`; two creates for one new id; `MAX_DELTA_OPERATIONS` at and one past | Disjoint fields apply with 0 conflicts; an identical value raises none; a 1-day collision raises one and the later timestamp wins in both the conflict row and the snapshot; 400 days apart with equal or absent revs raises none; **revs 1 vs 5 raise one at 400 days** — the branch its own comment describes, recorded as the owner decision below rather than changed; a duplicate `op_id` applies 0; an invalid operation is dropped; a second `__create__` does not duplicate the row |
 | Audit-code family (`analyzeWorkspaceDataHealth`) | Built the exact snapshot each of the eleven codes is named for, then the adjacent near-miss: orphaned species, duplicate species profile, dangling parent, cross-species parent, two-node parent cycle, female sire, male dam, unknown-sex parent, duplicate tattoo, duplicate tattoo across species, two photos with no primary, orphaned photo, invalid default species, negative weight | All eleven fire on their own input and stay silent on the near miss — `PARENT_SEX_MISMATCH` fires for a female sire, a male dam and an unknown-sex parent and is silent for a male sire; `DUPLICATE_SPECIES_TATTOO` fires only within one species; `PHOTO_PRIMARY_MISMATCH` is silent with exactly one primary; `NEGATIVE_NUMERIC_FIELD` is silent at zero |
+| Lone dot triplet in an imported number (`parseCsvNumber`, `src/features/csv-importer/csvParser.ts`) | `parseCsvNumber('1.234')` and `('12.345')` against the US default the comma branch already uses; the near misses `1,234`, `1.234,56`, `1.234.567`, `1,234.5`, `12,5`, `1,2345`, `1,23,4`; then the same value through the real import: `parseAndValidateCsv` of a `name,weight` table carrying `1.234`, with `createAnimalCsvSchemaConfig({ defaultWeightUnit: 'lbs' })` | Was 1234, now 1.234 — the measured defect was a 1.234 lb weight stored as 1,234 lb (559,733 g); every near miss is unchanged; the end-to-end import now stores 560 g for `1.234`, 559,733 g for a quoted `1,234`, and the compound `8 lbs 4 oz` still 3,742 g |
+| File ending inside a quoted field (`parseCsvTable` and the engine `parseDelimitedTable`) | A two-column table whose second row opens a quote and stops, with and without a trailing newline, and the same truncation behind a title preamble; near misses: a closed quoted field holding a delimiter, a doubled quote, the embedded-newline name, and a file that ends mid-row with no open quote | Both parsers now throw `... ends inside a quoted field opened on row N: add the closing quote or remove it.` where they used to return the plausible row `{name: 'abc,1', id: ''}` with the delimiter swallowed into the cell; all four near misses import exactly as before, and the archive importer's existing try/catch turns the throw into its per-file warning |
+| Grouped weight through the non-CSV importer (`parseFlexibleWeightToGrams`, `src/engine/codecs/archiveAndCsvUtils.ts`) | `1,234 lbs`, `1,234.5 lbs`, `12,5 kg`, `1.234 lbs`, `8.5 lbs`, `8 lbs 4 oz`, `3850 g`, `42 kg` | Was 454 g for a 1,234 lb animal and 12,000 g for 12.5 kg; now 559,733 g and 12,500 g, with the unambiguous forms unchanged — the same grouping rule the CSV number parser uses. The dot case was already correct here (560 g), so IMP-589's dot defect was CSV-only |
+| CSV export → import round-trip for weight (downstream of the numeric change) | Exported a 560 g animal with `exportAnimalsCsv`, read the weight cell, and re-imported the whole CSV through `createAnimalCsvSchemaConfig` | The cell is the human `1 lb 4 oz` and re-import stores 567 g: a pre-existing 7 g drift from the display format, unchanged by this cycle and listed as a lead below rather than widened into it |
 | The verifiers themselves (`verify:merge-integrity`, `verify:improvements`, `verify:entries`) | Pointed each at a deliberately broken input, then restored the file and ran it again | All three failed with a named cause and exit 1: a `mustExist` path that is not in the tree (`restored path is missing from the tree: src/domain/__tests__/thisFileDoesNotExist.ts`), one edited ledger line (`1 freshness drift(s) between IMPROVEMENTS.md and src/domain/improvementRegistry.ts`), a deleted claim (`imp-586.ts has no claim`) and a mismatched claim token (`imp-588.ts does not carry the token of claims/IMP-588.json`); each returned PASS on the restored tree |
 
 ### The `hiddenAuditBuild` episode: retired, then restored by `main`
@@ -153,17 +158,26 @@ function rather than reading it.
   superseded one). Changing it would silently drop conflict rows real users may already rely on, so it
   stays an owner call: either re-word the comment to match the code, or make supersede mean
   `existing.record_rev < op.record_rev - 1`, and only with an owner's decision.
-- **`parseCsvNumber('1.234')` reads 1234, not 1.234** — `src/features/csv-importer/csvParser.ts`.
-  Its doc says a dot is a grouping mark in the European form `1.234,56`, and the comma rule is
-  explicitly US-default (`1,234` → 1234). The dot rule has no such default: `1.234` alone becomes
-  1234, so a US-locale weight of 1.234 lb imports a thousand times too heavy with no row error. The
-  fix is one regex character class away, but it is a genuine ambiguity (a German file writes 1.234 for
-  a thousand), so it needs the owner's call on which locale wins when only a dot triplet is present.
-- **An unterminated quote is accepted silently** — `parseCsvTable` in
-  `src/features/csv-importer/csvParser.ts`. `name,id\n"abc,1\n` yields one row `{name: 'abc,1'}` with
-  no issue raised: the quote opens and the file simply ends inside it. A truncated export therefore
-  imports as a plausible-looking row. Decide whether that should be a row error; the quoted-region
-  rule is already documented, so this is a policy gap, not a misreading.
+- **Closed this cycle:** *`parseCsvNumber('1.234')` read 1234* and *an unterminated quote imported
+  silently*. Both are landed as IMP-589, with the witnesses in the landed table; neither is open any
+  more. Re-prove with `npx vitest run src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts`
+  (12 tests) and the updated `src/domain/__tests__/resilienceAndUniversalImport.test.ts` case, which
+  now asserts a truncated semicolon table throws instead of parsing "gracefully".
+- **Owner decision: which locale wins for a lone dot triplet** — `parseCsvNumber` in
+  `src/features/csv-importer/csvParser.ts`. The parser now reads `1.234` and `12.345` as decimals,
+  matching the US default it already applied to commas (`1,234` → 1234), and treats a dot as a
+  grouping mark only where grouping is unambiguous (`1.234,56`, `1.234.567`). Measured on both sides:
+  a US file's `1.234 lbs` now imports 560 g where it used to import 559,733 g; a European file that
+  writes `12.345` for 12345 now imports 12.345, and that same file's `1,234` (meaning 1.234) imports
+  1234. No single rule satisfies both without a locale switch, which is a product decision rather
+  than a parser tweak, so the open question is whether the importer should ask for (or infer) a number
+  format. Both directions are one regex apart.
+- **Weight round-trip loses up to one ounce** — `src/domain/csvExport.ts` and
+  `src/app/animalCsvConfig.ts`. The export writes only the human `Weight` cell (`formatWeight` →
+  `1 lb 4 oz`) and the importer parses that cell back, so a 560 g animal returns as 567 g (measured
+  this cycle, unchanged by IMP-589). An exact grams column on export, preferred on import, would make
+  the round-trip lossless; neither side is wrong alone, so it is a format change to decide on rather
+  than a defect to patch quietly.
 - **P2P envelope validation** — `src/domain/p2pSyncProtocol.ts`. Try a foreign protocol version, an
   empty payload, a message for another workspace and a repeated nonce.
 - **Cloud folder reconciliation** — `src/domain/cloudAppFolderSync.ts`. The question is whether a
@@ -182,10 +196,11 @@ function rather than reading it.
 ### How to re-verify this page's own claims
 
 ```bash
-npm run verify:improvements   # the eight records above must still be listed and intact (552/552)
-npm run verify:entries        # every entry's claim token still pairs with its claim (484 entries)
+npm run verify:improvements   # the nine records above must still be listed and intact (553/553)
+npm run verify:entries        # every entry's claim token still pairs with its claim (485 entries)
 npm run verify:gates          # no gate regressed while a row was re-worded (36 chained gates)
-npx vitest run src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts
+npx vitest run src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts \
+  src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts
 npx vitest run src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts \
   src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts \
   src/storage/__tests__/workerTimeoutRejectsJob.test.ts \
@@ -217,6 +232,9 @@ git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-58[34
 git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-586#'                     # 2
 git show origin/main:src/domain/models.ts | grep -c "if (!Number.isFinite(daysOffset)) return '';"        # 1
 git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-588#'                     # 2
+git show origin/main:src/features/csv-importer/csvParser.ts | grep -c 'ends inside a quoted field'     # 1
+git show origin/main:src/engine/codecs/archiveAndCsvUtils.ts | grep -c 'ends inside a quoted field'    # 1
+git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-589#'                     # 4
 ```
 
 Restore a stripped record from the commit that landed it
