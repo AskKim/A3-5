@@ -11,7 +11,9 @@ showed nothing — as if it had never existed. It had: the landing merge that ca
 the branch forked was thrown away. Nothing conflicted, nothing failed, and the next chat's update
 quietly copied the deletion forward.
 
-`npm run verify:merge-integrity` now reads those landing merges and names the files that vanished.
+`npm run verify:merge-integrity` now reads those landing merges and names the files that vanished —
+and, separately, the files a merge kept in its own older version, which vanish from view without
+ever leaving the tree.
 If a restored file is missing from the tree, it fails immediately, on the tree itself, even in a
 shallow clone.
 
@@ -50,7 +52,7 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
 ### What the guard does
 
 `npm run verify:merge-integrity` (`scripts/verify-merge-integrity.ts`) reads
-`scripts/merge-integrity.json` and checks two legs:
+`scripts/merge-integrity.json` and checks three legs:
 
 1. **The tree.** Every path in `mustExist` — the files a landing has already dropped once — is
    present. History-free, so it also runs in CI's shallow checkout and turns `main` red on the
@@ -65,11 +67,21 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
    An `allowedDrops` entry is `{merge, paths, reason}` and excuses **only the paths it lists**:
    anything else the same merge dropped, or any file it still holds in the stale version, fails on
    its own. That is the difference between recording a loss and covering a merge — a one-path entry
-   once stood in for a whole merge and let a stale `moduleHiderIds.ts` through behind it. 3. **The shape.** A merge whose tree equals one parent's tree while the other parent differs is a
+   once stood in for a whole merge and let a stale `moduleHiderIds.ts` through behind it.
+3. **The shape.** A merge whose tree equals one parent's tree while the other parent differs is a
    whole-tree copy: the other side's edits inside files that still exist are gone, and no file
    vanished for step 2 to notice. It fails on its own, naming the files the other side had changed.
    Proven on a synthetic repository where both sides edited one existing file and the merge kept
    one side with `git merge -s ours`; the gate named the file.
+4. **The content.** A merge does not have to copy a whole tree to lose work: it can keep its own
+   copy of one file the merged side changed, and nothing shows it — the file still exists, no delete
+   diff mentions it, and `git log -- <path>` stays silent while the stale copy carries forward. For
+   every merge since `cutoff`, a path that changed on one side only since the merge base must match
+   that side's blob; anything else is a content drop. Only drops still in the tree are reported, so
+   a later landing that restored the content clears the finding. `regeneratedPaths` — and every path
+   `.gitattributes` marks `merge=ours` — are exempt, because a merge is expected to rebuild those
+   rather than carry them verbatim. Proven on a synthetic repository with a partial copy, which the
+   shape leg above cannot see.
 
    `ignorePathPrefixes` keeps the plan files under `docs/plans/` out of
    leg 2: a finished plan is deleted in the run that finishes it, so a merge carrying that deletion

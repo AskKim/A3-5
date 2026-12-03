@@ -55,6 +55,12 @@ interface MergeIntegrityConfig {
   mustExist: string[];
   /** Paths whose deletion is a lifecycle event, not a lost landing (plans die with their run). */
   ignorePathPrefixes?: string[];
+  /**
+   * Renders and indexes a merge is expected to rebuild rather than carry verbatim. Each entry is a
+   * regular-expression source matched against the full path; `merge=ours` in `.gitattributes` is read
+   * separately, so naming a file there is enough to exempt it here too.
+   */
+  regeneratedPaths?: string[];
   allowedDrops: AllowedDrop[];
 }
 
@@ -103,6 +109,60 @@ function presentPaths(commit: string, paths: string[]): Set<string> {
 
 function subject(commit: string): string {
   return git(['log', '-1', '--format=%s', commit]).out;
+}
+
+/** Paths `.gitattributes` marks `merge=ours`: the branch copy is the intended result by definition. */
+function oursMergedPaths(): Set<string> {
+  const names = new Set<string>();
+  const file = path.join(ROOT, '.gitattributes');
+  if (!fs.existsSync(file)) return names;
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    const [name, ...rest] = line.trim().split(/\s+/);
+    if (name && !name.startsWith('#') && rest.includes('merge=ours')) names.add(name);
+  }
+  return names;
+}
+
+/**
+ * Files that changed on exactly one side since the fork, which the merge therefore has no reason to
+ * resolve: it must carry that side's blob. A file both sides touched is a real conflict and is left
+ * to the person who resolved it.
+ */
+function unilateralChanges(base: string, first: string, second: string): { firstOnly: string[]; secondOnly: string[] } {
+  const namesOf = (ref: string): Set<string> =>
+    new Set(git(['diff', '--name-only', '--no-renames', base, ref]).out.split('\n').filter(Boolean));
+  const firstChanged = namesOf(first);
+  const secondChanged = namesOf(second);
+  return {
+    firstOnly: [...firstChanged].filter((rel) => !secondChanged.has(rel)),
+    secondOnly: [...secondChanged].filter((rel) => !firstChanged.has(rel)),
+  };
+}
+
+/**
+ * Which of `paths` the merge does not carry from `side`.
+ *
+ * `git diff` has no `--pathspec-from-file` (only `commit`/`checkout`/`restore`/`add` do), and an
+ * unsupported option exits non-zero with empty output — which would read as "no drops" and turn this
+ * leg into a silent pass. So the paths go on the command line in chunks, and a failing `git diff`
+ * throws instead of answering empty.
+ */
+function notCarriedFrom(merge: string, side: string, paths: string[]): Set<string> {
+  const changed = new Set<string>();
+  const CHUNK = 200;
+  for (let index = 0; index < paths.length; index += CHUNK) {
+    const chunk = paths.slice(index, index + CHUNK);
+    const result = spawnSync(
+      'git',
+      ['diff', '--name-only', '--no-renames', side, merge, '--', ...chunk],
+      { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
+    );
+    if ((result.status ?? 1) !== 0) {
+      throw new Error(`git diff ${side.slice(0, 7)}..${merge.slice(0, 7)} failed: ${(result.stderr ?? '').trim()}`);
+    }
+    for (const line of (result.stdout ?? '').split('\n')) if (line) changed.add(line);
+  }
+  return changed;
 }
 
 const config = JSON.parse(
@@ -160,7 +220,30 @@ if (!ref) {
         : tree === secondTree && firstTree !== secondTree
           ? second
           : null;
-    if (candidates.length === 0 && wholeCopyOf === null) continue;
+    // Content drops: a file that changed on one side only, which the merge kept at the other side's
+    // copy. The whole-tree check above sees this only when the merge copied *everything*, and the
+    // deletion scan cannot see it at all — the file still exists, so it never appears in a delete diff
+    // and `git log -- <path>` shows nothing. That is how a landed commit carried a stale copy of a file
+    // its own commit had changed, and how main kept losing work nobody asked to lose.
+    const regenerated = (config.regeneratedPaths ?? []).map((source) => new RegExp(source));
+    const oursMerged = oursMergedPaths();
+    const exempt = (rel: string): boolean =>
+      ignorePrefixes.some((prefix) => rel.startsWith(prefix)) ||
+      oursMerged.has(rel) ||
+      regenerated.some((pattern) => pattern.test(rel));
+    const unilateral = base ? unilateralChanges(base, first, second) : { firstOnly: [], secondOnly: [] };
+    const contentDrops = [
+      ...[...notCarriedFrom(merge, second, unilateral.secondOnly.filter((rel) => !exempt(rel)))].map((rel) => ({ rel, from: second })),
+      ...[...notCarriedFrom(merge, first, unilateral.firstOnly.filter((rel) => !exempt(rel)))].map((rel) => ({ rel, from: first })),
+    ].filter((drop) => {
+      // Only a loss still in the tree is red: a later landing that restored the side's content has
+      // already repaired it, and re-reporting repaired history buries the live loss.
+      const merged = git(['rev-parse', '--verify', '--quiet', `${merge}:${drop.rel}`]).out;
+      const current = git(['rev-parse', '--verify', '--quiet', `${ref}:${drop.rel}`]).out;
+      return merged !== '' && merged === current;
+    });
+
+    if (candidates.length === 0 && wholeCopyOf === null && contentDrops.length === 0) continue;
 
     const inFirst = presentPaths(first, candidates);
     const inSecond = presentPaths(second, candidates);
@@ -173,13 +256,29 @@ if (!ref) {
       // nobody removed. A path absent from the merge base was removed on purpose by one side.
       return (firstHad && secondHad) || (!firstHad && !baseHad) || (!secondHad && !baseHad);
     });
-    if (dropped.length === 0 && wholeCopyOf === null) continue;
+    if (dropped.length === 0 && wholeCopyOf === null && contentDrops.length === 0) continue;
 
     // An entry excuses the paths it names, never the merge: every other drop or overwrite in the
     // same merge still fails, so one recorded loss cannot cover a second one it did not mention.
     const excused = allowed.get(merge) ?? new Set<string>();
-    if (allowed.has(merge) && (dropped.length > 0 || wholeCopyOf !== null)) usedAllowed.add(merge);
+    if (allowed.has(merge) && (dropped.length > 0 || wholeCopyOf !== null || contentDrops.length > 0)) {
+      usedAllowed.add(merge);
+    }
     const unexcusedDrops = dropped.filter((rel) => !excused.has(rel));
+    const unexcusedContent = contentDrops.filter((drop) => !excused.has(drop.rel));
+    const reportContentDrops = (): void => {
+      if (unexcusedContent.length === 0) return;
+      const live = unexcusedContent.slice(0, MAX_PATHS_REPORTED);
+      const otherSide = [...new Set(unexcusedContent.map((drop) => drop.from))].join(' ');
+      problems.push(
+        `merge ${merge.slice(0, 12)} kept its own copy of ${unexcusedContent.length} file(s) the other side had changed: ` +
+          `${live.map((drop) => drop.rel).join(', ')}${unexcusedContent.length > live.length ? `, and ${unexcusedContent.length - live.length} more` : ''}${named}\n` +
+          `    ${subject(merge)}\n` +
+          `    cause: the file changed on one side only, so the merge had one correct answer and kept the other side's copy instead \u2014 the file still exists, ` +
+          'so nothing shows the loss in `git log -- <path>` and the next landing inherits the stale copy.\n' +
+          `    restore them (\`git checkout ${otherSide} -- <paths>\`); if the rollback was intended, add these exact paths to the merge\u2019s \`allowedDrops\` entry in ${CONFIG_PATH}.`
+      );
+    };
 
     // Only the overwrites nothing has repaired yet are live losses; a path a later commit restored
     // does not need an entry. This is what keeps a merge's entry to the paths still at risk.
@@ -198,22 +297,29 @@ if (!ref) {
           return merged !== '' && merged === current;
         });
     }
-    if (unexcusedDrops.length === 0 && unexcusedOverwrites.length === 0) continue;
+    if (unexcusedDrops.length === 0 && unexcusedOverwrites.length === 0 && unexcusedContent.length === 0) {
+      continue;
+    }
 
     const named = excused.size > 0 ? ` (its allowedDrops entry names only ${[...excused].join(', ')})` : '';
 
     if (unexcusedDrops.length === 0) {
-      const listed = unexcusedOverwrites.slice(0, MAX_PATHS_REPORTED);
-      problems.push(
-        `merge ${merge.slice(0, 12)} replaced its whole tree with ${wholeCopyOf === first ? 'its first' : 'its second'} parent\u2019s, ` +
-          `discarding ${unexcusedOverwrites.length} file(s) the other side had changed: ` +
-          `${listed.join(', ')}${unexcusedOverwrites.length > listed.length ? `, and ${unexcusedOverwrites.length - listed.length} more` : ''}${named}\n` +
-          `    ${subject(merge)}\n` +
-          `    cause: a whole-tree copy keeps every path that still exists, so only the edits inside them are lost \u2014 a file that lost its content does not vanish from \`git log\`.\n` +
-          `    restore them (\`git checkout ${otherSide} -- <paths>\`) and merge ${ref} again; if the loss was intended, add these exact paths to the merge\u2019s \`allowedDrops\` entry in ${CONFIG_PATH}.`
-      );
+      if (unexcusedOverwrites.length > 0) {
+        const listed = unexcusedOverwrites.slice(0, MAX_PATHS_REPORTED);
+        problems.push(
+          `merge ${merge.slice(0, 12)} replaced its whole tree with ${wholeCopyOf === first ? 'its first' : 'its second'} parent\u2019s, ` +
+            `discarding ${unexcusedOverwrites.length} file(s) the other side had changed: ` +
+            `${listed.join(', ')}${unexcusedOverwrites.length > listed.length ? `, and ${unexcusedOverwrites.length - listed.length} more` : ''}${named}\n` +
+            `    ${subject(merge)}\n` +
+            `    cause: a whole-tree copy keeps every path that still exists, so only the edits inside them are lost \u2014 a file that lost its content does not vanish from \`git log\`.\n` +
+            `    restore them (\`git checkout ${otherSide} -- <paths>\`) and merge ${ref} again; if the loss was intended, add these exact paths to the merge\u2019s \`allowedDrops\` entry in ${CONFIG_PATH}.`
+        );
+      }
+      reportContentDrops();
       continue;
     }
+
+    reportContentDrops();
 
     const cause =
       tree === firstTree && firstTree !== secondTree
