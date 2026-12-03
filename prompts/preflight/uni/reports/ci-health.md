@@ -58,6 +58,22 @@ Still unobserved in CI: steps 30–37 (typecheck, build, chunks, hidden-omission
 reflow-browser install + run, subpath build). Local `verify:gates` covers steps 1–30's equivalents;
 the dist-reading steps and the browser run have not been seen passing in CI on this tip.
 
+## Re-check 2026-12-03T16:48Z — the cancellation is fixed, not worked around
+
+The `cancelled`-at-steps-29–30 outcome above was never the gates: it was `ci.yml` and
+`guardrails.yml` each declaring `concurrency: cancel-in-progress: true` while triggering on every
+`push`, so on a branch that lands every minute or two each run was killed by the next one and no run
+ever reached its dist-reading, browser and subpath steps. Both files now cancel only when the ref is
+not `refs/heads/main` (`cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}`), which keeps the
+pull-request behaviour and lets a `main` run finish.
+
+`verify:sweep-parity` gained the matching leg — a workflow that triggers on `push` and still sets a
+flat `cancel-in-progress: true` fails the gate. Against the pre-fix workflow files it reports both
+lines; against the fixed tree it passes.
+
+What that leaves unverified is only observation: no completed `main` run has been read since the fix.
+The next landing's run is the evidence, and steps 30–37 are still the ones never seen finishing in CI.
+
 ## Files Changed
 
 `prompts/preflight/uni/reports/ci-health.md`, `prompts/preflight/uni/reports/_triage.md`

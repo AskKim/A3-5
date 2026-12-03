@@ -20,8 +20,10 @@ permissions:
   contents: read
 
 concurrency:
+  # A release-shaped APK build should not be killed by the next landing on `main`; pull requests
+  # still cancel their superseded run.
   group: build-android-apk-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   build-android:
