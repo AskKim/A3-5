@@ -1,0 +1,12 @@
+goal: Make the plan-claim parser refuse a malformed claim with a one-line reason instead of crashing the gate or accepting a hold nothing traces to a branch.
+held_by: ca8c2a4
+status:
+  - [DONE] rescan | plan-claim parser, calendar import settings and the claim files on main probed at afbaf6e6 — three holes found and reproduced, the calendar-code rules found sound
+  - [DONE] src/domain/planClaims.ts | refuse a branch that is not a string (today it throws TypeError), a chat-kind claim with no chat branch to trace its label to, and a project kind on a chat-shaped label; trace a 24-hex chat id to its label (it never did); keep accepting a legacy claim written before the kind/branch rule — IMP-602
+  - [DONE] src/domain/__tests__/planClaims.test.ts | red-then-green witnesses for each hole, plus the legacy claim that must keep working
+  - [DONE] src/domain/calendarImportSettings.ts | a code clear reaches the species however the workspace spells it — IMP-603
+  - [DONE] docs/agent/SWEEP_ALREADY_RULED_OUT.md | rescan row naming what was observed at which commit, the four holes, the ruled-out probe results and the render-commit lesson
+constraints:
+  - A malformed claim file is data from any chat, so the parser reports it and never throws — a stack trace is not an actionable failure line for `verify:plans` or `plans:claim`.
+  - The rule is additive: a claim with no `kind` predates it (the live `handoff-calendar-import` hold is one), so leniency for it stays.
+  - No gate is loosened and no threshold moves; the parser gets stricter while the legacy shape keeps passing.

@@ -1,0 +1,9 @@
+{
+  "plan": "handoff-claim-parse-holes",
+  "label": "ca8c2a4",
+  "claimedAt": "2026-12-03T17:20:00Z",
+  "heartbeatAt": "2026-12-03T17:21:04Z",
+  "branch": "freebuff/a8c2a4634c44ec436ce4f123",
+  "baseSha": "afbaf6e657fbb719610f9312fb8c277b39d3b8c3",
+  "kind": "chat"
+}
