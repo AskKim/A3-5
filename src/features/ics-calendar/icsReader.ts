@@ -14,13 +14,13 @@
  * - CRLF, LF and lone CR all split lines; a continuation line (one starting with a space or tab) is
  *   folded back onto the previous one, as RFC 5545 requires.
  * - `SUMMARY` is unescaped (`\\n`, `\\,`, `\\;` and `\\\\`), because a title is the only thing the
- *   importer reads and an escaped comma would otherwise break the animal names inside it.
+ *   importer reads and an escaped comma would otherwise break the names it carries.
  * - `DTSTART;VALUE=DATE:20261203` becomes an all-day `2026-12-03`; a date-time is kept as its ISO
  *   instant when it carries `Z`, otherwise as the local wall-clock string it states.
  * - Anything outside a `VEVENT`, and any event without a summary, is skipped rather than reported:
  *   a calendar file legitimately carries alarms, time zones and VTODOs this app has no use for.
  *
- * No livestock vocabulary lives here — the caller decides what a title means.
+ * No product vocabulary lives here — the caller decides what a title means.
  */
 
 export interface ParsedCalendarEvent {

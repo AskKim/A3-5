@@ -22,14 +22,14 @@ describe('parseIcsEvents', () => {
         [
           'BEGIN:VEVENT',
           'UID:event-1',
-          'SUMMARY:RAB - bred Buck x Dam',
+          'SUMMARY:RAB - paired AB x CD',
           'DTSTART;VALUE=DATE:20261203',
           'END:VEVENT',
         ].join('\r\n')
       )
     );
     expect(events).toEqual([
-      { uid: 'event-1', summary: 'RAB - bred Buck x Dam', startIso: '2026-12-03', allDay: true },
+      { uid: 'event-1', summary: 'RAB - paired AB x CD', startIso: '2026-12-03', allDay: true },
     ]);
   });
 
@@ -38,22 +38,22 @@ describe('parseIcsEvents', () => {
       wrap(
         [
           'BEGIN:VEVENT',
-          'SUMMARY:RAB - bred Daisy\\, the',
-          '  doe x Buck',
+          'SUMMARY:RAB - paired Daisy\\, the',
+          '  mate x CD',
           'DTSTART:20261203T090000Z',
           'END:VEVENT',
         ].join('\n')
       )
     );
     expect(events).toHaveLength(1);
-    expect(events[0].summary).toBe('RAB - bred Daisy, the doe x Buck');
+    expect(events[0].summary).toBe('RAB - paired Daisy, the mate x CD');
     expect(events[0].startIso).toBe('2026-12-03T09:00:00Z');
     expect(events[0].allDay).toBe(false);
   });
 
   it('keeps a local date-time as the wall clock it states', () => {
     const events = parseIcsEvents(
-      wrap(['BEGIN:VEVENT', 'SUMMARY:Goat check', 'DTSTART:20261203T090000', 'END:VEVENT'].join('\n'))
+      wrap(['BEGIN:VEVENT', 'SUMMARY:Schedule check', 'DTSTART:20261203T090000', 'END:VEVENT'].join('\n'))
     );
     expect(events[0].startIso).toBe('2026-12-03T09:00:00');
   });
