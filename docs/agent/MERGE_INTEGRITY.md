@@ -65,7 +65,9 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
    the merge base. A path absent from the merge base was deleted on purpose by one side, so it is
    not a drop. Only paths still missing from the audited tree are reported: a drop a later landing
    restored is history, and reporting it forever buries the ones still missing. An `allowedDrops`
-   entry is needed only when the deletion is intended and the path is meant to stay gone. The failure names the merge, the paths, and whether the tree was a whole-parent copy.
+   entry is needed only when the deletion is intended and the path is meant to stay gone. The failure names the merge, the paths, and whether the tree was a whole-parent copy. A **single-parent** landing commit is outside this leg: written
+   on a stale tree it can delete an unrelated path with no merge to audit, which is why the paths a
+   landing has already dropped once are also pinned in `mustExist` (leg 1), the history-free leg CI runs.
    An `allowedDrops` entry is `{merge, paths, reason}` and excuses **only the paths it lists**:
    anything else the same merge dropped, or any file it still holds in the stale version, fails on
    its own. That is the difference between recording a loss and covering a merge — a one-path entry
@@ -139,37 +141,26 @@ Every finding the repair handoff raised, with the commit that closed it on `main
 | 11 | Second pass — `release` on a claim whose plan file was already finished and deleted removed the claim and then exited 1 on the missing file, so its owner was told a working release had failed. It now skips the marker write and says the file was gone; verified by releasing an orphan claim in a scratch worktree. | `edfeb392` |
 | 10 | Second pass — `dda8b389` merged from a base before findings 5 and 8 and kept its own copy of the gate and its config, so the leg-3 precision, the 17 `mustExist` pins and the empty allowlist were silently gone. The gate named the loss on its next run; all three are restored on top of that commit's version. | `57a96c00` |
 | 9 | Second pass — a claim could be held under any kebab slug (`buffys8`), which names no branch and no chat id, and the branch was read from `.git/HEAD`, a file in a linked worktree, so claims recorded no branch at all. A chat now holds as `c<first six hex of its chat id>`, matching its `freebuff/<chat id>` branch: the full id and bare hex normalise to it, another branch's label and a bare slug are refused, `--project-holder` marks a non-chat holder, claims record `kind`, and `verify:plans` reports a pre-rule slug hold as `LEGACY-LABEL` instead of failing the chat that still has to release it. | `b15ef0b9` |
+| 12 | `31282980` — a single-parent landing written on a stale tree — deleted `entries/imp-612.ts`, `prose/imp-612.ts` and one plan claim while IMP-612's fix, its test and its claim survived and every gate stayed green. The entry and prose are restored from `b2860d17`, and both registry paths are pinned in `mustExist` so leg 1 fails a repeat drop. | the landing that carries this row |
 
 Closed with a stated limit, not left open: `verify:coverage` is a Node 26 gate (`.nvmrc` 26,
-`engines.node >=26`) and this runner is Node 24.22.1, so the coverage floor stays CI's; the gates,
-build, chunk graph and hidden-omission checks all ran here.
+`engines.node >=26`) and the floor stayed CI's while this campaign's repair work ran on Node 24.22.1.
+Later runs on that same runner did finish the suite and reported PASS — 475 files, 4,600 tests,
+statements 89.05%, branches 77.32%, functions 83.9%, lines 90.9% at `a846c6d2` — which is a measurement
+here, never a substitute for the runtime CI ships.
 
 **Campaign-scoped open items: 0.** This campaign owns no plan file: none of the seven plans in
 `docs/plans/` names merge integrity, a stale path or one of the five landings, and every finding
 above is closed by a commit on `main`.
 
-The plan store is a moving target other chats write to; the table below is a snapshot at `5870ff31`
-(2026-12-03), where `verify:plans` reported `held=5 open=9`. It had moved again by the time this
-page landed — `held=5 quiet=1 open=10`, plus a `coverage-close` hold — and it will keep moving
-without this campaign touching it. `open` counts plans with a `[TODO]` row;
-`held` counts plans carrying a `held_by:` claim and a `docs/plans/claims/<plan>.json` file. During
-the landings around this page the store gained `handoff-security-followup` and
-`handoff-sweep-red-tip-and-rescan`, lost and regained `handoff-coverage-gaps-9`, and changed its
-counters twice — none of it from this campaign. Re-read it with `npm run verify:plans`.
+The plan store is another chat's ledger and it moves under every landing, so this page no longer keeps
+a copy of it: the live queue — each plan, its holder, its open rows and its acceptance — is
+[`REMAINING_WORK_HANDOFF.md`](./REMAINING_WORK_HANDOFF.md), and its counts are re-derived with
+`npm run verify:plans` and `npm run plans:claim -- list`. At `a846c6d2` those two commands read **7 plan
+files, 41 open rows, 0 live holds, 1 quiet hold**, and none of them is this campaign's.
 
-| Plan | Held by | Open rows | Line of work |
-| --- | --- | --- | --- |
-| `handoff-antigravity-structural-debt` | unclaimed | 10 | The 2026-12-02 structural-debt audit: Node-26 gate, zero-coverage instrument, silent-catch burn-down, scripts coverage, a11y/Kotlin scan roots, a real linter, `strictNullChecks`, chunk budget, derived rationales |
-| `handoff-antigravity-verify-coverage` | unclaimed | 8 | The `verify:coverage` run and its fixes on Node 26 |
-| `handoff-calendar-import` | `calendar-import` | 4 | Calendar import: apply confirmed rows, the Google fetch review, the species-page code editor, the Import/Export hub entry |
-| `handoff-component-decomposition` | `imp-596` | 1 | The 2026-11-30 spaghetti audit's component splits |
-| `handoff-coverage-gaps-9` | `41d21cc` | 8 | Coverage tests for eight named files |
-| `handoff-oauth` | unclaimed | 2 | Google Drive AppFolder and OneDrive AppRoot proofs against real accounts, owner-side |
-| `handoff-security-followup` | `buffys8` | 7 | Run 8 of the security pass: cross-site share intake, the Android share read cap, the developer panel, share body and vault caps, the LAN pairing code |
-| `handoff-sweep-red-tip-and-rescan` | `ca8c2a4` | 4 | The sweep's red-tip incident and the re-scan it needs |
-| `handoff-v4-engine-extraction` | unclaimed | 8 | V4 engine extraction, post-`0.1.0-alpha.3` |
-
-That is 52 open rows across the nine plans, none in this campaign. All are out of scope here and
-none was edited by it. The four slug holds (`calendar-import`, `imp-596`, `41d21cc`, `buffys8`)
-predate finding 9 and are reported as `LEGACY-LABEL` until their chats release them; the newer
-`ca8c2a4` hold already follows the rule.
+The snapshot table that used to sit here named nine plans and 52 rows. Four of those nine have since
+been finished and deleted by their holders (`handoff-component-decomposition`,
+`handoff-coverage-gaps-9`, `handoff-security-followup`, `handoff-sweep-red-tip-and-rescan`) and one was
+handed off with its claim released (`handoff-calendar-import`) — the drift a second copy of a moving
+ledger always produces, which is why the table is gone rather than refreshed.

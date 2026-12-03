@@ -4108,4 +4108,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The tokens pin the mechanism, not just the flag: every parsed listing asks for `-z` beside `--no-renames` and splits on the NUL, which is what keeps a path byte-exact end to end.',
   'IMP-617#src/domain/__tests__/mergeIntegrityAudit.test.ts#1':
     'The test name is the defect in one line: an accented filename must still show the fix its merge threw away.',
+  'IMP-612#src/domain/calendarImportSettings.ts#1':
+    'The refusal has to sit in the writer, because the component already warns and saves anyway — the domain call is the only place that sees both the edit and the existing map.',
+  'IMP-612#src/domain/__tests__/calendarImportSettings.test.ts#1':
+    'The test writes a v1-shaped map and saves a code held by the other species, which is the exact pair a keeper hits when a restored backup and the species page disagree on spelling.',
 };

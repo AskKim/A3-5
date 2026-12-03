@@ -59,14 +59,14 @@ that tree in the same cycle. A later tip invalidates the numbers, not the comman
 | Check | Command | Result |
 | --- | --- | --- |
 | Types and invariant gates | `npm run verify:gates` | PASS — `verify:sweep-parity` counts 36 chained gates and every one is green |
-| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 457 test files green under the unchanged floors. The figures are per commit and are quoted with the commit they were read at: at `3e9cc84d` (this cycle's rescan landing), 88.73% statements (45,742/51,551), 77.16% branches (38,472/49,858), 83.57% functions (8,983/10,749), 90.59% lines (42,361/46,761); the cycle before read 88.72% at `5dbd7e65`. A later landing adds a file and moves them; re-run rather than reuse the row |
+| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 475 test files, 4,600 tests green under the unchanged floors, measured on the tree this landing carries: 89.04% statements (46,222/51,906), 77.32% branches (38,760/50,127), 83.9% functions (9,089/10,833), 90.9% lines (42,796/47,076). A landing that adds a file moves them; re-run rather than reuse the row |
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
-| Chunk graph | `npm run verify:chunks` (after `build`) | PASS — no new circular chunk import, every bundle budget held |
-| Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 151/151 precache entries, 120/120 chunks; the OCR payload stays out of the release build and a stub replaces its code |
-| Improvement registry | `npm run verify:improvements` | PASS — 563/563 improvements across 826 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
-| Entry claims | `npm run verify:entries` | PASS — 495 per-file entries, index and README current |
+| Chunk graph | `npm run verify:chunks` (after `build`) | PASS — 121 chunks, 688 static edges, 0 cycles, largest code chunk 371 KiB, precache 152 entries / 5,592 KiB, boot 32 chunks / 1,291 KiB, every bundle budget held |
+| Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 152/152 precache entries, 121/121 chunks; the OCR payload stays out of the release build and a stub replaces its code |
+| Improvement registry | `npm run verify:improvements` | PASS — 582/582 improvements intact, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
+| Entry claims | `npm run verify:entries` | PASS — 514 per-file entries, index and README current |
 | Prompt invariants | `npm run verify:prompts` (inside gates) | PASS — 33/33 |
-| Plans | `npm run verify:plans` | PASS — 8 open plan files, each hold reconciled with its claim |
+| Plans | `npm run verify:plans` | PASS — 7 open plan files, 0 live holds, 1 quiet hold, each hold reconciled with its claim |
 
 ```bash
 npm run verify    # gates, then the full suite under the floors
@@ -107,6 +107,7 @@ set — `verify:gates`, `build`, `verify:chunks`, `verify:hidden-omission` — w
 | IMP-591 | A task whose due date is impossible (`2026-13-01`, `2026-02-30`) exported `DTSTART:20261301` / `DTSTART:20260230` — a value no calendar client can parse, so the event was dropped on import while the export reported success. The three emitters now gate on `isRealIsoCalendarDate`, which keeps the `YYYY-MM-DD` shape and confirms the day exists. | `src/domain/__tests__/calendarImpossibleDueDate.test.ts` |
 | IMP-600 | A merge rebuilt four of the six derived documents, and the pre-push check rebuilt all six inside a throwaway worktree — so `verify:knowledge-base` and `verify:human-ack` passed on a tree no commit carried, and `main`'s tip was red for the next chat (twice in one morning). `KNOWLEDGE_BASE.md` and `docs/HUMAN_ACK.md` are now part of `scripts/post-git-merge.sh` and staged with the commit that carries the merge, and `scripts/pre-merge-check.ts` refuses the commits being landed when their own renders are stale, naming the five commands that fix them. | `src/domain/__tests__/postGitMergeHook.test.ts` |
 | IMP-590 | A cloud 403 whose body merely contained the word "space" ("Workspace not found", "namespace not found") was classified as a storage-quota failure, which pauses automated sync and schedules pruning of older cloud backups; the hint is now `storage space` / `out of space`. A peer wire payload declaring a protocol kind this app does not speak is refused instead of applied as if it were v1, and a mistyped pairing code reports the pairing-code message instead of `Unexpected token …`. | `src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts`, `src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts` |
+| IMP-612 | Saving a species calendar code another species owns keeps the code it had: the writer refuses a taken code instead of deleting the old entry and dropping the new one. The registry row was restored in this landing after a stale-base landing deleted it. | `src/domain/__tests__/calendarImportSettings.test.ts` |
 
 Each witness asserts the fixed behaviour through the real exported function, so reverting its fix
 turns it red; the landing cycle ran it red first and green after. IMP-600's witness drives the real
@@ -545,10 +546,56 @@ the rest of the audit's path handling.
   audit to files both sides changed; the `mergeDeltaOperations` conflict rule; the lone-dot locale rule in
   `parseCsvNumber`.
 
+### Rescan at `a846c6d2`: a stale-base landing deleted IMP-612's own record
+
+This cycle started from the ledger rather than the code. `verify:improvements` was green, so the
+question was whether every landed fix still has the record that proves it — and one does not: IMP-612's
+entry, prose, index rows and rationale keys were on `main` since `b2860d17` (18:59Z) and gone by
+`e6da066e` (19:19Z), while the fix, its test and the claim file all survived.
+
+- **Found (`a846c6d2`, high — a landed record lost with no gate saying so).**
+  `git cat-file -e origin/main:src/domain/improvements/entries/imp-612.ts` fails while
+  `origin/main:src/domain/improvements/claims/IMP-612.json` exists: an id claimed, an entry missing.
+  The deleting commit is `31282980` (*refactor(importers): split the external importer panel into named
+  sections*) — a single-parent commit written on a tree from before `b2860d17`, which added
+  `imp-609.ts` and deleted `entries/imp-612.ts`, `prose/imp-612.ts` and one plan claim as collateral.
+  Two layers were silent by design: leg 2 of `verify:merge-integrity` audits **merges**, so a
+  single-parent landing that drops a path is outside it, and no gate pairs a claim with its entry, so
+  the registry simply stopped listing the fix and 581/581 stayed green.
+- **Repair.** The entry and prose are restored byte-for-byte from `b2860d17`; `npm run regen:ledgers`
+  re-derived the index and README rows and `IMPROVEMENTS.md`; the two rationale keys are back. One
+  token was repointed deliberately: the entry's second invariant named
+  `lost data the keeper never asked to clear`, a sentence the guard's comment no longer contains, so
+  the entry now pins `the data loss the hint warns about but never blocks` — the comment as the file
+  stands. Pinning the old wording would have failed for the wrong reason.
+- **Red witness for the pin (the guard half of the fix).** Both restored paths are pinned in
+  `mustExist` (29 → 31 paths). With `entries/imp-612.ts` moved aside,
+  `npm run verify:merge-integrity` FAILS with `restored path is missing from the tree:
+  src/domain/improvements/entries/imp-612.ts — a landing merge dropped it again` and exits 1;
+  restored, it prints the unchanged PASS line. Leg 1 is history-free, so the same pin is what runs in
+  CI's shallow checkout, where leg 2 skips.
+- **Re-proved by execution at this tip:** `npm run verify:improvements` 582/582 with `IMPROVEMENTS.md`
+  a fresh render, `npm run verify:entries` 514 per-file entries, `npm run verify:merge-integrity`
+  PASS, `npx tsc --noEmit` clean, and
+  `npx vitest run src/domain/__tests__/calendarImportSettings.test.ts` 11 green.
+- **Not widened, deliberately.** A rule that every `claims/IMP-*.json` has an `entries/imp-*.ts` would
+  have caught this on the landing, but `IMP-572` is another chat's claim with no entry at this tip, so
+  the first decision is what an orphan claim is allowed to be — in flight, or lost. It is recorded in
+  *Still open* rather than guessed at here.
+
 ### Still open, and the next entry points
 
 Nothing below has been driven to a verdict yet; each is a candidate for one cycle, proved by running
 the exported function rather than reading it.
+
+- **A landed record can vanish with no gate saying so (measured, policy open)** — the `IMP-612` drop
+  above: `31282980`, a single-parent landing written on a stale tree, deleted `entries/imp-612.ts`,
+  `prose/imp-612.ts` and a plan claim while the fix, its test and the claim file stayed. Leg 2 of
+  `verify:merge-integrity` audits merges, so it cannot see a single-parent commit's deletion; the
+  restored paths are now pinned in `mustExist` (leg 1, history-free) as the defence. What is still
+  missing is a rule pairing every `claims/IMP-*.json` with an entry — none does, which is why the
+  registry simply stopped listing the fix. Not one line: `IMP-572` is another chat's claim with no
+  entry at this tip, so the first decision is what an orphan claim is allowed to be.
 
 - **The concurrent-field conflict rule (probe executed, decision still open)** —
   `mergeDeltaOperations` in `src/domain/syncOutbox/merge.ts`. Every branch has now been driven (see
@@ -611,15 +658,16 @@ the exported function rather than reading it.
 - **Chunk and precache budgets** move whenever prose is added to a record: re-record only the growth a
   real change caused, with `npx tsx scripts/verify-chunk-graph.ts --write-budget`, and name the merge
   and the delta in the commit message. Never re-record to turn a red check green.
-- **Other chats' plans** — `docs/plans/*.yaml` holds the open work claimed by other chats, including
-  `handoff-antigravity-structural-debt.yaml` and `handoff-v4-engine-extraction.yaml`. Read
-  `npm run verify:plans` before claiming anything; never take a live hold.
+- **Other chats' plans** — `docs/plans/*.yaml` holds the open work other chats own or have released:
+  `npm run verify:plans` reads 7 plan files, 0 live holds and 1 quiet hold at this tip. The live queue,
+  with each plan's holder and acceptance, is `docs/agent/REMAINING_WORK_HANDOFF.md`; read that rather
+  than guessing from this page, and never take a live hold.
 
 ### How to re-verify this page's own claims
 
 ```bash
-npm run verify:improvements   # every record above must still be listed and intact (563/563)
-npm run verify:entries        # every entry's claim token still pairs with its claim (495 entries)
+npm run verify:improvements   # every record above must still be listed and intact (582/582)
+npm run verify:entries        # every entry's claim token still pairs with its claim (514 entries)
 npm run verify:gates          # no gate regressed while a row was re-worded (36 chained gates)
 npx vitest run src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts \
   src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts \
@@ -675,6 +723,9 @@ git show origin/main:scripts/post-git-merge.sh | grep -c 'knowledge:write'      
 git show origin/main:scripts/post-git-merge.sh | grep -c 'human-ack.mjs'                             # 1
 git show origin/main:scripts/pre-merge-check.ts | grep -c 'function staleRenders'                    # 1
 git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-600#'                     # 2
+git ls-tree --name-only origin/main src/domain/improvements/entries/ | grep -c 'imp-612'           # 1
+git ls-tree --name-only origin/main src/domain/improvements/prose/ | grep -c 'imp-612'             # 1
+git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-612#'                     # 2
 ```
 
 **A landing merge can also revert this page itself.** At `5149762e` on 2026-12-03 `origin/main`'s copy

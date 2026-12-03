@@ -14,6 +14,8 @@
     "src/domain/improvements/entries/imp-580.ts",
     "src/domain/improvements/prose/imp-580.ts",
     "docs/agent/FULL_SWEEP_PHASES.md",
+    "src/domain/improvements/prose/imp-612.ts",
+    "src/domain/improvements/entries/imp-612.ts",
     "prompts/preflight/uni/manifest/preflight.manifest.json",
     "prompts/preflight/uni/pf-release-uni.md",
     "prompts/preflight/uni/run/ver-update.md",
@@ -63,4 +65,3 @@
     }
   ]
 }
-
