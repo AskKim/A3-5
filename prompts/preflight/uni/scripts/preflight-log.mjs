@@ -413,6 +413,39 @@ try {
     ? ` crit=${severity.value.crit} high=${severity.value.high} med=${severity.value.med} low=${severity.value.low} info=${severity.value.info}`
     : '';
   console.log(`OK [${stepId}] status=${effectiveStatus} files=${touched.length}${severityLine}`);
+
+  // Screen output for a reader with no terminal of their own: where this step sits in its phase,
+  // what comes next, and when the launcher itself is finished. It reads the same plan the sweep
+  // uses, prints only, and changes none of the records above.
+  {
+    // Progress counts every sweep step of this runner, retired single-use ones included: a reader
+    // watching the run wants "4 of 15", not "4 of the ten that are still offered".
+    const plan = planSteps(state, steps, platform, new Set());
+    const recorded = new Set(
+      (state.history ?? [])
+        .filter((entry) => entry && entry.branch === branch && entry.version === versionTag)
+        .map((entry) => entry.step_id)
+    );
+    const ofPhase = (phaseName) => {
+      const ordered = plan.ordered.filter((candidate) => candidate.phase === phaseName);
+      return { ordered: ordered.length, done: ordered.filter((candidate) => recorded.has(candidate.id)).length };
+    };
+    const own = ofPhase(phase);
+    if (own.done === 1) console.log(`PROGRESS PHASE ${phase} START (${own.ordered} steps)`);
+    const nextStep = plan.remaining.find((candidate) => !recorded.has(candidate.id))?.id ?? null;
+    console.log(
+      `PROGRESS [${phase} ${own.done}/${own.ordered}] ${stepId} ${effectiveStatus}` +
+        (nextStep ? ` -> next: ${nextStep}` : ' -> no step left to open')
+    );
+    if (own.ordered > 0 && own.done === own.ordered) {
+      console.log(`PROGRESS PHASE ${phase} COMPLETE (${own.ordered}/${own.ordered})`);
+    }
+    if (ofPhase('A').done === ofPhase('A').ordered && ofPhase('B').done === ofPhase('B').ordered) {
+      console.log(
+        `PROGRESS LAUNCHER COMPLETE (${plan.ordered.length}/${plan.ordered.length} sweep steps) — run preflight:report for the wart table`
+      );
+    }
+  }
 } finally {
   if (existsSync(lockPath)) unlinkSync(lockPath);
 }
