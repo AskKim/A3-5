@@ -3071,7 +3071,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-427#scripts/chunk-cycle-allowlist.json#1':
     'The ratchet is empty because the graph is: a cycle key can only come back as a new failure, never as a re-recorded allowance.',
   'IMP-427#scripts/chunk-budget.json#1':
-    'Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom. Re-recorded again on 2026-12-02 when the screen and domain splits took the graph to 115 chunks / 635 edges, then to 631 edges when the prompt corpus became its own `prompts-prose` data chunk — the ratchet only ever moves down.',
+    'Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom. Re-recorded again on 2026-12-02 when the screen and domain splits took the graph to 115 chunks / 635 edges, then to 631 edges when the prompt corpus became its own `prompts-prose` data chunk — the ratchet only ever moves down, with one re-recorded exception: on 2026-12-03 the native bridge gained an import of `MAX_JSON_BACKUP_BYTES` so the incoming-file ceiling is derived from the import limit instead of invented, taking the graph to 681 edges.',
   'IMP-427#src/storage/offThreadWorkerClient.ts#1':
     'Importing the facade here is what made offThreadWorkerClient and storage-sqlite import each other; the engine module carries the same helpers without the domain generator.',
   'IMP-427#src/storage/capturedIdeasStore.ts#1':

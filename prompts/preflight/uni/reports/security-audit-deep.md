@@ -339,3 +339,91 @@ SQL is bound, not interpolated: no template-literal `exec` exists in `src/`. No 
 takes untrusted input; the renderer's pattern is a constant. `sanitizeSafeExternalHttpUrl` and
 `sanitizeSafeRasterImageDataUrl` are the only URL/image constructors, and the breeder showcase and
 every exporter go through them.
+
+## Run 7 — N2 and N4 closed, and what is left for the owner (2026-12-03, `main@37917947`)
+
+The two findings run 6 recorded as defence-in-depth gaps were code-reachable and are now closed with
+tests that fail on the pre-fix tree. One design item stays open because it needs a product decision,
+and the owner settings are unchanged. **Counts: 0 CRIT, 0 HIGH, 0 MED, 1 LOW + owner state** (run 6
+was 0 / 0 / 1 / 3 + owner state).
+
+**N2 (was LOW) — both native message entry paths now enforce the same validation. CLOSED.**
+`handleIncomingNativeMessage` (`src/native/pedigreeBridge.ts`) still applies the origin policy the
+`WebMessageListener` hands it, and now delegates the envelope itself to `deliverNativeEnvelope` — the
+one validator both paths share, which parses the envelope, reports a malformed one
+(`MALFORMED_NATIVE_ENVELOPE`), reports an unknown type (`UNKNOWN_NATIVE_ENVELOPE`) instead of dropping
+it silently, and applies the incoming-file limits below. The origin-less fallback
+`window.__pedigreeBridgeReceive` no longer calls that method at all: it calls
+`handleLegacyNativeMessage`, which derives the source it is willing to trust — the call must come from
+this document's own `window`, and that document's origin must equal `getExpectedOrigin()` — and refuses
+everything else with `REJECTED_UNTRUSTED_SOURCE` before parsing anything. A foreign window, a
+sandboxed frame and an opaque `null` document are therefore no longer a way around the listener's
+check, and the `WebMessageListener`'s own `null`-origin exemption stays as it was (it is a real wrapper
+frame, pinned by the existing suite).
+*Tests:* four in `pedigreeBridge.test.ts` (`legacy native receiver validation`) — foreign window,
+opaque document, malformed/unknown envelope, and a legitimate payload that still reaches the
+incoming-file listeners with its fields intact. They fail on the pre-fix source (the method did not
+exist and the global called the unvalidated entry point); the 38 pre-existing bridge/port tests stay
+green, so the bridge is not narrowed into uselessness.
+
+**N4 (was LOW) — the encoded payload is bounded before it is decoded. CLOSED.**
+`MAX_INCOMING_BASE64_CHARS` is derived from the import path's own single-file ceiling —
+`Math.ceil((MAX_JSON_BACKUP_BYTES * 4) / 3) + 4`, four characters per three bytes plus padding — so a
+file the importer would accept is never refused at this hop. Two guards enforce it:
+`normalizeIncomingFile` refuses an envelope whose `base64Data` exceeds the ceiling, or whose declared
+`sizeBytes` exceeds `MAX_JSON_BACKUP_BYTES`, before the file object is handed to any listener
+(`INCOMING_FILE_TOO_LARGE`); and `readNativeIncomingFileBytes`
+(`src/app/ports/incomingFile.tsx`) checks the encoded length before `atob` runs, so even a port fed
+bytes another way cannot make the page allocate a decoded buffer past the limit. The declared size is
+never used to size an allocation — it is a claim, and the guard treats it as one.
+*Tests:* the boundary is exercised at the port with an explicit ceiling (at-limit decodes, over-limit
+refuses), plus a bridge test for a declared size two orders past the limit; all assert `atob` was not
+called where the payload is refused, which is the allocation the finding was about. Three of them fail
+on the pre-fix source.
+
+**N3 (LOW) — LAN pairing codes are unsigned base64 SDP. OPEN, and it is a product decision.**
+Nothing additive closes it honestly. A freshness window on `createdAtIso` is not safe to add blind:
+pairing codes are pasted or scanned by hand, and a code that a user carries to another device and
+pastes a few minutes later must keep working — the window would have to be a UX promise the app makes
+("this code expires in N minutes"), shown in the UI, not a silent server-side rule. Single-use needs
+state (a used-token set with its own storage and its own expiry) and pairing is deliberately
+stateless. Binding to the session that generated it only helps if the receiving screen can compare
+something the sender shows — a short authentication string derived from the DTLS fingerprint, or a
+four-word code — which is new UI in two screens plus a conformance test. **The exact design question:**
+does the owner want pairing to gain a verification step (SAS/fingerprint compare) and a stated expiry,
+accepting the extra tap; or is out-of-band trust in the code (it travels through a chat or a QR the
+user controls) the accepted posture, recorded rather than fixed? Until that is answered, the codec
+stays as it is, and run 6's evidence stands.
+
+### Owner-decision items, unchanged and re-read
+
+Not code, and not re-litigated here: **private vulnerability reporting off on A3-5** (`SECURITY.md`
+routes to `/security/advisories`, which does not exist there); **`allowed_actions: all`** and
+**`sha_pinning_required: false`** in both repositories; and the **four dismissal-class code-scanning
+rows**, which need `security_events: write` this token does not hold. Each lives in
+`docs/THREAT_MODEL.md` §10 with the settings page that changes it.
+
+### Verification of this run (chunked, because one aggregate run overruns the shell)
+
+`verify:coverage` over this tree exceeded the five-minute shell cap on every attempt (three runs,
+375 s, 592 s and one that never completed), so the floor was measured as four bounded runs over every
+test directory — `src/domain` (126 files, 51 s), `src/components` (89, 154 s),
+`src/storage` + `src/hooks` (148, 115 s) and `src/engine` + `src/app` + `src/native` +
+`src/features` + `src/utils` + `src/__tests__` (46, 18 s). **409/409 test files passed**, and the
+four `coverage-final.json` maps were summed per counter — every file is instrumented in each chunk, so
+the sums are the union, not an average. The figures below are the run on the merged tree (merge
+`6637a3dd`, eight commits of other work in it), not the pre-merge one. Merged totals against the
+configured floors:
+
+| Scope | Statements | Branches | Functions | Lines | Floor (st/br/fn/ln) |
+| --- | --- | --- | --- | --- | --- |
+| global | 86.57 | 74.80 | 80.02 | 88.43 | 82/70/73/84 PASS |
+| `src/domain/` | 93.05 | 78.41 | 92.52 | 94.95 | 89/75/87/91 PASS |
+| `src/components/` | 77.87 | 71.04 | 69.38 | 79.69 | 69/62/59/71 PASS |
+| `src/storage/` | 90.03 | 75.99 | 90.46 | 92.10 | 86/73/87/89 PASS |
+| `src/hooks/` | 86.85 | 71.84 | 79.82 | 88.68 | 85/70/78/87 PASS |
+| `src/engine/` | 86.58 | 76.43 | 91.40 | 89.17 | 81/70/89/83 PASS |
+
+The two failures the earlier whole-suite attempts surfaced were re-run in isolation before this pass
+(`archiveWorkerFallback`, `breedingScreen.deep`, `opfsStorage`) and passed; this measurement ran them
+inside their chunks, where they passed again, so nothing was re-labelled to get here.

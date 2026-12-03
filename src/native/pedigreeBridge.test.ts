@@ -4,7 +4,14 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { ANDROID_ASSET_ORIGIN, createPedigreeBridge, PedigreeBridge } from './pedigreeBridge';
+import {
+  ANDROID_ASSET_ORIGIN,
+  MAX_INCOMING_BASE64_CHARS,
+  createPedigreeBridge,
+  isIncomingBase64WithinLimit,
+  PedigreeBridge,
+} from './pedigreeBridge';
+import { MAX_JSON_BACKUP_BYTES } from '../engine/primitives/sanitization';
 
 interface MockAnchor {
   href: string;
@@ -585,5 +592,106 @@ describe('PedigreeBridge listener failure diagnostics', () => {
     expect(codes).toContain('INCOMING_FILE_REJECTED');
     expect(codes.filter((code) => code === 'DIAGNOSTIC_LISTENER_FAILED')).toHaveLength(1);
     bridge.destroy();
+  });
+});
+
+describe('legacy native receiver validation', () => {
+  let bridge: PedigreeBridge | undefined;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    bridge?.destroy();
+    bridge = undefined;
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  const fileEnvelope = (payload: Record<string, unknown>): string =>
+    JSON.stringify({ type: 'OPEN_EXTERNAL_FILE', payload });
+
+  it('refuses a call from a foreign window', () => {
+    setupMockDom('https://example.org');
+    bridge = createPedigreeBridge();
+    const received = vi.fn();
+    bridge.onIncomingFile(received);
+
+    bridge.handleLegacyNativeMessage(fileEnvelope({ filename: 'herd.json', base64Data: 'YWJj' }), {
+      location: { origin: 'https://evil.example' },
+    } as unknown as Window);
+
+    expect(received).not.toHaveBeenCalled();
+    expect(bridge.getDiagnosticEvents().map((event) => event.code)).toContain(
+      'REJECTED_UNTRUSTED_SOURCE'
+    );
+  });
+
+  it('refuses the same call when its own document has an opaque origin', () => {
+    setupMockDom('null');
+    bridge = createPedigreeBridge();
+    const received = vi.fn();
+    bridge.onIncomingFile(received);
+
+    bridge.handleLegacyNativeMessage(fileEnvelope({ filename: 'herd.json', base64Data: 'YWJj' }));
+
+    expect(received).not.toHaveBeenCalled();
+    expect(bridge.getDiagnosticEvents().map((event) => event.code)).toContain(
+      'REJECTED_UNTRUSTED_SOURCE'
+    );
+  });
+
+  it('refuses a malformed or unknown envelope exactly as the listener path does', () => {
+    setupMockDom('https://example.org');
+    bridge = createPedigreeBridge();
+
+    bridge.handleLegacyNativeMessage('{not json');
+    bridge.handleLegacyNativeMessage({ type: 'SOMETHING_ELSE' });
+
+    const codes = bridge.getDiagnosticEvents().map((event) => event.code);
+    expect(codes).toContain('MALFORMED_NATIVE_ENVELOPE');
+    expect(codes).toContain('UNKNOWN_NATIVE_ENVELOPE');
+  });
+
+  it('still accepts a legitimate payload from the app document', () => {
+    setupMockDom('https://example.org');
+    bridge = createPedigreeBridge();
+    const received = vi.fn();
+    bridge.onIncomingFile(received);
+
+    bridge.handleLegacyNativeMessage(
+      fileEnvelope({ filename: 'herd.json', mimeType: 'application/json', base64Data: 'YWJj' })
+    );
+
+    expect(received).toHaveBeenCalledWith({
+      filename: 'herd.json',
+      mimeType: 'application/json',
+      source: 'share',
+      base64Data: 'YWJj',
+    });
+  });
+
+  it('refuses a payload the listener path would refuse: a declared size over the import limit', () => {
+    setupMockDom('https://example.org');
+    bridge = createPedigreeBridge();
+    const received = vi.fn();
+    bridge.onIncomingFile(received);
+
+    bridge.handleLegacyNativeMessage(
+      fileEnvelope({ filename: 'huge.json', sizeBytes: 1_000_000_000_000, base64Data: 'YWJj' })
+    );
+
+    expect(received).not.toHaveBeenCalled();
+    expect(bridge.getDiagnosticEvents().map((event) => event.code)).toContain(
+      'INCOMING_FILE_TOO_LARGE'
+    );
+  });
+
+  it('derives the encoded ceiling from the single-file import limit and holds its boundary', () => {
+    expect(MAX_INCOMING_BASE64_CHARS).toBe(Math.ceil((MAX_JSON_BACKUP_BYTES * 4) / 3) + 4);
+    expect(isIncomingBase64WithinLimit('A'.repeat(8), 8)).toBe(true);
+    expect(isIncomingBase64WithinLimit('A'.repeat(9), 8)).toBe(false);
   });
 });
