@@ -3887,4 +3887,26 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The render pass exists so the gates judge a mergeable tree; it must not also excuse a landing commit that carries the pre-merge render, so the stale paths are named instead of silently rebuilt.',
   'IMP-600#src/domain/__tests__/postGitMergeHook.test.ts#1':
     'The hook and the check are two halves of one hole — the hook must render the knowledge base and the check must refuse a tree without it — so the shell script is driven in a throwaway repository rather than asserted by reading it.',
+  'IMP-602#src/domain/planClaims.ts#1':
+    'The parser is the only trust boundary a claim file crosses, and it promised a one-line reason while throwing a TypeError on a non-string branch; a 32-only branch pattern also retired the label/branch rule for every 24-hex chat id in this repo, so both are pinned here.',
+  'IMP-602#src/domain/__tests__/planClaims.test.ts#1':
+    'The 24-hex case is the live one and the 25-hex case must stay undefined, so the test measures both spellings rather than asserting the pattern reads well.',
+  'IMP-603#src/domain/calendarImportSettings.ts#1':
+    'The reader normalises the species name and the writer did not, which is how a clear silently kept the old code; the two halves have to match on the same expression.',
+  'IMP-603#src/domain/__tests__/calendarImportSettings.test.ts#1':
+    'The stored spelling is the v1-backup one, so the test writes `rabbit` and saves `Rabbit` — the mismatch a restored workspace actually has.',
+  'IMP-599#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/IncomingFileBridge.kt#1':
+    'The bounded loop is the only thing standing between an exported-activity `content://` stream and an `OutOfMemoryError` or ANR, which `catch (Exception)` cannot intercept; `stream.readBytes()` must never come back.',
+  'IMP-599#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt#1':
+    'The debug gate has to live at the panel entry point, because the 5-corner tap, the bridge message and the exported diagnostics shortcut all reach it.',
+  'IMP-599#src/domain/shareTargetIntake.ts#1':
+    'The origin decision has to run before the body is read and before anything is parked, or a drive-by POST still reaches the restore prompt; the bounded body keeps a chunked upload from buffering past the cap.',
+  'IMP-599#src/sw.ts#1':
+    'The intake can only tell the OS share sheet from a cross-site page if the worker hands it its own origin; without this the refusal degrades to accepting everything.',
+  'IMP-599#src/features/backup-vault/portableVault.ts#1':
+    'Every archive reader goes through the pre-inflate caps; a raw `unzipSync` inflates a zip bomb before the checksum that would reject it ever runs.',
+  'IMP-599#src/domain/p2pSyncProtocol.ts#1':
+    'The verification code must stay derived from the fingerprints the handshake used, which is what makes a substituted pairing code show different strings on the two devices.',
+  'IMP-599#src/components/SchedulerGantt.tsx#1':
+    'A derivation nobody displays protects nothing: the code has to be on screen beside the pairing controls for the two humans to compare.',
 };

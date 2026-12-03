@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (564)
+## Logged Improvements (567)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3574,8 +3574,26 @@ Why:        A slice picked by dark line count on the fresh 52423227 report, afte
 Changed:    `src/domain/__tests__/universalPedigreeImporterFlows.test.ts`, `src/engine/__tests__/archiveAndCsvUtilsBranches.test.ts`, `src/hooks/__tests__/useBreedingResiduals.test.ts`, `src/storage/__tests__/localSyncChannelsBranches.test.ts`, `src/engine/__tests__/platformBridgeBranches.test.ts`, `src/storage/__tests__/vetDocsFolderBranches.test.ts`, `src/storage/__tests__/crashLoggerBranches.test.ts`, `src/domain/__tests__/backupArchiveBranches.test.ts`, `docs/plans/handoff-coverage-gaps-9.yaml`, `src/domain/improvements/claims/IMP-598.json`, `src/domain/improvements/entries/imp-598.ts`, `src/domain/improvements/prose/imp-598.ts`, `IMPROVEMENTS.md`
 Status:     active
 
+## 2026-12-03 — The Shell, Share Inbox, Vault Reader And LAN Pairing Bound What They Accept
+Id:         IMP-599
+Why:        The previous security runs had read the native bridge, the Markdown renderer and the P2P codec, and left one finding open because it needed a product decision.…
+Changed:    `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/IncomingFileBridge.kt`, `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt`, `src/domain/shareTargetIntake.ts`, `src/sw.ts`, `src/features/backup-vault/portableVault.ts`, `src/features/backup-vault/__tests__/portableVaultCaps.test.ts`, `src/domain/p2pSyncProtocol.ts`, `src/components/SchedulerGantt.tsx`, `src/domain/__tests__/p2pPairingSas.test.ts`, `src/components/__tests__/schedulerGanttLan.render.test.tsx`, `src/domain/__tests__/shareTargetIntake.test.ts`, `src/__tests__/serviceWorker.test.ts`, `src/app/ports/__tests__/incomingFilePort.test.ts`, `docs/plans/handoff-security-followup.yaml`, `prompts/preflight/uni/reports/security-audit-deep.md`, `src/domain/improvements/claims/IMP-599.json`, `src/domain/improvements/entries/imp-599.ts`, `src/domain/improvements/prose/imp-599.ts`, `IMPROVEMENTS.md`
+Status:     active
+
 ## 2026-12-03 — The Pre-Merge Check Refuses A Tree Whose Committed Renders Are Stale
 Id:         IMP-600
 Why:        A chat merges `main`, sees every check pass, pushes, and the next chat opens to a red tip it did not cause — the failure looks like the merge broke it, so every chat after it pays a repair run and the ledger records the repair under the…
 Changed:    `scripts/pre-merge-check.ts`, `scripts/post-git-merge.sh`, `src/domain/__tests__/postGitMergeHook.test.ts`, `src/domain/improvements/claims/IMP-600.json`, `src/domain/improvements/entries/imp-599.ts`, `src/domain/improvements/prose/imp-599.ts`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — A Plan Claim Is Traced To Its Branch Or Refused By Name
+Id:         IMP-602
+Why:        Two chats claim the same plan, or a chat claims one under a label that is not its own, and the gate that was written to stop that quietly agreed — so the next landing collided with work already in flight, and the repair landed under the…
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `src/domain/improvements/claims/IMP-602.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — Clearing A Species Calendar Code Reaches The Stored Spelling
+Id:         IMP-603
+Why:        A keeper who restores an old backup cannot clear or change a species calendar code: the field looks empty or changed, the save reports success, and the importer keeps matching the code the keeper just removed.
+Changed:    `src/domain/calendarImportSettings.ts`, `src/domain/__tests__/calendarImportSettings.test.ts`, `src/domain/improvements/claims/IMP-603.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
 Status:     active
