@@ -1716,6 +1716,56 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: 'f926c6ed',
     status: 'active',
   },
+  {
+    id: 'PRM-034',
+    promptFile: 'FREEBUFF.md',
+    title: 'The Freebuff Page Pins Its Runner Rules And Points At The Live Path',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-03',
+    intent:
+      'The first Freebuff page carried its runner rules in prose the gate never read: the five-minute cap, the sandbox reset, the single Cloud browser and the secrets route could all be deleted in a tidy-up with every check green. It also called Freebuff Sites the hosting path while the live site is Pages from `release`, and it did not say what a busy `main` costs — a rejected push, a hook-left `MERGE_HEAD`, plan files another chat owns.',
+    changeSummary:
+      '`FREEBUFF.md` now names GitHub Pages from `release` as the live site and `npm run sites:stage` as an optional publish path only; it names `cloud_git` for push, since a bare `git push` has no credentials, the refused-push recovery (`git commit --no-edit` concludes a hook-left merge, plan files under `docs/plans/` are another chat\'s), and the fact that the five-minute cap is why `npm run verify` runs as its two halves. Its shared landing and verify bullets gained the unprotected-`main` clause, the `--require-tip` window and the Chromium caveat for `verify:reflow-browser`. Its unique sections are pinned here so a later edit cannot delete them silently, and the reading map says the page is reached through a pointer rather than auto-loaded.',
+    trackedFiles: [
+      'FREEBUFF.md',
+      'docs/agent/AGENT_READING_MAP.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'FREEBUFF.md',
+        requiredSubstrings: [
+          'Verified: PASS',
+          'background process type is unavailable',
+          'never by a name pattern',
+          'Cloud browser panel is the only browser',
+          'Settings → Project settings → Secrets',
+          'cloud_git',
+          'never the shipping route',
+          '--require-tip',
+        ],
+        rationale:
+          'These are the runner-only rules: the one-verdict report, the five-minute shell, the sandbox reset, the single browser, the secrets route, the real git tool, the live path and the landing window. Without them the page is a shorter copy of `AGENTS.md` that costs 10 KB to read.',
+      },
+      {
+        filePath: 'FREEBUFF.md',
+        requiredSubstrings: ['prompts/master_system_prompt.md', 'AGENTS.md', 'npm run rules:load'],
+        rationale:
+          'The page is reached only through `AGENTS.md` §1, so it has to send the session back to the three binding documents and the command that loads them.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the eight pinned runner lines in `FREEBUFF.md` first, then the shared non-negotiables, copied from `AGENTS.md` rather than paraphrased.',
+      'Keep the row in `docs/agent/AGENT_READING_MAP.md` §2 stating the page\'s measured bytes and that it is reached through a pointer, not auto-loaded.',
+      'Run `npm run rules:load`, `npm run regen:ledgers`, `npm run verify:agent-config` and `npm run verify:prompts` after any edit here.',
+    ],
+    decidedOn: '2026-12-03',
+    version: '2026-12-03c',
+    commitShaOrTag: '3e1f8f6d',
+    status: 'active',
+  },
 ];
 
 /**
