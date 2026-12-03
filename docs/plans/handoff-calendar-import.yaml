@@ -1,0 +1,17 @@
+goal: Bring a keeper's existing calendar into the record book — species codes, an .ics read-in, and a review that shows what matched before anything is written.
+held_by: calendar-import
+status:
+  - [DONE] src/domain/calendarImportSettings.ts | two-to-three character species codes (case-insensitive, one species per code), the identifier field (name / number / full) and the pair order, persisted through workspace settings extra JSON and backups
+  - [DONE] src/features/ics-calendar/icsReader.ts | reads VEVENT titles back out of an .ics file, unfolding lines and unescaping text, for the same matching the Google fetch will use
+  - [DONE] src/domain/calendarImportMatching.ts | "RAB - bred Buck x Dam" grammar, tolerant of bread/breed/cross/× and either order, suggesting the closest animal within the species and never dropping an entry
+  - [DONE] src/components/CalendarImportModal.tsx + Settings | review dialog: matched rows by default, "show every calendar entry" for the rest, a species-animal picker on each unmatched row; the Settings calendar section assigns codes and opens the review
+  - [TODO] apply | create breeding records from confirmed rows through logBreedingWithCascade, with the event date as the bred date and the species profile's due-date rule
+  - [TODO] google | feed the Settings Google fetch into the same review modal, and let the reader choose which of the account's calendars to read when there is more than one
+  - [TODO] species page | move the code editor from Settings onto the species page (SpeciesEditorModal), keeping the settings storage it already writes
+  - [TODO] hub entry | expose the review from the Import/Export hub's calendar card, next to the .ics export
+constraints:
+  - Nothing is written until the keeper confirms a row; a suggestion that nobody confirmed is never reported as a match and never becomes a record.
+  - An entry carrying a known species code is kept even when its animals do not match — the review must show it rather than drop it.
+  - Codes are unique per workspace and case-insensitive; two species can never share one, and re-saving a species keeps its own code.
+  - The Google path stays optional and click-only: no network on launch, and the .ics review works with no account at all.
+  - Every slice keeps npm run verify, npm run build and npm run verify:chunks green and logs one IMP entry.
