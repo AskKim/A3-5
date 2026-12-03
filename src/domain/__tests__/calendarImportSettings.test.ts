@@ -94,4 +94,15 @@ describe('species code lookups', () => {
     expect(withGoat.speciesCodes).toEqual({ Goat: 'G1', Rabbit: 'RAB' });
     expect(withSpeciesCalendarCode(withGoat, 'Goat', '').speciesCodes).toEqual({ Rabbit: 'RAB' });
   });
+  it('keeps the existing code when the new one belongs to another species', () => {
+    // Saving a code the page already marks *Used by Goat* used to delete Rabbit's own code and then
+    // refuse the new one, so the keeper lost a code they never asked to clear.
+    const coded = normalizeCalendarImportSettings({ speciesCodes: { Rabbit: 'RAB', Goat: 'GOA' } });
+    const kept = { Rabbit: 'RAB', Goat: 'GOA' };
+    expect(withSpeciesCalendarCode(coded, 'Rabbit', 'GOA').speciesCodes).toEqual(kept);
+    expect(withSpeciesCalendarCode(coded, 'Rabbit', 'goa').speciesCodes).toEqual(kept);
+    expect(withSpeciesCalendarCode(coded, 'Sheep', 'GOA').speciesCodes).toEqual(kept);
+    expect(speciesCodeFor(withSpeciesCalendarCode(coded, 'Rabbit', 'G1'), 'Rabbit')).toBe('G1');
+  });
+
 });
