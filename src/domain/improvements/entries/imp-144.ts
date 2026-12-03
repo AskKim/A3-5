@@ -26,7 +26,7 @@ export const IMP_144: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/components/DiagnosticsAndSupportPanel.tsx',
+      filePath: 'src/components/diagnostics/useDiagnosticsBindings.ts',
       requiredSubstrings: ['isMountedRef', 'if (!isMountedRef.current) return'],
     },
     {

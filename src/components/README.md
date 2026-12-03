@@ -153,7 +153,18 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `ImageCompressionNotice.tsx` | What the chosen image quality costs in storage. |
 | `DevelopmentScreen.tsx` | The developer/troubleshooting console workspaces. |
 | `DevelopmentErrorBoundary.tsx` | Fault containment for those developer screens. |
-| `DiagnosticsAndSupportPanel.tsx` | Crash and memory collection into one support file. |
+| `DiagnosticsAndSupportPanel.tsx` | Crash and memory collection into one support file; the composition shell over the nine `diagnostics/` cards and the group guards. |
+| `diagnostics/useDiagnosticsBindings.ts` | Every hook, handler, probe, lock and reset-phrase gate behind the diagnostics panel, returning one typed binding bag. |
+| `diagnostics/diagnosticsTypes.ts` | The diagnostics props interface and the live-log filter union. |
+| `diagnostics/DiagnosticsMetricsCard.tsx` | Diagnostics card: stored logs, errors/crashes, memory alerts and live JS heap. |
+| `diagnostics/DiagnosticsStorageCard.tsx` | Diagnostics card: honest storage persistence and native-container truth. |
+| `diagnostics/DiagnosticsRetentionCard.tsx` | Diagnostics card: retention window and verbose-mode controls. |
+| `diagnostics/DiagnosticsSupportExportCard.tsx` | Diagnostics card: support-bundle options, TXT/JSON/.ZIP exports, share sheet and mailto. |
+| `diagnostics/DiagnosticsLogViewer.tsx` | Diagnostics card: the expandable live log viewer with its three filters. |
+| `diagnostics/DiagnosticsPhotoPrunerCard.tsx` | Diagnostics card: photo footprint analysis and the orphan-attachment pruner. |
+| `diagnostics/DiagnosticsDatabaseHealthCard.tsx` | Diagnostics card: self-service health scan and non-destructive repair. |
+| `diagnostics/DiagnosticsCacheRecoveryCard.tsx` | Diagnostics card: connection reset and corrupted-cache recovery with its phrase gate. |
+| `diagnostics/DiagnosticsImprovementsLogCard.tsx` | Diagnostics card: the app improvements and GitHub-overwrite recovery log. |
 | `PromptsDirectoryScreen.tsx` | The prompt inventory and what each prompt is for. |
 | `AdminBuildStamp.tsx` | The admin-owned stamp at the top of Settings: the version, the running build's reference and, when `/build.json` names a different entry chunk, an "Outdated copy" line with a Reload. Hidden with the `admin` module. |
 | `MarkdownLite.tsx` | A small dependency-free Markdown renderer (headings, lists, tables, fenced code, quotes, inline bold/code/links) for the Admin operator pages, so they read as formatted text rather than raw source. |
