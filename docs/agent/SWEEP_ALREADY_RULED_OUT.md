@@ -263,6 +263,45 @@ the commit. Rendering again in the working tree changed nothing; only committing
 its render does. That is IMP-600's rule seen from the producing side, and it costs a full gate run
 per attempt when ignored.
 
+### Rescan at `8f7e84dc`: the claim rule's last door, and what re-proved clean
+
+Observed on 2026-12-03 by calling the exported functions with `npx tsx` and by driving the CLI against
+a throwaway plan in this tree, then deleted. One hole was found and fixed (IMP-604); everything else
+below was re-proved at the tip rather than assumed from the previous cycle.
+
+1. **A chat-shaped label escaped the trace rule when `kind` was left off (low).** IMP-602 put the
+   branch check inside `if (claim.kind === 'chat')`, and `kind` is optional: `parsePlanClaim({ plan,
+   label: 'c9361e0', claimedAt, heartbeatAt })` with no `kind` and no branch was accepted, and so was
+   the same claim naming `branch: 'main'`, a branch no chat owns. The shape of the label now decides:
+   any `c<six hex>` label must name a branch resolving to its own six hex, whatever `kind` says, while
+   a slug label keeps the leniency the two live legacy holds need. Red first (`expected [] to include
+   'chat-shaped'`), green after; `verify:plans` stays green on all three live claims.
+2. **The shared test fixture had never looked like a real claim.** Making the rule shape-driven broke
+   `planClaims.test.ts`'s module-level fixture, which built a chat label with no branch — a shape the
+   CLI never writes and no file on `main` has. The fixture now carries `freebuff/9361e0…`, and the
+   legacy-leniency case uses a slug label, which is what a pre-rule hold actually looks like.
+
+Re-proved clean at the same commit, by running it:
+
+- **Claim ownership and refusals.** `touch --mine c123456` and `release --mine c123456` on a plan held
+  by `ca8c2a4` both refuse with `is held by ca8c2a4 — pass --mine ca8c2a4 … or --force`; `release
+  --reason nonsense` refuses with the three allowed reasons; `reconcile` rebuilt a deliberately
+  clobbered `held_by: c999999` back to `ca8c2a4` from the claim file in one pass.
+- **All three live claims parse.** `calendar-import` and `20b18cc` are slug holds reported as
+  LEGACY-LABEL (by design), and `coverage-gaps-10` (`c41d21c`, branch
+  `freebuff/41d21ccbfb9ee80d0ea913e7`) resolves to its own label through the 24-hex branch.
+- **Calendar title grammar.** `RAB - bred Buck x Dam`, `Rabbit ×`, `RAB: …` and a tab-indented
+  double-space variant all parse to the same parts; `… Buck and Dam`, `RAB - kindled` and a title with
+  no code return `null` and stay `unparsed` rows; a quoted name keeps its quotes here and is normalized
+  later by `normalizeAnimalQueryKey`.
+- **Calendar matching.** With `Rabbit: RAB`, `Goat: GOA`: exact name, tattoo fallback (`412` → the
+  rabbit carrying it, even in name mode) and unique-word match (`Buck` → `Copper Creek Buck`) all
+  resolve; an archived animal is excluded and the row is `animal-unmatched`, not matched; `GOA` never
+  reaches a rabbit animal nor `RAB` a goat one. **Measurement trap:** `resolveOrder` swaps only on the
+  real `BiologicalSex` values `Male`/`Female`; a probe using `'male'`/`'female'` silently skips the
+  swap and looks like a bug. Re-run it with `Male`/`Female` and `Dam x Copper Creek Buck` resolves
+  `sire=Copper Creek Buck`, `dam=Dam`, `sexResolvedOrder: true`.
+
 ### Still open, and the next entry points
 
 Nothing below has been driven to a verdict yet; each is a candidate for one cycle, proved by running

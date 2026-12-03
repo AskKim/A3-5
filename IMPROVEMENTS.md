@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (567)
+## Logged Improvements (568)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3584,6 +3584,12 @@ Status:     active
 Id:         IMP-600
 Why:        A chat merges `main`, sees every check pass, pushes, and the next chat opens to a red tip it did not cause — the failure looks like the merge broke it, so every chat after it pays a repair run and the ledger records the repair under the…
 Changed:    `scripts/pre-merge-check.ts`, `scripts/post-git-merge.sh`, `src/domain/__tests__/postGitMergeHook.test.ts`, `src/domain/improvements/claims/IMP-600.json`, `src/domain/improvements/entries/imp-599.ts`, `src/domain/improvements/prose/imp-599.ts`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — The Client CRM Screen Is A Composition Shell Over Named Panels
+Id:         IMP-601
+Why:        The decomposition row listed ClientCrmScreen as the largest remaining component at 2,669 lines. Its regions were already delimited by comments and by a tab switch, its dialogs each had their own boolean and lock, and every handler stayed…
+Changed:    `src/components/ClientCrmScreen.tsx`, `src/components/client-crm/ClientCrmHeader.tsx`, `src/components/client-crm/CrmWorkspace.tsx`, `src/components/client-crm/ReservationsTab.tsx`, `src/components/client-crm/WaitlistTab.tsx`, `src/components/client-crm/ClientsTab.tsx`, `src/components/client-crm/ClientFormDialog.tsx`, `src/components/client-crm/WaitlistFormDialog.tsx`, `src/components/client-crm/ReservationFormDialog.tsx`, `src/components/client-crm/PaymentDialog.tsx`, `src/components/client-crm/CompleteSaleDialog.tsx`, `src/components/client-crm/crmSelectors.ts`, `src/components/client-crm/crmTypes.ts`, `src/domain/improvements/claims/IMP-601.json`, `src/domain/improvements/entries/imp-601.ts`, `src/domain/improvements/prose/imp-601.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-03 — A Plan Claim Is Traced To Its Branch Or Refused By Name
