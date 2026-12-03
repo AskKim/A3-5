@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (559)
+## Logged Improvements (560)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3542,6 +3542,12 @@ Status:     active
 Id:         IMP-594
 Why:        A slice picked by dark line count on the fresh f3898931 report, after excluding the boot-locked App.tsx and the AnimalEditorModal another chat owns.…
 Changed:    `src/components/__tests__/pedigreeScreenResiduals.render.test.tsx`, `src/components/__tests__/judgeNotebookScreenFlows.render.test.tsx`, `src/components/__tests__/benchScreenFlows.render.test.tsx`, `src/components/__tests__/speciesMemoScreenFlows.render.test.tsx`, `src/components/__tests__/speciesDashboardScreenFlows.render.test.tsx`, `src/components/__tests__/homeSpeciesScreenFlows.render.test.tsx`, `src/components/__tests__/breedingScreenResiduals.render.test.tsx`, `docs/plans/handoff-coverage-gaps-8.yaml`, `src/domain/improvements/claims/IMP-594.json`, `src/domain/improvements/entries/imp-594.ts`, `src/domain/improvements/prose/imp-594.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — A Calendar Can Be Read Back In, Matched By Species Code, And Reviewed Before Anything Is Written
+Id:         IMP-595
+Why:        The owner cannot fetch a Google key until the evening, so asked for the rest to be built now: assign a two-to-three letter code per species from the species page, read the calendar in, match what can be matched, and "maybe a modal is the…
+Changed:    `src/domain/calendarImportSettings.ts`, `src/domain/calendarImportMatching.ts`, `src/features/ics-calendar/icsReader.ts`, `src/components/CalendarImportModal.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/domain/models.ts`, `src/domain/workspaceBackupParsing.ts`, `src/storage/sqliteRowWriters.ts`, `src/storage/sqliteRowMappers.ts`, `src/domain/__tests__/calendarImportSettings.test.ts`, `src/domain/__tests__/calendarImportMatching.test.ts`, `src/features/ics-calendar/__tests__/icsReader.test.ts`, `src/components/__tests__/calendarImportModal.render.test.tsx`, `docs/plans/handoff-calendar-import.yaml`, `src/domain/improvements/claims/IMP-595.json`, `src/domain/improvements/entries/imp-595.ts`, `src/domain/improvements/prose/imp-595.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-03 — The Developer Console Is A Composition Shell Over Named Panels

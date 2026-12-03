@@ -22,14 +22,14 @@ describe('parseIcsEvents', () => {
         [
           'BEGIN:VEVENT',
           'UID:event-1',
-          'SUMMARY:REB - bred Bruno x Dana',
+          'SUMMARY:RAB - paired AB x CD',
           'DTSTART;VALUE=DATE:20261203',
           'END:VEVENT',
         ].join('\r\n')
       )
     );
     expect(events).toEqual([
-      { uid: 'event-1', summary: 'REB - bred Bruno x Dana', startIso: '2026-12-03', allDay: true },
+      { uid: 'event-1', summary: 'RAB - paired AB x CD', startIso: '2026-12-03', allDay: true },
     ]);
   });
 
@@ -38,15 +38,15 @@ describe('parseIcsEvents', () => {
       wrap(
         [
           'BEGIN:VEVENT',
-          'SUMMARY:REB - bred Daisy\\, the',
-          '  second name',
+          'SUMMARY:RAB - paired Daisy\\, the',
+          '  mate x CD',
           'DTSTART:20261203T090000Z',
           'END:VEVENT',
         ].join('\n')
       )
     );
     expect(events).toHaveLength(1);
-    expect(events[0].summary).toBe('REB - bred Daisy, the second name');
+    expect(events[0].summary).toBe('RAB - paired Daisy, the mate x CD');
     expect(events[0].startIso).toBe('2026-12-03T09:00:00Z');
     expect(events[0].allDay).toBe(false);
   });
