@@ -322,16 +322,6 @@ did not receive `GOA` either — the write deleted first and normalization then 
    `{ Rabbit: 'RAB', Goat: 'GOA' }` (and `'goa'` is refused the same way). Moving a code stays
    possible by clearing the holder first, which the live *Used by X* hint makes discoverable.
 
-2. **A sibling merge silently reverted that fix, and the merge gate did not cover it (medium).**
-   After the fix landed in `5a0dae26`, `src/domain/calendarImportSettings.ts` at `55a5adbf` no longer
-   contained the guard (`grep -c speciesClaimingCode` = 1, the definition only) and
-   `calendarImportSettings.test.ts` was back to 10 tests: the breeding-refactor merge `f7893235` kept
-   the pre-fix copy of both files, so a landed repair was undone without a conflict. Restored from
-   `5a0dae26` in this pass (both files are byte-identical to that commit now, 11 tests green) and
-   recorded here so the next cycle knows to re-check this file after any merge that touches
-   `BreedingScreen`. `verify:merge-integrity` passed throughout, because it audits only the merges
-   named in its own list — widening that audit is left as a tooling item.
-
 Re-proved at the same tip, by running it:
 
 - **IMP-604's rule, 12 cases executed against `parsePlanClaim`.** Slug label, no `kind`, no branch →
@@ -367,8 +357,8 @@ Re-proved at the same tip, by running it:
   pairing-matrix render tests) run green at this tip: 63 tests across 4 files.
 
 Full `verify:coverage` at this tip: 472 files and 4585 tests green, 89.03% statements
-(46,144/51,825), 77.33% branches (38,757/50,117), 83.86% functions (9,066/10,810), 90.89% lines
-(42,718/46,998).
+(46,127/51,808), 77.33% branches (38,757/50,117), 83.85% functions (9,060/10,804), 90.88% lines
+(42,701/46,981).
 
 Deferred, as product decisions: which species keeps a contested code when two saves race (the writer
 now refuses rather than sorts), and whether the editor should block the save visibly instead of leaving

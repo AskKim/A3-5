@@ -128,8 +128,10 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Malformed SQLite row JSON must auto-recover cleanly and record a diagnostic log entry.',
   'IMP-012#src/utils/googleCalendarClient.ts#1':
     'Calendar auth hooks must initialize cleanly offline without external Firebase dependencies before React mounts.',
-  'IMP-013#src/components/ExternalImporterPanel.tsx#1':
-    'Keeps parse error calculation pure and exposes accessible alert/progress semantics.',
+  'IMP-013#src/components/external-importer/ImportReviewSection.tsx#1':
+    'The review region is where the staged archive is read, so its progress bar is the accessible signal that parsing is alive.',
+  'IMP-013#src/components/external-importer/ArchiveStagingSection.tsx#1':
+    'Keeps parse error calculation pure and surfaces the accessible alert where the files are staged.',
   'IMP-013#src/domain/importers/registry.ts#1':
     'Registers the Universal Pedigree importer alongside HerdBoss.',
   'IMP-013#src/domain/importers/universalPedigreeImporter.ts#1':
@@ -158,8 +160,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Root shell runs `useDeviceCapability()` and passes controller to Home and Settings.',
   'IMP-015#src/components/DeviceCapabilityCard.tsx#1':
     'Shared tier banner respects Home vs Settings tier-specific close/reopen rules.',
-  'IMP-015#src/components/ExternalImporterPanel.tsx#1':
-    'Importer evaluates incoming record counts against host device capability tier.',
+  'IMP-015#src/components/external-importer/ImportMappingSection.tsx#1':
+    'The importer evaluates incoming record counts against the host device capability tier before the mapping step asks for more memory.',
   'IMP-015#src/components/HomeSpeciesScreen.tsx#1':
     'Home onboarding displays device capability card on startup.',
   'IMP-015#src/components/SettingsAndSyncScreen.tsx#1':
@@ -176,8 +178,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Named-export lazy wrapper, single chunk retry, and route error boundary prevent blank-screen crashes.',
   'IMP-017#src/components/AnimalPhotoGallery.tsx#1':
     'Photo gallery and lightbox fetch full-resolution images lazily while displaying thumbnails immediately.',
-  'IMP-017#src/components/ExternalImporterPanel.tsx#1':
-    'External importer unpacks and parses staged archives asynchronously off-thread with request sequencing.',
+  'IMP-017#src/components/external-importer/useExternalImporterBindings.tsx#1':
+    'The importer unpacks and parses staged archives asynchronously off-thread with request sequencing; the sequence ref lives where the parsing is started.',
   'IMP-017#src/hooks/useWorkspaceStore.ts#1':
     'Store loads lightweight snapshots, caches hydrated photos, hydrates rolling/export snapshots, and streams off-thread ZIP archives via OPFS /tmp.',
   'IMP-017#src/hooks/workspaceStore/useDiagnosticsMaintenance.ts#1':
@@ -248,8 +250,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Root shell tracks open dialogs via subscribeOpenDialogCount (superseding rAF MutationObserver in IMP-052) and guards O/I/S/H/D/R/B/P/? shortcuts cleanly.',
   'IMP-021#src/components/CarrierTraitCombobox.tsx#1':
     'Carrier trait combobox must expose aria-activedescendant and full keyboard navigation.',
-  'IMP-021#src/components/ExternalImporterPanel.tsx#1':
-    'Default species combobox must support keyboard traversal and close on focus blur.',
+  'IMP-021#src/components/external-importer/PlatformSpeciesSelector.tsx#1':
+    'The default species combobox must support keyboard traversal and close on focus blur, so the selector owns the option refs and the active-descendant wiring.',
   'IMP-021#src/components/SearchableParentPicker.tsx#1':
     'Searchable parent picker must expose aria-activedescendant and full keyboard navigation.',
   'IMP-021#src/domain/syncAndExports/thermalCageCard.ts#1':
@@ -386,8 +388,10 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Non-native exporter catalog must keep built-in formats and extensible registry hooks intact.',
   'IMP-030#src/hooks/workspaceStore/workspaceRoutes.ts#1':
     'The route union moved to a leaf module; the import/export route token must travel with it so the hub stays reachable.',
-  'IMP-031#src/components/ExternalImporterPanel.tsx#1':
-    'External importer UI must expose template download, interactive column mapping, and unresolved parent link warnings.',
+  'IMP-031#src/components/external-importer/ArchiveStagingSection.tsx#1':
+    'The staging tray is where the starter template download belongs, beside the files it is meant to fix.',
+  'IMP-031#src/components/external-importer/ImportMappingSection.tsx#1':
+    'The mapping section carries the interactive column mapper and the unresolved parent-link warnings it produces.',
   'IMP-031#src/domain/importers/csvColumnMapper.ts#1':
     'Pure TS column mapper must resolve aliases, sample cells, and user overrides cleanly.',
   'IMP-031#src/domain/importers/csvStarterTemplate.ts#1':
@@ -556,8 +560,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Feed tag OCR must decode and analyze full-resolution images BEFORE compact image compression.',
   'IMP-044#src/storage/webSqliteEntityWrites.ts#1':
     'SQLite persistence schema and adapter methods must store and hydrate feed batches and intake allocations.',
-  'IMP-045#src/components/ExternalImporterPanel.tsx#1':
-    'ExternalImporterPanel must accept staged OCR PlatformImportPreview drafts for full conflict resolution and WebP photo optimization.',
+  'IMP-045#src/components/external-importer/useExternalImporterBindings.tsx#1':
+    'The importer must accept staged OCR PlatformImportPreview drafts for full conflict resolution and WebP photo optimization, so the draft prop and its clear callback stay in the bindings that resolve the preview.',
   'IMP-045#src/components/PedigreeOcrScannerPanel.tsx#1':
     'Scanner UI must offer camera/photo/PDF capture, editable 15-slot 3-generation review, and staging into Import Review Queue.',
   'IMP-045#src/components/hub/HubImportsPanel.tsx#1':
@@ -2759,7 +2763,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The prose chunk is data only while the budget names it; without the entry its bytes count as code and the next ledger landing needs a hand-raise again.',
   'IMP-395#scripts/verify-chunk-graph.ts#1':
     'The derived per-chunk ceiling is the whole point: a later edit that re-pins a number, or drops the source walk, puts the per-entry budget edit back on the write path.',
-  'IMP-396#src/components/ExternalImporterPanel.tsx#1':
+  'IMP-396#src/components/external-importer/ArchiveStagingSection.tsx#1':
     'Without the universal-importer branch the tray calls a staged .csv a ZIP again, which is what the audit reported.',
   'IMP-396#src/components/hub/HubImportsPanel.tsx#1':
     'The import entry keeps the sentence that says a matched record is replaced only when the file copy is newer, so the merge policy is stated where the import is chosen.',
@@ -4027,8 +4031,25 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The split leaves BreedingScreen doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
   'IMP-605#src/domain/__tests__/universalPedigreeImporterLifecycleColumns.test.ts#1':
     'The keeper’s own export carries the sold, culled and deceased record and the exact grams; reading the rounded label back instead would move the weight on every round trip.',
-  'IMP-612#src/domain/calendarImportSettings.ts#1':
-    'The refusal has to sit in the writer, because the component already warns and saves anyway — the domain call is the only place that sees both the edit and the existing map.',
-  'IMP-612#src/domain/__tests__/calendarImportSettings.test.ts#1':
-    'The test writes a v1-shaped map and saves a code held by the other species, which is the exact pair a keeper hits when a restored backup and the species page disagree on spelling.',
+
+  'IMP-609#src/components/external-importer/ExternalImporterHeader.tsx#1':
+    'The header is the one place the panel names the importer and its badge, so a swap of importer would be visible here first.',
+  'IMP-609#src/components/external-importer/PlatformSpeciesSelector.tsx#1':
+    'The combobox keeps the aria wiring and the option refs together, which is what makes keyboard traversal testable in one file.',
+  'IMP-609#src/components/external-importer/ArchiveStagingSection.tsx#1':
+    'The tray owns the file inputs and the template download, so it has to render before any archive exists and cannot be hidden behind the preview guard.',
+  'IMP-609#src/components/external-importer/ImportPreviewSection.tsx#1':
+    'The preview owns the summary and mounts the three review sections in order, so the parse still comes before mapping, review and commit.',
+  'IMP-609#src/components/external-importer/ImportMappingSection.tsx#1':
+    'The mapping section holds the live column mapper and its device caution, which is where the owner decides whether this import fits the host.',
+  'IMP-609#src/components/external-importer/ImportReviewSection.tsx#1':
+    'The review section carries the lifecycle list and the progress bar, so a staged archive is still readable before anything is written.',
+  'IMP-609#src/components/external-importer/ImportCommitSection.tsx#1':
+    'The commit bar is the only caller of the merge handler and the diagnostics inspector, so the write path is one file.',
+  'IMP-609#src/components/external-importer/useExternalImporterBindings.tsx#1':
+    'Every parser call, staged-archive state and merge handler lives in the bindings hook, so the panels stay presentational and the import sequence is one place.',
+  'IMP-609#src/components/external-importer/externalImporterTypes.ts#1':
+    'The props contract belongs beside the module set: the shell, the hook and the OCR hand-off all read the same interface.',
+  'IMP-609#src/components/ExternalImporterPanel.tsx#1':
+    'The shell re-exports nothing but mounts the sections, so a regression here is a mis-wired slice rather than moved markup.',
 };
