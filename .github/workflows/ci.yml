@@ -103,6 +103,7 @@ jobs:
           npm run verify:android
           npm run verify:contract
           npm run verify:versions
+          npm run verify:changelog-modules
           npm run verify:facades
 
       - name: Verify every module can leave the build
