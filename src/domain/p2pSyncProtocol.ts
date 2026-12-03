@@ -115,6 +115,7 @@ export function parseP2pWireOrDeltaPayload(rawText: string): {
     Extract<P2pWireMessage, { kind: 'pedigree-p2p-ack-v1' }>
   >(rawText, {
     ackKind: PEDIGREE_P2P_ACK_KIND,
+    deltaKinds: [PEDIGREE_P2P_DELTA_KIND],
     maxOperations: MAX_DELTA_OPERATIONS,
     validateOperation: isValidSyncOperation,
     invalidPayloadMessage: 'Payload is not a valid Pedigree P2P or delta outbox message.',

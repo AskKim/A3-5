@@ -53,6 +53,34 @@ export type WorkspaceStoreShellFacade = Pick<
   | 'snoozeBackupReminder'
 >;
 
+/**
+ * Shell overlays: the calendar-sync confirmation and the recovery, health-library and
+ * documentation dialogs `AppShellModals` renders beside the routed screen, not inside it.
+ */
+export type WorkspaceStoreShellOverlayFacade = Pick<
+  WorkspaceStore,
+  | 'pendingCalendarSync'
+  | 'cancelPendingCalendarSync'
+  | 'googleAuthConnected'
+  | 'googleUserEmail'
+  | 'googleSyncBusy'
+  | 'connectGoogleCalendar'
+  | 'confirmGoogleCalendarSync'
+  | 'fallbackPendingCalendarSyncToIcs'
+  | 'wipedRecoveryContext'
+  | 'archivedHerdBundles'
+  | 'rollingBackups'
+  | 'restoreLatestOpfsOnWipedRecovery'
+  | 'restoreRollingBackupByKey'
+  | 'restoreArchivedHerdBundle'
+  | 'importJsonBackup'
+  | 'importBackupArchiveBytes'
+  | 'importSqliteBytes'
+  | 'startFreshAfterWipedRecovery'
+  | 'startOverEmptyAfterWipedRecovery'
+  | 'selectSpeciesWorkspace'
+>;
+
 /** Animal records: selection, pedigree reads, saves and the archive/delete paths. */
 export type WorkspaceStoreAnimalFacade = Pick<
   WorkspaceStore,
@@ -284,6 +312,7 @@ export type WorkspaceStoreDataFacade = Pick<
 /** Every key any facade claims. */
 export type WorkspaceStoreFacadeKeys =
   | keyof WorkspaceStoreShellFacade
+  | keyof WorkspaceStoreShellOverlayFacade
   | keyof WorkspaceStoreAnimalFacade
   | keyof WorkspaceStorePhotoFacade
   | keyof WorkspaceStoreBackupFacade

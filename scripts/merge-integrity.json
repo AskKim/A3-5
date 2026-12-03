@@ -1,0 +1,45 @@
+{
+  "cutoff": "8956134b191463a40d29ee4ec19a944d0ca254a6",
+  "mustExist": [
+    "docs/agent/BROWSER_GATES_ROOTLESS.md",
+    "docs/agent/CLICK_THROUGH_EVIDENCE.md",
+    "scripts/browser-harness.ts",
+    "scripts/click-through-browser.ts",
+    "prompts/preflight/uni/run/click-through.md",
+    "prompts/preflight/uni/run/read/click-through-readme.md",
+    "src/app/devHmrClientStub.ts",
+    "src/app/__tests__/devHmrClientStub.test.ts",
+    "src/hooks/workspaceStore/deepLinkRouteNotice.ts",
+    "src/hooks/__tests__/deepLinkRouteNotice.test.ts",
+    "src/domain/improvements/entries/imp-580.ts",
+    "src/domain/improvements/prose/imp-580.ts"
+  ],
+  "ignorePathPrefixes": [
+    "docs/plans/"
+  ],
+  "regeneratedPaths": [
+    "^IMPROVEMENTS\\.md$",
+    "^PROMPT_CHANGES\\.md$",
+    "^MODULES\\.md$",
+    "^KNOWLEDGE_BASE\\.md$",
+    "^EXTRACTION_INVENTORY\\.md$",
+    "^docs/HUMAN_ACK\\.md$",
+    "^src/domain/improvements/(entries|prose)/(index\\.ts|README\\.md)$",
+    "^scripts/chunk-budget\\.json$"
+  ],
+  "allowedDrops": [
+    {
+      "merge": "33736cec7d4979a2376bd1f612bc7d6cd73459f8",
+      "paths": [
+        ".github/workflows/ci.yml",
+        "src/domain/improvements/entries/imp-414.ts",
+        "src/domain/improvements/entries/imp-566.ts",
+        "src/domain/improvements/prose/imp-498.ts",
+        "src/hooks/workspaceStore/README.md",
+        "src/hooks/workspaceStore/useStartupHydration.ts",
+        "vite.config.ts"
+      ],
+      "reason": "The second parent is an older merge of the same main (00:06 against this merge's 00:09 first parent), so the kept tree already carries it plus later work: the extracted devHmrClientStub, the deep-link notice, the merge-integrity CI step and IMP-414/566 invariants that name them. Restoring from that parent would revert those, so the kept copy is the intended content and these seven paths are recorded rather than changed."
+    }
+  ]
+}

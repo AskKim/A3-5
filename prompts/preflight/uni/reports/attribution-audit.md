@@ -1,35 +1,24 @@
-# Attribution Audit — Run Record
-
-**Last Updated:** December 2, 2026
-**Step:** `attribution-audit` · **Runner:** freebuff · **Branch:** `main` · **Version:** `0.1.0-alpha.3` · **Commit:** `8eb7bf2`
-**Logged run:** 2026-11-28T12:09:04Z — backfilled 2026-12-02, because that run predates this report requirement and wrote none.
+<!-- SPDX-FileCopyrightText: 2024-2026 AskKim -->
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+# Attribution & Licensing Audit | 2026-12-03T13:20:00Z | freebuff | freebuff/c6d4b256055330dd8245c665 @ 0.1.0-alpha.3
 
 ## Verdict
-
-FLAG (flagged=1, unresolved=1) — the notices tree now matches `package-lock.json`; one licence remains outside the compatible list and needs a person. This is not a pass and not a release sign-off.
-
-SEVERITY: crit=0 high=1 med=0 low=0 info=0
+FLAG (flagged=1 unresolved=1) — the tree is repaired and consistent; one licence call is not this step's to make.
 
 ## Inventory
-
-- **Production packages:** 100 in `package-lock.json` (dev tree excluded); `THIRD_PARTY_NOTICES.md` listed 94 before this run and lists the same 100 after it.
-- **Added (7):** `idb` 7.1.1 (ISC), `lucide-react` 1.83.0 (ISC), `workbox-core` 7.4.1 (MIT), `workbox-expiration` 7.4.1 (MIT), `workbox-precaching` 7.4.1 (MIT), `workbox-routing` 7.4.1 (MIT), `workbox-strategies` 7.4.1 (MIT).
-- **Refreshed (1):** `lucide-react` 1.82.0 → 1.83.0, which was the only stale row.
-- **Removed (0):** every row the notices carried still exists in the lockfile.
-- **Licences seen:** MIT, ISC, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD, BlueOak-1.0.0, MPL-2.0 — all but MPL-2.0 on the compatible list.
-- **Runtime assets:** sql.js WASM (MIT), the three Tesseract OCR files in `public/ocr/` (Apache-2.0), and three self-hosted latin faces in `public/fonts/` with `public/fonts/OFL.txt` beside them; no `fonts.googleapis.com` or `fonts.gstatic.com` reference in `src/`, `public/` or `index.html`.
-- **Licence and disclosure:** full AGPL-3.0-or-later text in `LICENSE`; public source linked from `README.md`.
+- Project licence: `LICENSE` carries the full AGPL-3.0-or-later text; `package.json` `license` is `AGPL-3.0-or-later`; the About/footer links the public source repository.
+- Production inventory: 23 packages parsed from `package-lock.json` (bmp-js, fflate, idb-keyval, is-url, lucide-react, node-fetch, opencollective-postinstall, react, react-dom, regenerator-runtime, scheduler, sql.js, tesseract.js, tesseract.js-core, tr46, wasm-feature-detect, webidl-conversions, whatwg-url, workbox-core, workbox-precaching, workbox-routing, workbox-strategies, zlibjs).
+- Notices drift: 0 production packages missing from `THIRD_PARTY_NOTICES.md`; rows added 0, refreshed 0, removed 0 (the table already matched the lockfile, so nothing was rewritten).
+- Licence classes: all 23 are on the compatible list (MIT/Apache-2.0/ISC/0BSD family) except the `lightningcss` build-tool family, which stays under `## Flagged For Review` as 12 MPL-2.0 packages at 1.33.0.
+- Runtime assets: `sql.js` WASM, Tesseract worker assets, bundled icon set and the three self-hosted brand faces (Fraunces, Plus Jakarta Sans, JetBrains Mono; SIL OFL 1.1) are named; `public/fonts/OFL.txt` ships beside them; no `fonts.googleapis.com` / `fonts.gstatic.com` reference exists in the tracked tree.
+- `public/THIRD_PARTY_NOTICES.txt`: present and consistent with the Markdown copy.
 
 ## Unresolved
-
 | Item | Why this step cannot close it | Owner action |
 | --- | --- | --- |
-| `lightningcss` / `lightningcss-*` 1.33.0 — MPL-2.0 | File-level copyleft pulled in by the Tailwind Vite plugin; whether it is compatible is a legal call, and this step may not widen its own compatible list to silence it | HUM-5 legal sign-off: confirm the MPL-2.0 text travels with the distributed files, or drop the plugin |
+| `lightningcss` / `lightningcss-*` 1.33.0 — 12 MPL-2.0 packages (file-level copyleft, build-time only) | A licence-compatibility decision, not a notice edit; the row is already under `## Flagged For Review` | Decide: accept MPL-2.0 for build tooling on the record, or replace the minifier |
 
 ## Files Changed
+`prompts/preflight/uni/reports/attribution-audit.md`
 
-- `THIRD_PARTY_NOTICES.md`
-- `prompts/preflight/uni/reports/attribution-audit.md`
-- `prompts/preflight/uni/reports/_triage.md`
-
-The logged 2026-11-28 entry records `touched_files: []` — that run wrote nothing, which is the gap the new `touched_files` rule closes. The list above is this backfill's; the next completed run records its own.
+SEVERITY: crit=0 high=1 med=0 low=0 info=0

@@ -15,6 +15,54 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-587#prompts/preflight/uni/scripts/preflight-log.mjs#1':
+    "The plan is the sweep's read half: `trackOf` keeps the five release-track steps out of it, the retired set keeps a single-use step from being re-offered, and the branch+version key is the same one `sweepStatus` uses, so a plan can never disagree with the completeness verdict the release gate reads. `read_only` is the promise that makes re-reading it harmless mid-run.",
+  'IMP-587#prompts/preflight/uni/scripts/sweep-status.mjs#1':
+    "`completedStepIds` is the one branch+version filter the release gate already trusts; exporting it and the phase-ordered `planSteps` means the plan a sweep reads cannot drift from the verdict `--require-sweep` gives, and the release track stays out of both by the same `trackOf` rule.",
+  'IMP-587#src/domain/__tests__/preflightPlan.test.ts#1':
+    "Each assertion is one promise a sweep relies on: phase order (A before B), the release track never offered, a plan that writes nothing, and ai-studio refused at the logger when it reaches for a Phase B step — the bracket in the launcher is advice, and this is the gate that makes it hold in the ledger.",
+  'IMP-587#AGENTS.md#1':
+    "The sweep contract and the launcher were written in one commit, and the blanket 'never auto-fix' left the launcher's own ledger and reports with no legal writer, which is how a sweep came to lint a machine it never drove. Naming the record as output, and the probe as a pre-check rather than the run, is what keeps the rule honest without forbidding the run it describes.",
+  'IMP-585#scripts/verify-merge-integrity.ts#1':
+    'A merge that keeps one parent tree while recording the other deletes files nobody removed; the audit has to read both parents and the merge base, or the loss looks like an intended deletion.',
+  'IMP-585#scripts/verify-merge-integrity.ts#2':
+    'A merge can drop work without deleting anything: it keeps the branch copy of a file the other side changed, so the file is present, no delete diff names it, and the loss only shows up as a file that never gains the other side\u2019s edits. The leg asks `git diff` which of the one-sided changes the merge does not carry, and `regeneratedPaths` keeps rebuilt renders out of it.',
+  'IMP-585#scripts/merge-integrity.json#1':
+    'The restored paths are what make the loss concrete: the gate can stay honest in a shallow clone only because it asks about the exact files a landing has already eaten.',
+  'IMP-585#vite.config.ts#1':
+    'The stub is served as a string, so the only way the tested text and the served text stay one thing is the constant the build imports from the module.',
+  'IMP-585#src/hooks/workspaceStore/useStartupHydration.ts#1':
+    'A link into a screen this build will not open reads as broken unless startup says which screen it asked for, and an unknown parameter stays quiet.',
+  'IMP-585#src/app/devHmrClientStub.ts#1':
+    'Dev CSS injection calls `updateStyle` and `removeStyle`; a no-op there serves the whole preview unstyled while production stays correct.',
+  'IMP-589#src/features/csv-importer/csvParser.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the tokens `if (/^[+-]?\\d{1,3}(\\.\\d{3})+,\\d+$/.test(s))`, `ends inside a quoted field opened on row` in src/features/csv-importer/csvParser.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-589#src/engine/codecs/archiveAndCsvUtils.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the tokens `Spreadsheet table ends inside a quoted field opened on row`, `-?\\d{1,3}(?:,\\d{3})+` in src/engine/codecs/archiveAndCsvUtils.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-589#src/domain/__tests__/resilienceAndUniversalImport.test.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the token `refuses a quote left open at EOF` in src/domain/__tests__/resilienceAndUniversalImport.test.ts keeps that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-589#src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the tokens `reads 1.234 as one point two three four`, `throws instead of importing a truncated field` in src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-588#src/domain/models.ts#1':
+    "The check is one invariant of IMP-588 (`Date Arithmetic Refuses A Non-Finite Day Offset`): the token `if (!Number.isFinite(daysOffset)) return '';` in src/domain/models.ts keeps that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-588#src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts#1':
+    "The check is one invariant of IMP-588 (`Date Arithmetic Refuses A Non-Finite Day Offset`): the tokens `returns an empty string instead of NaN-NaN-NaN`, `never hands a caller a string that is neither a real date nor empty` in src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-586#src/domain/dataHealthCheck.ts#1':
+    "The check is one invariant of IMP-586 (`Repair Workspace Survives A Photo Row With No Timestamp`): the tokens `(Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0) ||`, `safeStr(a.createdAt).localeCompare(safeStr(b.createdAt))` in src/domain/dataHealthCheck.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-586#src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts#1':
+    "The check is one invariant of IMP-586 (`Repair Workspace Survives A Photo Row With No Timestamp`): the tokens `normalises the Cover Photo instead of throwing on the missing timestamp`, `leaves no auto-repairable issue behind on a snapshot that mixes every repairable kind` in src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-584#src/engine/primitives/genericSync.ts#1':
+    "The check is one invariant of IMP-584 (`The Same-Entity Operation Order Is One Total Key`): the tokens `const revA = revisionKey(a.record_rev);`, `function revisionKey(rev: unknown): number {` in src/engine/primitives/genericSync.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-584#src/domain/__tests__/sameEntityOrderTransitive.test.ts#1':
+    "The check is one invariant of IMP-584 (`The Same-Entity Operation Order Is One Total Key`): the tokens `does not cycle when revisions and rev-less operations are mixed`, `makes two devices converge on the highest revision whatever order they receive it in` in src/domain/__tests__/sameEntityOrderTransitive.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-580#scripts/hidden-payload-manifest.ts#1':
+    'A hash proves which bytes ship, not which upstream they came from; the package and version beside it are what make an older build with a valid hash fail review.',
+  'IMP-580#scripts/verify-module-hidability.ts#1':
+    'Provenance is audited only if the gate that proves a module can leave the build also compares the manifest with PAYLOAD_UPSTREAM and the licence notices.',
+  'IMP-580#THIRD_PARTY_NOTICES.md#1':
+    'The licence record is the written claim a reader relies on, so a manifest version it does not state is an unattributed vendored file.',
+  'IMP-580#scripts/knowledge-base.ts#1':
+    'The hidden-payload table is where the exception is read; a row without its upstream leaves the reader unable to tell which package ships.',
   'IMP-577#src/utils/googleCalendarClient.ts#1':
     'The shipped client and the silent-retry gate are what make Connect a click; a forced consent screen or a settings-only client would put the key hunt back in the user hands.',
   'IMP-577#src/hooks/workspaceStore/useTaskCalendarActions.ts#1':
@@ -49,8 +97,24 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-563 (`The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout`): the tokens `.map((e) => [e.key, e.encoding, e.value])`, `function legacyCanonicalEntriesBytes(`, `Portable storage bundle entry count does not match its entries`, `entry.encoding === 'utf8' || entry.encoding === 'base64'` in src/engine/storage/resilientStorageAdapter.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-563#src/engine/storage/__tests__/portableBundleIntegrity.test.ts#1':
     "The check is one invariant of IMP-563 (`The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout`): the tokens `cannot be spoofed by a value that imitates the line layout`, `still restores a backup exported under the legacy line layout`, `rejects an entry encoding it cannot decode instead of restoring the raw text` in src/engine/storage/__tests__/portableBundleIntegrity.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/engine/codecs/textFormats.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `export const ICS_MAX_CONTENT_LINE_OCTETS = 75;`, `export function foldIcsContentLines(lines: readonly string[]): string[]` in src/engine/codecs/textFormats.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-564#src/features/ics-calendar/icsBuilder.ts#1':
-    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `const ICS_MAX_LINE_OCTETS = 75;`, `function foldContentLines(lines: readonly string[]): string[]`, `foldContentLines(lines).join` in src/features/ics-calendar/icsBuilder.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `foldIcsContentLines(lines).join` in src/features/ics-calendar/icsBuilder.ts keeps that promise — the content-agnostic builder folds through the one engine helper instead of its own copy — evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/app/pedigreeAppWiring.ts#1':
+    'The adapter is tested but no screen calls it, and the docblock says so, so the next reader does not mistake it for the feed the app ships.',
+  'IMP-564#src/app/moduleSharedCode.ts#1':
+    'The `ics-calendar` shared-code reason names the real caller, the task-to-feed adapter in the boot wiring, so the module chart stops claiming breeding and the scheduler call the feature.',
+  'IMP-564#src/app/adminModuleReference.ts#1':
+    'The hide note says the .ics builder code stays with the boot wiring that imports it, which is the only reason the code ships after the calendar screens are hidden.',
+  'IMP-564#src/domain/calendarExport.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `foldIcsContentLines(lines).join` in src/domain/calendarExport.ts keeps that promise — the builder the hub card, Settings hand-off and hooks actually download folds too — evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/domain/__tests__/calendarExport.test.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `folds the shipped task feed to the 75-octet cap` in src/domain/__tests__/calendarExport.test.ts keeps that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/app/README.md#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `gives it each task's event payload from \`@domain/calendarExport\`` in src/app/README.md keeps the corrected provenance — that file is the Google transport, not the ICS feature binding — evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#docs/knowledge/05-engine-features-app.md#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `the Google Calendar transport re-exported for the app` in docs/knowledge/05-engine-features-app.md keeps the corrected provenance in the knowledge chapter, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-564#src/features/ics-calendar/__tests__/icsLineFolding.test.ts#1':
     "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `expect(stamp).toBe('DTSTAMP:20261201T080000Z');`, `folds multi-byte text without splitting a code point` in src/features/ics-calendar/__tests__/icsLineFolding.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-565#scripts/verify-facades.ts#1':
@@ -2942,6 +3006,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'One path-filtered log with `--no-merges` plus the reflog is what keeps the report at three git calls and keeps a landing merge from counting as an edit; dropping either reverts to one call per plan or to flagging this chat own work.',
   'IMP-412#scripts/plan-claim.ts#1':
     '`list` must enumerate every open plan rather than only claims, and `claim` must warn before taking a plan edited minutes ago; both depend on this pair, so removing it silently restores the claims-only view.',
+  'IMP-414#src/app/devHmrClientStub.ts#1':
+    'The stub module is what every JSX module and CSS import reaches through `/@vite/client`; a hot context that dials a socket would put the two per-load errors back.',
   'IMP-414#vite.config.ts#1':
     'Removing the script tag is not enough: the refresh runtime imports `injectQuery` from this module, so the only place the socket can be refused is the module itself. Keep the stub ahead of Viteu2019s transform middleware.',
   'IMP-415#scripts/verify-agent-config.ts#1':
@@ -3005,7 +3071,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-427#scripts/chunk-cycle-allowlist.json#1':
     'The ratchet is empty because the graph is: a cycle key can only come back as a new failure, never as a re-recorded allowance.',
   'IMP-427#scripts/chunk-budget.json#1':
-    'Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom. Re-recorded again on 2026-12-02 when the screen and domain splits took the graph to 115 chunks / 635 edges, then to 631 edges when the prompt corpus became its own `prompts-prose` data chunk — the ratchet only ever moves down.',
+    'Both fell with the fix, so they are pinned at the measured value: the next slice must move them down deliberately rather than inherit headroom. Re-recorded again on 2026-12-02 when the screen and domain splits took the graph to 115 chunks / 635 edges, then to 631 edges when the prompt corpus became its own `prompts-prose` data chunk — the ratchet only ever moves down, with one re-recorded exception: on 2026-12-03 the native bridge gained an import of `MAX_JSON_BACKUP_BYTES` so the incoming-file ceiling is derived from the import limit instead of invented, taking the graph to 681 edges.',
   'IMP-427#src/storage/offThreadWorkerClient.ts#1':
     'Importing the facade here is what made offThreadWorkerClient and storage-sqlite import each other; the engine module carries the same helpers without the domain generator.',
   'IMP-427#src/storage/capturedIdeasStore.ts#1':
@@ -3581,8 +3647,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-555#src/storage/webSqliteAdapter.ts#1': "IMP-555's check: the adapter extends the extracted base class, keeps `withLockedWrite`, and leaves no `save*` body behind.",
   'IMP-555#src/storage/webSqliteEntityWrites.ts#1': "IMP-555's check: the entity writes, helpers and abstract lock surface live in the base class, which never imports the adapter.",
 
-  'IMP-566#vite.config.ts#1':
-    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green.",
+  'IMP-566#src/app/devHmrClientStub.ts#1':
+    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green, so the pin follows the stub text to the module that now owns it.",
   'IMP-566#scripts/knowledge-base.ts#1':
     "The route table must read the deep-link allowlist and module status or it misdescribes who can open a route.",
   'IMP-566#docs/knowledge/09-evaluation-and-review.md#1':
@@ -3591,4 +3657,102 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-573#docs/agent/COVERAGE_DARK_LINES.md#1': "The note must keep the unreachable list and the reason each line cannot be reached, so the next agent re-measures none of them.",
   'IMP-573#vitest.config.ts#1': "The floors are the ratchet itself: they must stay derived from the measured run (measured − 1) rather than lowered when a slice is hard.",
   'IMP-573#src/storage/__tests__/pwaUpdateFinalSeams.test.ts#1': "The suite must keep the rejecting-update answer and the no-registration guard, the two quiet seams a user never sees.",
+  'IMP-540#src/domain/__tests__/sampleDataPurge.test.ts#1':
+    'Every purge is asserted against a snapshot that carries a seeded row, a live row and a foreign-species row in every collection, because that is the only shape in which a wrong filter is visible.',
+  'IMP-540#src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx#1':
+    "The herd workbench is tested through the store it actually reads, so a filter, sort or bulk action that stops reaching the rows fails here rather than in a breeder's hands.",
+  'IMP-540#src/components/__tests__/herdScreenModalsAndBatchPrint.render.test.tsx#1':
+    "Mounting the real print preview is what reaches the screen's option wiring, so photo hydration and the batch card options stay covered instead of being mocked away.",
+  'IMP-540#src/components/__tests__/printPreviewModes.render.test.tsx#1':
+    'The printed document is asserted as text and as the accent-ink marker, so the script and link scrubbing cannot regress while the iframe internals change.',
+  'IMP-540#src/components/__tests__/importExportHubModes.render.test.tsx#1':
+    "The hub's destructive actions are tested through their confirmations, so an import or export that skips its warning is caught before it can overwrite a workspace.",
+  'IMP-540#src/storage/__tests__/webSqliteAdapterDarkPaths.test.ts#1':
+    "The JSON fallback is the arm that keeps the app usable when SQLite cannot start, so every collection is driven through it rather than trusting the primary engine's tests.",
+  'IMP-575#src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts#1':
+    "The check is one invariant of IMP-575 (`A Metadata-Only Save Keeps The Tag And Receipt Photo Previews`): the tokens `keeps both feed tag columns when a hydrated row comes back without images`, `keeps both receipt columns when a hydrated row comes back without images`, `still clears the image when both fields are absent, and when a tag photo is purged` in src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-575#src/storage/sqliteRowWriters.ts#1':
+    "The check is one invariant of IMP-575 (`A Metadata-Only Save Keeps The Tag And Receipt Photo Previews`): the tokens `const thumbBlanked = f.tagPhotoThumbnailDataUrl === '';`, `if (!f.tagPhotoPurgedAtIso && (thumbBlanked || (!safePhoto && safeThumb))) {`, `'tag_photo_thumbnail_data_url',`, `if (thumbBlanked || (!safePhoto && safeThumb)) {` in src/storage/sqliteRowWriters.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-576#src/storage/__tests__/workerTimeoutRejectsJob.test.ts#1':
+    "The check is one invariant of IMP-576 (`A Timed-Out Background Job Rejects Instead Of Hanging Forever`): the tokens `rejects the timed-out job with the timeout reason instead of leaving it pending`, `rejects every job in flight when one of them times out` in src/storage/__tests__/workerTimeoutRejectsJob.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-576#src/storage/offThreadWorkerClient.ts#1':
+    "The check is one invariant of IMP-576 (`A Timed-Out Background Job Rejects Instead Of Hanging Forever`): the tokens `// Do NOT delete this job first`, `Archive operation timed out in background worker.` in src/storage/offThreadWorkerClient.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-578#src/storage/__tests__/webSqlitePhotoReads.test.ts#1':
+    "The check is one invariant of IMP-578 (`The Receipt Batch Reader Keeps One Id-Only Path`): the tokens `expect(prepare).not.toHaveBeenCalled();`, `The reader must answer` in src/storage/__tests__/webSqlitePhotoReads.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-578#src/storage/webSqlitePhotoReads.ts#1':
+    "The check is one invariant of IMP-578 (`The Receipt Batch Reader Keeps One Id-Only Path`): the tokens `export async function loadLedgerEntryReceiptPhotoDataUrlsBatchFromDb`, `if (!entryIds || entryIds.length === 0) return out;` in src/storage/webSqlitePhotoReads.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-579#src/storage/sqliteSnapshotReaders.ts#1':
+    "The check is one invariant of IMP-579 (`A Lightweight Read Refuses A Preview Over The Cap`): the tokens `CASE WHEN (CASE WHEN length(thumbnail_data_url) > 0 THEN length(thumbnail_data_url) ELSE length(data_url) END) > ${MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS}`, `'' AS data_url` in src/storage/sqliteSnapshotReaders.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-581#scripts/registry-entries.ts#1':
+    "The check is one invariant of IMP-581 (`The Claim Gates Read The Newest Fetched Ref, Not A Frozen origin/main`): the tokens `function resolveRemoteTip`, `the newer of the refs that resolve` in scripts/registry-entries.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-581#scripts/improvement-id.ts#1':
+    "The check is one invariant of IMP-581 (`The Claim Gates Read The Newest Fetched Ref, Not A Frozen origin/main`): the tokens `'merge-base', '--is-ancestor'`, `the newer of the fetched main` in scripts/improvement-id.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-579#src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts#1':
+    "The check is one invariant of IMP-579 (`A Lightweight Read Refuses A Preview Over The Cap`): the tokens `drops a stored preview over the cap the hydration helper refuses`, `keeps a preview under the cap unchanged, and promotes an under-cap full image as before` in src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-582#src/components/__tests__/pedigreeScreenModes.render.test.tsx#1':
+    "The pedigree workbench is read by a breeder deciding whether to breed, so the suite asserts the coefficient, the known-ancestor count and the generation controls the screen prints — not the chart's internals.",
+  'IMP-582#src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx#1':
+    "Settings is where a single wrong button erases a workspace, so every destructive path is asserted through its confirmation and through the store effect it leaves behind.",
+  'IMP-582#src/engine/primitives/__tests__/pdfDocumentExtractor.test.ts#1':
+    "A PDF the app cannot read has to say why in the owner's words, so the refusals and the extracted page text are asserted rather than the parser's shapes.",
+  'IMP-582#src/engine/storage/__tests__/opfsStream.test.ts#1':
+    "The OPFS sink is the path a large export takes, so its chunk boundaries, close/abort arms and the error each failure surfaces are pinned where a caller would see them.",
+  'IMP-582#src/domain/__tests__/dataHealthCheck.test.ts#1':
+    "The health report tells an owner what is broken and what the repair will do, so every finding's code, count and sentence is asserted, and each repair is re-checked by the report that follows it.",
+  'IMP-582#src/storage/__tests__/feedTagOcr.test.ts#1':
+    "The feed-tag reader decides what lands in the ledger, so the parsed lot, the confidence band and each fallback sentence are asserted instead of the engine's internal calls.",
+  'IMP-583#src/storage/localSyncChannels.ts#1':
+    "The check is one invariant of IMP-583 (`A Logical Counter Never Reverses Under A Refused Storage Write`): the tokens `const next = Math.max(candidate, lastIssuedLogicalCounter + 1);`, `let lastIssuedLogicalCounter = 0;` in src/storage/localSyncChannels.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-583#src/storage/__tests__/logicalCounterMonotonic.test.ts#1':
+    "The check is one invariant of IMP-583 (`A Logical Counter Never Reverses Under A Refused Storage Write`): the tokens `keeps an operation clear of the watermark a delta file already carried`, `hands out strictly increasing counters across refusal, recovery and no-storage` in src/storage/__tests__/logicalCounterMonotonic.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-590#src/domain/cloudAppFolderSync.ts#1':
+    'Only text that actually means the storage is full may pause cloud sync and schedule pruning, so the hint is `storage space` or `out of space` rather than any word containing "space".',
+  'IMP-590#src/engine/primitives/genericSync.ts#1':
+    'A peer payload is applied under these rules, so a kind the caller did not list is refused instead of being read as this version — and a corrupt pairing code reports a pairing-code error rather than a JSON syntax error.',
+  'IMP-590#src/domain/p2pSyncProtocol.ts#1':
+    'The domain layer names the one wire kind it speaks, so the engine check can stay generic while this protocol stays strict.',
+  'IMP-590#src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts#1':
+    'The two 403 bodies that used to read as quota failures are the red case, and the write fallback plus the scope deny are pinned beside them so the fix cannot be declared done by widening or narrowing the wrong branch.',
+  'IMP-590#src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts#1':
+    'A foreign protocol version and an unrelated kind are the red cases, and the kinds this app does speak, its delta files, bare arrays, acks and a real envelope round-trip are pinned as the behaviour that must not move.',
+  'IMP-591#src/domain/calendarExport.ts#1':
+    'A due date is written into DTSTART/DTEND as-is, so only a real calendar day may reach that line: the shape check stays, and a UTC round-trip proves the month and day exist.',
+  'IMP-591#src/domain/__tests__/calendarImpossibleDueDate.test.ts#1':
+    'Month 13 and February 30 are the red cases on all three emitters, and the real leap day, the non-leap 28th, the year boundaries and the mixed list are pinned beside them so the guard cannot be satisfied by widening the filter.',
+  'IMP-592#src/components/__tests__/clientCrmWorkflows.render.test.tsx#1':
+    'The CRM is where a deposit and a pick order become a promise to a buyer, so each writer is asserted through the payload it saves and the sentence the owner reads, not through the form internals.',
+  'IMP-592#src/components/__tests__/animalPhotoGalleryEdges.render.test.tsx#1':
+    'A refused upload, a refused caption and a refused delete must each tell the owner which file or photo failed, so the guard sentences and the callbacks they gate are pinned together.',
+  'IMP-592#src/components/__tests__/herdScreenResiduals.render.test.tsx#1':
+    'A deep link has to land on the tab and sort the breeder was sent to, and a health log has to compute the withdrawal date the breeder will actually wait out.',
+  'IMP-592#src/domain/__tests__/syncOutboxMergeResolution.test.ts#1':
+    'Two devices editing the same field is the only case that may raise a conflict row, so identical writes, same-device retries and far-apart edits are pinned as conflict-free beside the winning revision.',
+  'IMP-592#src/components/__tests__/feedLedgerWorkflows.render.test.tsx#1':
+    'The feed ledger is a regulatory record, so the OCR draft, the purged batch and the exported CSV are asserted through the values and file names the inspector would see.',
+  'IMP-592#src/components/__tests__/suggestionsBacklogWorkflows.render.test.tsx#1':
+    'An idea typed into the backlog must survive a refused save in the composer, and a copy that the clipboard blocks must say so instead of silently succeeding.',
+  'IMP-592#src/components/__tests__/mileageTaxPanelWorkflows.render.test.tsx#1':
+    'The panel produces figures that go on a tax return, so the annual deduction, the odometer-derivation refusal and the exported report are asserted as the printed money values.',
+  'IMP-592#src/__tests__/serviceWorker.test.ts#1':
+    'The worker is the only code that sees a share before the app boots, so the accepted share, the refused share and the 303 that still lands on the import hub are pinned through the real registered listener.',
+  'IMP-592#src/storage/__tests__/webSqliteAdapterResiduals.test.ts#1':
+    'The SQLite store must open over a vault, keep its JSON mirror and refuse bytes that are not its own, so the engine label, the restored mirror and the refused import are asserted together.',
+  'IMP-593#src/native/__tests__/pedigreeBridgePlatformCalls.test.ts#1':
+    'The native shell is the only path to printing, the backup vault and the hardware back button, so each bridge call, its refusal and its web fallback are asserted through the adapter the app actually constructs.',
+  'IMP-593#src/utils/__tests__/webFileActionsBranches.test.ts#1':
+    'An export must land somewhere the owner can find it, so the share outcome, the download fallback and the clipboard refusal are pinned as the result the caller reads.',
+  'IMP-593#src/components/__tests__/breedingCalendarPanelFlows.render.test.tsx#1':
+    'The calendar is how a breeder knows which doe is due and which chore is open, so the markers, the day inspector and the month navigation are asserted as the dates and counts on screen.',
+  'IMP-593#src/components/__tests__/carrierTraitComboboxFlows.render.test.tsx#1':
+    'A carrier flag that is hard to type is a flag that goes unrecorded, so selection, free text and the keyboard path are asserted through the value the form receives.',
+  'IMP-593#src/components/__tests__/facilityPenBoardFlows.render.test.tsx#1':
+    'Pens decide who is where and when a cage is over capacity, so occupancy, the over-capacity confirmation and each assignment hand-off are asserted as the board shows them.',
+  'IMP-593#src/components/__tests__/pairingComparisonMatrixFlows.render.test.tsx#1':
+    'A pairing is chosen on its coefficient and its known ancestry, so the COI column, the risk label and the bottleneck row are asserted as the figures the breeder compares.',
+  'IMP-593#src/components/__tests__/coatExplorerSandboxFlows.render.test.tsx#1':
+    'The sandbox exists to answer “what colour would this litter be”, so the printed coat name and genotype shorthand are asserted for the genotype the breeder typed.',
+  'IMP-593#src/components/__tests__/promptsDirectoryScreenFlows.render.test.tsx#1':
+    'The directory is the only place the shipped prompts and the live folder scan meet, so a detected file, a removed file and a failing endpoint are each asserted as the status the reader sees.',
+  'IMP-593#src/storage/__tests__/webSqliteAdapterResiduals2.test.ts#1':
+    'Opening a file written by a different schema version is the difference between an empty workspace and a lost herd, so each version arm is asserted through the records the adapter reads back.',
 };

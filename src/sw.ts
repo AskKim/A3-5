@@ -28,10 +28,8 @@
  * named `self` gets renamed by the minifier and the injection then fails.
  */
 
-import { clientsClaim } from 'workbox-core';
 import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
-import { CacheFirst } from 'workbox-strategies';
 import { shareInboxKey } from './domain/shareTargetInbox';
 import {
   SHARE_INTAKE_MESSAGE_TYPE,
@@ -58,8 +56,16 @@ declare global {
 }
 
 /** The worker-only members `self` gains inside a service worker (absent from the DOM `Window`). */
-function workerSelf(): { skipWaiting(): Promise<void>; registration: ServiceWorkerRegistration } {
-  return self as unknown as { skipWaiting(): Promise<void>; registration: ServiceWorkerRegistration };
+function workerSelf(): {
+  skipWaiting(): Promise<void>;
+  registration: ServiceWorkerRegistration;
+  clients: { claim(): Promise<void> };
+} {
+  return self as unknown as {
+    skipWaiting(): Promise<void>;
+    registration: ServiceWorkerRegistration;
+    clients: { claim(): Promise<void> };
+  };
 }
 
 let inboxBaseUrl = '';
@@ -215,6 +221,31 @@ async function respondToNavigation({ request, url }: { request: Request; url: UR
 
 registerRoute(isAppNavigation, respondToNavigation);
 
+/** A `registerRoute` handler, named through `registerRoute` so no package is imported for the type. */
+type RouteHandlerCallback = NonNullable<Parameters<typeof registerRoute>[1]>;
+
+/**
+ * Cache-first, as `new CacheFirst({ cacheName })` would do it, written out because the worker uses
+ * one strategy twice: `workbox-strategies` was code the service worker carried for these two routes
+ * and nothing else. A cached hit answers without the network; a miss fetches, stores a successful
+ * copy under the same cache name, and answers with it. The package still installs (workbox-precaching
+ * depends on it) — it is simply no longer imported or bundled here.
+ */
+function cacheFirst(cacheName: string): RouteHandlerCallback {
+  return async ({ request }) => {
+    const cached = await caches.match(request, { cacheName });
+    if (cached) return cached;
+    const response = await fetch(request);
+    // Only a real answer is worth keeping: a 404 must not become the cached copy of an OCR engine
+    // file or a diagnostics chunk.
+    if (response.ok) {
+      const cache = await caches.open(cacheName);
+      await cache.put(request, response.clone());
+    }
+    return response;
+  };
+}
+
 // The diagnostics ledger is deliberately left out of the precache (see `vite.config.ts`), so this
 // route is what keeps it usable offline: the first online open stores it, and every later open -
 // online or not - is served from this cache. It is not precached, so a device that has never opened
@@ -238,7 +269,7 @@ registerRoute(
   ({ url }) =>
     url.origin === self.location.origin &&
     /\/(?:improvement-registry|rationales)-[\w-]+\.js$/.test(url.pathname),
-  new CacheFirst({ cacheName: 'diagnostics-chunks' })
+  cacheFirst('diagnostics-chunks')
 );
 
 // The OCR engine is deliberately not precached (see `vite.config.ts`): the first scan fetches the
@@ -250,7 +281,7 @@ registerRoute(
     /\/ocr\/(?:worker\.min\.js|tesseract-core-[\w.-]+\.wasm\.js|eng\.traineddata\.gz)$/.test(
       url.pathname
     ),
-  new CacheFirst({ cacheName: 'ocr-engine' })
+  cacheFirst('ocr-engine')
 );
 
 // Registering with `registerType: 'prompt'` means the page decides when to activate a new worker.
@@ -261,4 +292,8 @@ self.addEventListener('message', (event) => {
   }
 });
 
-clientsClaim();
+// `clientsClaim()` from `workbox-core` is this one listener; written out so the worker does not
+// import a package for it.
+self.addEventListener('activate', () => {
+  void workerSelf().clients.claim();
+});

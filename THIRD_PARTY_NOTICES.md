@@ -128,12 +128,14 @@ Each component remains under its own licence; nothing here relicenses it.
 ## Vendored Runtime Assets
 
 - **`public/ocr/worker.min.js`** — tesseract.js 7.0.0 worker, Apache-2.0.
-- **`public/ocr/tesseract-core-simd-lstm.wasm.js`** — tesseract.js-core (LSTM SIMD build), Apache-2.0.
+- **`public/ocr/tesseract-core-simd-lstm.wasm.js`** — tesseract.js-core 7.0.0 (LSTM SIMD build), Apache-2.0.
 - **`public/ocr/eng.traineddata.gz`** — `@tesseract.js-data/eng` 4.0.0_best_int English model, Apache-2.0.
 
 These three files ship in the app origin so the paper-scan OCR path never downloads code or data from
 `cdn.jsdelivr.net` (see `src/storage/ocrEngineAssets.ts`). They are assets of packages already listed
 above, copied rather than added as dependencies, so the package-lock generator does not list them.
+`scripts/hidden-payload-manifest.json` records the same package and version beside each file's hash,
+and `verify:module-hidability` fails when the manifest and this section disagree.
 
 ## Flagged For Review
 

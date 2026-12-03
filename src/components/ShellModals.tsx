@@ -44,7 +44,11 @@ import { ROUTES } from './routes';
 import { normalizeCalendarSyncSettings } from '../domain/models';
 // Types come through the facade, never the store module: a component that imported it directly
 // skipped the seam `verify:facades` exists to keep (and pulled the root shell into the layer check).
-import type { WorkspaceRoute, WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
+import type {
+  WorkspaceRoute,
+  WorkspaceStore,
+  WorkspaceStoreShellOverlayFacade,
+} from '../hooks/workspaceStore/storeFacades';
 import { RouteErrorBoundary, RouteLoadingFallback } from '../utils/lazyRoute';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { isAppRouteEnabled } from '@app/ModuleHider';
@@ -69,7 +73,7 @@ export interface AppShellModalDeps {
   showShortcutsHelp: boolean;
   setShowShortcutsHelp: React.Dispatch<React.SetStateAction<boolean>>;
   snapshot: NonNullable<WorkspaceStore['snapshot']>;
-  store: WorkspaceStore;
+  store: WorkspaceStoreShellOverlayFacade;
   visibleShortcutHelpEntries: ReadonlyArray<{ key: string; label: string; desc: string }>;
 }
 

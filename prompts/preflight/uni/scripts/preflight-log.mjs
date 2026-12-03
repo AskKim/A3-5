@@ -17,7 +17,13 @@ import {
 } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { dirname } from 'node:path';
-import { nextMissingStepId, phaseStatus, sweepStatus } from './sweep-status.mjs';
+import {
+  completedStepIds,
+  nextMissingStepId,
+  phaseStatus,
+  planSteps,
+  sweepStatus,
+} from './sweep-status.mjs';
 import { anchorSummary, phaseAScopeHash, retiredStepIds } from './state-facts.mjs';
 import { signItemsOfStep } from './human-ack.mjs';
 
@@ -94,9 +100,90 @@ if (status === 'completed' && step?.human_signoff && !humanSignoff) {
   );
 }
 
+// Read-only planning half for a sweep that drives the launcher instead of previewing it: the
+// remaining sweep-track steps in phase order, with the prompt and report each one owns. Writes
+// nothing and takes no lock, so it can be re-read at any point in the run. `--dry-run` on
+// preflight-run-context.mjs previews the environment; this previews the work.
+const launcherPath = 'prompts/preflight/uni/pf-launcher-uni.md';
+
+if (args.includes('--plan')) {
+  const planPlatform = getArg('--platform') ?? 'freebuff';
+  const state = (() => {
+    try {
+      return JSON.parse(readFileSync('docs/handoff-state.json', 'utf8'));
+    } catch {
+      return null;
+    }
+  })();
+  const steps = manifestSteps();
+  // Retirement lives in the launcher itself: a single-use step that already ran has its line
+  // replaced with an AGENT_SKIP_LINE. Reading that marker is what keeps a plan from offering the
+  // step again — a plan built from the ledger alone silently re-opens every retired step.
+  const retired = retiredStepIds(launcherPath);
+  const { ordered, remaining } = planSteps(state, steps, planPlatform, retired);
+  // A plan is read-only, so it reports a foreign ledger instead of refusing: the caller needs to
+  // know before it logs the first step, and the first logged step is where the refusal lives.
+  const thisBranch = getArg('--branch') ?? currentBranch();
+  const stateBranch = state?.active_branch ?? null;
+  const branchMismatch = Boolean(stateBranch && thisBranch && stateBranch !== thisBranch);
+  console.log(
+    JSON.stringify(
+      {
+        ok: true,
+        read_only: true,
+        platform: planPlatform,
+        branch: stateBranch,
+        current_branch: thisBranch,
+        branch_mismatch: branchMismatch,
+        retired: [...retired].sort(),
+        rearm_hint:
+          retired.size > 0
+            ? `${retired.size} single-use step(s) are retired by AGENT_SKIP_LINE markers. Copy prompts/preflight/uni/templates/pf-launcher-uni-clean.md over prompts/preflight/uni/pf-launcher-uni.md to rearm them.`
+            : null,
+        adopt_hint: branchMismatch
+          ? `docs/handoff-state.json belongs to ${stateBranch}; this run is ${thisBranch}. Logging a step here refuses until you pass --adopt, and the other run's history stays in the file.`
+          : null,
+        version: state?.target_version ?? null,
+        next: remaining[0]
+          ? {
+              id: remaining[0].id,
+              phase: remaining[0].phase,
+              file: `prompts/preflight/uni/${remaining[0].file}`,
+              report: remaining[0].report ? `prompts/preflight/uni/${remaining[0].report}` : null,
+            }
+          : null,
+        remaining: remaining.length,
+        completed: ordered.length - remaining.length,
+        total: ordered.length,
+        steps: remaining.map((candidate) => ({
+          id: candidate.id,
+          phase: candidate.phase,
+          file: `prompts/preflight/uni/${candidate.file}`,
+          report: candidate.report ? `prompts/preflight/uni/${candidate.report}` : null,
+        })),
+      },
+      null,
+      2
+    )
+  );
+  process.exit(0);
+}
+
 if (!stepId || !['completed', 'failed', 'skipped'].includes(status) || !PLATFORMS.includes(platform)) {
   console.error(
     'Usage: node prompts/preflight/uni/scripts/preflight-log.mjs --step <id> --status completed|failed|skipped --platform ai-studio|antigravity|freebuff --severity crit=0,high=0,med=0,low=0,info=0 [--files a,b] [--error "<msg>"] [--next <id>] [--deferred-gates verify:layers,npm-test] [--human-signoff "<who/how>"]'
+  );
+  process.exit(1);
+}
+
+// A runner may only file a step its bracket names: Phase B is the local block, so an `ai-studio`
+// run must not be able to record one as done (or as skipped) through the logger. The bracket in the
+// launcher is advice to a person; this is the gate that makes it true for the ledger.
+if (step && (step.runners ?? []).length > 0 && !step.runners.includes(platform)) {
+  console.error(
+    `PLATFORM_NOT_ALLOWED [${stepId}]: this step runs on ${step.runners.join(', ')}, not ${platform}. ` +
+      'Phase A is the sandbox block and Phase B the local block; a run that is not in the bracket ' +
+      'stops before it rather than logging it from the wrong platform.'
   );
   process.exit(1);
 }
@@ -117,7 +204,6 @@ if (status === 'completed' && !severity) {
 
 const statePath = 'docs/handoff-state.json';
 const lockPath = 'docs/.handoff.lock';
-const launcherPath = 'prompts/preflight/uni/pf-launcher-uni.md';
 const anchorFile = 'CHANGELOG.md';
 
 function currentBranch() {
@@ -174,6 +260,26 @@ if (existsSync(lockPath)) {
   unlinkSync(lockPath);
 }
 
+// A ledger stamped for another branch is that run's record. Re-pointing it silently is how one
+// run's Phase A gets resumed by a different branch, so adopting it has to be said out loud.
+{
+  const plannedBranch = getArg('--branch') ?? currentBranch();
+  let stamped = null;
+  try {
+    stamped = JSON.parse(readFileSync(statePath, 'utf8')).active_branch ?? null;
+  } catch {
+    // No ledger yet, or unreadable: nothing to protect.
+  }
+  if (stamped && plannedBranch && stamped !== plannedBranch && !args.includes('--adopt')) {
+    console.error(
+      `STATE_BRANCH_MISMATCH: docs/handoff-state.json is stamped for ${stamped}, and this run is ${plannedBranch}. ` +
+        "That file is another run's record: re-pointing it would file this branch's steps under it and reset the other run's phase statuses. " +
+        'Finish on its branch, or pass --adopt to start a fresh record here — the other history stays in the file and in its branch.'
+    );
+    process.exit(1);
+  }
+}
+
 writeFileSync(lockPath, String(process.pid), 'utf8');
 try {
   let head = 'sandbox-uncommitted';
@@ -226,7 +332,11 @@ try {
     state.antigravity_status = 'pending';
     state.antigravity_completed_at = null;
     state.last_error = null;
-    console.log(`PHASE_REARMED [${branch} @ ${versionTag}]: phase statuses reset for this run.`);
+    console.log(
+      `PHASE_REARMED [${branch} @ ${versionTag}]: phase statuses reset for this run${
+        args.includes('--adopt') ? ', adopted from the branch it was stamped for' : ''
+      }.`
+    );
   }
 
   const entry = {
@@ -312,6 +422,47 @@ try {
     ? ` crit=${severity.value.crit} high=${severity.value.high} med=${severity.value.med} low=${severity.value.low} info=${severity.value.info}`
     : '';
   console.log(`OK [${stepId}] status=${effectiveStatus} files=${touched.length}${severityLine}`);
+
+  // Screen output for a reader with no terminal of their own: where this step sits in its phase,
+  // what comes next, and when the launcher itself is finished. It reads the same plan the sweep
+  // uses, prints only, and changes none of the records above.
+  {
+    // Progress counts what this run may open, which is the plan: retired single-use steps belong
+    // to an earlier run and are named in one note rather than folded into the totals.
+    const plan = planSteps(state, steps, platform, new Set(retired));
+    const recorded = new Set(
+      (state.history ?? [])
+        .filter((entry) => entry && entry.branch === branch && entry.version === versionTag)
+        .map((entry) => entry.step_id)
+    );
+    const ofPhase = (phaseName) => {
+      const ordered = plan.ordered.filter((candidate) => candidate.phase === phaseName);
+      return { ordered: ordered.length, done: ordered.filter((candidate) => recorded.has(candidate.id)).length };
+    };
+    const own = ofPhase(phase);
+    if (own.done === 1) {
+      console.log(`PROGRESS PHASE ${phase} START (${own.ordered} steps)`);
+      if (retired.size > 0) {
+        console.log(
+          `PROGRESS NOTE ${retired.size} single-use step(s) already retired (${[...retired].sort().join(', ')}); ` +
+            'copy templates/pf-launcher-uni-clean.md into the launcher to rearm them'
+        );
+      }
+    }
+    const nextStep = plan.remaining.find((candidate) => !recorded.has(candidate.id))?.id ?? null;
+    console.log(
+      `PROGRESS [${phase} ${own.done}/${own.ordered}] ${stepId} ${effectiveStatus}` +
+        (nextStep ? ` -> next: ${nextStep}` : ' -> no step left to open')
+    );
+    if (own.ordered > 0 && own.done === own.ordered) {
+      console.log(`PROGRESS PHASE ${phase} COMPLETE (${own.ordered}/${own.ordered})`);
+    }
+    if (ofPhase('A').done === ofPhase('A').ordered && ofPhase('B').done === ofPhase('B').ordered) {
+      console.log(
+        `PROGRESS LAUNCHER COMPLETE (${plan.ordered.length}/${plan.ordered.length} sweep steps) — run preflight:report for the wart table`
+      );
+    }
+  }
 } finally {
   if (existsSync(lockPath)) unlinkSync(lockPath);
 }

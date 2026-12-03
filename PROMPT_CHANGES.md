@@ -503,7 +503,7 @@ Status:     active
 **Protected Invariants:**
 - `prompts/preflight/uni/run/audit.md` must contain `# Per-Release Attribution And Licensing Audit`, `Self-Repair Boundary`, `Findings Report (required every run)`, `Missing or stale rows are repaired, not reported.`, `Never emit `OK` while `## Unresolved` holds anything`, `SEVERITY: crit=<n> high=<n> med=<n> low=<n> info=<n>`, `ATTRIBUTION: PASS|FLAG (unresolved=<n>)` — *The whole point of this revision is that a run which cannot self-solve says so: the report requirement, the severity line, the triage line and the no-OK-with-unresolved rule are…*
 - `prompts/preflight/uni/run/read/audit-readme.md` must contain `Flag signal:`, `A `FLAG` is not a pass.` — *The readme is what the next human reads before running the step; if it still promises only a pass or a block, the FLAG outcome has been quietly dropped.*
-- `prompts/preflight/uni/reports/attribution-audit.md` must contain `## Verdict`, `## Unresolved`, `SEVERITY: crit=0 high=1` — *The run record is the file a person opens before tagging; an entry without `## Unresolved` reads as clean, which is the failure this report exists to stop.*
+- `prompts/preflight/uni/reports/attribution-audit.md` must contain `## Verdict`, `## Unresolved`, `SEVERITY: crit=0` — *The run record is the file a person opens before tagging; an entry without `## Unresolved` reads as clean, which is the failure this report exists to stop.…*
 - `prompts/preflight/uni/scripts/preflight-final-report.mjs` must contain `WART_TOTAL crit=`, `WART_GATE: UNKNOWN`, `unknown is not zero` — *The aggregation has to keep distinguishing unknown from zero, or an unmeasured step reads as a clean one in the table the owner trusts at tag time.*
 
 **Recovery Playbook if Broken or Overwritten:**

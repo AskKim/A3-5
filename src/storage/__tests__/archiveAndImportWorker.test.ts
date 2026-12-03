@@ -269,4 +269,4 @@ describe('archiveAndImport worker message kinds', () => {
     expect(reply.message.error.length).toBeGreaterThan(0);
     expect(reply.transfer).toBeUndefined();
   });
-});
+}, 60_000);

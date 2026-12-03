@@ -26,7 +26,7 @@
 
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { HIDDEN_MODULE_IDS, hiddenBuildStubs } from '../src/app/moduleHiderIds.ts';
+import { hiddenBuildStubs, hiddenModuleIdsForBuild } from '../src/app/moduleHiderIds.ts';
 import {
   HIDDEN_STUB_PREFIX,
   hiddenStubId,
@@ -64,6 +64,8 @@ export function omitHiddenScreensPlugin(): Plugin {
   let stubPaths = new Map<string, StubTarget>();
   let appliedStubs = new Set<string>();
   let omitted: readonly OmittedScreen[] = [];
+  let hiddenIds = hiddenModuleIdsForBuild(false);
+  let auditBuild = false;
 
   return {
     name: 'omit-hidden-screens',
@@ -73,11 +75,11 @@ export function omitHiddenScreensPlugin(): Plugin {
       root = config.root;
     },
     buildStart() {
+      // `npm run build:audit` ships every hidden module on purpose; the release build asks for none.
+      auditBuild = process.env.PEDIGREE_HIDDEN_AUDIT === '1';
+      hiddenIds = hiddenModuleIdsForBuild(auditBuild);
       const parsed = parseRouteScreens(loadRouteSources(root));
-      omitted = planHiddenOmission(
-        parsed,
-        hiddenRouteIdsFor(parsed.routeIds, HIDDEN_MODULE_IDS)
-      );
+      omitted = planHiddenOmission(parsed, hiddenRouteIdsFor(parsed.routeIds, hiddenIds));
       screenPaths = new Map(
         omitted.map((screen) => [
           resolveScreenPath(root, path.resolve(root, screen.importer), screen.modulePath),
@@ -87,7 +89,7 @@ export function omitHiddenScreensPlugin(): Plugin {
 
       stubPaths = new Map();
       appliedStubs = new Set();
-      for (const stub of hiddenBuildStubs(HIDDEN_MODULE_IDS)) {
+      for (const stub of hiddenBuildStubs(hiddenIds)) {
         const resolved = resolveStubModule(root, stub.modulePath);
         if (resolved === null) {
           throw new Error(
@@ -133,7 +135,8 @@ export function omitHiddenScreensPlugin(): Plugin {
             })),
             // Applied stubs only: a declared one that nothing imported is reported by the gate, so a
             // dead row cannot read as "the build dropped it".
-            stubs: hiddenBuildStubs(HIDDEN_MODULE_IDS)
+            auditBuild,
+            stubs: hiddenBuildStubs(hiddenIds)
               .filter((stub) => appliedStubs.has(stub.modulePath))
               .map((stub) => ({
                 id: stub.moduleId,
