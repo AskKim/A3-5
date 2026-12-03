@@ -19,11 +19,12 @@ deleted by rule, so this page is where the campaign's memory has to live.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-03, rescan cycle (networking surface: cloud HTTP classification, peer-wire
-version gating, pairing-code errors) — every number below was re-run on the tree this commit lands
-on, and every path it names was checked against that tree. The two most recent cycles before this one
-covered CSV import/export numerics, quote handling, weight units, the archive/pedigree entry point
-and the precache/chunk counts, so this cycle did not re-drive them.
+**Last-Edited:** 2026-12-03, rescan cycle (calendar slots and exporter payloads: impossible due dates,
+CSV table widths, cloud prune order, chunk planning, archive sizing) — every number below was re-run on
+the tree this commit lands on, and every path it names was checked against that tree. The recent
+cycles before this one covered CSV import/export numerics, quote handling, weight units, the
+archive/pedigree entry point, the precache/chunk counts and the cloud-403 / peer-wire / pairing-code
+validation, so this cycle did not re-drive them.
 
 Every row below was produced by running code on the tip named in the row, not by reading and hoping.
 A row that says "reviewed" was read line by line with the specific arm in mind; a row that says a
@@ -58,8 +59,8 @@ that tree in the same cycle. A later tip invalidates the numbers, not the comman
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
 | Chunk graph | `npm run verify:chunks` (after `build`) | PASS — no new circular chunk import, every bundle budget held |
 | Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 151/151 precache entries, 120/120 chunks; the OCR payload stays out of the release build and a stub replaces its code |
-| Improvement registry | `npm run verify:improvements` | PASS — 554/554 improvements across 763 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
-| Entry claims | `npm run verify:entries` | PASS — 486 per-file entries, index and README current |
+| Improvement registry | `npm run verify:improvements` | PASS — 555/555 improvements across 764 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
+| Entry claims | `npm run verify:entries` | PASS — 487 per-file entries, index and README current |
 | Prompt invariants | `npm run verify:prompts` (inside gates) | PASS — 32/32 |
 | Plans | `npm run verify:plans` | PASS — 7 open plan files, each hold reconciled with its claim |
 
@@ -81,14 +82,16 @@ npm run build && npm run verify:chunks && npm run verify:hidden-omission
 | IMP-586 | *Repair workspace* survives a photo row with no timestamp: the Cover Photo sort defaults `sortOrder` and `createdAt` instead of throwing `undefined.localeCompare`, so the repair completes on the corrupt rows it exists for. | `src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts` |
 | IMP-589 | CSV import reads a lone dot triplet as a decimal (`1.234` was 1234) and refuses a file that ends inside a quoted field instead of importing the rest of the line as one cell; the engine weight parser reads a grouping comma (`1,234 lbs` was 454 g). | `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts` |
 | IMP-588 | Date arithmetic refuses a non-finite day offset: `addDaysIso` returned the literal string `NaN-NaN-NaN`, which passed every `if (!iso)` guard and was stored as a real due date; it now answers `''`, the same "no date" a missing base date gets. | `src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts` |
+| IMP-591 | A task whose due date is impossible (`2026-13-01`, `2026-02-30`) exported `DTSTART:20261301` / `DTSTART:20260230` — a value no calendar client can parse, so the event was dropped on import while the export reported success. The three emitters now gate on `isRealIsoCalendarDate`, which keeps the `YYYY-MM-DD` shape and confirms the day exists. | `src/domain/__tests__/calendarImpossibleDueDate.test.ts` |
 | IMP-590 | A cloud 403 whose body merely contained the word "space" ("Workspace not found", "namespace not found") was classified as a storage-quota failure, which pauses automated sync and schedules pruning of older cloud backups; the hint is now `storage space` / `out of space`. A peer wire payload declaring a protocol kind this app does not speak is refused instead of applied as if it were v1, and a mistyped pairing code reports the pairing-code message instead of `Unexpected token …`. | `src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts`, `src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts` |
 
 Each witness asserts the fixed behaviour through the real exported function, so reverting its fix
 turns it red; the landing cycle ran it red first and green after. `src/storage/localSyncChannels.ts`
 (583), `src/engine/primitives/genericSync.ts` (584 and the wire-kind/parse guard of 590),
 `src/domain/dataHealthCheck.ts` (586), `src/domain/models.ts` (588, one guard in `addDaysIso`),
-`src/domain/cloudAppFolderSync.ts` and `src/domain/p2pSyncProtocol.ts` (590) are the only production
-files those fixes touched.
+`src/domain/cloudAppFolderSync.ts` and `src/domain/p2pSyncProtocol.ts` (590) and
+`src/domain/calendarExport.ts` (591, one date predicate in front of three emitters) are the only
+production files those fixes touched.
 
 IMP-585 (*A Landing Merge That Drops Landed Files Fails The Gate*) is a sibling chat's guard, listed
 here only so the registry count reads correctly — it is not this campaign's fix.
@@ -134,6 +137,13 @@ here only so the registry count reads correctly — it is not this campaign's fi
 | Pairing-code errors (`decodeP2pSignalToken`) | A valid `CP-LAN1:` offer envelope round-trip, `!!!not-base64!!!`, `CP-LAN1:@@@…`, truncated JSON, `{}`, `{"v":2…}`, empty input | **Defect, landed as IMP-590.** The shape check existed but the `JSON.parse` did not, so a corrupt code surfaced `Unexpected token '!', …`; the base64/UTF-8/parse steps now sit in one try/catch that raises `/Invalid LAN P2P pairing code/`. The empty-input message and the `v`/`type`/`sdp` checks are unchanged |
 | Archive inspector photo bytes (`estimateDataUrlByteLength`, `computePhotoPayloadBytes` in `src/domain/archiveInspector.ts`) | Read the accounting arm by arm: `storedBytes > 0` wins, otherwise the data URL's base64 payload × 3/4, otherwise 0; compared with the earlier decoded-byte probe (overstates a padded payload by at most 2 bytes) | **Not a defect.** The preferred source is the real stored size, and the fallback errs high by at most the padding — the safe side for a storage figure. No change |
 | Exporter parent columns (`src/domain/exporters/registry.ts`) | Read the animal and breeding row builders against their headers: `Sire_ID`/`Sire` and `Dam_ID`/`Dam` | **Not a defect.** Both exporters write the id and the name in separate columns, resolving the name through `animalById`; a dangling parent leaves the id visible with a blank name rather than inventing one. The remaining exporter questions (BOM, empty herd, archived-only herd) stay open below |
+| Calendar emitters and an impossible due date (`buildIcsCalendarForTasks`, `buildGoogleCalendarEventPayload`, `buildExternalCalendarWebUrls`, `src/domain/calendarExport.ts`) | Tasks carrying `2026-13-01`, `2026-02-30`, `2026-1-5`, a real leap day `2024-02-29` and `2028-02-29`, `2026-02-28`, `2026-12-31`, `2026-01-01`, and a mixed list of one impossible plus one real date, through all three emitters | **Defect, landed as IMP-591.** The shape check admitted month 13 and February 30 and wrote the raw digits into `DTSTART` (`20261301T080000`, `20260230T080000`), which a client drops silently; `isRealIsoCalendarDate` now gates all three emitters. Leap days and the year boundaries still export, the mixed list keeps the real event only, and `2026-1-5` is still refused |
+| Exporter table widths and values (`clean-csv`, `registry-worksheet-csv`, the four HerdBoss tables) | Parsed every produced CSV with a strict RFC 4180 splitter and compared each data row's cell count with its header, on a herd holding a name with a comma and a doubled quote, an archived animal, two weight logs with notes, and a breeding | Every table is rectangular (41, 26, 27, 14, 9 and 14 columns, `badRows=0`); the grouped weight cell, the quoted name and the notes round-trip exactly; `weights.csv` carries Species/Animal_ID/Primary_Tag/Name/Weigh_Date/Weight/Weight_Unit/Stage/Notes |
+| Exporter empty-state and archived scope (`exportAnimalsCsv`, `runExternalExporter`) | An empty herd, an archived-only herd, all three animals, and each of the nine registered exporters plus an unknown id | Empty herd is BOM plus the 41-cell header only; an archived-only herd still exports its row with the `Archived` column set; unknown id throws `Unknown exporter "nope-not-real".`; `binder-htm`, `evans-htm`, `shareable-pedigree-card`, `pdf-report-dto-json` and `breeder-showcase-html` all return real payloads with record counts that match the scope |
+| CSV formula injection (`escapeCsvCell` through `exportAnimalsCsv`) | Names `=1+1`, `+1+1`, `-5`, `-5+1`, `@cmd`, `=HYPERLINK("x")`, `  -5`, `1e5` | Every formula-looking cell is prefixed with an apostrophe inside the quoted cell (`"'=HYPERLINK(""x"")"`), while the plain numbers `-5` and `1e5` and the space-padded `  -5` stay untouched — the documented "preserve numeric signs" rule |
+| Rolling backup pruning (`selectRollingCloudBackupsToPrune`, `buildRollingCloudBackupFileName`) | Six real `cp-rolling-…` names at one-day spacing plus a non-rolling `herd-snapshot.json`, with `keepNewestCount` 0/1/3/5/6, then a prefix-matching name with no parsable timestamp | Prunes the oldest first and exactly `count − keep` of them; keeps all six when `keep` is the count; never touches `herd-snapshot.json`; a timestamp-less name is not counted as rolling unless it matches the prefix pattern the builder writes |
+| Incremental chunk planning (`planIncrementalCloudDeltaChunks`) | 400 operations with unique counters, then 1 / 151 / 301 operations, then the same 400 at `storagePercentUsed: 96` and at device tier 2 | 400 in 3 chunks of ≤150 normal-style and 16 chunks of ≤25 tight-style; every op appears exactly once, in counter order; generated chunk names are recognised by `isCloudDeltaChunkFileName` while a rolling-backup name is not; no chunk exceeds its byte budget |
+| Cloud persisted state and settings clamps (`normalizeCloudSyncPersistedState`, `normalizeCloudSyncSettings`) | Drove the guards with real payloads: 2,510 op ids plus a blank and two padded duplicates, a non-object state, and `storageTightThresholdPercent: 150` with `provider: 'not-a-provider'` | The list comes back as 2,500 ids (`op-10` … `op-2509`), de-duplicated and without the blank; a non-object state returns the version-1 default; the threshold clamps to 98 and the unknown provider falls back to `google_drive` |
 | The verifiers themselves (`verify:merge-integrity`, `verify:improvements`, `verify:entries`) | Pointed each at a deliberately broken input, then restored the file and ran it again | All three failed with a named cause and exit 1: a `mustExist` path that is not in the tree (`restored path is missing from the tree: src/domain/__tests__/thisFileDoesNotExist.ts`), one edited ledger line (`1 freshness drift(s) between IMPROVEMENTS.md and src/domain/improvementRegistry.ts`), a deleted claim (`imp-586.ts has no claim`) and a mismatched claim token (`imp-588.ts does not carry the token of claims/IMP-588.json`); each returned PASS on the restored tree |
 
 ### The `hiddenAuditBuild` episode: retired, then restored by `main`
@@ -204,8 +214,17 @@ the exported function rather than reading it.
   403 classification is fixed; the untouched question is whether a stale in-memory snapshot can win
   over a newer remote file. Drive it through `normalizeCloudSyncPersistedState` and the merge planner
   rather than by reading.
-- **Exporters beyond escaping** — `src/domain/exporters/` and `src/domain/csvExport.ts`: the parent
-  columns are cleared above; the UTF-8 BOM, an empty herd and an archived-only herd are still open.
+- **Closed this cycle (exporters):** the UTF-8 BOM, the empty herd, the archived-only herd and the
+  parent columns are all measured and ruled out above (rectangular tables, BOM present, header-only
+  empty export, archived row kept with its `Archived` flag, formula cells prefixed). Re-prove with
+  `npx vitest run src/domain/__tests__/exportersRegistry.test.ts` and the widths check described in
+  the row — the strict RFC 4180 splitter is the instrument, not a hand count.
+- **Agenda rows still accept an impossible date** — `buildMultiSpeciesAgenda` in
+  `src/domain/calendarExport.ts` keeps the shape-only check at its two `continue` guards (around
+  lines 707 and 736). It sorts and labels rows rather than emitting a calendar value, so the effect
+  is a row dated `2026-13-01` in the agenda, not an unreadable event; widening `isRealIsoCalendarDate`
+  into the agenda is a display decision for the owner rather than a defect fix, and it is listed here
+  so the asymmetry is not mistaken for an oversight.
 - **Chunk and precache budgets** move whenever prose is added to a record: re-record only the growth a
   real change caused, with `npx tsx scripts/verify-chunk-graph.ts --write-budget`, and name the merge
   and the delta in the commit message. Never re-record to turn a red check green.
@@ -216,13 +235,15 @@ the exported function rather than reading it.
 ### How to re-verify this page's own claims
 
 ```bash
-npm run verify:improvements   # the ten records above must still be listed and intact (554/554)
-npm run verify:entries        # every entry's claim token still pairs with its claim (486 entries)
+npm run verify:improvements   # the eleven records above must still be listed and intact (555/555)
+npm run verify:entries        # every entry's claim token still pairs with its claim (487 entries)
 npm run verify:gates          # no gate regressed while a row was re-worded (36 chained gates)
 npx vitest run src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts \
   src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts \
   src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts \
-  src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts
+  src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts \
+  src/domain/__tests__/calendarImpossibleDueDate.test.ts \
+  src/domain/__tests__/exportersRegistry.test.ts
 npx vitest run src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts \
   src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts \
   src/storage/__tests__/workerTimeoutRejectsJob.test.ts \
@@ -262,6 +283,10 @@ git show origin/main:src/domain/cloudAppFolderSync.ts | grep -c "includes('space
 git show origin/main:src/engine/primitives/genericSync.ts | grep -c 'options.deltaKinds.includes'  # 1
 git show origin/main:src/domain/p2pSyncProtocol.ts | grep -c 'deltaKinds: \[PEDIGREE_P2P_DELTA_KIND\]'  # 1
 git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-590#'                     # 5
+git show origin/main:src/domain/calendarExport.ts | grep -c 'function isRealIsoCalendarDate'        # 1
+git show origin/main:src/domain/calendarExport.ts | grep -c 'isRealIsoCalendarDate(t.dueDateIso)'    # 1
+git ls-tree --name-only origin/main src/domain/improvements/entries/ | grep -cE 'imp-59[01]'         # 2
+git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-591#'                     # 2
 ```
 
 **A landing merge can also revert this page itself.** At `5149762e` on 2026-12-03 `origin/main`'s copy

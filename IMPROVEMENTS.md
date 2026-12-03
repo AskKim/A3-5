@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (554)
+## Logged Improvements (555)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3518,4 +3518,10 @@ Status:     active
 Id:         IMP-590
 Why:        A permissions problem that reads as "your drive is full" pauses sync and starts deleting old backups, a message from a newer phone gets applied under the old rules, and a mistyped pairing code reports a developer error at the exact moment…
 Changed:    `src/domain/cloudAppFolderSync.ts`, `src/engine/primitives/genericSync.ts`, `src/domain/p2pSyncProtocol.ts`, `src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts`, `src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts`, `src/domain/improvements/claims/IMP-590.json`, `src/domain/improvements/entries/imp-590.ts`, `src/domain/improvements/prose/imp-590.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-03 — A Calendar Due Date Must Be A Real Day, Not Just YYYY-MM-DD
+Id:         IMP-591
+Why:        The export says it wrote the chores, the file opens, and the phone calendar simply shows no event for one of them — no error anywhere, so the only way to notice is to remember a chore that never appeared.
+Changed:    `src/domain/calendarExport.ts`, `src/domain/__tests__/calendarImpossibleDueDate.test.ts`, `src/domain/improvements/claims/IMP-591.json`, `src/domain/improvements/entries/imp-591.ts`, `src/domain/improvements/prose/imp-591.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
