@@ -53,20 +53,13 @@
       "reason": "The kept copy is the intended content: the other parent still pinned the fixture token `stubBins`, while main's repaired fixture renamed it to `stubBin`. The merge keeps the corrected token (the tree's registry check passes with `stubBin` and fails with `stubBins`), so restoring that parent would reintroduce a stale invariant the same run had just corrected."
     },
     {
-      "merge": "842cca89c74067d1f6ee9f7e680c512c3bc0ff60",
-      "paths": [
-        "src/domain/improvements/entries/imp-609.ts",
-        "src/domain/improvements/prose/imp-609.ts"
-      ],
-      "reason": "That entry carried this branch's own claim token for IMP-609, and origin/main had meanwhile landed IMP-609 for another branch (`buffy/breeding`, token bbc4f133). Keeping both would leave two entries for one id and fail verify:improvements, so the module was renumbered to IMP-612 in this landing rather than restored."
-    },
-    {
-      "merge": "3cd11c1e9a0a375a6ee7600ef65d3767cc0391ca",
+      "merge": "d5acb380ec889f3df86ef098bf60055b4203e6eb",
       "paths": [
         "src/domain/calendarImportSettings.ts",
-        "src/domain/__tests__/calendarImportSettings.test.ts"
+        "src/domain/__tests__/calendarImportSettings.test.ts",
+        "scripts/merge-integrity.json"
       ],
-      "reason": "That merge kept the pre-fix copy, which is the silent revert this pass found: the guard landed in 5a0dae26 and the files came back without it at 55a5adbf. Restoring from f7893235 would re-introduce the data-loss bug, so the correct content is 5a0dae26's, re-applied with the IMP-612 test in this landing."
+      "reason": "The other side carried the pre-fix copy of both files (the silent revert this pass found and recorded: 55a5adbf lost the guard from 5a0dae26) and an out-of-range rationale ledger edit. This branch re-applies the fix, its test and the allowedDrops bookkeeping, so my copy is the corrected one."
     }
   ]
 }
