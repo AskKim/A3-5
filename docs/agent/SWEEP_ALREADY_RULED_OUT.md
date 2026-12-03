@@ -302,6 +302,69 @@ Re-proved clean at the same commit, by running it:
   swap and looks like a bug. Re-run it with `Male`/`Female` and `Dam x Copper Creek Buck` resolves
   `sire=Copper Creek Buck`, `dam=Dam`, `sexResolvedOrder: true`.
 
+### Rescan at `5a0dae26`: the claim rule held; the code save lost data
+
+Executed on 2026-12-03 at the tip `5a0dae26`, by calling the exported functions with `npx tsx`, by
+driving the `plans:claim` CLI against throwaway plans, and by round-tripping a settings block through
+`sql.js`; the whole pass was run once more, unchanged in result, after the last sibling merge of the
+cycle. One data-loss defect was found and fixed (IMP-612). It was first measured at `33814e69`, and
+`src/domain/calendarImportSettings.ts` was byte-identical between that commit and `52ab67b7`
+(`git diff --name-only 33814e69 52ab67b7 -- <that file>` printed nothing), so the defect was live
+across the whole stretch until the fix landed in `5a0dae26`.
+
+1. **Saving a code another species owns deleted this species' own code (medium).**
+   `withSpeciesCalendarCode(normalizeCalendarImportSettings({ speciesCodes: { Rabbit: 'RAB', Goat:
+   'GOA' } }), 'Rabbit', 'GOA')` returned `{ Goat: 'GOA' }`: Rabbit's `RAB` was removed, and Rabbit
+did not receive `GOA` either — the write deleted first and normalization then dropped the duplicate.
+   `CalendarSection` calls that helper on blur, so a keeper who typed a code the page was already
+   marking *Used by Goat* silently erased the code that species had. The writer now refuses a code
+   another species owns and returns the settings unchanged, so the measured result is
+   `{ Rabbit: 'RAB', Goat: 'GOA' }` (and `'goa'` is refused the same way). Moving a code stays
+   possible by clearing the holder first, which the live *Used by X* hint makes discoverable.
+
+Re-proved at the same tip, by running it:
+
+- **IMP-604's rule, 12 cases executed against `parsePlanClaim`.** Slug label, no `kind`, no branch →
+  accepted (legacy). `c<six hex>` with `kind` omitted and a matching branch → accepted; same with no
+  branch, with `branch: 'main'`, or with `kind: 'chat'` and no branch → refused, all with *is
+  chat-shaped … not a chat branch*. A mismatched branch → *does not match its branch … which is
+  c0b7417*. `kind: 'project'` on a `c` label → refused; `kind: 'chat'` on a slug → refused;
+  `kind: 'project'` on a slug → accepted; a non-string branch → refused, never a throw. A 24-hex
+  `freebuff/a8c2a4634c44ec436ce4f123` resolves to `ca8c2a4`.
+- **The live claims still parse.** `calendar-import` (slug) and `20b18cc` (slug) are LEGACY-LABEL;
+  `component-decomposition` (`c7808f7`, branch `freebuff/7808f76fee15f52522ea606e`) and
+  `coverage-gaps-10` (`c41d21c`, branch `freebuff/41d21ccbfb9ee80d0ea913e7`) resolve to their own
+  labels.
+- **Claim ownership.** On a throwaway plan held by `ca8c2a4`, `touch --mine c123456` and `release
+  --mine c123456` both refuse (`is held by ca8c2a4 — pass --mine ca8c2a4 … or --force`), and
+  `reconcile` rebuilt a clobbered `held_by: c999999` back to `ca8c2a4` in one pass. `verify:plans`
+  green with the probe gone.
+- **Calendar code reader/writer.** A v1-shaped block `{ rabbit: 'rab', 'Goat ': 'GOA' }` normalizes to
+  `{ Goat: 'GOA', rabbit: 'RAB' }`; the reader answers for `Rabbit`, `Rabbit ` and `GOAT`; clearing
+  `Rabbit` removes the lowercase key; setting `Rabbit` → `G1` writes the caller's spelling; an unknown
+  species is a no-op on clear and adds an entry on set; codes normalize (`rab`/` R.A.B ` → `RAB`,
+  `A`/`AB1C`/`''`/`null` → `''`); garbage (`speciesCodes: 'nope'`, numeric field, array order) falls
+  back to `{}`/`name`/`either`.
+- **Persistence round trip.** `upsertSettingsRow` → `readSnapshotFromDatabase` returned the whole
+  `calendarImport` block (`speciesCodes`, `identifierField: 'tattoo'`, `pairOrder: 'dam-first'`) with
+  key order normalized and the snapshot checksum stable — driven by a temporary `sql.js` test that was
+  deleted in the same run.
+- **Empty and error states.** No events → zero rows, no throw; a code assigned to no species →
+  `species-unknown` with *Code RAB is not assigned to a species yet.*; codes set but no animals →
+  `animal-unmatched`, *No Rabbit animal matches sire "Buck" and dam "Dam".*, no suggestion ids;
+  `''`, `'   '`, `'RAB'`, `'RAB -'`, `'x(RAB)'` all parse to `null`.
+- **The sibling landings' own suites** (`backupArchive`, `backupVault`, the growth-lab and
+  pairing-matrix render tests) run green at this tip: 63 tests across 4 files.
+
+Full `verify:coverage` at this tip: 472 files and 4585 tests green, 89.03% statements
+(46,127/51,808), 77.33% branches (38,757/50,117), 83.85% functions (9,060/10,804), 90.88% lines
+(42,701/46,981).
+
+Deferred, as product decisions: which species keeps a contested code when two saves race (the writer
+now refuses rather than sorts), and whether the editor should block the save visibly instead of leaving
+the field to fall back to the existing code on blur. The a11y/contrast/reflow/browser-floor guarantees
+are gate-checked here; `verify:reflow-browser` needs Chromium and was not run in this pass.
+
 ### Still open, and the next entry points
 
 Nothing below has been driven to a verdict yet; each is a candidate for one cycle, proved by running
