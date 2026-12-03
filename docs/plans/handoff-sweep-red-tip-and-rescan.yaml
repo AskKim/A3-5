@@ -1,0 +1,16 @@
+target_release: v0.1.0-alpha.4
+held_by: ca8c2a4
+goal: "Cure the recurring red `main` tip this campaign inherited twice on 2026-12-03 — sibling landings merge without landing their regenerated KNOWLEDGE_BASE.md, and `scripts/pre-merge-check.ts` repairs that render only inside its throwaway worktree, so the gate passes on a tree nobody pushes — by adding the knowledge render to the merge-time render path (`scripts/post-git-merge.sh`), staging it with the commit that carried the merge, and making the pre-merge check refuse a merged tree whose committed renders are stale instead of silently repairing it; then rescan the storage/export surfaces this campaign has not yet driven and record every finding in `docs/agent/SWEEP_ALREADY_RULED_OUT.md`."
+status:
+  - [TODO] scripts/post-git-merge.sh | The merge renderer rebuilds the ledgers, the module list and the inventory counts but not `KNOWLEDGE_BASE.md`, which is the one render `verify:knowledge-base` compares against the tree; add the knowledge render to the render list, to the `STALE RENDERS` hint and to the `--stage` add list so a merge or a `pre-commit` carries a fresh one.
+  - [TODO] src/domain/__tests__/postGitMergeHook.test.ts | Witness for the row above: a throwaway repository with both `npx` and `npm` stubbed must show `knowledge:write` in the render log and a staged `KNOWLEDGE_BASE.md`; red on the unfixed hook with `expected … to contain 'knowledge:write'`.
+  - [TODO] scripts/pre-merge-check.ts | Stop masking the staleness: after the render pass in the merged worktree, compare the render set against the tree it will land and fail with the file names and the command that fixes them, instead of passing a red knowledge base that no commit carries.
+  - [TODO] docs/agent/SWEEP_ALREADY_RULED_OUT.md | Refresh the campaign page at the landed tip: the red-tip cause and its cure, the rescan rows proved this cycle, the re-run counts, and the leads that stay open.
+constraints:
+  - Never weaken a gate, floor or exclusion, and never silence a compiler error with `as any` / `@ts-ignore` / `@ts-expect-error`.
+  - The boot-lock files (`src/main.tsx`, `src/App.tsx`, `index.html`) and the live-hosting surfaces (`release`, `deploy-pages.yml`, `release.yml`, the Pages source) stay untouched.
+  - `scripts/pre-merge-check.ts` must stay read-only for the working tree: the staleness verdict is computed in its throwaway worktree, never by writing renders into the real checkout.
+  - Every claim in the refreshed page must be re-run on the landing tip; no count, path or command is copied forward from an earlier cycle.
+decisions: "The red tip is a pipeline defect, not a sibling's mistake: `post-git-merge.sh` renders four of the five derived documents, `pre-merge-check.ts` renders all five in a scratch worktree and passes, and the committed tree keeps the stale fifth. Fixing either half alone leaves the hole — the render has to be in the path that writes the commit, and the check has to stop repairing what it is supposed to judge. The rescan surfaces were picked from the page's open leads and from the derived-doc pipeline itself, because that is where this cycle's evidence already points."
+verified: "pending"
+next_action: "Row 1: the hook render, then its witness."
