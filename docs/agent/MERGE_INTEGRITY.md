@@ -136,6 +136,7 @@ Every finding the repair handoff raised, with the commit that closed it on `main
 | 6 | Six renders had no `merge=<driver>` line and `KNOWLEDGE_BASE.md` had lost its own; leg 5 now fails when a `regeneratedPaths` file has none. | `c69173e2` |
 | 7 | `merge=ours` kept the pre-merge copy because `.githooks/post-merge` did not rebuild `KNOWLEDGE_BASE.md` or `docs/HUMAN_ACK.md`; both are regenerated and staged now. | `21097665` |
 | 8 | Leg 3 read a merge of a render-only `main` as a whole-tree copy and named the branch's own edits as casualties; it now counts only paths the kept side changed since the merge base. | `19b0e22f` |
+| 9 | Second pass — a claim could be held under any kebab slug (`buffys8`), which names no branch and no chat id, and the branch was read from `.git/HEAD`, a file in a linked worktree, so claims recorded no branch at all. A chat now holds as `c<first six hex of its chat id>`, matching its `freebuff/<chat id>` branch: the full id and bare hex normalise to it, another branch's label and a bare slug are refused, `--project-holder` marks a non-chat holder, claims record `kind`, and `verify:plans` reports a pre-rule slug hold as `LEGACY-LABEL` instead of failing the chat that still has to release it. | `b15ef0b9` |
 
 Closed with a stated limit, not left open: `verify:coverage` is a Node 26 gate (`.nvmrc` 26,
 `engines.node >=26`) and this runner is Node 24.22.1, so the coverage floor stays CI's; the gates,
@@ -145,12 +146,12 @@ build, chunk graph and hidden-omission checks all ran here.
 `docs/plans/` names merge integrity, a stale path or one of the five landings, and every finding
 above is closed by a commit on `main`.
 
-The plan store still reports `verify:plans: held=3 open=7`, read from `docs/plans/` at `d8b59974`
-(2026-12-03). Those are other lines of work, left untouched here. `open` counts plans with a
-`[TODO]` row; `held` counts plans carrying a `held_by:` claim and a `docs/plans/claims/<plan>.json`
-file. The set moves without this campaign touching it — during this landing `handoff-coverage-gaps-9`
-was finished and deleted by its own chat, and `handoff-security-followup` was claimed by `buffys8` —
-so treat this as the store's state at that commit and re-read it with `npm run verify:plans`:
+The plan store is a moving target other chats write to; this is a snapshot at `5870ff31`
+(2026-12-03), where `verify:plans` reports `held=5 open=9`. `open` counts plans with a `[TODO]` row;
+`held` counts plans carrying a `held_by:` claim and a `docs/plans/claims/<plan>.json` file. During
+the landings around this page the store gained `handoff-security-followup` and
+`handoff-sweep-red-tip-and-rescan`, lost and regained `handoff-coverage-gaps-9`, and changed its
+counters twice — none of it from this campaign. Re-read it with `npm run verify:plans`.
 
 | Plan | Held by | Open rows | Line of work |
 | --- | --- | --- | --- |
@@ -158,9 +159,13 @@ so treat this as the store's state at that commit and re-read it with `npm run v
 | `handoff-antigravity-verify-coverage` | unclaimed | 8 | The `verify:coverage` run and its fixes on Node 26 |
 | `handoff-calendar-import` | `calendar-import` | 4 | Calendar import: apply confirmed rows, the Google fetch review, the species-page code editor, the Import/Export hub entry |
 | `handoff-component-decomposition` | `imp-596` | 1 | The 2026-11-30 spaghetti audit's component splits |
-| `handoff-security-followup` | `buffys8` | 7 | Run 8 of the security pass: cross-site share intake, the Android share read cap, the developer panel, share body and vault caps, the LAN pairing code |
+| `handoff-coverage-gaps-9` | `41d21cc` | 8 | Coverage tests for eight named files |
 | `handoff-oauth` | unclaimed | 2 | Google Drive AppFolder and OneDrive AppRoot proofs against real accounts, owner-side |
+| `handoff-security-followup` | `buffys8` | 7 | Run 8 of the security pass: cross-site share intake, the Android share read cap, the developer panel, share body and vault caps, the LAN pairing code |
+| `handoff-sweep-red-tip-and-rescan` | `ca8c2a4` | 4 | The sweep's red-tip incident and the re-scan it needs |
 | `handoff-v4-engine-extraction` | unclaimed | 8 | V4 engine extraction, post-`0.1.0-alpha.3` |
 
-That is 40 open rows across the seven plans, none in this campaign. All are out of scope here and
-none was edited by it.
+That is 52 open rows across the nine plans, none in this campaign. All are out of scope here and
+none was edited by it. The four slug holds (`calendar-import`, `imp-596`, `41d21cc`, `buffys8`)
+predate finding 9 and are reported as `LEGACY-LABEL` until their chats release them; the newer
+`ca8c2a4` hold already follows the rule.
