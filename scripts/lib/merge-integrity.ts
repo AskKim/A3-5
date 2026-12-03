@@ -246,8 +246,12 @@ if (!ref) {
     'SKIP — shallow clone: the merge history is not here, so leg 1 above is the whole audit in this checkout.'
   );
 } else if (!git(['cat-file', '-e', `${options.config.cutoff}^{commit}`]).ok) {
-  notes.push(
-    `SKIP — cutoff ${options.config.cutoff.slice(0, 12)} is not in this clone, so there is no starting point to audit from.`
+  // The shallow branch above already took the checkout where a missing cutoff is expected, so this
+  // clone is full and the commit is simply not here: the configuration is wrong, and skipping it
+  // reported a green audit that never ran (observed at 3398de7b: no problems, one SKIP note, exit 0).
+  problems.push(
+    `configured cutoff ${options.config.cutoff.slice(0, 12)} is not a commit in this clone, so the merge audit never ran: ` +
+      'fix `cutoff` in scripts/merge-integrity.json. A full clone holds every committed id; only a shallow checkout may skip leg 2, and it says so.'
   );
 } else {
   const merges = git(['rev-list', '--merges', ref, `^${options.config.cutoff}`])

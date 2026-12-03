@@ -456,6 +456,32 @@ and found one live defect, in the new seam itself.
   this kind — a failed `git diff` in `notCarriedFrom` throws, `deletedPaths` returning empty is bounded by
   the tree leg, and the cutoff is verified with `cat-file -e` before the range is used.
 
+### Rescan at `3398de7b`: a bad cutoff reported a clean merge audit
+
+The rescan re-read the files this campaign changed as they now stand (`scripts/lib/merge-integrity.ts`,
+the thin CLI `scripts/verify-merge-integrity.ts`, its suite, and the IMP-585/IMP-613 registry paths and
+rationale keys) and asked the two questions the extraction raises: did any caller keep an unvalidated
+input, and can the new skip path swallow a real problem now that the ref is caller-supplied?
+
+- **Found (`3398de7b`, medium — silent green).** `analyzeMergeIntegrity` treated a `cutoff` it could not
+  resolve as a `SKIP` note. Observed by execution in a throwaway *full* clone
+  (`git rev-parse --is-shallow-repository` → `false`): `cutoff: 'deadbeef…'` and `cutoff: 'not-a-sha'`
+  both returned `problems: []` with one SKIP note, so `verify:merge-integrity` exits 0 — a green pass over
+  a leg-2 audit that never ran. A full clone holds every committed id, so a missing cutoff there is a
+  configuration mistake (`scripts/merge-integrity.json`), not a checkout limitation; only the shallow
+  branch above is entitled to skip, and it says so.
+- **Red witness.** A fifth case in `src/domain/__tests__/mergeIntegrityAudit.test.ts` builds a full clone
+  and passes the bogus cutoff: it failed at this commit with `AssertionError: expected '' to contain
+  'deadbeefdead'` — no problem raised, only a skip.
+- **Fix (IMP-615).** That branch now pushes a problem naming the cutoff and the config file instead of a
+  note. 5/5 green, `tsc` clean, and `npm run verify:merge-integrity` prints the unchanged PASS line on
+  this tree (the real cutoff resolves, so the live gate is untouched).
+- **Ruled out while there (do not re-investigate):** the CLI's `JSON.parse(...) as MergeIntegrityConfig`
+  needs no schema layer — a malformed config throws or yields a named problem, both red, never a pass;
+  the ref guard from IMP-614 still resolves `HEAD`/`origin/main`/`FETCH_HEAD` with `^{commit}` before the
+  library sees them, and the library re-checks whatever it is handed; leg 1's working-tree check for
+  `mustExist` is intended (it is the history-free leg that CI's shallow checkout relies on).
+
 ### Still open, and the next entry points
 
 Nothing below has been driven to a verdict yet; each is a candidate for one cycle, proved by running

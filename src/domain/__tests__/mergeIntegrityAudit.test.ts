@@ -131,4 +131,20 @@ describe('merge-integrity content drops', () => {
     expect(notes.join('\n')).toContain('no-such-ref');
     expect(notes.join('\n')).toContain('no merge could be audited');
   });
+
+  it('fails a full clone whose configured cutoff does not resolve instead of skipping to a pass', () => {
+    const dir = repo();
+    revertMerge(dir, { keepFix: true });
+
+    const { problems, notes } = analyzeMergeIntegrity({
+      root: dir,
+      ref: 'HEAD',
+      config: { ...config(dir), cutoff: 'deadbeefdeadbeefdeadbeefdeadbeefdeadbeef' },
+    });
+
+    expect(git(dir, ['rev-parse', '--is-shallow-repository'])).toBe('false');
+    expect(problems.join('\n')).toContain('deadbeefdead');
+    expect(problems.join('\n')).toContain('scripts/merge-integrity.json');
+    expect(notes.join('\n')).not.toContain('SKIP');
+  });
 });
