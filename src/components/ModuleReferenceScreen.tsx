@@ -29,6 +29,7 @@ import React, { useMemo } from 'react';
 import {
   buildAdminModuleChart,
   MODULE_CHART_LEGEND,
+  MODULE_CHECK_LABELS,
   MODULE_EVIDENCE_LABELS,
   MODULE_HIDER_BEHAVIOUR,
   MODULE_HIDE_EFFECT_LABELS,
@@ -77,6 +78,35 @@ function EvidenceBadge({ row }: { row: AdminModuleRow }) {
   return <span className={`${BADGE_CLASS} ${tone}`}>{MODULE_EVIDENCE_LABELS[row.evidence]}</span>;
 }
 
+function CheckCell({ row }: { row: AdminModuleRow }) {
+  if (!row.checks?.length) {
+    return <span className="text-[10px] text-[var(--workspace-muted)]">Suite only</span>;
+  }
+  return (
+    <div className="space-y-1.5">
+      {row.checks.map((check) => (
+        <div key={`${check.by}-${check.who}-${check.on}`}>
+          <span
+            className={`${BADGE_CLASS} ${
+              check.by === 'ai'
+                ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
+                : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)]'
+            }`}
+          >
+            {MODULE_CHECK_LABELS[check.by]}
+          </span>
+          <div className="mt-0.5 text-[10px] text-[var(--workspace-muted)]">
+            {check.who} · {check.on}
+          </div>
+          <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)] max-w-[14rem]">
+            {check.what}
+          </p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function StateBadge({ row }: { row: AdminModuleRow }) {
   return row.status === 'hidden' ? (
     <span
@@ -94,7 +124,7 @@ function StateBadge({ row }: { row: AdminModuleRow }) {
 function ModuleTable({ caption, rows }: { caption: string; rows: readonly AdminModuleRow[] }) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-[var(--workspace-border)]">
-      <table className="w-full min-w-[720px] border-collapse text-left align-top">
+      <table className="w-full min-w-[900px] border-collapse text-left align-top">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="bg-[var(--workspace-canvas)] text-[10px] uppercase tracking-wider text-[var(--workspace-muted)]">
@@ -109,6 +139,9 @@ function ModuleTable({ caption, rows }: { caption: string; rows: readonly AdminM
             </th>
             <th scope="col" className="px-3 py-2 font-semibold">
               Tests
+            </th>
+            <th scope="col" className="px-3 py-2 font-semibold">
+              Checked by
             </th>
             <th scope="col" className="px-3 py-2 font-semibold">
               State
@@ -145,6 +178,9 @@ function ModuleTable({ caption, rows }: { caption: string; rows: readonly AdminM
                     {row.suite.replace(/^src\/(components|domain|app)\/__tests__\//, '')}
                   </div>
                 )}
+              </td>
+              <td className="px-3 py-3">
+                <CheckCell row={row} />
               </td>
               <td className="px-3 py-3">
                 <StateBadge row={row} />
@@ -222,7 +258,8 @@ export function ModuleReferenceScreen({ onBackToAdmin }: ModuleReferenceScreenPr
         </button>
         <p className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)] sm:ml-auto">
           {summary.framework} framework · {summary.content} content · {summary.hidden} hidden ·{' '}
-          {summary.inert} with no effect
+          {summary.inert} with no effect · {summary.aiChecked} AI-checked ·{' '}
+          {summary.humanChecked} person-checked
         </p>
       </nav>
 

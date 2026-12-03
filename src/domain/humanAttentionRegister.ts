@@ -143,7 +143,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
     id: 'release',
     title: 'Before the release',
     intro:
-      'The alpha.3 release waits on these four by design, and three of them are waived for this pin (`HUMAN_REGISTER_BYPASS`), so the press is the one row left. The workflow still prints every open owner check and stops unless `allow_unacked` is set at dispatch, which is what the waiver means.',
+      'The alpha.3 release waits on these four by design, and three of them are waived for this pin (`HUMAN_REGISTER_BYPASS`), so the press is the one row left. The workflow prints every open owner check at dispatch and builds anyway: the list is a record, not a gate (`allow_unacked` is retained only for older dispatch links).',
     tickable: true,
     items: [
       {
@@ -172,7 +172,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         summary:
           'Publishing is the owner’s own dispatch: no agent tags or releases. The run creates the tag, so a tag pushed by hand would start the same release without your press.',
         action:
-          'Actions → Release PWA & Android Bundle → Run workflow with `release_version` `v0.1.0-alpha.3`, `publish_github_release` true, `mark_prerelease` true, and `allow_unacked` left false.',
+          'Actions → Release PWA & Android Bundle → Run workflow with `release_version` `v0.1.0-alpha.3`, `publish_github_release` true and `mark_prerelease` true. `allow_unacked` is irrelevant now — the run prints the open owner checks and continues.',
         doneWhen: 'The run finishes and the GitHub Release and tag exist on the commit you meant to ship.',
         evidence: [{ path: '.github/workflows/release.yml', contains: 'allow_unacked' }],
       },

@@ -14,6 +14,7 @@ import {
   ADMIN_MODULE_REFERENCE,
   buildAdminModuleChart,
   MODULE_CHART_LEGEND,
+  MODULE_CHECK_LABELS,
   MODULE_EVIDENCE_LABELS,
   MODULE_HIDER_BEHAVIOUR,
   MODULE_HIDE_EFFECT_LABELS,
@@ -116,6 +117,38 @@ describe('adminModuleReference — the chart is the registry, described', () => 
     expect(keeps).not.toMatch(/chunk still ships/i);
     expect(keeps).toMatch(/storage|data paths|record/i);
     expect(keeps).toMatch(/another screen|already uses/i);
+  });
+
+  it('records who checked a module outside its suite, AI and person kept apart', () => {
+    const rows = buildAdminModuleChart();
+
+    for (const row of rows) {
+      for (const check of row.checks ?? []) {
+        expect(Object.keys(MODULE_CHECK_LABELS)).toContain(check.by);
+        expect(check.who.trim().length, `${row.id} names no checker`).toBeGreaterThan(0);
+        expect(check.what.trim().length, `${row.id} records no check`).toBeGreaterThan(20);
+        expect(check.on, `${row.id} has no ISO date`).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      }
+    }
+
+    // A check on one axis never implies the other: the suite alone is not a sign-off.
+    const withChecks = rows.filter((row) => (row.checks?.length ?? 0) > 0);
+    expect(withChecks.length).toBeGreaterThan(0);
+    expect(withChecks.every((row) => MODULE_EVIDENCE_LABELS[row.evidence])).toBe(true);
+
+    const pedigree = rows.find((row) => row.id === 'pedigree');
+    expect(
+      pedigree?.checks?.some((check) => check.by === 'ai' && /photo/i.test(check.what)),
+      'the printed-pedigree photo check is not recorded'
+    ).toBe(true);
+
+    const summary = summarizeAdminModuleChart(rows);
+    expect(summary.aiChecked).toBe(
+      rows.filter((row) => row.checks?.some((check) => check.by === 'ai')).length
+    );
+    expect(summary.humanChecked).toBe(
+      rows.filter((row) => row.checks?.some((check) => check.by === 'human')).length
+    );
   });
 
   it('explains all three hide outcomes in the legend the screen prints', () => {
