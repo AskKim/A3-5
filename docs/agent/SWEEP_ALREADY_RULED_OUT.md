@@ -59,7 +59,7 @@ that tree in the same cycle. A later tip invalidates the numbers, not the comman
 | Check | Command | Result |
 | --- | --- | --- |
 | Types and invariant gates | `npm run verify:gates` | PASS — `verify:sweep-parity` counts 36 chained gates and every one is green |
-| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 457 test files green under the unchanged floors. The figures are per commit and are quoted with the commit they were read at: at `5dbd7e65`, 88.72% statements (45,726/51,534), 77.15% branches (38,460/49,846), 83.57% functions (8,983/10,749), 90.58% lines (42,346/46,746). A later landing adds a file and moves them; re-run rather than reuse the row |
+| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 457 test files green under the unchanged floors. The figures are per commit and are quoted with the commit they were read at: at `3e9cc84d` (this cycle's rescan landing), 88.73% statements (45,742/51,551), 77.16% branches (38,472/49,858), 83.57% functions (8,983/10,749), 90.59% lines (42,361/46,761); the cycle before read 88.72% at `5dbd7e65`. A later landing adds a file and moves them; re-run rather than reuse the row |
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
 | Chunk graph | `npm run verify:chunks` (after `build`) | PASS — no new circular chunk import, every bundle budget held |
 | Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 151/151 precache entries, 120/120 chunks; the OCR payload stays out of the release build and a stub replaces its code |
