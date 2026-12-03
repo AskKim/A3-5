@@ -17,7 +17,6 @@
     "maxKiB": 1288,
     "chunks": [
       "calendarExport",
-      "calendarImportSettings",
       "capturedIdeasStore",
       "clientRecords",
       "crypto",
@@ -47,7 +46,8 @@
       "vendor-react",
       "vendor-zip",
       "webFileActions",
-      "woolFiber"
+      "woolFiber",
+      "calendarImportSettings"
     ]
   }
 }
