@@ -147,8 +147,10 @@ build, chunk graph and hidden-omission checks all ran here.
 `docs/plans/` names merge integrity, a stale path or one of the five landings, and every finding
 above is closed by a commit on `main`.
 
-The plan store is a moving target other chats write to; this is a snapshot at `5870ff31`
-(2026-12-03), where `verify:plans` reports `held=5 open=9`. `open` counts plans with a `[TODO]` row;
+The plan store is a moving target other chats write to; the table below is a snapshot at `5870ff31`
+(2026-12-03), where `verify:plans` reported `held=5 open=9`. It had moved again by the time this
+page landed — `held=5 quiet=1 open=10`, plus a `coverage-close` hold — and it will keep moving
+without this campaign touching it. `open` counts plans with a `[TODO]` row;
 `held` counts plans carrying a `held_by:` claim and a `docs/plans/claims/<plan>.json` file. During
 the landings around this page the store gained `handoff-security-followup` and
 `handoff-sweep-red-tip-and-rescan`, lost and regained `handoff-coverage-gaps-9`, and changed its
