@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (549)
+## Logged Improvements (550)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3488,4 +3488,10 @@ Status:     active
 Id:         IMP-585
 Why:        Make a landing that silently discards files main already had a failing gate with the paths named, instead of a loss that only shows up days later as files that seem never to have existed.
 Changed:    `scripts/verify-merge-integrity.ts`, `scripts/merge-integrity.json`, `docs/agent/MERGE_INTEGRITY.md`, `docs/README.md`, `docs/agent/README.md`, `AGENTS.md`, `package.json`, `.github/workflows/ci.yml`, `scripts/README.md`, `src/app/devHmrClientStub.ts`, `src/app/__tests__/devHmrClientStub.test.ts`, `src/app/README.md`, `src/hooks/workspaceStore/deepLinkRouteNotice.ts`, `src/hooks/__tests__/deepLinkRouteNotice.test.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/workspaceStore/README.md`, `vite.config.ts`, `docs/agent/BROWSER_GATES_ROOTLESS.md`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/entries/imp-585.ts`, `src/domain/improvements/prose/imp-585.ts`, `src/domain/improvements/claims/IMP-585.json`
+Status:     active
+
+## 2026-12-03 — The Full Sweep Drives The Launcher Instead Of Previewing It
+Id:         IMP-587
+Why:        The owner traced the sweep back to its definition commit and asked why the launcher it was written to call had been reduced to a lint and a dry-run;…
+Changed:    `AGENTS.md`, `docs/FULL_SWEEP_SKILL.md`, `prompts/preflight/uni/scripts/preflight-log.mjs`, `src/domain/improvements/entries/imp-587.ts`, `src/domain/improvements/prose/imp-587.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/rationales.ts`, `src/domain/improvements/claims/IMP-587.json`, `IMPROVEMENTS.md`
 Status:     active
