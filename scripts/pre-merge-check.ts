@@ -35,6 +35,11 @@
  *     `core.excludesFile` naming it — no shared git config and no repo file is touched;
  *   - the first failing line of each red gate is quoted, because "verify:plans failed" alone does not
  *     tell a reader whether the merge would fix it;
+ *   - `--merged` also refuses a tree whose **committed** renders are stale: the render pass below
+ *     rebuilds them for the gates, so a render it had to change is a render the landing commit would
+ *     not carry — the gates then pass on a tree nobody pushes. Two sibling landings on 2026-12-03
+ *     left `main` red on `verify:knowledge-base` exactly that way, so the stale paths are named and
+ *     the check exits 1 with the command that fixes them;
  *   - a gate whose failure is `Cannot find module '<name>'` for a package the fetched `package.json`
  *     declares and this clone's `node_modules` does not hold is reported as `STALE`, not `FAIL`: the
  *     fetched commit is not red, the install is behind, and the run closes with exit 2 (unevaluated)
@@ -218,6 +223,28 @@ function cleanup(): void {
   git(['worktree', 'prune']);
 }
 
+/** The derived documents `scripts/post-git-merge.sh` rebuilds in a real worktree. */
+const RENDERED_PATHS = new Set([
+  'IMPROVEMENTS.md',
+  'PROMPT_CHANGES.md',
+  'MODULES.md',
+  'EXTRACTION_INVENTORY.md',
+  'KNOWLEDGE_BASE.md',
+  'src/domain/improvements/entries/index.ts',
+  'src/domain/improvements/entries/README.md',
+  'src/domain/improvements/prose/index.ts',
+  'src/domain/improvements/prose/README.md',
+]);
+
+/** Rendered files the merge pass had to change: the tree a commit would carry does not hold them. */
+function staleRenders(cwd: string): string[] {
+  const status = spawnSync('git', ['status', '--porcelain'], { cwd, encoding: 'utf8' });
+  return (status.stdout ?? '')
+    .split('\n')
+    .map((line) => (line.length > 3 ? line.slice(3).trim() : ''))
+    .filter((file) => RENDERED_PATHS.has(file));
+}
+
 try {
   const added = git(['worktree', 'add', '--detach', worktree, worktreeBase]);
   if (added.status !== 0) {
@@ -292,6 +319,21 @@ try {
     process.stdout.write(
       '[pre-merge] rebuilt the derived ledgers, module list, knowledge base and rules receipt in the merged tree\n'
     );
+    // The render pass above is what makes the gates meaningful, and also what hides a stale tree: a
+    // render it had to change is a render the commits being landed do not carry, so every gate below
+    // passes on a tree nobody pushes and the tip lands red. Judge the tree that would be committed.
+    const stale = staleRenders(worktree);
+    if (stale.length > 0) {
+      cleanup();
+      fail(
+        1,
+        `the tree being landed carries stale renders: ${stale.join(', ')}.\n` +
+          '    The merge pass rebuilt them, so the gates below would pass on a tree no commit carries.\n' +
+          '    Merge, then run `npm run regen:entries`, `npm run regen:ledgers`,\n' +
+          '    `npx tsx scripts/list-modules.ts --write`, `npx tsx scripts/verify-inventory.ts --write`\n' +
+          '    and `npm run knowledge:write`, and commit the result before pushing.'
+      );
+    }
   }
 
   const target = MERGED

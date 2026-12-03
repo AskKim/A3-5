@@ -20,7 +20,7 @@ set -u
 
 cd "$(git rev-parse --show-toplevel)" || exit 0
 
-RENDERED="IMPROVEMENTS.md, PROMPT_CHANGES.md, MODULES.md, EXTRACTION_INVENTORY.md"
+RENDERED="IMPROVEMENTS.md, PROMPT_CHANGES.md, MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md"
 
 stale() {
   {
@@ -32,6 +32,7 @@ stale() {
     echo "[merge] !!!   npm ci && npm run regen:ledgers"
     echo "[merge] !!!   npx tsx scripts/list-modules.ts --write"
     echo "[merge] !!!   npx tsx scripts/verify-inventory.ts --write"
+    echo "[merge] !!!   npm run knowledge:write"
     echo "[merge] !!! then commit the result (amend a rebase, or stage it)."
     echo "[merge] !!! .githooks/pre-commit refuses a commit from this tree until it has."
     echo ""
@@ -58,6 +59,11 @@ must 'module list' npx tsx scripts/list-modules.ts --write
 # `src/domain/improvements/` made every one of them stale on the next merge, so the count is rebuilt
 # here beside the other renders instead of being patched after the fact.
 must 'inventory counts' npx tsx scripts/verify-inventory.ts --write
+# `KNOWLEDGE_BASE.md` is a render like the ledgers are: `verify:knowledge-base` compares it against
+# the tree, and it was the one derived document missing from this list. Two sibling landings on
+# 2026-12-03 merged without it and left `main` red for the next chat; the pre-merge check repaired it
+# only in its throwaway worktree, so the gate passed on a tree nobody pushed.
+must 'knowledge base' npm run -s knowledge:write
 # A plan hold is a pair (held_by marker + claims/<plan>.json). Git can merge one side from each
 # chat without a conflict, so the marker is rebuilt from the claim's heartbeat, never by hand.
 must 'plan claims' npx tsx scripts/plan-claim.ts reconcile
@@ -69,7 +75,7 @@ echo "[merge] Regenerated IMPROVEMENTS.md, PROMPT_CHANGES.md and MODULES.md from
 echo "[merge] Reconciled every held_by marker with its claim file, and every id claim with its entry."
 if [ "${1:-}" = "--stage" ]; then
   # Inside `pre-commit`, so the fresh renders belong to the commit being created.
-  if ! git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md EXTRACTION_INVENTORY.md; then
+  if ! git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md; then
     stale "staging the fresh renders failed."
   fi
   echo "[merge] Staged them with this commit."
