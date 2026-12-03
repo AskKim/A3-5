@@ -302,15 +302,17 @@ Re-proved clean at the same commit, by running it:
   swap and looks like a bug. Re-run it with `Male`/`Female` and `Dam x Copper Creek Buck` resolves
   `sire=Copper Creek Buck`, `dam=Dam`, `sexResolvedOrder: true`.
 
-### Rescan at `5a0dae26`: the claim rule held; the code save lost data
+### Rescan at `95f745ca`: the claim rule held, and the code save lost data twice
 
-Executed on 2026-12-03 at the tip `5a0dae26`, by calling the exported functions with `npx tsx`, by
+Executed on 2026-12-03 at the tip `95f745ca`, by calling the exported functions with `npx tsx`, by
 driving the `plans:claim` CLI against throwaway plans, and by round-tripping a settings block through
-`sql.js`; the whole pass was run once more, unchanged in result, after the last sibling merge of the
-cycle. One data-loss defect was found and fixed (IMP-612). It was first measured at `33814e69`, and
-`src/domain/calendarImportSettings.ts` was byte-identical between that commit and `52ab67b7`
-(`git diff --name-only 33814e69 52ab67b7 -- <that file>` printed nothing), so the defect was live
-across the whole stretch until the fix landed in `5a0dae26`.
+`sql.js`. The whole probe set was run again, unchanged in result, at every sibling tip this pass
+merged (`52ab67b7`, `5a0dae26`, `55a5adbf`, `98481994`, `95f745ca`), so the results below describe the
+tree as it stands at the stamp. Two defects were found: a data-loss bug in the calendar-code writer
+(IMP-612) and the silent revert of its own fix by a sibling merge. The data-loss bug was first
+measured at `33814e69`, and `src/domain/calendarImportSettings.ts` was byte-identical between that
+commit and `52ab67b7` (`git diff --name-only 33814e69 52ab67b7 -- <that file>` printed nothing), so it
+was live across the whole stretch until the fix landed in `5a0dae26`; the revert is described below.
 
 1. **Saving a code another species owns deleted this species' own code (medium).**
    `withSpeciesCalendarCode(normalizeCalendarImportSettings({ speciesCodes: { Rabbit: 'RAB', Goat:
@@ -327,7 +329,8 @@ did not receive `GOA` either — the write deleted first and normalization then 
    contained the guard (`grep -c speciesClaimingCode` = 1, the definition only) and
    `calendarImportSettings.test.ts` was back to 10 tests: the breeding-refactor merge `f7893235` kept
    the pre-fix copy of both files, so a landed repair was undone without a conflict. Restored from
-   `5a0dae26` in this pass (both files are byte-identical to that commit now, 11 tests green) and
+   `5a0dae26` in `33bcb29b` (both files are byte-identical to that commit at the stamp, 11 tests
+   green) and
    recorded here so the next cycle knows to re-check this file after any merge that touches
    `BreedingScreen`. `verify:merge-integrity` passed throughout, because it audits only the merges
    named in its own list — widening that audit is left as a tooling item.
@@ -366,8 +369,8 @@ Re-proved at the same tip, by running it:
 - **The sibling landings' own suites** (`backupArchive`, `backupVault`, the growth-lab and
   pairing-matrix render tests) run green at this tip: 63 tests across 4 files.
 
-Full `verify:coverage` at this tip: 472 files and 4585 tests green, 89.03% statements
-(46,144/51,825), 77.33% branches (38,757/50,117), 83.86% functions (9,066/10,810), 90.89% lines
+Full `verify:coverage` at this tip: 472 files and 4585 tests green, 89.04% statements
+(46,145/51,825), 77.33% branches (38,757/50,117), 83.86% functions (9,066/10,810), 90.89% lines
 (42,718/46,998).
 
 Deferred, as product decisions: which species keeps a contested code when two saves race (the writer
