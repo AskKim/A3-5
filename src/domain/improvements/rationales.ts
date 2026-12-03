@@ -14,6 +14,26 @@
 
 import type { ImprovementRationaleMap } from './types';
 export const INVARIANT_RATIONALES: Record<string, string> = {
+  'IMP-605#src/domain/__tests__/backupArchiveGuards.test.ts#1':
+    'The size guards are the only thing between a mis-picked multi-gigabyte file and a tab that dies, and a writer that throws mid-stream must reject the archive rather than leave a half-written backup looking complete.',
+  'IMP-605#src/domain/__tests__/universalPedigreeImporterResiduals.test.ts#1':
+    'A keeper zips up what the registry sent them, which is often a zip of zips; the nested payload has to import as one table, and the photo beside it must never be counted as a second one.',
+  'IMP-605#src/engine/__tests__/archiveAndCsvUtilsRefusals.test.ts#1':
+    'The entry ceiling is the memory guard that stops a zip bomb before it inflates, so both the exact limit and one past it are pinned, plus a nested archive that unpacks past it is refused by the reader itself.',
+  'IMP-605#src/engine/storage/__tests__/sqliteWasmStorageAdapterBranches.test.ts#1':
+    'The adapter has to refuse a byte array that is not a database before handing it to SQLite, and its filters, transactions and reopen path are what a restore from a backup relies on.',
+  'IMP-605#src/storage/__tests__/crashLoggerCorruptState.test.ts#1':
+    'A crash log is read after things already went wrong, so the config, ring, heartbeat and emergency trace are exercised in their damaged shapes, which is exactly the state a support reader will find them in.',
+  'IMP-605#src/storage/__tests__/crashLoggerPressure.test.ts#1':
+    'The memory watchdog is the one part of the crash log that runs unattended every thirty seconds; a band change must speak, a repeat inside the cooldown must not, and the clearing line is what closes the episode in the log.',
+  'IMP-605#src/storage/__tests__/localSyncChannelsFolderPush.test.ts#1':
+    'Background offload must never open a permission prompt or write into a half-connected folder, so every decline reason is pinned alongside the successful archive write and the plain download fallback.',
+  'IMP-605#src/storage/__tests__/localSyncChannelsResiduals.test.ts#1':
+    'Dropping outbox work is only safe when a delta file already carried it, so the cap is asserted from both sides: keep everything unexported, trim only what a peer already has.',
+  'IMP-605#src/utils/__tests__/canvasUtilsBranches.test.ts#1':
+    'Every photo the keeper adds goes through these helpers, so the clamps, the no-canvas fallback, the decode failure and the released-canvas throw are all pairs the UI has to survive without losing the picture.',
+  'IMP-605#src/utils/__tests__/useVirtualWindowBranches.test.ts#1':
+    'The window is what decides which rows exist in the DOM; an empty or short list, a scroll past the end and a viewport resize must all compute a window rather than render nothing or everything.',
   'IMP-001#src/App.tsx#1':
     'Global dismissible/snoozable reminder banner alerts breeders when real edits are unbacked.',
   'IMP-001#src/components/ImportExportHubScreen.tsx#1':
@@ -3947,26 +3967,6 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The fixture now carries the branch every real claim has, so the tests exercise the shape the CLI writes instead of one no chat ever produces.',
   'IMP-604#src/domain/planClaims.ts#1':
     'The check lives on the label shape rather than on the optional kind, because `kind` is written by whoever writes the file — a rule that only applies when the claim volunteers is not a rule.',
-  'IMP-605#src/domain/__tests__/backupArchiveGuards.test.ts#1':
-    'The size guards are the only thing between a mis-picked multi-gigabyte file and a tab that dies, and a writer that throws mid-stream must reject the archive rather than leave a half-written backup looking complete.',
-  'IMP-605#src/domain/__tests__/universalPedigreeImporterResiduals.test.ts#1':
-    'A keeper zips up what the registry sent them, which is often a zip of zips; the nested payload has to import as one table, and the photo beside it must never be counted as a second one.',
-  'IMP-605#src/engine/__tests__/archiveAndCsvUtilsRefusals.test.ts#1':
-    'The entry ceiling is the memory guard that stops a zip bomb before it inflates, so both the exact limit and one past it are pinned, plus a nested archive that unpacks past it is refused by the reader itself.',
-  'IMP-605#src/engine/storage/__tests__/sqliteWasmStorageAdapterBranches.test.ts#1':
-    'The adapter has to refuse a byte array that is not a database before handing it to SQLite, and its filters, transactions and reopen path are what a restore from a backup relies on.',
-  'IMP-605#src/storage/__tests__/crashLoggerCorruptState.test.ts#1':
-    'A crash log is read after things already went wrong, so the config, ring, heartbeat and emergency trace are exercised in their damaged shapes, which is exactly the state a support reader will find them in.',
-  'IMP-605#src/storage/__tests__/crashLoggerPressure.test.ts#1':
-    'The memory watchdog is the one part of the crash log that runs unattended every thirty seconds; a band change must speak, a repeat inside the cooldown must not, and the clearing line is what closes the episode in the log.',
-  'IMP-605#src/storage/__tests__/localSyncChannelsFolderPush.test.ts#1':
-    'Background offload must never open a permission prompt or write into a half-connected folder, so every decline reason is pinned alongside the successful archive write and the plain download fallback.',
-  'IMP-605#src/storage/__tests__/localSyncChannelsResiduals.test.ts#1':
-    'Dropping outbox work is only safe when a delta file already carried it, so the cap is asserted from both sides: keep everything unexported, trim only what a peer already has.',
-  'IMP-605#src/utils/__tests__/canvasUtilsBranches.test.ts#1':
-    'Every photo the keeper adds goes through these helpers, so the clamps, the no-canvas fallback, the decode failure and the released-canvas throw are all pairs the UI has to survive without losing the picture.',
-  'IMP-605#src/utils/__tests__/useVirtualWindowBranches.test.ts#1':
-    'The window is what decides which rows exist in the DOM; an empty or short list, a scroll past the end and a viewport resize must all compute a window rather than render nothing or everything.',
   'IMP-606#src/components/feed-ledger/FeedLedgerHeader.tsx#1':
     'The split leaves FeedLedgerHeader doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
   'IMP-606#src/components/feed-ledger/FeedLedgerInventoryTab.tsx#1':
