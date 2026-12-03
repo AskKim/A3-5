@@ -388,12 +388,16 @@ if (!ref) {
           ? 'the merge keeps its second parent\u2019s tree exactly while recording the first, so the branch\u2019s own work was discarded.'
           : 'the conflict resolution deleted them even though neither side had removed them.';
     const shown = unexcusedDrops.slice(0, MAX_PATHS_REPORTED);
+    // Name the parent that actually had the paths: a drop can come from either side, and a hint
+    // pinned to `^2` sends the repair at a parent that may not contain the file at all.
+    const dropSides = [...new Set(unexcusedDrops.map((rel) => (inFirst.has(rel) ? first : second)))];
+    const dropSource = dropSides.length === 1 ? dropSides[0] : `${merge}^1 or ${merge}^2`;
     problems.push(
       `merge ${merge.slice(0, 12)} dropped ${unexcusedDrops.length} path(s) the other side still had: ` +
         `${shown.join(', ')}${unexcusedDrops.length > shown.length ? `, and ${unexcusedDrops.length - shown.length} more` : ''}${named}\n` +
         `    ${subject(merge)}\n` +
         `    cause: ${cause}\n` +
-        `    restore them (\`git checkout ${merge}^2 -- <paths>\`) and merge ${ref} again; if the deletion was intended, add these exact paths to the merge\u2019s \`allowedDrops\` entry in ${CONFIG_PATH}.`
+        `    restore them (\`git checkout ${dropSource} -- <paths>\`) and merge ${ref} again; if the deletion was intended, add these exact paths to the merge\u2019s \`allowedDrops\` entry in ${CONFIG_PATH}.`
     );
   }
 
