@@ -1,0 +1,8 @@
+{
+  "id": "IMP-607",
+  "token": "1a6d1e9c-8e5f-4056-b620-6fe7dd776c0e",
+  "branch": "buffy/pedigree",
+  "claimedAt": "2026-12-03T17:38:46.637Z",
+  "baseRef": "origin/main",
+  "baseSha": "da8035196404051c044dcfbd7f68b20aa986bbd6"
+}

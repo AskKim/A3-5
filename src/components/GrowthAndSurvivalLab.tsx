@@ -169,10 +169,12 @@ export function GrowthAndSurvivalLab({
   }, [animals, weightLogCountByAnimalId]);
 
   const [selectedAnimalIds, setSelectedAnimalIds] = useState<string[]>(defaultAnimalIds);
+  const [selectionCapNotice, setSelectionCapNotice] = useState<string | null>(null);
 
   // Re-initialize cleanly when switching species
   useSpeciesReset(speciesProfile.name, () => {
     setSelectedAnimalIds(defaultAnimalIds);
+    setSelectionCapNotice(null);
     setAnimalSearch('');
     setAnimalSexFilter('all');
     setInspectedPoint(null);
@@ -234,19 +236,24 @@ export function GrowthAndSurvivalLab({
 
   const toggleAnimalSelection = (animalId: string) => {
     setInspectedPoint(null);
-    setSelectedAnimalIds((prev) => {
-      if (prev.includes(animalId)) {
-        return prev.filter((id) => id !== animalId);
-      }
-      if (prev.length >= 8) {
-        return [...prev.slice(1), animalId];
-      }
-      return [...prev, animalId];
-    });
+    if (selectedAnimalIds.includes(animalId)) {
+      setSelectionCapNotice(null);
+      setSelectedAnimalIds(selectedAnimalIds.filter((id) => id !== animalId));
+      return;
+    }
+    if (selectedAnimalIds.length >= 8) {
+      // Refuse rather than evict: dropping the oldest series re-colours every other line and
+      // changes a chart the user did not ask to change.
+      setSelectionCapNotice('Compare up to 8 animals — remove one to add another.');
+      return;
+    }
+    setSelectionCapNotice(null);
+    setSelectedAnimalIds([...selectedAnimalIds, animalId]);
   };
 
   const applyPresetSelection = (preset: 'multi' | 'juniors' | 'littermates' | 'clear') => {
     setInspectedPoint(null);
+    setSelectionCapNotice(null);
     if (preset === 'clear') {
       setSelectedAnimalIds([]);
       return;
@@ -553,6 +560,12 @@ export function GrowthAndSurvivalLab({
                   </button>
                 )}
               </div>
+
+              {selectionCapNotice && (
+                <p role="status" className="text-[11px] text-[var(--workspace-terracotta)]">
+                  {selectionCapNotice}
+                </p>
+              )}
 
               {/* Quick selection presets */}
               <div className="flex flex-wrap gap-1.5">

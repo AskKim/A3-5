@@ -1,0 +1,8 @@
+{
+  "id": "IMP-608",
+  "token": "ae70efdc-1588-401b-b4be-c70c2932c864",
+  "branch": "buffy/breeding",
+  "claimedAt": "2026-12-03T17:45:00.000Z",
+  "baseRef": "FETCH_HEAD",
+  "baseSha": "bfd831b99ac2d37b91aa4b44e486fef1798ba37a"
+}

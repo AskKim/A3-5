@@ -743,7 +743,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'SQLite persistence schema and adapter methods must store and hydrate feed batches and intake allocations.',
   'IMP-044#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose species-isolated feed ledger mutations, cage stock sync, and idle biosecurity auto-purge.',
-  'IMP-044#src/components/FeedLedgerScreen.tsx#1':
+  'IMP-044#src/components/feed-ledger/useFeedLedgerBindings.tsx#1':
     'FeedLedgerScreen must provide purchase/OCR scanning, intake allocations, lot traceability, and offline manufacturer contacts.',
   'IMP-045#src/domain/importers/pdfScanExtractor.ts#1':
     'Pure TS offline PDF vector text (`BT...ET`) and embedded `/DCTDecode` JPEG extractor must remain zero-DOM.',
@@ -2589,7 +2589,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The launcher must stop asking a runner to hand-edit the state, or it reintroduces the gap the writer closed.',
   'IMP-325#src/storage/localSyncChannels.ts#1':
     'A `getAll()` back into any of the three reads restores the peak the memory audit reported.',
-  'IMP-325#src/components/FeedLedgerScreen.tsx#1':
+  'IMP-325#src/components/feed-ledger/useFeedLedgerBindings.tsx#1':
     'The copy toast must keep its timer in a ref and clear it, or a fast navigation leaves the entry id retained.',
   'IMP-326#vitest.config.ts#1':
     'The trial result has to survive next to the setting, or the next agent re-runs the same 126-second experiment and ships 16 red files.',
@@ -3948,4 +3948,22 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The verification code must stay derived from the fingerprints the handshake used, which is what makes a substituted pairing code show different strings on the two devices.',
   'IMP-599#src/components/SchedulerGantt.tsx#1':
     'A derivation nobody displays protects nothing: the code has to be on screen beside the pairing controls for the two humans to compare.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerHeader.tsx#1':
+    'The header owns the recall banner and the KPI strip, so a flagged lot has to stay visible at the top of the ledger before any tab is opened.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerInventoryTab.tsx#1':
+    'The search field and the tag-photo lifecycle line live in the inventory tab; keeping both proves filtering and the purge status are still reachable where the owner looks for them.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerAllocationsTab.tsx#1':
+    'The cage-feed sync option belongs to the allocation form: dropping it would silently stop allocations from updating a pen\'s feed level.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerBiosecurityTab.tsx#1':
+    'The purge policy and the lot traceability lookup are the biosecurity tab: both tokens pin the section that turns a recalled lot into an action.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerBatchModal.tsx#1':
+    'The batch modal takes the brand input ref and the OCR capture, so the focus trap and the pre-compression scan stay wired to the dialog they belong to.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerTagPhotoLightbox.tsx#1':
+    'The lightbox keeps the dialog ref: a photo viewer without the accessible dialog wiring loses focus trapping and escape handling.',
+  'IMP-606#src/components/feed-ledger/feedLedgerTypes.ts#1':
+    'The props interface and the batch draft builder are the contract every panel picks its slice from; the empty draft is what a new purchase starts as.',
+  'IMP-606#src/components/feed-ledger/useFeedLedgerBindings.tsx#1':
+    'The bindings hook is the only place state lives: the copy-toast timer ref must stay cleared there or a fast navigation keeps a phone entry selected.',
+  'IMP-606#src/components/FeedLedgerScreen.tsx#1':
+    'The shell must import the panels and call the one hook, so the screen cannot quietly grow markup again.',
 };
