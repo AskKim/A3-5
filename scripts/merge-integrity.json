@@ -44,6 +44,10 @@
     {
       "merge": "11942636982250887ab309c788b6814347f8c900",
       "reason": "This branch's re-merge kept its own tree while recording main and dropped 1 path(s) (src/app/__tests__/hiddenAuditBuild.test.ts); restored in a later commit on this branch."
+    },
+    {
+      "merge": "549ce46c0db2a9e6e49dd96e7c17e328f6317515",
+      "reason": "This merge carries main's intended retirement of the superseded hidden-audit build test (57d3a16): the other side deleted the file deliberately, and its replacement devHmrClientStub.test.ts is pinned in mustExist."
     }
   ]
 }
