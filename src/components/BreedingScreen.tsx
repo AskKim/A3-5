@@ -190,6 +190,22 @@ export function BreedingScreen({
 
   const [sireId, setSireId] = useState<string>(males[0]?.id || '');
   const [damId, setDamId] = useState<string>(females[0]?.id || '');
+  // A parent picked while "Include Archived" was on stays selected (and labelled) after the
+  // toggle goes off. Dropping it would silently re-point the form at a different animal.
+  const archivedSireSelection = useMemo(
+    () =>
+      animals.find(
+        (a) => a.id === sireId && a.sex === 'Male' && !males.some((m) => m.id === a.id)
+      ) ?? null,
+    [animals, males, sireId]
+  );
+  const archivedDamSelection = useMemo(
+    () =>
+      animals.find(
+        (a) => a.id === damId && a.sex === 'Female' && !females.some((f) => f.id === a.id)
+      ) ?? null,
+    [animals, females, damId]
+  );
   const [quickAddSire, setQuickAddSire] = useState<boolean>(males.length === 0);
   const [quickSireName, setQuickSireName] = useState<string>('');
   const [quickAddDam, setQuickAddDam] = useState<boolean>(females.length === 0);
@@ -204,19 +220,19 @@ export function BreedingScreen({
 
   // Keep selected Sire & Dam synchronized whenever user switches active species or toggles Include Archived
   useEffect(() => {
-    if (!males.some((m) => m.id === sireId)) {
+    if (!males.some((m) => m.id === sireId) && !archivedSireSelection) {
       setSireId(males[0]?.id || '');
     }
     if (males.length === 0) {
       setQuickAddSire(true);
     }
-    if (!females.some((f) => f.id === damId)) {
+    if (!females.some((f) => f.id === damId) && !archivedDamSelection) {
       setDamId(females[0]?.id || '');
     }
     if (females.length === 0) {
       setQuickAddDam(true);
     }
-  }, [males, females, sireId, damId]);
+  }, [males, females, sireId, damId, archivedSireSelection, archivedDamSelection]);
 
   useSpeciesReset(speciesProfile.name, () => {
     setQuickAddSire(males.length === 0);
@@ -781,6 +797,11 @@ export function BreedingScreen({
                     onChange={(e) => setSireId(e.target.value)}
                     className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
                   >
+                    {archivedSireSelection && (
+                      <option value={archivedSireSelection.id}>
+                        {archivedSireSelection.name} ({archivedSireSelection.tattoo}) [Archived]
+                      </option>
+                    )}
                     {males.map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.name} ({m.tattoo})
@@ -843,6 +864,11 @@ export function BreedingScreen({
                     onChange={(e) => setDamId(e.target.value)}
                     className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
                   >
+                    {archivedDamSelection && (
+                      <option value={archivedDamSelection.id}>
+                        {archivedDamSelection.name} ({archivedDamSelection.tattoo}) [Archived]
+                      </option>
+                    )}
                     {females.map((f) => (
                       <option key={f.id} value={f.id}>
                         {f.name} ({f.tattoo})

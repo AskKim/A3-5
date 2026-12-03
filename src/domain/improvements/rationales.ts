@@ -2025,7 +2025,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-203#scripts/verify-android.ts#1':
     'The permission footprint is a literal allowlist, so the parked lock can only add USE_BIOMETRIC by editing this list deliberately — a manifest permission added without that edit fails the gate instead of shipping silently.',
   'IMP-204#src/storage/__tests__/quotaRecovery.test.ts#1':
-    'These four cases are the decisions this suite exists to protect — which cleanup a failed write triggers, that a non-primary write leaves the fallback alone, that a non-quota abort is not retried, and that a never-granted lock still lets the write through. Deleting or renaming one would drop the proof while the suite still passed.',
+    'These four cases are the decisions this suite exists to protect — which cleanup a failed write triggers (the fallback mirror survives the purge and is deleted only after the retry commits, so a second failure still has a copy), that a non-primary write leaves the fallback alone, that a non-quota abort is not retried, and that a never-granted lock still lets the write through. Deleting or renaming one would drop the proof while the suite still passed.',
   'IMP-205#src/storage/webSqliteSchema.ts#1':
     'The matrix builds its fixtures from these two exports; without them the test would have to duplicate the ALTER list, and a new migration column could ship without the suite seeing it.',
   'IMP-205#src/storage/__tests__/schemaMigrations.test.ts#1':
