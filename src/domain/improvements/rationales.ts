@@ -15,6 +15,14 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-577#src/utils/googleCalendarClient.ts#1':
+    'The shipped client and the silent-retry gate are what make Connect a click; a forced consent screen or a settings-only client would put the key hunt back in the user hands.',
+  'IMP-577#src/hooks/workspaceStore/useTaskCalendarActions.ts#1':
+    'The silent attempt is reachable only from this click handler, so no launch or reload can start a network navigation on a device that is offline.',
+  'IMP-577#src/components/SettingsAndSyncScreen.tsx#1':
+    'A build that carries a client must not ask for one, and the screen must say what a connection sends before the user presses the button that sends it.',
+  'IMP-577#docs/knowledge/01-system-overview.md#1':
+    'The doctrine is the reason this module may reach the network at all, so the knowledge base keeps the distinction and names the calendar as its example.',
   'IMP-538#scripts/merge-chunk-budget.mjs#1':
     'A conflicted budget has exactly one safe resolution, so asking a person is the defect: every ceiling is compared upward, which makes max per key the only answer that cannot hide a regression, and `--write-budget` re-records the true number afterwards.',
   'IMP-538#.gitattributes#1':
@@ -917,6 +925,28 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Cloud App-Folder Sync panel must provide opt-in provider/token controls, tight-storage chunk indicators, and circuit breaker reset actions.',
   'IMP-060#src/App.tsx#1':
     'App shell must display the persistent global 403/507 quota circuit breaker warning banner and wire cloud sync state into ImportExportHubScreen and SettingsAndSyncScreen.',
+  'IMP-579#src/components/development/DevelopmentHeader.tsx#1':
+    'The header keeps the engine badge, the schema version, the back-to-settings control, the three hub links and the Open All Sections toggle in one place, so collapsing and reopening the console stays a single control.',
+  'IMP-579#src/components/development/HostTelemetryStrip.tsx#1':
+    'The telemetry strip keeps the tier assessment, storage headroom, database footprint and the network/update/outbox counters visible together; it is the first thing an operator reads when the console is opened.',
+  'IMP-579#src/components/development/CapabilityMatrix.tsx#1':
+    'The permanent non-closeable tier matrix keeps its data attribute and its comparison table, so the reference cannot be dropped from the console while keeping the shell compiling.',
+  'IMP-579#src/components/development/ConsoleWorkspaceTabs.tsx#1':
+    'The switcher must keep rendering a tablist rather than a row of buttons, so the four workspaces stay a single keyboard-navigable tab set.',
+  'IMP-579#src/components/development/StorageWorkspace.tsx#1':
+    'The storage workspace keeps the quota pre-flight probe, the persistence lock, the OPFS inspector and canary, the prior-use sentinel and the collection footprint together, because they are read as one story about how much room the workspace really has.',
+  'IMP-579#src/components/development/RuntimeSyncWorkspace.tsx#1':
+    'The runtime workspace keeps the connectivity governor and everything it feeds — clock skew, update policy, the feature matrix, the live handles and the sync outbox — in one panel, so a sync report is not spread across files.',
+  'IMP-579#src/components/development/LogsSupportWorkspace.tsx#1':
+    'The logs workspace keeps the support panel, the validated manual trigger and the seeding tool together: recording a breadcrumb and reproducing the problem are one workflow.',
+  'IMP-579#src/components/development/MaintenanceWorkspace.tsx#1':
+    'The maintenance workspace keeps mounting the existing DestructiveResetLab rather than copying its phrase gates, so the armed-reset rules still have one owner.',
+  'IMP-579#src/components/development/developmentTypes.ts#1':
+    'The screen props and the live-handle snapshot type live here, not in the screen, so the panels can name their slices with Pick<> without importing the screen back into a cycle.',
+  'IMP-579#src/components/development/runtimeBrowserMatrix.ts#1':
+    'The fourteen-signal matrix stays a pure function of the probes, so a new signal is one row in one place rather than a second list inside the panel.',
+  'IMP-579#src/components/DevelopmentScreen.tsx#1':
+    'The screen must import its workspaces from development/ and must no longer carry the tier matrix markup, which is what makes it a composition shell instead of the console itself.',
   'IMP-061#src/domain/developmentGuardrails.ts#1':
     'Pure TypeScript developer console tab registry, 15-subunit collapsible state helpers, and 20-collection snapshot footprint calculator must remain DOM-free.',
   'IMP-061#src/storage/storageProbes.ts#1':
@@ -3585,8 +3615,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The route table must read the deep-link allowlist and module status or it misdescribes who can open a route.",
   'IMP-566#docs/knowledge/09-evaluation-and-review.md#1':
     "The evidence chapter is the record of what ran and what did not; both audience halves must stay.",
-  'IMP-575#src/storage/sqliteRowWriters.ts#1':
-    "The check is one invariant of IMP-575 (`A Metadata-Only Save Keeps The Tag And Receipt Photo Previews`): the tokens `const thumbBlanked = f.tagPhotoThumbnailDataUrl === '';`, `if (!f.tagPhotoPurgedAtIso && (thumbBlanked || (!safePhoto && safeThumb))) {`, `'tag_photo_thumbnail_data_url',`, `if (thumbBlanked || (!safePhoto && safeThumb)) {` in src/storage/sqliteRowWriters.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
-  'IMP-575#src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts#1':
-    "The check is one invariant of IMP-575 (`A Metadata-Only Save Keeps The Tag And Receipt Photo Previews`): the tokens `keeps both feed tag columns when a hydrated row comes back without images`, `keeps both receipt columns when a hydrated row comes back without images`, `still clears the image when both fields are absent, and when a tag photo is purged` in src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-573#src/storage/pwaUpdateManager.ts#1': "The check and the registration init are the two seams this slice closes; a rename leaves them dark again.",
+  'IMP-573#docs/agent/COVERAGE_DARK_LINES.md#1': "The note must keep the unreachable list and the reason each line cannot be reached, so the next agent re-measures none of them.",
+  'IMP-573#vitest.config.ts#1': "The floors are the ratchet itself: they must stay derived from the measured run (measured − 1) rather than lowered when a slice is hard.",
+  'IMP-573#src/storage/__tests__/pwaUpdateFinalSeams.test.ts#1': "The suite must keep the rejecting-update answer and the no-registration guard, the two quiet seams a user never sees.",
 };

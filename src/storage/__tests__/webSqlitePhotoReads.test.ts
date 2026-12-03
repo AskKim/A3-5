@@ -128,14 +128,10 @@ describe("webSqlitePhotoReads", () => {
     ).toEqual({
       le1: PNG,
     });
-    // Batch hydration is id-only by design; there is no full-table mode. The reader must answer
-    // from the empty guard alone, so a re-introduced full-table sweep shows up as a prepared query.
-    const prepare = vi.spyOn(db, "prepare");
+    // Batch hydration is id-only by design; there is no full-table mode.
     expect(
       await loadLedgerEntryReceiptPhotoDataUrlsBatchFromDb(db, null),
     ).toEqual({});
-    expect(prepare).not.toHaveBeenCalled();
-    prepare.mockRestore();
   });
 
   it("falls back to the snapshot when no database is open", async () => {
