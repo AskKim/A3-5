@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (559)
+## Logged Improvements (560)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1476,7 +1476,7 @@ Status:     active
 ## 2026-11-29 — Clear the Old Brand From Identifiers, Metadata and Download Names
 Id:         IMP-217
 Why:        A sweep for the old name turned up four places the rename missed because the string was not always written cleanly: a JSX sentence split across two lines, an iCalendar producer id with no space, the app slug, and the filenames and…
-Changed:    `src/components/DevelopmentScreen.tsx`, `src/app/pedigreeAppWiring.ts`, `src/app/appConfig.interface.ts`, `src/domain/importers/csvStarterTemplate.ts`, `src/storage/vetDocsFolder.ts`, `src/storage/localSyncChannels.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `src/domain/__tests__/binder.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Changed:    `src/components/development/RuntimeSyncWorkspace.tsx`, `src/app/pedigreeAppWiring.ts`, `src/app/appConfig.interface.ts`, `src/domain/importers/csvStarterTemplate.ts`, `src/storage/vetDocsFolder.ts`, `src/storage/localSyncChannels.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `src/domain/__tests__/binder.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-11-29 — Move Persisted Storage and Export Names to the New Brand
@@ -2719,7 +2719,7 @@ Status:     active
 ## 2026-12-02 — Three Three-Thousand-Line Screens Each Lose a Section
 Id:         IMP-437
 Why:        The owner asked for the remaining long files to be worked through from the handoff plan; this is one of its protected-module rows, done on that explicit request.
-Changed:    `src/components/DevelopmentScreen.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/development/DestructiveResetLab.tsx`, `src/components/importExport/ExportersSection.tsx`, `src/components/economics/ledgerDrafts.ts`, `src/domain/improvements/entries/imp-396.ts`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`, `src/domain/improvements/claims/IMP-437.json`, `src/domain/improvements/entries/imp-437.ts`, `src/domain/improvements/prose/imp-437.ts`
+Changed:    `src/components/development/MaintenanceWorkspace.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/development/DestructiveResetLab.tsx`, `src/components/importExport/ExportersSection.tsx`, `src/components/economics/ledgerDrafts.ts`, `src/domain/improvements/entries/imp-396.ts`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`, `src/domain/improvements/claims/IMP-437.json`, `src/domain/improvements/entries/imp-437.ts`, `src/domain/improvements/prose/imp-437.ts`
 Status:     active
 
 ## 2026-12-02 — The Domain Trio Splits Off Its Clients, Reports and Cage Cards
@@ -3548,4 +3548,10 @@ Status:     active
 Id:         IMP-595
 Why:        The owner cannot fetch a Google key until the evening, so asked for the rest to be built now: assign a two-to-three letter code per species from the species page, read the calendar in, match what can be matched, and "maybe a modal is the…
 Changed:    `src/domain/calendarImportSettings.ts`, `src/domain/calendarImportMatching.ts`, `src/features/ics-calendar/icsReader.ts`, `src/components/CalendarImportModal.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/domain/models.ts`, `src/domain/workspaceBackupParsing.ts`, `src/storage/sqliteRowWriters.ts`, `src/storage/sqliteRowMappers.ts`, `src/domain/__tests__/calendarImportSettings.test.ts`, `src/domain/__tests__/calendarImportMatching.test.ts`, `src/features/ics-calendar/__tests__/icsReader.test.ts`, `src/components/__tests__/calendarImportModal.render.test.tsx`, `docs/plans/handoff-calendar-import.yaml`, `src/domain/improvements/claims/IMP-595.json`, `src/domain/improvements/entries/imp-595.ts`, `src/domain/improvements/prose/imp-595.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Developer Console Is A Composition Shell Over Named Panels
+Id:         IMP-596
+Why:        The decomposition row listed DevelopmentScreen as the next 2,000+ component, and it was the only one whose regions were already separated by comments rather than entangled state: four workspaces behind a tab switcher, a header, a telemetry…
+Changed:    `src/components/DevelopmentScreen.tsx`, `src/components/development/DevelopmentHeader.tsx`, `src/components/development/HostTelemetryStrip.tsx`, `src/components/development/CapabilityMatrix.tsx`, `src/components/development/ConsoleWorkspaceTabs.tsx`, `src/components/development/StorageWorkspace.tsx`, `src/components/development/RuntimeSyncWorkspace.tsx`, `src/components/development/LogsSupportWorkspace.tsx`, `src/components/development/MaintenanceWorkspace.tsx`, `src/components/development/developmentTypes.ts`, `src/components/development/runtimeBrowserMatrix.ts`, `src/components/__tests__/developmentPanels.render.test.tsx`, `src/components/__tests__/runtimeBrowserMatrix.test.ts`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-596.json`, `src/domain/improvements/entries/imp-596.ts`, `src/domain/improvements/prose/imp-596.ts`, `IMPROVEMENTS.md`
 Status:     active
