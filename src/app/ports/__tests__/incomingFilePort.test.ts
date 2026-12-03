@@ -16,6 +16,7 @@ import {
   getIncomingFilePort,
   installWebFileLaunchConsumer,
   nativeIncomingFilePort,
+  readNativeIncomingFileBytes,
   resetIncomingFilePort,
   setIncomingFilePort,
   webIncomingFilePort,
@@ -321,5 +322,59 @@ describe('web file launch port', () => {
         message: 'An incoming file could not be decoded and was dropped',
       })
     );
+  });
+});
+
+describe('native incoming file size ceiling', () => {
+  const encoded = 'YWJj'; // "abc" — three bytes, four base64 characters
+  const envelope = (extra: Record<string, unknown> = {}) => ({
+    filename: 'herd.json',
+    mimeType: 'application/json',
+    source: 'share' as const,
+    base64Data: encoded,
+    ...extra,
+  });
+
+  it('decodes a payload exactly at the ceiling', () => {
+    const bytes = readNativeIncomingFileBytes(envelope(), encoded.length);
+
+    expect(bytes && Array.from(bytes)).toEqual([97, 98, 99]);
+  });
+
+  it('refuses an over-limit payload before the decoder runs', () => {
+    const atobSpy = vi.fn(() => 'abcd');
+    vi.stubGlobal('atob', atobSpy);
+
+    const bytes = readNativeIncomingFileBytes(
+      envelope({ base64Data: 'YWJjZA==' }),
+      encoded.length
+    );
+
+    expect(bytes).toBeNull();
+    expect(atobSpy).not.toHaveBeenCalled();
+    expect(logDiagnosticEventMock).toHaveBeenCalledWith(
+      expect.objectContaining({ level: 'warn', message: expect.stringContaining('larger than the import limit') })
+    );
+  });
+
+  it('refuses an oversized declared payload without decoding anything', () => {
+    const atobSpy = vi.fn(() => 'abcd');
+    vi.stubGlobal('atob', atobSpy);
+
+    const bytes = readNativeIncomingFileBytes(
+      envelope({ base64Data: 'YWJjZA==', sizeBytes: 1_000_000_000_000 }),
+      encoded.length
+    );
+
+    expect(bytes).toBeNull();
+    expect(atobSpy).not.toHaveBeenCalled();
+  });
+
+  it('uses the bridge ceiling by default for the real port', () => {
+    const atobSpy = vi.fn(() => 'abc');
+    vi.stubGlobal('atob', atobSpy);
+
+    expect(nativeIncomingFilePort.readBytes(envelope())).toEqual(new Uint8Array([97, 98, 99]));
+    expect(atobSpy).toHaveBeenCalledTimes(1);
   });
 });
