@@ -330,13 +330,20 @@ if (!ref) {
     if (wholeCopyOf !== null) {
       const kept = wholeCopyOf === first ? second : first;
       otherSide = kept;
-      liveOverwrites = git(['diff', '--name-only', '--diff-filter=M', kept, merge])
-        .out.split('\n')
-        .filter((rel) => rel && !ignorePrefixes.some((prefix) => rel.startsWith(prefix)))
+      // A whole-tree copy can only lose what the kept side changed since the merge base: a path the
+      // kept side never touched cannot be missing from the merge, and an exempt render is rebuilt on
+      // purpose. Without this, merging a `main` whose only new commit is a regenerated document reads
+      // as a whole-tree copy that discarded the branch's own edits.
+      const keptChanged = base
+        ? git(['diff', '--name-only', '--no-renames', base, kept]).out.split('\n').filter(Boolean)
+        : git(['diff', '--name-only', '--diff-filter=M', kept, merge]).out.split('\n').filter(Boolean);
+      liveOverwrites = keptChanged
+        .filter((rel) => !ignorePrefixes.some((prefix) => rel.startsWith(prefix)) && !exempt(rel))
         .filter((rel) => {
           const merged = git(['rev-parse', '--verify', '--quiet', `${merge}:${rel}`]).out;
           const current = git(['rev-parse', '--verify', '--quiet', `${ref}:${rel}`]).out;
-          return merged !== '' && merged === current;
+          const keptBlob = git(['rev-parse', '--verify', '--quiet', `${kept}:${rel}`]).out;
+          return merged !== '' && merged === current && merged !== keptBlob;
         });
       unexcusedOverwrites = liveOverwrites.filter((rel) => !excused.has(rel));
     }
