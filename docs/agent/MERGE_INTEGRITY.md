@@ -102,12 +102,19 @@ of passing silently; CI still runs leg 1.
 
 ### Repairing a drop
 
+Read the parent the gate names rather than assuming `^2`: a drop can come from either side, so it
+prints `^1` when only the first parent had the paths, `^2` when only the second did, and `^1 or ^2`
+when the paths are split across both.
+
 ```bash
-git checkout <merge>^2 -- <paths>     # take the versions the dropped side still had
+git checkout <merge>^1 -- <paths>     # or the parent the gate named
 npm run verify:merge-integrity
 ```
 
-Then merge `origin/main` again and land. If the deletion was intended — a real removal, not a merge
+Commit the restore before re-running: the gate reads the committed ref, so an uncommitted restore
+still reports. A per-file revert (leg 4) is repaired from that same parent — the path is in the tree
+in the wrong version, so the checkout overwrites it and the finding clears. Then merge `origin/main`
+again and land. If the deletion was intended — a real removal, not a merge
 accident — add the merge to `allowedDrops` in `scripts/merge-integrity.json` with that path in its
 `paths` array and the reason it went. Adding a merge never excuses the rest of it: every other path
 it drops, and every file it still leaves in the overwritten version, keeps failing until it is

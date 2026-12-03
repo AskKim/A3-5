@@ -228,7 +228,7 @@ for (const rel of options.config.mustExist) {
   if (fs.existsSync(path.join(activeRoot, rel))) continue;
   problems.push(
     `restored path is missing from the tree: ${rel}\n` +
-      `    a landing merge dropped it again; restore it with \`git checkout <merge>^2 -- ${rel}\``
+      `    a landing merge dropped it again; find that merge with \`git log --full-history --all -- ${rel}\` and restore the file from the parent that still has it`
   );
 }
 
