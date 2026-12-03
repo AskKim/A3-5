@@ -24,6 +24,7 @@ only together with the pointer to it in the always-loaded file.
 | [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) | Claim lifetimes, parent/child claims, labels, `verify:plans` and the improvement-claim pair. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting hard stops and the blocked-check remedy format. |
 | [`IOS_STORAGE_ROUTING.md`](./IOS_STORAGE_ROUTING.md) | WebKit eviction, the mandatory native-SQLite bridge route and desktop-shell parity. |
+| [`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) | The browser / Android WebView / Apple / desktop shells and the `@engine/bridge/*` contract each one implements. |
 | [`FULL_SWEEP_PHASES.md`](./FULL_SWEEP_PHASES.md) | The repo-inventory (Phase 2) and live-agent-environment (Phase 3) tables behind the full sweep. |
 | [`SANDBOX_GIT_REFS.md`](./SANDBOX_GIT_REFS.md) | **Temporary:** the sandbox bare repo has no `remote.origin.fetch`, its config is regenerated on restore, and the one-off refspec fetch is how to get `origin/main`. Delete once provisioning fixes it. |
 | [`SILENT_CATCH_REASONS.md`](./SILENT_CATCH_REASONS.md) | The durable classification of silent `catch` clauses, so a later sweep starts from written reasons. |
