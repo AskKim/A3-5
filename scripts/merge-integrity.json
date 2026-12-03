@@ -44,5 +44,13 @@
     "^src/domain/improvements/(entries|prose)/(index\\.ts|README\\.md)$",
     "^scripts/chunk-budget\\.json$"
   ],
-  "allowedDrops": []
+  "allowedDrops": [
+    {
+      "merge": "4b358f6a3d00ac9dc877eb390e393fd868e2106b",
+      "paths": [
+        "src/domain/improvements/entries/imp-589.ts"
+      ],
+      "reason": "The kept copy is the intended content: the other parent still pinned the fixture token `stubBins`, while main's repaired fixture renamed it to `stubBin`. The merge keeps the corrected token (the tree's registry check passes with `stubBin` and fails with `stubBins`), so restoring that parent would reintroduce a stale invariant the same run had just corrected."
+    }
+  ]
 }
