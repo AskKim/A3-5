@@ -46,6 +46,8 @@ interface AllowedDrop {
 interface MergeIntegrityConfig {
   cutoff: string;
   mustExist: string[];
+  /** Paths whose deletion is a lifecycle event, not a lost landing (plans die with their run). */
+  ignorePathPrefixes?: string[];
   allowedDrops: AllowedDrop[];
 }
 
@@ -129,6 +131,7 @@ if (!ref) {
     .out.split('\n')
     .filter(Boolean);
   const allowed = new Map(config.allowedDrops.map((entry) => [entry.merge, entry.reason]));
+  const ignorePrefixes = config.ignorePathPrefixes ?? [];
   const usedAllowed = new Set<string>();
 
   for (const merge of merges) {
@@ -138,7 +141,7 @@ if (!ref) {
     const base = git(['merge-base', first, second]).out.split('\n')[0];
     const candidates = [
       ...new Set([...deletedPaths(merge, first), ...deletedPaths(merge, second)]),
-    ];
+    ].filter((rel) => !ignorePrefixes.some((prefix) => rel.startsWith(prefix)));
     if (candidates.length === 0) continue;
 
     const inFirst = presentPaths(first, candidates);

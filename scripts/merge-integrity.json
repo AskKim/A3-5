@@ -9,5 +9,8 @@
     "src/domain/improvements/entries/imp-580.ts",
     "src/domain/improvements/prose/imp-580.ts"
   ],
+  "ignorePathPrefixes": [
+    "docs/plans/"
+  ],
   "allowedDrops": []
 }

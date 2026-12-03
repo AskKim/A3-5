@@ -57,9 +57,10 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
    landing that drops one again.
 2. **The merges.** Every merge reachable from `origin/main` (else `FETCH_HEAD`, else `HEAD`) but not
    from `cutoff` is audited. A path the merge deleted is a drop when both parents had it, or when
-   one parent added it after the merge base. A path absent from the merge base was deleted on
-   purpose by one side, so it is not a drop. The failure names the merge, the paths, and whether the
-   tree was a whole-parent copy.
+   one parent added it after the merge base. A path absent from the merge base was deleted on purpose by one side, so it is not a drop. The failure names the merge, the paths, and whether the
+   tree was a whole-parent copy. `ignorePathPrefixes` keeps the plan files under `docs/plans/` out of
+   leg 2: a finished plan is deleted in the run that finishes it, so a merge carrying that deletion
+   is the plan lifecycle, not a lost landing.
 
 Leg 2 needs real history. A shallow clone prints a `SKIP` line naming the shallow checkout instead
 of passing silently; CI still runs leg 1.

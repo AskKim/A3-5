@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (544)
+## Logged Improvements (547)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3458,4 +3458,22 @@ Status:     active
 Id:         IMP-580
 Why:        Make the vendored-payload audit prove provenance as well as bytes, so swapping a file for an older upstream version is a failing gate rather than a valid hash.
 Changed:    `scripts/hidden-payload-manifest.ts`, `scripts/hidden-payload-manifest.json`, `scripts/verify-module-hidability.ts`, `src/app/__tests__/hiddenPayloadManifest.test.ts`, `scripts/knowledge-base.ts`, `THIRD_PARTY_NOTICES.md`, `KNOWLEDGE_BASE.md`, `src/domain/improvements/entries/imp-580.ts`, `src/domain/improvements/prose/imp-580.ts`, `src/domain/improvements/claims/IMP-580.json`
+Status:     active
+
+## 2026-12-02 — The Claim Gates Read The Newest Fetched Ref, Not A Frozen origin/main
+Id:         IMP-581
+Why:        A tool that measures sync state against a ref it never fetched into reports the opposite of the truth on the one checkout that needs it most, and the false answer looks exactly like a real gate failure.…
+Changed:    `scripts/registry-entries.ts`, `scripts/improvement-id.ts`, `scripts/README.md`, `src/domain/improvements/claims/IMP-581.json`, `src/domain/improvements/entries/imp-581.ts`, `src/domain/improvements/prose/imp-581.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — The Pedigree Workbench, Settings Hub And Remaining Engine Seams Are Tested
+Id:         IMP-582
+Why:        A slice picked by measurement, not by the request’s premise: the report ranks PedigreeScreen (161 dark lines) and SettingsAndSyncScreen (160) first, then pdfDocumentExtractor (114), opfsStream (102) and dataHealthCheck (101), with…
+Changed:    `src/components/__tests__/pedigreeScreenModes.render.test.tsx`, `src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx`, `src/engine/primitives/__tests__/pdfDocumentExtractor.test.ts`, `src/engine/storage/__tests__/opfsStream.test.ts`, `src/domain/__tests__/dataHealthCheck.test.ts`, `src/storage/__tests__/feedTagOcr.test.ts`, `docs/plans/handoff-coverage-gaps-5.yaml`, `src/domain/improvements/claims/IMP-582.json`, `src/domain/improvements/entries/imp-582.ts`, `src/domain/improvements/prose/imp-582.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — A Logical Counter Never Reverses Under A Refused Storage Write
+Id:         IMP-583
+Why:        The outbox is the list of changes another device has not seen yet. Trimming it is safe only because the counter proves the change already left the device;…
+Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/logicalCounterMonotonic.test.ts`, `src/domain/improvements/claims/IMP-583.json`, `src/domain/improvements/entries/imp-583.ts`, `src/domain/improvements/prose/imp-583.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
 Status:     active

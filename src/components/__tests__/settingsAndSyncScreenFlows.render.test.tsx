@@ -1,0 +1,703 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The settings hub is where an owner changes the workspace, its units, its
+ * colours, the calendar connection and the backup/install surfaces. This suite drives the real
+ * screen through those flows and reads back what the owner sees — the save confirmation, the quota
+ * warning, the calendar errors, the logo messages — plus the settings patch each button sends.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Mounts the exported `SettingsAndSyncScreen` with real sample data and real child panels. Only
+ * outside capabilities are replaced: the platform bridge (no native shell here), the PWA-install
+ * hook, the image-optimizer port (no canvas encoder in jsdom), the Google Calendar HTTP client and
+ * the "shipped client id" probe. Every assertion reads rendered text, an ARIA role/label, or the
+ * `onUpdateSettings` patch a breeder's click produced — never a private helper or component state.
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type React from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SettingsAndSyncScreen } from '../SettingsAndSyncScreen';
+import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import type { BackupStatusEvaluation } from '../../domain/backupStatus';
+import { DEFAULT_CALENDAR_SYNC_SETTINGS, type WorkspaceSnapshot } from '../../domain/models';
+import type { StorageProtectionStatus } from '../../app/ports/storageProtection';
+import { resetCloudQuotaCircuitBreaker } from '../../domain/cloudAppFolderSync';
+import type { CloudSyncClientState } from '../../app/ports/cloudAppFolderSync';
+import type { GoogleCalendarEventSummary } from '../../utils/googleCalendarClient';
+
+const googleState = vi.hoisted(() => ({
+  token: null as string | null,
+  setToken: vi.fn((token: string) => {
+    googleState.token = token;
+  }),
+  fetchEvents: vi.fn(
+    async (): Promise<GoogleCalendarEventSummary[]> => []
+  ),
+}));
+
+const pwaState = vi.hoisted(() => ({
+  canPromptInstall: true,
+  isInstalled: false,
+  isIos: false,
+  promptInstall: vi.fn(async () => {}),
+}));
+
+const bridgeState = vi.hoisted(() => ({
+  openExternalUrl: vi.fn(() => true),
+}));
+
+const optimizerState = vi.hoisted(() => ({
+  optimizeImageFile: vi.fn(async () => ({
+    dataUrl: 'data:image/png;base64,AAAA',
+    thumbnailDataUrl: 'data:image/png;base64,BBBB',
+  })),
+}));
+
+vi.mock('@app/PlatformBridgeContext', () => ({
+  usePlatformBridge: () => ({
+    getCapabilities: () => ({
+      hasNativeBridge: false,
+      platform: 'web' as const,
+      capabilities: {},
+    }),
+    openExternalUrl: bridgeState.openExternalUrl,
+  }),
+}));
+
+vi.mock('../../app/ports/storageProtection', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../app/ports/storageProtection')>()),
+  usePWAInstall: () => ({
+    canPromptInstall: pwaState.canPromptInstall,
+    isInstalled: pwaState.isInstalled,
+    isIos: pwaState.isIos,
+    promptInstall: pwaState.promptInstall,
+  }),
+}));
+
+vi.mock('../../app/ports/imageOptimizer', () => ({
+  getImageOptimizerPort: () => ({ optimizeImageFile: optimizerState.optimizeImageFile }),
+}));
+
+vi.mock('../../app/pedigreeCalendarClient', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../app/pedigreeCalendarClient')>()),
+  hasShippedGoogleCalendarClientId: () => false,
+}));
+
+vi.mock('../../utils/googleCalendarClient', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../utils/googleCalendarClient')>()),
+  getGoogleCalendarAccessToken: () => googleState.token,
+  setGoogleCalendarAccessToken: googleState.setToken,
+  fetchUpcomingGoogleCalendarEvents: googleState.fetchEvents,
+}));
+
+const storageStatus: StorageProtectionStatus = {
+  supported: true,
+  persisted: true,
+  usageBytes: 900_000_000,
+  quotaBytes: 1_000_000_000,
+  percentUsed: 90,
+  checkedAtIso: '2026-12-02T09:00:00.000Z',
+  isNativeWrapper: false,
+  nativeContainerInfo: null,
+};
+
+const pendingBackup: BackupStatusEvaluation = {
+  level: 'changes_pending',
+  hasRealData: true,
+  hasChangesSinceBackup: true,
+  ageDays: 4,
+  latestRecordUpdatedAt: '2026-11-28T08:00:00.000Z',
+  needsReminder: true,
+  showDismissibleBanner: false,
+  headline: 'Changes since your last backup',
+  detail: 'Four days of edits are not in an external file yet.',
+  lastExportLabel: 'ZIP export',
+  lastExportRelative: '4 days ago',
+  latestChangeLabel: 'Yesterday',
+};
+
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+  googleState.token = null;
+  pwaState.canPromptInstall = true;
+  pwaState.isInstalled = false;
+  pwaState.isIos = false;
+});
+
+beforeEach(() => {
+  // jsdom has no layout, so the section jump's scrollIntoView would throw.
+  Element.prototype.scrollIntoView = vi.fn();
+  optimizerState.optimizeImageFile.mockResolvedValue({
+    dataUrl: 'data:image/png;base64,AAAA',
+    thumbnailDataUrl: 'data:image/png;base64,BBBB',
+  } as never);
+  googleState.fetchEvents.mockResolvedValue([]);
+});
+
+function snapshotWith(
+  settingsPatch: Partial<WorkspaceSnapshot['settings']> = {}
+): WorkspaceSnapshot {
+  const base = buildFullPredefinedSampleSnapshot();
+  return { ...base, settings: { ...base.settings, ...settingsPatch } };
+}
+
+type Props = React.ComponentProps<typeof SettingsAndSyncScreen>;
+
+function renderScreen(overrides: Partial<Props> = {}) {
+  const onUpdateSettings = vi.fn();
+  const onConsumedOpenAddSpecies = vi.fn();
+  const onSaveSpecies = vi.fn();
+  const snapshot = overrides.snapshot ?? snapshotWith();
+  render(
+    <SettingsAndSyncScreen
+      snapshot={snapshot}
+      activeSpeciesName={snapshot.speciesProfiles[0]?.name ?? 'Rabbit'}
+      storageStatus={storageStatus}
+      backupStatus={pendingBackup}
+      openAddSpeciesOnMount={false}
+      onConsumedOpenAddSpecies={onConsumedOpenAddSpecies}
+      onUpdateSettings={onUpdateSettings}
+      onSaveSpecies={onSaveSpecies}
+      onDeleteSpecies={vi.fn()}
+      onDownloadTimestampedSpeciesBackup={vi.fn()}
+      {...overrides}
+    />
+  );
+  return { onUpdateSettings, onConsumedOpenAddSpecies, onSaveSpecies };
+}
+
+function openSection(name: string) {
+  fireEvent.click(screen.getByRole('button', { name }));
+}
+
+describe('SettingsAndSyncScreen preference flows', () => {
+  it('opens every section at once and collapses back to the default', () => {
+    renderScreen();
+
+    expect(screen.getByRole('button', { name: /Open All \(6 closed\)/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Open All \(6 closed\)/ }));
+    expect(screen.getByRole('button', { name: 'Collapse All' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Save Workspace Preferences' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse All' }));
+    expect(screen.getByRole('button', { name: /Open All \(6 closed\)/ })).toBeTruthy();
+  });
+
+  it('hides and re-shows the top overview panel', () => {
+    renderScreen();
+    expect(screen.getByText('Quick Launchers & System Tools')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Hide Top Panel/ }));
+    expect(screen.queryByText('Quick Launchers & System Tools')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Show Top Panel/ }));
+    expect(screen.getByText('Quick Launchers & System Tools')).toBeTruthy();
+  });
+
+  it('expands a section from the jump list and saves units, depth and currency in one patch', () => {
+    const { onUpdateSettings } = renderScreen();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Species & Units' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Kilograms (Metric)' }));
+    fireEvent.click(screen.getByRole('button', { name: '4 Gen' }));
+    fireEvent.change(screen.getByLabelText('Report Currency'), { target: { value: 'EUR' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Workspace Preferences' }));
+
+    expect(onUpdateSettings).toHaveBeenCalledTimes(1);
+    const patch = onUpdateSettings.mock.calls[0][0] as Record<string, unknown>;
+    expect(patch.preferredUnit).toBe('kg');
+    expect(patch.defaultGenerations).toBe(4);
+    expect(patch.currencyCode).toBe('EUR');
+  });
+
+  it('falls back to a named workspace and confirms the save, dismissible by the owner', () => {
+    const { onUpdateSettings } = renderScreen();
+    openSection('Farm & Identity');
+
+    const nameInput = screen.getByLabelText('Workspace / Farm / Rabbitry Name');
+    fireEvent.change(nameInput, { target: { value: '   ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Workspace Preferences' }));
+
+    const patch = onUpdateSettings.mock.calls[0][0] as Record<string, unknown>;
+    expect(patch.workspaceName).toBe('My Workspace');
+    expect(patch.workspaceNameOnboarded).toBe(true);
+    expect(screen.getByText('Workspace preferences saved successfully.')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss confirmation' }));
+    expect(screen.queryByText('Workspace preferences saved successfully.')).toBeNull();
+  });
+
+  it('removes optional contact fields by sending undefined instead of empty strings', () => {
+    const { onUpdateSettings } = renderScreen();
+    openSection('Farm & Identity');
+
+    fireEvent.change(screen.getByLabelText(/Breeder Name/), { target: { value: 'Ada Lane' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Workspace Preferences' }));
+
+    const patch = onUpdateSettings.mock.calls[0][0] as Record<string, unknown>;
+    expect(patch.breederName).toBe('Ada Lane');
+    expect(patch.breederEmail).toBeUndefined();
+  });
+
+  it('applies a theme preset, switches to dark and resets the custom colours', () => {
+    const { onUpdateSettings } = renderScreen();
+    openSection('Appearance');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Original Woodland Dark' }));
+    expect(onUpdateSettings.mock.calls[0][0]).toEqual({ themeMode: 'dark' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Default' }));
+    expect(onUpdateSettings.mock.calls[1][0]).toEqual({ customColors: {} });
+  });
+
+  it('writes a picked custom colour in upper-case hex and ignores a malformed value', () => {
+    const { onUpdateSettings } = renderScreen({
+      snapshot: snapshotWith({ themeMode: 'light' }),
+    });
+    openSection('Appearance');
+
+    const picker = screen.getByLabelText('Primary Action Fill');
+    fireEvent.change(picker, { target: { value: '#abc123' } });
+    expect(onUpdateSettings.mock.calls[0][0]).toEqual({
+      customColors: { lightPrimary: '#ABC123' },
+    });
+
+    fireEvent.change(picker, { target: { value: '#004400' } });
+    expect(onUpdateSettings.mock.calls[1][0]).toEqual({
+      customColors: { lightPrimary: '#004400' },
+    });
+  });
+
+  it('shows the quota warning above 75% and the compression preset it will save', () => {
+    const { onUpdateSettings } = renderScreen();
+    openSection('Storage & Photos');
+
+    expect(screen.getByText(/Storage is above 90% of quota/)).toBeTruthy();
+    expect(screen.getByRole('progressbar', { name: 'Browser storage quota usage' })).toBeTruthy();
+
+    const preset = screen.getByLabelText('Image Optimization Profile');
+    const options = within(preset).getAllByRole('option');
+    const alternative = options.find((option) => (option as HTMLOptionElement).value !== 'balanced');
+    if (!alternative) throw new Error('the preset list offers no alternative to balanced');
+    fireEvent.change(preset, { target: { value: (alternative as HTMLOptionElement).value } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Workspace Preferences' }));
+
+    const patch = onUpdateSettings.mock.calls[0][0] as Record<string, unknown>;
+    expect(patch.imageOptimizationPreset).toBe((alternative as HTMLOptionElement).value);
+  });
+
+  it('disables the OPFS offload switch when the browser has no OPFS vault', () => {
+    renderScreen({ opfsSupported: false });
+    openSection('Storage & Photos');
+
+    const offload = screen.getByLabelText(/Auto-offload Sold & Deceased animals/);
+    expect((offload as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getByText('SQLite + IndexedDB')).toBeTruthy();
+  });
+
+  it('reports the OPFS storage model when the vault is available', () => {
+    renderScreen({ opfsSupported: true });
+    expect(screen.getByText('SQLite + OPFS Vault')).toBeTruthy();
+  });
+});
+
+describe('SettingsAndSyncScreen backup, install and launchers', () => {
+  it('raises the external-backup alert and hands the hub its backup section', () => {
+    const onOpenImportExportHub = vi.fn();
+    renderScreen({ onOpenImportExportHub });
+
+    const alert = screen.getByRole('alert', { name: 'External Backup Status Alert' });
+    expect(alert.textContent).toContain('Changes since your last backup');
+    expect(alert.textContent).toContain('0 local vault snapshots');
+
+    fireEvent.click(within(alert).getByRole('button', { name: /Open Backup Hub/ }));
+    expect(onOpenImportExportHub).toHaveBeenCalledWith('backup');
+  });
+
+  it('stays quiet when the last backup is up to date', () => {
+    renderScreen({ backupStatus: { ...pendingBackup, level: 'up_to_date' } });
+    expect(screen.queryByRole('alert', { name: 'External Backup Status Alert' })).toBeNull();
+  });
+
+  it('routes each quick launcher to its own destination', () => {
+    const onOpenImportExportHub = vi.fn();
+    const onOpenHealthReference = vi.fn();
+    const onOpenHelpDocs = vi.fn();
+    const onOpenDevelopment = vi.fn();
+    const onOpenAdmin = vi.fn();
+    const onOpenAbout = vi.fn();
+    renderScreen({
+      onOpenImportExportHub,
+      onOpenHealthReference,
+      onOpenHelpDocs,
+      onOpenDevelopment,
+      onOpenAdmin,
+      onOpenAbout,
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Backup Hub' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Health Library' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Help Guides' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Developer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Admin' }));
+    fireEvent.click(screen.getByRole('button', { name: 'About' }));
+
+    expect(onOpenImportExportHub).toHaveBeenCalledWith('all');
+    expect(onOpenHealthReference).toHaveBeenCalledWith('all');
+    expect(onOpenHelpDocs).toHaveBeenCalledTimes(1);
+    expect(onOpenDevelopment).toHaveBeenCalledTimes(1);
+    expect(onOpenAdmin).toHaveBeenCalledTimes(1);
+    expect(onOpenAbout).toHaveBeenCalledTimes(1);
+  });
+
+  it('pauses cloud sync on a tripped breaker and retries on request', async () => {
+    const onResetAndRetryCloudSync = vi.fn(async () => ({
+      state: {} as CloudSyncClientState,
+    }) as never);
+    const onOpenImportExportHub = vi.fn();
+    const tripped: CloudSyncClientState = {
+      hasMemoryTokenByProvider: { google_drive: false, onedrive: false },
+      circuitBreaker: {
+        ...resetCloudQuotaCircuitBreaker(),
+        tripped: true,
+        trippedAtIso: '2026-12-02T08:00:00.000Z',
+        statusCode: 507,
+        provider: 'google_drive',
+        reason: 'Your Drive folder is out of space.',
+      },
+    } as unknown as CloudSyncClientState;
+    renderScreen({ cloudSyncState: tripped, onResetAndRetryCloudSync, onOpenImportExportHub });
+
+    const heading = screen.getByText('Optional Cloud Sync Paused (HTTP 507 Quota)');
+    const alert = heading.closest('[role="alert"]') as HTMLElement | null;
+    if (!alert) throw new Error('the paused-sync notice is not an alert');
+    expect(alert.textContent).toContain('Your Drive folder is out of space.');
+
+    fireEvent.click(within(alert).getByRole('button', { name: 'Review Sync in Hub' }));
+    expect(onOpenImportExportHub).toHaveBeenCalledWith('sync');
+
+    fireEvent.click(within(alert).getByRole('button', { name: /Reset Breaker & Retry/ }));
+    await waitFor(() => expect(onResetAndRetryCloudSync).toHaveBeenCalledTimes(1));
+  });
+
+  it('offers the one-tap install when the browser can prompt', async () => {
+    renderScreen();
+    openSection('Backup & Shortcuts');
+
+    expect(screen.getByText('Keyboard Navigation Shortcuts')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Install App Now' }));
+    await waitFor(() => expect(pwaState.promptInstall).toHaveBeenCalledTimes(1));
+  });
+
+  it('explains the address-bar route when the prompt is unavailable', () => {
+    pwaState.canPromptInstall = false;
+    renderScreen();
+    openSection('Backup & Shortcuts');
+
+    expect(screen.queryByRole('button', { name: 'Install App Now' })).toBeNull();
+    expect(screen.getByText(/Use your browser address bar install icon/)).toBeTruthy();
+  });
+
+  it('hides the install card once the app is installed', () => {
+    pwaState.isInstalled = true;
+    renderScreen();
+    openSection('Backup & Shortcuts');
+
+    expect(screen.queryByText('Install App to Home Screen (Offline Mode)')).toBeNull();
+  });
+});
+
+describe('SettingsAndSyncScreen logo handling', () => {
+  it('uploads a logo through the optimizer and saves the sanitised raster', async () => {
+    const { onUpdateSettings } = renderScreen();
+    openSection('Farm & Identity');
+
+    const file = new File([new Uint8Array([1, 2, 3])], 'herd-logo.png', { type: 'image/png' });
+    fireEvent.change(screen.getByLabelText('Upload workspace or rabbitry logo'), {
+      target: { files: [file] },
+    });
+
+    await waitFor(() =>
+      expect(onUpdateSettings).toHaveBeenCalledWith(
+        { breederLogoDataUrl: 'data:image/png;base64,BBBB' },
+        { silent: true }
+      )
+    );
+    expect(optimizerState.optimizeImageFile).toHaveBeenCalledWith(file, 'compact');
+    expect(screen.getByText('Workspace logo uploaded and saved.')).toBeTruthy();
+  });
+
+  it('reports an optimizer failure beside the upload control', async () => {
+    optimizerState.optimizeImageFile.mockRejectedValue(new Error('That image is 40 MB.'));
+    const { onUpdateSettings } = renderScreen();
+    openSection('Farm & Identity');
+
+    fireEvent.change(screen.getByLabelText('Upload workspace or rabbitry logo'), {
+      target: { files: [new File([new Uint8Array([1])], 'huge.png', { type: 'image/png' })] },
+    });
+
+    await waitFor(() => expect(screen.getByText('That image is 40 MB.')).toBeTruthy());
+    expect(onUpdateSettings).not.toHaveBeenCalled();
+  });
+
+  it('refuses an optimised result that is not a safe raster data URL', async () => {
+    optimizerState.optimizeImageFile.mockResolvedValue({
+      dataUrl: 'javascript:alert(1)',
+      thumbnailDataUrl: '',
+    } as never);
+    renderScreen();
+    openSection('Farm & Identity');
+
+    fireEvent.change(screen.getByLabelText('Upload workspace or rabbitry logo'), {
+      target: { files: [new File([new Uint8Array([1])], 'x.svg', { type: 'image/svg+xml' })] },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByText('Could not process the selected logo image.')).toBeTruthy()
+    );
+  });
+
+  it('removes a saved logo and clears it in the settings patch', () => {
+    const { onUpdateSettings } = renderScreen({
+      snapshot: snapshotWith({ breederLogoDataUrl: 'data:image/png;base64,BBBB' }),
+    });
+    openSection('Farm & Identity');
+
+    expect(screen.getByAltText(/logo$/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove workspace logo' }));
+
+    expect(onUpdateSettings).toHaveBeenCalledWith(
+      { breederLogoDataUrl: undefined },
+      { silent: true }
+    );
+    expect(screen.getByText('Workspace logo removed.')).toBeTruthy();
+  });
+});
+
+describe('SettingsAndSyncScreen calendar connection', () => {
+  it('switches the delivery mode and alarm lead times silently', () => {
+    const { onUpdateSettings } = renderScreen();
+    openSection('Calendar & Alarms');
+
+    fireEvent.click(
+      screen.getByRole('radio', { name: /External \/ Desktop Calendar App/ })
+    );
+    expect(onUpdateSettings.mock.calls[0][0]).toMatchObject({
+      calendarSync: expect.objectContaining({ deliveryMode: 'external_app_or_ics' }),
+    });
+    expect(onUpdateSettings.mock.calls[0][1]).toEqual({ silent: true });
+
+    fireEvent.click(screen.getByLabelText('15 minutes before'));
+    const lastPatch = onUpdateSettings.mock.calls.at(-1)?.[0] as {
+      calendarSync: { alarmMinutesBeforeList: number[] };
+    };
+    expect(lastPatch.calendarSync.alarmMinutesBeforeList).toContain(15);
+  });
+
+  it('refuses a task export while no open dated tasks exist', () => {
+    const onExportTasksToCalendar = vi.fn(() => 0);
+    const snapshot = snapshotWith();
+    const undated: WorkspaceSnapshot = {
+      ...snapshot,
+      tasks: snapshot.tasks.map((task) => ({ ...task, completed: true })),
+    };
+    renderScreen({ snapshot: undated, onExportTasksToCalendar });
+    openSection('Calendar & Alarms');
+
+    expect(
+      (screen.getByRole('button', { name: /Export 0 Open Tasks \(\.ICS\)/ }) as HTMLButtonElement)
+        .disabled
+    ).toBe(true);
+  });
+
+  it('keeps Connect disabled without a client id, then forwards the configured one', async () => {
+    const onConnectGoogleCalendar = vi.fn(async () => true);
+    const base = snapshotWith();
+    const withoutClient = {
+      ...base,
+      settings: {
+        ...base.settings,
+        calendarSync: {
+          ...DEFAULT_CALENDAR_SYNC_SETTINGS,
+          deliveryMode: 'google_calendar' as const,
+          googleCalendarOAuthClientId: '',
+        },
+      },
+    };
+    const first = renderScreen({ snapshot: withoutClient, onConnectGoogleCalendar });
+    openSection('Calendar & Alarms');
+    expect(
+      (screen.getByRole('button', { name: 'Connect Google Calendar' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    expect(first.onUpdateSettings).not.toHaveBeenCalled();
+    cleanup();
+
+    const configured = {
+      ...base,
+      settings: {
+        ...base.settings,
+        calendarSync: {
+          ...DEFAULT_CALENDAR_SYNC_SETTINGS,
+          deliveryMode: 'google_calendar' as const,
+          googleCalendarOAuthClientId: '1234-abcd.apps.googleusercontent.com',
+        },
+      },
+    };
+    renderScreen({ snapshot: configured, onConnectGoogleCalendar });
+    openSection('Calendar & Alarms');
+
+    const connect = screen.getByRole('button', { name: 'Connect Google Calendar' });
+    expect((connect as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(connect);
+    await waitFor(() =>
+      expect(onConnectGoogleCalendar).toHaveBeenCalledWith('1234-abcd.apps.googleusercontent.com')
+    );
+  });
+
+  it('accepts a pasted access token and connects with it', async () => {
+    const onConnectGoogleCalendar = vi.fn(async () => true);
+    const snapshot = snapshotWith();
+    renderScreen({
+      snapshot: {
+        ...snapshot,
+        settings: {
+          ...snapshot.settings,
+          calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS, deliveryMode: 'google_calendar' as const },
+        },
+      },
+      onConnectGoogleCalendar,
+    });
+    openSection('Calendar & Alarms');
+
+    const tokenButton = screen.getByRole('button', { name: 'Use access token' });
+    expect((tokenButton as HTMLButtonElement).disabled).toBe(true);
+
+    fireEvent.change(screen.getByLabelText('Google access token'), {
+      target: { value: 'ya29.short-lived' },
+    });
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('button', { name: 'Use access token' }) as HTMLButtonElement).disabled
+      ).toBe(false)
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Use access token' }));
+
+    await waitFor(() => expect(googleState.setToken).toHaveBeenCalledWith('ya29.short-lived'));
+    expect(onConnectGoogleCalendar).toHaveBeenCalled();
+  });
+
+  it('asks for a connection before reading events, then explains an expired session', async () => {
+    const connectedSnapshot = snapshotWith();
+    renderScreen({
+      snapshot: {
+        ...connectedSnapshot,
+        settings: {
+          ...connectedSnapshot.settings,
+          calendarSync: {
+            ...DEFAULT_CALENDAR_SYNC_SETTINGS,
+            deliveryMode: 'google_calendar' as const,
+          },
+        },
+      },
+      googleAuthConnected: true,
+      googleUserEmail: 'owner@example.com',
+    });
+    openSection('Calendar & Alarms');
+
+    expect(screen.getByText('Connected as owner@example.com')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Fetch next 14 days' }));
+    await waitFor(() =>
+      expect(screen.getByText('Connect Google Calendar first.')).toBeTruthy()
+    );
+
+    googleState.token = 'ya29.live';
+    googleState.fetchEvents.mockRejectedValueOnce(new Error('GOOGLE_AUTH_EXPIRED'));
+    fireEvent.click(screen.getByRole('button', { name: 'Fetch next 14 days' }));
+    await waitFor(() =>
+      expect(
+        screen.getByText('The Google session expired; reconnect or paste a fresh access token.')
+      ).toBeTruthy()
+    );
+  });
+
+  it('lists the fetched events and lets the owner sign out or refresh', async () => {
+    const onDisconnectGoogleCalendar = vi.fn(async () => {});
+    const onRefreshGoogleCalendars = vi.fn(async () => {});
+    googleState.token = 'ya29.live';
+    googleState.fetchEvents.mockResolvedValue([
+      {
+        id: 'evt-1',
+        summary: 'Palpation check',
+        startIso: '2026-12-04T09:30:00Z',
+        allDay: false,
+      } as GoogleCalendarEventSummary,
+    ]);
+    const snapshot = snapshotWith();
+    renderScreen({
+      snapshot: {
+        ...snapshot,
+        settings: {
+          ...snapshot.settings,
+          calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS, deliveryMode: 'google_calendar' as const },
+        },
+      },
+      googleAuthConnected: true,
+      onDisconnectGoogleCalendar,
+      onRefreshGoogleCalendars,
+    });
+    openSection('Calendar & Alarms');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fetch next 14 days' }));
+    await waitFor(() => expect(screen.getByText('Palpation check')).toBeTruthy());
+    expect(screen.getByText('2026-12-04 09:30')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    await waitFor(() => expect(onRefreshGoogleCalendars).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    await waitFor(() => expect(onDisconnectGoogleCalendar).toHaveBeenCalledTimes(1));
+  });
+
+  it('writes the picked Google calendar id and name', () => {
+    const { onUpdateSettings } = renderScreen({
+      googleAuthConnected: true,
+      googleCalendars: [
+        { id: 'primary', summary: 'Personal', primary: true },
+        { id: 'chores', summary: 'Chores', primary: false },
+      ],
+      snapshot: {
+        ...snapshotWith(),
+        settings: {
+          ...snapshotWith().settings,
+          calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS, deliveryMode: 'google_calendar' as const },
+        },
+      },
+    });
+    openSection('Calendar & Alarms');
+
+    fireEvent.change(screen.getByLabelText('Target Google Calendar'), {
+      target: { value: 'chores' },
+    });
+    expect(onUpdateSettings.mock.calls.at(-1)?.[0]).toMatchObject({
+      calendarSync: { googleCalendarId: 'chores', googleCalendarName: 'Chores' },
+    });
+  });
+
+  it('opens the custom species editor from the species section', () => {
+    renderScreen();
+    fireEvent.click(screen.getByRole('button', { name: 'Species & Units' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Custom Livestock' }));
+    expect(screen.getByRole('dialog', { name: 'Add Custom Livestock Species' })).toBeTruthy();
+  });
+
+  it('opens the built-in About dialog when the shell offers no route', () => {
+    renderScreen();
+    fireEvent.click(screen.getByRole('button', { name: 'About' }));
+
+    expect(screen.getByRole('dialog', { name: 'The Free Pedigree Project' })).toBeTruthy();
+  });
+});

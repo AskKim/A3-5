@@ -100,12 +100,14 @@ jobs:
         run: npm run verify:merge-integrity
 
       - name: Verify module catalog, Android wrapper, contract and versions
+      - name: Verify module catalog, Android wrapper, contract, versions and changelog
         run: |
           npm run verify:modules
           npm run verify:inventory
           npm run verify:android
           npm run verify:contract
           npm run verify:versions
+          npm run verify:changelog-modules
           npm run verify:facades
 
       - name: Verify every module can leave the build
@@ -126,6 +128,8 @@ jobs:
           npm run verify:engine
           npm run verify:extraction
           npm run verify:a11y-targets
+          npm run verify:contrast
+          npm run verify:browser-floor
           npm run verify:reflow
 
       - name: Run TypeScript typecheck (lint)
