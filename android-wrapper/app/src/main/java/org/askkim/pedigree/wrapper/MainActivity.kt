@@ -139,6 +139,7 @@ class MainActivity : AppCompatActivity() {
         incomingFileBridge = IncomingFileBridge(diagnosticBuffer) { raw -> deliverToPage(raw) }.apply {
             streamOpener = { uri -> contentResolver.openInputStream(uri) }
             displayNameResolver = { uri -> queryDisplayName(uri) }
+            declaredSizeResolver = { uri -> queryDeclaredSize(uri) }
         }
         backNavigationBridge = BackNavigationBridge(
             activity = this,
@@ -504,6 +505,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Reads the size a `content://` provider declares for a URI, or null when it does not offer one.
+     * Used only as a cheap pre-check so an oversized share never opens a stream; the bounded read in
+     * [IncomingFileBridge] is the guarantee, because a declared size is a claim.
+     */
+    private fun queryDeclaredSize(uri: Uri): Long? {
+        return try {
+            contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null)
+                ?.use { cursor ->
+                    if (!cursor.moveToFirst()) return null
+                    val index = cursor.getColumnIndex(android.provider.OpenableColumns.SIZE)
+                    if (index < 0 || cursor.isNull(index)) null else cursor.getLong(index)
+                }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     /** Resolves a user-visible display name for a `content://` URI, or null when unavailable. */
     private fun queryDisplayName(uri: Uri): String? {
         return try {
@@ -720,6 +739,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleDiagnosticsShortcutIntent(shortcutIntent: Intent?) {
         if (shortcutIntent?.action != ACTION_OPEN_DIAGNOSTICS) return
+        // The panel is debug-only (see openDeveloperPanel), and the launcher shortcut that fires this
+        // action carries no verifiable caller — so the intent must at least be addressed to this very
+        // component, which a bare `startActivity(action)` from another app is not.
+        if (shortcutIntent.component?.packageName != packageName) {
+            diagnosticBuffer.record(
+                DiagnosticRingBuffer.LEVEL_WARN,
+                "DEV_PANEL_REFUSED",
+                "Ignored a diagnostics shortcut that was not addressed to this shell"
+            )
+            return
+        }
         rootContainer.post {
             if (!isFinishing && !isDestroyed) {
                 openDeveloperPanel("shortcut")
@@ -728,6 +758,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openDeveloperPanel(triggerSource: String) {
+        // The panel shows storage quota, vault counts, the active origin and the soft-cache reset, and
+        // its Debug Target URL switcher is already debug-only. The Activity is exported for
+        // ACTION_VIEW/ACTION_SEND, so outside a debug build the 5-tap, bridge and shortcut entry
+        // points stay closed too: the "strictly BuildConfig.DEBUG" contract this class documents is
+        // enforced here, once, instead of in each caller.
+        if (!BuildConfig.DEBUG) {
+            diagnosticBuffer.record(
+                DiagnosticRingBuffer.LEVEL_WARN,
+                "DEV_PANEL_REFUSED",
+                "Refused the developer panel ($triggerSource) outside a debug build"
+            )
+            return
+        }
         if (isFinishing || isDestroyed) return
         val panel = developerPanelDialog ?: DeveloperPanelDialog(
             activity = this,

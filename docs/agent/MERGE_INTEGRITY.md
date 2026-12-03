@@ -56,9 +56,7 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
 
 1. **The tree.** Every path in `mustExist` — the files a landing has already dropped once — is
    present. History-free, so it also runs in CI's shallow checkout and turns `main` red on the
-   landing that drops one again. The list carries the 17 paths the five stale-copy landings were
-   repaired from: those files were dropped once without any merge deleting them, and a shallow
-   checkout has no history leg to notice a second time.
+   landing that drops one again.
 2. **The merges.** Every merge reachable from `HEAD` (else `origin/main`, else `FETCH_HEAD`) but not
    from `cutoff` is audited. `HEAD` comes first on purpose: the landings a push is about to carry
    exist only on the branch, so auditing `origin/main` alone would check every merge except the ones
@@ -68,21 +66,15 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
    not a drop. Only paths still missing from the audited tree are reported: a drop a later landing
    restored is history, and reporting it forever buries the ones still missing. An `allowedDrops`
    entry is needed only when the deletion is intended and the path is meant to stay gone. The failure names the merge, the paths, and whether the tree was a whole-parent copy.
-   The list is empty today: once leg 3 counted only real losses, the last entry (`33736cec`) was
-   excusing paths whose kept copy already matched, so nothing needed excusing.
    An `allowedDrops` entry is `{merge, paths, reason}` and excuses **only the paths it lists**:
    anything else the same merge dropped, or any file it still holds in the stale version, fails on
    its own. That is the difference between recording a loss and covering a merge — a one-path entry
    once stood in for a whole merge and let a stale `moduleHiderIds.ts` through behind it.
 3. **The shape.** A merge whose tree equals one parent's tree while the other parent differs is a
    whole-tree copy: the other side's edits inside files that still exist are gone, and no file
-   vanished for step 2 to notice. It fails on its own, naming the files the other side had changed —
-   but only paths the kept side changed since the merge base can have been lost, and an exempt render
-   never counts: a merge of a `main` whose only new commit is a regenerated document keeps this side
-   whole on purpose, and flagging it named the branch's own edits as casualties. Proven on a
-   synthetic repository where both sides edited one existing file and the merge kept one side with
-   `git merge -s ours`; the gate named the file, and a real no-op merge of a render-only `main` is
-   silent.
+   vanished for step 2 to notice. It fails on its own, naming the files the other side had changed.
+   Proven on a synthetic repository where both sides edited one existing file and the merge kept
+   one side with `git merge -s ours`; the gate named the file.
 4. **The content.** A merge does not have to copy a whole tree to lose work: it can keep its own
    copy of one file the merged side changed, and nothing shows it — the file still exists, no delete
    diff mentions it, and `git log -- <path>` stays silent while the stale copy carries forward. For
@@ -99,9 +91,7 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
    line the exemption is inert and the next merge lands a textual conflict on a document nobody
    should hand-resolve: `KNOWLEDGE_BASE.md` lost its `merge=ours` line that way and conflicted on
    every merge after it, and the first run of this leg found six more renders in the same state. A
-   planted removal of one line fails the gate naming that file. `merge=ours` also needs something to
-   rebuild the local copy, so `.githooks/post-merge` regenerates `KNOWLEDGE_BASE.md` and
-   `docs/HUMAN_ACK.md` beside the ledgers; without that, keeping ours keeps the pre-merge render.
+   planted removal of one line fails the gate naming that file.
 
    `ignorePathPrefixes` keeps the plan files under `docs/plans/` out of
    leg 2: a finished plan is deleted in the run that finishes it, so a merge carrying that deletion
@@ -131,3 +121,24 @@ Never land with `git merge -s ours`, `git merge --strategy=ours`, or a whole-tre
 --ours .` resolution: each produces exactly the merge shape this page describes. Merge
 `origin/main`, resolve per file, and let the gates see the merged tree (`.githooks/pre-push` runs
 them on it through `npm run pre-merge:check -- --merged`).
+
+### Findings ledger — this campaign, all landed
+
+Every finding the repair handoff raised, with the commit that closed it on `main`:
+
+| # | Finding | Landed |
+| --- | --- | --- |
+| 1 | Five landings (`b75e9f07`, `5d146ca9`, `8e0f3df0`, `8e7d8c39`, `1787368d`) left 20 stale paths. 17 restored from the side their landing named — 12 from `2370da3`, 5 from `c25e42d` — and the other 3 were deletions on the merged side, not stale copies. `src/app/adminModuleReference.ts` carries the checks-bearing version with the newer `hideNote` wording reconciled into it. | `69b53560` |
+| 2 | `presentPaths` paired `git cat-file --batch-check` output by a `<ref>:` prefix the command never prints, so the deletion leg silently matched nothing. | `69b53560` |
+| 3 | Reporting every historical drop buried the live ones; only a loss still in the tree is red now, and an `allowedDrops` entry needs live evidence. | `69b53560` |
+| 4 | `allowedDrops` held 11 entries for repaired history. It fell to the one merge with a written reason (`33736cec`, whose second parent is an older main), then to none once leg 3 stopped over-counting that merge's paths. | `69b53560`, `19b0e22f` |
+| 5 | The 17 repaired paths were absent from `mustExist` — the only leg a shallow CI checkout runs — so a repeat drop would have gone unseen there. All 17 are pinned (29 paths total). | `1f482d76` |
+| 6 | Six renders had no `merge=<driver>` line and `KNOWLEDGE_BASE.md` had lost its own; leg 5 now fails when a `regeneratedPaths` file has none. | `c69173e2` |
+| 7 | `merge=ours` kept the pre-merge copy because `.githooks/post-merge` did not rebuild `KNOWLEDGE_BASE.md` or `docs/HUMAN_ACK.md`; both are regenerated and staged now. | `21097665` |
+| 8 | Leg 3 read a merge of a render-only `main` as a whole-tree copy and named the branch's own edits as casualties; it now counts only paths the kept side changed since the merge base. | `19b0e22f` |
+
+Closed with a stated limit, not left open: `verify:coverage` is a Node 26 gate (`.nvmrc` 26,
+`engines.node >=26`) and this runner is Node 24.22.1, so the coverage floor stays CI's; the gates,
+build, chunk graph and hidden-omission checks all ran here.
+
+Open items: none.

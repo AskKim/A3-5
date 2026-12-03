@@ -21,6 +21,7 @@ import {
   describeShareIntake,
   intakeSharedFiles,
   isDeclaredShareBodyTooLarge,
+  isForeignShareRequest,
   isShareIntakeResult,
   type ShareIntakeDeps,
 } from '../shareTargetIntake';
@@ -66,6 +67,58 @@ function makeDeps(overrides: Partial<ShareIntakeDeps> = {}): {
 
 function fileOf(name: string, body: string, type = 'application/json'): File {
   return new File([body], name, { type });
+}
+
+/** A request whose headers decide the origin gate; any parse is a failure the test can see. */
+function headerOnlyRequest(headers: Record<string, string>): Request {
+  return {
+    headers: new Headers(headers),
+    body: null,
+    formData: async () => {
+      throw new Error('a refused share must not be parsed');
+    },
+  } as unknown as Request;
+}
+
+/**
+ * A body that only exists as a stream, so the intake has to read it boundedly. Each `pull` hands over
+ * one chunk and counts itself, which is how a test sees how far past the cap the reader went.
+ */
+function streamedRequest(
+  contentType: string,
+  chunks: Uint8Array[],
+  extraHeaders: Record<string, string> = {}
+): { request: Request; pulls: () => number } {
+  let pulls = 0;
+  let index = 0;
+  const body = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      pulls += 1;
+      const chunk = chunks[index];
+      index += 1;
+      if (chunk) controller.enqueue(chunk);
+      else controller.close();
+    },
+  });
+  const request = {
+    headers: new Headers({ 'content-type': contentType, ...extraHeaders }),
+    body,
+    formData: async () => {
+      throw new Error('formData must not buffer a body the bounded reader owns');
+    },
+  } as unknown as Request;
+  return { request, pulls: () => pulls };
+}
+
+/** Encodes a real multipart body, boundary and all, for the bounded-reader round trip. */
+async function encodeForm(
+  form: FormData
+): Promise<{ contentType: string; bytes: Uint8Array }> {
+  const encoded = new Response(form);
+  return {
+    contentType: encoded.headers.get('content-type') ?? 'multipart/form-data',
+    bytes: new Uint8Array(await encoded.arrayBuffer()),
+  };
 }
 
 describe('share-target intake', () => {
@@ -204,6 +257,83 @@ describe('share-target intake', () => {
     expect(empty).toEqual({ status: 'rejected', reason: 'empty-payload' });
     expect(describeShareIntake(textOnly).level).toBe('warn');
     expect(describeShareIntake(empty).message).toBe('A share arrived with no file, link or text');
+  });
+
+  it('refuses a cross-site or foreign-origin share before parsing it', async () => {
+    const { deps, writes } = makeDeps({ selfOrigin: APP_URL.replace(/\/$/, '') });
+
+    const crossSite = await intakeSharedFiles(
+      headerOnlyRequest({ 'sec-fetch-site': 'cross-site' }),
+      deps
+    );
+    const sameSite = await intakeSharedFiles(
+      headerOnlyRequest({ 'sec-fetch-site': 'same-site' }),
+      deps
+    );
+    const foreignOrigin = await intakeSharedFiles(
+      headerOnlyRequest({ origin: 'https://someone-else.example' }),
+      deps
+    );
+    const opaqueOrigin = await intakeSharedFiles(headerOnlyRequest({ origin: 'null' }), deps);
+
+    for (const result of [crossSite, sameSite, foreignOrigin, opaqueOrigin]) {
+      expect(result).toEqual({ status: 'rejected', reason: 'foreign-origin' });
+    }
+    expect(writes).toEqual([]);
+    expect(describeShareIntake(crossSite)).toEqual({
+      level: 'warn',
+      message: 'A share from another site was refused; only this device and app can share files',
+    });
+    expect(isShareIntakeResult({ status: 'rejected', reason: 'foreign-origin' })).toBe(true);
+  });
+
+  it('accepts the browser share sheet and this app’s own page, and nothing else', () => {
+    const selfOrigin = APP_URL.replace(/\/$/, '');
+
+    // The share sheet sends no Origin, and `Sec-Fetch-Site: none` (or nothing at all).
+    expect(isForeignShareRequest(new Headers(), selfOrigin)).toBe(false);
+    expect(isForeignShareRequest(new Headers({ 'sec-fetch-site': 'none' }), selfOrigin)).toBe(false);
+    expect(
+      isForeignShareRequest(new Headers({ 'sec-fetch-site': 'same-origin' }), selfOrigin)
+    ).toBe(false);
+    expect(isForeignShareRequest(new Headers({ origin: selfOrigin }), selfOrigin)).toBe(false);
+    // A site header wins over a missing Origin; an unverifiable Origin is refused outright.
+    expect(
+      isForeignShareRequest(new Headers({ 'sec-fetch-site': 'cross-site', origin: selfOrigin }), selfOrigin)
+    ).toBe(true);
+    expect(isForeignShareRequest(new Headers({ origin: selfOrigin }))).toBe(true);
+    expect(isForeignShareRequest(new Headers({ origin: selfOrigin }), 'https://elsewhere.example')).toBe(
+      true
+    );
+  });
+
+  it('parks a same-origin share through the bounded reader without changing its meaning', async () => {
+    const { deps, writes } = makeDeps({ selfOrigin: APP_URL.replace(/\/$/, '') });
+    const form = new FormData();
+    form.append('files', fileOf('herd.json', '{"a":1}'));
+    const { contentType, bytes } = await encodeForm(form);
+    const { request } = streamedRequest(contentType, [bytes], { 'sec-fetch-site': 'same-origin' });
+
+    const result = await intakeSharedFiles(request, deps);
+
+    expect(result).toEqual({ status: 'accepted', fileCount: 1, totalBytes: 7, skippedCount: 0 });
+    expect(writes).toHaveLength(1);
+    expect(writes[0]?.name).toBe(encodeURIComponent('herd.json'));
+  });
+
+  it('stops a chunked body at the cap instead of buffering it whole', async () => {
+    const { deps, writes } = makeDeps({ maxTotalBytes: 1024 });
+    // 20 chunks of 10 KiB against a 1 KiB total plus the documented multipart allowance.
+    const chunks = Array.from({ length: 20 }, () => new Uint8Array(10 * 1024));
+    const { request, pulls } = streamedRequest('multipart/form-data; boundary=x', chunks);
+
+    const result = await intakeSharedFiles(request, deps);
+
+    expect(result).toEqual({ status: 'rejected', reason: 'too-large' });
+    expect(writes).toEqual([]);
+    // Read past the cap by at most the chunk that crossed it, never the whole 200 KiB body.
+    expect(pulls()).toBeGreaterThan(0);
+    expect(pulls()).toBeLessThan(12);
   });
 
   it('only accepts a well-formed result from a message payload', () => {
