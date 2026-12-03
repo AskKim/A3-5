@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (565)
+## Logged Improvements (567)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3584,4 +3584,16 @@ Status:     active
 Id:         IMP-600
 Why:        A chat merges `main`, sees every check pass, pushes, and the next chat opens to a red tip it did not cause — the failure looks like the merge broke it, so every chat after it pays a repair run and the ledger records the repair under the…
 Changed:    `scripts/pre-merge-check.ts`, `scripts/post-git-merge.sh`, `src/domain/__tests__/postGitMergeHook.test.ts`, `src/domain/improvements/claims/IMP-600.json`, `src/domain/improvements/entries/imp-599.ts`, `src/domain/improvements/prose/imp-599.ts`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — A Plan Claim Is Traced To Its Branch Or Refused By Name
+Id:         IMP-602
+Why:        Two chats claim the same plan, or a chat claims one under a label that is not its own, and the gate that was written to stop that quietly agreed — so the next landing collided with work already in flight, and the repair landed under the…
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `src/domain/improvements/claims/IMP-602.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — Clearing A Species Calendar Code Reaches The Stored Spelling
+Id:         IMP-603
+Why:        A keeper who restores an old backup cannot clear or change a species calendar code: the field looks empty or changed, the save reports success, and the importer keeps matching the code the keeper just removed.
+Changed:    `src/domain/calendarImportSettings.ts`, `src/domain/__tests__/calendarImportSettings.test.ts`, `src/domain/improvements/claims/IMP-603.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
 Status:     active
