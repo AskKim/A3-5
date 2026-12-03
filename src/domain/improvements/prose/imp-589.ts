@@ -19,3 +19,12 @@ export const PROSE_IMP_589: ImprovementProse = {
     'A European export writing `12.345` for 12345 now reads as 12.345, because the importer has no locale setting. That is the recorded owner decision, not an accident: choosing a locale-aware default needs an explicit product decision.',
   ],
 };
+
+// Folded in on 2026-12-03: the same spreadsheet path read in the other direction. The herd CSV the
+// app writes is only half-readable by its own importer — `Registration_No` missed its alias by one letter,
+// `Weight_Grams` was ignored for the rounded `Weight` text, and the sale/cull/death/ownership columns
+// were written and then dropped — so the fold above now reads its own export, its money and yes/no cells
+// go through two shared engine helpers, `parseWeightInputToGrams` refuses a non-finite weight, and
+// `src/domain/__tests__/csvSelfExportRoundTrip.test.ts` asserts the round trip. The red
+// `postGitMergeHook` fixture on main (a `node` render step and two staged paths arrived after it was
+// written) is repaired in the same slice.

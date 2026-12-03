@@ -281,6 +281,7 @@ import { useCloudOAuthCallbackEffect } from './workspaceStore/useCloudOAuthCallb
 import { useStartupHydration } from './workspaceStore/useStartupHydration';
 import { usePedigreeLookup } from './workspaceStore/usePedigreeLookup';
 import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
+import { routeHrefFor } from '../domain/routePaths';
 import { useCollectionActions } from './workspaceStore/useCollectionActions';
 import { useSyncActions } from './workspaceStore/useSyncActions';
 import { useSpeciesProfileWrites } from './workspaceStore/useSpeciesProfileWrites';
@@ -636,7 +637,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
           window.history.replaceState(
             { ...currentState, pedigreeRoute: route },
             '',
-            window.location.href
+            // Name the screen on a clean boot, but never drop a deep-link query (`?animalId=`,
+            // `?route=`) before startup hydration has read it.
+            window.location.search
+              ? window.location.href
+              : routeHrefFor(route, import.meta.env.BASE_URL)
           );
         } catch {
           // Ignore history restriction
@@ -650,7 +655,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       routeHistoryRef.current = ['home'];
       if (!alreadyAtHome && !isWrapped) {
         try {
-          window.history.pushState({ pedigreeRoute: 'home' }, '', window.location.href);
+          window.history.pushState(
+            { pedigreeRoute: 'home' },
+            '',
+            routeHrefFor('home', import.meta.env.BASE_URL)
+          );
         } catch {
           // Ignore history restriction
         }
@@ -665,7 +674,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       }
       if (!isWrapped) {
         try {
-          window.history.pushState({ pedigreeRoute: route }, '', window.location.href);
+          window.history.pushState(
+          { pedigreeRoute: route },
+          '',
+          routeHrefFor(route, import.meta.env.BASE_URL)
+        );
         } catch {
           // Ignore history restriction
         }
@@ -715,7 +728,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       isApplyingHistoryStepRef.current = true;
       setRoute(prevRoute);
       try {
-        window.history.replaceState({ pedigreeRoute: prevRoute }, '', window.location.href);
+        window.history.replaceState(
+          { pedigreeRoute: prevRoute },
+          '',
+          routeHrefFor(prevRoute, import.meta.env.BASE_URL)
+        );
       } catch {
         // Ignore history restriction
       }
@@ -725,7 +742,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     isApplyingHistoryStepRef.current = true;
     setRoute('home');
     try {
-      window.history.replaceState({ pedigreeRoute: 'home' }, '', window.location.href);
+      window.history.replaceState(
+        { pedigreeRoute: 'home' },
+        '',
+        routeHrefFor('home', import.meta.env.BASE_URL)
+      );
     } catch {
       // Ignore history restriction
     }

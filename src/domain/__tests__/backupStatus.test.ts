@@ -122,6 +122,23 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     expect(overdue.showDismissibleBanner).toBe(true);
   });
 
+  it('compares an offset timestamp as an instant, not as a string', () => {
+    const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
+    // `08:00+02:00` is 06:00Z — older than the 07:00Z export, though it sorts after it as text.
+    const snap = makeEmptySnapshot({
+      settings: makeSettings({ updatedAt: '2026-06-14T05:00:00.000Z' }),
+      animals: [makeAnimal('real-1', { updatedAt: '2026-06-14T08:00:00+02:00' })],
+    });
+    const backup: LastBackupMeta = {
+      exportedAtIso: '2026-06-14T07:00:00.000Z',
+      format: 'json',
+      fileName: 'workspace-backup.json',
+    };
+    const status = evaluateBackupStatus(snap, backup, nowMs, 0);
+    expect(status.hasChangesSinceBackup).toBe(false);
+    expect(status.level).toBe('up_to_date');
+  });
+
   it('formats readable relative and local timestamps safely', () => {
     const baseMs = new Date('2026-06-15T12:00:00.000Z').getTime();
     expect(formatRelativeBackupAge('2026-06-15T11:59:30.000Z', baseMs)).toBe('just now');

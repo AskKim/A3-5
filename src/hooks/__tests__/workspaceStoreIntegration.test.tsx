@@ -179,4 +179,21 @@ describe('workspace store render loop', () => {
       conflict.losing_value
     );
   });
+
+  it('names the displayed screen in the address bar and returns to the previous one on goBack', async () => {
+    const { view } = renderStore();
+    await booted(view);
+
+    await waitFor(() => expect(window.location.pathname).toBe('/herd/'));
+
+    await act(async () => {
+      view.result.current.setRoute('reports');
+    });
+    await waitFor(() => expect(window.location.pathname).toBe('/reports/'));
+
+    await act(async () => {
+      view.result.current.goBack();
+    });
+    await waitFor(() => expect(window.location.pathname).toBe('/herd/'));
+  });
 });
