@@ -304,6 +304,7 @@ async function main(): Promise<void> {
   try {
     await api(`/repos/${repo}/git/refs/heads/${MAIN}`, 'PATCH', { sha, force: false });
   } catch (error) {
+    // The refusal is reported by fail() with GitHub's own message; nothing may run after it.
     fail(1, `the promotion was refused, nothing moved: ${describeError(error)}`);
   }
 
