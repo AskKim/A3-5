@@ -22,8 +22,9 @@
  * `mustExist` path is in the tree (history-free, so it runs in CI's shallow checkout and turns the
  * landing red immediately), and no merge reachable from `origin/main` after `cutoff` deleted a path
  * its other side still had — a path absent from the merge base was removed on purpose, and
- * `ignorePathPrefixes` keeps the `docs/plans/` lifecycle out of that leg. `allowedDrops` records a
- * structural loss with its reason; an entry that stops matching a dropping merge fails the gate. The
+ * `ignorePathPrefixes` keeps the `docs/plans/` lifecycle out of that leg. An `allowedDrops` entry is
+ * `{merge, paths, reason}` and excuses only the paths it names \u2014 any other drop or still-stale file
+ * in the same merge fails on its own; an entry that stops matching a dropping merge fails the gate. The
  * build only answers the history leg where history exists, so a shallow clone prints `SKIP` instead
  * of passing silently. The stub text moved into `src/app/devHmrClientStub.ts` (served through
  * `VITE_HMR_CLIENT_STUB_SOURCE`, tested as a string), startup hydration names a refused `?route=`
@@ -69,7 +70,7 @@ export const IMP_585: ImprovementEntry = {
   invariants: [
     {
       filePath: 'scripts/verify-merge-integrity.ts',
-      requiredSubstrings: ['allowedDrops', 'ignorePathPrefixes', 'merge-base'],
+      requiredSubstrings: ['allowedDrops', 'ignorePathPrefixes', 'merge-base', 'excuses the paths it names'],
     },
     {
       filePath: 'scripts/merge-integrity.json',

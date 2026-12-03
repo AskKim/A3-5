@@ -61,7 +61,11 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
    being landed — and a merge committed locally is exactly when a stale tree becomes a drop.
    A path the merge deleted is a drop when both parents had it, or when one parent added it after
    the merge base. A path absent from the merge base was deleted on purpose by one side, so it is
-   not a drop. The failure names the merge, the paths, and whether the tree was a whole-parent copy. 3. **The shape.** A merge whose tree equals one parent's tree while the other parent differs is a
+   not a drop. The failure names the merge, the paths, and whether the tree was a whole-parent copy.
+   An `allowedDrops` entry is `{merge, paths, reason}` and excuses **only the paths it lists**:
+   anything else the same merge dropped, or any file it still holds in the stale version, fails on
+   its own. That is the difference between recording a loss and covering a merge — a one-path entry
+   once stood in for a whole merge and let a stale `moduleHiderIds.ts` through behind it. 3. **The shape.** A merge whose tree equals one parent's tree while the other parent differs is a
    whole-tree copy: the other side's edits inside files that still exist are gone, and no file
    vanished for step 2 to notice. It fails on its own, naming the files the other side had changed.
    Proven on a synthetic repository where both sides edited one existing file and the merge kept
@@ -82,10 +86,12 @@ npm run verify:merge-integrity
 ```
 
 Then merge `origin/main` again and land. If the deletion was intended — a real removal, not a merge
-accident — add the merge to `allowedDrops` in `scripts/merge-integrity.json` with the reason. An
-entry also fits a drop another chat still owns: name that chat and what it has to re-land, so the
-loss is recorded instead of adopted by a branch that does not own the feature. The list may shrink;
-an entry that no longer corresponds to a dropping merge fails the gate.
+accident — add the merge to `allowedDrops` in `scripts/merge-integrity.json` with that path in its
+`paths` array and the reason it went. Adding a merge never excuses the rest of it: every other path
+it drops, and every file it still leaves in the overwritten version, keeps failing until it is
+restored or named too. An entry also fits a drop another chat still owns: name that chat and what it
+has to re-land, so the loss is recorded instead of adopted by a branch that does not own the feature.
+The list may shrink; an entry that no longer corresponds to a dropping merge fails the gate.
 
 ### Landings must merge, not overwrite
 

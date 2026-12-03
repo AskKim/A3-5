@@ -3707,4 +3707,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The two 403 bodies that used to read as quota failures are the red case, and the write fallback plus the scope deny are pinned beside them so the fix cannot be declared done by widening or narrowing the wrong branch.',
   'IMP-590#src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts#1':
     'A foreign protocol version and an unrelated kind are the red cases, and the kinds this app does speak, its delta files, bare arrays, acks and a real envelope round-trip are pinned as the behaviour that must not move.',
+  'IMP-591#src/domain/calendarExport.ts#1':
+    'A due date is written into DTSTART/DTEND as-is, so only a real calendar day may reach that line: the shape check stays, and a UTC round-trip proves the month and day exist.',
+  'IMP-591#src/domain/__tests__/calendarImpossibleDueDate.test.ts#1':
+    'Month 13 and February 30 are the red cases on all three emitters, and the real leap day, the non-leap 28th, the year boundaries and the mixed list are pinned beside them so the guard cannot be satisfied by widening the filter.',
 };

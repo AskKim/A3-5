@@ -24,6 +24,9 @@
  *   2. no merge reachable from the checked ref but not from `cutoff` deleted a path its other side
  *      still had. A deletion is intended only when the merge base already lacked the path (one side
  *      removed it deliberately); `allowedDrops` records the exception with the reason it was made.
+ *      An entry excuses the paths it names and nothing else: a merge it covers still fails for any
+ *      other path it drops or overwrites, which is how a single-path entry once hid a stale
+ *      `moduleHiderIds.ts` behind a merge whose other loss was recorded.
  *
  * Leg 2 needs real history. A shallow clone cannot answer it, so the gate prints a `SKIP` line naming
  * the shallow checkout rather than passing silently — and CI keeps leg 1, which is the leg that
@@ -42,6 +45,8 @@ const MAX_PATHS_REPORTED = 20;
 
 interface AllowedDrop {
   merge: string;
+  /** The exact paths this entry excuses. Nothing else about the merge is excused. */
+  paths: string[];
   reason: string;
 }
 
@@ -132,7 +137,7 @@ if (!ref) {
   const merges = git(['rev-list', '--merges', ref, `^${config.cutoff}`])
     .out.split('\n')
     .filter(Boolean);
-  const allowed = new Map(config.allowedDrops.map((entry) => [entry.merge, entry.reason]));
+  const allowed = new Map(config.allowedDrops.map((entry) => [entry.merge, new Set(entry.paths)]));
   const ignorePrefixes = config.ignorePathPrefixes ?? [];
   const usedAllowed = new Set<string>();
 
@@ -169,25 +174,43 @@ if (!ref) {
       return (firstHad && secondHad) || (!firstHad && !baseHad) || (!secondHad && !baseHad);
     });
     if (dropped.length === 0 && wholeCopyOf === null) continue;
-    if (allowed.has(merge)) {
-      usedAllowed.add(merge);
-      continue;
-    }
 
-    if (dropped.length === 0) {
+    // An entry excuses the paths it names, never the merge: every other drop or overwrite in the
+    // same merge still fails, so one recorded loss cannot cover a second one it did not mention.
+    const excused = allowed.get(merge) ?? new Set<string>();
+    if (allowed.has(merge) && (dropped.length > 0 || wholeCopyOf !== null)) usedAllowed.add(merge);
+    const unexcusedDrops = dropped.filter((rel) => !excused.has(rel));
+
+    // Only the overwrites nothing has repaired yet are live losses; a path a later commit restored
+    // does not need an entry. This is what keeps a merge's entry to the paths still at risk.
+    let unexcusedOverwrites: string[] = [];
+    let otherSide = '';
+    if (wholeCopyOf !== null) {
       const kept = wholeCopyOf === first ? second : first;
-      const overwritten = git(['diff', '--name-only', '--diff-filter=M', kept, merge])
+      otherSide = kept;
+      unexcusedOverwrites = git(['diff', '--name-only', '--diff-filter=M', kept, merge])
         .out.split('\n')
-        .filter((rel) => rel && !ignorePrefixes.some((prefix) => rel.startsWith(prefix)));
-      if (overwritten.length === 0) continue;
-      const listed = overwritten.slice(0, MAX_PATHS_REPORTED);
+        .filter((rel) => rel && !ignorePrefixes.some((prefix) => rel.startsWith(prefix)))
+        .filter((rel) => {
+          if (excused.has(rel)) return false;
+          const merged = git(['rev-parse', '--verify', '--quiet', `${merge}:${rel}`]).out;
+          const current = git(['rev-parse', '--verify', '--quiet', `${ref}:${rel}`]).out;
+          return merged !== '' && merged === current;
+        });
+    }
+    if (unexcusedDrops.length === 0 && unexcusedOverwrites.length === 0) continue;
+
+    const named = excused.size > 0 ? ` (its allowedDrops entry names only ${[...excused].join(', ')})` : '';
+
+    if (unexcusedDrops.length === 0) {
+      const listed = unexcusedOverwrites.slice(0, MAX_PATHS_REPORTED);
       problems.push(
         `merge ${merge.slice(0, 12)} replaced its whole tree with ${wholeCopyOf === first ? 'its first' : 'its second'} parent\u2019s, ` +
-          `discarding ${overwritten.length} file(s) the other side had changed: ` +
-          `${listed.join(', ')}${overwritten.length > listed.length ? `, and ${overwritten.length - listed.length} more` : ''}\n` +
+          `discarding ${unexcusedOverwrites.length} file(s) the other side had changed: ` +
+          `${listed.join(', ')}${unexcusedOverwrites.length > listed.length ? `, and ${unexcusedOverwrites.length - listed.length} more` : ''}${named}\n` +
           `    ${subject(merge)}\n` +
           `    cause: a whole-tree copy keeps every path that still exists, so only the edits inside them are lost \u2014 a file that lost its content does not vanish from \`git log\`.\n` +
-          `    restore them (\`git checkout ${wholeCopyOf} -- <paths>\`) and merge ${ref} again; if the loss was intended, list the merge in ${CONFIG_PATH} \`allowedDrops\` with the reason.`
+          `    restore them (\`git checkout ${otherSide} -- <paths>\`) and merge ${ref} again; if the loss was intended, add these exact paths to the merge\u2019s \`allowedDrops\` entry in ${CONFIG_PATH}.`
       );
       continue;
     }
@@ -198,20 +221,20 @@ if (!ref) {
         : tree === secondTree && firstTree !== secondTree
           ? 'the merge keeps its second parent\u2019s tree exactly while recording the first, so the branch\u2019s own work was discarded.'
           : 'the conflict resolution deleted them even though neither side had removed them.';
-    const shown = dropped.slice(0, MAX_PATHS_REPORTED);
+    const shown = unexcusedDrops.slice(0, MAX_PATHS_REPORTED);
     problems.push(
-      `merge ${merge.slice(0, 12)} dropped ${dropped.length} path(s) the other side still had: ` +
-        `${shown.join(', ')}${dropped.length > shown.length ? `, and ${dropped.length - shown.length} more` : ''}\n` +
+      `merge ${merge.slice(0, 12)} dropped ${unexcusedDrops.length} path(s) the other side still had: ` +
+        `${shown.join(', ')}${unexcusedDrops.length > shown.length ? `, and ${unexcusedDrops.length - shown.length} more` : ''}${named}\n` +
         `    ${subject(merge)}\n` +
         `    cause: ${cause}\n` +
-        `    restore them (\`git checkout ${merge}^2 -- <paths>\`) and merge ${ref} again; if the deletion was intended, list the merge in ${CONFIG_PATH} \`allowedDrops\` with the reason.`
+        `    restore them (\`git checkout ${merge}^2 -- <paths>\`) and merge ${ref} again; if the deletion was intended, add these exact paths to the merge\u2019s \`allowedDrops\` entry in ${CONFIG_PATH}.`
     );
   }
 
   for (const entry of config.allowedDrops) {
     if (usedAllowed.has(entry.merge)) continue;
     problems.push(
-      `stale allowedDrops entry: ${entry.merge} is not a merge in the audited range that drops anything. ` +
+      `stale allowedDrops entry: ${entry.merge} is not a merge in the audited range that drops or overwrites anything. ` +
         'Remove the entry (the list may shrink, never grow without a real drop behind it).'
     );
   }

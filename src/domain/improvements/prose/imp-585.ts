@@ -18,7 +18,7 @@ export const PROSE_IMP_585: ImprovementProse = {
     'Make a landing that silently discards files main already had a failing gate with the paths named, instead of a loss that only shows up days later as files that seem never to have existed.',
   restorePlaybook: [
     'When the gate names a merge and paths, restore them with `git checkout <merge>^2 -- <paths>`, merge `origin/main` again, and land: the deletion is a merge accident, not a decision.',
-    'Add `allowedDrops` only for a removal that was intended, or for a loss another chat still owns — name what has to be re-landed. An entry that no longer matches a dropping merge fails the gate, so the list stays honest.',
+    'Add `allowedDrops` only for a removal that was intended, or for a loss another chat still owns — name what has to be re-landed. An entry names the exact paths it excuses; another path the same merge drops, or a file it still holds stale, keeps failing, and an entry that no longer matches a dropping merge fails too.',
     '`mustExist` holds the paths this class of bug has already eaten; add a path only after restoring it, so the tree leg turns the next landing red immediately, even in CI\'s shallow checkout.',
     'Run the gate after the merge commit exists, not just before it: a merge that keeps a stale tree is itself the drop, and only a committed merge can be audited.',
   ],
