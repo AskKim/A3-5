@@ -237,6 +237,15 @@ git show origin/main:src/engine/codecs/archiveAndCsvUtils.ts | grep -c 'ends ins
 git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-589#'                     # 4
 ```
 
+**A landing merge can also revert this page itself.** At `5149762e` on 2026-12-03 `origin/main`'s copy
+of this page read 551 improvements across 758 files with no IMP-588 row, although `db332210` had landed
+553/761 with that row: a sibling merge resolved the conflict by taking its own older side, and
+`verify:merge-integrity` compares paths, not page contents. So re-read the counts on the tip before
+trusting them, and resolve a conflict in this page by keeping the side with the newer numbers — never
+by `--ours`/`--theirs` alone. The same merge left three of IMP-564's rationale keys pointing at
+`src/app/*` invariants a sibling commit had renamed away; pruned here, since the replacement
+invariants carry their own keys.
+
 Restore a stripped record from the commit that landed it
 (`git checkout <landing-commit> -- src/domain/improvements/entries/<id>.ts src/domain/improvements/prose/<id>.ts`,
 then re-add its rationale keys and run `npm run regen:entries`) rather than re-deriving its text.

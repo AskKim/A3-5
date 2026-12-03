@@ -26,9 +26,6 @@ export const IMP_564: ImprovementEntry = {
     'src/domain/__tests__/calendarExport.test.ts',
     'src/app/README.md',
     'docs/knowledge/05-engine-features-app.md',
-    'src/app/pedigreeAppWiring.ts',
-    'src/app/moduleSharedCode.ts',
-    'src/app/adminModuleReference.ts',
     'src/domain/improvements/claims/IMP-564.json',
     'src/domain/improvements/prose/imp-564.ts',
     'IMPROVEMENTS.md',
@@ -60,18 +57,6 @@ export const IMP_564: ImprovementEntry = {
     {
       filePath: 'docs/knowledge/05-engine-features-app.md',
       requiredSubstrings: ['the Google Calendar transport re-exported for the app'],
-    },
-    {
-      filePath: 'src/app/pedigreeAppWiring.ts',
-      requiredSubstrings: ['no screen calls it yet', 'buildIcsCalendarForTasks'],
-    },
-    {
-      filePath: 'src/app/moduleSharedCode.ts',
-      requiredSubstrings: ['task-to-feed adapter'],
-    },
-    {
-      filePath: 'src/app/adminModuleReference.ts',
-      requiredSubstrings: ['the .ics builder code stays with the boot wiring that imports it'],
     },
     {
       filePath: 'src/features/ics-calendar/__tests__/icsLineFolding.test.ts',

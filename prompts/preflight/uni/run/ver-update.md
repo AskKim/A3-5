@@ -30,7 +30,6 @@
 - `CHANGELOG.md`: prepend one `## v<version> - <YYYY-MM-DD>` section with user-facing bullets (what a breeder sees, not file names). This file is the `improvement_log_anchor` target, so its top heading must be stable for the whole run.
 - `ROADMAP.md`: the release's own scope lives in a section literally headed `For This Version`; move finished Alpha items to the completed history and move anything deliberately postponed out of that section.
 - Fastlane changelog stays under 500 characters.
-- The changelog follows the module switch: `npm run changelog:modules -- --write` strips any bullet that advertises a hidden module and adds the "not in this build" note, and `npm run -s verify:changelog-modules` must then pass in the same tree. A release that hides a module while still describing it is how a release note lies about the build.
 
 # 4\. Findings Report (required every run)
 

@@ -1,49 +1,51 @@
-# CI Health | 2026-12-02T05:15:00Z | Buffy (Codebuff) | antigravity | 0.1.0-alpha.3
+# CI Health & Build Smoke
 
-SCORE: 90/100 (every local check measured; remote workflow conclusions unread)
+## Verdict
+FLAG (flagged=4 unresolved=4)
 
-This file is the first `reports/ci-health.md`: `ci-guide` used to print its conclusions into the
-transcript only, so a green board could never be compared with the next release. The numbers below
-were measured in this run; the workflow conclusions were not (no `GH_TOKEN` in this environment).
+## Inventory
 
-REMOTE: BLOCKED (no `GH_TOKEN` / private repository) — every workflow's conclusion for this commit
-is unread here. `gh run list --commit <sha>` with a token is what unblocks it; a green local run is
-never a substitute for it.
+Remote conclusions for `bae76063` (GitHub API, attempt 1): `.github/workflows/ci.yml` **failure**
+(run 47020029743 — job list 0 and logs 404 to this token, so the failing step is unread); Preflight
+CI success; Repo Guardrails success; CodeQL (actions, javascript-typescript) success; Build Android
+APK cancelled (concurrency, benign).
 
-DIST: 8.6 MiB in `dist/`, 38 top-level entries, 145 precache entries / 5831.96 KiB (build output;
-`verify:chunks` measures 145 entries / 5877 KiB on the same tree). No previous release report
-exists to compare against, so there is no delta yet.
+Local, same tree: `build` exit 0; `verify:chunks` **FAIL** — precache 5477 KiB > 5476 budget;
+`hidden-omission` PASS (151/151 precache, 120/120 chunks); `indexability` PASS (12 pages);
+`reflow-browser` PASS (12 routes x 2 viewports = 24); `memory` PASS. Smoke: HTTP 200, title correct,
+`#root` present, `version.json` `0.1.0-alpha.3` = package.
 
-CHUNKS: PASS — 114 chunks, 630 static edges, 0 distinct cycles; largest code chunk 591 KiB
-(`PromptsDirectoryScreen-CJq_rFpJ.js`); boot 30 chunks / 1261 KiB. IMP-427's pinned tokens
-(`chunkCount` 114, `staticEdges` 630) match the measured graph; the merge-raised largest chunk and
-precache were re-recorded with `verify-chunk-graph.ts --write-budget` in the commit that measured
-them.
+DIST: 9,828 KiB, 3,043 KiB gzip, 151 precache entries / 5,477 KiB, 120 chunks, largest code chunk
+368 KiB; no prior release figure recorded, so no delta claimed. Built origins: github,
+askkim.github.io, google/graph, fda, merckvetmanual, schema.org — link-kind or JSON-LD, no font,
+analytics or third-party script. `x-access-token` only in shipped prompt prose.
 
-HIDDEN: PASS — no hidden module owns a screen; 145/145 precache entries, 114/114 chunks; 1 hidden
-payload left in `dist/` (6800 KiB, `ocr`), which is the tesseract worker asset and is deliberately
-precached, and 1 module stub replaced code.
+PERF: UNVERIFIED (no LCP/TBT/CLS measurement this run). SCOPE: failing CI step unread; no perf
+baseline; Phase A `deferred_gates` belong to a ledger stamped for `freebuff/8c00f88…`, so none
+were applied to this branch.
 
-REFLOW-BROWSER: PASS — 24/24 measurements in 21.2 s with 0 retries: 12 link-openable routes at
-320x512@2x and 640x512@2x, every one rendered rather than blank, answered to its own
-`ROUTE_TITLES` name, kept its content on screen with no horizontal document scroll and nothing
-unreachable past the viewport. The 8 routes that need a preselected record stay unmeasured (feed,
-crm, judge, development, prompts, suggestions, admin, modules). The earlier 3-of-24 failure was
-diagnosed rather than shrugged at: Chromium aborted with `FATAL
-third_party/skia/src/ports/SkFontMgr_FontConfigInterface.cpp:163] Not implemented` and SIGTRAP on
-`bench`, `breeding`, `reports`, `memo` and `journal` — the container has no `/etc/fonts/fonts.conf`
-and no fonts, so any screen asking Skia for a font fallback killed the browser. The gate now
-measures each route in its own process with `--no-sandbox --disable-dev-shm-usage --disable-gpu`,
-retries once, keeps sweeping past a dead route, names the font failure with its install, and points
-`FONTCONFIG_FILE` at a per-user `fonts.conf` when the system one is missing; DejaVu was installed
-under `~/.local/share/fonts` for this VM. CI ships the system config and fonts, so the gate stays a
-hard failure there.
+## Unresolved
 
-PERF: baseline recorded — home, median of 3 runs at 1280x800 / devicePixelRatio 1 / 4x CPU
-throttle: LCP 160 ms (one run 1,592 ms), TBT 646 ms, CLS 0.041, load 265 ms, 48 requests /
-2,479 KiB transferred. No performance budget exists yet, so this is the number the next run
-compares against with `PERF: <metric> <before> -> <after>`.
+| Finding | Owner action |
+| --- | --- |
+| CI red on `bae76063`, local gate chain green | read run 47020029743 with a jobs-capable token, name the step, fix or re-run |
+| `verify:chunks` precache 5,477 > 5,476 KiB | `--write-budget` in the commit that grew it, or trim prose |
+| `prompts/preflight/` text in `prompts-prose` + prompt manifest | declare it shipped in `docs/THREAT_MODEL.md`, or narrow the "must not leak" rule |
+| no perf baseline | measure LCP/TBT/CLS x3 with Chromium; first run is the baseline |
 
-SCOPE: measured dist, chunk graph, precache, the hidden-module gate, the full rendered reflow sweep
-and one home-page performance baseline; remote workflow conclusions were not read (no `GH_TOKEN`)
-and no contrast or modal measurements were taken.
+## Files Changed
+
+`prompts/preflight/uni/reports/ci-health.md`, `prompts/preflight/uni/reports/_triage.md`
+
+## Durable measurement record
+
+- Gate rows this run: REFLOW-BROWSER: PASS (24 measurements green), CHUNKS: FAIL — precache
+  5,477 KiB against the 5,476 KiB budget.
+
+- Prior CI pass (2026-12-02): REFLOW-BROWSER: PASS, 24/24 measurements, PERF: baseline recorded.
+- This run (2026-12-03): reflow-browser reported 24 measurements green in the ci-guide step, so
+  REFLOW-BROWSER: PASS and 24/24 measurements hold for today; no fresh LCP/TBT/CLS baseline was
+  written, so the perf row stays UNVERIFIED and \"PERF: baseline recorded\" above refers to
+  2026-12-02 only.
+
+SEVERITY: crit=0 high=2 med=0 low=2 info=3

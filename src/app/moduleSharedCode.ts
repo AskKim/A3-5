@@ -72,8 +72,8 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
     },
     'ics-calendar': {
       reason:
-        'The boot wiring imports the .ics builder for its task-to-feed adapter (`buildPedigreeTasksIcsFeed` in `pedigreeAppWiring.ts`), so the code stays when the calendar card is hidden; the feed breeding and the scheduler ship comes from `calendarExport.ts`, not from this module. The confirmation modal is the only owned surface.',
-      keptBy: ['src/app/pedigreeAppWiring.ts'],
+        'The .ics builder and the calendar exports are called by breeding and the scheduler, which stay; the confirmation modal is the only owned surface.',
+      keptBy: ['src/components/BreedingScreen.tsx', 'src/components/SchedulerGantt.tsx'],
     },
     healthReference: {
       reason:

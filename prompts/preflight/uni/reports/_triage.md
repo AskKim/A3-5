@@ -30,3 +30,19 @@ ATTRIBUTION: FLAG (unresolved=1) — 2026-11-28 -> prompts/preflight/uni/reports
 SPAGHETTI: FLAG (12 HIGH) — 2026-12-02 -> prompts/preflight/uni/reports/spaghetti-audit.md
 MEMORY: FLAG (crit=0 warn=1) — 2026-12-02 -> prompts/preflight/uni/reports/memory-audit.md
 MEMORY: FLAG (crit=0 warn=1) — 2026-12-02 -> prompts/preflight/uni/reports/memory-audit.md
+A11Y: FLAG (regressed=0, known-open=1, score 78) — 2026-12-03 -> prompts/preflight/uni/reports/a11y-check.md
+CRAWL: FLAG (1 HIGH, 1 MED, score 92) — 2026-12-03 -> prompts/preflight/uni/reports/crawl-audit.md
+CI-SETUP: PASS — 2026-12-03 -> prompts/preflight/uni/reports/ci-setup.md
+CI: FLAG (2 HIGH) — 2026-12-03 -> prompts/preflight/uni/reports/ci-health.md
+HARDENING-SETUP: PASS — 2026-12-03 -> prompts/preflight/uni/reports/hardening-setup.md
+HARDENING: PASS (1 LOW) — 2026-12-03 -> prompts/preflight/uni/reports/hardening-audit.md
+CORE-HYGIENE: FLAG (1 LOW) — 2026-12-03 -> prompts/preflight/uni/reports/core-hygiene.md
+SPAGHETTI: FLAG (4 HIGH) — 2026-12-03 -> prompts/preflight/uni/reports/spaghetti-audit.md
+MEMORY: PASS — 2026-12-03 -> prompts/preflight/uni/reports/memory-audit.md
+AGENT-OPT: SCORE 91/100 | FLAG (1 HIGH) — 2026-12-03 -> prompts/preflight/uni/reports/agent-optimization-audit.md
+REGRESSION: PASS (score 92) — 2026-12-03 -> prompts/preflight/uni/reports/regression-audit.md
+ATTRIBUTION: PASS — 2026-12-03 -> prompts/preflight/uni/reports/attribution-audit.md
+PLATFORM: FLAG (1 HIGH, 1 MED, score 78) — 2026-12-03 -> prompts/preflight/uni/reports/platform-audit.md
+DATA: FLAG (0 CRIT, 3 MED, score 74) — 2026-12-03 -> prompts/preflight/uni/reports/data-lifecycle.md
+SECURITY-BASELINE: FLAG (0 CRIT, 1 HIGH) — 2026-12-03 -> prompts/preflight/uni/reports/security-baseline.md
+SECURITY: PASS — 2026-12-03 -> prompts/preflight/uni/reports/security-check.md

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // prompts/preflight/uni/scripts/human-ack.mjs — the owner-check queue
 //
-// PART 1 — FOR HUMANS: The release steps only a person can do no longer stop anything — not the
-// preflight run, and not the release build. Their checks are a tickable list in docs/HUMAN_ACK.md,
-// and the release workflow you press by hand prints whatever is still unticked and carries on.
+// PART 1 — FOR HUMANS: The release steps only a person can do no longer stop the preflight run.
+// Their checks become a tickable list in docs/HUMAN_ACK.md, and the release workflow you press by
+// hand prints whatever is still unticked and waits for you before it builds.
 // PART 2 — FOR AI / DEVELOPERS: the item extractor, renderer and open-item rule below; the CLI
 // (`--list`, `--check`, `--render`, `--verify`, `sign`) runs only when this file is executed.
 //
@@ -17,9 +17,8 @@
 //     item, ticked when the owner signs it off;
 //   - an item is *open* while the step it belongs to carries an `awaiting_human` entry for the
 //     state's branch and version and no sign-off is recorded;
-//   - `--check` is what the release workflow prints: the open items (also written to the run's step
-//     summary) and exit 0 — the list is a record for the owner, never a gate on the build;
-//     `allow_unacked` is retained on the dispatch only so older dispatch links keep working;
+//   - `--check` is the release workflow's gate: it prints the open items (and writes them to the
+//     run's step summary) and exits 1 unless the dispatch ticked `allow_unacked`;
 //   - `sign HUM-3 --note "…"` is the one command that closes a row.
 //
 // The rendered doc is a function of the prompt modules and the sign-off file only — never of the
@@ -142,9 +141,9 @@ export function renderDoc(items = collectItems(), signoffs = readSignoffs()) {
     'come from `docs/human-ack-signoffs.json` via `npm run human-ack -- sign <id>`. -->',
     '',
     'Every row here needs a person: a real device, a printed PDF, a dashboard only you can sign',
-    'into. These checks never stop the preflight run or the release build. The run finishes, the',
-    'rows wait, and `.github/workflows/release.yml` prints whatever is still open when you press it,',
-    'then builds anyway. A tick is a record that the check happened, not a switch that unlocks anything.',
+    'into. These checks used to stop the preflight run. Now the run finishes and the rows wait —',
+    'and `.github/workflows/release.yml` prints whatever is still open at the moment you press it,',
+    'then stops unless you tick `allow_unacked` on the dispatch.',
     '',
     'Tick one:',
     '',
@@ -245,6 +244,11 @@ function main(argv) {
       ? argv[i + 1]
       : null;
   };
+  const flagValue = (flag) => {
+    const value = getArg(flag);
+    return value !== null && value !== '' && value !== 'false' && value !== '0';
+  };
+
   const command = argv.find((arg) => COMMANDS.has(arg)) ?? '--list';
   const state = readJson(STATE_PATH, null);
   const items = collectItems();
@@ -312,8 +316,10 @@ function main(argv) {
       console.log(`HUMAN_ACK_OK [${where}]: no owner checks are open.`);
       process.exit(0);
     }
+    const allow = flagValue('--allow-unacked');
+    const heading = allow ? 'HUMAN_ACK_ALLOWED' : 'HUMAN_ACK_OPEN';
     console.log(
-      `HUMAN_ACK_OPEN [${where}]: ${open.length} owner check(s) have not been signed off in ${DOC_PATH}.`
+      `${heading} [${where}]: ${open.length} owner check(s) have not been signed off in ${DOC_PATH}.`
     );
     for (const item of open) console.log(`  ${item.id}  ${item.step_id}  ${item.text}`);
     console.log(`  Sign one: npm run human-ack -- sign ${open[0].id} --note "<what you checked>"`);
@@ -328,7 +334,9 @@ function main(argv) {
         [
           `## Owner checks still open (${open.length})`,
           '',
-          'Advisory: the release continues with these unsigned. A signed row records that the check happened.',
+          allow
+            ? 'This dispatch ticked `allow_unacked`, so the release continues with these unsigned.'
+            : 'This release stopped before building. Sign them off, or re-run the dispatch with `allow_unacked`.',
           '',
           '| Item | Step | Check |',
           '| --- | --- | --- |',
@@ -340,8 +348,12 @@ function main(argv) {
         { flag: 'a' }
       );
     }
-    console.log('  The release continues: owner checks are a checklist, not a gate.');
-    process.exit(0);
+    if (allow) {
+      console.log('  Releasing anyway: `allow_unacked` was set on this dispatch.');
+      process.exit(0);
+    }
+    console.error('  The release did not start. Tick the items, or re-run with `allow_unacked`.');
+    process.exit(1);
   }
 
   if (command === '--list') {
@@ -361,7 +373,7 @@ function main(argv) {
   }
 
   console.error(
-    'Usage: human-ack.mjs [--list | --check | --render | --verify | sign <HUM-1> [--note "<text>"] [--by "<who>"]]'
+    'Usage: human-ack.mjs [--list | --check [--allow-unacked <true|false>] | --render | --verify | sign <HUM-1> [--note "<text>"] [--by "<who>"]]'
   );
   process.exit(1);
 }
