@@ -37,14 +37,14 @@ inside a coding run.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Provenance.** The ledger was read on 2026-12-03 at `c0610781` (this page's parent) with `npm run verify:plans` and
-`npm run plans:claim -- list`: **7 open plan files, 43 open rows, 2 held, 0 quiet**. The ledger moves
-under sibling landings — two plans closed and one opened while this page was being written — so re-run the three
-commands below before trusting a count; the grouping below is the state at that base commit. Every "present on
+**Provenance.** The ledger was read on 2026-12-03 at `2c25a2a6` (this page's parent) with `npm run verify:plans` and
+`npm run plans:claim -- list`: **8 open plan files, 47 open rows, 2 held, 1 quiet**. The ledger moves
+under sibling landings — three plans closed and two opened while this page was being written — so re-run
+the three commands below before trusting a count; the grouping below is the state at that base commit. Every "present on
 `main`" claim below was checked against that tree with `grep`, `wc -l`, `test -e`, `git log
 --diff-filter=A` or a test run, and the evidence is quoted with the item. Gates at that tip:
-`verify:gates` PASS; `verify:coverage` PASS at `d8da45cd` (457 files, 4,430 tests); `build`,
-`verify:chunks` and `verify:hidden-omission` PASS at `104f656d`. Re-measure before quoting a number
+`verify:gates` PASS at `2c25a2a6`; `verify:coverage` PASS at `2c25a2a6` (457 files, 4,430 tests,
+floors held); `build`, `verify:chunks` and `verify:hidden-omission` PASS at `2c25a2a6`. Re-measure before quoting a number
 from this page — a later tip invalidates the figures, not the commands.
 
 **Re-derive this page's own ledger** (one command each, both cheap):
@@ -72,8 +72,8 @@ the holder touches its heartbeat, and releases or finishes it.
 
 | Plan | Holder | Heartbeat | Open rows |
 | --- | --- | --- | --- |
-| `handoff-calendar-import` | `calendar-import` (legacy label) | 2.3h | 4 |
-| `handoff-coverage-gaps-10` | `c41d21c` | 0.2h | 8 |
+| `handoff-calendar-import` | `calendar-import` (legacy label) | 2.6h | 4 |
+| `handoff-coverage-gaps-10` | `c41d21c` | 0.3h | 8 |
 
 ### 1.1 `handoff-calendar-import` — bring a keeper's calendar into the record book
 
@@ -137,7 +137,7 @@ written. Four rows are left; the settings, reader, matching grammar and review d
 
 ### 1.2 `handoff-coverage-gaps-10` — eight more coverage surfaces
 
-Held by `c41d21c` (0.2h), eight rows, one per file. Like the plan it succeeds, it adds tests only and
+Held by `c41d21c` (0.3h), eight rows, one per file. Like the plan it succeeds, it adds tests only and
 changes no production file. The plan's figures come from its own report on `5976cc60`, so they are a
 starting point to re-measure, not a target to copy:
 
@@ -390,7 +390,7 @@ Everything else in the plan is `[DONE]` with byte-identical render dumps recorde
   2,470, `BreedingScreen.tsx` 2,391, `ExternalImporterPanel.tsx` 2,243,
   `DiagnosticsAndSupportPanel.tsx` 2,043. The row's own `next_action` is stale: it names
   `SettingsAndSyncScreen 3,042` as next, and that screen is 476 lines on this tip, so its split has
-  already landed.
+  already landed; it also counts `MainActivity.kt` as 918 lines, and the file is 961.
 - *Next action:* take the largest remaining file, delete dead exports first (pure deletion slices),
   then move one render region or hook family per commit, keeping state and handlers in the screen
   exactly as the closed rows do; record the new line count and the render-dump hash in the row.
@@ -430,41 +430,82 @@ The plan is explicitly post-`0.1.0-alpha.3`: *"Do not start while 0.1.0-alpha.3 
 tree is still on `0.1.0-alpha.3` (`package.json`), so this is not startable yet. Recorded so the
 reasoning is not lost; the milestones are M1–M8 in the plan.
 
+Each milestone is done only when `npm run verify`, `npm run build` and `npm run verify:chunks`
+are green (the plan's own constraint), plus its own condition:
+
 - *M1 `scripts/audit-layers.ts + scripts/rehearse-engine-extraction.ts + scripts/list-modules.ts`
-  (re-baseline):* `npm run verify:layers`, `verify:engine`, `verify:extraction`, `verify:modules`;
+  (re-baseline):* run `verify:layers`, `verify:engine`, `verify:extraction`, `verify:modules`;
   recount framework vs content modules and LOC; confirm
   `src/engine/storage/sqliteWasmStorageAdapter.ts` still routes every write through `persistDatabase()`;
-  correct the plan if a number moved.
+  correct the plan if a number moved. **Done when** the four gates are green and the recounted numbers
+  are written into the plan.
 - *M2 `src/utils/` disposition (12 files):* per-file verdict — adopt an existing library
   (`useAccessibleDialog`, `useVirtualWindow`), keep in Pedigree (`useSpeciesReset`, the web bridge
-  hooks, `googleCalendarClient`, web/DOM helpers), or fold into the engine — recorded before anything
-  moves.
+  hooks, `googleCalendarClient`, web/DOM helpers), or fold into the engine. **Done when** all twelve
+  carry a recorded verdict and nothing has moved or been deleted before its verdict exists.
 - *M3 `src/engine/storage/sqliteOpfsVfsAdapter.ts`:* OPFS VFS driver behind the unchanged
   `IStorageAdapter`, worker boundary for sync access handles, one-time migration from the whole-image
   blob, sql.js kept as the no-OPFS fallback. Reconcile the VFS choice with
-  `src/engine/storage/crossTabSync.ts` (a PWA opens in two tabs).
-- *M4 `package.json (framework)`:* exports map for the 38 external `@engine/*` / `@features/*` specifiers,
-  `fflate` plus an optional `sql.js` peer, `@utils` alias, and the relative `../utils` sweep.
+  `src/engine/storage/crossTabSync.ts` (a PWA opens in two tabs). **Done when** the storage suite passes
+  through the OPFS VFS in a Worker, the migration runs once against an existing blob, the sql.js
+  fallback still passes with OPFS absent, and `verify:layers`/`verify:engine` stay green.
+- *M4 `package.json (framework)`:* exports map for the 38 external `@engine/*` / `@features/*`
+  specifiers, `fflate` plus an optional `sql.js` peer, `@utils` alias, and the relative `../utils`
+  sweep. **Done when** every external specifier resolves through the exports map, the package builds
+  with the declared peers, and `tsc --noEmit` plus `verify:layers` pass.
 - *M5 gate split:* `src/domain/__tests__/modularLayerArchitecture.test.ts` plus repointing
-  `verify:layers`, `verify:engine`, `verify:extraction`, `verify:readmes`, the `MODULES.md` generator
-  and `EXTRACTION_INVENTORY.md`.
+  `verify:layers`, `verify:engine`, `verify:extraction`, `verify:readmes`, the `MODULES.md`
+  generator and `EXTRACTION_INVENTORY.md`. **Done when** each half gate runs its own side,
+  `verify:sweep-parity` still lists every gate, and both renders come from their writers.
 - *M6 `(new repo) engine`:* shared checkout/submodule first, versioned npm releases only with a second
-  adopter. **Owner:** settle the licence before publishing (AGPL-3.0-or-later today).
-- *M7 `(new repo) starter template`:* offline PWA shell, manifest, router, storage wiring, one command to a running
-  app.
-- *M8 `src/domain/improvements/registry-part-*.ts` (log):* IMP entry with the ledger fields, `npm run regen:ledgers`, then `verify`/`build`/`chunks`.
+  adopter. **Owner:** settle the licence before publishing (AGPL-3.0-or-later today). **Done when** the
+  separate repo compiles the extracted package, Pedigree consumes it from that shared checkout, and the
+  licence is recorded.
+- *M7 `(new repo) starter template`:* offline PWA shell, manifest, router, storage wiring.
+  **Done when** a fresh clone reaches a running offline PWA with one documented command and its
+  manifest, router and storage are wired.
+- *M8 `src/domain/improvements/registry-part-*.ts` (log):* IMP entry with the ledger fields, then
+  `npm run regen:ledgers`. **Done when** the entry is in the ledger, `IMPROVEMENTS.md` is the fresh
+  render, and the landing set is green.
 - *Blocker:* the alpha.3 release (owner procedure) and, for M6, the licence and repository decisions.
 
 ---
 
-## 3. Quiet holds — none on this tip
+## 3. Quiet holds — one on this tip
 
-`verify:plans` printed no `QUIET` line: all four claims were inside the 8-hour window (ages above).
-Quiet appears as `QUIET <plan> (<label>, <n>h)` and is scored free, so it must be listed here the next
-time it happens rather than left to a reader's guess. A claim inside its final two hours prints
-`EXPIRING …` and should be touched by its holder before it lapses.
+A quiet hold is a claim whose heartbeat is older than the 8-hour window: the plan is **scored free** by
+`verify:plans` and `claim` will adopt it, but the holder named on the file is still the last chat that
+worked it. On this tip that is `handoff-coverage-close`, held as `20b18cc` (a pre-`c<hex6>` legacy
+label) with a heartbeat of 21.4h, so it appears as `QUIET coverage-close (20b18cc, 21h)`. Its rows are coverage work of the same kind as `handoff-coverage-gaps-10`, and it is the only plan here
+whose hold a chat may adopt without waiting for a release — claim it (the command records the adoption)
+or ask its holder to confirm it abandoned.
 
----
+### 3.1 `handoff-coverage-close` — close the coverage ratchet (quiet)
+
+Goal: cover three named seam lines, re-check the residual `src/domain/geneticsEngine.ts` arms, record
+every dark line no honest caller can reach in `docs/agent/COVERAGE_DARK_LINES.md` with its reason, and
+refresh the coverage floors from a measured run. Four rows, none of them started:
+
+| Row | What it asks for | Acceptance |
+| --- | --- | --- |
+| `src/storage/__tests__/pwaUpdateFinalSeams.test.ts` | Drive `checkForPwaUpdateNow` with a registration whose `update()` throws (the catch arm that answers `unavailable`) and `initPwaUpdater`'s `onRegisteredSW` with no registration at all — exported functions only. | Both arms are covered through the public API; the test fails if either branch stops answering `unavailable` / no-registration. |
+| `src/components/__tests__/pwaInstallDialog.render.test.tsx` | Add the Escape-key close, the only public render path that invokes the install dialog hook's `onClose`. | Rendered output shows the dialog closing on Escape, with no direct hook call. |
+| `docs/agent/COVERAGE_DARK_LINES.md` | Measure every remaining dark line in the ratchet backlog and record the ones no public caller can reach, each with its concrete reason. | Every dark line is either covered by a test in this plan or listed with a reason a later agent can check; no line is left unaccounted. |
+| `vitest.config.ts` | Refresh the floors and their documented measurement from the final full run. | Floors are the measured values of that run (never hand-rounded) and `npm run verify:coverage` is green at the new numbers. |
+
+- *Why still open:* all four rows are `[TODO]` and the plan's `verified:` and `next_action:` both read
+  `pending`; its claim has not been touched since 2026-12-02T20:13Z.
+- *Files:* the two test files above, `docs/agent/COVERAGE_DARK_LINES.md`, `vitest.config.ts`, and the
+  sources they exercise (`src/storage/pwaUpdateManager.ts`, `src/components/PWAInstallButton.tsx`,
+  `src/domain/geneticsEngine.ts`).
+- *Commands:* `npx vitest run <the row's test file>`, `npm run verify:coverage`, then the landing set.
+- *Constraints the plan sets:* no test may call a private helper or fabricate module state; no
+  snapshots, guessed expectations or lowered floors; every live hold is left alone; the boot-lock files
+  stay untouched.
+- *Blocker:* the hold is quiet, not live — adopt it with
+  `npm run plans:claim -- claim --plan handoff-coverage-close --mine <label>` (the command reports the
+  adoption), or confirm with `20b18cc` that it is abandoned. Do not tick its rows under another chat's
+  live hold, and do not edit the file without claiming it.
 
 ## 4. Ledger corrections this audit found
 
@@ -480,8 +521,9 @@ its holder's to edit. Each one means the plan reads staler than the tree does:
    `staleRenders()` refusing in the pre-merge check, the hook witness asserting it), and the base commit
    no longer carries the plan file or its claim — its holder finished the page refresh and closed it.
 3. **`handoff-component-decomposition`'s `next_action` is stale (now §2.3).** It names `SettingsAndSyncScreen
-   3,042` as next; that screen is 476 lines at the tip. The live remainder is the six files over 2,000
-   lines listed in §2.3 plus `MainActivity.kt` (961, not 918).
+   3,042` as next and counts "nine 2,000+ line components"; that screen is 476 lines at the tip and only
+   six components are left over 2,000. Its `MainActivity.kt 918` is also stale — the file is 961. The
+   live remainder is the six files over 2,000 lines listed in §2.3 plus `MainActivity.kt`.
 4. **`handoff-antigravity-structural-debt` numbers drifted:** `rationales.ts` is 3,904 lines (plan says
    3,858) and the silent-catch baseline is 96 files / 280 violations (plan says 197). Re-measure before
    quoting either.
@@ -514,7 +556,7 @@ Nothing below is an agent decision, and none of it should be silently resolved b
 ## 6. Re-verify this page's own claims
 
 ```bash
-npm run verify:plans                       # 7 open / 2 held / 0 quiet at c0610781
+npm run verify:plans                       # 8 open / 2 held / 1 quiet at 2c25a2a6
 npm run plans:claim -- list                # the holds and their ages
 npm run verify:plan-freshness              # open rows quoting numbers the tree contradicts
 npx vitest run \
