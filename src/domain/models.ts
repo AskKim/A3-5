@@ -16,6 +16,7 @@
  */
 
 import { randomHexToken } from '../engine/primitives/randomToken';
+import type { CalendarImportSettings } from './calendarImportSettings';
 import type { ImageOptimizationPresetId } from './imageOptimizationSpec';
 import type { CustomThemeColors } from './themePalette';
 
@@ -590,6 +591,8 @@ export interface WorkspaceSettings {
   breederWebsite?: string;
   showcaseTagline?: string;
   calendarSync?: CalendarSyncSettings;
+  /** Species codes, identifier field and pair order used by the calendar importer. */
+  calendarImport?: CalendarImportSettings;
   weatherForecast?: WeatherForecastSettings;
   autoOffloadRetiredToOpfs?: boolean;
   feedTagPurgeWindowDays?: FeedPurgeWindowDays;
@@ -3145,6 +3148,7 @@ export function buildEmptyFallbackSettings(): WorkspaceSettings {
     speciesHubBlockOrder: {},
     includePhotoOnPedigree: false,
     calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS },
+    calendarImport: { speciesCodes: {}, identifierField: 'name', pairOrder: 'either' },
     autoOffloadRetiredToOpfs: false,
     updatedAt: ts,
   };

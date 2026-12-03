@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (1211 Non-Test Files: 37 in `src/engine/`, 1174 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (1215 Non-Test Files: 37 in `src/engine/`, 1178 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -104,8 +104,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalised) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 1147 files)
-- `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — One entry module and one prose module per improvement (1046 files), listed as one group so a new entry never grows this list.
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 1151 files)
+- `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — One entry module and one prose module per improvement (1048 files), listed as one group so a new entry never grows this list.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -119,6 +119,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/breederShowcase.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/breedingCalendar.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/calendarExport.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/calendarImportMatching.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/calendarImportSettings.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/carrierGenetics.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/clientCrm.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/cloudAppFolderSync.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -214,7 +216,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 ### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 1103 files)
-- `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — One entry module and one prose module per improvement (1046 files), listed as one group so a new entry never grows this list.
+- `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — One entry module and one prose module per improvement (1048 files), listed as one group so a new entry never grows this list.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -228,6 +230,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/breederShowcase.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/breedingCalendar.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/calendarExport.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/calendarImportMatching.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/calendarImportSettings.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/carrierGenetics.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/clientCrm.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/cloudAppFolderSync.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -323,7 +327,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 ### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 1069 files)
-- `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — One entry module and one prose module per improvement (1046 files), listed as one group so a new entry never grows this list.
+- `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — One entry module and one prose module per improvement (1048 files), listed as one group so a new entry never grows this list.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -337,6 +341,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/breederShowcase.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/breedingCalendar.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/calendarExport.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/calendarImportMatching.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/calendarImportSettings.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/carrierGenetics.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/clientCrm.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/cloudAppFolderSync.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -432,7 +438,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 ### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 1053 files)
-- `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — One entry module and one prose module per improvement (1046 files), listed as one group so a new entry never grows this list.
+- `src/domain/improvements/{entries,prose}/imp-<NNN>.ts` — `pedigree-domain` — One entry module and one prose module per improvement (1048 files), listed as one group so a new entry never grows this list.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alternativeCertificates.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/animalConflicts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -446,6 +452,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/breederShowcase.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/breedingCalendar.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/calendarExport.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/calendarImportMatching.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/calendarImportSettings.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/carrierGenetics.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/clientCrm.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/cloudAppFolderSync.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -540,7 +548,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/upgradeGate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
-## 2. `src/features/` File-by-File Inventory (21 Non-Test Files — All `extractable-feature`)
+## 2. `src/features/` File-by-File Inventory (22 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.
 - `src/features/featureModule.interface.ts` — `extractable-feature` — Reusable feature module lifecycle contract (`IFeatureModule`).
@@ -560,6 +568,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/features/document-export/printStagePresenters.ts` — `extractable-feature` — Pure print-stage presenters lifted out of `PrintPreviewModal`: zoom clamping, `#barn-print-stage` CSS scoping, `@page`/orientation detection, executable-markup stripping and abort detection (IMP-168).
 - `src/features/ics-calendar/index.ts` — `extractable-feature` — iCalendar feature barrel.
 - `src/features/ics-calendar/icsBuilder.ts` — `extractable-feature` — RFC 5545 `.ics` calendar generator.
+- `src/features/ics-calendar/icsReader.ts` — `extractable-feature` — Tolerant RFC 5545 reader: unfolding, text unescaping and titled events for the calendar import.
 - `src/features/ocr-parser/index.ts` — `extractable-feature` — OCR parser feature barrel.
 - `src/features/ocr-parser/ocrTextPipeline.ts` — `extractable-feature` — 2D word-box line grouping and schema-driven field extractor.
 - `src/features/viewport/zoomFocalPoint.ts` — `extractable-feature` — Zoom-around-a-focal-point projection shared by the pedigree tree and the print preview.

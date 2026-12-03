@@ -3761,4 +3761,18 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The directory is the only place the shipped prompts and the live folder scan meet, so a detected file, a removed file and a failing endpoint are each asserted as the status the reader sees.',
   'IMP-593#src/storage/__tests__/webSqliteAdapterResiduals2.test.ts#1':
     'Opening a file written by a different schema version is the difference between an empty workspace and a lost herd, so each version arm is asserted through the records the adapter reads back.',
+  'IMP-594#src/components/__tests__/pedigreeScreenResiduals.render.test.tsx#1':
+    'A printed pedigree is what a buyer keeps, so the portrait photos, the deeper ancestor sheet and the PDF hand-off are asserted as the document the breeder prints.',
+  'IMP-594#src/components/__tests__/judgeNotebookScreenFlows.render.test.tsx#1':
+    'The notebook is a judge’s contract and billing record, so the signed and paid states, the agreement preview and the annual figures are asserted as the heading and totals a judge reads.',
+  'IMP-594#src/components/__tests__/benchScreenFlows.render.test.tsx#1':
+    'The bench is used one-handed with an animal in the other, so each commit, the auto-advance and the over-capacity refusal are asserted as the status and saved record the breeder sees.',
+  'IMP-594#src/components/__tests__/speciesMemoScreenFlows.render.test.tsx#1':
+    'A memo that silently fails to save is lost work, so the autosave, the explicit save and the preview’s formatting are asserted as the saved text and the status the owner reads.',
+  'IMP-594#src/components/__tests__/speciesDashboardScreenFlows.render.test.tsx#1':
+    'The dashboard is the species hub, so the reordered block payload, a chore link landing on its chore and the show-document preview are asserted as the state the breeder returns to.',
+  'IMP-594#src/components/__tests__/homeSpeciesScreenFlows.render.test.tsx#1':
+    'Home is the first screen of the day, so its card order, agenda horizon and every alert are asserted as the cards and sentences the breeder acts on.',
+  'IMP-594#src/components/__tests__/breedingScreenResiduals.render.test.tsx#1':
+    'A breeding record becomes a litter, so the quick-typed dam, the shared carrier warning and the milestone restore are asserted as the dates and warnings the breeder signs off on.',
 };
