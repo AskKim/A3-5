@@ -411,15 +411,17 @@ test directory — `src/domain` (126 files, 51 s), `src/components` (89, 154 s),
 `src/storage` + `src/hooks` (148, 115 s) and `src/engine` + `src/app` + `src/native` +
 `src/features` + `src/utils` + `src/__tests__` (46, 18 s). **409/409 test files passed**, and the
 four `coverage-final.json` maps were summed per counter — every file is instrumented in each chunk, so
-the sums are the union, not an average. Merged totals against the configured floors:
+the sums are the union, not an average. The figures below are the run on the merged tree (merge
+`6637a3dd`, eight commits of other work in it), not the pre-merge one. Merged totals against the
+configured floors:
 
 | Scope | Statements | Branches | Functions | Lines | Floor (st/br/fn/ln) |
 | --- | --- | --- | --- | --- | --- |
-| global | 86.56 | 74.80 | 80.01 | 88.43 | 82/70/73/84 PASS |
+| global | 86.57 | 74.80 | 80.02 | 88.43 | 82/70/73/84 PASS |
 | `src/domain/` | 93.05 | 78.41 | 92.52 | 94.95 | 89/75/87/91 PASS |
-| `src/components/` | 77.86 | 71.04 | 69.36 | 79.69 | 69/62/59/71 PASS |
+| `src/components/` | 77.87 | 71.04 | 69.38 | 79.69 | 69/62/59/71 PASS |
 | `src/storage/` | 90.03 | 75.99 | 90.46 | 92.10 | 86/73/87/89 PASS |
-| `src/hooks/` | 86.78 | 71.74 | 79.82 | 88.64 | 85/70/78/87 PASS |
+| `src/hooks/` | 86.85 | 71.84 | 79.82 | 88.68 | 85/70/78/87 PASS |
 | `src/engine/` | 86.58 | 76.43 | 91.40 | 89.17 | 81/70/89/83 PASS |
 
 The two failures the earlier whole-suite attempts surfaced were re-run in isolation before this pass
