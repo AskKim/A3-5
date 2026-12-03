@@ -18,15 +18,16 @@
  * Runs against `dist/`, so it is not part of `npm run verify` — call it after a build:
  *   tsx scripts/verify-site-identity.ts --base=/Pedigree/ [--dist=dist]
  *
- * Without `--base` it re-resolves the base exactly as the build would (explicit flag,
- * `GITHUB_REPOSITORY`, then `package.json#homepage`), so a plain `npm run build` is checked
- * against the base it actually used instead of assuming the domain root.
+ * Without `--base` it reads the base back out of the build's own canonical link, then falls back to
+ * the build's resolution (explicit flag, `GITHUB_REPOSITORY`, then `package.json#homepage`). That
+ * is what lets a copy deployed at the domain root or on a custom domain verify as built, with no
+ * source edit and no flag, while CI still proves the canonical agrees with the repository's base.
  */
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
-import { resolveSiteIdentity } from './siteIdentity';
+import { resolveBuiltBase, resolveSiteIdentity } from './siteIdentity';
 
 interface Failure {
   artifact: string;
@@ -107,13 +108,30 @@ function redirectPath(raw: string): string | null {
 }
 
 function main(): void {
-  // `--base` wins, otherwise mirror the build's own resolution rather than assuming `/`.
-  const explicitBase = readArg('base');
-  const resolution = resolveSiteIdentity({ base: explicitBase });
-  const expectedBase = normalizeBase(explicitBase ?? resolution.base);
-  const siteUrl = resolution.url.endsWith('/') ? resolution.url : `${resolution.url}/`;
   const distDir = readArg('dist') ?? 'dist';
+  // `--base` wins, then the base the build actually baked in, then the build's own resolution.
+  // Reading the build back is what lets a root or custom-domain copy verify without a flag.
+  const explicitBase = readArg('base');
+  const builtBase = explicitBase === undefined ? resolveBuiltBase(distDir) : undefined;
+  const resolution = resolveSiteIdentity({ base: explicitBase ?? builtBase });
+  const expectedBase = normalizeBase(resolution.base);
+  const siteUrl = resolution.url.endsWith('/') ? resolution.url : `${resolution.url}/`;
   const failures: Failure[] = [];
+
+  // In CI the base is derived from the repository, so a canonical that disagrees with it means the
+  // build and this gate read different bases — exactly the drift this gate exists to catch.
+  const configuredBase = resolveSiteIdentity().base;
+  if (
+    explicitBase === undefined &&
+    builtBase &&
+    process.env.GITHUB_REPOSITORY &&
+    builtBase !== configuredBase
+  ) {
+    failures.push({
+      artifact: 'dist/index.html',
+      detail: `canonical names base "${builtBase}" but the repository build base is "${configuredBase}".`,
+    });
+  }
 
   /**
    * Every page the build emits, keyed by the file it lives in. The landing page owns the base
