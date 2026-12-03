@@ -132,6 +132,32 @@ describe('merge-integrity content drops', () => {
     expect(notes.join('\n')).toContain('no merge could be audited');
   });
 
+  it('sees a reverted fix in a path whose name is not ASCII', () => {
+    const dir = repo();
+    const file = 'src/gärd.ts';
+    write(dir, file, 'export const guard = 1;\n');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'base']);
+    git(dir, ['checkout', '-qb', 'fix']);
+    write(dir, file, 'export const guard = 1;\nexport const fixed = true;\n');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'land the fix']);
+    git(dir, ['checkout', '-q', 'main']);
+    write(dir, 'src/other.ts', 'export const other = 1;\n');
+    git(dir, ['add', '-A']);
+    git(dir, ['commit', '-qm', 'unrelated work on main']);
+    git(dir, ['checkout', '-q', 'fix']);
+    git(dir, ['merge', '-q', '--no-commit', '--no-ff', 'main']);
+    git(dir, ['checkout', 'main', '--', file]);
+    git(dir, ['commit', '-qm', 'merge main']);
+    const merge = git(dir, ['rev-parse', 'HEAD']);
+
+    const { problems } = analyzeMergeIntegrity({ root: dir, ref: 'HEAD', config: config(dir) });
+
+    expect(problems.join('\n')).toContain(merge.slice(0, 12));
+    expect(problems.join('\n')).toContain(file);
+  });
+
   it('does not call an allowedDrops entry stale when the audited ref predates the cutoff', () => {
     const dir = repo();
     const merge = revertMerge(dir, { keepFix: true });
