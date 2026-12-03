@@ -58,9 +58,12 @@ green.
 
 ## With required checks on `main` (from 2026-12-03)
 
-Ruleset `Main` requires two checks — `Preflight CI` and `Validate Workflows, Protected Folders &
+Ruleset `Main` requires two checks — `preflight` and `Validate Workflows, Protected Folders &
 Architecture` — with **no bypass**, because every agent here pushes as the owner and an admin bypass
-would exempt all of them. Landing therefore has two steps instead of one:
+would exempt all of them. The first context is the job id, not the workflow title: `preflight.yml`
+is *displayed* as "Preflight CI", but the check GitHub reports is `preflight`, and a ruleset that
+requires the display name blocks every landing forever with "Expected — waiting for status to be
+reported". Landing therefore has two steps instead of one:
 
 1. **Prove the sha.** Push the commit to a branch. Pushes to branches are unrestricted, and the two
    checks attach to that commit's sha — not to the branch (check runs are per commit).

@@ -27,7 +27,7 @@
  *   npm run land -- --dry-run        # print the plan and the checks now on the sha; change nothing
  *   npm run land                     # land HEAD
  *   npm run land -- --skip-gates     # when the merged-tree gates already ran in this window
- *   npm run land -- --require "Preflight CI|Validate Workflows, Protected Folders & Architecture"
+ *   npm run land -- --require "preflight|Validate Workflows, Protected Folders & Architecture"
  *
  * Token: `GH_TOKEN` or `GITHUB_TOKEN` with `contents:write` (and `repo` for a private repo).
  * Exit: 0 landed · 1 refused or failed · 2 environment or usage problem.
@@ -39,8 +39,10 @@ const API = 'https://api.github.com';
 const POLL_INTERVAL_MS = 15_000;
 const DEFAULT_TIMEOUT_MS = 20 * 60_000;
 const MAIN = 'main';
+// These are check contexts, not workflow or job titles: `Preflight CI` is the workflow's display
+// name, while the context GitHub reports (and a ruleset must require) is the job id, `preflight`.
 const DEFAULT_REQUIRED: readonly string[] = [
-  'Preflight CI',
+  'preflight',
   'Validate Workflows, Protected Folders & Architecture',
 ];
 
