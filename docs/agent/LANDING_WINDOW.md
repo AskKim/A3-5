@@ -76,6 +76,20 @@ rejection as a reason to remove or bypass the ruleset.
 The local `--require-tip` check above still runs and still matters: it is what stops a green run from
 describing a stale tree. It is no longer the only guarantee — the remote now enforces the sha too.
 
+### `npm run land` — the same path, without a push
+
+This runner has no git credentials of its own (`git push` here cannot authenticate), so the two
+steps are automated through the GitHub API instead of a branch push: `npm run land` runs the
+merged-tree gates, creates `refs/heads/land/<sha>` at `HEAD` — a branch creation fires the same
+`push` event a `git push` would — polls that sha's check runs until the required ones are green,
+then moves `main` with `force: false` (a fast-forward or nothing) and deletes the branch.
+
+It refuses a dirty tree, a tree that does not contain `origin/main`, a required check that came
+back red, and a `main` that moved while the checks ran. Every refusal leaves the branch in place
+and names it, so the gate run behind it is not thrown away. `--dry-run` prints the plan and the
+checks already on the sha and changes nothing; `--skip-gates` is for a window where the gates
+just ran on this exact tree.
+
 ### Why not all four checks
 
 `Test, Typecheck & Build` and the APK build take minutes, while `main` here takes a landing every
