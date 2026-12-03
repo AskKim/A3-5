@@ -142,8 +142,6 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Root shell renders non-blocking import conflict banners with direct Locate Conflicted Animals action.',
   'IMP-014#src/components/AnimalEditorModal.tsx#1':
     'Single-animal editor must warn on same-sex duplicate tattoos and require explicit override typing.',
-  'IMP-014#src/components/BreedingScreen.tsx#1':
-    'Bulk litter creation must enforce the same duplicate tattoo override guardrail.',
   'IMP-014#src/components/HerdScreen.tsx#1':
     'The screen still offers the conflicts-first sort and the setter that switches to it, so a conflicted herd stays reachable from the list controls.',
   'IMP-014#src/components/herd/AnimalProfileView.tsx#1':
@@ -230,8 +228,6 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Animal editor modal Save/Delete actions must prevent rapid double-tap duplicate animals.',
   'IMP-020#src/components/AsyncErrorToastHost.tsx#1':
     'Global non-blocking toast stack must render auto-dismissing minor notices, sticky error alerts, and severity-only Tap to Resume controls.',
-  'IMP-020#src/components/BreedingScreen.tsx#1':
-    'Breeding Log and Outcome forms must block rapid double-submits and hold entered fields on storage error.',
   'IMP-020#src/components/HerdScreen.tsx#1':
     'Care log form and inline quick animal actions must prevent duplicate writes cleanly.',
   'IMP-020#src/components/SpeciesDashboardScreen.tsx#1':
@@ -336,8 +332,6 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Upgrade-gate HTTP Date skew calculation must default to clock-skew-aware nowEpochMs().',
   'IMP-026#src/storage/pwaUpdateManager.ts#1':
     'Version/status manifest checks must propagate HTTP Date skew and record adjusted timestamps.',
-  'IMP-027#src/components/BreedingScreen.tsx#1':
-    'Breeding & litter ledger must filter and virtualize large pairing histories cleanly.',
   'IMP-027#src/components/HerdScreen.tsx#1':
     'Herd roster list must virtualize rows via useVirtualWindow with HERD_PAGE_SIZE pre-layout fallback.',
   'IMP-027#src/components/ReportsScreen.tsx#1':
@@ -364,8 +358,6 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Printable Binder cage table must show occupancy/capacity ratios and over-capacity markers.',
   'IMP-028#src/hooks/useWorkspaceStore.ts#1':
     'Store must expose queued FIFO assignAnimalToCage mutation updating _rev and syncOutbox.',
-  'IMP-029#src/components/BreedingScreen.tsx#1':
-    'Breeding Lab must resolve breed overrides in previews, offer one-tap post-birth chore shifting, and surface automatic Missed cleanup notice.',
   'IMP-029#src/components/SpeciesEditorModal.tsx#1':
     'Species Editor must allow configuring optional per-breed gestation, weaning, rebreed, maturity, and milestone day overrides.',
   'IMP-029#src/components/SpeciesHubBlocks.tsx#1':
@@ -472,14 +464,10 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The scanned animal and cage ids are resolved once, at startup, from the QR deep link; the slice owns that branch now, so the token moved with it.',
   'IMP-036#src/storage/webSqliteSchema.ts#1':
     'SQLite cages table and idempotent migrations must persist housing type, feedlot inventory, and maintenance schedule columns.',
-  'IMP-037#src/components/BreedingScreen.tsx#1':
-    'BreedingScreen must mount PairingComparisonMatrix and connect Load in Logger to the Cage-Side Pairing Logger.',
   'IMP-037#src/components/PairingComparisonMatrix.tsx#1':
     'Breeding Lab comparison matrix UI must render anchor/candidate selectors, sort/filter controls, coat genetics notice, and Load in Logger wiring.',
   'IMP-037#src/domain/pairingMatrix.ts#1':
     'Pure TS multi-candidate comparison matrix must share one species COI evaluator, run carrier lineage + Punnett simulations, and remain zero-DOM.',
-  'IMP-038#src/components/BreedingScreen.tsx#1':
-    'BreedingScreen Coat Color Punnett panel must display color-coded Sire/Dam allele provenance alongside locus pair highlights.',
   'IMP-038#src/components/ColoredGenotypeDisplay.tsx#1':
     'Reusable provenance renderer must style Sire, Dam, Offspring, Manual, and Unverified alleles with accessible labels and legend.',
   'IMP-038#src/components/HerdScreen.tsx#1':
@@ -536,14 +524,10 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'SQLite shows table and idempotent schema migration must persist and normalize results_json.',
   'IMP-041#src/storage/webSqliteSchema.ts#1':
     "The `results_json` column is part of the shipped schema, so the invariant now names it in `src/storage/webSqliteSchema.ts` where the column list and the ALTER pass live; the adapter half of the same promise keeps `normalizeShowResults`.",
-  'IMP-042#src/components/BreedingScreen.tsx#1':
-    'BreedingScreen must mount CoatExplorerSandbox inside Breeding Lab.',
   'IMP-042#src/components/CoatExplorerSandbox.tsx#1':
     'Breeding Lab Coat Explorer Sandbox UI must remain strictly ephemeral (no persistence writes) with What-If Single & Cross modes and ColorGeneticsNotice.',
   'IMP-042#src/domain/geneticsEngine.ts#1':
     'Pure TS Coat Explorer Sandbox evaluator and hypothetical animal shell builder must remain zero-DOM and custom-species isolated.',
-  'IMP-043#src/components/BreedingScreen.tsx#1':
-    'BreedingScreen must mount GrowthAndSurvivalLab and expose litter weight milestone editing inside the Outcome modal.',
   'IMP-043#src/components/GrowthAndSurvivalLab.tsx#1':
     'GrowthAndSurvivalLab UI must expose Comparative Rate of Gain charts with goal/cohort overlays and Litter Survival & Parent Curves.',
   'IMP-043#src/domain/growthAnalytics.ts#1':
@@ -665,8 +649,6 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Store must expose species-isolated wool harvest mutations with delta outbox sync.',
   'IMP-050#src/storage/webSqliteEntityWrites.ts#1':
     'SQLite schema v6 must store and hydrate wool_harvests cleanly.',
-  'IMP-051#src/components/BreedingScreen.tsx#1':
-    'BreedingScreen must lazy-mount FounderAndHeritabilityPanel in breeding mode.',
   'IMP-051#src/components/FounderAndHeritabilityPanel.tsx#1':
     'FounderAndHeritabilityPanel must render subject founder balance, herd bottleneck ledger, and cohort h² SVG trends.',
   'IMP-051#src/components/SchedulerGantt.tsx#1':
@@ -4007,4 +3989,40 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The split leaves PedigreeEmptyState doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
   'IMP-607#src/components/PedigreeScreen.tsx#1':
     'The split leaves PedigreeScreen doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-014#src/components/breeding/useBreedingBindings.tsx#1':
+    'The split leaves useBreedingBindings doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-020#src/components/breeding/useBreedingBindings.tsx#1':
+    'The split leaves useBreedingBindings doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-027#src/components/breeding/useBreedingBindings.tsx#1':
+    'The split leaves useBreedingBindings doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-029#src/components/breeding/useBreedingBindings.tsx#1':
+    'The split leaves useBreedingBindings doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-037#src/components/breeding/BreedingLabsPanels.tsx#1':
+    'The split leaves BreedingLabsPanels doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-038#src/components/breeding/useBreedingBindings.tsx#1':
+    'The split leaves useBreedingBindings doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-038#src/components/breeding/GeneticsBreakdownSection.tsx#1':
+    'The split leaves GeneticsBreakdownSection doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-042#src/components/breeding/BreedingLabsPanels.tsx#1':
+    'The split leaves BreedingLabsPanels doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-043#src/components/breeding/BreedingLabsPanels.tsx#1':
+    'The split leaves BreedingLabsPanels doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-043#src/components/breeding/useBreedingBindings.tsx#1':
+    'The split leaves useBreedingBindings doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-051#src/components/breeding/BreedingLabsPanels.tsx#1':
+    'The split leaves BreedingLabsPanels doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-608#src/components/breeding/PairingLoggerSection.tsx#1':
+    'The split leaves PairingLoggerSection doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-608#src/components/breeding/GeneticsBreakdownSection.tsx#1':
+    'The split leaves GeneticsBreakdownSection doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-608#src/components/breeding/BreedingLabsPanels.tsx#1':
+    'The split leaves BreedingLabsPanels doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-608#src/components/breeding/BreedingLedgerSection.tsx#1':
+    'The split leaves BreedingLedgerSection doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-608#src/components/breeding/LitterOutcomeModal.tsx#1':
+    'The split leaves LitterOutcomeModal doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-608#src/components/breeding/useBreedingBindings.tsx#1':
+    'The split leaves useBreedingBindings doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
+  'IMP-608#src/components/BreedingScreen.tsx#1':
+    'The split leaves BreedingScreen doing the job it did inline, so the keeper sees the same behaviour before and after the decomposition.',
 };

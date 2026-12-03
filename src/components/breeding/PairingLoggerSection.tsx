@@ -1,0 +1,409 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The cage-side pairing logger: sire and dam pickers, quick-add, date, status, service fee, notes and the auto-scheduled task preview.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Moved verbatim out of `BreedingScreen`; it owns no state. Every hook, handler, lock and gate
+ * stays in the screen's bindings hook, and this panel takes a `Pick<BreedingBindings, …>` slice.
+ */
+
+import { AlertTriangle, FileText, Loader2, Plus, RefreshCw, Search, Trash2, UserPlus, X } from 'lucide-react';
+import {
+  addDaysIso,
+  Animal,
+  applyAnimalNamePrefix,
+  WorkspaceSettings,
+  BiologicalSex,
+  BREEDING_STATUSES,
+  BreedingRecord,
+  BreedingStatus,
+  formatBreedingStatusForSpecies,
+  formatCurrencyCents,
+  formatReadableDate,
+  formatSexForSpecies,
+  formatWeight,
+  formatWeightInputValue,
+  getSpeciesIdentifierLabels,
+  getWeightInputMeta,
+  isAnimalArchived,
+  LitterWeightMilestone,
+  normalizeCurrencyCode,
+  normalizeLitterWeightMilestones,
+  normalizeServiceFeeDirection,
+  normalizeUltrasoundResult,
+  parseWeightInputToGrams,
+  resolveSpeciesWeightUnit,
+  ServiceFeeDirection,
+  TargetWeightPoint,
+  todayDateIso,
+  ULTRASOUND_RESULTS,
+  UltrasoundResult,
+  createEmptyAnimal,
+} from '../../domain/models';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+import { SearchableParentPicker } from '../SearchableParentPicker';
+
+import type { BreedingBindings } from './useBreedingBindings';
+
+export type PairingLoggerSectionProps = Pick<
+  BreedingBindings,
+  | 'archivedCount'
+  | 'archivedDamSelection'
+  | 'archivedSireSelection'
+  | 'autoCascade'
+  | 'baseId'
+  | 'bredDateIso'
+  | 'breedingSubmitLock'
+  | 'canSubmitBreeding'
+  | 'damId'
+  | 'females'
+  | 'handleLogSubmit'
+  | 'includeArchivedParents'
+  | 'loggerSectionRef'
+  | 'males'
+  | 'notes'
+  | 'previewTasks'
+  | 'quickDamName'
+  | 'quickSireName'
+  | 'resolvedCurrency'
+  | 'resolvedSchedule'
+  | 'serviceFeeDirection'
+  | 'serviceFeeInput'
+  | 'setAutoCascade'
+  | 'setBredDateIso'
+  | 'setDamId'
+  | 'setIncludeArchivedParents'
+  | 'setNotes'
+  | 'setQuickAddDam'
+  | 'setQuickAddSire'
+  | 'setQuickDamName'
+  | 'setQuickSireName'
+  | 'setServiceFeeDirection'
+  | 'setServiceFeeInput'
+  | 'setSireId'
+  | 'setStatus'
+  | 'sireId'
+  | 'speciesProfile'
+  | 'status'
+  | 'tasks'
+  | 'usingQuickDam'
+  | 'usingQuickSire'
+>;
+
+export function PairingLoggerSection(props: PairingLoggerSectionProps) {
+  const { archivedCount, archivedDamSelection, archivedSireSelection, autoCascade, baseId, bredDateIso, breedingSubmitLock, canSubmitBreeding, damId, females, handleLogSubmit, includeArchivedParents, loggerSectionRef, males, notes, previewTasks, quickDamName, quickSireName, resolvedCurrency, resolvedSchedule, serviceFeeDirection, serviceFeeInput, setAutoCascade, setBredDateIso, setDamId, setIncludeArchivedParents, setNotes, setQuickAddDam, setQuickAddSire, setQuickDamName, setQuickSireName, setServiceFeeDirection, setServiceFeeInput, setSireId, setStatus, sireId, speciesProfile, status, tasks, usingQuickDam, usingQuickSire } = props;
+  return (
+    <>
+      {/* Left 6 Columns: Cage-Side Pairing Logger & Master Task List Preview */}
+      <section
+        ref={loggerSectionRef}
+        className="lg:col-span-6 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-5"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="font-display text-xl font-semibold">
+              {speciesProfile.name} Pairing &amp; Cage-Side Logger
+            </h2>
+            <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
+              Select or quick-type a {speciesProfile.maleLabel} and {speciesProfile.femaleLabel} to
+              test Wright COI, coat color Punnett ratios, and auto-schedule workspace tasks.
+            </p>
+          </div>
+          {archivedCount > 0 && (
+            <label className="inline-flex items-center gap-1.5 text-xs text-[var(--workspace-ink)] cursor-pointer select-none pt-1">
+              <input
+                type="checkbox"
+                checked={includeArchivedParents}
+                onChange={(e) => setIncludeArchivedParents(e.target.checked)}
+                className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+              />
+              Include Archived ({archivedCount})
+            </label>
+          )}
+        </div>
+
+        <form onSubmit={handleLogSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor={`${baseId}-sire`}
+                  className="block text-xs font-medium text-[var(--workspace-muted)]"
+                >
+                  Sire ({speciesProfile.maleLabel})
+                </label>
+                {males.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setQuickAddSire((v) => !v)}
+                    className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1 min-h-[24px] px-1 -mx-1"
+                  >
+                    <UserPlus className="w-3 h-3" aria-hidden="true" />
+                    {usingQuickSire ? 'Pick from herd' : 'Or type new'}
+                  </button>
+                )}
+              </div>
+
+              {usingQuickSire ? (
+                <div className="space-y-1">
+                  <input
+                    id={`${baseId}-sire`}
+                    type="text"
+                    required
+                    placeholder={`Type unlisted ${speciesProfile.maleLabel} name...`}
+                    value={quickSireName}
+                    onChange={(e) => setQuickSireName(e.target.value)}
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)]/70 text-sm"
+                  />
+                  <p className="text-[11px] text-[var(--workspace-terracotta)]">
+                    Auto-adds to {speciesProfile.name} Herd as {speciesProfile.maleLabel} (Needs
+                    Attention)
+                  </p>
+                </div>
+              ) : includeArchivedParents ? (
+                <SearchableParentPicker
+                  id={`${baseId}-sire`}
+                  label={`Sire (${speciesProfile.maleLabel})`}
+                  value={sireId}
+                  candidates={males}
+                  placeholder={`Search ${speciesProfile.maleLabel}s (incl. archived)...`}
+                  onChange={(id) => setSireId(id)}
+                />
+              ) : (
+                <select
+                  id={`${baseId}-sire`}
+                  value={sireId}
+                  onChange={(e) => setSireId(e.target.value)}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                >
+                  {archivedSireSelection && (
+                    <option value={archivedSireSelection.id}>
+                      {archivedSireSelection.name} ({archivedSireSelection.tattoo}) [Archived]
+                    </option>
+                  )}
+                  {males.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name} ({m.tattoo})
+                      {isAnimalArchived(m) ? ' [Archived]' : ''}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor={`${baseId}-dam`}
+                  className="block text-xs font-medium text-[var(--workspace-muted)]"
+                >
+                  Dam ({speciesProfile.femaleLabel})
+                </label>
+                {females.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setQuickAddDam((v) => !v)}
+                    className="text-[11px] font-medium text-[var(--workspace-sage)] hover:underline inline-flex items-center gap-1 min-h-[24px] px-1 -mx-1"
+                  >
+                    <UserPlus className="w-3 h-3" aria-hidden="true" />
+                    {usingQuickDam ? 'Pick from herd' : 'Or type new'}
+                  </button>
+                )}
+              </div>
+
+              {usingQuickDam ? (
+                <div className="space-y-1">
+                  <input
+                    id={`${baseId}-dam`}
+                    type="text"
+                    required
+                    placeholder={`Type unlisted ${speciesProfile.femaleLabel} name...`}
+                    value={quickDamName}
+                    onChange={(e) => setQuickDamName(e.target.value)}
+                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)]/70 text-sm"
+                  />
+                  <p className="text-[11px] text-[var(--workspace-terracotta)]">
+                    Auto-adds to {speciesProfile.name} Herd as {speciesProfile.femaleLabel}{' '}
+                    (Needs Attention)
+                  </p>
+                </div>
+              ) : includeArchivedParents ? (
+                <SearchableParentPicker
+                  id={`${baseId}-dam`}
+                  label={`Dam (${speciesProfile.femaleLabel})`}
+                  value={damId}
+                  candidates={females}
+                  placeholder={`Search ${speciesProfile.femaleLabel}s (incl. archived)...`}
+                  onChange={(id) => setDamId(id)}
+                />
+              ) : (
+                <select
+                  id={`${baseId}-dam`}
+                  value={damId}
+                  onChange={(e) => setDamId(e.target.value)}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                >
+                  {archivedDamSelection && (
+                    <option value={archivedDamSelection.id}>
+                      {archivedDamSelection.name} ({archivedDamSelection.tattoo}) [Archived]
+                    </option>
+                  )}
+                  {females.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name} ({f.tattoo})
+                      {isAnimalArchived(f) ? ' [Archived]' : ''}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor={`${baseId}-bred-date`}
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+              >
+                Breeding Date
+              </label>
+              <input
+                id={`${baseId}-bred-date`}
+                type="date"
+                required
+                value={bredDateIso}
+                onChange={(e) => setBredDateIso(e.target.value)}
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor={`${baseId}-status`}
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+              >
+                Initial Status
+              </label>
+              <select
+                id={`${baseId}-status`}
+                value={status}
+                onChange={(e) => setStatus(e.target.value as BreedingStatus)}
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+              >
+                <option value="Bred">Bred Today / Confirmed Fall-Offs</option>
+                <option value="Planned">Planned Pairing</option>
+                <option value="Palpated Positive">Palpated / Confirmed Pregnant</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor={`${baseId}-fee-direction`}
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+              >
+                Stud / Service Fee (Optional)
+              </label>
+              <select
+                id={`${baseId}-fee-direction`}
+                aria-label="Stud or service fee direction"
+                value={serviceFeeDirection}
+                onChange={(e) => setServiceFeeDirection(e.target.value as ServiceFeeDirection)}
+                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+              >
+                <option value="none">No Stud / Service Fee</option>
+                <option value="earned">Stud Fee Earned (My {speciesProfile.maleLabel})</option>
+                <option value="paid">Service Fee Paid (Outside {speciesProfile.maleLabel})</option>
+              </select>
+            </div>
+
+            {serviceFeeDirection !== 'none' && (
+              <div>
+                <label
+                  htmlFor={`${baseId}-fee-amount`}
+                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                >
+                  Fee Amount ({resolvedCurrency})
+                </label>
+                <input
+                  id={`${baseId}-fee-amount`}
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="0.00"
+                  value={serviceFeeInput}
+                  onChange={(e) => setServiceFeeInput(e.target.value)}
+                  className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                />
+              </div>
+            )}
+          </div>
+
+          <input
+            type="text"
+            aria-label="Cage-side breeding notes"
+            placeholder="Cage-side notes (e.g. 2 fall-offs at 7:15 AM)"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+          />
+
+          <label className="flex items-start gap-2.5 text-xs cursor-pointer pt-1">
+            <input
+              type="checkbox"
+              checked={autoCascade}
+              onChange={(e) => setAutoCascade(e.target.checked)}
+              className="mt-0.5"
+            />
+            <span>
+              <strong>Auto-cascade {previewTasks.length} Master Task List chores</strong> (Expected{' '}
+              {speciesProfile.birthEventLabel}:{' '}
+              {formatReadableDate(addDaysIso(bredDateIso, resolvedSchedule.profile.gestationDays))})
+              {resolvedSchedule.matchedBreed && (
+                <span className="block text-[11px] text-[var(--workspace-sage)] font-medium mt-0.5">
+                  Using {resolvedSchedule.matchedBreed} schedule override (
+                  {resolvedSchedule.profile.gestationDays}d gestation, +
+                  {resolvedSchedule.profile.weanDaysAfterBirth}d wean)
+                </span>
+              )}
+            </span>
+          </label>
+
+          {autoCascade && previewTasks.length > 0 && (
+            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1 text-xs">
+              {previewTasks.map((pt, i) => (
+                <div
+                  key={i}
+                  className="flex justify-between gap-3 text-[var(--workspace-muted)] font-mono tabular-nums"
+                >
+                  <span className="font-sans truncate text-[var(--workspace-ink)]">
+                    {pt.displayTitle}
+                  </span>
+                  <span className="shrink-0">{formatReadableDate(pt.dueDateIso)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={!canSubmitBreeding || breedingSubmitLock.isSubmitting}
+            aria-busy={breedingSubmitLock.isSubmitting}
+            className="w-full min-h-[46px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold hover:opacity-95 disabled:opacity-45 disabled:pointer-events-none transition-opacity inline-flex items-center justify-center gap-2"
+          >
+            {breedingSubmitLock.isSubmitting && (
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            )}
+            {breedingSubmitLock.isSubmitting
+              ? `Saving ${speciesProfile.name} Breeding...`
+              : `Log ${speciesProfile.name} Breeding`}
+          </button>
+        </form>
+      </section>
+
+    </>
+  );
+}
