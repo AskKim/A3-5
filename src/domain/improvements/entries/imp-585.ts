@@ -78,11 +78,11 @@ export const IMP_585: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'scripts/verify-merge-integrity.ts',
+      filePath: 'scripts/lib/merge-integrity.ts',
       requiredSubstrings: ['allowedDrops', 'ignorePathPrefixes', 'merge-base', 'excuses the paths it names'],
     },
     {
-      filePath: 'scripts/verify-merge-integrity.ts',
+      filePath: 'scripts/lib/merge-integrity.ts',
       requiredSubstrings: ['notCarriedFrom', 'regeneratedPaths'],
     },
     {

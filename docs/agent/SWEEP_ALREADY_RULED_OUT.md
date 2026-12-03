@@ -339,8 +339,8 @@ did not receive `GOA` either — the write deleted first and normalization then 
    the pre-fix copy of both files, so a landed repair was undone without a conflict. Restored from
    `5a0dae26` in this pass (byte-identical again at the stamp, 11 tests green) and
    recorded here so the next cycle knows to re-check this file after any merge that touches
-   `BreedingScreen`. `verify:merge-integrity` passed throughout, because it audits only the merges
-   named in its own list — widening that audit is left as a tooling item.
+   `BreedingScreen`. `verify:merge-integrity` passed throughout; its audit does cover every merge since
+   its cutoff, but the arm had no test until IMP-613 (see *Forward work at `b621c9c2`*).
 
 3. **A retired register section left its own render test red at the tip (medium).** `1e33ddb4` fails
    `verify:coverage`: `humanAttentionRegister.ts` no longer publishes the *What the agents are doing*
@@ -392,6 +392,158 @@ Deferred, as product decisions: which species keeps a contested code when two sa
 now refuses rather than sorts), and whether the editor should block the save visibly instead of leaving
 the field to fall back to the existing code on blur. The a11y/contrast/reflow/browser-floor guarantees
 are gate-checked here; `verify:reflow-browser` needs Chromium and was not run in this pass.
+
+### Forward work at `b621c9c2`: the merge-integrity arm is now proved
+
+The previous pass closed with a tooling item: *`verify:merge-integrity` audits only the merges named in
+its own list, so widening that audit is left as a tooling item.* Re-reading `scripts/verify-merge-integrity.ts`
+at `b621c9c2` corrected that: it audits **every** merge reachable from the checked ref and not from
+`config.cutoff` (`git rev-list --merges <ref> ^<cutoff>`), and `allowedDrops` excuses paths, never a
+merge. What was actually missing is proof: the script read its config and called `process.exit` at
+module scope, so no test could drive a single arm, and the arm that catches a quietly reverted fix — a
+file that changed on one side only, which the merge kept at the other side's copy — had never been run
+in either direction. That arm is the one this campaign needed when `55a5adbf` lost the calendar-code
+guard.
+
+- **Red witness (executed at `b621c9c2`).** `src/domain/__tests__/mergeIntegrityAudit.test.ts` was
+  written first against `scripts/lib/merge-integrity.ts`, which did not exist: vitest reported the file
+  as `FAIL … Tests no tests` with the unresolved import, i.e. the arm could not be exercised at all.
+- **Fix (IMP-613).** The analysis moved to `scripts/lib/merge-integrity.ts` as
+  `analyzeMergeIntegrity({ root, ref, config })`; `scripts/verify-merge-integrity.ts` is now the thin
+  CLI (config, ref, printing, exit) with byte-identical output. The test builds three throwaway git
+  repositories: a branch that lands the fix and a `main` that only adds an unrelated file, merged so
+  the merge keeps `main`'s copy (the gate must name the merge and `src/guard.ts`); the same merge with
+  an `allowedDrops` entry naming that path (clean, and the entry must not read as stale); and a merge
+  that carries the fix (clean). 3 tests green, and the whole file is green inside `verify:coverage`.
+- **The CLI's contract is unchanged, measured both ways on this tree.** `npm run verify:merge-integrity`
+  prints the same PASS line on this repository; in a throwaway repo with `mustExist: ["src/nope.ts"]`
+  it still fails with `restored path is missing from the tree: src/nope.ts` and exit 1.
+- **Deliberately not widened.** Adding files *both* sides changed (a conflict resolution that keeps
+  one side) was measured on this history first: 219 keeps per sweep, mostly deliberate render and
+  registry merges. It would need an exemption story before it could be a gate, so it is recorded here
+  rather than implemented.
+
+Also re-proved at `b621c9c2`, by execution: the guard in `calendarImportSettings.ts` is present and its
+suite is 11 green; `withSpeciesCalendarCode({Rabbit:'RAB', Goat:'GOA'}, 'Rabbit', 'GOA')` returns both
+entries (`{"Goat":"GOA","Rabbit":"RAB"}`), the lowercase form too, a free code still writes and a clear
+still clears; `parsePlanClaim` still accepts a slug label and a `c<six hex>` label with the branch it
+names (kind omitted or `chat`), refuses the absent/`main`/mismatched branch, refuses `kind: 'project'`
+on a chat-shaped label and `kind: 'chat'` on a slug, and refuses a non-string branch; a live
+`ca8c2a4` branch resolves while a mismatched one is refused; `touch`/`release --mine c123456` still
+refuse a plan held by `ca8c2a4` and `reconcile` rebuilds a clobbered `held_by` in one pass.
+
+### Rescan at `af3a2caf`: an unresolvable ref read as a clean pass
+
+The rescan walked the code the previous cycle changed (`scripts/lib/merge-integrity.ts` new,
+`scripts/verify-merge-integrity.ts` a thin CLI, IMP-585/IMP-613 invariant paths and rationale keys moved)
+and found one live defect, in the new seam itself.
+
+- **Found (`af3a2caf`, medium — silent green).** `analyzeMergeIntegrity({ root, ref, config })` took the
+  ref as a plain string and used `git rev-list --merges <ref> ^<cutoff>` without asking whether `<ref>`
+  resolves. Observed by execution in a throwaway repo: `ref: 'no-such-ref'` and a 40-hex id that is not an
+  object both returned `problems: []`, `notes: []` — the gate's own API reporting a clean audit over zero
+  merges. Before the extraction the script resolved its own ref with `rev-parse --verify <ref>^{commit}`
+  and could not reach this state; making the ref an input introduced it. The CLI is not exposed today
+  (it resolves HEAD before calling), so the blast radius is the API seam a test or future caller uses.
+- **Red witness.** A fourth case in `src/domain/__tests__/mergeIntegrityAudit.test.ts` builds the
+  revert-free repository and passes `ref: 'no-such-ref'`: it failed with
+  `AssertionError: expected '' to contain 'no-such-ref'` — empty notes, i.e. nothing to read.
+- **Fix (IMP-614).** The module now resolves the ref (`rev-parse --verify --quiet <ref>^{commit}`) before
+  leg 2 and pushes a named `SKIP — <ref> is not a commit in this clone, so no merge could be audited` note
+  when it does not, matching the shallow and missing-cutoff skips already there. 4/4 green, `tsc` clean,
+  and `npm run verify:merge-integrity` still prints the unchanged PASS line on this tree.
+- **Ruled out while there:** the legs' other `ok: false` paths were checked and are not silent passes of
+  this kind — a failed `git diff` in `notCarriedFrom` throws, `deletedPaths` returning empty is bounded by
+  the tree leg, and the cutoff is verified with `cat-file -e` before the range is used.
+
+### Rescan at `3398de7b`: a bad cutoff reported a clean merge audit
+
+The rescan re-read the files this campaign changed as they now stand (`scripts/lib/merge-integrity.ts`,
+the thin CLI `scripts/verify-merge-integrity.ts`, its suite, and the IMP-585/IMP-613 registry paths and
+rationale keys) and asked the two questions the extraction raises: did any caller keep an unvalidated
+input, and can the new skip path swallow a real problem now that the ref is caller-supplied?
+
+- **Found (`3398de7b`, medium — silent green).** `analyzeMergeIntegrity` treated a `cutoff` it could not
+  resolve as a `SKIP` note. Observed by execution in a throwaway *full* clone
+  (`git rev-parse --is-shallow-repository` → `false`): `cutoff: 'deadbeef…'` and `cutoff: 'not-a-sha'`
+  both returned `problems: []` with one SKIP note, so `verify:merge-integrity` exits 0 — a green pass over
+  a leg-2 audit that never ran. A full clone holds every committed id, so a missing cutoff there is a
+  configuration mistake (`scripts/merge-integrity.json`), not a checkout limitation; only the shallow
+  branch above is entitled to skip, and it says so.
+- **Red witness.** A fifth case in `src/domain/__tests__/mergeIntegrityAudit.test.ts` builds a full clone
+  and passes the bogus cutoff: it failed at this commit with `AssertionError: expected '' to contain
+  'deadbeefdead'` — no problem raised, only a skip.
+- **Fix (IMP-615).** That branch now pushes a problem naming the cutoff and the config file instead of a
+  note. 5/5 green, `tsc` clean, and `npm run verify:merge-integrity` prints the unchanged PASS line on
+  this tree (the real cutoff resolves, so the live gate is untouched).
+- **Ruled out while there (do not re-investigate):** the CLI's `JSON.parse(...) as MergeIntegrityConfig`
+  needs no schema layer — a malformed config throws or yields a named problem, both red, never a pass;
+  the ref guard from IMP-614 still resolves `HEAD`/`origin/main`/`FETCH_HEAD` with `^{commit}` before the
+  library sees them, and the library re-checks whatever it is handed; leg 1's working-tree check for
+  `mustExist` is intended (it is the history-free leg that CI's shallow checkout relies on).
+
+### Rescan at `21b074ae`: an older ref made every exemption look stale
+
+The rescan re-read the cutoff branch as it now stands in `scripts/lib/merge-integrity.ts`, its suite, the
+CLI wrapper, IMP-615's registry entry and rationale keys, and asked the questions the fix newly raises.
+
+- **Found (`21b074ae`, medium — false red with harmful advice).** The cutoff guard proved the cutoff
+  resolves, but not that it is an ancestor of the ref being audited. With a caller-supplied ref older
+  than the configured cutoff, `git rev-list --merges <ref> ^<cutoff>` is empty, so `usedAllowed` stays
+  empty and the stale-entry check fires. Observed by execution in a throwaway repo (merge recorded, an
+  `allowedDrops` entry naming it, `cutoff` at the tip, `ref` at the merge's first parent):
+  `problems` = `stale allowedDrops entry: 8210618b… is not a merge in the audited range`. Acting on that
+  advice deletes a live exemption and re-arms exactly the loss the entry records, so the misleading
+  remediation is worse than the missing audit.
+- **Red witness.** A sixth case in `src/domain/__tests__/mergeIntegrityAudit.test.ts` builds that shape:
+  it failed at this commit with `AssertionError: expected [ Array(1) ] to deeply equal []`.
+- **Fix (IMP-616).** Before reading the range the module asks `git merge-base --is-ancestor <cutoff> <ref>`;
+  when it fails it pushes a named SKIP note (`the configured cutoff … is not an ancestor of <ref>, so no
+  merge range can be read here and no allowedDrops entry is stale`) and audits nothing, so no entry is
+  called stale. 6/6 green, `tsc` clean, and `npm run verify:merge-integrity` prints the unchanged PASS
+  line here (the live cutoff is an ancestor of HEAD).
+- **Probed and ruled out (do not re-investigate):** `cutoff: ''` and `cutoff: '   '` now fail as
+  configuration problems rather than resolving — `git cat-file -e '^{commit}'` exits 128, so the guard
+  catches them (the message prints an empty id, cosmetic only); a short sha and an annotated tag both
+  resolve and range correctly; a *non-ancestor* cutoff (an orphan commit) is now named by the ancestry
+  skip instead of silently auditing the whole history; `HEAD` before `FETCH_HEAD` in the CLI means a
+  divergent `FETCH_HEAD` cannot be audited by accident; and the CLI's `JSON.parse(...) as
+  MergeIntegrityConfig` cast needs no schema layer — a missing `allowedDrops` throws, which is red, never
+  a pass.
+- **Still open (owner decision):** the shallow-clone skip for leg 2 stays as documented (CI's
+  `fetch-depth: 1` keeps leg 1 only); widening the audit to files both sides changed, the
+  `mergeDeltaOperations` conflict rule and the lone-dot locale rule in `parseCsvNumber` are untouched.
+
+### Rescan at `e9e4b6d0`: a non-ASCII filename hid its reverted fix
+
+The rescan read the ancestry branch as it now stands (`git merge-base --is-ancestor <cutoff> <ref>` before
+the range), its sixth test, and the CLI wrapper, then probed the questions that branch raises and walked
+the rest of the audit's path handling.
+
+- **Found (`e9e4b6d0`, medium — silent miss).** Every diff the audit parses asked git for changed paths
+  without `-z`. With `core.quotePath` at its default, git C-quotes a non-ASCII filename (`src/gärd.ts`
+  becomes `"src/g\303\244rd.ts"`), so the audit's later `<commit>:<path>` existence probe and its
+  `-- <path>` diff both asked about a file that does not exist and the path dropped out of the arm
+  entirely. Observed by execution with the same revert shape the suite already covers against
+  `src/guard.ts`: `src/guard.ts` → drop reported, `src/gärd.ts` → `problems: []`. The repository has no
+  non-ASCII paths today (`git ls-files | grep -c '[^ -~]'` → 0), so the loss is latent, but it would be
+  silent for exactly the species/breed-named files this project is likely to gain.
+- **Red witness.** A seventh case in `src/domain/__tests__/mergeIntegrityAudit.test.ts` builds the revert
+  with `src/gärd.ts`; at this commit it failed with `AssertionError: expected '' to contain 'a81d9840ace1'`.
+- **Fix (IMP-617).** `unilateralChanges`, `notCarriedFrom` and the whole-tree `keptChanged` diff now pass
+  `-z` and split on NUL (`deletedPaths` and `ls-files` already did), so paths stay byte-exact. 7/7 green,
+  `tsc` clean, and `npm run verify:merge-integrity` prints the unchanged PASS line here.
+- **Probed and ruled out (do not re-investigate):** the ancestry check uses exit status only, and after
+  the `cat-file -e`/`rev-parse` validations a 128 (unrelated history or bad object) is not constructible
+  in a full clone — a *valid non-ancestor* (exit 1) is the case that reaches the skip, and it is the one
+  the sixth test pins; `cutoff` as an annotated tag or a short sha resolves and ranges correctly; the
+  ancestry check and the range read the same two names in one process, so they cannot observe different
+  commits; the CLI passes only `HEAD`/`origin/main`/`FETCH_HEAD` after `^{commit}` resolution, so the
+  library is handed resolved names; `diff --name-only` needs no quoting fix for spaces (only unusual
+  bytes are quoted), which is why the `-z` fix above covers it too.
+- **Still open (owner decision):** the shallow-clone skip for leg 2 (CI's `fetch-depth: 1`); widening the
+  audit to files both sides changed; the `mergeDeltaOperations` conflict rule; the lone-dot locale rule in
+  `parseCsvNumber`.
 
 ### Still open, and the next entry points
 

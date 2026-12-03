@@ -3704,9 +3704,9 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     "The check is one invariant of IMP-584 (`The Same-Entity Operation Order Is One Total Key`): the tokens `const revA = revisionKey(a.record_rev);`, `function revisionKey(rev: unknown): number {` in src/engine/primitives/genericSync.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-585#scripts/merge-integrity.json#1':
     'The restored paths are what make the loss concrete: the gate can stay honest in a shallow clone only because it asks about the exact files a landing has already eaten.',
-  'IMP-585#scripts/verify-merge-integrity.ts#1':
+  'IMP-585#scripts/lib/merge-integrity.ts#1':
     'A merge that keeps one parent tree while recording the other deletes files nobody removed; the audit has to read both parents and the merge base, or the loss looks like an intended deletion.',
-  'IMP-585#scripts/verify-merge-integrity.ts#2':
+  'IMP-585#scripts/lib/merge-integrity.ts#2':
     'A merge can drop work without deleting anything: it keeps the branch copy of a file the other side changed, so the file is present, no delete diff names it, and the loss only shows up as a file that never gains the other side\u2019s edits. The leg asks `git diff` which of the one-sided changes the merge does not carry, and `regeneratedPaths` keeps rebuilt renders out of it.',
   'IMP-585#src/app/devHmrClientStub.ts#1':
     'Dev CSS injection calls `updateStyle` and `removeStyle`; a no-op there serves the whole preview unstyled while production stays correct.',
@@ -4088,4 +4088,24 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The notice rows, the file-action error and the blocked-print banner are the only feedback a failed export gives.',
   'IMP-611#src/components/print-preview/PreviewStage.tsx#1':
     'The stage is the sandboxed frame itself; without the srcDoc binding and the scroll containment the preview shows nothing usable.',
+  'IMP-613#scripts/lib/merge-integrity.ts#1':
+    'The two arms are the gate’s whole verdict on a lost landing — a kept pre-fix copy and an entry that no longer excuses anything — so the test runs both rather than trusting the file to keep them.',
+  'IMP-613#src/domain/__tests__/mergeIntegrityAudit.test.ts#1':
+    'The test’s first case is the shape that actually bit main: the other side never touched the file, the branch fixed it, and the merge kept the other copy with no conflict to resolve.',
+  'IMP-614#scripts/lib/merge-integrity.ts#1':
+    'The token pair is the whole fix: one proves the ref is resolved before the range is used, the other that the failure is spoken as a SKIP naming what could not be audited.',
+  'IMP-614#src/domain/__tests__/mergeIntegrityAudit.test.ts#1':
+    'The test name is the defect in one line — a ref that cannot be read must be named, not reported as a clean pass over zero merges.',
+  'IMP-615#scripts/lib/merge-integrity.ts#1':
+    'The pair pins both halves of the fix: the message names the unresolvable cutoff, and it states that the merge audit never ran — the difference between a skip and a pass.',
+  'IMP-615#src/domain/__tests__/mergeIntegrityAudit.test.ts#1':
+    'The test name is the contract it holds: a full clone with a cutoff that does not resolve must fail, not skip to a pass.',
+  'IMP-616#scripts/lib/merge-integrity.ts#1':
+    'The pair pins the diagnosis and its consequence: the message names the ancestry failure, and it states that no exemption is stale — which is the half whose absence produced the advice to delete live entries.',
+  'IMP-616#src/domain/__tests__/mergeIntegrityAudit.test.ts#1':
+    'The test name is the harm in one line: a ref older than the cutoff must not turn recorded exemptions into stale ones.',
+  'IMP-617#scripts/lib/merge-integrity.ts#1':
+    'The tokens pin the mechanism, not just the flag: every parsed listing asks for `-z` beside `--no-renames` and splits on the NUL, which is what keeps a path byte-exact end to end.',
+  'IMP-617#src/domain/__tests__/mergeIntegrityAudit.test.ts#1':
+    'The test name is the defect in one line: an accented filename must still show the fix its merge threw away.',
 };
