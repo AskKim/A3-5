@@ -433,7 +433,12 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
       'src/domain/animalConflicts.ts',
       'src/domain/dataHealthCheck.ts',
       'src/components/AnimalEditorModal.tsx',
-      'src/components/BreedingScreen.tsx',
+      'src/components/breeding/PairingLoggerSection.tsx',
+      'src/components/breeding/GeneticsBreakdownSection.tsx',
+      'src/components/breeding/BreedingLabsPanels.tsx',
+      'src/components/breeding/BreedingLedgerSection.tsx',
+      'src/components/breeding/LitterOutcomeModal.tsx',
+      'src/components/breeding/useBreedingBindings.tsx',
       'src/components/HerdScreen.tsx',
       'src/hooks/useWorkspaceStore.ts',
       'src/App.tsx',
@@ -457,7 +462,7 @@ export const REGISTRY_PART_01: ImprovementEntry[] = [
         requiredSubstrings: ['findSameSexDuplicateTattooCollisions', 'isOverrideConfirmationValid'],
       },
       {
-        filePath: 'src/components/BreedingScreen.tsx',
+        filePath: 'src/components/breeding/useBreedingBindings.tsx',
         requiredSubstrings: ['isOverrideConfirmationValid', 'isLitterOverrideConfirmed'],
       },
       {
