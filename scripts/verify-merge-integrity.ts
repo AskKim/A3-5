@@ -35,7 +35,9 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const CONFIG_PATH = 'scripts/merge-integrity.json';
-const REFS = ['origin/main', 'FETCH_HEAD', 'HEAD'];
+// HEAD first: the landings a push is about to carry exist only on this branch, so auditing
+// origin/main alone would check every merge except the ones being landed.
+const REFS = ['HEAD', 'origin/main', 'FETCH_HEAD'];
 const MAX_PATHS_REPORTED = 20;
 
 interface AllowedDrop {
@@ -117,7 +119,7 @@ for (const rel of config.mustExist) {
 const ref = REFS.find((candidate) => git(['rev-parse', '--verify', '--quiet', `${candidate}^{commit}`]).ok);
 const shallow = git(['rev-parse', '--is-shallow-repository']).out === 'true';
 if (!ref) {
-  notes.push('SKIP — no origin/main, FETCH_HEAD or HEAD commit to read, so no merge could be audited.');
+  notes.push(    'SKIP — no HEAD, origin/main or FETCH_HEAD commit to read, so no merge could be audited.');
 } else if (shallow) {
   notes.push(
     'SKIP — shallow clone: the merge history is not here, so leg 1 above is the whole audit in this checkout.'
