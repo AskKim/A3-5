@@ -11,7 +11,9 @@ import { describe, expect, it } from 'vitest';
 import {
   PLAN_ACTIVITY_WINDOW_HOURS,
   PLAN_HOLD_EXPIRY_WARNING_HOURS,
+  PLAN_CHAT_LABEL,
   PLAN_HOLD_QUIET_HOURS,
+  chatLabelFromBranch,
   childClaimProblem,
   holdMarkerRepair,
   holdOwnershipProblem,
@@ -19,6 +21,7 @@ import {
   planHoldAgeHours,
   planHoldExpiryHours,
   planHoldState,
+  planLabelKind,
   planWorkedByAnother,
   planWorkedUnclaimed,
   resolveClaim,
@@ -66,6 +69,49 @@ describe('parsePlanClaim', () => {
       'heartbeatAt'
     );
     expect(parsePlanClaim(null, 'handoff-x')).toContain('not a JSON object');
+  });
+});
+
+describe('chat labels', () => {
+  const chatBranch = `freebuff/9361e0${'a'.repeat(26)}`;
+
+  it('derives c plus six hex from a chat branch and nothing from a branch no chat owns', () => {
+    expect(PLAN_CHAT_LABEL.test('c9361e0')).toBe(true);
+    expect(chatLabelFromBranch(chatBranch)).toBe('c9361e0');
+    expect(chatLabelFromBranch('main')).toBeUndefined();
+    expect(chatLabelFromBranch(undefined)).toBeUndefined();
+  });
+
+  it('classifies a label as a chat or a project holder', () => {
+    expect(planLabelKind('c9361e0')).toBe('chat');
+    expect(planLabelKind('buffys8')).toBe('project');
+  });
+
+  it('keeps a chat claim whose label is the six hex in its branch', () => {
+    const claim = parsePlanClaim(claimOf({ kind: 'chat', branch: chatBranch }), 'handoff-x');
+    if (typeof claim === 'string') throw new Error(claim);
+    expect(claim.kind).toBe('chat');
+    expect(claim.branch).toBe(chatBranch);
+  });
+
+  it('refuses a chat label that disagrees with the branch it claims from', () => {
+    const wrongBranch = `freebuff/0b7417${'b'.repeat(26)}`;
+    expect(parsePlanClaim(claimOf({ kind: 'chat', branch: wrongBranch }), 'handoff-x')).toContain(
+      'does not match its branch'
+    );
+    expect(parsePlanClaim(claimOf({ kind: 'chat', label: 'buffys8' }), 'handoff-x')).toContain(
+      'kind is chat'
+    );
+    expect(parsePlanClaim(claimOf({ kind: 'colleague' }), 'handoff-x')).toContain('claim kind');
+  });
+
+  it('keeps a project holder and a hold written before the rule', () => {
+    const project = parsePlanClaim(claimOf({ label: 'buffys8', kind: 'project' }), 'handoff-x');
+    if (typeof project === 'string') throw new Error(project);
+    expect(project.kind).toBe('project');
+    const legacy = parsePlanClaim(claimOf({ label: 'buffys8' }), 'handoff-x');
+    if (typeof legacy === 'string') throw new Error(legacy);
+    expect(legacy.kind).toBeUndefined();
   });
 });
 
