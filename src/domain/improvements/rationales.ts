@@ -33,6 +33,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A link into a screen this build will not open reads as broken unless startup says which screen it asked for, and an unknown parameter stays quiet.',
   'IMP-585#src/app/devHmrClientStub.ts#1':
     'Dev CSS injection calls `updateStyle` and `removeStyle`; a no-op there serves the whole preview unstyled while production stays correct.',
+  'IMP-588#src/domain/models.ts#1':
+    "The check is one invariant of IMP-588 (`Date Arithmetic Refuses A Non-Finite Day Offset`): the token `if (!Number.isFinite(daysOffset)) return '';` in src/domain/models.ts keeps that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-588#src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts#1':
+    "The check is one invariant of IMP-588 (`Date Arithmetic Refuses A Non-Finite Day Offset`): the tokens `returns an empty string instead of NaN-NaN-NaN`, `never hands a caller a string that is neither a real date nor empty` in src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-586#src/domain/dataHealthCheck.ts#1':
     "The check is one invariant of IMP-586 (`Repair Workspace Survives A Photo Row With No Timestamp`): the tokens `(Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0) ||`, `safeStr(a.createdAt).localeCompare(safeStr(b.createdAt))` in src/domain/dataHealthCheck.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-586#src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts#1':
