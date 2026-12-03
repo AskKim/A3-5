@@ -176,6 +176,38 @@ function applySiteIdentity(text: string, identity: SiteIdentity): string {
     .join(identity.lastModified);
 }
 
+/** The landing page's `<link rel="canonical" href>` in whichever attribute order it was written. */
+function findCanonicalHref(html: string): string | null {
+  for (const tag of html.match(/<link\b[^>]*>/gi) ?? []) {
+    if (!/\brel="canonical"/i.test(tag)) continue;
+    const href = /\bhref="([^"]+)"/i.exec(tag)?.[1];
+    if (href) return href;
+  }
+  return null;
+}
+
+/**
+ * The deployment base a finished build actually used, read back from the built landing page's own
+ * canonical link. Gates that run after a build default to this rather than `package.json#homepage`,
+ * so a copy deployed at the domain root or on a custom domain verifies without a `--base` flag and
+ * needs no source edit when it moves there.
+ *
+ * Returns `undefined` when the dist tree is absent or carries no canonical, leaving the caller free
+ * to fall back to the same resolution the build would have used.
+ */
+export function resolveBuiltBase(distDir = 'dist'): string | undefined {
+  try {
+    const html = readFileSync(path.resolve(distDir, 'index.html'), 'utf8');
+    const href = findCanonicalHref(html);
+    if (!href) return undefined;
+    return normalizeBasePath(new URL(href).pathname);
+  } catch {
+    // No readable dist landing page yet, or a canonical that is not a URL: the caller falls back
+    // to the same resolution the build would have used rather than failing on a tree with no build.
+    return undefined;
+  }
+}
+
 function escapeHtmlAttribute(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
