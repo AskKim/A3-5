@@ -90,6 +90,7 @@ const CLOSEOUT_FILES: readonly { path: string; platform: string; needles: readon
 /** Every file a coding assistant auto-loads instead of reading the source. */
 const AGENT_FILES: readonly AgentFile[] = [
   { path: 'AGENTS.md', platform: 'Codex / Freebuff / generic agents' },
+  { path: 'FREEBUFF.md', platform: 'Freebuff runner' },
   { path: 'GEMINI.md', platform: 'Gemini / AI Studio' },
   { path: 'CLAUDE.md', platform: 'Claude Code' },
   { path: '.github/copilot-instructions.md', platform: 'GitHub Copilot' },
