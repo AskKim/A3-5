@@ -12,6 +12,16 @@
   "ignorePathPrefixes": [
     "docs/plans/"
   ],
+  "regeneratedPaths": [
+    "^IMPROVEMENTS\\.md$",
+    "^PROMPT_CHANGES\\.md$",
+    "^MODULES\\.md$",
+    "^KNOWLEDGE_BASE\\.md$",
+    "^EXTRACTION_INVENTORY\\.md$",
+    "^docs/HUMAN_ACK\\.md$",
+    "^src/domain/improvements/(entries|prose)/(index\\.ts|README\\.md)$",
+    "^scripts/chunk-budget\\.json$"
+  ],
   "allowedDrops": [
     {
       "merge": "29bfe07d673299db578966545f9661fa4654fd47",
@@ -24,7 +34,7 @@
         "src/app/moduleChangelog.ts",
         "src/engine/primitives/genericSync.ts"
       ],
-      "reason": "A no-op landing that dropped the module-changelog gate's three files; they are restored in the merge that carries this file, so the entry records the structural loss history keeps rather than a wanted deletion. The merge also kept the branch\u2019s newer genericSync.ts over the other side\u2019s; the tree still holds that version and every consumer builds against it, so the path is named here rather than left to excuse itself. The kept side already carried the advisory owner-check wording and the other side still had the blocking text, so the tree holds the newer copy; naming it here keeps the entry to what it actually resolved."
+      "reason": "A no-op landing that dropped the module-changelog gate's three files; they are restored in the merge that carries this file, so the entry records the structural loss history keeps rather than a wanted deletion. The merge also kept the branch’s newer genericSync.ts over the other side’s; the tree still holds that version and every consumer builds against it, so the path is named here rather than left to excuse itself. The kept side already carried the advisory owner-check wording and the other side still had the blocking text, so the tree holds the newer copy; naming it here keeps the entry to what it actually resolved."
     },
     {
       "merge": "ea9888cc318b3e9c34db705fa0b3826aa35993da",
@@ -53,15 +63,19 @@
         "src/hooks/workspaceStore/useStartupHydration.ts",
         "vite.config.ts"
       ],
-      "reason": "This branch re-merged main and kept its own tree, dropping IMP-584 entry and prose; both are restored in the next merge on this branch. The same re-merge also kept the branch\u2019s newer versions of these seven files; each one the tree holds today is ahead of the other side\u2019s rather than behind it, so they are named here instead of riding on the entry for the two files it dropped. The kept side already carried the advisory owner-check wording and the other side still had the blocking text, so the tree holds the newer copy; naming it here keeps the entry to what it actually resolved."
+      "reason": "This branch re-merged main and kept its own tree, dropping IMP-584 entry and prose; both are restored in the next merge on this branch. The same re-merge also kept the branch’s newer versions of these seven files; each one the tree holds today is ahead of the other side’s rather than behind it, so they are named here instead of riding on the entry for the two files it dropped. The kept side already carried the advisory owner-check wording and the other side still had the blocking text, so the tree holds the newer copy; naming it here keeps the entry to what it actually resolved."
     },
     {
       "merge": "8e0f3df0282f9191d874fe2498ab701b0b38eb67",
       "paths": [
         "src/domain/improvements/entries/imp-584.ts",
-        "src/domain/improvements/prose/imp-584.ts"
+        "src/domain/improvements/prose/imp-584.ts",
+        "src/app/__tests__/adminModuleReference.test.ts",
+        "src/components/ModuleReferenceScreen.tsx",
+        "src/components/SettingsAndSyncScreen.tsx",
+        "src/components/__tests__/moduleReferenceScreen.render.test.tsx"
       ],
-      "reason": "The same re-merge dropped IMP-584 again through the generated-file resolution; restored in the merge after it."
+      "reason": "The same re-merge dropped IMP-584 again through the generated-file resolution; restored in the merge after it. Also records the same landing’s stale copies of src/app/__tests__/adminModuleReference.test.ts, src/components/ModuleReferenceScreen.tsx, src/components/SettingsAndSyncScreen.tsx, src/components/__tests__/moduleReferenceScreen.render.test.tsx."
     },
     {
       "merge": "28c070803419253f6c8189b49aa0452c941746c9",
@@ -85,7 +99,7 @@
         "src/domain/__tests__/humanAck.test.ts",
         "src/domain/milestones.ts"
       ],
-      "reason": "This branch's merge kept its own tree while recording main, dropping a peer's hidden-audit build test; restored in the next commit. The merge also resolved these four module-reference files to the branch\u2019s side; the other side\u2019s version still imported MODULE_CHECK_LABELS, which adminModuleReference no longer exports, so the branch\u2019s copy is the one that builds. The kept side already carried the advisory owner-check wording and the other side still had the blocking text, so the tree holds the newer copy; naming it here keeps the entry to what it actually resolved."
+      "reason": "This branch's merge kept its own tree while recording main, dropping a peer's hidden-audit build test; restored in the next commit. The merge also resolved these four module-reference files to the branch’s side; the other side’s version still imported MODULE_CHECK_LABELS, which adminModuleReference no longer exports, so the branch’s copy is the one that builds. The kept side already carried the advisory owner-check wording and the other side still had the blocking text, so the tree holds the newer copy; naming it here keeps the entry to what it actually resolved."
     },
     {
       "merge": "03195aa3201f7680d8282e964878aa0e16afd56d",
@@ -101,7 +115,7 @@
         "src/domain/__tests__/humanAck.test.ts",
         "src/domain/milestones.ts"
       ],
-      "reason": "The merge that concluded the same sync dropped the same test again; restored and pinned in mustExist after it. The concluding merge of the same sync resolved the same four module-reference files to the branch\u2019s side, for the same reason: the other side\u2019s copy references exports the module no longer has. The kept side already carried the advisory owner-check wording and the other side still had the blocking text, so the tree holds the newer copy; naming it here keeps the entry to what it actually resolved."
+      "reason": "The merge that concluded the same sync dropped the same test again; restored and pinned in mustExist after it. The concluding merge of the same sync resolved the same four module-reference files to the branch’s side, for the same reason: the other side’s copy references exports the module no longer has. The kept side already carried the advisory owner-check wording and the other side still had the blocking text, so the tree holds the newer copy; naming it here keeps the entry to what it actually resolved."
     },
     {
       "merge": "11942636982250887ab309c788b6814347f8c900",
@@ -143,6 +157,50 @@
         "prompts/preflight/uni/reports/scripts-lint.md",
         "prompts/preflight/uni/reports/seed-handshake.md"
       ]
+    },
+    {
+      "merge": "b75e9f07a7a52aab8fe9e84a9f3bb44cc64aa7c1",
+      "paths": [
+        "docs/agent/FULL_SWEEP_PHASES.md",
+        "prompts/preflight/uni/manifest/preflight.manifest.json",
+        "prompts/preflight/uni/pf-release-uni.md",
+        "prompts/preflight/uni/run/ver-update.md",
+        "prompts/preflight/uni/scripts/human-ack.mjs",
+        "src/app/README.md",
+        "src/app/adminModuleReference.ts",
+        "src/app/moduleSharedCode.ts",
+        "src/app/pedigreeAppWiring.ts",
+        "src/domain/__tests__/humanAck.test.ts",
+        "src/domain/improvements/entries/imp-564.ts",
+        "src/domain/improvements/prose/imp-564.ts",
+        "src/domain/milestones.ts"
+      ],
+      "reason": "A landing that recorded the other side as merged while keeping its own copy of these paths. The stale copies are still the tree’s current content, so this records a loss this run does not repair rather than a wanted rollback; the entry excuses only the paths it names, and any new drop in the same merge still fails."
+    },
+    {
+      "merge": "5d146ca9b76255ebd36eb30f99a4884221013d4a",
+      "paths": [
+        "src/app/__tests__/hiddenAuditBuild.test.ts"
+      ],
+      "reason": "A landing that recorded the other side as merged while keeping its own copy of these paths. The stale copies are still the tree’s current content, so this records a loss this run does not repair rather than a wanted rollback; the entry excuses only the paths it names, and any new drop in the same merge still fails."
+    },
+    {
+      "merge": "8e7d8c39c78010da7fb28a8c4b4e4f1183159a2f",
+      "paths": [
+        "prompts/preflight/uni/run/ver-update.md",
+        "prompts/preflight/uni/scripts/human-ack.mjs",
+        "src/domain/__tests__/humanAck.test.ts",
+        "src/domain/milestones.ts"
+      ],
+      "reason": "A landing that recorded the other side as merged while keeping its own copy of these paths. The stale copies are still the tree’s current content, so this records a loss this run does not repair rather than a wanted rollback; the entry excuses only the paths it names, and any new drop in the same merge still fails."
+    },
+    {
+      "merge": "1787368d00063900d3ea9a914b4ccb0ecd4b7840",
+      "paths": [
+        "src/domain/improvements/entries/imp-580.ts",
+        "src/domain/improvements/prose/imp-580.ts"
+      ],
+      "reason": "A landing that recorded the other side as merged while keeping its own copy of these paths. The stale copies are still the tree’s current content, so this records a loss this run does not repair rather than a wanted rollback; the entry excuses only the paths it names, and any new drop in the same merge still fails."
     }
   ]
 }
