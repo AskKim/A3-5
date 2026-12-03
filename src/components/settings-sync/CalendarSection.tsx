@@ -143,6 +143,7 @@ export type CalendarSectionProps = Pick<
   | 'baseId'
   | 'calendarImport'
   | 'calendarImportOpen'
+  | 'calendarImportSample'
   | 'calendarSync'
   | 'connectGoogleCalendarNow'
   | 'googleAuthConnected'
@@ -157,16 +158,19 @@ export type CalendarSectionProps = Pick<
   | 'onExportTasksToCalendar'
   | 'onRefreshGoogleCalendars'
   | 'onUpdateSettings'
+  | 'openCalendarImport'
   | 'openDatedTasks'
   | 'readUpcomingGoogleEvents'
   | 'selectedAlarmOffsets'
   | 'setCalendarImportOpen'
+  | 'setCalendarImportSample'
   | 'setGoogleTokenDraft'
   | 'setSpeciesCodeDrafts'
   | 'shippedGoogleClientId'
   | 'snapshot'
   | 'speciesCodeDrafts'
   | 'speciesProfiles'
+  | 'startSampleCalendarImport'
   | 'subunitOpen'
   | 'toggleAlarmOffset'
   | 'toggleSubunit'
@@ -175,7 +179,7 @@ export type CalendarSectionProps = Pick<
 >;
 
 export function CalendarSection(props: CalendarSectionProps) {
-  const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportOpen, calendarSync, connectGoogleCalendarNow, googleAuthConnected, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, onDisconnectGoogleCalendar, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openDatedTasks, readUpcomingGoogleEvents, selectedAlarmOffsets, setCalendarImportOpen, setGoogleTokenDraft, setSpeciesCodeDrafts, shippedGoogleClientId, snapshot, speciesCodeDrafts, speciesProfiles, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
+  const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, googleAuthConnected, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, onDisconnectGoogleCalendar, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, selectedAlarmOffsets, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, setSpeciesCodeDrafts, shippedGoogleClientId, snapshot, speciesCodeDrafts, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
 
   return (
     <>
@@ -381,19 +385,42 @@ export function CalendarSection(props: CalendarSectionProps) {
                       </div>
                       <button
                         type="button"
-                        onClick={() => setCalendarImportOpen(true)}
+                        onClick={() => openCalendarImport()}
                         className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold"
                       >
                         Review a calendar file (.ics)…
                       </button>
+
+                      <div className="mt-1.5 rounded-lg border border-dashed border-[var(--workspace-border)] p-2.5 space-y-1.5">
+                        <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+                          Test the import
+                        </div>
+                        <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                          Loads a small sample calendar built from your own herd — one pairing that
+                          matches, one misspelt name, one entry under an unknown code and one that is
+                          not a pairing — so you can walk the whole review without a file. Nothing is
+                          saved.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={startSampleCalendarImport}
+                          className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold"
+                        >
+                          Load the sample calendar
+                        </button>
+                      </div>
                     </div>
 
                     <CalendarImportModal
                       open={calendarImportOpen}
-                      onClose={() => setCalendarImportOpen(false)}
+                      onClose={() => {
+                        setCalendarImportOpen(false);
+                        setCalendarImportSample(undefined);
+                      }}
                       speciesProfiles={speciesProfiles}
                       animals={snapshot.animals}
                       settings={calendarImport}
+                      initialIcsText={calendarImportSample}
                     />
 
                     {calendarSync.deliveryMode === 'google_calendar' && (
