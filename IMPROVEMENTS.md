@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (550)
+## Logged Improvements (551)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3488,6 +3488,12 @@ Status:     active
 Id:         IMP-585
 Why:        Make a landing that silently discards files main already had a failing gate with the paths named, instead of a loss that only shows up days later as files that seem never to have existed.
 Changed:    `scripts/verify-merge-integrity.ts`, `scripts/merge-integrity.json`, `docs/agent/MERGE_INTEGRITY.md`, `docs/README.md`, `docs/agent/README.md`, `AGENTS.md`, `package.json`, `.github/workflows/ci.yml`, `scripts/README.md`, `src/app/devHmrClientStub.ts`, `src/app/__tests__/devHmrClientStub.test.ts`, `src/app/README.md`, `src/hooks/workspaceStore/deepLinkRouteNotice.ts`, `src/hooks/__tests__/deepLinkRouteNotice.test.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/workspaceStore/README.md`, `vite.config.ts`, `docs/agent/BROWSER_GATES_ROOTLESS.md`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/entries/imp-585.ts`, `src/domain/improvements/prose/imp-585.ts`, `src/domain/improvements/claims/IMP-585.json`
+Status:     active
+
+## 2026-12-03 — Repair Workspace Survives A Photo Row With No Timestamp
+Id:         IMP-586
+Why:        Repair is the button a person presses when their data looks broken. A crash there is the worst possible answer: it neither fixes the gallery nor explains it, and the same click worked for everyone whose photos happened to carry timestamps.
+Changed:    `src/domain/dataHealthCheck.ts`, `src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts`, `src/domain/improvements/claims/IMP-586.json`, `src/domain/improvements/entries/imp-586.ts`, `src/domain/improvements/prose/imp-586.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-03 — The Full Sweep Drives The Launcher Instead Of Previewing It

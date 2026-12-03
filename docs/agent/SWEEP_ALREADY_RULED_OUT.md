@@ -19,8 +19,8 @@ deleted by rule, so this page is where the campaign's memory has to live.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-03 — measured on `main` at `9f4e4ac4` (eleven commits past the `57d3a162`
-retirement below) with this handoff commit on top.
+**Last-Edited:** 2026-12-03, rescan cycle — every number below was re-run on the tree this commit
+lands on, and every path it names was checked against that tree.
 
 Every row below was produced by running code on the tip named in the row, not by reading and hoping.
 A row that says "reviewed" was read line by line with the specific arm in mind; a row that says a
@@ -50,12 +50,12 @@ Measured on `57d3a162` on 2026-12-03. A later tip invalidates the numbers, not t
 | Check | Command | Result |
 | --- | --- | --- |
 | Types and invariant gates | `npm run verify:gates` | PASS — `verify:sweep-parity` counts 36 chained gates and every one is green |
-| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 393 test files; statements 85.24% (43379/50889), branches 73.32% (36206/49379), functions 77.68% (8242/10610), lines 87.18% (40267/46186) |
+| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 394 test files; statements 85.24% (43381/50891), branches 73.32% (36211/49383), functions 77.68% (8242/10610), lines 87.18% (40270/46189) |
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
 | Chunk graph | `npm run verify:chunks` (after `build`) | PASS — no new circular chunk import, every bundle budget held |
 | Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 151/151 precache entries, 120/120 chunks; the OCR payload stays out of the release build and a stub replaces its code |
-| Improvement registry | `npm run verify:improvements` | PASS — 549/549 improvements across 756 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
-| Entry claims | `npm run verify:entries` | PASS — 481 per-file entries, index and README current |
+| Improvement registry | `npm run verify:improvements` | PASS — 551/551 improvements across 757 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
+| Entry claims | `npm run verify:entries` | PASS — 483 per-file entries, index and README current |
 | Prompt invariants | `npm run verify:prompts` (inside gates) | PASS — 32/32 |
 | Plans | `npm run verify:plans` | PASS — 7 open plan files, each hold reconciled with its claim |
 
@@ -74,11 +74,12 @@ npm run build && npm run verify:chunks && npm run verify:hidden-omission
 | IMP-579 | A lightweight read refuses a preview over `MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS`. | `src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts` |
 | IMP-583 | A logical counter never reverses under a refused storage write: the allocator is monotonic per tab through `lastIssuedLogicalCounter`. | `src/storage/__tests__/logicalCounterMonotonic.test.ts` |
 | IMP-584 | The same-entity operation order is one total key, revision first, so the order is transitive across deltas. | `src/domain/__tests__/sameEntityOrderTransitive.test.ts` |
+| IMP-586 | *Repair workspace* survives a photo row with no timestamp: the Cover Photo sort defaults `sortOrder` and `createdAt` instead of throwing `undefined.localeCompare`, so the repair completes on the corrupt rows it exists for. | `src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts` |
 
 Each witness asserts the fixed behaviour through the real exported function, so reverting its fix
 turns it red; the landing cycle ran it red first and green after. `src/storage/localSyncChannels.ts`
-(583) and `src/engine/primitives/genericSync.ts` (584) are the only production files those two
-touched.
+(583), `src/engine/primitives/genericSync.ts` (584) and `src/domain/dataHealthCheck.ts` (586) are the
+only production files those three touched.
 
 IMP-585 (*A Landing Merge That Drops Landed Files Fails The Gate*) is a sibling chat's guard, listed
 here only so the registry count reads correctly — it is not this campaign's fix.
@@ -104,6 +105,12 @@ here only so the registry count reads correctly — it is not this campaign's fi
 | Sync retention planners (`src/domain/syncRetention.ts`, `src/domain/syncConflictExpiry.ts`) | Reviewed the cap, the age cutoff and the eligibility rules; the conflict planner expires only rows with `resolved === true` | Cap is a hard ceiling over the oldest operations, unparsable timestamps never age a row out, and an unresolved conflict is never dropped |
 | Parent-sex warning wording (`PARENT_SEX_MISMATCH`) | Clean snapshot with a dam whose `sex` is the lowercase `female`, then every writer that sets `sex` | The warning is real (`sire.sex !== 'Male'` is the rule), and every importer and exporter writes `Male`/`Female`/`Unknown`, so only a genuinely unset sex reaches the "Unknown-sex parent link" label |
 | Zoom focal math (`zoomFocalPoint`) | Round-trip against a moving-content model | The drift the first model showed was the model's constant-height assumption, not the code |
+| CSV export end to end (`exportAnimalsCsv`) | Exported a herd whose name held a comma, a double quote and an embedded newline, then re-parsed the output with a strict RFC 4180 splitter | Four rows of 41 cells each, the awkward name round-trips exactly, and the parent references stay in their own columns |
+| Moon quarter-day sequence (`computeMoonPhaseForDateIso`) | Every UTC day from 1900-01-01 to 2100-01-01: collected the days flagged `isPrimaryQuarterDay` and checked the ids run new → first → full → last with no repeat or skip | 9,895 quarter days; zero order breaks across 200 years (`new_moon` 2474, `first_quarter` 2474, `full_moon` 2474, `last_quarter` 2473) |
+| Operation retention at its ceiling (`planSyncOperationRetention`) | Five operations against `maxOperations` 5 and 4, and a mixed-age log against `retentionDays` | At the cap all five survive and nothing drops; one past the cap drops exactly the oldest and keeps the four newest; age drops only operations older than the window and never touches a `timestamp` of 0 |
+| Conflict expiry at the window edge (`planSyncConflictRetention`) | Rows resolved exactly 30 days ago, 31 days ago, and an unresolved row 400 days old, against a 30-day window | Exactly-30-days is kept, 31 days expires, and the unresolved row is kept at any age — an owner decision is never expired |
+| Diff → merge round-trip (`diffGenericEntityFieldsToOperations` → `mergeDeltaOperations`) | Diffed a record that changed `name`, `weightGrams` and a `notes` value containing a comma and a quote, replayed the three operations onto a snapshot holding the previous record, then replayed them again | All three fields land on the new values with zero conflicts, and the second replay applies 0 operations and raises 0 conflicts |
+| `estimateDataUrlByteLength` against decoded bytes (`src/domain/imageOptimizationSpec.ts`) | Compared against `Buffer.from(payload, 'base64').byteLength` for 0, 1, 2 and 3 padding characters | It overstates a padded payload by at most 2 bytes (`QQ==` 3 vs 1, `iVBORw0KGgo=` 9 vs 8); every caller uses it as a storage/`storedBytes` figure, where counting a photo as slightly larger is the safe side — recorded, not changed |
 
 ### The `hiddenAuditBuild` episode: retired, then restored by `main`
 
@@ -126,9 +133,14 @@ here only so the registry count reads correctly — it is not this campaign's fi
 Nothing below has been driven yet; each is a candidate for one cycle, proved by running the exported
 function rather than reading it.
 
-- **Sync outbox merge** — `mergeDeltaOperations` in `src/domain/syncOutbox/merge.ts`. The untested
-  shape is a delta carrying two operations for one entity plus a field-level winner, and the conflict
-  it should raise; the same-entity *order* is settled (IMP-584), the merge itself is not.
+- **The concurrent-field conflict rule** — `mergeDeltaOperations` in `src/domain/syncOutbox/merge.ts`.
+  The diff → merge round-trip is now driven and clean (see above), but the *conflict* branch still
+  needs a decision before it is changed: its comment says a conflict is raised only when the edits are
+  within 7 days **and** neither operation supersedes the other by `_rev`, while the code raises one
+  whenever the revs differ, at any age. Two devices editing one field a month apart therefore produce
+  a conflict row; whether that is intended or the comment is stale is an owner call, so nothing was
+  changed. A probe that settles it: same field, two devices, `record_rev` 1 and 2, timestamps 30 days
+  apart — count `newConflicts`.
 - **P2P envelope validation** — `src/domain/p2pSyncProtocol.ts`. Try a foreign protocol version, an
   empty payload, a message for another workspace and a repeated nonce.
 - **Cloud folder reconciliation** — `src/domain/cloudAppFolderSync.ts`. The question is whether a
@@ -147,8 +159,8 @@ function rather than reading it.
 ### How to re-verify this page's own claims
 
 ```bash
-npm run verify:improvements   # the six records above must still be listed and intact (549/549)
-npm run verify:entries        # every entry's claim token still pairs with its claim (481 entries)
+npm run verify:improvements   # the seven records above must still be listed and intact (551/551)
+npm run verify:entries        # every entry's claim token still pairs with its claim (483 entries)
 npm run verify:gates          # no gate regressed while a row was re-worded (36 chained gates)
 npx vitest run src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts \
   src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts \
