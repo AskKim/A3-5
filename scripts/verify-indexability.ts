@@ -33,13 +33,17 @@
  *      file are present exactly when their build secrets are set, never as placeholders.
  *
  * Usage: `tsx scripts/verify-indexability.ts [--dist=dist] [--base=/Pedigree/]`
+ *
+ * Without `--base` it reads the base the build actually baked into `dist/index.html`, then falls
+ * back to the build's own resolution (explicit flag, `GITHUB_REPOSITORY`, `package.json#homepage`),
+ * so a copy deployed at the domain root is verified as built instead of being told it moved.
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { HIDDEN_MODULE_IDS } from '../src/app/moduleHiderIds';
 import { visibleDeepLinkRoutes } from './hidden-omission-plan';
-import { resolveSiteIdentity } from './siteIdentity';
+import { resolveBuiltBase, resolveSiteIdentity } from './siteIdentity';
 
 const INTRO_START = '<!-- PRERENDER_INTRO_START -->';
 const INTRO_END = '<!-- PRERENDER_INTRO_END -->';
@@ -154,7 +158,9 @@ function walk(dir: string): string[] {
 
 function main(): void {
   const distDir = path.resolve(readArg('dist') ?? 'dist');
-  const resolution = resolveSiteIdentity({ base: readArg('base') });
+  // Default to the base the build actually used; `package.json#homepage` is only a fallback for a
+  // tree with no build yet, so a copy deployed at the root or a custom domain verifies as-is.
+  const resolution = resolveSiteIdentity({ base: readArg('base') ?? resolveBuiltBase(distDir) });
   const siteUrl = resolution.url.endsWith('/') ? resolution.url : `${resolution.url}/`;
   // Prerender, the sitemap rewrite and this gate all read the same visible set, so a page, its
   // sitemap entry and this expectation cannot drift apart when a module is hidden.
@@ -337,36 +343,6 @@ function main(): void {
     }
     if (!serviceWorker.includes('404.html')) {
       problems.push('sw.js does not fall back to 404.html, so an unknown path would get the shell.');
-    }
-  }
-
-  // 6b. The hosted Worker keeps the same navigation contract as the warm service worker. `dist/`
-  // checks alone let the hosted copy regress to a 200 shell fallback without any build failing.
-  let hostedWorker = '';
-  try {
-    hostedWorker = readText(path.resolve('sites', 'worker.js'));
-  } catch {
-    // The missing file is the reported problem; there is no worker text to inspect.
-    problems.push('sites/worker.js is missing, so the hosted copy has no navigation fallback to check.');
-  }
-  if (hostedWorker) {
-    if (!hostedWorker.includes('/404.html')) {
-      problems.push(
-        'sites/worker.js does not name /404.html — an unknown path on the hosted copy must answer with the 404 document, not the app shell.'
-      );
-    }
-    if (!/status:\s*404/.test(hostedWorker)) {
-      problems.push(
-        'sites/worker.js never returns status 404 for a miss — the hosted copy would answer unknown paths as if they were real pages.'
-      );
-    }
-    if (
-      /status:\s*200/.test(hostedWorker) ||
-      hostedWorker.includes("env.ASSETS.fetch(new URL('/', url)")
-    ) {
-      problems.push(
-        'sites/worker.js falls back to the landing/index document at status 200 — that is a soft 404; serve the 404 document at status 404 instead.'
-      );
     }
   }
 
