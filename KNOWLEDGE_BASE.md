@@ -113,15 +113,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1647 TypeScript/TSX/CSS files, 268,235 lines.
-- **Tests:** 474 test files, 121,007 lines, run by Vitest.
-- **Module split:** 1647 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1576 content-specific modules.
+- **Source files:** 1660 TypeScript/TSX/CSS files, 269,765 lines.
+- **Tests:** 474 test files, 120,969 lines, run by Vitest.
+- **Module split:** 1660 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1589 content-specific modules.
 - **npm scripts:** 78 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1211 | 117,514 |
-| `src/components/` | 221 | 86,830 |
+| `src/domain/` | 1213 | 117,675 |
+| `src/components/` | 232 | 88,199 |
 | `src/storage/` | 37 | 19,824 |
 | `src/hooks/` | 65 | 17,889 |
 | `src/engine/` | 37 | 12,063 |
@@ -143,14 +143,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 2.2% |
 | Non-content features (`src/features/`) | 22 | 1.3% |
 | Reusable utilities (`src/utils/`) | 12 | 0.7% |
-| Domain engines (`src/domain/`) | 1211 | 73.5% |
+| Domain engines (`src/domain/`) | 1213 | 73.1% |
 | App composition (`src/app/`) | 37 | 2.2% |
 | Storage adapters (`src/storage/`) | 37 | 2.2% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 65 | 3.9% |
-| UI screens (`src/components/`) | 221 | 13.4% |
+| UI screens (`src/components/`) | 232 | 14.0% |
 | Root entry & styles (`src/`) | 4 | 0.2% |
-| **Total** | 1647 | 100% |
+| **Total** | 1660 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1142,8 +1142,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.3` | 11 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.83.0` | 158 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 226 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.83.0` | 168 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 236 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 16 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 6 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1316,10 +1316,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 506 entries and renders 453 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 507 entries and renders 454 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-03 | The Crash Log & Support Panel Is A Composition Shell Over Named Cards |
 | 2026-12-03 | The External Importer Panel Is A Composition Shell Over Named Sections |
 | 2026-12-03 | The Breeding Screen Is A Composition Shell Over Named Panels |
 | 2026-12-03 | The Pedigree Screen Is A Composition Shell Over Named Chart Panels |
@@ -1331,7 +1332,6 @@ The registry holds 506 entries and renders 453 contract-shaped, dated ledger ent
 | 2026-12-03 | The Client CRM Screen Is A Composition Shell Over Named Panels |
 | 2026-12-03 | The Pre-Merge Check Refuses A Tree Whose Committed Renders Are Stale |
 | 2026-12-03 | The Shell, Share Inbox, Vault Reader And LAN Pairing Bound What They Accept |
-| 2026-12-03 | The Data Pipeline Is Tested From Import To Backup |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 
