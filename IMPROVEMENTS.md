@@ -946,7 +946,7 @@ Status:     active
 ## 2026-11-28 — Checksum-Level Restore Verification
 Id:         IMP-128
 Why:        Restores verified only row counts, so a backup that landed the right number of animals with the wrong field values passed verification and silently overwrote the barn.
-Changed:    `src/domain/snapshotChecksum.ts`, `src/domain/__tests__/snapshotChecksum.test.ts`, `src/hooks/workspaceStore/restoreOrchestrator.ts`, `src/hooks/workspaceStore/useOpfsVaultActions.ts`, `src/hooks/workspaceStore/useRollingBackupActions.ts`, `src/hooks/__tests__/restoreOrchestrator.test.ts`
+Changed:    `src/domain/snapshotChecksum.ts`, `src/domain/__tests__/snapshotChecksum.test.ts`, `src/hooks/workspaceStore/restoreOrchestrator.ts`, `src/hooks/workspaceStore/useOpfsVaultActions.ts`, `src/hooks/workspaceStore/useRollingBackupActions.ts`, `src/hooks/__tests__/restoreOrchestrator.test.ts`, `src/storage/__tests__/settingsRoundTripChecksum.test.ts`
 Status:     active
 
 ## 2026-11-28 — Prompt Changelog Wires Up Like the Improvements Ledger
