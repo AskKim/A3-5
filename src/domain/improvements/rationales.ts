@@ -79,6 +79,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `foldIcsContentLines(lines).join` in src/domain/calendarExport.ts keeps that promise — the builder the hub card, Settings hand-off and hooks actually download folds too — evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-564#src/domain/__tests__/calendarExport.test.ts#1':
     "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `folds the shipped task feed to the 75-octet cap` in src/domain/__tests__/calendarExport.test.ts keeps that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/app/README.md#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `gives it each task's event payload from \`@domain/calendarExport\`` in src/app/README.md keeps the corrected provenance — that file is the Google transport, not the ICS feature binding — evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#docs/knowledge/05-engine-features-app.md#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `the Google Calendar transport re-exported for the app` in docs/knowledge/05-engine-features-app.md keeps the corrected provenance in the knowledge chapter, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-564#src/features/ics-calendar/__tests__/icsLineFolding.test.ts#1':
     "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `expect(stamp).toBe('DTSTAMP:20261201T080000Z');`, `folds multi-byte text without splitting a code point` in src/features/ics-calendar/__tests__/icsLineFolding.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-565#scripts/verify-facades.ts#1':

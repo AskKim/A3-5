@@ -24,6 +24,8 @@ export const IMP_564: ImprovementEntry = {
     'src/engine/codecs/textFormats.ts',
     'src/domain/calendarExport.ts',
     'src/domain/__tests__/calendarExport.test.ts',
+    'src/app/README.md',
+    'docs/knowledge/05-engine-features-app.md',
     'src/domain/improvements/claims/IMP-564.json',
     'src/domain/improvements/prose/imp-564.ts',
     'IMPROVEMENTS.md',
@@ -47,6 +49,14 @@ export const IMP_564: ImprovementEntry = {
     {
       filePath: 'src/domain/__tests__/calendarExport.test.ts',
       requiredSubstrings: ['folds the shipped task feed to the 75-octet cap'],
+    },
+    {
+      filePath: 'src/app/README.md',
+      requiredSubstrings: ["gives it each task's event payload from `@domain/calendarExport`"],
+    },
+    {
+      filePath: 'docs/knowledge/05-engine-features-app.md',
+      requiredSubstrings: ['the Google Calendar transport re-exported for the app'],
     },
     {
       filePath: 'src/features/ics-calendar/__tests__/icsLineFolding.test.ts',
