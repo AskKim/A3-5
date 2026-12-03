@@ -302,13 +302,21 @@ Re-proved clean at the same commit, by running it:
   swap and looks like a bug. Re-run it with `Male`/`Female` and `Dam x Copper Creek Buck` resolves
   `sire=Copper Creek Buck`, `dam=Dam`, `sexResolvedOrder: true`.
 
-### Rescan at `95f745ca`: the claim rule held, and the code save lost data twice
+### Rescan at `77ffdcbb`: the claim rule held, and the code save lost data twice
 
-Executed on 2026-12-03 at the tip `95f745ca`, by calling the exported functions with `npx tsx`, by
+Executed on 2026-12-03 at `1e33ddb4` (and at every sibling tip merged before it), by calling the
+exported functions with `npx tsx`, by
 driving the `plans:claim` CLI against throwaway plans, and by round-tripping a settings block through
 `sql.js`. The whole probe set was run again, unchanged in result, at every sibling tip this pass
-merged (`52ab67b7`, `5a0dae26`, `55a5adbf`, `98481994`, `95f745ca`), so the results below describe the
-tree as it stands at the stamp. Two defects were found: a data-loss bug in the calendar-code writer
+merged (`52ab67b7`, `5a0dae26`, `55a5adbf`, `98481994`, `95f745ca`, `6855715b`, `efdb8a3`,
+`d73d0085`, `1e33ddb4`); the landing itself took a dozen of those merges because other chats kept
+advancing `main` while this branch's gates ran, and every one of them re-ran the probes before the
+push. The fixes this section reports land in `77ffdcbb`, the commit this section is stamped at, so
+everything after it is documentation, renders and registry data. The results below describe the tree
+as it stands at the stamp: the guard is in `calendarImportSettings.ts`, the
+writer returns the species' own code when the new one belongs to someone else (measured
+`{ Goat: 'GOA', rabbit: 'RAB' }` for `withSpeciesCalendarCode(..., 'Rabbit', 'GOA')`), and
+`calendarImportSettings.test.ts` runs 11 tests green. Two defects were found: a data-loss bug in the calendar-code writer
 (IMP-612) and the silent revert of its own fix by a sibling merge. The data-loss bug was first
 measured at `33814e69`, and `src/domain/calendarImportSettings.ts` was byte-identical between that
 commit and `52ab67b7` (`git diff --name-only 33814e69 52ab67b7 -- <that file>` printed nothing), so it
@@ -329,11 +337,19 @@ did not receive `GOA` either — the write deleted first and normalization then 
    contained the guard (`grep -c speciesClaimingCode` = 1, the definition only) and
    `calendarImportSettings.test.ts` was back to 10 tests: the breeding-refactor merge `f7893235` kept
    the pre-fix copy of both files, so a landed repair was undone without a conflict. Restored from
-   `5a0dae26` in `33bcb29b` (both files are byte-identical to that commit at the stamp, 11 tests
-   green) and
+   `5a0dae26` in this pass (byte-identical again at the stamp, 11 tests green) and
    recorded here so the next cycle knows to re-check this file after any merge that touches
    `BreedingScreen`. `verify:merge-integrity` passed throughout, because it audits only the merges
    named in its own list — widening that audit is left as a tooling item.
+
+3. **A retired register section left its own render test red at the tip (medium).** `1e33ddb4` fails
+   `verify:coverage`: `humanAttentionRegister.ts` no longer publishes the *What the agents are doing*
+   section (its plan closed and the handoff was deleted), but
+   `humanAttentionRegisterPage.render.test.tsx` still asserted that heading and the `read only` badge
+   only that section carried, so the suite was red on `main`. Root cause is the duplication: the test
+   restated section data it could read. It now loops `HUMAN_REGISTER_SECTIONS` for the headings and
+   counts the badges the data promises, so a section added or retired moves the assertion with it.
+   The failing suite on `main` was the red witness; the same file is green after the change.
 
 Re-proved at the same tip, by running it:
 
@@ -369,9 +385,8 @@ Re-proved at the same tip, by running it:
 - **The sibling landings' own suites** (`backupArchive`, `backupVault`, the growth-lab and
   pairing-matrix render tests) run green at this tip: 63 tests across 4 files.
 
-Full `verify:coverage` at this tip: 472 files and 4585 tests green, 89.04% statements
-(46,145/51,825), 77.33% branches (38,757/50,117), 83.86% functions (9,066/10,810), 90.89% lines
-(42,718/46,998).
+Full `verify:coverage` after that fix: 474 files green, 89.04% statements (46,210/51,894),
+77.32% branches (38,760/50,127), 83.90% functions (9,089/10,833), 90.90% lines (42,784/47,064).
 
 Deferred, as product decisions: which species keeps a contested code when two saves race (the writer
 now refuses rather than sorts), and whether the editor should block the save visibly instead of leaving
