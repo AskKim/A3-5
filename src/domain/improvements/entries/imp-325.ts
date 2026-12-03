@@ -33,7 +33,7 @@ export const IMP_325: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'src/components/FeedLedgerScreen.tsx',
+      filePath: 'src/components/feed-ledger/useFeedLedgerBindings.tsx',
       requiredSubstrings: ['copiedPhoneTimerRef', 'clearTimeout(copiedPhoneTimerRef.current)'],
     },
   ],

@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (570)
+## Logged Improvements (572)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3614,4 +3614,16 @@ Status:     active
 Id:         IMP-605
 Why:        A slice picked by dark line count on the fresh 5976cc60 report, after excluding the boot-locked App.tsx (147), AnimalEditorModal (140) which another chat is decomposing, and the screens `handoff-component-decomposition` still lists…
 Changed:    `src/domain/__tests__/universalPedigreeImporterResiduals.test.ts`, `src/engine/__tests__/archiveAndCsvUtilsRefusals.test.ts`, `src/domain/__tests__/backupArchiveGuards.test.ts`, `src/storage/__tests__/crashLoggerCorruptState.test.ts`, `src/storage/__tests__/crashLoggerPressure.test.ts`, `src/storage/__tests__/localSyncChannelsResiduals.test.ts`, `src/storage/__tests__/localSyncChannelsFolderPush.test.ts`, `src/engine/storage/__tests__/sqliteWasmStorageAdapterBranches.test.ts`, `src/utils/__tests__/canvasUtilsBranches.test.ts`, `src/utils/__tests__/useVirtualWindowBranches.test.ts`, `docs/plans/handoff-coverage-gaps-10.yaml`, `src/domain/improvements/claims/IMP-605.json`, `src/domain/improvements/entries/imp-605.ts`, `src/domain/improvements/prose/imp-605.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Feed Ledger Screen Is A Composition Shell Over Named Panels
+Id:         IMP-606
+Why:        The decomposition row listed FeedLedgerScreen as the largest remaining surface with its sections already delimited by comments and its tab guards, so splitting at those seams was the same shape as the console, settings, hub and judge…
+Changed:    `src/components/FeedLedgerScreen.tsx`, `src/components/feed-ledger/FeedLedgerHeader.tsx`, `src/components/feed-ledger/FeedLedgerInventoryTab.tsx`, `src/components/feed-ledger/FeedLedgerAllocationsTab.tsx`, `src/components/feed-ledger/FeedLedgerBiosecurityTab.tsx`, `src/components/feed-ledger/FeedLedgerBatchModal.tsx`, `src/components/feed-ledger/FeedLedgerTagPhotoLightbox.tsx`, `src/components/feed-ledger/feedLedgerTypes.ts`, `src/components/feed-ledger/useFeedLedgerBindings.tsx`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-606.json`, `src/domain/improvements/entries/imp-602.ts`, `src/domain/improvements/prose/imp-602.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Pedigree Screen Is A Composition Shell Over Named Chart Panels
+Id:         IMP-607
+Why:        The decomposition row listed PedigreeScreen as one of the last 2,000-line screens, and it was already delimited by comment-headed regions: controls, canvas, breadcrumb, offspring, founder analytics and the two modals.…
+Changed:    `src/components/PedigreeScreen.tsx`, `src/components/pedigree/pedigreeTypes.ts`, `src/components/pedigree/usePedigreeScreenBindings.tsx`, `src/components/pedigree/PedigreeControlsPanel.tsx`, `src/components/pedigree/PedigreeCanvas.tsx`, `src/components/pedigree/PedigreeBreadcrumb.tsx`, `src/components/pedigree/PedigreeOffspringStrip.tsx`, `src/components/pedigree/PedigreeFounderAnalytics.tsx`, `src/components/pedigree/PedigreeLinkParentDialog.tsx`, `src/components/pedigree/BlankTemplatePrintPreview.tsx`, `src/components/pedigree/PedigreeEmptyState.tsx`, `src/components/README.md`, `src/domain/improvements/claims/IMP-607.json`, `src/domain/improvements/entries/imp-602.ts`, `src/domain/improvements/prose/imp-602.ts`, `IMPROVEMENTS.md`
 Status:     active

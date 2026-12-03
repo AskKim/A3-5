@@ -244,7 +244,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Remote killswitch manifest must expose allowUpdates and revokedVersions lists.',
   'IMP-022#public/version.json#1':
     'Release version manifest must expose current appVersion, schemaVersion, and minDirectUpgradeSchema floor.',
-  'IMP-022#src/components/PedigreeScreen.tsx#1':
+  'IMP-022#src/components/pedigree/usePedigreeScreenBindings.tsx#1':
     'Interactive pedigree chart must lazy-expand Gen 4+ branches on demand without losing focus or keyboard access.',
   'IMP-022#src/domain/backupVault.ts#1':
     'Pre-upgrade safety backups must emit _schemaVersion-stamped envelopes and verify SHA-256 round-trip integrity.',
@@ -320,10 +320,10 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Breeding & litter ledger must filter and virtualize large pairing histories cleanly.',
   'IMP-027#src/components/HerdScreen.tsx#1':
     'Herd roster list must virtualize rows via useVirtualWindow with HERD_PAGE_SIZE pre-layout fallback.',
-  'IMP-027#src/components/PedigreeScreen.tsx#1':
-    'Pedigree screen must scope initial tree to Gen 0–3 and hydrate Gen 4+ on branch expand or print.',
   'IMP-027#src/components/ReportsScreen.tsx#1':
     'Reports table must virtualize displayed rows while exporting full filtered sets to CSV and Print.',
+  'IMP-027#src/components/pedigree/usePedigreeScreenBindings.tsx#1':
+    'Pedigree screen must scope initial tree to Gen 0–3 and hydrate Gen 4+ on branch expand or print.',
   'IMP-027#src/domain/pedigreeCalculator.ts#1':
     'Branch summaries must surface externally detected Gen 4+ ancestors before full depth is loaded in RAM.',
   'IMP-027#src/hooks/useWorkspaceStore.ts#1':
@@ -464,7 +464,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Reusable provenance renderer must style Sire, Dam, Offspring, Manual, and Unverified alleles with accessible labels and legend.',
   'IMP-038#src/components/HerdScreen.tsx#1':
     'HerdScreen Genetics & Allele Inference card must display color-coded allele provenance and uncommitted inference previews.',
-  'IMP-038#src/components/PedigreeScreen.tsx#1':
+  'IMP-038#src/components/pedigree/usePedigreeScreenBindings.tsx#1':
     'PedigreeScreen must wire Dim Unique convergence spotlighting, ARBA registration flags, and color-coded node alleles.',
   'IMP-038#src/domain/geneticsEngine.ts#1':
     'Pure TS allele provenance classifier must support Mendelian elimination, offspring inference, X-linked loci, and custom species isolation without DOM dependencies.',
@@ -492,10 +492,10 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'SQLite neighborhood loader must fetch up to 8 generations with expanded ancestor node cap (512).',
   'IMP-041#src/components/HerdScreen.tsx#1':
     'HerdScreen profile must display GC progress bar, show history, E-Leg vault lightbox, and forward shows/careLogs to formal prints.',
-  'IMP-041#src/components/PedigreeScreen.tsx#1':
-    'PedigreeScreen must surface show honors and forward shows/careLogs to all pedigree exports.',
   'IMP-041#src/components/SpeciesDashboardScreen.tsx#1':
     'Species Hub must expose the accessible Show & Results Editor Modal, multi-award toggles, E-Leg photo vault uploader, and lightbox viewer.',
+  'IMP-041#src/components/pedigree/usePedigreeScreenBindings.tsx#1':
+    'PedigreeScreen must surface show honors and forward shows/careLogs to all pedigree exports.',
   'IMP-041#src/domain/binderSections.ts#1':
     'Binder must include structured show placements, judge notes, E-Leg cert numbers, and E-Leg photo thumbnails.',
   'IMP-041#src/domain/models.ts#1':
@@ -536,8 +536,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Store must persist species target weight curves, litter milestones, and launch preselected multi-animal growth comparisons.',
   'IMP-043#src/storage/webSqliteSchema.ts#1':
     'SQLite schema and idempotent migrations must persist species target curves and breeding litter milestones.',
-  'IMP-044#src/components/FeedLedgerScreen.tsx#1':
-    'The feed ledger shell must keep loading the same workspace data it loaded inline, so the panels it renders now show the same stock and reminders as before the split.',
+  'IMP-044#src/components/feed-ledger/useFeedLedgerBindings.tsx#1':
+    'FeedLedgerScreen must provide purchase/OCR scanning, intake allocations, lot traceability, and offline manufacturer contacts.',
   'IMP-044#src/components/routes/feed.tsx#1':
     'Feed stays a lazily loaded route of its own, so the OCR and tag-lot tools leave the boot bundle and the route is still reachable by shortcut F.',
   'IMP-044#src/domain/feedInventory.ts#1':
@@ -649,12 +649,12 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'BreedingScreen must lazy-mount FounderAndHeritabilityPanel in breeding mode.',
   'IMP-051#src/components/FounderAndHeritabilityPanel.tsx#1':
     'FounderAndHeritabilityPanel must render subject founder balance, herd bottleneck ledger, and cohort h² SVG trends.',
-  'IMP-051#src/components/PedigreeScreen.tsx#1':
-    'PedigreeScreen must lazy-mount FounderAndHeritabilityPanel in pedigree mode.',
   'IMP-051#src/components/SchedulerGantt.tsx#1':
     'SchedulerGantt must render interactive drag/resize Gantt lanes, smart escalations, and LAN P2P sync controls.',
   'IMP-051#src/components/SpeciesHubBlocks.tsx#1':
     'SpeciesDashboardScreen must expose List/Gantt chore view switching and mount lazy-loaded SchedulerGantt.',
+  'IMP-051#src/components/pedigree/PedigreeFounderAnalytics.tsx#1':
+    'PedigreeScreen must lazy-mount FounderAndHeritabilityPanel in pedigree mode.',
   'IMP-051#src/domain/p2pSyncProtocol.ts#1':
     'Pure TS LAN P2P CP-LAN1 signaling codec, wire delta framing, and reconciliation summary helpers must remain intact.',
   'IMP-051#src/domain/pedigreeAnalytics.ts#1':
@@ -2337,8 +2337,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Phase completeness and the next runnable step are answered in one place, so the writer, the reader and the release guard cannot disagree.',
   'IMP-323#src/domain/__tests__/preflightPhasePassthrough.test.ts#1':
     'The pass-through claim is only real if a test drives the actual script and reads the state it wrote.',
-  'IMP-325#src/components/FeedLedgerScreen.tsx#1':
-    'The split screen must still reach the same CSV export and reminder actions, so a keeper’s ledger workflow does not depend on which component holds the button.',
+  'IMP-325#src/components/feed-ledger/useFeedLedgerBindings.tsx#1':
+    'The copy toast must keep its timer in a ref and clear it, or a fast navigation leaves the entry id retained.',
   'IMP-325#src/storage/localSyncChannels.ts#1':
     'A `getAll()` back into any of the three reads restores the peak the memory audit reported.',
   'IMP-326#vitest.config.ts#1':
@@ -3967,4 +3967,44 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Every photo the keeper adds goes through these helpers, so the clamps, the no-canvas fallback, the decode failure and the released-canvas throw are all pairs the UI has to survive without losing the picture.',
   'IMP-605#src/utils/__tests__/useVirtualWindowBranches.test.ts#1':
     'The window is what decides which rows exist in the DOM; an empty or short list, a scroll past the end and a viewport resize must all compute a window rather than render nothing or everything.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerHeader.tsx#1':
+    'The split leaves FeedLedgerHeader doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerInventoryTab.tsx#1':
+    'The split leaves FeedLedgerInventoryTab doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerAllocationsTab.tsx#1':
+    'The split leaves FeedLedgerAllocationsTab doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerBiosecurityTab.tsx#1':
+    'The split leaves FeedLedgerBiosecurityTab doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerBatchModal.tsx#1':
+    'The split leaves FeedLedgerBatchModal doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-606#src/components/feed-ledger/FeedLedgerTagPhotoLightbox.tsx#1':
+    'The split leaves FeedLedgerTagPhotoLightbox doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-606#src/components/feed-ledger/feedLedgerTypes.ts#1':
+    'The split leaves feedLedgerTypes doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-606#src/components/feed-ledger/useFeedLedgerBindings.tsx#1':
+    'The split leaves useFeedLedgerBindings doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-606#src/components/FeedLedgerScreen.tsx#1':
+    'The split leaves FeedLedgerScreen doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-607#src/components/pedigree/usePedigreeScreenBindings.tsx#1':
+    'The split leaves usePedigreeScreenBindings doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-607#src/components/pedigree/usePedigreeScreenBindings.tsx#2':
+    'The split leaves usePedigreeScreenBindings doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-607#src/components/pedigree/PedigreeControlsPanel.tsx#1':
+    'The split leaves PedigreeControlsPanel doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-607#src/components/pedigree/PedigreeCanvas.tsx#1':
+    'The split leaves PedigreeCanvas doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-607#src/components/pedigree/PedigreeBreadcrumb.tsx#1':
+    'The split leaves PedigreeBreadcrumb doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-607#src/components/pedigree/PedigreeOffspringStrip.tsx#1':
+    'The split leaves PedigreeOffspringStrip doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-607#src/components/pedigree/PedigreeFounderAnalytics.tsx#1':
+    'The split leaves PedigreeFounderAnalytics doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-607#src/components/pedigree/PedigreeLinkParentDialog.tsx#1':
+    'The split leaves PedigreeLinkParentDialog doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-607#src/components/pedigree/BlankTemplatePrintPreview.tsx#1':
+    'The split leaves BlankTemplatePrintPreview doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-607#src/components/pedigree/PedigreeEmptyState.tsx#1':
+    'The split leaves PedigreeEmptyState doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
+  'IMP-607#src/components/PedigreeScreen.tsx#1':
+    'The split leaves PedigreeScreen doing the job it did inline, so the keeper sees the same screen before and after the decomposition.',
 };

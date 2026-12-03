@@ -178,7 +178,7 @@ import { sanitizeSpeciesMemo } from '../domain/speciesMemo';
 import {
   allocateNextLogicalCounter,
   appendSyncConflictsToIdb,
-  appendSyncOperationsToIdb,
+  queueSyncOperations,
   BackupSyncStatus,
   buildDeltaFilePayload,
   clearAllSyncStateInIdb,
@@ -541,7 +541,24 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 
   const recordOutboxOps = useCallback(async (ops: SyncOperation[]) => {
     if (ops.length === 0) return;
-    const writtenOps = await appendSyncOperationsToIdb(ops);
+    // The in-memory queue is a mirror of the durable outbox, so it may only grow when the
+    // transaction committed; otherwise the UI would list peer work that a reload cannot find.
+    const queued = await queueSyncOperations(ops);
+    if (!queued.ok) {
+      reportPersistenceFailure('queue sync operations', queued.error);
+      // The save's own success notice clears `errorMessage`, so the outbox failure needs a
+      // notice of its own: the edit is durable locally, but nothing queued it for a peer.
+      emitAsyncErrorToast({
+        title: 'Sync queue write failed',
+        detail:
+          'This edit was saved on this device, but the sync outbox could not store it, so peers will not receive it from this save.',
+        severity: 'error',
+        category: 'storage',
+        sticky: true,
+      });
+      return;
+    }
+    const writtenOps = queued.writtenOps;
     mergeMaxRevIndex(writtenOps);
     if (syncOperationsHydratedRef.current) {
       const nextOps = [...syncOperationsRef.current, ...writtenOps];
@@ -555,7 +572,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     } catch {
       // Non-blocking safeguard
     }
-  }, []);
+  }, [reportPersistenceFailure]);
 
   const clearLocalSyncAndBackupReminderState = useCallback(async () => {
     if (cloudBackgroundTimerRef.current !== null) {
