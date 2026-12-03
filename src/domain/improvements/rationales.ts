@@ -112,8 +112,6 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Field-level sync outbox prevents whole-record overwrites across peer devices.',
   'IMP-011#scripts/verify-improvements.ts#1':
     'CLI script verifies actual workspace source files against registry invariants.',
-  'IMP-011#src/components/DiagnosticsAndSupportPanel.tsx#1':
-    'Users can view, download (.md / .json), or copy the improvement recovery log directly in the app.',
   'IMP-011#src/domain/improvementRegistry.ts#1':
     'Core registry and pure export/verification helpers must remain intact.',
   'IMP-012#src/App.tsx#1':
@@ -278,8 +276,6 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Service worker navigation fallback must never intercept or precache uncached version.json / status.json manifests on root or subpaths.',
   'IMP-023#src/App.tsx#1':
     'Root shell renders non-blocking Clock Drift Nudge Banner when drift reaches threshold.',
-  'IMP-023#src/components/DiagnosticsAndSupportPanel.tsx#1':
-    'Diagnostics exposes Photo Storage & Orphan Attachment Pruner actions safely.',
   'IMP-023#src/components/ImportExportHubScreen.tsx#1':
     'Import/Export Hub must require Pre-Restore Inspector confirmation and expose opt-in backup/sync encryption.',
   'IMP-023#src/domain/archiveInspector.ts#1':
@@ -833,8 +829,6 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Cloud app-folder transport must keep OAuth tokens strictly in JS memory, isolate appDataFolder/approot, and never block or roll back local IndexedDB writes.',
   'IMP-061#src/components/DevelopmentScreen.tsx#1':
     'DevelopmentScreen must keep the title header open with an Open All Sections toggle, make all 15 subunits collapsible, and surface OPFS inspection, snapshot footprint, browser compatibility matrix, and live handle telemetry.',
-  'IMP-061#src/components/DiagnosticsAndSupportPanel.tsx#1':
-    'DiagnosticsAndSupportPanel must support section filtering (`all`, `logs-and-support`, `maintenance`) and optional collapsible outer wrapping without breaking standalone rendering.',
   'IMP-061#src/components/development/ConsoleWorkspaceTabs.tsx#1':
     'The workspace switcher owns the tab labels, so renaming a workspace is one edit in one file rather than a sweep across the console.',
   'IMP-061#src/components/development/DevelopmentHeader.tsx#1':
@@ -851,8 +845,6 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Android APK CI must install devDependencies without NODE_ENV=production and apply NODE_ENV=production strictly to the Vite production build step.',
   'IMP-062#android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/PedigreeAssetPathHandler.kt#1':
     'The Android wrapper hands the WebView a scoped asset URL, so the handler that maps it is the one place the path rules are kept.',
-  'IMP-062#src/components/DiagnosticsAndSupportPanel.tsx#1':
-    'DiagnosticsAndSupportPanel must lazy-load the 200+ kB improvementRegistry manifest on demand instead of bloating DevelopmentScreen.',
   'IMP-062#src/domain/backupVault.ts#1':
     'backupVault.ts must import binary encoding helpers directly from binaryEncoding.ts instead of pulling backupArchive.ts into the startup graph.',
   'IMP-062#src/features/document-export/printStagePresenters.ts#1':
@@ -1393,8 +1385,6 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'A regex-shaped date is not a real date; only a UTC round-trip rejects an impossible month or day while keeping leap days valid.',
   'IMP-143#src/domain/promptRegistry.ts#1':
     'The prompt gate has to validate the value it renders into the heading and resolve `supersededBy`, or a typo becomes a permanent dangling reference.',
-  'IMP-144#src/components/DiagnosticsAndSupportPanel.tsx#1':
-    'The awaits in `refreshDiagnostics` can resolve after unmount; without this guard the update is dispatched into a document that no longer exists.',
   'IMP-144#src/components/__tests__/backupExportSurfaces.render.test.tsx#1':
     'That call sits inside the guarded tail of `refreshDiagnostics`, so a spy on it is the only signal React exposes: an update on an unmounted root is a silent no-op.',
   'IMP-145#scripts/audit-layers.ts#1':
@@ -1435,8 +1425,6 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Removing the failure path or the printed fix would let a finished file pass silently again, which is exactly the state this entry exists to prevent.',
   'IMP-154#src/components/AnimalEditorModal.tsx#1':
     'Photo compression is a capability, not a storage call: the editor must keep using the injectable optimiser.',
-  'IMP-154#src/components/DiagnosticsAndSupportPanel.tsx#1':
-    'Every log read/write in the panel must go through the port; a direct crashLogger import would restore the UI→storage edge.',
   'IMP-155#src/components/PrintPreviewModal.tsx#1':
     'Print failures are logged and toasted through the port, which keeps the modal renderable in tests without the offline log store.',
   'IMP-155#src/components/hub/useHubImportActions.ts#1':
@@ -2455,8 +2443,6 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The CLI is where a stale local view used to overwrite a pushed claim; reading the base branch, choosing the newer claim, and refusing a foreign label unless forced are the four pieces that make the promise true.',
   'IMP-346#src/domain/planClaims.ts#1':
     'All three are the rule: adoption is what makes a quiet hold match the gate, ownership is what stops a mistyped plan name freeing another chatu2019s work, and the expiry warning is what stops a long run losing its own hold.',
-  'IMP-347#src/components/DiagnosticsAndSupportPanel.tsx#1':
-    'The panel is the only in-app consumer; if it stops awaiting the loader its download silently falls back to the entry fields and the split would ship a stale copy.',
   'IMP-347#src/domain/__tests__/improvementRegistry.test.ts#1':
     'This is the proof that lets S2–S4 move prose: a render through the map must equal the inline render, character for character.',
   'IMP-347#src/domain/improvementRegistry.ts#1':
@@ -4052,4 +4038,36 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The props contract belongs beside the module set: the shell, the hook and the OCR hand-off all read the same interface.',
   'IMP-609#src/components/ExternalImporterPanel.tsx#1':
     'The shell re-exports nothing but mounts the sections, so a regression here is a mis-wired slice rather than moved markup.',
+  'IMP-144#src/components/diagnostics/useDiagnosticsBindings.ts#1':
+    'The hook now owns the panel body, so the unmount guard lives here and the assertion moved with the code.',
+  'IMP-154#src/components/diagnostics/useDiagnosticsBindings.ts#1':
+    'The diagnostics port is read inside the hook now, so the lazy import assertion belongs with the moved body.',
+  'IMP-011#src/components/diagnostics/useDiagnosticsBindings.ts#1':
+    'The registry module is imported lazily inside the hook, so the recovery log still renders the real registry without putting it in the boot payload.',
+  'IMP-023#src/components/diagnostics/DiagnosticsPhotoPrunerCard.tsx#1':
+    'The pruner card is where the footprint probe and the orphan sweep are called, so the pairing stays asserted with the code that runs it.',
+  'IMP-061#src/components/diagnostics/useDiagnosticsBindings.ts#1':
+    'The hook owns the panel body, so the quota pre-flight and the storage probes it asserts stayed with it.',
+  'IMP-062#src/components/diagnostics/useDiagnosticsBindings.ts#1':
+    'The hook owns the panel body, so the guard it asserts is still evaluated before every destructive action.',
+  'IMP-347#src/components/diagnostics/DiagnosticsImprovementsLogCard.tsx#1':
+    'The recovery log renders the registry with lazy prose, so the lazy-load and markdown calls stay asserted where they run.',
+  'IMP-011#src/components/diagnostics/DiagnosticsImprovementsLogCard.tsx#1':
+    'The recovery log is where the markdown and recovery-JSON builders run, so those calls stay asserted beside the button that triggers them.',
+  'IMP-610#src/components/diagnostics/useDiagnosticsBindings.ts#1':
+    'Every handler, probe, lock and reset-phrase gate stayed in this one hook, so the cards cannot acquire state or bypass a confirmation gate.',
+  'IMP-610#src/components/diagnostics/DiagnosticsSupportExportCard.tsx#1':
+    'The export card owns the bundle options and the send path; its Pick slice proves it still reads the bindings rather than a copy.',
+  'IMP-610#src/components/diagnostics/DiagnosticsLogViewer.tsx#1':
+    'The viewer keeps its three filters and expansion state on the bindings, so a moved row cannot lose its filter wiring.',
+  'IMP-610#src/components/diagnostics/DiagnosticsPhotoPrunerCard.tsx#1':
+    'The pruner is the only card that calls the footprint probe, so the probe stays reachable from the card that shows its result.',
+  'IMP-610#src/components/diagnostics/DiagnosticsDatabaseHealthCard.tsx#1':
+    'The health card still calls the scan and repair props directly; that is the behaviour the panel exists for.',
+  'IMP-610#src/components/diagnostics/DiagnosticsCacheRecoveryCard.tsx#1':
+    'The destructive cache purge keeps its typed confirmation phrase in the card, so the gate cannot be dropped by a later refactor.',
+  'IMP-610#src/components/diagnostics/DiagnosticsImprovementsLogCard.tsx#1':
+    'The lazy registry import belongs to the recovery log that renders it, so the lazy-load boundary stays asserted where it now lives.',
+  'IMP-610#src/components/DiagnosticsAndSupportPanel.tsx#1':
+    'The shell is the only place that decides which group renders, so its invariant holds the composition rather than any moved markup.',
 };

@@ -464,7 +464,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['pendingRestoreInspection', 'encryptBackupExport'],
       },
       {
-        filePath: 'src/components/DiagnosticsAndSupportPanel.tsx',
+        filePath: 'src/components/diagnostics/DiagnosticsPhotoPrunerCard.tsx',
         requiredSubstrings: ['onAnalyzePhotoFootprint', 'onPruneOrphanPhotos'],
       },
       {
