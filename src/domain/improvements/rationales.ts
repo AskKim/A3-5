@@ -3880,7 +3880,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-601#src/components/ClientCrmScreen.tsx#1':
     'The screen builds one bindings object over the same state, locks and handlers, so React memo identity and re-renders are unchanged.',
 
-'IMP-597#src/components/settings-sync/SettingsOverviewPanel.tsx#1':
+  'IMP-597#src/components/settings-sync/SettingsOverviewPanel.tsx#1':
     'The overview panel is the only door to the sections it lists, so its exported name, its title and its Open All control are what the shell composes.',
   'IMP-597#src/components/settings-sync/IdentitySection.tsx#1':
     'Identity owns the farm, contact and logo fields, so its exported component and its anchored section id are what the shell mounts.',
@@ -3944,4 +3944,24 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The verification code must stay derived from the fingerprints the handshake used, which is what makes a substituted pairing code show different strings on the two devices.',
   'IMP-599#src/components/SchedulerGantt.tsx#1':
     'A derivation nobody displays protects nothing: the code has to be on screen beside the pairing controls for the two humans to compare.',
+  'IMP-605#src/domain/__tests__/universalPedigreeImporterResiduals.test.ts#1':
+    'A keeper zips up what the registry sent them, which is often a zip of zips; the nested payload has to import as one table, and the photo beside it must never be counted as a second one.',
+  'IMP-605#src/engine/__tests__/archiveAndCsvUtilsRefusals.test.ts#1':
+    'The entry ceiling is the memory guard that stops a zip bomb before it inflates, so both the exact limit and one past it are pinned, plus a nested archive that unpacks past it is refused by the reader itself.',
+  'IMP-605#src/domain/__tests__/backupArchiveGuards.test.ts#1':
+    'The size guards are the only thing between a mis-picked multi-gigabyte file and a tab that dies, and a writer that throws mid-stream must reject the archive rather than leave a half-written backup looking complete.',
+  'IMP-605#src/storage/__tests__/crashLoggerCorruptState.test.ts#1':
+    'A crash log is read after things already went wrong, so the config, ring, heartbeat and emergency trace are exercised in their damaged shapes, which is exactly the state a support reader will find them in.',
+  'IMP-605#src/storage/__tests__/crashLoggerPressure.test.ts#1':
+    'The memory watchdog is the one part of the crash log that runs unattended every thirty seconds; a band change must speak, a repeat inside the cooldown must not, and the clearing line is what closes the episode in the log.',
+  'IMP-605#src/storage/__tests__/localSyncChannelsResiduals.test.ts#1':
+    'Dropping outbox work is only safe when a delta file already carried it, so the cap is asserted from both sides: keep everything unexported, trim only what a peer already has.',
+  'IMP-605#src/storage/__tests__/localSyncChannelsFolderPush.test.ts#1':
+    'Background offload must never open a permission prompt or write into a half-connected folder, so every decline reason is pinned alongside the successful archive write and the plain download fallback.',
+  'IMP-605#src/engine/storage/__tests__/sqliteWasmStorageAdapterBranches.test.ts#1':
+    'The adapter has to refuse a byte array that is not a database before handing it to SQLite, and its filters, transactions and reopen path are what a restore from a backup relies on.',
+  'IMP-605#src/utils/__tests__/canvasUtilsBranches.test.ts#1':
+    'Every photo the keeper adds goes through these helpers, so the clamps, the no-canvas fallback, the decode failure and the released-canvas throw are all pairs the UI has to survive without losing the picture.',
+  'IMP-605#src/utils/__tests__/useVirtualWindowBranches.test.ts#1':
+    'The window is what decides which rows exist in the DOM; an empty or short list, a scroll past the end and a viewport resize must all compute a window rather than render nothing or everything.',
 };

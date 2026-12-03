@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (568)
+## Logged Improvements (569)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3602,4 +3602,10 @@ Status:     active
 Id:         IMP-603
 Why:        A keeper who restores an old backup cannot clear or change a species calendar code: the field looks empty or changed, the save reports success, and the importer keeps matching the code the keeper just removed.
 Changed:    `src/domain/calendarImportSettings.ts`, `src/domain/__tests__/calendarImportSettings.test.ts`, `src/domain/improvements/claims/IMP-603.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — The Pipeline Refusals And The Persistence Layer Are Tested
+Id:         IMP-605
+Why:        A slice picked by dark line count on the fresh 5976cc60 report, after excluding the boot-locked App.tsx (147), AnimalEditorModal (140) which another chat is decomposing, and the screens `handoff-component-decomposition` still lists…
+Changed:    `src/domain/__tests__/universalPedigreeImporterResiduals.test.ts`, `src/engine/__tests__/archiveAndCsvUtilsRefusals.test.ts`, `src/domain/__tests__/backupArchiveGuards.test.ts`, `src/storage/__tests__/crashLoggerCorruptState.test.ts`, `src/storage/__tests__/crashLoggerPressure.test.ts`, `src/storage/__tests__/localSyncChannelsResiduals.test.ts`, `src/storage/__tests__/localSyncChannelsFolderPush.test.ts`, `src/engine/storage/__tests__/sqliteWasmStorageAdapterBranches.test.ts`, `src/utils/__tests__/canvasUtilsBranches.test.ts`, `src/utils/__tests__/useVirtualWindowBranches.test.ts`, `docs/plans/handoff-coverage-gaps-10.yaml`, `src/domain/improvements/claims/IMP-605.json`, `src/domain/improvements/entries/imp-605.ts`, `src/domain/improvements/prose/imp-605.ts`, `IMPROVEMENTS.md`
 Status:     active
