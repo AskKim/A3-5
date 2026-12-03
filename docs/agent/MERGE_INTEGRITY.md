@@ -141,4 +141,26 @@ Closed with a stated limit, not left open: `verify:coverage` is a Node 26 gate (
 `engines.node >=26`) and this runner is Node 24.22.1, so the coverage floor stays CI's; the gates,
 build, chunk graph and hidden-omission checks all ran here.
 
-Open items: none.
+**Campaign-scoped open items: 0.** This campaign owns no plan file: none of the seven plans in
+`docs/plans/` names merge integrity, a stale path or one of the five landings, and every finding
+above is closed by a commit on `main`.
+
+The plan store still reports `verify:plans: held=3 open=7`, read from `docs/plans/` at `d8b59974`
+(2026-12-03). Those are other lines of work, left untouched here. `open` counts plans with a
+`[TODO]` row; `held` counts plans carrying a `held_by:` claim and a `docs/plans/claims/<plan>.json`
+file. The set moves without this campaign touching it — during this landing `handoff-coverage-gaps-9`
+was finished and deleted by its own chat, and `handoff-security-followup` was claimed by `buffys8` —
+so treat this as the store's state at that commit and re-read it with `npm run verify:plans`:
+
+| Plan | Held by | Open rows | Line of work |
+| --- | --- | --- | --- |
+| `handoff-antigravity-structural-debt` | unclaimed | 10 | The 2026-12-02 structural-debt audit: Node-26 gate, zero-coverage instrument, silent-catch burn-down, scripts coverage, a11y/Kotlin scan roots, a real linter, `strictNullChecks`, chunk budget, derived rationales |
+| `handoff-antigravity-verify-coverage` | unclaimed | 8 | The `verify:coverage` run and its fixes on Node 26 |
+| `handoff-calendar-import` | `calendar-import` | 4 | Calendar import: apply confirmed rows, the Google fetch review, the species-page code editor, the Import/Export hub entry |
+| `handoff-component-decomposition` | `imp-596` | 1 | The 2026-11-30 spaghetti audit's component splits |
+| `handoff-security-followup` | `buffys8` | 7 | Run 8 of the security pass: cross-site share intake, the Android share read cap, the developer panel, share body and vault caps, the LAN pairing code |
+| `handoff-oauth` | unclaimed | 2 | Google Drive AppFolder and OneDrive AppRoot proofs against real accounts, owner-side |
+| `handoff-v4-engine-extraction` | unclaimed | 8 | V4 engine extraction, post-`0.1.0-alpha.3` |
+
+That is 40 open rows across the seven plans, none in this campaign. All are out of scope here and
+none was edited by it.

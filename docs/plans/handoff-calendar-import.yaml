@@ -5,6 +5,7 @@ status:
   - [DONE] src/features/ics-calendar/icsReader.ts | reads VEVENT titles back out of an .ics file, unfolding lines and unescaping text, for the same matching the Google fetch will use
   - [DONE] src/domain/calendarImportMatching.ts | "RAB - bred Buck x Dam" grammar, tolerant of bread/breed/cross/× and either order, suggesting the closest animal within the species and never dropping an entry
   - [DONE] src/components/CalendarImportModal.tsx + Settings | review dialog: matched rows by default, "show every calendar entry" for the rest, a species-animal picker on each unmatched row; the Settings calendar section assigns codes and opens the review
+  - [DONE] sample | a "Test the import" unit in the Settings calendar block that loads a generated sample calendar (this herd's names, one typo, one unknown code, one non-pairing) straight into the review, so the whole path is walkable without a file
   - [TODO] apply | create breeding records from confirmed rows through logBreedingWithCascade, with the event date as the bred date and the species profile's due-date rule
   - [TODO] google | feed the Settings Google fetch into the same review modal, and let the reader choose which of the account's calendars to read when there is more than one
   - [TODO] species page | move the code editor from Settings onto the species page (SpeciesEditorModal), keeping the settings storage it already writes
