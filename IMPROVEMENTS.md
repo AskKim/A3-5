@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (575)
+## Logged Improvements (576)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3644,4 +3644,10 @@ Status:     active
 Id:         IMP-610
 Why:        The decomposition row listed the diagnostics panel as the last 2,000-line surface outside the screens, and it was already delimited by comment-headed regions: metrics, storage truth, retention, export, log viewer, pruner, health, recovery…
 Changed:    `src/components/DiagnosticsAndSupportPanel.tsx`, `src/components/diagnostics/diagnosticsTypes.ts`, `src/components/diagnostics/useDiagnosticsBindings.ts`, `src/components/diagnostics/DiagnosticsMetricsCard.tsx`, `src/components/diagnostics/DiagnosticsStorageCard.tsx`, `src/components/diagnostics/DiagnosticsRetentionCard.tsx`, `src/components/diagnostics/DiagnosticsSupportExportCard.tsx`, `src/components/diagnostics/DiagnosticsLogViewer.tsx`, `src/components/diagnostics/DiagnosticsPhotoPrunerCard.tsx`, `src/components/diagnostics/DiagnosticsDatabaseHealthCard.tsx`, `src/components/diagnostics/DiagnosticsCacheRecoveryCard.tsx`, `src/components/diagnostics/DiagnosticsImprovementsLogCard.tsx`, `src/components/README.md`, `src/domain/improvements/claims/IMP-610.json`, `src/domain/improvements/entries/imp-610.ts`, `src/domain/improvements/prose/imp-610.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Print Preview Is A Composition Shell Over Named Export Panels
+Id:         IMP-611
+Why:        The decomposition row listed PrintPreviewModal as a 1,936-line component that every printable export passes through, and it was already delimited by comment-headed regions: toolbar, three option bars, notices and the stage.…
+Changed:    `src/components/PrintPreviewModal.tsx`, `src/components/print-preview/printPreviewTypes.tsx`, `src/components/print-preview/PreviewToolbar.tsx`, `src/components/print-preview/PedigreeStylePanel.tsx`, `src/components/print-preview/BinderOptionsPanel.tsx`, `src/components/print-preview/BatchPrintPanel.tsx`, `src/components/print-preview/PreviewNotices.tsx`, `src/components/print-preview/PreviewStage.tsx`, `src/components/README.md`, `src/domain/improvements/claims/IMP-611.json`, `src/domain/improvements/entries/imp-611.ts`, `src/domain/improvements/prose/imp-611.ts`, `IMPROVEMENTS.md`
 Status:     active

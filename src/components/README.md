@@ -109,6 +109,13 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | --- | --- |
 | `PedigreeScreen.tsx` | The pedigree explorer (three to six generations). |
 | `PrintPreviewModal.tsx` | Sandboxed print preview of pedigrees and cage cards. |
+| `print-preview/PreviewToolbar.tsx` | Print-preview title row: close, per-export toggles, zoom, share/download/PDF, copy summary, e-mail and print. |
+| `print-preview/PedigreeStylePanel.tsx` | Pedigree export bar: format switch, orientation, colour/border/layout presets, quick styles, genotype/weight switches and the breeder logo. |
+| `print-preview/BinderOptionsPanel.tsx` | Binder bar: cover/signature, species overview, health/litters, shows/kinship, photos, colour mode and archived switch. |
+| `print-preview/BatchPrintPanel.tsx` | Batch-print bar: layout picker, paper mode, cut lines, genotypes, weights, photos, QR codes and breeder footer. |
+| `print-preview/PreviewNotices.tsx` | Preview notice rows: extra toolbar content, genetics reminder, file-action error and blocked-print banner. |
+| `print-preview/PreviewStage.tsx` | Scrolling viewport, sizer and sandboxed iframe that render the preview document. |
+| `print-preview/printPreviewTypes.tsx` | `PrintPreviewModalProps`, `PrintPreviewController`/`PrintPreviewBindings` and the file-action types the panels take `Pick` slices of. |
 | `printPreviewGestures.ts` | The print preview's pinch, Ctrl/Cmd-wheel and pan listener wiring, taking the modal's refs and zoom callbacks (IMP-553). |
 | `PedigreeOcrScannerPanel.tsx` | Paper-pedigree OCR from a photo or scanned PDF, queued for review. |
 | `ExternalImporterPanel.tsx` | Importing from other apps (including the two-file HerdBoss export) with staged files. |
