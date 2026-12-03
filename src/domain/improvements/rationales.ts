@@ -3713,4 +3713,22 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A due date is written into DTSTART/DTEND as-is, so only a real calendar day may reach that line: the shape check stays, and a UTC round-trip proves the month and day exist.',
   'IMP-591#src/domain/__tests__/calendarImpossibleDueDate.test.ts#1':
     'Month 13 and February 30 are the red cases on all three emitters, and the real leap day, the non-leap 28th, the year boundaries and the mixed list are pinned beside them so the guard cannot be satisfied by widening the filter.',
+  'IMP-592#src/components/__tests__/clientCrmWorkflows.render.test.tsx#1':
+    'The CRM is where a deposit and a pick order become a promise to a buyer, so each writer is asserted through the payload it saves and the sentence the owner reads, not through the form internals.',
+  'IMP-592#src/components/__tests__/animalPhotoGalleryEdges.render.test.tsx#1':
+    'A refused upload, a refused caption and a refused delete must each tell the owner which file or photo failed, so the guard sentences and the callbacks they gate are pinned together.',
+  'IMP-592#src/components/__tests__/herdScreenResiduals.render.test.tsx#1':
+    'A deep link has to land on the tab and sort the breeder was sent to, and a health log has to compute the withdrawal date the breeder will actually wait out.',
+  'IMP-592#src/domain/__tests__/syncOutboxMergeResolution.test.ts#1':
+    'Two devices editing the same field is the only case that may raise a conflict row, so identical writes, same-device retries and far-apart edits are pinned as conflict-free beside the winning revision.',
+  'IMP-592#src/components/__tests__/feedLedgerWorkflows.render.test.tsx#1':
+    'The feed ledger is a regulatory record, so the OCR draft, the purged batch and the exported CSV are asserted through the values and file names the inspector would see.',
+  'IMP-592#src/components/__tests__/suggestionsBacklogWorkflows.render.test.tsx#1':
+    'An idea typed into the backlog must survive a refused save in the composer, and a copy that the clipboard blocks must say so instead of silently succeeding.',
+  'IMP-592#src/components/__tests__/mileageTaxPanelWorkflows.render.test.tsx#1':
+    'The panel produces figures that go on a tax return, so the annual deduction, the odometer-derivation refusal and the exported report are asserted as the printed money values.',
+  'IMP-592#src/__tests__/serviceWorker.test.ts#1':
+    'The worker is the only code that sees a share before the app boots, so the accepted share, the refused share and the 303 that still lands on the import hub are pinned through the real registered listener.',
+  'IMP-592#src/storage/__tests__/webSqliteAdapterResiduals.test.ts#1':
+    'The SQLite store must open over a vault, keep its JSON mirror and refuse bytes that are not its own, so the engine label, the restored mirror and the refused import are asserted together.',
 };

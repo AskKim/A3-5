@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (555)
+## Logged Improvements (556)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3524,4 +3524,10 @@ Status:     active
 Id:         IMP-591
 Why:        The export says it wrote the chores, the file opens, and the phone calendar simply shows no event for one of them — no error anywhere, so the only way to notice is to remember a chore that never appeared.
 Changed:    `src/domain/calendarExport.ts`, `src/domain/__tests__/calendarImpossibleDueDate.test.ts`, `src/domain/improvements/claims/IMP-591.json`, `src/domain/improvements/entries/imp-591.ts`, `src/domain/improvements/prose/imp-591.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-03 — The CRM, Photo Gallery, Outbox Merge, Feed Ledger, Backlog, Mileage Panel And Service Worker Are Tested
+Id:         IMP-592
+Why:        A slice picked by measurement rather than by the request’s premise: the named archive/import worker was already at 100 %, so chasing it would have bought nothing, and the two other named files were down to residues (HerdScreen 93.23 %,…
+Changed:    `src/components/__tests__/clientCrmWorkflows.render.test.tsx`, `src/components/__tests__/animalPhotoGalleryEdges.render.test.tsx`, `src/components/__tests__/herdScreenResiduals.render.test.tsx`, `src/domain/__tests__/syncOutboxMergeResolution.test.ts`, `src/components/__tests__/feedLedgerWorkflows.render.test.tsx`, `src/components/__tests__/suggestionsBacklogWorkflows.render.test.tsx`, `src/components/__tests__/mileageTaxPanelWorkflows.render.test.tsx`, `src/__tests__/serviceWorker.test.ts`, `src/storage/__tests__/webSqliteAdapterResiduals.test.ts`, `docs/plans/handoff-coverage-gaps-6.yaml`, `src/domain/improvements/claims/IMP-592.json`, `src/domain/improvements/entries/imp-592.ts`, `src/domain/improvements/prose/imp-592.ts`, `IMPROVEMENTS.md`
 Status:     active
