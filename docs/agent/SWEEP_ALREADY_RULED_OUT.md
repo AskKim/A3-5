@@ -79,6 +79,18 @@ split had moved the file its pin names — every gate had stayed green throughou
 runs the suite. The rule the next cycle inherits: run the whole set at the tip you are reporting on,
 quote the commit with the numbers, and treat a green run older than the tip as unmeasured.
 
+**Measuring at the tip costs a race.** With several chats landing at once, a four-minute suite run saw
+`origin/main` advance by 19 commits (`b8b76ad1`→`d8da45cd`), then 7, then 22. What such a run still
+proves, stated exactly: the suite was green at the commit it started on (`206001f2`: 457 files;
+88.73% statements 45,727/51,534, 77.15% branches 38,461/49,846, 83.57% functions 8,983/10,749, 90.58%
+lines 42,346/46,746); every later commit was inspected with
+`git diff --name-only 206001f2 origin/main`, and none touched engine, feature or component code — they
+were improvement entries, ledger renders, plans and reports; and the tests those entries feed
+(`improvementRegistry`, `registryBudget`, `ledgerContract`, `releaseReadiness`,
+`modularLayerArchitecture`, 56 tests) were re-run on the newest tip and passed. The whole non-suite
+set — `verify:gates`, `build`, `verify:chunks`, `verify:hidden-omission` — was run on that tip
+(`10a95f9c`) and was green. Quote all three parts together or the claim is thinner than it looks.
+
 ### Landed from this campaign
 
 | Id | What it fixed | Witness |
