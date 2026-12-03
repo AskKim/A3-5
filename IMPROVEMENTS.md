@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (556)
+## Logged Improvements (557)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3530,4 +3530,10 @@ Status:     active
 Id:         IMP-592
 Why:        A slice picked by measurement rather than by the request’s premise: the named archive/import worker was already at 100 %, so chasing it would have bought nothing, and the two other named files were down to residues (HerdScreen 93.23 %,…
 Changed:    `src/components/__tests__/clientCrmWorkflows.render.test.tsx`, `src/components/__tests__/animalPhotoGalleryEdges.render.test.tsx`, `src/components/__tests__/herdScreenResiduals.render.test.tsx`, `src/domain/__tests__/syncOutboxMergeResolution.test.ts`, `src/components/__tests__/feedLedgerWorkflows.render.test.tsx`, `src/components/__tests__/suggestionsBacklogWorkflows.render.test.tsx`, `src/components/__tests__/mileageTaxPanelWorkflows.render.test.tsx`, `src/__tests__/serviceWorker.test.ts`, `src/storage/__tests__/webSqliteAdapterResiduals.test.ts`, `docs/plans/handoff-coverage-gaps-6.yaml`, `src/domain/improvements/claims/IMP-592.json`, `src/domain/improvements/entries/imp-592.ts`, `src/domain/improvements/prose/imp-592.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Specialist Panels, Prompts Directory, Native Bridge And File Actions Are Tested
+Id:         IMP-593
+Why:        A slice picked by dark line count and uncovered branches on the fresh 59323285 report, after excluding the two files another pot or the boot lock owns (App.tsx 147 dark, AnimalEditorModal 140).…
+Changed:    `src/native/__tests__/pedigreeBridgePlatformCalls.test.ts`, `src/utils/__tests__/webFileActionsBranches.test.ts`, `src/components/__tests__/breedingCalendarPanelFlows.render.test.tsx`, `src/components/__tests__/carrierTraitComboboxFlows.render.test.tsx`, `src/components/__tests__/facilityPenBoardFlows.render.test.tsx`, `src/components/__tests__/pairingComparisonMatrixFlows.render.test.tsx`, `src/components/__tests__/coatExplorerSandboxFlows.render.test.tsx`, `src/components/__tests__/promptsDirectoryScreenFlows.render.test.tsx`, `src/storage/__tests__/webSqliteAdapterResiduals2.test.ts`, `docs/plans/handoff-coverage-gaps-7.yaml`, `src/domain/improvements/claims/IMP-593.json`, `src/domain/improvements/entries/imp-593.ts`, `src/domain/improvements/prose/imp-593.ts`, `IMPROVEMENTS.md`
 Status:     active

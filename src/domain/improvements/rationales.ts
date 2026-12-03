@@ -3737,4 +3737,22 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The worker is the only code that sees a share before the app boots, so the accepted share, the refused share and the 303 that still lands on the import hub are pinned through the real registered listener.',
   'IMP-592#src/storage/__tests__/webSqliteAdapterResiduals.test.ts#1':
     'The SQLite store must open over a vault, keep its JSON mirror and refuse bytes that are not its own, so the engine label, the restored mirror and the refused import are asserted together.',
+  'IMP-593#src/native/__tests__/pedigreeBridgePlatformCalls.test.ts#1':
+    'The native shell is the only path to printing, the backup vault and the hardware back button, so each bridge call, its refusal and its web fallback are asserted through the adapter the app actually constructs.',
+  'IMP-593#src/utils/__tests__/webFileActionsBranches.test.ts#1':
+    'An export must land somewhere the owner can find it, so the share outcome, the download fallback and the clipboard refusal are pinned as the result the caller reads.',
+  'IMP-593#src/components/__tests__/breedingCalendarPanelFlows.render.test.tsx#1':
+    'The calendar is how a breeder knows which doe is due and which chore is open, so the markers, the day inspector and the month navigation are asserted as the dates and counts on screen.',
+  'IMP-593#src/components/__tests__/carrierTraitComboboxFlows.render.test.tsx#1':
+    'A carrier flag that is hard to type is a flag that goes unrecorded, so selection, free text and the keyboard path are asserted through the value the form receives.',
+  'IMP-593#src/components/__tests__/facilityPenBoardFlows.render.test.tsx#1':
+    'Pens decide who is where and when a cage is over capacity, so occupancy, the over-capacity confirmation and each assignment hand-off are asserted as the board shows them.',
+  'IMP-593#src/components/__tests__/pairingComparisonMatrixFlows.render.test.tsx#1':
+    'A pairing is chosen on its coefficient and its known ancestry, so the COI column, the risk label and the bottleneck row are asserted as the figures the breeder compares.',
+  'IMP-593#src/components/__tests__/coatExplorerSandboxFlows.render.test.tsx#1':
+    'The sandbox exists to answer “what colour would this litter be”, so the printed coat name and genotype shorthand are asserted for the genotype the breeder typed.',
+  'IMP-593#src/components/__tests__/promptsDirectoryScreenFlows.render.test.tsx#1':
+    'The directory is the only place the shipped prompts and the live folder scan meet, so a detected file, a removed file and a failing endpoint are each asserted as the status the reader sees.',
+  'IMP-593#src/storage/__tests__/webSqliteAdapterResiduals2.test.ts#1':
+    'Opening a file written by a different schema version is the difference between an empty workspace and a lost herd, so each version arm is asserted through the records the adapter reads back.',
 };
