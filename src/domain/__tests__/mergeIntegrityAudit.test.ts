@@ -120,4 +120,15 @@ describe('merge-integrity content drops', () => {
 
     expect(problems).toEqual([]);
   });
+
+  it('names an unauditable ref instead of reporting a clean pass over zero merges', () => {
+    const dir = repo();
+    revertMerge(dir, { keepFix: true });
+
+    const { problems, notes } = analyzeMergeIntegrity({ root: dir, ref: 'no-such-ref', config: config(dir) });
+
+    expect(problems).toEqual([]);
+    expect(notes.join('\n')).toContain('no-such-ref');
+    expect(notes.join('\n')).toContain('no merge could be audited');
+  });
 });

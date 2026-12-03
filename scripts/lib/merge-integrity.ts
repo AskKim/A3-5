@@ -231,9 +231,16 @@ for (const rel of options.config.mustExist) {
 
 // Leg 2 — no merge may delete a path its other side still had.
 const ref = options.ref;
+// The ref is an input now, so a typo, a pruned branch or a ref that was never fetched would leave
+// `git rev-list` empty and the audit reading as a clean pass over zero merges: name it instead.
+const refResolves = ref !== undefined && git(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]).ok;
 const shallow = git(['rev-parse', '--is-shallow-repository']).out === 'true';
 if (!ref) {
-  notes.push(    'SKIP — no HEAD, origin/main or FETCH_HEAD commit to read, so no merge could be audited.');
+  notes.push('SKIP — no HEAD, origin/main or FETCH_HEAD commit to read, so no merge could be audited.');
+} else if (!refResolves) {
+  notes.push(
+    `SKIP — ${ref} is not a commit in this clone, so no merge could be audited; pass a ref that resolves (HEAD, origin/main or a fetched tip).`
+  );
 } else if (shallow) {
   notes.push(
     'SKIP — shallow clone: the merge history is not here, so leg 1 above is the whole audit in this checkout.'
