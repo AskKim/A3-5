@@ -1,0 +1,9 @@
+{
+  "plan": "handoff-merge-integrity-audit",
+  "label": "ca8c2a4",
+  "kind": "chat",
+  "claimedAt": "2026-12-03T20:18:33Z",
+  "heartbeatAt": "2026-12-03T20:18:33Z",
+  "branch": "freebuff/a8c2a4634c44ec436ce4f123",
+  "baseSha": "5386e5b7cc26b67fba87cecc32045a12232e1447"
+}

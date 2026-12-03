@@ -1,0 +1,16 @@
+target_release: v0.1.0-alpha.4
+held_by: ca8c2a4
+goal: Make `verify:merge-integrity`'s content-drop arm provable instead of asserted — the arm that catches a merge reverting a landed fix has no test, so a refactor can disable it while the gate stays green. Extract the analysis into an importable module and pin it with a real-git regression test.
+status:
+  - [TODO] scripts/lib/merge-integrity.ts | extract the analysis out of `scripts/verify-merge-integrity.ts` into an exported `analyzeMergeIntegrity({ root, ref, config })` that returns problems and notes, leaving the CLI thin (same text, same exit code). The script currently reads the config and calls process.exit at module scope, so no test can exercise a single arm. Done when the CLI's output and exit status are unchanged on this tree.
+  - [TODO] src/domain/__tests__/mergeIntegrityAudit.test.ts | pin the arm in a throwaway git repo: a merge that keeps the pre-fix copy of a file only one side changed must be reported by name with its path; the same merge excused by an `allowedDrops` entry must be clean and the entry must not read as stale; a merge that carries the fixed copy must be clean. Done when the test fails before the extraction and passes after it.
+  - [TODO] docs/agent/SWEEP_ALREADY_RULED_OUT.md | record the observation, the arm the gate already had, and the correction that it audits every merge since its cutoff rather than only the merges named in its list.
+constraints:
+  - The gate's pass/fail contract, text and exit codes stay exactly as they are; nothing is loosened, no path is exempted that was not exempted before.
+  - No pin, budget, floor or allowlist moves, and no `as any`, `@ts-ignore` or `@ts-expect-error`.
+  - The temp repository lives under the OS temp directory and is removed by the test.
+  - Every slice keeps npm run verify, npm run build and npm run verify:chunks green and logs one IMP entry.
+decisions: "The arm is worth a test rather than a rewrite: it is the only thing that catches the silent revert this campaign found (a merge kept the pre-fix calendar-code guard with no conflict), and it has never been exercised by a test in either direction. Widening the arm to conflict-resolved files is not done here — measured on this history it would flag 219 keeps per sweep, most of them deliberate, so it needs its own decision and an exemption story before it can be a gate."
+verified: "Pending: the extraction and the regression test land together, with the red run quoted in the landing message."
+blocker: "None."
+next_action: "Claim with `npm run plans:claim -- claim --plan handoff-merge-integrity-audit --mine ca8c2a4`, then write the failing test first."
