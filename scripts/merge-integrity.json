@@ -49,6 +49,10 @@
     {
       "merge": "5f90009533b82bc098ddf021382e1f566d423a5c",
       "reason": "Another sync merge that recorded the other side but kept this branch's tree, dropping the hidden-audit build test; restored from its own commit and now pinned in mustExist."
+    },
+    {
+      "merge": "549ce46c0db2a9e6e49dd96e7c17e328f6317515",
+      "reason": "This merge carries main's intended retirement of the superseded hidden-audit build test (57d3a16): the other side deleted the file deliberately, and its replacement devHmrClientStub.test.ts is pinned in mustExist."
     }
   ]
 }

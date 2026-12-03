@@ -10,11 +10,11 @@
     "prompts-prose",
     "rationales"
   ],
-  "dataChunkKiB": 2711,
+  "dataChunkKiB": 2713,
   "dataPrecacheKiB": 657,
   "boot": {
     "maxChunks": 31,
-    "maxKiB": 1284,
+    "maxKiB": 1285,
     "chunks": [
       "calendarExport",
       "capturedIdeasStore",

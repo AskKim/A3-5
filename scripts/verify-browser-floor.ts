@@ -72,7 +72,7 @@ const ACKNOWLEDGED_GAP = {
   checkedOn: '2026-12-02',
   reason:
     "The in-app outdated-browser warning fires below Safari 15 / Chrome 95 / Firefox 102, while Tailwind CSS 4's @property and color-mix() utilities are only known to style correctly from Safari 16.4 / Chrome 111 / Firefox 128. Between the two, a browser is told it is current while the generated utilities may not register custom properties or interpolate colours; the app's own tokens, the vh fallbacks for dvh and the forced-colors block still apply, so the app stays usable rather than blank. Raising the warning floors to the baseline is a product decision about which browsers are still called supported, so it is recorded here instead of being changed by this gate.",
-  ownerDecision: 'open — raise the warning floors to the CSS baseline, or keep the degraded band and name it in the capability card',
+  ownerDecision: 'decided 2026-12-03 — keep the degraded band: the warning floors stay below the CSS baseline and are not raised, because that raise would drop the older browsers the app still supports to "outdated"',
 } as const;
 
 const problems: string[] = [];
