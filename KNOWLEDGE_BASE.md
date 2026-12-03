@@ -116,7 +116,7 @@ claim to be current.
 - **Source files:** 1669 TypeScript/TSX/CSS files, 270,259 lines.
 - **Tests:** 474 test files, 120,969 lines, run by Vitest.
 - **Module split:** 1669 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1598 content-specific modules.
-- **npm scripts:** 78 declared in `package.json`.
+- **npm scripts:** 79 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1021,7 +1021,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-78 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+79 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1124,7 +1124,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:hooks` | `COVERAGE_AREA=hooks vitest run src/hooks --coverage && node -e "console.log('[coverage:hooks] the hooks shard is green: its tests pass and its coverage is in coverage/shards/hooks/ — reported, not enforced, because verif` |
 | `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
 
-**Other (4)**
+**Other (5)**
 
 | Script | Command |
 | --- | --- |
@@ -1132,6 +1132,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
 | `npm run verify` | `npm run verify:gates && npm run verify:coverage` |
+| `npm run land` | `tsx scripts/land.ts` |
 
 **Dependencies (generated).**
 

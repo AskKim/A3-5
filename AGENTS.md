@@ -208,7 +208,7 @@ answer is never mistaken for a finished job.
   or rewriting another chat's commits; rendered ledgers are regenerated rather than hand-resolved; a
   rejected push is merged and re-checked, not forced; and `release`, `deploy-pages.yml`, `release.yml`
   and the Pages source stay untouched (§11) — the authority covers `main` only. Since 2026-12-03
-  `main` requires two fast checks (ruleset `Main`, no bypass): push a branch, let `Preflight CI` and
+  `main` requires two fast checks (ruleset `Main`, no bypass): push a branch, let `preflight` and
   `Validate Workflows…` go green on that sha, fast-forward `main` to it, delete the branch. A direct
   push of an unseen sha is refused by the remote — the rule working, never a licence to remove or
   bypass it ([recipe](docs/agent/LANDING_WINDOW.md)). A handoff is finished
@@ -280,7 +280,7 @@ lockfile is stale or a dependency change is intentional.
 | 3 | Typecheck (engine/features/utils) | `npm run verify:engine` |
 | 4 | Invariant gates | every `verify:*` step in the `npm run verify` chain — `verify:sweep-parity` holds CI and this table to the same list, so run step 5 rather than a hand-picked subset |
 | 4b | Silent catches | `npm run verify:silent-catches` — fails a silent catch that neither reports nor carries a one-line reason comment; ratcheted by `scripts/silent-catch-baseline.json`, which may shrink but not grow without `--write-baseline` in the same diff |
-| 4c | Merge integrity | `npm run verify:merge-integrity` — fails a landing merge that dropped a path its other side still had, kept one parent's whole tree, resolved a file back to its merge-base content while the other side had changed it, or left a restored path out of the tree; each `allowedDrops` entry excuses only the paths it names. The history legs skip (and say so) in a shallow clone, where the tree leg still runs |
+| 4c | Merge integrity | `npm run verify:merge-integrity` — fails a landing merge that dropped a path its other side still had, or a restored path missing from the tree; each `allowedDrops` entry excuses only the paths it names. The history leg skips (and says so) in a shallow clone, where the tree leg still runs |
 | 4d | Changelog modules | `npm run verify:changelog-modules` — fails a release note that offers a module this build hides, or a hidden module the note never mentions; `--write` reconciles the note |
 | 5 | Aggregate shortcut | `npm run verify` — equals steps 2–4, with the full suite running once inside `verify:coverage`; use it **instead of** them, never in addition, and never run a bare `npm test` beside it |
 | 6 | Preflight | `npm run preflight:lint`; `node prompts/preflight/uni/scripts/preflight-run-context.mjs --branch "$(git rev-parse --abbrev-ref HEAD)" --version "$(node -p "require('./package.json').version")" --dry-run` |
