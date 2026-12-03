@@ -93,7 +93,9 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
    line the exemption is inert and the next merge lands a textual conflict on a document nobody
    should hand-resolve: `KNOWLEDGE_BASE.md` lost its `merge=ours` line that way and conflicted on
    every merge after it, and the first run of this leg found six more renders in the same state. A
-   planted removal of one line fails the gate naming that file.
+   planted removal of one line fails the gate naming that file. `merge=ours` also needs something to
+   rebuild the local copy, so `.githooks/post-merge` regenerates `KNOWLEDGE_BASE.md` and
+   `docs/HUMAN_ACK.md` beside the ledgers; without that, keeping ours keeps the pre-merge render.
 
    `ignorePathPrefixes` keeps the plan files under `docs/plans/` out of
    leg 2: a finished plan is deleted in the run that finishes it, so a merge carrying that deletion
