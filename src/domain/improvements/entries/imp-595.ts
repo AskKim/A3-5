@@ -48,6 +48,7 @@ export const IMP_595: ImprovementEntry = {
   files: [
     'src/domain/calendarImportSettings.ts',
     'src/domain/calendarImportMatching.ts',
+    'src/domain/calendarImportSample.ts',
     'src/features/ics-calendar/icsReader.ts',
     'src/components/CalendarImportModal.tsx',
     'src/components/SettingsAndSyncScreen.tsx',
@@ -78,6 +79,10 @@ export const IMP_595: ImprovementEntry = {
     {
       filePath: 'src/domain/calendarImportMatching.ts',
       requiredSubstrings: ['parseCalendarEventTitle', 'matchCalendarEvents', 'findSuggestion'],
+    },
+    {
+      filePath: 'src/domain/calendarImportSample.ts',
+      requiredSubstrings: ['buildCalendarImportSample', 'misspellOnce', 'usesHerdNames'],
     },
     {
       filePath: 'src/components/CalendarImportModal.tsx',
