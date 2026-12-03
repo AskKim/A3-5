@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (577)
+## Logged Improvements (578)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3656,4 +3656,10 @@ Status:     active
 Id:         IMP-613
 Why:        A repair lands, a later merge quietly brings back the old file, and nobody notices until a keeper hits the bug again — the gate that exists for this must be provable, not merely present.
 Changed:    `scripts/lib/merge-integrity.ts`, `scripts/verify-merge-integrity.ts`, `src/domain/__tests__/mergeIntegrityAudit.test.ts`, `src/domain/improvements/claims/IMP-613.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — The Merge Audit Names A Ref It Cannot Read Instead Of Passing
+Id:         IMP-614
+Why:        A gate that answers "clean" when it audited nothing is worse than a red gate: it teaches the next run to trust a silence it never earned.
+Changed:    `scripts/lib/merge-integrity.ts`, `src/domain/__tests__/mergeIntegrityAudit.test.ts`, `src/domain/improvements/claims/IMP-614.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
 Status:     active

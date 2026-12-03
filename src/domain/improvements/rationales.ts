@@ -4092,4 +4092,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The two arms are the gate’s whole verdict on a lost landing — a kept pre-fix copy and an entry that no longer excuses anything — so the test runs both rather than trusting the file to keep them.',
   'IMP-613#src/domain/__tests__/mergeIntegrityAudit.test.ts#1':
     'The test’s first case is the shape that actually bit main: the other side never touched the file, the branch fixed it, and the merge kept the other copy with no conflict to resolve.',
+  'IMP-614#scripts/lib/merge-integrity.ts#1':
+    'The token pair is the whole fix: one proves the ref is resolved before the range is used, the other that the failure is spoken as a SKIP naming what could not be audited.',
+  'IMP-614#src/domain/__tests__/mergeIntegrityAudit.test.ts#1':
+    'The test name is the defect in one line — a ref that cannot be read must be named, not reported as a clean pass over zero merges.',
 };
