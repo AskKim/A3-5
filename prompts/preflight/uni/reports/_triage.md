@@ -7,11 +7,8 @@ SPAGHETTI: FLAG (7 HIGH) — 2026-11-30 -> prompts/preflight/uni/reports/spaghet
 MEMORY: FLAG (1 CRIT) — 2026-11-30 -> prompts/preflight/uni/reports/memory-audit.md
 MEMORY: PASS — 2026-11-30 -> prompts/preflight/uni/reports/memory-audit.md
 CRAWL: FLAG (1 HIGH open, score 74) — 2026-11-30 -> prompts/preflight/uni/reports/crawl-audit.md
-SECURITY-BASELINE: FLAG (0 CRIT, 7 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-baseline.md
 SECURITY: FLAG (0 CRIT, 7 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-check.md
-SECURITY-BASELINE: FLAG (0 CRIT, 4 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-baseline.md
 SECURITY: FLAG (0 CRIT, 4 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-check.md
-SECURITY-BASELINE: FLAG (0 CRIT, 3 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-baseline.md
 SECURITY: FLAG (0 CRIT, 3 HIGH) — 2026-12-01 -> prompts/preflight/uni/reports/security-check.md
 CRAWL: PASS (12 URLs, score 92, owner item HUM-11) — 2026-12-01 -> prompts/preflight/uni/reports/crawl-audit.md
 REGRESSION: FLAG (0 CRIT, 0 HIGH, score 90) — 2026-12-01 -> prompts/preflight/uni/reports/regression-audit.md
@@ -32,9 +29,7 @@ MEMORY: FLAG (crit=0 warn=1) — 2026-12-02 -> prompts/preflight/uni/reports/mem
 MEMORY: FLAG (crit=0 warn=1) — 2026-12-02 -> prompts/preflight/uni/reports/memory-audit.md
 A11Y: FLAG (regressed=0, known-open=1, score 78) — 2026-12-03 -> prompts/preflight/uni/reports/a11y-check.md
 CRAWL: FLAG (1 HIGH, 1 MED, score 92) — 2026-12-03 -> prompts/preflight/uni/reports/crawl-audit.md
-CI-SETUP: PASS — 2026-12-03 -> prompts/preflight/uni/reports/ci-setup.md
 CI: FLAG (2 HIGH) — 2026-12-03 -> prompts/preflight/uni/reports/ci-health.md
-HARDENING-SETUP: PASS — 2026-12-03 -> prompts/preflight/uni/reports/hardening-setup.md
 HARDENING: PASS (1 LOW) — 2026-12-03 -> prompts/preflight/uni/reports/hardening-audit.md
 CORE-HYGIENE: FLAG (1 LOW) — 2026-12-03 -> prompts/preflight/uni/reports/core-hygiene.md
 SPAGHETTI: FLAG (4 HIGH) — 2026-12-03 -> prompts/preflight/uni/reports/spaghetti-audit.md
@@ -44,5 +39,4 @@ REGRESSION: PASS (score 92) — 2026-12-03 -> prompts/preflight/uni/reports/regr
 ATTRIBUTION: PASS — 2026-12-03 -> prompts/preflight/uni/reports/attribution-audit.md
 PLATFORM: FLAG (1 HIGH, 1 MED, score 78) — 2026-12-03 -> prompts/preflight/uni/reports/platform-audit.md
 DATA: FLAG (0 CRIT, 3 MED, score 74) — 2026-12-03 -> prompts/preflight/uni/reports/data-lifecycle.md
-SECURITY-BASELINE: FLAG (0 CRIT, 1 HIGH) — 2026-12-03 -> prompts/preflight/uni/reports/security-baseline.md
 SECURITY: PASS — 2026-12-03 -> prompts/preflight/uni/reports/security-check.md

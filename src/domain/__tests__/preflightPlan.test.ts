@@ -142,6 +142,21 @@ describe('preflight-log --plan', () => {
     expect(ids).toContain('a1');
   });
 
+  it('drops a step the launcher has retired, and says how to rearm it', () => {
+    const dir = fixture([]);
+    writeFileSync(
+      join(dir, 'prompts/preflight/uni/pf-launcher-uni.md'),
+      '- [ ] a1 seed handshake\n  <!-- AGENT_SKIP_LINE step_id: a1 single-use -->\n'
+    );
+
+    const { ids, json } = plan(dir, 'freebuff');
+
+    expect(ids).not.toContain('a1');
+    expect(json.retired).toEqual(['a1']);
+    expect(String(json.rearm_hint)).toContain('pf-launcher-uni-clean.md');
+    expect(json.total).toBe(3);
+  });
+
   it('never offers a release-track step to a sweep', () => {
     const dir = fixture([]);
     const { ids, json } = plan(dir, 'freebuff');
