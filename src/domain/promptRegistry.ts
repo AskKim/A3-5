@@ -1726,7 +1726,7 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     intent:
       'The first Freebuff page carried its runner rules in prose the gate never read: the five-minute cap, the sandbox reset, the single Cloud browser and the secrets route could all be deleted in a tidy-up with every check green. It also called Freebuff Sites the hosting path while the live site is Pages from `release`, and it did not say what a busy `main` costs — a rejected push, a hook-left `MERGE_HEAD`, plan files another chat owns.',
     changeSummary:
-      '`FREEBUFF.md` now names GitHub Pages from `release` as the live site and `npm run sites:stage` as an optional publish path only; it names `cloud_git` for push, since a bare `git push` has no credentials, the refused-push recovery (`git commit --no-edit` concludes a hook-left merge, plan files under `docs/plans/` are another chat\'s), and the fact that the five-minute cap is why `npm run verify` runs as its two halves. Its shared landing and verify bullets gained the unprotected-`main` clause, the `--require-tip` window and the Chromium caveat for `verify:reflow-browser`. Its unique sections are pinned here so a later edit cannot delete them silently, and the reading map says the page is reached through a pointer rather than auto-loaded.',
+      '`FREEBUFF.md` now names GitHub Pages from `release` as the live site and `npm run sites:stage` as an optional publish path only; it names `cloud_git` for push, since a bare `git push` has no credentials, the refused-push recovery (`git commit --no-edit` concludes a hook-left merge, plan files under `docs/plans/` are another chat\'s), and the fact that the five-minute cap is why `npm run verify` runs as its two halves. Its shared verify bullet gained the Chromium caveat for `verify:reflow-browser`. Its unique sections are pinned here so a later edit cannot delete them silently, and the reading map says the page is reached through a pointer rather than auto-loaded.',
     trackedFiles: [
       'FREEBUFF.md',
       'docs/agent/AGENT_READING_MAP.md',
@@ -1744,7 +1744,6 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
           'Settings → Project settings → Secrets',
           'cloud_git',
           'never the shipping route',
-          '--require-tip',
         ],
         rationale:
           'These are the runner-only rules: the one-verdict report, the five-minute shell, the sandbox reset, the single browser, the secrets route, the real git tool, the live path and the landing window. Without them the page is a shorter copy of `AGENTS.md` that costs 10 KB to read.',

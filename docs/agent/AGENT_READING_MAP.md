@@ -38,7 +38,7 @@ skipped the load is the one shortcut nothing else can see.
 | Platform | File it reads | Bytes |
 | --- | --- | --- |
 | Codex / Freebuff / generic | `AGENTS.md` | 39,651 |
-| Freebuff (runner page, reached through the pointer in `AGENTS.md` §1 — not auto-loaded) | `FREEBUFF.md` | 10,645 |
+| Freebuff (runner page, reached through the pointer in `AGENTS.md` §1 — not auto-loaded) | `FREEBUFF.md` | 10,316 |
 | Gemini / AI Studio | `GEMINI.md` | 15,608 |
 | Claude Code | `CLAUDE.md` | 6,449 |
 | GitHub Copilot | `.github/copilot-instructions.md` | 6,043 |
