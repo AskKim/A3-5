@@ -3839,4 +3839,16 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The review is where a keeper decides what is true, so the all-entries toggle and the confirmed-only match counters are asserted as the behaviour that keeps an unconfirmed guess out of the record.',
   'IMP-595#src/components/SettingsAndSyncScreen.tsx#1':
     'The codes are the only thing the importer cannot infer, so the settings section must name them and save through the one helper that keeps them unique.',
+  'IMP-589#src/domain/importers/csvColumnMapper.ts#1':
+    'One mapping per header is the whole contract of this file: the exporter writes `Registration_No`, `Weight_Grams` and the disposition columns, and a near-miss alias or a missing target field silently drops the keeper’s record instead of failing the import.',
+  'IMP-589#src/domain/importers/universalPedigreeImporter.ts#1':
+    'The CSV pass is where a mapped column becomes a record, so the exact-grams column must win over the rounded display text and every disposition value must reach both the created animal and the existing animal the importer merges into — filling only absent fields, so a placeholder ancestor is never invented into a sold animal.',
+  'IMP-589#src/engine/codecs/archiveAndCsvUtils.ts#2':
+    'Money and yes/no cells are the two shapes a spreadsheet writes and `Number()` reads wrong; keeping both here, pure and term-free, is what stops a third local copy of a money parser from drifting from this one again.',
+  'IMP-589#src/domain/models.ts#1':
+    'A weight editor that can store `Infinity` breaks every consumer downstream — the formatter shows `Infinity`, JSON writes `null`, the CSV writes `Infinity` — so the gram parser must answer “unweighed” for a non-finite value exactly as it does for a negative one.',
+  'IMP-589#src/domain/__tests__/csvSelfExportRoundTrip.test.ts#1':
+    'The round trip is the promise: export writes the herd, import reads it back, and the assertion names each disposition field and the exact gram value so a future column rename fails here rather than in a keeper’s records.',
+  'IMP-589#src/domain/__tests__/postGitMergeHook.test.ts#1':
+    'The fixture is the hook’s test double: every binary a render step starts must be stubbed and every path it stages must exist, or the suite goes red on a correct hook — which is how `main` carried a failing test after the owner-check render landed.',
 };

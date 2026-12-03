@@ -111,7 +111,20 @@ export type CsvTargetFieldKey =
   | 'cageLocation'
   | 'breederName'
   | 'ownerName'
-  | 'notes';
+  | 'notes'
+  | 'weightGrams'
+  | 'rufusLevel'
+  | 'needsAttention'
+  | 'ownershipType'
+  | 'archived'
+  | 'culled'
+  | 'cullDateIso'
+  | 'cullReason'
+  | 'soldDateIso'
+  | 'salePriceCents'
+  | 'buyerName'
+  | 'deceasedDateIso'
+  | 'deathCause';
 
 export type CsvColumnMappingSelection = CsvTargetFieldKey | '__ignore__';
 

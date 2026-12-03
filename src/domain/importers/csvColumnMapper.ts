@@ -209,7 +209,7 @@ export const CSV_TARGET_FIELD_OPTIONS: readonly CsvTargetFieldOption[] = [
     key: 'registrationNumber',
     label: 'Registration No.',
     group: 'details',
-    aliases: ['registrationnumber', 'regnumber', 'regno', 'reg', 'arbareg'],
+    aliases: ['registrationnumber', 'registrationno', 'regnumber', 'regno', 'reg', 'arbareg'],
   },
   {
     key: 'grandChampionNumber',
@@ -258,6 +258,84 @@ export const CSV_TARGET_FIELD_OPTIONS: readonly CsvTargetFieldOption[] = [
     label: 'Notes / Comments',
     group: 'details',
     aliases: ['notes', 'comments', 'remarks', 'memo'],
+  },
+  {
+    key: 'weightGrams',
+    label: 'Weight (exact grams)',
+    group: 'details',
+    aliases: ['weightgrams', 'gramsweight', 'weightingrams'],
+  },
+  {
+    key: 'rufusLevel',
+    label: 'Rufus Intensity',
+    group: 'details',
+    aliases: ['rufusintensity', 'rufuslevel', 'rufus'],
+  },
+  {
+    key: 'needsAttention',
+    label: 'Needs Attention',
+    group: 'details',
+    aliases: ['needsattention', 'attention', 'flagged'],
+  },
+  {
+    key: 'ownershipType',
+    label: 'Ownership',
+    group: 'details',
+    aliases: ['ownership', 'ownershiptype', 'ownershipstatus'],
+  },
+  {
+    key: 'archived',
+    label: 'Archived',
+    group: 'details',
+    aliases: ['archived', 'isarchived', 'archiveflag'],
+  },
+  {
+    key: 'culled',
+    label: 'Culled',
+    group: 'details',
+    aliases: ['culled', 'isculled', 'cullflag'],
+  },
+  {
+    key: 'cullDateIso',
+    label: 'Cull Date',
+    group: 'details',
+    aliases: ['culldate', 'dateculled', 'culleddate'],
+  },
+  {
+    key: 'cullReason',
+    label: 'Cull Reason',
+    group: 'details',
+    aliases: ['cullreason', 'reasonculled', 'cullnote'],
+  },
+  {
+    key: 'soldDateIso',
+    label: 'Sold Date',
+    group: 'details',
+    aliases: ['solddate', 'datesold', 'saledate', 'dateofsale'],
+  },
+  {
+    key: 'salePriceCents',
+    label: 'Sale Price',
+    group: 'details',
+    aliases: ['saleprice', 'saleamount', 'salepricecents', 'soldprice'],
+  },
+  {
+    key: 'buyerName',
+    label: 'Buyer',
+    group: 'details',
+    aliases: ['buyer', 'buyername', 'purchaser'],
+  },
+  {
+    key: 'deceasedDateIso',
+    label: 'Deceased Date',
+    group: 'details',
+    aliases: ['deceaseddate', 'deathdate', 'dateofdeath'],
+  },
+  {
+    key: 'deathCause',
+    label: 'Death Cause',
+    group: 'details',
+    aliases: ['deathcause', 'causeofdeath', 'deathreason'],
   },
 ];
 
