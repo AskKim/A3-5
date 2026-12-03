@@ -1,40 +1,86 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Sweep ledger — what the storage campaign already ruled out
+# Sweep handoff — the storage campaign's ledger, verified state and next entry points
 
 ## PART 1 — FOR HUMANS
 
-Several sweeps have gone over the storage layer — the worker that keeps writing off the main thread,
-the SQLite and IndexedDB adapters, the photo read/write paths and the pure list utilities — and most
-of what they found was not a defect. This page is the written result, so the next sweep does not
-spend another cycle re-proving the same clean surfaces. It names each surface, the check that was
-actually run, and what came back.
+This page is the campaign's standing handoff, not a scratch note. Several sweeps have gone over the
+storage layer — the worker that keeps writing off the main thread, the SQLite and IndexedDB
+adapters, the photo read/write paths, the sync outbox and the pure list and date utilities — and most
+of what they found was not a defect. This page is the written result: what the project is, the state
+the tree was verified in, every fix the campaign landed, every surface it cleared with the check that
+cleared it, what was retired, what is still open, and where the next cycle should start.
 
-Read it before re-reading `sqliteSnapshotReaders.ts` end to end. Add to it whenever a sweep rules a
-surface out; delete a row only when the code it names has changed shape.
+Read it before re-reading `sqliteSnapshotReaders.ts` end to end, and before re-proving a surface a
+later sweep would otherwise spend a whole cycle on. Add a row whenever a sweep rules a surface out or
+lands a fix; delete a row only when the code it names has changed shape. A finished plan file is
+deleted by rule, so this page is where the campaign's memory has to live.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-02 (sweep tip `4e191c53`)
+**Last-Edited:** 2026-12-03 (handoff tip `57d3a162`)
 
 Every row below was produced by running code on the tip named in the row, not by reading and hoping.
 A row that says "reviewed" was read line by line with the specific arm in mind; a row that says a
 count was measured comes from a probe that was deleted after it printed that count. When the code
 under a row changes, the row is stale: re-run the check rather than trusting it.
 
+### What this repository is
+
+- **The product:** *The Free Pedigree Project* — a React + Vite + TypeScript PWA for livestock
+  pedigree records: herd, breeding calendar, shows, feed, ledger, photos and backups. The tree is on
+  the `0.1.0-alpha.3` modularity line (`package.json`, `public/version.json`, `src/domain/upgradeGate.ts`
+  and `android-wrapper/app/build.gradle.kts` must agree — `npm run verify:versions` enforces it).
+- **No backend.** Persistence is `sql.js` (SQLite WASM) backed by OPFS where the browser has it, and
+  IndexedDB otherwise, with portable JSON/ZIP/SQLite export and restore. `android-wrapper/` is a thin
+  WebView shell that adds native printing, a backup vault and back navigation, never a second app.
+- **Three layers, enforced by gates:** `src/engine/` (`@engine/*`, content-agnostic, zero livestock
+  terms), `src/features/` (`@features/*`, no sibling imports), then `src/domain/` (`@domain/*`) and
+  `src/app/` (`@app/*`). `npm run verify:layers`, `verify:engine` and `verify:extraction` hold the
+  boundary.
+- **Everything runs offline with npm only:** `npm ci`, then the checks below. There is no service to
+  start, no database to provision and no environment variable to set.
+
+### Verified state at this tip
+
+Measured on `57d3a162` on 2026-12-03. A later tip invalidates the numbers, not the commands.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Types and invariant gates | `npm run verify:gates` | PASS — `verify:sweep-parity` counts 36 chained gates and every one is green |
+| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 392 test files, 3730 tests; statements 85.23% (43365/50875), branches 73.31% (36184/49357), functions 77.67% (8240/10608), lines 87.18% (40256/46175) |
+| Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
+| Chunk graph | `npm run verify:chunks` (after `build`) | PASS — no new circular chunk import, every bundle budget held |
+| Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 151/151 precache entries, 120/120 chunks; the OCR payload stays out of the release build and a stub replaces its code |
+| Improvement registry | `npm run verify:improvements` | PASS — 549/549 improvements across 754 files, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
+| Entry claims | `npm run verify:entries` | PASS — 481 per-file entries, index and README current |
+| Prompt invariants | `npm run verify:prompts` (inside gates) | PASS — 32/32 |
+| Plans | `npm run verify:plans` | PASS — 7 open plan files, each hold reconciled with its claim |
+
+```bash
+npm run verify    # gates, then the full suite under the floors
+npm run build && npm run verify:chunks && npm run verify:hidden-omission
+```
+
 ### Landed from this campaign
 
-| Id | What it fixed |
-| --- | --- |
-| IMP-575 | A metadata-only save keeps the tag and receipt photo previews. |
-| IMP-576 | A timed-out background job rejects instead of hanging forever. |
-| IMP-578 | The receipt batch reader keeps one id-only path. |
-| IMP-579 | A lightweight read refuses a preview over `MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS`. |
+| Id | What it fixed | Witness |
+| --- | --- | --- |
+| IMP-575 | A metadata-only save keeps the tag and receipt photo previews. | `src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts` |
+| IMP-576 | A timed-out background job rejects instead of hanging forever. | `src/storage/__tests__/workerTimeoutRejectsJob.test.ts` |
+| IMP-578 | The receipt batch reader keeps one id-only path. | `src/storage/__tests__/webSqlitePhotoReads.test.ts` |
+| IMP-579 | A lightweight read refuses a preview over `MAX_SNAPSHOT_THUMBNAIL_DATA_URL_CHARS`. | `src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts` |
+| IMP-583 | A logical counter never reverses under a refused storage write: the allocator is monotonic per tab through `lastIssuedLogicalCounter`. | `src/storage/__tests__/logicalCounterMonotonic.test.ts` |
+| IMP-584 | The same-entity operation order is one total key, revision first, so the order is transitive across deltas. | `src/domain/__tests__/sameEntityOrderTransitive.test.ts` |
 
-The suite beside each fix is the witness: `src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts`,
-`workerTimeoutRejectsJob.test.ts`, `webSqlitePhotoReads.test.ts` and
-`lightweightSnapshotThumbnailCap.test.ts`. Each was shown failing with its fix reverted.
+Each witness asserts the fixed behaviour through the real exported function, so reverting its fix
+turns it red; the landing cycle ran it red first and green after. `src/storage/localSyncChannels.ts`
+(583) and `src/engine/primitives/genericSync.ts` (584) are the only production files those two
+touched.
+
+IMP-585 (*A Landing Merge That Drops Landed Files Fails The Gate*) is a sibling chat's guard, listed
+here only so the registry count reads correctly — it is not this campaign's fix.
 
 ### Ruled out, with the check that ruled it out
 
@@ -49,14 +95,25 @@ The suite beside each fix is the witness: `src/storage/__tests__/tagAndReceiptTh
 | IDB connection tracking (`src/engine/storage/browserProbes.ts`) | Reviewed `trackActiveIdbConnection`, `closeTrackedDb`, `trackActiveIdbTransaction` | Every teardown path untracks *and* closes; no connection is left in `activeIdbConnections` after close |
 | Entity writers vs a lightweight-hydrated row | Read the preview guards in `upsertAnimalPhotoRow`, `upsertFeedBatchRow`, `upsertLedgerEntryRow` | All three refill a blanked column from the stored row; only those three tables carry an image the snapshot can blank |
 | Photo readers | Ran the sanitisation probe for `animal_photos` readers | Previews are sanitised on read; nothing to change |
-| Plan rows point at code | Resolved the first field of every step row across `docs/plans/*.yaml` against the tree | 51 rows; the 9 that do not resolve name files the plan intends to create (`scripts/verify-zero-coverage.ts`, four planned test files), a `registry-part-*.ts` wildcard and the `verify` command — no stale anchor |
+| Plan rows point at code | Parsed every `- [STATUS] <first field> \| …` row across `docs/plans/*.yaml`, split at `and`/`+` and at a `:line` anchor, then checked each path against the tree | 65 rows in 7 open plan files; 51 carry a path-like first field, 14 are prose (a command, a goal, a milestone); every path resolves except two, and both are files their own row says it creates (`scripts/verify-zero-coverage.ts`, `src/engine/storage/sqliteOpfsVfsAdapter.ts`) — no stale anchor |
 | CSV cell escaping (`escapeCsvCell`) | Exported cells holding a comma, a double quote, LF, CRLF, a lone quote, an empty string and leading/trailing spaces, then parsed them back with a strict RFC 4180 parser | Every cell round-trips exactly; quoting and quote-doubling follow the format the module's header claims |
 | `shiftMonthKey` (`src/domain/breedingCalendar.ts`) | Grid of four years × twelve months × deltas −25…+25 against independent `year * 12 + month` arithmetic | Zero mismatches, including the negative deltas that break a naive `%` implementation |
-| `computeGregorianEasterDateIso` | Years 1583–2200 against the Meeus/Jones/Butcher computus, plus a UTC day-of-week check | Zero mismatches and every result is a Sunday |
-| `computeCollectionSetImpact` (herd-merge preview counts) | Duplicate ids in the incoming list, ids present on both sides, empty lists | Set-based: a duplicated incoming id counts once, so the preview cannot promise more animals than the merge installs |
-| Sync retention planners (`planSyncOperationRetention`, `planSyncConflictRetention`) | Reviewed the cap, the age cutoff and the eligibility rules; the conflict planner expires only rows with `resolved === true` | Cap is a hard ceiling over the oldest operations, unparsable timestamps never age a row out, and an unresolved conflict is never dropped |
+| `computeGregorianEasterDateIso` (`src/domain/breedingCalendar.ts`) | Years 1583–2200 against the Meeus/Jones/Butcher computus, plus a UTC day-of-week check | Zero mismatches and every result is a Sunday |
+| `computeCollectionSetImpact` (`src/engine/primitives/genericSync.ts`, herd-merge preview counts) | Duplicate ids in the incoming list, ids present on both sides, empty lists | Set-based: a duplicated incoming id counts once, so the preview cannot promise more animals than the merge installs |
+| Sync retention planners (`src/domain/syncRetention.ts`, `src/domain/syncConflictExpiry.ts`) | Reviewed the cap, the age cutoff and the eligibility rules; the conflict planner expires only rows with `resolved === true` | Cap is a hard ceiling over the oldest operations, unparsable timestamps never age a row out, and an unresolved conflict is never dropped |
 | Parent-sex warning wording (`PARENT_SEX_MISMATCH`) | Clean snapshot with a dam whose `sex` is the lowercase `female`, then every writer that sets `sex` | The warning is real (`sire.sex !== 'Male'` is the rule), and every importer and exporter writes `Male`/`Female`/`Unknown`, so only a genuinely unset sex reaches the "Unknown-sex parent link" label |
 | Zoom focal math (`zoomFocalPoint`) | Round-trip against a moving-content model | The drift the first model showed was the model's constant-height assumption, not the code |
+
+### Retired in this campaign
+
+| Path | Why it went | Evidence |
+| --- | --- | --- |
+| `src/app/__tests__/hiddenAuditBuild.test.ts` | Its import, `hiddenModuleIdsForBuild`, no longer exists in `src/app/moduleHiderIds.ts` — the build now reads the route modules instead of a second omit list — so the file could only ever be red; its subject is covered by `src/app/__tests__/hiddenOmissionPlan.test.ts`. A landing merge had resurrected it, and three of its assertions failed when run. | Retired in `57d3a162`; `grep -r hiddenModuleIdsForBuild src/` finds no match, and `hiddenOmissionPlan.test.ts` is the live escape-hatch witness |
+
+The merge-integrity gate had earlier been told to restore that path, because the record of its
+original loss predated the export's removal. Removing the stale `allowedDrops` entry and deleting the
+file in the same commit is what settles it: the gate now reports neither a dropped path nor a stale
+entry.
 
 ### The three leads, each closed by running it
 
@@ -66,20 +123,47 @@ The suite beside each fix is the witness: `src/storage/__tests__/tagAndReceiptTh
 | `finiteNonNeg` fallback audit | Fed every non-zero fallback a negative through the real mappers (`mapSpeciesProfileRow`, `mapCageRow`) | **Not a defect.** `-5` gestation, `-1` rebreed and `-9` wean days come back as the species defaults 31/28/42, and `-3` capacity comes back as 1 through `Math.max(1, …)`; the wool sanitizer uses the same pattern and drops the field when the result is not positive. Every non-zero fallback is a documented default, never a plausible wrong number. |
 | Archive/OPFS salvage against a hand-built corrupt vault | Called the real `unpackArchivedAnimalBundle` with eight bytes of garbage and with a truncated ZIP local header | **Not a defect.** Both throw `Could not open ZIP archive … Ensure the file is a valid, uncorrupted .zip archive.` — a corrupt archive is refused at the boundary instead of being unpacked into a partial herd. |
 
-Still worth a later pass (no defect shown yet): chunk and precache budgets move whenever prose is
-added to a record, so re-record only the budgets the real growth needs, never to make a red check
-green.
+### Still open, and the next entry points
 
-### How to re-verify the ledger's own claims
+Nothing below has been driven yet; each is a candidate for one cycle, proved by running the exported
+function rather than reading it.
+
+- **Sync outbox merge** — `mergeDeltaOperations` in `src/domain/syncOutbox/merge.ts`. The untested
+  shape is a delta carrying two operations for one entity plus a field-level winner, and the conflict
+  it should raise; the same-entity *order* is settled (IMP-584), the merge itself is not.
+- **P2P envelope validation** — `src/domain/p2pSyncProtocol.ts`. Try a foreign protocol version, an
+  empty payload, a message for another workspace and a repeated nonce.
+- **Cloud folder reconciliation** — `src/domain/cloudAppFolderSync.ts`. The question is whether a
+  stale in-memory snapshot can win over a newer remote file.
+- **Exporters beyond escaping** — `src/domain/exporters/` and `src/domain/csvExport.ts`: parent-name
+  resolution from `sireId`/`damId`, the UTF-8 BOM, an empty herd and an archived-only herd.
+- **Archive inspector byte accounting** — `estimateDataUrlByteLength` and `computePhotoPayloadBytes`
+  in `src/domain/archiveInspector.ts` against real data URLs with and without `storedBytes`.
+- **Chunk and precache budgets** move whenever prose is added to a record: re-record only the growth a
+  real change caused, with `npx tsx scripts/verify-chunk-graph.ts --write-budget`, and name the merge
+  and the delta in the commit message. Never re-record to turn a red check green.
+- **Other chats' plans** — `docs/plans/*.yaml` holds the open work claimed by other chats, including
+  `handoff-antigravity-structural-debt.yaml` and `handoff-v4-engine-extraction.yaml`. Read
+  `npm run verify:plans` before claiming anything; never take a live hold.
+
+### How to re-verify this page's own claims
 
 ```bash
-npm run verify:improvements   # the four records above must still be listed and intact
-npm run verify:entries        # every entry's claim token still pairs with its claim
-npm run verify:gates          # no gate regressed while a row was re-worded
+npm run verify:improvements   # the six records above must still be listed and intact (549/549)
+npm run verify:entries        # every entry's claim token still pairs with its claim (481 entries)
+npm run verify:gates          # no gate regressed while a row was re-worded (36 chained gates)
 npx vitest run src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts \
   src/storage/__tests__/tagAndReceiptThumbnailPreserved.test.ts \
-  src/storage/__tests__/workerTimeoutRejectsJob.test.ts
+  src/storage/__tests__/workerTimeoutRejectsJob.test.ts \
+  src/storage/__tests__/webSqlitePhotoReads.test.ts \
+  src/storage/__tests__/logicalCounterMonotonic.test.ts \
+  src/domain/__tests__/sameEntityOrderTransitive.test.ts
 ```
+
+Every path this page names resolves on the landing tip with two deliberate exceptions, both of which
+the page itself marks as absent: `src/app/__tests__/hiddenAuditBuild.test.ts` (retired above) and
+`src/engine/storage/sqliteOpfsVfsAdapter.ts` (a V4 plan's own creation target). Check a new row's
+paths with `test -e <path>` before landing it, and treat a third miss as a stale row.
 
 ### A merge can strip a record — check the objects, not the worktree
 
@@ -87,11 +171,15 @@ A sibling merge landed on top of a green tip and dropped an entry, its prose and
 while the claim and the fix survived. The tripwire therefore reads `origin/main`'s objects directly:
 
 ```bash
-git show origin/main:src/storage/offThreadWorkerClient.ts | grep -c 'Do NOT delete this job first'
-git show origin/main:src/storage/sqliteRowWriters.ts | grep -c thumbBlanked        # must be 6
-git show origin/main:src/storage/sqliteSnapshotReaders.ts | grep -c 'CASE WHEN (CASE WHEN length(thumbnail_data_url)'
-git ls-tree --name-only origin/main src/domain/improvements/entries/ | grep -cE 'imp-57[5689]'
-git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-57[5689]#'   # two per entry
+git show origin/main:src/storage/offThreadWorkerClient.ts | grep -c 'Do NOT delete this job first'   # 1
+git show origin/main:src/storage/sqliteRowWriters.ts | grep -c thumbBlanked                          # 6
+git show origin/main:src/storage/sqliteSnapshotReaders.ts | grep -c 'CASE WHEN (CASE WHEN length(thumbnail_data_url)'   # 1
+git show origin/main:src/storage/localSyncChannels.ts | grep -c lastIssuedLogicalCounter             # 3
+git show origin/main:src/engine/primitives/genericSync.ts | grep -c revisionKey                      # 3
+git ls-tree --name-only origin/main src/domain/improvements/entries/ | grep -cE 'imp-57[5689]'        # 4
+git ls-tree --name-only origin/main src/domain/improvements/entries/ | grep -cE 'imp-58[34]'          # 2
+git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-57[5689]#'                 # 8
+git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-58[34]#'                   # 4
 ```
 
 Restore a stripped record from the commit that landed it
