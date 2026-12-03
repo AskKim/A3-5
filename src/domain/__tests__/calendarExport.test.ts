@@ -301,10 +301,12 @@ describe('calendarExport (.ics + VALARM)', () => {
     expect(res!.icsContent).toContain('SUMMARY:Palpation Check: NZR-102 (× NZR-051) [Rabbit]');
     expect(res!.icsContent).toContain('Animal Ear #: NZR-102');
     expect(res!.icsContent).not.toContain('Copper Creek Briar');
-    expect(res!.icsContent).toContain(
+    // A deep link is longer than one 75-octet content line, so read those two back unfolded.
+    const unfoldedContent = res!.icsContent.replace(/\r\n[ ]/g, '');
+    expect(unfoldedContent).toContain(
       `URL;VALUE=URI:${buildTaskAppDeepLink('https://workspace.local/', { id: 't1', species: 'Rabbit' })}`
     );
-    expect(res!.icsContent).toContain('Open Task in App: https://workspace.local/?route=dashboard');
+    expect(unfoldedContent).toContain('Open Task in App: https://workspace.local/?route=dashboard');
     expect(res!.icsContent).toContain('BEGIN:VALARM');
     expect(res!.icsContent).toContain('TRIGGER:-PT30M');
     expect(res!.icsContent).toContain('PRIORITY:1');
@@ -521,5 +523,28 @@ describe('calendarExport (.ics + VALARM)', () => {
         { method: 'popup', minutes: 15 },
       ],
     });
+  });
+
+  it('folds the shipped task feed to the 75-octet cap without losing text', () => {
+    const longTitle =
+      'Palpation Check: Copper Creek Briar (× Copper Creek Marshal) — second palpation window with the attending veterinarian';
+    const ics = buildIcsCalendarForTasks(
+      [makeTask({ id: 't-long', title: longTitle })],
+      undefined,
+      'Copper Creek',
+      'long-task',
+      { appBaseUrl: 'https://workspace.local/' }
+    );
+    expect(ics).not.toBeNull();
+
+    // The exporter card, the Settings hand-off and the breeding/scheduler hooks all download this
+    // builder's output, so a line over the RFC 5545 §3.1 cap is a malformed file for real users.
+    const encoder = new TextEncoder();
+    for (const line of ics!.icsContent.split('\r\n')) {
+      expect(encoder.encode(line).length).toBeLessThanOrEqual(75);
+    }
+    const unfolded = ics!.icsContent.replace(/\r\n[ ]/g, '');
+    expect(unfolded).toContain('second palpation window with the attending veterinarian');
+    expect(unfolded).toContain('BEGIN:VEVENT');
   });
 });

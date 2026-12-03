@@ -3373,7 +3373,7 @@ Status:     active
 ## 2026-12-02 — Calendar Exports Fold Content Lines And Normalise An Offset Stamp
 Id:         IMP-564
 Why:        A calendar feed exists to be read by another program. A file that only looks right in the app that wrote it, and loses the description or the timestamp everywhere else, is a broken export even though nothing in this app complained.
-Changed:    `src/features/ics-calendar/icsBuilder.ts`, `src/features/ics-calendar/__tests__/icsLineFolding.test.ts`, `src/domain/improvements/claims/IMP-564.json`, `src/domain/improvements/prose/imp-564.ts`, `IMPROVEMENTS.md`
+Changed:    `src/features/ics-calendar/icsBuilder.ts`, `src/features/ics-calendar/__tests__/icsLineFolding.test.ts`, `src/engine/codecs/textFormats.ts`, `src/domain/calendarExport.ts`, `src/domain/__tests__/calendarExport.test.ts`, `src/domain/improvements/claims/IMP-564.json`, `src/domain/improvements/prose/imp-564.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — Two Gates That Reported PASS On A Real Violation Now Fail Closed
