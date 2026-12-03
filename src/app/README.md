@@ -25,7 +25,7 @@ folder's own rules below say what may import what.
 | `pedigreeAppWiring.ts` | The composition root itself: builds the storage adapter, the platform bridge and the feature modules, and hands them to the store. |
 | `pedigreeCalendarClient.ts` | Binds the `ics-calendar` feature to pedigree terms — breeding, kindling and weaning dates, species names. |
 | `pedigreePdfActions.ts` | Binds `document-export` and the PDF/file utilities to real pedigree jobs: pedigrees, cage cards, herd sheets. |
-| `adminModuleReference.ts` | Human copy for the Admin module chart: what each registered module does, what hiding it actually removes, and the suite that drives it. Keyed by `AppModuleId`, so a registry change fails the typecheck until the chart describes it. |
+| `adminModuleReference.ts` | Human copy for the Admin module chart: what each registered module does, what hiding it actually removes, the suite that drives it, and — separately — who checked it outside that suite (an AI run or a person, with name and date). Keyed by `AppModuleId`, so a registry change fails the typecheck until the chart describes it. |
 | `animalCsvConfig.ts` | The animal column schema and field mappings the CSV importer and exporter are configured with. |
 | `animalProfileSchema.ts` | The animal record schema: required fields, validation and the serialised profile shape. |
 | `PlatformBridgeContext.tsx` | React context that gives every screen the platform bridge without threading it through props. |

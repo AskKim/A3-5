@@ -23,6 +23,11 @@
  * (or an entry left behind for a module that no longer exists) fails `tsc --noEmit`. The
  * `hideEffect` values were measured against the real call sites — `isAppRouteEnabled('<id>')`
  * and the feature-module registration ids — and are re-checked by `adminModuleReference.test.ts`.
+ *
+ * Verification has two axes, and a module does not need both: `evidence`/`suite` records the
+ * automated suite that drives it, while `checks` records who exercised it outside that suite — an
+ * agent (`ai`) or a person (`human`) — so the chart answers "who checked this?" without pretending
+ * an automated run is a human sign-off, or the reverse.
  */
 
 import {
@@ -41,6 +46,20 @@ import type { AppModuleRegistration, ModuleCategory, ModuleStatus } from '@engin
  * - `nothing` — no implementation behind the id at all; it exists only in the hide list.
  */
 type ModuleEvidence = 'tested' | 'untested' | 'nothing';
+
+/** Who ran a check outside the automated suite. */
+export type ModuleCheckAuthor = 'ai' | 'human';
+
+/** One confirmation that a module was exercised by something other than its suite. */
+export interface ModuleCheck {
+  readonly by: ModuleCheckAuthor;
+  /** Who did it, kept so the chart names the checker rather than an anonymous tick. */
+  readonly who: string;
+  /** ISO date the check happened. */
+  readonly on: string;
+  /** What was actually exercised, in one sentence. */
+  readonly what: string;
+}
 
 /**
  * What flipping a module to `hidden` actually does.
@@ -66,6 +85,8 @@ export interface ModuleReference {
   readonly hideEffect: ModuleHideEffect;
   /** Where the id is read, or why flipping it does nothing. */
   readonly hideNote: string;
+  /** Outside-suite confirmations, one per checker; absent means only the suite has run it. */
+  readonly checks?: readonly ModuleCheck[];
 }
 
 /** A registered module joined to its copy, ready for rendering. */
@@ -338,6 +359,14 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideEffect: 'screen',
     hideNote:
       'Route id — hiding it removes the ancestry explorer and its nav entry; no other screen embeds the tree. The change lands at the next build.',
+    checks: [
+      {
+        by: 'ai',
+        who: 'Codebuff',
+        on: '2026-12-03',
+        what: 'Primary photo is passed into the printed .HTM / PDF pedigree and the shareable card, and the Settings toggle suppresses it again.',
+      },
+    ],
   },
   feed: {
     id: 'feed',
@@ -463,6 +492,12 @@ export const MODULE_EVIDENCE_LABELS: Readonly<Record<ModuleEvidence, string>> = 
   nothing: 'No code found',
 });
 
+/** How a checker reads in the chart. */
+export const MODULE_CHECK_LABELS: Readonly<Record<ModuleCheckAuthor, string>> = Object.freeze({
+  ai: 'Checked by AI',
+  human: 'Checked by a person',
+});
+
 /**
  * What hiding a module does, and what it deliberately leaves alone.
  *
@@ -495,6 +530,8 @@ export const MODULE_CHART_LEGEND: readonly string[] = Object.freeze([
   'Hides its launchers — the module has no route; the buttons that open it check the id and disappear.',
   'Is this even a thing? — the id is in the hide list but nothing reads it, so flipping it changes nothing at runtime.',
   'Tested as working — a suite in the repo drives that module; the chart names the file.',
+  'Checked by AI — an agent exercised the module and recorded what it saw; it is a separate confirmation, not a substitute for the suite.',
+  'Checked by a person — the owner walked the module and recorded the date. A module does not need both to be trusted.',
 ]);
 
 /** Registry order the chart uses: framework first, then content, alphabetical by title. */
@@ -537,6 +574,10 @@ interface AdminModuleChartSummary {
   readonly hidden: number;
   /** Registered modules whose hide switch does nothing. */
   readonly inert: number;
+  /** Registered modules with at least one AI confirmation. */
+  readonly aiChecked: number;
+  /** Registered modules with at least one human confirmation. */
+  readonly humanChecked: number;
 }
 
 /** Totals for the chart header: group sizes, how many are hidden, how many switches are inert. */
@@ -548,5 +589,7 @@ export function summarizeAdminModuleChart(
     content: rows.filter((row) => row.category === 'content').length,
     hidden: rows.filter((row) => row.status === 'hidden').length,
     inert: rows.filter((row) => row.hideEffect === 'none').length,
+    aiChecked: rows.filter((row) => row.checks?.some((check) => check.by === 'ai')).length,
+    humanChecked: rows.filter((row) => row.checks?.some((check) => check.by === 'human')).length,
   };
 }
