@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1584
-- **Reusable Framework (non-content-specific):** 71 (4.5%)
+- **Total Non-Test Source Modules:** 1598
+- **Reusable Framework (non-content-specific):** 71 (4.4%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1513 (95.5%)
-  - Domain Engines (`src/domain/`): 1193
+- **Content-Specific Modules:** 1527 (95.6%)
+  - Domain Engines (`src/domain/`): 1195
   - App Composition & Configs (`src/app/`): 37
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 176
+  - UI Screens & Modals (`src/components/`): 188
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -122,9 +122,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1513)
+## 2. Content-Specific Modules (1527)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (1193)
+### Domain Engines & Compatibility Facades (`src/domain/`) (1195)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -678,6 +678,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-598.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-599.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-600.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-601.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/granularity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-001.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1245,6 +1246,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/prose/imp-598.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-599.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-600.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-601.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/rationales.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/registry-part-01.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1482,7 +1484,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (176)
+### Content-Specific UI Screens & Modals (`src/components/`) (188)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1504,6 +1506,18 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/CalendarImportModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarIntegrationModals.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CarrierTraitCombobox.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/client-crm/ClientCrmHeader.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/client-crm/ClientFormDialog.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/client-crm/ClientsTab.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/client-crm/CompleteSaleDialog.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/client-crm/crmSelectors.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/client-crm/crmTypes.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/client-crm/CrmWorkspace.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/client-crm/PaymentDialog.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/client-crm/ReservationFormDialog.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/client-crm/ReservationsTab.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/client-crm/WaitlistFormDialog.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/client-crm/WaitlistTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ClientCrmScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CloudAppFolderSyncPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CoatExplorerSandbox.tsx` | Content-specific React screen, panel, or modal component. |
