@@ -124,7 +124,7 @@ export const IMP_476: ImprovementEntry = {
     },
     {
       filePath: 'vitest.config.ts',
-      requiredSubstrings: ["'src/components/**': { statements:", "'src/components/**': { statements: 69"],
+      requiredSubstrings: ["'src/components/**': { statements:", "'src/components/**': { statements: 83"],
     },
   ],
 };

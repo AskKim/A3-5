@@ -33,6 +33,11 @@
  *      with eight, so each silently stopped covering every gate added after that day (`build` and the
  *      two dist-reading gates stay exempt: they have to run on the packaged build).
  *
+ * Leg 10 validates workflow shape, not gate lists: a step with no `run:` or `uses:` makes the whole
+ * file invalid to GitHub, so the run shows zero jobs and no gate in it executes. A merge that left a
+ * duplicated `- name:` header did exactly that to `ci.yml` on 2026-12-03 while every local gate stayed
+ * green, because nothing parsed the steps.
+ *
  * Legs 6–8 read the table row by row and count only a backticked `npm run` in the **command cell**. An
  * earlier version scanned the whole section for the command text, so prose satisfied it: a sentence
  * warning against `npm test`, or a step label naming a gate, read as a step that runs it. A mention is
@@ -258,6 +263,54 @@ for (const [file, purpose] of Object.entries(SHIPPING_WORKFLOWS)) {
     if (BUILD_ONLY[gate] || !chainSet.has(gate)) continue;
     problems.push(
       `\`${file}\` (${purpose}) runs "${gate}" on its own beside the aggregate — drop it and let \`npm run verify:gates\` cover it, so the next gate added reaches it too`
+    );
+  }
+}
+
+/**
+ * Leg 10: every step carries an action.
+ *
+ * GitHub's own schema rejects a step that has neither `run:` nor `uses:`, and it rejects the entire
+ * workflow file rather than the step — so the run reports failure with zero jobs and the logs never
+ * name a gate. The step block ends at the next sibling item, which is what makes a duplicated `- name:`
+ * header visible: it holds no key of its own even though a `run:` follows it.
+ */
+function stepsWithoutAction(text: string): { line: number; label: string }[] {
+  const lines = text.split(/\r?\n/);
+  const found: { line: number; label: string }[] = [];
+  for (let index = 0; index < lines.length; index += 1) {
+    const item = /^(\s*)- (name|run|uses|env|with|id|if|shell):[ \t]*(.*)$/.exec(lines[index]);
+    if (!item) continue;
+    const indent = item[1].length;
+    const key = item[2];
+    let end = lines.length;
+    for (let next = index + 1; next < lines.length; next += 1) {
+      const sibling = /^(\s*)- \S/.exec(lines[next]);
+      if (sibling && sibling[1].length <= indent) {
+        end = next;
+        break;
+      }
+    }
+    const hasAction =
+      key === 'run' ||
+      key === 'uses' ||
+      lines.slice(index + 1, end).some((line) => {
+        const nested = /^(\s*)(run|uses):/.exec(line);
+        return nested !== null && nested[1].length > indent;
+      });
+    if (!hasAction) found.push({ line: index + 1, label: (item[3] || key).trim() });
+  }
+  return found;
+}
+
+const WORKFLOW_DIR = path.join(process.cwd(), '.github/workflows');
+for (const file of fs
+  .readdirSync(WORKFLOW_DIR)
+  .filter((entry) => entry.endsWith('.yml') || entry.endsWith('.yaml'))) {
+  const text = fs.readFileSync(path.join(WORKFLOW_DIR, file), 'utf8');
+  for (const step of stepsWithoutAction(text)) {
+    problems.push(
+      `.github/workflows/${file}:${step.line} step "${step.label}" has no \`run:\` or \`uses:\` — GitHub rejects the whole workflow file, so every run shows zero jobs and no gate in it executes`
     );
   }
 }

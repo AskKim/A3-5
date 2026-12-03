@@ -673,7 +673,7 @@ export const REGISTRY_PART_03: ImprovementEntry[] = [
         requiredSubstrings: ['externalOcrPreview', 'onClearExternalOcrPreview'],
       },
       {
-        filePath: 'src/components/ImportExportHubScreen.tsx',
+        filePath: 'src/components/hub/HubImportsPanel.tsx',
         requiredSubstrings: ['<PedigreeOcrScannerPanel', 'stagedOcrPreview'],
       },
     ],

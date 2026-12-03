@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "measuredOn": "2026-12-02",
+  "measuredOn": "2026-12-03",
   "rule": "A silent catch needs a one-line reason comment. Shrink-only: `npm run verify:silent-catches -- --write-baseline` may lower or re-measure a count, and raising one needs the same command in the reviewed diff that adds the catch.",
   "counts": {
     "scripts/handoff-list.ts": 1,
@@ -39,8 +39,9 @@
     "src/components/FeedLedgerScreen.tsx": 1,
     "src/components/GettingStartedScreen.tsx": 1,
     "src/components/HealthReferencePanel.tsx": 6,
+    "src/components/hub/useHubBackupActions.ts": 9,
+    "src/components/hub/useHubImportActions.ts": 2,
     "src/components/HumanAttentionRegisterPage.tsx": 1,
-    "src/components/ImportExportHubScreen.tsx": 11,
     "src/components/PedigreeOcrScannerPanel.tsx": 1,
     "src/components/PedigreeScreen.tsx": 1,
     "src/components/PrintPreviewModal.tsx": 2,
