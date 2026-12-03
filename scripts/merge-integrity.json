@@ -32,6 +32,18 @@
     {
       "merge": "28c070803419253f6c8189b49aa0452c941746c9",
       "reason": "This branch's own re-merge dropped the module-changelog gate's three files before the next merge restored them; the loss is recorded, not wanted."
+    },
+    {
+      "merge": "0612c8f910ce42de5c4851e3a81257a07bd8b2ae",
+      "reason": "This branch's merge kept its own tree while recording main, dropping a peer's hidden-audit build test; restored in the next commit."
+    },
+    {
+      "merge": "03195aa3201f7680d8282e964878aa0e16afd56d",
+      "reason": "The merge that concluded the same sync dropped the same test again; restored and pinned in mustExist after it."
+    },
+    {
+      "merge": "11942636982250887ab309c788b6814347f8c900",
+      "reason": "This branch's re-merge kept its own tree while recording main and dropped 1 path(s) (src/app/__tests__/hiddenAuditBuild.test.ts); restored in a later commit on this branch."
     }
   ]
 }

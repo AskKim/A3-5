@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (548)
+## Logged Improvements (549)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3373,7 +3373,7 @@ Status:     active
 ## 2026-12-02 — Calendar Exports Fold Content Lines And Normalise An Offset Stamp
 Id:         IMP-564
 Why:        A calendar feed exists to be read by another program. A file that only looks right in the app that wrote it, and loses the description or the timestamp everywhere else, is a broken export even though nothing in this app complained.
-Changed:    `src/features/ics-calendar/icsBuilder.ts`, `src/features/ics-calendar/__tests__/icsLineFolding.test.ts`, `src/domain/improvements/claims/IMP-564.json`, `src/domain/improvements/prose/imp-564.ts`, `IMPROVEMENTS.md`
+Changed:    `src/features/ics-calendar/icsBuilder.ts`, `src/features/ics-calendar/__tests__/icsLineFolding.test.ts`, `src/engine/codecs/textFormats.ts`, `src/domain/calendarExport.ts`, `src/domain/__tests__/calendarExport.test.ts`, `src/domain/improvements/claims/IMP-564.json`, `src/domain/improvements/prose/imp-564.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — Two Gates That Reported PASS On A Real Violation Now Fail Closed
@@ -3482,4 +3482,10 @@ Status:     active
 Id:         IMP-584
 Why:        Sync promises that two devices holding the same changes show the same record. An ordering that depends on which delta happened to arrive first breaks that promise quietly: the animal is 60 g on one phone and 70 g on the other with nothing…
 Changed:    `src/engine/primitives/genericSync.ts`, `src/domain/__tests__/sameEntityOrderTransitive.test.ts`, `src/domain/improvements/claims/IMP-584.json`, `src/domain/improvements/entries/imp-584.ts`, `src/domain/improvements/prose/imp-584.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — A Landing Merge That Drops Landed Files Fails The Gate
+Id:         IMP-585
+Why:        Make a landing that silently discards files main already had a failing gate with the paths named, instead of a loss that only shows up days later as files that seem never to have existed.
+Changed:    `scripts/verify-merge-integrity.ts`, `scripts/merge-integrity.json`, `docs/agent/MERGE_INTEGRITY.md`, `docs/README.md`, `docs/agent/README.md`, `AGENTS.md`, `package.json`, `.github/workflows/ci.yml`, `scripts/README.md`, `src/app/devHmrClientStub.ts`, `src/app/__tests__/devHmrClientStub.test.ts`, `src/app/README.md`, `src/hooks/workspaceStore/deepLinkRouteNotice.ts`, `src/hooks/__tests__/deepLinkRouteNotice.test.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/workspaceStore/README.md`, `vite.config.ts`, `docs/agent/BROWSER_GATES_ROOTLESS.md`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/entries/imp-585.ts`, `src/domain/improvements/prose/imp-585.ts`, `src/domain/improvements/claims/IMP-585.json`
 Status:     active

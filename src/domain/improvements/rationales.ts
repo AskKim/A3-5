@@ -15,6 +15,16 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-585#scripts/verify-merge-integrity.ts#1':
+    'A merge that keeps one parent tree while recording the other deletes files nobody removed; the audit has to read both parents and the merge base, or the loss looks like an intended deletion.',
+  'IMP-585#scripts/merge-integrity.json#1':
+    'The restored paths are what make the loss concrete: the gate can stay honest in a shallow clone only because it asks about the exact files a landing has already eaten.',
+  'IMP-585#vite.config.ts#1':
+    'The stub is served as a string, so the only way the tested text and the served text stay one thing is the constant the build imports from the module.',
+  'IMP-585#src/hooks/workspaceStore/useStartupHydration.ts#1':
+    'A link into a screen this build will not open reads as broken unless startup says which screen it asked for, and an unknown parameter stays quiet.',
+  'IMP-585#src/app/devHmrClientStub.ts#1':
+    'Dev CSS injection calls `updateStyle` and `removeStyle`; a no-op there serves the whole preview unstyled while production stays correct.',
   'IMP-584#src/engine/primitives/genericSync.ts#1':
     "The check is one invariant of IMP-584 (`The Same-Entity Operation Order Is One Total Key`): the tokens `const revA = revisionKey(a.record_rev);`, `function revisionKey(rev: unknown): number {` in src/engine/primitives/genericSync.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-584#src/domain/__tests__/sameEntityOrderTransitive.test.ts#1':
@@ -61,8 +71,14 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-563 (`The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout`): the tokens `.map((e) => [e.key, e.encoding, e.value])`, `function legacyCanonicalEntriesBytes(`, `Portable storage bundle entry count does not match its entries`, `entry.encoding === 'utf8' || entry.encoding === 'base64'` in src/engine/storage/resilientStorageAdapter.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-563#src/engine/storage/__tests__/portableBundleIntegrity.test.ts#1':
     "The check is one invariant of IMP-563 (`The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout`): the tokens `cannot be spoofed by a value that imitates the line layout`, `still restores a backup exported under the legacy line layout`, `rejects an entry encoding it cannot decode instead of restoring the raw text` in src/engine/storage/__tests__/portableBundleIntegrity.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/engine/codecs/textFormats.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `export const ICS_MAX_CONTENT_LINE_OCTETS = 75;`, `export function foldIcsContentLines(lines: readonly string[]): string[]` in src/engine/codecs/textFormats.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-564#src/features/ics-calendar/icsBuilder.ts#1':
-    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `const ICS_MAX_LINE_OCTETS = 75;`, `function foldContentLines(lines: readonly string[]): string[]`, `foldContentLines(lines).join` in src/features/ics-calendar/icsBuilder.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `foldIcsContentLines(lines).join` in src/features/ics-calendar/icsBuilder.ts keeps that promise — the content-agnostic builder folds through the one engine helper instead of its own copy — evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/domain/calendarExport.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `foldIcsContentLines(lines).join` in src/domain/calendarExport.ts keeps that promise — the builder the hub card, Settings hand-off and hooks actually download folds too — evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/domain/__tests__/calendarExport.test.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `folds the shipped task feed to the 75-octet cap` in src/domain/__tests__/calendarExport.test.ts keeps that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-564#src/features/ics-calendar/__tests__/icsLineFolding.test.ts#1':
     "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `expect(stamp).toBe('DTSTAMP:20261201T080000Z');`, `folds multi-byte text without splitting a code point` in src/features/ics-calendar/__tests__/icsLineFolding.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-565#scripts/verify-facades.ts#1':
