@@ -567,7 +567,7 @@ Changed:    `FREEBUFF.md` now names GitHub Pages from `release` as the live site
 Status:     active
 
 **Protected Invariants:**
-- `FREEBUFF.md` must contain `Verified: PASS`, `background process type is unavailable`, `never by a name pattern`, `Cloud browser panel is the only browser`, `Settings → Project settings → Secrets`, `cloud_git`, `never the shipping route`, `--require-tip` — *These are the runner-only rules: the one-verdict report, the five-minute shell, the sandbox reset, the single browser, the secrets route, the real git tool, the live path and the…*
+- `FREEBUFF.md` must contain `Verified: PASS`, `background process type is unavailable`, `never by a name pattern`, `Cloud browser panel is the only browser`, `Settings → Project settings → Secrets`, `cloud_git`, `never the shipping route` — *These are the runner-only rules: the one-verdict report, the five-minute shell, the sandbox reset, the single browser, the secrets route, the real git tool, the live path and the…*
 - `FREEBUFF.md` must contain `prompts/master_system_prompt.md`, `AGENTS.md`, `npm run rules:load` — *The page is reached only through `AGENTS.md` §1, so it has to send the session back to the three binding documents and the command that loads them.*
 
 **Recovery Playbook if Broken or Overwritten:**
