@@ -113,14 +113,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1521 TypeScript/TSX/CSS files, 255,015 lines.
+- **Source files:** 1521 TypeScript/TSX/CSS files, 255,017 lines.
 - **Tests:** 399 test files, 101,652 lines, run by Vitest.
 - **Module split:** 1521 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1451 content-specific modules.
 - **npm scripts:** 77 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1168 | 113,466 |
+| `src/domain/` | 1168 | 113,468 |
 | `src/components/` | 139 | 78,201 |
 | `src/storage/` | 37 | 19,776 |
 | `src/hooks/` | 65 | 17,836 |
@@ -1315,10 +1315,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 486 entries and renders 432 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 486 entries and renders 433 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-03 | Cloud Quota Errors Are Quota Phrases And Peer Messages Must Speak A Known Version |
 | 2026-12-03 | CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote |
 | 2026-12-03 | Date Arithmetic Refuses A Non-Finite Day Offset |
 | 2026-12-03 | The Full Sweep Drives The Launcher Instead Of Previewing It |
@@ -1330,7 +1331,6 @@ The registry holds 486 entries and renders 432 contract-shaped, dated ledger ent
 | 2026-12-02 | The Claim Gates Read The Newest Fetched Ref, Not A Frozen origin/main |
 | 2026-12-02 | The Hidden Payload Audit Records Each File’s Upstream |
 | 2026-12-02 | A Lightweight Read Refuses A Preview Over The Cap |
-| 2026-12-02 | The Receipt Batch Reader Keeps One Id-Only Path |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 
