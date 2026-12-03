@@ -146,7 +146,7 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-013: Mobile Memory Hardening, Accessibility & Universal Pedigree Importer
 
 Why:        Optimize memory for mobile-first usage, improve cross-device accessibility, and import heterogeneous pedigree files gracefully without crashing.
-Changed:    `src/domain/importers/universalPedigreeImporter.ts`, `src/engine/codecs/archiveAndCsvUtils.ts`, `src/domain/importers/registry.ts`, `src/domain/pedigreeCalculator.ts`, `src/domain/dataHealthCheck.ts`, `src/components/ExternalImporterPanel.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`
+Changed:    `src/domain/importers/universalPedigreeImporter.ts`, `src/engine/codecs/archiveAndCsvUtils.ts`, `src/domain/importers/registry.ts`, `src/domain/pedigreeCalculator.ts`, `src/domain/dataHealthCheck.ts`, `src/components/ExternalImporterPanel.tsx`, `src/components/external-importer/useExternalImporterBindings.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -160,7 +160,7 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-015: 5-Tier Device Capability Detection & Adaptive Memory Cautions
 
 Why:        Detect constrained mobile devices early, warn users appropriately by hardware tier, and keep Tier 1–2 cautions impossible to accidentally hide permanently.
-Changed:    `src/domain/deviceCapability.ts`, `src/storage/deviceCapabilityDetector.ts`, `src/components/DeviceCapabilityCard.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/App.tsx`, `src/domain/__tests__/deviceCapability.test.ts`
+Changed:    `src/domain/deviceCapability.ts`, `src/storage/deviceCapabilityDetector.ts`, `src/components/DeviceCapabilityCard.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/external-importer/useExternalImporterBindings.tsx`, `src/App.tsx`, `src/domain/__tests__/deviceCapability.test.ts`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -174,7 +174,7 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-017: On-Demand Full-Resolution Photo Hydration & Off-Thread `.ZIP`/Import Worker
 
 Why:        Eliminate heavy base64 photo retention and UI-thread freezes during large `.ZIP` backups and external pedigree imports on mobile devices.
-Changed:    `src/storage/photoHydration.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/archiveAndImport.worker.ts`, `src/storage/offThreadWorkerClient.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/AnimalPhotoGallery.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/storage/__tests__/photoHydrationAndWorker.test.ts`
+Changed:    `src/storage/photoHydration.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/archiveAndImport.worker.ts`, `src/storage/offThreadWorkerClient.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/AnimalPhotoGallery.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/external-importer/useExternalImporterBindings.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/storage/__tests__/photoHydrationAndWorker.test.ts`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -202,7 +202,7 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-021: ARIA Combobox Navigation, Reports/Settings Shortcuts, Focus Polish & rAF Observer Optimization
 
 Why:        Restore and strengthen keyboard shortcuts, tab stops, ARIA combobox navigation, and focus indicators while cleaning up minor export and DOM observer inefficiencies.
-Changed:    `src/utils/comboboxNav.ts`, `src/utils/__tests__/comboboxNav.test.ts`, `src/components/CarrierTraitCombobox.tsx`, `src/components/SearchableParentPicker.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/App.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/AnimalPhotoGallery.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/SpeciesMemoScreen.tsx`, `src/domain/syncAndExports.ts`
+Changed:    `src/utils/comboboxNav.ts`, `src/utils/__tests__/comboboxNav.test.ts`, `src/components/CarrierTraitCombobox.tsx`, `src/components/SearchableParentPicker.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/external-importer/useExternalImporterBindings.tsx`, `src/App.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/HomeSpeciesScreen.tsx`, `src/components/AnimalPhotoGallery.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/SpeciesMemoScreen.tsx`, `src/domain/syncAndExports.ts`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -272,7 +272,7 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-031: Interactive CSV Column Mapper, Starter Template & Unlinked Parent Preview
 
 Why:        Provide a one-click Starter CSV Template download, interactive column-mapping preview for spreadsheets, and pre-import highlighting for unresolved Sire/Dam links on non-HerdBoss CSV imports.
-Changed:    `src/domain/importers/importerTypes.ts`, `src/domain/importers/csvStarterTemplate.ts`, `src/domain/importers/csvColumnMapper.ts`, `src/domain/importers/universalPedigreeImporter.ts`, `src/components/ExternalImporterPanel.tsx`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`
+Changed:    `src/domain/importers/importerTypes.ts`, `src/domain/importers/csvStarterTemplate.ts`, `src/domain/importers/csvColumnMapper.ts`, `src/domain/importers/universalPedigreeImporter.ts`, `src/components/ExternalImporterPanel.tsx`, `src/components/external-importer/useExternalImporterBindings.tsx`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -370,7 +370,7 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-045: Offline Photo Pedigree Scanning & Local OCR Importer
 
 Why:        Allow breeders to snap a photo or upload JPG/PNG/WebP/PDF scans of paper pedigrees completely offline, review/correct extracted ancestor names, ear tattoos, weights, and ARBA registration numbers across 3 generations, and stage them…
-Changed:    `src/domain/importers/pdfScanExtractor.ts`, `src/domain/importers/pedigreeOcrParser.ts`, `src/domain/__tests__/pedigreeOcrParser.test.ts`, `src/storage/pedigreeOcrScanner.ts`, `src/components/PedigreeOcrScannerPanel.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/ImportExportHubScreen.tsx`
+Changed:    `src/domain/importers/pdfScanExtractor.ts`, `src/domain/importers/pedigreeOcrParser.ts`, `src/domain/__tests__/pedigreeOcrParser.test.ts`, `src/storage/pedigreeOcrScanner.ts`, `src/components/PedigreeOcrScannerPanel.tsx`, `src/components/ExternalImporterPanel.tsx`, `src/components/external-importer/useExternalImporterBindings.tsx`, `src/components/ImportExportHubScreen.tsx`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -3634,8 +3634,8 @@ Why:        BreedingScreen was the second-largest remaining component in the dec
 Changed:    `src/components/breeding/PairingLoggerSection.tsx`, `src/components/breeding/GeneticsBreakdownSection.tsx`, `src/components/breeding/BreedingLabsPanels.tsx`, `src/components/breeding/BreedingLedgerSection.tsx`, `src/components/breeding/LitterOutcomeModal.tsx`, `src/components/breeding/useBreedingBindings.tsx`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-608.json`, `src/domain/improvements/entries/imp-602.ts`, `src/domain/improvements/prose/imp-602.ts`
 Status:     active
 
-## 2026-12-03 — Saving A Species Calendar Code Another Species Owns Keeps The Code It Had
-Id:         IMP-612
-Why:        A keeper tries a code on a second species, the page says it is taken, and their species loses the code it had — a silent setting loss with no error and no undo beyond re-typing the old code from memory.
-Changed:    `src/domain/calendarImportSettings.ts`, `src/domain/__tests__/calendarImportSettings.test.ts`, `src/domain/improvements/claims/IMP-612.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+## 2026-12-03 — The External Importer Panel Is A Composition Shell Over Named Sections
+Id:         IMP-609
+Why:        ExternalImporterPanel was the largest remaining panel in the decomposition row at 2,243 lines and already had comment-delimited regions for the staging tray, the preview, the column mapper, the conflict resolver and the diagnostics…
+Changed:    `src/components/external-importer/ExternalImporterHeader.tsx`, `src/components/external-importer/PlatformSpeciesSelector.tsx`, `src/components/external-importer/ArchiveStagingSection.tsx`, `src/components/external-importer/ImportPreviewSection.tsx`, `src/components/external-importer/ImportMappingSection.tsx`, `src/components/external-importer/ImportReviewSection.tsx`, `src/components/external-importer/ImportCommitSection.tsx`, `src/components/external-importer/useExternalImporterBindings.tsx`, `src/components/external-importer/externalImporterTypes.ts`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-609.json`, `src/domain/improvements/entries/imp-609.ts`, `src/domain/improvements/prose/imp-609.ts`
 Status:     active
