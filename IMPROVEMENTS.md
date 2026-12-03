@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (580)
+## Logged Improvements (581)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3674,4 +3674,10 @@ Status:     active
 Id:         IMP-616
 Why:        A guard that answers a question you did not ask, with advice that removes the guard, is more dangerous than one that says it cannot answer.
 Changed:    `scripts/lib/merge-integrity.ts`, `src/domain/__tests__/mergeIntegrityAudit.test.ts`, `src/domain/improvements/claims/IMP-616.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — A Non-ASCII Filename No Longer Hides Its Own Reverted Fix
+Id:         IMP-617
+Why:        A guard that cannot see a file because of how its name is spelled is worse than no guard: it reports a clean history it never actually read.
+Changed:    `scripts/lib/merge-integrity.ts`, `src/domain/__tests__/mergeIntegrityAudit.test.ts`, `src/domain/improvements/claims/IMP-617.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
 Status:     active

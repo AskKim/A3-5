@@ -4104,4 +4104,8 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The pair pins the diagnosis and its consequence: the message names the ancestry failure, and it states that no exemption is stale — which is the half whose absence produced the advice to delete live entries.',
   'IMP-616#src/domain/__tests__/mergeIntegrityAudit.test.ts#1':
     'The test name is the harm in one line: a ref older than the cutoff must not turn recorded exemptions into stale ones.',
+  'IMP-617#scripts/lib/merge-integrity.ts#1':
+    'The tokens pin the mechanism, not just the flag: every parsed listing asks for `-z` beside `--no-renames` and splits on the NUL, which is what keeps a path byte-exact end to end.',
+  'IMP-617#src/domain/__tests__/mergeIntegrityAudit.test.ts#1':
+    'The test name is the defect in one line: an accented filename must still show the fix its merge threw away.',
 };
