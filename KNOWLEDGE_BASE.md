@@ -113,17 +113,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1523 TypeScript/TSX/CSS files, 255,108 lines.
-- **Tests:** 400 test files, 101,752 lines, run by Vitest.
+- **Source files:** 1523 TypeScript/TSX/CSS files, 255,112 lines.
+- **Tests:** 400 test files, 101,772 lines, run by Vitest.
 - **Module split:** 1523 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1453 content-specific modules.
-- **npm scripts:** 77 declared in `package.json`.
+- **npm scripts:** 78 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/domain/` | 1170 | 113,559 |
 | `src/components/` | 139 | 78,201 |
 | `src/storage/` | 37 | 19,776 |
-| `src/hooks/` | 65 | 17,836 |
+| `src/hooks/` | 65 | 17,840 |
 | `src/engine/` | 37 | 11,978 |
 | `src/app/` | 37 | 4,008 |
 | `src/utils/` | 12 | 3,466 |
@@ -1021,11 +1021,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-77 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+78 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (43)**
+**Verification gates (44)**
 
 | Script | Command |
 | --- | --- |
@@ -1061,6 +1061,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:browser-floor` | `tsx scripts/verify-browser-floor.ts` |
 | `npm run verify:reflow` | `tsx scripts/verify-reflow.ts` |
 | `npm run verify:reflow-browser` | `tsx scripts/verify-reflow-browser.ts` |
+| `npm run verify:click-through` | `tsx scripts/click-through-browser.ts` |
 | `npm run verify:sweep-hygiene` | `tsx scripts/verify-sweep-hygiene.ts` |
 | `npm run verify:pages-publication` | `tsx scripts/verify-pages-publication.ts` |
 | `npm run verify:silent-catches` | `tsx scripts/verify-silent-catches.ts` |
@@ -1164,7 +1165,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@vitest/coverage-v8` | `^5.1.2` | 1 | V8 coverage provider behind `verify:coverage` and the coverage floors. |
 | `fake-indexeddb` | `^6.2.8` | 5 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
 | `jsdom` | `^31.0.1` | 0 | The DOM environment the component and hook suites run in. |
-| `playwright` | `^1.65.1` | 1 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
+| `playwright` | `^1.65.1` | 3 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 0 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |

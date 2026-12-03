@@ -2,6 +2,11 @@
   "cutoff": "8956134b191463a40d29ee4ec19a944d0ca254a6",
   "mustExist": [
     "docs/agent/BROWSER_GATES_ROOTLESS.md",
+    "docs/agent/CLICK_THROUGH_EVIDENCE.md",
+    "scripts/browser-harness.ts",
+    "scripts/click-through-browser.ts",
+    "prompts/preflight/uni/run/click-through.md",
+    "prompts/preflight/uni/run/read/click-through-readme.md",
     "src/app/devHmrClientStub.ts",
     "src/app/__tests__/devHmrClientStub.test.ts",
     "src/hooks/workspaceStore/deepLinkRouteNotice.ts",
