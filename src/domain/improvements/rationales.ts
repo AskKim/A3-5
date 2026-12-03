@@ -15,6 +15,10 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-588#src/domain/models.ts#1':
+    "An unreadable base date and a non-finite offset both mean there is no date here, so both answer '': the callers already branch on that, and clamping to zero would schedule the record for its anchor day instead.",
+  'IMP-588#src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts#1':
+    "The boundary is the contract: NaN, +Infinity and -Infinity all answer '' rather than a string that merely looks like a date, so a non-finite offset cannot reach storage disguised as a day.",
   'IMP-587#prompts/preflight/uni/scripts/preflight-log.mjs#1':
     "The plan is the sweep's read half: `trackOf` keeps the five release-track steps out of it, the retired set keeps a single-use step from being re-offered, and the branch+version key is the same one `sweepStatus` uses, so a plan can never disagree with the completeness verdict the release gate reads. `read_only` is the promise that makes re-reading it harmless mid-run.",
   'IMP-587#prompts/preflight/uni/scripts/sweep-status.mjs#1':
