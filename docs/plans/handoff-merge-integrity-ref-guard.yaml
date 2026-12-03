@@ -1,0 +1,14 @@
+goal: >-
+held_by: ca8c2a4
+  A rescan of the merge-integrity work landed at af3a2caf found that `analyzeMergeIntegrity` accepts any
+  string as `ref` and reports a clean pass over zero merges when it does not resolve, which is a silent
+  green from the gate that exists to catch silent losses. Name the unauditable ref instead, with a
+  failing test first, and land it with the sweep page stamped at the commit the finding was observed at.
+decisions:
+  - Widening the audit to files both sides changed stays an owner decision (measured: 219 keeps per sweep).
+  - mergeDeltaOperations' conflict rule and parseCsvNumber's lone-dot locale stay owner decisions, untouched.
+status:
+  - [DONE] scripts/lib/merge-integrity.ts | refuse to pass over an unresolvable ref
+  - [DONE] src/domain/__tests__/mergeIntegrityAudit.test.ts | red witness for the silent pass
+  - [DONE] docs/agent/SWEEP_ALREADY_RULED_OUT.md | stamp the rescan and the new already-ruled-out row
+verified: "Red first: the new case failed against af3a2caf's module with `expected '' to contain 'no-such-ref'` (empty notes for a bogus ref); after validating the ref it is 4/4 green, tsc is clean, and `npm run verify:merge-integrity` prints the unchanged PASS line."

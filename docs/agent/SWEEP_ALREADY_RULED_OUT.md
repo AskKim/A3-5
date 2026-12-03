@@ -432,6 +432,30 @@ on a chat-shaped label and `kind: 'chat'` on a slug, and refuses a non-string br
 `ca8c2a4` branch resolves while a mismatched one is refused; `touch`/`release --mine c123456` still
 refuse a plan held by `ca8c2a4` and `reconcile` rebuilds a clobbered `held_by` in one pass.
 
+### Rescan at `af3a2caf`: an unresolvable ref read as a clean pass
+
+The rescan walked the code the previous cycle changed (`scripts/lib/merge-integrity.ts` new,
+`scripts/verify-merge-integrity.ts` a thin CLI, IMP-585/IMP-613 invariant paths and rationale keys moved)
+and found one live defect, in the new seam itself.
+
+- **Found (`af3a2caf`, medium — silent green).** `analyzeMergeIntegrity({ root, ref, config })` took the
+  ref as a plain string and used `git rev-list --merges <ref> ^<cutoff>` without asking whether `<ref>`
+  resolves. Observed by execution in a throwaway repo: `ref: 'no-such-ref'` and a 40-hex id that is not an
+  object both returned `problems: []`, `notes: []` — the gate's own API reporting a clean audit over zero
+  merges. Before the extraction the script resolved its own ref with `rev-parse --verify <ref>^{commit}`
+  and could not reach this state; making the ref an input introduced it. The CLI is not exposed today
+  (it resolves HEAD before calling), so the blast radius is the API seam a test or future caller uses.
+- **Red witness.** A fourth case in `src/domain/__tests__/mergeIntegrityAudit.test.ts` builds the
+  revert-free repository and passes `ref: 'no-such-ref'`: it failed with
+  `AssertionError: expected '' to contain 'no-such-ref'` — empty notes, i.e. nothing to read.
+- **Fix (IMP-614).** The module now resolves the ref (`rev-parse --verify --quiet <ref>^{commit}`) before
+  leg 2 and pushes a named `SKIP — <ref> is not a commit in this clone, so no merge could be audited` note
+  when it does not, matching the shallow and missing-cutoff skips already there. 4/4 green, `tsc` clean,
+  and `npm run verify:merge-integrity` still prints the unchanged PASS line on this tree.
+- **Ruled out while there:** the legs' other `ok: false` paths were checked and are not silent passes of
+  this kind — a failed `git diff` in `notCarriedFrom` throws, `deletedPaths` returning empty is bounded by
+  the tree leg, and the cutoff is verified with `cat-file -e` before the range is used.
+
 ### Still open, and the next entry points
 
 Nothing below has been driven to a verdict yet; each is a candidate for one cycle, proved by running
