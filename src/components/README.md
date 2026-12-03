@@ -223,6 +223,23 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `development/MaintenanceWorkspace.tsx` | Workspace 4: the maintenance panel and the safeguarded destructive reset lab. |
 | `development/developmentTypes.ts` | The console's shared types: its own props, the live-handle snapshot and the browser-matrix row. |
 | `development/runtimeBrowserMatrix.ts` | The pure builder behind the fourteen-signal browser compatibility matrix. |
+| `hub/HubHeader.tsx` | The import/export hub's page header, quick route controls, telemetry strip and section jump bar. |
+| `hub/HubSyncPanel.tsx` | Hub section: pairing and provider controls, passphrase options, folder sync, the cloud circuit-breaker warning and both bulk-conflict controls. |
+| `hub/HubBackupPanel.tsx` | Hub section: the backup card, optional encryption, redundant full-system archives and the OPFS vault card. |
+| `hub/HubImportsPanel.tsx` | Hub section: native merge/replace/SQLite entries, the encrypted-archive prompt, dry-run inspector, external importers and the paper OCR scanner. |
+| `hub/useHubBackupActions.ts` | The hub's backup export handlers: timestamped JSON, records-only JSON, complete and photos-only ZIPs, raw SQLite dump, archive upload and the pending-restore commit. |
+| `hub/useHubImportActions.ts` | The hub's import and sync handlers: delta uploads, resumable directory sync and the exporter runner. |
+| `judge/JudgeHeader.tsx` | The notebook's header: back-to-hub and economics links, year filter, CSVs, annual report, re-enable banner, double-booking warning, KPI strip and tab bar. |
+| `judge/JudgeShowsTab.tsx` | The shows and bids table with its search, bid, contract and timeframe filters and quick bid/contract actions. |
+| `judge/JudgeContractsTab.tsx` | The contracts and pipeline table with its agreement preview and mark-signed/paid controls. |
+| `judge/JudgeExpensesTab.tsx` | The expenses and mileage table with its search, category filter and reimbursement toggle. |
+| `judge/JudgeClubsTab.tsx` | The club contacts table with its add control and empty state. |
+| `judge/JudgeAssignmentModal.tsx` | The show/bid editor: validation, money fields, delete confirmation and its dialog ref. |
+| `judge/JudgeClubModal.tsx` | The club-contact editor and its validation. |
+| `judge/JudgeExpenseModal.tsx` | The expense editor: amount parsing, reimbursable toggle and validation. |
+| `judge/JudgePrintPreviews.tsx` | The printable agreement and annual-summary previews. |
+| `judge/judgeNotebookTypes.ts` | The notebook's section union and three form states, types only. |
+| `judge/judgeStatusTone.ts` | The pure bid-status tint switch. |
 | `importExport/ExportersSection.tsx` | Hub section 03: the exporter grid and its category icons. |
 | `economics/ledgerDrafts.ts` | The economics ledger's draft types and pure record/form conversions. |
 | `economics/EconomicsHeaderBar.tsx` | The economics header bar and its four section tabs, with the per-section action cluster and the dismissable action notice. |

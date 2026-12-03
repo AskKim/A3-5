@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (559)
+## Logged Improvements (561)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -2611,7 +2611,7 @@ Status:     active
 ## 2026-12-01 — A Cancelled Folder Picker Says So Instead Of Looking Untouched
 Id:         IMP-419
 Why:        A button that does nothing when you dismiss its dialog is indistinguishable from a button that is broken, and the fix must not cry error at someone who simply changed their mind.…
-Changed:    `src/components/ImportExportHubScreen.tsx`
+Changed:    `src/components/hub/HubSyncPanel.tsx`, `src/components/hub/useHubImportActions.ts`
 Status:     active
 
 ## 2026-12-01 — A Current iPhone Is Not An Old Browser
@@ -3424,6 +3424,12 @@ Why:        A coverage ratchet that never states where it stops is just a standi
 Changed:    `src/storage/__tests__/pwaUpdateFinalSeams.test.ts`, `src/storage/__tests__/pwaUpdateRemainder.test.ts`, `src/components/__tests__/pwaInstallDialog.render.test.tsx`, `src/domain/__tests__/geneticsEngineFinalArms.test.ts`, `docs/agent/COVERAGE_DARK_LINES.md`, `vitest.config.ts`, `src/domain/improvements/claims/IMP-573.json`, `src/domain/improvements/entries/imp-573.ts`, `src/domain/improvements/prose/imp-573.ts`, `docs/plans/handoff-coverage-close.yaml`, `IMPROVEMENTS.md`, `PROMPT_CHANGES.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
+## 2026-12-02 — The Judge's Notebook Is A Composition Shell
+Id:         IMP-574
+Why:        Let someone change one judge-notebook panel — a filter, an editor field, a print preview — without scrolling through nearly three thousand lines that mix nine regions with the state they share.
+Changed:    `src/components/JudgeNotebookScreen.tsx`, `src/components/judge/JudgeHeader.tsx`, `src/components/judge/JudgeShowsTab.tsx`, `src/components/judge/JudgeContractsTab.tsx`, `src/components/judge/JudgeExpensesTab.tsx`, `src/components/judge/JudgeClubsTab.tsx`, `src/components/judge/JudgeAssignmentModal.tsx`, `src/components/judge/JudgeClubModal.tsx`, `src/components/judge/JudgeExpenseModal.tsx`, `src/components/judge/JudgePrintPreviews.tsx`, `src/components/judge/judgeNotebookTypes.ts`, `src/components/judge/judgeStatusTone.ts`, `src/components/README.md`
+Status:     active
+
 ## 2026-12-02 — A Metadata-Only Save Keeps The Tag And Receipt Photo Previews
 Id:         IMP-575
 Why:        A thumbnail is what the list renders; losing it turns every feed bag and receipt into a blank placeholder after an unrelated text edit, and the loss is invisible until the user scrolls that screen.
@@ -3542,6 +3548,12 @@ Status:     active
 Id:         IMP-594
 Why:        A slice picked by dark line count on the fresh f3898931 report, after excluding the boot-locked App.tsx and the AnimalEditorModal another chat owns.…
 Changed:    `src/components/__tests__/pedigreeScreenResiduals.render.test.tsx`, `src/components/__tests__/judgeNotebookScreenFlows.render.test.tsx`, `src/components/__tests__/benchScreenFlows.render.test.tsx`, `src/components/__tests__/speciesMemoScreenFlows.render.test.tsx`, `src/components/__tests__/speciesDashboardScreenFlows.render.test.tsx`, `src/components/__tests__/homeSpeciesScreenFlows.render.test.tsx`, `src/components/__tests__/breedingScreenResiduals.render.test.tsx`, `docs/plans/handoff-coverage-gaps-8.yaml`, `src/domain/improvements/claims/IMP-594.json`, `src/domain/improvements/entries/imp-594.ts`, `src/domain/improvements/prose/imp-594.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — A Calendar Can Be Read Back In, Matched By Species Code, And Reviewed Before Anything Is Written
+Id:         IMP-595
+Why:        The owner cannot fetch a Google key until the evening, so asked for the rest to be built now: assign a two-to-three letter code per species from the species page, read the calendar in, match what can be matched, and "maybe a modal is the…
+Changed:    `src/domain/calendarImportSettings.ts`, `src/domain/calendarImportMatching.ts`, `src/features/ics-calendar/icsReader.ts`, `src/components/CalendarImportModal.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/domain/models.ts`, `src/domain/workspaceBackupParsing.ts`, `src/storage/sqliteRowWriters.ts`, `src/storage/sqliteRowMappers.ts`, `src/domain/__tests__/calendarImportSettings.test.ts`, `src/domain/__tests__/calendarImportMatching.test.ts`, `src/features/ics-calendar/__tests__/icsReader.test.ts`, `src/components/__tests__/calendarImportModal.render.test.tsx`, `docs/plans/handoff-calendar-import.yaml`, `src/domain/improvements/claims/IMP-595.json`, `src/domain/improvements/entries/imp-595.ts`, `src/domain/improvements/prose/imp-595.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-03 — The Developer Console Is A Composition Shell Over Named Panels
