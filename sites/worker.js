@@ -6,9 +6,10 @@
  * Freebuff Sites entrypoint for The Free Pedigree Project.
  *
  * The whole application is a client-side React + Vite PWA (`src/`), so this Worker has exactly one
- * job: serve the build output. Every screen is a client route, so a navigation that matches no file
- * is answered with `index.html` — that is the SPA fallback, done here rather than left implicit so
- * the behaviour is the same in `wrangler dev` and on the platform.
+ * job: serve the build output. The landing page and the eleven prerendered screen shells are real
+ * files, so they come straight from `env.ASSETS`; a navigation that matches no file is answered
+ * with the build's own `404.html` at status 404, the same contract the service worker keeps, so an
+ * unknown path is never served the shell as a thin duplicate page at HTTP 200.
  *
  * The one deliberate exception is an asset-shaped miss (`/ocr/eng.traineddata.gz`, `/assets/x.js`).
  * Those are `fetch()` calls from the app, never navigations, and answering them with `index.html`
@@ -57,10 +58,11 @@ export default {
       return notFound(url.pathname);
     }
 
-    const index = await env.ASSETS.fetch(new URL('/', url).toString());
-    if (index.status !== 200) return notFound(url.pathname);
-    return new Response(index.body, {
-      status: 200,
+    const notFoundDoc = await env.ASSETS.fetch(new URL('/404.html', url).toString());
+    if (notFoundDoc.status !== 200) return notFound(url.pathname);
+    return new Response(notFoundDoc.body, {
+      status: 404,
+      statusText: 'Not Found',
       headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': HTML_CACHE_CONTROL },
     });
   },

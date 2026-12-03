@@ -1358,12 +1358,26 @@ export function mergeRestoredArchiveIntoSnapshot(
   restoredAnimalCount: number;
   restoredPhotoCount: number;
   restoredCareLogCount: number;
+  /** Records kept because their id already exists outside this archive (live edits win). */
+  skippedAnimalCount: number;
+  skippedPhotoCount: number;
+  skippedCareLogCount: number;
+  skippedConflictCount: number;
 } {
   const ts = nowIsoUtc();
   const animalMap = new Map<string, Animal>(current.animals.map((a) => [a.id, a]));
   let restoredAnimalCount = 0;
+  let skippedAnimalCount = 0;
+  const restoredAnimalIds = new Set<string>();
 
   for (const rawAnimal of bundle.animals) {
+    // Only the stripped stub this archive left behind may be replaced. A live animal that shares
+    // the id is newer than the bundle, so restoring must never revert it silently.
+    const existingAnimal = animalMap.get(rawAnimal.id);
+    if (existingAnimal && existingAnimal.offloadedArchiveKey !== bundle.archiveKey) {
+      skippedAnimalCount += 1;
+      continue;
+    }
     const restored: Animal = {
       ...rawAnimal,
       status: options.restoreToActiveStatus ? 'Active' : rawAnimal.status,
@@ -1374,6 +1388,7 @@ export function mergeRestoredArchiveIntoSnapshot(
     };
     // Ensure a missing species profile doesn't orphan the restored animal
     animalMap.set(restored.id, restored);
+    restoredAnimalIds.add(restored.id);
     restoredAnimalCount++;
   }
 
@@ -1381,14 +1396,25 @@ export function mergeRestoredArchiveIntoSnapshot(
     (current.animalPhotos ?? []).map((p) => [p.id, p])
   );
   let restoredPhotoCount = 0;
+  let skippedPhotoCount = 0;
   for (const p of bundle.animalPhotos) {
+    // Offloading removes a bundle's photos, so an id that still exists belongs to live data.
+    if (photoMap.has(p.id)) {
+      skippedPhotoCount += 1;
+      continue;
+    }
     photoMap.set(p.id, p);
     restoredPhotoCount++;
   }
 
   const logMap = new Map<string, CareLog>(current.careLogs.map((l) => [l.id, l]));
   let restoredCareLogCount = 0;
+  let skippedCareLogCount = 0;
   for (const l of bundle.careLogs) {
+    if (logMap.has(l.id)) {
+      skippedCareLogCount += 1;
+      continue;
+    }
     logMap.set(l.id, l);
     restoredCareLogCount++;
   }
@@ -1396,6 +1422,7 @@ export function mergeRestoredArchiveIntoSnapshot(
   // Reconcile speciesProfiles if an archived animal's species was previously deleted
   const nextSpecies = [...current.speciesProfiles];
   for (const a of bundle.animals) {
+    if (!restoredAnimalIds.has(a.id)) continue;
     if (!nextSpecies.some((sp) => isSameSpecies(sp.name, a.species))) {
       const preset = PREDEFINED_SPECIES_PRESETS.find((p) => isSameSpecies(p.name, a.species));
       if (preset) {
@@ -1420,5 +1447,9 @@ export function mergeRestoredArchiveIntoSnapshot(
     restoredAnimalCount,
     restoredPhotoCount,
     restoredCareLogCount,
+    skippedAnimalCount,
+    skippedPhotoCount,
+    skippedCareLogCount,
+    skippedConflictCount: skippedAnimalCount + skippedPhotoCount + skippedCareLogCount,
   };
 }

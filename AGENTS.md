@@ -80,19 +80,7 @@ To ensure long-term modularity, clean extraction, and test isolation, the codeba
 ## 4. Platform Capability Checks & Shell Fallback Behavior
 
 ### 4.1 Browser, Android WebView, Apple & Desktop Shells
-The application must execute reliably across diverse host environments:
-1. **Standard Modern Browsers (Chrome, Edge, Firefox, Safari):**
-   - Use standard Web APIs with robust capability sniffing (`@engine/bridge/*`).
-   - Primary storage: `SQLite WASM` backed by `OPFS` when available; fallback to `IndexedDB` (`IDB`) with transactional safety, quota recovery, and portable export/restore.
-   - File exports: Use Web Share API (`navigator.share`) when available, falling back to programmatic `Blob` downloads.
-2. **Android WebView Hybrid Shell (APK):**
-   - Detect native bridge via `window.AndroidBridge` / `window.pedigreeNative`.
-   - Native printing: Forward styled HTML to `PrintBridge.kt` for high-resolution offscreen rendering and system print spooling.
-   - Native backup vault: Replicate encrypted/binary snapshots to native app storage (`NativeBackupVault.kt`).
-   - Hardware back button: Intercept Android system back navigation via `BackNavigationBridge.kt`.
-3. **Apple (iOS / macOS) & Desktop Shells (Electron / Tauri):**
-   - Provide standard bridge abstractions (`@engine/bridge/*`) that native containers implement without modifying core application code.
-   - Adapt feature detection for desktop windowing, local filesystem permissions, and native menus.
+The application must execute reliably across diverse host environments, and reaches each one through capability sniffing in `@engine/bridge/*` — never a platform or user-agent check in feature code, and never a shell-specific import from `@features/*` or `@domain/*`. Browser storage (`SQLite WASM` on `OPFS`, falling back to `IndexedDB`), the Android bridge (`window.AndroidBridge` / `window.pedigreeNative`) and the Apple/desktop containers all implement that one contract. Bridge names, per-shell capabilities and desktop parity: [`docs/agent/PLATFORM_SHELLS.md`](docs/agent/PLATFORM_SHELLS.md).
 
 ### 4.2 iOS Native Bridge & Native SQLite Storage Routing Guardrail
 - **WebKit Evicts Storage:** iOS purges `IndexedDB`/`localStorage` after 7 unvisited days (`ITP`) and under memory or disk pressure, so a registry living only in WebKit storage is not durable there.
@@ -399,23 +387,19 @@ Topology table, sweep consequences and the blocked-check remedy format:
 
 Trigger: `receipts`, "use receipts", or "receipts on" in a prompt.
 
-The portable, project-agnostic copy is mirrored in `docs/RECEIPTS_SKILL.md`. That file is pasted into
-other agents' prompts outside this repo and is **not** published as an account skill; changes that
-apply to every project belong in the mirror, repo-specific refinements belong here.
+Purpose: the evidence behind an answer is collected before the answer is written, and reported at the
+top of the reply — so a compacted context is visible while the result is read. The portable text, with
+the three states and the compaction vocabulary, is mirrored in
+[`docs/RECEIPTS_SKILL.md`](docs/RECEIPTS_SKILL.md) (pasted into agents outside this repo, never
+published as an account skill): text that must hold in every project belongs there, repo-specific
+refinements belong here, and the two halves move together.
 
-Purpose: the evidence behind an answer is collected before the answer is written, and reported at
-the top of the reply — so a compacted context is visible while the result is read, not after it.
-
-- **Collect first.** Before answering, note the specific details the answer depends on — exact
-  strings, numbers, names, paths, versions, earlier decisions — each with where it was read.
-- **Not a gate. Non-blocking, always.** Receipts never stops a run, never asks permission, never
-  fails or abandons a mission, never refuses or narrows the work, and never changes the stopping
-  conditions of the prompt it arrives in. Inside a larger mission it adds one report and nothing
-  else: a missing detail is recorded as a gap and the work continues.
-- **Report first.** The block below opens the reply's results, immediately after the `STATUS:` line
-  and above every other word of the reply: the `ALIGNED` / `PLANS:` / `STATUS:` opener always stays
-  above it and §8's `Need from you:` line always stays below. A reply that needs no status lines
-  still leads with it. Once per reply, never repeated later:
+- **Collect first.** Note the exact strings, numbers, names, paths, versions and earlier decisions the
+  answer depends on, each with where it was read.
+- **Not a gate. Non-blocking, always.** It never stops a run, never asks permission, never fails or
+  narrows a mission, and never changes when the work is done: a missing detail is a recorded gap.
+- **Report first.** The block opens the reply's results, immediately after the `STATUS:` line and
+  above every other word, with §8's `Need from you:` line still last; once per reply, never repeated:
 
   ```
   RECEIPTS: direct | partial | reconstructed
@@ -425,12 +409,8 @@ the top of the reply — so a compacted context is visible while the result is r
   Impact: <none, or what the gap changes in this answer>
   ```
 
-- **Say only what is observable.** Where compaction cannot be detected, report `not observable
-  here` rather than guessing a status; a detail rebuilt from memory is marked, never passed off as
-  read.
-- **Warn early only when it matters.** If a mid-run gap would change the result, say so in one line
-  in that turn and keep going. A warning is a warning, never a stop.
-
-Omission is this rule's only real failure mode, and it is cosmetic: a mission's own gates and
-stopping conditions are untouched by it either way.
+- **Say only what is observable.** A detail rebuilt from memory is marked, never passed off as read;
+  where compaction cannot be detected, report `not observable here` rather than guessing a status.
+- **Warn early only when it matters.** A mid-run gap that would change the result gets one line in
+  that turn, and the work continues. A warning is a warning, never a stop.
 

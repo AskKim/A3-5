@@ -56,10 +56,12 @@ render is stale.
 - [`agent/SANDBOX_GIT_REFS.md`](./agent/SANDBOX_GIT_REFS.md) — why a restored workspace has no `origin/main` and the one fetch that rebuilds it (temporary).
 - [`agent/FULL_SWEEP_PHASES.md`](./agent/FULL_SWEEP_PHASES.md) — the repo-inventory and live-environment tables behind the full sweep.
 - [`agent/IOS_STORAGE_ROUTING.md`](./agent/IOS_STORAGE_ROUTING.md) — WebKit eviction, the native-SQLite bridge route and desktop parity.
+- [`agent/PLATFORM_SHELLS.md`](./agent/PLATFORM_SHELLS.md) — the browser, Android WebView, Apple and desktop shells and the `@engine/bridge/*` contract each one implements.
 - [`agent/CLICK_THROUGH_EVIDENCE.md`](./agent/CLICK_THROUGH_EVIDENCE.md) — the observed click-through run, the throwaway library prefix and the blocked-browser contract.
 - [`agent/SILENT_CATCH_REASONS.md`](./agent/SILENT_CATCH_REASONS.md) — the durable classification of silent `catch` clauses.
 - [`agent/COVERAGE_DARK_LINES.md`](./agent/COVERAGE_DARK_LINES.md) — which coverage dark lines are closed by tests and which are unreachable by design, with the reason.
 - [`agent/SWEEP_ALREADY_RULED_OUT.md`](./agent/SWEEP_ALREADY_RULED_OUT.md) — the sweep campaign's handoff: the project and the state it was verified in, every fix and rule-out with its evidence, what is retired, and the next entry points.
+- [`agent/REMAINING_WORK_HANDOFF.md`](./agent/REMAINING_WORK_HANDOFF.md) — the queue index: every open plan item grouped by hold state, with the next action, files, commands, acceptance and blocker for each, the ledger corrections, and the owner-only decisions.
 
 ### Contracts
 

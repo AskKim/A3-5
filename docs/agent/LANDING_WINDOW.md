@@ -43,6 +43,19 @@ a caller that never passes the flag — a hosted push that runs no local hook �
 `--require-tip <sha>` pins a different one deliberately, and `npm run pre-merge:check -- --merged --require-tip
 "$(git rev-parse FETCH_HEAD)"` is the by-hand form of what the hook does.
 
+## What the hosted push actually runs
+
+The hosted push path runs this repository's own check, so the window covers it: it prints, verbatim,
+the two lines only `scripts/pre-merge-check.ts` writes —
+`[pre-merge] rebuilt the derived ledgers, module list, knowledge base and rules receipt in the merged tree`
+(line 361) and `[pre-merge] checking HEAD merged with FETCH_HEAD <sha> "<subject>" — N commit(s) ahead
+of HEAD, M local commit(s) to land` (line 370) — followed by one `PASS <gate>` line per gate in the
+`verify:gates` chain. That is `pre-merge:check --merged`: a throwaway worktree at `HEAD`, the fetched
+tip merged in with hooks off, the renders rebuilt, then the gates. Because `--merged` pins the fetched
+tip by default, the same run also re-reads the tip at the end, so a chat that lands mid-run makes the
+hosted push fail with the `origin/main moved while these gates ran` line instead of landing a stale
+green.
+
 ## With required checks on `main` (from 2026-12-03)
 
 Ruleset `Main` requires two checks — `Preflight CI` and `Validate Workflows, Protected Folders &

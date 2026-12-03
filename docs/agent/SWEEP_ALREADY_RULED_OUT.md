@@ -59,7 +59,7 @@ that tree in the same cycle. A later tip invalidates the numbers, not the comman
 | Check | Command | Result |
 | --- | --- | --- |
 | Types and invariant gates | `npm run verify:gates` | PASS — `verify:sweep-parity` counts 36 chained gates and every one is green |
-| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 457 test files green under the unchanged floors. The figures are per commit and are quoted with the commit they were read at: at `5dbd7e65`, 88.72% statements (45,726/51,534), 77.15% branches (38,460/49,846), 83.57% functions (8,983/10,749), 90.58% lines (42,346/46,746). A later landing adds a file and moves them; re-run rather than reuse the row |
+| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 457 test files green under the unchanged floors. The figures are per commit and are quoted with the commit they were read at: at `3e9cc84d` (this cycle's rescan landing), 88.73% statements (45,742/51,551), 77.16% branches (38,472/49,858), 83.57% functions (8,983/10,749), 90.59% lines (42,361/46,761); the cycle before read 88.72% at `5dbd7e65`. A later landing adds a file and moves them; re-run rather than reuse the row |
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
 | Chunk graph | `npm run verify:chunks` (after `build`) | PASS — no new circular chunk import, every bundle budget held |
 | Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 151/151 precache entries, 120/120 chunks; the OCR payload stays out of the release build and a stub replaces its code |
@@ -78,6 +78,18 @@ followed by eleven sibling landings, and the next run found `releaseReadiness` r
 split had moved the file its pin names — every gate had stayed green throughout, since none of them
 runs the suite. The rule the next cycle inherits: run the whole set at the tip you are reporting on,
 quote the commit with the numbers, and treat a green run older than the tip as unmeasured.
+
+**Measuring at the tip costs a race.** With several chats landing at once, a four-minute suite run saw
+`origin/main` advance by 19 commits (`b8b76ad1`→`d8da45cd`), then 7, then 22. What such a run still
+proves, stated exactly: the suite was green at the commit it started on (`206001f2`: 457 files;
+88.73% statements 45,727/51,534, 77.15% branches 38,461/49,846, 83.57% functions 8,983/10,749, 90.58%
+lines 42,346/46,746); every later commit was inspected with
+`git diff --name-only 206001f2 origin/main`, and none touched engine, feature or component code — they
+were improvement entries, ledger renders, plans and reports; and the tests those entries feed
+(`improvementRegistry`, `registryBudget`, `ledgerContract`, `releaseReadiness`,
+`modularLayerArchitecture`, 56 tests) were re-run on the newest tip and passed. The whole non-suite
+set — `verify:gates`, `build`, `verify:chunks`, `verify:hidden-omission` — was run on that tip
+(`10a95f9c`) and was green. Quote all three parts together or the claim is thinner than it looks.
 
 ### Landed from this campaign
 
@@ -197,6 +209,98 @@ rendered app version into `src/components/settings-sync/SettingsOverviewPanel.ts
 `PEDIGREE_APP_CONFIG.metadata.appVersion` while every gate stayed green. The pin now follows the
 panel that draws the version, and the same test still refuses a typed `0.1.0-alpha` literal on both
 surfaces. Re-prove with `npx vitest run src/domain/__tests__/releaseReadiness.test.ts` (8 tests).
+
+### Rescan at `afbaf6e6`: the claim protocol's traceability rule was inert
+
+Observed on 2026-12-03 by calling the exported functions with `npx tsx` (no mocks), by running the
+`plans:claim` CLI, and by feeding a temporary plan+claim pair to `verify:plans`. Three parser holes
+and one settings bug were reproduced; the fixes are IMP-602 and IMP-603.
+
+1. **A chat could claim a plan under another chat's label (high).** `chatLabelFromBranch` demanded a
+   32-hex chat id, but every `freebuff/` branch here carries 24 —
+   `git ls-remote --heads origin | grep -o 'freebuff/[0-9a-f]*' | awk -F/ '{print length($2)}'`
+   answers `24` for every branch. The function therefore returned `undefined` for all of them, and
+   `scripts/plan-claim.ts` guards the label with `if (expected && expected !== mine)`: an undefined
+   expectation skips the guard. Measured: `npm run plans:claim -- claim --plan handoff-claim-parse-holes
+   --mine c123456` succeeded before the fix, and after it refuses with `--mine c123456 is not this
+   chat: freebuff/a8c2a4634c44ec436ce4f123 is ca8c2a4`. The pattern now accepts the 24-hex and the
+   older 32-hex spelling only; a 25-hex branch stays unrecognised.
+2. **A malformed claim crashed the gate (medium).** `parsePlanClaim({kind:'chat', branch: 5})` threw
+   `TypeError: branch?.match is not a function` out of `verify:plans` and `plans:claim` — a stack
+   trace where the parser contracts for a one-line reason, on a file any chat can write. It now
+   returns `claim branch is not a string`; the temporary pair was reported by `verify:plans` as
+   `claims/handoff-probe-tmp.json: claim branch is not a string` with no throw.
+3. **Two ways a hold could dodge the rule (low).** `{kind:'chat'}` with no branch was accepted with
+   nothing to trace its label to, and `{kind:'project', label:'c9361e0'}` was accepted although
+   `planLabelKind('c9361e0')` says `chat` — which also drops it from `verify:plans`'s legacy-label
+   report. Both refuse now. A claim with **no** `kind` still passes: it predates the rule, and the
+   live `handoff-calendar-import` hold on this tip is exactly that shape.
+4. **Clearing a species calendar code could silently do nothing (medium).** `speciesCodeFor` is
+   documented as case-insensitive because v1 backups store `rabbit` where the editor saves `Rabbit`,
+   but `withSpeciesCalendarCode` keyed only on the exact spelling: on a restored workspace, clearing
+   `Rabbit`'s field deleted a key that was not there and `{ rabbit: 'RAB' }` survived, so the keeper
+   cleared the code and the importer kept matching it. The writer now drops every spelling the reader
+   would match. Measured before/after at the domain level: `normalizeCalendarImportSettings({
+   speciesCodes: { rabbit: 'RAB' } })` + `withSpeciesCalendarCode(·, 'Rabbit', '')` left
+   `{ rabbit: 'RAB' }` and now yields `{}`.
+
+Re-prove all four with `npx vitest run src/domain/__tests__/planClaims.test.ts
+src/domain/__tests__/calendarImportSettings.test.ts` (50 tests) and `npm run verify:plans`.
+
+Ruled out at the same commit, by calling the functions rather than reading them:
+`normalizeSpeciesCalendarCode` maps `rab`, ` R.A.B ` → `RAB`, keeps `12`/`42`, and returns `''` for
+`A`, `AB1C`, `''`, `null`; `normalizeCalendarImportSettings` keeps the first species in sorted order
+when two claim one code (`{rabbit:'RAB', 'Rabbit ':'rab', goat:'GOA', goat2:'GOA'}` →
+`{goat:'GOA', rabbit:'RAB'}`) and falls back to `name`/`either` for unknown `identifierField` and
+`pairOrder`; `speciesClaimingCode` names the holder and ignores the species being re-saved.
+
+**A render committed apart from its source edit is stale by construction.** Measured this cycle: a
+claim-only commit carried a `KNOWLEDGE_BASE.md` rendered while `src/domain/planClaims.ts` still had
++20 uncommitted lines, and the pre-push check refused it (`the commits being landed carry stale
+renders: KNOWLEDGE_BASE.md`). A detached worktree at that commit re-rendered the same document and
+diffed `262,163` lines against `262,143` — the render was correct for the working tree and wrong for
+the commit. Rendering again in the working tree changed nothing; only committing the source edit with
+its render does. That is IMP-600's rule seen from the producing side, and it costs a full gate run
+per attempt when ignored.
+
+### Rescan at `8f7e84dc`: the claim rule's last door, and what re-proved clean
+
+Observed on 2026-12-03 by calling the exported functions with `npx tsx` and by driving the CLI against
+a throwaway plan in this tree, then deleted. One hole was found and fixed (IMP-604); everything else
+below was re-proved at the tip rather than assumed from the previous cycle.
+
+1. **A chat-shaped label escaped the trace rule when `kind` was left off (low).** IMP-602 put the
+   branch check inside `if (claim.kind === 'chat')`, and `kind` is optional: `parsePlanClaim({ plan,
+   label: 'c9361e0', claimedAt, heartbeatAt })` with no `kind` and no branch was accepted, and so was
+   the same claim naming `branch: 'main'`, a branch no chat owns. The shape of the label now decides:
+   any `c<six hex>` label must name a branch resolving to its own six hex, whatever `kind` says, while
+   a slug label keeps the leniency the two live legacy holds need. Red first (`expected [] to include
+   'chat-shaped'`), green after; `verify:plans` stays green on all three live claims.
+2. **The shared test fixture had never looked like a real claim.** Making the rule shape-driven broke
+   `planClaims.test.ts`'s module-level fixture, which built a chat label with no branch — a shape the
+   CLI never writes and no file on `main` has. The fixture now carries `freebuff/9361e0…`, and the
+   legacy-leniency case uses a slug label, which is what a pre-rule hold actually looks like.
+
+Re-proved clean at the same commit, by running it:
+
+- **Claim ownership and refusals.** `touch --mine c123456` and `release --mine c123456` on a plan held
+  by `ca8c2a4` both refuse with `is held by ca8c2a4 — pass --mine ca8c2a4 … or --force`; `release
+  --reason nonsense` refuses with the three allowed reasons; `reconcile` rebuilt a deliberately
+  clobbered `held_by: c999999` back to `ca8c2a4` from the claim file in one pass.
+- **All three live claims parse.** `calendar-import` and `20b18cc` are slug holds reported as
+  LEGACY-LABEL (by design), and `coverage-gaps-10` (`c41d21c`, branch
+  `freebuff/41d21ccbfb9ee80d0ea913e7`) resolves to its own label through the 24-hex branch.
+- **Calendar title grammar.** `RAB - bred Buck x Dam`, `Rabbit ×`, `RAB: …` and a tab-indented
+  double-space variant all parse to the same parts; `… Buck and Dam`, `RAB - kindled` and a title with
+  no code return `null` and stay `unparsed` rows; a quoted name keeps its quotes here and is normalized
+  later by `normalizeAnimalQueryKey`.
+- **Calendar matching.** With `Rabbit: RAB`, `Goat: GOA`: exact name, tattoo fallback (`412` → the
+  rabbit carrying it, even in name mode) and unique-word match (`Buck` → `Copper Creek Buck`) all
+  resolve; an archived animal is excluded and the row is `animal-unmatched`, not matched; `GOA` never
+  reaches a rabbit animal nor `RAB` a goat one. **Measurement trap:** `resolveOrder` swaps only on the
+  real `BiologicalSex` values `Male`/`Female`; a probe using `'male'`/`'female'` silently skips the
+  swap and looks like a bug. Re-run it with `Male`/`Female` and `Dam x Copper Creek Buck` resolves
+  `sire=Copper Creek Buck`, `dam=Dam`, `sexResolvedOrder: true`.
 
 ### Still open, and the next entry points
 

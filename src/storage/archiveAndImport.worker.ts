@@ -48,6 +48,8 @@ export interface OpfsTempZipBuildResult {
   animalCount: number;
   binderCount: number;
   totalImageBinaryBytes: number;
+  /** Photos whose image data could not be read; the export message names them. */
+  skippedPhotoCount: number;
 }
 
 export type ArchiveWorkerRequest = (
@@ -162,6 +164,7 @@ async function runStreamedZipInWorker(
           animalCount: staged.meta.animalCount,
           binderCount: staged.meta.binderCount,
           totalImageBinaryBytes: staged.meta.totalImageBinaryBytes,
+          skippedPhotoCount: staged.meta.skippedPhotoCount,
         },
         transfer: [],
       };
@@ -184,6 +187,7 @@ async function runStreamedZipInWorker(
       animalCount: meta.animalCount,
       binderCount: meta.binderCount,
       totalImageBinaryBytes: meta.totalImageBinaryBytes,
+      skippedPhotoCount: meta.skippedPhotoCount,
     },
     transfer: [bytes.buffer],
   };

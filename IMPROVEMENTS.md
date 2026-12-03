@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (564)
+## Logged Improvements (573)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -153,7 +153,7 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-014: Species Tattoo/Sex Conflict Guardrails, Override & Import Conflict Alerts
 
 Why:        Catch duplicate within-species IDs and parent sex mismatches, discourage accidental duplicate tattoos with an explicit override, never hard-block imports on conflicts, and let breeders locate or ignore soft warnings.
-Changed:    `src/domain/animalConflicts.ts`, `src/domain/dataHealthCheck.ts`, `src/components/AnimalEditorModal.tsx`, `src/components/BreedingScreen.tsx`, `src/components/HerdScreen.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/domain/__tests__/animalConflictsAndHealth.test.ts`
+Changed:    `src/domain/animalConflicts.ts`, `src/domain/dataHealthCheck.ts`, `src/components/AnimalEditorModal.tsx`, `src/components/breeding/PairingLoggerSection.tsx`, `src/components/breeding/GeneticsBreakdownSection.tsx`, `src/components/breeding/BreedingLabsPanels.tsx`, `src/components/breeding/BreedingLedgerSection.tsx`, `src/components/breeding/LitterOutcomeModal.tsx`, `src/components/breeding/useBreedingBindings.tsx`, `src/components/HerdScreen.tsx`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/domain/__tests__/animalConflictsAndHealth.test.ts`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -195,7 +195,7 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-020: Mobile Background Freeze Pause/Resume, Double-Submit Guards & Async Error Toast
 
 Why:        Prevent mid-batch IndexedDB corruption on iOS/Android background freeze, stop rapid-tap duplicate submits while holding unsaved form notes on write failures, and surface gentle non-blocking recovery toasts for uncaught async errors.
-Changed:    `src/storage/backgroundFreezeCoordinator.ts`, `src/storage/crashLogger.ts`, `src/storage/localSyncChannels.ts`, `src/utils/useAsyncSubmitLock.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/AsyncErrorToastHost.tsx`, `src/components/AnimalEditorModal.tsx`, `src/components/BreedingScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/SpeciesEditorModal.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/App.tsx`, `src/utils/__tests__/asyncSubmitLock.test.ts`, `src/storage/__tests__/backgroundFreezeAndToast.test.ts`
+Changed:    `src/storage/backgroundFreezeCoordinator.ts`, `src/storage/crashLogger.ts`, `src/storage/localSyncChannels.ts`, `src/utils/useAsyncSubmitLock.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/AsyncErrorToastHost.tsx`, `src/components/AnimalEditorModal.tsx`, `src/components/breeding/PairingLoggerSection.tsx`, `src/components/breeding/GeneticsBreakdownSection.tsx`, `src/components/breeding/BreedingLabsPanels.tsx`, `src/components/breeding/BreedingLedgerSection.tsx`, `src/components/breeding/LitterOutcomeModal.tsx`, `src/components/breeding/useBreedingBindings.tsx`, `src/components/HerdScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/components/SpeciesEditorModal.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/components/DiagnosticsAndSupportPanel.tsx`, `src/App.tsx`, `src/utils/__tests__/asyncSubmitLock.test.ts`, `src/storage/__tests__/backgroundFreezeAndToast.test.ts`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -244,7 +244,7 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-027: True Lazy 2–3 Gen SQLite/OPFS Pedigree Fetching & ES2018 Windowed List Virtualization
 
 Why:        Reduce mobile RAM and DOM overhead by fetching Gen 4+ / archived pedigree ancestors lazily from SQLite/OPFS and virtualizing large Breeding, Herd, and Reports lists.
-Changed:    `src/utils/useVirtualWindow.ts`, `src/utils/__tests__/virtualWindow.test.ts`, `src/storage/storageAdapter.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/__tests__/pedigreeLazyFetch.test.ts`, `src/domain/pedigreeCalculator.ts`, `src/domain/__tests__/pedigreeCalculator.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/BreedingScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/ReportsScreen.tsx`
+Changed:    `src/utils/useVirtualWindow.ts`, `src/utils/__tests__/virtualWindow.test.ts`, `src/storage/storageAdapter.ts`, `src/storage/webSqliteAdapter.ts`, `src/storage/__tests__/pedigreeLazyFetch.test.ts`, `src/domain/pedigreeCalculator.ts`, `src/domain/__tests__/pedigreeCalculator.test.ts`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/breeding/PairingLoggerSection.tsx`, `src/components/breeding/GeneticsBreakdownSection.tsx`, `src/components/breeding/BreedingLabsPanels.tsx`, `src/components/breeding/BreedingLedgerSection.tsx`, `src/components/breeding/LitterOutcomeModal.tsx`, `src/components/breeding/useBreedingBindings.tsx`, `src/components/HerdScreen.tsx`, `src/components/ReportsScreen.tsx`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -258,7 +258,7 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-029: Breeding Lab & Master Task List Refinements (Post-Birth Recalculation, Quick Checkoffs & Breed Overrides)
 
 Why:        Recalculate post-birth tasks to the actual birth date when births arrive early or late, support one-click Palpation/Birth Check checkoffs with automatic Missed task cleanup, and allow optional per-breed gestation/weaning/milestone…
-Changed:    `src/domain/models.ts`, `src/domain/taskMaster.ts`, `src/domain/__tests__/taskMaster.test.ts`, `src/storage/webSqliteAdapter.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/components/SpeciesEditorModal.tsx`, `src/components/BreedingScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`
+Changed:    `src/domain/models.ts`, `src/domain/taskMaster.ts`, `src/domain/__tests__/taskMaster.test.ts`, `src/storage/webSqliteAdapter.ts`, `src/domain/syncAndExports.ts`, `src/domain/syncOutbox.ts`, `src/hooks/useWorkspaceStore.ts`, `src/App.tsx`, `src/components/SpeciesEditorModal.tsx`, `src/components/breeding/PairingLoggerSection.tsx`, `src/components/breeding/GeneticsBreakdownSection.tsx`, `src/components/breeding/BreedingLabsPanels.tsx`, `src/components/breeding/BreedingLedgerSection.tsx`, `src/components/breeding/LitterOutcomeModal.tsx`, `src/components/breeding/useBreedingBindings.tsx`, `src/components/SpeciesDashboardScreen.tsx`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -314,14 +314,14 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-037: Side-by-Side Multi-Candidate Pairing Comparison Matrix (Breeding Lab)
 
 Why:        Compare one dam against multiple candidate sires (or vice versa) in a single Breeding Lab table showing COI %, shared bottleneck ancestors, carrier risk flags, and predicted coat varieties side by side.
-Changed:    `src/domain/pairingMatrix.ts`, `src/domain/__tests__/pairingMatrix.test.ts`, `src/components/PairingComparisonMatrix.tsx`, `src/components/BreedingScreen.tsx`
+Changed:    `src/domain/pairingMatrix.ts`, `src/domain/__tests__/pairingMatrix.test.ts`, `src/components/PairingComparisonMatrix.tsx`, `src/components/breeding/PairingLoggerSection.tsx`, `src/components/breeding/GeneticsBreakdownSection.tsx`, `src/components/breeding/BreedingLabsPanels.tsx`, `src/components/breeding/BreedingLedgerSection.tsx`, `src/components/breeding/LitterOutcomeModal.tsx`, `src/components/breeding/useBreedingBindings.tsx`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
 ### IMP-038: Color-Coded Allele Provenance, Unique-Ancestor Dimming & ARBA Registration Flags
 
 Why:        Color-code alleles by inheritance provenance (sire vs. dam vs. offspring vs. manual), dim unique non-convergent ancestors on pedigree trees to highlight linebred convergence, and flag Gen 0–3 pedigree nodes in red when missing ARBA…
-Changed:    `src/domain/geneticsEngine.ts`, `src/domain/pedigreeAnalysis.ts`, `src/domain/__tests__/pedigreeAnalysis.test.ts`, `src/components/ColoredGenotypeDisplay.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/BreedingScreen.tsx`
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/pedigreeAnalysis.ts`, `src/domain/__tests__/pedigreeAnalysis.test.ts`, `src/components/ColoredGenotypeDisplay.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/HerdScreen.tsx`, `src/components/breeding/GeneticsBreakdownSection.tsx`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -349,14 +349,14 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-042: Genetic Variety / Coat Explorer Sandbox (What-If Playground in Breeding Lab)
 
 Why:        Let breeders experiment with hypothetical loci combinations and What-If crosses inside Breeding Lab and see predicted coat varieties, hidden carriers, and alerts without creating temporary animal records first.
-Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngine.test.ts`, `src/components/CoatExplorerSandbox.tsx`, `src/components/BreedingScreen.tsx`
+Changed:    `src/domain/geneticsEngine.ts`, `src/domain/__tests__/geneticsEngine.test.ts`, `src/components/CoatExplorerSandbox.tsx`, `src/components/breeding/BreedingLabsPanels.tsx`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
 ### IMP-043: Rate of Gain, Comparative Weight Charts & Litter Survival Curves
 
 Why:        Track kit/offspring survival rate per dam and sire, chart litter weight-gain milestones across seasons, and compare multi-animal Rate of Gain curves on an age-in-days axis with native target/goal overlays.
-Changed:    `src/domain/models.ts`, `src/domain/growthAnalytics.ts`, `src/domain/__tests__/growthAnalytics.test.ts`, `src/domain/syncAndExports.ts`, `src/domain/reportCatalog.ts`, `src/domain/reportGenerators.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/GrowthAndSurvivalLab.tsx`, `src/components/BreedingScreen.tsx`, `src/components/HerdScreen.tsx`, `src/App.tsx`
+Changed:    `src/domain/models.ts`, `src/domain/growthAnalytics.ts`, `src/domain/__tests__/growthAnalytics.test.ts`, `src/domain/syncAndExports.ts`, `src/domain/reportCatalog.ts`, `src/domain/reportGenerators.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/GrowthAndSurvivalLab.tsx`, `src/components/breeding/BreedingLabsPanels.tsx`, `src/components/HerdScreen.tsx`, `src/App.tsx`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -405,7 +405,7 @@ The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJso
 ### IMP-050: Alternative Certificates, Show Entry/Remark Cards & IAGARB Wool/Fiber Tracking
 
 Why:        Support alternative companion birth/breeding certificates, printable/emailable show documents directly from show rosters, family portrait & IAGARB Angora pedigree templates, and wool/fiber harvest logging.
-Changed:    `src/domain/models.ts`, `src/domain/woolFiber.ts`, `src/domain/alternativeCertificates.ts`, `src/domain/showDocuments.ts`, `src/domain/pedigreePrintStyles.ts`, `src/domain/syncAndExports.ts`, `src/domain/pdfExporter.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/PrintPreviewModal.tsx`, `src/components/WoolHarvestPanel.tsx`, `src/components/HerdScreen.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/BreedingScreen.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/App.tsx`, `src/domain/__tests__/woolFiber.test.ts`, `src/domain/__tests__/alternativeCertificates.test.ts`, `src/domain/__tests__/showDocuments.test.ts`
+Changed:    `src/domain/models.ts`, `src/domain/woolFiber.ts`, `src/domain/alternativeCertificates.ts`, `src/domain/showDocuments.ts`, `src/domain/pedigreePrintStyles.ts`, `src/domain/syncAndExports.ts`, `src/domain/pdfExporter.ts`, `src/storage/webSqliteAdapter.ts`, `src/hooks/useWorkspaceStore.ts`, `src/components/PrintPreviewModal.tsx`, `src/components/WoolHarvestPanel.tsx`, `src/components/HerdScreen.tsx`, `src/components/PedigreeScreen.tsx`, `src/components/breeding/BreedingLedgerSection.tsx`, `src/components/SpeciesDashboardScreen.tsx`, `src/App.tsx`, `src/domain/__tests__/woolFiber.test.ts`, `src/domain/__tests__/alternativeCertificates.test.ts`, `src/domain/__tests__/showDocuments.test.ts`
 Status:     active
 The restoration steps stay in the recovery bundle (`buildImprovementsRecoveryJson`).
 
@@ -946,7 +946,7 @@ Status:     active
 ## 2026-11-28 — Checksum-Level Restore Verification
 Id:         IMP-128
 Why:        Restores verified only row counts, so a backup that landed the right number of animals with the wrong field values passed verification and silently overwrote the barn.
-Changed:    `src/domain/snapshotChecksum.ts`, `src/domain/__tests__/snapshotChecksum.test.ts`, `src/hooks/workspaceStore/restoreOrchestrator.ts`, `src/hooks/workspaceStore/useOpfsVaultActions.ts`, `src/hooks/workspaceStore/useRollingBackupActions.ts`, `src/hooks/__tests__/restoreOrchestrator.test.ts`
+Changed:    `src/domain/snapshotChecksum.ts`, `src/domain/__tests__/snapshotChecksum.test.ts`, `src/hooks/workspaceStore/restoreOrchestrator.ts`, `src/hooks/workspaceStore/useOpfsVaultActions.ts`, `src/hooks/workspaceStore/useRollingBackupActions.ts`, `src/hooks/__tests__/restoreOrchestrator.test.ts`, `src/storage/__tests__/settingsRoundTripChecksum.test.ts`
 Status:     active
 
 ## 2026-11-28 — Prompt Changelog Wires Up Like the Improvements Ledger
@@ -3517,7 +3517,7 @@ Status:     active
 ## 2026-12-03 — CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote
 Id:         IMP-589
 Why:        A thousand-fold weight error and a silently truncated row are both invisible in the imported table: the herd looks complete and the numbers look plausible, and only a person who already knows the animal notices.
-Changed:    `src/features/csv-importer/csvParser.ts`, `src/engine/codecs/archiveAndCsvUtils.ts`, `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`, `src/domain/improvements/claims/IMP-589.json`, `src/domain/improvements/entries/imp-589.ts`, `src/domain/improvements/prose/imp-589.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Changed:    `src/features/csv-importer/csvParser.ts`, `src/engine/codecs/archiveAndCsvUtils.ts`, `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`, `src/domain/importers/csvColumnMapper.ts`, `src/domain/importers/importerTypes.ts`, `src/domain/importers/universalPedigreeImporter.ts`, `src/domain/models.ts`, `src/domain/__tests__/csvSelfExportRoundTrip.test.ts`, `src/domain/__tests__/postGitMergeHook.test.ts`, `src/domain/improvements/claims/IMP-589.json`, `src/domain/improvements/entries/imp-589.ts`, `src/domain/improvements/prose/imp-589.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
 ## 2026-12-03 — Cloud Quota Errors Are Quota Phrases And Peer Messages Must Speak A Known Version
@@ -3574,8 +3574,62 @@ Why:        A slice picked by dark line count on the fresh 52423227 report, afte
 Changed:    `src/domain/__tests__/universalPedigreeImporterFlows.test.ts`, `src/engine/__tests__/archiveAndCsvUtilsBranches.test.ts`, `src/hooks/__tests__/useBreedingResiduals.test.ts`, `src/storage/__tests__/localSyncChannelsBranches.test.ts`, `src/engine/__tests__/platformBridgeBranches.test.ts`, `src/storage/__tests__/vetDocsFolderBranches.test.ts`, `src/storage/__tests__/crashLoggerBranches.test.ts`, `src/domain/__tests__/backupArchiveBranches.test.ts`, `docs/plans/handoff-coverage-gaps-9.yaml`, `src/domain/improvements/claims/IMP-598.json`, `src/domain/improvements/entries/imp-598.ts`, `src/domain/improvements/prose/imp-598.ts`, `IMPROVEMENTS.md`
 Status:     active
 
+## 2026-12-03 — The Shell, Share Inbox, Vault Reader And LAN Pairing Bound What They Accept
+Id:         IMP-599
+Why:        The previous security runs had read the native bridge, the Markdown renderer and the P2P codec, and left one finding open because it needed a product decision.…
+Changed:    `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/IncomingFileBridge.kt`, `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/MainActivity.kt`, `src/domain/shareTargetIntake.ts`, `src/sw.ts`, `src/features/backup-vault/portableVault.ts`, `src/features/backup-vault/__tests__/portableVaultCaps.test.ts`, `src/domain/p2pSyncProtocol.ts`, `src/components/SchedulerGantt.tsx`, `src/domain/__tests__/p2pPairingSas.test.ts`, `src/components/__tests__/schedulerGanttLan.render.test.tsx`, `src/domain/__tests__/shareTargetIntake.test.ts`, `src/__tests__/serviceWorker.test.ts`, `src/app/ports/__tests__/incomingFilePort.test.ts`, `docs/plans/handoff-security-followup.yaml`, `prompts/preflight/uni/reports/security-audit-deep.md`, `src/domain/improvements/claims/IMP-599.json`, `src/domain/improvements/entries/imp-599.ts`, `src/domain/improvements/prose/imp-599.ts`, `IMPROVEMENTS.md`
+Status:     active
+
 ## 2026-12-03 — The Pre-Merge Check Refuses A Tree Whose Committed Renders Are Stale
 Id:         IMP-600
 Why:        A chat merges `main`, sees every check pass, pushes, and the next chat opens to a red tip it did not cause — the failure looks like the merge broke it, so every chat after it pays a repair run and the ledger records the repair under the…
 Changed:    `scripts/pre-merge-check.ts`, `scripts/post-git-merge.sh`, `src/domain/__tests__/postGitMergeHook.test.ts`, `src/domain/improvements/claims/IMP-600.json`, `src/domain/improvements/entries/imp-599.ts`, `src/domain/improvements/prose/imp-599.ts`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — The Client CRM Screen Is A Composition Shell Over Named Panels
+Id:         IMP-601
+Why:        The decomposition row listed ClientCrmScreen as the largest remaining component at 2,669 lines. Its regions were already delimited by comments and by a tab switch, its dialogs each had their own boolean and lock, and every handler stayed…
+Changed:    `src/components/ClientCrmScreen.tsx`, `src/components/client-crm/ClientCrmHeader.tsx`, `src/components/client-crm/CrmWorkspace.tsx`, `src/components/client-crm/ReservationsTab.tsx`, `src/components/client-crm/WaitlistTab.tsx`, `src/components/client-crm/ClientsTab.tsx`, `src/components/client-crm/ClientFormDialog.tsx`, `src/components/client-crm/WaitlistFormDialog.tsx`, `src/components/client-crm/ReservationFormDialog.tsx`, `src/components/client-crm/PaymentDialog.tsx`, `src/components/client-crm/CompleteSaleDialog.tsx`, `src/components/client-crm/crmSelectors.ts`, `src/components/client-crm/crmTypes.ts`, `src/domain/improvements/claims/IMP-601.json`, `src/domain/improvements/entries/imp-601.ts`, `src/domain/improvements/prose/imp-601.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — A Plan Claim Is Traced To Its Branch Or Refused By Name
+Id:         IMP-602
+Why:        Two chats claim the same plan, or a chat claims one under a label that is not its own, and the gate that was written to stop that quietly agreed — so the next landing collided with work already in flight, and the repair landed under the…
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `src/domain/improvements/claims/IMP-602.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — Clearing A Species Calendar Code Reaches The Stored Spelling
+Id:         IMP-603
+Why:        A keeper who restores an old backup cannot clear or change a species calendar code: the field looks empty or changed, the save reports success, and the importer keeps matching the code the keeper just removed.
+Changed:    `src/domain/calendarImportSettings.ts`, `src/domain/__tests__/calendarImportSettings.test.ts`, `src/domain/improvements/claims/IMP-603.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — A Chat-Shaped Claim Label Is Traced To Its Branch Whatever Kind Says
+Id:         IMP-604
+Why:        A chat that wants a plan without being traced to its branch simply omits one optional field, and the gate agrees — so the hold that was supposed to map to exactly one branch maps to none, and the next collision is unexplained.
+Changed:    `src/domain/planClaims.ts`, `src/domain/__tests__/planClaims.test.ts`, `src/domain/improvements/claims/IMP-604.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
+Status:     active
+
+## 2026-12-03 — The Pipeline Refusals And The Persistence Layer Are Tested
+Id:         IMP-605
+Why:        A slice picked by dark line count on the fresh 5976cc60 report, after excluding the boot-locked App.tsx (147), AnimalEditorModal (140) which another chat is decomposing, and the screens `handoff-component-decomposition` still lists…
+Changed:    `src/domain/__tests__/universalPedigreeImporterResiduals.test.ts`, `src/engine/__tests__/archiveAndCsvUtilsRefusals.test.ts`, `src/domain/__tests__/backupArchiveGuards.test.ts`, `src/storage/__tests__/crashLoggerCorruptState.test.ts`, `src/storage/__tests__/crashLoggerPressure.test.ts`, `src/storage/__tests__/localSyncChannelsResiduals.test.ts`, `src/storage/__tests__/localSyncChannelsFolderPush.test.ts`, `src/engine/storage/__tests__/sqliteWasmStorageAdapterBranches.test.ts`, `src/utils/__tests__/canvasUtilsBranches.test.ts`, `src/utils/__tests__/useVirtualWindowBranches.test.ts`, `docs/plans/handoff-coverage-gaps-10.yaml`, `src/domain/improvements/claims/IMP-605.json`, `src/domain/improvements/entries/imp-605.ts`, `src/domain/improvements/prose/imp-605.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Feed Ledger Screen Is A Composition Shell Over Named Panels
+Id:         IMP-606
+Why:        The decomposition row listed FeedLedgerScreen as the largest remaining surface with its sections already delimited by comments and its tab guards, so splitting at those seams was the same shape as the console, settings, hub and judge…
+Changed:    `src/components/FeedLedgerScreen.tsx`, `src/components/feed-ledger/FeedLedgerHeader.tsx`, `src/components/feed-ledger/FeedLedgerInventoryTab.tsx`, `src/components/feed-ledger/FeedLedgerAllocationsTab.tsx`, `src/components/feed-ledger/FeedLedgerBiosecurityTab.tsx`, `src/components/feed-ledger/FeedLedgerBatchModal.tsx`, `src/components/feed-ledger/FeedLedgerTagPhotoLightbox.tsx`, `src/components/feed-ledger/feedLedgerTypes.ts`, `src/components/feed-ledger/useFeedLedgerBindings.tsx`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-606.json`, `src/domain/improvements/entries/imp-602.ts`, `src/domain/improvements/prose/imp-602.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Pedigree Screen Is A Composition Shell Over Named Chart Panels
+Id:         IMP-607
+Why:        The decomposition row listed PedigreeScreen as one of the last 2,000-line screens, and it was already delimited by comment-headed regions: controls, canvas, breadcrumb, offspring, founder analytics and the two modals.…
+Changed:    `src/components/PedigreeScreen.tsx`, `src/components/pedigree/pedigreeTypes.ts`, `src/components/pedigree/usePedigreeScreenBindings.tsx`, `src/components/pedigree/PedigreeControlsPanel.tsx`, `src/components/pedigree/PedigreeCanvas.tsx`, `src/components/pedigree/PedigreeBreadcrumb.tsx`, `src/components/pedigree/PedigreeOffspringStrip.tsx`, `src/components/pedigree/PedigreeFounderAnalytics.tsx`, `src/components/pedigree/PedigreeLinkParentDialog.tsx`, `src/components/pedigree/BlankTemplatePrintPreview.tsx`, `src/components/pedigree/PedigreeEmptyState.tsx`, `src/components/README.md`, `src/domain/improvements/claims/IMP-607.json`, `src/domain/improvements/entries/imp-602.ts`, `src/domain/improvements/prose/imp-602.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Breeding Screen Is A Composition Shell Over Named Panels
+Id:         IMP-608
+Why:        BreedingScreen was the second-largest remaining component in the decomposition row at 2,391 lines, and its markup was already split into five comment-delimited regions — the pairing logger, the genetics column, the sandbox panels, the…
+Changed:    `src/components/breeding/PairingLoggerSection.tsx`, `src/components/breeding/GeneticsBreakdownSection.tsx`, `src/components/breeding/BreedingLabsPanels.tsx`, `src/components/breeding/BreedingLedgerSection.tsx`, `src/components/breeding/LitterOutcomeModal.tsx`, `src/components/breeding/useBreedingBindings.tsx`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-608.json`, `src/domain/improvements/entries/imp-602.ts`, `src/domain/improvements/prose/imp-602.ts`
 Status:     active

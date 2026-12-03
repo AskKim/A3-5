@@ -198,6 +198,40 @@ describe('Byte round-trip without flush/close support', () => {
     const reExported = await exportPortableStorageBundle(target, 'ios:');
     expect(reExported.entries).toEqual(bundle.entries);
   });
+
+  it('restores the previous entries when a clearExisting restore fails part-way', async () => {
+    const source = new MemoryStorageAdapter();
+    await source.initialize();
+    await source.setItem('seed:text', 'restored text');
+    await source.setItem('seed:bin', new Uint8Array([1, 2, 3]));
+    const bundle = await exportPortableStorageBundle(source, 'seed:');
+
+    class FailingAdapter extends MemoryStorageAdapter {
+      private failed = false;
+      public override async setItem(key: string, value: string | Uint8Array): Promise<void> {
+        // Fail once, on the second bundle entry, so the first one is already written.
+        if (!this.failed && key === 'seed:text') {
+          this.failed = true;
+          throw new Error('disk full mid-restore');
+        }
+        return super.setItem(key, value);
+      }
+    }
+    const target = new FailingAdapter();
+    await target.initialize();
+    await target.setItem('existing:text', 'keep me');
+    await target.setItem('existing:bin', new Uint8Array([9, 9]));
+
+    await expect(
+      restorePortableStorageBundle(target, bundle, { clearExisting: true })
+    ).rejects.toThrow('disk full mid-restore');
+
+    // The destination is exactly as it was: both prior entries, no half-restored bundle.
+    expect(await target.getItem('existing:text')).toBe('keep me');
+    expect(await target.getItem('existing:bin')).toEqual(new Uint8Array([9, 9]));
+    expect(await target.getItem('seed:text')).toBe(null);
+    expect(await target.getItem('seed:bin')).toBe(null);
+  });
 });
 
 describe('SQLite batch failures roll back instead of half-applying', () => {

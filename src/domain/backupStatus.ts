@@ -204,11 +204,15 @@ export function evaluateBackupStatus(
     ? Math.max(0, (nowMs - exportMs) / (1000 * 60 * 60 * 24))
     : null;
 
-  const hasChangesSinceBackup = Boolean(
-    hasValidLastBackup &&
-      latestRecordUpdatedAt &&
-      latestRecordUpdatedAt > lastBackup!.exportedAtIso
-  );
+  // Timestamps are compared as instants, not strings: an imported record keeps its `+02:00`
+  // offset verbatim, and `T10:00:00+02:00` sorts after a later `T09:00:00Z` in plain string order.
+  const latestRecordMs = latestRecordUpdatedAt ? Date.parse(latestRecordUpdatedAt) : NaN;
+  const recordIsNewerThanExport = latestRecordUpdatedAt
+    ? Number.isFinite(latestRecordMs)
+      ? latestRecordMs > exportMs
+      : latestRecordUpdatedAt > lastBackup!.exportedAtIso
+    : false;
+  const hasChangesSinceBackup = Boolean(hasValidLastBackup && recordIsNewerThanExport);
 
   const lastExportLabel = hasValidLastBackup
     ? `${formatLocalDateTimeReadable(lastBackup!.exportedAtIso)} (.${lastBackup!.format.toUpperCase()})`
