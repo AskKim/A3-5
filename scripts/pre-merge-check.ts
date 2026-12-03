@@ -89,6 +89,12 @@ function git(argv: string[]): { status: number; output: string } {
   return { status: result.status ?? 1, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
 }
 
+/** The tip this run started from: what `--merged` verified, and what a landing must still be on. */
+const START_TIP = ((): string | undefined => {
+  const resolved = git(['rev-parse', '--verify', '--quiet', 'FETCH_HEAD^{commit}']);
+  return resolved.status === 0 ? resolved.output.trim() || undefined : undefined;
+})();
+
 function fail(code: number, message: string): never {
   process.stdout.write(`[pre-merge] FAIL — ${message}\n`);
   process.exit(code);
@@ -449,7 +455,10 @@ try {
   }
   // Re-fetch last, after the gates: a tip that moved while they ran means the tree they verified is
   // not the tree this push would land, which is why the hook passes `--require-tip`.
-  if (process.exitCode === 0 && REQUIRE_TIP !== undefined) {
+  // `--merged` is the pre-push path, so the window is its default: a caller that did not pin a tip
+  // gets the one it fetched, and a push that skips the local hook still cannot land a stale merge.
+  const pinnedTip = REQUIRE_TIP ?? (MERGED ? START_TIP : undefined);
+  if (process.exitCode === 0 && pinnedTip !== undefined) {
     const refetched = git(['fetch', '--quiet', 'origin', 'main']);
     if (refetched.status !== 0) {
       process.stdout.write(
@@ -458,9 +467,9 @@ try {
       process.exitCode = 2;
     } else {
       const tip = git(['rev-parse', '--verify', '--quiet', 'FETCH_HEAD^{commit}']).output.trim();
-      if (tip !== REQUIRE_TIP) {
+      if (tip !== pinnedTip) {
         process.stdout.write(
-          `[pre-merge] FAIL — origin/main moved while these gates ran (${REQUIRE_TIP.slice(0, 7)} → ${tip.slice(0, 7)}): another chat landed, so this tree is not the tree the push would land. Merge the new tip, re-run, and push again.\n`
+          `[pre-merge] FAIL — origin/main moved while these gates ran (${pinnedTip.slice(0, 7)} → ${tip.slice(0, 7)}): another chat landed, so this tree is not the tree the push would land. Merge the new tip, re-run, and push again.\n`
         );
         process.exitCode = 1;
       }
