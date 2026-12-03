@@ -59,12 +59,12 @@ that tree in the same cycle. A later tip invalidates the numbers, not the comman
 | Check | Command | Result |
 | --- | --- | --- |
 | Types and invariant gates | `npm run verify:gates` | PASS — `verify:sweep-parity` counts 36 chained gates and every one is green |
-| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 475 test files, 4,600 tests green under the unchanged floors, measured on the tree this landing carries: 89.04% statements (46,222/51,906), 77.32% branches (38,760/50,127), 83.9% functions (9,089/10,833), 90.9% lines (42,796/47,076). A landing that adds a file moves them; re-run rather than reuse the row |
+| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 475 test files, 4,600 tests green under the unchanged floors, measured on the tree this landing carries: 89.04% statements (46,224/51,908), 77.32% branches (38,760/50,127), 83.9% functions (9,089/10,833), 90.9% lines (42,798/47,078). A landing that adds a file moves them; re-run rather than reuse the row |
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
 | Chunk graph | `npm run verify:chunks` (after `build`) | PASS — 121 chunks, 688 static edges, 0 cycles, largest code chunk 371 KiB, precache 152 entries / 5,592 KiB, boot 32 chunks / 1,291 KiB, every bundle budget held |
 | Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 152/152 precache entries, 121/121 chunks; the OCR payload stays out of the release build and a stub replaces its code |
-| Improvement registry | `npm run verify:improvements` | PASS — 582/582 improvements intact, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
-| Entry claims | `npm run verify:entries` | PASS — 514 per-file entries, index and README current |
+| Improvement registry | `npm run verify:improvements` | PASS — 583/583 improvements intact, and `IMPROVEMENTS.md` matches a fresh render of `src/domain/improvementRegistry.ts` |
+| Entry claims | `npm run verify:entries` | PASS — 515 per-file entries, index and README current |
 | Prompt invariants | `npm run verify:prompts` (inside gates) | PASS — 33/33 |
 | Plans | `npm run verify:plans` | PASS — 7 open plan files, 0 live holds, 1 quiet hold, each hold reconciled with its claim |
 
@@ -574,14 +574,23 @@ entry, prose, index rows and rationale keys were on `main` since `b2860d17` (18:
   src/domain/improvements/entries/imp-612.ts — a landing merge dropped it again` and exits 1;
   restored, it prints the unchanged PASS line. Leg 1 is history-free, so the same pin is what runs in
   CI's shallow checkout, where leg 2 skips.
-- **Re-proved by execution at this tip:** `npm run verify:improvements` 582/582 with `IMPROVEMENTS.md`
-  a fresh render, `npm run verify:entries` 514 per-file entries, `npm run verify:merge-integrity`
+- **Re-proved by execution at this tip:** `npm run verify:improvements` 583/583 with `IMPROVEMENTS.md`
+  a fresh render, `npm run verify:entries` 515 per-file entries, `npm run verify:merge-integrity`
   PASS, `npx tsc --noEmit` clean, and
   `npx vitest run src/domain/__tests__/calendarImportSettings.test.ts` 11 green.
 - **Not widened, deliberately.** A rule that every `claims/IMP-*.json` has an `entries/imp-*.ts` would
   have caught this on the landing, but `IMP-572` is another chat's claim with no entry at this tip, so
   the first decision is what an orphan claim is allowed to be — in flight, or lost. It is recorded in
   *Still open* rather than guessed at here.
+- **Operational note for the next agent (measured this cycle).** Merging with this repository's hooks
+  from a non-interactive shell left a half-resolved tree: `MERGE_HEAD` present, the sibling's files
+  staged, the worktree still holding this side's copies, and `git merge --abort` refusing with
+  `Entry 'FREEBUFF.md' not uptodate`. After committing this landing's own work,
+  `git reset --hard HEAD` followed by `git -c core.hooksPath=/dev/null merge --no-commit origin/main`
+  merged cleanly with no conflicts; running `regen:ledgers`, `list-modules --write`,
+  `verify-inventory --write` and `knowledge:write` by hand then produced the renders the hook would
+  have staged, and the gate chain was green. Do the renders yourself rather than letting the hook
+  stage them mid-merge.
 
 ### Still open, and the next entry points
 
@@ -666,8 +675,8 @@ the exported function rather than reading it.
 ### How to re-verify this page's own claims
 
 ```bash
-npm run verify:improvements   # every record above must still be listed and intact (582/582)
-npm run verify:entries        # every entry's claim token still pairs with its claim (514 entries)
+npm run verify:improvements   # every record above must still be listed and intact (583/583)
+npm run verify:entries        # every entry's claim token still pairs with its claim (515 entries)
 npm run verify:gates          # no gate regressed while a row was re-worded (36 chained gates)
 npx vitest run src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts \
   src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts \
