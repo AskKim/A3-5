@@ -1,0 +1,89 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Why landings dropped files, and the guard that catches it
+
+## PART 1 — FOR HUMANS
+
+Files kept landing on `main` and then disappearing days later, and `git log` on the missing file
+showed nothing — as if it had never existed. It had: the landing merge that carried it recorded
+`main` as a parent but kept its own branch's tree untouched, so everything `main` had gained since
+the branch forked was thrown away. Nothing conflicted, nothing failed, and the next chat's update
+quietly copied the deletion forward.
+
+`npm run verify:merge-integrity` now reads those landing merges and names the files that vanished.
+If a restored file is missing from the tree, it fails immediately, on the tree itself, even in a
+shallow clone.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+### The evidence
+
+`main` is advanced by pushing a chat branch's tip. On 2026-12-02 three landing merges on `main` had
+`tree(M) == tree(M^1)` while `tree(M^2)` differed — a merge commit that names `origin/main` as its
+second parent and integrates nothing from it:
+
+| Merge | Dropped relative to its second parent |
+| --- | --- |
+| `8956134b` (main's tip) | `improvements/entries/imp-582.ts`, `prose/imp-582.ts`, and the five test files `6315a35b` had just added |
+| `4e191c53` | `improvements/entries/imp-581.ts`, `prose/imp-581.ts` |
+| `87b67eee` | `scripts/hidden-payload-manifest.{ts,json}`, its test and `claims/IMP-580.json` |
+
+`8956134b` is the shape that keeps reproducing: the branch forked before `6315a35b`, so its tree
+never had those paths; the merge kept the branch's tree exactly, and `main` lost them. The same
+mechanism dropped `src/app/devHmrClientStub.ts`, `src/hooks/workspaceStore/deepLinkRouteNotice.ts`,
+their tests and `docs/agent/BROWSER_GATES_ROOTLESS.md` in an earlier landing.
+
+### Why a normal `git log` hides it
+
+Git's history simplification follows only the side of a merge that explains the path's current
+state. Once the path is gone, `git log -- <path>` reports nothing and `--diff-filter=D` finds no
+deletion commit, because no commit ever deleted it — a merge simply stopped carrying it. Use
+`git log --full-history --all -- <path>` to see the merges that touched it.
+
+### Why it spreads
+
+A file that `main` dropped before your branch merged it is not a conflict. Your side has it
+unchanged and `main` removed it, so the merge takes the removal silently, your branch's landing
+keeps the removal, and your `git log` looks clean. That is how one bad landing becomes three.
+
+### What the guard does
+
+`npm run verify:merge-integrity` (`scripts/verify-merge-integrity.ts`) reads
+`scripts/merge-integrity.json` and checks two legs:
+
+1. **The tree.** Every path in `mustExist` — the files a landing has already dropped once — is
+   present. History-free, so it also runs in CI's shallow checkout and turns `main` red on the
+   landing that drops one again.
+2. **The merges.** Every merge reachable from `HEAD` (else `origin/main`, else `FETCH_HEAD`) but not
+   from `cutoff` is audited. `HEAD` comes first on purpose: the landings a push is about to carry
+   exist only on the branch, so auditing `origin/main` alone would check every merge except the ones
+   being landed — and a merge committed locally is exactly when a stale tree becomes a drop.
+   A path the merge deleted is a drop when both parents had it, or when one parent added it after
+   the merge base. A path absent from the merge base was deleted on purpose by one side, so it is
+   not a drop. The failure names the merge, the paths, and whether the tree was a whole-parent copy. `ignorePathPrefixes` keeps the plan files under `docs/plans/` out of
+   leg 2: a finished plan is deleted in the run that finishes it, so a merge carrying that deletion
+   is the plan lifecycle, not a lost landing.
+
+Leg 2 needs real history. A shallow clone prints a `SKIP` line naming the shallow checkout instead
+of passing silently; CI still runs leg 1.
+
+### Repairing a drop
+
+```bash
+git checkout <merge>^2 -- <paths>     # take the versions the dropped side still had
+npm run verify:merge-integrity
+```
+
+Then merge `origin/main` again and land. If the deletion was intended — a real removal, not a merge
+accident — add the merge to `allowedDrops` in `scripts/merge-integrity.json` with the reason. An
+entry also fits a drop another chat still owns: name that chat and what it has to re-land, so the
+loss is recorded instead of adopted by a branch that does not own the feature. The list may shrink;
+an entry that no longer corresponds to a dropping merge fails the gate.
+
+### Landings must merge, not overwrite
+
+Never land with `git merge -s ours`, `git merge --strategy=ours`, or a whole-tree `git checkout
+--ours .` resolution: each produces exactly the merge shape this page describes. Merge
+`origin/main`, resolve per file, and let the gates see the merged tree (`.githooks/pre-push` runs
+them on it through `npm run pre-merge:check -- --merged`).

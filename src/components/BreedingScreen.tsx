@@ -157,6 +157,8 @@ export function BreedingScreen({
   const [includeArchivedParents, setIncludeArchivedParents] = useState(false);
   const [ledgerQuery, setLedgerQuery] = useState('');
   const [ledgerStatusFilter, setLedgerStatusFilter] = useState<'all' | BreedingStatus>('all');
+  /** Two-press delete: the first press arms, the second removes. A mis-tap must not lose a litter. */
+  const [pendingDeleteBreedingId, setPendingDeleteBreedingId] = useState<string | null>(null);
   const [breedingCertPreview, setBreedingCertPreview] = useState<{
     breeding: BreedingRecord;
     customNotes: string;
@@ -1583,11 +1585,31 @@ export function BreedingScreen({
                         </button>
                         <button
                           type="button"
-                          onClick={() => onDeleteBreeding(b.id)}
-                          aria-label="Delete breeding record"
-                          className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                          onClick={() => {
+                            if (pendingDeleteBreedingId === b.id) {
+                              setPendingDeleteBreedingId(null);
+                              onDeleteBreeding(b.id);
+                              return;
+                            }
+                            setPendingDeleteBreedingId(b.id);
+                          }}
+                          aria-label={
+                            pendingDeleteBreedingId === b.id
+                              ? 'Confirm delete breeding record'
+                              : 'Delete breeding record'
+                          }
+                          title={
+                            pendingDeleteBreedingId === b.id
+                              ? 'Press again to delete this breeding record'
+                              : 'Delete breeding record'
+                          }
+                          className={`min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] px-2 rounded-lg flex items-center justify-center ${
+                            pendingDeleteBreedingId === b.id
+                              ? 'text-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] text-[10px] font-semibold'
+                              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]'
+                          }`}
                         >
-                          <Trash2 className="w-4 h-4" />
+                          {pendingDeleteBreedingId === b.id ? 'Confirm' : <Trash2 className="w-4 h-4" />}
                         </button>
                       </div>
                     </div>

@@ -57,7 +57,8 @@
   --workspace-sage-tint: #dcebd9;
   --workspace-accent-fill: #8c3f20;
   --workspace-accent-on-fill: #fff8f0;
-  --workspace-terracotta: #a84b28;
+  /* 4.65:1 on terracotta-tint badge text, 4.88:1 on canvas — measured by verify:contrast. */
+  --workspace-terracotta: #a64826;
   --workspace-terracotta-tint: #f5e1d5;
   --workspace-slate: #366685;
   --workspace-slate-tint: #dde8ef;

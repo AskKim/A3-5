@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (545)
+## Logged Improvements (550)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3373,7 +3373,7 @@ Status:     active
 ## 2026-12-02 — Calendar Exports Fold Content Lines And Normalise An Offset Stamp
 Id:         IMP-564
 Why:        A calendar feed exists to be read by another program. A file that only looks right in the app that wrote it, and loses the description or the timestamp everywhere else, is a broken export even though nothing in this app complained.
-Changed:    `src/features/ics-calendar/icsBuilder.ts`, `src/features/ics-calendar/__tests__/icsLineFolding.test.ts`, `src/domain/improvements/claims/IMP-564.json`, `src/domain/improvements/prose/imp-564.ts`, `IMPROVEMENTS.md`
+Changed:    `src/features/ics-calendar/icsBuilder.ts`, `src/features/ics-calendar/__tests__/icsLineFolding.test.ts`, `src/engine/codecs/textFormats.ts`, `src/domain/calendarExport.ts`, `src/domain/__tests__/calendarExport.test.ts`, `src/app/README.md`, `docs/knowledge/05-engine-features-app.md`, `src/domain/improvements/claims/IMP-564.json`, `src/domain/improvements/prose/imp-564.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-12-02 — Two Gates That Reported PASS On A Real Violation Now Fail Closed
@@ -3454,6 +3454,12 @@ Why:        The cap exists so a per-photo preview cannot quietly become a full i
 Changed:    `src/storage/sqliteSnapshotReaders.ts`, `src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts`, `src/domain/improvements/claims/IMP-579.json`, `src/domain/improvements/entries/imp-579.ts`, `src/domain/improvements/prose/imp-579.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
 
+## 2026-12-02 — The Hidden Payload Audit Records Each File’s Upstream
+Id:         IMP-580
+Why:        Make the vendored-payload audit prove provenance as well as bytes, so swapping a file for an older upstream version is a failing gate rather than a valid hash.
+Changed:    `scripts/hidden-payload-manifest.ts`, `scripts/hidden-payload-manifest.json`, `scripts/verify-module-hidability.ts`, `src/app/__tests__/hiddenPayloadManifest.test.ts`, `scripts/knowledge-base.ts`, `THIRD_PARTY_NOTICES.md`, `KNOWLEDGE_BASE.md`, `src/domain/improvements/entries/imp-580.ts`, `src/domain/improvements/prose/imp-580.ts`, `src/domain/improvements/claims/IMP-580.json`
+Status:     active
+
 ## 2026-12-02 — The Claim Gates Read The Newest Fetched Ref, Not A Frozen origin/main
 Id:         IMP-581
 Why:        A tool that measures sync state against a ref it never fetched into reports the opposite of the truth on the one checkout that needs it most, and the false answer looks exactly like a real gate failure.…
@@ -3464,4 +3470,28 @@ Status:     active
 Id:         IMP-582
 Why:        A slice picked by measurement, not by the request’s premise: the report ranks PedigreeScreen (161 dark lines) and SettingsAndSyncScreen (160) first, then pdfDocumentExtractor (114), opfsStream (102) and dataHealthCheck (101), with…
 Changed:    `src/components/__tests__/pedigreeScreenModes.render.test.tsx`, `src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx`, `src/engine/primitives/__tests__/pdfDocumentExtractor.test.ts`, `src/engine/storage/__tests__/opfsStream.test.ts`, `src/domain/__tests__/dataHealthCheck.test.ts`, `src/storage/__tests__/feedTagOcr.test.ts`, `docs/plans/handoff-coverage-gaps-5.yaml`, `src/domain/improvements/claims/IMP-582.json`, `src/domain/improvements/entries/imp-582.ts`, `src/domain/improvements/prose/imp-582.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-02 — A Logical Counter Never Reverses Under A Refused Storage Write
+Id:         IMP-583
+Why:        The outbox is the list of changes another device has not seen yet. Trimming it is safe only because the counter proves the change already left the device;…
+Changed:    `src/storage/localSyncChannels.ts`, `src/storage/__tests__/logicalCounterMonotonic.test.ts`, `src/domain/improvements/claims/IMP-583.json`, `src/domain/improvements/entries/imp-583.ts`, `src/domain/improvements/prose/imp-583.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — The Same-Entity Operation Order Is One Total Key
+Id:         IMP-584
+Why:        Sync promises that two devices holding the same changes show the same record. An ordering that depends on which delta happened to arrive first breaks that promise quietly: the animal is 60 g on one phone and 70 g on the other with nothing…
+Changed:    `src/engine/primitives/genericSync.ts`, `src/domain/__tests__/sameEntityOrderTransitive.test.ts`, `src/domain/improvements/claims/IMP-584.json`, `src/domain/improvements/entries/imp-584.ts`, `src/domain/improvements/prose/imp-584.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-02 — A Landing Merge That Drops Landed Files Fails The Gate
+Id:         IMP-585
+Why:        Make a landing that silently discards files main already had a failing gate with the paths named, instead of a loss that only shows up days later as files that seem never to have existed.
+Changed:    `scripts/verify-merge-integrity.ts`, `scripts/merge-integrity.json`, `docs/agent/MERGE_INTEGRITY.md`, `docs/README.md`, `docs/agent/README.md`, `AGENTS.md`, `package.json`, `.github/workflows/ci.yml`, `scripts/README.md`, `src/app/devHmrClientStub.ts`, `src/app/__tests__/devHmrClientStub.test.ts`, `src/app/README.md`, `src/hooks/workspaceStore/deepLinkRouteNotice.ts`, `src/hooks/__tests__/deepLinkRouteNotice.test.ts`, `src/hooks/workspaceStore/useStartupHydration.ts`, `src/hooks/workspaceStore/README.md`, `vite.config.ts`, `docs/agent/BROWSER_GATES_ROOTLESS.md`, `EXTRACTION_INVENTORY.md`, `src/domain/improvements/entries/imp-585.ts`, `src/domain/improvements/prose/imp-585.ts`, `src/domain/improvements/claims/IMP-585.json`
+Status:     active
+
+## 2026-12-03 — The Full Sweep Drives The Launcher Instead Of Previewing It
+Id:         IMP-587
+Why:        The owner traced the sweep back to its definition commit and asked why the launcher it was written to call had been reduced to a lint and a dry-run;…
+Changed:    `AGENTS.md`, `docs/FULL_SWEEP_SKILL.md`, `prompts/preflight/uni/scripts/preflight-log.mjs`, `src/domain/improvements/entries/imp-587.ts`, `src/domain/improvements/prose/imp-587.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/rationales.ts`, `src/domain/improvements/claims/IMP-587.json`, `IMPROVEMENTS.md`
 Status:     active

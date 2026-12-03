@@ -720,7 +720,7 @@ describe('encrypted export guards', () => {
       fireEvent.click(button);
       await waitFor(() =>
         expect((screen.getAllByRole('alert').map((a) => a.textContent) ?? []).join(' ')).toMatch(
-          /Enter an encryption passphrase of at least 4 characters/i
+          /Enter an encryption passphrase of at least 8 characters/i
         )
       );
     }

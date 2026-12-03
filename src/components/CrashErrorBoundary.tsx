@@ -282,9 +282,9 @@ export class CrashErrorBoundary extends React.Component<
       <main className="min-h-screen bg-[var(--workspace-canvas,#f2e9da)] text-[var(--workspace-ink,#241e18)] flex items-center justify-center p-4 sm:p-6">
         <div className="max-w-xl w-full bg-[var(--workspace-surface,#faf5eb)] border border-[var(--workspace-border,#cfc0a8)] rounded-2xl p-6 space-y-5 shadow-sm">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--workspace-terracotta-tint,#f5e1d5)] border border-[var(--workspace-terracotta,#a84b28)] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--workspace-terracotta-tint,#f5e1d5)] border border-[var(--workspace-terracotta,#a64826)] flex items-center justify-center shrink-0">
               <AlertTriangle
-                className="w-5 h-5 text-[var(--workspace-terracotta,#a84b28)]"
+                className="w-5 h-5 text-[var(--workspace-terracotta,#a64826)]"
                 aria-hidden="true"
               />
             </div>

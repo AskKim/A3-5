@@ -45,7 +45,9 @@ export const IMP_566: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'vite.config.ts',
+      // The stub text moved out of the plugin and into this module, so the served string and the
+      // tested one cannot drift; the behaviour it pins is unchanged.
+      filePath: 'src/app/devHmrClientStub.ts',
       requiredSubstrings: [
         'export const updateStyle = (id, content) => {',
         "el.setAttribute('data-vite-dev-id', id);",

@@ -113,24 +113,24 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1500 TypeScript/TSX/CSS files, 253,448 lines.
-- **Tests:** 387 test files, 100,464 lines, run by Vitest.
-- **Module split:** 1500 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1430 content-specific modules.
-- **npm scripts:** 71 declared in `package.json`.
+- **Source files:** 1513 TypeScript/TSX/CSS files, 254,569 lines.
+- **Tests:** 393 test files, 100,966 lines, run by Vitest.
+- **Module split:** 1513 non-test modules — 70 reusable framework modules (engine, features, reusable utils) and 1443 content-specific modules.
+- **npm scripts:** 77 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1150 | 112,544 |
-| `src/components/` | 139 | 78,168 |
-| `src/storage/` | 37 | 19,760 |
-| `src/hooks/` | 64 | 17,759 |
-| `src/engine/` | 37 | 11,886 |
-| `src/app/` | 35 | 3,573 |
+| `src/domain/` | 1160 | 113,084 |
+| `src/components/` | 139 | 78,201 |
+| `src/storage/` | 37 | 19,776 |
+| `src/hooks/` | 65 | 17,836 |
+| `src/engine/` | 37 | 11,934 |
+| `src/app/` | 37 | 4,008 |
 | `src/utils/` | 12 | 3,466 |
-| `src/features/` | 21 | 2,469 |
+| `src/features/` | 21 | 2,440 |
 | `src/App.tsx/` | 1 | 1,662 |
 | `src/native/` | 1 | 1,192 |
-| `src/index.css/` | 1 | 581 |
+| `src/index.css/` | 1 | 582 |
 | `src/sw.ts/` | 1 | 300 |
 | `src/main.tsx/` | 1 | 88 |
 
@@ -140,17 +140,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 37 | 2.5% |
+| Engine foundation (`src/engine/`) | 37 | 2.4% |
 | Non-content features (`src/features/`) | 21 | 1.4% |
 | Reusable utilities (`src/utils/`) | 12 | 0.8% |
-| Domain engines (`src/domain/`) | 1150 | 76.7% |
-| App composition (`src/app/`) | 35 | 2.3% |
-| Storage adapters (`src/storage/`) | 37 | 2.5% |
+| Domain engines (`src/domain/`) | 1160 | 76.7% |
+| App composition (`src/app/`) | 37 | 2.4% |
+| Storage adapters (`src/storage/`) | 37 | 2.4% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 64 | 4.3% |
-| UI screens (`src/components/`) | 139 | 9.3% |
+| State hooks (`src/hooks/`) | 65 | 4.3% |
+| UI screens (`src/components/`) | 139 | 9.2% |
 | Root entry & styles (`src/`) | 4 | 0.3% |
-| **Total** | 1500 | 100% |
+| **Total** | 1513 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -750,7 +750,8 @@ Other app modules: `appConfig.interface.ts` (the app configuration contract), `m
 visibility check), `moduleSharedCode.ts` (route-less modules whose code is genuinely shared),
 `adminModuleReference.ts` (human copy for the Admin chart, keyed by `AppModuleId` so a registry change
 fails the typecheck), `animalCsvConfig.ts`, `animalProfileSchema.ts`,
-`pedigreeCalendarClient.ts` (ICS feature bound to pedigree terms), `pedigreePdfActions.ts` (document
+`pedigreeCalendarClient.ts` (the Google Calendar transport re-exported for the app, with each task's
+event payload supplied by `calendarExport.ts`), `pedigreePdfActions.ts` (document
 export bound to pedigree/cage-card jobs) and `PlatformBridgeContext.tsx` (the React context that lets a
 screen reach the bridge without importing it).
 
@@ -978,7 +979,7 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently chains 31 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently chains 35 commands:
 
 - `npm run lint`
 - `npm run verify:improvements`
@@ -995,6 +996,7 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 - `npm run verify:extraction`
 - `npm run verify:android`
 - `npm run verify:versions`
+- `npm run verify:changelog-modules`
 - `npm run verify:dual-audience`
 - `npm run verify:knowledge-base`
 - `npm run verify:facades`
@@ -1002,11 +1004,14 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 - `npm run verify:plans`
 - `npm run verify:plan-freshness`
 - `npm run verify:a11y-targets`
+- `npm run verify:contrast`
+- `npm run verify:browser-floor`
 - `npm run verify:reflow`
 - `npm run verify:human-ack`
 - `npm run verify:human-register`
 - `npm run verify:agent-config`
 - `npm run verify:silent-catches`
+- `npm run verify:merge-integrity`
 - `npm run verify:memory`
 - `npm run verify:sweep-parity`
 - `npm run verify:sweep-hygiene`
@@ -1016,11 +1021,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-71 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+77 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (39)**
+**Verification gates (43)**
 
 | Script | Command |
 | --- | --- |
@@ -1039,6 +1044,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:extraction` | `tsx scripts/rehearse-engine-extraction.ts` |
 | `npm run verify:android` | `tsx scripts/verify-android.ts` |
 | `npm run verify:versions` | `tsx scripts/verify-versions.ts` |
+| `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
 | `npm run verify:naming` | `tsx scripts/verify-naming.ts` |
 | `npm run verify:gates` | `npm run lint && npm run verify:improvements && npm run verify:entries && npm run verify:naming && npm run verify:prompts && npm run verify:modules && npm run verify:module-hidability && npm run audit:docs -- --check && n` |
 | `npm run verify:chunks` | `tsx scripts/verify-chunk-graph.ts` |
@@ -1051,6 +1057,8 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
 | `npm run verify:sweep-parity` | `tsx scripts/verify-sweep-parity.ts` |
 | `npm run verify:a11y-targets` | `tsx scripts/verify-a11y-targets.ts` |
+| `npm run verify:contrast` | `tsx scripts/verify-contrast.ts` |
+| `npm run verify:browser-floor` | `tsx scripts/verify-browser-floor.ts` |
 | `npm run verify:reflow` | `tsx scripts/verify-reflow.ts` |
 | `npm run verify:reflow-browser` | `tsx scripts/verify-reflow-browser.ts` |
 | `npm run verify:sweep-hygiene` | `tsx scripts/verify-sweep-hygiene.ts` |
@@ -1063,6 +1071,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:facades` | `tsx scripts/verify-facades.ts` |
 | `npm run verify:human-ack` | `node prompts/preflight/uni/scripts/human-ack.mjs --verify` |
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
+| `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
 
 **Generators and registries (7)**
 
@@ -1114,11 +1123,13 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:hooks` | `COVERAGE_AREA=hooks vitest run src/hooks --coverage && node -e "console.log('[coverage:hooks] the hooks shard is green: its tests pass and its coverage is in coverage/shards/hooks/ — reported, not enforced, because verif` |
 | `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
 
-**Other (2)**
+**Other (4)**
 
 | Script | Command |
 | --- | --- |
+| `npm run build:audit` | `PEDIGREE_HIDDEN_AUDIT=1 vite build` |
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
+| `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
 | `npm run verify` | `npm run verify:gates && npm run verify:coverage` |
 
 **Dependencies (generated).**
@@ -1304,22 +1315,22 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 477 entries and renders 424 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 482 entries and renders 429 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-03 | The Full Sweep Drives The Launcher Instead Of Previewing It |
+| 2026-12-02 | A Landing Merge That Drops Landed Files Fails The Gate |
+| 2026-12-02 | The Same-Entity Operation Order Is One Total Key |
+| 2026-12-02 | A Logical Counter Never Reverses Under A Refused Storage Write |
 | 2026-12-02 | The Pedigree Workbench, Settings Hub And Remaining Engine Seams Are Tested |
 | 2026-12-02 | The Claim Gates Read The Newest Fetched Ref, Not A Frozen origin/main |
+| 2026-12-02 | The Hidden Payload Audit Records Each File’s Upstream |
 | 2026-12-02 | A Lightweight Read Refuses A Preview Over The Cap |
 | 2026-12-02 | The Receipt Batch Reader Keeps One Id-Only Path |
 | 2026-12-02 | The Calendar Client Ships With The App, And A Returning Tab Connects Silently |
 | 2026-12-02 | A Timed-Out Background Job Rejects Instead Of Hanging Forever |
 | 2026-12-02 | A Metadata-Only Save Keeps The Tag And Receipt Photo Previews |
-| 2026-12-02 | The Coverage Ratchet Closes: Nothing Left Dark Without A Reason |
-| 2026-12-02 | The Last Provenance Questions And The iPhone Install Guide |
-| 2026-12-02 | Imported Numbers Read A Decimal Comma Instead Of Rescaling It |
-| 2026-12-02 | An Inch Mark In A Cell Stops Swallowing The Next Row |
-| 2026-12-02 | The Economics Screen Is A Composition Shell |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 

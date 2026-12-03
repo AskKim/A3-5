@@ -15,6 +15,32 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-587#prompts/preflight/uni/scripts/preflight-log.mjs#1':
+    "The plan is the sweep's read half: `trackOf` keeps the five release-track steps out of it, the retired set keeps a single-use step from being re-offered, and the branch+version key is the same one `sweepStatus` uses, so a plan can never disagree with the completeness verdict the release gate reads. `read_only` is the promise that makes re-reading it harmless mid-run.",
+  'IMP-587#AGENTS.md#1':
+    "The sweep contract and the launcher were written in one commit, and the blanket 'never auto-fix' left the launcher's own ledger and reports with no legal writer, which is how a sweep came to lint a machine it never drove. Naming the record as output, and the probe as a pre-check rather than the run, is what keeps the rule honest without forbidding the run it describes.",
+  'IMP-585#scripts/verify-merge-integrity.ts#1':
+    'A merge that keeps one parent tree while recording the other deletes files nobody removed; the audit has to read both parents and the merge base, or the loss looks like an intended deletion.',
+  'IMP-585#scripts/merge-integrity.json#1':
+    'The restored paths are what make the loss concrete: the gate can stay honest in a shallow clone only because it asks about the exact files a landing has already eaten.',
+  'IMP-585#vite.config.ts#1':
+    'The stub is served as a string, so the only way the tested text and the served text stay one thing is the constant the build imports from the module.',
+  'IMP-585#src/hooks/workspaceStore/useStartupHydration.ts#1':
+    'A link into a screen this build will not open reads as broken unless startup says which screen it asked for, and an unknown parameter stays quiet.',
+  'IMP-585#src/app/devHmrClientStub.ts#1':
+    'Dev CSS injection calls `updateStyle` and `removeStyle`; a no-op there serves the whole preview unstyled while production stays correct.',
+  'IMP-584#src/engine/primitives/genericSync.ts#1':
+    "The check is one invariant of IMP-584 (`The Same-Entity Operation Order Is One Total Key`): the tokens `const revA = revisionKey(a.record_rev);`, `function revisionKey(rev: unknown): number {` in src/engine/primitives/genericSync.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-584#src/domain/__tests__/sameEntityOrderTransitive.test.ts#1':
+    "The check is one invariant of IMP-584 (`The Same-Entity Operation Order Is One Total Key`): the tokens `does not cycle when revisions and rev-less operations are mixed`, `makes two devices converge on the highest revision whatever order they receive it in` in src/domain/__tests__/sameEntityOrderTransitive.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-580#scripts/hidden-payload-manifest.ts#1':
+    'A hash proves which bytes ship, not which upstream they came from; the package and version beside it are what make an older build with a valid hash fail review.',
+  'IMP-580#scripts/verify-module-hidability.ts#1':
+    'Provenance is audited only if the gate that proves a module can leave the build also compares the manifest with PAYLOAD_UPSTREAM and the licence notices.',
+  'IMP-580#THIRD_PARTY_NOTICES.md#1':
+    'The licence record is the written claim a reader relies on, so a manifest version it does not state is an unattributed vendored file.',
+  'IMP-580#scripts/knowledge-base.ts#1':
+    'The hidden-payload table is where the exception is read; a row without its upstream leaves the reader unable to tell which package ships.',
   'IMP-577#src/utils/googleCalendarClient.ts#1':
     'The shipped client and the silent-retry gate are what make Connect a click; a forced consent screen or a settings-only client would put the key hunt back in the user hands.',
   'IMP-577#src/hooks/workspaceStore/useTaskCalendarActions.ts#1':
@@ -49,8 +75,18 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-563 (`The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout`): the tokens `.map((e) => [e.key, e.encoding, e.value])`, `function legacyCanonicalEntriesBytes(`, `Portable storage bundle entry count does not match its entries`, `entry.encoding === 'utf8' || entry.encoding === 'base64'` in src/engine/storage/resilientStorageAdapter.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-563#src/engine/storage/__tests__/portableBundleIntegrity.test.ts#1':
     "The check is one invariant of IMP-563 (`The Portable Bundle Fingerprint Binds The Entries, Not A Line Layout`): the tokens `cannot be spoofed by a value that imitates the line layout`, `still restores a backup exported under the legacy line layout`, `rejects an entry encoding it cannot decode instead of restoring the raw text` in src/engine/storage/__tests__/portableBundleIntegrity.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/engine/codecs/textFormats.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `export const ICS_MAX_CONTENT_LINE_OCTETS = 75;`, `export function foldIcsContentLines(lines: readonly string[]): string[]` in src/engine/codecs/textFormats.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-564#src/features/ics-calendar/icsBuilder.ts#1':
-    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `const ICS_MAX_LINE_OCTETS = 75;`, `function foldContentLines(lines: readonly string[]): string[]`, `foldContentLines(lines).join` in src/features/ics-calendar/icsBuilder.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `foldIcsContentLines(lines).join` in src/features/ics-calendar/icsBuilder.ts keeps that promise — the content-agnostic builder folds through the one engine helper instead of its own copy — evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/domain/calendarExport.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `foldIcsContentLines(lines).join` in src/domain/calendarExport.ts keeps that promise — the builder the hub card, Settings hand-off and hooks actually download folds too — evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/domain/__tests__/calendarExport.test.ts#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `folds the shipped task feed to the 75-octet cap` in src/domain/__tests__/calendarExport.test.ts keeps that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#src/app/README.md#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `gives it each task's event payload from \`@domain/calendarExport\`` in src/app/README.md keeps the corrected provenance — that file is the Google transport, not the ICS feature binding — evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-564#docs/knowledge/05-engine-features-app.md#1':
+    "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the token `the Google Calendar transport re-exported for the app` in docs/knowledge/05-engine-features-app.md keeps the corrected provenance in the knowledge chapter, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-564#src/features/ics-calendar/__tests__/icsLineFolding.test.ts#1':
     "The check is one invariant of IMP-564 (`Calendar Exports Fold Content Lines And Normalise An Offset Stamp`): the tokens `expect(stamp).toBe('DTSTAMP:20261201T080000Z');`, `folds multi-byte text without splitting a code point` in src/features/ics-calendar/__tests__/icsLineFolding.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-565#scripts/verify-facades.ts#1':
@@ -2942,6 +2978,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'One path-filtered log with `--no-merges` plus the reflog is what keeps the report at three git calls and keeps a landing merge from counting as an edit; dropping either reverts to one call per plan or to flagging this chat own work.',
   'IMP-412#scripts/plan-claim.ts#1':
     '`list` must enumerate every open plan rather than only claims, and `claim` must warn before taking a plan edited minutes ago; both depend on this pair, so removing it silently restores the claims-only view.',
+  'IMP-414#src/app/devHmrClientStub.ts#1':
+    'The stub module is what every JSX module and CSS import reaches through `/@vite/client`; a hot context that dials a socket would put the two per-load errors back.',
   'IMP-414#vite.config.ts#1':
     'Removing the script tag is not enough: the refresh runtime imports `injectQuery` from this module, so the only place the socket can be refused is the module itself. Keep the stub ahead of Viteu2019s transform middleware.',
   'IMP-415#scripts/verify-agent-config.ts#1':
@@ -3581,8 +3619,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-555#src/storage/webSqliteAdapter.ts#1': "IMP-555's check: the adapter extends the extracted base class, keeps `withLockedWrite`, and leaves no `save*` body behind.",
   'IMP-555#src/storage/webSqliteEntityWrites.ts#1': "IMP-555's check: the entity writes, helpers and abstract lock surface live in the base class, which never imports the adapter.",
 
-  'IMP-566#vite.config.ts#1':
-    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green.",
+  'IMP-566#src/app/devHmrClientStub.ts#1':
+    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green, so the pin follows the stub text to the module that now owns it.",
   'IMP-566#scripts/knowledge-base.ts#1':
     "The route table must read the deep-link allowlist and module status or it misdescribes who can open a route.",
   'IMP-566#docs/knowledge/09-evaluation-and-review.md#1':
@@ -3635,4 +3673,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The health report tells an owner what is broken and what the repair will do, so every finding's code, count and sentence is asserted, and each repair is re-checked by the report that follows it.",
   'IMP-582#src/storage/__tests__/feedTagOcr.test.ts#1':
     "The feed-tag reader decides what lands in the ledger, so the parsed lot, the confidence band and each fallback sentence are asserted instead of the engine's internal calls.",
+  'IMP-583#src/storage/localSyncChannels.ts#1':
+    "The check is one invariant of IMP-583 (`A Logical Counter Never Reverses Under A Refused Storage Write`): the tokens `const next = Math.max(candidate, lastIssuedLogicalCounter + 1);`, `let lastIssuedLogicalCounter = 0;` in src/storage/localSyncChannels.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-583#src/storage/__tests__/logicalCounterMonotonic.test.ts#1':
+    "The check is one invariant of IMP-583 (`A Logical Counter Never Reverses Under A Refused Storage Write`): the tokens `keeps an operation clear of the watermark a delta file already carried`, `hands out strictly increasing counters across refusal, recovery and no-storage` in src/storage/__tests__/logicalCounterMonotonic.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
 };

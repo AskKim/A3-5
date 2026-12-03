@@ -134,7 +134,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     title: 'CSV importer',
     summary:
       'Reads third-party herd exports (HerdBoss, spreadsheets, generic CSV) and maps their columns onto animal records.',
-    suite: 'src/domain/__tests__/herdBossImporter.test.ts',
+    suite: 'src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
