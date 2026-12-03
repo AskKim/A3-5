@@ -127,6 +127,11 @@ async function handleSharedFiles(request: Request): Promise<void> {
       keyForSlot: (slot) => inboxKey(slot),
       maxFileBytes: SHARE_INBOX_MAX_FILE_BYTES,
       maxTotalBytes: SHARE_INBOX_MAX_TOTAL_BYTES,
+      // The share target is a POST to the app root, which any site can also send: the intake needs
+      // this worker's own origin to tell the browser's share sheet and this app's pages apart from
+      // a cross-site caller. A refused body is never parsed, so nothing a foreign page sends can be
+      // parked in the inbox the import hub reads.
+      selfOrigin: self.location.origin,
     });
   } catch {
     // The intake reports its own failures; this is the seam if it ever stops doing that.
