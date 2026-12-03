@@ -1,0 +1,309 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Bench quick-entry flows: the row/status/search filters and their empty state, the five focus
+ * modes, the weight/BCS/trim/cage draft and the exact entry it commits, auto-advance and
+ * Save & Stay, the last-saved banner and session progress, the over-capacity confirmation, and the
+ * walkthrough queue's navigation.
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BenchScreen } from '../BenchScreen';
+import { activeDataFrom } from './activeSpeciesDataFixture';
+import {
+  makeAnimal,
+  makeEmptySnapshot,
+  makeSettings,
+  makeSpeciesProfile,
+} from '../../domain/__tests__/testFixtures';
+import type { CageLocation, WorkspaceSnapshot } from '../../domain/models';
+
+const TS = '2026-01-10T09:00:00.000Z';
+
+function cage(id: string, label: string, capacity: number, section = 'Row A'): CageLocation {
+  return {
+    id,
+    species: 'Rabbit',
+    label,
+    section,
+    capacity,
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+  };
+}
+
+function benchData(animals = [
+  makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1' }),
+  makeAnimal('a2', { name: 'Juniper', cageLocation: 'R-2', status: 'Junior' }),
+  makeAnimal('a3', { name: 'Willow', cageLocation: 'R-3', status: 'Active' }),
+]) {
+  const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
+    speciesProfiles: [makeSpeciesProfile('Rabbit')],
+    animals,
+    cages: [cage('c1', 'R-1', 1), cage('c2', 'R-2', 1), cage('c3', 'R-3', 2)],
+    settings: makeSettings(),
+  });
+  return { snapshot, activeData: activeDataFrom(snapshot, 'Rabbit') };
+}
+
+function renderBench(
+  overrides: Partial<Parameters<typeof BenchScreen>[0]> = {},
+  animals?: Parameters<typeof benchData>[0]
+) {
+  const { snapshot, activeData } = benchData(animals);
+  const onCommitEntry = vi.fn(async (draft: { animalId: string }) => ({
+    ok: true,
+    animalId: draft.animalId,
+    summary: ['Weight 2.2 kg'],
+  }));
+  const onOpenAnimal = vi.fn();
+  const onBackToHub = vi.fn();
+  const view = render(
+    <BenchScreen
+      activeData={activeData}
+      settings={snapshot.settings}
+      onCommitEntry={onCommitEntry}
+      onOpenAnimal={onOpenAnimal}
+      onBackToHub={onBackToHub}
+      {...overrides}
+    />
+  );
+  return { ...view, onCommitEntry, onOpenAnimal, onBackToHub, activeData, snapshot };
+}
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('BenchScreen queue and filters', () => {
+  it('starts on the first animal and opens its profile', () => {
+    const { onOpenAnimal } = renderBench();
+    expect(screen.getByText('Bench · Rabbit')).toBeTruthy();
+    expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('R-1').length).toBeGreaterThan(0);
+    expect(document.body.textContent).toMatch(/0 \/ 3 logged this session \(0%\)/);
+    fireEvent.click(screen.getByRole('button', { name: /Open Profile/ }));
+    expect(onOpenAnimal).toHaveBeenCalledWith('a1');
+  });
+
+  it('narrows the queue by section, herd group and search', () => {
+    renderBench();
+    fireEvent.change(screen.getByLabelText('Row / Section'), { target: { value: 'Row A' } });
+    expect(document.body.textContent).toMatch(/3 animals/);
+
+    fireEvent.change(screen.getByLabelText('Herd Group'), {
+      target: { value: 'junior_only' },
+    });
+    expect(screen.getAllByText('Juniper').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Maple')).toBeNull();
+    expect(screen.getAllByText('Juniper').length).toBeGreaterThan(0);
+
+    fireEvent.change(screen.getByLabelText('Herd Group'), { target: { value: 'housing' } });
+    fireEvent.change(screen.getByLabelText('Quick Jump / Filter'), {
+      target: { value: 'nobody-matches' },
+    });
+    expect(screen.getByText(/No Rabbit Animals Match This Bench Filter/)).toBeTruthy();
+    expect(
+      screen.getByText('Try switching back to All Rows & Cages or clearing your search filter.')
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Bench Filters' }));
+    expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
+  });
+
+  it('explains an empty herd and returns to the hub', () => {
+    const { onBackToHub } = renderBench({}, []);
+    expect(screen.getByText(/No Rabbit Animals Match This Bench Filter/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        /Add active or junior rabbit records in the Herd Registry to start sequential cage-side entry\./
+      )
+    ).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Back to Rabbit Hub' }).at(-1)!);
+    expect(onBackToHub).toHaveBeenCalled();
+  });
+});
+
+describe('BenchScreen entry drafts', () => {
+  it('commits the weight and auto-advances to the next animal', async () => {
+    const { onCommitEntry } = renderBench();
+    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    expect(screen.getByText(/Will save:/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/Quick Bench Note/), {
+      target: { value: 'Bright eyes' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
+
+    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    expect(onCommitEntry).toHaveBeenCalledWith({
+      animalId: 'a1',
+      dateIso: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      weightGrams: expect.any(Number),
+      bodyConditionScore: undefined,
+      nailTrimDone: undefined,
+      targetCageLocation: undefined,
+      notes: 'Bright eyes',
+    });
+    await waitFor(() => expect(screen.getAllByText('Juniper').length).toBeGreaterThan(0));
+    expect(screen.getByRole('status').textContent).toContain('Logged Maple: Weight 2.2 kg');
+    expect(document.body.textContent).toMatch(/1 \/ 3 logged this session \(33%\)/);
+    expect(screen.getAllByText('Weight 2.2 kg').length).toBeGreaterThan(0);
+  });
+
+  it('saves and stays, then resets the session sheet', async () => {
+    const { onCommitEntry } = renderBench();
+    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save & Stay' }));
+    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: /Reset Sheet/ }));
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(document.body.textContent).toMatch(/0 \/ 3 logged this session/);
+  });
+
+  it('sends a BCS preset, a custom score and a nail trim', async () => {
+    const { onCommitEntry } = renderBench();
+    fireEvent.click(screen.getByRole('button', { name: 'BCS' }));
+    const presets = screen.getByRole('group', { name: 'BCS quick presets' });
+    fireEvent.click(within(presets).getByRole('button', { name: '5' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nail Trim' }));
+    fireEvent.click(screen.getByRole('button', { name: /Tap to Mark Nail Trim Done/ }));
+    expect(screen.getByText(/Nail Trim \/ Grooming Done/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
+
+    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    expect(onCommitEntry.mock.calls[0][0]).toMatchObject({
+      animalId: 'a1',
+      bodyConditionScore: 5,
+      nailTrimDone: true,
+    });
+  });
+
+  it('rounds a custom body condition score to one decimal', async () => {
+    const { onCommitEntry } = renderBench();
+    fireEvent.click(screen.getByRole('button', { name: 'BCS' }));
+    fireEvent.change(screen.getByLabelText(/Custom \(e\.g\. 1–9\)/), {
+      target: { value: '7.25' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
+    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    expect(onCommitEntry.mock.calls[0][0]).toMatchObject({ bodyConditionScore: 7.3 });
+  });
+
+  it('requires the over-capacity confirmation before a cage move can be saved', async () => {
+    const { onCommitEntry } = renderBench();
+    fireEvent.click(screen.getByRole('button', { name: 'Cage Move' }));
+    const moves = screen.getByLabelText('Cage / Pen Move') as HTMLSelectElement;
+    fireEvent.change(moves, { target: { value: 'R-2' } });
+
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toMatch(/capacity/i);
+    const submit = screen.getByRole('button', { name: /Save & Next Cage/ }) as HTMLButtonElement;
+    expect(submit.disabled).toBe(true);
+
+    fireEvent.click(
+      within(alert).getByLabelText('Confirm moving over configured cage capacity')
+    );
+    expect(submit.disabled).toBe(false);
+    fireEvent.click(submit);
+    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    expect(onCommitEntry.mock.calls[0][0]).toMatchObject({
+      animalId: 'a1',
+      targetCageLocation: 'R-2',
+    });
+  });
+
+  it('accepts a typed custom cage label', async () => {
+    const { onCommitEntry } = renderBench();
+    fireEvent.click(screen.getByRole('button', { name: 'Cage Move' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Type Custom Label' }));
+    const custom = screen.getByLabelText('Cage / Pen Move') as HTMLInputElement;
+    expect(custom.tagName).toBe('INPUT');
+    fireEvent.change(custom, { target: { value: 'Barn Row C' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
+    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    expect(onCommitEntry.mock.calls[0][0]).toMatchObject({
+      targetCageLocation: 'Barn Row C',
+    });
+  });
+
+  it('sends an unassignment when the custom cage label is emptied', async () => {
+    const { onCommitEntry } = renderBench();
+    fireEvent.click(screen.getByRole('button', { name: 'Cage Move' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Type Custom Label' }));
+    fireEvent.change(screen.getByLabelText('Cage / Pen Move'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
+    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    expect(onCommitEntry.mock.calls[0][0]).toMatchObject({ targetCageLocation: '' });
+  });
+
+  it('fills the current weight and changes the chore date sent with the entry', async () => {
+    const { onCommitEntry } = renderBench();
+    const sameWeight = screen.getByRole('button', { name: 'Same Wt' });
+    fireEvent.click(sameWeight);
+    const weight = screen.getByLabelText(/Weight Check/) as HTMLInputElement;
+    expect(weight.value).not.toBe('');
+
+    fireEvent.change(screen.getByLabelText('Chore Date'), { target: { value: '2026-02-03' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
+    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    expect(onCommitEntry.mock.calls[0][0]).toMatchObject({ dateIso: '2026-02-03' });
+  });
+
+  it('shows every entry field from a focused mode', () => {
+    renderBench();
+    fireEvent.click(screen.getByRole('button', { name: 'Weights' }));
+    expect(screen.queryByText(/Body Condition Score/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Show all 4 entry fields/ }));
+    expect(screen.getByText(/Body Condition Score/)).toBeTruthy();
+    expect(screen.getByText(/Nail Trim \/ Hoof Grooming/)).toBeTruthy();
+    expect(screen.getByText('Cage / Pen Move')).toBeTruthy();
+  });
+});
+
+describe('BenchScreen navigation and failures', () => {
+  it('steps back, skips ahead and jumps from the walkthrough queue', async () => {
+    renderBench();
+    fireEvent.click(screen.getByRole('button', { name: /Skip/ }));
+    expect(screen.getAllByText('Juniper').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /Prev/ }));
+    expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
+
+    const row = screen.getAllByText('Willow').at(-1)!.closest('button');
+    expect(row).toBeTruthy();
+    fireEvent.click(row!);
+    expect(screen.getByText(/#3 of 3/)).toBeTruthy();
+  });
+
+  it('keeps the session untouched when the commit is refused', async () => {
+    const onCommitEntry = vi.fn(async () => ({ ok: false, animalId: 'a1', summary: [] }));
+    renderBench({ onCommitEntry });
+    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
+    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(document.body.textContent).toMatch(/0 \/ 3 logged this session/);
+    expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
+  });
+
+  it('dismisses the saved banner without clearing progress', async () => {
+    renderBench();
+    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save & Stay' }));
+    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(document.body.textContent).toMatch(/1 \/ 3 logged this session/);
+  });
+
+  it('returns to the hub from the header', () => {
+    const { onBackToHub } = renderBench();
+    fireEvent.click(screen.getByRole('button', { name: 'Rabbit Hub' }));
+    expect(onBackToHub).toHaveBeenCalledTimes(1);
+  });
+});

@@ -1,0 +1,472 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Home species landing workflows: drag-to-reorder cards, the multi-species agenda (horizon, species
+ * filter, ICS export, completing a chore, opening a species), every per-card safety alert and the
+ * empty workspace. Each assertion reads what a breeder sees or the payload the screen hands back.
+ */
+
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import type { ComponentProps } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { HomeSpeciesScreen } from '../HomeSpeciesScreen';
+import {
+  makeAnimal,
+  makeEmptySnapshot,
+  makeSettings,
+  makeSpeciesProfile,
+} from '../../domain/__tests__/testFixtures';
+import type {
+  BreedingRecord,
+  CageLocation,
+  CareLog,
+  SpeciesProfile,
+  WorkspaceSnapshot,
+  WorkspaceTask,
+} from '../../domain/models';
+import { todayDateIso } from '../../domain/models';
+
+const TODAY = todayDateIso();
+
+function addDays(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+const rabbit = makeSpeciesProfile('Rabbit');
+const sheep = makeSpeciesProfile('Sheep');
+const goat = makeSpeciesProfile('Goat');
+
+const memoRabbit: SpeciesProfile = {
+  ...rabbit,
+  memoText: 'Breed the red doe back in spring.\nCheck the nest boxes first.',
+  memoUpdatedAt: '2026-11-30T09:00:00.000Z',
+};
+
+function makeTask(overrides: Partial<WorkspaceTask> & Pick<WorkspaceTask, 'id' | 'species'>): WorkspaceTask {
+  return {
+    title: 'Feed the herd',
+    category: 'Care',
+    priority: 'High',
+    dueDateIso: TODAY,
+    startDateIso: '',
+    linkedAnimalId: '',
+    linkedAnimalName: '',
+    linkedBreedingId: '',
+    completed: false,
+    createdAt: '2026-11-01T10:00:00.000Z',
+    updatedAt: '2026-11-01T10:00:00.000Z',
+    ...overrides,
+  };
+}
+
+function makeBreeding(overrides: Partial<BreedingRecord> = {}): BreedingRecord {
+  return {
+    id: 'b1',
+    species: 'Rabbit',
+    sireId: 's1',
+    damId: 'd1',
+    sireName: 'Copper Creek Rufus',
+    damName: 'Copper Creek Clover',
+    bredDateIso: addDays(TODAY, -29),
+    expectedDueDateIso: addDays(TODAY, 2),
+    actualBirthDateIso: '',
+    projectedCoiPercent: 0,
+    liveCount: 0,
+    stillbornCount: 0,
+    fosteredCount: 0,
+    weanedCount: 0,
+    offspringCreated: false,
+    status: 'Bred',
+    notes: '',
+    createdAt: '2026-11-01T10:00:00.000Z',
+    updatedAt: '2026-11-01T10:00:00.000Z',
+    ...overrides,
+  };
+}
+
+function makeCareLog(overrides: Partial<CareLog> = {}): CareLog {
+  return {
+    id: 'l1',
+    species: 'Rabbit',
+    animalId: 'a1',
+    dateIso: addDays(TODAY, -2),
+    type: 'Health / Vet',
+    title: 'Vet treatment',
+    weightGrams: 0,
+    showLegEarned: false,
+    medicationName: 'Ivermectin',
+    dosage: '0.2 mL',
+    administrationRoute: 'SubQ',
+    withdrawalDays: 7,
+    withdrawalClearDateIso: addDays(TODAY, 5),
+    notes: '',
+    createdAt: '2026-11-01T10:00:00.000Z',
+    updatedAt: '2026-11-01T10:00:00.000Z',
+    ...overrides,
+  };
+}
+
+function makeCage(overrides: Partial<CageLocation> = {}): CageLocation {
+  return {
+    id: 'c1',
+    species: 'Rabbit',
+    label: 'R-9',
+    section: 'Barn A',
+    capacity: 1,
+    notes: '',
+    createdAt: '2026-11-01T10:00:00.000Z',
+    updatedAt: '2026-11-01T10:00:00.000Z',
+    ...overrides,
+  };
+}
+
+function baseSnapshot(overrides: Partial<WorkspaceSnapshot> = {}): WorkspaceSnapshot {
+  return makeEmptySnapshot({
+    settings: makeSettings({ workspaceNameOnboarded: true, workspaceName: 'Meadowbrook' }),
+    speciesProfiles: [memoRabbit, sheep, goat],
+    animals: [
+      makeAnimal('a1', { name: 'Willow', cageLocation: 'R-9' }),
+      makeAnimal('a2', { name: 'Juniper', cageLocation: 'R-9' }),
+      makeAnimal('a3', { name: 'Marlow', cageLocation: 'R-2', needsAttention: true }),
+    ],
+    cages: [makeCage()],
+    breedings: [makeBreeding()],
+    tasks: [
+      makeTask({ id: 't-rabbit', species: 'Rabbit', title: 'Feed the herd' }),
+      makeTask({ id: 't-sheep', species: 'Sheep', title: 'Trim hooves' }),
+    ],
+    careLogs: [makeCareLog()],
+    ...overrides,
+  });
+}
+
+type HomeProps = ComponentProps<typeof HomeSpeciesScreen>;
+
+function renderHome(overrides: Partial<HomeProps> = {}) {
+  const handlers = {
+    onOpenSpecies: vi.fn(),
+    onMoveSpeciesCard: vi.fn(),
+    onReorderSpeciesCards: vi.fn(),
+    onSaveWorkspaceName: vi.fn(),
+    onHideSummaryGrid: vi.fn(),
+    onIgnoreTaskAlerts: vi.fn(),
+    onClearTaskAlertGroup: vi.fn(),
+    onDismissMemoAlert: vi.fn(),
+    onDismissWithdrawalAlert: vi.fn(),
+    onOpenWithdrawalHerd: vi.fn(),
+    onToggleTaskCompleted: vi.fn(),
+    onExportTasksToCalendar: vi.fn(),
+    onNavigateToAddSpecies: vi.fn(),
+    onOpenImportExportHub: vi.fn(),
+    onRemoveAllSampleData: vi.fn(),
+    onLoadSampleData: vi.fn(),
+  };
+  const props: HomeProps = {
+    snapshot: baseSnapshot(),
+    ...handlers,
+    ...overrides,
+  };
+  const utils = render(<HomeSpeciesScreen {...props} />);
+  return { ...utils, handlers };
+}
+
+function cardFor(species: string): HTMLElement {
+  const open = screen.getByRole('button', { name: `Open ${species} hub` });
+  const card = open.closest('article');
+  if (!card) throw new Error(`No card for ${species}`);
+  return card as HTMLElement;
+}
+
+const dragData = { effectAllowed: '' };
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('HomeSpeciesScreen — first run and summary strip', () => {
+  it('names the workspace, defaulting a blank name to My Workspace', () => {
+    const { handlers } = renderHome({
+      snapshot: baseSnapshot({
+        settings: makeSettings({ workspaceNameOnboarded: false, workspaceName: '' }),
+      }),
+    });
+    const section = screen.getByLabelText('Set Your Workspace Name');
+    expect(within(section).getByText('Welcome — Name Your Workspace')).toBeTruthy();
+    fireEvent.click(within(section).getByRole('button', { name: /Save Workspace Name/ }));
+    expect(handlers.onSaveWorkspaceName).toHaveBeenCalledWith('My Workspace');
+
+    const input = within(section).getByLabelText('Workspace Name');
+    fireEvent.change(input, { target: { value: '  Maple Hill  ' } });
+    fireEvent.click(within(section).getByRole('button', { name: /Save Workspace Name/ }));
+    expect(handlers.onSaveWorkspaceName).toHaveBeenLastCalledWith('Maple Hill');
+  });
+
+  it('shows the pinned landing species and hides the strip on request', () => {
+    const { handlers } = renderHome({
+      snapshot: baseSnapshot({
+        settings: makeSettings({
+          workspaceNameOnboarded: true,
+          pinnedLandingSpecies: 'Rabbit',
+        }),
+      }),
+    });
+    const startup = screen.getByText('Startup').parentElement as HTMLElement;
+    expect(within(startup).getByText('Rabbit')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Hide strip' }));
+    expect(handlers.onHideSummaryGrid).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops the whole summary strip when the setting is off', () => {
+    renderHome({
+      snapshot: baseSnapshot({
+        settings: makeSettings({ workspaceNameOnboarded: true, showHomeSummaryGrid: false }),
+      }),
+    });
+    expect(screen.queryByText('Hide strip')).toBeNull();
+    expect(screen.queryByText('Gestations')).toBeNull();
+  });
+});
+
+describe('HomeSpeciesScreen — card ordering', () => {
+  it('reorders by dragging one card onto another', () => {
+    const { handlers } = renderHome();
+    const rabbitCard = cardFor('Rabbit');
+    const goatCard = cardFor('Goat');
+    fireEvent.dragStart(rabbitCard, { dataTransfer: dragData as unknown as DataTransfer });
+    fireEvent.dragOver(goatCard, { dataTransfer: dragData as unknown as DataTransfer });
+    fireEvent.drop(goatCard, { dataTransfer: dragData as unknown as DataTransfer });
+    expect(handlers.onReorderSpeciesCards).toHaveBeenCalledWith([sheep.id, goat.id, rabbit.id]);
+  });
+
+  it('ignores a drop on the card that is being dragged', () => {
+    const { handlers } = renderHome();
+    const rabbitCard = cardFor('Rabbit');
+    fireEvent.dragStart(rabbitCard, { dataTransfer: dragData as unknown as DataTransfer });
+    fireEvent.drop(rabbitCard, { dataTransfer: dragData as unknown as DataTransfer });
+    expect(handlers.onReorderSpeciesCards).not.toHaveBeenCalled();
+  });
+
+  it('clears the drag target when the pointer leaves or the drag ends', () => {
+    renderHome();
+    const rabbitCard = cardFor('Rabbit');
+    const sheepCard = cardFor('Sheep');
+    fireEvent.dragStart(rabbitCard, { dataTransfer: dragData as unknown as DataTransfer });
+    fireEvent.dragOver(sheepCard, { dataTransfer: dragData as unknown as DataTransfer });
+    fireEvent.dragLeave(sheepCard);
+    fireEvent.dragEnd(rabbitCard);
+    expect(cardFor('Sheep')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Your Livestock (3)' })).toBeTruthy();
+  });
+
+  it('moves a card up, down and to the top from its own controls', () => {
+    const { handlers } = renderHome();
+    const rabbitCard = cardFor('Rabbit');
+    const group = within(rabbitCard).getByRole('group', { name: 'Reorder Rabbit card' });
+    fireEvent.click(within(group).getByRole('button', { name: 'Move Rabbit down' }));
+    expect(handlers.onMoveSpeciesCard).toHaveBeenCalledWith(rabbit.id, 'down');
+
+    const goatCard = cardFor('Goat');
+    const goatGroup = within(goatCard).getByRole('group', { name: 'Reorder Goat card' });
+    fireEvent.click(within(goatGroup).getByRole('button', { name: 'Move Goat to top' }));
+    fireEvent.click(within(goatGroup).getByRole('button', { name: 'Move Goat up' }));
+    expect(handlers.onMoveSpeciesCard).toHaveBeenCalledWith(goat.id, 'top');
+    expect(handlers.onMoveSpeciesCard).toHaveBeenCalledWith(goat.id, 'up');
+  });
+
+  it('opens a species hub from the card title and the Open Hub button', () => {
+    const { handlers } = renderHome();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Rabbit hub' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'dashboard');
+    const card = cardFor('Sheep');
+    fireEvent.click(within(card).getByRole('button', { name: 'Open Hub' }));
+    expect(handlers.onOpenSpecies).toHaveBeenLastCalledWith('Sheep', 'dashboard');
+  });
+});
+
+describe('HomeSpeciesScreen — agenda', () => {
+  it('opens the agenda, widens the horizon and filters by species', () => {
+    renderHome();
+    const toggle = screen.getByRole('button', { name: /Workspace Agenda/ });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next 14 Days' }));
+    expect(screen.getByText(/Workspace Agenda — Next 14 Days/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Filter agenda by added species'), {
+      target: { value: 'Sheep' },
+    });
+    expect(screen.queryByRole('button', { name: 'Complete task Feed the herd' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Complete task Trim hooves' })).toBeTruthy();
+  });
+
+  it('exports the filtered agenda with its species name, and the whole agenda otherwise', () => {
+    const { handlers } = renderHome();
+    fireEvent.click(screen.getByRole('button', { name: /Workspace Agenda/ }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Export Agenda \.ICS/ }));
+    expect(handlers.onExportTasksToCalendar).toHaveBeenLastCalledWith(
+      expect.any(Array),
+      'workspace-all-species-next-7d-agenda'
+    );
+
+    fireEvent.change(screen.getByLabelText('Filter agenda by added species'), {
+      target: { value: 'Sheep' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Export Agenda \.ICS/ }));
+    expect(handlers.onExportTasksToCalendar).toHaveBeenLastCalledWith(
+      [expect.objectContaining({ id: 't-sheep' })],
+      'Sheep-next-7d-agenda'
+    );
+  });
+
+  it('completes a chore from the agenda and opens the species it belongs to', () => {
+    const { handlers } = renderHome();
+    fireEvent.click(screen.getByRole('button', { name: /Workspace Agenda/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Complete task Feed the herd' }));
+    expect(handlers.onToggleTaskCompleted).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 't-rabbit' })
+    );
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Open Rabbit' })[0]);
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'dashboard');
+  });
+
+  it('says when the horizon holds nothing', () => {
+    renderHome({
+      snapshot: baseSnapshot({ tasks: [], breedings: [] }),
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Workspace Agenda/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next 14 Days' }));
+    expect(
+      screen.getByText('No chores or expected births scheduled within the next 14 days.')
+    ).toBeTruthy();
+    expect(screen.getByText('Clear')).toBeTruthy();
+  });
+});
+
+describe('HomeSpeciesScreen — card alerts', () => {
+  it('shows a medication withdrawal hold and routes to the herd or dismisses it', () => {
+    const { handlers } = renderHome();
+    const card = cardFor('Rabbit');
+    expect(within(card).getByText('1 Medication Withdrawal Hold')).toBeTruthy();
+    expect(within(card).getByText(/Willow \(/)).toBeTruthy();
+    fireEvent.click(within(card).getByRole('button', { name: 'View Herd' }));
+    expect(handlers.onOpenWithdrawalHerd).toHaveBeenCalledWith('Rabbit');
+    fireEvent.click(within(card).getByRole('button', { name: 'Close Rabbit withdrawal alert' }));
+    expect(handlers.onDismissWithdrawalAlert).toHaveBeenCalledWith('Rabbit');
+  });
+
+  it('falls back to the herd route without a withdrawal handler, and hides a dismissed species', () => {
+    const { handlers } = renderHome({ onOpenWithdrawalHerd: undefined });
+    fireEvent.click(within(cardFor('Rabbit')).getByRole('button', { name: 'View Herd' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'herd');
+
+    cleanup();
+    renderHome({ dismissedWithdrawalSpecies: [' rabbit '] });
+    expect(within(cardFor('Rabbit')).queryByText(/Medication Withdrawal Hold/)).toBeNull();
+  });
+
+  it('announces babies due soon and opens breeding', () => {
+    const { handlers } = renderHome();
+    const card = cardFor('Rabbit');
+    expect(within(card).getByText(/1 Kits? Due Soon/)).toBeTruthy();
+    fireEvent.click(within(card).getByRole('button', { name: 'View Breeding' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'breeding');
+  });
+
+  it('flags records needing attention and over-capacity housing', () => {
+    const { handlers } = renderHome();
+    const card = cardFor('Rabbit');
+    expect(within(card).getByText('1 Record Need Attention')).toBeTruthy();
+    expect(within(card).getByText('Marlow')).toBeTruthy();
+    fireEvent.click(within(card).getByRole('button', { name: 'Review' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'herd');
+
+    expect(within(card).getByText('1 Cage Over Capacity')).toBeTruthy();
+    expect(within(card).getByText('R-9 (2/1 over capacity)')).toBeTruthy();
+    fireEvent.click(within(card).getByRole('button', { name: 'Inspect Cages' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'dashboard');
+  });
+
+  it('shows due tasks with their three actions and clears the group', () => {
+    const { handlers } = renderHome();
+    const card = cardFor('Rabbit');
+    expect(within(card).getByText('1 Due / Overdue Task')).toBeTruthy();
+    fireEvent.click(within(card).getByRole('button', { name: 'Do Tasks' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'dashboard');
+    fireEvent.click(within(card).getByRole('button', { name: 'Clear Alert' }));
+    expect(handlers.onClearTaskAlertGroup).toHaveBeenCalledWith('Rabbit', expect.any(String));
+    fireEvent.click(within(card).getByRole('button', { name: 'Ignore Permanently' }));
+    expect(handlers.onIgnoreTaskAlerts).toHaveBeenCalledWith(['t-rabbit']);
+  });
+
+  it('honours a legacy array of cleared task ids and a cleared group signature', () => {
+    renderHome({
+      snapshot: baseSnapshot({
+        settings: makeSettings({
+          workspaceNameOnboarded: true,
+          dismissedTaskGroupKeys: { rabbit: ['t-rabbit'] },
+        }),
+      }),
+    });
+    expect(within(cardFor('Rabbit')).queryByText(/Due \/ Overdue Task/)).toBeNull();
+
+    cleanup();
+    renderHome({
+      snapshot: baseSnapshot({
+        settings: makeSettings({
+          workspaceNameOnboarded: true,
+          dismissedTaskGroupKeys: { rabbit: 'already-cleared' },
+        }),
+      }),
+    });
+    expect(within(cardFor('Rabbit')).queryByText(/Due \/ Overdue Task/)).toBeTruthy();
+  });
+
+  it('reminds the owner of memo notes, with open and dismiss', () => {
+    const { handlers } = renderHome();
+    const card = cardFor('Rabbit');
+    expect(within(card).getByText('Memo Pad Notes')).toBeTruthy();
+    expect(within(card).getByText(/Breed the red doe back in spring\./)).toBeTruthy();
+    fireEvent.click(within(card).getByRole('button', { name: 'Open Pad' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'memo');
+    fireEvent.click(within(card).getByRole('button', { name: 'Close Rabbit memo reminder' }));
+    expect(handlers.onDismissMemoAlert).toHaveBeenCalledWith('Rabbit', expect.any(String));
+  });
+});
+
+describe('HomeSpeciesScreen — empty workspace and calls to action', () => {
+  it('renders no cards, no agenda and the add-species prompt when nothing is added', () => {
+    renderHome({
+      snapshot: baseSnapshot({
+        speciesProfiles: [],
+        animals: [],
+        cages: [],
+        breedings: [],
+        tasks: [],
+        careLogs: [],
+      }),
+    });
+    expect(screen.getByRole('heading', { name: 'Your Livestock (0)' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Workspace Agenda/ })).toBeNull();
+    expect(screen.queryByText(/Due \/ Overdue Task/)).toBeNull();
+    expect(
+      screen.getByRole('button', { name: /Add Species \(Configure Livestock/ })
+    ).toBeTruthy();
+  });
+
+  it('routes to Add Species and the import/export hub', () => {
+    const { handlers } = renderHome();
+    fireEvent.click(screen.getByRole('button', { name: /Add Species \(Configure Livestock/ }));
+    expect(handlers.onNavigateToAddSpecies).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: /Open Import \/ Export Hub/ }));
+    expect(handlers.onOpenImportExportHub).toHaveBeenCalledWith('all');
+  });
+});
