@@ -20,7 +20,7 @@
  * - Anything outside a `VEVENT`, and any event without a summary, is skipped rather than reported:
  *   a calendar file legitimately carries alarms, time zones and VTODOs this app has no use for.
  *
- * No domain vocabulary lives here — the caller decides what a title means.
+ * No business vocabulary lives here — the caller decides what a title means.
  */
 
 export interface ParsedCalendarEvent {

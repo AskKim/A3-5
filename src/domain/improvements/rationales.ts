@@ -987,6 +987,34 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Cloud App-Folder Sync panel must provide opt-in provider/token controls, tight-storage chunk indicators, and circuit breaker reset actions.',
   'IMP-060#src/App.tsx#1':
     'App shell must display the persistent global 403/507 quota circuit breaker warning banner and wire cloud sync state into ImportExportHubScreen and SettingsAndSyncScreen.',
+  'IMP-033#src/components/development/CapabilityMatrix.tsx#1':
+    'The permanent tier matrix keeps its data attribute and comparison table in its own module, so the reference cannot be dropped from the console while the shell still compiles.',
+  'IMP-061#src/components/development/DevelopmentHeader.tsx#1':
+    'The header owns the console title and the back-to-settings control, so the old brand cannot reappear in the shell while the header still renders the current one.',
+  'IMP-061#src/components/development/ConsoleWorkspaceTabs.tsx#1':
+    'The workspace switcher owns the tab labels, so renaming a workspace is one edit in one file rather than a sweep across the console.',
+  'IMP-596#src/components/development/DevelopmentHeader.tsx#1':
+    'The header keeps the engine badge, the schema version, the back-to-settings control, the three hub links and the Open All Sections toggle in one place, so collapsing and reopening the console stays a single control.',
+  'IMP-596#src/components/development/HostTelemetryStrip.tsx#1':
+    'The telemetry strip keeps the tier assessment, storage headroom, database footprint and the network/update/outbox counters visible together; it is the first thing an operator reads when the console opens.',
+  'IMP-596#src/components/development/CapabilityMatrix.tsx#1':
+    'The permanent non-closeable tier matrix keeps its data attribute and its comparison table, so the reference cannot be dropped from the console while the shell still compiles.',
+  'IMP-596#src/components/development/ConsoleWorkspaceTabs.tsx#1':
+    'The switcher keeps rendering a segmented control with its accessible label, so the four workspaces stay one navigable set rather than a row of loose buttons.',
+  'IMP-596#src/components/development/StorageWorkspace.tsx#1':
+    'The storage workspace keeps the quota pre-flight probe, the persistence lock, the OPFS inspector and canary, the prior-use sentinel and the collection footprint together, because they are read as one story about how much room the workspace really has.',
+  'IMP-596#src/components/development/RuntimeSyncWorkspace.tsx#1':
+    'The runtime workspace keeps the connectivity governor and everything it feeds — clock skew, update policy, the feature matrix, the live handles and the sync outbox — in one panel, so a sync report is not spread across files.',
+  'IMP-596#src/components/development/LogsSupportWorkspace.tsx#1':
+    'The logs workspace keeps the support panel, the validated manual trigger and the seeding tool together: recording a breadcrumb and reproducing the problem are one workflow.',
+  'IMP-596#src/components/development/MaintenanceWorkspace.tsx#1':
+    'The maintenance workspace keeps mounting the existing DestructiveResetLab rather than copying its phrase gates, so the armed-reset rules still have one owner.',
+  'IMP-596#src/components/development/developmentTypes.ts#1':
+    'The screen props and the live-handle snapshot type live here, not in the screen, so the panels can name their slices with Pick<> without importing the screen back into a cycle.',
+  'IMP-596#src/components/development/runtimeBrowserMatrix.ts#1':
+    'The fourteen-signal matrix stays a pure function of the probes, so a new signal is one row in one place rather than a second list inside the panel.',
+  'IMP-596#src/components/DevelopmentScreen.tsx#1':
+    'The screen imports its workspaces from development/ and no longer carries their markup, which is what makes it a composition shell instead of the console itself.',
   'IMP-061#src/domain/developmentGuardrails.ts#1':
     'Pure TypeScript developer console tab registry, 15-subunit collapsible state helpers, and 20-collection snapshot footprint calculator must remain DOM-free.',
   'IMP-061#src/storage/storageProbes.ts#1':
@@ -1365,7 +1393,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The care journal stays its own exported component, so the registry mounts it rather than re-implementing the list inline.',
   'IMP-436#src/components/herd/HerdBatchPrintPreview.tsx#1':
     'The preview must keep calling the shared batch-print builder, so what the user previews and what the download contains stay one renderer.',
-  'IMP-437#src/components/DevelopmentScreen.tsx#1':
+  'IMP-437#src/components/development/MaintenanceWorkspace.tsx#1':
     'The destructive reset lab stays a mounted child of the console rather than a copy of its confirmations inside the shell.',
   'IMP-437#src/components/importExport/ExportersSection.tsx#1':
     'The exporters list renders from the registry entries (`exp.name`), so adding an exporter stays data instead of markup edits.',
@@ -2018,7 +2046,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The Pages fallback page is the second surface the name appears on, and the improvement registry pins this exact banner as a drift check.',
   'IMP-216#src/storage/sqliteIdbPersistence.ts#1':
     'The canonical name is the only database the app opens; IMP-257 retired the pre-rename copy path once the owner confirmed no install has ever held data under the old name.',
-  'IMP-217#src/components/DevelopmentScreen.tsx#1':
+  'IMP-217#src/components/development/RuntimeSyncWorkspace.tsx#1':
     'This sentence is why the sweep was needed: the name was split over two JSX lines, so a line-based rename walked past it. The forbidden token catches the exact shape coming back.',
   'IMP-217#src/app/pedigreeAppWiring.ts#1':
     'The iCalendar producer id is the one brand string with no space in it, so both a text search and a naive replace missed it. IMP-222 clipped it the rest of the way to `pedigree`, and the old spelling stays forbidden so the content name cannot return.',
