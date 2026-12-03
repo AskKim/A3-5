@@ -33,6 +33,31 @@ branches' ledgers were not applied here.
 | `ci.yml` red on `114da462` and on main's newer `47c98b44`; local gates green | Open run 47035596893 in the Actions tab with a logged-in session, name the failing job/step, fix or re-run |
 | Rendered reflow + performance unmeasured this run | Run `verify:reflow-browser` and the three-run LCP/TBT/CLS baseline on a host with Chromium |
 
+## Re-check 2026-12-03T16:12Z — the red was an invalid workflow file, not a failing gate
+
+Root cause found by reading the run page instead of the API: run 47143603023 (main `ef627ce3`) carries
+`total_count: 0` jobs because GitHub rejected the file — `Invalid workflow file:
+.github/workflows/ci.yml#L1 (Line: 105, Col: 9) … (Line: 106, Col: 9): There's not enough info to
+determine what you meant. Add one of these properties: cancel, run, shell, uses, …`. Three `- name:`
+headers were stacked by a merge and only the last kept its `run:` block, so the whole workflow was
+invalid and every push showed a red CI run that executed no gate at all.
+
+Fixed in `d107f46e` (landed as `4114292b`): the two orphan headers are gone. `verify:sweep-parity`
+gained leg 10, which fails any workflow step carrying neither `run:` nor `uses:`; against the pre-fix
+file it reports exactly lines 105 and 106, and it passes on the fixed tree. `npm run verify:gates` is
+green on the landed tip and the pre-merge hook passed all 35 gates.
+
+After the fix the run lists its real job again: run 47146416356 on `4114292b` answered
+`Test, Typecheck & Build`, and runs 47146773605 / 47147244496 executed steps 1–28 (install, the full
+coverage suite and every gate up to `verify:sweep-hygiene`) with **zero failed steps**. None of them
+completed: `main` receives a push every minute or two from the other chats, and `ci.yml`'s
+`concurrency: cancel-in-progress: true` cancels the in-flight run each time, so every run ends
+`cancelled` at steps 29–30.
+
+Still unobserved in CI: steps 30–37 (typecheck, build, chunks, hidden-omission, indexability,
+reflow-browser install + run, subpath build). Local `verify:gates` covers steps 1–30's equivalents;
+the dist-reading steps and the browser run have not been seen passing in CI on this tip.
+
 ## Files Changed
 
 `prompts/preflight/uni/reports/ci-health.md`, `prompts/preflight/uni/reports/_triage.md`
