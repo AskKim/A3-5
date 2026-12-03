@@ -769,40 +769,6 @@
       }
     },
     {
-      "step_id": "seed-handshake",
-      "branch": "freebuff/02e04065791bceafa64f341c",
-      "version": "0.1.0-alpha.3",
-      "head_sha": "bae76063c2853c14ba59ce62d897feb5f1be6253",
-      "platform": "freebuff",
-      "status": "completed",
-      "completed_at": "2026-12-03T02:47:47Z",
-      "touched_files": [],
-      "severity": {
-        "crit": 0,
-        "high": 0,
-        "med": 0,
-        "low": 0,
-        "info": 0
-      }
-    },
-    {
-      "step_id": "a11y-setup",
-      "branch": "freebuff/02e04065791bceafa64f341c",
-      "version": "0.1.0-alpha.3",
-      "head_sha": "bae76063c2853c14ba59ce62d897feb5f1be6253",
-      "platform": "freebuff",
-      "status": "completed",
-      "completed_at": "2026-12-03T02:47:47Z",
-      "touched_files": [],
-      "severity": {
-        "crit": 0,
-        "high": 0,
-        "med": 0,
-        "low": 1,
-        "info": 0
-      }
-    },
-    {
       "step_id": "a11y-check",
       "branch": "freebuff/02e04065791bceafa64f341c",
       "version": "0.1.0-alpha.3",
@@ -817,57 +783,6 @@
         "med": 0,
         "low": 1,
         "info": 0
-      }
-    },
-    {
-      "step_id": "crawl-setup",
-      "branch": "freebuff/02e04065791bceafa64f341c",
-      "version": "0.1.0-alpha.3",
-      "head_sha": "bae76063c2853c14ba59ce62d897feb5f1be6253",
-      "platform": "freebuff",
-      "status": "completed",
-      "completed_at": "2026-12-03T02:47:47Z",
-      "touched_files": [],
-      "severity": {
-        "crit": 0,
-        "high": 1,
-        "med": 1,
-        "low": 0,
-        "info": 0
-      }
-    },
-    {
-      "step_id": "ci-setup",
-      "branch": "freebuff/02e04065791bceafa64f341c",
-      "version": "0.1.0-alpha.3",
-      "head_sha": "bae76063c2853c14ba59ce62d897feb5f1be6253",
-      "platform": "freebuff",
-      "status": "completed",
-      "completed_at": "2026-12-03T02:47:47Z",
-      "touched_files": [],
-      "severity": {
-        "crit": 0,
-        "high": 0,
-        "med": 0,
-        "low": 0,
-        "info": 0
-      }
-    },
-    {
-      "step_id": "hardening-setup",
-      "branch": "freebuff/02e04065791bceafa64f341c",
-      "version": "0.1.0-alpha.3",
-      "head_sha": "bae76063c2853c14ba59ce62d897feb5f1be6253",
-      "platform": "freebuff",
-      "status": "completed",
-      "completed_at": "2026-12-03T02:47:47Z",
-      "touched_files": [],
-      "severity": {
-        "crit": 0,
-        "high": 0,
-        "med": 0,
-        "low": 0,
-        "info": 1
       }
     },
     {
@@ -1055,74 +970,6 @@
         "med": 3,
         "low": 0,
         "info": 0
-      }
-    },
-    {
-      "step_id": "ai-baseline",
-      "branch": "freebuff/02e04065791bceafa64f341c",
-      "version": "0.1.0-alpha.3",
-      "head_sha": "bae76063c2853c14ba59ce62d897feb5f1be6253",
-      "platform": "freebuff",
-      "status": "completed",
-      "completed_at": "2026-12-03T02:47:47Z",
-      "touched_files": [],
-      "severity": {
-        "crit": 0,
-        "high": 0,
-        "med": 0,
-        "low": 0,
-        "info": 0
-      }
-    },
-    {
-      "step_id": "scripts-lint-setup",
-      "branch": "freebuff/02e04065791bceafa64f341c",
-      "version": "0.1.0-alpha.3",
-      "head_sha": "bae76063c2853c14ba59ce62d897feb5f1be6253",
-      "platform": "freebuff",
-      "status": "completed",
-      "completed_at": "2026-12-03T02:47:47Z",
-      "touched_files": [],
-      "severity": {
-        "crit": 0,
-        "high": 0,
-        "med": 0,
-        "low": 0,
-        "info": 0
-      }
-    },
-    {
-      "step_id": "backup-setup",
-      "branch": "freebuff/02e04065791bceafa64f341c",
-      "version": "0.1.0-alpha.3",
-      "head_sha": "bae76063c2853c14ba59ce62d897feb5f1be6253",
-      "platform": "freebuff",
-      "status": "completed",
-      "completed_at": "2026-12-03T02:47:47Z",
-      "touched_files": [],
-      "severity": {
-        "crit": 0,
-        "high": 0,
-        "med": 0,
-        "low": 0,
-        "info": 0
-      }
-    },
-    {
-      "step_id": "security-setup",
-      "branch": "freebuff/02e04065791bceafa64f341c",
-      "version": "0.1.0-alpha.3",
-      "head_sha": "bae76063c2853c14ba59ce62d897feb5f1be6253",
-      "platform": "freebuff",
-      "status": "completed",
-      "completed_at": "2026-12-03T02:47:47Z",
-      "touched_files": [],
-      "severity": {
-        "crit": 0,
-        "high": 1,
-        "med": 1,
-        "low": 0,
-        "info": 1
       }
     },
     {
