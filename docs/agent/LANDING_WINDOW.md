@@ -80,9 +80,14 @@ describing a stale tree. It is no longer the only guarantee — the remote now e
 
 This runner has no git credentials of its own (`git push` here cannot authenticate), so the two
 steps are automated through the GitHub API instead of a branch push: `npm run land` runs the
-merged-tree gates, pushes the sha to `refs/heads/land/<sha>` with the API token, polls that sha's
+merged-tree gates, pushes the sha to `refs/heads/land-<sha>` with the API token, polls that sha's
 check runs until the required ones are green, then moves `main` with `force: false` (a fast-forward
 or nothing) and deletes the branch.
+
+The branch name has no slash on purpose. `preflight.yml` triggers on `branches: ["*"]`, and that
+pattern does not match a branch containing `/`, so a `land/<sha>` branch would silently never start
+`Preflight CI` — and a required check that never runs can never be green. Any branch a landing path
+uses has to be one the required workflows actually trigger on.
 
 It refuses a dirty tree, a required check that came back red, and a `main` that moved while the
 checks ran — and it only warns when `main` is already ahead at the start, because pushing the

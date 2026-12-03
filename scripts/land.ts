@@ -13,8 +13,10 @@
  *   1. refuses a dirty tree, and warns when the tree does not yet contain `origin/main` —
  *      pushing the branch is harmless either way, and the promotion step re-checks ancestry;
  *   2. runs the merged-tree gate chain (`pre-merge:check --merged`) unless `--skip-gates`;
- *   3. pushes the sha to `refs/heads/land/<sha>` with the API token — the branch is what
- *      puts the commit on GitHub at all, so the required workflows can start on it;
+ *   3. pushes the sha to `refs/heads/land-<sha>` with the API token — the branch is what
+ *      puts the commit on GitHub at all, so the required workflows can start on it (the name
+ *      has no `/`: `branches: ["*"]` does not match a branch with a slash, so `land/<sha>`
+ *      would silently never start `Preflight CI` and nothing could ever be promoted);
  *   4. polls the sha's check runs until every required check is green;
  *   5. re-reads `main` and moves it to the sha ONLY if the sha still contains it
  *      (`force: false`, so GitHub refuses anything but a fast-forward), then deletes the branch.
@@ -25,7 +27,7 @@
  *   npm run land -- --dry-run        # print the plan and the checks now on the sha; change nothing
  *   npm run land                     # land HEAD
  *   npm run land -- --skip-gates     # when the merged-tree gates already ran in this window
- *   npm run land -- --require "Preflight CI,Validate Workflows, Protected Folders & Architecture"
+ *   npm run land -- --require "Preflight CI|Validate Workflows, Protected Folders & Architecture"
  *
  * Token: `GH_TOKEN` or `GITHUB_TOKEN` with `contents:write` (and `repo` for a private repo).
  * Exit: 0 landed · 1 refused or failed · 2 environment or usage problem.
@@ -247,11 +249,17 @@ async function main(): Promise<void> {
   const repo = detectRepo();
   const dryRun = has('--dry-run');
   const skipGates = has('--skip-gates');
-  const required = (flag('--require') ?? DEFAULT_REQUIRED.join(',')).split(',').map((s) => s.trim()).filter(Boolean);
+  // `|` and not `,`: a real check name contains a comma (`Validate Workflows, Protected Folders &
+  // Architecture`), so splitting on commas would ask for two checks that do not exist.
+  const requireArg = flag('--require');
+  const required = requireArg
+    ? requireArg.split('|').map((entry) => entry.trim()).filter(Boolean)
+    : [...DEFAULT_REQUIRED];
   const timeoutMs = Number(flag('--timeout') ?? DEFAULT_TIMEOUT_MS);
   const sha = flag('--sha') ?? git(['rev-parse', 'HEAD']);
   if (!sha) fail(2, 'cannot read HEAD; commit something first.');
-  const branch = flag('--branch') ?? `land/${sha.slice(0, 7)}`;
+  // No `/` in the name, for the reason in the header: `branches: ["*"]` does not match it.
+  const branch = flag('--branch') ?? `land-${sha.slice(0, 7)}`;
 
   const dirty = git(['status', '--porcelain']);
   if (dirty) fail(1, `working tree is not clean — commit or discard first:\n${dirty}`);
