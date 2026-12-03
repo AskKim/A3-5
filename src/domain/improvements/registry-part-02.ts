@@ -339,7 +339,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['buildPedigreeBranchViewport', 'getGen3BranchesWithKnownAncestors'],
       },
       {
-        filePath: 'src/components/PedigreeScreen.tsx',
+        filePath: 'src/components/pedigree/usePedigreeScreenBindings.tsx',
         requiredSubstrings: ['expandedGen3Branches', 'buildPedigreeBranchViewport'],
       },
       {
@@ -640,7 +640,7 @@ export const REGISTRY_PART_02: ImprovementEntry[] = [
         requiredSubstrings: ['hasKnownAncestors', 'externalKnownBranches'],
       },
       {
-        filePath: 'src/components/PedigreeScreen.tsx',
+        filePath: 'src/components/pedigree/usePedigreeScreenBindings.tsx',
         requiredSubstrings: ['gen0To3BaseMap', 'fetchAndMergeBranchAncestors', 'handleOpenPrintModal'],
       },
       {

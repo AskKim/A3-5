@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1614
+- **Total Non-Test Source Modules:** 1626
 - **Reusable Framework (non-content-specific):** 71 (4.4%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 1543 (95.6%)
-  - Domain Engines (`src/domain/`): 1203
+- **Content-Specific Modules:** 1555 (95.6%)
+  - Domain Engines (`src/domain/`): 1205
   - App Composition & Configs (`src/app/`): 37
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 65
-  - UI Screens & Modals (`src/components/`): 196
+  - UI Screens & Modals (`src/components/`): 206
   - Root Entry & Styles (`src/`): 4
 
 ```bash
@@ -122,9 +122,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1543)
+## 2. Content-Specific Modules (1555)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (1203)
+### Domain Engines & Compatibility Facades (`src/domain/`) (1205)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -683,6 +683,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/entries/imp-603.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-604.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/imp-606.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/entries/imp-607.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/entries/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/granularity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-001.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1255,6 +1256,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/improvements/prose/imp-603.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-604.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/imp-606.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/improvements/prose/imp-607.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/prose/index.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/rationales.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/improvements/registry-part-01.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -1492,7 +1494,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (196)
+### Content-Specific UI Screens & Modals (`src/components/`) (206)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1618,6 +1620,16 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/MileageTaxPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleReferenceScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PairingComparisonMatrix.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigree/BlankTemplatePrintPreview.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigree/PedigreeBreadcrumb.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigree/PedigreeCanvas.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigree/PedigreeControlsPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigree/PedigreeEmptyState.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigree/PedigreeFounderAnalytics.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigree/PedigreeLinkParentDialog.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigree/PedigreeOffspringStrip.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigree/pedigreeTypes.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigree/usePedigreeScreenBindings.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PedigreeOcrScannerPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PedigreeScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/printPreviewGestures.ts` | Content-specific React screen, panel, or modal component. |

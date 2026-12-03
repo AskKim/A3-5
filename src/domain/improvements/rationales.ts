@@ -457,7 +457,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'PDF snapshot DTO exports must include cleared and ancestral lineage carrier disclosures.',
   'IMP-022#src/domain/pedigreeCalculator.ts#1':
     'Pure branch viewport helper keeps initial 4–6 gen DOM compact while preserving full-depth export slots.',
-  'IMP-022#src/components/PedigreeScreen.tsx#1':
+  'IMP-022#src/components/pedigree/usePedigreeScreenBindings.tsx#1':
     'Interactive pedigree chart must lazy-expand Gen 4+ branches on demand without losing focus or keyboard access.',
   'IMP-022#src/domain/upgradeGate.ts#1':
     'Pure pre-flight Upgrade Gate evaluates revoked builds, paused updates, Safe-Harbor schema floors, and schemaDelta>=2 backup gates.',
@@ -535,7 +535,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Barn store must cache lazily fetched SQLite/OPFS pedigree ancestors in a bounded LRU map.',
   'IMP-027#src/domain/pedigreeCalculator.ts#1':
     'Branch summaries must surface externally detected Gen 4+ ancestors before full depth is loaded in RAM.',
-  'IMP-027#src/components/PedigreeScreen.tsx#1':
+  'IMP-027#src/components/pedigree/usePedigreeScreenBindings.tsx#1':
     'Pedigree screen must scope initial tree to Gen 0–3 and hydrate Gen 4+ on branch expand or print.',
   'IMP-027#src/components/BreedingScreen.tsx#1':
     'Breeding & litter ledger must filter and virtualize large pairing histories cleanly.',
@@ -659,7 +659,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Pure TS pedigree convergence and ARBA registration evaluator must scope ARBA rules to Rabbit/Cavy Gen 0–3 nodes and remain zero-DOM.',
   'IMP-038#src/components/ColoredGenotypeDisplay.tsx#1':
     'Reusable provenance renderer must style Sire, Dam, Offspring, Manual, and Unverified alleles with accessible labels and legend.',
-  'IMP-038#src/components/PedigreeScreen.tsx#1':
+  'IMP-038#src/components/pedigree/usePedigreeScreenBindings.tsx#1':
     'PedigreeScreen must wire Dim Unique convergence spotlighting, ARBA registration flags, and color-coded node alleles.',
   'IMP-038#src/components/HerdScreen.tsx#1':
     'HerdScreen Genetics & Allele Inference card must display color-coded allele provenance and uncommitted inference previews.',
@@ -707,7 +707,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Shareable pedigree cards must badge show legs, GC eligibility, awards, and points.',
   'IMP-041#src/components/SpeciesDashboardScreen.tsx#1':
     'Species Hub must expose the accessible Show & Results Editor Modal, multi-award toggles, E-Leg photo vault uploader, and lightbox viewer.',
-  'IMP-041#src/components/PedigreeScreen.tsx#1':
+  'IMP-041#src/components/pedigree/usePedigreeScreenBindings.tsx#1':
     'PedigreeScreen must surface show honors and forward shows/careLogs to all pedigree exports.',
   'IMP-041#src/components/HerdScreen.tsx#1':
     'HerdScreen profile must display GC progress bar, show history, E-Leg vault lightbox, and forward shows/careLogs to formal prints.',
@@ -848,7 +848,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'FounderAndHeritabilityPanel must render subject founder balance, herd bottleneck ledger, and cohort h² SVG trends.',
   'IMP-051#src/components/SchedulerGantt.tsx#1':
     'SchedulerGantt must render interactive drag/resize Gantt lanes, smart escalations, and LAN P2P sync controls.',
-  'IMP-051#src/components/PedigreeScreen.tsx#1':
+  'IMP-051#src/components/pedigree/PedigreeFounderAnalytics.tsx#1':
     'PedigreeScreen must lazy-mount FounderAndHeritabilityPanel in pedigree mode.',
   'IMP-051#src/components/BreedingScreen.tsx#1':
     'BreedingScreen must lazy-mount FounderAndHeritabilityPanel in breeding mode.',
@@ -3966,4 +3966,26 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The bindings hook is the only place state lives: the copy-toast timer ref must stay cleared there or a fast navigation keeps a phone entry selected.',
   'IMP-606#src/components/FeedLedgerScreen.tsx#1':
     'The shell must import the panels and call the one hook, so the screen cannot quietly grow markup again.',
+  'IMP-607#src/components/pedigree/usePedigreeScreenBindings.tsx#1':
+    'The branch expansion, lazy ancestor fetch and print-modal handlers only exist where the chart state lives, so the bindings hook is the one module that must keep them.',
+  'IMP-607#src/components/pedigree/usePedigreeScreenBindings.tsx#2':
+    'Allele provenance, tree analysis and the dimming and flag toggles are computed once per render in the hook, so the four names are asserted together there instead of on the screen that renders them.',
+  'IMP-607#src/components/pedigree/PedigreeControlsPanel.tsx#1':
+    'The controls panel is the only door to depth, zoom and the print preview, so its export label is asserted where the owner actually presses it.',
+  'IMP-607#src/components/pedigree/PedigreeCanvas.tsx#1':
+    'The chart is the screen\'s reason to exist, so its panel must keep exporting the component the shell mounts.',
+  'IMP-607#src/components/pedigree/PedigreeBreadcrumb.tsx#1':
+    'The trail only reads returns history, so its landmark label is the stable thing to assert beside the export.',
+  'IMP-607#src/components/pedigree/PedigreeOffspringStrip.tsx#1':
+    'The offspring strip is a single conditional block whose only contract is the component the shell mounts.',
+  'IMP-607#src/components/pedigree/PedigreeFounderAnalytics.tsx#1':
+    'The founder panel is lazily imported and route-bounded, so the mode and component names are what prove it still renders in pedigree mode.',
+  'IMP-607#src/components/pedigree/PedigreeLinkParentDialog.tsx#1':
+    'The assign-parent dialog owns the archived-candidate path and its own search field, so the toggle label is asserted on the dialog.',
+  'IMP-607#src/components/pedigree/BlankTemplatePrintPreview.tsx#1':
+    'The blank-template preview builds its own filename and options payload, so the filename builder is asserted where it is called.',
+  'IMP-607#src/components/pedigree/PedigreeEmptyState.tsx#1':
+    'An empty pedigree still offers the blank-template print entry, so that copy and the handler it calls are asserted together.',
+  'IMP-607#src/components/PedigreeScreen.tsx#1':
+    'The screen must stay a composition shell: it calls the bindings hook and mounts the canvas, and never re-declares the state those panels read.',
 };

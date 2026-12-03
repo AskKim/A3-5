@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (570)
+## Logged Improvements (571)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3614,4 +3614,10 @@ Status:     active
 Id:         IMP-606
 Why:        The decomposition row listed FeedLedgerScreen as the largest remaining surface with its sections already delimited by comments and its tab guards, so splitting at those seams was the same shape as the console, settings, hub and judge…
 Changed:    `src/components/FeedLedgerScreen.tsx`, `src/components/feed-ledger/FeedLedgerHeader.tsx`, `src/components/feed-ledger/FeedLedgerInventoryTab.tsx`, `src/components/feed-ledger/FeedLedgerAllocationsTab.tsx`, `src/components/feed-ledger/FeedLedgerBiosecurityTab.tsx`, `src/components/feed-ledger/FeedLedgerBatchModal.tsx`, `src/components/feed-ledger/FeedLedgerTagPhotoLightbox.tsx`, `src/components/feed-ledger/feedLedgerTypes.ts`, `src/components/feed-ledger/useFeedLedgerBindings.tsx`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-606.json`, `src/domain/improvements/entries/imp-602.ts`, `src/domain/improvements/prose/imp-602.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Pedigree Screen Is A Composition Shell Over Named Chart Panels
+Id:         IMP-607
+Why:        The decomposition row listed PedigreeScreen as one of the last 2,000-line screens, and it was already delimited by comment-headed regions: controls, canvas, breadcrumb, offspring, founder analytics and the two modals.…
+Changed:    `src/components/PedigreeScreen.tsx`, `src/components/pedigree/pedigreeTypes.ts`, `src/components/pedigree/usePedigreeScreenBindings.tsx`, `src/components/pedigree/PedigreeControlsPanel.tsx`, `src/components/pedigree/PedigreeCanvas.tsx`, `src/components/pedigree/PedigreeBreadcrumb.tsx`, `src/components/pedigree/PedigreeOffspringStrip.tsx`, `src/components/pedigree/PedigreeFounderAnalytics.tsx`, `src/components/pedigree/PedigreeLinkParentDialog.tsx`, `src/components/pedigree/BlankTemplatePrintPreview.tsx`, `src/components/pedigree/PedigreeEmptyState.tsx`, `src/components/README.md`, `src/domain/improvements/claims/IMP-607.json`, `src/domain/improvements/entries/imp-602.ts`, `src/domain/improvements/prose/imp-602.ts`, `IMPROVEMENTS.md`
 Status:     active
