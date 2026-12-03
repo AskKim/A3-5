@@ -652,8 +652,11 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
           'JudgeNotebookScreen',
           'detectJudgeDateConflicts',
           'generateJudgeContractHtml',
-          'PrintPreviewModal',
         ],
+      },
+      {
+        filePath: 'src/components/judge/JudgePrintPreviews.tsx',
+        requiredSubstrings: ['PrintPreviewModal'],
       },
       {
         filePath: 'src/components/routes/judge.tsx',
