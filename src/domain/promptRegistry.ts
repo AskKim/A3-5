@@ -1667,6 +1667,55 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: '6d0b12b1',
     status: 'active',
   },
+  {
+    id: 'PRM-033',
+    promptFile: 'FREEBUFF.md',
+    title: 'Freebuff Platform Page — The Runner Rules Move Out Of The Shared Files',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-03',
+    intent:
+      'Every other platform had a rule file of its own and Freebuff had none, so its runner facts were scattered through `AGENTS.md` and the preflight launcher. A session learned the five-minute shell, the sandbox reset and the one-verdict report by being failed by them, and there was no page to point a Freebuff run at.',
+    changeSummary:
+      '`FREEBUFF.md` is added beside `GEMINI.md`, led by the condensed verification report (`Verified: PASS` or `Verified: FAIL — <the check that failed>`, never a gate list, command line, count or timing) and followed by what is true of this runner only: a five-minute SYNC shell with no background mode, a worktree that drops `node_modules/` and `dist/` on restore, one Cloud browser and no local computer, Sites staging and project secrets, and git through the platform tool without force. The full sweep and handoff procedures stay in `AGENTS.md`, which points at the new file from section 1; `verify:agent-config` lists it as a platform carrier, so it carries every shared invariant and `docs/agent/AGENT_READING_MAP.md` states its measured bytes.',
+    trackedFiles: [
+      'FREEBUFF.md',
+      'AGENTS.md',
+      'docs/agent/AGENT_READING_MAP.md',
+      'scripts/verify-agent-config.ts',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+    ],
+    invariants: [
+      {
+        filePath: 'FREEBUFF.md',
+        requiredSubstrings: ['Verified: PASS', 'prompts/master_system_prompt.md', 'AGENTS.md'],
+        rationale:
+          'The page exists for the one-verdict report and for the pointer that binds it to the three documents; without either it reads as an optional extra rather than a rule.',
+      },
+      {
+        filePath: 'AGENTS.md',
+        requiredSubstrings: ['Freebuff-Specific Rules', 'FREEBUFF.md'],
+        rationale:
+          'Freebuff loads `AGENTS.md` and never this filename, so the pointer there is the only thing that makes the page reachable.',
+      },
+      {
+        filePath: 'scripts/verify-agent-config.ts',
+        requiredSubstrings: ["path: 'FREEBUFF.md'"],
+        rationale:
+          'A carrier outside the gate drifts silently; the entry is what keeps every shared invariant applying to the new file.',
+      },
+    ],
+    restorePlaybook: [
+      'Recreate `FREEBUFF.md` beside `GEMINI.md`: the one-verdict verification rule first, then the runner sections, then the shared non-negotiables copied from `AGENTS.md`.',
+      'Restore the pointer in `AGENTS.md` section 1 and the `FREEBUFF.md` row in `docs/agent/AGENT_READING_MAP.md` section 2, re-measured with `wc -c`.',
+      'Run `npm run rules:load`, `npm run regen:ledgers`, `npm run verify:agent-config` and `npm run verify:prompts` after any edit here.',
+    ],
+    decidedOn: '2026-12-03',
+    version: '2026-12-03b',
+    commitShaOrTag: 'f926c6ed',
+    status: 'active',
+  },
 ];
 
 /**
