@@ -58,6 +58,7 @@
     "handoff:list": "tsx scripts/handoff-list.ts",
     "handoff:sync": "tsx scripts/handoff-sync.ts",
     "pre-merge:check": "tsx scripts/pre-merge-check.ts",
+    "land": "tsx scripts/land.ts",
     "verify:sweep-parity": "tsx scripts/verify-sweep-parity.ts",
     "verify:a11y-targets": "tsx scripts/verify-a11y-targets.ts",
     "verify:contrast": "tsx scripts/verify-contrast.ts",

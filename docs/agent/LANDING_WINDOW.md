@@ -58,9 +58,12 @@ green.
 
 ## With required checks on `main` (from 2026-12-03)
 
-Ruleset `Main` requires two checks — `Preflight CI` and `Validate Workflows, Protected Folders &
+Ruleset `Main` requires two checks — `preflight` and `Validate Workflows, Protected Folders &
 Architecture` — with **no bypass**, because every agent here pushes as the owner and an admin bypass
-would exempt all of them. Landing therefore has two steps instead of one:
+would exempt all of them. The first context is the job id, not the workflow title: `preflight.yml`
+is *displayed* as "Preflight CI", but the check GitHub reports is `preflight`, and a ruleset that
+requires the display name blocks every landing forever with "Expected — waiting for status to be
+reported". Landing therefore has two steps instead of one:
 
 1. **Prove the sha.** Push the commit to a branch. Pushes to branches are unrestricted, and the two
    checks attach to that commit's sha — not to the branch (check runs are per commit).
@@ -75,6 +78,26 @@ rejection as a reason to remove or bypass the ruleset.
 
 The local `--require-tip` check above still runs and still matters: it is what stops a green run from
 describing a stale tree. It is no longer the only guarantee — the remote now enforces the sha too.
+
+### `npm run land` — the same path, without a push
+
+This runner has no git credentials of its own (`git push` here cannot authenticate), so the two
+steps are automated through the GitHub API instead of a branch push: `npm run land` runs the
+merged-tree gates, pushes the sha to `refs/heads/land-<sha>` with the API token, polls that sha's
+check runs until the required ones are green, then moves `main` with `force: false` (a fast-forward
+or nothing) and deletes the branch.
+
+The branch name has no slash on purpose. `preflight.yml` triggers on `branches: ["*"]`, and that
+pattern does not match a branch containing `/`, so a `land/<sha>` branch would silently never start
+`Preflight CI` — and a required check that never runs can never be green. Any branch a landing path
+uses has to be one the required workflows actually trigger on.
+
+It refuses a dirty tree, a required check that came back red, and a `main` that moved while the
+checks ran — and it only warns when `main` is already ahead at the start, because pushing the
+branch is harmless and the promotion re-checks ancestry. Every refusal leaves the branch in place
+and names it, so the gate run behind it is not thrown away. `--dry-run` prints the plan and the
+checks already on the sha and changes nothing; `--skip-gates` is for a window where the gates
+just ran on this exact tree.
 
 ### Why not all four checks
 

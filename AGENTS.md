@@ -208,7 +208,7 @@ answer is never mistaken for a finished job.
   or rewriting another chat's commits; rendered ledgers are regenerated rather than hand-resolved; a
   rejected push is merged and re-checked, not forced; and `release`, `deploy-pages.yml`, `release.yml`
   and the Pages source stay untouched (§11) — the authority covers `main` only. Since 2026-12-03
-  `main` requires two fast checks (ruleset `Main`, no bypass): push a branch, let `Preflight CI` and
+  `main` requires two fast checks (ruleset `Main`, no bypass): push a branch, let `preflight` and
   `Validate Workflows…` go green on that sha, fast-forward `main` to it, delete the branch. A direct
   push of an unseen sha is refused by the remote — the rule working, never a licence to remove or
   bypass it ([recipe](docs/agent/LANDING_WINDOW.md)). A handoff is finished
