@@ -56,7 +56,9 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
 
 1. **The tree.** Every path in `mustExist` — the files a landing has already dropped once — is
    present. History-free, so it also runs in CI's shallow checkout and turns `main` red on the
-   landing that drops one again.
+   landing that drops one again. The list carries the 17 paths the five stale-copy landings were
+   repaired from: those files were dropped once without any merge deleting them, and a shallow
+   checkout has no history leg to notice a second time.
 2. **The merges.** Every merge reachable from `HEAD` (else `origin/main`, else `FETCH_HEAD`) but not
    from `cutoff` is audited. `HEAD` comes first on purpose: the landings a push is about to carry
    exist only on the branch, so auditing `origin/main` alone would check every merge except the ones
