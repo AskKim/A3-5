@@ -59,7 +59,9 @@ The label is 2–24 chars of `a-z`, `0-9`, `-`. One label per file; unrelated fi
 
 Holds written before this rule keep their slug until `release` and are recorded as `kind: legacy` on
 renewal: `verify:plans` reports them as `LEGACY-LABEL` instead of failing, so no chat is stranded
-mid-run, and no new hold can be created that is not traceable to a branch.
+mid-run, and no new hold can be created that is not traceable to a branch. Any label, slug included,
+releases and touches its own hold; a claim whose plan file was already finished and deleted is
+released the same way, which removes the claim and says the file was gone.
 
 ## What `verify:plans` owns
 

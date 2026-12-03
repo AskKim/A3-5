@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 32
+- **Active Prompt Trackers:** 33
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (33)
+## Logged Prompt Revisions (34)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -543,3 +543,19 @@ Status:     active
 1. Restore section 0 of `prompts/master_system_prompt.md`: the clock line, the read-only reply that keeps it, and the numbering that puts `PLANS:` third.
 2. Keep `NOW: <YYYY-MM-DD HH:MM CST|CDT>` in every platform copy and in `AGENTS.md` section 7, then re-copy `.roorules` to `.roo/rules/project.md` and re-measure the byte figures in `docs/agent/AGENT_READING_MAP.md` with `wc -c`.
 3. Run `npm run rules:load`, `npm run regen:ledgers`, `npm run verify:prompts` and `npm run verify:agent-config` after any edit here.
+
+## FREEBUFF 2026-12-03b — Freebuff Platform Page — The Runner Rules Move Out Of The Shared Files
+Prompt:     FREEBUFF.md @ f926c6ed
+Why:        Every other platform had a rule file of its own and Freebuff had none, so its runner facts were scattered through `AGENTS.md` and the preflight launcher.…
+Changed:    `FREEBUFF.md` is added beside `GEMINI.md`, led by the condensed verification report (`Verified: PASS` or `Verified: FAIL — <the check that failed>`, never a gate list, command line, count or timing) and followed by what is true of this runner only: a five-minute SYNC shell with no background mode, a worktree that…
+Status:     active
+
+**Protected Invariants:**
+- `FREEBUFF.md` must contain `Verified: PASS`, `prompts/master_system_prompt.md`, `AGENTS.md` — *The page exists for the one-verdict report and for the pointer that binds it to the three documents; without either it reads as an optional extra rather than a rule.*
+- `AGENTS.md` must contain `Freebuff-Specific Rules`, `FREEBUFF.md` — *Freebuff loads `AGENTS.md` and never this filename, so the pointer there is the only thing that makes the page reachable.*
+- `scripts/verify-agent-config.ts` must contain `path: 'FREEBUFF.md'` — *A carrier outside the gate drifts silently; the entry is what keeps every shared invariant applying to the new file.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Recreate `FREEBUFF.md` beside `GEMINI.md`: the one-verdict verification rule first, then the runner sections, then the shared non-negotiables copied from `AGENTS.md`.
+2. Restore the pointer in `AGENTS.md` section 1 and the `FREEBUFF.md` row in `docs/agent/AGENT_READING_MAP.md` section 2, re-measured with `wc -c`.
+3. Run `npm run rules:load`, `npm run regen:ledgers`, `npm run verify:agent-config` and `npm run verify:prompts` after any edit here.
