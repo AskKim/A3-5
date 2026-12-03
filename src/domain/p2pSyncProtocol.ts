@@ -23,6 +23,7 @@ import {
   parseGenericP2pWirePayload,
   type GenericP2pSignalEnvelope,
 } from '@engine/primitives/genericSync';
+import { sha256HexPure } from '@engine/primitives/crypto';
 import { SyncConflictEntry, SyncOperation } from './syncOutbox';
 
 const PEDIGREE_P2P_DELTA_KIND = 'pedigree-p2p-delta-v1' as const;
@@ -163,4 +164,33 @@ export function encodeP2pSignalToken(envelope: P2pSignalEnvelope): string {
  */
 export function decodeP2pSignalToken(rawToken: string): P2pSignalEnvelope {
   return decodeGenericP2pSignalToken(rawToken, PEDIGREE_P2P_SIGNAL_PREFIX);
+}
+
+/**
+ * Extracts the SHA-256 DTLS certificate fingerprint a WebRTC description carries in its
+ * `a=fingerprint:sha-256` line, normalised to lowercase hex without separators. Returns `null` when
+ * the description carries no usable SHA-256 fingerprint.
+ */
+export function extractSdpDtlsFingerprint(sdp: string): string | null {
+  const match = /^a=fingerprint:sha-256\s+([0-9a-f:]{32,})$/im.exec(sdp);
+  if (!match) return null;
+  const hex = match[1].replace(/:/g, '').toLowerCase();
+  return /^[0-9a-f]{64}$/.test(hex) ? hex : null;
+}
+
+/**
+ * Derives the short authentication string both pairing screens show, from the two DTLS
+ * fingerprints the exchange actually used. A pairing code substituted in transit answers a
+ * different offer, so the two devices derive different strings and the swap is visible before any
+ * operation is reconciled. Returns `null` when either description carries no SHA-256 fingerprint,
+ * so the UI never shows a code that was not derived from a real handshake.
+ */
+export function deriveP2pPairingSas(offerSdp: string, answerSdp: string): string | null {
+  const offerFingerprint = extractSdpDtlsFingerprint(offerSdp);
+  const answerFingerprint = extractSdpDtlsFingerprint(answerSdp);
+  if (!offerFingerprint || !answerFingerprint) return null;
+  const digest = sha256HexPure(
+    `cp-lan-pairing-sas-v1|offer:${offerFingerprint}|answer:${answerFingerprint}`
+  );
+  return `${digest.slice(0, 4)}-${digest.slice(4, 8)}`.toUpperCase();
 }
