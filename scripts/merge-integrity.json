@@ -12,24 +12,7 @@
     "src/hooks/workspaceStore/deepLinkRouteNotice.ts",
     "src/hooks/__tests__/deepLinkRouteNotice.test.ts",
     "src/domain/improvements/entries/imp-580.ts",
-    "src/domain/improvements/prose/imp-580.ts",
-    "docs/agent/FULL_SWEEP_PHASES.md",
-    "prompts/preflight/uni/manifest/preflight.manifest.json",
-    "prompts/preflight/uni/pf-release-uni.md",
-    "prompts/preflight/uni/run/ver-update.md",
-    "prompts/preflight/uni/scripts/human-ack.mjs",
-    "src/app/README.md",
-    "src/app/__tests__/adminModuleReference.test.ts",
-    "src/app/adminModuleReference.ts",
-    "src/app/moduleSharedCode.ts",
-    "src/app/pedigreeAppWiring.ts",
-    "src/components/ModuleReferenceScreen.tsx",
-    "src/components/SettingsAndSyncScreen.tsx",
-    "src/components/__tests__/moduleReferenceScreen.render.test.tsx",
-    "src/domain/__tests__/humanAck.test.ts",
-    "src/domain/improvements/entries/imp-564.ts",
-    "src/domain/improvements/prose/imp-564.ts",
-    "src/domain/milestones.ts"
+    "src/domain/improvements/prose/imp-580.ts"
   ],
   "ignorePathPrefixes": [
     "docs/plans/"
@@ -44,5 +27,19 @@
     "^src/domain/improvements/(entries|prose)/(index\\.ts|README\\.md)$",
     "^scripts/chunk-budget\\.json$"
   ],
-  "allowedDrops": []
+  "allowedDrops": [
+    {
+      "merge": "33736cec7d4979a2376bd1f612bc7d6cd73459f8",
+      "paths": [
+        ".github/workflows/ci.yml",
+        "src/domain/improvements/entries/imp-414.ts",
+        "src/domain/improvements/entries/imp-566.ts",
+        "src/domain/improvements/prose/imp-498.ts",
+        "src/hooks/workspaceStore/README.md",
+        "src/hooks/workspaceStore/useStartupHydration.ts",
+        "vite.config.ts"
+      ],
+      "reason": "The second parent is an older merge of the same main (00:06 against this merge's 00:09 first parent), so the kept tree already carries it plus later work: the extracted devHmrClientStub, the deep-link notice, the merge-integrity CI step and IMP-414/566 invariants that name them. Restoring from that parent would revert those, so the kept copy is the intended content and these seven paths are recorded rather than changed."
+    }
+  ]
 }
