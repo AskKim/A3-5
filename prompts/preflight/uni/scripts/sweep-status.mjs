@@ -13,7 +13,7 @@
 export const trackOf = (step) => step.track ?? 'preflight';
 
 /** Step ids already `completed` for this state's branch and version. */
-function completedStepIds(state) {
+export function completedStepIds(state) {
   return new Set(
     (state?.history ?? [])
       .filter(
@@ -46,6 +46,28 @@ export function phaseStatus(state, steps, phase, retired = new Set()) {
     missing,
     complete: phaseSteps.length > 0 && missing.length === 0,
   };
+}
+
+/**
+ * The sweep-track steps one runner can actually reach, in phase order, plus what it still owes.
+ *
+ * The read half of a launcher run: `--plan` prints this before a step is opened, and it must agree
+ * with `sweepStatus` on three points — the release track is not a sweep step, a retired single-use
+ * step is not offered again, and completeness is keyed on branch + version rather than HEAD.
+ * A runner with no bracket on a step (ai-studio in Phase B, antigravity in Phase A) never sees it.
+ */
+export function planSteps(state, steps, platform, retired = new Set()) {
+  const ordered = ['A', 'B'].flatMap((phase) =>
+    (steps ?? []).filter(
+      (step) =>
+        trackOf(step) === 'preflight' &&
+        step.phase === phase &&
+        !retired.has(step.id) &&
+        (step.runners ?? []).includes(platform)
+    )
+  );
+  const done = completedStepIds(state);
+  return { ordered, remaining: ordered.filter((step) => !done.has(step.id)) };
 }
 
 /** The first runnable step of a phase, or null when the phase has nothing left. */

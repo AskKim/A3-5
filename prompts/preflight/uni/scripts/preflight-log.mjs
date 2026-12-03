@@ -17,7 +17,13 @@ import {
 } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { dirname } from 'node:path';
-import { nextMissingStepId, phaseStatus, sweepStatus, trackOf } from './sweep-status.mjs';
+import {
+  completedStepIds,
+  nextMissingStepId,
+  phaseStatus,
+  planSteps,
+  sweepStatus,
+} from './sweep-status.mjs';
 import { anchorSummary, phaseAScopeHash, retiredStepIds } from './state-facts.mjs';
 import { signItemsOfStep } from './human-ack.mjs';
 
@@ -109,27 +115,7 @@ if (args.includes('--plan')) {
   })();
   const steps = manifestSteps();
   const retired = new Set(retiredStepIds(state ?? {}));
-  const done = new Set(
-    (state?.history ?? [])
-      .filter(
-        (entry) =>
-          entry &&
-          entry.status === 'completed' &&
-          entry.branch === state.active_branch &&
-          entry.version === state.target_version
-      )
-      .map((entry) => entry.step_id)
-  );
-  const ordered = ['A', 'B'].flatMap((phaseName) =>
-    steps.filter(
-      (candidate) =>
-        trackOf(candidate) === 'preflight' &&
-        candidate.phase === phaseName &&
-        !retired.has(candidate.id) &&
-        (candidate.runners ?? []).includes(planPlatform)
-    )
-  );
-  const remaining = ordered.filter((candidate) => !done.has(candidate.id));
+  const { ordered, remaining } = planSteps(state, steps, planPlatform, retired);
   console.log(
     JSON.stringify(
       {
@@ -166,6 +152,18 @@ if (args.includes('--plan')) {
 if (!stepId || !['completed', 'failed', 'skipped'].includes(status) || !PLATFORMS.includes(platform)) {
   console.error(
     'Usage: node prompts/preflight/uni/scripts/preflight-log.mjs --step <id> --status completed|failed|skipped --platform ai-studio|antigravity|freebuff --severity crit=0,high=0,med=0,low=0,info=0 [--files a,b] [--error "<msg>"] [--next <id>] [--deferred-gates verify:layers,npm-test] [--human-signoff "<who/how>"]'
+  );
+  process.exit(1);
+}
+
+// A runner may only file a step its bracket names: Phase B is the local block, so an `ai-studio`
+// run must not be able to record one as done (or as skipped) through the logger. The bracket in the
+// launcher is advice to a person; this is the gate that makes it true for the ledger.
+if (step && (step.runners ?? []).length > 0 && !step.runners.includes(platform)) {
+  console.error(
+    `PLATFORM_NOT_ALLOWED [${stepId}]: this step runs on ${step.runners.join(', ')}, not ${platform}. ` +
+      'Phase A is the sandbox block and Phase B the local block; a run that is not in the bracket ' +
+      'stops before it rather than logging it from the wrong platform.'
   );
   process.exit(1);
 }

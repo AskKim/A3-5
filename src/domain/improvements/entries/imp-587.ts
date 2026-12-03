@@ -40,6 +40,8 @@ export const IMP_587: ImprovementEntry = {
     'AGENTS.md',
     'docs/FULL_SWEEP_SKILL.md',
     'prompts/preflight/uni/scripts/preflight-log.mjs',
+    'prompts/preflight/uni/scripts/sweep-status.mjs',
+    'src/domain/__tests__/preflightPlan.test.ts',
     'src/domain/improvements/entries/imp-587.ts',
     'src/domain/improvements/prose/imp-587.ts',
     'src/domain/improvements/entries/index.ts',
@@ -53,8 +55,21 @@ export const IMP_587: ImprovementEntry = {
       requiredSubstrings: [
         "args.includes('--plan')",
         'read_only: true',
-        'trackOf(candidate)',
-        'retired.has(candidate.id)',
+        'planSteps(state, steps, planPlatform, retired)',
+        'PLATFORM_NOT_ALLOWED',
+      ],
+    },
+    {
+      filePath: 'prompts/preflight/uni/scripts/sweep-status.mjs',
+      requiredSubstrings: ['export function completedStepIds', 'export function planSteps'],
+    },
+    {
+      filePath: 'src/domain/__tests__/preflightPlan.test.ts',
+      requiredSubstrings: [
+        "expect(ids).toEqual(['a2', 'b1', 'b2'])",
+        "expect(json.total).toBe(4)",
+        "expect(snapshot(dir)).toEqual(before)",
+        "PLATFORM_NOT_ALLOWED [b1]",
       ],
     },
     {
