@@ -19,8 +19,10 @@ permissions:
   contents: read
 
 concurrency:
+  # `push` here fires on a dependency change; a landing burst must not cancel the audit before its
+  # report. Pull requests still cancel their superseded run.
   group: security-audit-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   audit:
