@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (556)
+## Logged Improvements (560)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -1476,7 +1476,7 @@ Status:     active
 ## 2026-11-29 — Clear the Old Brand From Identifiers, Metadata and Download Names
 Id:         IMP-217
 Why:        A sweep for the old name turned up four places the rename missed because the string was not always written cleanly: a JSX sentence split across two lines, an iCalendar producer id with no space, the app slug, and the filenames and…
-Changed:    `src/components/DevelopmentScreen.tsx`, `src/app/pedigreeAppWiring.ts`, `src/app/appConfig.interface.ts`, `src/domain/importers/csvStarterTemplate.ts`, `src/storage/vetDocsFolder.ts`, `src/storage/localSyncChannels.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `src/domain/__tests__/binder.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
+Changed:    `src/components/development/RuntimeSyncWorkspace.tsx`, `src/app/pedigreeAppWiring.ts`, `src/app/appConfig.interface.ts`, `src/domain/importers/csvStarterTemplate.ts`, `src/storage/vetDocsFolder.ts`, `src/storage/localSyncChannels.ts`, `src/domain/__tests__/modularLayerArchitecture.test.ts`, `src/domain/__tests__/binder.test.ts`, `src/domain/improvements/registry-part-05.ts`, `IMPROVEMENTS.md`
 Status:     active
 
 ## 2026-11-29 — Move Persisted Storage and Export Names to the New Brand
@@ -2719,7 +2719,7 @@ Status:     active
 ## 2026-12-02 — Three Three-Thousand-Line Screens Each Lose a Section
 Id:         IMP-437
 Why:        The owner asked for the remaining long files to be worked through from the handoff plan; this is one of its protected-module rows, done on that explicit request.
-Changed:    `src/components/DevelopmentScreen.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/development/DestructiveResetLab.tsx`, `src/components/importExport/ExportersSection.tsx`, `src/components/economics/ledgerDrafts.ts`, `src/domain/improvements/entries/imp-396.ts`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`, `src/domain/improvements/claims/IMP-437.json`, `src/domain/improvements/entries/imp-437.ts`, `src/domain/improvements/prose/imp-437.ts`
+Changed:    `src/components/development/MaintenanceWorkspace.tsx`, `src/components/ImportExportHubScreen.tsx`, `src/components/EconomicsLedgerScreen.tsx`, `src/components/development/DestructiveResetLab.tsx`, `src/components/importExport/ExportersSection.tsx`, `src/components/economics/ledgerDrafts.ts`, `src/domain/improvements/entries/imp-396.ts`, `docs/plans/handoff-file-size.yaml`, `EXTRACTION_INVENTORY.md`, `MODULES.md`, `IMPROVEMENTS.md`, `src/domain/improvements/claims/IMP-437.json`, `src/domain/improvements/entries/imp-437.ts`, `src/domain/improvements/prose/imp-437.ts`
 Status:     active
 
 ## 2026-12-02 — The Domain Trio Splits Off Its Clients, Reports and Cage Cards
@@ -3530,4 +3530,28 @@ Status:     active
 Id:         IMP-592
 Why:        A slice picked by measurement rather than by the request’s premise: the named archive/import worker was already at 100 %, so chasing it would have bought nothing, and the two other named files were down to residues (HerdScreen 93.23 %,…
 Changed:    `src/components/__tests__/clientCrmWorkflows.render.test.tsx`, `src/components/__tests__/animalPhotoGalleryEdges.render.test.tsx`, `src/components/__tests__/herdScreenResiduals.render.test.tsx`, `src/domain/__tests__/syncOutboxMergeResolution.test.ts`, `src/components/__tests__/feedLedgerWorkflows.render.test.tsx`, `src/components/__tests__/suggestionsBacklogWorkflows.render.test.tsx`, `src/components/__tests__/mileageTaxPanelWorkflows.render.test.tsx`, `src/__tests__/serviceWorker.test.ts`, `src/storage/__tests__/webSqliteAdapterResiduals.test.ts`, `docs/plans/handoff-coverage-gaps-6.yaml`, `src/domain/improvements/claims/IMP-592.json`, `src/domain/improvements/entries/imp-592.ts`, `src/domain/improvements/prose/imp-592.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Specialist Panels, Prompts Directory, Native Bridge And File Actions Are Tested
+Id:         IMP-593
+Why:        A slice picked by dark line count and uncovered branches on the fresh 59323285 report, after excluding the two files another pot or the boot lock owns (App.tsx 147 dark, AnimalEditorModal 140).…
+Changed:    `src/native/__tests__/pedigreeBridgePlatformCalls.test.ts`, `src/utils/__tests__/webFileActionsBranches.test.ts`, `src/components/__tests__/breedingCalendarPanelFlows.render.test.tsx`, `src/components/__tests__/carrierTraitComboboxFlows.render.test.tsx`, `src/components/__tests__/facilityPenBoardFlows.render.test.tsx`, `src/components/__tests__/pairingComparisonMatrixFlows.render.test.tsx`, `src/components/__tests__/coatExplorerSandboxFlows.render.test.tsx`, `src/components/__tests__/promptsDirectoryScreenFlows.render.test.tsx`, `src/storage/__tests__/webSqliteAdapterResiduals2.test.ts`, `docs/plans/handoff-coverage-gaps-7.yaml`, `src/domain/improvements/claims/IMP-593.json`, `src/domain/improvements/entries/imp-593.ts`, `src/domain/improvements/prose/imp-593.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Herd-Facing Screens Are Tested Through Their Remaining Flows
+Id:         IMP-594
+Why:        A slice picked by dark line count on the fresh f3898931 report, after excluding the boot-locked App.tsx and the AnimalEditorModal another chat owns.…
+Changed:    `src/components/__tests__/pedigreeScreenResiduals.render.test.tsx`, `src/components/__tests__/judgeNotebookScreenFlows.render.test.tsx`, `src/components/__tests__/benchScreenFlows.render.test.tsx`, `src/components/__tests__/speciesMemoScreenFlows.render.test.tsx`, `src/components/__tests__/speciesDashboardScreenFlows.render.test.tsx`, `src/components/__tests__/homeSpeciesScreenFlows.render.test.tsx`, `src/components/__tests__/breedingScreenResiduals.render.test.tsx`, `docs/plans/handoff-coverage-gaps-8.yaml`, `src/domain/improvements/claims/IMP-594.json`, `src/domain/improvements/entries/imp-594.ts`, `src/domain/improvements/prose/imp-594.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — A Calendar Can Be Read Back In, Matched By Species Code, And Reviewed Before Anything Is Written
+Id:         IMP-595
+Why:        The owner cannot fetch a Google key until the evening, so asked for the rest to be built now: assign a two-to-three letter code per species from the species page, read the calendar in, match what can be matched, and "maybe a modal is the…
+Changed:    `src/domain/calendarImportSettings.ts`, `src/domain/calendarImportMatching.ts`, `src/features/ics-calendar/icsReader.ts`, `src/components/CalendarImportModal.tsx`, `src/components/SettingsAndSyncScreen.tsx`, `src/domain/models.ts`, `src/domain/workspaceBackupParsing.ts`, `src/storage/sqliteRowWriters.ts`, `src/storage/sqliteRowMappers.ts`, `src/domain/__tests__/calendarImportSettings.test.ts`, `src/domain/__tests__/calendarImportMatching.test.ts`, `src/features/ics-calendar/__tests__/icsReader.test.ts`, `src/components/__tests__/calendarImportModal.render.test.tsx`, `docs/plans/handoff-calendar-import.yaml`, `src/domain/improvements/claims/IMP-595.json`, `src/domain/improvements/entries/imp-595.ts`, `src/domain/improvements/prose/imp-595.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — The Developer Console Is A Composition Shell Over Named Panels
+Id:         IMP-596
+Why:        The decomposition row listed DevelopmentScreen as the next 2,000+ component, and it was the only one whose regions were already separated by comments rather than entangled state: four workspaces behind a tab switcher, a header, a telemetry…
+Changed:    `src/components/DevelopmentScreen.tsx`, `src/components/development/DevelopmentHeader.tsx`, `src/components/development/HostTelemetryStrip.tsx`, `src/components/development/CapabilityMatrix.tsx`, `src/components/development/ConsoleWorkspaceTabs.tsx`, `src/components/development/StorageWorkspace.tsx`, `src/components/development/RuntimeSyncWorkspace.tsx`, `src/components/development/LogsSupportWorkspace.tsx`, `src/components/development/MaintenanceWorkspace.tsx`, `src/components/development/developmentTypes.ts`, `src/components/development/runtimeBrowserMatrix.ts`, `src/components/__tests__/developmentPanels.render.test.tsx`, `src/components/__tests__/runtimeBrowserMatrix.test.ts`, `docs/plans/handoff-component-decomposition.yaml`, `src/domain/improvements/claims/IMP-596.json`, `src/domain/improvements/entries/imp-596.ts`, `src/domain/improvements/prose/imp-596.ts`, `IMPROVEMENTS.md`
 Status:     active

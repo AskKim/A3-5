@@ -1,0 +1,257 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Prompts directory: the bundled catalogue's totals and cards, the search over filename/title/
+ * summary/when-to-use, the source preview toggle, the folder-scan refresh in its added, removed,
+ * unchanged, rejected, invalid and offline arms, and the empty results each section shows.
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PromptsDirectoryScreen } from '../PromptsDirectoryScreen';
+import type { PromptCatalogEntry, PromptsCatalogManifest } from '../../domain/promptsCatalog';
+
+const TS = '2026-01-15T12:00:00.000Z';
+
+function makeEntry(overrides: Partial<PromptCatalogEntry> = {}): PromptCatalogEntry {
+  return {
+    filename: 'extra_prompt.md',
+    relativePath: 'prompts/extra_prompt.md',
+    title: 'Extra Prompt',
+    summary: 'A small fixture prompt used by the directory suite.',
+    whenToUse: 'Never in production; only the directory tests read it.',
+    status: 'active',
+    protectedDoNotRemove: true,
+    protectionFlag: 'DO_NOT_REMOVE_WITHOUT_CONFIRMATION',
+    lastEdited: null,
+    lineCount: 4,
+    byteLength: 64,
+    rawContent: '# Extra Prompt\n\nFixture body for the source preview.',
+    ...overrides,
+  };
+}
+
+function manifestOf(entries: PromptCatalogEntry[]): PromptsCatalogManifest {
+  return { folderPath: '/prompts', scannedAtIso: TS, entries };
+}
+
+function stubFetch(impl: () => Promise<Response>) {
+  const fetchMock = vi.fn(impl);
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
+function jsonResponse(body: unknown, ok = true, status = 200): Response {
+  return {
+    ok,
+    status,
+    json: async () => body,
+  } as unknown as Response;
+}
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('PromptsDirectoryScreen — catalogue, search and source preview', () => {
+  it('renders the header, breadcrumb, totals and both sections from the bundled snapshot', () => {
+    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+
+    expect(screen.getByRole('heading', { name: 'Repository Prompts Directory' })).toBeTruthy();
+    expect(screen.getByLabelText('Prompt folder file structure breadcrumb')).toBeTruthy();
+    expect(screen.getByText('Bundled snapshot', { exact: false })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Active Prompts' })).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: /Old & Archived Prompts \(Reference Only\)/ })
+    ).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Prompts Relocation Documentation Note' })).toBeTruthy();
+
+    // The real /prompts tree is catalogued, so the active section lists the master prompt.
+    expect(screen.getByText('Master System Prompt (Active)')).toBeTruthy();
+    expect(screen.getByText('prompts/master_system_prompt.md')).toBeTruthy();
+    expect(screen.getAllByText('Active Prompt').length).toBeGreaterThan(0);
+  });
+
+  it('calls back when the breeder leaves the directory', () => {
+    const onBack = vi.fn();
+    render(<PromptsDirectoryScreen onBackToDevelopment={onBack} />);
+    fireEvent.click(screen.getByRole('button', { name: /Back to Development/ }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('filters by filename, title, summary and when-to-use, and reports the shown count', () => {
+    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    const search = screen.getByLabelText('Filter prompts by filename or description');
+
+    fireEvent.change(search, { target: { value: 'master_system_prompt_old_v1' } });
+    expect(screen.getByText('prompts/master_system_prompt_old_v1.md')).toBeTruthy();
+    expect(screen.queryByText('prompts/master_system_prompt.md', { exact: true })).toBeNull();
+
+    fireEvent.change(search, { target: { value: 'root-cause' } });
+    expect(
+      screen.getByText('Automated Crash Diagnostic & Code Remediation Prompt')
+    ).toBeTruthy();
+
+    fireEvent.change(search, { target: { value: 'historical audit and provenance' } });
+    expect(screen.getByText('Master System Prompt (Archived v1)')).toBeTruthy();
+  });
+
+  it('shows a no-match sentence in each section when the search matches nothing', () => {
+    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    const search = screen.getByLabelText('Filter prompts by filename or description');
+    fireEvent.change(search, { target: { value: 'zzz-no-such-prompt' } });
+
+    expect(screen.getByText('No active prompts match "zzz-no-such-prompt".')).toBeTruthy();
+    expect(screen.getByText('No archived prompts match "zzz-no-such-prompt".')).toBeTruthy();
+  });
+
+  it('opens and closes a prompt source preview from its own toggle', () => {
+    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    const viewButtons = screen.getAllByRole('button', { name: /View Source/ });
+    expect(viewButtons.length).toBeGreaterThan(0);
+
+    const first = viewButtons[0];
+    expect(first.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(first);
+
+    const hide = screen.getAllByRole('button', { name: /Hide Source/ })[0];
+    expect(hide.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getAllByText(/\*\*Last-Edited|^#/).length).toBeGreaterThan(0);
+
+    fireEvent.click(hide);
+    expect(screen.queryAllByRole('button', { name: /Hide Source/ })).toHaveLength(0);
+  });
+
+  it('labels an archived card and its protection state', () => {
+    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    expect(screen.getAllByText('Archived (Reference Only)').length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText('DO_NOT_REMOVE_WITHOUT_CONFIRMATION').length
+    ).toBeGreaterThan(0);
+  });
+});
+
+describe('PromptsDirectoryScreen — folder scan refresh', () => {
+  it('shows the scanning state while the manifest request is in flight', async () => {
+    let resolve: (value: Response) => void = () => undefined;
+    stubFetch(
+      () =>
+        new Promise<Response>((next) => {
+          resolve = next;
+        })
+    );
+
+    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
+
+    const busy = screen.getByRole('button', { name: /Scanning \/prompts/ });
+    expect(busy.getAttribute('aria-busy')).toBe('true');
+    expect((busy as HTMLButtonElement).disabled).toBe(true);
+
+    resolve(jsonResponse(manifestOf([makeEntry()])));
+    await waitFor(() => expect(screen.getByText(/Live \/prompts\/ scan/)).toBeTruthy());
+  });
+
+  it('reports newly detected files and switches the source to the live scan', async () => {
+    stubFetch(async () =>
+      jsonResponse(
+        manifestOf([
+          makeEntry({ filename: 'alpha.md', relativePath: 'prompts/alpha.md', title: 'Alpha Prompt' }),
+          makeEntry({ filename: 'new_prompt.md', relativePath: 'prompts/new_prompt.md' }),
+        ])
+      )
+    );
+
+    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
+
+    const status = await screen.findByRole('status');
+    expect(status.textContent).toContain('Newly detected:');
+    expect(status.textContent).toContain('prompts/new_prompt.md');
+    expect(status.textContent).toContain('/prompts');
+    expect(screen.getByText(/Live \/prompts\/ scan/)).toBeTruthy();
+    expect(screen.getByText('Alpha Prompt')).toBeTruthy();
+  });
+
+  it('reports files that are no longer present after a rescan', async () => {
+    // A path the bundled snapshot already lists, so nothing counts as newly detected and every
+    // other bundled file is reported as no longer present.
+    stubFetch(async () =>
+      jsonResponse(
+        manifestOf([
+          makeEntry({
+            title: 'Master Prompt Survivor',
+            filename: 'master_system_prompt.md',
+            relativePath: 'prompts/master_system_prompt.md',
+          }),
+        ])
+      )
+    );
+
+    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
+
+    const status = await screen.findByRole('status');
+    expect(status.textContent).toContain('No longer present:');
+    expect(status.textContent).toContain('prompts/master_system_prompt_old_v1.md');
+    expect(screen.getByText('Master Prompt Survivor')).toBeTruthy();
+  });
+
+  it('reports an unchanged scan on a second identical refresh', async () => {
+    const entries = [makeEntry({ title: 'Stable Prompt', filename: 'stable.md', relativePath: 'prompts/stable.md' })];
+    stubFetch(async () => jsonResponse(manifestOf(entries)));
+
+    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
+    await screen.findByText('Stable Prompt');
+    await waitFor(() => expect(screen.queryByRole('status')).toBeTruthy());
+
+    await new Promise((next) => setTimeout(next, 320));
+    fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toContain('No new scripts found.')
+    );
+    expect(screen.getByRole('status').textContent).toContain('1 active, 0 archived');
+  });
+
+  it('falls back to the bundled snapshot when the endpoint answers non-OK', async () => {
+    stubFetch(async () => jsonResponse({}, false, 404));
+
+    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
+
+    const status = await screen.findByRole('status');
+    expect(status.textContent).toContain('Live folder endpoint unavailable');
+    expect(status.textContent).toContain('/prompts');
+    expect(screen.getByText(/Bundled snapshot/)).toBeTruthy();
+    expect(screen.getByText('Master System Prompt (Active)')).toBeTruthy();
+  });
+
+  it('falls back when the manifest body is not a manifest at all', async () => {
+    stubFetch(async () => jsonResponse({ nope: true }));
+
+    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
+
+    const status = await screen.findByRole('status');
+    expect(status.textContent).toContain('Live folder endpoint unavailable');
+  });
+
+  it('falls back when the request itself rejects', async () => {
+    stubFetch(async () => {
+      throw new Error('offline');
+    });
+
+    render(<PromptsDirectoryScreen onBackToDevelopment={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
+
+    const status = await screen.findByRole('status');
+    expect(status.textContent).toContain('Live folder endpoint unavailable');
+    expect(screen.getByText(/Bundled snapshot/)).toBeTruthy();
+  });
+});

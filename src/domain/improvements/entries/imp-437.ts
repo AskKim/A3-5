@@ -19,7 +19,7 @@ export const IMP_437: ImprovementEntry = {
   decidedOn: '2026-12-02',
   status: 'active',
   files: [
-    'src/components/DevelopmentScreen.tsx',
+    'src/components/development/MaintenanceWorkspace.tsx',
     'src/components/ImportExportHubScreen.tsx',
     'src/components/EconomicsLedgerScreen.tsx',
     'src/components/development/DestructiveResetLab.tsx',
@@ -36,7 +36,7 @@ export const IMP_437: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'src/components/DevelopmentScreen.tsx',
+      filePath: 'src/components/development/MaintenanceWorkspace.tsx',
       requiredSubstrings: ['DestructiveResetLab'],
     },
     {

@@ -1,0 +1,328 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * BreedingScreen residuals: the quick-typed dam, the ledger search reset, saved weigh-in milestones
+ * reopening in the outcome dialog, a custom milestone added and removed, the status auto-filling the
+ * kindling date, the certificate opened from inside the outcome dialog, offspring draft edits with
+ * the duplicate detail line, shared-ancestor contributions and the shared carrier-risk panel.
+ */
+
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { ComponentProps } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BreedingScreen } from '../BreedingScreen';
+import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+import {
+  getSpeciesIdentifierLabels,
+  parseWeightInputToGrams,
+  resolveSpeciesWeightUnit,
+  type Animal,
+  type BreedingRecord,
+  type LitterWeightMilestone,
+} from '../../domain/models';
+import {
+  makeAnimal,
+  makeEmptySnapshot,
+  makeSettings,
+  makeSpeciesProfile,
+} from '../../domain/__tests__/testFixtures';
+import { activeDataFrom } from './activeSpeciesDataFixture';
+
+const TS = '2026-01-15T12:00:00.000Z';
+const profile = makeSpeciesProfile('Rabbit');
+const settings = makeSettings();
+const weightUnit = resolveSpeciesWeightUnit(profile, settings);
+const idLabels = getSpeciesIdentifierLabels(profile.name);
+
+const sire = makeAnimal('sire-1', { name: 'Clover', tattoo: 'CL1', sex: 'Male' });
+const dam = makeAnimal('dam-1', { name: 'Willow', tattoo: 'WL2', sex: 'Female' });
+
+function makeBreeding(
+  overrides: Partial<BreedingRecord> & Pick<BreedingRecord, 'id'>
+): BreedingRecord {
+  return {
+    species: profile.name,
+    sireId: sire.id,
+    damId: dam.id,
+    sireName: sire.name,
+    damName: dam.name,
+    bredDateIso: '2026-03-01',
+    expectedDueDateIso: '2026-04-01',
+    actualBirthDateIso: '',
+    projectedCoiPercent: 0,
+    liveCount: 0,
+    stillbornCount: 0,
+    fosteredCount: 0,
+    weanedCount: 0,
+    offspringCreated: false,
+    status: 'Bred',
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+    ...overrides,
+  };
+}
+
+const bredRecord = makeBreeding({ id: 'br-bred', notes: 'East nestbox' });
+
+function makeActiveData(
+  overrides: { animals?: Animal[]; breedings?: BreedingRecord[] } = {}
+): ActiveSpeciesData {
+  return activeDataFrom(
+    makeEmptySnapshot({
+      speciesProfiles: [profile],
+      animals: overrides.animals ?? [sire, dam],
+      breedings: overrides.breedings ?? [bredRecord],
+      tasks: [],
+    }),
+    profile.name
+  );
+}
+
+type ScreenProps = ComponentProps<typeof BreedingScreen>;
+type LogParams = Parameters<ScreenProps['onLogBreeding']>[0];
+type OutcomePatch = Parameters<ScreenProps['onUpdateOutcome']>[1];
+
+function renderScreen(overrides: Partial<ScreenProps> = {}) {
+  const props = {
+    activeData: makeActiveData(),
+    settings,
+    onLogBreeding: vi.fn(async (_params: LogParams) => true),
+    onUpdateOutcome: vi.fn(async (_record: BreedingRecord, _patch: OutcomePatch) => true),
+    onRecalculatePostBirthTasks: vi.fn(async () => true),
+    onDeleteBreeding: vi.fn(),
+    onConsumePreselectedGrowthAnimalIds: vi.fn(),
+    onSaveTargetWeightCurve: vi.fn(async () => true),
+    onUpdateSettings: vi.fn(),
+    ...overrides,
+  };
+  return { ...render(<BreedingScreen {...props} />), props };
+}
+
+function openOutcome() {
+  fireEvent.click(
+    screen.getAllByRole('button', { name: new RegExp(`Log ${profile.birthEventLabel} / Counts`) })[0]
+  );
+  return screen.getByRole('dialog', { name: 'Update Litter Outcome' });
+}
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('BreedingScreen residual pairing paths', () => {
+  it('quick-types a dam, logs her name, and hands the logger back to the herd picker', async () => {
+    const onLogBreeding = vi.fn(async (_params: LogParams): Promise<boolean> => true);
+    renderScreen({ onLogBreeding });
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Or type new/ })[1]);
+    const damInput = screen.getByLabelText(`Dam (${profile.femaleLabel})`) as HTMLInputElement;
+    expect(damInput.placeholder).toBe(`Type unlisted ${profile.femaleLabel} name...`);
+    expect(
+      screen.getByText(
+        `Auto-adds to ${profile.name} Herd as ${profile.femaleLabel} (Needs Attention)`
+      )
+    ).toBeTruthy();
+
+    fireEvent.change(damInput, { target: { value: 'Mystery Doe' } });
+    fireEvent.click(screen.getByRole('button', { name: `Log ${profile.name} Breeding` }));
+
+    await waitFor(() => expect(onLogBreeding).toHaveBeenCalledTimes(1));
+    const payload = onLogBreeding.mock.calls[0][0];
+    expect(payload.quickDamName).toBe('Mystery Doe');
+    expect(payload.dam).toBeUndefined();
+    expect(payload.sire?.id).toBe(sire.id);
+    await waitFor(() =>
+      expect(
+        (screen.getByLabelText(`Dam (${profile.femaleLabel})`) as HTMLSelectElement).value
+      ).toBe(dam.id)
+    );
+  });
+
+  it('clears an active ledger search from its own button', () => {
+    renderScreen();
+    fireEvent.change(screen.getByLabelText('Filter breeding ledger'), {
+      target: { value: 'east nestbox' },
+    });
+    expect(screen.getByRole('button', { name: 'Clear breeding search' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear breeding search' }));
+    expect(
+      (screen.getByLabelText('Filter breeding ledger') as HTMLInputElement).value
+    ).toBe('');
+    expect(screen.queryByRole('button', { name: 'Clear breeding search' })).toBeNull();
+  });
+
+  it('shows shared-ancestor contributions when both parents descend from the same animal', () => {
+    const grandsire = makeAnimal('gs-1', { name: 'Atlas', tattoo: 'AT0', sex: 'Male' });
+    const relatedSire = makeAnimal('sire-1', {
+      name: 'Clover',
+      tattoo: 'CL1',
+      sex: 'Male',
+      sireId: grandsire.id,
+    });
+    const relatedDam = makeAnimal('dam-1', {
+      name: 'Willow',
+      tattoo: 'WL2',
+      sex: 'Female',
+      sireId: grandsire.id,
+    });
+    renderScreen({
+      activeData: makeActiveData({ animals: [grandsire, relatedSire, relatedDam] }),
+    });
+
+    expect(screen.getByText('Shared Ancestor Path Contributions')).toBeTruthy();
+    expect(screen.getByText(/on Sire line ·/)).toBeTruthy();
+  });
+
+  it('lists a carrier risk when both parents are confirmed carriers of the same trait', () => {
+    const carrierSire = makeAnimal('sire-1', {
+      name: 'Clover',
+      tattoo: 'CL1',
+      sex: 'Male',
+      confirmedCarrierOf: ['Megacolon'],
+    });
+    const carrierDam = makeAnimal('dam-1', {
+      name: 'Willow',
+      tattoo: 'WL2',
+      sex: 'Female',
+      confirmedCarrierOf: ['Megacolon'],
+    });
+    renderScreen({ activeData: makeActiveData({ animals: [carrierSire, carrierDam] }) });
+
+    expect(screen.getByText(/Shared Carrier & Lineage Risk Check \(1\)/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Both parents are Confirmed Carriers (~25%+ chance offspring express homozygous Megacolon).'
+      )
+    ).toBeTruthy();
+  });
+});
+
+describe('BreedingScreen residual litter outcome paths', () => {
+  it('reopens saved weigh-in milestones with their age, label and weight', async () => {
+    const savedGrams = parseWeightInputToGrams('1.50', weightUnit);
+    const saved: LitterWeightMilestone = {
+      id: 'm-21',
+      ageDays: 21,
+      label: '3-Week Check',
+      liveCount: 7,
+      totalWeightGrams: savedGrams,
+      avgWeightGrams: Math.round(savedGrams / 7),
+    };
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({
+      activeData: makeActiveData({
+        breedings: [makeBreeding({ id: 'br-milestones', litterWeightMilestones: [saved] })],
+      }),
+      onUpdateOutcome,
+    });
+    openOutcome();
+
+    expect(
+      (screen.getByLabelText('Milestone 1 age in days') as HTMLInputElement).value
+    ).toBe('21');
+    expect((screen.getByLabelText('Milestone 1 label') as HTMLInputElement).value).toBe(
+      '3-Week Check'
+    );
+    expect(
+      (screen.getByLabelText('Milestone 1 live offspring weighed') as HTMLInputElement).value
+    ).toBe('7');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    const patch = onUpdateOutcome.mock.calls[0][1];
+    expect(patch.litterWeightMilestones?.[0]).toMatchObject({
+      ageDays: 21,
+      label: '3-Week Check',
+      totalWeightGrams: savedGrams,
+    });
+  });
+
+  it('adds a custom milestone, removes a blank one, and drops the incomplete row on save', async () => {
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({ onUpdateOutcome });
+    openOutcome();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Custom' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Custom' }));
+    fireEvent.change(screen.getByLabelText('Milestone 1 age in days'), {
+      target: { value: '30' },
+    });
+    fireEvent.change(screen.getByLabelText('Milestone 1 label'), {
+      target: { value: 'Month Check' },
+    });
+    fireEvent.change(screen.getByLabelText('Milestone 1 live offspring weighed'), {
+      target: { value: '1' },
+    });
+    fireEvent.change(screen.getByLabelText(/Milestone 1 weight in/), {
+      target: { value: '2.00' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove milestone 2' }));
+    expect(screen.queryByLabelText('Milestone 2 age in days')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    // eslint-disable-next-line no-console
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    const milestones = onUpdateOutcome.mock.calls[0][1].litterWeightMilestones ?? [];
+    expect(milestones).toHaveLength(1);
+    expect(milestones[0].ageDays).toBe(30);
+    expect(milestones[0].label).toBe('Month Check');
+    expect(milestones[0].totalWeightGrams).toBe(parseWeightInputToGrams('2.00', weightUnit));
+  });
+
+  it('fills the kindling date when the status becomes Born and opens the certificate from the dialog', () => {
+    renderScreen();
+    const dialog = openOutcome();
+
+    fireEvent.change(screen.getByLabelText('Litter outcome notes'), {
+      target: { value: 'Nine kits, all vigorous' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Status'), { target: { value: 'Born' } });
+    expect(
+      (screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`) as HTMLInputElement).value
+    ).toBe(bredRecord.expectedDueDateIso);
+
+    fireEvent.click(within(dialog).getByRole('button', { name: /Breeding Cert/ }));
+    const certificate = screen.getByRole('dialog', {
+      name: `Breeding Certificate — ${sire.name} × ${dam.name}`,
+    });
+    expect(
+      (within(certificate).getByLabelText('Optional breeding certificate note') as HTMLInputElement)
+        .value
+    ).toBe('Nine kits, all vigorous');
+  });
+
+  it('edits an offspring draft and names the herd record a duplicate tattoo matches', () => {
+    renderScreen();
+    openOutcome();
+
+    fireEvent.change(screen.getByLabelText(/Auto-Create Junior/), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText(`${profile.offspringLabel} #1 name`), {
+      target: { value: 'Acorn' },
+    });
+    fireEvent.change(screen.getByLabelText(`${profile.offspringLabel} #2 sex`), {
+      target: { value: 'Male' },
+    });
+    expect(
+      (screen.getByLabelText(`${profile.offspringLabel} #1 name`) as HTMLInputElement).value
+    ).toBe('Acorn');
+    expect(
+      (screen.getByLabelText(`${profile.offspringLabel} #2 sex`) as HTMLSelectElement).value
+    ).toBe('Male');
+
+    fireEvent.change(screen.getByLabelText(`${profile.offspringLabel} #1 ${idLabels.shortLabel}`), {
+      target: { value: dam.tattoo },
+    });
+    expect(screen.getByText(/Row #1/)).toBeTruthy();
+    expect(screen.getByText(new RegExp(`matches existing ${dam.name}`))).toBeTruthy();
+  });
+});

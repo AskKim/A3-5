@@ -987,6 +987,34 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Cloud App-Folder Sync panel must provide opt-in provider/token controls, tight-storage chunk indicators, and circuit breaker reset actions.',
   'IMP-060#src/App.tsx#1':
     'App shell must display the persistent global 403/507 quota circuit breaker warning banner and wire cloud sync state into ImportExportHubScreen and SettingsAndSyncScreen.',
+  'IMP-033#src/components/development/CapabilityMatrix.tsx#1':
+    'The permanent tier matrix keeps its data attribute and comparison table in its own module, so the reference cannot be dropped from the console while the shell still compiles.',
+  'IMP-061#src/components/development/DevelopmentHeader.tsx#1':
+    'The header owns the console title and the back-to-settings control, so the old brand cannot reappear in the shell while the header still renders the current one.',
+  'IMP-061#src/components/development/ConsoleWorkspaceTabs.tsx#1':
+    'The workspace switcher owns the tab labels, so renaming a workspace is one edit in one file rather than a sweep across the console.',
+  'IMP-596#src/components/development/DevelopmentHeader.tsx#1':
+    'The header keeps the engine badge, the schema version, the back-to-settings control, the three hub links and the Open All Sections toggle in one place, so collapsing and reopening the console stays a single control.',
+  'IMP-596#src/components/development/HostTelemetryStrip.tsx#1':
+    'The telemetry strip keeps the tier assessment, storage headroom, database footprint and the network/update/outbox counters visible together; it is the first thing an operator reads when the console opens.',
+  'IMP-596#src/components/development/CapabilityMatrix.tsx#1':
+    'The permanent non-closeable tier matrix keeps its data attribute and its comparison table, so the reference cannot be dropped from the console while the shell still compiles.',
+  'IMP-596#src/components/development/ConsoleWorkspaceTabs.tsx#1':
+    'The switcher keeps rendering a segmented control with its accessible label, so the four workspaces stay one navigable set rather than a row of loose buttons.',
+  'IMP-596#src/components/development/StorageWorkspace.tsx#1':
+    'The storage workspace keeps the quota pre-flight probe, the persistence lock, the OPFS inspector and canary, the prior-use sentinel and the collection footprint together, because they are read as one story about how much room the workspace really has.',
+  'IMP-596#src/components/development/RuntimeSyncWorkspace.tsx#1':
+    'The runtime workspace keeps the connectivity governor and everything it feeds — clock skew, update policy, the feature matrix, the live handles and the sync outbox — in one panel, so a sync report is not spread across files.',
+  'IMP-596#src/components/development/LogsSupportWorkspace.tsx#1':
+    'The logs workspace keeps the support panel, the validated manual trigger and the seeding tool together: recording a breadcrumb and reproducing the problem are one workflow.',
+  'IMP-596#src/components/development/MaintenanceWorkspace.tsx#1':
+    'The maintenance workspace keeps mounting the existing DestructiveResetLab rather than copying its phrase gates, so the armed-reset rules still have one owner.',
+  'IMP-596#src/components/development/developmentTypes.ts#1':
+    'The screen props and the live-handle snapshot type live here, not in the screen, so the panels can name their slices with Pick<> without importing the screen back into a cycle.',
+  'IMP-596#src/components/development/runtimeBrowserMatrix.ts#1':
+    'The fourteen-signal matrix stays a pure function of the probes, so a new signal is one row in one place rather than a second list inside the panel.',
+  'IMP-596#src/components/DevelopmentScreen.tsx#1':
+    'The screen imports its workspaces from development/ and no longer carries their markup, which is what makes it a composition shell instead of the console itself.',
   'IMP-061#src/domain/developmentGuardrails.ts#1':
     'Pure TypeScript developer console tab registry, 15-subunit collapsible state helpers, and 20-collection snapshot footprint calculator must remain DOM-free.',
   'IMP-061#src/storage/storageProbes.ts#1':
@@ -1365,7 +1393,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The care journal stays its own exported component, so the registry mounts it rather than re-implementing the list inline.',
   'IMP-436#src/components/herd/HerdBatchPrintPreview.tsx#1':
     'The preview must keep calling the shared batch-print builder, so what the user previews and what the download contains stay one renderer.',
-  'IMP-437#src/components/DevelopmentScreen.tsx#1':
+  'IMP-437#src/components/development/MaintenanceWorkspace.tsx#1':
     'The destructive reset lab stays a mounted child of the console rather than a copy of its confirmations inside the shell.',
   'IMP-437#src/components/importExport/ExportersSection.tsx#1':
     'The exporters list renders from the registry entries (`exp.name`), so adding an exporter stays data instead of markup edits.',
@@ -2018,7 +2046,7 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The Pages fallback page is the second surface the name appears on, and the improvement registry pins this exact banner as a drift check.',
   'IMP-216#src/storage/sqliteIdbPersistence.ts#1':
     'The canonical name is the only database the app opens; IMP-257 retired the pre-rename copy path once the owner confirmed no install has ever held data under the old name.',
-  'IMP-217#src/components/DevelopmentScreen.tsx#1':
+  'IMP-217#src/components/development/RuntimeSyncWorkspace.tsx#1':
     'This sentence is why the sweep was needed: the name was split over two JSX lines, so a line-based rename walked past it. The forbidden token catches the exact shape coming back.',
   'IMP-217#src/app/pedigreeAppWiring.ts#1':
     'The iCalendar producer id is the one brand string with no space in it, so both a text search and a naive replace missed it. IMP-222 clipped it the rest of the way to `pedigree`, and the old spelling stays forbidden so the content name cannot return.',
@@ -3737,4 +3765,44 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The worker is the only code that sees a share before the app boots, so the accepted share, the refused share and the 303 that still lands on the import hub are pinned through the real registered listener.',
   'IMP-592#src/storage/__tests__/webSqliteAdapterResiduals.test.ts#1':
     'The SQLite store must open over a vault, keep its JSON mirror and refuse bytes that are not its own, so the engine label, the restored mirror and the refused import are asserted together.',
+  'IMP-593#src/native/__tests__/pedigreeBridgePlatformCalls.test.ts#1':
+    'The native shell is the only path to printing, the backup vault and the hardware back button, so each bridge call, its refusal and its web fallback are asserted through the adapter the app actually constructs.',
+  'IMP-593#src/utils/__tests__/webFileActionsBranches.test.ts#1':
+    'An export must land somewhere the owner can find it, so the share outcome, the download fallback and the clipboard refusal are pinned as the result the caller reads.',
+  'IMP-593#src/components/__tests__/breedingCalendarPanelFlows.render.test.tsx#1':
+    'The calendar is how a breeder knows which doe is due and which chore is open, so the markers, the day inspector and the month navigation are asserted as the dates and counts on screen.',
+  'IMP-593#src/components/__tests__/carrierTraitComboboxFlows.render.test.tsx#1':
+    'A carrier flag that is hard to type is a flag that goes unrecorded, so selection, free text and the keyboard path are asserted through the value the form receives.',
+  'IMP-593#src/components/__tests__/facilityPenBoardFlows.render.test.tsx#1':
+    'Pens decide who is where and when a cage is over capacity, so occupancy, the over-capacity confirmation and each assignment hand-off are asserted as the board shows them.',
+  'IMP-593#src/components/__tests__/pairingComparisonMatrixFlows.render.test.tsx#1':
+    'A pairing is chosen on its coefficient and its known ancestry, so the COI column, the risk label and the bottleneck row are asserted as the figures the breeder compares.',
+  'IMP-593#src/components/__tests__/coatExplorerSandboxFlows.render.test.tsx#1':
+    'The sandbox exists to answer “what colour would this litter be”, so the printed coat name and genotype shorthand are asserted for the genotype the breeder typed.',
+  'IMP-593#src/components/__tests__/promptsDirectoryScreenFlows.render.test.tsx#1':
+    'The directory is the only place the shipped prompts and the live folder scan meet, so a detected file, a removed file and a failing endpoint are each asserted as the status the reader sees.',
+  'IMP-593#src/storage/__tests__/webSqliteAdapterResiduals2.test.ts#1':
+    'Opening a file written by a different schema version is the difference between an empty workspace and a lost herd, so each version arm is asserted through the records the adapter reads back.',
+  'IMP-594#src/components/__tests__/pedigreeScreenResiduals.render.test.tsx#1':
+    'A printed pedigree is what a buyer keeps, so the portrait photos, the deeper ancestor sheet and the PDF hand-off are asserted as the document the breeder prints.',
+  'IMP-594#src/components/__tests__/judgeNotebookScreenFlows.render.test.tsx#1':
+    'The notebook is a judge’s contract and billing record, so the signed and paid states, the agreement preview and the annual figures are asserted as the heading and totals a judge reads.',
+  'IMP-594#src/components/__tests__/benchScreenFlows.render.test.tsx#1':
+    'The bench is used one-handed with an animal in the other, so each commit, the auto-advance and the over-capacity refusal are asserted as the status and saved record the breeder sees.',
+  'IMP-594#src/components/__tests__/speciesMemoScreenFlows.render.test.tsx#1':
+    'A memo that silently fails to save is lost work, so the autosave, the explicit save and the preview’s formatting are asserted as the saved text and the status the owner reads.',
+  'IMP-594#src/components/__tests__/speciesDashboardScreenFlows.render.test.tsx#1':
+    'The dashboard is the species hub, so the reordered block payload, a chore link landing on its chore and the show-document preview are asserted as the state the breeder returns to.',
+  'IMP-594#src/components/__tests__/homeSpeciesScreenFlows.render.test.tsx#1':
+    'Home is the first screen of the day, so its card order, agenda horizon and every alert are asserted as the cards and sentences the breeder acts on.',
+  'IMP-594#src/components/__tests__/breedingScreenResiduals.render.test.tsx#1':
+    'A breeding record becomes a litter, so the quick-typed dam, the shared carrier warning and the milestone restore are asserted as the dates and warnings the breeder signs off on.',
+  'IMP-595#src/domain/calendarImportSettings.ts#1':
+    'Two species sharing a code would make every imported entry ambiguous, so the pattern, the upper-casing, the one-owner rule and the names the rest of the app already stores are the contract this file keeps.',
+  'IMP-595#src/domain/calendarImportMatching.ts#1':
+    'Hand-typed and dictated titles are the normal case, so the entry point, the tolerant verb set and the suggestion path must survive a misspelt verb and a near-miss name without dropping the entry.',
+  'IMP-595#src/components/CalendarImportModal.tsx#1':
+    'The review is where a keeper decides what is true, so the all-entries toggle and the confirmed-only match counters are asserted as the behaviour that keeps an unconfirmed guess out of the record.',
+  'IMP-595#src/components/SettingsAndSyncScreen.tsx#1':
+    'The codes are the only thing the importer cannot infer, so the settings section must name them and save through the one helper that keeps them unique.',
 };

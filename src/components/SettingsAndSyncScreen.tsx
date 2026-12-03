@@ -91,6 +91,15 @@ import { PEDIGREE_APP_CONFIG } from '@app/ModuleHider';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { hasShippedGoogleCalendarClientId } from '../app/pedigreeCalendarClient';
+import { CalendarImportModal } from './CalendarImportModal';
+import {
+  normalizeCalendarImportSettings,
+  normalizeSpeciesCalendarCode,
+  speciesClaimingCode,
+  speciesCodeFor,
+  withSpeciesCalendarCode,
+  type CalendarImportSettings,
+} from '../domain/calendarImportSettings';
 import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
 import {
   RollingBackupMeta,
@@ -326,6 +335,14 @@ export function SettingsAndSyncScreen({
     );
   };
 
+  const calendarImport = normalizeCalendarImportSettings(settings.calendarImport);
+  const updateCalendarImport = (patch: Partial<typeof calendarImport>) => {
+    onUpdateSettings(
+      { calendarImport: normalizeCalendarImportSettings({ ...calendarImport, ...patch }) },
+      { silent: true }
+    );
+  };
+
   const toggleAlarmOffset = (minutes: number) => {
     const exists = selectedAlarmOffsets.includes(minutes);
     const nextList = exists
@@ -344,6 +361,10 @@ export function SettingsAndSyncScreen({
   // Google Calendar connection without Firebase: a PKCE redirect for the owner's own OAuth Client
   // ID, a pasted short-lived token for a build that cannot redirect, and a read-only event preview.
   const [googleTokenDraft, setGoogleTokenDraft] = useState('');
+  const [calendarImportOpen, setCalendarImportOpen] = useState(false);
+  // Code drafts are kept as typed so a single character is visible while it is being entered; the
+  // settings update normalises (upper-case, 2–3 alphanumerics) when the field is left.
+  const [speciesCodeDrafts, setSpeciesCodeDrafts] = useState<Record<string, string>>({});
   const [googleEvents, setGoogleEvents] = useState<GoogleCalendarEventSummary[]>([]);
   const [googleEventsBusy, setGoogleEventsBusy] = useState(false);
   const [googleEventsError, setGoogleEventsError] = useState<string | null>(null);
@@ -2165,6 +2186,124 @@ export function SettingsAndSyncScreen({
                         </label>
                       ))}
                     </div>
+
+                    <div className="mt-2 p-3.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2.5">
+                      <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+                        Calendar import codes
+                      </div>
+                      <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                        Two or three letters or numbers per species, so an entry like{' '}
+                        <code>RAB - bred Buck x Dam</code> knows which species it belongs to. Case never
+                        matters, and a code can only belong to one species.
+                      </p>
+                      <div className="space-y-1.5">
+                        {speciesProfiles.map((sp) => {
+                          const draft =
+                            speciesCodeDrafts[sp.name] ?? speciesCodeFor(calendarImport, sp.name);
+                          const cleaned = normalizeSpeciesCalendarCode(draft);
+                          const owner = cleaned
+                            ? speciesClaimingCode(calendarImport, cleaned, sp.name)
+                            : null;
+                          return (
+                            <div key={sp.name} className="flex items-center gap-2">
+                              <label
+                                htmlFor={`species-code-${sp.id}`}
+                                className="flex-1 text-xs text-[var(--workspace-ink)]"
+                              >
+                                {sp.name}
+                              </label>
+                              <input
+                                id={`species-code-${sp.id}`}
+                                aria-label={`${sp.name} calendar code`}
+                                type="text"
+                                maxLength={3}
+                                value={draft}
+                                onChange={(e) =>
+                                  setSpeciesCodeDrafts((current) => ({
+                                    ...current,
+                                    [sp.name]: e.target.value.toUpperCase(),
+                                  }))
+                                }
+                                onBlur={() => {
+                                  onUpdateSettings(
+                                    {
+                                      calendarImport: withSpeciesCalendarCode(
+                                        calendarImport,
+                                        sp.name,
+                                        draft
+                                      ),
+                                    },
+                                    { silent: true }
+                                  );
+                                  setSpeciesCodeDrafts((current) => {
+                                    const next = { ...current };
+                                    delete next[sp.name];
+                                    return next;
+                                  });
+                                }}
+                                placeholder="RAB"
+                                className="w-20 min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-mono uppercase"
+                              />
+                              {owner && (
+                                <span className="text-[11px] text-[var(--workspace-terracotta)]">
+                                  Used by {owner}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <label className="text-[11px] text-[var(--workspace-muted)]">
+                          Entries name animals by
+                          <select
+                            value={calendarImport.identifierField}
+                            onChange={(e) =>
+                              updateCalendarImport({
+                                identifierField: e.target
+                                  .value as CalendarImportSettings['identifierField'],
+                              })
+                            }
+                            className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                          >
+                            <option value="name">Animal name</option>
+                            <option value="tattoo">Number / tattoo</option>
+                            <option value="full">Full name and number</option>
+                          </select>
+                        </label>
+                        <label className="text-[11px] text-[var(--workspace-muted)]">
+                          Pairing order
+                          <select
+                            value={calendarImport.pairOrder}
+                            onChange={(e) =>
+                              updateCalendarImport({
+                                pairOrder: e.target.value as CalendarImportSettings['pairOrder'],
+                              })
+                            }
+                            className="mt-1 w-full min-h-[36px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs"
+                          >
+                            <option value="either">Either — read the sexes</option>
+                            <option value="sire-first">Sire first</option>
+                            <option value="dam-first">Dam first</option>
+                          </select>
+                        </label>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setCalendarImportOpen(true)}
+                        className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold"
+                      >
+                        Review a calendar file (.ics)…
+                      </button>
+                    </div>
+
+                    <CalendarImportModal
+                      open={calendarImportOpen}
+                      onClose={() => setCalendarImportOpen(false)}
+                      speciesProfiles={speciesProfiles}
+                      animals={snapshot.animals}
+                      settings={calendarImport}
+                    />
 
                     {calendarSync.deliveryMode === 'google_calendar' && (
                       <div className="mt-2 p-3.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-3">
