@@ -25,11 +25,17 @@ export const IMP_128: ImprovementEntry = {
     'src/hooks/workspaceStore/useOpfsVaultActions.ts',
     'src/hooks/workspaceStore/useRollingBackupActions.ts',
     'src/hooks/__tests__/restoreOrchestrator.test.ts',
+    'src/storage/__tests__/settingsRoundTripChecksum.test.ts',
   ],
   invariants: [
     {
       filePath: 'src/domain/snapshotChecksum.ts',
-      requiredSubstrings: ['computeSnapshotChecksum', 'sha256HexPure', 'VOLATILE_KEYS'],
+      requiredSubstrings: [
+        'computeSnapshotChecksum',
+        'sha256HexPure',
+        'VOLATILE_KEYS',
+        'settingsAsStorageReadsThem',
+      ],
     },
     {
       filePath: 'src/hooks/workspaceStore/restoreOrchestrator.ts',
