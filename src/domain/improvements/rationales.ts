@@ -3801,6 +3801,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'Two species sharing a code would make every imported entry ambiguous, so the pattern, the upper-casing, the one-owner rule and the names the rest of the app already stores are the contract this file keeps.',
   'IMP-595#src/domain/calendarImportMatching.ts#1':
     'Hand-typed and dictated titles are the normal case, so the entry point, the tolerant verb set and the suggestion path must survive a misspelt verb and a near-miss name without dropping the entry.',
+  'IMP-595#src/domain/calendarImportSample.ts#1':
+    'A sample that cannot be walked end to end teaches nothing, so the four cases are generated from the keeper’s own herd and every one of them must stay reachable.',
   'IMP-595#src/components/CalendarImportModal.tsx#1':
     'The review is where a keeper decides what is true, so the all-entries toggle and the confirmed-only match counters are asserted as the behaviour that keeps an unconfirmed guess out of the record.',
   'IMP-595#src/components/SettingsAndSyncScreen.tsx#1':

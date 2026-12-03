@@ -92,6 +92,7 @@ import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { hasShippedGoogleCalendarClientId } from '../app/pedigreeCalendarClient';
 import { CalendarImportModal } from './CalendarImportModal';
+import { buildCalendarImportSample } from '../domain/calendarImportSample';
 import {
   normalizeCalendarImportSettings,
   normalizeSpeciesCalendarCode,
@@ -343,6 +344,21 @@ export function SettingsAndSyncScreen({
     );
   };
 
+  const openCalendarImport = (icsText?: string) => {
+    setCalendarImportSample(icsText);
+    setCalendarImportOpen(true);
+  };
+
+  /** The walk-through calendar: built from this herd, so every row in the review is a real case. */
+  const startSampleCalendarImport = () => {
+    const sample = buildCalendarImportSample({
+      speciesProfiles,
+      animals: snapshot.animals,
+      settings: calendarImport,
+    });
+    openCalendarImport(sample.ics);
+  };
+
   const toggleAlarmOffset = (minutes: number) => {
     const exists = selectedAlarmOffsets.includes(minutes);
     const nextList = exists
@@ -362,6 +378,7 @@ export function SettingsAndSyncScreen({
   // ID, a pasted short-lived token for a build that cannot redirect, and a read-only event preview.
   const [googleTokenDraft, setGoogleTokenDraft] = useState('');
   const [calendarImportOpen, setCalendarImportOpen] = useState(false);
+  const [calendarImportSample, setCalendarImportSample] = useState<string | undefined>(undefined);
   // Code drafts are kept as typed so a single character is visible while it is being entered; the
   // settings update normalises (upper-case, 2–3 alphanumerics) when the field is left.
   const [speciesCodeDrafts, setSpeciesCodeDrafts] = useState<Record<string, string>>({});
@@ -2290,19 +2307,42 @@ export function SettingsAndSyncScreen({
                       </div>
                       <button
                         type="button"
-                        onClick={() => setCalendarImportOpen(true)}
+                        onClick={() => openCalendarImport()}
                         className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold"
                       >
                         Review a calendar file (.ics)…
                       </button>
+
+                      <div className="mt-1.5 rounded-lg border border-dashed border-[var(--workspace-border)] p-2.5 space-y-1.5">
+                        <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
+                          Test the import
+                        </div>
+                        <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+                          Loads a small sample calendar built from your own herd — one pairing that
+                          matches, one misspelt name, one entry under an unknown code and one that is
+                          not a pairing — so you can walk the whole review without a file. Nothing is
+                          saved.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={startSampleCalendarImport}
+                          className="inline-flex items-center min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold"
+                        >
+                          Load the sample calendar
+                        </button>
+                      </div>
                     </div>
 
                     <CalendarImportModal
                       open={calendarImportOpen}
-                      onClose={() => setCalendarImportOpen(false)}
+                      onClose={() => {
+                        setCalendarImportOpen(false);
+                        setCalendarImportSample(undefined);
+                      }}
                       speciesProfiles={speciesProfiles}
                       animals={snapshot.animals}
                       settings={calendarImport}
+                      initialIcsText={calendarImportSample}
                     />
 
                     {calendarSync.deliveryMode === 'google_calendar' && (
