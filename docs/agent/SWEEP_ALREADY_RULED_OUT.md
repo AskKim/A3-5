@@ -183,6 +183,13 @@ reopens silently. Prove it with `npx vitest run src/domain/__tests__/postGitMerg
 tests) and by committing an unrendered document and watching `npm run pre-merge:check -- --merged`
 refuse it.
 
+The same rescan caught a second red at the tip that no gate covers: the settings split moved the
+rendered app version into `src/components/settings-sync/SettingsOverviewPanel.tsx`, and
+`src/domain/__tests__/releaseReadiness.test.ts` still pinned the old surface, so the suite was red on
+`PEDIGREE_APP_CONFIG.metadata.appVersion` while every gate stayed green. The pin now follows the
+panel that draws the version, and the same test still refuses a typed `0.1.0-alpha` literal on both
+surfaces. Re-prove with `npx vitest run src/domain/__tests__/releaseReadiness.test.ts` (8 tests).
+
 ### Still open, and the next entry points
 
 Nothing below has been driven to a verdict yet; each is a candidate for one cycle, proved by running
