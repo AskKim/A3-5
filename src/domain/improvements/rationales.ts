@@ -15,6 +15,18 @@
 import type { ImprovementRationaleMap } from './types';
 
 export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
+  'IMP-584#src/engine/primitives/genericSync.ts#1':
+    "The check is one invariant of IMP-584 (`The Same-Entity Operation Order Is One Total Key`): the tokens `const revA = revisionKey(a.record_rev);`, `function revisionKey(rev: unknown): number {` in src/engine/primitives/genericSync.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-584#src/domain/__tests__/sameEntityOrderTransitive.test.ts#1':
+    "The check is one invariant of IMP-584 (`The Same-Entity Operation Order Is One Total Key`): the tokens `does not cycle when revisions and rev-less operations are mixed`, `makes two devices converge on the highest revision whatever order they receive it in` in src/domain/__tests__/sameEntityOrderTransitive.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-580#scripts/hidden-payload-manifest.ts#1':
+    'A hash proves which bytes ship, not which upstream they came from; the package and version beside it are what make an older build with a valid hash fail review.',
+  'IMP-580#scripts/verify-module-hidability.ts#1':
+    'Provenance is audited only if the gate that proves a module can leave the build also compares the manifest with PAYLOAD_UPSTREAM and the licence notices.',
+  'IMP-580#THIRD_PARTY_NOTICES.md#1':
+    'The licence record is the written claim a reader relies on, so a manifest version it does not state is an unattributed vendored file.',
+  'IMP-580#scripts/knowledge-base.ts#1':
+    'The hidden-payload table is where the exception is read; a row without its upstream leaves the reader unable to tell which package ships.',
   'IMP-577#src/utils/googleCalendarClient.ts#1':
     'The shipped client and the silent-retry gate are what make Connect a click; a forced consent screen or a settings-only client would put the key hunt back in the user hands.',
   'IMP-577#src/hooks/workspaceStore/useTaskCalendarActions.ts#1':
@@ -2942,6 +2954,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'One path-filtered log with `--no-merges` plus the reflog is what keeps the report at three git calls and keeps a landing merge from counting as an edit; dropping either reverts to one call per plan or to flagging this chat own work.',
   'IMP-412#scripts/plan-claim.ts#1':
     '`list` must enumerate every open plan rather than only claims, and `claim` must warn before taking a plan edited minutes ago; both depend on this pair, so removing it silently restores the claims-only view.',
+  'IMP-414#src/app/devHmrClientStub.ts#1':
+    'The stub module is what every JSX module and CSS import reaches through `/@vite/client`; a hot context that dials a socket would put the two per-load errors back.',
   'IMP-414#vite.config.ts#1':
     'Removing the script tag is not enough: the refresh runtime imports `injectQuery` from this module, so the only place the socket can be refused is the module itself. Keep the stub ahead of Viteu2019s transform middleware.',
   'IMP-415#scripts/verify-agent-config.ts#1':
@@ -3581,8 +3595,8 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
   'IMP-555#src/storage/webSqliteAdapter.ts#1': "IMP-555's check: the adapter extends the extracted base class, keeps `withLockedWrite`, and leaves no `save*` body behind.",
   'IMP-555#src/storage/webSqliteEntityWrites.ts#1': "IMP-555's check: the entity writes, helpers and abstract lock surface live in the base class, which never imports the adapter.",
 
-  'IMP-566#vite.config.ts#1':
-    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green.",
+  'IMP-566#src/app/devHmrClientStub.ts#1':
+    "Dev CSS injection calls the HMR stub's updateStyle; a no-op there unstyled the preview while every gate stayed green, so the pin follows the stub text to the module that now owns it.",
   'IMP-566#scripts/knowledge-base.ts#1':
     "The route table must read the deep-link allowlist and module status or it misdescribes who can open a route.",
   'IMP-566#docs/knowledge/09-evaluation-and-review.md#1':
@@ -3639,8 +3653,4 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-583 (`A Logical Counter Never Reverses Under A Refused Storage Write`): the tokens `const next = Math.max(candidate, lastIssuedLogicalCounter + 1);`, `let lastIssuedLogicalCounter = 0;` in src/storage/localSyncChannels.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-583#src/storage/__tests__/logicalCounterMonotonic.test.ts#1':
     "The check is one invariant of IMP-583 (`A Logical Counter Never Reverses Under A Refused Storage Write`): the tokens `keeps an operation clear of the watermark a delta file already carried`, `hands out strictly increasing counters across refusal, recovery and no-storage` in src/storage/__tests__/logicalCounterMonotonic.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
-  'IMP-584#src/engine/primitives/genericSync.ts#1':
-    "The check is one invariant of IMP-584 (`The Same-Entity Operation Order Is One Total Key`): the tokens `const revA = revisionKey(a.record_rev);`, `function revisionKey(rev: unknown): number {` in src/engine/primitives/genericSync.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
-  'IMP-584#src/domain/__tests__/sameEntityOrderTransitive.test.ts#1':
-    "The check is one invariant of IMP-584 (`The Same-Entity Operation Order Is One Total Key`): the tokens `does not cycle when revisions and rev-less operations are mixed`, `makes two devices converge on the highest revision whatever order they receive it in` in src/domain/__tests__/sameEntityOrderTransitive.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
 };

@@ -280,6 +280,8 @@ lockfile is stale or a dependency change is intentional.
 | 3 | Typecheck (engine/features/utils) | `npm run verify:engine` |
 | 4 | Invariant gates | every `verify:*` step in the `npm run verify` chain — `verify:sweep-parity` holds CI and this table to the same list, so run step 5 rather than a hand-picked subset |
 | 4b | Silent catches | `npm run verify:silent-catches` — fails a silent catch that neither reports nor carries a one-line reason comment; ratcheted by `scripts/silent-catch-baseline.json`, which may shrink but not grow without `--write-baseline` in the same diff |
+| 4c | Merge integrity | `npm run verify:merge-integrity` — fails a landing merge that dropped a path its other side still had, or a restored path missing from the tree; the history leg skips (and says so) in a shallow clone, where the tree leg still runs |
+| 4d | Changelog modules | `npm run verify:changelog-modules` — fails a release note that offers a module this build hides, or a hidden module the note never mentions; `--write` reconciles the note |
 | 5 | Aggregate shortcut | `npm run verify` — equals steps 2–4, with the full suite running once inside `verify:coverage`; use it **instead of** them, never in addition, and never run a bare `npm test` beside it |
 | 6 | Preflight | `npm run preflight:lint`; `node prompts/preflight/uni/scripts/preflight-run-context.mjs --branch "$(git rev-parse --abbrev-ref HEAD)" --version "$(node -p "require('./package.json').version")" --dry-run` |
 | 7 | Release metadata | `package.json` version = `public/version.json` `appVersion` = `CURRENT_APP_VERSION` in `src/domain/upgradeGate.ts` = `versionName` in `android-wrapper/app/build.gradle.kts` |

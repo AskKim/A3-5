@@ -37,8 +37,6 @@ The suite beside each fix is the witness: `src/storage/__tests__/tagAndReceiptTh
 `lightweightSnapshotThumbnailCap.test.ts`. Each was shown failing with its fix reverted.
 
 ### Ruled out, with the check that ruled it out
-| Same-entity sync operation order | Drove the real `compareSameEntitySyncOperations` and `mergeDeltaOperations` with A(rev 5, 2026-12-05), B(rev 6, 2026-12-01), C(no rev, 2026-12-02) | **Real defect, landed as IMP-584.** The relation cycled (A < B < C < A) because revisions and timestamps were compared by different keys, and the same three operations left weight 70 on one arrival order and 60 on another. One lexicographic key removes the cycle and converges both devices on 60 |
-| Cross-entity generic order (`compareGenericSyncOperations`) | Same probe set, compared across entity types | Total order — timestamp, counter, device id, op id — every pair antisymmetric and no triple cycles, so the cross-entity half needs no change |
 
 | Surface | Check actually run | Result |
 | --- | --- | --- |

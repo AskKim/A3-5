@@ -1,0 +1,37 @@
+{
+  "cutoff": "8956134b191463a40d29ee4ec19a944d0ca254a6",
+  "mustExist": [
+    "docs/agent/BROWSER_GATES_ROOTLESS.md",
+    "src/app/devHmrClientStub.ts",
+    "src/app/__tests__/devHmrClientStub.test.ts",
+    "src/hooks/workspaceStore/deepLinkRouteNotice.ts",
+    "src/hooks/__tests__/deepLinkRouteNotice.test.ts",
+    "src/domain/improvements/entries/imp-580.ts",
+    "src/domain/improvements/prose/imp-580.ts"
+  ],
+  "ignorePathPrefixes": [
+    "docs/plans/"
+  ],
+  "allowedDrops": [
+    {
+      "merge": "29bfe07d673299db578966545f9661fa4654fd47",
+      "reason": "A no-op landing that dropped the module-changelog gate's three files; they are restored in the merge that carries this file, so the entry records the structural loss history keeps rather than a wanted deletion."
+    },
+    {
+      "merge": "ea9888cc318b3e9c34db705fa0b3826aa35993da",
+      "reason": "The same chat's next landing dropped the same three module-changelog files again; restored in the merge that carries this file, so this is the recorded loss, not an intended removal."
+    },
+    {
+      "merge": "33736cec7d4979a2376bd1f612bc7d6cd73459f8",
+      "reason": "This branch re-merged main and kept its own tree, dropping IMP-584 entry and prose; both are restored in the next merge on this branch."
+    },
+    {
+      "merge": "8e0f3df0282f9191d874fe2498ab701b0b38eb67",
+      "reason": "The same re-merge dropped IMP-584 again through the generated-file resolution; restored in the merge after it."
+    },
+    {
+      "merge": "28c070803419253f6c8189b49aa0452c941746c9",
+      "reason": "This branch's own re-merge dropped the module-changelog gate's three files before the next merge restored them; the loss is recorded, not wanted."
+    }
+  ]
+}
