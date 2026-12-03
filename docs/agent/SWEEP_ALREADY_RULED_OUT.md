@@ -50,7 +50,7 @@ Measured on `57d3a162` on 2026-12-03. A later tip invalidates the numbers, not t
 | Check | Command | Result |
 | --- | --- | --- |
 | Types and invariant gates | `npm run verify:gates` | PASS — `verify:sweep-parity` counts 36 chained gates and every one is green |
-| Full suite under the coverage floors | `npm run verify:coverage` | PASS — 394 test files; statements 85.22% (43383/50903), branches 73.31% (36210/49387), functions 77.65% (8242/10613), lines 87.16% (40272/46200) |
+| Full suite under the coverage floors | `npm run verify:coverage` | PASS — every test file green under the unchanged floors; the run prints its own file and percentage totals, which are not quoted here because a sibling landing adds a file and moves them |
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
 | Chunk graph | `npm run verify:chunks` (after `build`) | PASS — no new circular chunk import, every bundle budget held |
 | Hidden modules | `npm run verify:hidden-omission` (after `build`) | PASS — 151/151 precache entries, 120/120 chunks; the OCR payload stays out of the release build and a stub replaces its code |
