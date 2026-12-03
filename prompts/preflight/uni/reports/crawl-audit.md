@@ -209,3 +209,79 @@ Playwright ?route=herd / ?route=pedigree                     # 2,526 / 10,287 ch
 
 Not run: no Lighthouse/SEO audit (no local Chrome for it), no Search Console API read (no
 credentials), and no crawl of the live `release` deployment, which the owner excluded.
+
+---
+
+## Re-check | 2026-12-03T02:43:03Z | freebuff | freebuff/02e04065791bceafa64f341c @ 0.1.0-alpha.3
+
+## Verdict
+
+FLAG (flagged=2 unresolved=2) — SCORE: 92 -> 92 (0). No crawl-surface regression; the two open
+items are the owner's Search Console/Bing submission and a dev-copy base mismatch that does not
+affect the canonical home.
+
+## Inventory
+
+- `crawl-setup` (Phase A, source files): `public/robots.txt` = `Allow: /`, token-built `Sitemap:`,
+  and `Disallow:` for `prompts-manifest.json`, `build.json`, `hidden-omitted.json` (repeated in the
+  named AI-crawler group, so the exclusions survive the group replacement); `public/sitemap.xml` =
+  12 absolute `<loc>` entries, no localhost/preview host; `public/404.html` = `noindex` meta,
+  redirect preserving search + hash, fallback link to the base; `index.html` = `lang="en-US"`,
+  title, description, `%SITE_URL%` canonical, no Search Console / Bing verification tag.
+- `crawl-guide` (Phase B, rendered build): audited artifact `npm run build -- --base="/Pedigree/"`
+  exit 0 (151 precache entries, 5,898.73 KiB) — the base the repository's own identity declares
+  (`package.json#homepage`), matching the previous round's audited artifact.
+- Gates on that build: `verify:site-identity -- --base="/Pedigree/"` exit 0 (12 canonicals, 12
+  sitemap URLs, robots and the 404 redirect agree on `https://askkim.github.io/Pedigree/`);
+  `verify:indexability` exit 0 (12 pages, 12 sitemap URLs, 300+ characters and 7+ anchors each,
+  structured data valid, no reachable artifact above 100 KB outside JS/CSS).
+- CRAWLER VIEW: text=729 h1=1 anchors=12 (`dist/index.html`, scripts and styles stripped) — above
+  the 400-character floor, so a non-rendering crawler gets real page content.
+- URL SPACE: sitemap=12 screens=20 (`ROUTE_TITLES` has 20 keys; 11 are deep-linkable plus home).
+  Eight screens — feed, crm, judge, development, prompts, suggestions, admin, modules — are reached
+  only through in-app cards, so one URL can never carry them. Informational, unchanged from the
+  previous round.
+- Crawl traps: no non-asset file above 50 KB in `dist/` (scan printed nothing).
+- Structured data: 4 blocks, all parse — `WebApplication` (all app keys present: name, url,
+  description, applicationCategory, operatingSystem, offers), `WebSite`, `WebPage`,
+  `BreadcrumbList`. No missing app key, no unparsable block.
+- Manifest: `id`, `scope`, `start_url` all `./`; subpath canonical `/Pedigree/` and `/assets/`
+  references carried by the build.
+
+[HIGH] Search Console / Bing verification and sitemap submission are still not done — no
+`msvalidate` / `google-site-verification` meta in `index.html`, no `BingSiteAuth.xml`, and the
+owner item HUM-11 in `docs/HUMAN_ACK.md` is unticked. Explain it like I'm 5: the site asks search
+engines to visit, but nobody has yet told Google and Bing "this site is mine, here is its map".
+Owner action: verify both properties, submit the 12-URL sitemap, read back Success, record the
+discovered URL count here (HUM-11).
+
+[MED] The build fails `verify:indexability` when it is built for this dev copy's base — 60 problems
+with `--base="/A3-5/"`, first ones being `canonical "…/A3-5/" is not self-referential (expected
+"…/Pedigree/")` and `WebPage @id "…/A3-5/#webpage" is not "…/Pedigree/#webpage"`. Cause: both the
+gate's expected origin and the prerendered per-page JSON-LD `@id` / `isPartOf` come from the
+canonical home origin in `scripts/siteIdentity.ts`, not from the build base. The home-base build
+passes cleanly, so the product is unaffected. Explain it like I'm 5: the pages' "this is my name
+card" text is printed with the home address, so a copy living at a different address disagrees with
+itself. Owner action: if this dev copy is ever published under `/A3-5/`, structured data must read
+the base rather than the home constant; otherwise keep publishing only at the canonical home.
+
+PASS: robots.txt tokens, sitemap count and absolute URLs, 404 `noindex` + search/hash-preserving
+redirect, subpath canonical/asset references, manifest `./` trio, crawl-trap scan, structured-data
+parse and per-type required keys, metadata agreement (one description sentence shared by
+`meta description`, `og:description` and the JSON-LD description).
+
+LIVE: BLOCKED (no browser and no deployed origin read in this runner) — the cold-curl, 404-on-miss,
+deep-link and rendered-link-graph half was not run.
+
+## Unresolved
+
+| Item | Owner action that closes it |
+|---|---|
+| Search Console / Bing verification + sitemap submission (HUM-11) | Verify both properties, submit the sitemap, record the URL count and date here |
+| Dev-copy base mismatch in `verify:indexability` at `/A3-5/` | Decide whether this copy is published at its own base; if yes, make structured data take the build base |
+
+## Files Changed
+
+None.
+
+SEVERITY: crit=0 high=1 med=1 low=0 info=0

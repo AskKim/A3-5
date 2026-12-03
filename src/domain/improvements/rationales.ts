@@ -33,6 +33,18 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'A link into a screen this build will not open reads as broken unless startup says which screen it asked for, and an unknown parameter stays quiet.',
   'IMP-585#src/app/devHmrClientStub.ts#1':
     'Dev CSS injection calls `updateStyle` and `removeStyle`; a no-op there serves the whole preview unstyled while production stays correct.',
+  'IMP-589#src/features/csv-importer/csvParser.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the tokens `if (/^[+-]?\\d{1,3}(\\.\\d{3})+,\\d+$/.test(s))`, `ends inside a quoted field opened on row` in src/features/csv-importer/csvParser.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-589#src/engine/codecs/archiveAndCsvUtils.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the tokens `Spreadsheet table ends inside a quoted field opened on row`, `-?\\d{1,3}(?:,\\d{3})+` in src/engine/codecs/archiveAndCsvUtils.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-589#src/domain/__tests__/resilienceAndUniversalImport.test.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the token `refuses a quote left open at EOF` in src/domain/__tests__/resilienceAndUniversalImport.test.ts keeps that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-589#src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts#1':
+    "The check is one invariant of IMP-589 (`CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote`): the tokens `reads 1.234 as one point two three four`, `throws instead of importing a truncated field` in src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-588#src/domain/models.ts#1':
+    "The check is one invariant of IMP-588 (`Date Arithmetic Refuses A Non-Finite Day Offset`): the token `if (!Number.isFinite(daysOffset)) return '';` in src/domain/models.ts keeps that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-588#src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts#1':
+    "The check is one invariant of IMP-588 (`Date Arithmetic Refuses A Non-Finite Day Offset`): the tokens `returns an empty string instead of NaN-NaN-NaN`, `never hands a caller a string that is neither a real date nor empty` in src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-586#src/domain/dataHealthCheck.ts#1':
     "The check is one invariant of IMP-586 (`Repair Workspace Survives A Photo Row With No Timestamp`): the tokens `(Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0) ||`, `safeStr(a.createdAt).localeCompare(safeStr(b.createdAt))` in src/domain/dataHealthCheck.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-586#src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts#1':
@@ -3685,4 +3697,18 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     "The check is one invariant of IMP-583 (`A Logical Counter Never Reverses Under A Refused Storage Write`): the tokens `const next = Math.max(candidate, lastIssuedLogicalCounter + 1);`, `let lastIssuedLogicalCounter = 0;` in src/storage/localSyncChannels.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-583#src/storage/__tests__/logicalCounterMonotonic.test.ts#1':
     "The check is one invariant of IMP-583 (`A Logical Counter Never Reverses Under A Refused Storage Write`): the tokens `keeps an operation clear of the watermark a delta file already carried`, `hands out strictly increasing counters across refusal, recovery and no-storage` in src/storage/__tests__/logicalCounterMonotonic.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
+  'IMP-590#src/domain/cloudAppFolderSync.ts#1':
+    'Only text that actually means the storage is full may pause cloud sync and schedule pruning, so the hint is `storage space` or `out of space` rather than any word containing "space".',
+  'IMP-590#src/engine/primitives/genericSync.ts#1':
+    'A peer payload is applied under these rules, so a kind the caller did not list is refused instead of being read as this version — and a corrupt pairing code reports a pairing-code error rather than a JSON syntax error.',
+  'IMP-590#src/domain/p2pSyncProtocol.ts#1':
+    'The domain layer names the one wire kind it speaks, so the engine check can stay generic while this protocol stays strict.',
+  'IMP-590#src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts#1':
+    'The two 403 bodies that used to read as quota failures are the red case, and the write fallback plus the scope deny are pinned beside them so the fix cannot be declared done by widening or narrowing the wrong branch.',
+  'IMP-590#src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts#1':
+    'A foreign protocol version and an unrelated kind are the red cases, and the kinds this app does speak, its delta files, bare arrays, acks and a real envelope round-trip are pinned as the behaviour that must not move.',
+  'IMP-591#src/domain/calendarExport.ts#1':
+    'A due date is written into DTSTART/DTEND as-is, so only a real calendar day may reach that line: the shape check stays, and a UTC round-trip proves the month and day exist.',
+  'IMP-591#src/domain/__tests__/calendarImpossibleDueDate.test.ts#1':
+    'Month 13 and February 30 are the red cases on all three emitters, and the real leap day, the non-leap 28th, the year boundaries and the mixed list are pinned beside them so the guard cannot be satisfied by widening the filter.',
 };

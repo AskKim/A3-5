@@ -59,6 +59,7 @@ export const IMP_587: ImprovementEntry = {
         'planSteps(state, steps, planPlatform, retired)',
         'PLATFORM_NOT_ALLOWED',
         'STATE_BRANCH_MISMATCH',
+        'PROGRESS LAUNCHER COMPLETE',
       ],
     },
     {

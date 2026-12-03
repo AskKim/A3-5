@@ -104,6 +104,8 @@ if (status === 'completed' && step?.human_signoff && !humanSignoff) {
 // remaining sweep-track steps in phase order, with the prompt and report each one owns. Writes
 // nothing and takes no lock, so it can be re-read at any point in the run. `--dry-run` on
 // preflight-run-context.mjs previews the environment; this previews the work.
+const launcherPath = 'prompts/preflight/uni/pf-launcher-uni.md';
+
 if (args.includes('--plan')) {
   const planPlatform = getArg('--platform') ?? 'freebuff';
   const state = (() => {
@@ -114,7 +116,10 @@ if (args.includes('--plan')) {
     }
   })();
   const steps = manifestSteps();
-  const retired = new Set(retiredStepIds(state ?? {}));
+  // Retirement lives in the launcher itself: a single-use step that already ran has its line
+  // replaced with an AGENT_SKIP_LINE. Reading that marker is what keeps a plan from offering the
+  // step again — a plan built from the ledger alone silently re-opens every retired step.
+  const retired = retiredStepIds(launcherPath);
   const { ordered, remaining } = planSteps(state, steps, planPlatform, retired);
   // A plan is read-only, so it reports a foreign ledger instead of refusing: the caller needs to
   // know before it logs the first step, and the first logged step is where the refusal lives.
@@ -130,6 +135,11 @@ if (args.includes('--plan')) {
         branch: stateBranch,
         current_branch: thisBranch,
         branch_mismatch: branchMismatch,
+        retired: [...retired].sort(),
+        rearm_hint:
+          retired.size > 0
+            ? `${retired.size} single-use step(s) are retired by AGENT_SKIP_LINE markers. Copy prompts/preflight/uni/templates/pf-launcher-uni-clean.md over prompts/preflight/uni/pf-launcher-uni.md to rearm them.`
+            : null,
         adopt_hint: branchMismatch
           ? `docs/handoff-state.json belongs to ${stateBranch}; this run is ${thisBranch}. Logging a step here refuses until you pass --adopt, and the other run's history stays in the file.`
           : null,
@@ -194,7 +204,6 @@ if (status === 'completed' && !severity) {
 
 const statePath = 'docs/handoff-state.json';
 const lockPath = 'docs/.handoff.lock';
-const launcherPath = 'prompts/preflight/uni/pf-launcher-uni.md';
 const anchorFile = 'CHANGELOG.md';
 
 function currentBranch() {
@@ -413,6 +422,47 @@ try {
     ? ` crit=${severity.value.crit} high=${severity.value.high} med=${severity.value.med} low=${severity.value.low} info=${severity.value.info}`
     : '';
   console.log(`OK [${stepId}] status=${effectiveStatus} files=${touched.length}${severityLine}`);
+
+  // Screen output for a reader with no terminal of their own: where this step sits in its phase,
+  // what comes next, and when the launcher itself is finished. It reads the same plan the sweep
+  // uses, prints only, and changes none of the records above.
+  {
+    // Progress counts what this run may open, which is the plan: retired single-use steps belong
+    // to an earlier run and are named in one note rather than folded into the totals.
+    const plan = planSteps(state, steps, platform, new Set(retired));
+    const recorded = new Set(
+      (state.history ?? [])
+        .filter((entry) => entry && entry.branch === branch && entry.version === versionTag)
+        .map((entry) => entry.step_id)
+    );
+    const ofPhase = (phaseName) => {
+      const ordered = plan.ordered.filter((candidate) => candidate.phase === phaseName);
+      return { ordered: ordered.length, done: ordered.filter((candidate) => recorded.has(candidate.id)).length };
+    };
+    const own = ofPhase(phase);
+    if (own.done === 1) {
+      console.log(`PROGRESS PHASE ${phase} START (${own.ordered} steps)`);
+      if (retired.size > 0) {
+        console.log(
+          `PROGRESS NOTE ${retired.size} single-use step(s) already retired (${[...retired].sort().join(', ')}); ` +
+            'copy templates/pf-launcher-uni-clean.md into the launcher to rearm them'
+        );
+      }
+    }
+    const nextStep = plan.remaining.find((candidate) => !recorded.has(candidate.id))?.id ?? null;
+    console.log(
+      `PROGRESS [${phase} ${own.done}/${own.ordered}] ${stepId} ${effectiveStatus}` +
+        (nextStep ? ` -> next: ${nextStep}` : ' -> no step left to open')
+    );
+    if (own.ordered > 0 && own.done === own.ordered) {
+      console.log(`PROGRESS PHASE ${phase} COMPLETE (${own.ordered}/${own.ordered})`);
+    }
+    if (ofPhase('A').done === ofPhase('A').ordered && ofPhase('B').done === ofPhase('B').ordered) {
+      console.log(
+        `PROGRESS LAUNCHER COMPLETE (${plan.ordered.length}/${plan.ordered.length} sweep steps) — run preflight:report for the wart table`
+      );
+    }
+  }
 } finally {
   if (existsSync(lockPath)) unlinkSync(lockPath);
 }

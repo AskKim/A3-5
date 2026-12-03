@@ -116,6 +116,22 @@ export function buildTaskAppDeepLink(
   )}&taskId=${encodeURIComponent(task.id)}`;
 }
 
+/**
+ * A due date the calendar can actually carry: the shape a form and an import both write, and a real
+ * day on the calendar. `2026-13-01` and `2026-02-30` match the shape but emit `DTSTART:20261301` /
+ * `DTSTART:20260230`, which a client drops without telling anyone the chore is missing.
+ */
+function isRealIsoCalendarDate(iso: string | undefined): iso is string {
+  const value = iso || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  if (month < 1 || month > 12 || day < 1) return false;
+  const utc = new Date(Date.UTC(year, month - 1, day));
+  return (
+    utc.getUTCFullYear() === year && utc.getUTCMonth() === month - 1 && utc.getUTCDate() === day
+  );
+}
+
 function resolveAnimalDisplayToken(
   rawName: string,
   animal: Animal | undefined,
@@ -312,7 +328,7 @@ export function buildIcsCalendarForTasks(
   filenameHint?: string,
   context?: CalendarExportContext
 ): GeneratedCalendarIcs | null {
-  const datedTasks = tasks.filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.dueDateIso || ''));
+  const datedTasks = tasks.filter((t) => isRealIsoCalendarDate(t.dueDateIso));
   if (datedTasks.length === 0) return null;
 
   const config = normalizeCalendarSyncSettings(rawConfig);
@@ -547,7 +563,7 @@ export function buildGoogleCalendarEventPayload(
   timeZone: string = 'UTC',
   context?: CalendarExportContext
 ): GoogleCalendarEventPayload | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(task.dueDateIso || '')) return null;
+  if (!isRealIsoCalendarDate(task.dueDateIso)) return null;
   const config = normalizeCalendarSyncSettings(rawConfig);
   const isAllDay = config.reminderTimeLocal === 'VALUE=DATE';
   const meta = buildTaskCalendarMetadata(task, config, workspaceName, context);
@@ -603,7 +619,7 @@ export function buildExternalCalendarWebUrls(
   workspaceName: string = 'pedigree',
   context?: CalendarExportContext
 ): { googleWebUrl: string; outlookWebUrl: string } | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(task.dueDateIso || '')) return null;
+  if (!isRealIsoCalendarDate(task.dueDateIso)) return null;
   const config = normalizeCalendarSyncSettings(rawConfig);
   const isAllDay = config.reminderTimeLocal === 'VALUE=DATE';
   const meta = buildTaskCalendarMetadata(task, config, workspaceName, context);

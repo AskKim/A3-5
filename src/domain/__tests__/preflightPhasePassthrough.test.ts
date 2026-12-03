@@ -29,15 +29,20 @@ const VERSION = '0.0.0-test';
 type Step = { id: string; phase?: string; track?: string };
 
 const manifest = JSON.parse(readFileSync(join(ROOT, MANIFEST_REL), 'utf8')) as { steps: Step[] };
-const launcher = readFileSync(join(ROOT, LAUNCHER_REL), 'utf8');
+// The repo's launcher may be armed or partly retired depending on where a sweep left it, so these
+// tests retire one step themselves: a single-use line rewritten to the completed form. They then
+// drive the real logger against a fixture that carries exactly that launcher.
+const RETIRED_STEP = 'seed-handshake';
+const launcher = readFileSync(join(ROOT, LAUNCHER_REL), 'utf8')
+  .split('\n')
+  .map((line) =>
+    /^- \[ \].*step_id: seed-handshake/.test(line)
+      ? '- [SINGLE-USE-COMPLETED: 2026-12-01 | step_id: seed-handshake | AGENT_SKIP_LINE: DO NOT READ OR CALL THIS PROMPT FILE]'
+      : line
+  )
+  .join('\n');
 
-const retired = new Set(
-  launcher
-    .split('\n')
-    .filter((line) => line.includes('AGENT_SKIP_LINE'))
-    .map((line) => /step_id:\s*([A-Za-z0-9-]+)/.exec(line)?.[1])
-    .filter((id): id is string => Boolean(id))
-);
+const retired = new Set([RETIRED_STEP]);
 
 const sweepSteps = manifest.steps.filter((step) => (step.track ?? 'preflight') === 'preflight');
 const runnable = (phase: string) =>

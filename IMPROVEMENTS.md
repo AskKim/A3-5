@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (551)
+## Logged Improvements (555)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3500,4 +3500,28 @@ Status:     active
 Id:         IMP-587
 Why:        The owner traced the sweep back to its definition commit and asked why the launcher it was written to call had been reduced to a lint and a dry-run;…
 Changed:    `AGENTS.md`, `docs/FULL_SWEEP_SKILL.md`, `prompts/preflight/uni/scripts/preflight-log.mjs`, `prompts/preflight/uni/scripts/sweep-status.mjs`, `prompts/preflight/uni/pf-launcher-uni-plain-words-readme.md`, `src/domain/__tests__/preflightPlan.test.ts`, `src/domain/improvements/entries/imp-587.ts`, `src/domain/improvements/prose/imp-587.ts`, `src/domain/improvements/entries/index.ts`, `src/domain/improvements/rationales.ts`, `src/domain/improvements/claims/IMP-587.json`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — Date Arithmetic Refuses A Non-Finite Day Offset
+Id:         IMP-588
+Why:        A due date that reads `NaN-NaN-NaN` is not a crash the person can act on — it is a blank in a schedule they are supposed to trust, arriving from a number they never saw.
+Changed:    `src/domain/models.ts`, `src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts`, `src/domain/improvements/claims/IMP-588.json`, `src/domain/improvements/entries/imp-588.ts`, `src/domain/improvements/prose/imp-588.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-03 — CSV Import Reads A Lone Dot Triplet As A Decimal And Refuses A Truncated Quote
+Id:         IMP-589
+Why:        A thousand-fold weight error and a silently truncated row are both invisible in the imported table: the herd looks complete and the numbers look plausible, and only a person who already knows the animal notices.
+Changed:    `src/features/csv-importer/csvParser.ts`, `src/engine/codecs/archiveAndCsvUtils.ts`, `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts`, `src/domain/__tests__/resilienceAndUniversalImport.test.ts`, `src/domain/improvements/claims/IMP-589.json`, `src/domain/improvements/entries/imp-589.ts`, `src/domain/improvements/prose/imp-589.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-03 — Cloud Quota Errors Are Quota Phrases And Peer Messages Must Speak A Known Version
+Id:         IMP-590
+Why:        A permissions problem that reads as "your drive is full" pauses sync and starts deleting old backups, a message from a newer phone gets applied under the old rules, and a mistyped pairing code reports a developer error at the exact moment…
+Changed:    `src/domain/cloudAppFolderSync.ts`, `src/engine/primitives/genericSync.ts`, `src/domain/p2pSyncProtocol.ts`, `src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts`, `src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts`, `src/domain/improvements/claims/IMP-590.json`, `src/domain/improvements/entries/imp-590.ts`, `src/domain/improvements/prose/imp-590.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
+Status:     active
+
+## 2026-12-03 — A Calendar Due Date Must Be A Real Day, Not Just YYYY-MM-DD
+Id:         IMP-591
+Why:        The export says it wrote the chores, the file opens, and the phone calendar simply shows no event for one of them — no error anywhere, so the only way to notice is to remember a chore that never appeared.
+Changed:    `src/domain/calendarExport.ts`, `src/domain/__tests__/calendarImpossibleDueDate.test.ts`, `src/domain/improvements/claims/IMP-591.json`, `src/domain/improvements/entries/imp-591.ts`, `src/domain/improvements/prose/imp-591.ts`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`
 Status:     active
