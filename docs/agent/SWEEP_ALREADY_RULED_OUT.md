@@ -302,13 +302,15 @@ Re-proved clean at the same commit, by running it:
   swap and looks like a bug. Re-run it with `Male`/`Female` and `Dam x Copper Creek Buck` resolves
   `sire=Copper Creek Buck`, `dam=Dam`, `sexResolvedOrder: true`.
 
-### Rescan at `52ab67b7`: the claim rule held; the code save lost data
+### Rescan at `5a0dae26`: the claim rule held; the code save lost data
 
-Executed on 2026-12-03 at the tip `52ab67b7`, by calling the exported functions with `npx tsx`, by
+Executed on 2026-12-03 at the tip `5a0dae26`, by calling the exported functions with `npx tsx`, by
 driving the `plans:claim` CLI against throwaway plans, and by round-tripping a settings block through
-`sql.js`. One data-loss defect was found and fixed (IMP-609). `src/domain/calendarImportSettings.ts`
-is byte-identical between `33814e69` and `52ab67b7` (`git diff --name-only 33814e69 52ab67b7 --
-<that file>` prints nothing), so the defect was live at both commits.
+`sql.js`; the whole pass was run once more, unchanged in result, after the last sibling merge of the
+cycle. One data-loss defect was found and fixed (IMP-609). It was first measured at `33814e69`, and
+`src/domain/calendarImportSettings.ts` was byte-identical between that commit and `52ab67b7`
+(`git diff --name-only 33814e69 52ab67b7 -- <that file>` printed nothing), so the defect was live
+across the whole stretch until the fix landed in `5a0dae26`.
 
 1. **Saving a code another species owns deleted this species' own code (medium).**
    `withSpeciesCalendarCode(normalizeCalendarImportSettings({ speciesCodes: { Rabbit: 'RAB', Goat:
@@ -353,6 +355,10 @@ Re-proved at the same tip, by running it:
   `''`, `'   '`, `'RAB'`, `'RAB -'`, `'x(RAB)'` all parse to `null`.
 - **The sibling landings' own suites** (`backupArchive`, `backupVault`, the growth-lab and
   pairing-matrix render tests) run green at this tip: 63 tests across 4 files.
+
+Full `verify:coverage` at this tip: 472 files and 4585 tests green, 89.03% statements
+(46,127/51,808), 77.33% branches (38,757/50,117), 83.85% functions (9,060/10,804), 90.88% lines
+(42,701/46,981).
 
 Deferred, as product decisions: which species keeps a contested code when two saves race (the writer
 now refuses rather than sorts), and whether the editor should block the save visibly instead of leaving

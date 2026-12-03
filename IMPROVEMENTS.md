@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (571)
+## Logged Improvements (572)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3620,4 +3620,10 @@ Status:     active
 Id:         IMP-607
 Why:        The decomposition row listed PedigreeScreen as one of the last 2,000-line screens, and it was already delimited by comment-headed regions: controls, canvas, breadcrumb, offspring, founder analytics and the two modals.…
 Changed:    `src/components/PedigreeScreen.tsx`, `src/components/pedigree/pedigreeTypes.ts`, `src/components/pedigree/usePedigreeScreenBindings.tsx`, `src/components/pedigree/PedigreeControlsPanel.tsx`, `src/components/pedigree/PedigreeCanvas.tsx`, `src/components/pedigree/PedigreeBreadcrumb.tsx`, `src/components/pedigree/PedigreeOffspringStrip.tsx`, `src/components/pedigree/PedigreeFounderAnalytics.tsx`, `src/components/pedigree/PedigreeLinkParentDialog.tsx`, `src/components/pedigree/BlankTemplatePrintPreview.tsx`, `src/components/pedigree/PedigreeEmptyState.tsx`, `src/components/README.md`, `src/domain/improvements/claims/IMP-607.json`, `src/domain/improvements/entries/imp-602.ts`, `src/domain/improvements/prose/imp-602.ts`, `IMPROVEMENTS.md`
+Status:     active
+
+## 2026-12-03 — Saving A Species Calendar Code Another Species Owns Keeps The Code It Had
+Id:         IMP-609
+Why:        A keeper tries a code on a second species, the page says it is taken, and their species loses the code it had — a silent setting loss with no error and no undo beyond re-typing the old code from memory.
+Changed:    `src/domain/calendarImportSettings.ts`, `src/domain/__tests__/calendarImportSettings.test.ts`, `src/domain/improvements/claims/IMP-609.json`, `IMPROVEMENTS.md`, `KNOWLEDGE_BASE.md`
 Status:     active

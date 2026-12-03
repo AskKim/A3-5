@@ -3922,6 +3922,10 @@ export const INVARIANT_RATIONALES: ImprovementRationaleMap = {
     'The render pass exists so the gates judge a mergeable tree; it must not also excuse a landing commit that carries the pre-merge render, so the stale paths are named instead of silently rebuilt.',
   'IMP-600#src/domain/__tests__/postGitMergeHook.test.ts#1':
     'The hook and the check are two halves of one hole — the hook must render the knowledge base and the check must refuse a tree without it — so the shell script is driven in a throwaway repository rather than asserted by reading it.',
+  'IMP-609#src/domain/calendarImportSettings.ts#1':
+    'The refusal has to sit in the writer, because the component already warns and saves anyway — the domain call is the only place that sees both the edit and the existing map.',
+  'IMP-609#src/domain/__tests__/calendarImportSettings.test.ts#1':
+    'The test writes a v1-shaped map and saves a code held by the other species, which is the exact pair a keeper hits when a restored backup and the species page disagree on spelling.',
   'IMP-604#src/domain/planClaims.ts#1':
     'The check lives on the label shape rather than on the optional kind, because `kind` is written by whoever writes the file — a rule that only applies when the claim volunteers is not a rule.',
   'IMP-604#src/domain/__tests__/planClaims.test.ts#1':
