@@ -37,14 +37,16 @@ inside a coding run.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Provenance.** The ledger was read on 2026-12-03 at `2c25a2a6` (this page's parent) with `npm run verify:plans` and
-`npm run plans:claim -- list`: **8 open plan files, 47 open rows, 2 held, 1 quiet**. The ledger moves
-under sibling landings — three plans closed and two opened while this page was being written — so re-run
-the three commands below before trusting a count; the grouping below is the state at that base commit. Every "present on
+**Provenance.** The ledger was read on 2026-12-03 at `bce9d69b` (this page's parent) with `npm run verify:plans` and
+`npm run plans:claim -- list`: **9 open plan files, 48 open rows, 3 held, 1 quiet**. The ledger moves
+under sibling landings — three plans closed and three opened while this page was being written — so
+re-run the three commands below before trusting a count; the grouping below is the state at that base
+commit. Every "present on
 `main`" claim below was checked against that tree with `grep`, `wc -l`, `test -e`, `git log
 --diff-filter=A` or a test run, and the evidence is quoted with the item. Gates at that tip:
-`verify:gates` PASS at `2c25a2a6`; `verify:coverage` PASS at `2c25a2a6` (457 files, 4,430 tests,
-floors held); `build`, `verify:chunks` and `verify:hidden-omission` PASS at `2c25a2a6`. Re-measure before quoting a number
+`verify:gates` PASS; `verify:coverage` PASS (457 files, 4,436 tests, floors held); `build`,
+`verify:chunks` and `verify:hidden-omission` PASS — all re-run for this page's landing, and every path
+claim below was checked against that tree. Re-measure before quoting a number
 from this page — a later tip invalidates the figures, not the commands.
 
 **Re-derive this page's own ledger** (one command each, both cheap):
@@ -72,8 +74,9 @@ the holder touches its heartbeat, and releases or finishes it.
 
 | Plan | Holder | Heartbeat | Open rows |
 | --- | --- | --- | --- |
-| `handoff-calendar-import` | `calendar-import` (legacy label) | 2.6h | 4 |
-| `handoff-coverage-gaps-10` | `c41d21c` | 0.3h | 8 |
+| `handoff-calendar-import` | `calendar-import` (legacy label) | 2.7h | 4 |
+| `handoff-coverage-gaps-10` | `c41d21c` | 0.4h | 8 |
+| `handoff-claim-parse-holes` | `ca8c2a4` | 0.4h | 1 |
 
 ### 1.1 `handoff-calendar-import` — bring a keeper's calendar into the record book
 
@@ -137,7 +140,7 @@ written. Four rows are left; the settings, reader, matching grammar and review d
 
 ### 1.2 `handoff-coverage-gaps-10` — eight more coverage surfaces
 
-Held by `c41d21c` (0.3h), eight rows, one per file. Like the plan it succeeds, it adds tests only and
+Held by `c41d21c` (0.4h), eight rows, one per file. Like the plan it succeeds, it adds tests only and
 changes no production file. The plan's figures come from its own report on `5976cc60`, so they are a
 starting point to re-measure, not a target to copy:
 
@@ -169,6 +172,31 @@ starting point to re-measure, not a target to copy:
   coverage rises, no floor/include/exclusion moved, and no snapshot-only or private-helper assertion
   was added.
 - *Blocker:* none — held.
+
+### 1.3 `handoff-claim-parse-holes` — land the claim-parser repairs
+
+Held by `ca8c2a4` (0.4h). Five of its six rows are `[DONE]`: the parser now refuses a non-string branch,
+a chat-kind claim with no traceable branch, and a project kind on a chat-shaped label (`b15ef0b9`), the
+calendar-code clear follows the workspace's spelling of the species, and the witnesses are in
+`src/domain/__tests__/planClaims.test.ts`. One row is left.
+
+- *What:* the `landing` row — the two improvement entries, the campaign page's rescan row and the renders
+  go to `main` together, and the plan file and its claim are deleted in that same commit.
+- *Why still open:* the two ids are **claimed but not registered**: `src/domain/improvements/claims/IMP-602.json`
+  and `IMP-603.json` exist, no `imp-602.ts` / `imp-603.ts` entry exists, and neither id appears in
+  `src/domain/improvementRegistry.ts` or `IMPROVEMENTS.md` — which is why `verify:improvements` passes at
+  565 entries. The SWEEP page also carries no rescan row for this pass.
+- *Next action:* add the two entries in the registry's own shape, add the rescan row to
+  `docs/agent/SWEEP_ALREADY_RULED_OUT.md` naming what was observed at which commit and the four holes the
+  probe found, regenerate the ledger, then delete the plan file and its claim in the landing commit.
+- *Files:* `src/domain/improvements/entries/imp-602.ts` and `imp-603.ts` (new),
+  `docs/agent/SWEEP_ALREADY_RULED_OUT.md`, `IMPROVEMENTS.md` (render), `docs/plans/handoff-claim-parse-holes.yaml`,
+  `docs/plans/claims/handoff-claim-parse-holes.json`.
+- *Commands:* `npm run regen:ledgers`, `npm run verify:improvements`, `npm run verify:entries`,
+  `npm run verify:gates`, `npm run plans:claim -- release --plan handoff-claim-parse-holes --mine ca8c2a4 --reason finished`.
+- *Done when:* IMP-602 and IMP-603 are in the registry and in a fresh ledger render, the rescan row names
+  the observed commit, the plan file and its claim are gone, and the gate half is green.
+- *Blocker:* none — held; the claim files are the only trace left, so the entries must use those tokens.
 
 ## 2. Open plans — unclaimed on the base commit
 
@@ -351,7 +379,7 @@ green before the next opens.
 
 Same Antigravity-only constraint; free, no claim, no claim file by design. Its premise has moved: the
 plan exists because a previous run stopped before `verify:coverage`, and coverage is **green** at this
-tip (`457` files / `4,430` tests, floors held). Rows 2–7 are conditional work ("fix what the run
+tip (457 files / 4,436 tests, floors held). Rows 2–7 are conditional work ("fix what the run
 names", "tests added for the fix", "gates", "build and chunk gates", "registry entry", "landing on
 main"), so with no failure there is nothing to fix.
 
@@ -556,7 +584,7 @@ Nothing below is an agent decision, and none of it should be silently resolved b
 ## 6. Re-verify this page's own claims
 
 ```bash
-npm run verify:plans                       # 8 open / 2 held / 1 quiet at 2c25a2a6
+npm run verify:plans                       # 9 open / 3 held / 1 quiet at bce9d69b
 npm run plans:claim -- list                # the holds and their ages
 npm run verify:plan-freshness              # open rows quoting numbers the tree contradicts
 npx vitest run \
