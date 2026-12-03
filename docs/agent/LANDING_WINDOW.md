@@ -80,9 +80,9 @@ describing a stale tree. It is no longer the only guarantee — the remote now e
 
 This runner has no git credentials of its own (`git push` here cannot authenticate), so the two
 steps are automated through the GitHub API instead of a branch push: `npm run land` runs the
-merged-tree gates, creates `refs/heads/land/<sha>` at `HEAD` — a branch creation fires the same
-`push` event a `git push` would — polls that sha's check runs until the required ones are green,
-then moves `main` with `force: false` (a fast-forward or nothing) and deletes the branch.
+merged-tree gates, pushes the sha to `refs/heads/land/<sha>` with the API token, polls that sha's
+check runs until the required ones are green, then moves `main` with `force: false` (a fast-forward
+or nothing) and deletes the branch.
 
 It refuses a dirty tree, a tree that does not contain `origin/main`, a required check that came
 back red, and a `main` that moved while the checks ran. Every refusal leaves the branch in place

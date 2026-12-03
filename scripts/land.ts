@@ -12,8 +12,8 @@
  *
  *   1. refuses a dirty tree, or a tree that does not contain `origin/main`;
  *   2. runs the merged-tree gate chain (`pre-merge:check --merged`) unless `--skip-gates`;
- *   3. creates `refs/heads/land/<sha>` at `HEAD` — a branch creation fires the same `push`
- *      event a `git push` would, so the required workflows start on that sha;
+ *   3. pushes the sha to `refs/heads/land/<sha>` with the API token — the branch is what
+ *      puts the commit on GitHub at all, so the required workflows can start on it;
  *   4. polls the sha's check runs until every required check is green;
  *   5. re-reads `main` and moves it to the sha ONLY if the sha still contains it
  *      (`force: false`, so GitHub refuses anything but a fast-forward), then deletes the branch.
@@ -218,19 +218,33 @@ async function mainBranchSha(repo: string): Promise<string> {
   return ref.object.sha;
 }
 
-async function ensureBranch(repo: string, branch: string, sha: string): Promise<void> {
+/**
+ * A commit nothing has pushed does not exist on the remote, so a `POST /git/refs` at it fails
+ * with `No commit found for SHA` — the branch push is what puts the sha there in the first place.
+ * `--no-verify` is deliberate: the gate decision is this script's own step above (or the caller's
+ * `--skip-gates`), and the pre-push hook would re-refuse on a `main` that moved mid-wait.
+ */
+function pushBranch(repo: string, branch: string, sha: string): void {
+  const remote = `https://github.com/${repo}.git`;
   try {
-    await api(`/repos/${repo}/git/refs`, 'POST', { ref: `refs/heads/${branch}`, sha });
-  } catch (error) {
-    if (!(error instanceof ApiError) || error.status !== 422) throw error;
-    // 422 means the ref already exists: reuse it only when it already points at this sha.
-    const ref = (await api(`/repos/${repo}/git/ref/heads/${branch}`)) as RefResponse;
-    if (ref.object.sha !== sha) {
-      fail(
-        1,
-        `branch ${branch} already exists at ${ref.object.sha.slice(0, 7)}, not ${sha.slice(0, 7)} — delete it or pass --branch.`,
-      );
-    }
+    execFileSync(
+      'git',
+      [
+        '-c',
+        'credential.helper=',
+        '-c',
+        `http.extraheader=Authorization: Bearer ${token()}`,
+        'push',
+        '--quiet',
+        '--no-verify',
+        remote,
+        `${sha}:refs/heads/${branch}`,
+      ],
+      { stdio: ['ignore', 'inherit', 'inherit'] },
+    );
+  } catch {
+    // git already printed its own refusal; this line adds the landing consequence only.
+    fail(1, `could not push ${sha.slice(0, 7)} to ${branch} — nothing was promoted and ${MAIN} is untouched.`);
   }
 }
 
@@ -267,22 +281,34 @@ async function main(): Promise<void> {
   }
 
   if (dryRun) {
-    const byName = await checksFor(repo, sha);
-    const lines = required.map((name) => {
-      const run = byName.get(name);
-      if (!run) return `  - ${name}: no run on this sha`;
-      return `  - ${name}: ${run.status}${run.conclusion ? ` (${run.conclusion})` : ''}`;
-    });
-    console.log(`[land] dry run — would create refs/heads/${branch} at ${sha.slice(0, 7)}, wait for:`);
-    console.log(lines.join('\n'));
-    const seen = [...byName.keys()];
-    if (seen.length > 0) console.log(`[land] check names on this sha: ${seen.join(', ')}`);
+    console.log(`[land] dry run — would push ${sha.slice(0, 7)} to refs/heads/${branch}, wait for:`);
+    try {
+      const byName = await checksFor(repo, sha);
+      console.log(
+        required
+          .map((name) => {
+            const run = byName.get(name);
+            if (!run) return `  - ${name}: no run on this sha`;
+            return `  - ${name}: ${run.status}${run.conclusion ? ` (${run.conclusion})` : ''}`;
+          })
+          .join('\n'),
+      );
+      const seen = [...byName.keys()];
+      if (seen.length > 0) console.log(`[land] check names on this sha: ${seen.join(', ')}`);
+    } catch (error) {
+      // A local-only commit has no check runs and the API says so; that is the expected answer.
+      if (error instanceof ApiError && error.status === 422) {
+        console.log(`[land] this sha is not on GitHub yet, so it has no check runs — the push creates it.`);
+      } else {
+        throw error;
+      }
+    }
     console.log(`[land] then PATCH refs/heads/${MAIN} to ${sha.slice(0, 7)} (force:false) and delete ${branch}.`);
     return;
   }
 
-  await ensureBranch(repo, branch, sha);
-  console.log(`[land] branch ${branch} points at ${sha.slice(0, 7)} — waiting for ${required.length} check(s).`);
+  pushBranch(repo, branch, sha);
+  console.log(`[land] pushed ${branch} at ${sha.slice(0, 7)} — waiting for ${required.length} check(s).`);
 
   const problems = await waitForChecks(repo, sha, required, timeoutMs);
   if (problems.length > 0) {
