@@ -1,0 +1,860 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The settings screen's behaviour — its state, probes, locks, save notices and
+ * handlers — lives here, so the screen below it is only a composition of the panels it renders.
+ * PART 2 — FOR AI / DEVELOPERS: IMP-597, the bindings hook behind `SettingsAndSyncScreen`.
+ */
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Preferences, calendar setup, appearance, and the buttons that launch backups and tools.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Workspace Preferences, Calendar Integration, Appearance Studio & Backup/Tool Launchers (`Settings`).
+ * Logically organized with a default-open Top Navigation & Status Hub plus 6 collapsible subunits
+ * (all defaulting to collapsed until expanded individually or via "Open All"):
+ * - Top Unit (Open by default): Title, "Open All / Collapse All" control, unified Quick Launchers
+ *   (Backup Hub, Health Library, Help Guides, Developer, About, Prompts), Jump-to-Section nav,
+ *   and Live Status strip.
+ * 1. Farm & Breeder Details (Workspace name, Breeder name, Logo, Contact & Address with 100% Local Privacy)
+ * 2. Species & Pedigree Standards (Merged Species Setup + Units, Currency & Pedigree)
+ * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
+ * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
+ * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
+ * 6. Backup, Sync, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
+ */
+
+import {
+  AlertTriangle,
+  ArrowLeftRight,
+  Bell,
+  BookOpen,
+  CalendarPlus,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Compass,
+  ExternalLink,
+  FileCode2,
+  FolderSync,
+  HardDrive,
+  HeartPulse,
+  HelpCircle,
+  Image as ImageIcon,
+  Info,
+  LogOut,
+  Moon,
+  Palette,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  Settings,
+  ShieldCheck,
+  Sliders,
+  Smartphone,
+  Sparkles,
+  Sun,
+  Terminal,
+  Upload,
+  X,
+} from 'lucide-react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { DialogShell } from '../DialogShell';
+import { BackupStatusEvaluation } from '../../domain/backupStatus';
+import { VaultBackupMetadata } from '../../domain/backupVault';
+import {
+  CALENDAR_ALARM_LEAD_OPTIONS,
+  formatCalendarAlarmSummary,
+} from '../../domain/calendarExport';
+import {
+  calculateSavingsPercent,
+  formatByteSizePure,
+  IMAGE_OPTIMIZATION_PRESETS,
+  ImageOptimizationPresetId,
+} from '../../domain/imageOptimizationSpec';
+import {
+  WorkspaceSnapshot,
+  WorkspaceSettings,
+  WorkspaceTask,
+  CalendarDeliveryMode,
+  CalendarSyncSettings,
+  normalizeCalendarAlarmList,
+  normalizeCalendarSyncSettings,
+  normalizeCurrencyCode,
+  SpeciesProfile,
+  WeightUnit,
+} from '../../domain/models';
+import {
+  CustomThemeColors,
+  DEFAULT_WARM_THEME_COLORS,
+  WARM_THEME_PRESETS,
+} from '../../domain/themePalette';
+import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
+import { isAppRouteEnabled } from '@app/ModuleHider';
+import { PEDIGREE_APP_CONFIG } from '@app/ModuleHider';
+import { usePlatformBridge } from '@app/PlatformBridgeContext';
+import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
+import { hasShippedGoogleCalendarClientId } from '../../app/pedigreeCalendarClient';
+import { CalendarImportModal } from '../CalendarImportModal';
+import {
+  normalizeCalendarImportSettings,
+  normalizeSpeciesCalendarCode,
+  speciesClaimingCode,
+  speciesCodeFor,
+  withSpeciesCalendarCode,
+  type CalendarImportSettings,
+} from '../../domain/calendarImportSettings';
+import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
+import {
+  RollingBackupMeta,
+  StorageProtectionStatus,
+  usePWAInstall,
+} from '../../app/ports/storageProtection';
+import {
+  fetchUpcomingGoogleCalendarEvents,
+  getGoogleCalendarAccessToken,
+  setGoogleCalendarAccessToken,
+  type GoogleCalendarEventSummary,
+  type GoogleCalendarOption,
+} from '../../utils/googleCalendarClient';
+import { AdminBuildStamp } from '../AdminBuildStamp';
+import { DeviceCapabilityCard } from '../DeviceCapabilityCard';
+import { SampleDataNotice } from '../SampleDataNotice';
+import { ImageCompressionNotice } from '../ImageCompressionNotice';
+import type { ImportExportHubSection } from '../ImportExportHubScreen';
+import { SpeciesEditorModal } from '../SpeciesEditorModal';
+import { AboutModal } from '../AboutModal';
+import { PromptsDirectoryScreen } from '../PromptsDirectoryScreen';
+import type {
+  CloudSyncClientState,
+  RunCloudAppFolderSyncResult,
+} from '../../app/ports/cloudAppFolderSync';
+
+import type { SettingsAndSyncScreenProps, SettingsSectionId, SettingsSubunitId } from './settingsSyncTypes';
+import { buildCalendarImportSample } from '../../domain/calendarImportSample';
+import {
+  ANDROID_APK_RELEASES_URL,
+  SETTINGS_SECTION_IDS,
+  WEIGHT_UNIT_LABELS,
+  createDefaultSubunitOpenMap,
+  detectSmartInstallEnvironment,
+} from './settingsSyncTypes';
+
+export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
+  const {
+  snapshot,
+  activeSpeciesName,
+  storageStatus,
+  backupStatus,
+  openAddSpeciesOnMount,
+  onConsumedOpenAddSpecies,
+  onUpdateSettings,
+  onSaveSpecies,
+  onDeleteSpecies,
+  onDownloadTimestampedSpeciesBackup,
+  onExportTasksToCalendar,
+  googleAuthConnected = false,
+  googleUserEmail = null,
+  googleCalendars = [],
+  googleSyncBusy = false,
+  onConnectGoogleCalendar,
+  onDisconnectGoogleCalendar,
+  onRefreshGoogleCalendars,
+  deviceCapability,
+  opfsSupported = false,
+  opfsVaultBackups = [],
+  rollingBackups = [],
+  onOpenImportExportHub,
+  onOpenDevelopment,
+  onOpenAdmin,
+  onOpenHealthReference,
+  onOpenHelpDocs,
+  onRemoveAllSampleData,
+  onLoadSampleData,
+  onOpenAbout,
+  cloudSyncState = null,
+  cloudSyncBusy = false,
+  onResetAndRetryCloudSync,
+  } = props;
+  const baseId = useId();
+  const { settings, speciesProfiles } = snapshot;
+  const calendarSync = normalizeCalendarSyncSettings(settings.calendarSync);
+  const shippedGoogleClientId = hasShippedGoogleCalendarClientId();
+  // Calendar output is one module: hiding `ics-calendar` removes the integration & alarms subunit,
+  // its jump link, the hand-off button and the cloud-side surfaces that only feed it.
+  const calendarModuleEnabled = isAppRouteEnabled('ics-calendar');
+  const cloudFoldersEnabled = isAppRouteEnabled('cloud-sync');
+  const peerSyncModuleEnabled = isAppRouteEnabled('p2p-sync');
+  const selectedAlarmOffsets = normalizeCalendarAlarmList(
+    calendarSync.alarmMinutesBeforeList,
+    calendarSync.alarmMinutesBefore
+  );
+
+  const updateCalendarSync = (patch: Partial<CalendarSyncSettings>) => {
+    onUpdateSettings(
+      { calendarSync: { ...calendarSync, ...patch } },
+      { silent: true }
+    );
+  };
+
+  const calendarImport = normalizeCalendarImportSettings(settings.calendarImport);
+  const updateCalendarImport = (patch: Partial<typeof calendarImport>) => {
+    onUpdateSettings(
+      { calendarImport: normalizeCalendarImportSettings({ ...calendarImport, ...patch }) },
+      { silent: true }
+    );
+  };
+
+  const openCalendarImport = (icsText?: string) => {
+    setCalendarImportSample(icsText);
+    setCalendarImportOpen(true);
+  };
+
+  /** The walk-through calendar: built from this herd, so every row in the review is a real case. */
+  const startSampleCalendarImport = () => {
+    const sample = buildCalendarImportSample({
+      speciesProfiles,
+      animals: snapshot.animals,
+      settings: calendarImport,
+    });
+    openCalendarImport(sample.ics);
+  };
+
+  const toggleAlarmOffset = (minutes: number) => {
+    const exists = selectedAlarmOffsets.includes(minutes);
+    const nextList = exists
+      ? selectedAlarmOffsets.filter((m) => m !== minutes)
+      : [...selectedAlarmOffsets, minutes];
+    const normalized =
+      nextList.length > 0
+        ? normalizeCalendarAlarmList(nextList, calendarSync.alarmMinutesBefore)
+        : selectedAlarmOffsets;
+    updateCalendarSync({
+      alarmMinutesBeforeList: normalized,
+      alarmMinutesBefore: normalized[0] ?? calendarSync.alarmMinutesBefore,
+    });
+  };
+
+  // Google Calendar connection without Firebase: a PKCE redirect for the owner's own OAuth Client
+  // ID, a pasted short-lived token for a build that cannot redirect, and a read-only event preview.
+  const [googleTokenDraft, setGoogleTokenDraft] = useState('');
+  const [calendarImportOpen, setCalendarImportOpen] = useState(false);
+  const [calendarImportSample, setCalendarImportSample] = useState<string | undefined>(undefined);
+  // Code drafts are kept as typed so a single character is visible while it is being entered; the
+  // settings update normalises (upper-case, 2–3 alphanumerics) when the field is left.
+  const [speciesCodeDrafts, setSpeciesCodeDrafts] = useState<Record<string, string>>({});
+  const [googleEvents, setGoogleEvents] = useState<GoogleCalendarEventSummary[]>([]);
+  const [googleEventsBusy, setGoogleEventsBusy] = useState(false);
+  const [googleEventsError, setGoogleEventsError] = useState<string | null>(null);
+
+  const connectGoogleCalendarNow = async (clientId?: string) => {
+    if (!onConnectGoogleCalendar) return;
+    await onConnectGoogleCalendar(clientId);
+  };
+
+  const applyGoogleTokenDraft = async () => {
+    const clean = googleTokenDraft.trim();
+    if (!clean) return;
+    try {
+      setGoogleCalendarAccessToken(clean);
+    } catch (err) {
+      // Reported, not swallowed: the failure reaches the owner and the draft is kept.
+      setGoogleEventsError(err instanceof Error ? err.message : 'That token could not be used.');
+      return;
+    }
+    setGoogleTokenDraft('');
+    setGoogleEventsError(null);
+    await connectGoogleCalendarNow();
+  };
+
+  const readUpcomingGoogleEvents = async () => {
+    const token = getGoogleCalendarAccessToken();
+    if (!token) {
+      setGoogleEventsError('Connect Google Calendar first.');
+      return;
+    }
+    setGoogleEventsBusy(true);
+    setGoogleEventsError(null);
+    try {
+      const events = await fetchUpcomingGoogleCalendarEvents({
+        accessToken: token,
+        calendarId: calendarSync.googleCalendarId,
+        days: 14,
+      });
+      setGoogleEvents(events);
+    } catch (err) {
+      // Reported in the panel below the button, which is the only place the owner reads it.
+      const message = err instanceof Error ? err.message : 'Could not read Google Calendar.';
+      setGoogleEventsError(
+        message === 'GOOGLE_AUTH_EXPIRED'
+          ? 'The Google session expired; reconnect or paste a fresh access token.'
+          : message
+      );
+    } finally {
+      setGoogleEventsBusy(false);
+    }
+  };
+
+  const openDatedTasks = snapshot.tasks.filter((t) => !t.completed && Boolean(t.dueDateIso));
+
+  // Collapsible subunit state: only top_overview is open by default
+  const [subunitOpen, setSubunitOpen] = useState<Record<SettingsSubunitId, boolean>>(
+    createDefaultSubunitOpenMap
+  );
+
+  const toggleSubunit = useCallback((id: SettingsSubunitId) => {
+    setSubunitOpen((prev) => ({ ...prev, [id]: !prev[id] }));
+  }, []);
+
+  const openSectionCount = SETTINGS_SECTION_IDS.filter((id) => subunitOpen[id]).length;
+  const allSettingsSectionsOpen = openSectionCount === SETTINGS_SECTION_IDS.length;
+  const isEverythingOpen = subunitOpen.top_overview && allSettingsSectionsOpen;
+
+  const handleToggleOpenAll = useCallback(() => {
+    if (isEverythingOpen) {
+      setSubunitOpen(createDefaultSubunitOpenMap());
+    } else {
+      setSubunitOpen({
+        top_overview: true,
+        identity: true,
+        species_standards: true,
+        appearance: true,
+        calendar: true,
+        storage_memory: true,
+        backup_install_shortcuts: true,
+      });
+    }
+  }, [isEverythingOpen]);
+
+  const jumpToSection = useCallback(
+    (sectionId: SettingsSectionId) => {
+      setSubunitOpen((prev) => ({ ...prev, [sectionId]: true }));
+      if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+        window.requestAnimationFrame(() => {
+          const el = document.getElementById(`${baseId}-section-${sectionId}`);
+          el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    },
+    [baseId]
+  );
+
+  // Form State
+  const [workspaceName, setWorkspaceName] = useState(settings.workspaceName);
+  const [breederName, setBreederName] = useState(settings.breederName);
+  const [breederEmail, setBreederEmail] = useState(settings.breederEmail || '');
+  const [breederPhone, setBreederPhone] = useState(settings.breederPhone || '');
+  const [breederAddress, setBreederAddress] = useState(settings.breederAddress || '');
+  const [breederLocation, setBreederLocation] = useState(settings.breederLocation || '');
+  const [breederZip, setBreederZip] = useState(settings.breederZip || '');
+  const [breederCountry, setBreederCountry] = useState(settings.breederCountry || '');
+  const [breederWebsite, setBreederWebsite] = useState(settings.breederWebsite || '');
+  const [showcaseTagline, setShowcaseTagline] = useState(settings.showcaseTagline || '');
+  const [preferredUnit, setPreferredUnit] = useState<WeightUnit>(settings.preferredUnit);
+  const [currencyCode, setCurrencyCode] = useState<string>(() =>
+    normalizeCurrencyCode(settings.currencyCode, 'USD')
+  );
+  const [defaultSpecies, setDefaultSpecies] = useState(settings.defaultSpecies);
+  const [pinnedLandingSpecies, setPinnedLandingSpecies] = useState(settings.pinnedLandingSpecies);
+  const [defaultGenerations, setDefaultGenerations] = useState<3 | 4 | 5 | 6>(
+    settings.defaultGenerations
+  );
+  const [imageOptimizationPreset, setImageOptimizationPreset] =
+    useState<ImageOptimizationPresetId>(settings.imageOptimizationPreset || 'balanced');
+  const [showHomeSummaryGrid, setShowHomeSummaryGrid] = useState<boolean>(
+    settings.showHomeSummaryGrid !== false
+  );
+  const [includePhotoOnPedigree, setIncludePhotoOnPedigree] = useState<boolean>(
+    Boolean(settings.includePhotoOnPedigree)
+  );
+  const [breederLogoDataUrl, setBreederLogoDataUrl] = useState<string>(
+    sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl)
+  );
+  const [logoUploading, setLogoUploading] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const [autoOffloadRetiredToOpfs, setAutoOffloadRetiredToOpfs] = useState<boolean>(
+    Boolean(settings.autoOffloadRetiredToOpfs)
+  );
+  const [enableJudgeNotebook, setEnableJudgeNotebook] = useState<boolean>(
+    Boolean(settings.enableJudgeNotebook)
+  );
+
+  // Modals
+  const [showCustomSpeciesModal, setShowCustomSpeciesModal] = useState(false);
+  const [showInternalAboutModal, setShowInternalAboutModal] = useState(false);
+  const [showPromptsModal, setShowPromptsModal] = useState(false);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const saveNoticeTimerRef = useRef<number | null>(null);
+
+  const platformBridge = usePlatformBridge();
+  const { canPromptInstall, isInstalled, isIos, promptInstall } = usePWAInstall();
+  const smartInstallEnv = useMemo(
+    () =>
+      detectSmartInstallEnvironment(
+        isInstalled,
+        isIos,
+        platformBridge.getCapabilities().hasNativeBridge
+      ),
+    [isInstalled, isIos, platformBridge]
+  );
+
+  useEffect(() => {
+    if (openAddSpeciesOnMount) {
+      setSubunitOpen((prev) => ({ ...prev, species_standards: true }));
+      setShowCustomSpeciesModal(true);
+      onConsumedOpenAddSpecies();
+    }
+  }, [openAddSpeciesOnMount, onConsumedOpenAddSpecies]);
+
+  useEffect(() => {
+    setWorkspaceName(settings.workspaceName);
+    setBreederName(settings.breederName);
+    setBreederEmail(settings.breederEmail || '');
+    setBreederPhone(settings.breederPhone || '');
+    setBreederAddress(settings.breederAddress || '');
+    setBreederLocation(settings.breederLocation || '');
+    setBreederZip(settings.breederZip || '');
+    setBreederCountry(settings.breederCountry || '');
+    setBreederWebsite(settings.breederWebsite || '');
+    setShowcaseTagline(settings.showcaseTagline || '');
+    setPreferredUnit(settings.preferredUnit);
+    setCurrencyCode(normalizeCurrencyCode(settings.currencyCode, 'USD'));
+    setDefaultSpecies(settings.defaultSpecies);
+    setPinnedLandingSpecies(settings.pinnedLandingSpecies);
+    setDefaultGenerations(settings.defaultGenerations);
+    setImageOptimizationPreset(settings.imageOptimizationPreset || 'balanced');
+    setShowHomeSummaryGrid(settings.showHomeSummaryGrid !== false);
+    setIncludePhotoOnPedigree(Boolean(settings.includePhotoOnPedigree));
+    setBreederLogoDataUrl(sanitizeSafeRasterImageDataUrl(settings.breederLogoDataUrl));
+    setAutoOffloadRetiredToOpfs(Boolean(settings.autoOffloadRetiredToOpfs));
+    setEnableJudgeNotebook(Boolean(settings.enableJudgeNotebook));
+  }, [settings]);
+
+  useEffect(() => {
+    return () => {
+      if (saveNoticeTimerRef.current !== null) {
+        window.clearTimeout(saveNoticeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const isDark = settings.themeMode === 'dark';
+  const customColors: CustomThemeColors = settings.customColors || {};
+
+  const allPhotos = snapshot.animalPhotos ?? [];
+  const totalStoredPhotoBytes = allPhotos.reduce((acc, p) => acc + p.storedBytes, 0);
+  const totalOriginalPhotoBytes = allPhotos.reduce((acc, p) => acc + p.originalBytes, 0);
+  const totalPhotoSavingsPct = calculateSavingsPercent(
+    totalOriginalPhotoBytes,
+    totalStoredPhotoBytes
+  );
+
+  const activeColorValue = (key: keyof CustomThemeColors): string => {
+    const val = customColors[key];
+    if (val && /^#[0-9a-fA-F]{6}$/.test(val)) return val.toUpperCase();
+    return DEFAULT_WARM_THEME_COLORS[key];
+  };
+
+  const handleColorPick = (key: keyof CustomThemeColors, hex: string) => {
+    if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+    onUpdateSettings(
+      {
+        customColors: {
+          ...customColors,
+          [key]: hex.toUpperCase(),
+        },
+      },
+      { silent: true }
+    );
+  };
+
+  const handleApplyPreset = (colors: CustomThemeColors) => {
+    onUpdateSettings({
+      customColors: { ...colors },
+    });
+  };
+
+  const handleResetColors = () => {
+    onUpdateSettings({
+      customColors: {},
+    });
+  };
+
+  const triggerSavedFeedback = (msg = 'Workspace preferences saved successfully.') => {
+    if (saveNoticeTimerRef.current !== null) {
+      window.clearTimeout(saveNoticeTimerRef.current);
+    }
+    setSavedNotice(msg);
+    saveNoticeTimerRef.current = window.setTimeout(() => {
+      setSavedNotice(null);
+      saveNoticeTimerRef.current = null;
+    }, 2800);
+  };
+
+  const handleSavePreferences = (e: React.FormEvent) => {
+    e.preventDefault();
+    onUpdateSettings({
+      workspaceName: workspaceName.trim() || 'My Workspace',
+      workspaceNameOnboarded: true,
+      breederName: breederName.trim(),
+      breederEmail: breederEmail.trim() || undefined,
+      breederPhone: breederPhone.trim() || undefined,
+      breederAddress: breederAddress.trim() || undefined,
+      breederLocation: breederLocation.trim() || undefined,
+      breederZip: breederZip.trim() || undefined,
+      breederCountry: breederCountry.trim() || undefined,
+      breederWebsite: breederWebsite.trim() || undefined,
+      showcaseTagline: showcaseTagline.trim() || undefined,
+      preferredUnit,
+      currencyCode: normalizeCurrencyCode(currencyCode, 'USD'),
+      defaultSpecies,
+      pinnedLandingSpecies,
+      defaultGenerations,
+      imageOptimizationPreset,
+      showHomeSummaryGrid,
+      includePhotoOnPedigree,
+      breederLogoDataUrl: breederLogoDataUrl || undefined,
+      autoOffloadRetiredToOpfs,
+      enableJudgeNotebook,
+    });
+    triggerSavedFeedback();
+  };
+
+  const handleUploadBreederLogo = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setLogoError(null);
+    setLogoUploading(true);
+    try {
+      const optimized = await getImageOptimizerPort().optimizeImageFile(file, 'compact');
+      const nextUrl = sanitizeSafeRasterImageDataUrl(
+        optimized.thumbnailDataUrl || optimized.dataUrl
+      );
+      if (!nextUrl) {
+        throw new Error('Could not process the selected logo image.');
+      }
+      setBreederLogoDataUrl(nextUrl);
+      onUpdateSettings({ breederLogoDataUrl: nextUrl }, { silent: true });
+      triggerSavedFeedback('Workspace logo uploaded and saved.');
+    } catch (err) {
+      // Reported beside the upload control, which is where the owner retries from.
+      setLogoError(err instanceof Error ? err.message : 'Could not optimize logo image.');
+    } finally {
+      setLogoUploading(false);
+    }
+  };
+
+  const handleClearBreederLogo = () => {
+    setLogoError(null);
+    setBreederLogoDataUrl('');
+    onUpdateSettings({ breederLogoDataUrl: undefined }, { silent: true });
+    triggerSavedFeedback('Workspace logo removed.');
+  };
+
+  const colorPickersForMode: Array<{
+    key: keyof CustomThemeColors;
+    label: string;
+    hint: string;
+  }> = isDark
+    ? [
+        {
+          key: 'darkPrimary',
+          label: 'Primary Action Fill',
+          hint: 'Main buttons & active lineage outlines',
+        },
+        {
+          key: 'darkAccent',
+          label: 'Warm Copper / Dam Chip',
+          hint: 'Selected filter chips, nav tabs & Dam line',
+        },
+        {
+          key: 'darkMale',
+          label: 'Sire / Male Accent',
+          hint: 'Sire pedigree Bezier curves & male tags',
+        },
+        {
+          key: 'darkCanvas',
+          label: 'Page Background',
+          hint: 'Deep outer page background',
+        },
+        {
+          key: 'darkSurface',
+          label: 'Card & Panel Surface',
+          hint: 'Elevated cards, header & modals',
+        },
+      ]
+    : [
+        {
+          key: 'lightPrimary',
+          label: 'Primary Action Fill',
+          hint: 'Main buttons & active lineage outlines',
+        },
+        {
+          key: 'lightAccent',
+          label: 'Warm Copper / Dam Chip',
+          hint: 'Selected filter chips, nav tabs & Dam line',
+        },
+        {
+          key: 'lightMale',
+          label: 'Sire / Male Accent',
+          hint: 'Sire pedigree Bezier curves & male tags',
+        },
+        {
+          key: 'lightCanvas',
+          label: 'Parchment Background',
+          hint: 'Warm outer page background',
+        },
+        {
+          key: 'lightSurface',
+          label: 'Card & Panel Surface',
+          hint: 'Elevated cards, header & modals',
+        },
+      ];
+
+  const totalWorkspaceRecords =
+    snapshot.animals.length +
+    allPhotos.length +
+    snapshot.breedings.length +
+    snapshot.cages.length +
+    snapshot.tasks.length +
+    snapshot.careLogs.length +
+    snapshot.shows.length;
+
+  const totalVaultCount = opfsVaultBackups.length + rollingBackups.length;
+
+  const openAndroidReleases = () => {
+    if (!platformBridge.openExternalUrl?.(ANDROID_APK_RELEASES_URL) && typeof window !== 'undefined') {
+      window.open(ANDROID_APK_RELEASES_URL, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const handleOpenAboutTrigger = () => {
+    if (onOpenAbout) {
+      onOpenAbout();
+    } else {
+      setShowInternalAboutModal(true);
+    }
+  };
+
+  const handleOpenPromptsTrigger = () => {
+    setShowPromptsModal(true);
+  };
+
+  const sectionJumpItems = ([
+    {
+      id: 'identity',
+      label: 'Farm & Identity',
+      icon: <Sliders className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+    },
+    {
+      id: 'species_standards',
+      label: 'Species & Units',
+      icon: <Sparkles className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+    },
+    {
+      id: 'appearance',
+      label: 'Appearance',
+      icon: <Palette className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+    },
+    {
+      id: 'calendar',
+      label: 'Calendar & Alarms',
+      icon: <CalendarPlus className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+    },
+    {
+      id: 'storage_memory',
+      label: 'Storage & Photos',
+      icon: <HardDrive className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+    },
+    {
+      id: 'backup_install_shortcuts',
+      label: 'Backup & Shortcuts',
+      icon: <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />,
+    },
+  ] as Array<{ id: SettingsSectionId; label: string; icon: React.ReactNode }>).filter(
+    (item) => item.id !== 'calendar' || calendarModuleEnabled
+  );
+
+  const storageQuotaSummary =
+    storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
+      ? `${storageStatus.percentUsed}% quota`
+      : opfsSupported
+      ? 'OPFS'
+      : 'IDB';
+
+  // The stored logo is sanitised on read and on write; this is the sink's own guarantee, so a future
+  // writer that skips both layers cannot turn the `<img src>` into a non-raster `data:` URL.
+  const safeBreederLogoDataUrl = sanitizeSafeRasterImageDataUrl(breederLogoDataUrl);
+
+
+  return {
+    ...props,
+    snapshot,
+    activeSpeciesName,
+    storageStatus,
+    backupStatus,
+    openAddSpeciesOnMount,
+    onConsumedOpenAddSpecies,
+    onUpdateSettings,
+    onSaveSpecies,
+    onDeleteSpecies,
+    onDownloadTimestampedSpeciesBackup,
+    onExportTasksToCalendar,
+    googleAuthConnected,
+    googleUserEmail,
+    googleCalendars,
+    googleSyncBusy,
+    onConnectGoogleCalendar,
+    onDisconnectGoogleCalendar,
+    onRefreshGoogleCalendars,
+    deviceCapability,
+    opfsSupported,
+    opfsVaultBackups,
+    rollingBackups,
+    onOpenImportExportHub,
+    onOpenDevelopment,
+    onOpenAdmin,
+    onOpenHealthReference,
+    onOpenHelpDocs,
+    onRemoveAllSampleData,
+    onLoadSampleData,
+    onOpenAbout,
+    cloudSyncState,
+    cloudSyncBusy,
+    onResetAndRetryCloudSync,
+    settings,
+    speciesProfiles,
+    canPromptInstall,
+    isInstalled,
+    isIos,
+    promptInstall,
+    googleTokenDraft,
+    setGoogleTokenDraft,
+    calendarImportOpen,
+    calendarImportSample,
+    setCalendarImportSample,
+    openCalendarImport,
+    startSampleCalendarImport,
+    setCalendarImportOpen,
+    speciesCodeDrafts,
+    setSpeciesCodeDrafts,
+    googleEvents,
+    setGoogleEvents,
+    googleEventsBusy,
+    setGoogleEventsBusy,
+    googleEventsError,
+    setGoogleEventsError,
+    subunitOpen,
+    setSubunitOpen,
+    workspaceName,
+    setWorkspaceName,
+    breederName,
+    setBreederName,
+    breederEmail,
+    setBreederEmail,
+    breederPhone,
+    setBreederPhone,
+    breederAddress,
+    setBreederAddress,
+    breederLocation,
+    setBreederLocation,
+    breederZip,
+    setBreederZip,
+    breederCountry,
+    setBreederCountry,
+    breederWebsite,
+    setBreederWebsite,
+    showcaseTagline,
+    setShowcaseTagline,
+    preferredUnit,
+    setPreferredUnit,
+    currencyCode,
+    setCurrencyCode,
+    defaultSpecies,
+    setDefaultSpecies,
+    pinnedLandingSpecies,
+    setPinnedLandingSpecies,
+    defaultGenerations,
+    setDefaultGenerations,
+    imageOptimizationPreset,
+    setImageOptimizationPreset,
+    showHomeSummaryGrid,
+    setShowHomeSummaryGrid,
+    includePhotoOnPedigree,
+    setIncludePhotoOnPedigree,
+    breederLogoDataUrl,
+    setBreederLogoDataUrl,
+    logoUploading,
+    setLogoUploading,
+    logoError,
+    setLogoError,
+    autoOffloadRetiredToOpfs,
+    setAutoOffloadRetiredToOpfs,
+    enableJudgeNotebook,
+    setEnableJudgeNotebook,
+    showCustomSpeciesModal,
+    setShowCustomSpeciesModal,
+    showInternalAboutModal,
+    setShowInternalAboutModal,
+    showPromptsModal,
+    setShowPromptsModal,
+    savedNotice,
+    setSavedNotice,
+    baseId,
+    calendarSync,
+    shippedGoogleClientId,
+    calendarModuleEnabled,
+    cloudFoldersEnabled,
+    peerSyncModuleEnabled,
+    selectedAlarmOffsets,
+    updateCalendarSync,
+    calendarImport,
+    updateCalendarImport,
+    toggleAlarmOffset,
+    connectGoogleCalendarNow,
+    applyGoogleTokenDraft,
+    readUpcomingGoogleEvents,
+    openDatedTasks,
+    toggleSubunit,
+    openSectionCount,
+    allSettingsSectionsOpen,
+    isEverythingOpen,
+    handleToggleOpenAll,
+    jumpToSection,
+    logoInputRef,
+    saveNoticeTimerRef,
+    platformBridge,
+    smartInstallEnv,
+    isDark,
+    customColors,
+    allPhotos,
+    totalStoredPhotoBytes,
+    totalOriginalPhotoBytes,
+    totalPhotoSavingsPct,
+    activeColorValue,
+    handleColorPick,
+    handleApplyPreset,
+    handleResetColors,
+    triggerSavedFeedback,
+    handleSavePreferences,
+    handleUploadBreederLogo,
+    handleClearBreederLogo,
+    colorPickersForMode,
+    totalWorkspaceRecords,
+    totalVaultCount,
+    openAndroidReleases,
+    handleOpenAboutTrigger,
+    handleOpenPromptsTrigger,
+    sectionJumpItems,
+    storageQuotaSummary,
+    safeBreederLogoDataUrl,
+  };
+}
+
+export type SettingsSyncBindings = ReturnType<typeof useSettingsSyncBindings>;

@@ -42,7 +42,7 @@ export const IMP_250: ImprovementEntry = {
       requiredSubstrings: ['Quick Updates', 'Row / Section'],
     },
     {
-      filePath: 'src/components/SettingsAndSyncScreen.tsx',
+      filePath: 'src/components/settings-sync/SettingsOverviewPanel.tsx',
       requiredSubstrings: ['Active Species', 'Farm & Breeder Details'],
     },
   ],

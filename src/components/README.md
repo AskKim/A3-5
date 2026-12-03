@@ -240,6 +240,15 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `judge/JudgePrintPreviews.tsx` | The printable agreement and annual-summary previews. |
 | `judge/judgeNotebookTypes.ts` | The notebook's section union and three form states, types only. |
 | `judge/judgeStatusTone.ts` | The pure bid-status tint switch. |
+| `settings-sync/SettingsOverviewPanel.tsx` | The settings page's top panel: title, version, Offline-First badge, Open All / Collapse All, quick launchers, section jump navigation and the live status ribbon. |
+| `settings-sync/IdentitySection.tsx` | Settings subunit: farm name, contact block, address, logo upload against its sanitised sink and the showcase lines. |
+| `settings-sync/SpeciesStandardsSection.tsx` | Settings subunit: the species roster, preferred weight unit, default generations, report currency and the judge/pedigree toggles. |
+| `settings-sync/StorageMemorySection.tsx` | Settings subunit: storage quota, persistence lock, image-optimisation preset and the retired-animal offload control. |
+| `settings-sync/AppearanceSection.tsx` | Settings subunit: light/dark preview, warm-theme presets, the per-role colour pickers and the reset control. |
+| `settings-sync/CalendarSection.tsx` | Settings subunit: calendar sync settings, alarm lead, the Google connection, the ICS import entry and its sample fixture. |
+| `settings-sync/BackupInstallShortcutsSection.tsx` | Settings subunit: cloud folders, peer sync, install prompts, the APK offer and the shortcut list. |
+| `settings-sync/settingsSyncTypes.tsx` | The settings screen's props interface, section ids, unit labels and the pure module-scope helpers the panels share. |
+| `settings-sync/useSettingsSyncBindings.tsx` | Every hook, handler, probe, lock and reset-phrase gate behind the settings screen, returned as typed bindings the panels take a slice of. |
 | `importExport/ExportersSection.tsx` | Hub section 03: the exporter grid and its category icons. |
 | `economics/ledgerDrafts.ts` | The economics ledger's draft types and pure record/form conversions. |
 | `economics/EconomicsHeaderBar.tsx` | The economics header bar and its four section tabs, with the per-section action cluster and the dismissable action notice. |

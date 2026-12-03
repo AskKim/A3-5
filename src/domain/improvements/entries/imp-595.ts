@@ -48,6 +48,7 @@ export const IMP_595: ImprovementEntry = {
   files: [
     'src/domain/calendarImportSettings.ts',
     'src/domain/calendarImportMatching.ts',
+    'src/domain/calendarImportSample.ts',
     'src/features/ics-calendar/icsReader.ts',
     'src/components/CalendarImportModal.tsx',
     'src/components/SettingsAndSyncScreen.tsx',
@@ -80,11 +81,15 @@ export const IMP_595: ImprovementEntry = {
       requiredSubstrings: ['parseCalendarEventTitle', 'matchCalendarEvents', 'findSuggestion'],
     },
     {
+      filePath: 'src/domain/calendarImportSample.ts',
+      requiredSubstrings: ['buildCalendarImportSample', 'misspellOnce', 'usesHerdNames'],
+    },
+    {
       filePath: 'src/components/CalendarImportModal.tsx',
       requiredSubstrings: ['Show every calendar entry', 'rowConfirmedDam'],
     },
     {
-      filePath: 'src/components/SettingsAndSyncScreen.tsx',
+      filePath: 'src/components/settings-sync/CalendarSection.tsx',
       requiredSubstrings: ['Calendar import codes', 'withSpeciesCalendarCode'],
     },
   ],
