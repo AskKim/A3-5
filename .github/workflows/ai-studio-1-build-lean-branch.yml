@@ -5,15 +5,15 @@
 # PIECE 1 OF 3: BUILD A LEAN (< 1,000 FILES) BRANCH FOR AI STUDIO
 # ==============================================================================
 # WHY THIS EXISTS:
-#   AskKim/Pedigree has ~2,950 files, which hits AI Studio's 1,000-file import limit.
-#   This workflow makes a slim copy (~700 files) on a branch called `ai-studio-slim`
-#   by removing docs, scripts and tests.
+#   AskKim/Pedigree has ~1,590 files, which hits AI Studio's 1,000-file import limit.
+#   This workflow makes a slim copy (~680 files) on a branch called `ai-studio-slim`
+#   by removing docs, scripts, and tests.
 #   Your real `main` and `release` branches are NEVER touched.
 #
 # HOW TO RUN IT ON GITHUB (takes ~1-2 minutes):
 #   1. Open your AskKim/Pedigree repo on github.com.
 #   2. Click the "Actions" tab at the top.
-#   3. In the left sidebar, click "AI Studio — Build Lean Branch".
+#   3. In the left sidebar, click "AI Studio (1/3) — Build Lean Branch".
 #   4. On the right, click the "Run workflow" dropdown button.
 #   5. Leave the defaults as-is (Use workflow from: main) and click the green "Run workflow" button.
 #   6. Wait for the green checkmark. Now run Piece 2 ("AI Studio (2/3) — Push Lean Branch to Dev Repo").

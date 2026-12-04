@@ -184,7 +184,7 @@ jobs:
             }
 
             // The PWA never imports wrapper code. Paths may still be *mentioned* as data
-            // (the improvements registry lists wrapper files), so only import syntax counts.
+            // (the decision ledger and docs may mention wrapper files), so only import syntax counts.
             const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             walk("src", (file) => {
               if (!/\.(ts|tsx|js|jsx|mjs|cjs)$/.test(file)) return;
