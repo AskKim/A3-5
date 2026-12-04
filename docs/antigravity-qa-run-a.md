@@ -299,11 +299,14 @@ No other rule, platform-copy, or reference files in the repo (such as `FREEBUFF.
   one was demoted to the bare-path pointer when 39,599 B were already inline (69,599 B attempted). The
   threshold therefore lies **between 54,925 B and 69,599 B**; the exact byte is untested.
 - **`trigger: glob` does not load.** `.agents/rules/probe-glob.md` with `trigger: glob` and
-  `globs: src/**` was absent from `<user_rules>` before opening `src/main.tsx` and still absent right
-  after that read. A later-turn confirmation was asked for and not returned, so `always_on` remains the
+  `globs: src/**` was absent from `<user_rules>` before opening `src/main.tsx`, absent right after that
+  read, and still absent on the following turn, which was checked separately. `always_on` remains the
   only trigger proven to inject a rule file.
-- **Skills do not auto-load.** `.agents/skills/probe-skill/SKILL.md` appeared nowhere: not in
-  `<user_rules>`, not in `<skills>`, not as a pointer line.
+- **Skills are listed, not injected.** `.agents/skills/probe-skill/SKILL.md` was absent on the turn it
+  was created, then appeared on the **next** turn in the skills block as a one-line summary —
+  `- **probe-skill**: probe` — with its body nowhere in `<user_rules>`. A skill is therefore discovered
+  per turn and exposed as a name-and-description pointer; whether reading it mid-session injects the
+  body was not tested.
 - **Measurement caution.** The run reported `AGENTS.md` kept "~22,000" twice; the marker arithmetic
   disproves it (`40,035 − 16,045 = 23,990`). Quote 23,990, not the estimate.
 
