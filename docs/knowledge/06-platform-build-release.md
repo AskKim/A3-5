@@ -143,7 +143,7 @@ changelog for the code and the `releaseNotes`/`status.json` contracts. `upgradeG
 evaluates `revokedVersions`, a schema delta of 2+ (pre-upgrade backup required) and a safe-harbour
 floor against uncached `version.json`/`status.json`, and returns a decision rather than performing one.
 
-**Runtime requirement.** The repository runs on **Node 26** (`.nvmrc` 26, `engines.node >= 26`); CI
-installs 26.x. `verify:sweep-hygiene` warns, and `preflight-run-context` reports, when the running Node
-is a different major — a green run on Node 24 is not the runtime that ships. Install is `npm ci` from
+**Runtime requirement.** The repository runs on **Node 24** (`.nvmrc` 24, `engines.node >= 24`); CI
+installs 24.x. `verify:sweep-hygiene` warns, and `preflight-run-context` reports, when the running Node
+is a different major — a green run on Node 26 is not the runtime that ships. Install is `npm ci` from
 the committed lockfile; `prepare` installs the git hooks that keep rendered ledgers in step.

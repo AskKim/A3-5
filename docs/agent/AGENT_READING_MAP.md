@@ -21,14 +21,14 @@ here replaces the rules it points at — it says which rule lives where, and wha
 
 | # | File | Bytes | Why |
 | --- | --- | --- | --- |
-| 1 | [`../AGENTS.md`](../../AGENTS.md) | 40,035 | Canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex / Freebuff. |
+| 1 | [`../AGENTS.md`](../../AGENTS.md) | 40,061 | Canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex / Freebuff. |
 | 2 | [`../prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | 13,706 | Binding on every platform: output protocol, execution and token rules, coding invariants. |
 | 3 | [`../GEMINI.md`](../../GEMINI.md) | 15,935 | Handoff and plan protocol: the `PLANS:` line, claims, auto-handoff schema, resume/cleanup. |
 
-The real per-request cost of this route is the sum of the three — **69,676 B**, not `AGENTS.md`
+The real per-request cost of this route is the sum of the three — **69,702 B**, not `AGENTS.md`
 alone — and it is what a platform pays before its first edit, so it is the number to watch when a
 rule grows. A Freebuff session pays one carrier more, because `AGENTS.md` §1 sends it to
-`FREEBUFF.md` beside them: its route is **79,599 B** across four files (was **78,882 B** before this
+`FREEBUFF.md` beside them: its route is **79,625 B** across four files (was **78,882 B** before this
 landing grew `AGENTS.md` and `GEMINI.md`), so that is the figure to budget against on that platform.
 
 Run `npm run rules:load` once per session. It loads all three, prints the reply protocol they require,
@@ -39,7 +39,7 @@ skipped the load is the one shortcut nothing else can see.
 
 | Platform | File it reads | Bytes |
 | --- | --- | --- |
-| Codex / Freebuff / generic | `AGENTS.md` | 40,035 |
+| Codex / Freebuff / generic | `AGENTS.md` | 40,061 |
 | Freebuff (runner page, reached through the pointer in `AGENTS.md` §1 — not auto-loaded) | `FREEBUFF.md` | 9,923 |
 | Gemini / AI Studio | `GEMINI.md` | 15,935 |
 | Claude Code | `CLAUDE.md` | 6,446 |
@@ -48,7 +48,7 @@ skipped the load is the one shortcut nothing else can see.
 | Windsurf | `.windsurfrules` | 4,755 |
 | Cline | `.clinerules` | 5,351 |
 | Roo Code | `.roorules` | 5,429 |
-| Aider | `AGENTS.md` + `GEMINI.md` via `read:` | 55,970 |
+| Aider | `AGENTS.md` + `GEMINI.md` via `read:` | 55,996 |
 
 Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree,
 `AGENTS.md` wins and the copy is the bug.

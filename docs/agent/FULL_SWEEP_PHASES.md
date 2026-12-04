@@ -49,10 +49,9 @@ is empty — each round uncovers the next layer of X/GL transitive dependencies.
 - **Check the browser can start at all** (`chrome-headless-shell --version`) before blaming a route.
 - `python3 -m venv ~/.sweep-venv && ~/.sweep-venv/bin/pip install pyyaml` gives the strict workflow
   parse (`yaml.safe_load_all` over `.github/workflows/*.yml`); run it with the venv's interpreter.
-- This image ships **Node 24.22.1** while `.nvmrc`/`engines.node` require **26** (`preflight` reports 24
-  as UNSUPPORTED). Install the shipped major into `$HOME/.local` and put it first on `PATH`:
-  `curl -fsSL https://nodejs.org/dist/v26.14.0/node-v26.14.0-linux-x64.tar.xz | tar -xJ -C ~/.local`,
-  then `export PATH="$HOME/.local/node-v26.14.0-linux-x64/bin:$PATH"`.
+- `.nvmrc`/`engines.node` name **24**, and this image ships **Node 24.22.1**, so no second runtime is
+  needed and `preflight` reports a supported major. If the image ever lags `.nvmrc`, install that major
+  into `$HOME/.local` and put it first on `PATH` (official tarball from nodejs.org/dist).
 - An a11y measurement (axe-core) is not a project dependency: `npm install --no-save --no-package-lock axe-core`
   leaves `package.json`, the lockfile and `git status` untouched.
 - Never `sudo`, never `apt-get install`, never write into `/var`, never add these tools to the manifest,

@@ -33,7 +33,7 @@ export const IMP_235: ImprovementEntry = {
   invariants: [
     {
       filePath: '.nvmrc',
-      requiredSubstrings: ['26'],
+      requiredSubstrings: ['24'],
       forbiddenSubstrings: ['22'],
     },
     {

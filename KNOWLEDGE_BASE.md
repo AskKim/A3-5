@@ -939,9 +939,9 @@ changelog for the code and the `releaseNotes`/`status.json` contracts. `upgradeG
 evaluates `revokedVersions`, a schema delta of 2+ (pre-upgrade backup required) and a safe-harbour
 floor against uncached `version.json`/`status.json`, and returns a decision rather than performing one.
 
-**Runtime requirement.** The repository runs on **Node 26** (`.nvmrc` 26, `engines.node >= 26`); CI
-installs 26.x. `verify:sweep-hygiene` warns, and `preflight-run-context` reports, when the running Node
-is a different major — a green run on Node 24 is not the runtime that ships. Install is `npm ci` from
+**Runtime requirement.** The repository runs on **Node 24** (`.nvmrc` 24, `engines.node >= 24`); CI
+installs 24.x. `verify:sweep-hygiene` warns, and `preflight-run-context` reports, when the running Node
+is a different major — a green run on Node 26 is not the runtime that ships. Install is `npm ci` from
 the committed lockfile; `prepare` installs the git hooks that keep rendered ledgers in step.
 
 ---
@@ -971,7 +971,7 @@ explains every gate in one table. This chapter explains how the pieces fit and w
 ### PART 2 — FOR AI / DEVELOPERS
 
 **Install and run.** `npm ci` (lockfile is the contract), `npm run prepare` (git hooks), `npm run dev`
-(`0.0.0.0:3000`). Node 26 is the supported runtime. `npm run verify` is two commands:
+(`0.0.0.0:3000`). Node 24 is the supported runtime. `npm run verify` is two commands:
 `verify:gates` (typecheck + invariants, ~20 s) then `verify:coverage` (whole suite + floors, measured
 138–265 s on this tree). Neither half alone is a full pass; each prints the half it did not run.
 `npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser` and
@@ -1158,7 +1158,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@tailwindcss/vite` | `^4.3.5` | 2 | Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain. |
 | `@testing-library/dom` | `^10.4.2` | 1 | DOM queries for the component test suite. |
 | `@testing-library/react` | `^16.3.3` | 1 | Renders real components under Vitest/jsdom. |
-| `@types/node` | `^26.6.11` | 2 | Node types for the build config and the `scripts/` gates. |
+| `@types/node` | `^24.19.4` | 2 | Node types for the build config and the `scripts/` gates. |
 | `@types/react` | `^19.3.0` | 1 | React type definitions. |
 | `@types/react-dom` | `^19.3.0` | 1 | React DOM type definitions. |
 | `@types/sql.js` | `^1.16.1` | 2 | Type definitions for the `sql.js` WASM API. |
@@ -1368,9 +1368,9 @@ in a real browser, not every interaction. The checks that need those environment
 
 ### PART 2 — FOR AI / DEVELOPERS
 
-**Environment.** The image ships Node 24.22.1; the repository requires Node 26 (`.nvmrc` 26,
-`engines.node >= 26`). Node **26.14.0** was installed for this pass and put first on `PATH`, so the
-typecheck, build and gates ran on the runtime CI uses. `npm ci` installed 438 packages from the
+**Environment.** The image ships Node 24.22.1, the runtime `.nvmrc` (24) and `engines.node` (`>= 24`)
+now name. This pass measured on Node **26.14.0**, the major CI then installed, put first on `PATH`, so the
+typecheck, build and gates ran on the runtime CI then used. `npm ci` installed 438 packages from the
 committed lockfile and ran the `prepare` hook (git merge mechanics). Two install scripts
 (`esbuild`, `tesseract.js`'s donation notice) were reported as not allow-listed by the environment's
 npm wrapper; neither affects the build, which succeeded.

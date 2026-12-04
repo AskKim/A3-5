@@ -28,9 +28,9 @@ in a real browser, not every interaction. The checks that need those environment
 
 ### PART 2 — FOR AI / DEVELOPERS
 
-**Environment.** The image ships Node 24.22.1; the repository requires Node 26 (`.nvmrc` 26,
-`engines.node >= 26`). Node **26.14.0** was installed for this pass and put first on `PATH`, so the
-typecheck, build and gates ran on the runtime CI uses. `npm ci` installed 438 packages from the
+**Environment.** The image ships Node 24.22.1, the runtime `.nvmrc` (24) and `engines.node` (`>= 24`)
+now name. This pass measured on Node **26.14.0**, the major CI then installed, put first on `PATH`, so the
+typecheck, build and gates ran on the runtime CI then used. `npm ci` installed 438 packages from the
 committed lockfile and ran the `prepare` hook (git merge mechanics). Two install scripts
 (`esbuild`, `tesseract.js`'s donation notice) were reported as not allow-listed by the environment's
 npm wrapper; neither affects the build, which succeeded.

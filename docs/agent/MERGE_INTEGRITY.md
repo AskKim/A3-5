@@ -150,7 +150,7 @@ Every finding the repair handoff raised, with the commit that closed it on `main
 | 9 | Second pass — a claim could be held under any kebab slug (`buffys8`), which names no branch and no chat id, and the branch was read from `.git/HEAD`, a file in a linked worktree, so claims recorded no branch at all. A chat now holds as `c<first six hex of its chat id>`, matching its `freebuff/<chat id>` branch: the full id and bare hex normalise to it, another branch's label and a bare slug are refused, `--project-holder` marks a non-chat holder, claims record `kind`, and `verify:plans` reports a pre-rule slug hold as `LEGACY-LABEL` instead of failing the chat that still has to release it. | `b15ef0b9` |
 | 12 | `31282980` — a single-parent landing written on a stale tree — deleted `entries/imp-612.ts`, `prose/imp-612.ts` and one plan claim while IMP-612's fix, its test and its claim survived and every gate stayed green. The entry and prose are restored from `b2860d17`, and both registry paths are pinned in `mustExist` so leg 1 fails a repeat drop. | the landing that carries this row |
 
-Closed with a stated limit, not left open: `verify:coverage` is a Node 26 gate (`.nvmrc` 26,
+Closed with a stated limit, not left open: `verify:coverage` was a Node 26 gate at the time (`.nvmrc` 26,
 `engines.node >=26`) and the floor stayed CI's while this campaign's repair work ran on Node 24.22.1.
 Later runs on that same runner did finish the suite and reported PASS — 475 files, 4,600 tests,
 statements 89.05%, branches 77.32%, functions 83.9%, lines 90.9% at `a846c6d2` — which is a measurement

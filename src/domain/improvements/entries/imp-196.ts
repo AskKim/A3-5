@@ -28,7 +28,7 @@ export const IMP_196: ImprovementEntry = {
   invariants: [
     {
       filePath: 'package.json',
-      requiredSubstrings: ['"@types/node": "^26'],
+      requiredSubstrings: ['"@types/node": "^24'],
     },
   ],
 };
