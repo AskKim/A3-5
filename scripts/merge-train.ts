@@ -372,25 +372,6 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         gitOrThrow(cwd, ['add', ...unmerged]);
       }
 
-      if (fs.existsSync(path.join(cwd, 'scripts', 'post-git-merge.sh'))) {
-        const postMerge = runCmd('sh', ['scripts/post-git-merge.sh'], cwd);
-        if (postMerge.status !== 0) {
-          git(cwd, ['merge', '--abort']);
-          gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
-          gitOrThrow(cwd, ['clean', '-fd']);
-          processed.push(
-            await quarantineBranch(
-              cwd,
-              branch,
-              incomingSha,
-              `post-git-merge.sh failed: ${(postMerge.stderr || postMerge.stdout).trim()}`,
-              setStatus
-            )
-          );
-          continue;
-        }
-      }
-
       const markerFiles = hasConflictMarkersInTree(cwd);
       if (markerFiles.length > 0) {
         git(cwd, ['merge', '--abort']);
@@ -463,26 +444,32 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         continue;
       }
 
-      if (gitOrThrow(cwd, ['status', '--porcelain']).length > 0) {
-        if (fs.existsSync(path.join(cwd, 'scripts', 'post-git-merge.sh'))) {
-          const postAuto = runCmd('sh', ['scripts/post-git-merge.sh'], cwd);
-          if (postAuto.status !== 0) {
-            gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
-            gitOrThrow(cwd, ['clean', '-fd']);
-            processed.push(
-              await quarantineBranch(
-                cwd,
-                branch,
-                incomingSha,
-                `post-git-merge.sh failed after auto-claim: ${(postAuto.stderr || postAuto.stdout).trim()}`,
-                setStatus
-              )
-            );
-            continue;
-          }
+      if (fs.existsSync(path.join(cwd, 'scripts', 'post-git-merge.sh'))) {
+        const postAuto = runCmd('sh', ['scripts/post-git-merge.sh'], cwd);
+        if (postAuto.status !== 0) {
+          gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
+          gitOrThrow(cwd, ['clean', '-fd']);
+          processed.push(
+            await quarantineBranch(
+              cwd,
+              branch,
+              incomingSha,
+              `post-git-merge.sh failed: ${(postAuto.stderr || postAuto.stdout).trim()}`,
+              setStatus
+            )
+          );
+          continue;
         }
+      }
+
+      if (gitOrThrow(cwd, ['status', '--porcelain']).length > 0) {
         gitOrThrow(cwd, ['add', '-A']);
-        const autoCommit = git(cwd, ['commit', '--no-verify', '-m', 'chore(registry): auto-claim and renumber IMP entries']);
+        const autoCommit = git(cwd, [
+          'commit',
+          '--no-verify',
+          '-m',
+          'chore(registry): auto-claim, renumber, and rebuild renders',
+        ]);
         if (autoCommit.status !== 0) {
           gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
           gitOrThrow(cwd, ['clean', '-fd']);
