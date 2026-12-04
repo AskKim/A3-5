@@ -2,6 +2,8 @@
 
 > Applies to **all** coding assistants, models, and platforms (Gemini, Claude, Codex, Copilot, Cursor, Windsurf, Cline, Roo, Aider, etc.) when working in this repository.
 
+- **Canonical rules: `AGENTS.md`.** Every platform copy names `AGENTS.md` as its canonical source — when a copy and `AGENTS.md` disagree, `AGENTS.md` wins and the copy is the bug. `GEMINI.md` and `prompts/master_system_prompt.md` are binding wherever they are read; this file owns the handoff, plan and startup-check protocol.
+
 ## Stack & Layer Boundaries
 - The web app (`src/`, `index.html`, `vite.config.ts`, `package.json`) stays **React + Vite + TypeScript**; `android-wrapper/` is a thin Kotlin WebView shell, never a second implementation.
 - **Three-Layer Boundaries:** `@engine/*` (`src/engine/` — zero livestock/pedigree terms, zero DOM outside `bridge/` & `storage/`), `@features/*` (`src/features/` — zero cross-feature sibling imports), `@domain/*` (`src/domain/` — pure TS, zero DOM), `@app/*` (`src/app/` — composition root). Never import from `/import/` or `/old/`.

@@ -30,7 +30,7 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
 ## 1. System Rules Directive & Canonical References
 
 - **Start Here (Read Cheap, Read Once):** `docs/agent/AGENT_READING_MAP.md` is the one-screen map of what to read on a coding task, in what order, what to skip, and where each rule lives — read it before scanning this repository.
-- **Canonical Rules File:** `prompts/master_system_prompt.md` (do not delete, move, or edit without explicit confirmation from the user).
+- **Canonical Rules: `AGENTS.md`.** This file is canonical and is the one most tools auto-load; every platform copy names it as its source, and when a copy and this file disagree, `AGENTS.md` wins and the copy is the bug. `prompts/master_system_prompt.md` remains the protected core prompt — do not delete, move, or edit it without explicit confirmation from the user — and is binding where it is read.
 - **Freebuff-Specific Rules:** the runner's own rules — one-line verify verdict, five-minute shell, sandbox reset, single Cloud browser — live in [`FREEBUFF.md`](FREEBUFF.md) beside this file; read it with the three binding documents.
 - **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a loosened gate, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things. Directive: `prompts/master_system_prompt.md` §1.
 - **Release & Branch Context:** Alpha 2 (`0.1.0-alpha.2`) is released; Alpha 3 (`0.1.0-alpha.3`) modularity is the active line inside `ask-kim/pedigree`. Shared `@engine/*` and reusable `@features/*` code moves into a standalone `engine` only after full modularity, so it needs no second rewrite. Unrelated future apps live in separate repositories.
@@ -166,7 +166,8 @@ there — condensed, current, and paste-ready as the chat name.
 - **The opener is three lines** under `ALIGNED`: the clock line `NOW: <YYYY-MM-DD HH:MM CST|CDT>`
   — the real current date and time in Central USA time, read from the environment clock at reply
   time, never estimated or copied from an earlier reply — then `PLANS: mine=<topic|none> held=<n> open=<n>` (`quiet=<n>` appended when a hold has gone stale), then
-  `STATUS: <state of the work now>`. The `PLANS:` line answers whether this chat is on a plan and
+  `EXISTING INCOMPLETE: handoff-<topic>, plan-<topic>` when other unfinished plan files remain in
+  `docs/plans/`, then `STATUS: <state of the work now>`. The `PLANS:` line answers whether this chat is on a plan and
   how many others are claimed; `STATUS:` is the working title — the owner reads it on a phone, so it
   names the plan or the patch in hand, never a finished step.
 - **One line, ≤ 45 characters in total — the `STATUS:` line** — phone-width. No second line, no

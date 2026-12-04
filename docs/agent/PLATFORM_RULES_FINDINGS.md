@@ -33,9 +33,9 @@ of what the session learned, so the next reader does not have to research it aga
 4. Deleting a carrier is expensive (five append-only registry entries cite the unused ones); stubbing
    each to under 1,000 characters is the cheap direction, provided every pinned fragment survives.
 
-**What is left**, in dependency order, none of it started: make the canonical chain say one thing in
-every file; pin the startup-check sentence in the gate so all carriers must agree; trim `AGENTS.md` to
-about 21,800 bytes and lower the gate budget to 24,000; then stub the unused carriers.
+**What is left**, in dependency order — the canonical chain is landed, the rest is not started: pin the
+startup-check sentence in the gate so all carriers must agree; trim `AGENTS.md` to about 21,800 bytes and
+lower the gate budget to 24,000; then stub the unused carriers.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -43,6 +43,11 @@ about 21,800 bytes and lower the gate budget to 24,000; then stub the unused car
 `wc -c` on the tracked rule files — the full copies have not moved since — and from vendor documentation
 read without logging into any product. Anything not stated on a vendor page is
 marked *unverified*. Sizes and caps move; re-measure before quoting a number from this page.
+
+Two runs measured the platforms themselves rather than their docs, and both pages are in the tree:
+[`docs/antigravity-qa-run-a.md`](../antigravity-qa-run-a.md) — Run A, its same-session follow-up, and
+the fresh-session observations — and [`docs/ai-studio-qa-run-a.md`](../ai-studio-qa-run-a.md) — Run A and
+its next-turn observation. Where a row below says *measured*, that page is the evidence.
 
 ### The carriers, measured
 
@@ -80,16 +85,40 @@ means fourteen.
 `prompts/master_system_prompt.md` (13,706 bytes) is binding but is not a carrier: no platform loads it
 by itself. The standard three-file route is `AGENTS.md` + `GEMINI.md` + that prompt = **68,959 bytes**
 (≈17k tokens); a Freebuff session that also opens `FREEBUFF.md` spends **78,882 bytes**. There is no
-`.agents/` directory in the repository and never has been, so Antigravity's `.agents/rules/` and AI
-Studio's `.agents/AGENTS.md` route deliver nothing today. `.aider.conf.yml` already reads `AGENTS.md`
-and `GEMINI.md` explicitly, and Aider reads nothing else.
+`.agents/` directory in the repository and never has been, so neither platform's `.agents/` route finds
+anything here today — and the two would treat one very differently if it were added, because Antigravity
+reads it and AI Studio does not (measured, below). `.aider.conf.yml` already reads `AGENTS.md` and
+`GEMINI.md` explicitly, and Aider reads nothing else.
+
+### What the two runs measured
+
+Both platforms were asked the same questions with the same fixtures, and they answered differently in
+almost every row. All of this is measured in-session, not read from vendor documentation.
+
+| Question | Antigravity | AI Studio |
+| --- | --- | --- |
+| Files injected at start | `AGENTS.md`, `GEMINI.md`, and `.agents/AGENTS.md` when present | `AGENTS.md` and `GEMINI.md` only |
+| `AGENTS.md` kept | 23,994 B of 39,648, head-first, cut at the last newline below 24,000 | 23,999 B of 39,648, cut mid-line just before 24,000 |
+| Truncation visible? | Yes — `<truncated 15654 bytes>` inside the block | Yes — a 78-byte `[TRUNCATED: This file exceeded the 24KB rule limit…]` marker |
+| Cap shape | **24,000 bytes decimal, per file, on raw bytes**; the wrapper tag and marker are outside the budget | 24 KB per file, same order of magnitude |
+| Aggregate budget | **Real** — 47,898 B inline held; a 30 KB `.agents/AGENTS.md` behind the two root files was demoted to a bare-path pointer | Not observed; nothing exceeded it |
+| Re-read between turns? | **Yes** — `<user_rules>` is rebuilt from disk every turn, so a mid-session edit lands on the next turn | **No** — a fixture added mid-session never appeared, and a fresh chat did not see it either |
+| `.agents/rules/*.md` | Read, but only with YAML frontmatter carrying `trigger: always_on`; body injected, frontmatter stripped. No frontmatter, no `trigger:`, or an unclosed block → silently skipped. Flat scan only; `.agents/rules.json` containing `{}` enables nothing | Not read — no such block ever appears |
+| `@`-form includes | Neither `@AGENTS.md` nor `@[agents](AGENTS.md)` expands; both stay literal | Unobservable — nothing carrying either form is loaded |
+| Global or account rules | None found in the VM; a host-level surface stays unverified | None; the platform `<System>` sits above `<user_rules>` and wins |
+| Precedence | Load order `AGENTS.md` → `GEMINI.md` → `.agents/AGENTS.md`, no tie-breaker language | Platform `<System>` overrides repo rules; no repo-vs-repo tie-breaker |
+
+Two consequences for this repo. **A cap measured after expansion is a myth on both platforms** — nothing
+expands, so 24,000 counts raw file bytes and a trim needs no include arithmetic. And **`.agents/` is live
+on one platform and dead on the other**: adding it would help Antigravity alone, behind a frontmatter
+gate (`trigger: always_on`) that this repo's plain Markdown would fail.
 
 ### Per-platform limits
 
 | Platform | Rules location | Cap | Precedence |
 | --- | --- | --- | --- |
 | Codex CLI / Freebuff | `AGENTS.md` | **32 KiB combined** (`project_doc_max_bytes`), truncates deepest-first, warning only | one file, n/a |
-| Antigravity | `AGENTS.md` + `GEMINI.md` + `.agents/rules/` | **24,000 bytes per file** (decimal, measured after expanding `@[label](path)`); **20,000-token aggregate**, past which the largest files become `- <path>: <description>` pointers | none — "rules are cumulative … rules don't replace each other" |
+| Antigravity | `AGENTS.md` + `GEMINI.md` + `.agents/AGENTS.md` + `.agents/rules/*.md` (`trigger: always_on`) | **24,000 bytes decimal per file, counted on raw bytes** (measured); head-first, cut at the last newline below 24,000; a real aggregate budget past which later files become bare-path pointers | none documented; load order is what decides — "rules are cumulative … rules don't replace each other" |
 | Gemini CLI | one filename, `GEMINI.md` by default (`context.fileName`) | none documented | concatenated; "more specific typically overrides" |
 | Devin Desktop (ex-Windsurf) | `.devin/rules/*.md` (preferred), `.windsurf/rules/*.md`, legacy `.windsurfrules`; global `~/.codeium/windsurf/memories/global_rules.md` | **12,000 characters per rule file**, **6,000** for the global file | frontmatter trigger: `always_on`, `model_decision`, `glob`, `manual` |
 | Devin CLI | `AGENTS.md`, `AGENTS.local.md`, `AGENT.md`, `.windsurfrules`, `CLAUDE.md` | not documented | all alike, always on |
@@ -98,7 +127,7 @@ and `GEMINI.md` explicitly, and Aider reads nothing else.
 | Cline | `.clinerules/` or `.cline/rules/`; global `~/.cline/rules/`; reads root `AGENTS.md` and `~/.agents/AGENTS.md` | none documented | workspace beats global |
 | Roo Code | `.roo/rules/`, `.roo/rules-{mode}/` recursive and alphabetical; `.roorules` fallback; global `~/.roo/` | none documented | global first, workspace wins, mode rules stack |
 | Aider | none discovered; `read:` in `.aider.conf.yml` or `--read` | none, but every byte is a token every turn | n/a |
-| AI Studio agents | `.agents/AGENTS.md`, `.agents/skills/*/SKILL.md` | not documented | n/a — and the path does not exist here |
+| AI Studio (Build) | root `AGENTS.md` + `GEMINI.md` only; `.agents/` is not read (measured) | **24 KB per file**, one cut per file at session start, visible marker; no aggregate observed | platform `<System>` above repo rules; no repo-vs-repo tie-breaker |
 
 Four consequences that matter more than the table:
 
@@ -166,7 +195,7 @@ answers, with the unobservable ones named:
 | Which rule files load? | `AGENTS.md` automatically; `GEMINI.md` and the master prompt only when `npm run rules:load` runs; `FREEBUFF.md` only when its pointer is followed. |
 | Truncation? | Not observable from inside. A full read returns all 39,648 bytes, so a session can quote the last 14 KB — whether the injection carried it cannot be seen. |
 | Rules demoted to pointers? | No such mechanism observed. |
-| Double load with `.agents/AGENTS.md`? | Not applicable — no such directory in 4,375 commits. |
+| Double load with `.agents/AGENTS.md`? | Not applicable to Freebuff — no such directory, and it auto-loads only `AGENTS.md`. Measured elsewhere: Antigravity double-loads it as a third block, AI Studio never reads it. |
 | Global rules? | None documented and nothing outside the worktree is readable; the invisible layer is the harness prompt. |
 | What wins on disagreement? | Nothing mechanical — the model resolves it, which is how the dropped line happened. |
 | Canonical file? | `AGENTS.md` in practice (the only auto-loaded file), yet `AGENTS.md` §1 calls `prompts/master_system_prompt.md` the "Canonical Rules File" while the copies say `AGENTS.md` wins. That contradiction is still open. |
@@ -179,8 +208,10 @@ answers, with the unobservable ones named:
 
 - **The `AGENTS.md` cap is 24,000 bytes decimal** (Antigravity's), with a working target of **~21,800
   bytes** — 367 bytes of slack from the trim arithmetic is too tight to live with. Enforce bytes, never
-  `String.length`, and measure after expanding any `@[label](path)` includes (better: forbid that form in
-  always-on files and allow only the non-inflating `@filename` reference).
+  `String.length`. Both runs settle the include question: nothing expands — not `@AGENTS.md`, not
+  `@[label](path)` — so the cap counts raw file bytes and a trim needs no include arithmetic. Both forms
+  stay forbidden in always-on files anyway, because a harness that did expand them would inflate the
+  budget silently.
 - **The constant cannot move alone.** Lowering `AGENTS_BUDGET_BYTES` in `scripts/verify-agent-config.ts`
   to 24,000 with 39,648 bytes of text turns `verify:agent-config` red at once, so the cap change and the
   trim are one job. The reminder belongs in the failure message first, then as a comment on the
@@ -194,18 +225,20 @@ answers, with the unobservable ones named:
 
 ### Still unverified
 
-- Antigravity probes 1, 2 and 4: which files it really loaded, whether truncation applies in-session,
-  and whether anything was demoted to pointers. Probe 3 (precedence) is answered — none, the model
-  decides.
-- Whether AI Studio's build/import flow reads any rules file, as opposed to its Agents tab.
+- Antigravity, four specifics: whether a cut lands mid-line when no newline sits below 24,000; where
+  the aggregate budget tips (30 KB was demoted, 47,898 B inline held); whether `trigger: glob` or any
+  other frontmatter trigger works, or `always_on` is the only one; and whether `.agents/skills/*/SKILL.md`
+  loads at all. The expansion question is settled — nothing expands.
+- AI Studio's UI-side surfaces: whether the Agents tab reads anything, and whether the import turn itself
+  injects `<user_rules>` before the first chat turn. Its model can observe neither from inside a chat.
 - Whether Codex's 32 KiB default applies to this Freebuff harness, and whether Devin's 12,000-character
   cap applies to a root `AGENTS.md`.
 
 ### What is left, in dependency order
 
-1. **Canonical chain:** one sentence in `GEMINI.md` naming `AGENTS.md` canonical; the same in
-   `AGENTS.md` §1 in place of the "Canonical Rules File" bullet; `EXISTING INCOMPLETE` added to the
-   `PLANS:` line in `AGENTS.md` §7.
+1. **Canonical chain — landed.** `GEMINI.md` names `AGENTS.md` canonical, `AGENTS.md` §1 says the same
+   in place of the "Canonical Rules File" bullet, and §7's `PLANS:` line carries `EXISTING INCOMPLETE:`.
+   Run B re-asks question 8 against that wording.
 2. **Pin the startup-check sentence** in `AGREED_BULLETS` (`scripts/verify-agent-config.ts`), which
    currently pins only `claim` and `injection`, so all ten full copies must agree.
 3. **Trim `AGENTS.md`** to ~21,800 bytes — move Full sweep, Receipts and §0's fast-boot detail behind
