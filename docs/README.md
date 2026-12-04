@@ -23,6 +23,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`AGENT_READING_MAP.md`](./agent/AGENT_READING_MAP.md) | What an assistant should read on a coding task, in what order, what to skip, and where each rule lives. |
 | [`LANDING_WINDOW.md`](./agent/LANDING_WINDOW.md) | Why a push lands only when `origin/main` is still the tip the gates ran against, and what a refusal means. |
 | [`PLAN_LIFECYCLE.md`](./agent/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and the improvement-claim pair. |
+| [`HANDOFF_PROTOCOL.md`](./agent/HANDOFF_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, registry milestone, resume and clear rules. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
 | [`BROWSER_GATES_ROOTLESS.md`](./agent/BROWSER_GATES_ROOTLESS.md) | The per-session workaround that lets `verify:reflow-browser` run on a host without root: apt fetches the browser's libraries into a scratch folder instead of installing them system-wide. |
 | [`MERGE_INTEGRITY.md`](./agent/MERGE_INTEGRITY.md) | Why a landing merge dropped files that had already landed, why `git log` hid it, how to repair one, and what `verify:merge-integrity` catches. |
@@ -62,6 +63,19 @@ render is stale.
 - [`agent/SWEEP_ALREADY_RULED_OUT.md`](./agent/SWEEP_ALREADY_RULED_OUT.md) — the sweep campaign's handoff: the project and the state it was verified in, every fix and rule-out with its evidence, what is retired, and the next entry points.
 - [`agent/PLATFORM_RULES_FINDINGS.md`](./agent/PLATFORM_RULES_FINDINGS.md) — what each assistant platform loads and the cap it enforces, the ten rule carriers and their sizes, the Freebuff mechanics, and what is left to fix.
 - [`agent/REMAINING_WORK_HANDOFF.md`](./agent/REMAINING_WORK_HANDOFF.md) — the queue index: every open plan item grouped by hold state, with the next action, files, commands, acceptance and blocker for each, the ledger corrections, and the owner-only decisions.
+- [`agent/FULL_SWEEP_RUNBOOK.md`](./agent/FULL_SWEEP_RUNBOOK.md) — the full-sweep routine moved out of `AGENTS.md`: Phase 1 gate table, guardrails, launcher steps, report contract and the live-hosting hard stop.
+- [`agent/AI_STUDIO_FAST_BOOT.md`](./agent/AI_STUDIO_FAST_BOOT.md) — the AI Studio import fast-boot facts and the three-line boot reply, moved out of `AGENTS.md` §0.
+- [`agent/RULE_DETAILS.md`](./agent/RULE_DETAILS.md) — late-biting rule detail moved out of `AGENTS.md`: coverage timing, baseline builds, budget re-records, skill publishing, landing follow-through.
+- [`agent/CORE_DIGEST.md`](./agent/CORE_DIGEST.md) — the 2,500 B digest of non-negotiables that every generated carrier for a platform without `AGENTS.md` auto-load embeds.
+- [`agent/platforms/freebuff.md`](./agent/platforms/freebuff.md) — Freebuff-only delta: one-line verdict, five-minute shell, sandbox reset, single Cloud browser, `cloud_git`.
+- [`agent/platforms/gemini.md`](./agent/platforms/gemini.md) — Gemini / AI Studio / Antigravity delta: startup check, plan claims, auto-handoff schema, resume and cleanup.
+- [`agent/platforms/claude.md`](./agent/platforms/claude.md) — Claude Code delta, embedded after the core digest in `CLAUDE.md`.
+- [`agent/platforms/copilot.md`](./agent/platforms/copilot.md) — GitHub Copilot delta, embedded after the core digest in `.github/copilot-instructions.md`.
+- [`agent/platforms/cursor.md`](./agent/platforms/cursor.md) — Cursor delta, the body of `.cursor/rules/project.mdc`.
+- [`agent/platforms/windsurf.md`](./agent/platforms/windsurf.md) — Windsurf delta, embedded after the core digest in `.windsurfrules`.
+- [`agent/platforms/cline.md`](./agent/platforms/cline.md) — Cline delta, embedded after the core digest in `.clinerules`.
+- [`agent/platforms/roo.md`](./agent/platforms/roo.md) — Roo Code delta, embedded after the core digest in `.roorules` and its byte-identical twin `.roo/rules/project.md`.
+- Generated carriers (`GEMINI.md`, `FREEBUFF.md`, `CLAUDE.md`, Copilot, Cursor, Windsurf, Cline, Roo) are rendered from these pages by `npm run regen:agent-config`; edit the page, never the carrier.
 
 ### Contracts
 

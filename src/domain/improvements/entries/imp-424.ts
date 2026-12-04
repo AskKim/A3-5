@@ -36,6 +36,7 @@ export const IMP_424: ImprovementEntry = {
   decidedOn: '2026-12-02',
   status: 'active',
   files: [
+    'docs/agent/HANDOFF_PROTOCOL.md',
     'AGENTS.md',
     'GEMINI.md',
     'docs/agent/AGENT_READING_MAP.md',
@@ -48,17 +49,20 @@ export const IMP_424: ImprovementEntry = {
       filePath: 'AGENTS.md',
       requiredSubstrings: [
         'docs/agent/AGENT_READING_MAP.md',
-        'docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md',
         'gate row on the landed tip',
       ],
     },
     {
-      filePath: 'GEMINI.md',
+      filePath: 'docs/agent/FULL_SWEEP_RUNBOOK.md',
+      requiredSubstrings: ['docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md'],
+    },
+    {
+      filePath: 'docs/agent/HANDOFF_PROTOCOL.md',
       requiredSubstrings: ['docs/agent/PLAN_LIFECYCLE.md', 'PLANS: mine=', 'npm run handoff:sync'],
     },
     {
       filePath: 'docs/agent/AGENT_READING_MAP.md',
-      requiredSubstrings: ['Skip these', '40,960 B', 'npm run rules:load'],
+      requiredSubstrings: ['Skip these', '24,000 B', 'npm run rules:load'],
     },
   ],
 };

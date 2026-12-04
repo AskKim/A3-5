@@ -19,6 +19,7 @@ export const IMP_402: ImprovementEntry = {
   source: 'session',
   decidedOn: '2026-12-01',
   files: [
+    'docs/agent/HANDOFF_PROTOCOL.md',
     'AGENTS.md',
     'GEMINI.md',
     'prompts/master_system_prompt.md',
@@ -39,7 +40,7 @@ export const IMP_402: ImprovementEntry = {
       requiredSubstrings: ['is the next request to type (`continue`), not an offer'],
     },
     {
-      filePath: 'GEMINI.md',
+      filePath: 'docs/agent/HANDOFF_PROTOCOL.md',
       requiredSubstrings: ['Need from you: continue — next slice:'],
     },
   ],

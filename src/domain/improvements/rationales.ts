@@ -14,6 +14,40 @@
 
 import type { ImprovementRationaleMap } from './types';
 export const INVARIANT_RATIONALES: Record<string, string> = {
+  'IMP-622#scripts/pre-merge-check.ts#1':
+    'Keeps bounded-parallel gate execution (--parallel) intact so the merge train completes verify:gates within the 40s window without weakening exit codes or deterministic reporting.',
+  'IMP-622#scripts/registry-entries.ts#1':
+    'Keeps --auto-claim and MERGE_TRAIN=1 auto-renumbering intact so concurrent branches colliding on IMP-NNN are resolved deterministically during merge-train draining.',
+  'IMP-622#scripts/merge-train.ts#1':
+    'Pins the FIFO drainQueue engine, failed-* quarantine naming, and merge-integrity.json regeneratedPaths lookup so real conflicts are never silently overwritten.',
+  'IMP-622#.github/workflows/land-queue.yml#1':
+    'Keeps the single-writer queue-* workflow serialized (cancel-in-progress: false) with full git history (fetch-depth: 0) required by verify:merge-integrity.',
+  'IMP-622#scripts/land.ts#1':
+    'Keeps npm run land enqueuing queue-<ts>-<sha> and polling merge-train status by default.',
+  'IMP-621#scripts/regen-agent-config.ts#1':
+    'Pins the 24,000 B AGENTS.md cap, 6,000 B digest-carrier cap, and renderAll entrypoint so generated carriers cannot grow past platform truncation limits or drift from their single-source inputs.',
+  'IMP-621#scripts/verify-agent-config.ts#1':
+    'Pins the lowered 24,000 B AGENTS.md budget, delta-only invariant exemptions, and exact-freshness check against renderAll so hand-edits or stale carriers fail the gate immediately.',
+  'IMP-621#scripts/verify-sweep-parity.ts#1':
+    'Keeps verify:sweep-parity pointed at docs/agent/FULL_SWEEP_RUNBOOK.md instead of AGENTS.md after the Full Sweep table moved out of AGENTS.md.',
+  'IMP-621#scripts/agent-rules.ts#1':
+    'Ensures `npm run rules:load` prints the full reply protocol including NOW: and EXISTING INCOMPLETE: matching AGENTS.md §7.',
+  'IMP-068#docs/agent/AI_STUDIO_FAST_BOOT.md#1':
+    'The fast-boot detail moved verbatim out of AGENTS.md §0 into this page when AGENTS.md was cut under Antigravity\'s 24,000 B cap; AGENTS.md keeps the master-prompt directive, the reply shape and the pointer.',
+  'IMP-082#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
+    'The three-phase full-sweep routine moved verbatim out of AGENTS.md into this runbook when AGENTS.md was cut under Antigravity\'s 24,000 B cap; the contract is unchanged, only its file is.',
+  'IMP-385#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
+    'The owner-only release-procedure detail moved verbatim out of AGENTS.md into this runbook when AGENTS.md was cut under Antigravity\'s 24,000 B cap; the rule is unchanged, only its file is.',
+  'IMP-424#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
+    'The live-hosting topology pointer moved verbatim out of AGENTS.md into this runbook when AGENTS.md was cut under Antigravity\'s 24,000 B cap; the pointer is unchanged, only its file is.',
+  'IMP-455#docs/agent/RULE_DETAILS.md#1':
+    'The measured verify:coverage timing and not-run reporting rule moved verbatim out of AGENTS.md into this page when AGENTS.md was cut under Antigravity\'s 24,000 B cap; the rule is unchanged, only its file is.',
+  'IMP-470#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
+    'The full-sweep phases pointer moved verbatim out of AGENTS.md into this runbook when AGENTS.md was cut under Antigravity\'s 24,000 B cap; the pointer is unchanged, only its file is.',
+  'IMP-618#docs/agent/CORE_DIGEST.md#1':
+    'The EXISTING INCOMPLETE handoff-status clause moved into the generated core digest so non-AGENTS.md carriers keep carrying it without duplicating rules.',
+  'IMP-618#AGENTS.md#1':
+    'The quiet=<n> hold-staleness and two-fast-checks rules live canonically in AGENTS.md and are no longer duplicated in the delta-only FREEBUFF.md carrier.',
   'IMP-618#FREEBUFF.md#1':
     'This page is the copy a Freebuff session actually reads, so it has to keep naming `AGENTS.md` as canonical, stay free of the retired "main is unprotected" bullet, and carry the handoff-status clause — the clause is what makes a stripped reply visible instead of silent.',
   'IMP-618#docs/agent/AGENT_READING_MAP.md#1':
@@ -1004,7 +1038,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The standards subunit keeps its own heading, so the consolidated section name is asserted on the panel that renders it.',
   'IMP-077#src/components/settings-sync/settingsSyncTypes.tsx#1':
     'SettingsAndSyncScreen must provide consolidated subunits, section jump navigation, collapsible subunits defaulting to collapsed except top_overview, and an Open All control near the title.',
-  'IMP-078#GEMINI.md#1':
+  'IMP-078#docs/agent/HANDOFF_PROTOCOL.md#1':
     'GEMINI.md must emit NO PENDING WORK when no incomplete plan or handoff exists and avoid legacy wording.',
   'IMP-078#package.json#1':
     'package.json must expose unified npm run verify and zero-dependency preflight:lint across coding platforms.',
@@ -1206,7 +1240,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'A rejected mutation that kills the queue silently freezes every later write in the session.',
   'IMP-108#src/hooks/workspaceStore/storePorts.ts#1':
     'A second revision allocator or counter source would let two writers mint the same revision for one entity.',
-  'IMP-109#GEMINI.md#1':
+  'IMP-109#docs/agent/HANDOFF_PROTOCOL.md#1':
     'The rule has to live in the always-loaded rules, not in a single handoff: a finished handoff is deleted, so a rule parked only in one disappears with it.',
   'IMP-109#prompts/resume_backlog_plan_prompt.md#1':
     'Without the continuity rule the resume workflow hands back after every verified milestone — the exact behaviour this entry exists to prevent.',
@@ -1339,7 +1373,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
   'IMP-136#src/storage/webSqliteEntityWrites.ts#1': "IMP-136's entity-write half now names the extracted module where the save/delete methods moved.",
   'IMP-136#src/storage/webSqliteAdapter.ts#1':
     'The adapter must keep delegating snapshot reads and batch mutations instead of growing a second copy of either loop.',
-  'IMP-137#GEMINI.md#1':
+  'IMP-137#docs/agent/HANDOFF_PROTOCOL.md#1':
     'The status line is the first thing a run reports; if it can name only one file, a second open handoff stays invisible.',
   'IMP-137#prompts/resume_backlog_plan_prompt.md#1':
     'The resume path decides when a run is finished, so the all-files scan and the re-scan rule have to live there.',
@@ -1465,7 +1499,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The manual-offline branch, the HTTP failure branch and the real cache key are the three places where a silent change would quietly break offline behaviour for users.',
   'IMP-164#vitest.config.ts#1':
     'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the suites could be deleted while the global gate still passed.',
-  'IMP-165#AGENTS.md#1':
+  'IMP-165#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
     'This is the only place the rule is stated in full; without the explicit-request clause an agent working in a dev copy treats the live deploy path as scaffolding and deletes or retargets it.',
   'IMP-165#CLAUDE.md#1':
     'The one-line non-negotiables are what inline editors load; dropping this bullet silently narrows the rule back to the long files they never read.',
@@ -1547,7 +1581,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The chunk downloader, the inspection worker and the confirm control are the three seams that make this a test of the hub contract rather than of the download or restore implementations.',
   'IMP-180#vitest.config.ts#1':
     'The newest entry owns the numbers so a later ratchet does not break this one; the shape check keeps the per-area threshold block itself from being deleted.',
-  'IMP-181#GEMINI.md#1':
+  'IMP-181#docs/agent/HANDOFF_PROTOCOL.md#1':
     'The status block is generated from this rule, not from memory: losing the HELD bullet loses the subsection on every future turn.',
   'IMP-181#scripts/verify-plans.ts#1':
     'The hold marker is only worth trusting if a malformed one fails a gate; otherwise a typo silently returns a claimed plan to PENDING.',
@@ -2181,13 +2215,13 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'A storage guard that asks one capability question must not pull the entry chunk in to answer it, so the probe comes from the engine leaf.',
   'IMP-299#.github/workflows/ci.yml#1':
     'CI still has to run the suite and block a merge on a failing test; the coverage step does both in one execution.',
-  'IMP-299#AGENTS.md#1':
+  'IMP-299#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
     'The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.',
   'IMP-299#package.json#1':
     'One test execution per sweep: the coverage gate already runs every test file, so the verify chain must not call the bare test script again.',
   'IMP-299#scripts/chunk-budget.json#1':
     'Every registry entry grows the data chunk, so the ceiling is re-measured here whenever an entry lands; the numbers stay shapes so the next entry does not break them.',
-  'IMP-300#GEMINI.md#1':
+  'IMP-300#docs/agent/HANDOFF_PROTOCOL.md#1':
     'The startup line is generated from the gate rather than remembered, so the protocol and the script cannot disagree about what is open or held.',
   'IMP-300#scripts/verify-plans.ts#1':
     'The default output is rendered on every reply, so it carries counts and this chat\\\\\'s topic only; the names live behind --verbose where the tokens are worth spending.',
@@ -2197,7 +2231,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Dropping the address normalizer or the capped cursor read brings back a discarded recipient and a full-store read.',
   'IMP-302#src/storage/localSyncChannels.ts#1':
     'Removing either constant returns the store to unbounded growth, and losing the exported proof or the selector turns the trim back into data loss.',
-  'IMP-303#GEMINI.md#1':
+  'IMP-303#docs/agent/HANDOFF_PROTOCOL.md#1':
     'Without this the execution policy reads as permission to halt at every milestone again.',
   'IMP-303#docs/plans/suggestions-backlog.md#1':
     'The gate must say it is the owner intake rule, or agents keep treating an open handoff as a lock on unrelated repair work.',
@@ -2245,7 +2279,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The module reference is a route with its own lazy screen, not a page Admin renders in place, which is what keeps it hidden with the cluster it belongs to.',
   'IMP-309#vite.config.ts#1':
     'The cycle the ratchet named is fixed by grouping its members, not by an allowlist row, so the two files travel in one chunk and the edges between them disappear.',
-  'IMP-310#AGENTS.md#1':
+  'IMP-310#docs/agent/RULE_DETAILS.md#1':
     'The slice rule is the portable part of the handoff: every agent platform reads AGENTS.md, and none of them reads a plan file it was not told to open.',
   'IMP-310#src/domain/improvementRegistry.ts#1':
     'The facade must spread the per-entry modules after the legacy parts, or a new entry never reaches the ledger.',
@@ -2353,7 +2387,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The leaf is the one place a module is switched off and the one list the build plugin reads; splitting the status word away from it puts hiding back in two places that can disagree.',
   'IMP-331#vite.config.ts#1':
     'An unregistered plugin never runs, and without the manual chunk group the leaf became a 31st boot chunk for ids the shell already loads.',
-  'IMP-332#GEMINI.md#1':
+  'IMP-332#docs/agent/HANDOFF_PROTOCOL.md#1':
     'An agent that never reads the claim command leaves unclaimed markers behind, which the gate then refuses — the protocol has to name the command, not just the key.',
   'IMP-332#scripts/plan-claim.ts#1':
     'The marker and the claim are written by one command and refreshed by one command, so the two cannot drift the way a hand-edited pair would.',
@@ -2369,7 +2403,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'A ceiling with no named exception would force the port bundle out of the store, and a scan with no floor could pass by measuring nothing.',
   'IMP-334#src/hooks/workspaceStore/README.md#1':
     'The next author reads the map before adding a slice; the closure and the rule have to be on that page, not only in a test failure message.',
-  'IMP-335#GEMINI.md#1':
+  'IMP-335#docs/agent/HANDOFF_PROTOCOL.md#1':
     'An agent that splits a plan without the parent flag leaves a child whose parent reads free; the protocol has to name the flag where the split is described.',
   'IMP-335#scripts/plan-claim.ts#1':
     'Claiming, touching and releasing the pair are three different moments where the link can be lost; each one is handled by the command the agent already runs.',
@@ -2391,7 +2425,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The advisory audit is the compliant answer to the same complaint; if it is ever removed, the declined option comes back with no cheaper alternative on the table.',
   'IMP-338#AGENTS.md#1':
     'The closing line is the only place the owner sees what the run needs; if it offers more work while commits are unlanded, the run looks finished when it is not.',
-  'IMP-338#GEMINI.md#1':
+  'IMP-338#docs/agent/HANDOFF_PROTOCOL.md#1':
     'Claiming is how a new handoff starts, so the landing rule has to sit next to the claim rules rather than only in the turn-end formatting section.',
   'IMP-339#src/app/adminModuleReference.ts#1':
     'The chart is where a reader decides what hiding `p2p-sync` removes; without the LAN wording and the QR caveat the row reads as the unbuilt QR exchange and the label drifts back.',
@@ -2573,7 +2607,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Cline reads only this file, so the boundary rule, the reporting protocol and the turn-end line all have to be here; the flat bullet list was the copy that drifted first.',
   'IMP-372#.roorules#1':
     'Roo Code reads this root file and nothing else here, so losing the heading or the boundary rule silently unenforces both on that platform — the pair is no longer a copy of `.clinerules`, so it needs its own assertion.',
-  'IMP-372#GEMINI.md#1':
+  'IMP-372#docs/agent/CORE_DIGEST.md#1':
     'Gemini and AI Studio read this file instead of `AGENTS.md`; without the boundary line the layout rule is unenforced on the platform that imports the repo most often.',
   'IMP-372#package.json#1':
     'A gate outside the `verify` chain runs only when someone remembers it, which is the failure mode the gate exists to remove.',
@@ -2585,7 +2619,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'These four cover the promises that only matter after a failure; a suite that drops one of them still passes and still reads as full recovery coverage.',
   'IMP-373#vitest.config.ts#1':
     'The storage floor is the number this suite earned; leaving it at 70 lets a later slice remove the recovery suite without the gate noticing. The number itself now lives in IMP-444 so the next ratchet edits one place.',
-  'IMP-374#AGENTS.md#1':
+  'IMP-374#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
     'The hidden-module gate needs its own row because no aggregate covers it, and the aggregate row must keep saying that the suite runs once inside `verify:coverage` — that sentence is the instruction the deleted row used to contradict.',
   'IMP-374#scripts/README.md#1':
     'The gate table is where a sweep author learns what the check does; it claimed the sweep-document comparison before the code made it, and now has to keep describing it.',
@@ -2659,7 +2693,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The claim command has to say the file protects nothing locally; the quiet "push before writing" line was the wording this session read past twice.',
   'IMP-381#scripts/registry-entries.ts#1':
     'The check is only real while it reads a fetched remote ref; dropping either ref turns an unpublished claim back into a silent one.',
-  'IMP-382#AGENTS.md#1':
+  'IMP-382#docs/agent/RULE_DETAILS.md#1':
     'These three are the runner reality the split half runs into, and each was written because an agent guessed wrong in a live session: a five-minute cloud shell that cannot finish `verify:coverage` (a timeout is not a pass), a base commit that needs building without `git stash -u` moving the owner\\\\\'s untracked work, and a bundle budget raised by another chat\\\\\'s merge. Losing a line here sends the next agent back to the same dead ends.',
   'IMP-382#package.json#1':
     'The whole honesty fix is the two printed lines; a future tidy-up of either script that drops its trailing print silently restores a green half that reads like a full pass.',
@@ -2667,7 +2701,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The scripts index is where a reader learns what each half proves; it must keep saying that neither green half is the full verification.',
   'IMP-383#AGENTS.md#1':
     'The grant plus its two strongest guardrails: a paraphrase that drops the force-push ban or the merge-in rule is a weaker policy than the owner set.',
-  'IMP-383#GEMINI.md#1':
+  'IMP-383#docs/agent/HANDOFF_PROTOCOL.md#1':
     'Claiming a new handoff is the step that used to be blocked on an unlanded run, so the authority has to sit beside the claim rules, not only in the turn-end section.',
   'IMP-383#prompts/master_system_prompt.md#1':
     'The release rule used to end at “the gate row on the tip plus the handoff”, which reads as an unlanded stop; the landed-tip wording is what keeps the owner-only tag rule from becoming an owner-only push again.',
@@ -2789,7 +2823,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The merge branch is where an anonymous record used to install; filtering there keeps every other import path honest without touching replace semantics.',
   'IMP-402#AGENTS.md#1':
     'This is the sentence an agent reads at close-out; without it §8 offers "nothing" and "the next request to type" as equals and a slice that landed picks the wrong one.',
-  'IMP-402#GEMINI.md#1':
+  'IMP-402#docs/agent/HANDOFF_PROTOCOL.md#1':
     'The worked example is what models copy; with only the "nothing" example in the file, the wrong line is the one demonstrated.',
   'IMP-402#prompts/master_system_prompt.md#1':
     'The master prompt outranks the platform files, so the exception has to be there too or a model reading it first still treats the next row as an offer it must not make.',
@@ -2931,7 +2965,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Each substring pins one branch that was dark: the empty read-back, the verifier-supplied reason, the hidden-tab skip (a stubbed document, because the suite runs in node) and the cooldown that only a recorded failure can prove. Delete one and the suite still reports green while the branch goes silent again.',
   'IMP-424#AGENTS.md#1':
     'Two pointers and one rule. A moved section that leaves no pointer is a deleted rule, so the pointer is pinned beside the surviving hard stop; `gate row on the landed tip` is pinned because it was the needle `verify:agent-config` lost when the block moved out.',
-  'IMP-424#GEMINI.md#1':
+  'IMP-424#docs/agent/HANDOFF_PROTOCOL.md#1':
     'The file Gemini auto-loads must still teach the status line, the block-boundary sync and where the claim mechanics went — otherwise the pointer is the only copy a Gemini session gets and a stale one sends it to a page that no longer explains `touch`.',
   'IMP-424#docs/agent/AGENT_READING_MAP.md#1':
     'The map is only worth having if it names what to skip, states the budget the always-loaded file is held to, and points at the one command that proves the rules were loaded. Without those three it is a table of contents, which is what an agent already had.',
@@ -2959,7 +2993,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The four groupings are the fix for the remaining cycles; dropping one from its group rebuilds the cycle without failing a type check.',
   'IMP-428#.cursor/rules/engine-and-features.mdc#1':
     'A path-scoped file with no canonical pointer survives an edit to AGENTS.md §3 while still teaching the old boundary.',
-  'IMP-428#.cursor/rules/project.mdc#1':
+  'IMP-428#docs/agent/CORE_DIGEST.md#1':
     'A copy with the claim command but no lifecycle pointer leaves the child-claim and release mechanics unreadable on that platform.',
   'IMP-428#.github/instructions/android-wrapper.instructions.md#1':
     'Same failure mode on the wrapper side; §2 is where the thin-shell rule lives, so the pointer names that section rather than a generic file.',
@@ -3720,7 +3754,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     "The check is one invariant of IMP-586 (`Repair Workspace Survives A Photo Row With No Timestamp`): the tokens `normalises the Cover Photo instead of throwing on the missing timestamp`, `leaves no auto-repairable issue behind on a snapshot that mixes every repairable kind` in src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-586#src/domain/dataHealthCheck.ts#1':
     "The check is one invariant of IMP-586 (`Repair Workspace Survives A Photo Row With No Timestamp`): the tokens `(Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0) ||`, `safeStr(a.createdAt).localeCompare(safeStr(b.createdAt))` in src/domain/dataHealthCheck.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
-  'IMP-587#AGENTS.md#1':
+  'IMP-587#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
     "The sweep contract and the launcher were written in one commit, and the blanket 'never auto-fix' left the launcher's own ledger and reports with no legal writer, which is how a sweep came to lint a machine it never drove. Naming the record as output, and the probe as a pre-check rather than the run, is what keeps the rule honest without forbidding the run it describes.",
   'IMP-587#prompts/preflight/uni/scripts/preflight-log.mjs#1':
     "The plan is the sweep's read half: `trackOf` keeps the five release-track steps out of it, the retired set keeps a single-use step from being re-offered, and the branch+version key is the same one `sweepStatus` uses, so a plan can never disagree with the completeness verdict the release gate reads. `read_only` is the promise that makes re-reading it harmless mid-run.",

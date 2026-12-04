@@ -1,0 +1,63 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Rule details moved out of AGENTS.md
+
+## PART 1 — FOR HUMANS
+
+`AGENTS.md` is loaded on every task and must stay under 24,000 B. The rules below are real and
+binding, but they bite late in a run (coverage timing, baseline builds, budget re-records, skill
+publishing, post-landing cleanup), so they live here behind one pointer each.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+Moved verbatim from `AGENTS.md`. Where this page and `AGENTS.md` disagree, `AGENTS.md` wins.
+
+### Verification: coverage fits a five-minute shell (from §5.3)
+
+- **Coverage fits a five-minute shell — measure before skipping it:** measured on the Freebuff cloud runner (Node 24.22.1, default two-to-four forks), `verify:coverage` took 138-265 s wall across runs on 2026-12-02 — 265 s on the 282-file merged tree, still inside a five-minute cap. A five-minute command cap is therefore not a reason to skip it, and "the suite is too slow" is a guess, not a finding. Skipping is justified only after this runner has actually overrun — a run observed at or near the shell cap on this tree, or a shell cap below the measured wall — and the shard fallback (`coverage:domain|components|storage|hooks|engine`) is a report, never the floor. When it is genuinely skipped, run `verify:gates`, `build`, `verify:chunks` and `verify:hidden-omission`, run the test file that covers the change, and report coverage as *not run* — CI owns the floor. A timeout is not a pass and a green gates half is never the full verification. Re-measure after a runner or tree change; never re-pin a floor or a shard to dodge a slow run.
+
+### Token-sparing details (from §6)
+
+- **Baseline builds go in a worktree:** to measure an older tree — did this change move behaviour? —
+  run `git worktree add /tmp/baseline-<sha> <sha>` and build there. Never `git stash -u`: it can
+  sweep the owner's untracked work out of the tree, and the harness refuses it for exactly that
+  reason, so a stash-based comparison is a dead end rather than a plan.
+- **A budget a merge raised is re-recorded, not blamed on the local fix:** `verify:chunks` fails when
+  merged work grew a chunk or the precache — prompt data is the usual cause. Re-record with
+  `npx tsx scripts/verify-chunk-graph.ts --write-budget` in the first commit after that merge and
+  name the merge SHA and the measured delta in its message; a raise inherited from another chat is
+  recorded and explained, never hidden by skipping the gate.
+- **Scratch space:** Logs, drafts and throwaway scripts live in `/tmp`, never in the repo.
+- **Incremental docs:** Insert or replace only the affected section of a Markdown file. Do not
+  regenerate whole documents by hand — including `MODULES.md`, the ledgers (`IMPROVEMENTS.md`,
+  `PROMPT_CHANGES.md`) and this file — when a targeted edit is enough; where a generator owns
+  the file, edit the source and regenerate once with its documented command:
+  `npx tsx scripts/list-modules.ts --write` for `MODULES.md`, `npm run regen:ledgers` for the ledgers.
+- **Skill edits:** `cloud_manage_skills` has no patch API: each save rewrites the whole skill and
+  needs the owner's approval.
+  **Therefore: never re-publish the account skill as part of ordinary repo work.** The canonical
+  text lives in `docs/FULL_SWEEP_SKILL.md`; edit that file (and this section) instead, and publish
+  only when the owner asks for it ("publish/update the skill") or the portable text changes for
+  every project. Read back at most once after publishing, never re-save to check.
+
+### Landing follow-through (from §8)
+
+- **Check the landing instead of assuming it.** `git fetch origin main` and confirm the run's commit (or
+  a merge containing it) is the tip or in `origin/main`'s history, then report that SHA in the closing
+  line. A rejected push, a merge left uncommitted, or a "pushed" branch that main does not contain is
+  unlanded: merge, re-check and land it, or report the blocker — never call it done.
+- **Clean up behind the landing, in the same run.** A branch pushed only to get landed (a ruleset that
+  refuses a direct push, a pre-landing check) is deleted as soon as its commits are in `origin/main`:
+  `git push origin --delete <branch>`, or `DELETE /repos/…/git/refs/heads/<branch>`, then confirm the
+  remote no longer lists it. The run also stops the dev server it started and removes its `/tmp`
+  scratch. Never delete a branch whose commits are not on `main`, one another chat or the owner is
+  working on, or a live/release branch; when one has to stay, the closing line names it and says why.
+
+### Preflight launcher flags (from §1)
+
+Launcher step lines are generated from `prompts/preflight/uni/manifest/preflight.manifest.json` (regenerate with `node prompts/preflight/uni/scripts/gen-preflight.mjs --write`); `preflight-reset.mjs --full` deletes `docs/handoff-state.json` after copying it to `/tmp/pf-handoff-state.<ts>.json`; use `--reopen-phase A|B` to arm one phase again without discarding `history[]`.
+
+### Handoff slice sizing (from §1)
+
+- **Handoff Slice Sizing:** a handoff/plan holds the fewest steps that still fit a single run on the smallest common agent platform (five-minute shell commands, one context window) — one checkpoint per slice, never sub-checkpoints. When a slice cannot finish in one run, record the remainder in its own row; this repo is worked from Freebuff, AI Studio and other runners, so a plan sized for one runner strands the rest.

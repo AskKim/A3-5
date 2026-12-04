@@ -32,7 +32,7 @@ export const IMP_165: ImprovementEntry = {
   ],
   invariants: [
     {
-      filePath: 'AGENTS.md',
+      filePath: 'docs/agent/FULL_SWEEP_RUNBOOK.md',
       requiredSubstrings: [
         'Live hosting is off-limits unless the request says otherwise',
         'Hosting plumbing is live infrastructure',
@@ -46,7 +46,7 @@ export const IMP_165: ImprovementEntry = {
     },
     {
       filePath: 'CLAUDE.md',
-      requiredSubstrings: ['Live Hosting Off-Limits'],
+      requiredSubstrings: ['Live hosting:'],
     },
   ],
 };

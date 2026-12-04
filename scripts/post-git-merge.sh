@@ -20,7 +20,8 @@ set -u
 
 cd "$(git rev-parse --show-toplevel)" || exit 0
 
-RENDERED="IMPROVEMENTS.md, PROMPT_CHANGES.md, MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, docs/HUMAN_ACK.md"
+RENDERED="IMPROVEMENTS.md, PROMPT_CHANGES.md, MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, docs/HUMAN_ACK.md, the generated agent carriers"
+AGENT_CARRIERS="GEMINI.md FREEBUFF.md CLAUDE.md .github/copilot-instructions.md .cursor/rules/project.mdc .windsurfrules .clinerules .roorules .roo/rules/project.md docs/agent/AGENT_READING_MAP.md"
 
 stale() {
   {
@@ -34,6 +35,7 @@ stale() {
     echo "[merge] !!!   npx tsx scripts/verify-inventory.ts --write"
     echo "[merge] !!!   npm run knowledge:write"
     echo "[merge] !!!   node prompts/preflight/uni/scripts/human-ack.mjs --render"
+    echo "[merge] !!!   npm run regen:agent-config"
     echo "[merge] !!! then commit the result (amend a rebase, or stage it)."
     echo "[merge] !!! .githooks/pre-commit refuses a commit from this tree until it has."
     echo ""
@@ -66,6 +68,9 @@ must 'inventory counts' npx tsx scripts/verify-inventory.ts --write
 # — which is the second reason they belong here rather than in one chat's habits.
 must 'knowledge base' npm run -s knowledge:write
 must 'owner-check doc' node prompts/preflight/uni/scripts/human-ack.mjs --render
+# The platform rule carriers and the reading map's byte table are renders of AGENTS.md, the core digest
+# and docs/agent/platforms/: `.gitattributes` keeps the local copy on conflict, so they are rebuilt here.
+must 'agent config' npm run -s regen:agent-config
 # A plan hold is a pair (held_by marker + claims/<plan>.json). Git can merge one side from each
 # chat without a conflict, so the marker is rebuilt from the claim's heartbeat, never by hand.
 must 'plan claims' npx tsx scripts/plan-claim.ts reconcile
@@ -77,7 +82,7 @@ echo "[merge] Regenerated IMPROVEMENTS.md, PROMPT_CHANGES.md and MODULES.md from
 echo "[merge] Reconciled every held_by marker with its claim file, and every id claim with its entry."
 if [ "${1:-}" = "--stage" ]; then
   # Inside `pre-commit`, so the fresh renders belong to the commit being created.
-  if ! git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/HUMAN_ACK.md; then
+  if ! git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/HUMAN_ACK.md $AGENT_CARRIERS; then
     stale "staging the fresh renders failed."
   fi
   echo "[merge] Staged them with this commit."

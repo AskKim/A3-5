@@ -38,7 +38,7 @@ export const IMP_382: ImprovementEntry = {
       requiredSubstrings: ['Coverage floor NOT run by this command', 'Gate half NOT run by this command'],
     },
     {
-      filePath: 'AGENTS.md',
+      filePath: 'docs/agent/RULE_DETAILS.md',
       requiredSubstrings: [
         'report coverage as *not run*',
         'git worktree add /tmp/baseline-<sha> <sha>',

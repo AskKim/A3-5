@@ -131,12 +131,13 @@ const withoutHiddenModules = (table: string) =>
 function fixture(table = TABLE, release: string | null = RELEASE, android: string | null = ANDROID): string {
   const dir = mkdtempSync(join(tmpdir(), 'sweep-parity-'));
   mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+  mkdirSync(join(dir, 'docs/agent'), { recursive: true });
   writeFileSync(join(dir, 'package.json'), JSON.stringify(PACKAGE, null, 2));
   writeFileSync(join(dir, '.github/workflows/ci.yml'), CI);
   if (release !== null) writeFileSync(join(dir, '.github/workflows/release.yml'), release);
   if (android !== null) writeFileSync(join(dir, '.github/workflows/build-android-apk.yml'), android);
   writeFileSync(
-    join(dir, 'AGENTS.md'),
+    join(dir, 'docs/agent/FULL_SWEEP_RUNBOOK.md'),
     `# Rules\n\n## Full sweep\n\n### Phase 1 — The repo's own gates\n\n${table}\n\n### Phase 2 — Environment\n\nReport.\n`
   );
   return dir;

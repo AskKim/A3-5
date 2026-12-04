@@ -40,7 +40,11 @@ export const IMP_385: ImprovementEntry = {
   invariants: [
     {
       filePath: 'AGENTS.md',
-      requiredSubstrings: ["Releases and tags are the owner's own procedures", '`git push --tags`'],
+      requiredSubstrings: [ '`git push --tags`'],
+    },
+    {
+      filePath: 'docs/agent/FULL_SWEEP_RUNBOOK.md',
+      requiredSubstrings: ["Releases and tags are the owner's own procedures"],
     },
     {
       filePath: 'scripts/verify-agent-config.ts',

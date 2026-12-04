@@ -24,3 +24,17 @@ scripts/chunk-budget.json  merge=budget
 # textual conflict whose only correct resolution keeps both lines. Union does exactly that, so a
 # concurrent audit stops turning an append into a rewrite.
 prompts/preflight/uni/reports/_triage.md  merge=union
+
+# Generated rule carriers: `npm run regen:agent-config` renders each one from AGENTS.md, docs/agent/CORE_DIGEST.md
+# and docs/agent/platforms/<name>.md (plus the byte table in the reading map), so a conflict here is never a
+# decision. Keep the local copy; the post-merge hook re-renders it from the merged sources.
+GEMINI.md                                     merge=ours
+FREEBUFF.md                                   merge=ours
+CLAUDE.md                                     merge=ours
+.github/copilot-instructions.md               merge=ours
+.cursor/rules/project.mdc                     merge=ours
+.windsurfrules                                merge=ours
+.clinerules                                   merge=ours
+.roorules                                     merge=ours
+.roo/rules/project.md                         merge=ours
+docs/agent/AGENT_READING_MAP.md               merge=ours

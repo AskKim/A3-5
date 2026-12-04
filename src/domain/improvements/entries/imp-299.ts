@@ -38,7 +38,7 @@ export const IMP_299: ImprovementEntry = {
       forbiddenSubstrings: ['run: npm test'],
     },
     {
-      filePath: 'AGENTS.md',
+      filePath: 'docs/agent/FULL_SWEEP_RUNBOOK.md',
       requiredSubstrings: ['with the full suite running once inside `verify:coverage`'],
     },
     {

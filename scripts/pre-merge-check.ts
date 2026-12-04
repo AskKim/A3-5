@@ -63,7 +63,7 @@
  * worktree refused) — a skip is not a pass, and the caller must not read 2 as green. `handoff:sync` runs this with `--no-fetch`
  * when a merge is pending and exits 2 itself when this exits 2.
  */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -83,6 +83,7 @@ const REQUIRE_TIP = ((): string | undefined => {
 })();
 const KEEP = args.includes('--keep');
 const MERGED = args.includes('--merged');
+const PARALLEL = args.includes('--parallel');
 
 function git(argv: string[]): { status: number; output: string } {
   const result = spawnSync('git', argv, { cwd: ROOT, encoding: 'utf8' });
@@ -253,6 +254,16 @@ const RENDERED_PATHS = new Set([
   'src/domain/improvements/entries/README.md',
   'src/domain/improvements/prose/index.ts',
   'src/domain/improvements/prose/README.md',
+  'GEMINI.md',
+  'FREEBUFF.md',
+  'CLAUDE.md',
+  '.github/copilot-instructions.md',
+  '.cursor/rules/project.mdc',
+  '.windsurfrules',
+  '.clinerules',
+  '.roorules',
+  '.roo/rules/project.md',
+  'docs/agent/AGENT_READING_MAP.md',
 ]);
 
 /** Rebuild every derived document in `cwd`, so the gates judge a tree a commit could carry. */
@@ -263,6 +274,7 @@ function rebuildRenders(cwd: string, env: NodeJS.ProcessEnv): void {
     { label: 'module list', command: 'npx', args: ['tsx', 'scripts/list-modules.ts', '--write'] },
     { label: 'inventory counts', command: 'npx', args: ['tsx', 'scripts/verify-inventory.ts', '--write'] },
     { label: 'knowledge base', command: 'npm', args: ['run', 'knowledge:write'] },
+    { label: 'agent config', command: 'npm', args: ['run', '--silent', 'regen:agent-config'] },
     { label: 'rules receipt', command: 'npm', args: ['run', '--silent', 'rules:load'] },
   ];
   for (const render of renders) {
@@ -323,7 +335,7 @@ try {
           '    The render pass rebuilt them here, so the gates would pass on a tree no commit carries.\n' +
           '    Run `npm run regen:entries`, `npm run regen:ledgers`,\n' +
           '    `npx tsx scripts/list-modules.ts --write`, `npx tsx scripts/verify-inventory.ts --write`\n' +
-          '    and `npm run knowledge:write`, then commit the result before pushing.'
+          '    `npm run knowledge:write` and `npm run regen:agent-config`, then commit the result before pushing.'
       );
     }
     spawnSync('git', ['reset', '--hard', 'HEAD'], { cwd: worktree, encoding: 'utf8' });
@@ -373,15 +385,60 @@ try {
   const declared = declaredPackages(path.join(worktree, 'package.json'));
   const failed: { gate: string; detail: string }[] = [];
   const stale: { gate: string; packages: string[] }[] = [];
-  for (const gate of gates) {
-    const [command, ...rest] = gate.split(' ');
-    const result = spawnSync('npm', ['run', command, ...(rest.length ? ['--', ...rest.filter((t) => t !== '--')] : [])], {
-      cwd: worktree,
-      encoding: 'utf8',
-      env: gateEnv,
+
+  const runGate = (gate: string): Promise<{ gate: string; status: number; output: string }> =>
+    new Promise((resolve) => {
+      const [command, ...rest] = gate.split(' ');
+      const npmArgs = ['run', command, ...(rest.length ? ['--', ...rest.filter((t) => t !== '--')] : [])];
+      const child = spawn('npm', npmArgs, { cwd: worktree, env: gateEnv, stdio: ['ignore', 'pipe', 'pipe'] });
+      let output = '';
+      child.stdout.on('data', (chunk: Buffer) => {
+        output += chunk.toString('utf8');
+      });
+      child.stderr.on('data', (chunk: Buffer) => {
+        output += chunk.toString('utf8');
+      });
+      child.on('error', (err) => {
+        resolve({ gate, status: 1, output: `${output}\nError: ${err.message}` });
+      });
+      child.on('close', (code) => {
+        resolve({ gate, status: code ?? 1, output });
+      });
     });
-    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
-    if ((result.status ?? 1) === 0) {
+
+  const results = new Array<{ gate: string; status: number; output: string }>(gates.length);
+  if (!PARALLEL) {
+    for (let i = 0; i < gates.length; i++) {
+      results[i] = await runGate(gates[i]);
+    }
+  } else {
+    // Keep `lint` and `verify:engine` deterministic before fanning out the independent read-only gates.
+    const DETERMINISTIC = new Set(['lint', 'verify:engine']);
+    const detIndices: number[] = [];
+    const poolIndices: number[] = [];
+    for (let i = 0; i < gates.length; i++) {
+      if (DETERMINISTIC.has(gates[i])) detIndices.push(i);
+      else poolIndices.push(i);
+    }
+    await Promise.all(
+      detIndices.map(async (i) => {
+        results[i] = await runGate(gates[i]);
+      })
+    );
+    let cursor = 0;
+    const workerCount = Math.min(4, Math.max(1, poolIndices.length));
+    await Promise.all(
+      Array.from({ length: workerCount }, async () => {
+        while (cursor < poolIndices.length) {
+          const idx = poolIndices[cursor++];
+          results[idx] = await runGate(gates[idx]);
+        }
+      })
+    );
+  }
+
+  for (const { gate, status, output } of results) {
+    if (status === 0) {
       process.stdout.write(`[pre-merge]   PASS ${gate}\n`);
       continue;
     }

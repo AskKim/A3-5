@@ -410,7 +410,7 @@ Status:     active
 
 **Protected Invariants:**
 - `AGENTS.md` must contain `each half names the half it did not run` — *§5.3 is canonical for every platform copy; without the sentence a green half is quoted as the full pass.*
-- `GEMINI.md` must contain `each half names the half it did not run` — *A Gemini agent reads only this file, so a rule missing here does not exist for it.*
+- `docs/agent/HANDOFF_PROTOCOL.md` must contain `each half names the half it did not run` — *A Gemini agent reads only this file, so a rule missing here does not exist for it.*
 - `CLAUDE.md` must contain `names the half it did not run` — *Claude Code auto-loads its own rule file; the split is only honest if that copy carries it too.*
 
 **Recovery Playbook if Broken or Overwritten:**
@@ -537,7 +537,7 @@ Status:     active
 **Protected Invariants:**
 - `prompts/master_system_prompt.md` must contain `Clock Line (Required Directly After `ALIGNED`)`, `America/Chicago`, `never estimated` — *Without the line in the canonical prompt no platform emits it, and wording that allows estimating a clock is how an invented time gets printed as if it were now.*
 - `AGENTS.md` must contain `NOW: <YYYY-MM-DD HH:MM CST|CDT>`, `The opener is three lines` — *AGENTS.md is the copy Freebuff and Codex load; if it does not place the clock line under ALIGNED, PLANS: lands where the clock belongs.*
-- `GEMINI.md` must contain `real current Central USA date and time` — *The PLANS: status line is emitted right after the clock line, so GEMINI.md has to name which line that is or the status lands under ALIGNED again.*
+- `docs/agent/HANDOFF_PROTOCOL.md` must contain `real current Central USA date and time` — *The PLANS: status line is emitted right after the clock line, so GEMINI.md has to name which line that is or the status lands under ALIGNED again.*
 
 **Recovery Playbook if Broken or Overwritten:**
 1. Restore section 0 of `prompts/master_system_prompt.md`: the clock line, the read-only reply that keeps it, and the numbering that puts `PLANS:` third.

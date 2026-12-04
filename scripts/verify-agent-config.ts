@@ -28,7 +28,10 @@
  *      and the three `CLOSEOUT_FILES` that must keep landing their own work;
  *   3. a cited `npm run <script>` that is absent from `package.json#scripts`, or a cited
  *      `scripts/*.ts` / Aider `read:` path that does not exist;
- *   4. `AGENTS.md` over the 40 KB per-request budget (it is loaded on every task);
+ *   4. `AGENTS.md` over the 24,000 B per-request budget (Antigravity truncates an auto-loaded rule
+ *      file there, so a rule past it is read by nobody);
+ *   4e. a generated carrier (`npm run regen:agent-config`) that is stale or hand-edited, or a core
+ *      digest that no longer carries every invariant, agreed bullet and the startup-check sentence;
  *   5. `metadata.json` claiming a server-side capability while `package.json` has no server;
  *   6. the three binding documents losing the pointer that makes each of them load the others, or a
  *      rules receipt whose digests no longer match the files (`npm run rules:load`);
@@ -43,6 +46,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { rulesReceiptPath } from './agent-rules';
+import { CARRIERS, DIGEST_PATH, partTwo, renderAll } from './regen-agent-config';
 
 interface AgentFile {
   path: string;
@@ -364,12 +368,35 @@ const STALE: readonly { pattern: RegExp; why: string }[] = [
 
 /**
  * `AGENTS.md` is auto-loaded on every task, so it is the one file with a hard per-request budget.
- * Raised from 32 KB to 40 KB on 2026-11-30: the landing close-out rules (`§8`, "land the work before
- * you ask for more") took the file to 37,197 B, and the ceiling exists to stop unbounded growth, not
- * to forbid the one rule that keeps a finished run from being reported as landed. Detail still belongs
- * in `docs/`, behind a pointer.
+ * Lowered from 40 KB to 24,000 B (decimal, raw UTF-8) on 2026-12-04: Antigravity truncates an
+ * auto-loaded rule file at 24,000 B and Freebuff at 32 KiB, and the old 40 KB ceiling let the file
+ * grow past both without any gate noticing. The full sweep, AI Studio fast-boot facts, receipts spec
+ * and late-biting detail live under `docs/agent/` behind one-line pointers.
  */
-const AGENTS_BUDGET_BYTES = 40 * 1024;
+const AGENTS_BUDGET_BYTES = 24_000;
+
+/**
+ * Delta-only carriers (`GEMINI.md`, `FREEBUFF.md`, `.cursor/rules/project.mdc`) sit beside an
+ * auto-loaded `AGENTS.md`, so they point at it instead of repeating every invariant; only the pointer
+ * and the load command are required of them. Every other carrier embeds `CORE_DIGEST.md` and is held
+ * to the full list.
+ */
+const DELTA_ONLY_INVARIANTS: ReadonlySet<string> = new Set(['canonical', 'rules-load']);
+const deltaOnlyPaths: ReadonlySet<string> = new Set(
+  CARRIERS.filter((carrier) => carrier.shape === 'delta').map((carrier) => carrier.path)
+);
+
+/**
+ * The startup-check sentence, pinned as an ordered token list: a block that names the five reply
+ * lines in any other order, or drops one, teaches a protocol the owner's phone title cannot read.
+ */
+const STARTUP_ORDER: readonly string[] = [
+  'ALIGNED',
+  'NOW:',
+  'PLANS:',
+  'EXISTING INCOMPLETE:',
+  'STATUS:',
+];
 
 const problems: string[] = [];
 const readIfPresent = (relPath: string): string | undefined => {
@@ -507,9 +534,22 @@ for (const filePath of conflictScope) {
   );
 }
 
-// 1. Invariant coverage: a rule the platform cannot read is a rule that platform will break.
+// 1. Invariant coverage: a rule the platform cannot read is a rule that platform will break. The full
+// list binds `AGENTS.md`, the core digest and every digest + delta carrier; a delta-only carrier is
+// held to its pointer and the load command, because `AGENTS.md` is loaded beside it.
+const digestSource = readIfPresent(DIGEST_PATH);
+if (digestSource === undefined) {
+  problems.push(`${DIGEST_PATH} is missing — the digest every non-AGENTS.md carrier embeds`);
+}
+const digestBody = digestSource === undefined ? undefined : partTwo(digestSource);
+const fullTargets = new Map<string, string>();
 for (const [filePath, text] of files) {
+  if (!deltaOnlyPaths.has(filePath)) fullTargets.set(filePath, text);
+}
+if (digestBody !== undefined) fullTargets.set(DIGEST_PATH, digestBody);
+for (const [filePath, text] of [...files, ...(digestBody === undefined ? [] : [[DIGEST_PATH, digestBody] as const])]) {
   for (const invariant of INVARIANTS) {
+    if (!fullTargets.has(filePath) && !DELTA_ONLY_INVARIANTS.has(invariant.id)) continue;
     // `AGENTS.md` is the canonical file itself, so it cannot be required to cite its own name.
     if (invariant.id === 'canonical' && filePath === 'AGENTS.md') continue;
     const missing = invariant.needles.filter((needle) => !text.includes(needle));
@@ -543,7 +583,7 @@ for (const [filePath, text] of files) {
 
 // 1f. Agreement, not presence. A paraphrase is how one platform ends up on a weaker version of a
 // rule every other platform teaches, so the claim bullet is pinned word-for-word across the copies.
-for (const [filePath, text] of [...files, ...bindingFiles]) {
+for (const [filePath, text] of [...fullTargets, ...bindingFiles]) {
   const normalized = normalizeRuleText(text);
   for (const bullet of AGREED_BULLETS) {
     if (!normalized.includes(normalizeRuleText(bullet.text))) {
@@ -551,6 +591,28 @@ for (const [filePath, text] of [...files, ...bindingFiles]) {
         `${filePath} — ${bullet.label} is worded differently from \`AGENTS.md\`; copy the canonical bullet verbatim (a paraphrase is how one platform ends up on a weaker rule)`
       );
     }
+  }
+}
+
+// 1f-startup. The startup-check sentence is pinned in the two documents that state it in full.
+for (const [filePath, text] of fullTargets) {
+  if (filePath !== 'AGENTS.md' && filePath !== DIGEST_PATH) continue;
+  const ordered = text
+    .split(/\n\s*\n|\n(?=- )/)
+    .map(normalizeRuleText)
+    .some((block) => {
+      let from = 0;
+      return STARTUP_ORDER.every((token) => {
+        const at = block.indexOf(token, from);
+        if (at === -1) return false;
+        from = at + token.length;
+        return true;
+      });
+    });
+  if (!ordered) {
+    problems.push(
+      `${filePath} — the startup-check sentence no longer names ${STARTUP_ORDER.join(' → ')} in one bullet, in that order`
+    );
   }
 }
 
@@ -713,6 +775,24 @@ if (agentsText !== undefined) {
   }
 }
 
+// 4e. Generated carriers: each must be exactly what `scripts/regen-agent-config.ts` renders from its
+// sources. A hand edit to a carrier, or an edit to a source that skipped the regeneration, is the
+// drift that used to hide in ten hand-maintained copies.
+const rendered = renderAll(ROOT);
+for (const problem of rendered.problems) {
+  if (!problem.startsWith('AGENTS.md is ')) problems.push(`regen:agent-config — ${problem}`);
+}
+let carriersFresh = 0;
+for (const [relPath, expected] of rendered.files) {
+  if (readIfPresent(relPath) === expected) {
+    carriersFresh += 1;
+  } else {
+    problems.push(
+      `${relPath} — generated file is stale or hand-edited; edit AGENTS.md or docs/agent/platforms/<name>.md (or the digest) and run \`npm run regen:agent-config\``
+    );
+  }
+}
+
 // 4b. Reading-map truth: every session is told to read `docs/agent/AGENT_READING_MAP.md` first, so a
 // byte figure it states is a claim a reader budgets against. The audit found every row stale at once
 // and named this as the instrument gap: a cursor with a remembered number hides the file that grew.
@@ -818,5 +898,5 @@ if (problems.length > 0) {
 
 const agentsBytes = agentsText === undefined ? 0 : Buffer.byteLength(agentsText, 'utf8');
 console.log(
-  `[verify:agent-config] PASS — ${files.size} platform files carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding carrier(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo carriers agree; site agent surface present; rules receipt ${rulesReceipt}.`
+  `[verify:agent-config] PASS — ${fullTargets.size} full-rule file(s) carry ${INVARIANTS.length} invariants and ${AGREED_BULLETS.length} word-for-word rule(s), ${bindingFiles.size} binding carrier(s) teach the claim protocol, ${scopedRules.size} scoped rule files name their canonical section, ${closeout.size} close-out prompt(s) land their own work; ${citedScripts.size} cited scripts and ${citedFiles.size} cited script paths resolve; AGENTS.md ${agentsBytes.toLocaleString('en-US')} B (budget ${AGENTS_BUDGET_BYTES.toLocaleString('en-US')} B); the reading map matches ${mapRowsChecked} file(s) and its route sum; both Roo carriers agree; ${carriersFresh} generated file(s) match their sources; site agent surface present; rules receipt ${rulesReceipt}.`
 );

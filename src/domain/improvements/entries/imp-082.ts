@@ -44,11 +44,12 @@ export const IMP_082: ImprovementEntry = {
     {
       filePath: 'AGENTS.md',
       requiredSubstrings: [
-        "### Phase 1 — The repo's own gates",
-        '### Phase 2 — Repo & Git environment',
-        '### Phase 3 — Agent environment',
         'Trigger: full sweep',
       ],
+    },
+    {
+      filePath: 'docs/agent/FULL_SWEEP_RUNBOOK.md',
+      requiredSubstrings: ["### Phase 1 — The repo's own gates", '### Phase 2 — Repo & Git environment', '### Phase 3 — Agent environment'],
     },
   ],
 };

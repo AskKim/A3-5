@@ -144,11 +144,11 @@ for (const gate of Object.keys(BUILD_ONLY)) {
 }
 
 /**
- * The full-sweep table in `AGENTS.md` is the third list: earlier it named eight of the chain's gates as
+ * The full-sweep table in `docs/agent/FULL_SWEEP_RUNBOOK.md` is the third list: earlier it named eight of the chain's gates as
  * if that were all of them and never named `verify:hidden-omission`, so a sweep skipped a gate CI runs.
  * Comparing it here is what stops the table going stale the next time a gate is added.
  */
-const SWEEP_DOC = path.join(process.cwd(), 'AGENTS.md');
+const SWEEP_DOC = path.join(process.cwd(), 'docs/agent/FULL_SWEEP_RUNBOOK.md');
 
 /** Gates the sweep runs that CI deliberately does not, each because another workflow owns it. */
 const SWEEP_ONLY: Readonly<Record<string, string>> = {
@@ -192,7 +192,7 @@ let sweepGateCount = 0;
 
 if (!phaseOne) {
   problems.push(
-    '`AGENTS.md` has no "### Phase 1" section — that table is the gate list a sweep reads, so losing it hides every gate'
+    '`docs/agent/FULL_SWEEP_RUNBOOK.md` has no "### Phase 1" section — that table is the gate list a sweep reads, so losing it hides every gate'
   );
 } else {
   const rows = sweepRows(phaseOne[1]);

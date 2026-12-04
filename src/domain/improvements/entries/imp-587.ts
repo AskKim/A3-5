@@ -76,7 +76,7 @@ export const IMP_587: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'AGENTS.md',
+      filePath: 'docs/agent/FULL_SWEEP_RUNBOOK.md',
       requiredSubstrings: [
         'Step 6 drives the launcher',
         'preflight-log.mjs --plan --platform',

@@ -17,38 +17,40 @@ The cheap route through this repository. Every file an assistant is *required* t
 §1 with its measured cost, so "I did not read everything" stops being a reasonable shortcut. Nothing
 here replaces the rules it points at — it says which rule lives where, and what you may skip.
 
-## 1. Read these three, in this order (about 16k tokens)
+## 1. Read these three, in this order
 
-| # | File | Bytes | Why |
-| --- | --- | --- | --- |
-| 1 | [`../AGENTS.md`](../../AGENTS.md) | 40,061 | Canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex / Freebuff. |
-| 2 | [`../prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | 13,706 | Binding on every platform: output protocol, execution and token rules, coding invariants. |
-| 3 | [`../GEMINI.md`](../../GEMINI.md) | 15,935 | Handoff and plan protocol: the `PLANS:` line, claims, auto-handoff schema, resume/cleanup. |
-
-The real per-request cost of this route is the sum of the three — **69,702 B**, not `AGENTS.md`
-alone — and it is what a platform pays before its first edit, so it is the number to watch when a
-rule grows. A Freebuff session pays one carrier more, because `AGENTS.md` §1 sends it to
-`FREEBUFF.md` beside them: its route is **79,625 B** across four files (was **78,882 B** before this
-landing grew `AGENTS.md` and `GEMINI.md`), so that is the figure to budget against on that platform.
+1. `AGENTS.md` — canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex, Freebuff and Antigravity.
+2. `prompts/master_system_prompt.md` — binding on every platform: output protocol, execution and token rules, coding invariants.
+3. `GEMINI.md` — handoff and plan protocol: the `PLANS:` line, claims, auto-handoff schema, resume/cleanup. A Freebuff session adds `FREEBUFF.md`, which `AGENTS.md` §1 points to.
 
 Run `npm run rules:load` once per session. It loads all three, prints the reply protocol they require,
 and writes the receipt `npm run verify:agent-config` compares against the files — a session that
 skipped the load is the one shortcut nothing else can see.
 
-## 2. Your platform loads one of these; the rest are copies
+## 2. Your platform loads one of these; the rest are generated
 
-| Platform | File it reads | Bytes |
+Every carrier except `AGENTS.md` and the master prompt is written by `npm run regen:agent-config` from
+`docs/agent/CORE_DIGEST.md` and `docs/agent/platforms/<name>.md` — edit those, never the carrier. The
+table is generated too, so its byte figures cannot drift.
+
+<!-- BEGIN:AGENT_SIZES -->
+| File | Read by | Bytes |
 | --- | --- | --- |
-| Codex / Freebuff / generic | `AGENTS.md` | 40,061 |
-| Freebuff (runner page, reached through the pointer in `AGENTS.md` §1 — not auto-loaded) | `FREEBUFF.md` | 9,923 |
-| Gemini / AI Studio | `GEMINI.md` | 15,935 |
-| Claude Code | `CLAUDE.md` | 6,446 |
-| GitHub Copilot | `.github/copilot-instructions.md` | 6,040 |
-| Cursor | `.cursor/rules/project.mdc` | 4,906 |
-| Windsurf | `.windsurfrules` | 4,755 |
-| Cline | `.clinerules` | 5,351 |
-| Roo Code | `.roorules` | 5,429 |
-| Aider | `AGENTS.md` + `GEMINI.md` via `read:` | 55,996 |
+| [`AGENTS.md`](../../AGENTS.md) | Canonical rules; auto-loaded (cap 24,000 B) | 21,370 |
+| [`prompts/master_system_prompt.md`](../../prompts/master_system_prompt.md) | Binding on every platform | 13,706 |
+| [`GEMINI.md`](../../GEMINI.md) | Generated delta: handoff and plan protocol | 3,534 |
+| `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 4,651 |
+| `.cursor/rules/project.mdc` | Cursor; generated delta only | 930 |
+| `CLAUDE.md` | Claude Code; generated digest + delta | 3,141 |
+| `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,326 |
+| `.windsurfrules` | Windsurf; generated digest + delta | 3,023 |
+| `.clinerules` | Cline; generated digest + delta | 2,935 |
+| `.roorules` | Roo Code (older releases); generated digest + delta | 3,060 |
+| `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 3,060 |
+| Aider `read:` list | Both rule files together | 24,904 |
+
+The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **38,610 B**; `AGENTS.md` alone must stay under 24,000 B.
+<!-- END:AGENT_SIZES -->
 
 Every copy names `AGENTS.md` as its canonical source. When a copy and `AGENTS.md` disagree,
 `AGENTS.md` wins and the copy is the bug.
@@ -80,21 +82,20 @@ bundle.
 | Plan claims, hold lifetimes, handoff files | `GEMINI.md` § *Startup Check*, [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) |
 | Live branches, Pages plumbing, blocked checks | `AGENTS.md` "Branch topology…", [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) |
 | Generated files, ids and merges | [`AGENT_RULES_GENERATED_FILES.md`](../AGENT_RULES_GENERATED_FILES.md) |
-| Full-sweep procedure | `AGENTS.md` "Full sweep", [`FULL_SWEEP_SKILL.md`](../FULL_SWEEP_SKILL.md) |
-| Receipts report (non-blocking) | `AGENTS.md` "Receipts", [`RECEIPTS_SKILL.md`](../RECEIPTS_SKILL.md) |
+| Full-sweep procedure | [`FULL_SWEEP_RUNBOOK.md`](./FULL_SWEEP_RUNBOOK.md), mirror [`FULL_SWEEP_SKILL.md`](../FULL_SWEEP_SKILL.md) |
+| Receipts report (non-blocking) | [`RECEIPTS_SKILL.md`](../RECEIPTS_SKILL.md) (trigger in `AGENTS.md` "Receipts") |
 | Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |
 
 ## 5. Budgets — keep them by moving detail, not by dropping rules
 
-`AGENTS.md` is auto-loaded on every task and is gated at 40,960 B; it measured 39,511 B on
-2026-12-03, which is 96.5% of the ceiling with 1,449 B left. It had reached 99.2% (312 B left) as the
-clock line took it from 97.9%, the Freebuff pointer from 98.4% and the landing-window rule from
-96.9% of the ceiling; the receipts prose and the per-shell bridge detail now live in
-[`RECEIPTS_SKILL.md`](../RECEIPTS_SKILL.md) and [`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) behind
-their pointers.
-`GEMINI.md` measured 15,378 B. The pattern that keeps both honest: a rule that must
-bite in the first few tool calls stays in the always-loaded file as one line; its justification,
-tables and edge cases go to a page under `docs/` with a pointer. `docs/AGENT_RULES_GENERATED_FILES.md`,
-[`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) and
+`AGENTS.md` is auto-loaded on every task and is gated at 24,000 B (decimal, raw UTF-8): Antigravity
+truncates an auto-loaded rule file there, and Freebuff cuts at 32 KiB, so a rule past the cap is read
+by nobody. The full-sweep routine, the AI Studio fast-boot facts, the receipts spec and the late-biting
+detail now live in [`FULL_SWEEP_RUNBOOK.md`](./FULL_SWEEP_RUNBOOK.md),
+[`AI_STUDIO_FAST_BOOT.md`](./AI_STUDIO_FAST_BOOT.md), [`RECEIPTS_SKILL.md`](../RECEIPTS_SKILL.md) and
+[`RULE_DETAILS.md`](./RULE_DETAILS.md) behind one-line pointers. The pattern that keeps the budget
+honest: a rule that must bite in the first few tool calls stays in the always-loaded file as one line;
+its justification, tables and edge cases go to a page under `docs/` with a pointer.
+`docs/AGENT_RULES_GENERATED_FILES.md`, [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) and
 [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) all exist that way.

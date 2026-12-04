@@ -19,6 +19,7 @@ export const IMP_332: ImprovementEntry = {
   decidedOn: '2026-11-30',
   status: 'active',
   files: [
+    'docs/agent/HANDOFF_PROTOCOL.md',
     'src/domain/planClaims.ts',
     'src/domain/__tests__/planClaims.test.ts',
     'scripts/plan-claim.ts',
@@ -57,7 +58,7 @@ export const IMP_332: ImprovementEntry = {
       requiredSubstrings: ["case 'touch':", 'setHeldBy(plan, mine)', 'heartbeatAt: now'],
     },
     {
-      filePath: 'GEMINI.md',
+      filePath: 'docs/agent/HANDOFF_PROTOCOL.md',
       requiredSubstrings: ['plans:claim', 'quiet=<n>'],
     },
   ],

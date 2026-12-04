@@ -20,6 +20,7 @@ export const IMP_338: ImprovementEntry = {
   status: 'superseded',
   supersededBy: 'IMP-383',
   files: [
+    'docs/agent/HANDOFF_PROTOCOL.md',
     'AGENTS.md',
     'GEMINI.md',
     'src/domain/improvements/claims/IMP-338.json',
@@ -36,7 +37,7 @@ export const IMP_338: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'GEMINI.md',
+      filePath: 'docs/agent/HANDOFF_PROTOCOL.md',
       requiredSubstrings: [
         'Landing Authority, then the next claim',
         'finish that landing before claiming anything new',

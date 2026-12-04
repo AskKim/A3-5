@@ -19,6 +19,7 @@ export const IMP_335: ImprovementEntry = {
   decidedOn: '2026-11-30',
   status: 'active',
   files: [
+    'docs/agent/HANDOFF_PROTOCOL.md',
     'src/domain/planClaims.ts',
     'src/domain/__tests__/planClaims.test.ts',
     'scripts/plan-claim.ts',
@@ -47,7 +48,7 @@ export const IMP_335: ImprovementEntry = {
       requiredSubstrings: ['childClaimProblem({', 'are in a parent cycle'],
     },
     {
-      filePath: 'GEMINI.md',
+      filePath: 'docs/agent/HANDOFF_PROTOCOL.md',
       requiredSubstrings: ['--parent handoff-<parent>', '--with-children'],
     },
   ],

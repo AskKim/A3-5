@@ -113,14 +113,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1687 TypeScript/TSX/CSS files, 270,977 lines.
-- **Tests:** 475 test files, 121,357 lines, run by Vitest.
-- **Module split:** 1687 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1616 content-specific modules.
-- **npm scripts:** 79 declared in `package.json`.
+- **Source files:** 1691 TypeScript/TSX/CSS files, 271,263 lines.
+- **Tests:** 477 test files, 121,807 lines, run by Vitest.
+- **Module split:** 1691 non-test modules — 71 reusable framework modules (engine, features, reusable utils) and 1620 content-specific modules.
+- **npm scripts:** 80 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/domain/` | 1233 | 118,535 |
+| `src/domain/` | 1237 | 118,821 |
 | `src/components/` | 239 | 88,551 |
 | `src/storage/` | 37 | 19,824 |
 | `src/hooks/` | 65 | 17,889 |
@@ -143,14 +143,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 37 | 2.2% |
 | Non-content features (`src/features/`) | 22 | 1.3% |
 | Reusable utilities (`src/utils/`) | 12 | 0.7% |
-| Domain engines (`src/domain/`) | 1233 | 73.1% |
+| Domain engines (`src/domain/`) | 1237 | 73.2% |
 | App composition (`src/app/`) | 37 | 2.2% |
 | Storage adapters (`src/storage/`) | 37 | 2.2% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 65 | 3.9% |
-| UI screens (`src/components/`) | 239 | 14.2% |
+| State hooks (`src/hooks/`) | 65 | 3.8% |
+| UI screens (`src/components/`) | 239 | 14.1% |
 | Root entry & styles (`src/`) | 4 | 0.2% |
-| **Total** | 1687 | 100% |
+| **Total** | 1691 | 100% |
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -1021,7 +1021,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-79 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+80 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1074,7 +1074,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
 
-**Generators and registries (7)**
+**Generators and registries (8)**
 
 | Script | Command |
 | --- | --- |
@@ -1083,6 +1083,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run relock:boot` | `tsx scripts/relock-boot.ts` |
 | `npm run list:modules` | `tsx scripts/list-modules.ts` |
 | `npm run knowledge:write` | `tsx scripts/knowledge-base.ts --write` |
+| `npm run regen:agent-config` | `tsx scripts/regen-agent-config.ts --write` |
 | `npm run regen:entries` | `tsx scripts/registry-entries.ts --write` |
 | `npm run regen:ledgers` | `tsx scripts/registry-entries.ts --write && tsx scripts/regen-ledgers.ts --write` |
 
@@ -1168,7 +1169,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `jsdom` | `^31.0.1` | 0 | The DOM environment the component and hook suites run in. |
 | `playwright` | `^1.65.1` | 3 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
-| `tsx` | `^4.21.0` | 1 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `tsx` | `^4.21.0` | 2 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.0` | 6 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
@@ -1317,10 +1318,12 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-The registry holds 517 entries and renders 464 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
+The registry holds 519 entries and renders 466 contract-shaped, dated ledger entries plus the legacy `### IMP-0NN` blocks. The newest twelve dated entries:
 
 | Date | Entry |
 | --- | --- |
+| 2026-12-04 | Single-Writer queue-* GitHub Actions Merge Train, Parallel Pre-Merge Gates, and Auto-Claim |
+| 2026-12-04 | Generated Platform Rule Carriers, 24 KB AGENTS.md Cap, and Extracted Playbooks |
 | 2026-12-04 | Move The Declared Runtime Major From Node 26 To Node 24 |
 | 2026-12-04 | Partitioned Vitest Projects, Compact Fixtures, and Direct tsx Cut verify:coverage Time |
 | 2026-12-03 | The Freebuff Page Stops Contradicting The Ruleset And Drops No Handoff Status |
@@ -1331,8 +1334,6 @@ The registry holds 517 entries and renders 464 contract-shaped, dated ledger ent
 | 2026-12-03 | The Merge-Integrity Arm That Catches A Reverted Fix Is Now Tested |
 | 2026-12-03 | Saving A Species Calendar Code Another Species Owns Keeps The Code It Had |
 | 2026-12-03 | The Print Preview Is A Composition Shell Over Named Export Panels |
-| 2026-12-03 | The Crash Log & Support Panel Is A Composition Shell Over Named Cards |
-| 2026-12-03 | The External Importer Panel Is A Composition Shell Over Named Sections |
 
 A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.
 

@@ -79,25 +79,21 @@ rejection as a reason to remove or bypass the ruleset.
 The local `--require-tip` check above still runs and still matters: it is what stops a green run from
 describing a stale tree. It is no longer the only guarantee — the remote now enforces the sha too.
 
-### `npm run land` — the same path, without a push
+### `npm run land` — single-writer `queue-*` Merge Train
 
-This runner has no git credentials of its own (`git push` here cannot authenticate), so the two
-steps are automated through the GitHub API instead of a branch push: `npm run land` runs the
-merged-tree gates, pushes the sha to `refs/heads/land-<sha>` with the API token, polls that sha's
-check runs until the required ones are green, then moves `main` with `force: false` (a fast-forward
-or nothing) and deletes the branch.
+`npm run land` enqueues `HEAD` onto `refs/heads/queue-<unix_ms>-<shortsha>` and polls `origin/main`
+until the single-writer workflow (`.github/workflows/land-queue.yml` running `scripts/merge-train.ts`)
+lands it in FIFO order, auto-renumbering colliding `IMP-NNN` entries and rebuilding generated ledgers
+and carriers. On a real source conflict or red gate, the train leaves `main` untouched, quarantines
+the branch intact to `refs/heads/failed-<unix_ms>-<shortsha>`, and sets commit status `merge-train`
+to `failure` naming the conflicting paths or failing gate.
 
-The branch name has no slash on purpose. `preflight.yml` triggers on `branches: ["*"]`, and that
-pattern does not match a branch containing `/`, so a `land/<sha>` branch would silently never start
-`Preflight CI` — and a required check that never runs can never be green. Any branch a landing path
-uses has to be one the required workflows actually trigger on.
+The branch name has no slash on purpose (`queue-*` matches `branches: ["queue-*"]` and `["*"]`).
+Use `--no-wait` to enqueue without polling, `--dry-run` to preview, or `--direct` for the legacy
+`land-<sha>` path during ruleset transition.
 
-It refuses a dirty tree, a required check that came back red, and a `main` that moved while the
-checks ran — and it only warns when `main` is already ahead at the start, because pushing the
-branch is harmless and the promotion re-checks ancestry. Every refusal leaves the branch in place
-and names it, so the gate run behind it is not thrown away. `--dry-run` prints the plan and the
-checks already on the sha and changes nothing; `--skip-gates` is for a window where the gates
-just ran on this exact tree.
+It refuses a dirty tree or `<<<<<<<` conflict markers before pushing. Every quarantine leaves
+`failed-<id>` intact so no commit is ever lost.
 
 ### Why not all four checks
 

@@ -21,6 +21,7 @@ export const IMP_383: ImprovementEntry = {
   decidedOn: '2026-12-01',
   status: 'active',
   files: [
+    'docs/agent/HANDOFF_PROTOCOL.md',
     'AGENTS.md',
     'GEMINI.md',
     'CLAUDE.md',
@@ -51,7 +52,7 @@ export const IMP_383: ImprovementEntry = {
       ],
     },
     {
-      filePath: 'GEMINI.md',
+      filePath: 'docs/agent/HANDOFF_PROTOCOL.md',
       requiredSubstrings: ['Landing Authority, then the next claim', 'commit, push and merge to `main`'],
     },
     {
