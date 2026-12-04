@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (589)
+## Logged Improvements (587)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3719,16 +3719,4 @@ Status:     active
 Id:         IMP-622
 Why:        Eliminate multi-agent landing collisions, O(N^2) retry loops, and merge data loss by making one deterministic GitHub Actions workflow (`land-queue.yml`) the sole writer to `main`.
 Changed:    `scripts/pre-merge-check.ts`, `scripts/registry-entries.ts`, `scripts/merge-train.ts`, `.github/workflows/land-queue.yml`, `scripts/land.ts`, `src/domain/__tests__/mergeTrain.test.ts`, `AGENTS.md`, `docs/agent/LANDING_WINDOW.md`, `docs/agent/AGENT_READING_MAP.md`, `src/domain/improvements/claims/IMP-622.json`, `src/domain/improvements/entries/imp-622.ts`, `src/domain/improvements/prose/imp-622.ts`, `src/domain/improvements/rationales.ts`
-Status:     active
-
-## 2026-12-04 — Live Test B Probe b1
-Id:         IMP-623
-Why:        Verify hotspot collision auto-renumber in merge-train
-Changed:    `upload/probe-b1.txt`, `src/domain/improvements/entries/imp-623.ts`, `src/domain/improvements/prose/imp-623.ts`
-Status:     active
-
-## 2026-12-04 — Live Test B Probe b2
-Id:         IMP-624
-Why:        Verify hotspot collision auto-renumber in merge-train
-Changed:    `upload/probe-b2.txt`, `src/domain/improvements/entries/imp-623.ts`, `src/domain/improvements/prose/imp-623.ts`
 Status:     active
