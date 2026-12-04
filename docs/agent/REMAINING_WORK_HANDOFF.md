@@ -29,27 +29,23 @@ wins for the work and this page is the bug — fix the page.
   `plans:claim -- claim` will adopt it; `WORKED-UNCLAIMED` means it was edited inside the window with
   no claim, so read that plan's recent commits before you re-solve its rows.
 - **quiet** — a hold whose heartbeat is older than 8 hours. It appears on its own `QUIET` line, is
-  scored free, and is adopted by the next `claim`. One plan is quiet on the tip this page was written at — `handoff-coverage-close`, §3.1.
+  scored free, and is adopted by the next `claim`. (No plan is quiet on the 2026-12-04 tip after
+  `handoff-coverage-close` was retired.)
 
 **What only the owner can do** is in §5 of the developer half — real-account proofs, the licence and
-release gate for V4, and the two Antigravity-only plans nobody else may execute. Do not decide those
-inside a coding run.
+release gate for V4, and keeping the Antigravity-only plan restricted to Antigravity. Do not decide
+those inside a coding run.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Provenance.** The ledger was read on 2026-12-03 on the tip this page lands with, with `npm run verify:plans` and
-`npm run plans:claim -- list`: **7 open plan files, 41 open rows, 0 held, 1 quiet**, measured at
-`a846c6d2`. The ledger moves under sibling landings — seven plans closed and seven opened while this
-page was being written — so re-run the three commands below before trusting a count; a later tip
-invalidates the counts, not the commands. Every "present on
-`main`" claim below was checked against that tree with `grep`, `wc -l`, `test -e`, `git log
---diff-filter=A` or a test run, and the evidence is quoted with the item. Gates at that tip:
-`verify:gates` PASS; `verify:coverage` PASS (475 files, 4,600 tests, floors held); `build`,
-`verify:chunks` and `verify:hidden-omission` PASS — all re-run for this page's landing, and every path
-claim below was checked against that tree. Re-measure before quoting a number
-from this page — a later tip invalidates the figures, not the commands.
+**Provenance.** The ledger was refreshed on 2026-12-04 after deleting finished `handoff-coverage-close`
+and superseded `handoff-landing-ruleset-verify`, and updating all five remaining plans to reflect the
+decision ledger (`docs/decisions/decisions.json`), `npm run rules:load`, and the GitHub App Merge
+Train (`npm run land`). `npm run verify:plans` and `npm run plans:claim -- list` report: **5 open plan
+files, 29 rows (25 `[TODO]`, 4 `[DONE]`), 0 held, 0 quiet**. Re-run the three commands below before
+trusting a count; a later tip invalidates the counts, not the commands.
 
-**Re-derive this page's own ledger** (one command each, both cheap):
+**Re-derive this page's own ledger** (one command each, all cheap):
 
 ```bash
 npm run verify:plans                      # held/open/quiet counts, WORKED-UNCLAIMED, legacy labels
@@ -58,43 +54,38 @@ npm run verify:plan-freshness -- --verbose # which open rows quote numbers the t
 ```
 
 **Reading a row.** Each item below is `plan → row`. The plan's `constraints:` block still binds: the
-no-gate-weakening rules, the boot-lock files (`src/main.tsx`, `src/App.tsx`, `index.html`), and the
-live-hosting surfaces (`release`, `release.yml`, `deploy-pages.yml`, the Pages source) are unchanged
-by anything here. Every landing row in every plan ends the same way: `npm run verify:gates`,
-`npm run build`, `npm run verify:chunks`, `npm run verify:hidden-omission`, merge `origin/main`, land
-on `main`, and log one `src/domain/improvements/entries/imp-<NNN>.ts` row with `npm run regen:ledgers`
-when behaviour or a rule changed.
+no-gate-weakening rules, the boot-lock files (`src/main.tsx`, `src/App.tsx`, `index.html` in
+`src/domain/bootEntryLocks.ts`), and the live-hosting surfaces (`release`, `release.yml`,
+`deploy-pages.yml`, the Pages source) are unchanged by anything here. Every landing row in every plan
+runs `npm run handoff:sync` at block boundaries, passes `npm run verify:gates`, `npm run verify:coverage`,
+`npm run build`, `npm run verify:chunks`, and `npm run verify:hidden-omission`, and lands via
+`npm run land` (GitHub App Merge Train `queue-* -> main`; direct pushes to `main` are blocked). Log a
+`soft`/`rule`/`gated` row in `docs/decisions/decisions.json` (checked by `npm run verify:decisions`)
+only when a landing settles a cross-cutting gate or rule — never for routine refactors or feature
+slices; prompt revisions belong in `src/domain/promptRegistry.ts` (`npm run regen:ledgers`).
 
 ---
 
-## 1. Holds — none live at this tip, one quiet
+## 1. Holds — none live, none quiet
 
-No plan file carries a live `held_by:` on the tip this page lands with. `plans:claim -- list` reports
-seven free plan files and one claim: `handoff-coverage-close`, under the legacy label `20b18cc`, whose
-heartbeat is outside the 8-hour window — the quiet hold in §3.1, which the next `claim` adopts.
-
-The two plans this section named at the base read are finished and deleted, with their claims, by their
-own holders: `handoff-coverage-gaps-10` at `4b7574df` and `handoff-component-decomposition` at
-`22d079d6`. §4 records what of the tree still bears on them. The importer plan that was handed off here
-now leads §2 as the one ordinary agent-takeable plan.
+No plan file carries a live `held_by:` or a quiet claim on this tip (`handoff-coverage-close` and its
+legacy `20b18cc` claim were deleted after confirming all four rows landed in `IMP-573`).
 
 ## 2. Open plans — free to claim
 
-Six of the seven plan files are free, one per subsection below; the seventh is the quiet hold in §3.
-Three are `WORKED-UNCLAIMED` — edited inside the 8-hour window with no claim file
-(`handoff-calendar-import`, `handoff-hosted-servers`, `handoff-antigravity-structural-debt`) — so read a
-plan's recent commits before re-solving a row, and claim it first. §2.1 is ordinary agent work; §2.2 is
-platform-locked, §2.4 and §2.5 are owner-side, §2.6 waits on the owner's deployment call.
+All **five open plan files** are free, one per subsection below. `handoff-antigravity-structural-debt`
+remains Antigravity-only (and may show `WORKED-UNCLAIMED` until an Antigravity session claims it). §2.1
+is ordinary agent work; §2.2 is Antigravity-locked; §2.3 and §2.4 are owner/release-gated; §2.5 waits on
+owner approval and a Freebuff runner for `sites_*` deployment calls.
 
 ### 2.1 `handoff-calendar-import` — bring a keeper's calendar into the record book
 
 Goal: species codes, an `.ics` read-in, and a review that shows what matched before anything is
 written. Four rows are left; the settings, reader, matching grammar and review dialog are `[DONE]`.
-**Free:** the 2026-12-03 `--reason handed-off` release left no claim file and no `held_by:`, so claim it
-with the command in its own `constraints:` block before editing a row. All four rows still fail their
-own "why open" test at this tip, re-measured here: `logBreedingWithCascade` 0 in
-`CalendarImportModal.tsx`, `CalendarImport` 0 in `hub/HubImportsPanel.tsx`, and `speciesCode` /
-`calendarImport` 0 in `SpeciesEditorModal.tsx`.
+**Free:** claim it with `npm run plans:claim -- claim --plan handoff-calendar-import --mine c<hex6>`
+and run `npm run handoff:sync` before editing a row. All four rows still fail their own "why open"
+test at this tip: `logBreedingWithCascade` 0 in `CalendarImportModal.tsx`, `CalendarImport` 0 in
+`hub/HubImportsPanel.tsx`, and `speciesCode` / `calendarImport` 0 in `SpeciesEditorModal.tsx`.
 
 **Row `apply` — create breeding records from confirmed rows.**
 - *What:* the review dialog shows matches but confirming a row still writes nothing.
@@ -106,10 +97,10 @@ own "why open" test at this tip, re-measured here: `logBreedingWithCascade` 0 in
 - *Files:* `src/components/CalendarImportModal.tsx`, `src/domain/calendarImportMatching.ts`,
   `src/hooks/workspaceStore/useBreeding.ts` (the cascade entry point).
 - *Commands:* `npx vitest run src/components/__tests__/calendarImportModal.render.test.tsx`,
-  then the full landing set.
+  then the full verification and `npm run land` set.
 - *Done when:* a confirmed row produces one breeding record whose bred date is the event date and
   whose due date matches the species profile rule; an unconfirmed suggestion writes nothing; the
-  existing modal suite still passes; one IMP entry records the write path.
+  existing modal suite still passes; `npm run verify:decisions` stays green.
 
 **Row `google` — feed the account fetch into the same review.**
 - *What:* the Settings Google fetch is not wired into the review, and one account's multiple
@@ -151,175 +142,131 @@ own "why open" test at this tip, re-measured here: `logBreedingWithCascade` 0 in
 - *Done when:* the hub card opens the same review, with the same no-write-until-confirmed rule, and
   the export beside it is unchanged.
 
-### 2.2 `handoff-antigravity-structural-debt` — 12 rows (**Antigravity only**)
+### 2.2 `handoff-antigravity-structural-debt` — 8 rows (**Antigravity only**)
 
 The plan's first constraint binds: *"Antigravity AI only. No other coding platform (Freebuff, Codex,
 Claude, Cursor, Copilot, Gemini or AI Studio, Windsurf, Cline, Roo, Aider) may claim, adopt, split or
 execute it. A platform that finds it leaves the file byte-identical and reports it untouched."* It is
-also `WORKED-UNCLAIMED` — edited about two hours before the ledger read, with no claim file — so the owner
-has to settle whether an Antigravity run is on it or it is abandoned. Everything below is documented
-for that run; it is **not** an invitation to claim from another platform.
+also `WORKED-UNCLAIMED` until claimed by an Antigravity session. Everything below is documented for
+that run; it is **not** an invitation to claim from another platform.
 
-Rows are ordered cheapest-and-safest first, and the plan's own sequencing rule is that each lands
-green before the next opens.
-
-**Dead row, left in place — `scripts/verify-sweep-hygiene.ts`, the Node-26 rule.** The plan still lists
-it `[TODO]`, but it can no longer be executed as written: the declared major moved to 24 (`IMP-620`,
-2026-12-04), so `.nvmrc`, `engines.node` and this runner's 24.22.1 agree, there is no drift left for
-the warning to hide, and `ALLOW_NODE_DRIFT` was never added because nothing needs it. The plan's first
-constraint forbids any other platform from editing its bytes, so the row is left byte-identical there;
-the Antigravity run should close it as `[DONE]` on its first landing rather than implement it.
+Rows are ordered cheapest-and-safest first, and each lands green via `npm run land` before the next
+opens. Four earlier rows were dropped/closed on 2026-12-04: Node-26 `verify-sweep-hygiene` (declared
+major moved to 24 in `b2d117a`; keeping drift as a warning avoids breaking Node 22 agent sandboxes),
+`strictNullChecks` (already on by default in TypeScript 7.0.2 with 0 errors across 1,541 files),
+`ShellModals.tsx` (`[DONE]`, and `handoff-component-decomposition` closed), and `regen:rationales` /
+`rationales.ts` (deleted with the improvement registry in `a93e38d`).
 
 **Row `scripts/verify-zero-coverage.ts` — fail a real zero.**
-- *Why open:* the gate does not exist; the four aggregate floors cannot see one 64-statement module at
-  0%.
-- *Next action:* read the `coverage/coverage-summary.json` the run already writes, fail any `src` file
-  with ≥50 statements at 0%, wire it into `verify:coverage` and into CI parity
-  (`verify:sweep-parity`).
+- *Why open:* the gate does not exist; the four aggregate floors cannot see a zero-coverage module.
+- *Next action:* read `coverage/coverage-summary.json`, fail any `src/` file with ≥50 statements at
+  0% (re-measure the zero-coverage count first), and wire it into `verify:coverage`,
+  `.github/workflows/ci.yml`, `docs/agent/FULL_SWEEP_PHASES.md`, and `verify:sweep-parity`.
 - *Files:* `scripts/verify-zero-coverage.ts` (new), `package.json`, `scripts/README.md`,
-  `.github/workflows/ci.yml`, `scripts/verify-sweep-parity.ts`'s source of truth.
+  `.github/workflows/ci.yml`, `docs/agent/FULL_SWEEP_PHASES.md`, `scripts/verify-sweep-parity.ts`.
 - *Commands:* `npm run verify:coverage`, `npm run verify:sweep-parity`.
 - *Done when:* a planted zero-coverage file fails, a genuinely small or unreachable file does not, no
   floor moved, and CI runs the same gate.
 
-**Row `scripts/silent-catch-baseline.json` — burn the baseline down.**
-- *Why open:* the baseline legitimises **93 files / 277 uncommented catches** at the tip (the plan's 197 is
-  stale), each reasonless catch passing up to its recorded count.
-- *Next action:* add the missing one-line reasons file by file, lowering counts with
-  `--write-baseline` only in a diff that also adds those comments; the target is an empty baseline and
-  a raised one is never acceptable.
+**Row `scripts/silent-catch-baseline.json` — prune dead entries and burn the baseline down.**
+- *Why open:* the file still holds 280 entries across 96 files including 3 deleted-registry scripts
+  (`scripts/improvement-id.ts` 4, `scripts/registry-entries.ts` 2, `scripts/verify-improvements.ts` 2),
+  while `verify:silent-catches` measures 261 uncommented catches across 88 files.
+- *Next action:* first prune the 3 deleted-registry keys and refresh the baseline, then add the
+  missing one-line reason comments in bounded single-run slices, lowering counts with
+  `--write-baseline` only in a diff that adds those comments; target `{}`.
 - *Files:* `scripts/silent-catch-baseline.json` and each file it counts; classification notes belong in
   `docs/agent/SILENT_CATCH_REASONS.md`.
 - *Commands:* `npm run verify:silent-catches`, `npm run verify:silent-catches -- --write-baseline`.
-- *Done when:* the count falls in every landing and never rises, and the end state is baseline
-  `{}` with `verify:silent-catches` still green.
+- *Done when:* the dead keys are gone, counts fall in every landing and never rise, and the end state
+  is `{}` with `verify:silent-catches` green.
 
 **Row `vitest.config.ts and package.json` — measure `scripts/`.**
-- *Why open:* `coverage.include` is `src/**`, so the gates that decide every verdict are unmeasured.
-- *Next action:* add a second vitest project or a `coverage:scripts` shard over `scripts/**` with its
-  own floors, starting with `verify-indexability`, `verify-silent-catches` and `plan-claim`, and keep it
-  out of the `src` floors.
-- *Files:* `vitest.config.ts`, `package.json`, new tests under `scripts/__tests__/` or the repo's
-  existing script-test location.
-- *Commands:* `npm run coverage:scripts` (new), `npm run verify:coverage` (must be unchanged),
+- *Why open:* `coverage.include` is `src/**`, leaving gate scripts unmeasured.
+- *Next action:* add a second Vitest project or a `coverage:scripts` shard over `scripts/**` under its
+  own floors (never mixed into `src/` floors), starting with behavioural tests for
+  `scripts/verify-indexability.ts` (465 lines), `scripts/verify-silent-catches.ts` (316), and
+  `scripts/plan-claim.ts` (559); account for existing script tests under `src/domain/__tests__/`
+  (`planClaims.test.ts`, `sweepParity.test.ts`, `mergeTrain.test.ts`, `verifyDecisions.test.ts`,
+  `gateScriptsFailClosed.test.ts`).
+- *Files:* `vitest.config.ts`, `package.json`, new script test files.
+- *Commands:* `npm run coverage:scripts` (new), `npm run verify:coverage` (unchanged),
   `npm run verify:sweep-parity`.
-- *Done when:* the three named scripts have behavioural tests, the shard reports its own coverage, and
-  the `src` floors are untouched.
+- *Done when:* the named scripts have behavioural tests, the shard reports its own coverage, and the
+  `src/` floors are untouched.
 
-**Row `scripts/verify-a11y-targets.ts` and the Kotlin wrapper — widen the scan.**
-- *Why open:* `SCAN_ROOTS` is still `['src/App.tsx', 'src/components']` (line 41), and no local gate
-  type-checks `android-wrapper/**/*.kt`.
-- *Next action:* widen the roots and fail any `.tsx` under `src/` that renders a target outside them;
-  for Kotlin add either a JDK-only detekt/ktlint step or a sweep row that quotes the last
-  `build-android-apk.yml` conclusion (needs `actions:read`).
-- *Files:* `scripts/verify-a11y-targets.ts`, `android-wrapper/`, the sweep table in
-  `docs/agent/FULL_SWEEP_PHASES.md` if the remote-conclusion route is taken.
-- *Commands:* `npm run verify:a11y-targets`, `npm run verify:android`, and the Android workflow
-  dispatch only when a `GH_TOKEN` with `actions:write` is present.
-- *Done when:* a target added under `src/app/**` or `src/features/**` is scanned, a `.tsx` outside the
-  roots fails, and the Kotlin surface has a check (or a recorded, dated conclusion) instead of
-  `BLOCKED`.
+**Row `scripts/verify-a11y-targets.ts` and `android-wrapper/` — widen the scan and cover Kotlin.**
+- *Why open:* `SCAN_ROOTS` is still `['src/App.tsx', 'src/components']`, missing 5 `.tsx` files under
+  `src/app/**` plus `src/features/**`, and no local gate type-checks `android-wrapper/**/*.kt`.
+- *Next action:* widen `SCAN_ROOTS` and fail any `.tsx` under `src/` that renders a target outside
+  them; separately close the Kotlin gap with either a JDK-only detekt/ktlint step or a sweep row in
+  `docs/agent/FULL_SWEEP_PHASES.md` quoting the latest `build-android-apk.yml` conclusion.
+- *Files:* `scripts/verify-a11y-targets.ts`, `android-wrapper/`, `docs/agent/FULL_SWEEP_PHASES.md`.
+- *Commands:* `npm run verify:a11y-targets`, `npm run verify:android`.
+- *Done when:* `src/app/**` and `src/features/**` are scanned, out-of-root `.tsx` targets fail, and
+  the Kotlin surface has a check or dated CI conclusion instead of `BLOCKED`.
 
-**Row `package.json and a new flat eslint config` — add a real linter.**
-- *Why open:* there is no linter at all (`"lint": "tsc --noEmit"`), no `eslint.config.*` at the tip,
-  while two live `eslint-disable-next-line no-control-regex` directives sit in
-  `src/domain/speciesMemo.ts` and `src/features/document-export/printStagePresenters.ts` and `imp-266`
-  forbids a suppression nothing can catch.
-- *Next action:* add a flat `@typescript-eslint` + `react-hooks` config, warn-only first, ratcheted the
-  way the silent-catch baseline works, run it inside `verify:gates`, and rename the existing script to
-  `typecheck` so one name stops meaning two checks.
-- *Files:* `package.json`, `eslint.config.mjs` (new), the two files carrying the live suppressions,
-  `scripts/README.md`.
-- *Commands:* `npm run lint` (new linter), `npm run typecheck` (renamed), `npm run verify:gates`,
-  `npm run verify:sweep-parity`.
-- *Done when:* the linter runs in the gate chain, its findings are ratcheted rather than dropped, the
-  two suppressions are either resolved or explained, and both names do one thing each.
+**Row `package.json` and a flat linter config — add a real JS/TS linter.**
+- *Why open:* `"lint": "tsc --noEmit"` runs only TypeScript, with no JS/TS linter active.
+- *Next action:* run a compatibility spike against `typescript@^7.0.2` (TS 7 exposes no JS compiler
+  parser API, so confirm whether flat `@typescript-eslint` + `react-hooks` works or adopt a TS-7-safe
+  linter such as syntax-only ESLint or `oxlint`), ratchet warn-only first, and wire into
+  `verify:gates`, `verify:sweep-parity`, and `.github/workflows/ci.yml`. Note:
+  `2026-12-04-strict-types-no-escapes` in `docs/decisions/decisions.json` (replacing retired `imp-266`)
+  forbids TS escapes (`as any`/`@ts-ignore`/`@ts-expect-error`), not the two intentional
+  `no-control-regex` sanitizers in `src/domain/speciesMemo.ts` and
+  `src/features/document-export/printStagePresenters.ts`. If renaming `lint` → `typecheck`, update
+  `docs/decisions/decisions.json` (`"gate": "lint"`), `ci.yml`, `verify:sweep-parity`, and
+  `verify:agent-config` in the same diff.
+- *Files:* `package.json`, flat linter config, `scripts/README.md`, `.github/workflows/ci.yml`,
+  `docs/decisions/decisions.json` (if `lint` is renamed).
+- *Commands:* `npm run lint`, `npm run verify:gates`, `npm run verify:sweep-parity`.
+- *Done when:* the linter runs in the gate chain, findings are ratcheted rather than suppressed, and
+  script names match every gate reference.
 
-**Row `tsconfig.json` — `strictNullChecks`.**
-- *Why open:* `grep strictNullChecks tsconfig.json` is 0 and `npx tsc --showConfig` confirms no
-  `strict`, so `null`/`undefined` are accepted everywhere while the storage layer returns `T | null`
-  by design.
-- *Next action:* turn the one flag on, then fix area by area (engine, domain, storage, hooks,
-  components) with `verify:engine` and `verify:layers` green after each; `strictPropertyInitialization`
-  and `noUncheckedIndexedAccess` are later steps, never bundled with a feature commit.
-- *Files:* `tsconfig.json` and the files each area's error list names.
-- *Commands:* `npx tsc --showConfig`, `npm run lint`, `npm run verify:engine`, `npm run verify:layers`.
-- *Done when:* `strictNullChecks` is on, `tsc --noEmit` is clean with no `as any` / `@ts-ignore` /
-  `@ts-expect-error` added, and the layer/engine gates are green.
-- *Blocker:* the error count is unmeasured; it sets the row's size once measured — record it in the
-  plan before starting.
-
-**Row `vitest.config.ts` and `src/domain/__tests__/modelsDateParsing.test.ts` — un-pin the pool.**
-- *Why open:* the forks pool stays because a `--pool=threads` trial surfaced an order-dependent
-  timezone failure that mutates `process.env.TZ`; the config's own comment still calls it "a real
-  defect, not a knob".
-- *Next action:* pass the zone to the call under test instead of mutating the environment, re-try
-  `--pool=threads`, and record the measured wall in `AGENTS.md` §5.3 as a fresh number.
-- *Files:* `vitest.config.ts`, `src/domain/__tests__/modelsDateParsing.test.ts`, `AGENTS.md`.
+**Row `vitest.config.ts` and `src/domain/__tests__/modelsDateParsing.test.ts` — timezone isolation.**
+- *Why open:* `modelsDateParsing.test.ts` still mutates `process.env.TZ` while running inside
+  `node-shared` (`isolate: false` under `partitionTestProjects`).
+- *Next action:* pass the timezone explicitly to the call under test instead of mutating
+  `process.env.TZ`, benchmark `--pool=threads` against the forks pool, and record the measured wall
+  time in `docs/agent/RULE_DETAILS.md` (not `AGENTS.md`, which is capped at 24,000 B).
+- *Files:* `vitest.config.ts`, `src/domain/__tests__/modelsDateParsing.test.ts`,
+  `docs/agent/RULE_DETAILS.md`.
 - *Commands:* `npx vitest run src/domain/__tests__/modelsDateParsing.test.ts`,
   `npx vitest run --pool=threads`, `npm run verify:coverage`.
-- *Done when:* the test passes under both pools in either order, the config's comment is gone with the
-  pin, and the measured wall is written down.
+- *Done when:* the test passes under both pools in either order without mutating `process.env.TZ`, and
+  the measured wall time is recorded in `RULE_DETAILS.md`.
 
-**Row `scripts/chunk-budget.json` and the boot closure — undo the re-record.**
-- *Why open:* the largest-chunk/precache/boot budgets were raised across the shell-overlay extraction
-  (the row records each raise and the commit that caused it) and `src/App.tsx` imports
-  `AppShellModals` eagerly, so the whole overlay group rides the boot closure.
-- *Next action:* lazy-load the overlays per route or split the eager barrel so the largest-chunk budget
-  can return to its pre-extraction value; `src/App.tsx` is boot-locked, so the same diff must update
-  `BOOT_ENTRY_LOCK_CHECKSUMS`.
-- *Files:* `src/App.tsx`, `src/components/AppShellModals.tsx`, `src/domain/improvementRegistry.ts`
-  (lock checksums), `scripts/chunk-budget.json`.
+**Row `scripts/chunk-budget.json` and boot closure — re-profile current budgets.**
+- *Why open:* current budgets after the improvement-registry retirement (`a93e38d`) are 114 chunks,
+  681 static edges, largestChunkKiB 371, precacheKiB 5582, boot.maxChunks 32 / boot.maxKiB 1291. The
+  four heavy dialogs in `src/components/ShellModals.tsx` are already lazy-loaded via `lazyNamedRoute`.
+- *Next action:* re-profile what drives boot/largest-chunk size today and tighten any confirmed bloat
+  downward with `npx tsx scripts/verify-chunk-graph.ts --write-budget`. Only touch boot-locked
+  `src/App.tsx` if profiling proves it is needed, and re-pin `src/domain/bootEntryLocks.ts` via
+  `npm run relock:boot -- --write` in the same diff.
+- *Files:* `scripts/chunk-budget.json`, profiled modules (and `src/App.tsx` +
+  `src/domain/bootEntryLocks.ts` only if required).
 - *Commands:* `npm run build && npm run verify:chunks`,
-  `npx tsx scripts/verify-chunk-graph.ts --write-budget` only for a measured reduction, `npm run
-  verify:hidden-omission`.
-- *Done when:* the budget is re-recorded **downward** with the measured delta named in the commit, the
-  boot checksums are regenerated in the same diff, and chunks/hidden-omission are green.
-- *Blocker:* the row says not to take it while the chat that extracted the overlays is still landing —
-  coordinate before touching `App.tsx`.
+  `npx tsx scripts/verify-chunk-graph.ts --write-budget`, `npm run verify:hidden-omission`.
+- *Done when:* confirmed bloat is reduced, budgets move downward only, and chunks/hidden-omission pass.
 
-**Row `scripts/ and the entry scaffolder` — derive the rationale keys.**
-- *Why open:* nothing derives `INVARIANT_RATIONALES` from the registry, so an entry landing without its
-  keys leaves the registry test failing while `verify:improvements` stays green.
-- *Next action:* add a `regen:rationales` step that appends a key for every invariant the registry
-  knows and prunes the dead ones, wire it beside `regen:ledgers` in the pre-commit/CI path, and keep
-  the derived text a placeholder the author replaces in the same diff.
-- *Files:* `scripts/` (the new step), `src/domain/improvements/rationales.ts`,
-  `docs/AGENT_RULES_GENERATED_FILES.md`, the `package.json` script list and `scripts/README.md`.
-- *Commands:* `npm run regen:rationales` (new), `npm run regen:ledgers`,
-  `npm run verify:improvements`.
-- *Done when:* a newly landed entry without hand-written rationales still passes, a dead key is pruned
-  by the step rather than by hand, and `verify:improvements` is green.
-
-**Row `src/domain/models.ts` 3,568 / `src/domain/geneticsEngine.ts` 2,723 /
-`src/domain/improvements/rationales.ts` 3,858 — the three non-component giants.** (Tree at the tip:
-3,571 / 2,723 / 4,028 — the numbers in the label are the plan's, see §4.4.)
-- *Why open:* all three exceed 2,000 lines at the tip and no other plan owns them
-  (`handoff-component-decomposition` stops at `.tsx` and its own cluster list).
-- *Next action:* split by concern, not by line count — `models.ts` by the record families it carries
-  (animals, breeding, chores, finance, client registers), `geneticsEngine.ts` by step (locus tables,
-  genotype inference, COI and relationship maths, breeding-outcome sampling) — and let `rationales.ts`
-  shrink through the `regen:rationales` row instead of being carved, since it is a derived map.
-- *Files:* the three files, plus one new module per concern with its `MODULES.md` and
-  `EXTRACTION_INVENTORY.md` lines.
+**Row `src/domain/models.ts`, `src/domain/geneticsEngine.ts`, and long function bodies — split giants.**
+- *Why open:* `src/domain/models.ts` (3,571 lines) and `src/domain/geneticsEngine.ts` (2,723 lines)
+  remain over 2,000 lines (`rationales.ts` was deleted with the registry; `src/domain/promptRegistry.ts`
+  at 2,116 lines is a data ledger to leave intact), and the 2026-12-03 count of 90 function bodies over
+  250 lines predates the `.tsx` splits and has no reproducible counter script.
+- *Next action:* split `models.ts` by record family and `geneticsEngine.ts` by genetics step, keeping
+  fixtures byte-identical against a merge-base worktree and regenerating `MODULES.md` and
+  `EXTRACTION_INVENTORY.md`. Separately add a brace-matched span-counter script over `src/**` and
+  extract the largest remaining `.ts` function bodies one commit per body.
+- *Files:* `src/domain/models.ts`, `src/domain/geneticsEngine.ts`, new modules, span-counter script.
 - *Commands:* `npx tsx scripts/list-modules.ts --write`, `npx tsx scripts/verify-inventory.ts --write`,
-  the full landing set.
-- *Done when:* each split keeps a scripted fixture set byte-identical against a merge-base worktree,
-  logs one IMP entry, and leaves the module/inventory renders current.
+  the full verification and `npm run land` set.
+- *Done when:* splits match merge-base fixtures byte-for-byte, the span counter is reproducible, and
+  module/inventory renders stay green.
 
-**Row `the 90 function bodies over 250 lines` — make the count re-derivable, then burn it down.**
-- *Why open:* the audit's second HIGH is spans rather than files, and its 90 came from a one-off brace
-  match nobody can re-run.
-- *Next action:* first make the count reproducible — brace-matched spans over `src/**` printed as a
-  top-N table with file, name and line count, wired in beside the audit's size bands — then extract the
-  largest bodies that live in `.ts` files, one per commit, recording the count after each.
-- *Files:* the audit script that prints size bands (`prompts/preflight/uni/reports/spaghetti-audit.md`
-  is the source of the findings), plus each `.ts` file a body is extracted from.
-- *Commands:* the audit's own re-run command, then the full landing set per extraction.
-- *Done when:* the count can be re-derived by a command, every extraction is behaviour byte-identical
-  against a worktree, the count is recorded after each landing, and no commit bundles two bodies.
-
-### 2.4 `handoff-oauth` — 2 rows (**owner-account blocked**)
+### 2.3 `handoff-oauth` — 2 rows (**owner-account blocked**)
 
 Both rows are real-account proofs an agent sandbox cannot run: no account, no credential, no second
 device. `verified:` records the transports' suites as green and the proofs as owner-side.
@@ -333,17 +280,18 @@ device. `verified:` records the transports' suites as green and the proofs as ow
   leaves local records untouched.
 - *Constraints:* no secret, token or client id in the tree or in chat; do not soften the panel's
   "local saves commit first" promise to make a failure disappear — a failure that damages local
-  records is a defect to fix.
+  records is a defect to fix; once verified, delete this plan and land via `npm run land`.
 - *Blocker:* owner — needs real Google and Microsoft accounts and two devices.
 
-### 2.5 `handoff-v4-engine-extraction` — 8 rows (**release-gated, owner decisions**)
+### 2.4 `handoff-v4-engine-extraction` — 8 rows (**release-gated, owner decisions**)
 
 The plan is explicitly post-`0.1.0-alpha.3`: *"Do not start while 0.1.0-alpha.3 is unreleased."* The
 tree is still on `0.1.0-alpha.3` (`package.json`), so this is not startable yet. Recorded so the
 reasoning is not lost; the milestones are M1–M8 in the plan.
 
-Each milestone is done only when `npm run verify`, `npm run build` and `npm run verify:chunks`
-are green (the plan's own constraint), plus its own condition:
+Each milestone is done only when `npm run verify:gates`, `npm run verify:coverage`, `npm run build`,
+`npm run verify:chunks`, and `npm run verify:hidden-omission` are green and landed via `npm run land`,
+plus its own condition:
 
 - *M1 `scripts/audit-layers.ts + scripts/rehearse-engine-extraction.ts + scripts/list-modules.ts`
   (re-baseline):* run `verify:layers`, `verify:engine`, `verify:extraction`, `verify:modules`;
@@ -355,7 +303,7 @@ are green (the plan's own constraint), plus its own condition:
   (`useAccessibleDialog`, `useVirtualWindow`), keep in Pedigree (`useSpeciesReset`, the web bridge
   hooks, `googleCalendarClient`, web/DOM helpers), or fold into the engine. **Done when** all twelve
   carry a recorded verdict and nothing has moved or been deleted before its verdict exists.
-- *M3 `src/engine/storage/sqliteOpfsVfsAdapter.ts`:* OPFS VFS driver behind the unchanged
+- *M3 `src/engine/storage/sqliteOpfsVfsAdapter.ts`:* create the OPFS VFS driver behind the unchanged
   `IStorageAdapter`, worker boundary for sync access handles, one-time migration from the whole-image
   blob, sql.js kept as the no-OPFS fallback. Reconcile the VFS choice with
   `src/engine/storage/crossTabSync.ts` (a PWA opens in two tabs). **Done when** the storage suite passes
@@ -376,12 +324,13 @@ are green (the plan's own constraint), plus its own condition:
 - *M7 `(new repo) starter template`:* offline PWA shell, manifest, router, storage wiring.
   **Done when** a fresh clone reaches a running offline PWA with one documented command and its
   manifest, router and storage are wired.
-- *M8 `src/domain/improvements/registry-part-*.ts` (log):* IMP entry with the ledger fields, then
-  `npm run regen:ledgers`. **Done when** the entry is in the ledger, `IMPROVEMENTS.md` is the fresh
-  render, and the landing set is green.
+- *M8 `docs/decisions/decisions.json` (log):* record the V4 extraction architecture and licence decision
+  in `docs/decisions/decisions.json`, then run `npm run verify:decisions`, `npm run verify:gates`,
+  `npm run verify:coverage`, `npm run build`, `npm run verify:chunks`, and
+  `npm run verify:hidden-omission`, and land via `npm run land`.
 - *Blocker:* the alpha.3 release (owner procedure) and, for M6, the licence and repository decisions.
 
-### 2.6 `handoff-hosted-servers` — the site's preview and production servers (**owner approval**, not code)
+### 2.5 `handoff-hosted-servers` — the site's preview and production servers (**owner approval**, Freebuff runner)
 
 The two Freebuff Sites environments of project `ab3a665d-3756-4893-9df0-110e9418154b` are not serving
 this tree. The preview is **published but frozen** on the 2026-12-01 deployment — `/build.json` names
@@ -398,95 +347,59 @@ restore-checksum fix that landed as `1c5e16a8`.
   redeployed preview and restore the same rolling backup without the checksum error.
 - *Why open:* the code is landed and green; what is missing is a deployment, and the preview's belongs
   to another chat, so `sites_deploy` refuses this one by name.
-- *Next action:* the owner confirms the replacement; then rebuild, stage, deploy the preview with
-  `replaceChat`, read the build back, and ask for the production go-ahead before publishing it.
+- *Next action:* claim from a Freebuff session (`npm run plans:claim -- claim --plan handoff-hosted-servers --mine c<hex6>`),
+  confirm replacement with the owner, rebuild and stage, deploy preview with `replaceChat`, read back
+  `/build.json`, ask for production go-ahead, and after the phone restore delete this plan and land via
+  `npm run land`.
 - *Files:* `sites/deploy.json`, `sites/worker.js`, `sites/public/` (generated), the `sites_*` tools.
-- *Constraints:* `replaceChat` and the production publish are the owner's calls, never an agent's;
-  build from a clean, green `main`; `sites/public/` is generated and never committed; GitHub Pages
-  (`release`, `deploy-pages.yml`, the Pages source) stays untouched; no credential in the tree or
-  chat; do not unpublish, delete or recreate the site to escape the refusal.
-- *Blocker:* owner — the replacement confirmation and the production publish authorization. An agent
-  can rebuild and stage, not replace either environment. The live state above is the last recorded observation: `sites_inspect` is not available on this runner's backend, so it was not re-checked at this tip.
+- *Constraints:* `sites_deploy`, `sites_inspect`, and `sites_set_published` are only available on the
+  Freebuff runner (non-Freebuff agents can rebuild and stage only); `replaceChat` and the production
+  publish are the owner's calls, never an agent's; build from a clean, green `main`; `sites/public/`
+  is generated and never committed; GitHub Pages (`release`, `deploy-pages.yml`, the Pages source) stays
+  untouched; no credential in the tree or chat; do not unpublish, delete or recreate the site to escape
+  the refusal.
+- *Blocker:* owner — replacement confirmation, production publish authorization, and Freebuff runner
+  access for `sites_*` calls.
 
 ---
 
-## 3. Quiet holds — one on this tip
+## 3. Quiet holds — none on this tip
 
-A quiet hold is a claim whose heartbeat is older than the 8-hour window: the plan is **scored free** by
-`verify:plans` and `claim` will adopt it, but the holder named on the file is still the last chat that
-worked it. On this tip that is `handoff-coverage-close`, held as `20b18cc` (a pre-`c<hex6>` legacy
-label) with a heartbeat of 22.8h, so it appears as `QUIET coverage-close (20b18cc, 23h)`. Its rows are coverage work of the same kind as `handoff-coverage-gaps-10`, and it is the only plan here
-whose hold a chat may adopt without waiting for a release — claim it (the command records the adoption)
-or ask its holder to confirm it abandoned.
+A quiet hold is a claim whose heartbeat is older than the 8-hour window: the plan is scored free by
+`verify:plans` and `claim` will adopt it. There are no quiet holds on this tip (`handoff-coverage-close`
+and its legacy `20b18cc` claim were retired on 2026-12-04 after confirming all four rows landed in
+`IMP-573`).
 
-### 3.1 `handoff-coverage-close` — close the coverage ratchet (quiet)
+## 4. Ledger corrections and 2026-12-04 cleanup
 
-Goal: cover three named seam lines, re-check the residual `src/domain/geneticsEngine.ts` arms, record
-every dark line no honest caller can reach in `docs/agent/COVERAGE_DARK_LINES.md` with its reason, and
-refresh the coverage floors from a measured run. Four rows, none of them started:
+1. **`handoff-coverage-close` and its `20b18cc` claim deleted (2026-12-04):** all four rows
+   (`pwaUpdateFinalSeams.test.ts`, `pwaInstallDialog.render.test.tsx`, `COVERAGE_DARK_LINES.md`, and
+   refreshed `vitest.config.ts` floors) had already landed in `IMP-573` (`pwaUpdateManager.ts` and
+   `PWAInstallButton.tsx` both at 100% statements). Deleting both files cleared the stale quiet hold.
+2. **`handoff-landing-ruleset-verify` deleted (2026-12-04):** all five rows were superseded by the
+   live GitHub App Merge Train (`.github/workflows/land-queue.yml`, `scripts/merge-train.ts`, ruleset
+   `28299945` with `askkim-merge-train[bot]` as bypass actor, and `npm run land`).
+3. **`handoff-antigravity-structural-debt` refreshed to 8 rows (2026-12-04):** dropped the four
+   closed/dead rows (Node-26 `verify-sweep-hygiene`, `strictNullChecks` which already has 0 errors under
+   TS 7.0.2 defaults, `[DONE] ShellModals.tsx`, and dead `regen:rationales` / `rationales.ts`), updated
+   module/catch/budget counts, and replaced direct-landing wording with `npm run land`.
+4. **`handoff-calendar-import`, `handoff-v4-engine-extraction`, `handoff-hosted-servers`, and
+   `handoff-oauth` updated (2026-12-04):** replaced retired `IMP-*` / `improvementRegistry.ts` /
+   `IMPROVEMENTS.md` references with `docs/decisions/decisions.json` (`verify:decisions`),
+   `src/domain/bootEntryLocks.ts`, `npm run plans:claim`, `npm run handoff:sync`, and `npm run land`;
+   `handoff-v4-engine-extraction` M3 now includes `create` so `verify:plan-freshness` emits zero `ADVICE`.
+5. **Earlier closed plans (`2026-12-03`):** `handoff-coverage-gaps-9` (`9dbb5a16`),
+   `handoff-sweep-red-tip-and-rescan`, `handoff-coverage-gaps-10` (`4b7574df`),
+   `handoff-component-decomposition` (`22d079d6`), and `handoff-antigravity-verify-coverage` (475 files,
+   4,600 tests) are closed and deleted.
+6. **`handoff-oauth` and `handoff-v4-engine-extraction` are not ordinary agent queue items** — one
+   needs owner accounts, the other waits on the alpha.3 release and a licence decision.
+7. **A merge can re-add a deleted plan file.** `4b7574df` was the second deletion of
+   `handoff-coverage-gaps-10.yaml` after a sibling merge kept its older side; after a merge, check
+   `git ls-files docs/plans` before reading the ledger.
 
-| Row | What it asks for | Acceptance |
-| --- | --- | --- |
-| `src/storage/__tests__/pwaUpdateFinalSeams.test.ts` | Drive `checkForPwaUpdateNow` with a registration whose `update()` throws (the catch arm that answers `unavailable`) and `initPwaUpdater`'s `onRegisteredSW` with no registration at all — exported functions only. | Both arms are covered through the public API; the test fails if either branch stops answering `unavailable` / no-registration. |
-| `src/components/__tests__/pwaInstallDialog.render.test.tsx` | Add the Escape-key close, the only public render path that invokes the install dialog hook's `onClose`. | Rendered output shows the dialog closing on Escape, with no direct hook call. |
-| `docs/agent/COVERAGE_DARK_LINES.md` | Measure every remaining dark line in the ratchet backlog and record the ones no public caller can reach, each with its concrete reason. | Every dark line is either covered by a test in this plan or listed with a reason a later agent can check; no line is left unaccounted. |
-| `vitest.config.ts` | Refresh the floors and their documented measurement from the final full run. | Floors are the measured values of that run (never hand-rounded) and `npm run verify:coverage` is green at the new numbers. |
-
-- *Why still open:* all four rows are `[TODO]` and the plan's `verified:` and `next_action:` both read
-  `pending`; its claim has not been touched since 2026-12-02T20:13Z.
-- *Files:* the two test files above, `docs/agent/COVERAGE_DARK_LINES.md`, `vitest.config.ts`, and the
-  sources they exercise (`src/storage/pwaUpdateManager.ts`, `src/components/PWAInstallButton.tsx`,
-  `src/domain/geneticsEngine.ts`).
-- *Commands:* `npx vitest run <the row's test file>`, `npm run verify:coverage`, then the landing set.
-- *Constraints the plan sets:* no test may call a private helper or fabricate module state; no
-  snapshots, guessed expectations or lowered floors; every live hold is left alone; the boot-lock files
-  stay untouched.
-- *Blocker:* the hold is quiet, not live — adopt it with
-  `npm run plans:claim -- claim --plan handoff-coverage-close --mine <label>` (the command reports the
-  adoption), or confirm with `20b18cc` that it is abandoned. Do not tick its rows under another chat's
-  live hold, and do not edit the file without claiming it.
-
-## 4. Ledger corrections this audit found
-
-These are recorded rather than fixed, because the plan files are held by other chats and a held file is
-its holder's to edit. Each one means the plan reads staler than the tree does:
-
-1. **`handoff-coverage-gaps-9` closed while this page was written.** All eight test files landed at
-   `9dbb5a16` and pass (113 tests), and the base commit no longer carries the plan file or its claim —
-   the audit's finding was that the rows were done, and the holder closed it. It is kept here as the
-   worked example of this page's job, not as a queue item.
-2. **`handoff-sweep-red-tip-and-rescan` closed while this page was written.** Its first three rows
-   were already present in the code when this audit read them (`knowledge:write` in the merge hook,
-   `staleRenders()` refusing in the pre-merge check, the hook witness asserting it), and the base commit
-   no longer carries the plan file or its claim — its holder finished the page refresh and closed it.
-3. **`handoff-coverage-gaps-10` and `handoff-component-decomposition` closed after this page's base
-   read**, each with its claim: `4b7574df` deleted the coverage plan "again after a merge re-added it",
-   and `22d079d6` closed the cluster row and deleted its handoff. Their rows were done, so §1.2 and §1.3
-   are gone from this page. What the tree shows at this tip: `ExternalImporterPanel.tsx` 2,243 → 44
-   lines and `DiagnosticsAndSupportPanel.tsx` 2,043 → 201, so the splits landed;
-   `AnimalEditorModal.tsx` is 2,001 and is the only `.tsx` still over 2,000, and `MainActivity.kt` is
-   961.
-4. **`handoff-antigravity-structural-debt` numbers drifted:** `rationales.ts` is 4,111 lines and
-   `models.ts` 3,571 (the plan says 3,858 and 3,568), `geneticsEngine.ts` is 2,723, and the silent-catch
-   baseline is 96 files / 280 uncommented catches (the plan says 197). Re-measured at this tip;
-   re-measure again before quoting any of them.
-5. **`handoff-antigravity-verify-coverage` is closed:** verified green on Node 26 (475 files,
-   4,600 tests) and deleted alongside the temporary `SANDBOX_GIT_REFS.md` note.
-6. **`handoff-oauth` and `handoff-v4-engine-extraction` are not agent work at all** — one needs owner
-   accounts, the other waits on the alpha.3 release and a licence decision. They are listed so a
-   reader does not mistake "free" for "takeable".
-7. **`handoff-v4-engine-extraction` row 7 trips a freshness `ADVICE`.** It names
-   `src/engine/storage/sqliteOpfsVfsAdapter.ts`, which does not exist and which the row does not say it
-   creates; the plan's M3 row is the one that creates it (§6), so the advice is noise rather than a
-   stale path. Recorded here rather than re-worded, because the file is its own plan's, not this page's.
-8. **A merge can re-add a deleted plan file.** `4b7574df` is the second deletion of
-   `handoff-coverage-gaps-10.yaml`: a sibling merge resolved a conflict by keeping its older side, the
-   finished plan reappeared, and `verify:plans` fails a plan whose rows are all `[DONE]` while the file
-   exists. After a merge, check `git ls-files docs/plans` before reading the ledger.
-
-`npm run verify:plan-freshness` is the machine check behind point 4; it fails an open row that quotes a
-budget the tree contradicts and advises on stale test totals. It cannot see points 1–3 or 8, which is why
-they live here.
+`npm run verify:plan-freshness` checks open `[TODO]`/`[WIP]` rows against `scripts/chunk-budget.json`
+and verifies named paths.
 
 ---
 
@@ -499,7 +412,7 @@ Nothing below is an agent decision, and none of it should be silently resolved b
 | Google and Microsoft two-device AppFolder/AppRoot proofs | Needs real accounts and two devices; no agent environment has either | `handoff-oauth` |
 | Whether V4 work starts, and under which licence | The plan is post-`0.1.0-alpha.3` and publishing needs a licence call (AGPL-3.0-or-later today) plus new repos | `handoff-v4-engine-extraction` M6/M7 |
 | The alpha.3 release itself | Tags and the release workflow are the owner's procedure; agents stop at a green gate row | `docs/HOW_TO_CREATE_A_RELEASE.md` |
-| The Antigravity-only plan: keep the platform lock, or open it to other platforms | Its own constraint forbids any other platform from claiming or executing it, and it is `WORKED-UNCLAIMED` (edited before the ledger read, no claim) | §2.2 |
+| The Antigravity-only plan platform lock | Owner confirmed on 2026-12-04 to keep `handoff-antigravity-structural-debt` Antigravity-only; other platforms leave it byte-identical | §2.2 |
 | Four campaign-level calls recorded by the sweep handoff (conflict-supersede wording, CSV locale for a lone dot triplet, weight round-trip exactness, what a permission-less write 403 means) | Each changes visible behaviour for real records; the measured evidence and both directions are already written down | `docs/agent/SWEEP_ALREADY_RULED_OUT.md` § *Still open* |
 
 ---
@@ -507,20 +420,10 @@ Nothing below is an agent decision, and none of it should be silently resolved b
 ## 6. Re-verify this page's own claims
 
 ```bash
-npm run verify:plans                       # 7 open / 0 held / 1 quiet, measured at a846c6d2
+npm run verify:plans                       # 5 open / 0 held / 0 quiet
 npm run plans:claim -- list                # the holds and their ages
 npm run verify:plan-freshness              # open rows quoting numbers the tree contradicts
-npx vitest run \
-  src/domain/__tests__/universalPedigreeImporterFlows.test.ts \
-  src/engine/__tests__/archiveAndCsvUtilsBranches.test.ts \
-  src/hooks/__tests__/useBreedingResiduals.test.ts \
-  src/storage/__tests__/localSyncChannelsBranches.test.ts \
-  src/engine/__tests__/platformBridgeBranches.test.ts \
-  src/storage/__tests__/vetDocsFolderBranches.test.ts \
-  src/storage/__tests__/crashLoggerBranches.test.ts \
-  src/domain/__tests__/backupArchiveBranches.test.ts   # 113 tests, the coverage-gaps-9 close-out (§4.1)
-test -e src/domain/models.ts && wc -l src/domain/models.ts src/domain/geneticsEngine.ts \
-  src/domain/improvements/rationales.ts
+test -e src/domain/models.ts && wc -l src/domain/models.ts src/domain/geneticsEngine.ts
 find src -name '*.tsx' | xargs wc -l | awk '$1>2000 && $2!="total"'
 ```
 
@@ -532,10 +435,13 @@ says it is a creation target (`src/engine/storage/sqliteOpfsVfsAdapter.ts` is on
 - No gate, floor, include list, threshold or allowlist may move to make a row pass; a ratchet may only
   tighten. No `as any`, `@ts-ignore` or `@ts-expect-error`.
 - Boot-locked files (`src/main.tsx`, `src/App.tsx`, `index.html`) change only with
-  `BOOT_ENTRY_LOCK_CHECKSUMS` regenerated in the same commit — and `App.tsx` only when the request or
-  the row names it.
+  `BOOT_ENTRY_LOCK_CHECKSUMS` regenerated in the same commit via `npm run relock:boot -- --write` — and
+  `App.tsx` only when the request or the row names it.
 - `release`, `release.yml`, `deploy-pages.yml`, the Pages source and tags stay untouched.
-- Never hand-edit a generated file: `npm run regen:ledgers`, `npx tsx scripts/list-modules.ts --write`,
-  `npx tsx scripts/verify-inventory.ts --write`, `npm run knowledge:write`.
+- Never hand-edit a generated file: `npm run regen:ledgers`, `npm run regen:agent-config`,
+  `npx tsx scripts/list-modules.ts --write`, `npx tsx scripts/verify-inventory.ts --write`,
+  `npm run knowledge:write`.
+- Settle cross-cutting choices in `docs/decisions/decisions.json` (`npm run verify:decisions`), never
+  routine refactors; prompt revisions belong in `src/domain/promptRegistry.ts`.
 - A finished plan is deleted with its claim in the run that finishes it, and its line here goes with
-  it.
+  it, landed via `npm run land`.
