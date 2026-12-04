@@ -151,7 +151,7 @@ own "why open" test at this tip, re-measured here: `logBreedingWithCascade` 0 in
 - *Done when:* the hub card opens the same review, with the same no-write-until-confirmed rule, and
   the export beside it is unchanged.
 
-### 2.2 `handoff-antigravity-structural-debt` — 11 rows (**Antigravity only**)
+### 2.2 `handoff-antigravity-structural-debt` — 12 rows (**Antigravity only**)
 
 The plan's first constraint binds: *"Antigravity AI only. No other coding platform (Freebuff, Codex,
 Claude, Cursor, Copilot, Gemini or AI Studio, Windsurf, Cline, Roo, Aider) may claim, adopt, split or
@@ -163,11 +163,12 @@ for that run; it is **not** an invitation to claim from another platform.
 Rows are ordered cheapest-and-safest first, and the plan's own sequencing rule is that each lands
 green before the next opens.
 
-**Closed row — `scripts/verify-sweep-hygiene.ts`, the Node-26 rule.** The plan's row is `[DONE]`: the
-declared major moved to 24 (`IMP-620`, 2026-12-04), so `.nvmrc`, `engines.node` and this runner's
-24.22.1 agree and there is no drift left for the warning to hide. `npm run verify:sweep-hygiene` prints
-`PASS — .nvmrc and engines.node agree on Node 24`; `ALLOW_NODE_DRIFT` was never added because nothing
-needs the escape hatch.
+**Dead row, left in place — `scripts/verify-sweep-hygiene.ts`, the Node-26 rule.** The plan still lists
+it `[TODO]`, but it can no longer be executed as written: the declared major moved to 24 (`IMP-620`,
+2026-12-04), so `.nvmrc`, `engines.node` and this runner's 24.22.1 agree, there is no drift left for
+the warning to hide, and `ALLOW_NODE_DRIFT` was never added because nothing needs it. The plan's first
+constraint forbids any other platform from editing its bytes, so the row is left byte-identical there;
+the Antigravity run should close it as `[DONE]` on its first landing rather than implement it.
 
 **Row `scripts/verify-zero-coverage.ts` — fail a real zero.**
 - *Why open:* the gate does not exist; the four aggregate floors cannot see one 64-statement module at
