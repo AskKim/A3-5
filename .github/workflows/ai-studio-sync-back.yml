@@ -1,19 +1,27 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Piece 3 of 3: Bring AI Studio changes BACK from your development repo into a PR on AskKim/Pedigree.
+# ==============================================================================
+# PIECE 3 OF 3: BRING AI STUDIO CHANGES BACK INTO ASK-KIM/PEDIGREE (VIA PR)
+# ==============================================================================
+# WHY THIS EXISTS:
+#   Your dev repo is missing tests, docs, scripts, and 1,379 improvements files.
+#   If you merged the dev repo directly into Pedigree, GitHub would delete all of those!
+#   Instead, this workflow grabs ONLY the app code you changed in AI Studio and opens
+#   a safe Pull Request on AskKim/Pedigree without deleting anything.
 #
-# Why a PR instead of a direct merge?
-#   The dev repo runs the lean snapshot (no tests/, docs/, scripts/, or 1,379 improvements/ files).
-#   A direct git merge would look like a mass-deletion of those folders. This workflow instead:
-#     1. Fetches the dev repo's branch and compares it against `.ai-studio-slim-meta.json` (or `ai-studio-slim`).
-#     2. Copies ONLY added/modified runtime files (src/ excluding improvements/ stubs, public/, index.html,
-#        package.json, vite.config.ts, tsconfig.json) onto a fresh branch off `main`.
-#     3. Opens a Pull Request targeting `main` so CI gates (`preflight`, `guardrails`, `ci`) run on it.
+# PREREQUISITES:
+#   Uses the same `DEV_REPO_PUSH_TOKEN` secret you already created in Piece 2
+#   (and `DEFAULT_DEV_REPO` below if you want to save your dev repo name).
 #
-# Secret requirement:
-#   - Uses `DEV_REPO_PUSH_TOKEN` (from Piece 2; read access is enough if the dev repo is private).
-#   - If the dev repo is public, it falls back to unauthenticated HTTPS clone when `DEV_REPO_PUSH_TOKEN` is unset.
+# HOW TO USE IT WHEN YOU FINISH WORKING IN AI STUDIO:
+#   1. Make sure your AI Studio changes are committed/pushed to `main` in your dev repo.
+#   2. Open AskKim/Pedigree on github.com -> click the "Actions" tab.
+#   3. Left sidebar: click "AI Studio — Sync Dev Repo Changes Back (PR)".
+#   4. Click "Run workflow" -> type your dev repo name (if not set below) -> click green "Run workflow".
+#   5. Once it turns green, click the "Pull requests" tab at the top of AskKim/Pedigree.
+#   6. Open the PR titled "Sync AI Studio changes from...", wait for checks to pass, and click "Merge pull request".
+# ==============================================================================
 
 name: AI Studio — Sync Dev Repo Changes Back (PR)
 
