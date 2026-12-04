@@ -1,24 +1,44 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Piece 2 of 3: Push the lean branch (`ai-studio-slim`) to your separate development repo's `main`.
-#
 # ==============================================================================
-# HOW TO CONFIGURE YOUR DEVELOPMENT REPO (2-minute setup)
+# PIECE 2 OF 3: PUSH THE LEAN BRANCH TO YOUR SEPARATE DEV REPO'S `main`
 # ==============================================================================
-# 1. SET THE DEFAULT REPO NAME BELOW (optional — or type it when clicking Run workflow):
-#    Edit `DEFAULT_DEV_REPO` in the `env:` block below, e.g. "AskKim/MyDevRepo" or "MyDevRepo".
-#    (If you omit the owner prefix, it automatically uses your GitHub owner: `${GITHUB_REPOSITORY_OWNER}/<name>`.)
+# WHAT THIS DOES:
+#   Takes the `ai-studio-slim` branch created by Piece 1 and pushes it to `main`
+#   in your separate development repository so AI Studio can import that dev repo.
 #
-# 2. CREATE A CROSS-REPO TOKEN SECRET (one-time per dev repo):
-#    GitHub's built-in `GITHUB_TOKEN` cannot push to a different repository.
-#    a) On GitHub: Settings -> Developer settings -> Personal access tokens -> Fine-grained tokens -> Generate new token
-#       - Resource owner: AskKim
-#       - Repository access: "Only select repositories" -> pick your development repo (e.g. A3-5)
-#       - Permissions -> Repository permissions -> Contents: Read and write
-#    b) In THIS repo (AskKim/Pedigree): Settings -> Secrets and variables -> Actions -> New repository secret
-#       - Name:  DEV_REPO_PUSH_TOKEN
-#       - Value: <paste the token>
+# ONE-TIME SETUP (do these 4 steps once):
+#   STEP 1 — Create (or pick) your dev repo on GitHub:
+#     Example: https://github.com/AskKim/MyDevRepo (can be empty or an old dev repo).
+#
+#   STEP 2 — Create a Fine-Grained Token so Pedigree is allowed to push to that dev repo:
+#     1. Click your profile picture (top-right on github.com) -> "Settings".
+#     2. Scroll down the left sidebar -> "Developer settings".
+#     3. Click "Personal access tokens" -> "Fine-grained tokens" -> "Generate new token".
+#     4. Token name: `pedigree-dev-repo-push` (or anything you like).
+#     5. Expiration: pick 90 days or 1 year.
+#     6. Repository access: select "Only select repositories" -> choose your dev repo (e.g. MyDevRepo).
+#     7. Click "Permissions" -> "Repository permissions" -> find "Contents" -> set to "Read and write".
+#     8. Click "Generate token" at the bottom and COPY the token (you won't see it again).
+#
+#   STEP 3 — Save that token as a Secret in AskKim/Pedigree:
+#     1. Open AskKim/Pedigree on github.com -> click the "Settings" tab.
+#     2. Left sidebar: "Secrets and variables" -> "Actions".
+#     3. Click "New repository secret".
+#     4. Name:  DEV_REPO_PUSH_TOKEN
+#     5. Secret: paste the token you copied in Step 2 -> click "Add secret".
+#
+#   STEP 4 — (Optional) Save your dev repo name in this file so you don't have to type it:
+#     1. On github.com, click the pencil (Edit) icon on this file.
+#     2. Find `DEFAULT_DEV_REPO: ""` below and change it to `DEFAULT_DEV_REPO: "MyDevRepo"`.
+#     3. Commit the change to `main`.
+#
+# HOW TO RUN IT (after Piece 1 finishes):
+#   1. Open AskKim/Pedigree -> "Actions" tab -> "AI Studio — Push Lean Branch to Dev Repo".
+#   2. Click "Run workflow".
+#   3. If you skipped Step 4, type your dev repo name (e.g. `MyDevRepo`) in the `dev_repo` box.
+#   4. Click the green "Run workflow" button. Once green, import your dev repo into AI Studio!
 # ==============================================================================
 
 name: AI Studio — Push Lean Branch to Dev Repo

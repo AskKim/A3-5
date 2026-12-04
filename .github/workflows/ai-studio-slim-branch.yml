@@ -1,16 +1,23 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Piece 1 of 3: Create a lean (<1,000 files) orphan branch for AI Studio.
+# ==============================================================================
+# PIECE 1 OF 3: BUILD A LEAN (< 1,000 FILES) BRANCH FOR AI STUDIO
+# ==============================================================================
+# WHY THIS EXISTS:
+#   AskKim/Pedigree has ~2,950 files, which hits AI Studio's 1,000-file import limit.
+#   This workflow makes a slim copy (~700 files) on a branch called `ai-studio-slim`
+#   by removing docs, scripts, tests, and collapsing `src/domain/improvements/`.
+#   Your real `main` and `release` branches are NEVER touched.
 #
-# What this workflow does:
-#   1. Checks out `main` (or the ref you dispatch from).
-#   2. Strips non-runtime directories (docs/, scripts/, android-wrapper/, etc.) and all test files.
-#   3. Collapses `src/domain/improvements/` (1,379 files) down to 9 files by stubbing `entries/index.ts`
-#      and `prose/index.ts` and removing `claims/` — keeping `tsc` and `vite build` 100% green.
-#   4. Verifies total tracked file count is strictly < 1,000.
-#   5. Optionally runs `npx tsc --noEmit` and `npm run build` to prove the lean branch builds.
-#   6. Commits `.ai-studio-slim-meta.json` and force-pushes to `target_branch` (default: `ai-studio-slim`).
+# HOW TO RUN IT ON GITHUB (takes ~1-2 minutes):
+#   1. Open your AskKim/Pedigree repo on github.com.
+#   2. Click the "Actions" tab at the top.
+#   3. In the left sidebar, click "AI Studio — Build Lean Branch".
+#   4. On the right, click the "Run workflow" dropdown button.
+#   5. Leave the defaults as-is (Use workflow from: main) and click the green "Run workflow" button.
+#   6. Wait for the green checkmark. Now run Piece 2 ("AI Studio — Push Lean Branch to Dev Repo").
+# ==============================================================================
 
 name: AI Studio — Build Lean Branch
 
