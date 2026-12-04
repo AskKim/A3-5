@@ -3,7 +3,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Handoff, plan-claim and startup-check protocol
 
-Moved verbatim from the Gemini platform page; binding on every platform that writes or resumes a handoff. Gemini carriers point here.
+## PART 1 — FOR HUMANS
+
+How an agent starts a run (the `PLANS:` line), writes and resumes a handoff file, and clears it. Moved verbatim from the Gemini platform page; Gemini's rules file points here.
+
+## PART 2 — FOR AI / DEVELOPERS
 
 ## Startup Check: Incomplete Plan / Work Notice
 
