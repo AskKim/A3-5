@@ -88,6 +88,10 @@ render is stale.
 - [`decisions/0004-defer-history-rewrite.md`](./decisions/0004-defer-history-rewrite.md) — the
   historical spelling stays in git history; deferred indefinitely, for stated reasons.
 
+### Sample pages
+
+- [`SAMPLE_TEST_DOC.md`](./SAMPLE_TEST_DOC.md) — a documentation-only smoke test of the write → index → gate → land path; safe to delete once that path is confirmed.
+
 ### Audit records
 
 - [`documentation-audit.md`](./documentation-audit.md) — the README and internal-page gap audit:
