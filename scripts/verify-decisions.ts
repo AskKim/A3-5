@@ -18,6 +18,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { isRealCalendarDate } from '../src/domain/ledgerContract';
 
 export type DecisionLevel = 'soft' | 'rule' | 'gated';
@@ -190,4 +191,9 @@ function main(): void {
   );
 }
 
-main();
+if (
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  main();
+}

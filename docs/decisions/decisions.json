@@ -75,7 +75,7 @@
       "level": "gated",
       "status": "active",
       "where": "src/domain/bootEntryLocks.ts",
-      "gate": "verify:improvements",
+      "gate": "verify:decisions",
       "invariants": [
         {
           "filePath": "src/domain/bootEntryLocks.ts",
@@ -170,12 +170,12 @@
     {
       "id": "2026-12-04-generated-ledgers-never-hand-edited",
       "decidedOn": "2026-12-04",
-      "decision": "IMPROVEMENTS.md, PROMPT_CHANGES.md and MODULES.md are renders of their registries and are regenerated, never hand-edited or hand-resolved in a merge.",
+      "decision": "PROMPT_CHANGES.md, MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md and the platform rule carriers are renders of their sources and are regenerated, never hand-edited or hand-resolved in a merge.",
       "why": "A hand edit cannot survive the next render, and hand-resolving a rendered file turns a merge into a silent history rewrite.",
       "level": "gated",
       "status": "active",
       "where": "docs/AGENT_RULES_GENERATED_FILES.md",
-      "gate": "verify:improvements"
+      "gate": "verify:prompts"
     },
     {
       "id": "2026-12-04-plan-claim-before-start",
