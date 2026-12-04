@@ -8,7 +8,7 @@
 # never fires `post-merge`.
 # Rebuild the rendered files from the merged registry, after a merge or a rebase.
 #
-# `.gitattributes` keeps the local copy of IMPROVEMENTS.md, PROMPT_CHANGES.md and MODULES.md so the
+# `.gitattributes` keeps the local copy of PROMPT_CHANGES.md and MODULES.md so the
 # merge never stops on a render. That is only safe because this script re-renders them from the
 # merged sources straight afterwards; `npm run verify` fails if it did not run. Commit the result
 # (amend the rebased commit) before pushing.
@@ -20,7 +20,7 @@ set -u
 
 cd "$(git rev-parse --show-toplevel)" || exit 0
 
-RENDERED="IMPROVEMENTS.md, PROMPT_CHANGES.md, MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, docs/HUMAN_ACK.md, the generated agent carriers"
+RENDERED="PROMPT_CHANGES.md, MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md, docs/HUMAN_ACK.md, the generated agent carriers"
 AGENT_CARRIERS="GEMINI.md FREEBUFF.md CLAUDE.md .github/copilot-instructions.md .cursor/rules/project.mdc .windsurfrules .clinerules .roorules .roo/rules/project.md docs/agent/AGENT_READING_MAP.md"
 
 stale() {
@@ -55,12 +55,11 @@ must() {
   fi
 }
 
-must 'registry entries' npx tsx scripts/registry-entries.ts --write
 must 'ledgers' npx tsx scripts/regen-ledgers.ts --write
 must 'module list' npx tsx scripts/list-modules.ts --write
-# `EXTRACTION_INVENTORY.md` carries rendered heading counts per layer. Another chat adding entries in
-# `src/domain/improvements/` made every one of them stale on the next merge, so the count is rebuilt
-# here beside the other renders instead of being patched after the fact.
+# `EXTRACTION_INVENTORY.md` carries rendered heading counts per layer, so another chat adding a
+# module makes every one of them stale on the next merge; the count is rebuilt here beside the other
+# renders instead of being patched after the fact.
 must 'inventory counts' npx tsx scripts/verify-inventory.ts --write
 # `KNOWLEDGE_BASE.md` and `docs/HUMAN_ACK.md` are renders like the ledgers are: a gate compares each
 # against the tree, so a merge that does not rebuild them lands the pre-merge copy. Both were missing
@@ -74,15 +73,12 @@ must 'agent config' npm run -s regen:agent-config
 # A plan hold is a pair (held_by marker + claims/<plan>.json). Git can merge one side from each
 # chat without a conflict, so the marker is rebuilt from the claim's heartbeat, never by hand.
 must 'plan claims' npx tsx scripts/plan-claim.ts reconcile
-# An id is reserved by a claim file and described by an entry that repeats its token, so a merge can
-# keep one side of each. The landed entry wins; the claim is rewritten from it.
-must 'improvement ids' npx tsx scripts/improvement-id.ts reconcile
 
-echo "[merge] Regenerated IMPROVEMENTS.md, PROMPT_CHANGES.md and MODULES.md from the merged registry."
-echo "[merge] Reconciled every held_by marker with its claim file, and every id claim with its entry."
+echo "[merge] Regenerated PROMPT_CHANGES.md and MODULES.md from their sources."
+echo "[merge] Reconciled every held_by marker with its claim file."
 if [ "${1:-}" = "--stage" ]; then
   # Inside `pre-commit`, so the fresh renders belong to the commit being created.
-  if ! git add -- IMPROVEMENTS.md PROMPT_CHANGES.md MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/HUMAN_ACK.md $AGENT_CARRIERS; then
+  if ! git add -- PROMPT_CHANGES.md MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/HUMAN_ACK.md $AGENT_CARRIERS; then
     stale "staging the fresh renders failed."
   fi
   echo "[merge] Staged them with this commit."

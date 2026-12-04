@@ -2,27 +2,27 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The rule that the two engineering ledgers are only ever produced from their registers, never edited by hand.
+ * PART 1 — FOR HUMANS: The rule that the prompt changelog is only ever produced from its register, never edited by hand.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Append-only engineering-ledger contract (`src/domain/ledgerContract.ts`).
+ * Append-only prompt-ledger contract (`src/domain/ledgerContract.ts`).
  *
- * `IMPROVEMENTS.md` and `PROMPT_CHANGES.md` are produced from their registries, so the header
- * contract and the entry shape live here once: `formatImprovementsMarkdown` and
- * `formatPromptChangelogMarkdown` emit them, and `scripts/verify-improvements.ts` /
- * `scripts/verify-prompts.ts` re-check the files on disk against them. Regenerating a ledger can no
- * longer silently drop the header, and a malformed new entry fails the gate instead of landing.
+ * `PROMPT_CHANGES.md` is produced from `src/domain/promptRegistry.ts`, so the header contract and
+ * the entry shape live here once: `formatPromptChangelogMarkdown` emits them and
+ * `scripts/verify-prompts.ts` re-checks the file on disk against them. Regenerating the ledger can
+ * no longer silently drop the header, and a malformed new entry fails the gate instead of landing.
  *
- * Existing entries predate the contract (they use the legacy `### IMP-0NN:` / `### PRM-0NN:`
- * blocks and carry no Status/Rejected) and are grandfathered: only entries that opt into the
- * contract shape are validated, so nothing is backfilled or rewritten.
+ * The lean shared helpers live here too: `isRealCalendarDate` (run by both this ledger's gate and
+ * `verify:decisions`) and `clipLedgerProse`. Existing entries predate the contract (they use the
+ * legacy `### PRM-0NN:` blocks and carry no Status/Rejected) and are grandfathered: only entries
+ * that opt into the contract shape are validated, so nothing is backfilled or rewritten.
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  *   100% pure TypeScript with zero browser DOM (`window`, `document`) or Node (`fs`, `path`)
  *   imports. Disk reads stay in `scripts/`.
  */
 
-type LedgerKind = 'improvements' | 'prompt-changes';
+type LedgerKind = 'prompt-changes';
 
 export type LedgerEntryStatus = 'active' | 'reverted' | 'superseded';
 
@@ -94,14 +94,6 @@ interface LedgerContractReport {
 
 /** The documented shape block per ledger, also published in the header so it is self-describing. */
 const SHAPE_BLOCK: Record<LedgerKind, readonly string[]> = {
-  improvements: [
-    '#   ## YYYY-MM-DD — short imperative title',
-    '#   Id:         IMP-NNN (keeps the id grep-able under a dated heading)',
-    '#   Why:        the problem this solved',
-    '#   Changed:    path(s), with @ <commit-sha> where the state matters',
-    '#   Rejected:   the alternative considered and why it lost (omit if none)',
-    '#   Status:     active | reverted | superseded by <entry>',
-  ],
   'prompt-changes': [
     '#   ## <prompt-name> <version> — one-line summary',
     '#   Prompt:     path/to/prompt.md @ <commit-sha or tag>',
@@ -147,20 +139,6 @@ export function formatLedgerHeader(kind: LedgerKind): string[] {
 
 /** Contract fragments that must survive in the header block (checked against the file). */
 const HEADER_FRAGMENTS: Record<LedgerKind, readonly string[]> = {
-  improvements: [
-    'append-only, oldest first',
-    'Never rewrite past entries',
-    'Agents: read this before starting work; append an entry when you finish',
-    `Format updated ${LEDGER_FORMAT_UPDATED}`,
-    'do not backfill them',
-    'npm run regen:ledgers',
-    '## YYYY-MM-DD — short imperative title',
-    'Id:         IMP-NNN (keeps the id grep-able under a dated heading)',
-    'Rejected:   the alternative considered and why it lost',
-    'Status:     active | reverted | superseded by <entry>',
-    `${LEDGER_DECISIONS_DIR}/NNNN-slug.md`,
-    'Context / Decision / Alternatives / Consequences',
-  ],
   'prompt-changes': [
     'append-only, oldest first',
     'Never rewrite past entries',
@@ -177,17 +155,15 @@ const HEADER_FRAGMENTS: Record<LedgerKind, readonly string[]> = {
 };
 
 const REQUIRED_FIELDS: Record<LedgerKind, readonly string[]> = {
-  improvements: ['Why', 'Changed', 'Status'],
   'prompt-changes': ['Prompt', 'Why', 'Changed', 'Status'],
 };
 
 /** Contract headings: `## 2026-11-28 — title` / `## core_hygiene v3 — summary`. */
 const ENTRY_HEADING: Record<LedgerKind, RegExp> = {
-  improvements: /^## (\d{4}-\d{2}-\d{2}) — (\S.*)$/,
   'prompt-changes': /^## ([A-Za-z0-9][A-Za-z0-9._-]*) ((?:v?\d)[A-Za-z0-9._-]*) — (\S.*)$/,
 };
 
-/** Legacy entries: `### IMP-001: ...`, `### PRM-008: ...`. Grandfathered, never validated. */
+/** Legacy entries: `### PRM-008: ...`. Grandfathered, never validated. */
 const LEGACY_ENTRY_HEADING = /^### [A-Z]{2,4}-\d{3}:/;
 
 const ADMIN_SECTION_HEADING = /^## (?:Logged|Release|Quick|Decision)\b/;
@@ -195,19 +171,14 @@ const ADMIN_SECTION_HEADING = /^## (?:Logged|Release|Quick|Decision)\b/;
 const FIELD_LINE = /^(Prompt|Id|Why|Changed|Rejected|Supersedes|Status):[ \t]*(.*)$/;
 
 const STATUS_PATTERN: Record<LedgerKind, RegExp> = {
-  improvements: /^(?:active|reverted|superseded by \S.*)$/,
   'prompt-changes': /^(?:active|reverted|superseded(?: by \S.*)?)$/,
 };
-
-/** A ledger value that names at least one file with an extension. */
-const PATH_TOKEN = /[\w@./-]+\.(?:tsx?|md|json|ya?ml|kts?|css|html|sh)\b/;
 
 const ADR_PATH = /docs\/decisions\/\d{4}-[A-Za-z0-9._-]+\.md/;
 
 interface ParsedLedgerEntry {
   heading: string;
   index: number;
-  date?: string;
   fields: Map<string, string[]>;
   fieldOrder: string[];
 }
@@ -252,7 +223,6 @@ function parseContractEntries(
     entries.push({
       heading: line.trim(),
       index: i,
-      date: kind === 'improvements' ? match[1] : undefined,
       fields,
       fieldOrder,
     });
@@ -299,7 +269,8 @@ export function evaluateLedgerContract(
   const entries = parseContractEntries(lines, kind);
   const required = REQUIRED_FIELDS[kind];
   const statusPattern = STATUS_PATTERN[kind];
-  let previousDate = '';
+  // The prompt ledger is the only ledger left: the improvement log retired in favour of
+  // `docs/decisions/decisions.json`, which `npm run verify:decisions` gates.
 
   for (const entry of entries) {
     if (lastLegacyIndex >= 0 && entry.index < lastLegacyIndex) {
@@ -349,37 +320,7 @@ export function evaluateLedgerContract(
       });
     }
 
-    if (kind === 'improvements') {
-      const idLine = entry.fields.get('Id')?.join(' ').trim();
-      if (idLine && !/^IMP-\d{3,}$/.test(idLine)) {
-        violations.push({
-          heading: entry.heading,
-          issue: `invalid Id "${idLine}" — expected IMP-NNN`,
-        });
-      }
-      const changed = entry.fields.get('Changed')?.join(' ') ?? '';
-      if (changed && !PATH_TOKEN.test(changed)) {
-        violations.push({
-          heading: entry.heading,
-          issue: '`Changed:` must name at least one path',
-        });
-      }
-      if (entry.date) {
-        if (entry.date < LEDGER_FORMAT_UPDATED) {
-          violations.push({
-            heading: entry.heading,
-            issue: `dated before ${LEDGER_FORMAT_UPDATED}; entries that predate the contract keep the legacy ### shape rather than claiming Status/Rejected`,
-          });
-        }
-        if (previousDate && entry.date < previousDate) {
-          violations.push({
-            heading: entry.heading,
-            issue: `dated ${entry.date}, before the entry above it (${previousDate}) — this ledger is oldest-first`,
-          });
-        }
-        previousDate = entry.date;
-      }
-    } else {
+    {
       const promptLine = entry.fields.get('Prompt')?.join(' ').trim() ?? '';
       if (promptLine && !/^\S+\.md @ \S+$/.test(promptLine)) {
         violations.push({
@@ -421,7 +362,7 @@ export function evaluateLedgerContract(
       violations.push({
         heading: line.trim(),
         issue: `new entry heading does not match the documented shape (${
-          kind === 'improvements' ? '## YYYY-MM-DD — title' : '## <prompt-name> <version> — summary'
+          '## <prompt-name> <version> — summary'
         })`,
       });
     }

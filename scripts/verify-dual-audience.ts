@@ -30,7 +30,7 @@ const PART2_MARKER = ' * PART 2 — FOR AI / DEVELOPERS:';
 
 /**
  * Boot/entry files are SHA-256 locked by `BOOT_ENTRY_LOCK_CHECKSUMS` in
- * `src/domain/improvementRegistry.ts`. Editing their header would break that lock, and the
+ * `src/domain/bootEntryLocks.ts`. Editing their header would break that lock, and the
  * lock exists to stop exactly this kind of drive-by edit, so they are exempt by design.
  */
 const EXEMPT = new Set(['src/main.tsx', 'src/App.tsx']);

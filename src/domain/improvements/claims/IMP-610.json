@@ -1,8 +1,0 @@
-{
-  "id": "IMP-610",
-  "token": "3cf683dd-81ba-438e-bf61-86f5521614c9",
-  "branch": "buffy/diagnostics",
-  "claimedAt": "2026-12-03T17:45:00.000Z",
-  "baseRef": "FETCH_HEAD",
-  "baseSha": "daf9dd65"
-}

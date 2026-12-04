@@ -171,7 +171,6 @@ props the shell hands it, so adding a screen edits `routes/index.tsx` and never 
 | `diagnostics/DiagnosticsPhotoPrunerCard.tsx` | Diagnostics card: photo footprint analysis and the orphan-attachment pruner. |
 | `diagnostics/DiagnosticsDatabaseHealthCard.tsx` | Diagnostics card: self-service health scan and non-destructive repair. |
 | `diagnostics/DiagnosticsCacheRecoveryCard.tsx` | Diagnostics card: connection reset and corrupted-cache recovery with its phrase gate. |
-| `diagnostics/DiagnosticsImprovementsLogCard.tsx` | Diagnostics card: the app improvements and GitHub-overwrite recovery log. |
 | `PromptsDirectoryScreen.tsx` | The prompt inventory and what each prompt is for. |
 | `AdminBuildStamp.tsx` | The admin-owned stamp at the top of Settings: the version, the running build's reference and, when `/build.json` names a different entry chunk, an "Outdated copy" line with a Reload. Hidden with the `admin` module. |
 | `MarkdownLite.tsx` | A small dependency-free Markdown renderer (headings, lists, tables, fenced code, quotes, inline bold/code/links) for the Admin operator pages, so they read as formatted text rather than raw source. |

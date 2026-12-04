@@ -8,10 +8,11 @@
  * Pure TypeScript Prompt Changelog & Recovery Registry (`src/domain/promptRegistry.ts`).
  *
  * Purpose:
- *   Mirrors `improvementRegistry.ts` specifically for `/prompts/*` files so every intentional
- *   prompt creation, revision, archival, or guardrail update is recorded with machine-checkable
- *   invariants and step-by-step restoration playbooks. Running `npm run verify:prompts` catches
- *   accidental prompt deletion, protection-flag stripping, or sync overwrites.
+ *   The one registry left: every intentional `/prompts/*` creation, revision, archival or guardrail
+ *   update is recorded here with machine-checkable invariants and step-by-step restoration
+ *   playbooks, and rendered into `PROMPT_CHANGES.md`. App-wide decisions now live in
+ *   `docs/decisions/decisions.json` (`npm run verify:decisions`). Running `npm run verify:prompts`
+ *   catches accidental prompt deletion, protection-flag stripping, or sync overwrites.
  *
  * CROSS-PLATFORM MIGRATION GUARDRAIL:
  *   100% pure TypeScript with zero browser DOM (`window`, `document`) or Node (`fs`, `path`) imports.
@@ -256,10 +257,10 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
           '<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->',
           '<SYSTEM_RULES_DIRECTIVE>',
           'Never Convert PWA Away From React',
-          'Mandatory Improvement Logging',
+          'Decision Ledger (`docs/decisions/decisions.json`)',
         ],
         rationale:
-          'Active master prompt must stay protected and preserve React-core, alignment, and improvement logging mandates.',
+          'Active master prompt must stay protected and preserve the React-core, alignment and decision-ledger mandates; the improvement-logging bullet it used to pin retired into the decision ledger at PRM-035.',
       },
     ],
     restorePlaybook: [
@@ -1763,6 +1764,104 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     decidedOn: '2026-12-03',
     version: '2026-12-03c',
     commitShaOrTag: '3e1f8f6d',
+    status: 'active',
+  },
+  {
+    id: 'PRM-035',
+    promptFile: 'prompts/master_system_prompt.md',
+    title: 'The Master Prompt Points Its Logging Rules At The Decision Ledger',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-04',
+    intent:
+      '§1 still told every model to log work in `src/domain/improvements/` and gave the boot lock a registry path that no longer owns it. The improvement ledger retired into `docs/decisions/decisions.json`, so the binding prompt was naming a folder that no longer exists and a gate (`verify:improvements`) that is now an alias.',
+    changeSummary:
+      'The Boot-Entry Lock bullet now names `src/domain/bootEntryLocks.ts`, and the two logging bullets became one Decision Ledger rule plus one Triage rule: record a settled cross-cutting choice as a `soft`, `rule` or `gated` row in `docs/decisions/decisions.json` gated by `npm run verify:decisions`, ask the owner when it is unclear, never log routine steps or fixes, and keep every deliberate `/prompts/` revision in `src/domain/promptRegistry.ts` so `PROMPT_CHANGES.md` stays the prompt ledger. Owner-authorized edit: §1 lines 40, 44 and 46 only.',
+    trackedFiles: [
+      'prompts/master_system_prompt.md',
+      'src/domain/promptRegistry.ts',
+      'PROMPT_CHANGES.md',
+      'docs/decisions/decisions.json',
+    ],
+    invariants: [
+      {
+        filePath: 'prompts/master_system_prompt.md',
+        requiredSubstrings: [
+          'src/domain/bootEntryLocks.ts',
+          'docs/decisions/decisions.json',
+          'npm run verify:decisions',
+          'src/domain/promptRegistry.ts',
+          'PROMPT_CHANGES.md',
+        ],
+        rationale:
+          'These five strings are the whole point of the revision: the boot lock path, the ledger that replaced the improvement log, the gate that reads it, and the prompt ledger that still logs prompt edits.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the two §1 logging bullets from this entry: the Decision Ledger rule and the Triage rule, plus the `src/domain/bootEntryLocks.ts` path in the Boot-Entry Lock bullet — and change nothing else in that protected file.',
+      'Run `npm run regen:ledgers`, `npm run verify:prompts` and `npm run verify:decisions` after any edit here.',
+    ],
+    decidedOn: '2026-12-04',
+    version: '2026-12-04a',
+    commitShaOrTag: 'working-tree',
+    status: 'active',
+  },
+  {
+    id: 'PRM-036',
+    promptFile: 'prompts/start_new_backlog_prompt.md',
+    title: 'The Start-Backlog Prompt Logs Decisions Instead Of Improvement Entries',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-04',
+    intent:
+      'The prompt told the owner to log a significant change as an entry under `src/domain/improvements/` and then run `regen:ledgers` and `verify:improvements`, all of which the decisions-ledger retirement removed.',
+    changeSummary:
+      'That instruction now records a settled cross-cutting choice as a `soft`, `rule` or `gated` row in `docs/decisions/decisions.json` and runs `npm run verify:decisions`, and says the prompt ledger `PROMPT_CHANGES.md` is generated from `src/domain/promptRegistry.ts`. Nothing else in the prompt changed.',
+    trackedFiles: ['prompts/start_new_backlog_prompt.md', 'docs/decisions/decisions.json', 'PROMPT_CHANGES.md'],
+    invariants: [
+      {
+        filePath: 'prompts/start_new_backlog_prompt.md',
+        requiredSubstrings: ['docs/decisions/decisions.json', 'npm run verify:decisions', 'src/domain/promptRegistry.ts'],
+        rationale:
+          'The logging line is the only part of this prompt the retirement touched, so those three strings are what keeps it from reverting to the deleted registry.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the one logging line from this entry; leave the rest of the prompt alone.',
+      'Run `npm run regen:ledgers` and `npm run verify:prompts` after any edit.',
+    ],
+    decidedOn: '2026-12-04',
+    version: '2026-12-04a',
+    commitShaOrTag: 'working-tree',
+    status: 'active',
+  },
+  {
+    id: 'PRM-037',
+    promptFile: 'prompts/resume_backlog_plan_prompt.md',
+    title: 'The Resume-Backlog Prompt Logs Decisions Instead Of Improvement Entries',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-04',
+    intent:
+      'The resume prompt carried the same dead instruction to write an improvement entry and run `regen:ledgers` plus `verify:improvements`, which the decisions-ledger retirement replaced.',
+    changeSummary:
+      'That instruction now records a settled cross-cutting choice as a `soft`, `rule` or `gated` row in `docs/decisions/decisions.json` and runs `npm run verify:decisions`, and names `src/domain/promptRegistry.ts` as the source of the generated `PROMPT_CHANGES.md`. Nothing else in the prompt changed.',
+    trackedFiles: ['prompts/resume_backlog_plan_prompt.md', 'docs/decisions/decisions.json', 'PROMPT_CHANGES.md'],
+    invariants: [
+      {
+        filePath: 'prompts/resume_backlog_plan_prompt.md',
+        requiredSubstrings: ['docs/decisions/decisions.json', 'npm run verify:decisions', 'src/domain/promptRegistry.ts'],
+        rationale:
+          'Same single logging line as PRM-036: those three strings are the whole revision, and a revert would send the next run back to the deleted registry.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the one logging line from this entry; leave the rest of the prompt alone.',
+      'Run `npm run regen:ledgers` and `npm run verify:prompts` after any edit.',
+    ],
+    decidedOn: '2026-12-04',
+    version: '2026-12-04a',
+    commitShaOrTag: 'working-tree',
     status: 'active',
   },
 ];

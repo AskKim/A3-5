@@ -39,12 +39,6 @@ import {
   ImageOptimizationPresetId,
 } from '../domain/imageOptimizationSpec';
 import type { PhotoStorageFootprintReport } from '../domain/photoMaintenance';
-import type {
-  ImprovementCategory,
-  ImprovementEntry,
-  ImprovementProseMap,
-  ImprovementRelease,
-} from '../domain/improvementRegistry';
 import { WorkspaceSnapshot } from '../domain/models';
 import {
   buildErrorLogsJson,
@@ -92,7 +86,6 @@ import { DiagnosticsLogViewer } from './diagnostics/DiagnosticsLogViewer';
 import { DiagnosticsPhotoPrunerCard } from './diagnostics/DiagnosticsPhotoPrunerCard';
 import { DiagnosticsDatabaseHealthCard } from './diagnostics/DiagnosticsDatabaseHealthCard';
 import { DiagnosticsCacheRecoveryCard } from './diagnostics/DiagnosticsCacheRecoveryCard';
-import { DiagnosticsImprovementsLogCard } from './diagnostics/DiagnosticsImprovementsLogCard';
 
 export type { DiagnosticsAndSupportPanelProps };
 
@@ -186,12 +179,6 @@ export function DiagnosticsAndSupportPanel(props: DiagnosticsAndSupportPanelProp
               <DiagnosticsPhotoPrunerCard {...bindings} />
               <DiagnosticsDatabaseHealthCard {...bindings} />
               <DiagnosticsCacheRecoveryCard {...bindings} />
-            </>
-          )}
-
-          {showLogsSections && (
-            <>
-              <DiagnosticsImprovementsLogCard {...bindings} />
             </>
           )}
         </>

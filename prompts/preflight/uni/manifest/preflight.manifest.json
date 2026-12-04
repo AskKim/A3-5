@@ -347,9 +347,7 @@
     "staleDays": 30,
     "excludedGates": {
       "handoff:list": "Helper that prints plans and their blockers; no step runs it, and no gate depends on it.",
-      "improvements:id": "Id-claim helper run before writing an entry, not a verification gate.",
       "indexnow": "Manual sitemap submission after a deploy; explicitly not a gate in scripts/README.md.",
-      "regen:entries": "Ledger renderer used by regen:ledgers and the entries index; it writes, it does not verify.",
       "relock:boot": "Boot-lock pinning tool, run only after a sanctioned boot-entry edit.",
       "sites:stage": "Build staging for the Sites upload, not a check.",
       "verify:build": "Aggregate of build, verify:chunks, verify:hidden-omission and verify:reflow-browser; the steps run those parts directly.",

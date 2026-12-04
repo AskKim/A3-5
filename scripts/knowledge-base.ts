@@ -335,7 +335,7 @@ function generatedScripts(): string {
   const names = Object.keys(pkg.scripts);
   const families: { title: string; test: (name: string) => boolean }[] = [
     { title: 'Verification gates', test: (name) => /^(verify|audit):/.test(name) },
-    { title: 'Generators and registries', test: (name) => /^(regen|list|knowledge|improvements|relock|sites):/.test(name) },
+    { title: 'Generators and registries', test: (name) => /^(regen|list|knowledge|relock|sites):/.test(name) },
     { title: 'Plans, handoffs and release context', test: (name) => /^(plans|handoff|pre-merge|preflight|rules)/.test(name) },
     { title: 'App lifecycle', test: (name) => /^(dev|build|preview|clean|lint|test|prepare|indexnow|human-ack)$/.test(name) },
     { title: 'Coverage shards', test: (name) => /^coverage:/.test(name) },
@@ -383,20 +383,20 @@ function generatedGates(): string {
 }
 
 function generatedLedgerRecent(): string {
-  const ledger = readIfExists('IMPROVEMENTS.md');
-  const headings = [...ledger.matchAll(/^## (\d{4}-\d{2}-\d{2}) — (.+)$/gm)].map((match) => ({
-    date: match[1],
-    title: match[2].trim(),
-  }));
-  const recent = headings.slice(-12).reverse();
+  const decisions = loadDecisions();
+  const recent = decisions
+    .slice()
+    .sort((left, right) => left.decidedOn.localeCompare(right.decidedOn))
+    .slice(-12)
+    .reverse();
   return [
-    `The registry holds ${countEntries()} entries and renders ${headings.length} contract-shaped, dated ledger entries plus the legacy \`### IMP-0NN\` blocks. The newest twelve dated entries:`,
+    `\`docs/decisions/decisions.json\` holds ${decisions.length} settled decisions, each a \`soft\`, \`rule\` or \`gated\` row; a \`gated\` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:`,
     '',
-    '| Date | Entry |',
+    '| Date | Decision |',
     '| --- | --- |',
-    ...recent.map((entry) => `| ${entry.date} | ${escapeCell(entry.title)} |`),
+    ...recent.map((entry) => `| ${entry.decidedOn} | ${escapeCell(entry.decision)} |`),
     '',
-    'A full list is `IMPROVEMENTS.md`; read it through `npm run verify:improvements` or by grepping `src/domain/improvements/`, not by loading the whole ledger.',
+    'A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.',
   ].join('\n');
 }
 
@@ -426,10 +426,33 @@ function generatedModuleSplit(): string {
   ].join('\n');
 }
 
+interface DecisionRow {
+  id: string;
+  decidedOn: string;
+  decision: string;
+}
+
+/** The settled decisions, read from the checked-in ledger; a broken file renders as empty. */
+function loadDecisions(): DecisionRow[] {
+  try {
+    const parsed = JSON.parse(readIfExists('docs/decisions/decisions.json')) as { decisions?: DecisionRow[] };
+    return Array.isArray(parsed.decisions)
+      ? parsed.decisions.filter(
+          (row) =>
+            typeof row?.decidedOn === 'string' &&
+            typeof row?.decision === 'string' &&
+            typeof row?.id === 'string'
+        )
+      : [];
+  } catch {
+    // A checked-in JSON file: a parse failure must not stop the knowledge render, and
+    // `npm run verify:decisions` is the gate that reports it.
+    return [];
+  }
+}
+
 function countEntries(): number {
-  const dir = path.join(ROOT, 'src/domain/improvements/entries');
-  if (!fs.existsSync(dir)) return 0;
-  return fs.readdirSync(dir).filter((file) => /^imp-\d+\.ts$/.test(file)).length;
+  return loadDecisions().length;
 }
 
 const GENERATORS: Readonly<Record<string, () => string>> = {
@@ -496,7 +519,7 @@ function render(): string {
     '',
     `This is the single map of the repository at version \`${pkg.version}\`: what the product is, how every layer works, which dependencies it carries, how the offline build and the native shells are produced, which invariants the gates defend, and which bugs taught those lessons. It is written for two readers at once — a person new to the project and an assistant about to change it — and every chapter therefore opens with a plain-English half before the technical half.`,
     '',
-    'Read it top to bottom once; afterwards use the table of contents and the generated tables as the index. Nothing here replaces the binding rule files (`AGENTS.md`, `prompts/master_system_prompt.md`, `GEMINI.md`), the folder READMEs, `MODULES.md` (every source file, classified) or `IMPROVEMENTS.md` (every logged change). It is the explanation those documents assume you already have.',
+    'Read it top to bottom once; afterwards use the table of contents and the generated tables as the index. Nothing here replaces the binding rule files (`AGENTS.md`, `prompts/master_system_prompt.md`, `GEMINI.md`), the folder READMEs, `MODULES.md` (every source file, classified) or `docs/decisions/decisions.json` (every settled decision). It is the explanation those documents assume you already have.',
     '',
     '## Contents',
     '',
@@ -556,7 +579,7 @@ function main(): void {
   if (writeMode) {
     fs.writeFileSync(OUTPUT, output, 'utf8');
     console.log(
-      `[knowledge-base] Wrote KNOWLEDGE_BASE.md (${output.split('\n').length} lines, ${CHAPTERS.length} chapters, ${countEntries()} registry entries).`
+      `[knowledge-base] Wrote KNOWLEDGE_BASE.md (${output.split('\n').length} lines, ${CHAPTERS.length} chapters, ${countEntries()} decisions).`
     );
     return;
   }
@@ -574,7 +597,7 @@ function main(): void {
   }
 
   console.log(
-    `[knowledge-base] PASS — ${CHAPTERS.length} chapters, ${Object.keys(pkg.dependencies ?? {}).length + Object.keys(pkg.devDependencies ?? {}).length} dependencies, ${routeRows().length} routes and ${countEntries()} registry entries rendered and synced.`
+    `[knowledge-base] PASS — ${CHAPTERS.length} chapters, ${Object.keys(pkg.dependencies ?? {}).length + Object.keys(pkg.devDependencies ?? {}).length} dependencies, ${routeRows().length} routes and ${countEntries()} decisions rendered and synced.`
   );
 }
 

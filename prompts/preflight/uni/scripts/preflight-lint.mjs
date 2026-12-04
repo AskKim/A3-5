@@ -472,7 +472,7 @@ if (existsSync(triagePath) && statSync(triagePath).size <= MAX_FILE_SIZE) {
   }
 }
 const GATE_LIKE =
-  /^(?:verify:|audit:docs$|preflight:(?:lint|gen)$|rules:load$|handoff:(?:sync|list)$|pre-merge:check$|plans:claim$|human-ack$|improvements:id$|relock:boot$|regen:(?:ledgers|entries)$|sites:stage$|indexnow$)/;
+  /^(?:verify:|audit:docs$|preflight:(?:lint|gen)$|rules:load$|handoff:(?:sync|list)$|pre-merge:check$|plans:claim$|human-ack$|relock:boot$|regen:ledgers$|sites:stage$|indexnow$)/;
 const reachableGates = new Set();
 const addGate = (name) => {
   if (reachableGates.has(name) || typeof pkgScripts[name] !== 'string') return;

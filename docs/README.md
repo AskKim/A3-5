@@ -22,7 +22,7 @@ an agent should read before changing code. Follow the one link you need rather t
 | [`../AGENTS.md`](../AGENTS.md) | Binding rules for every assistant, including the full-sweep routine and the receipts report. |
 | [`AGENT_READING_MAP.md`](./agent/AGENT_READING_MAP.md) | What an assistant should read on a coding task, in what order, what to skip, and where each rule lives. |
 | [`LANDING_WINDOW.md`](./agent/LANDING_WINDOW.md) | Why a push lands only when `origin/main` is still the tip the gates ran against, and what a refusal means. |
-| [`PLAN_LIFECYCLE.md`](./agent/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and the improvement-claim pair. |
+| [`PLAN_LIFECYCLE.md`](./agent/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and reconcile. |
 | [`HANDOFF_PROTOCOL.md`](./agent/HANDOFF_PROTOCOL.md) | The startup `PLANS:` check, handoff YAML schema, registry milestone, resume and clear rules. |
 | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/LIVE_HOSTING_AND_TOPOLOGY.md) | Branch topology, the live-hosting lock and how to report a blocked check. |
 | [`BROWSER_GATES_ROOTLESS.md`](./agent/BROWSER_GATES_ROOTLESS.md) | The per-session workaround that lets `verify:reflow-browser` run on a host without root: apt fetches the browser's libraries into a scratch folder instead of installing them system-wide. |
@@ -157,12 +157,13 @@ render is stale.
 | File | Regenerate with |
 | --- | --- |
 | `../MODULES.md` | `npx tsx scripts/list-modules.ts --write` |
-| `../IMPROVEMENTS.md`, `../PROMPT_CHANGES.md` | `npm run regen:ledgers` |
+| `../PROMPT_CHANGES.md` | `npm run regen:ledgers` |
 | `../dist/robots.txt`, `../dist/sitemap.xml` | `npm run build` (values come from `package.json#homepage`) |
 
-`npm run verify` re-renders the ledgers from their registries and reports every line that drifts, so a
-hand edit cannot survive a gate run. Log work by adding a registry entry instead — see
-`src/domain/improvements/README.md` and `src/domain/promptsCatalog.ts`.
+`npm run verify` re-renders the prompt ledger from its registry and reports every line that drifts, so
+a hand edit cannot survive a gate run. Log a prompt revision in `src/domain/promptRegistry.ts` (see
+`src/domain/promptsCatalog.ts`); an app-wide decision goes in
+[`decisions/decisions.json`](./decisions/decisions.json), gated by `npm run verify:decisions`.
 
 ## Operator pages shown in Admin
 
@@ -195,10 +196,6 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/domain/README.md`](../src/domain/README.md) — the livestock and pedigree domain.
 - [`../src/domain/importers/README.md`](../src/domain/importers/README.md) — import formats and their registry.
 - [`../src/domain/exporters/README.md`](../src/domain/exporters/README.md) — export formats and their registry.
-- [`../src/domain/improvements/README.md`](../src/domain/improvements/README.md) — the improvement registry behind `IMPROVEMENTS.md`.
-- [`../src/domain/improvements/entries/README.md`](../src/domain/improvements/entries/README.md) — the one-file-per-entry registry, and how to reserve an id.
-- [`../src/domain/improvements/prose/README.md`](../src/domain/improvements/prose/README.md) — the per-entry prose modules, kept out of the data chunk and loaded lazily.
-- [`../src/domain/improvements/claims/README.md`](../src/domain/improvements/claims/README.md) — the id claims those entries are written against.
 - [`../src/engine/README.md`](../src/engine/README.md) — content-agnostic engine rules and map.
 - [`../src/features/README.md`](../src/features/README.md) — reusable feature modules.
 - [`../src/hooks/README.md`](../src/hooks/README.md) — the workspace store and its actions.

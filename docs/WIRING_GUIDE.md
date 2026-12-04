@@ -41,7 +41,7 @@ ones that fail when the seam is broken.
 | Storage adapter choice | `src/storage/webSqliteAdapter.ts`, `src/storage/sqliteIdbPersistence.ts`, `src/native/pedigreeBridge.ts`, `src/app/pedigreeAppWiring.ts` | § 2 | `verify:layers`, `npm test -- src/storage` |
 | Native bridge | `src/native/pedigreeBridge.ts`, `src/app/pedigreeAppWiring.ts`, `src/app/PlatformBridgeContext.tsx` | § 3 | `verify:android`, `verify:layers` |
 | Routes and module hiding | `src/components/routes/index.tsx`, `src/app/moduleHiderIds.ts`, `src/app/moduleSharedCode.ts`, `scripts/vite-plugin-omit-hidden-screens.ts` | § 4 | `verify:module-hidability`, `verify:hidden-omission` |
-| Improvement registry | `src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/`, `prose/`, `rationales.ts`, `claims/` | § 5 | `verify:entries`, `verify:improvements` |
+| Decision ledger | `docs/decisions/decisions.json`, `scripts/verify-decisions.ts` | § 5 | `verify:decisions` |
 | Service worker / PWA | `vite.config.ts`, `src/sw.ts`, `src/storage/pwaUpdateManager.ts` | § 6 | `verify:chunks`, `verify:hidden-omission` |
 | Prompts manifest | `prompts/**`, `src/domain/promptRegistry.ts`, the Prompts screen | § 7 | `verify:prompts`, `audit:docs` |
 | Importer / exporter registry | `src/domain/importers/registry.ts`, `src/domain/exporters/registry.ts`, `src/app/moduleHiderIds.ts` | § 8 | `verify:module-hidability`, `verify:layers` |
@@ -116,13 +116,12 @@ and `verify:hidden-omission` runs after `npm run build` to prove the omission he
 
 ### 5. Improvement registry
 
-`src/domain/improvementRegistry.ts` assembles `entries/imp-<NNN>.ts` (one entry per file), the lazy
-`prose/` and `rationales.ts`, the `claims/` pair and the boot lock, then renders `IMPROVEMENTS.md`. The
-order is: claim the id and push the claim, write the entry with that token, `npm run regen:entries`,
-`npm run regen:ledgers`, `npm run verify:improvements`. Each invariant needs a rationale key
-`${entryId}#${filePath}#${ordinalForThatFile}` — inline rationale bytes are capped at 0. The full
-procedure is [`src/domain/improvements/README.md`](../src/domain/improvements/README.md); the generated
-file rules are [`docs/AGENT_RULES_GENERATED_FILES.md`](./AGENT_RULES_GENERATED_FILES.md).
+`docs/decisions/decisions.json` holds the settled cross-cutting decisions as `soft`, `rule` and `gated`
+rows, and `scripts/verify-decisions.ts` proves every `rule`/`gated` row still holds on disk; the file is
+excluded from the build, so it costs the bundle nothing. Prompt revisions live in
+`src/domain/promptRegistry.ts` and are rendered into `PROMPT_CHANGES.md` by `npm run regen:ledgers`.
+Run `npm run verify:decisions` after an edit. The generated file rules are
+[`docs/AGENT_RULES_GENERATED_FILES.md`](./AGENT_RULES_GENERATED_FILES.md).
 
 ### 6. Service worker and PWA
 

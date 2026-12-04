@@ -562,9 +562,6 @@ export default defineConfig(() => {
           rollupFormat: 'iife',
           globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}'],
           // Install-UI screenshots are shipped but never fetched by the app, so they are not precached.
-          // The diagnostics ledger is excluded on purpose: it is ~700 KiB of prose that only the
-          // developer panel reads, and it is fetched and cached on first online open instead
-          // (`src/sw.ts` routes it CacheFirst). Owner decision 2026-11-29, reversing IMP-088.
           globIgnores: [
             'screenshots/**',
             'social-card.png',
@@ -576,9 +573,6 @@ export default defineConfig(() => {
             // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
             // every visitor download a feature most never open.
             'ocr/**',
-            '**/improvement-registry-*.js',
-            '**/rationales-*.js',
-            '**/ledger-prose-*.js',
           ],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         },
@@ -848,63 +842,6 @@ export default defineConfig(() => {
                 test: /(?:^|[\\/])prompts[\\/].*\.md(?:\?|$)/,
                 includeDependenciesRecursively: false,
                 priority: 14,
-              },
-              {
-                // Every entry part is its own lazily-loaded chunk: the ledger's prose grows with
-                // each registry entry, and one shared chunk put all of that growth on the largest
-                // chunk, forcing a budget raise per entry. Parts import only `types`, which is
-                // erased, so a part chunk cannot form a runtime cycle.
-                name: 'improvement-registry-part-01',
-                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-01\.ts$/,
-                includeDependenciesRecursively: false,
-                priority: 14,
-              },
-              {
-                name: 'improvement-registry-part-02',
-                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-02\.ts$/,
-                includeDependenciesRecursively: false,
-                priority: 14,
-              },
-              {
-                name: 'improvement-registry-part-03',
-                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-03\.ts$/,
-                includeDependenciesRecursively: false,
-                priority: 14,
-              },
-              {
-                name: 'improvement-registry-part-04',
-                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-04\.ts$/,
-                includeDependenciesRecursively: false,
-                priority: 14,
-              },
-              {
-                name: 'improvement-registry-part-05',
-                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]registry-part-05\.ts$/,
-                includeDependenciesRecursively: false,
-                priority: 14,
-              },
-              {
-                // `summary`, `userIntent` and `restorePlaybook` for the per-file entries, in one
-                // lazily-imported chunk (IMP-373). Named `ledger-prose` on purpose: the
-                // `dataChunks` budget matches by name prefix, so a name starting with
-                // `improvement-registry` would count this prose against the registry ceiling that
-                // the split exists to keep flat. The chunk is precache-ignored like `rationales`.
-                name: 'ledger-prose',
-                test: /[\\/]src[\\/]domain[\\/]improvements[\\/]prose[\\/]/,
-                includeDependenciesRecursively: false,
-                priority: 14,
-              },
-              {
-                // The facade, its types, `ledgerContract` and the per-entry modules in
-                // `improvements/entries/` stay together: splitting the facade itself produced a
-                // chunk pair that threw "not iterable" at init, and letting the entries fall out
-                // as an unmatched dependency cost a new chunk plus a precache entry for three
-                // small files (IMP-300). The five part chunks hang off this one as ordinary static
-                // imports. Rationale prose stays in its own lazily-imported chunk on purpose.
-                name: 'improvement-registry',
-                test: /[\\/]src[\\/]domain[\\/](improvementRegistry\.ts$|improvements[\\/](?:types|topics)\.ts$|improvements[\\/]entries[\\/]|ledgerContract\.ts$)/,
-                includeDependenciesRecursively: false,
-                priority: 10,
               },
             ],
           },

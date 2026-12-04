@@ -1,9 +1,0 @@
-{
-  "id": "IMP-395",
-  "token": "70a0802d-48fc-462e-ac07-9d71e8b1ad5e",
-  "branch": "freebuff/94fa244764885bf2976dbb6c",
-  "claimedAt": "2026-12-01T16:31:33.128Z",
-  "baseRef": "origin/main",
-  "baseSha": "a0571de760e059cc26e53470d4ab2d18eef6050e",
-  "note": "Aligned to the entry that landed; the earlier claim belonged to a concurrent branch that did not write this entry."
-}

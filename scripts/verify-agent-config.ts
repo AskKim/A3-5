@@ -167,8 +167,8 @@ const INVARIANTS: readonly Invariant[] = [
   },
   {
     id: 'logging',
-    label: 'Logging destination',
-    needles: ['src/domain/improvements/'],
+    label: 'Decision-ledger destination',
+    needles: ['docs/decisions/decisions.json'],
   },
   {
     id: 'live-hosting',
@@ -349,8 +349,8 @@ const STALE: readonly { pattern: RegExp; why: string }[] = [
     why: 'retired startup protocol; `held=` in the `PLANS:` line replaces it',
   },
   {
-    pattern: /improvementRegistry\.ts`?\s*(?:and|&|\+)\s*`?IMPROVEMENTS\.md/,
-    why: 'logging moved to `src/domain/improvements/`; the ledger is generated, never hand-edited',
+    pattern: /IMPROVEMENTS\.md|src\/domain\/improvements\//,
+    why: 'the improvement ledger retired into `docs/decisions/decisions.json` (`verify:decisions`); only `PROMPT_CHANGES.md` is still generated',
   },
   {
     pattern: /Prepare the gate row and hand off/,
