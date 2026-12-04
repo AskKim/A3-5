@@ -33,6 +33,7 @@ import { REGISTRY_PART_01 } from './improvements/registry-part-01';
 import { REGISTRY_PART_02 } from './improvements/registry-part-02';
 import { REGISTRY_PART_03 } from './improvements/registry-part-03';
 import { REGISTRY_PART_04 } from './improvements/registry-part-04';
+import { BOOT_ENTRY_LOCK_CHECKSUMS as BOOT_ENTRY_LOCKS } from './bootEntryLocks';
 
 import type {
   ImprovementCategory,
@@ -305,13 +306,11 @@ export function nextFreeImprovementId(ids: Iterable<string>): string {
 }
 
 /**
- * Immutable SHA-256 baseline checksums for boot/entry files locked during the modularity baseline pass
- * to prevent accidental boot/initialization regressions during modular extraction.
+ * The boot/entry SHA-256 lock. The hashes live in `src/domain/bootEntryLocks.ts` — the rows there are
+ * `'src/main.tsx': '…'`, `'src/App.tsx': '…'` and `'index.html': '…'` — and this const is a temporary
+ * re-export so the registry's consumers keep working until the registry retires.
  */
-export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
-  'src/main.tsx': 'b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc',
-  'src/App.tsx': '8a1c4905c58b4a983c8be586e795e73653b302bbb483e9c8e911c11500a943b1',
-  'index.html': 'f9fc6c707663f77b596eb662622991595ae10265cf658ea39be90b1259d4179a',};
+export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = BOOT_ENTRY_LOCKS;
 
 /**
  * Evaluates all `IMPROVEMENTS_REGISTRY` code invariants against an in-memory map of file contents.

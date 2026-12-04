@@ -100,6 +100,11 @@ render is stale.
   — the old names are retired outright: no compatibility readers, no copy migration.
 - [`decisions/0004-defer-history-rewrite.md`](./decisions/0004-defer-history-rewrite.md) — the
   historical spelling stays in git history; deferred indefinitely, for stated reasons.
+- [`decisions/decisions.json`](./decisions/decisions.json) — the decision ledger: every settled
+  cross-cutting choice as a `soft`, `rule` or `gated` row, seeded from the four ADRs above plus the
+  repo-wide boundaries. `gated` rows name the npm gate that fails when the decision is undone, and
+  `npm run verify:decisions` checks the whole file (schema, ids, dates, `supersededBy`, paths, gates
+  and the on-disk invariants). Build-excluded: only `tsx` reads it.
 
 ### Sample pages
 

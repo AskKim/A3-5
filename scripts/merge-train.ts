@@ -423,25 +423,30 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         continue;
       }
 
-      const regRes = runCmd(
-        'npx',
-        ['tsx', 'scripts/registry-entries.ts', '--fix-ids', '--auto-claim'],
-        cwd,
-        { MERGE_TRAIN: '1' }
-      );
-      if (regRes.status !== 0) {
-        gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
-        gitOrThrow(cwd, ['clean', '-fd']);
-        processed.push(
-          await quarantineBranch(
-            cwd,
-            branch,
-            incomingSha,
-            `registry-entries failed: ${(regRes.stderr || regRes.stdout).trim()}`,
-            setStatus
-          )
+      // `scripts/registry-entries.ts` is optional: the decisions-ledger cutover deletes it, and a
+      // branch queued after that must not be quarantined for the file being gone — the same guard
+      // `post-git-merge.sh` already gets below.
+      if (fs.existsSync(path.join(cwd, 'scripts', 'registry-entries.ts'))) {
+        const regRes = runCmd(
+          'npx',
+          ['tsx', 'scripts/registry-entries.ts', '--fix-ids', '--auto-claim'],
+          cwd,
+          { MERGE_TRAIN: '1' }
         );
-        continue;
+        if (regRes.status !== 0) {
+          gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
+          gitOrThrow(cwd, ['clean', '-fd']);
+          processed.push(
+            await quarantineBranch(
+              cwd,
+              branch,
+              incomingSha,
+              `registry-entries failed: ${(regRes.stderr || regRes.stdout).trim()}`,
+              setStatus
+            )
+          );
+          continue;
+        }
       }
 
       if (fs.existsSync(path.join(cwd, 'scripts', 'post-git-merge.sh'))) {

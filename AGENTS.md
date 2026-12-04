@@ -28,6 +28,10 @@ Import with no feature edits: read `prompts/master_system_prompt.md` first, then
 - **Plan File Deletion:** A finished `handoff-*`/`plan-*` file in `docs/plans/` is deleted in the run that finishes it, and one found already finished at startup is deleted then — never carried forward as a standing notice. Keep a finished file only when the owner explicitly says to.
 - **Handoff Slice Sizing:** a handoff/plan holds the fewest steps that still fit one run on the smallest common agent platform (five-minute shell, one context window) — one checkpoint per slice; record any remainder in its own row.
 - **Token Discipline & Terse Execution:** Prioritize direct tool execution over conversational prose. Do not output verbose preambles, apologies, or speculative commentary.
+- **Decision Triage (Ask, Then Log):** when work settles a choice that shapes ongoing or future work
+  — a boundary, a gate, a routing rule, a deploy path — ask the owner once whether to log it in
+  `docs/decisions/decisions.json` as `soft`, `rule` or `gated`. Never log routine steps, bug fixes or
+  refactor diary; `npm run verify:decisions` gates the file.
 
 ---
 

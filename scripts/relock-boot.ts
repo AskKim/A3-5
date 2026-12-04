@@ -7,7 +7,7 @@
  * SHA-256, and with `--write` pins the new hash in `BOOT_ENTRY_LOCK_CHECKSUMS` and in the inventory.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Boot-lock relock tool. `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/improvementRegistry.ts` is
+ * Boot-lock relock tool. `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/bootEntryLocks.ts` is
  * enforced by `src/domain/__tests__/modularLayerArchitecture.test.ts`, but nothing computed the
  * replacement hash: every sanctioned boot edit meant reading the file, hashing it by hand and
  * retyping 64 hex characters in two places. A wrong paste is indistinguishable from a real drift
@@ -20,10 +20,10 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { BOOT_ENTRY_LOCK_CHECKSUMS } from '../src/domain/improvementRegistry';
+import { BOOT_ENTRY_LOCK_CHECKSUMS } from '../src/domain/bootEntryLocks';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const REGISTRY_PATH = path.join(ROOT, 'src/domain/improvementRegistry.ts');
+const LOCKS_PATH = path.join(ROOT, 'src/domain/bootEntryLocks.ts');
 const INVENTORY_PATH = path.join(ROOT, 'EXTRACTION_INVENTORY.md');
 const WRITE = process.argv.includes('--write');
 
@@ -95,17 +95,17 @@ if (!WRITE) {
   process.exit(1);
 }
 
-let registryText = fs.readFileSync(REGISTRY_PATH, 'utf8');
+let registryText = fs.readFileSync(LOCKS_PATH, 'utf8');
 for (const row of changed) {
   const from = `'${row.relPath}': '${row.registered}'`;
   const to = `'${row.relPath}': '${row.actual}'`;
   if (!registryText.includes(from)) {
-    console.error(`[relock:boot] FAIL — could not find the entry ${from} in ${REGISTRY_PATH}`);
+    console.error(`[relock:boot] FAIL — could not find the entry ${from} in ${LOCKS_PATH}`);
     process.exit(1);
   }
   registryText = registryText.replace(from, to);
 }
-fs.writeFileSync(REGISTRY_PATH, registryText, 'utf8');
+fs.writeFileSync(LOCKS_PATH, registryText, 'utf8');
 
 if (inventoryText !== null && inventoryStale.length > 0) {
   let nextInventory = inventoryText;

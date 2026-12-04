@@ -51,7 +51,7 @@ import {
   wrapPedigreeEncryptedZip,
 } from '@app/pedigreeAppWiring';
 import { ENCRYPTED_ENVELOPE_FORMAT } from '../encryptedExport';
-import { BOOT_ENTRY_LOCK_CHECKSUMS } from '../improvementRegistry';
+import { BOOT_ENTRY_LOCK_CHECKSUMS } from '../bootEntryLocks';
 
 const ROOT_DIR = process.cwd();
 
