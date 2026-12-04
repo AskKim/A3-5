@@ -7,7 +7,7 @@
 # WHY THIS EXISTS:
 #   AskKim/Pedigree has ~2,950 files, which hits AI Studio's 1,000-file import limit.
 #   This workflow makes a slim copy (~700 files) on a branch called `ai-studio-slim`
-#   by removing docs, scripts, tests, and collapsing `src/domain/improvements/`.
+#   by removing docs, scripts and tests.
 #   Your real `main` and `release` branches are NEVER touched.
 #
 # HOW TO RUN IT ON GITHUB (takes ~1-2 minutes):
@@ -72,7 +72,7 @@ jobs:
             exit 1
           fi
 
-      - name: Strip non-runtime files and collapse improvements/
+      - name: Strip non-runtime files
         env:
           SOURCE_SHA: ${{ github.sha }}
           SOURCE_REF: ${{ github.ref_name }}
@@ -98,28 +98,6 @@ jobs:
           # Remove all test directories and test/spec files
           find src -type d -name '__tests__' -prune -exec rm -rf {} +
           find src -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' \) -delete
-
-          # Collapse src/domain/improvements/ (1,379 files -> 9 files) without breaking tsc/vite
-          rm -rf \
-            src/domain/improvements/claims \
-            src/domain/improvements/entries \
-            src/domain/improvements/prose \
-            src/domain/improvements/README.md \
-            src/domain/improvements/budget.json \
-            src/domain/improvements/granularity.ts \
-            src/domain/improvements/registryBudget.ts
-
-          mkdir -p src/domain/improvements/entries src/domain/improvements/prose
-
-          cat <<'EOF' > src/domain/improvements/entries/index.ts
-          import type { ImprovementEntry } from '../types';
-          export const NEW_ENTRIES: ImprovementEntry[] = [];
-          EOF
-
-          cat <<'EOF' > src/domain/improvements/prose/index.ts
-          import type { ImprovementProseMap } from '../types';
-          export const IMPROVEMENTS_PROSE: ImprovementProseMap = {};
-          EOF
 
           # Record metadata so sync-back knows the exact source commit
           FILE_COUNT=$(find . -maxdepth 10 -not -path './.git/*' -not -path './.git' -not -type d | wc -l | tr -d ' ')
