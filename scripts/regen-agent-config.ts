@@ -116,6 +116,7 @@ const readText = (root: string, rel: string): string | undefined => {
   try {
     return fs.readFileSync(path.join(root, rel), 'utf8');
   } catch {
+    // Missing or unreadable source/target file is handled as undefined by callers (renderAll / driftedFiles).
     return undefined;
   }
 };
