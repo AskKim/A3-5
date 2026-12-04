@@ -5,9 +5,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-This repository states the same rules in ten places, because ten different assistant tools each look
-for their own file. This page is the survey of those ten: what each tool actually loads, the size limit
-it enforces, and what happens when a rule file is too big — which is "nothing visible". No platform
+This repository states the same rules in ten full copies, because ten different assistant tools each
+look for their own file, plus four path-scoped rule files that carry one directory's subset. This page
+is the survey of all fourteen: what each tool actually loads, the size limit it enforces, and what
+happens when a rule file is too big — which is "nothing visible". No platform
 rejects an oversized file. It truncates it or drops the tail, the assistant reads a shorter rule set,
 and the only symptom is an assistant that did not follow a rule.
 
@@ -38,13 +39,14 @@ about 21,800 bytes and lower the gate budget to 24,000; then stub the unused car
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Provenance.** Measured on `45b81b2c` (2026-12-03) with `wc -c` on the tracked carriers, and from
-vendor documentation read without logging into any product. Anything not stated on a vendor page is
+**Provenance.** Measured on `45b81b2c` (2026-12-03) and re-measured on `8fd56121` (2026-12-04) with
+`wc -c` on the tracked rule files — the full copies have not moved since — and from vendor documentation
+read without logging into any product. Anything not stated on a vendor page is
 marked *unverified*. Sizes and caps move; re-measure before quoting a number from this page.
 
 ### The carriers, measured
 
-Ten files, **103,532 bytes** in total:
+Ten full copies, **103,532 bytes** in total:
 
 | Carrier | Bytes | Read by |
 | --- | --- | --- |
@@ -58,6 +60,22 @@ Ten files, **103,532 bytes** in total:
 | `.clinerules` | 5,351 | Cline |
 | `.cursor/rules/project.mdc` | 4,906 | Cursor |
 | `.windsurfrules` | 4,755 | Devin Desktop (ex-Windsurf), Cline auto-detect |
+
+Four more files are path-scoped: each carries one directory's rules rather than the whole set, so they
+are not copies and are counted apart. **4,826 bytes**, which makes **108,358 bytes across fourteen
+instruction files** in the tree:
+
+| Path-scoped rule file | Bytes | Read by |
+| --- | --- | --- |
+| `.cursor/rules/engine-and-features.mdc` | 1,396 | Cursor, scoped to the engine / features / utils paths |
+| `.github/instructions/engine-and-features.instructions.md` | 1,258 | Copilot, `applyTo` the same directories |
+| `.cursor/rules/android-wrapper.mdc` | 1,180 | Cursor, scoped to `android-wrapper/` |
+| `.github/instructions/android-wrapper.instructions.md` | 992 | Copilot, `applyTo` `android-wrapper/` |
+
+They are not carriers in the pinned-sentence sense: `verify-agent-config` lists them in `SCOPED_FILES`
+and checks each one names the `AGENTS.md` section that binds it (`§2` or `§3`), not the `claim` and
+`injection` bullets. A count of "ten carriers" means the full copies above; a count of instruction files
+means fourteen.
 
 `prompts/master_system_prompt.md` (13,706 bytes) is binding but is not a carrier: no platform loads it
 by itself. The standard three-file route is `AGENTS.md` + `GEMINI.md` + that prompt = **68,959 bytes**
@@ -189,7 +207,7 @@ answers, with the unobservable ones named:
    `AGENTS.md` §1 in place of the "Canonical Rules File" bullet; `EXISTING INCOMPLETE` added to the
    `PLANS:` line in `AGENTS.md` §7.
 2. **Pin the startup-check sentence** in `AGREED_BULLETS` (`scripts/verify-agent-config.ts`), which
-   currently pins only `claim` and `injection`, so all nine carriers must agree.
+   currently pins only `claim` and `injection`, so all ten full copies must agree.
 3. **Trim `AGENTS.md`** to ~21,800 bytes — move Full sweep, Receipts and §0's fast-boot detail behind
    pointers, which lands at 23,633 bytes before the pointers themselves — then set
    `AGENTS_BUDGET_BYTES = 24_000`.
@@ -200,6 +218,9 @@ answers, with the unobservable ones named:
 ```bash
 wc -c AGENTS.md GEMINI.md FREEBUFF.md CLAUDE.md .github/copilot-instructions.md \
   .roorules .roo/rules/project.md .clinerules .cursor/rules/project.mdc .windsurfrules
+wc -c .cursor/rules/engine-and-features.mdc .cursor/rules/android-wrapper.mdc \
+  .github/instructions/engine-and-features.instructions.md \
+  .github/instructions/android-wrapper.instructions.md
 npm run verify:agent-config
 ```
 
