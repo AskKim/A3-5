@@ -706,9 +706,9 @@ See `src/hooks/workspaceStore/README.md` for the map, the boundary (state, ports
 
 ### 8.4 `src/domain/` additions (`pedigree-domain`)
 
-- `improvements/` — the registry split into `registry-part-01…05.ts`, shared `types.ts` and
-  `rationales.ts`; `improvementRegistry.ts` remains the public surface.
-- `ledgerContract.ts` — the append-only ledger header and entry shape used by both verifiers.
+- `ledgerContract.ts` — the append-only ledger header and entry shape behind `PROMPT_CHANGES.md`.
+- `improvementClaims.ts` — the orphaned claim-pair helper the decisions-ledger cutover left behind;
+  no runtime module imports it.
 - `syncRetention.ts` — 120-day window plus 20k hard cap for the sync outbox.
 - `syncConflictExpiry.ts` — resolved conflicts expire; unresolved ones never do.
 - `moduleCatalog.ts` — classification rules behind `MODULES.md`.
@@ -723,7 +723,7 @@ See `src/hooks/workspaceStore/README.md` for the map, the boundary (state, ports
 
 `docs/README.md` (index), `docs/contracts/store-contract.md`, `docs/decisions/0001-destructive-restore.md`,
 and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/hooks/workspaceStore/`,
-`src/domain/improvements/` and `scripts/`.
+`src/domain/` and `scripts/`.
 
 ### 8.7 Extraction-readiness closure (IMP-156, IMP-159)
 
