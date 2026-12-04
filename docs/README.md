@@ -53,7 +53,6 @@ render is stale.
 ### Agent reference pages
 
 - [`agent/README.md`](./agent/README.md) — the index of the pages that hold the detail behind the always-loaded rules.
-- [`agent/SANDBOX_GIT_REFS.md`](./agent/SANDBOX_GIT_REFS.md) — why a restored workspace has no `origin/main` and the one fetch that rebuilds it (temporary).
 - [`agent/FULL_SWEEP_PHASES.md`](./agent/FULL_SWEEP_PHASES.md) — the repo-inventory and live-environment tables behind the full sweep.
 - [`agent/IOS_STORAGE_ROUTING.md`](./agent/IOS_STORAGE_ROUTING.md) — WebKit eviction, the native-SQLite bridge route and desktop parity.
 - [`agent/PLATFORM_SHELLS.md`](./agent/PLATFORM_SHELLS.md) — the browser, Android WebView, Apple and desktop shells and the `@engine/bridge/*` contract each one implements.

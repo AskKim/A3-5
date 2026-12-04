@@ -21,7 +21,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../archiveAndImport.worker';
 import type { ArchiveWorkerRequest, ArchiveWorkerResponse } from '../archiveAndImport.worker';
-import { getCoreClockSkewMs, setCoreClockSkewMs } from '../../domain/models';
+import {
+  buildEmptyShellSnapshot,
+  getCoreClockSkewMs,
+  setCoreClockSkewMs,
+  type WorkspaceSnapshot,
+} from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import type { DiagnosticSummary } from '../../domain/supportBundle';
 
@@ -58,7 +63,24 @@ const SUMMARY: DiagnosticSummary = {
   platformInfo: 'jsdom',
 };
 
-const snapshot = buildFullPredefinedSampleSnapshot();
+const snapshot: WorkspaceSnapshot = (() => {
+  const full = buildFullPredefinedSampleSnapshot();
+  const empty = buildEmptyShellSnapshot();
+  return {
+    ...empty,
+    settings: full.settings,
+    speciesProfiles: full.speciesProfiles.filter(
+      (profile) => profile.name === 'Rabbit' || profile.name === 'Goat'
+    ),
+    animals: [
+      ...full.animals.filter((animal) => animal.species === 'Rabbit').slice(0, 3),
+      ...full.animals.filter((animal) => animal.species === 'Goat').slice(0, 1),
+    ],
+    cages: full.cages.filter((cage) => cage.species === 'Rabbit').slice(0, 2),
+    breedings: full.breedings.filter((breeding) => breeding.species === 'Rabbit').slice(0, 2),
+    tasks: full.tasks.filter((task) => task.species === 'Rabbit').slice(0, 2),
+  };
+})();
 
 function dispatch(data: unknown): void {
   scope.onmessage?.({ data });

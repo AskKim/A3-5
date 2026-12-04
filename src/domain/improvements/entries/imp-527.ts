@@ -72,10 +72,6 @@ export const IMP_527: ImprovementEntry = {
       requiredSubstrings: ['Wiring: docs/WIRING_GUIDE.md § 1'],
     },
     {
-      filePath: 'docs/agent/SANDBOX_GIT_REFS.md',
-      requiredSubstrings: ['## PART 1 — FOR HUMANS', '## PART 2 — FOR AI / DEVELOPERS'],
-    },
-    {
       filePath: 'src/hooks/workspaceStore/README.md',
       requiredSubstrings: ['205-key public surface', '1,726'],
     },

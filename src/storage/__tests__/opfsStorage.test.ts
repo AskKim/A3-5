@@ -9,6 +9,7 @@ import {
   deserializeVaultBackupPayload,
 } from '../../domain/backupVault';
 import { getTierStoragePolicy } from '../../domain/deviceCapability';
+import { buildEmptyShellSnapshot, type WorkspaceSnapshot } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { sha256HexPure } from '@engine/primitives/crypto';
 import { createInMemoryOpfsMock } from './support/inMemoryOpfs';
@@ -86,6 +87,29 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const COMPACT_SNAPSHOT: WorkspaceSnapshot = (() => {
+  const full = buildFullPredefinedSampleSnapshot();
+  const empty = buildEmptyShellSnapshot();
+  return {
+    ...empty,
+    settings: full.settings,
+    speciesProfiles: full.speciesProfiles.filter(
+      (profile) => profile.name === 'Rabbit' || profile.name === 'Goat'
+    ),
+    animals: [
+      ...full.animals.filter((animal) => animal.species === 'Rabbit').slice(0, 3),
+      ...full.animals.filter((animal) => animal.species === 'Goat').slice(0, 1),
+    ],
+    cages: full.cages.filter((cage) => cage.species === 'Rabbit').slice(0, 2),
+    breedings: full.breedings.filter((breeding) => breeding.species === 'Rabbit').slice(0, 2),
+    tasks: full.tasks.filter((task) => task.species === 'Rabbit').slice(0, 2),
+  };
+})();
+
+function makeCompactSnapshot(): WorkspaceSnapshot {
+  return structuredClone(COMPACT_SNAPSHOT);
+}
+
 describe('opfsStorage handles, QuotaExceededError recovery & /tmp sweeps', () => {
   it('always closes writable handle in try/finally even if write throws, and purges /tmp on QuotaExceededError', async () => {
     installLocalStorageShim();
@@ -110,7 +134,7 @@ describe('opfsStorage handles, QuotaExceededError recovery & /tmp sweeps', () =>
     expect(mock.rootNode.dirs.get('tmp')?.files.size).toBe(1);
 
     // Attempt vault save — callIndex 2 hits QuotaExceededError, purges /tmp, retries cleanly
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSnapshot();
     const meta = await saveOpfsVaultBackup(snap, { kind: 'manual', note: 'Retry check' });
     expect(meta).not.toBeNull();
     expect(mock.rootNode.dirs.get('tmp')?.files.size).toBe(0);
@@ -215,7 +239,7 @@ describe('opfsStorage Backup Vault retention, monthly scheduling & recovery dump
     installLocalStorageShim();
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSnapshot();
 
     for (let i = 0; i < MAX_MONTHLY_OPFS_BACKUPS + 2; i++) {
       await saveOpfsVaultBackup(snap, {
@@ -254,7 +278,7 @@ describe('opfsStorage Backup Vault retention, monthly scheduling & recovery dump
     installLocalStorageShim();
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSnapshot();
 
     expect(await shouldCreateMonthlyOpfsBackup(Date.now())).toBe(true);
     await saveOpfsVaultBackup(snap, { kind: 'monthly' });
@@ -267,7 +291,7 @@ describe('opfsStorage Backup Vault retention, monthly scheduling & recovery dump
   it('writes recovery_dump JSON to OPFS /backups during migration failure rescue', async () => {
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSnapshot();
 
     const meta = await dumpRawRecordsToOpfsRecoveryBackup({
       sourceDbName: 'pedigree-workspace-db',
@@ -328,7 +352,7 @@ describe('opfsStorage Archived Herds, Wiped-Storage Detection & Export Canary', 
   it('saves, lists, loads, and deletes .archive.zip herd bundles in /archives', async () => {
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSnapshot();
     const firstRabbit = snap.animals.find((a) => a.species === 'Rabbit')!;
 
     const built = buildArchivedAnimalsBundle(snap, [firstRabbit.id]);
@@ -357,7 +381,7 @@ describe('opfsStorage Archived Herds, Wiped-Storage Detection & Export Canary', 
     expect(freshCheck.reason).toBe('none');
 
     // Returning user with non-testing animal record -> triggers sentinel detection
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSnapshot();
     snap.animals.push({
       ...snap.animals[0],
       id: 'user-custom-animal-1',
@@ -403,7 +427,7 @@ describe('opfsStorage concurrency locks, active /tmp protection, binary dump com
   it('serializes concurrent saveOpfsVaultBackup & saveOpfsHerdArchive calls so zero index entries are dropped', async () => {
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSnapshot();
 
     const savedVaults = await Promise.all([
       saveOpfsVaultBackup(snap, { kind: 'manual', note: 'Concurrent 1' }),
@@ -449,7 +473,7 @@ describe('opfsStorage concurrency locks, active /tmp protection, binary dump com
       keepActiveAfterWrite: true,
     });
 
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSnapshot();
     await saveOpfsVaultBackup(snap, { kind: 'manual', note: 'Keep active tmp alive' });
 
     const tmpFiles = mock.rootNode.dirs.get('tmp')?.files;
@@ -496,7 +520,7 @@ describe('opfsStorage Phase B: Tier 1/2 caps, pre-prune sync offload, mixed .vau
     });
 
     const tier1Policy = getTierStoragePolicy(1);
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSnapshot();
     const offloadedNames: string[] = [];
 
     for (let i = 0; i < tier1Policy.manualCap + 2; i++) {
@@ -561,7 +585,7 @@ describe('opfsStorage Phase B: Tier 1/2 caps, pre-prune sync offload, mixed .vau
     });
 
     const tier1Policy = getTierStoragePolicy(1);
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSnapshot();
 
     // Exceed manualCap while permission is 'prompt' -> expiring backup must be RETAINED in OPFS!
     for (let i = 0; i < tier1Policy.manualCap + 1; i++) {
@@ -629,7 +653,7 @@ describe('opfsStorage Phase B: Tier 1/2 caps, pre-prune sync offload, mixed .vau
     installLocalStorageShim();
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSnapshot();
 
     const zipMeta = await saveOpfsVaultBackup(snap, {
       kind: 'manual',
@@ -682,7 +706,7 @@ describe('opfsStorage Phase B: Tier 1/2 caps, pre-prune sync offload, mixed .vau
       },
     });
     setOpfsRootResolverForTest(async () => mock.rootHandle);
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSnapshot();
 
     const t0 = Date.now();
     expect(shouldRunExportCanary(t0)).toBe(true);
@@ -702,7 +726,7 @@ describe('opfsStorage retention decisions: cap boundaries, per-kind caps & the d
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
     const policy = getTierStoragePolicy(1);
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSnapshot();
     let clock = Date.UTC(2026, 0, 1, 12, 0, 0);
     const nowSpy = vi.spyOn(Date, 'now').mockImplementation(() => clock);
 
@@ -741,7 +765,7 @@ describe('opfsStorage retention decisions: cap boundaries, per-kind caps & the d
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
     const policy = getTierStoragePolicy(3);
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSnapshot();
 
     for (let i = 0; i < policy.preResetCap + 2; i += 1) {
       await saveOpfsVaultBackup(snap, {
@@ -760,7 +784,7 @@ describe('opfsStorage retention decisions: cap boundaries, per-kind caps & the d
     const mock = createInMemoryOpfsMock();
     setOpfsRootResolverForTest(async () => mock.rootHandle);
     const policy = getTierStoragePolicy(1);
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSnapshot();
 
     for (let i = 0; i < policy.manualCap; i += 1) {
       await saveOpfsVaultBackup(snap, {

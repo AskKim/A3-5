@@ -83,8 +83,8 @@ now leads §2 as the one ordinary agent-takeable plan.
 Six of the seven plan files are free, one per subsection below; the seventh is the quiet hold in §3.
 Three are `WORKED-UNCLAIMED` — edited inside the 8-hour window with no claim file
 (`handoff-calendar-import`, `handoff-hosted-servers`, `handoff-antigravity-structural-debt`) — so read a
-plan's recent commits before re-solving a row, and claim it first. §2.1 is ordinary agent work; §2.2 and
-§2.3 are platform-locked, §2.4 and §2.5 are owner-side, §2.6 waits on the owner's deployment call.
+plan's recent commits before re-solving a row, and claim it first. §2.1 is ordinary agent work; §2.2 is
+platform-locked, §2.4 and §2.5 are owner-side, §2.6 waits on the owner's deployment call.
 
 ### 2.1 `handoff-calendar-import` — bring a keeper's calendar into the record book
 
@@ -324,37 +324,6 @@ green before the next opens.
 - *Done when:* the count can be re-derived by a command, every extraction is behaviour byte-identical
   against a worktree, the count is recorded after each landing, and no commit bundles two bodies.
 
-### 2.3 `handoff-antigravity-verify-coverage` — 8 rows (**Antigravity only**)
-
-Same Antigravity-only constraint; free, no claim, no claim file by design. Its premise has moved: the
-plan exists because a previous run stopped before `verify:coverage`, and coverage is **green** at this
-tip (473 files / 4,587 tests, floors held). Rows 2–7 are conditional work ("fix what the run
-names", "tests added for the fix", "gates", "build and chunk gates", "registry entry", "landing on
-main"), so with no failure there is nothing to fix.
-
-- *What:* finish the half-done verification run, then delete the temporary sandbox note and the plan.
-- *Why still open:* the file has not been closed out, and `docs/agent/SANDBOX_GIT_REFS.md` (plus its
-  row in `docs/agent/README.md`) is still present at the tip.
-- *What each row asks for,* in the plan's order: (1) `verify:coverage on main` — run it on Node 26
-  and record the failing files, assertion lines and four totals; (2) `failures it names` — fix each at
-  its cause, never by silencing, skipping, moving a floor or narrowing an include; (3) `tests added for
-  the fix` — behaviour tests, not render smoke; (4) `verify:gates` green on the fixed tree; (5) `build
-  and chunk gates` — `build`, `verify:chunks`, `verify:hidden-omission`, re-recording only a
-  merge-caused delta; (6) `registry entry` — one IMP row when the fix changes behaviour or a rule;
-  (7) `landing on main` — merge, land, confirm the SHA; (8) `docs/agent/SANDBOX_GIT_REFS.md` — delete
-  the note and its `docs/agent/README.md` row, delete this plan and release its claim. Rows 2–6
-  collapse to "nothing to do" while row 1 is green, which it is.
-- *Next action:* record the green coverage run in row 1, mark rows 2–7 as satisfied-by-no-failure with
-  the command output, then do row 8. Keep the note only if `git config --get remote.origin.fetch` is
-  still empty in a freshly provisioned workspace, and then say so with that evidence.
-- *Files:* `docs/agent/SANDBOX_GIT_REFS.md`, `docs/agent/README.md`,
-  `docs/plans/handoff-antigravity-verify-coverage.yaml`.
-- *Commands:* `npm run verify:coverage` on Node 26, `npm run verify:gates`, `npm run plans:claim --
-  release --plan handoff-antigravity-verify-coverage --mine <label>`.
-- *Done when:* the plan and its claim are gone, the temporary page and its index row are gone, and the
-  landing commit says why.
-- *Blocker:* none for the close-out; **platform-locked** — only an Antigravity run may execute it.
-
 ### 2.4 `handoff-oauth` — 2 rows (**owner-account blocked**)
 
 Both rows are real-account proofs an agent sandbox cannot run: no account, no credential, no second
@@ -506,8 +475,8 @@ its holder's to edit. Each one means the plan reads staler than the tree does:
    `models.ts` 3,571 (the plan says 3,858 and 3,568), `geneticsEngine.ts` is 2,723, and the silent-catch
    baseline is 96 files / 280 uncommented catches (the plan says 197). Re-measured at this tip;
    re-measure again before quoting any of them.
-5. **`handoff-antigravity-verify-coverage`'s premise is satisfied:** coverage is green (475 files,
-   4,600 tests at this tip), so rows 2–7 have no failure to fix and only the close-out remains.
+5. **`handoff-antigravity-verify-coverage` is closed:** verified green on Node 26 (475 files,
+   4,600 tests) and deleted alongside the temporary `SANDBOX_GIT_REFS.md` note.
 6. **`handoff-oauth` and `handoff-v4-engine-extraction` are not agent work at all** — one needs owner
    accounts, the other waits on the alpha.3 release and a licence decision. They are listed so a
    reader does not mistake "free" for "takeable".
@@ -535,7 +504,7 @@ Nothing below is an agent decision, and none of it should be silently resolved b
 | Google and Microsoft two-device AppFolder/AppRoot proofs | Needs real accounts and two devices; no agent environment has either | `handoff-oauth` |
 | Whether V4 work starts, and under which licence | The plan is post-`0.1.0-alpha.3` and publishing needs a licence call (AGPL-3.0-or-later today) plus new repos | `handoff-v4-engine-extraction` M6/M7 |
 | The alpha.3 release itself | Tags and the release workflow are the owner's procedure; agents stop at a green gate row | `docs/HOW_TO_CREATE_A_RELEASE.md` |
-| The two Antigravity-only plans: keep the platform lock, or open them to other platforms | Their own constraint forbids any other platform from claiming or executing them, and one is `WORKED-UNCLAIMED` (edited before the ledger read, no claim) | §2.2, §2.3 |
+| The Antigravity-only plan: keep the platform lock, or open it to other platforms | Its own constraint forbids any other platform from claiming or executing it, and it is `WORKED-UNCLAIMED` (edited before the ledger read, no claim) | §2.2 |
 | Four campaign-level calls recorded by the sweep handoff (conflict-supersede wording, CSV locale for a lone dot triplet, weight round-trip exactness, what a permission-less write 403 means) | Each changes visible behaviour for real records; the measured evidence and both directions are already written down | `docs/agent/SWEEP_ALREADY_RULED_OUT.md` § *Still open* |
 
 ---

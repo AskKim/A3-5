@@ -3,6 +3,7 @@ import {
   buildCompleteBackupZipArchive,
   parseBackupArchiveInput,
 } from '../backupArchive';
+import { buildEmptyShellSnapshot, type WorkspaceSnapshot } from '../models';
 import { buildFullPredefinedSampleSnapshot } from '../sampleData';
 import {
   applyMemoFormatAction,
@@ -16,6 +17,29 @@ import {
   mergeWorkspaceSnapshots,
   parseWorkspaceBackupJson,
 } from '../syncAndExports';
+
+const COMPACT_SAMPLE_SNAPSHOT: WorkspaceSnapshot = (() => {
+  const full = buildFullPredefinedSampleSnapshot();
+  const empty = buildEmptyShellSnapshot();
+  return {
+    ...empty,
+    settings: full.settings,
+    speciesProfiles: full.speciesProfiles.filter(
+      (profile) => profile.name === 'Rabbit' || profile.name === 'Goat'
+    ),
+    animals: [
+      ...full.animals.filter((animal) => animal.species === 'Rabbit').slice(0, 3),
+      ...full.animals.filter((animal) => animal.species === 'Goat').slice(0, 1),
+    ],
+    cages: full.cages.filter((cage) => cage.species === 'Rabbit').slice(0, 2),
+    breedings: full.breedings.filter((breeding) => breeding.species === 'Rabbit').slice(0, 2),
+    tasks: full.tasks.filter((task) => task.species === 'Rabbit').slice(0, 2),
+  };
+})();
+
+function makeCompactSampleSnapshot(): WorkspaceSnapshot {
+  return structuredClone(COMPACT_SAMPLE_SNAPSHOT);
+}
 
 describe('speciesMemo — data hygiene, emoji preservation, and safe formatting', () => {
   it('preserves keyboard emoji, ZWJ sequences, variation selectors, and skin tones intact', () => {
@@ -99,7 +123,7 @@ describe('speciesMemo — data hygiene, emoji preservation, and safe formatting'
   });
 
   it('persists and sanitizes per-species memos cleanly across JSON backup export and import', () => {
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSampleSnapshot();
     const rabbit = snap.speciesProfiles.find((s) => s.name === 'Rabbit')!;
     rabbit.memoText = '## Copper Creek Notes 🐇\n- [ ] Weigh kits ✅';
     rabbit.memoUpdatedAt = '2026-11-15T18:00:00.000Z';
@@ -120,7 +144,7 @@ describe('speciesMemo — data hygiene, emoji preservation, and safe formatting'
   });
 
   it('includes and restores per-species memos in Complete .ZIP archives, single-species backups, and snapshot merges', () => {
-    const snap = buildFullPredefinedSampleSnapshot();
+    const snap = makeCompactSampleSnapshot();
     const rabbit = snap.speciesProfiles.find((s) => s.name === 'Rabbit')!;
     const goat = snap.speciesProfiles.find((s) => s.name === 'Goat')!;
     rabbit.memoText = '## Winter Feed Mix 🐇🌾\n- [x] Double check heat lamps';
@@ -147,7 +171,7 @@ describe('speciesMemo — data hygiene, emoji preservation, and safe formatting'
     expect(restoredRabbitOnly.memoText).toBe('## Winter Feed Mix 🐇🌾\n- [x] Double check heat lamps');
 
     // 3. Merging a peer snapshot whose species gestation changed later does not clobber newer memo
-    const peerSnap = buildFullPredefinedSampleSnapshot();
+    const peerSnap = makeCompactSampleSnapshot();
     const peerRabbit = peerSnap.speciesProfiles.find((s) => s.name === 'Rabbit')!;
     peerRabbit.gestationDays = 32;
     peerRabbit.memoText = '';

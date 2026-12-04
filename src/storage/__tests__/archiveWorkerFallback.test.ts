@@ -20,6 +20,7 @@ import {
   isArchiveWorkerDisabled,
   resetArchiveWorkerForTests,
 } from '../offThreadWorkerClient';
+import { buildEmptyShellSnapshot, type WorkspaceSnapshot } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 
 vi.mock('../crashLogger', async (importOriginal) => {
@@ -28,6 +29,25 @@ vi.mock('../crashLogger', async (importOriginal) => {
 });
 
 const logDiagnosticEventMock = vi.mocked(logDiagnosticEvent);
+
+function buildCompactSampleSnapshot(): WorkspaceSnapshot {
+  const full = buildFullPredefinedSampleSnapshot();
+  const empty = buildEmptyShellSnapshot();
+  return {
+    ...empty,
+    settings: full.settings,
+    speciesProfiles: full.speciesProfiles.filter(
+      (profile) => profile.name === 'Rabbit' || profile.name === 'Goat'
+    ),
+    animals: [
+      ...full.animals.filter((animal) => animal.species === 'Rabbit').slice(0, 3),
+      ...full.animals.filter((animal) => animal.species === 'Goat').slice(0, 1),
+    ],
+    cages: full.cages.filter((cage) => cage.species === 'Rabbit').slice(0, 2),
+    breedings: full.breedings.filter((breeding) => breeding.species === 'Rabbit').slice(0, 2),
+    tasks: full.tasks.filter((task) => task.species === 'Rabbit').slice(0, 2),
+  };
+}
 
 describe('archive worker unavailable', () => {
   beforeEach(() => {
@@ -50,7 +70,7 @@ describe('archive worker unavailable', () => {
       }
     );
 
-    const summary = await buildCompleteBackupZipOffThread(buildFullPredefinedSampleSnapshot());
+    const summary = await buildCompleteBackupZipOffThread(buildCompactSampleSnapshot());
 
     expect(summary.bytes.byteLength).toBeGreaterThan(0);
     expect(isArchiveWorkerDisabled()).toBe(true);

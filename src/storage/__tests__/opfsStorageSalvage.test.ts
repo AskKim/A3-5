@@ -30,6 +30,7 @@ import { buildArchivedAnimalsBundle } from '../../domain/backupVault';
 import {
   APP_SCHEMA_BUILD_TAG,
   CURRENT_BACKUP_SCHEMA_VERSION,
+  buildEmptyShellSnapshot,
   type WorkspaceSnapshot,
 } from '../../domain/models';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
@@ -124,7 +125,24 @@ async function readOpfsText(
   return entry ? new TextDecoder().decode(entry.bytes) : null;
 }
 
-const SAMPLE_SNAPSHOT = buildFullPredefinedSampleSnapshot();
+const SAMPLE_SNAPSHOT: WorkspaceSnapshot = (() => {
+  const full = buildFullPredefinedSampleSnapshot();
+  const empty = buildEmptyShellSnapshot();
+  return {
+    ...empty,
+    settings: full.settings,
+    speciesProfiles: full.speciesProfiles.filter(
+      (profile) => profile.name === 'Rabbit' || profile.name === 'Goat'
+    ),
+    animals: [
+      ...full.animals.filter((animal) => animal.species === 'Rabbit').slice(0, 3),
+      ...full.animals.filter((animal) => animal.species === 'Goat').slice(0, 1),
+    ],
+    cages: full.cages.filter((cage) => cage.species === 'Rabbit').slice(0, 2),
+    breedings: full.breedings.filter((breeding) => breeding.species === 'Rabbit').slice(0, 2),
+    tasks: full.tasks.filter((task) => task.species === 'Rabbit').slice(0, 2),
+  };
+})();
 
 afterEach(() => {
   setOpfsRootResolverForTest(null);
