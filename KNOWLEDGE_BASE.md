@@ -1328,7 +1328,7 @@ usually a scar.
 | 2026-12-04 | The per-entry improvement registry, its claim pair and IMPROVEMENTS.md are retired; settled choices live in docs/decisions/decisions.json and prompt revisions in PROMPT_CHANGES.md. |
 | 2026-12-04 | A new improvement reserved its id with npm run improvements:id -- claim and landed that claim before the entry that used it was written. |
 | 2026-12-04 | A chat claims its handoff before starting, touches it on later runs and releases it when the plan is finished and deleted. |
-| 2026-12-04 | IMPROVEMENTS.md, PROMPT_CHANGES.md and MODULES.md are renders of their registries and are regenerated, never hand-edited or hand-resolved in a merge. |
+| 2026-12-04 | PROMPT_CHANGES.md, MODULES.md, EXTRACTION_INVENTORY.md, KNOWLEDGE_BASE.md and the platform rule carriers are renders of their sources and are regenerated, never hand-edited or hand-resolved in a merge. |
 | 2026-12-04 | Every animal, breeding, task, cage, care log and show carries a species field, and each workspace view filters to the active species alone. |
 | 2026-12-04 | Records live in standard relational SQLite through sql.js in browsers, with one schema shared by the native shells and a literal .sqlite file as the portable artifact. |
 | 2026-12-04 | The app runs offline-first with no mandatory account, subscription or cloud service, and records stay on the device until the owner exports them. |
