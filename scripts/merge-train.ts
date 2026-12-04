@@ -372,28 +372,6 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         gitOrThrow(cwd, ['add', ...unmerged]);
       }
 
-      const regRes = runCmd(
-        'npx',
-        ['tsx', 'scripts/registry-entries.ts', '--fix-ids', '--auto-claim'],
-        cwd,
-        { MERGE_TRAIN: '1' }
-      );
-      if (regRes.status !== 0) {
-        git(cwd, ['merge', '--abort']);
-        gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
-        gitOrThrow(cwd, ['clean', '-fd']);
-        processed.push(
-          await quarantineBranch(
-            cwd,
-            branch,
-            incomingSha,
-            `registry-entries failed: ${(regRes.stderr || regRes.stdout).trim()}`,
-            setStatus
-          )
-        );
-        continue;
-      }
-
       if (fs.existsSync(path.join(cwd, 'scripts', 'post-git-merge.sh'))) {
         const postMerge = runCmd('sh', ['scripts/post-git-merge.sh'], cwd);
         if (postMerge.status !== 0) {
@@ -408,19 +386,6 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
               `post-git-merge.sh failed: ${(postMerge.stderr || postMerge.stdout).trim()}`,
               setStatus
             )
-          );
-          continue;
-        }
-      }
-
-      if (!options.skipRulesLoad) {
-        const rulesRes = runCmd('npm', ['run', 'rules:load'], cwd);
-        if (rulesRes.status !== 0) {
-          git(cwd, ['merge', '--abort']);
-          gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
-          gitOrThrow(cwd, ['clean', '-fd']);
-          processed.push(
-            await quarantineBranch(cwd, branch, incomingSha, 'npm run rules:load failed', setStatus)
           );
           continue;
         }
@@ -459,7 +424,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       }
 
       gitOrThrow(cwd, ['add', '-A']);
-      // Commit with --no-verify because merge-train runs the full guardrails explicitly right below.
+      // Commit merge M first so verify:merge-integrity Leg 4 sees exact single-side blobs on M.
       const commitRes = git(cwd, ['commit', '--no-edit', '--no-verify']);
       if (commitRes.status !== 0) {
         git(cwd, ['merge', '--abort']);
@@ -475,6 +440,75 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
           )
         );
         continue;
+      }
+
+      const regRes = runCmd(
+        'npx',
+        ['tsx', 'scripts/registry-entries.ts', '--fix-ids', '--auto-claim'],
+        cwd,
+        { MERGE_TRAIN: '1' }
+      );
+      if (regRes.status !== 0) {
+        gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
+        gitOrThrow(cwd, ['clean', '-fd']);
+        processed.push(
+          await quarantineBranch(
+            cwd,
+            branch,
+            incomingSha,
+            `registry-entries failed: ${(regRes.stderr || regRes.stdout).trim()}`,
+            setStatus
+          )
+        );
+        continue;
+      }
+
+      if (gitOrThrow(cwd, ['status', '--porcelain']).length > 0) {
+        if (fs.existsSync(path.join(cwd, 'scripts', 'post-git-merge.sh'))) {
+          const postAuto = runCmd('sh', ['scripts/post-git-merge.sh'], cwd);
+          if (postAuto.status !== 0) {
+            gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
+            gitOrThrow(cwd, ['clean', '-fd']);
+            processed.push(
+              await quarantineBranch(
+                cwd,
+                branch,
+                incomingSha,
+                `post-git-merge.sh failed after auto-claim: ${(postAuto.stderr || postAuto.stdout).trim()}`,
+                setStatus
+              )
+            );
+            continue;
+          }
+        }
+        gitOrThrow(cwd, ['add', '-A']);
+        const autoCommit = git(cwd, ['commit', '--no-verify', '-m', 'chore(registry): auto-claim and renumber IMP entries']);
+        if (autoCommit.status !== 0) {
+          gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
+          gitOrThrow(cwd, ['clean', '-fd']);
+          processed.push(
+            await quarantineBranch(
+              cwd,
+              branch,
+              incomingSha,
+              `auto-claim commit failed: ${(autoCommit.stderr || autoCommit.stdout).trim()}`,
+              setStatus
+            )
+          );
+          continue;
+        }
+      }
+
+      if (!options.skipRulesLoad) {
+        const rulesRes = runCmd('npm', ['run', 'rules:load'], cwd);
+        if (rulesRes.status !== 0) {
+          gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
+          gitOrThrow(cwd, ['clean', '-fd']);
+          processed.push(
+            await quarantineBranch(cwd, branch, incomingSha, 'npm run rules:load failed', setStatus)
+          );
+          continue;
+        }
       }
 
       const checkResult = runChecks(cwd);
