@@ -101,6 +101,9 @@ render is stale.
 - [`antigravity-qa-run-a.md`](./antigravity-qa-run-a.md) — Run A empirical Q&A from an Antigravity
   session on which rule files auto-load, the 24,000-byte truncation boundary, precedence, and
   unverified `.agents/rules/` behavior.
+- [`ai-studio-qa-run-a.md`](./ai-studio-qa-run-a.md) — Run A empirical Q&A from an AI Studio
+  session on what it auto-loads, its own 24 KB cut and visible marker, platform-over-repo
+  precedence, and the `.agents/` discovery it could not verify from inside a session.
 
 ### Plans and handoffs
 
