@@ -98,6 +98,9 @@ render is stale.
   changed. Complete: the Q1→Q7 queue landed as IMP-274…282, and the ratchet rows hold the post-fix
   numbers, and Round 7 mapped every chunk cycle the allowlist then held; IMP-427 has since emptied
   `scripts/chunk-cycle-allowlist.json`, so the ratchet now runs with no exceptions.
+- [`antigravity-qa-run-a.md`](./antigravity-qa-run-a.md) — Run A empirical Q&A from an Antigravity
+  session on which rule files auto-load, the 24,000-byte truncation boundary, precedence, and
+  unverified `.agents/rules/` behavior.
 
 ### Plans and handoffs
 
