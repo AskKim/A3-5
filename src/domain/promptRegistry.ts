@@ -1864,6 +1864,35 @@ export const PROMPT_CHANGES_REGISTRY: PromptChangeEntry[] = [
     commitShaOrTag: 'working-tree',
     status: 'active',
   },
+  {
+    id: 'PRM-038',
+    promptFile: 'prompts/fix_error_log_prompt.md',
+    title: 'The Fix-Error-Log Prompt Records A Decision Instead Of An Improvement Entry',
+    category: 'system-governance',
+    lifecycle: 'active',
+    lastEdited: '2026-12-04',
+    intent:
+      'The prompt told the run to log any significant fix in `src/domain/improvementRegistry.ts` and `IMPROVEMENTS.md` and then run `npm run verify:improvements`, all of which the decisions-ledger retirement removed.',
+    changeSummary:
+      'That instruction now records a settled cross-cutting choice as a `soft`, `rule` or `gated` row in `docs/decisions/decisions.json` and runs `npm run verify:decisions`, and says routine fixes are not logged. Nothing else in the prompt changed.',
+    trackedFiles: ['prompts/fix_error_log_prompt.md', 'docs/decisions/decisions.json'],
+    invariants: [
+      {
+        filePath: 'prompts/fix_error_log_prompt.md',
+        requiredSubstrings: ['docs/decisions/decisions.json', 'npm run verify:decisions'],
+        rationale:
+          'One logging sentence is the whole revision, so those two strings are what keeps the prompt from sending a run back to the deleted registry.',
+      },
+    ],
+    restorePlaybook: [
+      'Restore the one logging sentence from this entry; leave the rest of the prompt alone.',
+      'Run `npm run regen:ledgers` and `npm run verify:prompts` after any edit.',
+    ],
+    decidedOn: '2026-12-04',
+    version: '2026-12-04a',
+    commitShaOrTag: 'working-tree',
+    status: 'active',
+  },
 ];
 
 /**

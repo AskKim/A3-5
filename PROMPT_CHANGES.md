@@ -24,7 +24,7 @@ by `npm run verify:prompts`. Whenever a prompt in `/prompts/` is added, refined,
 accidentally overwritten, run the verifier to pinpoint any lost directives or protection flags
 and follow the restoration playbook below.
 
-- **Active Prompt Trackers:** 37
+- **Active Prompt Trackers:** 38
 - **Archived Snapshot Trackers:** 1
 
 ## Quick Verification Commands
@@ -39,7 +39,7 @@ npm run verify
 
 ---
 
-## Logged Prompt Revisions (38)
+## Logged Prompt Revisions (39)
 
 ### PRM-001: Active Master System Prompt Governance, Alignment & Registry Mandates
 
@@ -612,4 +612,17 @@ Status:     active
 
 **Recovery Playbook if Broken or Overwritten:**
 1. Restore the one logging line from this entry; leave the rest of the prompt alone.
+2. Run `npm run regen:ledgers` and `npm run verify:prompts` after any edit.
+
+## fix_error_log_prompt 2026-12-04a — The Fix-Error-Log Prompt Records A Decision Instead Of An Improvement Entry
+Prompt:     prompts/fix_error_log_prompt.md @ working-tree
+Why:        The prompt told the run to log any significant fix in `src/domain/improvementRegistry.ts` and `IMPROVEMENTS.md` and then run `npm run verify:improvements`, all of which the decisions-ledger retirement removed.
+Changed:    That instruction now records a settled cross-cutting choice as a `soft`, `rule` or `gated` row in `docs/decisions/decisions.json` and runs `npm run verify:decisions`, and says routine fixes are not logged. Nothing else in the prompt changed.
+Status:     active
+
+**Protected Invariants:**
+- `prompts/fix_error_log_prompt.md` must contain `docs/decisions/decisions.json`, `npm run verify:decisions` — *One logging sentence is the whole revision, so those two strings are what keeps the prompt from sending a run back to the deleted registry.*
+
+**Recovery Playbook if Broken or Overwritten:**
+1. Restore the one logging sentence from this entry; leave the rest of the prompt alone.
 2. Run `npm run regen:ledgers` and `npm run verify:prompts` after any edit.

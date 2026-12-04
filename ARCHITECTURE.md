@@ -29,7 +29,7 @@ The codebase enforces strict dependency direction and domain isolation across `s
    - Decoupled feature engines (`csv-importer`, `csv-exporter`, `backup-vault`, `document-export`, `ics-calendar`, `ocr-parser`) implementing `IFeatureModule`.
    - Cross-feature sibling imports (`@features/A` importing `@features/B`) are prohibited.
 3. **Domain & Application Layers (`@domain/*` → `src/domain/`, `@app/*` → `src/app/`):**
-   - `src/domain/` houses pure TypeScript livestock/pedigree rules and Alpha 2 compatibility facades. The improvement registry lives in `src/domain/improvements/` (`registry-part-*.ts` plus `rationales.ts`); `src/domain/improvementRegistry.ts` remains its public surface.
+   - `src/domain/` houses pure TypeScript livestock/pedigree rules and Alpha 2 compatibility facades. Settled cross-cutting choices live in `docs/decisions/decisions.json`, which is kept out of the build; `src/domain/promptRegistry.ts` is the prompt ledger's source.
    - `src/app/` (`pedigreeAppConfig.ts`, `pedigreeAppWiring.ts`, `PlatformBridgeContext.tsx`, `animalProfileSchema.ts`, `animalCsvConfig.ts`) serves as the sole composition root wiring `@engine/*` and `@features/*` to The Free Pedigree Project.
    - Layer boundaries and zero circular dependencies are enforced by `npm run verify:layers` (`scripts/audit-layers.ts` + shrinking allowlist `scripts/layer-allowlist.json`) and `src/domain/__tests__/modularLayerArchitecture.test.ts`. Build-time circular chunk imports are caught separately by `npm run verify:chunks` (`scripts/verify-chunk-graph.ts`), which must run after `npm run build`.
 
@@ -58,6 +58,6 @@ The codebase enforces strict dependency direction and domain isolation across `s
    - `useWorkspaceStore.ts` computes `activeSpeciesData` via case-insensitive `isSameSpecies(...)` filtering and resets selected animal IDs on species switch so records from one species never leak into another species' Herd, Breeding, or Pedigree screens.
 
 4. **Documentation, Invariants & Backlog (`docs/plans/`):**
-   - Automated anti-wipeout invariants are tracked in the registries (`src/domain/improvements/registry-part-*.ts`, `src/domain/promptRegistry.ts`) and their generated ledgers (`IMPROVEMENTS.md`, `PROMPT_CHANGES.md` — rewritten by `npm run regen:ledgers`, never by hand) and verified via `npm run verify:improvements` / `npm run verify:prompts`.
+   - Automated anti-wipeout invariants are tracked as `soft`/`rule`/`gated` rows in `docs/decisions/decisions.json` and prompt revisions in `src/domain/promptRegistry.ts`, with `PROMPT_CHANGES.md` rendered from the registry by `npm run regen:ledgers` and never edited by hand; `npm run verify:decisions` and `npm run verify:prompts` gate both.
    - Open unimplemented suggestions are tracked in `docs/plans/suggestions-backlog.md` alongside `ARCHITECTURE.md`, `ROADMAP.md`, and `EXTRACTION_INVENTORY.md` so roadmap context persists across GitHub syncs and AI Studio reinstalls.
    - Documentation is indexed in [docs/README.md](./docs/README.md), with the store contract in [docs/contracts/](./docs/contracts/), decision records in [docs/decisions/](./docs/decisions/), and per-layer READMEs in `src/engine/`, `src/features/`, `src/storage/` and `src/hooks/workspaceStore/`. The full gate list lives in [scripts/README.md](./scripts/README.md).

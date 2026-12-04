@@ -19,7 +19,7 @@ When initializing or importing this repository into AI Studio (boot-to-ready wit
   - Runtime/Stack: Web (`Node.js` + `npm` via `.npmrc` `legacy-peer-deps=true`, `audit=false`, `fund=false`). The web app is a React + Vite + TypeScript PWA (`src/main.tsx`); `android-wrapper/` is strictly a thin hybrid WebView shell.
   - Server/Env: `vite.config.ts` is already configured for `0.0.0.0:3000`, `base: '/'`, `hmr: false`, and `watch: null`. Storage is client-side `sql.js`/IndexedDB with no backend database and no required env vars — do **not** scan `src/` for `process.env` or `import.meta.env` (create `.env.example` with `# No required environment variables.` only if missing).
 - **Fast-Boot Skip List (Faster Working State):**
-  - Do **not** read `ARCHITECTURE.md`, `ROADMAP.md`, `IMPROVEMENTS.md`, `EXTRACTION_INVENTORY.md`, `android-wrapper/`, `docs/`, `export/`, or `import/` on initial import.
+  - Do **not** read `ARCHITECTURE.md`, `ROADMAP.md`, `EXTRACTION_INVENTORY.md`, `android-wrapper/`, `docs/`, `export/`, or `import/` on initial import.
   - Run **only** install and boot/compile (`install_applet_dependencies` + `compile_applet`, or `npm install` + `npm run build` / `npm run dev`) to reach port `3000`. Do **not** run `npm test`, `npm run lint` (`tsc --noEmit`) or `npm run verify:improvements` on import-only boot unless compile or dev start fails; reserve the full suites for turns that change code.
 - **Minimal Initial Screen Output:**
   - Suppress multi-line migration checklists, bulleted stack summaries, and postmortems. On clean GitHub import / boot-to-ready, output **only**:

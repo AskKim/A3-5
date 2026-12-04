@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Tests the single-writer merge train against throwaway local git
- * repositories: FIFO draining of `queue-*` branches, automatic renumbering + claiming when two
- * branches collide on the same `IMP-NNN`, quarantine to `failed-*` on a real source conflict while
- * keeping subsequent clean branches flowing, and quarantine when a gate fails.
+ * repositories: FIFO draining of `queue-*` branches, a branch whose only conflict is a regenerated
+ * file landing on the merged copy while a concurrent non-overlapping branch lands behind it,
+ * quarantine to `failed-*` on a real source conflict while keeping subsequent clean branches
+ * flowing, and quarantine when a gate fails.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Drives `drainQueue()` from `scripts/merge-train.ts` against temporary bare `origin` + worktree
@@ -13,7 +14,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -42,7 +43,7 @@ interface RepoFixture {
   statuses: CommitStatusUpdate[];
 }
 
-function setupBareFixture(withRegistryScripts = false): RepoFixture {
+function setupBareFixture(): RepoFixture {
   const base = mkdtempSync(join(tmpdir(), 'merge-train-'));
   const bare = join(base, 'origin.git');
   const dev = join(base, 'dev');
@@ -54,27 +55,14 @@ function setupBareFixture(withRegistryScripts = false): RepoFixture {
   git(dev, ['config', 'user.email', 'test@example.com']);
   git(dev, ['checkout', '-q', '-B', 'main']);
 
-  writeFile(dev, '.gitattributes', 'IMPROVEMENTS.md merge=ours\n');
-  writeFile(dev, 'IMPROVEMENTS.md', '# Improvements\n');
+  writeFile(dev, 'PROMPT_CHANGES.md', '# Prompt changes\n');
   writeFile(dev, 'src/base.ts', 'export const base = 1;\n');
+  // The train reads this list to tell a regenerated render apart from a real conflict.
   writeFile(
     dev,
     'scripts/merge-integrity.json',
-    JSON.stringify({ regeneratedPaths: ['^IMPROVEMENTS\\.md$'] }, null, 2) + '\n'
+    JSON.stringify({ regeneratedPaths: ['^PROMPT_CHANGES\\.md$'] }, null, 2) + '\n'
   );
-
-  if (withRegistryScripts) {
-    cpSync(join(ROOT, 'scripts/registry-entries.ts'), join(dev, 'scripts/registry-entries.ts'));
-    writeFile(dev, 'src/domain/improvements/entries/index.ts', 'export const NEW_ENTRIES = [];\n');
-    writeFile(dev, 'src/domain/improvements/entries/README.md', '# Entries\n');
-    writeFile(dev, 'src/domain/improvements/prose/index.ts', 'export const IMPROVEMENTS_PROSE = {};\n');
-    writeFile(dev, 'src/domain/improvements/prose/README.md', '# Prose\n');
-    writeFile(dev, 'src/domain/improvements/rationales.ts', 'export const INVARIANT_RATIONALES = {};\n');
-    writeFile(dev, 'src/domain/improvements/claims/.gitkeep', '');
-  } else {
-    // Minimal no-op registry-entries stub so drainQueue runs cleanly without full registry files.
-    writeFile(dev, 'scripts/registry-entries.ts', 'process.exit(0);\n');
-  }
 
   git(dev, ['add', '-A']);
   git(dev, ['commit', '-q', '-m', 'init']);
@@ -83,24 +71,9 @@ function setupBareFixture(withRegistryScripts = false): RepoFixture {
   git(base, ['clone', '-q', bare, train]);
   git(train, ['config', 'user.name', 'Merge Train']);
   git(train, ['config', 'user.email', 'train@example.com']);
-  git(train, ['config', 'merge.ours.driver', 'true']);
   symlinkSync(join(ROOT, 'node_modules'), join(train, 'node_modules'), 'dir');
 
   return { bare, train, dev, statuses: [] };
-}
-
-function makeEntryFiles(root: string, num: number, title: string): void {
-  const pad = String(num).padStart(3, '0');
-  writeFile(
-    root,
-    `src/domain/improvements/entries/imp-${pad}.ts`,
-    `import type { ImprovementEntry } from '../types';\nexport const IMP_${pad}: ImprovementEntry = {\n  id: 'IMP-${pad}',\n  title: '${title}',\n  category: 'ci-tooling',\n  release: 'post-alpha.3',\n  source: 'session',\n  files: ['src/base.ts'],\n  invariants: [],\n};\n`
-  );
-  writeFile(
-    root,
-    `src/domain/improvements/prose/imp-${pad}.ts`,
-    `import type { ImprovementProse } from '../types';\nexport const PROSE_IMP_${pad}: ImprovementProse = {\n  summary: '${title}',\n  userIntent: '${title}',\n  restorePlaybook: ['keep'],\n};\n`
-  );
 }
 
 describe('merge-train FIFO queue drainer', () => {
@@ -144,23 +117,23 @@ describe('merge-train FIFO queue drainer', () => {
     expect(fx.statuses.every((s) => s.state === 'success')).toBe(true);
   });
 
-  it('auto-renumbers and auto-claims two colliding IMP-NNN branches cleanly', async () => {
-    const fx = setupBareFixture(true);
+  it('lands a branch whose only conflict is a regenerated render, keeping the merged copy', async () => {
+    const fx = setupBareFixture();
     const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
 
-    git(fx.dev, ['checkout', '-q', '-b', 'c1', baseSha]);
-    makeEntryFiles(fx.dev, 700, 'First colliding entry');
-    writeFile(fx.dev, 'IMPROVEMENTS.md', '# Improvements\n- IMP-700\n');
+    git(fx.dev, ['checkout', '-q', '-b', 'r1', baseSha]);
+    writeFile(fx.dev, 'src/alpha.ts', 'export const alpha = 1;\n');
+    writeFile(fx.dev, 'PROMPT_CHANGES.md', '# Prompt changes\n- alpha\n');
     git(fx.dev, ['add', '-A']);
-    git(fx.dev, ['commit', '-q', '-m', 'add imp-700 first']);
+    git(fx.dev, ['commit', '-q', '-m', 'alpha and its render']);
     const sha1 = git(fx.dev, ['rev-parse', 'HEAD']);
     git(fx.dev, ['push', '-q', 'origin', `${sha1}:refs/heads/queue-1000-${sha1.slice(0, 7)}`]);
 
-    git(fx.dev, ['checkout', '-q', '-b', 'c2', baseSha]);
-    makeEntryFiles(fx.dev, 700, 'Second colliding entry');
-    writeFile(fx.dev, 'IMPROVEMENTS.md', '# Improvements\n- IMP-700 second\n');
+    git(fx.dev, ['checkout', '-q', '-b', 'r2', baseSha]);
+    writeFile(fx.dev, 'src/beta.ts', 'export const beta = 2;\n');
+    writeFile(fx.dev, 'PROMPT_CHANGES.md', '# Prompt changes\n- beta\n');
     git(fx.dev, ['add', '-A']);
-    git(fx.dev, ['commit', '-q', '-m', 'add imp-700 second']);
+    git(fx.dev, ['commit', '-q', '-m', 'beta and its render']);
     const sha2 = git(fx.dev, ['rev-parse', 'HEAD']);
     git(fx.dev, ['push', '-q', 'origin', `${sha2}:refs/heads/queue-2000-${sha2.slice(0, 7)}`]);
 
@@ -168,13 +141,7 @@ describe('merge-train FIFO queue drainer', () => {
       cwd: fx.train,
       skipNpmInstall: true,
       skipRulesLoad: true,
-      runChecks: (cwd) => {
-        const res = spawnSync('npx', ['tsx', 'scripts/registry-entries.ts', '--check'], {
-          cwd,
-          encoding: 'utf8',
-        });
-        return { ok: res.status === 0, detail: res.stderr || res.stdout };
-      },
+      runChecks: () => ({ ok: true, detail: 'ok' }),
       setCommitStatus: async (u) => {
         fx.statuses.push(u);
       },
@@ -182,11 +149,14 @@ describe('merge-train FIFO queue drainer', () => {
 
     expect(summary.landed).toBe(2);
     expect(summary.quarantined).toBe(0);
-    expect(existsSync(join(fx.train, 'src/domain/improvements/entries/imp-700.ts'))).toBe(true);
-    expect(existsSync(join(fx.train, 'src/domain/improvements/entries/imp-701.ts'))).toBe(true);
-    expect(existsSync(join(fx.train, 'src/domain/improvements/claims/IMP-700.json'))).toBe(true);
-    expect(existsSync(join(fx.train, 'src/domain/improvements/claims/IMP-701.json'))).toBe(true);
-    expect(readFileSync(join(fx.train, 'src/domain/improvements/entries/index.ts'), 'utf8')).toContain('IMP_701');
+    expect(existsSync(join(fx.train, 'src/alpha.ts'))).toBe(true);
+    expect(existsSync(join(fx.train, 'src/beta.ts'))).toBe(true);
+    // The render is rebuilt from the registry, so the merged side's copy wins over the incoming one.
+    const render = readFileSync(join(fx.train, 'PROMPT_CHANGES.md'), 'utf8');
+    expect(render).toContain('alpha');
+    expect(render).not.toContain('beta');
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*'])).toBe('');
+    expect(fx.statuses.every((s) => s.state === 'success')).toBe(true);
   });
 
   it('quarantines a real source conflict to failed-* and still lands the clean branch behind it', async () => {

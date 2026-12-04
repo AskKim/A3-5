@@ -83,8 +83,7 @@ describing a stale tree. It is no longer the only guarantee — the remote now e
 
 `npm run land` enqueues `HEAD` onto `refs/heads/queue-<unix_ms>-<shortsha>` and polls `origin/main`
 until the single-writer workflow (`.github/workflows/land-queue.yml` running `scripts/merge-train.ts`)
-lands it in FIFO order, auto-renumbering colliding `IMP-NNN` entries and rebuilding generated ledgers
-and carriers. On a real source conflict or red gate, the train leaves `main` untouched, quarantines
+lands it in FIFO order, rebuilding generated ledgers and carriers. On a real source conflict or red gate, the train leaves `main` untouched, quarantines
 the branch intact to `refs/heads/failed-<unix_ms>-<shortsha>`, and sets commit status `merge-train`
 to `failure` naming the conflicting paths or failing gate.
 
