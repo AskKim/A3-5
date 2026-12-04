@@ -5,6 +5,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Measured:** 2026-12-03 18:48 CST (AI Studio Build, Gemini 4 Hydrogen, workspace root without `.git`)
 
+**Tree:** measured against the repository as of `b44e1a16`, before the canonical-rule sentence and the
+`EXISTING INCOMPLETE:` opener line landed in `8a092131`. The file list and the byte figures below
+describe that tree, not the current one.
+
 ## PART 1 — FOR HUMANS
 
 This report records what Google AI Studio Build actually loaded into model context from this repository during a live session, measured by inspecting the session's injected `<System>` prompt against the files on disk.

@@ -100,10 +100,11 @@ almost every row. All of this is measured in-session, not read from vendor docum
 | Files injected at start | `AGENTS.md`, `GEMINI.md`, and `.agents/AGENTS.md` when present | `AGENTS.md` and `GEMINI.md` only |
 | `AGENTS.md` kept | 23,994 B of 39,648, head-first, cut at the last newline below 24,000 | 23,999 B of 39,648, cut mid-line just before 24,000 |
 | Truncation visible? | Yes — `<truncated 15654 bytes>` inside the block | Yes — a 78-byte `[TRUNCATED: This file exceeded the 24KB rule limit…]` marker |
-| Cap shape | **24,000 bytes decimal, per file, on raw bytes**; the wrapper tag and marker are outside the budget | 24 KB per file, same order of magnitude |
-| Aggregate budget | **Real** — 47,898 B inline held; a 30 KB `.agents/AGENTS.md` behind the two root files was demoted to a bare-path pointer | Not observed; nothing exceeded it |
+| Cap shape | **24,000 bytes decimal, per file, on raw bytes**; the wrapper tag and marker are outside the budget. **Whole lines only** — a 26,000-byte single line is dropped entirely rather than cut mid-line | 24 KB per file; cuts mid-line, keeping 23,999 B of a 39,648-byte file |
+| Aggregate budget | **Real** — 54,925 B inline held in full; a 30 KB `.agents/AGENTS.md` behind the two root files was demoted to a bare-path pointer at 69,599 B attempted. Threshold between those two | Not observed; nothing exceeded it |
 | Re-read between turns? | **Yes** — `<user_rules>` is rebuilt from disk every turn, so a mid-session edit lands on the next turn | **No** — a fixture added mid-session never appeared, and a fresh chat did not see it either |
-| `.agents/rules/*.md` | Read, but only with YAML frontmatter carrying `trigger: always_on`; body injected, frontmatter stripped. No frontmatter, no `trigger:`, or an unclosed block → silently skipped. Flat scan only; `.agents/rules.json` containing `{}` enables nothing | Not read — no such block ever appears |
+| `.agents/rules/*.md` | Read, but only with YAML frontmatter carrying `trigger: always_on`; body injected, frontmatter stripped. No frontmatter, no `trigger:`, or an unclosed block → silently skipped; `trigger: glob` with `globs: src/**` did not load even after the matching file was opened. Flat scan only; `.agents/rules.json` containing `{}` enables nothing | Not read — no such block ever appears |
+| `.agents/skills/*/SKILL.md` | Not loaded: absent from `<user_rules>` and from `<skills>`, no pointer line | Not loaded |
 | `@`-form includes | Neither `@AGENTS.md` nor `@[agents](AGENTS.md)` expands; both stay literal | Unobservable — nothing carrying either form is loaded |
 | Global or account rules | None found in the VM; a host-level surface stays unverified | None; the platform `<System>` sits above `<user_rules>` and wins |
 | Precedence | Load order `AGENTS.md` → `GEMINI.md` → `.agents/AGENTS.md`, no tie-breaker language | Platform `<System>` overrides repo rules; no repo-vs-repo tie-breaker |
@@ -225,10 +226,10 @@ answers, with the unobservable ones named:
 
 ### Still unverified
 
-- Antigravity, four specifics: whether a cut lands mid-line when no newline sits below 24,000; where
-  the aggregate budget tips (30 KB was demoted, 47,898 B inline held); whether `trigger: glob` or any
-  other frontmatter trigger works, or `always_on` is the only one; and whether `.agents/skills/*/SKILL.md`
-  loads at all. The expansion question is settled — nothing expands.
+- Antigravity, two leftovers: the exact aggregate byte, known only to lie between 54,925 B inline and
+  69,599 B demoted; and a next-turn confirmation that `trigger: glob` stays absent, since `always_on` is
+  currently the only trigger observed to load. The cut rule is settled (whole lines only, never
+  mid-line), skills are settled (never auto-load), and nothing expands.
 - AI Studio's UI-side surfaces: whether the Agents tab reads anything, and whether the import turn itself
   injects `<user_rules>` before the first chat turn. Its model can observe neither from inside a chat.
 - Whether Codex's 32 KiB default applies to this Freebuff harness, and whether Devin's 12,000-character

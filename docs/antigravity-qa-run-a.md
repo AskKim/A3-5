@@ -288,6 +288,25 @@ No other rule, platform-copy, or reference files in the repo (such as `FREEBUFF.
   - **Does `.agents/` get its own 24,000-byte slice?** Alongside `AGENTS.md` + `GEMINI.md` (39,599 B already inline), a 30 KB `.agents/AGENTS.md` overflows the aggregate rules token budget (between 47,898 B and 63,599 B / 69,599 B) and is demoted to a path-only pointer in load order (`AGENTS.md` → `GEMINI.md` → `.agents/AGENTS.md`) rather than receiving a 24,000-byte inline slice. Whether a 30 KB `.agents/AGENTS.md` gets a 24,000-byte head-first slice when loaded *without* `AGENTS.md` + `GEMINI.md` consuming ~39.6 KB of the aggregate budget is `// UNVERIFIED`.
   - **Pointer format nuance:** The harness emitted a bare path (`- /home/antigravity/AskKim/A3-5/.agents/AGENTS.md`) with no description, and excluded the later file that overflowed the running budget rather than demoting the largest earlier file.
 
+#### Pass 4 — line boundaries, the aggregate interval, triggers and skills
+*(Run in a new chat on the same workspace, since `<user_rules>` is rebuilt every turn. Fixtures deleted before writing.)*
+- **No mid-line cut.** A `.agents/AGENTS.md` whose only line was **26,000 bytes** produced an empty
+  `<RULE[…]`] block carrying just `<truncated 26000 bytes>`: **0 bytes kept**. The harness keeps only
+  whole lines that fit under 24,000, so a file whose first line overruns contributes nothing. AI Studio
+  is the opposite — it keeps 23,999 B and cuts mid-sentence.
+- **Aggregate interval.** With root `AGENTS.md` (23,990 B kept) and `GEMINI.md` (15,935 B, full) already
+  inline, a **15,000-byte** `.agents/AGENTS.md` injected **in full**: 54,925 B inline, no marker. A 30 KB
+  one was demoted to the bare-path pointer when 39,599 B were already inline (69,599 B attempted). The
+  threshold therefore lies **between 54,925 B and 69,599 B**; the exact byte is untested.
+- **`trigger: glob` does not load.** `.agents/rules/probe-glob.md` with `trigger: glob` and
+  `globs: src/**` was absent from `<user_rules>` before opening `src/main.tsx` and still absent right
+  after that read. A later-turn confirmation was asked for and not returned, so `always_on` remains the
+  only trigger proven to inject a rule file.
+- **Skills do not auto-load.** `.agents/skills/probe-skill/SKILL.md` appeared nowhere: not in
+  `<user_rules>`, not in `<skills>`, not as a pointer line.
+- **Measurement caution.** The run reported `AGENTS.md` kept "~22,000" twice; the marker arithmetic
+  disproves it (`40,035 − 16,045 = 23,990`). Quote 23,990, not the estimate.
+
 #### Mid-session edits to `<user_rules>` files
 - **Answer:** **The next turn's `<user_rules>` shows the new edit** (not the old text). `<user_rules>` is re-scanned and rebuilt from disk on every turn rather than frozen at session start.
 - **Direct observations inside this single open session:**
