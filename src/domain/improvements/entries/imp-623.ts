@@ -8,6 +8,7 @@
 import type { ImprovementEntry } from '../types';
 export const IMP_623: ImprovementEntry = {
   id: 'IMP-623',
+  claimToken: '020a0d02-3d07-4c36-93b4-e3453fc4ec97',
   title: 'Live Test B Probe b1',
   category: 'ci-tooling',
   topic: 'gate-chain',
