@@ -91,6 +91,7 @@ render is stale.
 ### Sample pages
 
 - [`SAMPLE_TEST_DOC.md`](./SAMPLE_TEST_DOC.md) — a documentation-only smoke test of the write → index → gate → land path; safe to delete once that path is confirmed.
+- [`LANDING_FLOW_PROBE.md`](./LANDING_FLOW_PROBE.md) — a documentation-only probe used to time the full verification and `npm run land` flow.
 
 ### Audit records
 
