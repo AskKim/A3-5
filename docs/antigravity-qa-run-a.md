@@ -217,3 +217,32 @@ No other rule, platform-copy, or reference files in the repo (such as `FREEBUFF.
   - `/home/antigravity/AskKim/A3-5/AGENTS.md` (truncated to first 23,994 B)
   - `/home/antigravity/AskKim/A3-5/GEMINI.md` (full 15,605 B)
 - Subfolder rule files that exist in the repo—such as `.cursor/rules/project.mdc`, `.cursor/rules/android-wrapper.mdc`, `.cursor/rules/engine-and-features.mdc`, `.roo/rules`, `docs/AGENT_RULES_GENERATED_FILES.md`, and `docs/agent/PLATFORM_RULES_FINDINGS.md`—were **not** auto-loaded into `<user_rules>`.
+
+---
+
+## Follow-up (same session)
+
+> Note: This follow-up ran in the **same session** as Run A. Questions requiring a **fresh session** (`<user_rules>` rebuilt at session start from `.agents/rules/*`, `.agents/AGENTS.md`, or an enlarged `GEMINI.md`) cannot be observed from inside an already-started session and are marked `// UNVERIFIED` accordingly. No temporary `.agents/` fixtures were left in the tree.
+
+### A. The `.agents/rules/` gap
+- **A1** (`// UNVERIFIED`): Requires a fresh session to observe `<user_rules>` after creating `.agents/rules/probe-plain.md`; this same-session run cannot trigger session-start rule discovery.
+- **A2** (`// UNVERIFIED`): Depends on A1's fresh-session `<RULE[...]>` output; in this session's `<user_rules>`, `@engine/*` / `@features/*` tokens in `AGENTS.md` and `GEMINI.md` were not expanded.
+- **A3** (`// UNVERIFIED`): Requires a fresh session with `@[label](AGENTS.md)` inside `.agents/rules/probe-plain.md`.
+- **A4** (`// UNVERIFIED`): Requires a fresh session with valid/invalid YAML frontmatter fixtures in `.agents/rules/`.
+- **A5** (`// UNVERIFIED`): Requires a fresh session with `.agents/rules/sub/probe-nested.md` and `.agents/rules.json`.
+
+### B. The double-load gap
+- **B1** (`// UNVERIFIED`): Requires a fresh session with `.agents/AGENTS.md` present at session start to observe whether two `<RULE[...]>` blocks appear.
+- **B2** (`// UNVERIFIED`): Requires a fresh session with contradictory sentences in `AGENTS.md` and `.agents/AGENTS.md`.
+- **B3** (`// UNVERIFIED`): Requires a fresh session with a ~30 KB `.agents/AGENTS.md` to observe its truncation boundary.
+
+### C. Calibration of the 24,000-byte cap
+- **C1** (`OBSERVED` on `AGENTS.md`, partial `// UNVERIFIED` for mid-line): On `AGENTS.md` (39,648 B), `<user_rules>` kept **23,994 bytes** (`23,881` chars) and dropped the line starting at byte 23,995 (`  is invisible to the other chats...`) because that line would cross 24,000 bytes; no padding was added. Behavior when a *single* line spans across byte 24,000 with no prior `\n` is `// UNVERIFIED` without a fresh-session fixture.
+- **C2** (`OBSERVED` on `AGENTS.md`, `// UNVERIFIED` at exact 24,000 B): The `<RULE[/home/antigravity/AskKim/A3-5/AGENTS.md]>` tag (50 B) and `<truncated 15654 bytes>` marker (23 B) do **not** count against the 24,000-byte file slice—23,994 B of raw `AGENTS.md` content survived, and `23,994 + 50 + 23 = 24,067 > 24,000`. Whether a file of *exactly* 24,000 bytes keeps its final byte is `// UNVERIFIED` without a fresh-session fixture.
+- **C3** (`OBSERVED` on `AGENTS.md`, `// UNVERIFIED` on 30 KB `GEMINI.md`): `AGENTS.md` kept the **head** (`0..23,994` B) and dropped the **tail** (`23,994..39,648` B). Confirming the same on a ~30 KB `GEMINI.md` is `// UNVERIFIED` without a fresh session.
+
+### D. Scope and budget boundaries
+- **D1** (`// UNVERIFIED`): Modifying `AGENTS.md` mid-session to observe whether the *next* turn's `<user_rules>` changes requires a multi-turn test and would leave the working tree dirty or alter `AGENTS.md`'s sha256 during this run.
+- **D2** (`OBSERVED` up to ~59 KB): Reading `prompts/master_system_prompt.md` (13,706 B) and `docs/agent/AGENT_READING_MAP.md` (5,869 B) via `view_file` (plus `docs/README.md` at 15,767 B and `docs/agent/PLATFORM_RULES_FINDINGS.md`) did not demote any `<user_rules>` file to a pointer; whether `view_file` bytes would count if total context approached a 20,000-token rule aggregate is `// UNVERIFIED`.
+- **D3** (`OBSERVED` in VM, `// UNVERIFIED` outside VM): In this VM, `/home/antigravity` has no `~/.antigravity*` directory and `~/.gemini` has no rule files, so **none are configured here**; whether an Antigravity host UI pane or account-level rules surface exists outside the VM is `// UNVERIFIED` from inside the VM.
+- **D4** (`OBSERVED`): Opening `android-wrapper/README.md` (lines 1–5) via `view_file` returned only the file contents; `.cursor/rules/android-wrapper.mdc` and other subfolder rule files did **not** load.
