@@ -56,7 +56,7 @@ on:
         default: "sync/from-ai-studio"
 
 env:
-  # >>> EDIT THIS LINE to match DEFAULT_DEV_REPO in ai-studio-push-dev-repo.yml <<<
+  # >>> EDIT THIS LINE to match DEFAULT_DEV_REPO in ai-studio-2-push-dev-repo.yml <<<
   DEFAULT_DEV_REPO: ""
 
 permissions:
@@ -196,5 +196,5 @@ jobs:
               --base main \
               --head "$PR_BRANCH" \
               --title "Sync AI Studio changes from ${DEV_REPO}@${DEV_BRANCH}" \
-              --body "Automated runtime-only sync of **${APPLIED}** changed file(s) from \`${DEV_REPO}@${DEV_BRANCH}\`.\n\nTests, docs and scripts were preserved untouched. Run \`npm run verify\` / \`npm run regen:ledgers\` if needed before merging."
+              --body "Automated runtime-only sync of **${APPLIED}** changed file(s) from \`${DEV_REPO}@${DEV_BRANCH}\`.\n\nTests, docs, and scripts were preserved untouched. Run \`npm run verify\` (and update \`docs/decisions/decisions.json\` / \`npm run regen:ledgers\` if a cross-cutting decision changed) before merging."
           fi

@@ -94,14 +94,14 @@ jobs:
           set -euo pipefail
 
           if [ -z "$DEV_TOKEN" ]; then
-            echo "::error::Missing secret DEV_REPO_PUSH_TOKEN. See the setup instructions at the top of .github/workflows/ai-studio-push-dev-repo.yml."
+            echo "::error::Missing secret DEV_REPO_PUSH_TOKEN. See the setup instructions at the top of .github/workflows/ai-studio-2-push-dev-repo.yml."
             exit 1
           fi
 
           RAW_REPO="${INPUT_REPO:-$DEFAULT_REPO}"
           RAW_REPO="$(echo "$RAW_REPO" | xargs)"
           if [ -z "$RAW_REPO" ]; then
-            echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set DEFAULT_DEV_REPO in .github/workflows/ai-studio-push-dev-repo.yml."
+            echo "::error::No dev repo specified. Enter 'dev_repo' in Run workflow or set DEFAULT_DEV_REPO in .github/workflows/ai-studio-2-push-dev-repo.yml."
             exit 1
           fi
 
@@ -142,7 +142,7 @@ jobs:
           FILE_COUNT=$(git ls-files | wc -l | tr -d ' ')
           echo "Pushing ${FILE_COUNT} tracked files to ${TARGET_REPO}:${TARGET_BRANCH}"
           if [ "$FILE_COUNT" -ge 1000 ]; then
-            echo "::error::Refusing to push — ${FILE_COUNT} files (>= 1000). Re-run 'AI Studio — Build Lean Branch' first."
+            echo "::error::Refusing to push — ${FILE_COUNT} files (>= 1000). Re-run 'AI Studio (1/3) — Build Lean Branch' first."
             exit 1
           fi
 
