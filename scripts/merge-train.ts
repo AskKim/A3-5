@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Drains all `queue-*` branches onto `main` one at a time in FIFO order
- * (oldest timestamp first). Generated files are rebuilt from the merged sources, colliding `IMP-NNN`
- * entries are automatically renumbered and claimed, and any branch with a real conflict or red gate
+ * (oldest timestamp first). Generated files are rebuilt from the merged sources, and any branch
+ * with a real conflict or red gate
  * is quarantined intact to `failed-<id>` without ever touching `main` or losing commits.
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -197,87 +197,6 @@ async function defaultSetCommitStatus(update: CommitStatusUpdate): Promise<void>
   }
 }
 
-/**
- * When two queued branches independently create the same new `IMP-NNN` module (`AA` conflict on
- * `entries/imp-NNN.ts`, `prose/imp-NNN.ts`, `claims/IMP-NNN.json`), park the incoming entry/prose
- * under a temporary high number (`imp-9NNN.ts`) and keep `origin/main`'s files at `imp-NNN.ts` so
- * `registry-entries.ts --fix-ids --auto-claim` can renumber the incoming entry cleanly.
- */
-function stageCollidingImpAddAdd(cwd: string, unmerged: string[], branchRef: string): string[] {
-  const impConflictRe = /^src\/domain\/improvements\/(?:entries\/imp-|prose\/imp-|claims\/IMP-)(\d{3,})\.(?:ts|json)$/;
-  const statusOut = gitOrThrow(cwd, ['status', '--porcelain']);
-  const bothAdded = new Set<string>();
-  for (const line of statusOut.split('\n')) {
-    if (line.startsWith('AA ')) bothAdded.add(line.slice(3).trim());
-  }
-
-  const collidingNums = new Set<number>();
-  const handled = new Set<string>();
-  for (const rel of unmerged) {
-    const m = impConflictRe.exec(rel);
-    if (m && bothAdded.has(rel)) {
-      collidingNums.add(Number(m[1]));
-    }
-  }
-  if (collidingNums.size === 0) return unmerged;
-
-  let tempNum = 9000;
-  for (const num of collidingNums) {
-    const padOld = String(num).padStart(3, '0');
-    while (
-      fs.existsSync(path.join(cwd, `src/domain/improvements/entries/imp-${tempNum}.ts`)) ||
-      fs.existsSync(path.join(cwd, `src/domain/improvements/prose/imp-${tempNum}.ts`))
-    ) {
-      tempNum += 1;
-    }
-    const padTmp = String(tempNum).padStart(3, '0');
-    tempNum += 1;
-
-    const entryRel = `src/domain/improvements/entries/imp-${padOld}.ts`;
-    const proseRel = `src/domain/improvements/prose/imp-${padOld}.ts`;
-    const claimRel = `src/domain/improvements/claims/IMP-${padOld}.json`;
-
-    if (bothAdded.has(entryRel)) {
-      const incoming = gitOrThrow(cwd, ['show', `${branchRef}:${entryRel}`]);
-      const parked = incoming
-        .replace(new RegExp(`id:\\s*'IMP-${padOld}'`), `id: 'IMP-${padTmp}'`)
-        .replace(new RegExp(`export const IMP_${padOld}:`, 'm'), `export const IMP_${padTmp}:`);
-      fs.writeFileSync(path.join(cwd, `src/domain/improvements/entries/imp-${padTmp}.ts`), parked, 'utf8');
-      gitOrThrow(cwd, ['checkout', '--ours', '--', entryRel]);
-      gitOrThrow(cwd, ['add', entryRel, `src/domain/improvements/entries/imp-${padTmp}.ts`]);
-      handled.add(entryRel);
-    }
-
-    if (bothAdded.has(proseRel)) {
-      const incomingProse = gitOrThrow(cwd, ['show', `${branchRef}:${proseRel}`]);
-      const parkedProse = incomingProse.replace(new RegExp(`\\bPROSE_IMP_${padOld}\\b`, 'g'), `PROSE_IMP_${padTmp}`);
-      fs.writeFileSync(path.join(cwd, `src/domain/improvements/prose/imp-${padTmp}.ts`), parkedProse, 'utf8');
-      gitOrThrow(cwd, ['checkout', '--ours', '--', proseRel]);
-      gitOrThrow(cwd, ['add', proseRel, `src/domain/improvements/prose/imp-${padTmp}.ts`]);
-      handled.add(proseRel);
-    }
-
-    if (bothAdded.has(claimRel)) {
-      gitOrThrow(cwd, ['checkout', '--ours', '--', claimRel]);
-      gitOrThrow(cwd, ['add', claimRel]);
-      handled.add(claimRel);
-    }
-
-    // Remap incoming rationale keys for IMP-<padOld># if rationales.ts was modified on incoming branch.
-    const ratRel = 'src/domain/improvements/rationales.ts';
-    const ratPath = path.join(cwd, ratRel);
-    if (fs.existsSync(ratPath)) {
-      const ratText = fs.readFileSync(ratPath, 'utf8');
-      // If rationales.ts also conflicted, abort will handle it; if it merged cleanly, check if both keys exist.
-      if (ratText.includes(`'IMP-${padOld}#`) && !unmerged.includes(ratRel)) {
-        // Leave existing keys; auto-claim only moves keys for tempNum if present.
-      }
-    }
-  }
-
-  return unmerged.filter((p) => !handled.has(p));
-}
-
 async function quarantineBranch(
   cwd: string,
   branch: string,
@@ -345,17 +264,12 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       const mergeRes = git(cwd, ['merge', '--no-ff', '--no-commit', incomingRef]);
       const regeneratedPatterns = loadRegeneratedPatterns(cwd);
 
-      let unmergedOut = gitOrThrow(cwd, ['diff', '--name-only', '--diff-filter=U']);
-      let unmerged = unmergedOut
+      const unmergedOut = gitOrThrow(cwd, ['diff', '--name-only', '--diff-filter=U']);
+      const unmerged = unmergedOut
         .split('\n')
         .map((l) => l.trim())
         .filter(Boolean);
       const hadUnmerged = unmerged.length > 0;
-
-      if (hadUnmerged) {
-        unmerged = stageCollidingImpAddAdd(cwd, unmerged, incomingRef);
-      }
-
       const realConflicts = unmerged.filter((p) => !isRegeneratedPath(p, regeneratedPatterns));
       if (realConflicts.length > 0 || (mergeRes.status !== 0 && !hadUnmerged)) {
         git(cwd, ['merge', '--abort']);
@@ -421,32 +335,6 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
           )
         );
         continue;
-      }
-
-      // `scripts/registry-entries.ts` is optional: the decisions-ledger cutover deletes it, and a
-      // branch queued after that must not be quarantined for the file being gone — the same guard
-      // `post-git-merge.sh` already gets below.
-      if (fs.existsSync(path.join(cwd, 'scripts', 'registry-entries.ts'))) {
-        const regRes = runCmd(
-          'npx',
-          ['tsx', 'scripts/registry-entries.ts', '--fix-ids', '--auto-claim'],
-          cwd,
-          { MERGE_TRAIN: '1' }
-        );
-        if (regRes.status !== 0) {
-          gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
-          gitOrThrow(cwd, ['clean', '-fd']);
-          processed.push(
-            await quarantineBranch(
-              cwd,
-              branch,
-              incomingSha,
-              `registry-entries failed: ${(regRes.stderr || regRes.stdout).trim()}`,
-              setStatus
-            )
-          );
-          continue;
-        }
       }
 
       if (fs.existsSync(path.join(cwd, 'scripts', 'post-git-merge.sh'))) {

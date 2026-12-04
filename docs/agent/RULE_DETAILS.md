@@ -30,8 +30,8 @@ Moved verbatim from `AGENTS.md`. Where this page and `AGENTS.md` disagree, `AGEN
   recorded and explained, never hidden by skipping the gate.
 - **Scratch space:** Logs, drafts and throwaway scripts live in `/tmp`, never in the repo.
 - **Incremental docs:** Insert or replace only the affected section of a Markdown file. Do not
-  regenerate whole documents by hand — including `MODULES.md`, the ledgers (`IMPROVEMENTS.md`,
-  `PROMPT_CHANGES.md`) and this file — when a targeted edit is enough; where a generator owns
+  regenerate whole documents by hand — including `MODULES.md`, the ledgers (`PROMPT_CHANGES.md`,
+  `KNOWLEDGE_BASE.md`) and this file — when a targeted edit is enough; where a generator owns
   the file, edit the source and regenerate once with its documented command:
   `npx tsx scripts/list-modules.ts --write` for `MODULES.md`, `npm run regen:ledgers` for the ledgers.
 - **Skill edits:** `cloud_manage_skills` has no patch API: each save rewrites the whole skill and

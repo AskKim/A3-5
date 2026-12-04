@@ -9,8 +9,8 @@
  *
  * Repo-local merge mechanics for generated files (`npm run prepare`).
  *
- * `IMPROVEMENTS.md`, `PROMPT_CHANGES.md` and `MODULES.md` are renders, not sources, and parallel
- * chats regenerate them constantly. `.gitattributes` marks all three `merge=ours`, which is inert
+ * `PROMPT_CHANGES.md`, `MODULES.md` and `KNOWLEDGE_BASE.md` are renders, not sources, and parallel
+ * chats regenerate them constantly. `.gitattributes` marks them `merge=ours`, which is inert
  * until a clone defines the driver — so this script sets `merge.ours.driver` and
  * `core.hooksPath=.githooks`. A merge then keeps the local render and `.githooks/post-merge` /
  * `post-rewrite` rebuild it from the merged registry, which is the only correct resolution of a
