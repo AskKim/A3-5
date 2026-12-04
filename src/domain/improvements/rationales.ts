@@ -4156,4 +4156,14 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The major alone, never a patch: `actions/setup-node` resolves the newest 24.x on every run, so a runner patch release needs no commit and `verify:sweep-hygiene` compares this file with `engines.node`.',
   'IMP-620#package.json#1':
     '`engines.node` is the range `verify:sweep-hygiene` compares with `.nvmrc`, and the `@types/node` major is pinned to the same 24 so the typings cannot advertise APIs the declared runtime does not ship.',
+  'IMP-623#src/domain/bootEntryLocks.ts#1':
+    'The hashes have to stay in one file that outlives the improvement registry, so the lock keeps working after Part 2 deletes it; the three keys are the only boot/entry files.',
+  'IMP-623#scripts/relock-boot.ts#1':
+    'The relock tool must write the file that now owns the hashes: pointing it at the registry after the move would fail its own entry lookup and leave a boot edit unpinned.',
+  'IMP-623#scripts/merge-train.ts#1':
+    'The merge train runs on every queued branch, including ones cut before the registry retires, so the guard keeps a missing optional script from quarantining a branch that is otherwise green.',
+  'IMP-623#docs/decisions/decisions.json#1':
+    'The ledger is the file the gate reads and the version key is its schema marker, so a missing or reshaped ledger has to fail verify:decisions rather than pass as an empty list.',
+  'IMP-623#package.json#1':
+    'A gate that is not in the verify:gates chain is never run by a landing, which is exactly how a decision ledger would decay back into unread documentation.',
 };

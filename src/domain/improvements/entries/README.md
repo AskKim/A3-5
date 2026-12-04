@@ -545,3 +545,4 @@ renumbered entry needs a fresh claim, and `--fix-ids` never takes a number a liv
 | `imp-620.ts` | `IMP-620` |
 | `imp-621.ts` | `IMP-621` |
 | `imp-622.ts` | `IMP-622` |
+| `imp-623.ts` | `IMP-623` |

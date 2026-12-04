@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "decisions": [
+    {
+      "id": "2026-11-27-single-restore-orchestrator",
+      "decidedOn": "2026-11-27",
+      "decision": "Every destructive restore runs through one orchestrator and one order of steps in src/hooks/workspaceStore/restoreOrchestrator.ts.",
+      "why": "Three separate restore paths had drifted, and only some of them wrote the safety snapshot first, so a missing or reordered step was a data-loss bug.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/hooks/workspaceStore/restoreOrchestrator.ts"
+    },
+    {
+      "id": "2026-11-28-every-platform-guarantee-has-a-gate",
+      "decidedOn": "2026-11-28",
+      "decision": "Each platform-depth guarantee is paired with a named gate that fails on its own regression, and a recorded budget ceiling moves only through --write-budget in the commit that needs it.",
+      "why": "A suite nobody runs and a ceiling nobody enforces are documentation, and the real failure mode is a guarantee that quietly disappears rather than a wrong assertion.",
+      "level": "gated",
+      "status": "active",
+      "where": "scripts/verify-chunk-graph.ts",
+      "gate": "verify:chunks"
+    },
+    {
+      "id": "2026-11-29-retire-pre-rename-storage-names",
+      "decidedOn": "2026-11-29",
+      "decision": "The pre-rename brand in persisted identifiers is retired outright, with no compatibility readers, copy migration or alias.",
+      "why": "No pre-existing user data exists, so a compatibility branch would be untested surface for data that nobody holds.",
+      "level": "gated",
+      "status": "active",
+      "where": "scripts/verify-naming.ts",
+      "gate": "verify:naming"
+    },
+    {
+      "id": "2026-11-30-defer-history-rewrite",
+      "decidedOn": "2026-11-30",
+      "decision": "The historical naming scrub is deferred indefinitely and the surviving occurrences in old commits are accepted risk.",
+      "why": "A rewrite needs a ruleset bypass window and a workflow-scoped token, changes no file content, and cannot un-publish objects that forks and clones already hold.",
+      "level": "soft",
+      "status": "active",
+      "where": "docs/decisions/0004-defer-history-rewrite.md"
+    },
+    {
+      "id": "2026-12-04-react-vite-typescript-pwa-boundary",
+      "decidedOn": "2026-12-04",
+      "decision": "The web app stays React + Vite + TypeScript, and android-wrapper/ is only a thin native WebView shell around the built PWA.",
+      "why": "An import once recoded the UI in Kotlin instead of repairing the boot, which produced a second implementation to maintain.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/README.md"
+    },
+    {
+      "id": "2026-12-04-three-layer-engine-feature-domain-boundary",
+      "decidedOn": "2026-12-04",
+      "decision": "Code sits in @engine (content-agnostic), @features (reusable, no sibling imports), @domain (livestock rules, no DOM) or @app (composition), and only @app wires layers together.",
+      "why": "The engine and feature layers must stay extractable into their own packages, which needs one enforced import direction rather than convention.",
+      "level": "gated",
+      "status": "active",
+      "where": "AGENTS.md",
+      "gate": "verify:layers",
+      "invariants": [
+        {
+          "filePath": "AGENTS.md",
+          "requiredSubstrings": [
+            "Content-Agnostic Engine Layer",
+            "Strict Prohibition on Cross-Feature Imports"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-boot-entry-sha256-lock",
+      "decidedOn": "2026-12-04",
+      "decision": "src/main.tsx, src/App.tsx and index.html are SHA-256 locked in src/domain/bootEntryLocks.ts, and a sanctioned edit re-pins the hash in the same commit.",
+      "why": "Boot and entry initialization regressions are the most expensive to diagnose, so an accidental edit has to fail loudly instead of shipping.",
+      "level": "gated",
+      "status": "active",
+      "where": "src/domain/bootEntryLocks.ts",
+      "gate": "verify:improvements",
+      "invariants": [
+        {
+          "filePath": "src/domain/bootEntryLocks.ts",
+          "requiredSubstrings": ["'src/main.tsx'", "'src/App.tsx'", "'index.html'"]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-ios-wkwebview-native-sqlite-routing",
+      "decidedOn": "2026-12-04",
+      "decision": "In any native Apple WKWebView wrapper, persistence routes through the native bridge to sandbox SQLite instead of IndexedDB or localStorage.",
+      "why": "WebKit purges browser storage after seven unvisited days under Intelligent Tracking Prevention, so browser-only persistence loses a breeder's records.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/IOS_STORAGE_ROUTING.md"
+    },
+    {
+      "id": "2026-12-04-manual-bun-only-pages-deploy-on-release",
+      "decidedOn": "2026-12-04",
+      "decision": "The Pages site is published by hand from the release branch by deploy-pages.yml, which runs on Bun only and keeps its workflow_dispatch trigger.",
+      "why": "An automatic trigger could publish half-finished main work, and a switch to npm/Node broke Pages builds before.",
+      "level": "gated",
+      "status": "active",
+      "where": ".github/workflows/deploy-pages.yml",
+      "gate": "verify:pages-publication"
+    },
+    {
+      "id": "2026-12-04-single-writer-merge-train-quarantine-never-force",
+      "decidedOn": "2026-12-04",
+      "decision": "Landing goes through the single-writer merge train on queue-* branches, and a branch whose merge or gates fail is quarantined instead of being forced onto main.",
+      "why": "One writer keeps main linear and reproducible, and a quarantined branch keeps a red tree from reaching main where every chat inherits it.",
+      "level": "rule",
+      "status": "active",
+      "where": "scripts/merge-train.ts",
+      "gate": "verify:merge-integrity"
+    },
+    {
+      "id": "2026-12-04-main-ruleset-no-direct-push",
+      "decidedOn": "2026-12-04",
+      "decision": "The Main ruleset refuses a direct push of an unseen commit, so every landing is a branch whose checks went green first.",
+      "why": "The lock only means something if the check runs on the exact commit main is about to receive.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/LANDING_WINDOW.md"
+    },
+    {
+      "id": "2026-12-04-import-folder-read-only-isolation",
+      "decidedOn": "2026-12-04",
+      "decision": "import/ may be read but never executed, served, bundled or type-checked, and it is excluded from the build, test and tsconfig inputs.",
+      "why": "Imported archives carry arbitrary code-shaped files, and compiling them would let untrusted input break or join the app build.",
+      "level": "rule",
+      "status": "active",
+      "where": "tsconfig.json"
+    },
+    {
+      "id": "2026-12-04-agents-md-cap-and-generated-carriers",
+      "decidedOn": "2026-12-04",
+      "decision": "AGENTS.md is canonical and capped at 24,000 B, and every other platform rule file is generated from docs/agent/ by npm run regen:agent-config.",
+      "why": "A rule file past the cap is read by nobody, and hand-edited copies drift from the canonical text.",
+      "level": "gated",
+      "status": "active",
+      "where": "docs/agent/AGENT_READING_MAP.md",
+      "gate": "verify:agent-config"
+    },
+    {
+      "id": "2026-12-04-offline-first-no-accounts",
+      "decidedOn": "2026-12-04",
+      "decision": "The app runs offline-first with no mandatory account, subscription or cloud service, and records stay on the device until the owner exports them.",
+      "why": "The product is a records book for breeders working at cage-side without connectivity, so a login or a server would be a hard stop rather than a feature.",
+      "level": "rule",
+      "status": "active",
+      "where": "README.md"
+    },
+    {
+      "id": "2026-12-04-sqlite-first-with-one-shared-schema",
+      "decidedOn": "2026-12-04",
+      "decision": "Records live in standard relational SQLite through sql.js in browsers, with one schema shared by the native shells and a literal .sqlite file as the portable artifact.",
+      "why": "The same DDL running in every container is what makes an exported database openable elsewhere and keeps the native wrappers thin.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/storage/sqliteSchema.ts"
+    },
+    {
+      "id": "2026-12-04-strict-per-species-isolation",
+      "decidedOn": "2026-12-04",
+      "decision": "Every animal, breeding, task, cage, care log and show carries a species field, and each workspace view filters to the active species alone.",
+      "why": "A mixed-species herd screen silently attaches the wrong sire or cage, which is a data-integrity error the breeder cannot see.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/hooks/useWorkspaceStore.ts"
+    },
+    {
+      "id": "2026-12-04-generated-ledgers-never-hand-edited",
+      "decidedOn": "2026-12-04",
+      "decision": "IMPROVEMENTS.md, PROMPT_CHANGES.md and MODULES.md are renders of their registries and are regenerated, never hand-edited or hand-resolved in a merge.",
+      "why": "A hand edit cannot survive the next render, and hand-resolving a rendered file turns a merge into a silent history rewrite.",
+      "level": "gated",
+      "status": "active",
+      "where": "docs/AGENT_RULES_GENERATED_FILES.md",
+      "gate": "verify:improvements"
+    },
+    {
+      "id": "2026-12-04-plan-claim-before-start",
+      "decidedOn": "2026-12-04",
+      "decision": "A chat claims its handoff before starting, touches it on later runs and releases it when the plan is finished and deleted.",
+      "why": "Several chats work this repository at once, so an unclaimed plan gets re-solved from scratch while a stale hold hides work that is actually free.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/PLAN_LIFECYCLE.md",
+      "gate": "verify:plans"
+    },
+    {
+      "id": "2026-12-04-improvement-id-claim-before-entry",
+      "decidedOn": "2026-12-04",
+      "decision": "A new improvement reserves its id with npm run improvements:id -- claim and lands that claim before the entry that uses it is written.",
+      "why": "Two chats can pick the same next free number within seconds, and a claim that lands first can never be renumbered by the merge that follows.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/domain/improvements/README.md",
+      "gate": "verify:entries"
+    },
+    {
+      "id": "2026-12-04-strict-types-no-escapes",
+      "decidedOn": "2026-12-04",
+      "decision": "TypeScript errors are fixed at the root type; as any, @ts-ignore and @ts-expect-error are never used to silence the compiler.",
+      "why": "A suppression hides the one place the types disagreed with reality, and the next change inherits the lie.",
+      "level": "gated",
+      "status": "active",
+      "where": "tsconfig.json",
+      "gate": "lint",
+      "invariants": [
+        {
+          "filePath": "tsconfig.json",
+          "requiredSubstrings": ["\"noImplicitAny\": true", "\"alwaysStrict\": true"]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-module-hiding-leaves-hidden-builds-out",
+      "decidedOn": "2026-12-04",
+      "decision": "A module switched to hidden leaves the release build through the omit-hidden plugins, while its source, suite and dev server still include it.",
+      "why": "Shipping less code must stay auditable, so a hidden module is omitted from the bundle without being deleted from the repository.",
+      "level": "gated",
+      "status": "active",
+      "where": "vite.config.ts",
+      "gate": "verify:module-hidability",
+      "invariants": [
+        {
+          "filePath": "vite.config.ts",
+          "requiredSubstrings": ["omitHiddenScreensPlugin", "omitHiddenPayloadsPlugin"]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-verdict-line-and-required-pushback",
+      "decidedOn": "2026-12-04",
+      "decision": "A finished run reports verification as one verdict line, and an agent pushes back in one or two sentences when a request rests on a wrong premise or weakens a gate.",
+      "why": "A gate checklist costs more than the change it describes, and silence about a bad premise is how the owner misses it.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/app/adminDocs/AGENT_EXPECTATIONS.md"
+    },
+    {
+      "id": "2026-12-04-decisions-json-build-excluded-ledger",
+      "decidedOn": "2026-12-04",
+      "decision": "Settled cross-cutting choices are logged as soft, rule or gated rows in docs/decisions/decisions.json, a build-excluded ledger checked by npm run verify:decisions.",
+      "why": "The prose ADRs record a handful of decisions, while the rules an agent must follow live scattered across carriers; one machine-checked ledger makes a gated decision fail when its code moves.",
+      "level": "gated",
+      "status": "active",
+      "where": "docs/decisions/decisions.json",
+      "gate": "verify:decisions",
+      "invariants": [
+        {
+          "filePath": "docs/decisions/decisions.json",
+          "requiredSubstrings": ["\"version\": 1", "2026-12-04-decisions-json-build-excluded-ledger"]
+        }
+      ]
+    },
+    {
+      "id": "2026-12-04-sync-by-merge-never-force-push",
+      "decidedOn": "2026-12-04",
+      "decision": "A rejected push is answered by merging origin/main and re-running the gates, never by forcing, rebasing or resetting another chat's commits away.",
+      "why": "Force-pushing rewrites commits other chats and worktrees are built on, so the repair costs more than the conflict it hides.",
+      "level": "rule",
+      "status": "active",
+      "where": "AGENTS.md"
+    }
+  ]
+}
