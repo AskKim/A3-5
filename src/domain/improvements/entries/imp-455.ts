@@ -39,10 +39,12 @@ export const IMP_455: ImprovementEntry = {
       filePath: 'AGENTS.md',
       requiredSubstrings: [
         'Coverage fits a five-minute shell',
-        '138-265 s',
-        'report coverage as *not run*',
       ],
 
+    },
+    {
+      filePath: 'docs/agent/RULE_DETAILS.md',
+      requiredSubstrings: ['138-265 s', 'report coverage as *not run*'],
     },
   ],
 };

@@ -79,6 +79,7 @@
     "verify:site-identity": "tsx scripts/verify-site-identity.ts",
     "verify:indexability": "tsx scripts/verify-indexability.ts",
     "indexnow": "node scripts/indexnow.mjs",
+    "regen:agent-config": "tsx scripts/regen-agent-config.ts --write",
     "regen:entries": "tsx scripts/registry-entries.ts --write",
     "regen:ledgers": "tsx scripts/registry-entries.ts --write && tsx scripts/regen-ledgers.ts --write",
     "verify:facades": "tsx scripts/verify-facades.ts",

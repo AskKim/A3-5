@@ -39,7 +39,7 @@ export const IMP_310: ImprovementEntry = {
       requiredSubstrings: ['entries/index.ts'],
     },
     {
-      filePath: 'AGENTS.md',
+      filePath: 'docs/agent/RULE_DETAILS.md',
       requiredSubstrings: ['fewest steps that still fit a single run'],
     },
   ],

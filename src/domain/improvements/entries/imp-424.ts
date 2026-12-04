@@ -48,9 +48,12 @@ export const IMP_424: ImprovementEntry = {
       filePath: 'AGENTS.md',
       requiredSubstrings: [
         'docs/agent/AGENT_READING_MAP.md',
-        'docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md',
         'gate row on the landed tip',
       ],
+    },
+    {
+      filePath: 'docs/agent/FULL_SWEEP_RUNBOOK.md',
+      requiredSubstrings: ['docs/agent/LIVE_HOSTING_AND_TOPOLOGY.md'],
     },
     {
       filePath: 'GEMINI.md',
@@ -58,7 +61,7 @@ export const IMP_424: ImprovementEntry = {
     },
     {
       filePath: 'docs/agent/AGENT_READING_MAP.md',
-      requiredSubstrings: ['Skip these', '40,960 B', 'npm run rules:load'],
+      requiredSubstrings: ['Skip these', '24,000 B', 'npm run rules:load'],
     },
   ],
 };

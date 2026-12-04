@@ -28,6 +28,17 @@ const RENDERED = [
   'EXTRACTION_INVENTORY.md',
   'KNOWLEDGE_BASE.md',
   'docs/HUMAN_ACK.md',
+  // The generated agent carriers and the reading map's byte table are staged beside the ledgers.
+  'GEMINI.md',
+  'FREEBUFF.md',
+  'CLAUDE.md',
+  '.github/copilot-instructions.md',
+  '.cursor/rules/project.mdc',
+  '.windsurfrules',
+  '.clinerules',
+  '.roorules',
+  '.roo/rules/project.md',
+  'docs/agent/AGENT_READING_MAP.md',
 ];
 
 /** Write every rendered file, creating the directory a nested one needs. */
@@ -133,9 +144,13 @@ describe('post-merge renderer', () => {
       'knowledge:write'
     );
     expect(logText, 'the merge renderer never asked for an owner-check render').toContain('human-ack.mjs');
+    expect(logText, 'the merge renderer never rebuilt the agent carriers').toContain('regen:agent-config');
     expect(existsSync(join(dir, 'KNOWLEDGE_BASE.md'))).toBe(true);
     const staged = spawnSync('git', ['diff', '--cached', '--name-only'], { cwd: dir, encoding: 'utf8' });
     expect(staged.stdout).toContain('KNOWLEDGE_BASE.md');
+    expect(staged.stdout).toContain('CLAUDE.md');
+    expect(staged.stdout).toContain('.roo/rules/project.md');
+    expect(staged.stdout).toContain('docs/agent/AGENT_READING_MAP.md');
   });
 
   it('refuses the commit when --stage cannot render (pre-commit teeth)', () => {

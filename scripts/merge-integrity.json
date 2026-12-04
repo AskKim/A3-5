@@ -44,6 +44,16 @@
     "^EXTRACTION_INVENTORY\\.md$",
     "^docs/HUMAN_ACK\\.md$",
     "^src/domain/improvements/(entries|prose)/(index\\.ts|README\\.md)$",
+    "^GEMINI\\.md$",
+    "^FREEBUFF\\.md$",
+    "^CLAUDE\\.md$",
+    "^\\.github/copilot-instructions\\.md$",
+    "^\\.cursor/rules/project\\.mdc$",
+    "^\\.windsurfrules$",
+    "^\\.clinerules$",
+    "^\\.roorules$",
+    "^\\.roo/rules/project\\.md$",
+    "^docs/agent/AGENT_READING_MAP\\.md$",
     "^scripts/chunk-budget\\.json$"
   ],
   "allowedDrops": [

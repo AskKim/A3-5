@@ -44,15 +44,20 @@ export const IMP_618: ImprovementEntry = {
       filePath: 'FREEBUFF.md',
       requiredSubstrings: [
         'when it and `AGENTS.md` disagree, `AGENTS.md` wins',
-        'EXISTING INCOMPLETE: …',
-        'quiet=<n>',
-        'two fast checks',
       ],
       forbiddenSubstrings: ['deliberately unprotected'],
     },
     {
+      filePath: 'docs/agent/CORE_DIGEST.md',
+      requiredSubstrings: ['EXISTING INCOMPLETE: …'],
+    },
+    {
+      filePath: 'AGENTS.md',
+      requiredSubstrings: ['quiet=<n>', 'two fast checks'],
+    },
+    {
       filePath: 'docs/agent/AGENT_READING_MAP.md',
-      requiredSubstrings: ['78,882 B', 'FREEBUFF.md'],
+      requiredSubstrings: [ 'FREEBUFF.md'],
     },
   ],
   rejected:

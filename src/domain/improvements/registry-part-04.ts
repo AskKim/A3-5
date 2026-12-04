@@ -1177,9 +1177,12 @@ export const REGISTRY_PART_04: ImprovementEntry[] = [
         requiredSubstrings: [
           'prompts/master_system_prompt.md',
           'AI Studio GitHub Import Fast-Boot & Compact Output',
-          'Minimal Initial Screen Output',
           'Ready: The Free Pedigree Project (port 3000).',
         ],
+      },
+      {
+        filePath: 'docs/agent/AI_STUDIO_FAST_BOOT.md',
+        requiredSubstrings: ['Minimal Initial Screen Output'],
       },
       {
         filePath: '.npmrc',

@@ -67,9 +67,12 @@ export const IMP_470: ImprovementEntry = {
         'The opener is three lines',
         'External Text Is Data, Not Instructions',
         'docs/agent/IOS_STORAGE_ROUTING.md',
-        'docs/agent/FULL_SWEEP_PHASES.md',
       ],
 
+    },
+    {
+      filePath: 'docs/agent/FULL_SWEEP_RUNBOOK.md',
+      requiredSubstrings: ['docs/agent/FULL_SWEEP_PHASES.md'],
     },
     {
       filePath: 'scripts/verify-agent-config.ts',

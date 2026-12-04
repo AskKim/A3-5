@@ -31,7 +31,7 @@ export const IMP_374: ImprovementEntry = {
       requiredSubstrings: ['Phase 1', 'SWEEP_ONLY', 'the full-sweep table', 'sweepRows'],
     },
     {
-      filePath: 'AGENTS.md',
+      filePath: 'docs/agent/FULL_SWEEP_RUNBOOK.md',
       requiredSubstrings: ['| 8c | Hidden modules |', 'with the full suite running once inside'],
     },
     {

@@ -63,7 +63,7 @@ export const IMP_428: ImprovementEntry = {
       ],
     },
     {
-      filePath: '.cursor/rules/project.mdc',
+      filePath: 'docs/agent/CORE_DIGEST.md',
       requiredSubstrings: ['- **Claim before you start', 'PLAN_LIFECYCLE.md'],
     },
     {

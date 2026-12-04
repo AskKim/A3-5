@@ -253,6 +253,16 @@ const RENDERED_PATHS = new Set([
   'src/domain/improvements/entries/README.md',
   'src/domain/improvements/prose/index.ts',
   'src/domain/improvements/prose/README.md',
+  'GEMINI.md',
+  'FREEBUFF.md',
+  'CLAUDE.md',
+  '.github/copilot-instructions.md',
+  '.cursor/rules/project.mdc',
+  '.windsurfrules',
+  '.clinerules',
+  '.roorules',
+  '.roo/rules/project.md',
+  'docs/agent/AGENT_READING_MAP.md',
 ]);
 
 /** Rebuild every derived document in `cwd`, so the gates judge a tree a commit could carry. */
@@ -263,6 +273,7 @@ function rebuildRenders(cwd: string, env: NodeJS.ProcessEnv): void {
     { label: 'module list', command: 'npx', args: ['tsx', 'scripts/list-modules.ts', '--write'] },
     { label: 'inventory counts', command: 'npx', args: ['tsx', 'scripts/verify-inventory.ts', '--write'] },
     { label: 'knowledge base', command: 'npm', args: ['run', 'knowledge:write'] },
+    { label: 'agent config', command: 'npm', args: ['run', '--silent', 'regen:agent-config'] },
     { label: 'rules receipt', command: 'npm', args: ['run', '--silent', 'rules:load'] },
   ];
   for (const render of renders) {
@@ -323,7 +334,7 @@ try {
           '    The render pass rebuilt them here, so the gates would pass on a tree no commit carries.\n' +
           '    Run `npm run regen:entries`, `npm run regen:ledgers`,\n' +
           '    `npx tsx scripts/list-modules.ts --write`, `npx tsx scripts/verify-inventory.ts --write`\n' +
-          '    and `npm run knowledge:write`, then commit the result before pushing.'
+          '    `npm run knowledge:write` and `npm run regen:agent-config`, then commit the result before pushing.'
       );
     }
     spawnSync('git', ['reset', '--hard', 'HEAD'], { cwd: worktree, encoding: 'utf8' });

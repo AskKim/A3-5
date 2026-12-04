@@ -32,3 +32,15 @@ only together with the pointer to it in the always-loaded file.
 | [`SWEEP_ALREADY_RULED_OUT.md`](./SWEEP_ALREADY_RULED_OUT.md) | The sweep campaign's handoff: what the project is, the state it was verified in, every landed fix and ruled-out surface with the check behind it, what is retired, the open leads and the next entry points. |
 | [`PLATFORM_RULES_FINDINGS.md`](./PLATFORM_RULES_FINDINGS.md) | What each assistant platform actually loads and the cap it enforces, the repo's ten rule carriers with their measured sizes, the Freebuff-specific mechanics, and what is still to fix in the rule set. |
 | [`REMAINING_WORK_HANDOFF.md`](./REMAINING_WORK_HANDOFF.md) | The queue index: every open plan item grouped by hold state, each with why it is open, the next action, files, commands, acceptance and blocker, plus the ledger corrections and the owner-only decisions. |
+| [`FULL_SWEEP_RUNBOOK.md`](./FULL_SWEEP_RUNBOOK.md) | The full-sweep routine moved out of `AGENTS.md`: Phase 1 gate table, guardrails, launcher steps, report contract and the live-hosting hard stop. |
+| [`AI_STUDIO_FAST_BOOT.md`](./AI_STUDIO_FAST_BOOT.md) | The AI Studio import fast-boot facts and the three-line boot reply, moved out of `AGENTS.md` §0. |
+| [`RULE_DETAILS.md`](./RULE_DETAILS.md) | Late-biting rule detail moved out of `AGENTS.md`: coverage timing, baseline builds, budget re-records, skill publishing, landing follow-through. |
+| [`CORE_DIGEST.md`](./CORE_DIGEST.md) | The 2,500 B digest of non-negotiables that every generated carrier for a platform without `AGENTS.md` auto-load embeds. |
+| [`platforms/freebuff.md`](./platforms/freebuff.md) | Freebuff-only delta: one-line verdict, five-minute shell, sandbox reset, single Cloud browser, `cloud_git`. |
+| [`platforms/gemini.md`](./platforms/gemini.md) | Gemini / AI Studio / Antigravity delta: startup check, plan claims, auto-handoff schema, resume and cleanup. |
+| [`platforms/claude.md`](./platforms/claude.md) | Claude Code delta, embedded after the core digest in `CLAUDE.md`. |
+| [`platforms/copilot.md`](./platforms/copilot.md) | GitHub Copilot delta, embedded after the core digest in `.github/copilot-instructions.md`. |
+| [`platforms/cursor.md`](./platforms/cursor.md) | Cursor delta, the body of `.cursor/rules/project.mdc`. |
+| [`platforms/windsurf.md`](./platforms/windsurf.md) | Windsurf delta, embedded after the core digest in `.windsurfrules`. |
+| [`platforms/cline.md`](./platforms/cline.md) | Cline delta, embedded after the core digest in `.clinerules`. |
+| [`platforms/roo.md`](./platforms/roo.md) | Roo Code delta, embedded after the core digest in `.roorules` and its byte-identical twin `.roo/rules/project.md`. |

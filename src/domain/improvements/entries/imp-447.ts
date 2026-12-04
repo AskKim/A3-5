@@ -73,7 +73,7 @@ export const IMP_447: ImprovementEntry = {
     },
     {
       filePath: 'docs/agent/AGENT_READING_MAP.md',
-      requiredSubstrings: ['The real per-request cost of this route', 'Read these three, in this order'],
+      requiredSubstrings: ['The per-request cost of the three-file route', 'Read these three, in this order'],
     },
   ],
 };

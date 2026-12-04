@@ -37,10 +37,10 @@ export const IMP_372: ImprovementEntry = {
   invariants: [
     {
       filePath: 'scripts/verify-agent-config.ts',
-      requiredSubstrings: ["id: 'layers'", 'AGENTS_BUDGET_BYTES = 40 * 1024', 'teaches the retired'],
+      requiredSubstrings: ["id: 'layers'", 'AGENTS_BUDGET_BYTES = 24_000', 'teaches the retired'],
     },
     {
-      filePath: 'GEMINI.md',
+      filePath: 'docs/agent/CORE_DIGEST.md',
       requiredSubstrings: ['@domain/*', '@app/*'],
     },
     {
@@ -49,11 +49,11 @@ export const IMP_372: ImprovementEntry = {
     },
     {
       filePath: '.clinerules',
-      requiredSubstrings: ['## Quick Non-Negotiables', '@domain/*', 'Need from you:'],
+      requiredSubstrings: ['## Core digest', '@domain/*', 'Need from you:'],
     },
     {
       filePath: '.roorules',
-      requiredSubstrings: ['## Quick Non-Negotiables', '@domain/*', 'Need from you:'],
+      requiredSubstrings: ['## Core digest', '@domain/*', 'Need from you:'],
     },
   ],
 };

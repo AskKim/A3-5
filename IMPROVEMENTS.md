@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (585)
+## Logged Improvements (586)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3707,4 +3707,10 @@ Id:         IMP-620
 Why:        Make the runtime this tree declares, CI installs and the local runner actually has the same major (Node 24) instead of asking every Workspace run to unpack Node 26.
 Changed:    `.nvmrc`, `package.json`, `package-lock.json`, `AGENTS.md`, `KNOWLEDGE_BASE.md`, `docs/WORKFLOW_DEPLOYMENT.md`, `docs/knowledge/06-platform-build-release.md`, `docs/knowledge/07-engineering-system.md`, `docs/knowledge/09-evaluation-and-review.md`, `docs/agent/MERGE_INTEGRITY.md`, `docs/agent/FULL_SWEEP_PHASES.md`, `src/domain/improvements/entries/imp-235.ts`, `src/domain/improvements/claims/IMP-620.json`, `src/domain/improvements/entries/imp-620.ts`, `src/domain/improvements/prose/imp-620.ts`, `src/domain/improvements/rationales.ts`
 Rejected:   Leaving `@types/node` at ^26 while declaring Node 24 was rejected: the typings would keep offering Node 26 APIs the declared runtime does not have, and `verify:sweep-hygiene` only compares `.nvmrc` with `engines.node`, so the types are the one place a stale major would have gone unnoticed.
+Status:     active
+
+## 2026-12-04 — Generated Platform Rule Carriers, 24 KB AGENTS.md Cap, and Extracted Playbooks
+Id:         IMP-621
+Why:        Eliminate silent rule truncation on Antigravity (24,000 B) and Freebuff/Codex (32 KiB) and stop duplicating core rules across 10 hand-maintained carrier files by making platform carriers generated and merge-safe.
+Changed:    `AGENTS.md`, `GEMINI.md`, `FREEBUFF.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/project.mdc`, `.windsurfrules`, `.clinerules`, `.roorules`, `.roo/rules/project.md`, `.gitattributes`, `package.json`, `docs/README.md`, `docs/RECEIPTS_SKILL.md`, `docs/agent/README.md`, `docs/agent/AGENT_READING_MAP.md`, `docs/agent/FULL_SWEEP_RUNBOOK.md`, `docs/agent/AI_STUDIO_FAST_BOOT.md`, `docs/agent/RULE_DETAILS.md`, `docs/agent/CORE_DIGEST.md`, `docs/agent/platforms/freebuff.md`, `docs/agent/platforms/gemini.md`, `docs/agent/platforms/claude.md`, `docs/agent/platforms/copilot.md`, `docs/agent/platforms/cursor.md`, `docs/agent/platforms/windsurf.md`, `docs/agent/platforms/cline.md`, `docs/agent/platforms/roo.md`, `scripts/README.md`, `scripts/regen-agent-config.ts`, `scripts/verify-agent-config.ts`, `scripts/verify-sweep-parity.ts`, `scripts/agent-rules.ts`, `scripts/merge-integrity.json`, `scripts/post-git-merge.sh`, `scripts/pre-merge-check.ts`, `src/domain/__tests__/postGitMergeHook.test.ts`, `src/domain/__tests__/regenAgentConfig.test.ts`, `src/domain/improvements/claims/IMP-621.json`, `src/domain/improvements/entries/imp-621.ts`, `src/domain/improvements/prose/imp-621.ts`, `src/domain/improvements/rationales.ts`
 Status:     active

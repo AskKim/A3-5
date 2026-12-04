@@ -3,9 +3,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Receipts — portable skill (canonical mirror)
 
-This file is the **source of truth for the portable text** between the markers below; `AGENTS.md`
-§ *Receipts* stays canonical for this repo, and where the two disagree `AGENTS.md` wins. Edit them
-in step: repo-specific refinements belong there, text that must hold in any project belongs here.
+This file is the **source of truth for the portable text** between the markers below. `AGENTS.md`
+§ *Receipts* now holds only the trigger and a pointer here (it moved out so `AGENTS.md` stays under
+Antigravity's 24,000 B cap); the repo-specific text, moved verbatim, is the last section of this page,
+and where this page and `AGENTS.md` disagree `AGENTS.md` wins. Repo-specific refinements belong in that
+last section, text that must hold in any project belongs between the markers.
 
 **Why it exists:** this rule is not published to any account-level skill list and does not depend on
 one. The text between the markers below is written to be pasted whole into whatever prompt or rule
@@ -79,3 +81,32 @@ reason to return early. Nothing about the task's own success, failure or stoppin
 because this rule is present. Its worst outcome is a missing report line.
 
 <!-- END SKILL -->
+
+## Repo-specific text (moved from `AGENTS.md` § Receipts)
+
+Purpose: the evidence behind an answer is collected before the answer is written, and reported at the
+top of the reply — so a compacted context is visible while the result is read. The portable text, with
+the three states and the compaction vocabulary, is mirrored in
+[`docs/RECEIPTS_SKILL.md`](docs/RECEIPTS_SKILL.md) (pasted into agents outside this repo, never
+published as an account skill): text that must hold in every project belongs there, repo-specific
+refinements belong here, and the two halves move together.
+
+- **Collect first.** Note the exact strings, numbers, names, paths, versions and earlier decisions the
+  answer depends on, each with where it was read.
+- **Not a gate. Non-blocking, always.** It never stops a run, never asks permission, never fails or
+  narrows a mission, and never changes when the work is done: a missing detail is a recorded gap.
+- **Report first.** The block opens the reply's results, immediately after the `STATUS:` line and
+  above every other word, with §8's `Need from you:` line still last; once per reply, never repeated:
+
+  ```
+  RECEIPTS: direct | partial | reconstructed
+  Compaction: none observed | already active at start | occurred mid-run | not observable here
+  Read: <thread, files, commands actually read>
+  Gaps: <details missing or rebuilt from memory, or "none">
+  Impact: <none, or what the gap changes in this answer>
+  ```
+
+- **Say only what is observable.** A detail rebuilt from memory is marked, never passed off as read;
+  where compaction cannot be detected, report `not observable here` rather than guessing a status.
+- **Warn early only when it matters.** A mid-run gap that would change the result gets one line in
+  that turn, and the work continues. A warning is a warning, never a stop.

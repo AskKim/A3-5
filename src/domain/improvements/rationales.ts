@@ -14,6 +14,30 @@
 
 import type { ImprovementRationaleMap } from './types';
 export const INVARIANT_RATIONALES: Record<string, string> = {
+  'IMP-621#scripts/regen-agent-config.ts#1':
+    'Pins the 24,000 B AGENTS.md cap, 6,000 B digest-carrier cap, and renderAll entrypoint so generated carriers cannot grow past platform truncation limits or drift from their single-source inputs.',
+  'IMP-621#scripts/verify-agent-config.ts#1':
+    'Pins the lowered 24,000 B AGENTS.md budget, delta-only invariant exemptions, and exact-freshness check against renderAll so hand-edits or stale carriers fail the gate immediately.',
+  'IMP-621#scripts/verify-sweep-parity.ts#1':
+    'Keeps verify:sweep-parity pointed at docs/agent/FULL_SWEEP_RUNBOOK.md instead of AGENTS.md after the Full Sweep table moved out of AGENTS.md.',
+  'IMP-621#scripts/agent-rules.ts#1':
+    'Ensures `npm run rules:load` prints the full reply protocol including NOW: and EXISTING INCOMPLETE: matching AGENTS.md §7.',
+  'IMP-068#docs/agent/AI_STUDIO_FAST_BOOT.md#1':
+    'The fast-boot detail moved verbatim out of AGENTS.md §0 into this page when AGENTS.md was cut under Antigravity\'s 24,000 B cap; AGENTS.md keeps the master-prompt directive, the reply shape and the pointer.',
+  'IMP-082#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
+    'The three-phase full-sweep routine moved verbatim out of AGENTS.md into this runbook when AGENTS.md was cut under Antigravity\'s 24,000 B cap; the contract is unchanged, only its file is.',
+  'IMP-385#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
+    'The owner-only release-procedure detail moved verbatim out of AGENTS.md into this runbook when AGENTS.md was cut under Antigravity\'s 24,000 B cap; the rule is unchanged, only its file is.',
+  'IMP-424#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
+    'The live-hosting topology pointer moved verbatim out of AGENTS.md into this runbook when AGENTS.md was cut under Antigravity\'s 24,000 B cap; the pointer is unchanged, only its file is.',
+  'IMP-455#docs/agent/RULE_DETAILS.md#1':
+    'The measured verify:coverage timing and not-run reporting rule moved verbatim out of AGENTS.md into this page when AGENTS.md was cut under Antigravity\'s 24,000 B cap; the rule is unchanged, only its file is.',
+  'IMP-470#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
+    'The full-sweep phases pointer moved verbatim out of AGENTS.md into this runbook when AGENTS.md was cut under Antigravity\'s 24,000 B cap; the pointer is unchanged, only its file is.',
+  'IMP-618#docs/agent/CORE_DIGEST.md#1':
+    'The EXISTING INCOMPLETE handoff-status clause moved into the generated core digest so non-AGENTS.md carriers keep carrying it without duplicating rules.',
+  'IMP-618#AGENTS.md#1':
+    'The quiet=<n> hold-staleness and two-fast-checks rules live canonically in AGENTS.md and are no longer duplicated in the delta-only FREEBUFF.md carrier.',
   'IMP-618#FREEBUFF.md#1':
     'This page is the copy a Freebuff session actually reads, so it has to keep naming `AGENTS.md` as canonical, stay free of the retired "main is unprotected" bullet, and carry the handoff-status clause — the clause is what makes a stripped reply visible instead of silent.',
   'IMP-618#docs/agent/AGENT_READING_MAP.md#1':
@@ -1465,7 +1489,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The manual-offline branch, the HTTP failure branch and the real cache key are the three places where a silent change would quietly break offline behaviour for users.',
   'IMP-164#vitest.config.ts#1':
     'A later entry pins the current numbers, so this one only guards the shape: the per-area thresholds must keep existing, or the suites could be deleted while the global gate still passed.',
-  'IMP-165#AGENTS.md#1':
+  'IMP-165#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
     'This is the only place the rule is stated in full; without the explicit-request clause an agent working in a dev copy treats the live deploy path as scaffolding and deletes or retargets it.',
   'IMP-165#CLAUDE.md#1':
     'The one-line non-negotiables are what inline editors load; dropping this bullet silently narrows the rule back to the long files they never read.',
@@ -2181,7 +2205,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'A storage guard that asks one capability question must not pull the entry chunk in to answer it, so the probe comes from the engine leaf.',
   'IMP-299#.github/workflows/ci.yml#1':
     'CI still has to run the suite and block a merge on a failing test; the coverage step does both in one execution.',
-  'IMP-299#AGENTS.md#1':
+  'IMP-299#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
     'The documented shortcut has to describe what the sweep actually runs, or the next reader reintroduces the second run.',
   'IMP-299#package.json#1':
     'One test execution per sweep: the coverage gate already runs every test file, so the verify chain must not call the bare test script again.',
@@ -2245,7 +2269,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The module reference is a route with its own lazy screen, not a page Admin renders in place, which is what keeps it hidden with the cluster it belongs to.',
   'IMP-309#vite.config.ts#1':
     'The cycle the ratchet named is fixed by grouping its members, not by an allowlist row, so the two files travel in one chunk and the edges between them disappear.',
-  'IMP-310#AGENTS.md#1':
+  'IMP-310#docs/agent/RULE_DETAILS.md#1':
     'The slice rule is the portable part of the handoff: every agent platform reads AGENTS.md, and none of them reads a plan file it was not told to open.',
   'IMP-310#src/domain/improvementRegistry.ts#1':
     'The facade must spread the per-entry modules after the legacy parts, or a new entry never reaches the ledger.',
@@ -2573,7 +2597,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'Cline reads only this file, so the boundary rule, the reporting protocol and the turn-end line all have to be here; the flat bullet list was the copy that drifted first.',
   'IMP-372#.roorules#1':
     'Roo Code reads this root file and nothing else here, so losing the heading or the boundary rule silently unenforces both on that platform — the pair is no longer a copy of `.clinerules`, so it needs its own assertion.',
-  'IMP-372#GEMINI.md#1':
+  'IMP-372#docs/agent/CORE_DIGEST.md#1':
     'Gemini and AI Studio read this file instead of `AGENTS.md`; without the boundary line the layout rule is unenforced on the platform that imports the repo most often.',
   'IMP-372#package.json#1':
     'A gate outside the `verify` chain runs only when someone remembers it, which is the failure mode the gate exists to remove.',
@@ -2585,7 +2609,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'These four cover the promises that only matter after a failure; a suite that drops one of them still passes and still reads as full recovery coverage.',
   'IMP-373#vitest.config.ts#1':
     'The storage floor is the number this suite earned; leaving it at 70 lets a later slice remove the recovery suite without the gate noticing. The number itself now lives in IMP-444 so the next ratchet edits one place.',
-  'IMP-374#AGENTS.md#1':
+  'IMP-374#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
     'The hidden-module gate needs its own row because no aggregate covers it, and the aggregate row must keep saying that the suite runs once inside `verify:coverage` — that sentence is the instruction the deleted row used to contradict.',
   'IMP-374#scripts/README.md#1':
     'The gate table is where a sweep author learns what the check does; it claimed the sweep-document comparison before the code made it, and now has to keep describing it.',
@@ -2659,7 +2683,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The claim command has to say the file protects nothing locally; the quiet "push before writing" line was the wording this session read past twice.',
   'IMP-381#scripts/registry-entries.ts#1':
     'The check is only real while it reads a fetched remote ref; dropping either ref turns an unpublished claim back into a silent one.',
-  'IMP-382#AGENTS.md#1':
+  'IMP-382#docs/agent/RULE_DETAILS.md#1':
     'These three are the runner reality the split half runs into, and each was written because an agent guessed wrong in a live session: a five-minute cloud shell that cannot finish `verify:coverage` (a timeout is not a pass), a base commit that needs building without `git stash -u` moving the owner\\\\\'s untracked work, and a bundle budget raised by another chat\\\\\'s merge. Losing a line here sends the next agent back to the same dead ends.',
   'IMP-382#package.json#1':
     'The whole honesty fix is the two printed lines; a future tidy-up of either script that drops its trailing print silently restores a green half that reads like a full pass.',
@@ -2959,7 +2983,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     'The four groupings are the fix for the remaining cycles; dropping one from its group rebuilds the cycle without failing a type check.',
   'IMP-428#.cursor/rules/engine-and-features.mdc#1':
     'A path-scoped file with no canonical pointer survives an edit to AGENTS.md §3 while still teaching the old boundary.',
-  'IMP-428#.cursor/rules/project.mdc#1':
+  'IMP-428#docs/agent/CORE_DIGEST.md#1':
     'A copy with the claim command but no lifecycle pointer leaves the child-claim and release mechanics unreadable on that platform.',
   'IMP-428#.github/instructions/android-wrapper.instructions.md#1':
     'Same failure mode on the wrapper side; §2 is where the thin-shell rule lives, so the pointer names that section rather than a generic file.',
@@ -3720,7 +3744,7 @@ export const INVARIANT_RATIONALES: Record<string, string> = {
     "The check is one invariant of IMP-586 (`Repair Workspace Survives A Photo Row With No Timestamp`): the tokens `normalises the Cover Photo instead of throwing on the missing timestamp`, `leaves no auto-repairable issue behind on a snapshot that mixes every repairable kind` in src/domain/__tests__/healthRepairMissingPhotoTimestamp.test.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
   'IMP-586#src/domain/dataHealthCheck.ts#1':
     "The check is one invariant of IMP-586 (`Repair Workspace Survives A Photo Row With No Timestamp`): the tokens `(Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0) ||`, `safeStr(a.createdAt).localeCompare(safeStr(b.createdAt))` in src/domain/dataHealthCheck.ts keep that promise, evaluated with the entry rather than as a second copy of the same rule.",
-  'IMP-587#AGENTS.md#1':
+  'IMP-587#docs/agent/FULL_SWEEP_RUNBOOK.md#1':
     "The sweep contract and the launcher were written in one commit, and the blanket 'never auto-fix' left the launcher's own ledger and reports with no legal writer, which is how a sweep came to lint a machine it never drove. Naming the record as output, and the probe as a pre-check rather than the run, is what keeps the rule honest without forbidding the run it describes.",
   'IMP-587#prompts/preflight/uni/scripts/preflight-log.mjs#1':
     "The plan is the sweep's read half: `trackOf` keeps the five release-track steps out of it, the retired set keeps a single-use step from being re-offered, and the branch+version key is the same one `sweepStatus` uses, so a plan can never disagree with the completeness verdict the release gate reads. `read_only` is the promise that makes re-reading it harmless mid-run.",
