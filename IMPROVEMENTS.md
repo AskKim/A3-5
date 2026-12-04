@@ -3720,3 +3720,5 @@ Id:         IMP-622
 Why:        Eliminate multi-agent landing collisions, O(N^2) retry loops, and merge data loss by making one deterministic GitHub Actions workflow (`land-queue.yml`) the sole writer to `main`.
 Changed:    `scripts/pre-merge-check.ts`, `scripts/registry-entries.ts`, `scripts/merge-train.ts`, `.github/workflows/land-queue.yml`, `scripts/land.ts`, `src/domain/__tests__/mergeTrain.test.ts`, `AGENTS.md`, `docs/agent/LANDING_WINDOW.md`, `docs/agent/AGENT_READING_MAP.md`, `src/domain/improvements/claims/IMP-622.json`, `src/domain/improvements/entries/imp-622.ts`, `src/domain/improvements/prose/imp-622.ts`, `src/domain/improvements/rationales.ts`
 Status:     active
+
+<!-- probe b2 -->
