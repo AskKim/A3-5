@@ -6,7 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: Temporary probe prose (b2).
  */
 import type { ImprovementProse } from '../types';
-export const PROSE_IMP_9000: ImprovementProse = {
+export const PROSE_IMP_624: ImprovementProse = {
   summary: 'Live Test B probe b2',
   userIntent: 'Verify hotspot collision auto-renumber in merge-train',
   restorePlaybook: ['Temporary probe'],

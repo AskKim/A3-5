@@ -57,7 +57,7 @@ npm run lint && npm run build
 
 ---
 
-## Logged Improvements (588)
+## Logged Improvements (589)
 
 ### IMP-001: Backup Freshness Tracking, Reminders & Clean Human-Readable Exports
 
@@ -3725,4 +3725,10 @@ Status:     active
 Id:         IMP-623
 Why:        Verify hotspot collision auto-renumber in merge-train
 Changed:    `upload/probe-b1.txt`, `src/domain/improvements/entries/imp-623.ts`, `src/domain/improvements/prose/imp-623.ts`
+Status:     active
+
+## 2026-12-04 — Live Test B Probe b2
+Id:         IMP-624
+Why:        Verify hotspot collision auto-renumber in merge-train
+Changed:    `upload/probe-b2.txt`, `src/domain/improvements/entries/imp-623.ts`, `src/domain/improvements/prose/imp-623.ts`
 Status:     active

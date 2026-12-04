@@ -6,8 +6,9 @@
  * PART 2 — FOR AI / DEVELOPERS: Temporary probe entry for Live Test B (b2).
  */
 import type { ImprovementEntry } from '../types';
-export const IMP_9000: ImprovementEntry = {
-  id: 'IMP-9000',
+export const IMP_624: ImprovementEntry = {
+  id: 'IMP-624',
+  claimToken: '647b4be4-4df6-4c27-8756-300f6d79b930',
   title: 'Live Test B Probe b2',
   category: 'ci-tooling',
   topic: 'gate-chain',
