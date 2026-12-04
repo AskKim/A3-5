@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 573
+- **Total Non-Test Source Modules:** 572
 - **Reusable Framework (non-content-specific):** 71 (12.4%)
   - Engine Foundation (`src/engine/`): 37
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 12
-- **Content-Specific Modules:** 502 (87.6%)
-  - Domain Engines (`src/domain/`): 120
+- **Content-Specific Modules:** 501 (87.6%)
+  - Domain Engines (`src/domain/`): 119
   - App Composition & Configs (`src/app/`): 37
   - Storage Adapters & Workers (`src/storage/`): 37
   - Native Bridge (`src/native/`): 1
@@ -122,9 +122,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (502)
+## 2. Content-Specific Modules (501)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (120)
+### Domain Engines & Compatibility Facades (`src/domain/`) (119)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -180,7 +180,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/importers/pedigreeOcrParser.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/registry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/universalPedigreeImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/improvementClaims.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/inputSanitization.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/journal.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/judgeNotebook.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

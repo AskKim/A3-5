@@ -19,7 +19,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `dataHealthCheck.ts` | Database inspection and the safe subset of repair that never destroys good records. |
 | `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
 | `bootEntryLocks.ts` | The SHA-256 lock on `src/main.tsx`, `src/App.tsx` and `index.html`, re-pinned only by `npm run relock:boot -- --write`. |
-| `improvementClaims.ts` | The retired improvement-id claim reconciler, kept only until its last consumer goes; new work must not import it. |
 | `namingPolicy.ts` | The retired-brand rule `verify:naming` applies, including its three exemptions; unit-tested so the gate cannot be widened by accident. |
 | `onboarding.ts` | The first-run state: pristine, sample-only or real, how many sample records remain, and whether Getting Started should ask at all. |
 | `binderSections.ts` | The printable binder's page builders and sections — cages with occupancy ratios, per-animal show legs and the reference pages — behind `binder.ts`'s entry point. |

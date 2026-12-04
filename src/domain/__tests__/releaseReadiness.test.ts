@@ -201,7 +201,7 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
     expect(terminateIdleArchiveWorker()).toBe(false);
   });
 
-  it('enforces Master Prompt plan deletion & improvement logging rules and keeps crash-era plans removed', () => {
+  it('enforces Master Prompt plan deletion & decision ledger rules and keeps crash-era plans removed', () => {
     const masterPrompt = fs.readFileSync(
       path.join(ROOT_DIR, 'prompts/master_system_prompt.md'),
       'utf8'
@@ -209,7 +209,7 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
     expect(masterPrompt).toContain('DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true');
     expect(masterPrompt).toContain('Plan Lifecycle (Delete on Wrap-Up)');
     expect(masterPrompt).toContain(
-      'Mandatory Improvement Logging (`IMPROVEMENTS.md` & `src/domain/improvementRegistry.ts`)'
+      'Decision Ledger (`docs/decisions/decisions.json`)'
     );
 
     const removedCrashPlans = [
