@@ -53,7 +53,7 @@ export const IMP_618: ImprovementEntry = {
     },
     {
       filePath: 'AGENTS.md',
-      requiredSubstrings: ['quiet=<n>', 'two fast checks'],
+      requiredSubstrings: ['quiet=<n>', '`Main` ruleset'],
     },
     {
       filePath: 'docs/agent/AGENT_READING_MAP.md',

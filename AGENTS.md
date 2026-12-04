@@ -175,9 +175,8 @@ answer is never mistaken for a finished job.
   or rewriting another chat's commits; rendered ledgers are regenerated rather than hand-resolved; a
   rejected push is merged and re-checked, not forced; and `release`, `deploy-pages.yml`, `release.yml`
   and the Pages source stay untouched (§11) — the authority covers `main` only. Use `npm run land` to
-  enqueue `queue-<ts>-<sha>` for the single-writer Merge Train (`.github/workflows/land-queue.yml`), or
-  while `main` uses the two fast checks (`preflight`, `Validate Workflows…`), push a branch and
-  fast-forward `main` ([recipe](docs/agent/LANDING_WINDOW.md)). A handoff is finished
+  enqueue `queue-<ts>-<sha>` for the single-writer Merge Train (`.github/workflows/land-queue.yml`);
+  direct pushes to `main` are blocked by the `Main` ruleset ([recipe](docs/agent/LANDING_WINDOW.md)). A handoff is finished
   only when its commits are on `main`: a local commit, an unpushed branch or a green local gate run is
   not a landing, so land it instead of asking. Never offer, claim or start another handoff while this
   run's work is unlanded.
